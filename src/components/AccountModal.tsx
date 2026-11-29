@@ -15,6 +15,7 @@ import { CURRENT_APP_VERSION } from '../data/versionHistory';
 // [v7.5.60 G-M3] Google sign-in errors go through the same mapper as
 // the login screen — no raw Firebase codes shown to the user.
 import { getAuthErrorDetails, validateEmailAuthInput, VPN_ADVICE_MY, VPN_ADVICE_EN } from '../utils/authErrorMapper';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { friendlySyncErrorMessage } from '../utils/syncErrorMessage';
 import { PinSetupModal } from './PinSetupModal';
 import { PinLockScreen } from './PinLockScreen';
@@ -84,6 +85,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   // syncError string is never rendered; null maps to null.
   const syncErrorMessage = friendlySyncErrorMessage(syncError, lang);
   const [syncingAction, setSyncingAction] = useState<string | null>(null);
+  // [v7.6.64] Heading explanation behind an info icon.
+  const accountSyncInfo = useHeadingInfo();
   const [workspaceInput, setWorkspaceInput] = useState('');
   const [workspaceMsg, setWorkspaceMsg] = useState({ type: '', text: '' });
   const [reconnectingVpn, setReconnectingVpn] = useState(false);
@@ -472,14 +475,20 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <Cloud className="w-6 h-6 stroke-[2]" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight">
-              {lang === 'my' ? 'အကောင့်နှင့် Cloud Sync' : 'Account & Cloud Sync'}
-            </h2>
+            <div className="flex items-center gap-1">
+              <h2 className="text-lg font-bold text-slate-900 tracking-tight min-w-0">
+                {lang === 'my' ? 'အကောင့်နှင့် Cloud Sync' : 'Account & Cloud Sync'}
+              </h2>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={accountSyncInfo} lang={lang} />
+            </div>
+            {accountSyncInfo.open && (
             <p className="text-xs text-slate-500 font-normal">
               {lang === 'my'
                 ? 'ဒေတာများ မပျောက်ပျက်စေရန် Cloud ပေါ်တွင် သိမ်းဆည်းပါ'
                 : 'Safeguard your finances with Cloud Backup'}
             </p>
+            )}
           </div>
         </div>
 

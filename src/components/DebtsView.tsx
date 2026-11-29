@@ -5,6 +5,7 @@ import { formatMMK, formatLakhs, formatShortDate, isOverdue } from '../utils/for
 import { buildWalletMap } from '../utils/walletBalance';
 import { convertToMMK, formatCurrency } from '../utils/currency';
 import { useAuth } from '../context/AuthContext';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface DebtsViewProps {
   debts: Debt[];
@@ -40,6 +41,11 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
   onOpenUpgradeModal,
 }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'receivable' | 'payable' | 'settled'>('all');
+  // [v7.6.64] Heading explanations behind info icons (one state per
+  // heading; opening one never opens another).
+  const debtsHeaderInfo = useHeadingInfo();
+  const receivableInfo = useHeadingInfo();
+  const payableInfo = useHeadingInfo();
   const [selectedWalletFilter, setSelectedWalletFilter] = useState<string>('all');
   const [expandedDebtId, setExpandedDebtId] = useState<string | null>(null);
   // [v7.5.60 S-47] App-styled confirm modal state (replaces native
@@ -246,12 +252,16 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 ? (lang === 'my' ? `အကြွေး ${activeDebts.length} ခု` : `${activeDebts.length} debts`)
                 : (lang === 'my' ? `အကြွေး ${activeDebts.length}/${maxFreeDebts} ခု` : `Debts ${activeDebts.length}/${maxFreeDebts}`)}
             </span>
+            {/* [v7.6.64] Heading explanation behind an info icon. */}
+            <HeadingInfoButton info={debtsHeaderInfo} lang={lang} />
           </div>
+          {debtsHeaderInfo.open && (
           <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal">
             {lang === 'my'
               ? 'သူများဆီက ရရန်ရှိငွေနှင့် သူများကို ပြန်ပေးရန်ရှိငွေများကို အကြေဆပ်သည်အထိ မှတ်တမ်းတင်ပါ'
               : 'Track loans, customer credits, and personal debts with installment tracking'}
           </p>
+          )}
         </div>
 
         <button
@@ -366,11 +376,15 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
                   {lang === 'my' ? 'သူများဆီက ရရန်ရှိငွေ (Receivable)' : 'Money Owed to You'}
                 </h3>
+                {receivableInfo.open && (
                 <p className="text-[11px] text-slate-400 font-normal">
                   {lang === 'my' ? 'ငွေချေးထားခြင်း၊ ပစ္စည်းအကြွေးရရန်' : 'Loans you gave / sales credits'}
                 </p>
+                )}
               </div>
             </div>
+            {/* [v7.6.64] Heading explanation behind an info icon. */}
+            <HeadingInfoButton info={receivableInfo} lang={lang} />
           </div>
           <div className="mt-4">
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
@@ -396,11 +410,15 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-rose-800">
                   {lang === 'my' ? 'သူများကို ပေးရန်ရှိငွေ (Payable)' : 'Debts You Owe'}
                 </h3>
+                {payableInfo.open && (
                 <p className="text-[11px] text-slate-400 font-normal">
                   {lang === 'my' ? 'ချေးငှားထားငွေ၊ ဝယ်ယူထားသည့်အကြွေး' : 'Money you borrowed / bills owed'}
                 </p>
+                )}
               </div>
             </div>
+            {/* [v7.6.64] Heading explanation behind an info icon. */}
+            <HeadingInfoButton info={payableInfo} lang={lang} />
           </div>
           <div className="mt-4">
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);

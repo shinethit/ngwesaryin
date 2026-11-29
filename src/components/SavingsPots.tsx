@@ -24,6 +24,7 @@ import type { Category, Transaction, Wallet } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { PiggyBank, Plus, Pencil, Trash2, Archive, ChevronDown, ChevronUp, X, CheckCircle2 } from 'lucide-react';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface SavingsPotsProps {
   lang: 'my' | 'en';
@@ -71,6 +72,8 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
   // the v7.6.09 tracking-only UI.
   const canTransfer = wallets !== undefined && wallets.length > 0 && onCreatePotTransfer !== undefined;
   const [pots, setPots] = useState<SavingsPot[]>(loadLocalPots);
+  // [v7.6.64] Heading explanation behind an info icon.
+  const savingsPotsInfo = useHeadingInfo();
   // Whether a local value was already stored when this component
   // mounted (a stored local value wins over the cloud value, exactly
   // like the month-specific key in MonthlySavingsTarget).
@@ -585,12 +588,18 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             <PiggyBank className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-sm text-slate-900">{lang === 'my' ? 'စုငွေအိုး' : 'Savings Pots'}</h3>
+            <div className="flex items-center gap-1">
+              <h3 className="font-bold text-sm text-slate-900">{lang === 'my' ? 'စုငွေအိုး' : 'Savings Pots'}</h3>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={savingsPotsInfo} lang={lang} />
+            </div>
+            {savingsPotsInfo.open && (
             <p className="text-[11px] text-slate-500 leading-snug">
               {lang === 'my'
                 ? 'စုငွေအိုးက တိုးတက်မှုကို ခြေရာခံခြင်းသာ — ပိုက်ဆံအိတ်လက်ကျန်ကို မထိပါ'
                 : 'Savings pots track progress only — wallet balances are untouched.'}
             </p>
+            )}
           </div>
         </div>
         <button

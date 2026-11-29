@@ -158,6 +158,9 @@ describe('pictorial precache + files (v7.6.48)', () => {
     }
   });
 
+  // 30s timeout: the loop reads all 463 icon files, which exceeds
+  // the 5s default on a slow disk (19.8s observed on Windows).
+  // Assertions, file set, WebP checks and total are unchanged.
   it('every pictorial file exists, is WebP, and the library totals over 2MB', () => {
     let total = 0;
     for (const key of PICTORIAL_ICON_KEYS) {
@@ -168,5 +171,5 @@ describe('pictorial precache + files (v7.6.48)', () => {
       total += bytes.length;
     }
     expect(total).toBeGreaterThan(2_000_000);
-  });
+  }, 30000);
 });

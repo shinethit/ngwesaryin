@@ -8,6 +8,9 @@
 //
 // STORAGE SHAPE (types.ts): `Transaction.splits` is optional.
 // A split row is { categoryId, subCategoryId?, amount, note? }.
+// [v7.6.64] A row saved from the price x qty form ALSO carries the
+// optional breakdown { itemName?, price?, quantity?, unit? } — old
+// amount-only rows have none of these and read exactly as before.
 // The record's own `category` field is the FIRST split's category
 // (the primary), and `subCategoryId` the first split's, so unsplit
 // readers see exactly what they saw before. No Firestore rules
@@ -18,11 +21,16 @@
 // AMOUNTS: split amounts are in the record's wallet currency, like
 // `amount`. Callers convert each slice with the same wallet lookup
 // they already use for the whole amount (convertToMMK per slice),
-// never by converting the total and apportioning it.
+// never by converting the total and apportioning it. A row's
+// `amount` is ALWAYS price x quantity (the form derives it with the
+// same last-two-win anchor rule as shopping rows —
+// shoppingItemMath.ts — so a stored amount never disagrees with its
+// stored price/quantity; readers that sum amounts never need the
+// breakdown).
 
 import type { Transaction, TransactionItem, TransactionSplit } from '../types';
 import { parseMyanmarNumber } from './myanmarDigits';
-import { findMatchingItemInfo } from './itemIntelligence';
+import { findMatchingItemInfo, normalizeItemName } from './itemIntelligence';
 import type { UnifiedItemInfo } from './itemIntelligence';
 
 /** One category slice of a record, in the record's wallet currency. */
@@ -39,13 +47,31 @@ export interface SplitAttribution {
 /** A form row in the TransactionModal split section. Amounts stay
  *  strings here (Myanmar digits allowed) until save time. `shopName`
  *  is the TYPED row shop; '' means "same as the entry shop" and is
- *  never stored (rowsToSplits drops it). */
+ *  never stored (rowsToSplits drops it). [v7.6.64] `amount` is the
+ *  row TOTAL (price x quantity, derived with the shopping-row
+ *  anchor rule); `price`/`quantity` are the row's own boxes and
+ *  `itemName`/`unit` mirror the shopping-list rows. `quantity`
+ *  defaults to '1' and `unit` to the default unit, exactly like a
+ *  fresh shopping row. */
+/** Default unit for a split row — the same value as
+ *  DEFAULT_MENU_UNIT in shopMenuUpdate.ts ('ခု'). Kept as a literal
+ *  here because shopMenuUpdate imports this module (cycle). */
+export const SPLIT_ROW_DEFAULT_UNIT = 'ခု';
+/** The 'အခြား' (Other) unit sentinel — same value as
+ *  OTHER_MENU_UNIT in shopMenuUpdate.ts. A row left on the bare
+ *  sentinel stores no unit (the default applies on restore). */
+export const SPLIT_ROW_OTHER_UNIT = 'အခြား';
+
 export interface SplitFormRow {
   categoryId: string;
   subCategoryId: string;
   amount: string;
   note: string;
   shopName: string;
+  itemName: string;
+  price: string;
+  quantity: string;
+  unit: string;
 }
 
 const isFiniteNumber = (n: unknown): n is number =>
@@ -55,6 +81,27 @@ const isFiniteNumber = (n: unknown): n is number =>
  *  absorbs binary-float representation noise (e.g. 33333.33 +
  *  66666.67) without tolerating a real 1-kyat difference. */
 const toKyat = (n: number): number => Math.round(n * 100) / 100;
+
+const round2 = (n: number): number => Number(n.toFixed(2));
+
+/**
+ * [v7.6.64 F-3] The quantity a stored split breakdown / saved item
+ * carries. A positive quantity is kept verbatim. A blank/cleared
+ * quantity (the anchor rule leaves it cleared — the just-edited
+ * field is never re-derived) is DERIVED from the other two numbers
+ * when both are positive (amount / price), so the stored triple
+ * stays price x quantity = amount instead of falling back to 1
+ * and disagreeing with the stored amount (e.g. 12000 x 1 stored
+ * against a 24000 total). With no price or no amount to derive
+ * from, the quantity is 1, as before. This only fills a blank at
+ * SAVE time — the form's anchor rule (typed values never
+ * rewritten) is untouched.
+ */
+export function resolveSplitRowQuantity(price: number, quantity: number, amount: number): number {
+  if (quantity > 0) return quantity;
+  if (price > 0 && amount > 0) return round2(amount / price);
+  return 1;
+}
 
 /** True when the record carries at least one split row. */
 export function hasSplits(tx: Transaction): boolean {
@@ -112,6 +159,10 @@ export function resolveSplitShopName(
  * record's own category/sub-category — today's behaviour exactly. A
  * split row with a non-finite amount contributes 0 rather than NaN
  * (corrupt stored data must never poison a report total).
+ * [v7.6.64] A stored row's price/qty/item-name breakdown is NOT
+ * carried here: attribution is category + amount + shop only, so
+ * budgets/reports/charts see identical numbers whether a row was
+ * saved amount-only or with a breakdown.
  */
 export function getSplitAttribution(tx: Transaction): SplitAttribution[] {
   if (hasSplits(tx)) {
@@ -180,6 +231,20 @@ export function splitShopGroups(tx: Transaction): SplitShopGroup[] {
  * Returns shops in first-seen order, each with at least one item.
  * `splits` is the record's STORED splits (or undefined when
  * unsplit); row shops resolve through resolveSplitShopName.
+ * [v7.6.64 F-1 repair] DIRECT MATCH FIRST: a stored split row saved
+ * from the price x qty form carries its own item name
+ * (`s.itemName`), so an item whose normalized name matches that
+ * row goes DIRECTLY to the row's effective shop — the same shop
+ * the live save prompt chose (splitRowMenuCandidates). The
+ * category inference below is only the fallback for rows/items
+ * without a stored name (old amount-only splits, parked shopping
+ * items). Without this, the Menu re-apply path
+ * (collectLatestItemsByShop) re-inferred every item from purchase
+ * history and a first-time item in a non-primary row landed on the
+ * entry/primary shop's Menu instead of its own row's shop. Each
+ * item is still placed in exactly one bucket — never
+ * double-counted, never dropped: the direct match only chooses
+ * WHICH bucket, and unmatched items keep today's fallback.
  */
 export function attributeItemsToShops(
   items: TransactionItem[],
@@ -199,6 +264,11 @@ export function attributeItemsToShops(
   const rows = (Array.isArray(splits) && splits.length > 0 ? splits : []).map((s) => ({
     categoryId: s.categoryId || 'other',
     shopName: resolveSplitShopName(s, entryShop),
+    // [v7.6.64 F-1] The stored breakdown's own item name / amount /
+    // unit, when the row has one (amount-only rows have none).
+    itemName: (s.itemName || '').trim(),
+    amount: isFiniteNumber(s.amount) ? s.amount : 0,
+    unit: (s.unit || '').trim(),
   }));
   const distinctShops = new Set(rows.map((r) => r.shopName || ''));
   if (rows.length === 0 || distinctShops.size <= 1) {
@@ -209,6 +279,32 @@ export function attributeItemsToShops(
     return byShop;
   }
   for (const item of usable) {
+    // [v7.6.64 F-1] Direct match: the stored row that names this
+    // item (same normalized name — the app's own normalizer, so
+    // "ဆန် 1 ပြည်" matches a stored "ဆန်"). Same name in several
+    // rows disambiguates by stored amount first (a split-saved
+    // item's amount IS its row total), then by unit, then by row
+    // order — deterministic, first row wins remaining ties.
+    const itemKey = normalizeItemName(item.name).key;
+    let direct: (typeof rows)[number] | undefined;
+    if (itemKey) {
+      let bestScore = -1;
+      for (const r of rows) {
+        if (!r.itemName || normalizeItemName(r.itemName).key !== itemKey) continue;
+        const amountMatch = toKyat(r.amount) === toKyat(item.amount || 0) ? 2 : 0;
+        const unitMatch =
+          r.unit && (item.unit || '').trim() && r.unit === (item.unit || '').trim() ? 1 : 0;
+        const score = amountMatch + unitMatch;
+        if (score > bestScore) {
+          bestScore = score;
+          direct = r;
+        }
+      }
+    }
+    if (direct) {
+      put(direct.shopName || entryShop || '', item);
+      continue;
+    }
     const match = findMatchingItemInfo(item.name, suggestions);
     const row = match?.categoryId
       ? rows.find((r) => r.categoryId === match.categoryId)
@@ -272,21 +368,25 @@ export function splitAmountMatching(
 /** The two default rows when the split section is switched on:
  *  row 1 mirrors the record's current primary category, row 2 is
  *  blank for the user to pick. Both rows inherit the entry shop
- *  (shopName ''). */
+ *  (shopName ''). [v7.6.64] Both start with an empty price, quantity
+ *  '1' and the default unit — the same starting state as a fresh
+ *  shopping row — so typing a price alone derives the row total. */
 export function defaultSplitRows(categoryId: string, subCategoryId: string): SplitFormRow[] {
   return [
-    { categoryId, subCategoryId, amount: '', note: '', shopName: '' },
-    { categoryId: '', subCategoryId: '', amount: '', note: '', shopName: '' },
+    { categoryId, subCategoryId, amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: SPLIT_ROW_DEFAULT_UNIT },
+    { categoryId: '', subCategoryId: '', amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: SPLIT_ROW_DEFAULT_UNIT },
   ];
 }
 
 /** [v7.6.30] The row appended by "Add row": copies the LAST row's
  *  category + sub-category, so the user only re-picks when the
  *  category changes. [v7.6.41] The last row's shop carries over too
- *  (same-shop splits are the common case). Amount and note NEVER
- *  carry over (always start empty). A blank last row (or no rows at
- *  all) yields a blank row, exactly as before. The copied fields
- *  stay fully editable — starting values, not links. */
+ *  (same-shop splits are the common case). [v7.6.64] The last row's
+ *  unit carries over for the same reason. Amount, note, item name
+ *  and price NEVER carry over (always start empty); quantity resets
+ *  to '1'. A blank last row (or no rows at all) yields a blank row,
+ *  exactly as before. The copied fields stay fully editable —
+ *  starting values, not links. */
 export function nextSplitRow(rows: SplitFormRow[]): SplitFormRow {
   const last = rows[rows.length - 1];
   return {
@@ -295,6 +395,10 @@ export function nextSplitRow(rows: SplitFormRow[]): SplitFormRow {
     amount: '',
     note: '',
     shopName: last?.shopName || '',
+    itemName: '',
+    price: '',
+    quantity: '1',
+    unit: last?.unit || SPLIT_ROW_DEFAULT_UNIT,
   };
 }
 
@@ -303,36 +407,162 @@ export function nextSplitRow(rows: SplitFormRow[]): SplitFormRow {
  *  row shop restores verbatim — even when it equals the entry shop:
  *  it was typed explicitly, so it must not silently become
  *  "inherit" and follow a later entry-shop edit. Rows that inherited
- *  (nothing stored) restore as '' and keep following the entry shop. */
+ *  (nothing stored) restore as '' and keep following the entry shop.
+ *  [v7.6.64 D4] Rows stored WITH a price x qty breakdown restore it
+ *  exactly (item name, price, quantity, unit). OLD amount-only rows
+ *  (no stored breakdown) restore with the D4 rule: price = amount,
+ *  quantity = 1, total = amount, item name empty, unit the default —
+ *  so the row total is unchanged and the first price/qty edit
+ *  re-derives from it, exactly like a restored shopping row. */
 export function splitRowsFromTransaction(tx: Transaction): SplitFormRow[] | null {
   if (!hasSplits(tx)) return null;
-  return (tx.splits as TransactionSplit[]).map((s) => ({
-    categoryId: s.categoryId || '',
-    subCategoryId: s.subCategoryId || '',
-    amount: s.amount > 0 ? String(s.amount) : '',
-    note: s.note || '',
-    shopName: (s.shopName || '').trim(),
-  }));
+  return (tx.splits as TransactionSplit[]).map((s) => {
+    const amount = s.amount > 0 ? String(s.amount) : '';
+    const hasBreakdown = isFiniteNumber(s.price) && (s.price as number) > 0;
+    return {
+      categoryId: s.categoryId || '',
+      subCategoryId: s.subCategoryId || '',
+      amount,
+      note: s.note || '',
+      shopName: (s.shopName || '').trim(),
+      itemName: (s.itemName || '').trim(),
+      price: hasBreakdown
+        ? String(s.price)
+        : amount,
+      quantity: hasBreakdown && isFiniteNumber(s.quantity) && (s.quantity as number) > 0
+        ? String(s.quantity)
+        : '1',
+      unit: (s.unit || '').trim() || SPLIT_ROW_DEFAULT_UNIT,
+    };
+  });
 }
 
 /** Form rows → stored splits. Never drops a row: an empty category
  *  or a zero/blank amount survives as-is so validateSplits can
  *  reject it with the right reason at save time. A blank row shop
- *  (inherit) is never stored — the row reads the entry shop back. */
+ *  (inherit) is never stored — the row reads the entry shop back.
+ *  [v7.6.64] The price x qty breakdown is stored ONLY when the row
+ *  has a real price (> 0): then price, quantity (default 1 when the
+ *  box is blank/invalid) and unit travel with the row, and the item
+ *  name travels when named. Amount-only rows (no price typed) keep
+ *  the exact old stored shape — old readers and old records are
+ *  unaffected, and D4 restores them on edit. A bare 'အခြား' unit
+ *  sentinel stores no unit (the default applies on restore). */
 export function rowsToSplits(rows: SplitFormRow[]): TransactionSplit[] {
-  return rows.map((r) => ({
-    categoryId: r.categoryId,
-    ...(r.subCategoryId ? { subCategoryId: r.subCategoryId } : {}),
-    amount: parseMyanmarNumber(r.amount) || 0,
-    ...(r.note.trim() ? { note: r.note.trim() } : {}),
-    ...(r.shopName.trim() ? { shopName: r.shopName.trim() } : {}),
-  }));
+  return rows.map((r) => {
+    const price = parseMyanmarNumber(r.price) || 0;
+    const quantity = parseMyanmarNumber(r.quantity) || 0;
+    const amount = parseMyanmarNumber(r.amount) || 0;
+    const unit = (r.unit || '').trim();
+    return {
+      categoryId: r.categoryId,
+      ...(r.subCategoryId ? { subCategoryId: r.subCategoryId } : {}),
+      amount,
+      ...(r.note.trim() ? { note: r.note.trim() } : {}),
+      ...(r.shopName.trim() ? { shopName: r.shopName.trim() } : {}),
+      ...(r.itemName.trim() ? { itemName: r.itemName.trim() } : {}),
+      ...(price > 0
+        ? {
+            price,
+            // [v7.6.64 F-3] A cleared quantity derives from
+            // amount / price so the stored triple stays consistent.
+            quantity: resolveSplitRowQuantity(price, quantity, amount),
+            ...(unit && unit !== SPLIT_ROW_OTHER_UNIT ? { unit } : {}),
+          }
+        : {}),
+    };
+  });
+}
+
+/**
+ * [v7.6.64] Split rows as stored transaction items: one item per
+ * NAMED row with a positive total (name, price, quantity, amount =
+ * row total, unit). Unnamed rows produce NO item — there is no name
+ * to learn, compare or put on a menu; their amount/category/shop
+ * still travel in the splits themselves. The caller resolves the
+ * unit (resolveSavedMenuUnit) exactly as for shopping items. Used
+ * for `Transaction.items` on a split-on save, so item history and
+ * price comparison keep learning split purchases.
+ */
+export function splitRowItems(rows: SplitFormRow[]): TransactionItem[] {
+  return rows
+    .filter((r) => (r.itemName || '').trim() && (parseMyanmarNumber(r.amount) || 0) > 0)
+    .map((r) => {
+      // [v7.6.64 F-3] Same stored quantity as rowsToSplits: a
+      // cleared quantity derives from amount / price, so the
+      // saved item (the Records price x qty line reads it) agrees
+      // with its split slice.
+      const price = parseMyanmarNumber(r.price) || 0;
+      const quantity = parseMyanmarNumber(r.quantity) || 0;
+      const amount = parseMyanmarNumber(r.amount) || 0;
+      return {
+        name: r.itemName.trim(),
+        price,
+        quantity: resolveSplitRowQuantity(price, quantity, amount),
+        amount,
+        unit: (r.unit || '').trim() || SPLIT_ROW_DEFAULT_UNIT,
+      };
+    });
+}
+
+/**
+ * [v7.6.64] Menu-update candidates for a split-on save: each NAMED
+ * row's item goes DIRECTLY to that row's effective shop (the row's
+ * own shop, else the entry shop) — no category inference, because
+ * the row already says where it was bought. One candidate per shop
+ * in first-seen order; rows sharing a shop merge (each row lands in
+ * exactly one shop bucket — never double-counted). Unnamed rows
+ * yield no candidate: a menu line needs a name, and inventing one
+ * from the row's category would put an item the user did not buy
+ * on a menu. Rows with no shop anywhere (blank row shop + blank
+ * entry shop) yield no candidate either, exactly like
+ * attributeItemsToShops' blank-shop drop. Unsplit entries and the
+ * shop-menu reapply path keep using attributeItemsToShops — which
+ * now direct-matches stored named rows itself (F-1), so re-apply
+ * agrees with this live-save path row for row.
+ */
+export function splitRowMenuCandidates(
+  rows: SplitFormRow[],
+  entryShopName: string,
+): Map<string, TransactionItem[]> {
+  const byShop = new Map<string, TransactionItem[]>();
+  const entryShop = (entryShopName || '').trim();
+  for (const r of rows) {
+    if (!(r.itemName || '').trim()) continue;
+    if ((parseMyanmarNumber(r.amount) || 0) <= 0) continue;
+    const shop = (r.shopName || '').trim() || entryShop;
+    if (!shop) continue;
+    // [v7.6.64 F-3] Same stored quantity as rowsToSplits /
+    // splitRowItems: a cleared quantity derives from amount /
+    // price, never 0 and never a stale 1 against the amount.
+    const price = parseMyanmarNumber(r.price) || 0;
+    const quantity = parseMyanmarNumber(r.quantity) || 0;
+    const amount = parseMyanmarNumber(r.amount) || 0;
+    const item: TransactionItem = {
+      name: r.itemName.trim(),
+      price,
+      quantity: resolveSplitRowQuantity(price, quantity, amount),
+      amount,
+      unit: (r.unit || '').trim() || SPLIT_ROW_DEFAULT_UNIT,
+    };
+    const list = byShop.get(shop);
+    if (list) list.push(item);
+    else byShop.set(shop, [item]);
+  }
+  return byShop;
 }
 
 /**
  * "Remaining → this row": the amount that would make this row
  * absorb everything not assigned to the OTHER rows. Returns '' when
  * the remainder is not positive (nothing left to fill).
+ * [v7.6.64 D3] `total` is the DISPLAYED top amount at tap time.
+ * When split rows drive the total the form is already balanced, so
+ * the remainder is 0 and this is a no-op; when the user typed a
+ * larger amount before splitting, it fills the gap. The modal
+ * writes the result as price = remainder, quantity = 1 AND amount =
+ * remainder together, so the row total re-derives to the same top
+ * amount — writing the amount alone would leave price/qty stale.
  */
 export function fillRemainderAmount(total: number, rows: SplitFormRow[], index: number): string {
   const others = rows.reduce(

@@ -41,6 +41,19 @@ export interface TransactionSplit {
   // user leaves on the entry shop, read exactly as before. Only rows
   // the user explicitly gives a different shop carry this field.
   shopName?: string;
+  // [v7.6.64] Price x quantity breakdown of this slice, from the
+  // split form's price/qty/total boxes (D2/D3). ALL optional: old
+  // amount-only rows (no price/qty) read exactly as before, and the
+  // edit form restores them with the D4 rule (price = amount,
+  // quantity = 1). `itemName` is the row's item name (empty when the
+  // user left it blank); `unit` is the per-unit basis of `price`
+  // (same vocabulary as TransactionItem.unit). Readers that only
+  // need category/amount/shop (budgets, reports, Records lines)
+  // ignore these fields entirely — see transactionSplits.ts.
+  itemName?: string;
+  price?: number;
+  quantity?: number;
+  unit?: string;
 }
 
 export interface Transaction {
@@ -233,6 +246,14 @@ export interface BudgetConfig {
   calcType: BudgetCalcType; // 'fixed' | 'percentage'
   value: number; // if 'fixed': MMK amount; if 'percentage': percentage of monthly income (0-100)
   walletId: string; // 'all' or specific wallet id (e.g. 'cash', 'kpay')
+  // [v7.6.64] Budget period + carry-over: period is 'monthly'
+  // (default — the behaviour every existing budget already had),
+  // 'weekly' (Mon–Sun) or 'yearly' (Jan–Dec). carryOver moves the
+  // previous period's UNUSED amount into this period's limit;
+  // overspend is never deducted. Both optional: budgets saved
+  // before v7.6.64 read as monthly with carry-over off.
+  period?: 'monthly' | 'weekly' | 'yearly';
+  carryOver?: boolean;
   updatedAt?: number;
   version?: number;
   lastEditedBy?: string;
@@ -403,6 +424,12 @@ export interface ShopContact {
   createdAt: number;
   kpayNumber?: string; // KPay Number / Details
   generalNotes?: string; // အထွေထွေမှတ်စုများ
+  // [v7.6.64] Map coordinates (optional — GPS fills them, typing
+  // works too, and a shop saves fine without them). Used only to
+  // link straight to the point on the device map; without them
+  // the map link falls back to an address search.
+  latitude?: number;
+  longitude?: number;
   items?: { name: string; price: number; updatedAt: number; addedBy?: string; unit?: string }[]; // ပစ္စည်းစာရင်းနှင့် ဈေးနှုန်း
   updatedAt?: number;
   version?: number;
@@ -429,6 +456,9 @@ export interface PublicShop {
   kpayNumber?: string; // KPay Number / Details
   generalNotes?: string; // အထွေထွေမှတ်စုများ
   items?: { name: string; price: number; updatedAt: number; addedBy?: string; unit?: string }[]; // ပစ္စည်းစာရင်းနှင့် ဈေးနှုန်း
+  // [v7.6.64] Map coordinates (optional, same meaning as ShopContact).
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface Vehicle {
@@ -450,6 +480,13 @@ export interface Vehicle {
   walletId?: string;
   color?: string;
   notes?: string;
+  // [v7.6.64] Vehicle insurance (optional — a vehicle saves fine
+  // without it). Stored on the vehicle record and synced through
+  // the existing vehicle path. The 30-day warning is derived from
+  // insuranceExpiryDate (see utils/vehicleInsurance).
+  insuranceCompany?: string;
+  insurancePolicyNumber?: string;
+  insuranceExpiryDate?: string; // YYYY-MM-DD
   userId: string;
   createdAt: number;
   updatedAt?: number;

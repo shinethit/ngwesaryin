@@ -23,6 +23,7 @@ import {
   convertToMMK,
 } from '../utils/currency';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { CategoryTile } from './CategoryIcon';
 import {
   bootstrapExchangeRates,
@@ -78,6 +79,8 @@ export const WalletModal: React.FC<WalletModalProps> = ({
   categories = [],
 }) => {
   const [name, setName] = useState('');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const walletFormInfo = useHeadingInfo();
   const [nameEn, setNameEn] = useState('');
   const [balance, setBalance] = useState('');
   const [currency, setCurrency] = useState('MMK');
@@ -285,20 +288,26 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         {/* Sticky Header */}
         <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
           <div className="min-w-0">
-            <h3 className="font-bold text-base sm:text-lg text-slate-900">
-              {walletToEdit
-                ? lang === 'my'
-                  ? 'အကောင့် အချက်အလက် ပြင်ဆင်ခြင်း'
-                  : 'Edit Wallet Information'
-                : lang === 'my'
-                ? 'အကောင့် / ပိုက်ဆံအိတ် အသစ်ထည့်သွင်းခြင်း'
-                : 'Add New Wallet / Account'}
-            </h3>
+            <div className="flex items-center gap-1">
+              <h3 className="font-bold text-base sm:text-lg text-slate-900 min-w-0">
+                {walletToEdit
+                  ? lang === 'my'
+                    ? 'အကောင့် အချက်အလက် ပြင်ဆင်ခြင်း'
+                    : 'Edit Wallet Information'
+                  : lang === 'my'
+                  ? 'အကောင့် / ပိုက်ဆံအိတ် အသစ်ထည့်သွင်းခြင်း'
+                  : 'Add New Wallet / Account'}
+              </h3>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={walletFormInfo} lang={lang} />
+            </div>
+            {walletFormInfo.open && (
             <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
               {lang === 'my'
                 ? 'အမည်၊ ငွေကြေးအမျိုးအစား၊ ငွေလဲနှုန်းနှင့် လက်ကျန်ငွေ သတ်မှတ်ပါ'
                 : 'Set name, currency, exchange rate, and balance'}
             </p>
+            )}
           </div>
           <button
             onClick={onClose}

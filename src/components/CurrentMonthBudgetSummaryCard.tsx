@@ -5,6 +5,8 @@ import { formatMMK, formatLakhs } from '../utils/formatters';
 import { CategoryTile } from './CategoryIcon';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
+import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
+import { getLocalDateString } from '../utils/dateUtils';
 
 interface CurrentMonthBudgetSummaryCardProps {
   budgets: Budget[];
@@ -44,12 +46,17 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
   //    (the old Included-scope monthlyIncome base is gone)
   //  - near-limit threshold >= 80; percent is null (shown as "—") when the
   //    limit is 0 and spending > 0, and is never capped at 150
-  // [v7.5.74] Unscoped month transactions, like the detail view's
-  // monthTransactionsAll: per-budget math filters by the budget's own
+  // [v7.6.64 repair] Period windows use the SAME helper and the
+  // SAME anchor as BudgetAnalyticsView: monthly = the current
+  // calendar month, yearly = the current year, weekly = the
+  // Mon–Sun week containing the last day of the current month.
+  // Each budget's window comes from its OWN period, so this card
+  // and the detail view agree for weekly/yearly budgets too.
+  // [v7.5.74] Unscoped window transactions, like the detail view's
+  // windowFigures: per-budget math filters by the budget's own
   // wallet only — never by the Included/Separate scope.
-  const monthTransactionsAll = React.useMemo(() => {
-    return transactions.filter((t) => t.date && t.date.startsWith(currentYearMonth));
-  }, [transactions, currentYearMonth]);
+  const windowTransactions = (startDate: string, endDate: string) =>
+    transactions.filter((t) => t.date && t.date >= startDate && t.date <= endDate);
 
   const convertTxToMMK = React.useCallback((t: Transaction, amount: number = t.amount) =>
     sharedConvertTxToMMK(walletMap, wallets, t, amount), [walletMap, wallets]);
@@ -60,15 +67,15 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
     budgets.flatMap((b) => getBudgetCategoryIds(b)).filter((id) => id !== UNBUDGETED_CATEGORY_ID)
   );
 
-  // Per-budget limit/spent, identical to BudgetAnalyticsView.
-  const budgetRows = budgets.map((b) => {
+  // [v7.6.64] Shared spent/limit figures for ONE period
+  // window's transactions, so the current window and the previous
+  // window use identical math (carry-over needs the previous
+  // period's own limit and spend).
+  const figuresForMonth = (txs: Transaction[], b: Budget) => {
     const isGeneral = b.categoryId === UNBUDGETED_CATEGORY_ID;
-    // [v7.5.74] Multi-category budget: spend sums across ALL included
-    // categories (primary categoryId alone for legacy single budgets).
     const budgetCatIds = getBudgetCategoryIds(b);
-    const isMulti = !isGeneral && budgetCatIds.length > 1;
     let spent = 0;
-    monthTransactionsAll
+    txs
       .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
       .forEach((t) => {
         const targetW = b.walletId && b.walletId !== 'all' ? walletMap.get(b.walletId) : undefined;
@@ -76,10 +83,6 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
           !b.walletId || b.walletId === 'all' ||
           (targetW ? isWalletMatch(targetW, t.walletId) : t.walletId === b.walletId);
         if (!matchesWallet) return;
-        // [v7.6.07] Split-aware: each slice counts under its own
-        // category — a slice in a budgeted category counts toward
-        // that budget, a slice outside every explicit budget counts
-        // toward the General pool.
         getSplitAttribution(t).forEach((slice) => {
           const amtMMK = convertTxToMMK(t, slice.amount);
           if (isGeneral) {
@@ -89,9 +92,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
           }
         });
       });
-    // [v7.5.74] Same per-budget wallet-scoped income base as the detail
-    // view: income of the budget's own wallet(s) only (unscoped).
-    const budgetBaseIncome = monthTransactionsAll
+    const budgetBaseIncome = txs
       .filter((t) => {
         if (t.type !== 'income' || isTransferTransaction(t)) return false;
         if (!b.walletId || b.walletId === 'all') return true;
@@ -102,6 +103,29 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
     const limitMMK = b.calcType === 'percentage'
       ? Math.round((budgetBaseIncome * b.value) / 100)
       : b.value;
+    return { spent, limitMMK, isGeneral, budgetCatIds };
+  };
+
+  // Per-budget limit/spent, identical to BudgetAnalyticsView.
+  const budgetRows = budgets.map((b) => {
+    const period = normalizeBudgetPeriod(b.period);
+    const lastDayOfMonth = new Date(currentYear, now.getMonth() + 1, 0);
+    const anchor =
+      period === 'weekly'
+        ? getLocalDateString(lastDayOfMonth)
+        : `${currentYearMonth}-01`;
+    const window = budgetPeriodWindow(period, anchor);
+    const current = figuresForMonth(windowTransactions(window.start, window.end), b);
+    const previous = figuresForMonth(windowTransactions(window.prevStart, window.prevEnd), b);
+    // [v7.6.64] Carry-over: previous period's unused part only, never
+    // a deduction for overspend (see utils/budgetCarryOver). The
+    // previous window is the previous PERIOD (week/year/month per
+    // the budget's own period), matching the detail view.
+    const spent = current.spent;
+    const limitMMK = current.limitMMK + carryOverAmount(previous.limitMMK, previous.spent, b.carryOver);
+    const isGeneral = current.isGeneral;
+    const budgetCatIds = current.budgetCatIds;
+    const isMulti = !isGeneral && budgetCatIds.length > 1;
     // [v7.5.55 D10] limit 0 with spending > 0 is OVER budget (no income to
     // base the % on) — never green "Within Budget". [v7.5.74] percent is
     // null there — no % exists, so none is shown (never a fabricated 150%);

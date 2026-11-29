@@ -154,9 +154,9 @@ function saveMerged(rows: RestoredRow[]): SavedShape {
 }
 
 /** The merged rows block: from its JSX gate to the previous-price
- * hint that follows it. */
+ * hint that follows it. [v7.6.64] The gate gained !splitEnabled. */
 function rowsBlock(): string {
-  const start = MODAL_SRC.indexOf('entryModel === "general" && !isTransferCategory && (');
+  const start = MODAL_SRC.indexOf('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
   expect(start).toBeGreaterThan(-1);
   const end = MODAL_SRC.indexOf('latestPreviousPurchase && currentEffectivePrice', start);
   expect(end).toBeGreaterThan(start);
@@ -185,7 +185,9 @@ describe('merged entry form — one form only (v7.6.25)', () => {
   });
 
   it('the rows render for general non-transfer entries, with the Shopping List header', () => {
-    expect(MODAL_SRC).toContain('entryModel === "general" && !isTransferCategory && (');
+    // [v7.6.64] Split ON hides these rows (the split rows ARE the
+    // breakdown); split OFF renders exactly as before.
+    expect(MODAL_SRC).toContain('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
     const block = rowsBlock();
     expect(block).toContain('ဈေးဝယ်စာရင်း');
     expect(block).toContain('resolveMenuUnitSelectValue(item.unit, knownUnits)');
@@ -215,8 +217,11 @@ describe('merged entry form — one form only (v7.6.25)', () => {
     expect(MODAL_SRC).not.toContain('const cleanItem = itemName.trim()');
     expect(MODAL_SRC).not.toContain('`${cleanItem} (${cleanExtra})`');
     expect(MODAL_SRC).not.toContain('const cleanExtra = extraNote.trim()');
-    expect(MODAL_SRC).toContain('unitPrice: entryModel === \'general\' && !isTransferTx && validItems.length === 1');
-    expect(MODAL_SRC).toContain('quantity: entryModel === \'general\' && !isTransferTx && validItems.length === 1');
+    // [v7.6.64] Split-on saves are gated off the single-row
+    // unitPrice/quantity fold: a split record renders through its
+    // splits, not a single-item unitPrice row.
+    expect(MODAL_SRC).toContain('unitPrice: entryModel === \'general\' && !isTransferTx && !splitSaveActive && validItems.length === 1');
+    expect(MODAL_SRC).toContain('quantity: entryModel === \'general\' && !isTransferTx && !splitSaveActive && validItems.length === 1');
   });
 
   it('the lakh hint and the v7.6.03 vehicle tiles are untouched', () => {
@@ -318,10 +323,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -330,29 +335,13 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.63');
-    expect(top.buildNumber).toBe(377);
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe('တွက်ချက်မှုများ ပြင်ဆင်ခြင်း — ဈေး/အရေအတွက်/စုစုပေါင်းနှင့် လက်ကျန်ကတ် စာလုံး');
-    expect(top.titleEn).toBe("Calculation fixes — price/qty/total and balance card typography");
-    expect(top.changesMy).toEqual([
-      'ဈေး၊ အရေအတွက်၊ စုစုပေါင်း — ၂ ခု ဖြည့်တာနဲ့ ကျန်တခုကို ချက်ချင်း တွက်ပေးပါပြီ — ရိုက်ထားတဲ့ တန်ဖိုးကို ဘယ်တော့မှ ပြန်မပြောင်းတော့ပါ',
-      'အရေအတွက်နဲ့ စုစုပေါင်း ရိုက်ရင် ဈေးကို ဖြည့်ပေးပါပြီ — အရေအတွက်ကို အလိုအလျောက် မပြောင်းတော့ပါ',
-      'သိမ်းတဲ့အခါ မျက်နှာပြင်မှာ ပြထားတဲ့ စုစုပေါင်းအတိုင်း သိမ်းပါပြီ — ၀ ကျပ် ဖြစ်သွားတာ မရှိတော့ပါ',
-      'လက်ကျန်ကတ်က စာလုံးတွေ ထပ်မနေတော့ပါ — Padauk စာလုံးကို အက်ပ်ထဲမှာ ထည့်ထားပြီး စာကြောင်းအကွာအဝေး ပိုပေးထားပါပြီ (အရောင်တွေ မပြောင်းပါ)',
-      'ကျန်တွက်ချက်မှုပုံစံအားလုံး (ဘတ်ဂျက်၊ အကြွေး၊ ဆီစားနှုန်း၊ ငွေလဲနှုန်း၊ ခွဲခြမ်းစာရင်း) ကို ပြန်စစ်ပြီး မှန်ကန်ကြောင်း အတည်ပြုထားပါပြီ',
-      'ဆိုင်စာမျက်နှာကို ကျစ်ကျစ်လေးဖြစ်အောင် ပြင်ထားပါပြီ — ခေါင်းစဉ်နဲ့ စစ်ထုတ်မှုတွေ နေရာပိုယူမနေတော့ဘဲ ဆိုင်ကတ်တွေ ပိုမြင်ရပါပြီ',
-      'အသေးစိတ် မဖြည့်ရသေးတဲ့ ဆိုင်တွေကို ခေါင်းစဉ်တစ်ခုတည်းအောက်မှာ စုပြီး ပြပါပြီ — အမည်မသိ ဆိုင်တွေကို မထိထားပါ',
-    ]);
-    expect(top.changesEn).toEqual([
-      "Price, quantity, total — fill any two and the third is computed at once; a typed value is never rewritten",
-      "Typing quantity + total now fills in the price — quantity is no longer changed on its own",
-      "Saving stores the total shown on screen — it can no longer become 0 kyat",
-      "Balance card text no longer collides — self-hosted Padauk with wider leading (colours unchanged)",
-      "Every other calculation pattern (budgets, debts, fuel economy, currency conversion, splits) was re-checked and confirmed correct",
-      "The Shops screen is more compact — header and filters take less space so more shop cards fit on screen",
-      "Shops missing details are now grouped under a single header — Unknown shops are untouched",
-    ]);
+    expect(top.version).toBe('v7.6.64');
+    expect(top.buildNumber).toBe(378);
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
+    expect(top.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
+    expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
+    expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);

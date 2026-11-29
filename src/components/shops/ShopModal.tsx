@@ -3,6 +3,7 @@ import { X, Store, Phone, MapPin, Plus, Globe, Lock, AlertTriangle, Check } from
 import { ShopContact, PublicShop } from '../../types';
 import { MYANMAR_REGIONS, PRESET_TAGS, SHOP_CATEGORIES, SHOP_CATEGORY_IDS, SUBCATEGORY_PARENT } from './shopConstants';
 import { toLatinDigits } from '../../utils/myanmarDigits';
+import { parseCoordinate } from '../../utils/shopMap';
 
 // [v7.5.55 C16] Normalize a Myanmar phone number before storing and
 // before building tel: links: Myanmar digits → Latin, strip spaces/dashes,
@@ -44,6 +45,8 @@ interface ShopModalProps {
     kpayNumber: string;
     generalNotes: string;
     subCategory: string;
+    latitude?: number;
+    longitude?: number;
     targetDirectory: 'public' | 'private' | 'both';
   }) => Promise<boolean>;
   existingShops: (ShopContact | PublicShop)[];
@@ -79,6 +82,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const [formWard, setFormWard] = useState('');
   const [formKpayNumber, setFormKpayNumber] = useState('');
   const [formGeneralNotes, setFormGeneralNotes] = useState('');
+  // [v7.6.64] Shop location (optional): coordinates for the map link.
+  const [formLatitude, setFormLatitude] = useState('');
+  const [formLongitude, setFormLongitude] = useState('');
+  const [gpsMessage, setGpsMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   // [v7.5.60 E24] Validation errors show inline in the modal, not via
@@ -170,6 +177,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       setFormWard(editingShop.ward || '');
       setFormKpayNumber(editingShop.kpayNumber || '');
       setFormGeneralNotes(editingShop.generalNotes || '');
+      setFormLatitude(editingShop.latitude !== undefined && editingShop.latitude !== null ? String(editingShop.latitude) : '');
+      setFormLongitude(editingShop.longitude !== undefined && editingShop.longitude !== null ? String(editingShop.longitude) : '');
     } else {
       setFormDirectoryType(directoryType);
       setFormName('');
@@ -189,6 +198,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       setFormWard('');
       setFormKpayNumber('');
       setFormGeneralNotes('');
+      setFormLatitude('');
+      setFormLongitude('');
     }
     // [v7.5.79] A fresh open never shows a stale error from the last open.
     setFormError(null);
@@ -306,6 +317,29 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     setDuplicateWarning(null);
   };
 
+  // [v7.6.64] "Use my location": fills the coordinate fields
+  // from GPS when the device allows it. GPS is optional — a
+  // failure only shows a plain message and never blocks saving.
+  const handleUseGps = () => {
+    if (!('geolocation' in navigator)) {
+      setGpsMessage(lang === 'my' ? 'ဒီစက်မှာ GPS မရပါ' : 'GPS is not available on this device');
+      return;
+    }
+    setGpsMessage(lang === 'my' ? 'နေရာ ရှာနေပါသည်…' : 'Locating…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setFormLatitude(String(pos.coords.latitude));
+        setFormLongitude(String(pos.coords.longitude));
+        setGpsMessage(null);
+      },
+      () => {
+        setGpsMessage(lang === 'my' ? 'နေရာ ရှာ၍ မရပါ — လက်ဖြင့် ထည့်နိုင်ပါသည်' : 'Could not get your location — you can enter coordinates by hand');
+      },
+      { timeout: 10000 },
+    );
+  };
+
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -377,6 +411,30 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     const finalSubType = formSubType === 'custom' ? formCustomSubType.trim() || 'other' : formSubType;
     const finalTownship = formTownship === 'custom' ? formCustomTownship.trim() || 'အခြား' : formTownship;
     const cleanedAddresses = formAddresses.map((a) => a.trim()).filter(Boolean);
+    // [v7.6.64] Coordinates are optional; when entered they must
+    // be real numbers (Myanmar digits allowed). A bad value
+    // blocks the save with a plain message — it is never stored.
+    const latRaw = formLatitude.trim();
+    const lngRaw = formLongitude.trim();
+    const parsedLat = latRaw ? parseCoordinate(latRaw) : undefined;
+    const parsedLng = lngRaw ? parseCoordinate(lngRaw) : undefined;
+    // [v7.6.64 repair] Both or neither: exactly one coordinate is
+    // blocked with a plain message. A lone coordinate was silently
+    // ignored by buildShopMapUrl (it needs both), so the user
+    // believed the shop was pinned when it was not.
+    if ((latRaw && !lngRaw) || (!latRaw && lngRaw)) {
+      setFormError(lang === 'my' ? 'လတ္တီကျု နှင့် လောင်ဂျီကျု နှစ်ခုလုံး ထည့်ပါ (သို့မဟုတ် နှစ်ခုလုံး ချန်ထားပါ)' : 'Enter both latitude and longitude, or leave both blank');
+      return;
+    }
+    // parseCoordinate returns undefined for blank/non-numeric text;
+    // a present-but-invalid value (or out of range) blocks the save
+    // with a plain message instead of being silently dropped.
+    const latOk = !latRaw || (parsedLat !== undefined && parsedLat >= -90 && parsedLat <= 90);
+    const lngOk = !lngRaw || (parsedLng !== undefined && parsedLng >= -180 && parsedLng <= 180);
+    if (!latOk || !lngOk) {
+      setFormError(lang === 'my' ? 'လတ္တီကျု / လောင်ဂျီကျု ဂဏန်း မမှန်ကန်ပါ' : 'Invalid latitude / longitude number');
+      return;
+    }
 
     setIsSubmitting(true);
     const success = await onSave({
@@ -392,6 +450,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       ward: formWard.trim(),
       kpayNumber: normalizeMyanmarPhone(formKpayNumber.trim()),
       generalNotes: formGeneralNotes.trim(),
+      latitude: parsedLat,
+      longitude: parsedLng,
       targetDirectory: formDirectoryType,
     });
     setIsSubmitting(false);
@@ -964,6 +1024,47 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               ))}
             </div>
           </div>
+
+          {/* [v7.6.64] Shop location (optional). Map viewing needs
+              internet; GPS is optional; the shop saves without a
+              location — no coordinates means the plain fallback. */}
+          <div className="space-y-2 pt-2">
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === 'my' ? 'ဆိုင်တည်နေရာ (မဖြစ်မနေ မဟုတ်)' : 'Shop location (optional)'}
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={formLatitude}
+                onChange={(e) => setFormLatitude(e.target.value)}
+                placeholder={lang === 'my' ? 'လတ္တီကျု (ဥပမာ 20.788)' : 'Latitude (e.g. 20.788)'}
+                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+              />
+              <input
+                type="text"
+                inputMode="decimal"
+                value={formLongitude}
+                onChange={(e) => setFormLongitude(e.target.value)}
+                placeholder={lang === 'my' ? 'လောင်ဂျီကျု (ဥပမာ 97.037)' : 'Longitude (e.g. 97.037)'}
+                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleUseGps}
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer"
+            >
+              {lang === 'my' ? '📍 ကိုယ့်နေရာ သုံးမည် (GPS)' : '📍 Use my location (GPS)'}
+            </button>
+            {gpsMessage && <p className="text-[11px] text-slate-500">{gpsMessage}</p>}
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              {lang === 'my'
+                ? 'မြေပုံ ကြည့်ရန် အင်တာနက် လိုအပ်ပါသည်။ GPS သည် ရွေးချယ်ခွင့်သာ ဖြစ်ပြီး၊ တည်နေရာ မထည့်ဘဲ ဆိုင် သိမ်းနိုင်ပါသည်။'
+                : 'Viewing the map needs internet. GPS is optional, and the shop saves without a location.'}
+            </p>
+          </div>
+
 
           {/* SECTION 4: GENERAL NOTES */}
           <div className="space-y-2 pt-2">

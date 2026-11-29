@@ -32,8 +32,8 @@ const TXMODAL_SRC = readFileSync(
   'utf8',
 );
 
-function row(categoryId: string, subCategoryId: string, amount = '', note = '', shopName = ''): SplitFormRow {
-  return { categoryId, subCategoryId, amount, note, shopName };
+function row(categoryId: string, subCategoryId: string, amount = '', note = '', shopName = '', itemName = '', price = '', quantity = '1', unit = 'ခု'): SplitFormRow {
+  return { categoryId, subCategoryId, amount, note, shopName, itemName, price, quantity, unit };
 }
 
 describe('nextSplitRow auto-fill (v7.6.30)', () => {
@@ -82,7 +82,10 @@ describe('neighbours are unchanged (v7.6.30)', () => {
     ]);
   });
 
-  it('splitRowsFromTransaction restores stored rows verbatim', () => {
+  // [v7.6.64 D4] Old amount-only rows restore with price = amount,
+  // qty 1, empty item name and the default unit; every other stored
+  // field (category, sub-category, amount, note) is preserved.
+  it('splitRowsFromTransaction restores stored rows, mapping old amount-only rows per D4', () => {
     const tx = {
       splits: [
         { categoryId: 'cat_food', subCategoryId: 'sub_food_snack', amount: 1000 },
@@ -90,8 +93,8 @@ describe('neighbours are unchanged (v7.6.30)', () => {
       ],
     } as unknown as Transaction;
     expect(splitRowsFromTransaction(tx)).toEqual([
-      row('cat_food', 'sub_food_snack', '1000'),
-      row('cat_bills', '', '2000', 'bill'),
+      row('cat_food', 'sub_food_snack', '1000', '', '', '', '1000'),
+      row('cat_bills', '', '2000', 'bill', '', '', '2000'),
     ]);
   });
 
@@ -108,7 +111,10 @@ describe('neighbours are unchanged (v7.6.30)', () => {
 describe('addSplitRow wiring (v7.6.30)', () => {
   it('TransactionModal builds new rows via nextSplitRow', () => {
     expect(TXMODAL_SRC).toContain('nextSplitRow');
-    expect(TXMODAL_SRC).toContain('setSplitRows((prev) => [...prev, nextSplitRow(prev)])');
+    // [v7.6.64 D3] The add handler now also re-derives the top
+    // amount from the new row list, so the setter has a block body.
+    expect(TXMODAL_SRC).toContain('const next = [...prev, nextSplitRow(prev)];');
+    expect(TXMODAL_SRC).toContain('deriveTopAmountFromSplitRows(next);');
   });
 
   it('the old empty-row literal is gone from addSplitRow', () => {
@@ -125,22 +131,22 @@ describe('addSplitRow wiring (v7.6.30)', () => {
 
 describe('Version bump to v7.6.30 (build 344)', () => {
   it('version surfaces agree on v7.6.30 / build 344', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.63');
-    expect(entry.buildNumber).toBe(377);
+    expect(entry.version).toBe('v7.6.64');
+    expect(entry.buildNumber).toBe(378);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(7);
-    expect(entry.changesEn).toHaveLength(7);
+    expect(entry.changesMy).toHaveLength(11);
+    expect(entry.changesEn).toHaveLength(11);
     expect(entry.changesMy[0]).toBe(
-      'ဈေး၊ အရေအတွက်၊ စုစုပေါင်း — ၂ ခု ဖြည့်တာနဲ့ ကျန်တခုကို ချက်ချင်း တွက်ပေးပါပြီ — ရိုက်ထားတဲ့ တန်ဖိုးကို ဘယ်တော့မှ ပြန်မပြောင်းတော့ပါ',
+      'အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ',
     );
     expect(entry.changesEn[0]).toBe(
-      "Price, quantity, total — fill any two and the third is computed at once; a typed value is never rewritten",
+      "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
     );
   });
 

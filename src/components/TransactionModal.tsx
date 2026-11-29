@@ -59,6 +59,8 @@ import {
   nextSplitRow,
   rowsToSplits,
   splitRemainder,
+  splitRowItems,
+  splitRowMenuCandidates,
   splitRowsFromTransaction,
   syncSplitRowToPrimary,
   validateSplits,
@@ -253,6 +255,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   // derivation is synchronous, so a quick save can never outrun it.
   const shoppingEditOrderRef = useRef<Record<string, ShoppingCalcField[]>>({});
 
+  // [v7.6.64] Same per-row edit history for SPLIT rows, keyed by row
+  // INDEX (split rows carry no id). Add/remove handlers shift the
+  // keys so a row keeps its own history; toggling the section on
+  // and edit-restore re-seed it (restored rows start from the
+  // stored triple, like restored shopping rows).
+  const splitEditOrderRef = useRef<Record<number, ShoppingCalcField[]>>({});
+
   // [v7.6.07] Split transactions (general entries only): when
   // on, the record's total is divided across these rows. Row 1 is
   // kept in sync with the primary category picker (two-way, one
@@ -424,6 +433,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           const restoredSplits = splitRowsFromTransaction(editTransaction);
           setSplitEnabled(restoredSplits !== null);
           setSplitRows(restoredSplits || []);
+          // [v7.6.64] Restored split rows start from the stored
+          // triple: the amount is the saved total, not a typed value.
+          splitEditOrderRef.current = {};
+          if (restoredSplits) {
+            restoredSplits.forEach((_, i) => {
+              splitEditOrderRef.current[i] = restoredShoppingEditOrder();
+            });
+          }
           setWalletId(editTransaction.walletId || wallets[0]?.id || 'cash');
           setDate(getLocalDateString(editTransaction.date));
           const fullNote = editTransaction.note || '';
@@ -598,6 +615,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         }
       } else if (isNewlyOpened) {
         shoppingEditOrderRef.current = {};
+        splitEditOrderRef.current = {};
         const lastUsedWalletId = typeof localStorage !== 'undefined' ? localStorage.getItem('fortune_last_used_wallet_id') : null;
         let chosenWalletId =
           (initialWalletId && wallets.some((w) => w.id === initialWalletId))
@@ -1563,7 +1581,17 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     setSplitEnabled(on);
     if (on) {
       setSplitRows(defaultSplitRows(categoryId, subCategoryId));
+      splitEditOrderRef.current = {};
     }
+    // [v7.6.64] STATE RULE — shopping items are PARKED, never
+    // cleared, by this toggle: turning split on hides the Shopping
+    // List but keeps `shoppingItems` intact in state, so turning
+    // split off again restores them exactly (today's toggle
+    // behaviour). Saving WHILE split is on ignores the parked
+    // items: the split rows are the only saved breakdown (named
+    // rows become the saved items; no named rows → `items: []`,
+    // which deterministically replaces any previously saved items
+    // through the merge writes — the v7.5.93 precedent).
   };
 
   const updateSplitRow = (index: number, patch: Partial<SplitFormRow>) => {
@@ -1574,6 +1602,55 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (patch.categoryId !== undefined) setCategoryId(patch.categoryId);
       if (patch.subCategoryId !== undefined) setSubCategoryId(patch.subCategoryId);
     }
+  };
+
+  // [v7.6.64 D3] Row totals DRIVE the top amount while split is on:
+  // every numeric split-row edit re-derives the shared amount
+  // input from the sum of row totals, exactly as shopping-row
+  // edits do. Non-numeric edits (category/note/shop/item name)
+  // never touch the top amount, and toggling the section on never
+  // does either (the typed amount survives for the fill-remainder
+  // button until a row is edited).
+  const deriveTopAmountFromSplitRows = (rows: SplitFormRow[]) => {
+    const total = rows.reduce((sum, r) => sum + (parseMyanmarNumber(r.amount) || 0), 0);
+    setAmount(total > 0 ? String(total) : '');
+  };
+
+  const updateSplitRowNumeric = (index: number, field: 'price' | 'quantity' | 'amount', rawValue: string) => {
+    setSplitRows((prev) => {
+      const row = prev[index];
+      if (!row) return prev;
+      const nextRow: SplitFormRow = { ...row, [field]: rawValue };
+      // [v7.6.64] The SAME last-two-win anchor rule as shopping
+      // rows (shoppingItemMath.ts): filling any two of
+      // price/qty/total derives the third synchronously; a typed
+      // value is never rewritten (only the derived field is
+      // written back, and the just-edited field is never the
+      // derivation target).
+      const parsed = {
+        price: parseMyanmarNumber(nextRow.price) || 0,
+        quantity: parseMyanmarNumber(nextRow.quantity) || 0,
+        amount: parseMyanmarNumber(nextRow.amount) || 0,
+      };
+      const prevOrder = splitEditOrderRef.current[index] ?? defaultShoppingEditOrder();
+      const derived = deriveShoppingItem(parsed, field, prevOrder);
+      splitEditOrderRef.current[index] = derived.order;
+      if (derived.derivedField) {
+        nextRow[derived.derivedField] = String(derived.values[derived.derivedField]);
+      }
+      const next = prev.map((r, i) => (i === index ? nextRow : r));
+      deriveTopAmountFromSplitRows(next);
+      return next;
+    });
+  };
+
+  const updateSplitRowItemName = (index: number, val: string) => {
+    // The shared item-name datalist filters on this state, as the
+    // shopping rows do; the category is NOT auto-switched from a
+    // split-row item name (each row's category is picked
+    // explicitly, and auto-switching would fight the row picks).
+    setItemInput(val);
+    updateSplitRow(index, { itemName: val });
   };
 
   const handleSplitRowCategorySelect = (index: number, catId: string, subId?: string) => {
@@ -1600,16 +1677,47 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     // [v7.6.30] The new row starts with the last row's category +
     // sub-category (amount/note stay empty); the user re-picks only
     // when the category changes.
-    setSplitRows((prev) => [...prev, nextSplitRow(prev)]);
+    setSplitRows((prev) => {
+      const next = [...prev, nextSplitRow(prev)];
+      deriveTopAmountFromSplitRows(next);
+      return next;
+    });
   };
 
   const removeSplitRow = (index: number) => {
-    setSplitRows((prev) => prev.filter((_, i) => i !== index));
+    // Shift the per-row edit histories down so each surviving row
+    // keeps its own history after the removal.
+    const orders = splitEditOrderRef.current;
+    delete orders[index];
+    const shifted: Record<number, ShoppingCalcField[]> = {};
+    Object.keys(orders).forEach((k) => {
+      const n = Number(k);
+      shifted[n > index ? n - 1 : n] = orders[n];
+    });
+    splitEditOrderRef.current = shifted;
+    setSplitRows((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      deriveTopAmountFromSplitRows(next);
+      return next;
+    });
   };
 
   const fillSplitRowRemainder = (index: number) => {
     const filled = fillRemainderAmount(splitTotalAmount, splitRows, index);
-    if (filled !== '') updateSplitRow(index, { amount: filled });
+    if (filled !== '') {
+      // [v7.6.64 D3] Fill via price = remainder, quantity = 1 AND
+      // amount = remainder together, so the row total re-derives
+      // to the same top amount; the order is the restored-row
+      // order, so the next total edit derives the price.
+      splitEditOrderRef.current[index] = restoredShoppingEditOrder();
+      setSplitRows((prev) => {
+        const next = prev.map((r, i) =>
+          i === index ? { ...r, price: filled, quantity: '1', amount: filled } : r,
+        );
+        deriveTopAmountFromSplitRows(next);
+        return next;
+      });
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1671,12 +1779,25 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       finalAmount = validItems.reduce((sum, item) => sum + item.amount, 0)
         + (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal' ? maintLaborNum : 0);
     }
+    // [v7.6.64 D3] Split-on save: the split rows ARE the total.
+    // The shopping-items recompute above must NOT run for a split
+    // entry — its items are the parked (hidden) shopping rows, and
+    // using them would resurrect the old bug (hidden rows driving
+    // the total). The row sum below overrides it; validateSplits
+    // then checks the slices against this same sum.
+    const splitSaveActive = entryModel === 'general' && splitEnabled && !isTransferLike && splitRows.length > 0;
+    if (splitSaveActive) {
+      finalAmount = rowsToSplits(splitRows).reduce((sum, s) => sum + s.amount, 0);
+    }
 
     // [v7.5.95 U2] Save typed custom units so they reappear as select
     // options next time (same pattern as custom gas stations).
     // [v7.6.25] One form: the row units are the only source — the
     // single row's unit joins the same list the rows always did.
-    const newCustomUnits = collectNewCustomUnits(validItems.map((i) => i.unit), customUnits);
+    const newCustomUnits = collectNewCustomUnits(
+      splitSaveActive ? splitRows.map((r) => resolveSavedMenuUnit(r.unit)) : validItems.map((i) => i.unit),
+      customUnits,
+    );
     if (newCustomUnits.length > 0) setCustomUnits((prev) => [...prev, ...newCustomUnits]);
     // [v7.6.24] Share the new customs with everyone (public_units,
     // like the Public shop list): fire-and-forget, never throws,
@@ -1896,7 +2017,17 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         // maintenance record per distinct row type from them.
         txItems = validItems.length > 0 ? validItems : undefined;
       } else if (entryModel === 'general' && !isTransferTx) {
-        txItems = validItems.length > 0 ? validItems : undefined;
+        if (splitSaveActive) {
+          // [v7.6.64] Split-on save uses ONLY the split rows: the
+          // named rows become the saved items (so item history and
+          // price comparison keep learning them), and an empty
+          // array when no row is named deterministically replaces
+          // any previously saved (parked) shopping items through
+          // the merge writes instead of letting them resurrect.
+          txItems = splitRowItems(splitRows).map((i) => ({ ...i, unit: resolveSavedMenuUnit(i.unit) }));
+        } else {
+          txItems = validItems.length > 0 ? validItems : undefined;
+        }
       }
 
       // [v7.6.07] Split slices: only for general entries
@@ -1907,17 +2038,27 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // omitted entirely; the edit handler then writes `splits: []`
       // for a record that had splits, because a merge write would
       // otherwise keep the old slices (see shouldClearSplits).
+      // [v7.6.64 D3 repair] Validate against the DISPLAYED top
+      // amount (numAmount, parsed from the amount input), NOT
+      // finalAmount: finalAmount was already overridden from the
+      // row sum above, so validating against it could never fail
+      // and an unbalanced split saved silently (the top amount
+      // input stays editable while split is on, so it can diverge
+      // from the row sum after the rows were edited). In the
+      // normal D3 flow the two are equal, so nothing changes there;
+      // a diverged top amount now blocks beside Save, as the
+      // footer warning promises.
       let validSplits: TransactionSplit[] | undefined = undefined;
       if (entryModel === 'general' && splitEnabled && !isTransferTx && splitRows.length > 0) {
         const built = rowsToSplits(splitRows);
-        const splitError = validateSplits(built, finalAmount);
+        const splitError = validateSplits(built, numAmount);
         if (splitError) {
           setFormError(
             splitError === 'missing-category'
               ? (lang === 'my' ? 'ခွဲရေးတန်းတိုင်းတွင် ကဏ္ဍ ရွေးချယ်ပေးပါ (မခွဲလိုလျှင် အမျိုးအစားခွဲရေးခြင်းကို ပိတ်ပါ)' : 'Please select a category for every split row (or switch splits off to save unsplit)')
               : splitError === 'non-positive-amount'
               ? (lang === 'my' ? 'ခွဲရေးပမာဏတိုင်းသည် ၀ ထက် ကြီးရပါမည်' : 'Every split amount must be greater than 0')
-              : (lang === 'my' ? `ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏ (${formatMMK(finalAmount)}) နှင့် အတိအကျ တူရပါမည်` : `Split amounts must add up exactly to the total (${formatMMK(finalAmount)})`)
+              : (lang === 'my' ? `ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏ (${formatMMK(numAmount)}) နှင့် အတိအကျ တူရပါမည်` : `Split amounts must add up exactly to the total (${formatMMK(numAmount)})`)
           );
           setIsSubmitting(false);
           return;
@@ -2029,7 +2170,21 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // blank still produces its own candidate.
       const menuUpdateCandidates: { shopName: string; items: TransactionItem[] }[] = [];
       if (entryModel === 'general') {
-        if (txItems && txItems.length > 0) {
+        if (splitSaveActive) {
+          // [v7.6.64] Named split rows go DIRECTLY to their own
+          // row's shop (no category inference — the row already
+          // says where it was bought). Unnamed rows yield no
+          // candidate (a menu line needs a name); they are still
+          // saved as split slices, so nothing is silently lost.
+          // The inference path below stays the fallback for
+          // unsplit entries only.
+          for (const [candidateShop, candidateItems] of splitRowMenuCandidates(splitRows, typedShopName)) {
+            menuUpdateCandidates.push({
+              shopName: candidateShop,
+              items: candidateItems.map((i) => ({ ...i, unit: resolveSavedMenuUnit(i.unit) })),
+            });
+          }
+        } else if (txItems && txItems.length > 0) {
           for (const [candidateShop, candidateItems] of attributeItemsToShops(
             txItems,
             validSplits,
@@ -2085,8 +2240,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         // unitPrice/quantity fields the list rendering branches on
         // (TransactionsView's unitPrice rows); multi-item entries
         // carry items[] only, as shopping-list saves always did.
-        unitPrice: entryModel === 'general' && !isTransferTx && validItems.length === 1 && validItems[0].price > 0 ? validItems[0].price : undefined,
-        quantity: entryModel === 'general' && !isTransferTx && validItems.length === 1 && validItems[0].quantity > 0 ? validItems[0].quantity : undefined,
+        // [v7.6.64] Split-on saves never take these from the parked
+        // shopping rows — a split record renders through its
+        // splits, not a single-item unitPrice row.
+        unitPrice: entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].price > 0 ? validItems[0].price : undefined,
+        quantity: entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].quantity > 0 ? validItems[0].quantity : undefined,
       }, vehicleLinkPayload);
       // [v7.5.55] Close ONLY on a successful save. Validation returns
       // above (backfill cancel / double-entry / missing fields) keep the
@@ -2436,23 +2594,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                                 </span>
                                 <span className="text-slate-300 shrink-0">›</span>
                               </button>
-                              <input
-                                type="text"
-                                inputMode="decimal"
-                                value={row.amount}
-                                onChange={(e) => updateSplitRow(idx, { amount: e.target.value })}
-                                placeholder="0"
-                                aria-label={lang === 'my' ? `ခွဲရေးပမာဏ ${idx + 1}` : `Split amount ${idx + 1}`}
-                                className="w-24 sm:w-28 shrink-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none font-mono text-right"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => fillSplitRowRemainder(idx)}
-                                title={lang === 'my' ? 'ကျန်ငွေကို ဤတန်းတွင် ထည့်မည်' : 'Fill this row with the remaining amount'}
-                                className="shrink-0 min-h-[44px] px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[11px] font-bold"
-                              >
-                                {lang === 'my' ? 'ကျန်' : 'Rest'}
-                              </button>
                               <button
                                 type="button"
                                 onClick={() => removeSplitRow(idx)}
@@ -2462,6 +2603,92 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
+                            {/* [v7.6.64 D2] Item-name field in EVERY
+                                split row: full-width, directly under
+                                the category picker, above the
+                                price/qty/total boxes — mirroring the
+                                shopping-list rows. */}
+                            <input
+                              type="text"
+                              list="db-item-suggestions"
+                              value={row.itemName}
+                              onChange={(e) => updateSplitRowItemName(idx, e.target.value)}
+                              placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'}
+                              aria-label={lang === 'my' ? `တန်း ${idx + 1} ပစ္စည်းအမည်` : `Row ${idx + 1} item name`}
+                              className="w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none"
+                            />
+                            {/* [v7.6.64 D1] Tiny numeric labels above
+                                the split-row boxes, kept as approved
+                                (shopping rows carry no labels; the
+                                split rows keep these three). */}
+                            <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold text-slate-500">
+                              <span>{lang === 'my' ? 'ဈေး' : 'Price'}</span>
+                              <span className="text-center">{lang === 'my' ? 'အရေအတွက်' : 'Quantity'}</span>
+                              <span className="text-right">{lang === 'my' ? 'စုစုပေါင်း' : 'Total'}</span>
+                            </div>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={row.price}
+                                onChange={(e) => updateSplitRowNumeric(idx, 'price', e.target.value)}
+                                placeholder={lang === 'my' ? 'ဈေး' : 'Price'}
+                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ဈေး` : `Row ${idx + 1} price`}
+                                className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono"
+                              />
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={row.quantity}
+                                onChange={(e) => updateSplitRowNumeric(idx, 'quantity', e.target.value)}
+                                placeholder="Qty"
+                                aria-label={lang === 'my' ? `တန်း ${idx + 1} အရေအတွက်` : `Row ${idx + 1} quantity`}
+                                className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center"
+                              />
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={row.amount}
+                                onChange={(e) => updateSplitRowNumeric(idx, 'amount', e.target.value)}
+                                placeholder="Total"
+                                aria-label={lang === 'my' ? `ခွဲရေးပမာဏ ${idx + 1}` : `Split amount ${idx + 1}`}
+                                className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right"
+                              />
+                            </div>
+                            {/* [v7.6.64] Unit select from the same
+                                known-units list as the shopping rows,
+                                with the ကျန် (fill-remainder) button
+                                kept at its right end. */}
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
+                              <select
+                                value={resolveMenuUnitSelectValue(row.unit, knownUnits)}
+                                onChange={(e) => updateSplitRow(idx, { unit: e.target.value })}
+                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ယူနစ်` : `Row ${idx + 1} unit`}
+                                className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none"
+                              >
+                                {menuUnitSelectOptions(knownUnits).map((u) => (
+                                  <option key={u.value} value={u.value}>{lang === 'my' ? u.labelMy : u.labelEn}</option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => fillSplitRowRemainder(idx)}
+                                title={lang === 'my' ? 'ကျန်ငွေကို ဤတန်းတွင် ထည့်မည်' : 'Fill this row with the remaining amount'}
+                                className="shrink-0 min-h-[44px] px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[11px] font-bold"
+                              >
+                                {lang === 'my' ? 'ကျန်' : 'Rest'}
+                              </button>
+                            </div>
+                            {menuUnitNeedsCustomInput(row.unit, knownUnits) && (
+                              <input
+                                type="text"
+                                value={customMenuUnitText(row.unit)}
+                                onChange={(e) => updateSplitRow(idx, { unit: e.target.value })}
+                                placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
+                                className="w-full min-h-[44px] text-sm font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 focus:outline-none"
+                              />
+                            )}
                             <input
                               type="text"
                               value={row.note}
@@ -2894,8 +3121,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 general entry UI — the old unit_qty branch (single
                 item + price + qty + unit) is deleted; its unit
                 select lives on every row now. Transfers never
-                render rows (their amount is the shared total). */}
-            {entryModel === "general" && !isTransferCategory && (
+                render rows (their amount is the shared total).
+                [v7.6.64] Split-on entries never render these rows
+                either: the split rows ARE the item breakdown, and
+                the parked shopping rows must not drive the total
+                or be saved (see toggleSplitSection). */}
+            {entryModel === "general" && !isTransferCategory && !splitEnabled && (
               <div className="px-3 py-3 border-b border-slate-100">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5"><ShoppingCart className="w-3.5 h-3.5" />{lang === 'my' ? 'ဈေးဝယ်စာရင်း' : 'Shopping List'}</span>
@@ -2967,7 +3198,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               </div>
             )}
 
-            {entryModel === "general" && latestPreviousPurchase && currentEffectivePrice > 0 && priceComparison && (
+            {entryModel === "general" && !splitEnabled && latestPreviousPurchase && currentEffectivePrice > 0 && priceComparison && (
               <div className="px-4 py-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-xs flex-wrap">
                   <History className="w-3.5 h-3.5 text-indigo-500 shrink-0" />

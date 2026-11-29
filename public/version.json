@@ -1,23 +1,31 @@
 {
-  "version": "v7.6.63",
-  "buildNumber": 377,
+  "version": "v7.6.64",
+  "buildNumber": 378,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဈေး၊ အရေအတွက်၊ စုစုပေါင်း — ၂ ခု ဖြည့်တာနဲ့ ကျန်တခုကို ချက်ချင်း တွက်ပေးပါပြီ — ရိုက်ထားတဲ့ တန်ဖိုးကို ဘယ်တော့မှ ပြန်မပြောင်းတော့ပါ",
-    "အရေအတွက်နဲ့ စုစုပေါင်း ရိုက်ရင် ဈေးကို ဖြည့်ပေးပါပြီ — အရေအတွက်ကို အလိုအလျောက် မပြောင်းတော့ပါ",
-    "သိမ်းတဲ့အခါ မျက်နှာပြင်မှာ ပြထားတဲ့ စုစုပေါင်းအတိုင်း သိမ်းပါပြီ — ၀ ကျပ် ဖြစ်သွားတာ မရှိတော့ပါ",
-    "လက်ကျန်ကတ်က စာလုံးတွေ ထပ်မနေတော့ပါ — Padauk စာလုံးကို အက်ပ်ထဲမှာ ထည့်ထားပြီး စာကြောင်းအကွာအဝေး ပိုပေးထားပါပြီ (အရောင်တွေ မပြောင်းပါ)",
-    "ကျန်တွက်ချက်မှုပုံစံအားလုံး (ဘတ်ဂျက်၊ အကြွေး၊ ဆီစားနှုန်း၊ ငွေလဲနှုန်း၊ ခွဲခြမ်းစာရင်း) ကို ပြန်စစ်ပြီး မှန်ကန်ကြောင်း အတည်ပြုထားပါပြီ",
-    "ဆိုင်စာမျက်နှာကို ကျစ်ကျစ်လေးဖြစ်အောင် ပြင်ထားပါပြီ — ခေါင်းစဉ်နဲ့ စစ်ထုတ်မှုတွေ နေရာပိုယူမနေတော့ဘဲ ဆိုင်ကတ်တွေ ပိုမြင်ရပါပြီ",
-    "အသေးစိတ် မဖြည့်ရသေးတဲ့ ဆိုင်တွေကို ခေါင်းစဉ်တစ်ခုတည်းအောက်မှာ စုပြီး ပြပါပြီ — အမည်မသိ ဆိုင်တွေကို မထိထားပါ"
+    "အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ",
+    "မှတ်တမ်း ပြက္ခဒိန်မှာ တစ်နေ့ချင်းစီ ဝင်/ထွက် နှစ်ခုလုံး ပြပြီး၊ ရွေးထားတဲ့နေ့ကို ကတ်တစ်ခုတည်းမှာ အပြည့်အစုံ ပြပါပြီ",
+    "မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်",
+    "CSV ဖိုင်မှ မှတ်တမ်းများ ထည့်သွင်းနိုင်ပါပြီ — မှားတဲ့ အတန်း၊ ထပ်နေတဲ့ အတန်းများကို ကျော်ပြီး လစဉ် ကန့်သတ်ကိုလည်း စစ်ပါမယ်",
+    "အစစ်အမှန် Excel (.xlsx) ဖိုင် ထုတ်ယူနိုင်ပါပြီ — CSV နဲ့ ကော်လံ အတူတူပါ",
+    "ဘတ်ဂျက်မှာ မသုံးတဲ့ ကျန်ငွေ နောက်ကာလကို သယ်နိုင်ပါပြီ — ပိုသုံးတာ နောက်ကာလကနေ မနှုတ်ပါ (အပတ်စဉ် တနင်္လာ–တနင်္ဂနွေ၊ နှစ်စဉ် ဇန်နဝါရီ–ဒီဇင်ဘာ)",
+    "ယာဉ်အာမခံ အချက်အလက် (ကုမ္ပဏီ၊ ပေါ်လစီ နံပါတ်၊ သက်တမ်းကုန်ဆုံးရက်) ထည့်နိုင်ပါပြီ — သက်တမ်း ကုန်ဆုံးရက် ၃၀ ရက် အလိုမှာ သတိပေးပါမယ်",
+    "ဆိုင်တည်နေရာ (လတ္တီကျု/လောင်ဂျီကျု) ထည့်ပြီး မြေပုံမှာ ကြည့်နိုင်ပါပြီ — အင်တာနက် လိုအပ်ပါသည်",
+    "သတိပေးချက်များသည် App ဖွင့်ထားချိန်မှာပဲ ရပါမယ် — App ပိတ်ထားချိန် push သည် ဒီ version မှာ မပါသေးပါ",
+    "ခွဲခြားမှတ်တမ်း (Split) တွင် တစ်ကြောင်းချင်းစီ ပစ္စည်းအမည်၊ ဈေး၊ အရေအတွက် ထည့်နိုင်ပါပြီ — ဈေး × အရေအတွက်က စုစုပေါင်းဖြစ်ပြီး၊ စုစုပေါင်းက အပေါ်က ပမာဏကို သတ်မှတ်ပါတယ်",
+    "ခေါင်းစဉ်ဘေးက ⓘ ကို နှိပ်ရင် ရှင်းလင်းချက်ကို ပြပြီး၊ ထပ်နှိပ်ရင် ပိတ်ပါတယ် — ခေါင်းစဉ်အောက်မှာ ရှင်းလင်းချက် အမြဲမပြတော့ပါ"
   ],
   "changesEn": [
-    "Price, quantity, total — fill any two and the third is computed at once; a typed value is never rewritten",
-    "Typing quantity + total now fills in the price — quantity is no longer changed on its own",
-    "Saving stores the total shown on screen — it can no longer become 0 kyat",
-    "Balance card text no longer collides — self-hosted Padauk with wider leading (colours unchanged)",
-    "Every other calculation pattern (budgets, debts, fuel economy, currency conversion, splits) was re-checked and confirmed correct",
-    "The Shops screen is more compact — header and filters take less space so more shop cards fit on screen",
-    "Shops missing details are now grouped under a single header — Unknown shops are untouched"
+    "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
+    "The Records calendar shows in and out for each day, and the selected day's full records in one clear card",
+    "Select several records at once and delete them together — only after a confirmation step",
+    "Import records from a CSV file — bad rows and duplicates are skipped, and the monthly plan limit is enforced",
+    "Export a real Excel (.xlsx) file — the same columns as the CSV export",
+    "Budgets can carry unused money to the next period — overspend is never deducted (weekly Mon–Sun, yearly Jan–Dec)",
+    "Vehicle insurance details (company, policy number, expiry date) can be saved — with a warning 30 days before expiry",
+    "Shop locations (latitude/longitude) can be saved and viewed on a map — internet is required",
+    "Alerts work only while the app is open — closed-app push is not in this version yet",
+    "Split rows now carry an item name, price and quantity each — price × quantity is the row total, and the row totals set the top amount",
+    "Tap the ⓘ beside a heading to show its explanation, and tap again to hide it — explanations no longer sit under headings all the time"
   ]
 }

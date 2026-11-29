@@ -11,10 +11,15 @@ const CAL_SRC = readFileSync(
 );
 
 describe('RecordsCalendar net line (v7.6.46 Part A)', () => {
-  it('the toggle label covers in, out and net', () => {
-    expect(CAL_SRC).toContain('ဝင်+ထွက်+ကျန်');
-    expect(CAL_SRC).toContain('In + Out + Net');
-    expect(CAL_SRC).not.toContain('ဝင်+ထွက် နှစ်ခုလုံး');
+  it('the toggle uses the Money Lover design wording (v7.6.64)', () => {
+    // [v7.6.64] The toggle wording follows the ML design ('ဝင် + ထွက်
+    // နှစ်ခုလုံး' / 'In + Out'); the v7.6.46 'In + Out + Net' label
+    // is superseded. 'both' mode still renders the net row in the
+    // cells (next test) — only the toggle wording changed.
+    expect(CAL_SRC).toContain('ဝင် + ထွက် နှစ်ခုလုံး');
+    expect(CAL_SRC).toContain('In + Out');
+    expect(CAL_SRC).not.toContain('In + Out + Net');
+    expect(CAL_SRC).not.toContain('ဝင်+ထွက်+ကျန်');
   });
 
   it('both-mode cells render a net row in indigo under in/out', () => {
@@ -46,5 +51,12 @@ describe('RecordsCalendar net line (v7.6.46 Part A)', () => {
 
   it('tapping a day still filters the list (behaviour unchanged)', () => {
     expect(CAL_SRC).toContain('onSelectDay');
+  });
+
+  it('selected-day ring matches the ML design green (v7.6.64 repair)', () => {
+    // calendar.html .sel: 2px #16a34a outline + #f0fdf4 background
+    // = Tailwind green-600 / green-50. The old emerald ring is gone.
+    expect(CAL_SRC).toContain("'border-green-600 bg-green-50 ring-2 ring-green-600'");
+    expect(CAL_SRC).not.toContain('border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600');
   });
 });

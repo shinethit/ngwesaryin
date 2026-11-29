@@ -4,8 +4,11 @@ import { BudgetConfig, Category, Debt, PlanType, ShopContact, Transaction, Vehic
 import { useAuth } from '../context/AuthContext';
 import { exportToCSV } from '../utils/formatters';
 import { buildCsvExportData } from '../utils/csvExport';
+import { downloadXlsxFile } from '../utils/xlsxExport';
+import { parseCsvImport, type CsvImportResult, type CsvImportRow } from '../utils/csvImport';
 import { syncQueue, type SyncQueueItem } from '../lib/syncQueue';
 import { getTransactionSyncSummary } from '../utils/transactionSyncSummary';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface DataManagementViewProps {
   transactions: Transaction[];
@@ -24,6 +27,12 @@ interface DataManagementViewProps {
   onOpenPremiumModal: () => void;
   /** Open the Sync Status drawer (queued / failed work detail). */
   onOpenSyncStatus?: () => void;
+  /** Confirmed CSV rows land in the existing transaction store/sync
+      path (App). Optional: without it the CSV import card is hidden. */
+  onImportCsvTransactions?: (rows: CsvImportRow[]) => void;
+  /** Current plan's per-calendar-month transaction limit, from the
+      limits table (Guest 15 / Free 150) — never hardcoded here. */
+  maxTransactions?: number;
 }
 
 export const DataManagementView: React.FC<DataManagementViewProps> = ({
@@ -42,6 +51,8 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
   onImportJson,
   onOpenPremiumModal,
   onOpenSyncStatus,
+  onImportCsvTransactions,
+  maxTransactions = 999999,
 }) => {
   const { isGuest, isSyncing } = useAuth();
 
@@ -49,6 +60,12 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
   // SyncStatusDrawer) so it re-renders the moment work lands,
   // finishes, or dead-letters — it never goes stale.
   const [queueItems, setQueueItems] = useState<SyncQueueItem[]>([]);
+  // [v7.6.64] Heading explanations behind info icons (one state per
+  // heading; opening one never opens another).
+  const dangerZoneInfo = useHeadingInfo();
+  const backupInfo = useHeadingInfo();
+  const csvImportInfo = useHeadingInfo();
+  const premiumCodeInfo = useHeadingInfo();
   const [failedItems, setFailedItems] = useState<SyncQueueItem[]>([]);
   const [isQueueProcessing, setIsQueueProcessing] = useState(false);
   useEffect(() => {
@@ -73,6 +90,59 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
       buildCsvExportData(transactions, categories, wallets);
     exportToCSV(rows, catLabels, walletLabels, subCatLabels);
   };
+
+  // [v7.6.64] Real .xlsx export (genuine spreadsheet, stdlib-only
+  // ZIP+XML — not a renamed CSV). Premium-only, same gate and same
+  // rows/labels as the CSV export.
+  const handleExportXlsx = () => {
+    if (plan !== 'premium') {
+      return;
+    }
+    downloadXlsxFile(buildCsvExportData(transactions, categories, wallets));
+  };
+
+  // [v7.6.64] CSV import (design3): parse + preview first, import
+  // only after the user confirms. Bad rows and duplicates are
+  // counted and shown, never imported; plan limits are enforced
+  // in the parser from the limits table (see utils/csvImport).
+  const [csvPreview, setCsvPreview] = useState<CsvImportResult | null>(null);
+  const [csvFileName, setCsvFileName] = useState('');
+  const [csvError, setCsvError] = useState('');
+
+  const handleCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = String(event.target?.result || '');
+      try {
+        const result = parseCsvImport(text, {
+          categories,
+          wallets,
+          existingTransactions: transactions,
+          maxTransactions,
+        });
+        setCsvPreview(result);
+        setCsvFileName(file.name);
+        setCsvError('');
+      } catch {
+        setCsvPreview(null);
+        setCsvError(lang === 'my' ? 'CSV ဖိုင် ဖတ်၍ မရပါ' : 'Could not read the CSV file');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const csvStatusByRow = new Map<number, string>();
+  if (csvPreview) {
+    for (const p of csvPreview.invalid) csvStatusByRow.set(p.rowNumber, p.reason);
+    for (const p of csvPreview.duplicates) csvStatusByRow.set(p.rowNumber, p.reason);
+    for (const p of csvPreview.limitSkipped) csvStatusByRow.set(p.rowNumber, p.reason);
+  }
+  const csvPreviewRows = csvPreview
+    ? csvPreview.valid.slice(0, 8).map((r) => ({ row: r, status: 'ok' as const }))
+    : [];
 
   return (
     <div className="max-w-4xl mx-auto py-3 sm:py-4 space-y-3">
@@ -276,13 +346,17 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
           <h2 className="text-lg font-bold text-rose-950">
             {lang === 'my' ? 'ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းမည် (Danger Zone)' : 'Clear All Data (Danger Zone)'}
           </h2>
+          {/* [v7.6.64] Heading explanation behind an info icon. */}
+          <HeadingInfoButton info={dangerZoneInfo} lang={lang} className="ml-auto" />
         </div>
 
+        {dangerZoneInfo.open && (
         <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed max-w-2xl">
           {lang === 'my'
             ? 'စာရင်းမှတ်တမ်းအားလုံး၊ အကြွေးစာရင်းများ၊ ဘတ်ဂျက်များ၊ စိတ်ကြိုက်ကဏ္ဍများ၊ ဆိုင်များ၊ ယာဉ်များနှင့် ယာဉ်မှတ်တမ်းများ (ဆီ၊ ပြုပြင်ထိန်းသိမ်းမှု၊ တာယာဖိအား) ကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။ မူလအခြေခံ Cash ပိုက်ဆံအိတ်တစ်ခုနှင့် မူလကဏ္ဍများသာ ကျန်ရှိစေမည် ဖြစ်ပါသည်။'
             : 'Permanently deletes all transactions, debts, budgets, custom categories, shops, vehicles, and vehicle logs (fuel, maintenance, tire pressure). Only a clean default Cash wallet and the default categories remain.'}
         </p>
+        )}
 
         <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
@@ -320,13 +394,17 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
           <h2 className="text-lg font-bold text-slate-900">
             {lang === 'my' ? 'ဖိုင်အဖြစ် သိမ်းဆည်းခြင်းနှင့် ပြန်သွင်းခြင်း (Backup & Restore)' : 'Backup & Restore'}
           </h2>
+          {/* [v7.6.64] Heading explanation behind an info icon. */}
+          <HeadingInfoButton info={backupInfo} lang={lang} className="ml-auto" />
         </div>
 
+        {backupInfo.open && (
         <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
           {lang === 'my'
             ? 'သင့်ဒေတာများအား JSON ဖိုင်ဖြင့် သင့်ဖုန်း/ကွန်ပျူတာထဲတွင် အချိန်မရွေး သိမ်းဆည်းထားနိုင်ပြီး ပြန်လည်အသုံးပြုနိုင်ပါသည်'
             : 'Safeguard your dataset by exporting to a JSON file, or restore data from a previous export file.'}
         </p>
+        )}
 
         <div className={`grid gap-2.5 ${plan === 'premium' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
           {plan === 'premium' && (
@@ -374,6 +452,30 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
           </button>
           )}
 
+          {/* [v7.6.64] Excel (.xlsx) export — a genuine spreadsheet
+              file, same columns as the CSV export. Premium-only,
+              hidden entirely otherwise (same rule as CSV/JSON). */}
+          {plan === 'premium' && (
+          <button
+            type="button"
+            id="btn-export-xlsx"
+            onClick={handleExportXlsx}
+            className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
+              <Download className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="font-bold text-xs text-slate-900 block">
+                {lang === 'my' ? 'Excel (.xlsx) ထုတ်ယူမည်' : 'Export Excel (.xlsx)'}
+              </span>
+              <span className="text-[11px] text-slate-500 block mt-0.5">
+                {lang === 'my' ? 'အစစ်အမှန် Excel ဖိုင်ပါ။ CSV နဲ့ ကော်လံ အတူတူပါ။' : 'A real Excel file, with the same columns as the CSV export.'}
+              </span>
+            </div>
+          </button>
+          )}
+
           <label
             id="lbl-import-backup"
             className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group"
@@ -399,6 +501,119 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
         </div>
       </div>
 
+      {/* [v7.6.64] CSV import (design3) — preview + confirm. Bad
+          rows and duplicates are skipped and counted; the monthly
+          plan limit is enforced before import. Nothing is written
+          until the user confirms the preview. */}
+      {onImportCsvTransactions && (
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+        <div className="flex items-center gap-2.5 mb-2">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <Upload className="w-4 h-4" />
+          </div>
+          <h2 className="text-lg font-bold text-slate-900">
+            {lang === 'my' ? 'CSV ထည့်မည်' : 'Import CSV'}
+          </h2>
+          {/* [v7.6.64] Heading explanation behind an info icon. */}
+          <HeadingInfoButton info={csvImportInfo} lang={lang} className="ml-auto" />
+        </div>
+        {csvImportInfo.open && (
+        <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
+          {lang === 'my'
+            ? 'ကော်လံ — ရက်စွဲ, အမျိုးအစား, ကဏ္ဍ, ကဏ္ဍခွဲ (မဖြစ်မနေ မဟုတ်), ပိုက်ဆံအိတ်, ပမာဏ, မှတ်ချက်။ မြန်မာဂဏန်း ရပါတယ်။'
+            : 'Columns — date, type, category, sub-category (optional), wallet, amount, note. Myanmar digits are accepted.'}
+        </p>
+        )}
+
+        <label className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group">
+          <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
+            <Upload className="w-4 h-4" />
+          </div>
+          <div>
+            <span className="font-bold text-xs text-slate-900 block">
+              {csvFileName || (lang === 'my' ? 'CSV ဖိုင် ရွေးမည်' : 'Choose a CSV file')}
+            </span>
+            <span className="text-[11px] text-slate-500 block mt-0.5">
+              {lang === 'my' ? 'ဖိုင် ရွေးပြီးရင် အရင် ပြပါမယ် — အတည်ပြုပြီးမှ ထည့်ပါမယ်' : 'The file is previewed first — nothing is imported until you confirm'}
+            </span>
+          </div>
+          <input type="file" accept=".csv,text/csv" onChange={handleCsvFile} className="hidden" />
+        </label>
+
+        {csvError && (
+          <p className="mt-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            {csvError}
+          </p>
+        )}
+
+        {csvPreview && (
+          <div className="mt-3 space-y-3">
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="text-left text-slate-500">
+                  <th className="py-1.5 pr-2 font-bold">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</th>
+                  <th className="py-1.5 pr-2 font-bold">{lang === 'my' ? 'ကဏ္ဍ' : 'Category'}</th>
+                  <th className="py-1.5 pr-2 font-bold text-right">{lang === 'my' ? 'ပမာဏ' : 'Amount'}</th>
+                  <th className="py-1.5 font-bold" />
+                </tr>
+              </thead>
+              <tbody>
+                {csvPreviewRows.map(({ row }) => {
+                  const cat = categories.find((c) => c.id === row.category);
+                  return (
+                    <tr key={row.rowNumber} className="border-t border-slate-100">
+                      <td className="py-1.5 pr-2">{row.date}</td>
+                      <td className="py-1.5 pr-2">{lang === 'my' ? cat?.name : cat?.nameEn || cat?.name}</td>
+                      <td className="py-1.5 pr-2 text-right font-bold">{row.amount.toLocaleString()}</td>
+                      <td className="py-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'ရမယ်' : 'OK'}</td>
+                    </tr>
+                  );
+                })}
+                {[...csvPreview.invalid, ...csvPreview.duplicates, ...csvPreview.limitSkipped]
+                  .slice(0, 8)
+                  .map((p) => (
+                    <tr key={`bad-${p.rowNumber}`} className="border-t border-rose-100 bg-rose-50/50">
+                      <td className="py-1.5 pr-2" colSpan={3}>
+                        {lang === 'my' ? `အတန်း ${p.rowNumber}` : `Row ${p.rowNumber}`} — {p.reason}
+                      </td>
+                      <td className="py-1.5 text-rose-700 font-bold">✗</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              {lang === 'my'
+                ? `စုစုပေါင်း ${csvPreview.totalRows} တန်း — ထည့်မည် ${csvPreview.valid.length} ခု · မှား ${csvPreview.invalid.length} · ထပ်နေ ${csvPreview.duplicates.length} · ကန့်သတ်ကြောင့် ကျော် ${csvPreview.limitSkipped.length}။ မှားတဲ့ အတန်း မထည့်ပါ။ ထပ်နေတာ ကျော်ပါ။ လစဉ် ကန့်သတ် (${maxTransactions}) ကို အရင်အတိုင်း စစ်ပါတယ်။`
+                : `${csvPreview.totalRows} rows — ${csvPreview.valid.length} to import · ${csvPreview.invalid.length} invalid · ${csvPreview.duplicates.length} duplicates · ${csvPreview.limitSkipped.length} skipped by the monthly limit (${maxTransactions}). Bad rows are not imported; duplicates are skipped.`}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => { setCsvPreview(null); setCsvFileName(''); }}
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer"
+              >
+                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                disabled={csvPreview.valid.length === 0}
+                onClick={() => {
+                  onImportCsvTransactions(csvPreview.valid);
+                  setCsvPreview(null);
+                  setCsvFileName('');
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer disabled:opacity-50"
+              >
+                {lang === 'my'
+                  ? `${csvPreview.valid.length} ခု ထည့်မည်`
+                  : `Import ${csvPreview.valid.length}`}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      )}
+
       {/* Premium & Activation Code Card [v7.6.35: compact padding] */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm px-3.5 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
@@ -412,13 +627,17 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
               PRO
             </span>
+            {/* [v7.6.64] Heading explanation behind an info icon. */}
+            <HeadingInfoButton info={premiumCodeInfo} lang={lang} className="ml-auto" />
           </div>
 
+          {premiumCodeInfo.open && (
           <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
             {lang === 'my'
               ? 'Admin ထံမှ ရရှိသော Activation Code ဖြင့် Premium ဖွင့်ရန် (သို့မဟုတ်) အစီအစဉ် အသေးစိတ် ကြည့်ရှုရန်'
               : 'Redeem your VIP activation code or explore Premium benefits.'}
           </p>
+          )}
         </div>
 
         <button

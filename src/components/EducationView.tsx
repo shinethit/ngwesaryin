@@ -3,6 +3,7 @@ import { BookOpen, Search, Bookmark, BookmarkCheck, Clock, ArrowRight, ChevronRi
 import { ARTICLES, EDUCATION_CATEGORIES, Article } from '../data/educationData';
 import { formatLakhs, formatMMK } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface EducationViewProps {
   lang: 'my' | 'en';
@@ -10,6 +11,8 @@ interface EducationViewProps {
 
 export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const educationInfo = useHeadingInfo();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeArticle, setActiveArticle] = useState<Article | null>(null);
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(() => {
@@ -145,16 +148,22 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
               {lang === 'my' ? 'ငွေကြေးနှင့် ဘဝတက်လမ်း ပညာပေးကဏ္ဍ' : 'Financial & Life Growth Education'}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            {lang === 'my'
-              ? 'ငွေကြေး၊ အကြွေးနှင့် ဘဝတက်လမ်း လမ်းညွှန်များ'
-              : 'Financial Literacy, Debt Wisdom & Career Mastery'}
-          </h1>
+          <div className="flex items-center gap-1">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white min-w-0">
+              {lang === 'my'
+                ? 'ငွေကြေး၊ အကြွေးနှင့် ဘဝတက်လမ်း လမ်းညွှန်များ'
+                : 'Financial Literacy, Debt Wisdom & Career Mastery'}
+            </h1>
+            {/* [v7.6.64] Heading explanation behind an info icon. */}
+            <HeadingInfoButton info={educationInfo} lang={lang} tone="dark" />
+          </div>
+          {educationInfo.open && (
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
             {lang === 'my'
               ? '၅၀/၃၀/၂၀ စည်းမျဉ်း၊ Good Debt vs Bad Debt ခွဲခြားနည်း၊ ဘေဘီလုံမြို့၏ စည်းစိမ်ဥစ္စာ နိယာမများနှင့် Power 48 ဘဝတက်လမ်း လျှို့ဝှက်ချက်များကို လေ့လာပါ။'
               : 'Master the 50/30/20 budgeting framework, Good vs Bad Debt principles, Ancient Babylon financial cures, and 48 Laws of Power.'}
           </p>
+          )}
 
           {/* Quick Stats Banner */}
           <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-300">

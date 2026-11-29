@@ -56,13 +56,25 @@ if (typeof window !== 'undefined') {
 // Register Service Worker with instant Auto-Update & Cache Refresh for Android / iOS
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.meta.env.DEV) {
   let refreshing = false;
+  // [v7.6.64] A controllerchange on a page that loaded with NO
+  // controller (first install / after a fresh load) must NOT reload:
+  // the page already has the freshest code from the network, and
+  // reloading only produces the visible close/open cycle the user
+  // reported. Only reload when a worker was already controlling
+  // this page, i.e. a genuinely new worker just took over.
+  const hadControllerAtLoad = !!navigator.serviceWorker.controller;
   // [v7.6.34] Never reload while the user is typing in a form: a
   // new worker taking over mid-entry would discard the unsaved
   // form. Wait for focus to leave the field, then reload once.
   // If focus never leaves, the update still applies on the next
   // visit (reg.update() runs on every load).
+  // [v7.6.64] The deferral is no longer silent: the app is told the
+  // update is ready so it can show the pending state (with a
+  // Reload button the user taps after finishing typing) instead
+  // of leaving the user staring at an unchanged screen.
   const reloadForUpdate = () => {
     if (refreshing) return;
+    if (!hadControllerAtLoad) return;
     const el = document.activeElement as HTMLElement | null;
     const editing =
       !!el &&
@@ -71,6 +83,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.met
         el.tagName === 'SELECT' ||
         el.isContentEditable);
     if (editing) {
+      window.dispatchEvent(new CustomEvent('ngwe:update-pending'));
       document.addEventListener('focusout', () => setTimeout(reloadForUpdate, 300), { once: true });
       return;
     }

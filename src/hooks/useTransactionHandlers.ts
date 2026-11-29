@@ -14,6 +14,10 @@ import { isWalletMatch, isSharedWallet } from '../utils/walletBalance';
 // omitted `splits` field, so had-splits → now-none edits write
 // `splits: []` (see shouldClearSplits) instead of omitting the key.
 import { shouldClearSplits } from '../utils/transactionSplits';
+// [v7.6.64 repair] Pure next-state for one deletion (record + paired
+// transfer leg, from the CURRENT list) — the bulk handler threads
+// it so a second deletion can never resurrect the first.
+import { nextTransactionsAfterDelete } from '../utils/transactionDelete';
 // [v7.6.45] Single vehicle-name rule (no "Starex ()" when the plate
 // is empty) + the shared fuel auto-note builder.
 import { buildFuelAutoNote, formatVehicleDisplayName } from '../utils/vehicleNames';
@@ -1207,24 +1211,52 @@ export function useTransactionHandlers({
     return true;
   };
 
-  const handleDeleteTransaction = async (id: string) => {
+  // [v7.6.64 repair] ONE deletion's full side effects, against
+  // EXPLICIT current lists, returning the next lists (or null when
+  // nothing was deleted: not found, or permission denied). State
+  // setters are NOT called here — the caller applies the returned
+  // lists, so the bulk handler below can thread the CURRENT list
+  // per id instead of recomputing every next-state from the
+  // hook's original `transactions` prop (the stale closure that
+  // resurrected the first record of a bulk delete). Every side
+  // effect of the old handleDeleteTransaction is preserved here
+  // verbatim: permission gate before markTxDeleted, awaited cloud
+  // delete (+ tombstone/queue), markTxDeleted + pair marker,
+  // cloudTxIds cleanup, vehicle-log cleanup + odometer recalc.
+  // With suppressToast every per-item toast is skipped; the bulk
+  // caller shows ONE summary toast instead.
+  const deleteOneTransaction = async (
+    id: string,
+    txList: Transaction[],
+    fuelList: FuelLog[],
+    maintList: VehicleMaintenance[],
+    tireList: TirePressureLog[],
+    opts: { suppressToast?: boolean } = {},
+  ): Promise<{
+    transactions: Transaction[];
+    fuelLogs: FuelLog[];
+    vehicleMaintenance: VehicleMaintenance[];
+    tirePressureLogs: TirePressureLog[];
+  } | null> => {
     // [v6.9-phase1a] Permission check MUST run before markTxDeleted.
     // Before: marker was set first, so even a blocked delete still
     // left a phantom deletion marker → cloud listener later refused
     // to re-add that tx, effectively hiding it locally.
-    const txToDelete = transactions.find((t) => t.id === id);
-    if (!txToDelete) return;
+    const txToDelete = txList.find((t) => t.id === id);
+    if (!txToDelete) return null;
 
     const targetWallet = wallets.find((w) => isWalletMatch(w, txToDelete.walletId));
     // [v7.5.56 A2] Creator-or-owner gate for delete (legacy txs with no
     // createdBy fall back to the per-type permission check).
     if (!canActOnTx(targetWallet, txToDelete, txToDelete.type, 'delete')) {
-      showToast(
-        lang === 'my'
-          ? `⚠️ ဤ Wallet ပိုင်ရှင်မှ ${txToDelete.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} မှတ်တမ်းဖျက်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)`
-          : 'Permission denied: wallet owner has disabled deleting transactions (or this is not a record you created)'
-      );
-      return;
+      if (!opts.suppressToast) {
+        showToast(
+          lang === 'my'
+            ? `⚠️ ဤ Wallet ပိုင်ရှင်မှ ${txToDelete.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} မှတ်တမ်းဖျက်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)`
+            : 'Permission denied: wallet owner has disabled deleting transactions (or this is not a record you created)'
+        );
+      }
+      return null;
     }
 
     // [v7.6.52] The cloud attempt below is awaited (as before), but
@@ -1234,7 +1266,7 @@ export function useTransactionHandlers({
     // retrying delete — never a silently kept record. The delete stays
     // UI-visible as pending until the server confirms it.
     const pairTxForDelete = txToDelete.transferPairId
-      ? transactions.find((t) => t.id === txToDelete.transferPairId)
+      ? txList.find((t) => t.id === txToDelete.transferPairId)
       : undefined;
     const deleteOneTxFromCloud = async (tx: Transaction, wallet?: Wallet): Promise<boolean> => {
       if (!user?.uid) return true;
@@ -1257,21 +1289,22 @@ export function useTransactionHandlers({
     if (!mainCloudOk || !pairCloudOk) {
       // The delete task is queued and will retry; say so plainly
       // instead of claiming the delete landed.
-      showToast(
-        lang === 'my'
-          ? '⚠️ Cloud သို့ ဖျက်ရန် ပေးပို့ထားပါသည် — အတည်ပြုရန် ကျန်ရှိနေပါသည်။'
-          : '⚠️ Delete queued for Cloud — awaiting confirmation.'
-      );
+      if (!opts.suppressToast) {
+        showToast(
+          lang === 'my'
+            ? '⚠️ Cloud သို့ ဖျက်ရန် ပေးပို့ထားပါသည် — အတည်ပြုရန် ကျန်ရှိနေပါသည်။'
+            : '⚠️ Delete queued for Cloud — awaiting confirmation.'
+        );
+      }
     }
 
     // Delete attempted (confirmed or queued for retry) — mark as deleted
     markTxDeleted(id);
 
     // 1. Calculate next state synchronously (including paired transfer if any)
+    // from the CURRENT list passed in — never from the hook's prop.
     const pairId = txToDelete.transferPairId;
-    const nextTransactions = transactions.filter((t) => t.id !== id && (!pairId || t.id !== pairId));
-    setTransactions(nextTransactions);
-    safeSetItem('ngwe_transactions', JSON.stringify(nextTransactions));
+    const nextTransactions = nextTransactionsAfterDelete(txList, id);
 
     // 2. Clear from confirmed cloudTxIds and syncQueue
     setCloudTxIds((prev) => {
@@ -1291,30 +1324,27 @@ export function useTransactionHandlers({
     }
 
     // Recalculate vehicle odometer if linked logs are deleted
-    const linkedFuelDel = fuelLogs.find(f => f.transactionId === id);
-    const linkedMaintDel = vehicleMaintenance.find(m => m.transactionId === id);
-    const linkedTireDel = tirePressureLogs.find(t => t.transactionId === id);
+    const linkedFuelDel = fuelList.find(f => f.transactionId === id);
+    const linkedMaintDel = maintList.find(m => m.transactionId === id);
+    const linkedTireDel = tireList.find(t => t.transactionId === id);
     const affectedVehicleId = linkedFuelDel?.vehicleId || linkedMaintDel?.vehicleId || linkedTireDel?.vehicleId;
 
-    let nextFuel = fuelLogs;
-    let nextMaint = vehicleMaintenance;
-    let nextTire = tirePressureLogs;
+    let nextFuel = fuelList;
+    let nextMaint = maintList;
+    let nextTire = tireList;
 
     if (linkedFuelDel) {
-      nextFuel = fuelLogs.filter(f => f.id !== linkedFuelDel.id);
-      setFuelLogs(nextFuel);
+      nextFuel = fuelList.filter(f => f.id !== linkedFuelDel.id);
       markVehicleLogDeleted('fuelLogs', linkedFuelDel.id);
       if (user?.uid) deleteDocChecked(doc(db, 'users', activeWorkspaceId || user.uid, 'fuelLogs', linkedFuelDel.id));
     }
     if (linkedMaintDel) {
-      nextMaint = vehicleMaintenance.filter(m => m.id !== linkedMaintDel.id);
-      setVehicleMaintenance(nextMaint);
+      nextMaint = maintList.filter(m => m.id !== linkedMaintDel.id);
       markVehicleLogDeleted('vehicleMaintenance', linkedMaintDel.id);
       if (user?.uid) deleteDocChecked(doc(db, 'users', activeWorkspaceId || user.uid, 'vehicleMaintenance', linkedMaintDel.id));
     }
     if (linkedTireDel) {
-      nextTire = tirePressureLogs.filter(t => t.id !== linkedTireDel.id);
-      setTirePressureLogs(nextTire);
+      nextTire = tireList.filter(t => t.id !== linkedTireDel.id);
       markVehicleLogDeleted('tirePressureLogs', linkedTireDel.id);
       if (user?.uid) deleteDocChecked(doc(db, 'users', activeWorkspaceId || user.uid, 'tirePressureLogs', linkedTireDel.id));
     }
@@ -1336,7 +1366,62 @@ export function useTransactionHandlers({
       }
     }
 
-    showToast(lang === 'my' ? 'မှတ်တမ်းကို ဖျက်လိုက်ပါပြီ' : 'Transaction deleted');
+    if (!opts.suppressToast) {
+      showToast(lang === 'my' ? 'မှတ်တမ်းကို ဖျက်လိုက်ပါပြီ' : 'Transaction deleted');
+    }
+    return {
+      transactions: nextTransactions,
+      fuelLogs: nextFuel,
+      vehicleMaintenance: nextMaint,
+      tirePressureLogs: nextTire,
+    };
+  };
+
+  // Single delete: the old entry point, unchanged in behaviour —
+  // it applies deleteOneTransaction's returned lists at once.
+  const handleDeleteTransaction = async (id: string) => {
+    const res = await deleteOneTransaction(id, transactions, fuelLogs, vehicleMaintenance, tirePressureLogs);
+    if (!res) return;
+    setTransactions(res.transactions);
+    safeSetItem('ngwe_transactions', JSON.stringify(res.transactions));
+    setFuelLogs(res.fuelLogs);
+    setVehicleMaintenance(res.vehicleMaintenance);
+    setTirePressureLogs(res.tirePressureLogs);
+  };
+
+  // [v7.6.64 repair] Bulk delete: each id is deleted against the
+  // CURRENT lists threaded from the previous id's result, so no
+  // earlier deletion can resurrect. Per-item toasts are suppressed
+  // inside deleteOneTransaction; exactly ONE summary toast fires
+  // here. An id already removed (e.g. the paired leg of an earlier
+  // id) is skipped silently, like the single path's not-found.
+  const handleBulkDeleteTransactions = async (ids: string[]) => {
+    let txs = transactions;
+    let fuels = fuelLogs;
+    let maints = vehicleMaintenance;
+    let tires = tirePressureLogs;
+    let deleted = 0;
+    for (const id of ids) {
+      const res = await deleteOneTransaction(id, txs, fuels, maints, tires, { suppressToast: true });
+      if (!res) continue;
+      txs = res.transactions;
+      fuels = res.fuelLogs;
+      maints = res.vehicleMaintenance;
+      tires = res.tirePressureLogs;
+      deleted++;
+    }
+    setTransactions(txs);
+    safeSetItem('ngwe_transactions', JSON.stringify(txs));
+    setFuelLogs(fuels);
+    setVehicleMaintenance(maints);
+    setTirePressureLogs(tires);
+    if (deleted > 0) {
+      showToast(
+        lang === 'my'
+          ? `မှတ်တမ်း (${deleted}) ခု ဖျက်လိုက်ပါပြီ`
+          : `Deleted (${deleted}) transactions`
+      );
+    }
   };
 
   return {
@@ -1345,5 +1430,6 @@ export function useTransactionHandlers({
     handleOpenAddDebt,
     handleAddTransaction,
     handleDeleteTransaction,
+    handleBulkDeleteTransactions,
   };
 }

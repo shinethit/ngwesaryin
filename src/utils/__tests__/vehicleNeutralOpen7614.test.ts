@@ -193,43 +193,27 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.63');
-    expect(entry.buildNumber).toBe(377);
+    expect(entry.version).toBe('v7.6.64');
+    expect(entry.buildNumber).toBe(378);
     expect(entry.releaseDate).toBe('2026-11-27');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('တွက်ချက်မှုများ ပြင်ဆင်ခြင်း — ဈေး/အရေအတွက်/စုစုပေါင်းနှင့် လက်ကျန်ကတ် စာလုံး');
-    expect(entry.titleEn).toBe("Calculation fixes — price/qty/total and balance card typography");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
+    expect(entry.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toEqual([
-      'ဈေး၊ အရေအတွက်၊ စုစုပေါင်း — ၂ ခု ဖြည့်တာနဲ့ ကျန်တခုကို ချက်ချင်း တွက်ပေးပါပြီ — ရိုက်ထားတဲ့ တန်ဖိုးကို ဘယ်တော့မှ ပြန်မပြောင်းတော့ပါ',
-      'အရေအတွက်နဲ့ စုစုပေါင်း ရိုက်ရင် ဈေးကို ဖြည့်ပေးပါပြီ — အရေအတွက်ကို အလိုအလျောက် မပြောင်းတော့ပါ',
-      'သိမ်းတဲ့အခါ မျက်နှာပြင်မှာ ပြထားတဲ့ စုစုပေါင်းအတိုင်း သိမ်းပါပြီ — ၀ ကျပ် ဖြစ်သွားတာ မရှိတော့ပါ',
-      'လက်ကျန်ကတ်က စာလုံးတွေ ထပ်မနေတော့ပါ — Padauk စာလုံးကို အက်ပ်ထဲမှာ ထည့်ထားပြီး စာကြောင်းအကွာအဝေး ပိုပေးထားပါပြီ (အရောင်တွေ မပြောင်းပါ)',
-      'ကျန်တွက်ချက်မှုပုံစံအားလုံး (ဘတ်ဂျက်၊ အကြွေး၊ ဆီစားနှုန်း၊ ငွေလဲနှုန်း၊ ခွဲခြမ်းစာရင်း) ကို ပြန်စစ်ပြီး မှန်ကန်ကြောင်း အတည်ပြုထားပါပြီ',
-      'ဆိုင်စာမျက်နှာကို ကျစ်ကျစ်လေးဖြစ်အောင် ပြင်ထားပါပြီ — ခေါင်းစဉ်နဲ့ စစ်ထုတ်မှုတွေ နေရာပိုယူမနေတော့ဘဲ ဆိုင်ကတ်တွေ ပိုမြင်ရပါပြီ',
-      'အသေးစိတ် မဖြည့်ရသေးတဲ့ ဆိုင်တွေကို ခေါင်းစဉ်တစ်ခုတည်းအောက်မှာ စုပြီး ပြပါပြီ — အမည်မသိ ဆိုင်တွေကို မထိထားပါ',
-    ]);
-    expect(entry.changesEn).toEqual([
-      "Price, quantity, total — fill any two and the third is computed at once; a typed value is never rewritten",
-      "Typing quantity + total now fills in the price — quantity is no longer changed on its own",
-      "Saving stores the total shown on screen — it can no longer become 0 kyat",
-      "Balance card text no longer collides — self-hosted Padauk with wider leading (colours unchanged)",
-      "Every other calculation pattern (budgets, debts, fuel economy, currency conversion, splits) was re-checked and confirmed correct",
-      "The Shops screen is more compact — header and filters take less space so more shop cards fit on screen",
-      "Shops missing details are now grouped under a single header — Unknown shops are untouched",
-    ]);
+    expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
+    expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });
 });

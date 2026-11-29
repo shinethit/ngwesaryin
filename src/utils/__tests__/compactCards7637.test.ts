@@ -99,17 +99,17 @@ describe('Wallet cards are compact (v7.6.37)', () => {
   });
 
   it('version pins roll to v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.63');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.64');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     expect(VERSION_HISTORY[0].changesMy).toContain(
-      'သိမ်းတဲ့အခါ မျက်နှာပြင်မှာ ပြထားတဲ့ စုစုပေါင်းအတိုင်း သိမ်းပါပြီ — ၀ ကျပ် ဖြစ်သွားတာ မရှိတော့ပါ',
+      'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );
     expect(VERSION_HISTORY[0].changesEn).toContain(
-      "Saving stores the total shown on screen — it can no longer become 0 kyat",
+      "Select several records at once and delete them together — only after a confirmation step",
     );
   });
 });

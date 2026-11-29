@@ -29,6 +29,7 @@ import {
 } from './types';
 import { DEFAULT_WALLET_PERMISSIONS, getCollaboratorPermissions } from './utils/permissions';
 import { setAmountDisplayMode, type AmountDisplayMode } from './utils/formatters';
+import { applyAppUpdate, updateAlreadyAttempted } from './lib/applyAppUpdate';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
@@ -41,6 +42,7 @@ import { TransactionDetailModal } from './components/TransactionDetailModal';
 import { DebtModal } from './components/DebtModal';
 import { RepaymentModal } from './components/RepaymentModal';
 import { AdBanner } from './components/AdBanner';
+import { HeadingInfoButton, useHeadingInfo } from './components/HeadingInfo';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { AccountModal } from './components/AccountModal';
 import { NotificationModal } from './components/NotificationModal';
@@ -99,8 +101,13 @@ import { syncWalletsWithTransactions, isWalletMatch, repairOrphanedTransactions,
 import { convertToMMK } from './utils/currency';
 import { getMaintenanceAlerts } from './utils/vehicleAnalytics';
 import { getExpiryReminders } from './utils/expiryReminders';
+import { getInsuranceReminders } from './utils/vehicleInsurance';
+import type { CsvImportRow } from './utils/csvImport';
 // [v7.6.08] Anomaly alerts — same helper and ids as NotificationModal.
 import { getAnomalyAlerts } from './utils/anomalyAlerts';
+// [v7.6.64 repair] The bell badge reads the same in-app-alerts
+// preference as NotificationModal's toggle (shared helper).
+import { readInAppAlertsEnabled } from './utils/inAppAlerts';
 // [v7.6.07] Split-aware budget badge math (same as NotificationModal).
 import { getSplitAttribution, splitAmountMatching } from './utils/transactionSplits';
 import { getAllItemSuggestions } from './utils/itemIntelligence';
@@ -235,6 +242,8 @@ export default function App() {
   } = useAuth();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // [v7.6.64] Heading explanation behind an info icon (plans page).
+  const plansInfo = useHeadingInfo();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [isSyncStatusDrawerOpen, setIsSyncStatusDrawerOpen] = useState(false);
@@ -410,6 +419,11 @@ export default function App() {
   // [v7.5.76] Post-update "What's New" modal — shown once after tapping
   // Update Now (triggered by the ?_updated= param, see boot effect below).
   const [showWhatsNew, setShowWhatsNew] = useState(false);
+  // [v7.6.64] Update-modal progress phase — the visual states shown
+  // in the design (updating / ready-after-typing-deferral / failed).
+  // Colours and the full change log are untouched; only this
+  // short status line and the button state change.
+  const [updatePhase, setUpdatePhase] = useState<'idle' | 'updating' | 'ready' | 'failed'>('idle');
   const [cloudTxIds, setCloudTxIds] = useState<Set<string>>(() => {
     try {
       const saved = safeGetItem('ngwe_cloud_tx_ids');
@@ -599,13 +613,15 @@ export default function App() {
       'background:#10B981;color:#fff;padding:2px 6px;border-radius:3px;font-weight:bold'
     );
 
-    // [v7.5.76] Post-update trigger: handleUpdateNow reloads with
-    // ?_updated=<timestamp>. Strip it right away so a refresh does NOT
-    // re-show the What's New modal — it shows only once per update.
+    // [v7.5.76] Post-update trigger: handleUpdateNow sets the
+    // sessionStorage flag before the takeover reload (and older
+    // builds also reloaded with ?_updated=<timestamp>, still
+    // honoured here). Strip the param right away so a refresh
+    // does NOT re-show the What's New modal — it shows only once
+    // per update.
     // The URL param alone is NOT enough: the page can legitimately
     // reload right after this first boot (service-worker takeover
-    // reload in main.tsx after handleUpdateNow unregistered the old
-    // worker, StrictMode double-effect in dev) — and by then the param
+    // reload in main.tsx, StrictMode double-effect in dev) — and by then the param
     // is already stripped and the in-memory decision is gone. So the
     // signal also lives in sessionStorage ('ngwe_just_updated'), which
     // survives same-tab reloads and is NOT touched by the scoped
@@ -626,6 +642,14 @@ export default function App() {
     }
 
     const savedVersion = safeGetItem('ngwe_app_version');
+    // [v7.6.64] A flag left over from an update that did not change
+    // the bundle (stale reload) must not linger: it would make a
+    // later, unrelated version change show "What's New" without
+    // an update tap. justUpdated was already read above, so
+    // removing it here cannot lose this boot's modal.
+    if (savedVersion === CURRENT_APP_VERSION) {
+      try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ }
+    }
     if (savedVersion !== CURRENT_APP_VERSION) {
       console.log('[NgweSarYin] Version changed: ' + (savedVersion || 'none') + ' → ' + CURRENT_APP_VERSION);
       // [v7.5.76] After an Update-Now reload, show the one-time "What's New"
@@ -692,11 +716,17 @@ export default function App() {
         const changesEn = asStringArray(data.changesEn);
         const laterFor = safeGetItem('ngwe_version_later') || '';
         const [laterVersion, laterAt] = laterFor.split('|');
+        // [v7.6.64] One attempt per version per tab session: if this
+        // version's update was already attempted and the bundle is
+        // still old, do not loop the prompt in this session. The
+        // user can still check from Version History.
+        if (updateAlreadyAttempted(cloudVersion)) return;
         // "Later" snoozes this version for 24h instead of hiding it
         // forever — a user who taps Later by accident still gets asked.
         if (laterVersion === cloudVersion && laterAt && Date.now() - Number(laterAt) < 24 * 60 * 60 * 1000) return;
         console.log('[NgweSarYin] Update available: ' + cloudVersion + ' (local: ' + CURRENT_APP_VERSION + ')');
         setUpdateAvailable({ version: cloudVersion, buildNumber: cloudBuild, changesMy, changesEn });
+        setUpdatePhase('idle');
       } catch (e) {
         // Network or missing file — silent skip
       }
@@ -704,29 +734,43 @@ export default function App() {
     return () => { cancelled = true; };
   }, []);
 
+  // [v7.6.64] When the new worker has taken over but the reload
+  // was deferred because the user is typing (main.tsx), show the
+  // update modal in its "ready" state so the user can reload by
+  // tapping once they have finished typing — never silently.
+  useEffect(() => {
+    const onPending = () => setUpdatePhase('ready');
+    window.addEventListener('ngwe:update-pending', onPending);
+    return () => window.removeEventListener('ngwe:update-pending', onPending);
+  }, []);
+
   const handleUpdateNow = async () => {
-    try {
-      if ('caches' in window) {
-        const names = await caches.keys();
-        await Promise.all(names.map((n) => caches.delete(n)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      }
-    } catch (e) {
-      console.warn('[update] cache clear notice:', e);
-    }
+    if (updatePhase === 'updating') return;
     // [v7.5.76] One-shot flag so the What's New modal survives the
-    // reload that follows this one (service-worker takeover reload in
-    // main.tsx after the worker was unregistered above, StrictMode
-    // double-effect in dev). sessionStorage is per-tab and is NOT
-    // touched by the scoped localStorage wrapper in utils/storage.ts.
-    // Cleared when the user closes the What's New modal.
+    // reload that follows this one. sessionStorage is per-tab and
+    // is NOT touched by the scoped localStorage wrapper in
+    // utils/storage.ts. Cleared when the user closes the What's
+    // New modal (or on a boot where the version did not change).
     try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
-    const url = new URL(window.location.href);
-    url.searchParams.set('_updated', String(Date.now()));
-    window.location.replace(url.toString());
+    setUpdatePhase('updating');
+    // [v7.6.64] No cache wipe, no unregister, no replace: wait for
+    // the new worker to activate; the controllerchange reload in
+    // main.tsx then does the single reload. On failure the modal
+    // stays open in its "failed" state with a plain Reload button.
+    const result = await applyAppUpdate({ version: updateAvailable?.version ?? CURRENT_APP_VERSION });
+    if (result !== 'reloading') {
+      setUpdatePhase('failed');
+    }
+  };
+
+  // [v7.6.64] Plain reload the user chose after the update was
+  // ready (typing deferral) or after activation failed. In the
+  // ready case the new worker is already controlling, so this
+  // serves the new bundle; in the failed case it is the bounded
+  // fallback, and the version check will not re-prompt this
+  // version in this tab session (see applyAppUpdate).
+  const handleUpdateReload = () => {
+    window.location.reload();
   };
 
   const handleUpdateLater = () => {
@@ -734,6 +778,7 @@ export default function App() {
       safeSetItem('ngwe_version_later', `${updateAvailable.version}|${Date.now()}`);
     }
     setUpdateAvailable(null);
+    setUpdatePhase('idle');
   };
 
   const handleMarkNotificationAsRead = (id: string) => {
@@ -777,6 +822,10 @@ export default function App() {
     // so "mark all read" clears the bell badge for them as well.
     getExpiryReminders(vehicleMaintenance, debts, todayStr).forEach((r) => ids.push(r.id));
 
+    // [v7.6.64] Insurance reminders too — same helper and ids the
+    // modal renders, so "mark all read" clears them as well.
+    getInsuranceReminders(vehicles, todayStr).forEach((r) => ids.push(r.id));
+
     // [v7.6.08] Anomaly alerts too — same helper, same ids AND the
     // same per-wallet MMK converter the badge count uses, so "mark
     // all read" clears exactly the alerts the badge counted (a
@@ -794,6 +843,14 @@ export default function App() {
   };
 
   const unreadNotificationCount = useMemo(() => {
+    // [v7.6.64 repair] In-app alerts OFF zeroes the bell badge: the
+    // modal list is gated by the same stored value, so the badge
+    // must not count what the modal will not show. The memo also
+    // depends on isNotificationModalOpen: the toggle lives inside
+    // the modal, and opening/closing it is what re-reads the
+    // stored value after a flip (localStorage alone does not
+    // re-render App).
+    if (!readInAppAlertsEnabled()) return 0;
     const todayStr = getTodayLocalStr();
     const currentMonthStr = todayStr.substring(0, 7);
     let count = 0;
@@ -895,6 +952,13 @@ export default function App() {
       if (!readNotificationIds.includes(r.id)) count++;
     });
 
+    // [v7.6.64] Insurance reminders — same helper and ids the
+    // NotificationModal renders, so the bell badge and the modal
+    // agree (vehicles must be in the memo deps, as they already are).
+    getInsuranceReminders(vehicles, todayStr).forEach((r) => {
+      if (!readNotificationIds.includes(r.id)) count++;
+    });
+
     // [v7.6.08] Anomaly alerts — the same helper, ids and MMK
     // converter the NotificationModal renders, so the bell badge
     // and the modal agree. Computed from local data: guests
@@ -905,7 +969,7 @@ export default function App() {
     });
 
     return count;
-  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, shopDetailReminders]);
+  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, shopDetailReminders, isNotificationModalOpen]);
 
     const [pinSettings, setPinSettings] = useState<PinLockSettings>(() => {
     try {
@@ -2829,6 +2893,69 @@ export default function App() {
     e.target.value = '';
   };
 
+  // [v7.6.64] CSV import (confirmed rows only — the parser in
+  // utils/csvImport already skipped bad rows, duplicates and
+  // limit excess, and the user confirmed the preview). The rows
+  // land through the SAME store + sync path as a JSON backup
+  // restore: local state + localStorage, unmarked-deleted,
+  // enqueued, then pushed to the cloud — never a bypass.
+  const handleImportCsvTransactions = (rows: CsvImportRow[]) => {
+    if (rows.length === 0) return;
+    const now = Date.now();
+    const targetUid = user ? activeWorkspaceId || user.uid : null;
+    const importedTxs: Transaction[] = rows.map((r, i) => ({
+      id: `tx_csv_${now}_${i}`,
+      type: r.type,
+      amount: r.amount,
+      category: r.category,
+      ...(r.subCategoryId ? { subCategoryId: r.subCategoryId } : {}),
+      walletId: r.walletId,
+      date: r.date,
+      ...(r.note ? { note: r.note } : {}),
+      createdAt: now,
+      version: 1,
+      lastEditedBy: user?.uid || 'guest',
+      ...(user?.uid ? { createdBy: user.uid, createdByName: user.displayName || user.email || '', userId: targetUid } : {}),
+    }));
+    const nextTransactions = [...importedTxs, ...transactions];
+    setTransactions(nextTransactions);
+    safeSetItem('ngwe_transactions', JSON.stringify(nextTransactions));
+    if (user && targetUid) {
+      importedTxs.forEach((tx) => { if (tx && tx.id) unmarkTxDeleted(tx.id); });
+      syncQueue.enqueueBatch(importedTxs.filter((tx) => tx && tx.id).map((tx) => ({
+        entityType: 'transactions' as const,
+        entityId: tx.id,
+        operation: 'upsert' as const,
+        targetUid,
+        data: { ...tx, userId: targetUid },
+      })));
+      syncDataToCloud(
+        nextTransactions,
+        debts,
+        computedWallets,
+        categories,
+        budgets,
+        plan,
+        targetUid,
+        shops,
+        vehicles,
+        fuelLogs,
+        vehicleMaintenance,
+        tirePressureLogs,
+        false,
+        cloudTxIds
+      ).then((ok) => {
+        if (!ok) {
+          showToast(lang === 'my' ? '⚠️ ဒေတာ ထည့်သွင်းပြီး Cloud သို့ ပို့ဆောင်၍ မရသေးပါ — Sync ထပ်ကြိုးစားပါ' : '⚠️ Imported locally, but cloud upload did not finish — please sync again', 'warning');
+        }
+      }).catch(() => {
+        showToast(lang === 'my' ? '⚠️ Cloud သို့ ပို့ဆောင်၍ မရပါ — Sync ထပ်ကြိုးစားပါ' : '⚠️ Could not upload to cloud — please sync again', 'warning');
+      });
+    }
+    showToast(lang === 'my' ? `CSV မှ မှတ်တမ်း ${importedTxs.length} ခု ထည့်သွင်းပြီးပါပြီ` : `Imported ${importedTxs.length} records from CSV`);
+  };
+
+
   const handleSelectLang = (next: Lang) => {
     setLangRaw(next);
     safeSetItem('ngwe_lang_picker_seen', 'true');
@@ -2923,6 +3050,7 @@ export default function App() {
     handleOpenAddDebt,
     handleAddTransaction,
     handleDeleteTransaction,
+    handleBulkDeleteTransactions,
   } = useTransactionHandlers({
     user,
     activeWorkspaceId,
@@ -3405,6 +3533,7 @@ export default function App() {
               dataScope={dataScope}
               onSetDataScope={handleSetDataScope}
               onDeleteTransaction={handleDeleteTransaction}
+              onBulkDeleteTransactions={handleBulkDeleteTransactions}
               onEditTransaction={handleOpenEditTx}
               onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
                     cloudTxIds={cloudTxIds}
@@ -3667,6 +3796,8 @@ export default function App() {
             onImportJson={handleImportJson}
             onOpenPremiumModal={() => setIsPremiumModalOpen(true)}
             onOpenSyncStatus={() => setIsSyncStatusDrawerOpen(true)}
+            onImportCsvTransactions={handleImportCsvTransactions}
+            maxTransactions={limits.maxTransactions}
           />
         </div>
 
@@ -3674,14 +3805,20 @@ export default function App() {
           <div className="max-w-5xl mx-auto py-6">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
               <div className="text-center max-w-xl mx-auto mb-8">
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  {lang === 'my' ? 'Guest / Free / Premium ဝန်ဆောင်မှု အဆင့်များ' : 'Guest vs Free vs Premium Membership Plans'}
-                </h1>
+                <div className="flex items-center justify-center gap-1">
+                  <h1 className="text-2xl sm:text-3xl font-black text-slate-900 min-w-0">
+                    {lang === 'my' ? 'Guest / Free / Premium ဝန်ဆောင်မှု အဆင့်များ' : 'Guest vs Free vs Premium Membership Plans'}
+                  </h1>
+                  {/* [v7.6.64] Heading explanation behind an info icon. */}
+                  <HeadingInfoButton info={plansInfo} lang={lang} />
+                </div>
+                {plansInfo.open && (
                 <p className="text-xs sm:text-sm text-slate-500 mt-2">
                   {lang === 'my'
                     ? 'လူကြီးမင်း၏ လိုအပ်ချက်နှင့်ကိုက်ညီသော အစီအစဉ်ကို ရွေးချယ်အသုံးပြုနိုင်ပါသည်'
                     : 'Choose the plan that best fits your financial management needs'}
                 </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -4482,20 +4619,53 @@ export default function App() {
                   : 'A newer version has been released. Tap Update to load the latest.'}
               </p>
             )}
+            {/* [v7.6.64] Update progress states (design-as-shown):
+                only this short status line and the button state
+                change; the heading, version lines and full change
+                log above are untouched. */}
+            {updatePhase !== 'idle' && (
+              <p
+                className={`rounded-xl border px-3 py-2.5 text-sm leading-relaxed ${
+                  updatePhase === 'updating'
+                    ? 'bg-sky-50 border-sky-200 text-sky-900'
+                    : updatePhase === 'ready'
+                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    : 'bg-rose-50 border-rose-200 text-rose-900'
+                }`}
+              >
+                {updatePhase === 'updating'
+                  ? (lang === 'my'
+                      ? 'အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။ ခလုတ်ကို ထပ်မနှိပ်ပါနှင့်။'
+                      : 'Fetching the new version… Please wait a moment. Please do not tap again.')
+                  : updatePhase === 'ready'
+                  ? (lang === 'my'
+                      ? 'ဗားရှင်းအသစ် အသင့်ဖြစ်နေပါပြီ။ စာရိုက်နေတဲ့ အကွက် ရှိနေလို့ ရိုက်ထားတာ မပျောက်အောင် အခု ပြန်မဖွင့်သေးပါ။ ရိုက်ပြီးရင် "ပြန်ဖွင့်မည်" ကို နှိပ်ပါ။'
+                      : 'The new version is ready. A form field is still being edited, so the app has not reloaded yet to protect what was typed. Tap "Reload" when finished.')
+                  : (lang === 'my'
+                      ? 'အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။'
+                      : 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.')}
+              </p>
+            )}
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
                 onClick={handleUpdateLater}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors cursor-pointer"
+                disabled={updatePhase === 'updating'}
+                className={`flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors cursor-pointer ${updatePhase === 'updating' ? 'opacity-55' : ''}`}
               >
                 {lang === 'my' ? 'နောက်မှ' : 'Later'}
               </button>
               <button
                 type="button"
-                onClick={handleUpdateNow}
-                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
+                onClick={updatePhase === 'ready' || updatePhase === 'failed' ? handleUpdateReload : handleUpdateNow}
+                disabled={updatePhase === 'updating'}
+                className={`flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer ${updatePhase === 'updating' ? 'opacity-70' : ''}`}
               >
-                {lang === 'my' ? '✨ Update လုပ်မည်' : '✨ Update Now'}
+                {updatePhase === 'updating'
+                  ? (lang === 'my' ? 'အသစ်ယူနေပါသည်…' : 'Updating…')
+                  : updatePhase === 'ready' || updatePhase === 'failed'
+                  ? (lang === 'my' ? 'ပြန်ဖွင့်မည်' : 'Reload')
+                  : (lang === 'my' ? '✨ Update လုပ်မည်' : '✨ Update Now')}
               </button>
             </div>
           </div>

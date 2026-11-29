@@ -89,7 +89,11 @@ describe('Shop cards are compact (v7.6.39)', () => {
     expect(SHOP_SRC).toContain('onOpenEdit(shop)');
     expect(SHOP_SRC).toContain('onDelete(shop.id, shop.name)');
     expect(SHOP_SRC).toContain('handleCopyText');
-    expect(SHOP_SRC).toContain('https://www.google.com/maps/search/?api=1&query=');
+    // [v7.6.64] The map URL moved into utils/shopMap (coordinates
+    // preferred, address search fallback) — the card links through
+    // the helper; the URL template itself lives in shopMap.ts.
+    expect(SHOP_SRC).toContain('buildShopMapUrl(shop)');
+    expect(SHOP_SRC).toContain('href={mapUrl}');
     // Phone / address / KPay / notes sections stay.
     expect(SHOP_SRC).toContain('primaryPhone');
     expect(SHOP_SRC).toContain('generalNotes');
@@ -109,18 +113,18 @@ describe('Shop cards are compact (v7.6.39)', () => {
     expect(count(SHOPS_SRC, 'min-h-[44px]')).toBe(27);
   });
 
-  it('version pins roll to v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.63');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+  it('version pins roll to v7.6.64 / build 378', () => {
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.64');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     expect(VERSION_HISTORY[0].changesMy).toContain(
-      'သိမ်းတဲ့အခါ မျက်နှာပြင်မှာ ပြထားတဲ့ စုစုပေါင်းအတိုင်း သိမ်းပါပြီ — ၀ ကျပ် ဖြစ်သွားတာ မရှိတော့ပါ',
+      'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );
     expect(VERSION_HISTORY[0].changesEn).toContain(
-      "Saving stores the total shown on screen — it can no longer become 0 kyat",
+      "Select several records at once and delete them together — only after a confirmation step",
     );
   });
 });

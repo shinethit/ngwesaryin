@@ -64,9 +64,10 @@ const VERSION_JSON = JSON.parse(
 );
 
 /** The merged rows block: from its JSX gate to the previous-price
- * hint that follows it. */
+ * hint that follows it. [v7.6.64] The gate gained !splitEnabled:
+ * split ON hides these rows. */
 function rowsSection(): string {
-  const start = MODAL_SRC.indexOf('entryModel === "general" && !isTransferCategory && (');
+  const start = MODAL_SRC.indexOf('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
   expect(start).toBeGreaterThan(-1);
   const end = MODAL_SRC.indexOf(
     'latestPreviousPurchase && currentEffectivePrice',
@@ -158,8 +159,10 @@ describe('the merged form rows carry per-row units (v7.6.25)', () => {
   });
 
   it('a custom row unit is collected into ngwe_custom_units from the rows', () => {
+    // [v7.6.64] Split-on saves collect from the split rows; the
+    // split-off path still collects from the shopping rows.
     expect(MODAL_SRC).toContain(
-      'collectNewCustomUnits(validItems.map((i) => i.unit), customUnits)',
+      'splitSaveActive ? splitRows.map((r) => resolveSavedMenuUnit(r.unit)) : validItems.map((i) => i.unit)',
     );
     expect(MODAL_SRC).not.toContain('unitQtyCustomUnits');
   });
@@ -325,10 +328,10 @@ describe('version identity 7.6.02 — fix-script guard is raw string equality (r
   });
 
   it('the shipped identity is 7.6.26 in every version surface', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
   });
 });
 
@@ -366,30 +369,30 @@ describe('app update check detects 7.6.01 over 7.5.99 (renumber)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.63');
-    expect(entry.buildNumber).toBe(377);
+    expect(entry.version).toBe('v7.6.64');
+    expect(entry.buildNumber).toBe(378);
     expect(entry.releaseDate).toBe('2026-11-27');
-    expect(entry.tag).toBe('fix');
+    expect(entry.tag).toBe('feature');
     expect(entry.titleMy).toBe(
-      'တွက်ချက်မှုများ ပြင်ဆင်ခြင်း — ဈေး/အရေအတွက်/စုစုပေါင်းနှင့် လက်ကျန်ကတ် စာလုံး',
+      'အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း',
     );
     expect(entry.titleEn).toBe(
-      "Calculation fixes — price/qty/total and balance card typography",
+      "New report layout, bulk delete, CSV import, Excel export",
     );
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(7);
-    expect(entry.changesEn).toHaveLength(7);
+    expect(entry.changesMy).toHaveLength(11);
+    expect(entry.changesEn).toHaveLength(11);
     expect(entry.changesMy[0]).toBe(
-      'ဈေး၊ အရေအတွက်၊ စုစုပေါင်း — ၂ ခု ဖြည့်တာနဲ့ ကျန်တခုကို ချက်ချင်း တွက်ပေးပါပြီ — ရိုက်ထားတဲ့ တန်ဖိုးကို ဘယ်တော့မှ ပြန်မပြောင်းတော့ပါ',
+      'အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ',
     );
     expect(entry.changesEn[0]).toBe(
-      "Price, quantity, total — fill any two and the third is computed at once; a typed value is never rewritten",
+      "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
     );
   });
 

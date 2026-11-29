@@ -64,6 +64,10 @@ interface TransactionsViewProps {
   dataScope?: DataScope;
   onSetDataScope?: (scope: DataScope) => void;
   onDeleteTransaction: (id: string) => void;
+  // [v7.6.64 repair] Bulk delete against CURRENT state (threaded in
+  // the hook). Optional: without it, bulk delete falls back to the
+  // per-id loop.
+  onBulkDeleteTransactions?: (ids: string[]) => Promise<void>;
   onEditTransaction: (tx: Transaction) => void;
   onOpenUpgradeModal: () => void;
   cloudTxIds?: Set<string>;
@@ -157,6 +161,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   dataScope = 'all',
   onSetDataScope,
   onDeleteTransaction,
+  onBulkDeleteTransactions,
   onEditTransaction,
   onOpenUpgradeModal,
   cloudTxIds,
@@ -233,6 +238,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   // [v7.5.55] Delete confirmation (inline dialog — this app has no shared
   // ConfirmModal component; native window.confirm is no longer used).
   const [txToDelete, setTxToDelete] = useState<Transaction | null>(null);
+  // [v7.6.64] Bulk select + delete (design1): selection mode shows
+  // a checkbox on rows the user may delete (no checkbox where the
+  // wallet owner disabled deleting); the bar shows count + total
+  // and deletion goes through the SAME single-delete path per
+  // record (tombstones/sync markers exactly as single delete).
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showBulkConfirm, setShowBulkConfirm] = useState(false);
   const [financialSystem, setFinancialSystem] = useState<'inflow_outflow' | 'opening_closing'>('opening_closing');
   // [v7.5.73] Filter panel collapsed by default; the choice persists
   // in localStorage (same lazy-initializer pattern as ngwe_tx_time_filter).
@@ -507,6 +520,45 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       }, 0);
   }, [filtered, isSingleWalletFilter, selectedWallet, walletMap]);
 
+  const selectedTxs = useMemo(
+    () => transactions.filter((t) => selectedIds.has(t.id)),
+    [transactions, selectedIds],
+  );
+  const selectedTotal = useMemo(() => {
+    let total = 0;
+    for (const t of selectedTxs) {
+      const w = walletMap.get(t.walletId);
+      const mmk = convertToMMK(t.amount, w?.currency, w?.exchangeRate);
+      total += t.type === 'income' ? mmk : -mmk;
+    }
+    return total;
+  }, [selectedTxs, walletMap]);
+  const toggleSelectTx = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+  const exitSelectMode = () => {
+    setSelectMode(false);
+    setSelectedIds(new Set());
+    setShowBulkConfirm(false);
+  };
+  const confirmBulkDelete = async () => {
+    const ids = [...selectedIds];
+    setShowBulkConfirm(false);
+    if (onBulkDeleteTransactions) {
+      await onBulkDeleteTransactions(ids);
+    } else {
+      for (const id of ids) {
+        await onDeleteTransaction(id);
+      }
+    }
+    exitSelectMode();
+  };
+
   // Group filtered transactions by date with daily subtotals (Inflow, Outflow, Net)
   const groupedByDate = useMemo(() => {
     const map = new Map<
@@ -685,7 +737,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     (plan === 'guest' || plan === 'free') && monthTxCount >= maxFreeTransactions;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 records-area-font">
       {/* [v7.6.42] space-y-3 — measured first-viewport waste, gaps only. */}
       {/* [v7.6.45] Records balance card (Part D) — Records tab ONLY,
           never the Dashboard hero. Compact navy: the title, wallet
@@ -861,6 +913,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               selectedDay={selectedDay}
               onSelectDay={setSelectedDay}
               includeTransfers={isSingleWalletFilter}
+              categories={categories}
             />
           </div>
         )}
@@ -1117,6 +1170,44 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         </div>
       )}
 
+      {/* [v7.6.64] Bulk-select entry + selection bar (design1). */}
+      {selectMode ? (
+        <div className="flex items-center gap-2 rounded-2xl bg-slate-900 text-white px-3.5 py-3">
+          <span className="min-w-0 flex-1">
+            <b>{selectedIds.size} {lang === 'my' ? 'ခု' : 'selected'}</b>{' '}
+            {lang === 'my' ? 'ရွေးထားသည်' : 'selected'}
+            <span className="block text-xs opacity-80" title={formatMMK(selectedTotal)}>
+              {lang === 'my' ? 'စုစုပေါင်း' : 'Total'} {selectedTotal >= 0 ? '+' : ''}{formatLakhs(selectedTotal, lang)}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={exitSelectMode}
+            className="px-3 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs cursor-pointer shrink-0"
+          >
+            {lang === 'my' ? 'ပယ်ဖျက်မည်' : 'Cancel'}
+          </button>
+          <button
+            type="button"
+            disabled={selectedIds.size === 0}
+            onClick={() => setShowBulkConfirm(true)}
+            className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            {lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-end">
+          <button
+            type="button"
+            onClick={() => { setSelectedIds(new Set()); setSelectMode(true); }}
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer"
+          >
+            {lang === 'my' ? '☑ ရွေးပြီး ဖျက်မည်' : '☑ Select & Delete'}
+          </button>
+        </div>
+      )}
+
       {/* Transactions List — one card per day (Part D, v7.6.45). */}
       {visibleFiltered.length === 0 ? (
         <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-white/90 overflow-hidden shadow-[0_10px_28px_rgba(139,92,246,0.08),inset_1.5px_1.5px_3px_rgba(255,255,255,0.9)]">
@@ -1199,7 +1290,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       <span className="text-[26px] leading-none font-extrabold text-slate-900 shrink-0">
                         {dayParts.dayNum}
                       </span>
-                      <span className="min-w-0 truncate text-xs max-[361px]:text-[10px] font-bold text-slate-900">
+                      <span className="min-w-0 truncate text-xs max-[361px]:text-[10px] font-bold text-slate-900 leading-[1.7]">
                         {dayParts.monthYear} - {dayParts.weekday}
                       </span>
                     </div>
@@ -1266,6 +1357,10 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       // exactly as before.
                       const linkedFuelLog = findFuelLogForTransaction(fuelLogs, t.id);
                       const fuelLine = formatFuelRowLine(linkedFuelLog);
+                      // [v7.6.64] Bulk select: deletable only when
+                      // the row's own delete permission allows it.
+                      const rowPerms = getCollaboratorPermissions(wallet, user?.email, user?.uid);
+                      const rowCanDelete = isIncome ? rowPerms.canDeleteIncome : rowPerms.canDeleteExpense;
                       // [v7.5.62] Line 3 only exists when it has content —
                       // an empty div still costs pt-0.5 + space-y-1 on
                       // every row. [v7.6.41] Note / items / split badge /
@@ -1312,7 +1407,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       return (
                         <div
                           key={`${t.id}::${groupIdx}`}
-                          onClick={() => setViewingTx(t)}
+                          onClick={() => { if (selectMode) { if (rowCanDelete) toggleSelectTx(t.id); } else setViewingTx(t); }}
                           className="p-3 sm:p-3.5 sm:px-6 hover:bg-slate-50/80 transition-colors cursor-pointer"
                           title={lang === 'my' ? 'နှိပ်၍ ကြည့်မည်' : 'Tap to view'}
                         >
@@ -1324,6 +1419,18 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                               overlapping. */}
                           <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0 flex-1">
+                            {selectMode && rowCanDelete && (
+                              <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked={selectedIds.has(t.id)}
+                                aria-label={lang === 'my' ? 'ရွေးချယ်မည်' : 'Select'}
+                                onClick={(e) => { e.stopPropagation(); toggleSelectTx(t.id); }}
+                                className={`w-[22px] h-[22px] rounded-md border-2 flex items-center justify-center shrink-0 cursor-pointer ${selectedIds.has(t.id) ? 'bg-teal-700 border-teal-700 text-white' : 'border-slate-300 bg-white'}`}
+                              >
+                                {selectedIds.has(t.id) ? '✓' : ''}
+                              </button>
+                            )}
                             <CategoryTile
                               categoryId={cat?.id}
                               icon={cat?.icon}
@@ -1676,6 +1783,39 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* [v7.6.64] Bulk-delete confirmation (design1). */}
+      {showBulkConfirm && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setShowBulkConfirm(false)}>
+          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-bold text-base text-slate-900">
+              {lang === 'my' ? 'အတည်ပြုချက်' : 'Confirm'}
+            </h3>
+            <p className="text-xs text-slate-500 leading-relaxed" title={formatMMK(selectedTotal)}>
+              {lang === 'my'
+                ? `မှတ်တမ်း ${selectedIds.size} ခု (စုစုပေါင်း ${selectedTotal >= 0 ? '+' : ''}${formatLakhs(selectedTotal, lang)}) ကို ဖျက်ရန် သေချာပါသလား? ဖျက်ပြီးရင် ပြန်မရပါ။`
+                : `Delete ${selectedIds.size} records (total ${selectedTotal >= 0 ? '+' : ''}${formatLakhs(selectedTotal, lang)})? This cannot be undone.`}
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowBulkConfirm(false)}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer"
+              >
+                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmBulkDelete()}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
+              >
+                {lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
 
       {/* Item Price History and Comparison Modal */}
       <ItemPriceHistoryModal

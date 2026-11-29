@@ -6,6 +6,7 @@ import { CategoryIcon, CategoryTile, CATEGORY_ICON_GROUPS } from './CategoryIcon
 import { PICTORIAL_ICON_GROUPS, isPictorialLocked, pictorialIconUrl, resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { useSearchSeed } from '../hooks/useSearchSeed';
 import { safeGetItem } from '../utils/storage';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface CategoriesViewProps {
   categories: Category[];
@@ -158,6 +159,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
   // Filters
   const [activeTypeTab, setActiveTypeTab] = useState<'all' | 'expense' | 'income'>('expense');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const categoryFormInfo = useHeadingInfo();
   const [searchQuery, setSearchQuery] = useState('');
   // [v7.5.55 E15] A global-search "View all" tap seeds this search box.
   useSearchSeed('categories', setSearchQuery);
@@ -886,16 +889,22 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   <Sparkles className="w-5 h-5 text-emerald-600" />
                 </div>
                 <div>
-                  <h2 className="font-bold text-base sm:text-lg text-slate-900">
-                    {editingCategory
-                      ? (lang === 'my' ? 'ကဏ္ဍ ပြင်ဆင်ခြင်း' : 'Edit Category')
-                      : (lang === 'my' ? 'ကဏ္ဍအသစ် ထည့်သွင်းခြင်း' : 'Create New Category')}
-                  </h2>
+                  <div className="flex items-center gap-1">
+                    <h2 className="font-bold text-base sm:text-lg text-slate-900 min-w-0">
+                      {editingCategory
+                        ? (lang === 'my' ? 'ကဏ္ဍ ပြင်ဆင်ခြင်း' : 'Edit Category')
+                        : (lang === 'my' ? 'ကဏ္ဍအသစ် ထည့်သွင်းခြင်း' : 'Create New Category')}
+                    </h2>
+                    {/* [v7.6.64] Heading explanation behind an info icon. */}
+                    <HeadingInfoButton info={categoryFormInfo} lang={lang} />
+                  </div>
+                  {categoryFormInfo.open && (
                   <p className="text-xs text-slate-500">
                     {lang === 'my'
                       ? 'ဝင်ငွေ သို့မဟုတ် ထွက်ငွေအတွက် စိတ်ကြိုက်ကဏ္ဍ ဖန်တီးပါ'
                       : 'Set category name, icon, color and sub-categories'}
                   </p>
+                  )}
                 </div>
               </div>
               <button

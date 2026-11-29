@@ -7,8 +7,11 @@
 // - Each cell shows the day's totals from the Records filter scope
 //   (the caller passes the day-filter-free filtered list): in +
 //   out + net lines in 'both' mode (default), a single signed net line in
-//   'net' mode. Amounts are compact (lakh format) with the exact
-//   kyat value in the tooltip — the Dashboard calendar's
+//   'net' mode. Cell amounts are BARE numbers (no unit) — the header
+//   note above the grid states the unit ([v7.6.64]: the user asked
+//   for no 'သိန်း' inside the calendar cells; the top note says
+//   'သိန်း ဂဏန်းဖြင့် ပြမည်'). The exact kyat value stays in the
+//   tooltip — the Dashboard calendar's
 //   exact-on-tap does NOT carry over (it would clash with the tap
 //   gesture below).
 // [v7.6.46] The net line in 'both' mode mirrors the Dashboard
@@ -24,12 +27,13 @@
 //   TransactionsView, which include transfers only then).
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Transaction, Wallet } from '../types';
-import { formatMMK, formatLakhs } from '../utils/formatters';
+import type { Category, Transaction, Wallet } from '../types';
+import { formatMMK, formatLakhs, getAmountDisplayMode, getCategoryDisplayName } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
 import { buildWalletMap, isTransferTransaction } from '../utils/walletBalance';
 import { getLocalDateString } from '../utils/dateUtils';
 import { safeSetItem } from '../utils/storage';
+import { CategoryTile } from './CategoryIcon';
 
 export type RecordsCalendarMode = 'both' | 'net';
 
@@ -48,8 +52,23 @@ function readStoredMode(): RecordsCalendarMode {
   return 'both';
 }
 
+// [v7.6.64] Cell amounts are bare numbers — no unit inside the
+// calendar cells. Only the known formatLakhs suffixes are stripped
+// (lakh ' သိန်း'/' L', kyat ' ကျပ်'/' MMK'); the header note states
+// the unit, and tooltips keep the full formatMMK strings.
+function formatCellAmount(amount: number, lang: 'my' | 'en'): string {
+  return formatLakhs(amount, lang)
+    .replace(/ သိန်း$/, '')
+    .replace(/ L$/, '')
+    .replace(/ ကျပ်$/, '')
+    .replace(/ MMK$/, '');
+}
+
 const DAYS_MY = ['နွေ', 'လာ', 'ဂါ', 'ဟူး', 'ကြာ', 'သော', 'နေ'];
 const DAYS_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+// [v7.6.64] Full weekday names for the selected-day card header.
+const WEEKDAYS_MY = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS_MY = [
   'ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်',
   'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ',
@@ -69,6 +88,9 @@ interface RecordsCalendarProps {
   /** Day-group totals include transfers only when the list is
       single-wallet scoped — pass the same flag the list uses. */
   includeTransfers: boolean;
+  /** Categories for the selected-day card's row labels. Optional:
+      without it rows show the category id's display name fallback. */
+  categories?: Category[];
 }
 
 export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
@@ -78,6 +100,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
   selectedDay,
   onSelectDay,
   includeTransfers,
+  categories = [],
 }) => {
   const todayStr = getLocalDateString(new Date());
   const [viewYear, setViewYear] = useState(() => new Date().getFullYear());
@@ -110,6 +133,21 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
     return totals;
   }, [transactions, walletMap, viewYear, viewMonth, includeTransfers]);
 
+  // [v7.6.64] Selected-day card rows: the day's full records
+  // (same scope + transfer rule as the grid), with amounts in MMK
+  // for bare-number display. Display-only — tapping a row does not
+  // open the detail view; the Records list below already does that.
+  const selectedDayRows = useMemo(() => {
+    if (!selectedDay) return [];
+    return transactions
+      .filter((t) => t.date === selectedDay)
+      .filter((t) => includeTransfers || !isTransferTransaction(t))
+      .map((t) => {
+        const w = walletMap.get(t.walletId);
+        return { tx: t, amountMMK: convertToMMK(t.amount, w?.currency, w?.exchangeRate), wallet: w };
+      });
+  }, [transactions, selectedDay, includeTransfers, walletMap]);
+
   const shiftMonth = (delta: number) => {
     const d = new Date(viewYear, viewMonth + delta, 1);
     setViewYear(d.getFullYear());
@@ -127,6 +165,9 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
 
   const months = lang === 'my' ? MONTHS_MY : MONTHS_EN;
   const days = lang === 'my' ? DAYS_MY : DAYS_EN;
+  // [v7.6.64] The header note states the unit so cells can stay bare
+  // numbers. Read at render time, the same way formatLakhs reads it.
+  const isKyatMode = getAmountDisplayMode() === 'kyat';
 
   return (
     <div className="space-y-2">
@@ -153,6 +194,17 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
         </button>
       </div>
 
+      {/* [v7.6.64] Unit note — cells show bare numbers only. */}
+      <div className="text-center text-[11px] text-slate-400 -mt-1">
+        {isKyatMode
+          ? lang === 'my'
+            ? 'ကျပ် ဂဏန်းဖြင့် ပြမည်'
+            : 'Shown in exact kyats'
+          : lang === 'my'
+            ? 'သိန်း ဂဏန်းဖြင့် ပြမည်'
+            : 'Shown in lakh numbers'}
+      </div>
+
       {/* Display-mode toggle (persisted) */}
       <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg" role="group" aria-label={lang === 'my' ? 'ပြသမှု' : 'Display mode'}>
         <button
@@ -160,7 +212,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
           onClick={() => setModePersist('both')}
           className={`flex-1 px-2 py-1.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${mode === 'both' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
         >
-          {lang === 'my' ? 'ဝင်+ထွက်+ကျန်' : 'In + Out + Net'}
+          {lang === 'my' ? 'ဝင် + ထွက် နှစ်ခုလုံး' : 'In + Out'}
         </button>
         <button
           type="button"
@@ -189,6 +241,10 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
           const isToday = dateStr === todayStr;
           const isSelected = dateStr === selectedDay;
           const net = (totals?.in || 0) - (totals?.out || 0);
+          // [v7.6.64 repair] Selected-day ring matches the ML design
+          // (calendar.html .sel): green-600 #16a34a outline + green-50
+          // #f0fdf4 background — Tailwind green-600/green-50 are those
+          // exact values. Nothing else in the calendar changes.
           return (
             <button
               key={dateStr}
@@ -198,7 +254,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
               onClick={() => onSelectDay(isSelected ? null : dateStr)}
               className={`rounded-lg px-0.5 py-1 flex flex-col items-center justify-start gap-px transition-colors cursor-pointer border ${mode === 'both' ? 'min-h-[60px]' : 'min-h-[46px]'} ${
                 isSelected
-                  ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
+                  ? 'border-green-600 bg-green-50 ring-2 ring-green-600'
                   : 'border-transparent hover:bg-slate-50'
               }`}
               title={
@@ -224,12 +280,12 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                 <>
                   {totals.in > 0 && (
                     <span className="text-[9px] leading-3 font-mono font-bold text-emerald-700 truncate max-w-full">
-                      +{formatLakhs(totals.in, lang)}
+                      +{formatCellAmount(totals.in, lang)}
                     </span>
                   )}
                   {totals.out > 0 && (
                     <span className="text-[9px] leading-3 font-mono font-bold text-rose-600 truncate max-w-full">
-                      -{formatLakhs(totals.out, lang)}
+                      -{formatCellAmount(totals.out, lang)}
                     </span>
                   )}
                   {/* [v7.6.46] Net row: the toggle promises in/out/net,
@@ -238,7 +294,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                   {(totals.in > 0 || totals.out > 0) && (
                     <span className="text-[9px] leading-3 font-mono font-bold text-indigo-700 truncate max-w-full">
                       {net >= 0 ? '+' : ''}
-                      {formatLakhs(net, lang)}
+                      {formatCellAmount(net, lang)}
                     </span>
                   )}
                 </>
@@ -248,13 +304,113 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                   className={`text-[9px] leading-3 font-mono font-bold truncate max-w-full ${net >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}
                 >
                   {net >= 0 ? '+' : ''}
-                  {formatLakhs(net, lang)}
+                  {formatCellAmount(net, lang)}
                 </span>
               )}
             </button>
           );
         })}
       </div>
+
+      {/* [v7.6.64] Selected-day card (ML design): one clear card with
+          the day's FULL row data — category, note, wallet/shop and
+          the amount — all amounts BARE numbers, like the grid cells
+          (the header note above the grid states the unit). Shown
+          only for the selected day; an empty day shows the header
+          with a 0 count and no rows. */}
+      {selectedDay && (() => {
+        const parts = selectedDay.split('-').map(Number);
+        const dayDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        const dayNum = parts[2];
+        const weekday = (lang === 'my' ? WEEKDAYS_MY : WEEKDAYS_EN)[dayDate.getDay()];
+        const monthName = (lang === 'my' ? MONTHS_MY : MONTHS_EN)[parts[1] - 1];
+        const dayNet = selectedDayRows.reduce(
+          (s, r) => s + (r.tx.type === 'income' ? r.amountMMK : -r.amountMMK),
+          0,
+        );
+        return (
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5">
+            <div className="flex items-start gap-3 border-b border-slate-100 pb-2.5">
+              <span className="text-[26px] leading-none font-extrabold text-slate-900 shrink-0">
+                {dayNum}
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-slate-900">
+                  {weekday} · {monthName} {parts[0]}
+                </div>
+                {selectedDay === todayStr && (
+                  <div className="text-[11px] text-slate-400">
+                    {lang === 'my' ? 'ယနေ့' : 'Today'}
+                  </div>
+                )}
+              </div>
+              <div className="ml-auto text-right shrink-0">
+                <div className={`font-extrabold text-sm ${dayNet >= 0 ? 'text-emerald-700' : 'text-rose-600'}`} title={formatMMK(dayNet)}>
+                  {dayNet >= 0 ? '+' : ''}
+                  {formatCellAmount(dayNet, lang)}
+                </div>
+                <span className="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">
+                  {selectedDayRows.length} {lang === 'my' ? 'ခု' : 'items'}
+                </span>
+              </div>
+            </div>
+            {selectedDayRows.length === 0 ? (
+              <p className="pt-2.5 text-xs text-slate-400">
+                {lang === 'my' ? 'ဒီနေ့မှာ မှတ်တမ်း မရှိပါ' : 'No records on this day'}
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {selectedDayRows.map(({ tx, amountMMK, wallet }) => {
+                  const cat = categories.find((c) => c.id === tx.category);
+                  const subCat = cat?.subCategories?.find((s) => s.id === tx.subCategoryId);
+                  return (
+                    <div key={tx.id} className="flex items-center gap-2.5 py-2.5">
+                      <CategoryTile
+                        categoryId={cat?.id}
+                        icon={cat?.icon}
+                        color={cat?.color || '#6366F1'}
+                        sizeClassName="w-10 h-10"
+                        roundedClassName="rounded-full"
+                        iconClassName="w-5 h-5"
+                        extraClassName="text-white"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13px] font-bold text-slate-900 truncate">
+                          {getCategoryDisplayName(tx.category, categories, lang)}
+                          {subCat && (
+                            <span className="ml-1.5 text-[11px] font-semibold text-slate-500">
+                              {lang === 'my' ? subCat.name : subCat.nameEn}
+                            </span>
+                          )}
+                        </div>
+                        {tx.note && (
+                          <div className="text-xs text-slate-500 truncate">“{tx.note}”</div>
+                        )}
+                        <div className="text-[11px] text-slate-400 truncate">
+                          {tx.shopName ? `${tx.shopName} · ` : ''}
+                          {(lang === 'my' ? wallet?.name : wallet?.nameEn || wallet?.name) || ''}
+                          {tx.splits && tx.splits.length > 0 && (
+                            <span className="ml-1.5 font-bold text-violet-700">
+                              {lang === 'my' ? `${tx.splits.length} မျိုး ခွဲ` : `Split ×${tx.splits.length}`}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <span
+                        className={`font-extrabold text-[13px] whitespace-nowrap shrink-0 ${tx.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}`}
+                        title={formatMMK(amountMMK)}
+                      >
+                        {tx.type === 'income' ? '+' : '-'}
+                        {formatCellAmount(amountMMK, lang)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 };

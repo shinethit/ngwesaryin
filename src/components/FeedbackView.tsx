@@ -4,6 +4,7 @@ import { Feedback, FeedbackCategory, PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { subscribeFeedbacks, replyToFeedback, deleteFeedback } from '../lib/feedbackService';
 import { FeedbackModal } from './FeedbackModal';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface FeedbackViewProps {
   lang: 'my' | 'en';
@@ -18,6 +19,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
 }) => {
   const { user, isAdmin } = useAuth();
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
+  // [v7.6.64] Heading explanation behind an info icon.
+  const feedbackInfo = useHeadingInfo();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<FeedbackCategory | 'all'>('all');
   const [selectedScope, setSelectedScope] = useState<'all' | 'mine'>('all');
@@ -153,16 +156,22 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               <Sparkles className="w-3.5 h-3.5" />
               <span>{lang === 'my' ? 'ပြည်သူ့ အသံနှင့် သုံးသပ်ချက်များ' : 'User Reviews & Feedback'}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {lang === 'my'
-                ? 'သုံးသပ်ချက်နှင့် အကြံပြုချက် ကဏ္ဍ'
-                : 'Reviews, Feedback & Comments'}
-            </h1>
+            <div className="flex items-center gap-1">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight min-w-0">
+                {lang === 'my'
+                  ? 'သုံးသပ်ချက်နှင့် အကြံပြုချက် ကဏ္ဍ'
+                  : 'Reviews, Feedback & Comments'}
+              </h1>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={feedbackInfo} lang={lang} tone="dark" />
+            </div>
+            {feedbackInfo.open && (
             <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed">
               {lang === 'my'
                 ? 'Ngwe Manager ကို အသုံးပြုသူများ၏ အကြံပြုချက်များ ၊ စွမ်းဆောင်ရည်သစ် တောင်းဆိုချက်များနှင့် သုံးသပ်ချက်များကို လွတ်လပ်စွာ ဖတ်ရှု ရေးသားနိုင်ပါသည်။'
                 : 'Share your feedback, request new features, report issues, and read community reviews.'}
             </p>
+            )}
           </div>
 
           <button

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Sparkles, History, Calendar, Clock, CheckCircle2, ShieldCheck, RefreshCw, Zap, Award } from 'lucide-react';
 import { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, VersionItem } from '../data/versionHistory';
+import { applyAppUpdate } from '../lib/applyAppUpdate';
 
 interface VersionHistoryModalProps {
   isOpen: boolean;
@@ -20,6 +21,11 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
   const [pendingUpdate, setPendingUpdate] = useState<{ version: string; buildNumber: number } | null>(null);
   // [v7.5.55 E28] A failed check must not render in green success styling.
   const [updateError, setUpdateError] = useState(false);
+  // [v7.6.64] Force-update progress: the shared update path reports
+  // through updateMsg, like the check does — no confirm dialog,
+  // no cache wipe (see handleForceUpdate).
+  const [forcingUpdate, setForcingUpdate] = useState(false);
+  const [forceFailed, setForceFailed] = useState(false);
 
   if (!isOpen) return null;
 
@@ -84,33 +90,41 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
     }
   };
 
-  // [v7.5.60 N-50] Force update clears caches + reloads — ask first so
-  // a stray tap does not wipe the current session without warning.
+  // [v7.6.64] Same shared update path as the main update modal:
+  // wait for the new worker to activate and reload once. No
+  // window.confirm (the tap itself is the confirmation, and the
+  // app uses inline dialogs, not native confirms), no cache
+  // wipe, no unregister. On failure the button becomes a plain
+  // Reload; on a second attempt in this session the page reloads
+  // directly, and the prompt will not loop.
   const handleForceUpdate = async () => {
-    if (
-      !window.confirm(
-        lang === 'my'
-          ? 'Update လုပ်ရန် စာမျက်နှာ ပြန်ဖွင့်မည် — သေချာပါသလား?'
-          : 'Update now? The page will reload to load the new version.'
-      )
-    ) {
+    if (forceFailed || !pendingUpdate) {
+      window.location.reload();
       return;
     }
-    try {
-      if ('caches' in window) {
-        const names = await caches.keys();
-        await Promise.all(names.map((n) => caches.delete(n)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      }
-    } catch (e) {
-      console.warn('[update] cache clear notice:', e);
+    if (forcingUpdate) return;
+    setForcingUpdate(true);
+    setUpdateError(false);
+    setUpdateMsg(
+      lang === 'my'
+        ? 'အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။'
+        : 'Fetching the new version… Please wait a moment.'
+    );
+    try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
+    const result = await applyAppUpdate({ version: pendingUpdate.version });
+    setForcingUpdate(false);
+    if (result === 'reloading') return;
+    if (result === 'already-tried') {
+      window.location.reload();
+      return;
     }
-    const url = new URL(window.location.href);
-    url.searchParams.set('_v', String(Date.now()));
-    window.location.replace(url.toString());
+    setForceFailed(true);
+    setUpdateError(true);
+    setUpdateMsg(
+      lang === 'my'
+        ? 'အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။'
+        : 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.'
+    );
   };
 
   const getTagBadge = (item: VersionItem) => {
@@ -234,9 +248,14 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                 <button
                   type="button"
                   onClick={handleForceUpdate}
-                  className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs active:scale-95 cursor-pointer"
+                  disabled={forcingUpdate}
+                  className={`px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs active:scale-95 cursor-pointer ${forcingUpdate ? 'opacity-70' : ''}`}
                 >
-                  {lang === 'my' ? '✨ Update လုပ်မည်' : '✨ Update Now'}
+                  {forcingUpdate
+                    ? (lang === 'my' ? 'အသစ်ယူနေပါသည်…' : 'Updating…')
+                    : forceFailed
+                    ? (lang === 'my' ? 'ပြန်ဖွင့်မည်' : 'Reload')
+                    : (lang === 'my' ? '✨ Update လုပ်မည်' : '✨ Update Now')}
                 </button>
               )}
             </div>

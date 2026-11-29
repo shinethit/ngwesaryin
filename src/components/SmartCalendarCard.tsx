@@ -14,6 +14,7 @@ import { isTransferTransaction, isWalletMatch, isSharedWallet } from '../utils/w
 import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface SmartCalendarCardProps {
   transactions: Transaction[];
@@ -67,6 +68,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 }) => {
   const todayStr = getLocalDateString(new Date());
   const [viewDate, setViewDate] = useState(() => new Date());
+  // [v7.6.64] Heading explanation behind an info icon.
+  const smartCalendarInfo = useHeadingInfo();
   const [selectedDayStr, setSelectedDayStr] = useState<string | null>(todayStr);
 
   // [v7.5.99 top-up] Kyat mode: day-cell/tile figures wrap instead of
@@ -282,14 +285,20 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             <CalendarIcon className="w-4 h-4 stroke-[2.5]" />
           </div>
           <div>
-            <h3 className="font-bold text-xs sm:text-sm text-slate-900">
-              {lang === 'my' ? 'စမတ်ပြက္ခဒိန် ဝင်/ထွက်/ကျန် (Smart Calendar Summary)' : 'Smart Calendar Daily Summary'}
-            </h3>
+            <div className="flex items-center gap-1">
+              <h3 className="font-bold text-xs sm:text-sm text-slate-900 min-w-0">
+                {lang === 'my' ? 'စမတ်ပြက္ခဒိန် ဝင်/ထွက်/ကျန် (Smart Calendar Summary)' : 'Smart Calendar Daily Summary'}
+              </h3>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={smartCalendarInfo} lang={lang} />
+            </div>
+            {smartCalendarInfo.open && (
             <p className="text-[11px] text-slate-500 font-medium">
               {isKyatMode
                 ? (lang === 'my' ? 'ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — ကျပ်ဂဏန်း အပြည့်အစုံ · ပမာဏကို နှိပ်ရင် ကျပ်အတိအကျ ကြည့်နိုင်ပါသည်' : 'Daily In, Out, Net — full kyat numbers · tap an amount to see the exact kyat value')
                 : (lang === 'my' ? 'ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — သိန်းဂဏန်းဖြင့် (×100,000) · ပမာဏကို နှိပ်ရင် ကျပ်အတိအကျ ကြည့်နိုင်ပါသည်' : 'Daily In, Out, Net — in lakhs (×100,000) · tap an amount to see the exact kyat value')}
             </p>
+            )}
             {/* [v7.5.56] Month shared split (finding 24). */}
             {(monthSharedSummary.income > 0 || monthSharedSummary.expense > 0) && (
               <p className="text-[11px] text-amber-700 font-semibold" title={`🤝 Shared in: ${formatMMK(monthSharedSummary.income)} · out: ${formatMMK(monthSharedSummary.expense)}`}>

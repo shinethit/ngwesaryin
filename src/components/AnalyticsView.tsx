@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { ItemPriceAnalyticsView } from './ItemPriceAnalyticsView';
 
 import { BudgetAnalyticsView } from './BudgetAnalyticsView';
+import { MlReportBlock } from './MlReportBlock';
 import { MonthlySavingsTarget } from './MonthlySavingsTarget';
 import { SavingsPots } from './SavingsPots';
 import { DailySpendingLimitCard } from './DailySpendingLimitCard';
@@ -183,8 +184,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     [transactions, scopedWalletIds]
   );
 
-  const convertTxToMMK = (t: Transaction) =>
-    sharedConvertTxToMMK(walletMap, wallets, t);
+  // [v7.6.64 repair] Amount-aware so MlReportBlock can convert
+  // one split slice at a time (default = the whole record, so all
+  // existing single-argument call sites are unchanged).
+  const convertTxToMMK = (t: Transaction, amount: number = t.amount) =>
+    sharedConvertTxToMMK(walletMap, wallets, t, amount);
 
   // [v7.6.27] Build the statement from live state at click time:
   // included-wallet scope + the statement period only.
@@ -327,6 +331,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       {/* REPORTS SUB-TAB */}
       {subTab === 'reports' && (
         <div className="space-y-3">
+          {/* [v7.6.64] Money Lover report (period chips → balance →
+              net + bar → donuts → category rows). The statement,
+              health and chart sections below keep their all-time
+              totals unchanged. */}
+          <MlReportBlock
+            transactions={scopedTransactions}
+            categories={categories}
+            wallets={wallets}
+            lang={lang}
+            totalWalletBalance={totalWalletBalance}
+            convertTxToMMK={convertTxToMMK}
+          />
+
           {/* [v7.6.27] Statement period + Print/PDF. Statement-scoped
               only — the cards below keep their all-time totals. */}
           <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">

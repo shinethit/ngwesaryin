@@ -33,6 +33,9 @@ export interface ShopFormFields {
   kpayNumber: string;
   generalNotes: string;
   subCategory: string;
+  /** [v7.6.64] Optional shop coordinates (map link). */
+  latitude?: number;
+  longitude?: number;
 }
 
 /**
@@ -165,6 +168,10 @@ export function buildPublicShopFields(
     kpayNumber: data.kpayNumber,
     generalNotes: data.generalNotes,
     items,
+    // [v7.6.64] Coordinates flow to both copies; undefined when
+    // the shop has no location (the map link then falls back).
+    latitude: data.latitude,
+    longitude: data.longitude,
   };
 }
 
@@ -195,6 +202,8 @@ export function buildPrivateShopFields(
     kpayNumber: data.kpayNumber,
     generalNotes: data.generalNotes,
     items,
+    latitude: data.latitude,
+    longitude: data.longitude,
   };
 }
 
@@ -223,5 +232,7 @@ export function buildCounterpartUpdateFields(data: ShopFormFields) {
     ward: data.ward,
     kpayNumber: data.kpayNumber,
     generalNotes: data.generalNotes,
+    latitude: data.latitude,
+    longitude: data.longitude,
   };
 }

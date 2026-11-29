@@ -1,11 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { History, TrendingUp, TrendingDown, Minus, Search, Calendar, Tag, Info, X } from 'lucide-react';
 import { Category, Transaction, Wallet as WalletType } from '../types';
+import type { TransactionSplit } from '../types';
 import { formatMMK } from '../utils/formatters';
 import { displayMenuUnit } from '../utils/shopMenuUpdate';
+import { resolveSplitShopName } from '../utils/transactionSplits';
 import { normalizeItemName, parseNoteAsItem } from '../utils/itemIntelligence';
 import { CategoryTile } from './CategoryIcon';
 import { buildWalletMap } from '../utils/walletBalance';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface PriceRecord {
   id: string;
@@ -32,6 +35,52 @@ interface ItemPriceHistoryModalProps {
   lang: 'my' | 'en';
 }
 
+/**
+ * [v7.6.64 F-2] The stored split row that names one shopping item.
+ * A split-saved row carries its own item name (`splits[].itemName`),
+ * so an item whose normalized name matches that row belongs to the
+ * ROW's category/sub-category/shop — the same stored breakdown the
+ * live save used — not to the record's primary category/entry shop.
+ * Disambiguation is IDENTICAL to Team A's F-1 direct match in
+ * `attributeItemsToShops` (transactionSplits.ts): same normalized
+ * name, then stored amount equal to the item's amount (kyat-rounded
+ * at 2dp), then unit equality, then first row wins remaining ties
+ * (strict `>` keeps the earliest row). Returns undefined when no
+ * named row matches: old amount-only splits, unnamed rows and
+ * parked shopping items keep the record-level fields verbatim.
+ * Shared with ItemPriceAnalyticsView (the other Price Compare
+ * reader) so both paths agree; the stored splits are read
+ * directly — never a form-time helper, and no
+ * attribution is ever invented for an unnamed row.
+ */
+export function findSplitRowForItem(
+  item: { name: string; amount?: number; unit?: string },
+  splits: TransactionSplit[] | undefined,
+): TransactionSplit | undefined {
+  const itemKey = normalizeItemName(item.name || '').key;
+  if (!itemKey || !Array.isArray(splits) || splits.length === 0) return undefined;
+  const toKyat = (n: number): number => Math.round(n * 100) / 100;
+  const itemAmount = toKyat(item.amount || 0);
+  const itemUnit = (item.unit || '').trim();
+  let best: TransactionSplit | undefined;
+  let bestScore = -1;
+  for (const row of splits) {
+    const rowName = (row.itemName || '').trim();
+    if (!rowName || normalizeItemName(rowName).key !== itemKey) continue;
+    const rowAmount =
+      typeof row.amount === 'number' && Number.isFinite(row.amount) ? row.amount : 0;
+    const amountMatch = toKyat(rowAmount) === itemAmount ? 2 : 0;
+    const rowUnit = (row.unit || '').trim();
+    const unitMatch = rowUnit && itemUnit && rowUnit === itemUnit ? 1 : 0;
+    const score = amountMatch + unitMatch;
+    if (score > bestScore) {
+      bestScore = score;
+      best = row;
+    }
+  }
+  return best;
+}
+
 export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
   isOpen,
   onClose,
@@ -41,6 +90,8 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
   lang,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const priceHistoryInfo = useHeadingInfo();
   const [selectedCatFilter, setSelectedCatFilter] = useState<string>('all');
 
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -104,6 +155,14 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                 : item.amount || 0;
 
             if (unitPrice > 0) {
+              // [v7.6.64 F-2] Attribute this item to its stored split
+              // row when one names it; otherwise the record-level
+              // fields below stay exactly as today. Group creation
+              // above is untouched (first-record-wins, as before).
+              const splitRow = findSplitRowForItem(item, tx.splits);
+              const recordCategoryId = splitRow ? splitRow.categoryId || tx.category : tx.category;
+              const recordSubCategoryId = splitRow ? splitRow.subCategoryId : tx.subCategoryId;
+              const recordShopName = splitRow ? resolveSplitShopName(splitRow, tx.shopName) : tx.shopName;
               if (!grouped.has(key)) {
                 grouped.set(key, {
                   key,
@@ -121,14 +180,14 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                 amount: unitPrice,
                 quantity: item.quantity,
                 walletId: tx.walletId,
-                categoryId: tx.category,
-                subCategoryId: tx.subCategoryId,
+                categoryId: recordCategoryId,
+                subCategoryId: recordSubCategoryId,
                 // [v7.6.01] Display-time note (built in this useMemo
                 // from props, never saved): the item's own normalized
                 // unit, not a hardcoded 'ခု'. A unit-less item still
                 // reads 'ခု' — displayMenuUnit defaults to it.
                 note: item.quantity && item.quantity > 1 ? `x${item.quantity} ${displayMenuUnit(item.unit)} (စုစုပေါင်း ${formatMMK(item.amount || unitPrice * item.quantity)})` : undefined,
-                shopName: tx.shopName,
+                shopName: recordShopName,
                 isShoppingItem: true,
               });
             }
@@ -275,7 +334,12 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+    // [v7.6.64] Stop clicks inside this modal reaching the
+    // TransactionModal backdrop (onClick={onClose}) that this modal
+    // is rendered inside of — without this, ANY tap inside the
+    // modal (including the HeadingInfo ⓘ) closed the whole entry
+    // form. Same pattern as CategoryPickerModal's inner sheet.
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" onClick={(e) => e.stopPropagation()}>
       <div className="bg-white rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl border border-slate-200/80 flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-5 sm:px-6 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white">
@@ -291,12 +355,16 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
                   {lang === 'my' ? 'ဈေးနှုန်း စိစစ်ချက်' : 'Price Tracker'}
                 </span>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={priceHistoryInfo} lang={lang} tone="dark" />
               </div>
+              {priceHistoryInfo.open && (
               <p className="text-xs text-slate-300 mt-0.5">
                 {lang === 'my'
                   ? 'အရင်ဝယ်ခဲ့သည့် ရက်စွဲ၊ ဈေးနှုန်းများနှင့် ဈေးတက်/ကျ နှိုင်းယှဉ်ချက်များကို ကြည့်ရှုပါ'
                   : 'Compare past purchase dates, rates, and see if items are getting more or less expensive'}
               </p>
+              )}
             </div>
           </div>
           <button

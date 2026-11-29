@@ -203,11 +203,88 @@ describe('attributeItemsToShops (v7.6.41)', () => {
   });
 });
 
+describe('attributeItemsToShops direct name match (v7.6.64 F-1)', () => {
+  it('a stored named row wins over a misleading suggestion category (re-apply agrees with the live save)', () => {
+    // History learned Petrol under the TOP category (food) because
+    // it was first bought inside a food-topped split; the stored
+    // row names Petrol under the vehicle row at Shop B.
+    const misleading = [suggestion('Petrol', 'cat_food')];
+    const byShop = attributeItemsToShops(
+      [item('Petrol', 20000, 1, 'လီတာ')],
+      [
+        { categoryId: 'cat_food', amount: 30000, itemName: 'Rice', price: 30000, quantity: 1 },
+        { categoryId: 'cat_vehicle', amount: 20000, shopName: 'Shop B', itemName: 'Petrol', price: 20000, quantity: 1, unit: 'လီတာ' },
+      ],
+      'Shop A',
+      misleading,
+    );
+    expect(byShop.get('Shop B')?.map((i) => i.name)).toEqual(['Petrol']);
+    expect(byShop.has('Shop A')).toBe(false);
+  });
+
+  it('a first-time item named in a non-primary row goes to that row shop, not the entry shop', () => {
+    const byShop = attributeItemsToShops(
+      [item('Mango', 5000, 1)],
+      [
+        { categoryId: 'cat_food', amount: 30000, itemName: 'Rice', price: 30000, quantity: 1 },
+        { categoryId: 'cat_vehicle', amount: 5000, shopName: 'Shop B', itemName: 'Mango', price: 5000, quantity: 1 },
+      ],
+      'Shop A',
+      [],
+    );
+    expect(byShop.get('Shop B')?.map((i) => i.name)).toEqual(['Mango']);
+    expect(byShop.has('Shop A')).toBe(false);
+  });
+
+  it('the same name in two rows disambiguates by stored amount', () => {
+    const byShop = attributeItemsToShops(
+      [item('Rice', 6000, 1, 'ပြည်'), item('Rice', 18000, 1, 'ပြည်')],
+      [
+        { categoryId: 'cat_food', amount: 6000, itemName: 'Rice', price: 6000, quantity: 1, unit: 'ပြည်' },
+        { categoryId: 'cat_household', amount: 18000, shopName: 'Shop B', itemName: 'Rice', price: 18000, quantity: 1, unit: 'ပြည်' },
+      ],
+      'Shop A',
+      [],
+    );
+    expect(byShop.get('Shop A')?.map((i) => i.amount)).toEqual([6000]);
+    expect(byShop.get('Shop B')?.map((i) => i.amount)).toEqual([18000]);
+  });
+
+  it('rows without a stored name keep the category-inference fallback', () => {
+    const byShop = attributeItemsToShops(
+      [item('ဓာတ်ဆီ')],
+      [
+        { categoryId: 'cat_food', amount: 60000 },
+        { categoryId: 'cat_fuel', amount: 40000, shopName: 'Shop B' },
+      ],
+      'Shop A',
+      [suggestion('ဓာတ်ဆီ', 'cat_fuel')],
+    );
+    expect(byShop.get('Shop B')?.map((i) => i.name)).toEqual(['ဓာတ်ဆီ']);
+  });
+
+  it('each item lands in exactly one bucket — direct matches never double-count', () => {
+    const byShop = attributeItemsToShops(
+      [item('Rice', 30000, 1), item('Petrol', 20000, 1)],
+      [
+        { categoryId: 'cat_food', amount: 30000, itemName: 'Rice', price: 30000, quantity: 1 },
+        { categoryId: 'cat_vehicle', amount: 20000, shopName: 'Shop B', itemName: 'Petrol', price: 20000, quantity: 1 },
+      ],
+      'Shop A',
+      [suggestion('Rice', 'cat_food'), suggestion('Petrol', 'cat_food')],
+    );
+    const placed = [...byShop.values()].flat();
+    expect(placed).toHaveLength(2);
+    expect(byShop.get('Shop A')?.map((i) => i.name)).toEqual(['Rice']);
+    expect(byShop.get('Shop B')?.map((i) => i.name)).toEqual(['Petrol']);
+  });
+});
+
 describe('form rows carry the shop (v7.6.41)', () => {
   it('rowsToSplits stores a shop only when the row names one', () => {
     const splits = rowsToSplits([
-      { categoryId: 'cat_food', subCategoryId: '', amount: '60000', note: '', shopName: '' },
-      { categoryId: 'cat_fuel', subCategoryId: '', amount: '40000', note: '', shopName: 'Shop B' },
+      { categoryId: 'cat_food', subCategoryId: '', amount: '60000', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
+      { categoryId: 'cat_fuel', subCategoryId: '', amount: '40000', note: '', shopName: 'Shop B', itemName: '', price: '', quantity: '1', unit: 'ခု' },
     ]);
     expect(splits[0]).toEqual({ categoryId: 'cat_food', amount: 60000 });
     expect(splits[1]).toEqual({ categoryId: 'cat_fuel', amount: 40000, shopName: 'Shop B' });
@@ -229,7 +306,7 @@ describe('form rows carry the shop (v7.6.41)', () => {
 
   it('nextSplitRow copies the last row shop like the category', () => {
     const rows: SplitFormRow[] = [
-      { categoryId: 'cat_food', subCategoryId: '', amount: '1000', note: '', shopName: 'Shop B' },
+      { categoryId: 'cat_food', subCategoryId: '', amount: '1000', note: '', shopName: 'Shop B', itemName: '', price: '', quantity: '1', unit: 'ခု' },
     ];
     expect(nextSplitRow(rows).shopName).toBe('Shop B');
     expect(nextSplitRow(rows).amount).toBe('');
@@ -237,8 +314,8 @@ describe('form rows carry the shop (v7.6.41)', () => {
 
   it('defaultSplitRows start with no row shop (inherit)', () => {
     expect(defaultSplitRows('cat_food', '')).toEqual([
-      { categoryId: 'cat_food', subCategoryId: '', amount: '', note: '', shopName: '' },
-      { categoryId: '', subCategoryId: '', amount: '', note: '', shopName: '' },
+      { categoryId: 'cat_food', subCategoryId: '', amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
+      { categoryId: '', subCategoryId: '', amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
     ]);
   });
 

@@ -17,10 +17,12 @@ import {
 import { formatMMK, formatLakhAmount as formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
 import { buildWalletMap, isTransferTransaction } from '../utils/walletBalance';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { getMaintenanceAlerts, SERVICE_TYPE_CONFIG } from '../utils/vehicleAnalytics';
 // [v7.6.06] Expiry reminders — overdue + due-within-30-days license /
 // insurance expiries and debt due dates, computed at render time.
 import { getExpiryReminders, type ExpiryReminder } from '../utils/expiryReminders';
+import { getInsuranceReminders } from '../utils/vehicleInsurance';
 // [v7.6.08] Anomaly alerts — this week's spend above the usual
 // weekly average per category, computed at render time.
 import { getAnomalyAlerts, type AnomalyAlert } from '../utils/anomalyAlerts';
@@ -30,6 +32,10 @@ import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSp
 // [v7.5.78 C] Shop-details "fill later" reminders (one per shop name).
 // [v7.5.91 D3] dismissShopDetailReminder — the per-reminder "Not now".
 import { dispatchOpenShopForm, dismissShopDetailReminder, useShopDetailReminders } from '../utils/shopDetailsReminders';
+// [v7.6.64 repair] The in-app-alerts preference: this modal's toggle
+// and App's bell badge read the SAME helper, so OFF hides the list
+// here AND zeroes the badge.
+import { readInAppAlertsEnabled, writeInAppAlertsEnabled } from '../utils/inAppAlerts';
 
 export interface NotificationItem {
   id: string;
@@ -99,8 +105,24 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   onOpenShopReminder,
 }) => {
   const [filterTab, setFilterTab] = useState<'all' | 'debt' | 'budget' | 'vehicle' | 'system' | 'shop' | 'expiry' | 'anomaly'>('all');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const notificationsInfo = useHeadingInfo();
   const [browserPermission, setBrowserPermission] = useState<NotificationPermission>('default');
   const [isTestSending, setIsTestSending] = useState(false);
+  // [v7.6.64] In-app alerts only (design3): this toggle gates
+  // the in-app reminder list's sound/banner surface; closed-app
+  // push is NOT in this version (needs a server + VAPID key) —
+  // the honesty note below the banner says so plainly.
+  // [v7.6.64 repair] The toggle now GATES the list: when OFF the
+  // generated list below is replaced by an empty list (see
+  // shownNotifications) and the test buttons are disabled. The
+  // stored value is read/written through the shared helper so
+  // App's bell badge sees the same value.
+  const [inAppAlertsOn, setInAppAlertsOn] = useState(() => readInAppAlertsEnabled());
+  const toggleInAppAlerts = (on: boolean) => {
+    setInAppAlertsOn(on);
+    writeInAppAlertsEnabled(on);
+  };
   // [v7.5.78 C] Live "fill in shop details later" reminders (one per
   // shop name, from localStorage) — derived like every other entry in
   // this modal; there is no stored notification table to write to.
@@ -465,6 +487,39 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     });
   });
 
+  // [v7.6.64] Vehicle insurance reminders (30-day rule) — a
+  // SEPARATE function from getExpiryReminders (whose signature and
+  // call sites must not change). They join as 'vehicle' items, so
+  // they show in the All + Vehicle tabs with the other vehicle
+  // alerts; the expiry grouped section is untouched.
+  getInsuranceReminders(vehicles, todayStr).forEach((r) => {
+    const vehicle = vehicles.find((v) => v.id === r.vehicleId);
+    const vehicleName = vehicle?.name || (lang === 'my' ? 'ယာဉ်' : 'Vehicle');
+    const detail = [r.insuranceCompany, r.insurancePolicyNumber].filter(Boolean).join(' · ');
+    const title =
+      r.band === 'overdue'
+        ? lang === 'my'
+          ? `${vehicleName} — အာမခံ သက်တမ်း ${-r.daysUntilExpiry} ရက် လွန်ပါပြီ`
+          : `${vehicleName} — insurance expired ${-r.daysUntilExpiry} days ago`
+        : lang === 'my'
+          ? `${vehicleName} — အာမခံ သက်တမ်း ကုန်ရန် ${r.daysUntilExpiry} ရက် ကျန်ပါသည်`
+          : `${vehicleName} — insurance expires in ${r.daysUntilExpiry} days`;
+    generatedNotifications.push({
+      id: r.id,
+      type: 'vehicle',
+      title,
+      message:
+        (detail ? `${detail} · ` : '') +
+        (lang === 'my' ? `ကုန်ဆုံးမည့်ရက်: ${r.expiryDate}` : `Expiry date: ${r.expiryDate}`),
+      date: r.expiryDate,
+      severity: r.band === 'overdue' ? 'danger' : 'warning',
+      actionTab: 'vehicles',
+      actionText: lang === 'my' ? 'ယာဉ်စာရင်း ကြည့်မည်' : 'View Vehicle',
+      createdAt: new Date(r.expiryDate).getTime() || Date.now(),
+    });
+  });
+
+
   // 8. [v7.6.08] Anomaly alerts — this week's spend at least
   // twice the 4-week weekly average per category (or new spending
   // after 4 spend-free weeks), computed at render time from local
@@ -527,8 +582,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     });
   });
 
+  // [v7.6.64 repair] The toggle gates the whole in-app list:
+  // when OFF nothing generated above is shown — every derived
+  // list, tab count, badge count inside this modal and the empty
+  // state below read shownNotifications, never the raw list.
+  // When ON this is exactly the generated list, as before.
+  const shownNotifications = inAppAlertsOn ? generatedNotifications : [];
+
   // Filter based on selected tab
-  const filteredNotifications = generatedNotifications.filter((n) => {
+  const filteredNotifications = shownNotifications.filter((n) => {
     if (filterTab === 'all') return true;
     if (filterTab === 'system') return n.type === 'system' || n.type === 'recurring';
     return n.type === filterTab;
@@ -537,16 +599,16 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
   // [v7.5.78 C] Same dead-UI rule for the Shops tab: show it only when
   // at least one shop-details reminder exists.
-  const hasShopNotifications = generatedNotifications.some((n) => n.type === 'shop');
+  const hasShopNotifications = shownNotifications.some((n) => n.type === 'shop');
 
   // [v7.6.06] Same dead-UI rule as the Shops tab: the Expiry tab
   // shows only when at least one expiry reminder exists. The
   // section itself renders from the 'expiry' items in the filtered
   // list, grouped by band in helper order.
-  const hasExpiryNotifications = generatedNotifications.some((n) => n.type === 'expiry');
+  const hasExpiryNotifications = shownNotifications.some((n) => n.type === 'expiry');
   // Total (unfiltered) count for the tab label — the filtered
   // expiryItems list is empty under the other tabs.
-  const expiryTotalCount = generatedNotifications.filter((n) => n.type === 'expiry').length;
+  const expiryTotalCount = shownNotifications.filter((n) => n.type === 'expiry').length;
   const expiryItems = filteredNotifications.filter((n) => n.type === 'expiry');
   const nonExpiryNotifications = filteredNotifications.filter((n) => n.type !== 'expiry' && n.type !== 'anomaly');
   const expiryOverdueItems = expiryItems.filter((n) => n.expiry?.band === 'overdue');
@@ -556,12 +618,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   // shows only when at least one anomaly alert exists. The section
   // itself renders from the 'anomaly' items in the filtered list,
   // in helper order (highest multiple first, baseline-zero last).
-  const hasAnomalyNotifications = generatedNotifications.some((n) => n.type === 'anomaly');
-  const anomalyTotalCount = generatedNotifications.filter((n) => n.type === 'anomaly').length;
+  const hasAnomalyNotifications = shownNotifications.some((n) => n.type === 'anomaly');
+  const anomalyTotalCount = shownNotifications.filter((n) => n.type === 'anomaly').length;
   const anomalyItems = filteredNotifications.filter((n) => n.type === 'anomaly');
 
   // Count unread
-  const unreadCount = generatedNotifications.filter((n) => !readNotificationIds.includes(n.id)).length;
+  const unreadCount = shownNotifications.filter((n) => !readNotificationIds.includes(n.id)).length;
 
   const handleRequestPermission = async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
@@ -592,6 +654,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   };
 
   const handleTestBrowserNotification = () => {
+    // [v7.6.64 repair] The in-app-alerts toggle gates the test
+    // alert too: with alerts off, no test notification is sent.
+    if (!inAppAlertsOn) return;
     if (typeof window === 'undefined' || !('Notification' in window)) {
       alert(lang === 'my' ? 'Browser Notification API မရရှိနိုင်ပါ။' : 'Notification API unavailable.');
       return;
@@ -799,19 +864,25 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <Bell className="w-5 h-5 text-amber-300 animate-bounce" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
-                <span className="truncate">{lang === 'my' ? 'အသိပေးချက်များ' : 'Notifications & Alerts'}</span>
-                {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-black bg-rose-500 text-white rounded-full shadow-xs shrink-0">
-                    {unreadCount} {lang === 'my' ? 'ခု မဖတ်ရသေး' : 'Unread'}
-                  </span>
-                )}
-              </h3>
+              <div className="flex items-center gap-1">
+                <h3 className="text-base sm:text-lg font-bold flex items-center gap-2 min-w-0">
+                  <span className="truncate">{lang === 'my' ? 'အသိပေးချက်များ' : 'Notifications & Alerts'}</span>
+                  {unreadCount > 0 && (
+                    <span className="px-2 py-0.5 text-xs font-black bg-rose-500 text-white rounded-full shadow-xs shrink-0">
+                      {unreadCount} {lang === 'my' ? 'ခု မဖတ်ရသေး' : 'Unread'}
+                    </span>
+                  )}
+                </h3>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={notificationsInfo} lang={lang} tone="dark" />
+              </div>
+              {notificationsInfo.open && (
               <p className="text-xs text-emerald-100/90 font-medium">
                 {lang === 'my'
                   ? 'အကြွေး ရက်လွန်၊ ဘတ်ဂျက် လွန်နှင့် ယာဉ်ထိန်းသိမ်းမှု သတိပေးချက်များ'
                   : 'Debts, Budget Limits, and Maintenance Alerts'}
               </p>
+              )}
             </div>
           </div>
 
@@ -852,8 +923,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <button
                 type="button"
                 onClick={handleTestBrowserNotification}
-                disabled={isTestSending}
-                className="px-2.5 py-1 text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                disabled={isTestSending || !inAppAlertsOn}
+                className="px-2.5 py-1 text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition-colors cursor-pointer flex items-center gap-1 disabled:opacity-50"
               >
                 <Sparkles className="w-3 h-3 text-emerald-600" />
                 <span>{lang === 'my' ? 'စမ်းသပ်မည်' : 'Test Alert'}</span>
@@ -861,6 +932,48 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             )}
           </div>
         </div>
+
+        {/* [v7.6.64] In-app alerts toggle + push honesty note
+            (design3): closed-app push is NOT in this version — it
+            needs a server + VAPID key. No push subscription is
+            registered anywhere in this app. */}
+        <div className="px-4 py-3 bg-white border-b border-slate-200 space-y-2 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-900">
+              {lang === 'my' ? 'App အတွင်း သတိပေးချက်များ' : 'In-app alerts'}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={inAppAlertsOn}
+              onClick={() => toggleInAppAlerts(!inAppAlertsOn)}
+              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${inAppAlertsOn ? 'bg-emerald-600' : 'bg-slate-300'}`}
+            >
+              <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${inAppAlertsOn ? 'left-[22px]' : 'left-0.5'}`} />
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            {lang === 'my'
+              ? 'App ပိတ်ထားချိန်မှာ push သတိပေးချက် မရသေးပါ — အဲဒါက server နဲ့ VAPID key လိုအပ်လို့ ဖြစ်ပြီး၊ ဒီ version မှာ မပါသေးပါ။ App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။'
+              : 'Push alerts while the app is closed are not in this version — they need a server and a VAPID key. Alerts work only while the app is open.'}
+          </p>
+          <button
+            type="button"
+            onClick={handleTestBrowserNotification}
+            disabled={isTestSending || !inAppAlertsOn}
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer disabled:opacity-50"
+          >
+            {lang === 'my' ? 'စမ်းသပ်မည် (Browser Notification)' : 'Send a test alert (browser notification)'}
+          </button>
+          {!inAppAlertsOn && (
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              {lang === 'my'
+                ? 'App အတွင်း သတိပေးချက်များ ပိတ်ထားပါသည် — ဖွင့်မှ စမ်းသပ်သတိပေးချက် ပေးပို့နိုင်ပါသည်။'
+                : 'In-app alerts are off — turn them on to send a test alert.'}
+            </p>
+          )}
+        </div>
+
 
         {/* Category Tabs & Filter — [v7.6.38] wrap so every chip is visible; never horizontal-scroll */}
         <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -874,7 +987,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
-              {lang === 'my' ? 'အားလုံး' : 'All'} ({generatedNotifications.length})
+              {lang === 'my' ? 'အားလုံး' : 'All'} ({shownNotifications.length})
             </button>
 
             <button
@@ -1214,7 +1327,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <span>
             {lang === 'my' ? 'စုစုပေါင်း သတိပေးချက်:' : 'Total Notifications:'}{' '}
-            <strong className="text-slate-800">{generatedNotifications.length}</strong>
+            <strong className="text-slate-800">{shownNotifications.length}</strong>
           </span>
 
           <button

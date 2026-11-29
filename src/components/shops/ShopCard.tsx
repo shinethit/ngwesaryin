@@ -10,6 +10,7 @@ import { filterItemNameSuggestions } from '../../utils/shopItemSearch';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import { normalizeMyanmarPhone } from './ShopModal';
 import { shopHasDetails } from '../../utils/shopDetailsReminders';
+import { buildShopMapUrl, hasShopCoordinates } from '../../utils/shopMap';
 
 interface ShopCardProps {
   shop: ShopContact | PublicShop;
@@ -184,6 +185,10 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   const primaryPhone = normalizeMyanmarPhone(phonesList[0] || '');
   const secondaryPhones = phonesList.slice(1).map((p) => normalizeMyanmarPhone(p)).filter(Boolean);
   const primaryAddress = addressesList[0] || '';
+  // [v7.6.64] Map link: coordinates when the shop has them, else
+  // the existing name+region+township+address search.
+  const mapUrl = buildShopMapUrl(shop);
+  const hasMapCoords = hasShopCoordinates(shop);
   const normalizedKpay = normalizeMyanmarPhone(shop.kpayNumber || '');
 
   const locationSegments = [shop.stateRegion, shop.township, (shop as any).city, (shop as any).ward].filter(
@@ -405,9 +410,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             {/* [v7.5.55 C32] Compact view gets the same Map + Copy-all
                 actions as the grid view. */}
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                `${shop.name} ${shop.stateRegion || ''} ${shop.township || ''} ${primaryAddress}`
-              )}`}
+              href={mapUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1"
@@ -468,12 +471,29 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         {/* [v7.6.40] Compact view details — address, secondary
             phones, and KPay share ONE bordered box with compact
             lines (were separate boxes). Same info, same buttons. */}
-        {(primaryAddress || secondaryPhones.length > 0 || shop.kpayNumber) && (
+        {/* [v7.6.64 repair] The no-location fallback lives OUTSIDE
+            the address block: inside `{primaryAddress && ...}` its
+            own `!primaryAddress` condition could never be true, so
+            it never rendered. The box now also opens when there are
+            no coordinates and no address, so the fallback has a
+            place to render even with no phones/KPay. */}
+        {(primaryAddress || secondaryPhones.length > 0 || shop.kpayNumber || (!hasMapCoords && !primaryAddress)) && (
           <div className="mt-2 bg-slate-50 rounded-xl border border-slate-200 p-2 space-y-1">
             {primaryAddress && (
               <div className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
                 <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                 <span className="line-clamp-2 min-w-0 break-words">{primaryAddress}</span>
+                {hasMapCoords && shop.latitude !== undefined && shop.longitude !== undefined && (
+                  <span className="block text-[10px] text-slate-400 font-mono">{shop.latitude}, {shop.longitude}</span>
+                )}
+              </div>
+            )}
+            {!hasMapCoords && !primaryAddress && (
+              <div className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
+                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                <span className="line-clamp-2 min-w-0 break-words">
+                  {lang === 'my' ? 'တည်နေရာ မရှိသေးပါ' : 'No location saved yet'}
+                </span>
               </div>
             )}
             {secondaryPhones.length > 0 && (
@@ -827,7 +847,13 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         {/* [v7.6.40] Details — KPay, address, and notes share ONE
             bordered box with compact lines (were three separate
             boxes). Same text, same copy button. */}
-        {(shop.kpayNumber || primaryAddress || shop.generalNotes) && (
+        {/* [v7.6.64 repair] Grid view had no no-location fallback
+            at all: same wording as the compact view, shown when
+            there are no coordinates and no address. The box opens
+            for that case too, so the fallback renders even with no
+            KPay/address/notes. Map links and coords display are
+            unchanged. */}
+        {(shop.kpayNumber || primaryAddress || shop.generalNotes || (!hasMapCoords && !primaryAddress)) && (
           <div className="mt-1.5 bg-slate-50 rounded-xl border border-slate-200 p-2 space-y-1.5">
             {shop.kpayNumber && (
               <div className="flex items-center justify-between gap-2">
@@ -855,6 +881,14 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <div className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
                 <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                 <span className="line-clamp-2 min-w-0 break-words">{primaryAddress}</span>
+              </div>
+            )}
+            {!hasMapCoords && !primaryAddress && (
+              <div className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
+                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                <span className="line-clamp-2 min-w-0 break-words">
+                  {lang === 'my' ? 'တည်နေရာ မရှိသေးပါ' : 'No location saved yet'}
+                </span>
               </div>
             )}
             {shop.generalNotes && (
@@ -1056,9 +1090,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         <div className="flex items-center gap-1.5 shrink-0 ml-auto">
           {/* Maps Button */}
           <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-              `${shop.name} ${shop.stateRegion || ''} ${shop.township || ''} ${primaryAddress}`
-            )}`}
+              href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1"

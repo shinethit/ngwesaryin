@@ -10,6 +10,7 @@ import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { isTransferTransaction } from '../utils/walletBalance';
 import { getLocalDateString } from '../utils/dateUtils';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface DailySpendingLimitCardProps {
   transactions: Transaction[];
@@ -30,6 +31,8 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
     return saved ? Number(saved) : 20000; // Default 20,000 MMK daily limit
   });
   const [isEditing, setIsEditing] = useState(false);
+  // [v7.6.64] Heading explanation behind an info icon.
+  const dailyLimitInfo = useHeadingInfo();
   const [inputLimit, setInputLimit] = useState(String(dailyLimit));
   // [v7.5.60 S8] Invalid-input error shown under the input (was silently ignored).
   const [inputError, setInputError] = useState<string | null>(null);
@@ -233,12 +236,18 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
                 <Settings className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-sm sm:text-base text-slate-900">
-                  {lang === 'my' ? 'နေ့စဉ် သုံးစွဲငွေ ကန့်သတ်ချက် သတ်မှတ်ရန်' : 'Set Daily Spending Limit'}
-                </h4>
+                <div className="flex items-center gap-1">
+                  <h4 className="font-bold text-sm sm:text-base text-slate-900 min-w-0">
+                    {lang === 'my' ? 'နေ့စဉ် သုံးစွဲငွေ ကန့်သတ်ချက် သတ်မှတ်ရန်' : 'Set Daily Spending Limit'}
+                  </h4>
+                  {/* [v7.6.64] Heading explanation behind an info icon. */}
+                  <HeadingInfoButton info={dailyLimitInfo} lang={lang} />
+                </div>
+                {dailyLimitInfo.open && (
                 <p className="text-xs text-slate-500">
                   {lang === 'my' ? 'တစ်ရက်လျှင် အများဆုံး သုံးစွဲလိုသည့် ပမာဏ (MMK)' : 'Maximum spending allowed per day (MMK)'}
                 </p>
+                )}
               </div>
             </div>
 

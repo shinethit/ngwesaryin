@@ -3,6 +3,7 @@ import { X, Fuel, Gauge, CheckCircle2, Save, Trash2, Building2, TrendingUp, Tren
 import { FuelLog, Vehicle, Wallet } from '../../types';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
+import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 
 interface AddFuelModalProps {
   isOpen: boolean;
@@ -32,6 +33,8 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
   fuelLogs = [],
 }) => {
   const [vehicleId, setVehicleId] = useState('');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const fuelInfo = useHeadingInfo();
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [odometer, setOdometer] = useState<number | ''>('');
   const [liters, setLiters] = useState<number | ''>('');
@@ -285,12 +288,18 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
               <Fuel className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-base">
-                {editingLog ? (lang === 'my' ? 'ဆီထည့်စာရင်း ပြင်ဆင်ရန်' : 'Edit Fuel Entry') : (lang === 'my' ? 'ဆီထည့်စာရင်း အသစ်မှတ်ရန်' : 'Log Fuel Fill-up')}
-              </h3>
+              <div className="flex items-center gap-1">
+                <h3 className="font-bold text-base min-w-0">
+                  {editingLog ? (lang === 'my' ? 'ဆီထည့်စာရင်း ပြင်ဆင်ရန်' : 'Edit Fuel Entry') : (lang === 'my' ? 'ဆီထည့်စာရင်း အသစ်မှတ်ရန်' : 'Log Fuel Fill-up')}
+                </h3>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={fuelInfo} lang={lang} tone="dark" />
+              </div>
+              {fuelInfo.open && (
               <p className="text-xs text-amber-100">
                 {lang === 'my' ? 'ဆီစားနှုန်းနှင့် ကုန်ကျစရိတ်များကို အလိုအလျောက် တွက်ချက်မည်' : 'Auto-calculates mileage & cost per km'}
               </p>
+              )}
             </div>
           </div>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0">

@@ -6,7 +6,31 @@
    weights only (400/700) so font-bold uses the REAL Bold face;
    font-synthesis:none forbids faux-bold. Files are precached by
    the service worker (sw.js) so the card renders offline. The
-   rest of the app is untouched and keeps the system stack. */
+   rest of the app is untouched and keeps the system stack.
+   [v7.6.64] Self-hosted Pyidaungsu (MCF OFL 1.1, Version 2.053,
+   full files — same rules): the Records balance card now uses
+   Pyidaungsu first via .balance-card-font, Padauk kept as
+   fallback. [v7.6.64] USER CHOICE (2026-11-27): the WHOLE Records
+   area uses Pyidaungsu — the user picked render B ('အကုန်
+   Pyidaungsu') and judged it clearest in the pictures. The
+   .records-area-font rule below (end of file) governs the area,
+   including the day-header weekday/month line. The earlier
+   .weekday-font (Padauk) idea is retired — the zoomed B render
+   shows every stack complete, nothing cut off. */
+@font-face {
+  font-family: 'Pyidaungsu';
+  src: url('/fonts/pyidaungsu-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pyidaungsu';
+  src: url('/fonts/pyidaungsu-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Padauk';
   src: url('/fonts/padauk-regular.woff2') format('woff2');
@@ -22,7 +46,7 @@
   font-display: swap;
 }
 .balance-card-font {
-  font-family: 'Padauk', 'Noto Sans Myanmar', system-ui, sans-serif;
+  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', system-ui, sans-serif;
   font-synthesis: none;
 }
 
@@ -513,3 +537,13 @@ label,
   }
 }
 
+
+/* [v7.6.64] Records area font — USER CHOICE B: the whole Records
+   tab (balance card, filter/summary strip, day cards, rows,
+   calendar) renders in Pyidaungsu. Unlayered so it wins over the
+   Tailwind font utilities inside the area; emoji/SVG icons are
+   unaffected. Colours and leading untouched. */
+.records-area-font, .records-area-font * {
+  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', system-ui, sans-serif;
+  font-synthesis: none;
+}

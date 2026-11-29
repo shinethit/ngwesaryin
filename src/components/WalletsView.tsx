@@ -18,6 +18,7 @@ import {
 } from '../lib/exchangeRates';
 import { getCollaboratorPermissions, DEFAULT_WALLET_PERMISSIONS } from '../utils/permissions';
 import { isWalletMatch, effectiveIncludeInTotals, isSharedWallet } from '../utils/walletBalance';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { ShareWalletModal } from './ShareWalletModal';
 import { WalletModal } from './WalletModal';
@@ -100,6 +101,8 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   const [walletToEdit, setWalletToEdit] = useState<Wallet | null>(null);
   const [selectedWalletForShare, setSelectedWalletForShare] = useState<Wallet | null>(null);
   const [showExchangeRatesPanel, setShowExchangeRatesPanel] = useState(false);
+  // [v7.6.64] Heading explanation behind an info icon.
+  const exchangeRatesInfo = useHeadingInfo();
 
   // Quick Currency Converter State
   const [calcAmount, setCalcAmount] = useState<string>('100');
@@ -650,16 +653,22 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 <TrendingUp className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">
-                  {lang === 'my'
-                    ? 'ငွေလဲနှုန်း တွက်ချက်စက်နှင့် ပေါက်ဈေးများ'
-                    : 'Currency Exchange Rates & Quick Converter'}
-                </h3>
+                <div className="flex items-center gap-1">
+                  <h3 className="font-bold text-sm text-slate-900 min-w-0">
+                    {lang === 'my'
+                      ? 'ငွေလဲနှုန်း တွက်ချက်စက်နှင့် ပေါက်ဈေးများ'
+                      : 'Currency Exchange Rates & Quick Converter'}
+                  </h3>
+                  {/* [v7.6.64] Heading explanation behind an info icon. */}
+                  <HeadingInfoButton info={exchangeRatesInfo} lang={lang} />
+                </div>
+                {exchangeRatesInfo.open && (
                 <p className="text-[11px] text-slate-500">
                   {lang === 'my'
                     ? 'လက်ရှိ ခန့်မှန်း ပေါက်ဈေးများဖြစ်ပြီး Wallet တစ်ခုချင်းစီတွင် စိတ်ကြိုက် ပြင်ဆင်နိုင်ပါသည်'
                     : 'Estimated reference rates. Can be customized for each individual wallet.'}
                 </p>
+                )}
               </div>
             </div>
             <button

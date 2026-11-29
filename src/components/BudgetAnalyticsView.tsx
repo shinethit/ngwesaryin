@@ -10,6 +10,8 @@ import { FinancialHealthModal } from './FinancialHealthModal';
 import { calculateFinancialHealth } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
+import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
+import { getLocalDateString } from '../utils/dateUtils';
 
 interface BudgetAnalyticsViewProps {
   transactions: Transaction[];
@@ -131,17 +133,23 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     (c) => c.type === 'expense' && !explicitBudgetedCatIds.has(c.id)
   );
 
-  // Calculate spent and limit for each configured budget
-  const budgetCalculations = budgets.map((b) => {
-    const isGeneral = b.categoryId === UNBUDGETED_CATEGORY_ID;
-    // [v7.5.74] Multi-category budget: spend sums across ALL included
-    // categories (primary categoryId alone for legacy single budgets).
-    const budgetCatIds = getBudgetCategoryIds(b);
-    const isMulti = !isGeneral && budgetCatIds.length > 1;
+  // [v7.6.64] Per-window figures: spent + base limit for ONE
+  // period window (date-range inclusive), split-aware, wallet-scoped
+  // exactly like the old month-only math. The caller runs it for
+  // the current window AND the previous window so carry-over can be
+  // computed from the previous period's own limit and spend.
+  const windowFigures = (
+    b: BudgetConfig,
+    startDate: string,
+    endDate: string,
+    budgetCatIds: string[],
+    isGeneral: boolean,
+    isMulti: boolean,
+  ) => {
     let spent = 0;
     const breakdown: Record<string, number> = {};
-
-    monthTransactionsAll
+    transactions
+      .filter((t) => t.date && t.date >= startDate && t.date <= endDate)
       .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
       .forEach((t) => {
         const targetW = b.walletId && b.walletId !== 'all' ? walletMap.get(b.walletId) : undefined;
@@ -173,7 +181,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     // [v7.5.60 M-13] A % budget's income base is the income of ITS OWN
     // wallet(s) only (unscoped) — the scope toggle must not move a
     // budget's limit. walletId 'all'/unset = income across all wallets.
-    const budgetBaseIncome = monthTransactionsAll
+    const budgetBaseIncome = transactions
+      .filter((t) => t.date && t.date >= startDate && t.date <= endDate)
       .filter((t) => {
         if (t.type !== 'income' || isTransferTransaction(t)) return false;
         if (!b.walletId || b.walletId === 'all') return true;
@@ -181,10 +190,41 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         return targetW ? isWalletMatch(targetW, t.walletId) : t.walletId === b.walletId;
       })
       .reduce((sum, t) => sum + convertTxToMMK(t), 0);
-    const limitMMK =
+    const baseLimitMMK =
       b.calcType === 'percentage'
         ? Math.round((budgetBaseIncome * b.value) / 100)
         : b.value;
+    return { spent, baseLimitMMK, budgetBaseIncome, breakdown };
+  };
+
+  // Calculate spent and limit for each configured budget
+  const budgetCalculations = budgets.map((b) => {
+    const isGeneral = b.categoryId === UNBUDGETED_CATEGORY_ID;
+    // [v7.5.74] Multi-category budget: spend sums across ALL included
+    // categories (primary categoryId alone for legacy single budgets).
+    const budgetCatIds = getBudgetCategoryIds(b);
+    const isMulti = !isGeneral && budgetCatIds.length > 1;
+    // [v7.6.64] The window comes from the budget's own period:
+    // monthly = the selected month, yearly = the selected year,
+    // weekly = the Mon-Sun week containing the selected month's
+    // last day (the most recent week in view).
+    const period = normalizeBudgetPeriod(b.period);
+    const [selYear, selMonth] = selectedMonth.split('-').map(Number);
+    const lastDayOfMonth = new Date(selYear, selMonth, 0);
+    const anchor =
+      period === 'weekly'
+        ? getLocalDateString(lastDayOfMonth)
+        : `${selectedMonth}-01`;
+    const window = budgetPeriodWindow(period, anchor);
+    const current = windowFigures(b, window.start, window.end, budgetCatIds, isGeneral, isMulti);
+    const previous = windowFigures(b, window.prevStart, window.prevEnd, budgetCatIds, isGeneral, isMulti);
+    // [v7.6.64] Carry-over: only the previous period's UNUSED part,
+    // never a deduction for overspend (see utils/budgetCarryOver).
+    const carriedFromPrevious = carryOverAmount(previous.baseLimitMMK, previous.spent, b.carryOver);
+    const spent = current.spent;
+    const breakdown = current.breakdown;
+    const budgetBaseIncome = current.budgetBaseIncome;
+    const limitMMK = current.baseLimitMMK + carriedFromPrevious;
 
     // [v7.5.55 D10] A % budget with zero income has limit 0: any spending is
     // OVER budget (there is no income to base it on) — never green
@@ -207,6 +247,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
       isNear,
       noIncomeBase,
       breakdown,
+      carriedFromPrevious,
     };
   });
 
@@ -656,6 +697,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 spent,
                 limitMMK,
                 budgetBaseIncome,
+                carriedFromPrevious,
                 percent,
                 isOver,
                 isNear,
@@ -670,6 +712,15 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
 
                 const remaining = Math.max(0, limitMMK - spent);
                 const overAmount = Math.max(0, spent - limitMMK);
+                // [v7.6.64 repair] Period label: a weekly limit must
+                // never read as monthly. Same words as BudgetModal
+                // (လစဉ် / အပတ်စဉ် / နှစ်စဉ်, Monthly / Weekly / Yearly).
+                const periodLabel =
+                  normalizeBudgetPeriod(budget.period) === 'weekly'
+                    ? (lang === 'my' ? 'အပတ်စဉ်' : 'Weekly')
+                    : normalizeBudgetPeriod(budget.period) === 'yearly'
+                    ? (lang === 'my' ? 'နှစ်စဉ်' : 'Yearly')
+                    : (lang === 'my' ? 'လစဉ်' : 'Monthly');
 
                 return (
                   <div
@@ -746,6 +797,11 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
 
                             {/* Mode & Wallet badges */}
                             <div className="flex items-center gap-1.5 mt-1 flex-wrap text-[11px]">
+                              {/* Period Badge */}
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-100">
+                                <span>{periodLabel}</span>
+                              </span>
+
                               {/* Calc Type Badge */}
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">
                                 {budget.calcType === 'percentage' ? (
@@ -822,6 +878,15 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                           </span>
                         </div>
                       </div>
+                      {/* [v7.6.64] Carried amount: shown only when
+                          carry-over added something this period. */}
+                      {carriedFromPrevious > 0 && (
+                        <p className="mt-2 text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                          {lang === 'my'
+                            ? `ပြီးခဲ့တဲ့ ကာလက ကျန်ငွေ ${formatLakhs(carriedFromPrevious, lang)} သယ်လာပါတယ်`
+                            : `Carried over ${formatLakhs(carriedFromPrevious, lang)} unused from the previous period`}
+                        </p>
+                      )}
 
                       {/* Progress Bar */}
                       <div className="mt-3 space-y-1">

@@ -120,6 +120,9 @@ describe('pictorial icon groups (v7.6.48)', () => {
     expect(seen.sort()).toEqual([...PICTORIAL_ICON_KEYS].sort());
   });
 
+  // 30s timeout: the loop reads all 463 icon files, which exceeds
+  // the 5s default on a slow disk (12.6s observed on Windows).
+  // Assertions, file set and WebP checks are unchanged.
   it('every pictorial file exists and is a non-trivial WebP image', () => {
     for (const key of PICTORIAL_ICON_KEYS) {
       const bytes = readFileSync(new URL(`../../../public/icons/${key}.webp`, import.meta.url));
@@ -127,7 +130,7 @@ describe('pictorial icon groups (v7.6.48)', () => {
       expect(bytes.subarray(0, 4).toString('latin1')).toBe('RIFF');
       expect(bytes.subarray(8, 12).toString('latin1')).toBe('WEBP');
     }
-  });
+  }, 30000);
 });
 
 describe('pictorial wiring pins (v7.6.48)', () => {
@@ -175,17 +178,17 @@ describe('pictorial wiring pins (v7.6.48)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.63');
-    expect(top.buildNumber).toBe(377);
+    expect(top.version).toBe('v7.6.64');
+    expect(top.buildNumber).toBe(378);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(7);
-    expect(top.changesEn.length).toBe(7);
+    expect(top.changesMy.length).toBe(11);
+    expect(top.changesEn.length).toBe(11);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

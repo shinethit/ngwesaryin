@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { X, Disc, Gauge, Save, Trash2 } from 'lucide-react';
 import { TirePressureLog, Vehicle, Wallet } from '../../types';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
+import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 
 interface AddTirePressureModalProps {
   isOpen: boolean;
@@ -27,6 +28,8 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
   lang,
 }) => {
   const [vehicleId, setVehicleId] = useState('');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const tirePressureInfo = useHeadingInfo();
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [odometer, setOdometer] = useState<number | ''>('');
   const [frontLeftPsi, setFrontLeftPsi] = useState<number | ''>(32);
@@ -141,18 +144,24 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               <Disc className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-base">
-                {editingLog
-                  ? lang === 'my'
-                    ? 'တာယာ လေပေါင်ချိန် မှတ်တမ်း ပြင်ဆင်ရန်'
-                    : 'Edit Tire Pressure Record'
-                  : lang === 'my'
-                  ? 'တာယာ လေထိုး/လေပေါင်ချိန် မှတ်တမ်း'
-                  : 'Log Tire Pressure Check'}
-              </h3>
+              <div className="flex items-center gap-1">
+                <h3 className="font-bold text-base min-w-0">
+                  {editingLog
+                    ? lang === 'my'
+                      ? 'တာယာ လေပေါင်ချိန် မှတ်တမ်း ပြင်ဆင်ရန်'
+                      : 'Edit Tire Pressure Record'
+                    : lang === 'my'
+                    ? 'တာယာ လေထိုး/လေပေါင်ချိန် မှတ်တမ်း'
+                    : 'Log Tire Pressure Check'}
+                </h3>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={tirePressureInfo} lang={lang} tone="dark" />
+              </div>
+              {tirePressureInfo.open && (
               <p className="text-xs text-teal-100">
                 {lang === 'my' ? 'တာယာသက်တမ်းနှင့် လေပေါင်ချိန် အခြေအနေ' : 'Tire condition & PSI tracking'}
               </p>
+              )}
             </div>
           </div>
           <button

@@ -33,6 +33,9 @@ const VEHICLE_SUB_CATEGORY_IDS = new Set([
 ]);
 
 import { buildWalletMap, isTransferTransaction, isWalletMatch, isScopedTx as sharedIsScopedTx } from '../utils/walletBalance';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import { findSplitRowForItem } from './ItemPriceHistoryModal';
+import { resolveSplitShopName } from '../utils/transactionSplits';
 import { useAuth } from '../context/AuthContext';
 import { convertToMMK } from '../utils/currency';
 
@@ -159,6 +162,8 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
   onSelectTab,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const priceCompareInfo = useHeadingInfo();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [timeRange, setTimeRange] = useState<'all' | '30d' | '90d' | '180d' | '365d'>('all');
   const [chartMode, setChartMode] = useState<'price' | 'frequency'>('price');
@@ -305,6 +310,16 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
           if (unitPrice <= 0) return;
 
+          // [v7.6.64 F-2] Attribute this item to its stored split row
+          // when one names it (same direct-match rule as the Menu
+          // re-apply path); otherwise the record-level fields below
+          // stay exactly as today. Group creation is untouched
+          // (first-record-wins, as before) and Analytics records
+          // carry no sub-category, so only category/shop change.
+          const splitRow = findSplitRowForItem(item, tx.splits);
+          const recordCategoryId = splitRow ? splitRow.categoryId || tx.category : tx.category;
+          const recordShopName = splitRow ? resolveSplitShopName(splitRow, tx.shopName) : tx.shopName;
+
           if (!itemMap.has(mapKey)) {
             itemMap.set(mapKey, {
               name: cleanName,
@@ -324,9 +339,9 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
             quantity: qty,
             totalAmount: item.amount ? Math.round(convertAmount(item.amount, tx.walletId)) : unitPrice * qty,
             walletId: tx.walletId,
-            categoryId: tx.category,
+            categoryId: recordCategoryId,
             note: tx.note,
-            shopName: tx.shopName,
+            shopName: recordShopName,
             isShoppingList: true,
             // [v7.6.05] The item's own unit, as stored on the transaction.
             unit: item.unit,
@@ -763,12 +778,16 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100/70 text-indigo-800 border border-indigo-200 whitespace-nowrap shrink-0">
                   {lang === 'my' ? 'စိတ်ကြိုက် နှိုင်းယှဉ်ချက်' : 'Custom Comparison'}
                 </span>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={priceCompareInfo} lang={lang} />
               </div>
+              {priceCompareInfo.open && (
               <p className="text-xs text-slate-500 mt-0.5">
                 {lang === 'my'
                   ? 'ပစ္စည်းတစ်ခုကို နှိပ်ရင် ကိုယ်ဝယ်ခဲ့တဲ့ဈေးနဲ့ တခြားဆိုင်တွေရဲ့ဈေး ယှဉ်ပြမယ်'
                   : 'Tap an item to compare your price with other shops’ prices'}
               </p>
+              )}
               {mixedCurrencies.size > 1 && (
                 <p className="text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 mt-2">
                   {lang === 'my'

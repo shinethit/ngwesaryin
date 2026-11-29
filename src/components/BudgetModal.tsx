@@ -11,6 +11,7 @@ import {
 import { formatMMK } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { CategoryTile } from './CategoryIcon';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface BudgetModalProps {
   isOpen: boolean;
@@ -36,6 +37,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   onSubmit,
 }) => {
   const expenseCategories = categories.filter((c) => c.type === 'expense');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const budgetFormInfo = useHeadingInfo();
 
   // [v7.5.74] Categories already configured in budgets — a category counts
   // as used when it appears in ANY other budget's resolved list (single
@@ -84,6 +87,18 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   const [walletId, setWalletId] = useState<string>(
     editingBudget?.walletId || 'all'
   );
+  // [v7.6.64] Budget period + carry-over (design1): period defaults
+  // to monthly (every pre-v7.6.64 budget's behaviour); carry-over
+  // defaults off so existing budgets keep their exact limits until
+  // the user turns it on.
+  const [period, setPeriod] = useState<'monthly' | 'weekly' | 'yearly'>(
+    editingBudget?.period === 'weekly' || editingBudget?.period === 'yearly'
+      ? editingBudget.period
+      : 'monthly'
+  );
+  const [carryOver, setCarryOver] = useState<boolean>(
+    editingBudget?.carryOver === true
+  );
   const [error, setError] = useState('');
   // [v7.5.55 D25] Remember the last value typed in EACH mode, so switching
   // % <-> Fixed restores that mode's own number instead of carrying e.g.
@@ -122,6 +137,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       if (editingBudget.calcType === 'percentage') setLastPercentValue(editingBudget.value.toString());
       else setLastFixedValue(editingBudget.value.toString());
       setWalletId(editingBudget.walletId || 'all');
+      setPeriod(editingBudget.period === 'weekly' || editingBudget.period === 'yearly' ? editingBudget.period : 'monthly');
+      setCarryOver(editingBudget.carryOver === true);
     } else {
       const defaultGeneral = !isGeneralUsed && availableCategories.length === 0;
       setIsGeneral(defaultGeneral);
@@ -131,6 +148,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       setCalcType('percentage');
       setValue('15');
       setWalletId('all');
+      setPeriod('monthly');
+      setCarryOver(false);
     }
   }, [editingBudget, isOpen]);
 
@@ -189,6 +208,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       calcType,
       value: numValue,
       walletId,
+      period,
+      carryOver,
     });
     onClose();
   };
@@ -225,16 +246,22 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               <PieChart className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-bold text-base sm:text-lg text-slate-900">
-                {isEditing
-                  ? (lang === 'my' ? 'ဘတ်ဂျက် ကန့်သတ်ချက် ပြင်ဆင်ခြင်း' : 'Edit Budget Limit')
-                  : (lang === 'my' ? 'ဘတ်ဂျက် ကဏ္ဍသစ် သတ်မှတ်ခြင်း' : 'Add Budget Category')}
-              </h2>
+              <div className="flex items-center gap-1">
+                <h2 className="font-bold text-base sm:text-lg text-slate-900 min-w-0">
+                  {isEditing
+                    ? (lang === 'my' ? 'ဘတ်ဂျက် ကန့်သတ်ချက် ပြင်ဆင်ခြင်း' : 'Edit Budget Limit')
+                    : (lang === 'my' ? 'ဘတ်ဂျက် ကဏ္ဍသစ် သတ်မှတ်ခြင်း' : 'Add Budget Category')}
+                </h2>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={budgetFormInfo} lang={lang} />
+              </div>
+              {budgetFormInfo.open && (
               <p className="text-xs text-slate-500">
                 {lang === 'my'
                   ? 'ဝင်ငွေရာခိုင်နှုန်း သို့မဟုတ် သတ်မှတ်ငွေပမာဏဖြင့် ကန့်သတ်ပါ'
                   : 'Set limit by % of income or fixed amount with wallet linking'}
               </p>
+              )}
             </div>
           </div>
           <button
@@ -486,6 +513,69 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 ))}
               </div>
             </div>
+          )}
+
+          {/* [v7.6.64] Budget period + carry-over (design1): the
+              period decides the window the limit covers; the
+              toggle carries ONLY the unused remainder forward.
+              Overspend is never deducted. */}
+          <div>
+            <label className="block text-slate-700 font-semibold mb-1.5">
+              {lang === 'my' ? 'ကာလ' : 'Period'}
+            </label>
+            <div className="space-y-1.5">
+              {(
+                [
+                  ['monthly', lang === 'my' ? 'လစဉ်' : 'Monthly'],
+                  ['weekly', lang === 'my' ? 'အပတ်စဉ် (တနင်္လာ–တနင်္ဂနွေ)' : 'Weekly (Mon–Sun)'],
+                  ['yearly', lang === 'my' ? 'နှစ်စဉ် (ဇန်န–ဒီဇင်ဘာ)' : 'Yearly (Jan–Dec)'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setPeriod(value)}
+                  className={`w-full text-left px-3 py-2 rounded-xl border font-medium text-sm transition-all ${
+                    period === value
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 py-2 border-t border-slate-100">
+            <div className="min-w-0">
+              <div className="font-semibold text-slate-800 text-sm">
+                {lang === 'my' ? 'ကျန်ငွေ နောက်ကာလကို သယ်မည်' : 'Carry unused amount to the next period'}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                {lang === 'my'
+                  ? 'မသုံးတဲ့ ကျန်ငွေပဲ သယ်မယ်။ ပိုသုံးတာ နောက်ကာလကနေ မနှုတ်ပါ။'
+                  : 'Only the unused remainder carries over. Overspend is never deducted.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={carryOver}
+              onClick={() => setCarryOver((v) => !v)}
+              className={`shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors ${carryOver ? 'bg-teal-700' : 'bg-slate-300'}`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${carryOver ? 'translate-x-5' : ''}`}
+              />
+            </button>
+          </div>
+          {carryOver && (
+            <p className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-[13px] leading-relaxed text-slate-700">
+              {lang === 'my'
+                ? `ဥပမာ — ပြီးခဲ့တဲ့ ကာလ ကျန် ၂၀,၀၀၀ ရှိရင် ဒီကာလ ကန့်သတ် = ${formatMMK(calculatedMMK)} + ၂၀,၀၀၀`
+                : `Example — with 20,000 left from the last period, this period's limit = ${formatMMK(calculatedMMK)} + 20,000`}
+            </p>
           )}
 
           {/* Linked Wallet Selector */}

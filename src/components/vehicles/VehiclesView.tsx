@@ -3,6 +3,7 @@ import { Car, Fuel, Wrench, Disc, Plus, Gauge, DollarSign, ShieldAlert, ShieldCh
 import { Vehicle, FuelLog, VehicleMaintenance, TirePressureLog, Wallet, PlanType, Transaction, TransactionItem } from '../../types';
 import { DEFAULT_PLAN_LIMITS } from '../../data/initialData';
 import { formatLakhs, formatShortDate } from '../../utils/formatters';
+import { insuranceDaysRemaining, INSURANCE_WARNING_LEAD_DAYS } from '../../utils/vehicleInsurance';
 import {
   enrichFuelLogs,
   calculateFuelStats,
@@ -21,6 +22,7 @@ import { usePersistedState } from '../../hooks/usePersistedState';
 import { auth } from '../../lib/firebase';
 import { publishSharedUnits } from '../../utils/sharedUnits';
 import { VehicleCostSummaryCard } from './VehicleCostSummaryCard';
+import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 
 interface VehiclesViewProps {
   vehicles: Vehicle[];
@@ -75,6 +77,12 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
   sharedUnits = [],
 }) => {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(() => vehicles[0]?.id || '');
+  // [v7.6.64] Heading explanations behind info icons (one state per
+  // heading; opening one never opens another).
+  const vehicleHeroInfo = useHeadingInfo();
+  const mileageInfo = useHeadingInfo();
+  const lifespanInfo = useHeadingInfo();
+  const tireFeatureInfo = useHeadingInfo();
   const [activeTab, setActiveTab] = useState<SubTab>('fuel');
 
   // [v6.1.6] Vehicle Cost Summary with Date Range
@@ -398,14 +406,20 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <Car className="w-8 h-8" />
           </div>
           <div className="max-w-md mx-auto space-y-2">
-            <h2 className="text-xl font-bold">
-              {lang === 'my' ? 'ယာဉ်စီမံခန့်ခွဲမှု (Vehicle Management)' : 'Vehicle & Fleet Management'}
-            </h2>
+            <div className="flex items-center justify-center gap-1">
+              <h2 className="text-xl font-bold min-w-0">
+                {lang === 'my' ? 'ယာဉ်စီမံခန့်ခွဲမှု (Vehicle Management)' : 'Vehicle & Fleet Management'}
+              </h2>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={vehicleHeroInfo} lang={lang} tone="dark" />
+            </div>
+            {vehicleHeroInfo.open && (
             <p className="text-xs text-slate-300 leading-relaxed">
               {lang === 'my'
                 ? 'ဆီထည့်စာရင်း၊ ဆီစားနှုန်း (km/L)၊ ဆီဈေးနှုန်း အတက်အကျ၊ အပိုပစ္စည်းလဲလှယ်မှု သက်တမ်းနှင့် တာယာလေပေါင်ချိန်များကို တစ်နေရာတည်းတွင် အသေးစိတ် မှတ်တမ်းတင် တွက်ချက်နိုင်ပါပြီ။'
                 : 'Track fuel mileage, fuel price trends, spare part lifespans, and tire pressure effortlessly.'}
             </p>
+            )}
           </div>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <button
@@ -427,42 +441,60 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <Fuel className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-800 text-sm">
-              {lang === 'my' ? 'ဆီစားနှုန်းနှင့် ဆီဈေး' : 'Mileage & Fuel Trends'}
-            </h3>
+            <div className="flex items-center gap-1">
+              <h3 className="font-bold text-slate-800 text-sm min-w-0 flex-1">
+                {lang === 'my' ? 'ဆီစားနှုန်းနှင့် ဆီဈေး' : 'Mileage & Fuel Trends'}
+              </h3>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={mileageInfo} lang={lang} />
+            </div>
+            {mileageInfo.open && (
             <p className="text-xs text-slate-500">
               {lang === 'my'
                 ? 'ဆီထည့်တိုင်း ၁ ကီလိုမီတာ ကုန်ကျငွေနှင့် ၁ လီတာ ဆီဈေးနှုန်း အတက်အကျ ဂရပ်များကို တွက်ချက်ပြသပေးသည်။'
                 : 'Instant km/L calculations and visual price per liter fluctuation charts.'}
             </p>
+            )}
           </div>
 
           <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs space-y-2">
             <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <Wrench className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-800 text-sm">
-              {lang === 'my' ? 'အပိုပစ္စည်း သက်တမ်းစောင့်ကြည့်ခြင်း' : 'Part Lifespan Alerts'}
-            </h3>
+            <div className="flex items-center gap-1">
+              <h3 className="font-bold text-slate-800 text-sm min-w-0 flex-1">
+                {lang === 'my' ? 'အပိုပစ္စည်း သက်တမ်းစောင့်ကြည့်ခြင်း' : 'Part Lifespan Alerts'}
+              </h3>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={lifespanInfo} lang={lang} />
+            </div>
+            {lifespanInfo.open && (
             <p className="text-xs text-slate-500">
               {lang === 'my'
                 ? 'အင်ဂျင်ဝိုင်၊ ဝိုင်စစ်၊ ဘရိတ်ရှူး၊ ဘက်ထရီ စသည်တို့ မည်မျှကြာကြာ သုံးစွဲခဲ့ပြီး နောက်တစ်ကြိမ် လဲရမည့်အချိန်ကို သတိပေးသည်။'
                 : 'Tracks km and days used per spare part, sending proactive due reminders.'}
             </p>
+            )}
           </div>
 
           <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs space-y-2">
             <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
               <Disc className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-800 text-sm">
-              {lang === 'my' ? 'တာယာနှင့် လေပေါင်ချိန်' : 'Tire Pressure & Safety'}
-            </h3>
+            <div className="flex items-center gap-1">
+              <h3 className="font-bold text-slate-800 text-sm min-w-0 flex-1">
+                {lang === 'my' ? 'တာယာနှင့် လေပေါင်ချိန်' : 'Tire Pressure & Safety'}
+              </h3>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={tireFeatureInfo} lang={lang} />
+            </div>
+            {tireFeatureInfo.open && (
             <p className="text-xs text-slate-500">
               {lang === 'my'
                 ? 'ကား ၄ ဘီး / ဆိုင်ကယ် ၂ ဘီး လေပေါင်ချိန် အခြေအနေနှင့် ရက်သတ္တပတ်အလိုက် စစ်ဆေးရန် သတိပေးချက်။'
                 : 'Monitor individual tire PSI readings and regular maintenance checks.'}
             </p>
+            )}
           </div>
         </div>
 
@@ -592,6 +624,29 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 <span className="font-mono text-slate-600">{currentVehicle.plateNumber}</span>
               </>
             )}
+            {/* [v7.6.64] Insurance warning (30-day rule): days left or
+                overdue, computed from the vehicle's expiry date. */}
+            {currentVehicle?.insuranceExpiryDate && (() => {
+              const days = insuranceDaysRemaining(currentVehicle.insuranceExpiryDate, new Date());
+              if (days === null) return null;
+              const overdue = days < 0;
+              const warning = days <= INSURANCE_WARNING_LEAD_DAYS;
+              if (!warning) return null;
+              return (
+                <>
+                  <span>·</span>
+                  <span className={`font-bold ${overdue ? 'text-rose-600' : 'text-amber-700'}`}>
+                    {overdue
+                      ? lang === 'my'
+                        ? `အာမခံ သက်တမ်း ${-days} ရက် ကုန်ပြီး`
+                        : `Insurance expired ${-days} days ago`
+                      : lang === 'my'
+                        ? `အာမခံ ${days} ရက် ကျန်`
+                        : `${days} days insurance left`}
+                  </span>
+                </>
+              );
+            })()}
           </div>
           {plan === 'premium' ? (
             <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300 shrink-0">
@@ -604,6 +659,26 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             </span>
           )}
         </div>
+
+        {/* [v7.6.64] Insurance info, when the vehicle has any. */}
+        {(currentVehicle?.insuranceCompany || currentVehicle?.insurancePolicyNumber || currentVehicle?.insuranceExpiryDate) && (
+          <div className="text-[11px] text-slate-500 flex items-center gap-1 flex-wrap pt-1">
+            <span className="font-bold text-slate-700">{lang === 'my' ? 'အာမခံ' : 'Insurance'}:</span>
+            {currentVehicle.insuranceCompany && <span>{currentVehicle.insuranceCompany}</span>}
+            {currentVehicle.insurancePolicyNumber && (
+              <>
+                <span>·</span>
+                <span className="font-mono">{currentVehicle.insurancePolicyNumber}</span>
+              </>
+            )}
+            {currentVehicle.insuranceExpiryDate && (
+              <>
+                <span>·</span>
+                <span>{lang === 'my' ? 'သက်တမ်းကုန်ဆုံးရက်' : 'Expires'} {currentVehicle.insuranceExpiryDate}</span>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Row 2: Actions */}
         <div className="flex items-center gap-1 flex-nowrap pt-1.5 border-t border-slate-100">

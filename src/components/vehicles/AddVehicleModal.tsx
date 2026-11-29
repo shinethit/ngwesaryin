@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Car, Bike, Truck, Bus, Save, Trash2 } from 'lucide-react';
 import { Vehicle, Wallet } from '../../types';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
+import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 
 interface AddVehicleModalProps {
   isOpen: boolean;
@@ -38,6 +39,8 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
   lang,
 }) => {
   const [name, setName] = useState('');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const addVehicleInfo = useHeadingInfo();
   const [plateNumber, setPlateNumber] = useState('');
   const [type, setType] = useState<Vehicle['type']>('car');
   const [fuelType, setFuelType] = useState('Octane 92');
@@ -48,6 +51,12 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
   const [rearPsi, setRearPsi] = useState<number | ''>(34);
   const [walletId, setWalletId] = useState('');
   const [notes, setNotes] = useState('');
+  // [v7.6.64] Vehicle insurance (optional): company, policy number,
+  // expiry date. Stored on the vehicle record; the 30-day warning
+  // is computed from insuranceExpiryDate (utils/vehicleInsurance).
+  const [insuranceCompany, setInsuranceCompany] = useState('');
+  const [insurancePolicyNumber, setInsurancePolicyNumber] = useState('');
+  const [insuranceExpiryDate, setInsuranceExpiryDate] = useState('');
 
   useEffect(() => {
     if (editingVehicle) {
@@ -62,6 +71,9 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
       setRearPsi(editingVehicle.recommendedTirePressureRear ?? 34);
       setWalletId(editingVehicle.walletId || (wallets[0]?.id || ''));
       setNotes(editingVehicle.notes || '');
+      setInsuranceCompany(editingVehicle.insuranceCompany || '');
+      setInsurancePolicyNumber(editingVehicle.insurancePolicyNumber || '');
+      setInsuranceExpiryDate(editingVehicle.insuranceExpiryDate || '');
     } else {
       setName('');
       setPlateNumber('');
@@ -74,6 +86,9 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
       setRearPsi(34);
       setWalletId(wallets[0]?.id || '');
       setNotes('');
+      setInsuranceCompany('');
+      setInsurancePolicyNumber('');
+      setInsuranceExpiryDate('');
     }
   }, [editingVehicle, isOpen, wallets]);
 
@@ -116,6 +131,9 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
       recommendedTirePressureRear: rearPsi !== '' ? Number(rearPsi) : undefined,
       walletId: walletId || undefined,
       notes: notes.trim() || undefined,
+      insuranceCompany: insuranceCompany.trim() || undefined,
+      insurancePolicyNumber: insurancePolicyNumber.trim() || undefined,
+      insuranceExpiryDate: insuranceExpiryDate || undefined,
       // [v7.5.55 C6] Preserve deactivated state across edits — an edit
       // must never silently reactivate a deactivated vehicle.
       ...(editingVehicle ? { isActive: editingVehicle.isActive } : {}),
@@ -154,18 +172,24 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               <Car className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-base">
-                {editingVehicle
-                  ? lang === 'my'
-                    ? 'ယာဉ်အချက်အလက် ပြင်ဆင်ရန်'
-                    : 'Edit Vehicle Details'
-                  : lang === 'my'
-                  ? 'ယာဉ်/ကား/ဆိုင်ကယ် အသစ်ထည့်ရန်'
-                  : 'Add New Vehicle'}
-              </h3>
+              <div className="flex items-center gap-1">
+                <h3 className="font-bold text-base min-w-0">
+                  {editingVehicle
+                    ? lang === 'my'
+                      ? 'ယာဉ်အချက်အလက် ပြင်ဆင်ရန်'
+                      : 'Edit Vehicle Details'
+                    : lang === 'my'
+                    ? 'ယာဉ်/ကား/ဆိုင်ကယ် အသစ်ထည့်ရန်'
+                    : 'Add New Vehicle'}
+                </h3>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={addVehicleInfo} lang={lang} tone="dark" />
+              </div>
+              {addVehicleInfo.open && (
               <p className="text-xs text-slate-300">
                 {lang === 'my' ? 'ဆီစားနှုန်းနှင့် ထိန်းသိမ်းမှု မှတ်တမ်းများအတွက်' : 'For mileage, fuel & service tracking'}
               </p>
+              )}
             </div>
           </div>
           <button
@@ -376,6 +400,58 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Insurance (optional) — [v7.6.64] company, policy
+              number, expiry date. The vehicle saves fine without
+              them; when an expiry date is set, a warning shows
+              30 days before it. */}
+          <div className="border border-slate-200 rounded-2xl p-3 space-y-3">
+            <h3 className="text-xs font-bold text-slate-700">
+              {lang === 'my' ? 'အာမခံ (မဖြစ်မနေ မဟုတ်)' : 'Insurance (optional)'}
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  {lang === 'my' ? 'အာမခံကုမ္ပဏီ' : 'Insurance company'}
+                </label>
+                <input
+                  type="text"
+                  value={insuranceCompany}
+                  onChange={(e) => setInsuranceCompany(e.target.value)}
+                  placeholder={lang === 'my' ? 'ဥပမာ - Myanma Insurance' : 'e.g. Myanma Insurance'}
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  {lang === 'my' ? 'ပေါ်လစီ နံပါတ်' : 'Policy number'}
+                </label>
+                <input
+                  type="text"
+                  value={insurancePolicyNumber}
+                  onChange={(e) => setInsurancePolicyNumber(e.target.value)}
+                  placeholder={lang === 'my' ? 'ဥပမာ - MI/2026/12345' : 'e.g. MI/2026/12345'}
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {lang === 'my' ? 'သက်တမ်းကုန်ဆုံးရက်' : 'Expiry date'}
+              </label>
+              <input
+                type="date"
+                value={insuranceExpiryDate}
+                onChange={(e) => setInsuranceExpiryDate(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <p className="text-[11px] text-slate-500 mt-1">
+                {lang === 'my'
+                  ? 'သက်တမ်း ကုန်ဆုံးရက် ၃၀ ရက် အလိုမှာ သတိပေးချက် ပေါ်ပါမယ်'
+                  : 'A warning appears 30 days before the expiry date'}
+              </p>
+            </div>
           </div>
 
           {/* Notes */}

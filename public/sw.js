@@ -24,6 +24,10 @@ const PRECACHE_ASSETS = [
   // precached so the card renders offline on first sight.
   '/fonts/padauk-regular.woff2',
   '/fonts/padauk-bold.woff2',
+  // [v7.6.64] Self-hosted Pyidaungsu for the Records balance card —
+  // precached so the card renders offline on first sight.
+  '/fonts/pyidaungsu-regular.woff2',
+  '/fonts/pyidaungsu-bold.woff2',
   // [v7.6.47/v7.6.48] Pictorial category icons — precached with the build
   // (atomic generation) so a category row never 404s offline on
   // first sight. Filenames are unhashed; the CACHE_NAME bump above

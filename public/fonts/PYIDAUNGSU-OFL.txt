@@ -1,0 +1,13 @@
+Pyidaungsu Font — SIL Open Font License, Version 1.1
+Copyright (c) 2014/2016 by Myanmar Computer Federation (MCF). All rights reserved.
+
+Name-table licence text (from Pyidaungsu-2.5.3_Regular.ttf / Bold.ttf):
+"This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: http://scripts.sil.org/OFL"
+
+Source: MCF repository mcfnlp/Pyidaungsu, version 2.053 (2.5.3 release).
+Regular sha256 df7106c15da76f6a24c10821b43da51f54961f6bc6791fb1fcf21c6c60bb2e10
+(verified against the Tor Project's published hash for the same file).
+WOFF2 files in this folder are unmodified format conversions of the full
+TTF files (no subsetting, no unicode-range splitting); shaping tables
+GSUB + GPOS + GDEF verified present after conversion.

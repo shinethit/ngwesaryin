@@ -10,7 +10,9 @@
  * emulator) is listed honestly in the version report.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // ---------------------------------------------------------------- fake server
 const h = vi.hoisted(() => {
@@ -955,12 +957,39 @@ describe('no-bypass regression guards (source text)', () => {
   });
 
   it('queue-task removal only happens at the allow-listed confirmation sites', async () => {
-    const { execSync } = await import('node:child_process');
-    const out = execSync('grep -rn "syncQueue.remove(" src --include="*.ts" --include="*.tsx" | grep -v ".test."', {
-      cwd: new URL('../..', import.meta.url).pathname,
-      encoding: 'utf8',
-    });
-    const files = [...new Set(out.trim().split('\n').map((l) => l.split(':')[0]))].sort();
+    // Pure-Node equivalent of:
+    //   grep -rn "syncQueue.remove(" src --include="*.ts" --include="*.tsx" | grep -v ".test."
+    // The grep shell-out cannot run on Windows (spawnSync cmd.exe
+    // ENOENT), so the traversal is done with fs directly. The
+    // semantics are replicated line by line: every *.ts/*.tsx file
+    // under src/ is scanned, a file is listed when a line contains
+    // the literal call, and lines matching the grep -v ".test."
+    // pattern (any char + "test" + any char, which also matches
+    // the ".test." in test-file paths) are dropped before files
+    // are collected. Symbolic links are not followed, matching
+    // grep -r. Separators are normalised so the file list is
+    // identical on Windows and Linux. No shell, no grep, no cmd.exe.
+    const root = fileURLToPath(new URL('../..', import.meta.url));
+    const hits: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(p);
+        } else if (entry.isFile() && (p.endsWith('.ts') || p.endsWith('.tsx'))) {
+          const rel = relative(root, p).split(sep).join('/');
+          const lines = readFileSync(p, 'utf8').split('\n');
+          lines.forEach((line, idx) => {
+            const grepLine = `${rel}:${idx + 1}:${line}`;
+            if (line.includes('syncQueue.remove(') && !/.test./.test(grepLine)) {
+              hits.push(rel);
+            }
+          });
+        }
+      }
+    };
+    walk(join(root, 'src'));
+    const files = [...new Set(hits)].sort();
     expect(files).toEqual([
       'src/components/DatabaseSyncTrackerModal.tsx',
       'src/components/SyncStatusDrawer.tsx',

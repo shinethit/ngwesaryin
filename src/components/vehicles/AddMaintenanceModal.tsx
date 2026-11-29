@@ -9,6 +9,7 @@ import { ROW_SERVICE_TYPES } from '../../utils/vehicleServiceRows';
 import { DEFAULT_MENU_UNIT, collectNewCustomUnits, customMenuUnitText, menuUnitNeedsCustomInput, menuUnitSelectOptions, resolveMenuUnitSelectValue, resolveSavedMenuUnit } from '../../utils/shopMenuUpdate';
 import { mergeSharedUnits } from '../../utils/sharedUnits';
 import { usePersistedState } from '../../hooks/usePersistedState';
+import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 
 interface AddMaintenanceModalProps {
   isOpen: boolean;
@@ -65,6 +66,8 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
   onPublishCustomUnits,
 }) => {
   const [vehicleId, setVehicleId] = useState('');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const maintenanceInfo = useHeadingInfo();
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [odometer, setOdometer] = useState<number | ''>('');
   const [serviceType, setServiceType] = useState<VehicleServiceType>('engine_oil');
@@ -484,10 +487,16 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
               <Wrench className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-base">
-                {editingMaintenance ? (lang === 'my' ? 'အပိုပစ္စည်း/ဝန်ဆောင်မှု ပြင်ဆင်ရန်' : 'Edit Maintenance Record') : (lang === 'my' ? 'အပိုပစ္စည်းလဲလှယ်ခြင်း/ဝန်ဆောင်မှု မှတ်တမ်း' : 'Log Part Replacement & Service')}
-              </h3>
+              <div className="flex items-center gap-1">
+                <h3 className="font-bold text-base min-w-0">
+                  {editingMaintenance ? (lang === 'my' ? 'အပိုပစ္စည်း/ဝန်ဆောင်မှု ပြင်ဆင်ရန်' : 'Edit Maintenance Record') : (lang === 'my' ? 'အပိုပစ္စည်းလဲလှယ်ခြင်း/ဝန်ဆောင်မှု မှတ်တမ်း' : 'Log Part Replacement & Service')}
+                </h3>
+                {/* [v7.6.64] Heading explanation behind an info icon. */}
+                <HeadingInfoButton info={maintenanceInfo} lang={lang} tone="dark" />
+              </div>
+              {maintenanceInfo.open && (
               <p className="text-xs text-blue-100">{lang === 'my' ? 'သက်တမ်းသုံးစွဲနိုင်မှုနှင့် နောက်တစ်ကြိမ် လဲရမည့်အချိန် သိရှိရန်' : 'Track part lifespan & service due'}</p>
+              )}
             </div>
           </div>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"><X className="w-4 h-4" /></button>

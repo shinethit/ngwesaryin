@@ -10,6 +10,7 @@ import { convertToMMK } from '../utils/currency';
 // [v7.6.07] Split-aware category/sub-category comparisons: each slice
 // counts under its own category (period totals stay whole-amount).
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface SpendingComparisonViewProps {
   transactions: Transaction[];
@@ -91,6 +92,8 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
   // State
   const [periodType, setPeriodType] = useState<'monthly' | 'custom_range'>('monthly');
+  // [v7.6.64] Heading explanation behind an info icon.
+  const comparisonInfo = useHeadingInfo();
 
   // Month selectors
   const [monthA, setMonthA] = useState<string>(currentMonthStr);
@@ -798,12 +801,16 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   ? 'လစဉ်/ကာလအလိုက် သုံးစွဲမှု နှိုင်းယှဉ်ချက်'
                   : 'Spending Period Comparison'}
               </h2>
+              {/* [v7.6.64] Heading explanation behind an info icon. */}
+              <HeadingInfoButton info={comparisonInfo} lang={lang} />
             </div>
+            {comparisonInfo.open && (
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               {lang === 'my'
                 ? 'ပြီးခဲ့သည့်လနှင့် ယခုလ သို့မဟုတ် စိတ်ကြိုက် သတ်မှတ်ထားသော ကာလနှစ်ခုကြား ကဏ္ဍအလိုက် အသုံးစရိတ် ကွာခြားချက်များကို စိစစ်ပါ'
                 : 'Compare expenses across any two months or custom date ranges by category'}
             </p>
+            )}
           </div>
 
           {/* Quick Preset Buttons */}

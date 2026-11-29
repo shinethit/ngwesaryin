@@ -217,8 +217,8 @@ describe('form-row helpers', () => {
   it('defaultSplitRows gives 2 rows, row 1 mirroring the primary category', () => {
     const rows = defaultSplitRows('cat_food', 'sub_a');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toEqual({ categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '', note: '', shopName: '' });
-    expect(rows[1]).toEqual({ categoryId: '', subCategoryId: '', amount: '', note: '', shopName: '' });
+    expect(rows[0]).toEqual({ categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' });
+    expect(rows[1]).toEqual({ categoryId: '', subCategoryId: '', amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' });
   });
 
   it('splitRowsFromTransaction restores rows; old records restore to null (section off)', () => {
@@ -230,9 +230,11 @@ describe('form-row helpers', () => {
         ],
       }),
     );
+    // [v7.6.64 D4] Old amount-only rows restore price = amount,
+    // quantity = 1, unit the default, item name empty.
     expect(rows).toEqual([
-      { categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '60000', note: 'lunch', shopName: '' },
-      { categoryId: 'cat_household', subCategoryId: '', amount: '40000', note: '', shopName: '' },
+      { categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '60000', note: 'lunch', shopName: '', itemName: '', price: '60000', quantity: '1', unit: 'ခု' },
+      { categoryId: 'cat_household', subCategoryId: '', amount: '40000', note: '', shopName: '', itemName: '', price: '40000', quantity: '1', unit: 'ခု' },
     ]);
     expect(splitRowsFromTransaction(makeTx({}))).toBeNull();
     expect(splitRowsFromTransaction(makeTx({ splits: [] }))).toBeNull();
@@ -240,8 +242,8 @@ describe('form-row helpers', () => {
 
   it('rowsToSplits parses Myanmar digits and trims notes; empty sub/note omitted', () => {
     const splits = rowsToSplits([
-      { categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '၆၀၀၀၀', note: '  lunch  ', shopName: '' },
-      { categoryId: 'cat_household', subCategoryId: '', amount: '', note: '', shopName: '' },
+      { categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '၆၀၀၀၀', note: '  lunch  ', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
+      { categoryId: 'cat_household', subCategoryId: '', amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
     ]);
     expect(splits[0]).toEqual({ categoryId: 'cat_food', subCategoryId: 'sub_a', amount: 60000, note: 'lunch' });
     expect(splits[1]).toEqual({ categoryId: 'cat_household', amount: 0 });
@@ -251,8 +253,8 @@ describe('form-row helpers', () => {
 
   it('fillRemainderAmount fills total minus the OTHER rows only', () => {
     const rows = [
-      { categoryId: 'a', subCategoryId: '', amount: '60000', note: '', shopName: '' },
-      { categoryId: 'b', subCategoryId: '', amount: '', note: '', shopName: '' },
+      { categoryId: 'a', subCategoryId: '', amount: '60000', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
+      { categoryId: 'b', subCategoryId: '', amount: '', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
     ];
     expect(fillRemainderAmount(100000, rows, 1)).toBe('40000');
     // Filling row 1 counts row 2's amount, not its own.
@@ -262,8 +264,8 @@ describe('form-row helpers', () => {
       fillRemainderAmount(
         100000,
         [
-          { categoryId: 'a', subCategoryId: '', amount: '100000', note: '', shopName: '' },
-          { categoryId: 'b', subCategoryId: '', amount: '40000', note: '', shopName: '' },
+          { categoryId: 'a', subCategoryId: '', amount: '100000', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
+          { categoryId: 'b', subCategoryId: '', amount: '40000', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
         ],
         1,
       ),
@@ -272,12 +274,12 @@ describe('form-row helpers', () => {
 
   it('syncSplitRowToPrimary moves only row 1', () => {
     const rows = [
-      { categoryId: 'old', subCategoryId: 'old_sub', amount: '100', note: '', shopName: '' },
-      { categoryId: 'keep', subCategoryId: 'keep_sub', amount: '200', note: '', shopName: '' },
+      { categoryId: 'old', subCategoryId: 'old_sub', amount: '100', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
+      { categoryId: 'keep', subCategoryId: 'keep_sub', amount: '200', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
     ];
     expect(syncSplitRowToPrimary(rows, 'cat_food', 'sub_a')).toEqual([
-      { categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '100', note: '', shopName: '' },
-      { categoryId: 'keep', subCategoryId: 'keep_sub', amount: '200', note: '', shopName: '' },
+      { categoryId: 'cat_food', subCategoryId: 'sub_a', amount: '100', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
+      { categoryId: 'keep', subCategoryId: 'keep_sub', amount: '200', note: '', shopName: '', itemName: '', price: '', quantity: '1', unit: 'ခု' },
     ]);
     expect(syncSplitRowToPrimary([], 'cat_food', '')).toEqual([]);
   });
@@ -385,7 +387,10 @@ describe('aggregation wiring (one assertion per routed site)', () => {
 describe('form wiring', () => {
   it('TransactionModal has the split section, validation gate and payload spread', () => {
     expect(TXMODAL_SRC).toContain('splitEnabled');
-    expect(TXMODAL_SRC).toContain('validateSplits(built, finalAmount)');
+    // [v7.6.64 D3 repair] Validation reads the displayed top amount
+    // (numAmount), not the row-derived finalAmount (which could
+    // never fail the check).
+    expect(TXMODAL_SRC).toContain('validateSplits(built, numAmount)');
     expect(TXMODAL_SRC).toContain('...(validSplits ? { splits: validSplits } : {})');
     expect(TXMODAL_SRC).toContain('splitSectionVisible');
     expect(TXMODAL_SRC).toContain('splitRowsFromTransaction(editTransaction)');
@@ -470,26 +475,26 @@ describe('splits cleared on edit (D1: merge writes keep an omitted field)', () =
 });
 
 describe('Version bump to v7.6.27 (build 342)', () => {  it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.63');
-    expect(CURRENT_BUILD_NUMBER).toBe(377);
-    expect(VERSION_JSON.version).toBe('v7.6.63');
-    expect(VERSION_JSON.buildNumber).toBe(377);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
+    expect(CURRENT_BUILD_NUMBER).toBe(378);
+    expect(VERSION_JSON.version).toBe('v7.6.64');
+    expect(VERSION_JSON.buildNumber).toBe(378);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.63');
-    expect(entry.buildNumber).toBe(377);
+    expect(entry.version).toBe('v7.6.64');
+    expect(entry.buildNumber).toBe(378);
     expect(entry.releaseDate).toBe('2026-11-27');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('တွက်ချက်မှုများ ပြင်ဆင်ခြင်း — ဈေး/အရေအတွက်/စုစုပေါင်းနှင့် လက်ကျန်ကတ် စာလုံး');
-    expect(entry.titleEn).toBe("Calculation fixes — price/qty/total and balance card typography");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
+    expect(entry.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(7);
-    expect(entry.changesEn).toHaveLength(7);
+    expect(entry.changesMy).toHaveLength(11);
+    expect(entry.changesEn).toHaveLength(11);
     expect(entry.changesMy[0]).toBe(
-      'ဈေး၊ အရေအတွက်၊ စုစုပေါင်း — ၂ ခု ဖြည့်တာနဲ့ ကျန်တခုကို ချက်ချင်း တွက်ပေးပါပြီ — ရိုက်ထားတဲ့ တန်ဖိုးကို ဘယ်တော့မှ ပြန်မပြောင်းတော့ပါ',
+      'အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ',
     );
     expect(entry.changesEn[0]).toBe(
-      "Price, quantity, total — fill any two and the third is computed at once; a typed value is never rewritten",
+      "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
     );
   });
 

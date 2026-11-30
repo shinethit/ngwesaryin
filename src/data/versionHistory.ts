@@ -16,10 +16,29 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.64';
-export const CURRENT_BUILD_NUMBER = 378;
+export const CURRENT_APP_VERSION = 'v7.6.65';
+export const CURRENT_BUILD_NUMBER = 379;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.65',
+    buildNumber: 379,
+    releaseDate: '2026-11-30',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း',
+    titleEn: 'Entry-form code split',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'မှတ်တမ်းထည့်သွင်းသည့် ဖောင် (TransactionModal) ကို ကုဒ်အတွင်းပိုင်းတွင် အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — ကဏ္ဍရွေးချယ်သည့်အပိုင်း၊ အမျိုးအစားခွဲရေးသည့်အပိုင်း၊ ဈေးဝယ်စာရင်းအပိုင်းတို့ ဖြစ်ပါတယ်။ မျက်နှာပြင်၊ အပြုအမူနှင့် အချက်အလက်အားလုံး အရင်အတိုင်းဖြစ်ပြီး၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ။',
+    descriptionEn: 'The entry form code (TransactionModal) is now split into three internal parts — the category picker section, the split editor, and the shopping-list section. The screen, behaviour and data are all exactly as before; there is no visible change.',
+    changesMy: [
+      'မှတ်တမ်းထည့်သွင်းသည့်ဖောင် ကုဒ်ကို အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — မျက်နှာပြင်နှင့် အပြုအမူ အရင်အတိုင်းပါ၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ',
+    ],
+    changesEn: [
+      'The entry-form code is split into three internal parts — the screen and behaviour are exactly as before, with no visible change',
+    ],
+  },
   {
     version: 'v7.6.64',
     buildNumber: 378,

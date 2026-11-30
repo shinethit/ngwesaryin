@@ -12,6 +12,7 @@ import {
 } from '../../data/versionHistory';
 
 const SRC = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+const SPLIT_SRC = SRC('../../components/transaction-modal/SplitEditor.tsx');
 
 const VERSION_JSON = JSON.parse(
   readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
@@ -21,9 +22,10 @@ describe('per-row shop form wiring (v7.6.41 A)', () => {
   const src = SRC('../../components/TransactionModal.tsx');
 
   it('the split row renders a shop picker reusing the shop list', () => {
-    expect(src).toContain('shop-suggestions-split-');
-    expect(src).toContain('shopSuggestionsFor(row.shopName)');
-    expect(src).toContain("updateSplitRow(idx, { shopName: e.target.value })");
+    // [v7.6.65] The split rows live in SplitEditor.tsx now.
+    expect(SPLIT_SRC).toContain('shop-suggestions-split-');
+    expect(SPLIT_SRC).toContain('shopSuggestionsFor(row.shopName)');
+    expect(SPLIT_SRC).toContain("updateSplitRow(idx, { shopName: e.target.value })");
   });
 
   it('the save path builds one candidate per row shop', () => {
@@ -147,13 +149,13 @@ describe('menu re-apply button wiring (v7.6.41 B)', () => {
 
 describe('Version bump to v7.6.42 (build 356)', () => {
   it('version surfaces agree on v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.64');
-    expect(entry.buildNumber).toBe(378);
+    expect(entry.version).toBe('v7.6.65');
+    expect(entry.buildNumber).toBe(379);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

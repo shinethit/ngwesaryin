@@ -43,6 +43,14 @@ const TXMODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const SPLIT_SRC = readFileSync(
+  new URL('../../components/transaction-modal/SplitEditor.tsx', import.meta.url),
+  'utf8',
+);
+const SHOP_SRC = readFileSync(
+  new URL('../../components/transaction-modal/ShoppingItemsSection.tsx', import.meta.url),
+  'utf8',
+);
 const TYPES_SRC = readFileSync(new URL('../../types.ts', import.meta.url), 'utf8');
 const HELPER_SRC = readFileSync(new URL('../transactionSplits.ts', import.meta.url), 'utf8');
 
@@ -273,10 +281,10 @@ describe('split rows as saved items and menu candidates', () => {
 
 describe('split wiring in TransactionModal (source text)', () => {
   it('the Shopping List renders only when split is off', () => {
-    expect(TXMODAL_SRC).toContain(
+    expect(SHOP_SRC).toContain(
       '{entryModel === "general" && !isTransferCategory && !splitEnabled && (',
     );
-    expect(TXMODAL_SRC).toContain('ဈေးဝယ်စာရင်း');
+    expect(SHOP_SRC).toContain('ဈေးဝယ်စာရင်း');
   });
 
   it('the price-comparison hint is gated off while split is on', () => {
@@ -286,14 +294,14 @@ describe('split wiring in TransactionModal (source text)', () => {
   });
 
   it('every split row carries an item-name field, price/qty/total boxes and tiny labels', () => {
-    expect(TXMODAL_SRC).toContain('value={row.itemName}');
-    expect(TXMODAL_SRC).toContain("updateSplitRowItemName(idx, e.target.value)");
-    expect(TXMODAL_SRC).toContain("updateSplitRowNumeric(idx, 'price', e.target.value)");
-    expect(TXMODAL_SRC).toContain("updateSplitRowNumeric(idx, 'quantity', e.target.value)");
-    expect(TXMODAL_SRC).toContain("updateSplitRowNumeric(idx, 'amount', e.target.value)");
-    expect(TXMODAL_SRC).toContain("'ဈေး' : 'Price'");
-    expect(TXMODAL_SRC).toContain("'အရေအတွက်' : 'Quantity'");
-    expect(TXMODAL_SRC).toContain("'စုစုပေါင်း' : 'Total'");
+    expect(SPLIT_SRC).toContain('value={row.itemName}');
+    expect(SPLIT_SRC).toContain("updateSplitRowItemName(idx, e.target.value)");
+    expect(SPLIT_SRC).toContain("updateSplitRowNumeric(idx, 'price', e.target.value)");
+    expect(SPLIT_SRC).toContain("updateSplitRowNumeric(idx, 'quantity', e.target.value)");
+    expect(SPLIT_SRC).toContain("updateSplitRowNumeric(idx, 'amount', e.target.value)");
+    expect(SPLIT_SRC).toContain("'ဈေး' : 'Price'");
+    expect(SPLIT_SRC).toContain("'အရေအတွက်' : 'Quantity'");
+    expect(SPLIT_SRC).toContain("'စုစုပေါင်း' : 'Total'");
   });
 
   it('numeric split edits use the shared anchor rule and re-derive the top amount', () => {
@@ -313,7 +321,7 @@ describe('split wiring in TransactionModal (source text)', () => {
     );
     expect(fn).toContain('fillRemainderAmount(splitTotalAmount, splitRows, index)');
     expect(fn).toContain("price: filled, quantity: '1', amount: filled");
-    expect(TXMODAL_SRC).toContain("'ကျန်' : 'Rest'");
+    expect(SPLIT_SRC).toContain("'ကျန်' : 'Rest'");
   });
 
   it('toggling split on parks the shopping items — it never clears them', () => {
@@ -377,9 +385,9 @@ describe('split wiring in TransactionModal (source text)', () => {
   });
 
   it('the footer shows the split sum and the remainder', () => {
-    expect(TXMODAL_SRC).toContain("'ခွဲပြီး' : 'Split'");
-    expect(TXMODAL_SRC).toContain('splitRowsTotal');
-    expect(TXMODAL_SRC).toContain('splitRemaining');
+    expect(SPLIT_SRC).toContain("'ခွဲပြီး' : 'Split'");
+    expect(SPLIT_SRC).toContain('splitRowsTotal');
+    expect(SPLIT_SRC).toContain('splitRemaining');
   });
 
   it('the helper documents the unnamed-row rule instead of inventing menu names', () => {

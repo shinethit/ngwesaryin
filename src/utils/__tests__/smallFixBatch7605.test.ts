@@ -261,22 +261,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.64');
-    expect(top.buildNumber).toBe(378);
-    expect(top.releaseDate).toBe('2026-11-27');
-    expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
-    expect(top.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
+    expect(top.version).toBe('v7.6.65');
+    expect(top.buildNumber).toBe(379);
+    expect(top.releaseDate).toBe('2026-11-30');
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe('မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း');
+    expect(top.titleEn).toBe("Entry-form code split");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -20,6 +20,18 @@ const MODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const PICKER_SRC = readFileSync(
+  new URL('../../components/transaction-modal/CategoryPickerSection.tsx', import.meta.url),
+  'utf8',
+);
+const SPLIT_SRC = readFileSync(
+  new URL('../../components/transaction-modal/SplitEditor.tsx', import.meta.url),
+  'utf8',
+);
+const SHOP_SRC = readFileSync(
+  new URL('../../components/transaction-modal/ShoppingItemsSection.tsx', import.meta.url),
+  'utf8',
+);
 const VERSION_JSON = JSON.parse(
   readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
 );
@@ -153,14 +165,14 @@ function saveMerged(rows: RestoredRow[]): SavedShape {
   };
 }
 
-/** The merged rows block: from its JSX gate to the previous-price
- * hint that follows it. [v7.6.64] The gate gained !splitEnabled. */
+/** The merged rows block: from its JSX gate to the end of its
+ * own file since v7.6.65 (ShoppingItemsSection.tsx holds nothing
+ * after the rows block but the fragment close). [v7.6.64] The gate
+ * gained !splitEnabled. */
 function rowsBlock(): string {
-  const start = MODAL_SRC.indexOf('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
+  const start = SHOP_SRC.indexOf('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
   expect(start).toBeGreaterThan(-1);
-  const end = MODAL_SRC.indexOf('latestPreviousPurchase && currentEffectivePrice', start);
-  expect(end).toBeGreaterThan(start);
-  return MODAL_SRC.slice(start, end);
+  return SHOP_SRC.slice(start);
 }
 
 describe('merged entry form — one form only (v7.6.25)', () => {
@@ -179,6 +191,23 @@ describe('merged entry form — one form only (v7.6.25)', () => {
     expect(MODAL_SRC).not.toContain('entryMode === "shopping_list"');
   });
 
+  it('the split-out sections carry no entryMode / unit_qty remnants either (v7.6.65)', () => {
+    for (const src of [PICKER_SRC, SPLIT_SRC, SHOP_SRC]) {
+      expect(src).not.toContain("useState<'unit_qty'");
+      expect(src).not.toContain('setEntryMode(');
+      expect(src).not.toContain('entryMode ===');
+      expect(src).not.toContain('handleUnitQtyChange');
+      expect(src).not.toContain('unitQtyUnit');
+      expect(src).not.toContain('Boxes');
+      expect(src).not.toContain('ထည့်သွင်းပုံစံ:');
+      expect(src).not.toContain('ဈေး × အရေအတွက်');
+      expect(src).not.toContain("entryMode === 'unit_qty'");
+      expect(src).not.toContain('entryMode === "shopping_list"');
+      expect(src).not.toMatch(/(['"])direct\1/);
+      expect(src).not.toContain('QuickAddSub');
+    }
+  });
+
   it('no quoted direct literal remains anywhere in TransactionModal', () => {
     expect(MODAL_SRC).not.toMatch(/(['"])direct\1/);
     expect(MODAL_SRC).not.toContain('QuickAddSub');
@@ -187,7 +216,7 @@ describe('merged entry form — one form only (v7.6.25)', () => {
   it('the rows render for general non-transfer entries, with the Shopping List header', () => {
     // [v7.6.64] Split ON hides these rows (the split rows ARE the
     // breakdown); split OFF renders exactly as before.
-    expect(MODAL_SRC).toContain('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
+    expect(SHOP_SRC).toContain('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
     const block = rowsBlock();
     expect(block).toContain('ဈေးဝယ်စာရင်း');
     expect(block).toContain('resolveMenuUnitSelectValue(item.unit, knownUnits)');
@@ -203,7 +232,7 @@ describe('merged entry form — one form only (v7.6.25)', () => {
   it('fresh open resets to one blank row; restore dispatch keeps the [v7.6.04] marker', () => {
     expect(MODAL_SRC).toContain("setShoppingItems([{ id: 'item_1', name: '', price: 0, quantity: 1, amount: 0 }])");
     expect(MODAL_SRC).toContain('[v7.6.04]');
-    expect(MODAL_SRC).toContain('[v7.6.25]');
+    expect(SHOP_SRC).toContain('[v7.6.25]');
   });
 
   it('the split section is offered for general non-transfer entries', () => {
@@ -323,10 +352,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -335,11 +364,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.64');
-    expect(top.buildNumber).toBe(378);
-    expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
-    expect(top.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
+    expect(top.version).toBe('v7.6.65');
+    expect(top.buildNumber).toBe(379);
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe('မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း');
+    expect(top.titleEn).toBe("Entry-form code split");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

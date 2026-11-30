@@ -24,6 +24,18 @@ const MODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const PICKER_SRC = readFileSync(
+  new URL('../../components/transaction-modal/CategoryPickerSection.tsx', import.meta.url),
+  'utf8',
+);
+const SPLIT_SRC = readFileSync(
+  new URL('../../components/transaction-modal/SplitEditor.tsx', import.meta.url),
+  'utf8',
+);
+const SHOP_SRC = readFileSync(
+  new URL('../../components/transaction-modal/ShoppingItemsSection.tsx', import.meta.url),
+  'utf8',
+);
 const TXVIEW_SRC = readFileSync(
   new URL('../../components/TransactionsView.tsx', import.meta.url),
   'utf8',
@@ -63,18 +75,14 @@ const VERSION_JSON = JSON.parse(
   readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
 );
 
-/** The merged rows block: from its JSX gate to the previous-price
- * hint that follows it. [v7.6.64] The gate gained !splitEnabled:
- * split ON hides these rows. */
+/** The merged rows block: from its JSX gate to the end of its
+ * own file since v7.6.65 (ShoppingItemsSection.tsx holds nothing
+ * after the rows block but the fragment close). [v7.6.64] The gate
+ * gained !splitEnabled: split ON hides these rows. */
 function rowsSection(): string {
-  const start = MODAL_SRC.indexOf('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
+  const start = SHOP_SRC.indexOf('entryModel === "general" && !isTransferCategory && !splitEnabled && (');
   expect(start).toBeGreaterThan(-1);
-  const end = MODAL_SRC.indexOf(
-    'latestPreviousPurchase && currentEffectivePrice',
-    start,
-  );
-  expect(end).toBeGreaterThan(start);
-  return MODAL_SRC.slice(start, end);
+  return SHOP_SRC.slice(start);
 }
 
 describe('resolveSavedMenuUnit — the save normalization the merged form shares (v7.6.01)', () => {
@@ -134,6 +142,15 @@ describe('the merged form rows carry per-row units (v7.6.25)', () => {
     expect(MODAL_SRC).toContain(
       "setShoppingItems([{ id: 'item_1', name: '', price: 0, quantity: 1, amount: 0 }])",
     );
+  });
+
+  it('no unit_qty state remains in the split-out sections either (v7.6.65)', () => {
+    for (const src of [PICKER_SRC, SPLIT_SRC, SHOP_SRC]) {
+      expect(src).not.toContain('unitQtyUnit');
+      expect(src).not.toContain('handleUnitQtyChange');
+      expect(src).not.toContain("useState<'unit_qty'");
+      expect(src).not.toContain('setEntryMode(');
+    }
   });
 
   it('each row mirrors the old unit row, same helpers and reveal', () => {
@@ -272,7 +289,10 @@ describe('sweep — every sibling quantity display, dispositioned (v7.6.01)', ()
   it('no mode-switcher label remains; the rows header is the only form label (v7.6.25)', () => {
     expect(MODAL_SRC).not.toContain('ဈေး × အရေအတွက်');
     expect(MODAL_SRC).not.toContain('ထည့်သွင်းပုံစံ:');
-    expect(MODAL_SRC).toContain('ဈေးဝယ်စာရင်း');
+    // [v7.6.65] The rows header lives in the shopping-list file now.
+    expect(SHOP_SRC).toContain('ဈေးဝယ်စာရင်း');
+    expect(SHOP_SRC).not.toContain('ဈေး × အရေအတွက်');
+    expect(SHOP_SRC).not.toContain('ထည့်သွင်းပုံစံ:');
   });
 
   it('VehiclesView has no per-item × line', () => {
@@ -328,10 +348,10 @@ describe('version identity 7.6.02 — fix-script guard is raw string equality (r
   });
 
   it('the shipped identity is 7.6.26 in every version surface', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
   });
 });
 
@@ -369,30 +389,30 @@ describe('app update check detects 7.6.01 over 7.5.99 (renumber)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.64');
-    expect(entry.buildNumber).toBe(378);
-    expect(entry.releaseDate).toBe('2026-11-27');
-    expect(entry.tag).toBe('feature');
+    expect(entry.version).toBe('v7.6.65');
+    expect(entry.buildNumber).toBe(379);
+    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.tag).toBe('fix');
     expect(entry.titleMy).toBe(
-      'အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း',
+      'မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း',
     );
     expect(entry.titleEn).toBe(
-      "New report layout, bulk delete, CSV import, Excel export",
+      "Entry-form code split",
     );
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(11);
-    expect(entry.changesEn).toHaveLength(11);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      'အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ',
+      'မှတ်တမ်းထည့်သွင်းသည့်ဖောင် ကုဒ်ကို အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — မျက်နှာပြင်နှင့် အပြုအမူ အရင်အတိုင်းပါ၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ',
     );
     expect(entry.changesEn[0]).toBe(
-      "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
+      "The entry-form code is split into three internal parts — the screen and behaviour are exactly as before, with no visible change",
     );
   });
 

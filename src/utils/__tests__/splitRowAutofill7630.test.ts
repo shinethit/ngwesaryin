@@ -31,6 +31,10 @@ const TXMODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const PICKER_SRC = readFileSync(
+  new URL('../../components/transaction-modal/CategoryPickerSection.tsx', import.meta.url),
+  'utf8',
+);
 
 function row(categoryId: string, subCategoryId: string, amount = '', note = '', shopName = '', itemName = '', price = '', quantity = '1', unit = 'ခု'): SplitFormRow {
   return { categoryId, subCategoryId, amount, note, shopName, itemName, price, quantity, unit };
@@ -124,29 +128,29 @@ describe('addSplitRow wiring (v7.6.30)', () => {
   });
 
   it('the v7.6.29 picker-hide gate is untouched', () => {
-    expect(TXMODAL_SRC).toContain('{!(splitSectionVisible && splitEnabled) && (');
+    expect(PICKER_SRC).toContain('{!(splitSectionVisible && splitEnabled) && (');
     expect(HELPER_SRC).toContain('export function nextSplitRow');
   });
 });
 
 describe('Version bump to v7.6.30 (build 344)', () => {
   it('version surfaces agree on v7.6.30 / build 344', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.64');
-    expect(entry.buildNumber).toBe(378);
+    expect(entry.version).toBe('v7.6.65');
+    expect(entry.buildNumber).toBe(379);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(11);
-    expect(entry.changesEn).toHaveLength(11);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      'အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ',
+      'မှတ်တမ်းထည့်သွင်းသည့်ဖောင် ကုဒ်ကို အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — မျက်နှာပြင်နှင့် အပြုအမူ အရင်အတိုင်းပါ၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ',
     );
     expect(entry.changesEn[0]).toBe(
-      "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
+      "The entry-form code is split into three internal parts — the screen and behaviour are exactly as before, with no visible change",
     );
   });
 

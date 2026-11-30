@@ -46,6 +46,14 @@ const MODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const SPLIT_SRC = readFileSync(
+  new URL('../../components/transaction-modal/SplitEditor.tsx', import.meta.url),
+  'utf8',
+);
+const SHOP_SRC = readFileSync(
+  new URL('../../components/transaction-modal/ShoppingItemsSection.tsx', import.meta.url),
+  'utf8',
+);
 const MAINT_SRC = readFileSync(
   new URL(
     '../../components/vehicles/AddMaintenanceModal.tsx',
@@ -336,7 +344,7 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
   });
 
   it('custom-unit placeholders use the bare example ဗူး, never တစ်ဗူး', () => {
-    for (const src of [SHOPCARD_SRC, MODAL_SRC, MAINT_SRC]) {
+    for (const src of [SHOPCARD_SRC, MODAL_SRC, SPLIT_SRC, SHOP_SRC, MAINT_SRC]) {
       expect(src).toContain('(ဥပမာ - ဗူး)');
       expect(src).not.toContain('(ဥပမာ - တစ်ဗူး)');
     }
@@ -350,21 +358,21 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.64');
-    expect(entry.buildNumber).toBe(378);
-    expect(entry.releaseDate).toBe('2026-11-27');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
-    expect(entry.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
+    expect(entry.version).toBe('v7.6.65');
+    expect(entry.buildNumber).toBe(379);
+    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe('မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း');
+    expect(entry.titleEn).toBe("Entry-form code split");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(11);
-    expect(entry.changesEn).toHaveLength(11);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

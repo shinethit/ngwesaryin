@@ -188,6 +188,10 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
     expect(src('../../components/AdminPanel.tsx')).not.toContain('useHeadingInfo');
     // TransactionModal has no heading pair in the 30.
     expect(src('../../components/TransactionModal.tsx')).not.toContain('HeadingInfo');
+    // [v7.6.65] The split-out sections carry no heading pair either.
+    expect(src('../../components/transaction-modal/CategoryPickerSection.tsx')).not.toContain('HeadingInfo');
+    expect(src('../../components/transaction-modal/SplitEditor.tsx')).not.toContain('HeadingInfo');
+    expect(src('../../components/transaction-modal/ShoppingItemsSection.tsx')).not.toContain('HeadingInfo');
   });
 
   it('heading text is unchanged beside every button', () => {

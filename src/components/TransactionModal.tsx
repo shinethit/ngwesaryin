@@ -32,6 +32,9 @@ import { CategoryTile, CategoryIcon } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
 import { CategoryPickerModal } from './CategoryPickerModal';
+import { CategoryPickerSection } from './transaction-modal/CategoryPickerSection';
+import { SplitEditor } from './transaction-modal/SplitEditor';
+import { ShoppingItemsSection } from './transaction-modal/ShoppingItemsSection';
 import { FuelExpenseGuideModal } from './vehicles/FuelExpenseGuideModal';
 import { useAuth } from '../context/AuthContext';
 import { getVisibleCategories } from '../utils/walletCategories';
@@ -2505,243 +2508,38 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               )}
             </div>
 
-            {/* [v7.6.29] While splits are on, the top category picker
-                hides: the split rows ARE the category picks (row 1
-                stays the primary through the state sync — untouched).
-                Splits off -> the picker renders exactly as before. */}
-            {!(splitSectionVisible && splitEnabled) && (
-            <button type="button" onClick={() => setIsCategoryPickerOpen(true)} className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 hover:bg-slate-50 transition-colors text-left">
-              {/* [v7.6.15] Icon/color from the EXPLICITLY picked category
-                  only. selectedCatObj falls back to the first /
-                  most-used category, so on a neutral fresh open (no
-                  category picked yet) this tile used to wear the
-                  fallback category's icon/color while the text
-                  showed the empty placeholder. explicitCatObj is the
-                  same object whenever a category IS picked, so
-                  picked-state rendering is unchanged; unpicked
-                  state shows the neutral slate + Tag icon. */}
-              <CategoryTile
-                categoryId={explicitCatObj?.id}
-                icon={explicitCatObj?.icon}
-                color={explicitCatObj?.color || "#94A3B8"}
-                sizeClassName="w-10 h-10"
-                roundedClassName="rounded-xl"
-                iconClassName="w-5 h-5"
-                extraClassName="text-white"
-              />
-              <div className="flex-1 min-w-0">
-                {categoryId ? (
-                  <>
-                    <div className="text-sm font-bold text-slate-900 truncate">{selectedCatObj ? (lang === 'my' ? selectedCatObj.name : selectedCatObj.nameEn) : ''}</div>
-                    {(() => { const sub = availableSubCats.find((s) => s.id === subCategoryId); if (!sub) return null; return (<div className="text-xs text-emerald-700 truncate mt-0.5 flex items-center gap-1">{/* [v7.6.48] Sub-category's own resolved icon; no categoryId. */}<CategoryIcon name={resolveSubCategoryIconValue(sub, selectedCatObj)} className="w-3 h-3 shrink-0" /><span className="truncate">↳ {lang === 'my' ? sub.name : sub.nameEn}</span></div>); })()}
-                  </>
-                ) : <div className="text-sm font-bold text-slate-400">{lang === 'my' ? 'ကဏ္ဍ ရွေးရန်' : 'Select category'}</div>}
-              </div>
-              <span className="text-slate-300 text-xl shrink-0">›</span>
-            </button>
-            )}
+            <CategoryPickerSection
+              lang={lang}
+              splitSectionVisible={splitSectionVisible}
+              splitEnabled={splitEnabled}
+              categoryId={categoryId}
+              subCategoryId={subCategoryId}
+              explicitCatObj={explicitCatObj}
+              selectedCatObj={selectedCatObj}
+              availableSubCats={availableSubCats}
+              setIsCategoryPickerOpen={setIsCategoryPickerOpen}
+            />
 
-            {/* [v7.6.07] Split across categories — general
-                entries only. The toggle starts two rows (row 1 mirrors
-                the primary category); each row picks its own category
-                + amount, and the slices must sum exactly to the total
-                before saving. */}
-            {splitSectionVisible && (
-              <div className="px-4 py-3 border-b border-slate-100 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => toggleSplitSection(!splitEnabled)}
-                  aria-pressed={splitEnabled}
-                  className="w-full flex items-center justify-between gap-2 min-h-[44px] text-left"
-                >
-                  <span className="text-xs font-bold text-slate-700">{lang === 'my' ? 'အမျိုးအစားခွဲရေးခြင်း' : 'Split across categories'}</span>
-                  <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (splitEnabled ? 'bg-emerald-600' : 'bg-slate-300')}>
-                    <span className={'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (splitEnabled ? 'translate-x-5' : 'translate-x-0.5')} />
-                  </span>
-                </button>
-                {splitEnabled && (
-                  <>
-                    <div className="space-y-2">
-                      {splitRows.map((row, idx) => {
-                        const rowCat = categories.find((c) => c.id === row.categoryId);
-                        const rowSub = rowCat?.subCategories?.find((s) => s.id === row.subCategoryId);
-                        return (
-                          <div key={idx} className="bg-slate-50 rounded-xl p-2.5 space-y-1.5">
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setSplitPickerRow(idx)}
-                                className="flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-left min-h-[44px]"
-                              >
-                                <CategoryTile
-                                  categoryId={rowCat?.id}
-                                  icon={rowCat?.icon}
-                                  color={rowCat?.color || '#94A3B8'}
-                                  sizeClassName="w-6 h-6"
-                                  roundedClassName="rounded-lg"
-                                  iconClassName="w-3.5 h-3.5"
-                                  extraClassName="text-white"
-                                />
-                                <span className="min-w-0 flex-1">
-                                  {row.categoryId ? (
-                                    <>
-                                      <span className="block text-xs font-bold text-slate-900 truncate">{lang === 'my' ? rowCat?.name : rowCat?.nameEn || row.categoryId}</span>
-                                      {rowSub && <span className="block text-[11px] text-emerald-700 truncate">↳ {lang === 'my' ? rowSub.name : rowSub.nameEn}</span>}
-                                    </>
-                                  ) : (
-                                    <span className="block text-xs font-bold text-slate-400">{lang === 'my' ? 'ကဏ္ဍ ရွေးရန်' : 'Select category'}</span>
-                                  )}
-                                </span>
-                                <span className="text-slate-300 shrink-0">›</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => removeSplitRow(idx)}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ဖျက်မည်` : `Remove row ${idx + 1}`}
-                                className="shrink-0 p-2 text-slate-400 hover:text-rose-600"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                            {/* [v7.6.64 D2] Item-name field in EVERY
-                                split row: full-width, directly under
-                                the category picker, above the
-                                price/qty/total boxes — mirroring the
-                                shopping-list rows. */}
-                            <input
-                              type="text"
-                              list="db-item-suggestions"
-                              value={row.itemName}
-                              onChange={(e) => updateSplitRowItemName(idx, e.target.value)}
-                              placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'}
-                              aria-label={lang === 'my' ? `တန်း ${idx + 1} ပစ္စည်းအမည်` : `Row ${idx + 1} item name`}
-                              className="w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none"
-                            />
-                            {/* [v7.6.64 D1] Tiny numeric labels above
-                                the split-row boxes, kept as approved
-                                (shopping rows carry no labels; the
-                                split rows keep these three). */}
-                            <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold text-slate-500">
-                              <span>{lang === 'my' ? 'ဈေး' : 'Price'}</span>
-                              <span className="text-center">{lang === 'my' ? 'အရေအတွက်' : 'Quantity'}</span>
-                              <span className="text-right">{lang === 'my' ? 'စုစုပေါင်း' : 'Total'}</span>
-                            </div>
-                            <div className="grid grid-cols-3 gap-1.5">
-                              <input
-                                type="text"
-                                inputMode="decimal"
-                                value={row.price}
-                                onChange={(e) => updateSplitRowNumeric(idx, 'price', e.target.value)}
-                                placeholder={lang === 'my' ? 'ဈေး' : 'Price'}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ဈေး` : `Row ${idx + 1} price`}
-                                className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono"
-                              />
-                              <input
-                                type="text"
-                                inputMode="decimal"
-                                value={row.quantity}
-                                onChange={(e) => updateSplitRowNumeric(idx, 'quantity', e.target.value)}
-                                placeholder="Qty"
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} အရေအတွက်` : `Row ${idx + 1} quantity`}
-                                className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center"
-                              />
-                              <input
-                                type="text"
-                                inputMode="decimal"
-                                value={row.amount}
-                                onChange={(e) => updateSplitRowNumeric(idx, 'amount', e.target.value)}
-                                placeholder="Total"
-                                aria-label={lang === 'my' ? `ခွဲရေးပမာဏ ${idx + 1}` : `Split amount ${idx + 1}`}
-                                className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right"
-                              />
-                            </div>
-                            {/* [v7.6.64] Unit select from the same
-                                known-units list as the shopping rows,
-                                with the ကျန် (fill-remainder) button
-                                kept at its right end. */}
-                            <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
-                              <select
-                                value={resolveMenuUnitSelectValue(row.unit, knownUnits)}
-                                onChange={(e) => updateSplitRow(idx, { unit: e.target.value })}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ယူနစ်` : `Row ${idx + 1} unit`}
-                                className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none"
-                              >
-                                {menuUnitSelectOptions(knownUnits).map((u) => (
-                                  <option key={u.value} value={u.value}>{lang === 'my' ? u.labelMy : u.labelEn}</option>
-                                ))}
-                              </select>
-                              <button
-                                type="button"
-                                onClick={() => fillSplitRowRemainder(idx)}
-                                title={lang === 'my' ? 'ကျန်ငွေကို ဤတန်းတွင် ထည့်မည်' : 'Fill this row with the remaining amount'}
-                                className="shrink-0 min-h-[44px] px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[11px] font-bold"
-                              >
-                                {lang === 'my' ? 'ကျန်' : 'Rest'}
-                              </button>
-                            </div>
-                            {menuUnitNeedsCustomInput(row.unit, knownUnits) && (
-                              <input
-                                type="text"
-                                value={customMenuUnitText(row.unit)}
-                                onChange={(e) => updateSplitRow(idx, { unit: e.target.value })}
-                                placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
-                                className="w-full min-h-[44px] text-sm font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 focus:outline-none"
-                              />
-                            )}
-                            <input
-                              type="text"
-                              value={row.note}
-                              onChange={(e) => updateSplitRow(idx, { note: e.target.value })}
-                              placeholder={lang === 'my' ? 'မှတ်ချက် (ရွေးချယ်နိုင်)' : 'Note (optional)'}
-                              className="w-full text-xs font-bold bg-white border border-slate-200 rounded-lg px-2 py-2 focus:outline-none"
-                            />
-                            {/* [v7.6.41] Per-row shop: blank = this row
-                                was bought at the entry shop above; a
-                                typed/picked name makes this row its own
-                                shop (Records shows it on its own line,
-                                and that shop's Menu gets this row's
-                                items). Same shop list + typed-name
-                                handling as the entry shop field. */}
-                            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 focus-within:border-emerald-400">
-                              <Store className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                              <input
-                                type="text"
-                                list={`shop-suggestions-split-${idx}`}
-                                autoComplete="off"
-                                value={row.shopName}
-                                onChange={(e) => updateSplitRow(idx, { shopName: e.target.value })}
-                                placeholder={lang === 'my' ? 'ဆိုင် (မထည့်ရင် အထက်က ဆိုင်အမည်)' : 'Shop (blank = entry shop above)'}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ဆိုင်` : `Row ${idx + 1} shop`}
-                                className="w-full min-h-[40px] text-xs font-bold bg-transparent border-0 focus:outline-none"
-                              />
-                            </div>
-                            <datalist id={`shop-suggestions-split-${idx}`}>
-                              {shopSuggestionsFor(row.shopName).map((s) => (
-                                <option key={s.id} value={s.name} />
-                              ))}
-                            </datalist>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
-                      <span className="text-slate-500">
-                        {lang === 'my' ? 'ခွဲပြီး' : 'Split'}: {formatMMK(splitRowsTotal)} · {lang === 'my' ? 'ကျန်' : 'Remaining'}: <span className={splitRemaining === 0 ? 'text-emerald-700' : 'text-rose-600'}>{formatMMK(splitRemaining)}</span>
-                      </span>
-                      <button type="button" onClick={addSplitRow} className="px-2.5 py-1.5 rounded-lg border-2 border-dashed border-emerald-300 text-emerald-800 hover:bg-emerald-50">
-                        + {lang === 'my' ? 'တန်းထပ်ထည့်' : 'Add row'}
-                      </button>
-                    </div>
-                    {splitRemaining !== 0 && splitTotalAmount > 0 && (
-                      <div className="text-[11px] font-bold text-rose-600">
-                        {lang === 'my' ? 'ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏနှင့် အတိအကျ တူရပါမည်' : 'Split amounts must add up exactly to the total amount.'}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
+            <SplitEditor
+              lang={lang}
+              categories={categories}
+              splitSectionVisible={splitSectionVisible}
+              splitEnabled={splitEnabled}
+              toggleSplitSection={toggleSplitSection}
+              splitRows={splitRows}
+              setSplitPickerRow={setSplitPickerRow}
+              removeSplitRow={removeSplitRow}
+              updateSplitRow={updateSplitRow}
+              updateSplitRowItemName={updateSplitRowItemName}
+              updateSplitRowNumeric={updateSplitRowNumeric}
+              fillSplitRowRemainder={fillSplitRowRemainder}
+              addSplitRow={addSplitRow}
+              shopSuggestionsFor={shopSuggestionsFor}
+              knownUnits={knownUnits}
+              splitRowsTotal={splitRowsTotal}
+              splitRemaining={splitRemaining}
+              splitTotalAmount={splitTotalAmount}
+            />
 
             {/* [v7.6.03] Tiles render in ONE row and ONLY once a
                 vehicle entry path is chosen (entryModel off
@@ -3117,86 +2915,22 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               </>
             )}
 
-            {/* [v7.6.25] One form: the item rows below are the only
-                general entry UI — the old unit_qty branch (single
-                item + price + qty + unit) is deleted; its unit
-                select lives on every row now. Transfers never
-                render rows (their amount is the shared total).
-                [v7.6.64] Split-on entries never render these rows
-                either: the split rows ARE the item breakdown, and
-                the parked shopping rows must not drive the total
-                or be saved (see toggleSplitSection). */}
-            {entryModel === "general" && !isTransferCategory && !splitEnabled && (
-              <div className="px-3 py-3 border-b border-slate-100">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5"><ShoppingCart className="w-3.5 h-3.5" />{lang === 'my' ? 'ဈေးဝယ်စာရင်း' : 'Shopping List'}</span>
-                  <div className="flex gap-2">
-                    <button type="button" onClick={() => setIsShoppingPriceHistoryOpen(true)} className="text-[10px] font-bold text-indigo-700 hover:underline">{lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'History'}</button>
-                    <button type="button" onClick={autoGenerateShoppingNote} className="text-[10px] font-bold text-amber-800 hover:underline">✨ {lang === 'my' ? 'မှတ်ချက်ရေး' : 'Note'}</button>
-                  </div>
-                </div>
-                <div ref={shoppingListContainerRef} className="space-y-2 max-h-72 overflow-y-auto overflow-x-hidden pr-1">
-                  {shoppingItems.map((item, idx) => {
-                    const pastPurchase = getPastPriceForItem(item.name);
-                    // [v7.5.60 E-S73] Near-duplicate name suggestion —
-                    // shown only when the typed name is close to (but not
-                    // exactly) an existing item name.
-                    const similarName = item.name.trim() ? findSimilarItemName(item.name) : null;
-                    return (
-                      <div key={item.id || idx} className="bg-slate-50 rounded-xl p-2.5 space-y-1.5">
-                        <div className="flex items-center gap-2">
-                          <input type="text" list="db-item-suggestions" value={item.name} onChange={(e) => updateShoppingItem(item.id || "", "name", e.target.value)} placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
-                          <button type="button" onClick={() => removeShoppingItemRow(item.id || "")} className="p-1 text-slate-400 hover:text-rose-600 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
-                        </div>
-                        {similarName && (
-                          <button type="button" onClick={() => updateShoppingItem(item.id || "", "name", similarName.name)} className="w-full text-left text-[11px] font-semibold text-amber-800 bg-amber-100/80 hover:bg-amber-100 border border-amber-200 rounded-lg px-2 py-1">
-                            {lang === 'my'
-                              ? `⚠️ ဆင်တူသော အမည် ရှိပါသည်: “${similarName.name}”${similarName.latestPrice > 0 ? ` (${formatMMK(similarName.latestPrice)})` : ''} — နှိပ်၍ သုံးမည်`
-                              : `⚠️ Similar name exists: “${similarName.name}”${similarName.latestPrice > 0 ? ` (${formatMMK(similarName.latestPrice)})` : ''} — tap to use it`}
-                          </button>
-                        )}
-                        <div className="grid grid-cols-3 gap-1.5">
-                          <input type="text" inputMode="decimal" value={item.price || ""} onChange={(e) => updateShoppingItem(item.id || "", "price", e.target.value)} placeholder="ဈေး" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
-                          <input type="text" inputMode="decimal" value={item.quantity || ""} onChange={(e) => updateShoppingItem(item.id || "", "quantity", e.target.value)} placeholder="Qty" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center" />
-                          <input type="text" inputMode="decimal" value={item.amount || ""} onChange={(e) => updateShoppingItem(item.id || "", "amount", e.target.value)} placeholder="Total" className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right" />
-                        </div>
-                        {/* [v7.5.82] Per-item unit — the basis of `price`
-                            (ခု / ပါကင် / ကီလို …). The menu diff
-                            matches by name AND unit, so the same item at
-                            a different unit becomes a separate menu line. */}
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
-                          <select
-                            value={resolveMenuUnitSelectValue(item.unit, knownUnits)}
-                            onChange={(e) => updateShoppingItem(item.id || '', 'unit', e.target.value)}
-                            className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none"
-                          >
-                            {menuUnitSelectOptions(knownUnits).map((u) => (
-                              <option key={u.value} value={u.value}>{lang === 'my' ? u.labelMy : u.labelEn}</option>
-                            ))}
-                          </select>
-                        </div>
-                        {/* [v7.5.95 U1] 'အခြား' / a custom unit reveals a
-                            free-text input: a stored custom unit shows
-                            its text prefilled; the typed text IS the
-                            saved unit and reappears next time. */}
-                        {menuUnitNeedsCustomInput(item.unit, knownUnits) && (
-                          <input
-                            type="text"
-                            value={customMenuUnitText(item.unit)}
-                            onChange={(e) => updateShoppingItem(item.id || '', 'unit', e.target.value)}
-                            placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
-                            className="w-full min-h-[44px] text-sm font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 focus:outline-none"
-                          />
-                        )}
-                        {pastPurchase && item.price > 0 && (<div className="text-[10px] text-slate-500">{lang === 'my' ? 'ယခင်:' : 'Prev:'} {formatMMK(pastPurchase.price)} ({pastPurchase.date})</div>)}
-                      </div>
-                    );
-                  })}
-                </div>
-                <button type="button" onClick={() => addShoppingItemRow()} className="w-full mt-2 py-1.5 border-2 border-dashed border-amber-300 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-50">+ {lang === 'my' ? 'ပစ္စည်းထပ်ထည့်' : 'Add item'}</button>
-              </div>
-            )}
+            <ShoppingItemsSection
+              lang={lang}
+              entryModel={entryModel}
+              isTransferCategory={isTransferCategory}
+              splitEnabled={splitEnabled}
+              shoppingItems={shoppingItems}
+              shoppingListContainerRef={shoppingListContainerRef}
+              getPastPriceForItem={getPastPriceForItem}
+              findSimilarItemName={findSimilarItemName}
+              updateShoppingItem={updateShoppingItem}
+              removeShoppingItemRow={removeShoppingItemRow}
+              setIsShoppingPriceHistoryOpen={setIsShoppingPriceHistoryOpen}
+              onAutoGenerateShoppingNote={autoGenerateShoppingNote}
+              addShoppingItemRow={addShoppingItemRow}
+              knownUnits={knownUnits}
+            />
 
             {entryModel === "general" && !splitEnabled && latestPreviousPurchase && currentEffectivePrice > 0 && priceComparison && (
               <div className="px-4 py-3 border-b border-slate-100">

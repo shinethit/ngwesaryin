@@ -99,16 +99,16 @@ describe('Wallet cards are compact (v7.6.37)', () => {
   });
 
   it('version pins roll to v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.64');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
-    expect(VERSION_HISTORY[0].changesMy).toContain(
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.65');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
+    expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );
-    expect(VERSION_HISTORY[0].changesEn).toContain(
+    expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesEn).toContain(
       "Select several records at once and delete them together — only after a confirmation step",
     );
   });

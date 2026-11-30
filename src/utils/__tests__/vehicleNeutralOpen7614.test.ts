@@ -23,6 +23,10 @@ const MODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const PICKER_SRC = readFileSync(
+  new URL('../../components/transaction-modal/CategoryPickerSection.tsx', import.meta.url),
+  'utf8',
+);
 const VERSION_JSON = JSON.parse(
   readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
 );
@@ -84,8 +88,8 @@ describe('neutral fresh open: empty category never engages vehicle mode (v7.6.14
   });
 
   it('the category row still shows its empty placeholder when nothing is picked', () => {
-    expect(MODAL_SRC).toContain("{categoryId ? (");
-    expect(MODAL_SRC).toContain("lang === 'my' ? 'ကဏ္ဍ ရွေးရန်' : 'Select category'");
+    expect(PICKER_SRC).toContain("{categoryId ? (");
+    expect(PICKER_SRC).toContain("lang === 'my' ? 'ကဏ္ဍ ရွေးရန်' : 'Select category'");
   });
 });
 
@@ -193,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.64');
-    expect(entry.buildNumber).toBe(378);
-    expect(entry.releaseDate).toBe('2026-11-27');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
-    expect(entry.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
+    expect(entry.version).toBe('v7.6.65');
+    expect(entry.buildNumber).toBe(379);
+    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe('မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း');
+    expect(entry.titleEn).toBe("Entry-form code split");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

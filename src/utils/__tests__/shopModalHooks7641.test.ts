@@ -97,6 +97,9 @@ describe('hooks-after-early-return sweep (v7.6.41 C)', () => {
     '../../components/shops/ShopReportModal.tsx',
     '../../components/WalletModal.tsx',
     '../../components/TransactionModal.tsx',
+    '../../components/transaction-modal/CategoryPickerSection.tsx',
+    '../../components/transaction-modal/SplitEditor.tsx',
+    '../../components/transaction-modal/ShoppingItemsSection.tsx',
     '../../components/TransactionsView.tsx',
     '../../components/ShopsView.tsx',
   ];

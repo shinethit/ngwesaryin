@@ -167,7 +167,7 @@ describe('sub-category icon wiring in components', () => {
       ['../../components/TransactionsView.tsx', 'resolveSubCategoryIconValue(subCat, cat)'],
       ['../../components/TransactionDetailModal.tsx', 'resolveSubCategoryIconValue(subCat, cat)'],
       ['../../components/TransactionDetailModal.tsx', 'resolveSubCategoryIconValue(sliceSub, sliceCat)'],
-      ['../../components/TransactionModal.tsx', 'resolveSubCategoryIconValue(sub, selectedCatObj)'],
+      ['../../components/transaction-modal/CategoryPickerSection.tsx', 'resolveSubCategoryIconValue(sub, selectedCatObj)'],
       ['../../components/SmartCalendarCard.tsx', 'resolveSubCategoryIconValue(tileSub, cat)'],
       ['../../components/GlobalSearchModal.tsx', 'resolveSubCategoryIconValue(subCat, cat)'],
       ['../../components/SpendingComparisonView.tsx', 'resolveSubCategoryIconValue(subObj, sub.category)'],

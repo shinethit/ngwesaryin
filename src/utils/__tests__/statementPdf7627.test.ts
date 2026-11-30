@@ -527,26 +527,26 @@ describe('iOS print fallback detection (v7.6.36)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.64');
-    expect(entry.buildNumber).toBe(378);
-    expect(entry.releaseDate).toBe('2026-11-27');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe('အစီရင်ခံစာ ပုံစံအသစ်၊ အစုလိုက် ဖျက်ခြင်း၊ CSV ထည့်သွင်းခြင်း၊ Excel ထုတ်ယူခြင်း');
-    expect(entry.titleEn).toBe("New report layout, bulk delete, CSV import, Excel export");
+    expect(entry.version).toBe('v7.6.65');
+    expect(entry.buildNumber).toBe(379);
+    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe('မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း');
+    expect(entry.titleEn).toBe("Entry-form code split");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(11);
-    expect(entry.changesEn).toHaveLength(11);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      'အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ',
+      'မှတ်တမ်းထည့်သွင်းသည့်ဖောင် ကုဒ်ကို အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — မျက်နှာပြင်နှင့် အပြုအမူ အရင်အတိုင်းပါ၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ',
     );
     expect(entry.changesEn[0]).toBe(
-      "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
+      "The entry-form code is split into three internal parts — the screen and behaviour are exactly as before, with no visible change",
     );
   });
 

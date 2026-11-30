@@ -17,27 +17,44 @@ const MODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const PICKER_SRC = readFileSync(
+  new URL('../../components/transaction-modal/CategoryPickerSection.tsx', import.meta.url),
+  'utf8',
+);
+const SPLIT_SRC = readFileSync(
+  new URL('../../components/transaction-modal/SplitEditor.tsx', import.meta.url),
+  'utf8',
+);
 const VERSION_JSON = JSON.parse(
   readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
 );
 
 describe('split-on hides the top category picker (v7.6.29)', () => {
   it('gates the category-picker row on splits being off', () => {
+    // [v7.6.65] The picker row lives in CategoryPickerSection.tsx
+    // and the split section in SplitEditor.tsx. The gate, trigger
+    // and row contents are asserted in the picker file; the
+    // picker-before-split order is asserted at the parent
+    // call site in TransactionModal.tsx.
     const gate = '{!(splitSectionVisible && splitEnabled) && (';
-    expect(MODAL_SRC).toContain(gate);
-    const gateIdx = MODAL_SRC.indexOf(gate);
-    const buttonIdx = MODAL_SRC.indexOf(
+    expect(PICKER_SRC).toContain(gate);
+    const gateIdx = PICKER_SRC.indexOf(gate);
+    const buttonIdx = PICKER_SRC.indexOf(
       'onClick={() => setIsCategoryPickerOpen(true)}',
     );
-    const splitCommentIdx = MODAL_SRC.indexOf(
-      '{/* [v7.6.07] Split across categories',
-    );
     expect(buttonIdx).toBeGreaterThan(gateIdx);
-    expect(splitCommentIdx).toBeGreaterThan(buttonIdx);
+    expect(SPLIT_SRC).toContain('{/* [v7.6.07] Split across categories');
+    const pickerCallIdx = MODAL_SRC.indexOf('<CategoryPickerSection');
+    const splitCallIdx = MODAL_SRC.indexOf('<SplitEditor');
+    expect(pickerCallIdx).toBeGreaterThan(-1);
+    expect(splitCallIdx).toBeGreaterThan(pickerCallIdx);
     // The gated block holds the picker row: trigger + icon tile +
-    // the selected sub-category summary line, closed before the
-    // split section starts.
-    const block = MODAL_SRC.slice(gateIdx, splitCommentIdx);
+    // the selected sub-category summary line, closed at the last
+    // ')}' of the picker file (nothing follows the block there
+    // but the fragment close).
+    const closeIdx = PICKER_SRC.lastIndexOf(')}');
+    expect(closeIdx).toBeGreaterThan(buttonIdx);
+    const block = PICKER_SRC.slice(gateIdx, closeIdx + 2);
     expect(block).toContain('setIsCategoryPickerOpen(true)');
     expect(block).toContain('explicitCatObj');
     expect(block).toContain('availableSubCats.find((s) => s.id === subCategoryId)');
@@ -45,8 +62,12 @@ describe('split-on hides the top category picker (v7.6.29)', () => {
   });
 
   it('has exactly one top-picker trigger (no duplicate picker added)', () => {
-    const hits = MODAL_SRC.split('setIsCategoryPickerOpen(true)').length - 1;
+    const hits = PICKER_SRC.split('setIsCategoryPickerOpen(true)').length - 1;
     expect(hits).toBe(1);
+    // The trigger lives in the picker file only — never duplicated
+    // into the modal shell or the split editor.
+    expect(MODAL_SRC.split('setIsCategoryPickerOpen(true)').length - 1).toBe(0);
+    expect(SPLIT_SRC.split('setIsCategoryPickerOpen(true)').length - 1).toBe(0);
   });
 
   it('the picker modal itself is still rendered (only the row hides)', () => {
@@ -91,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.64');
-    expect(CURRENT_BUILD_NUMBER).toBe(378);
-    expect(VERSION_JSON.version).toBe('v7.6.64');
-    expect(VERSION_JSON.buildNumber).toBe(378);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
+    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.65');
+    expect(VERSION_JSON.buildNumber).toBe(379);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.64');
-    expect(entry.buildNumber).toBe(378);
-    expect(entry.changesMy[0]).toBe('အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ');
+    expect(entry.version).toBe('v7.6.65');
+    expect(entry.buildNumber).toBe(379);
+    expect(entry.changesMy[0]).toBe('မှတ်တမ်းထည့်သွင်းသည့်ဖောင် ကုဒ်ကို အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — မျက်နှာပြင်နှင့် အပြုအမူ အရင်အတိုင်းပါ၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ');
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

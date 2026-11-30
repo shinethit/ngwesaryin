@@ -50,6 +50,14 @@ const TXMODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
 );
+const SPLIT_SRC = readFileSync(
+  new URL('../../components/transaction-modal/SplitEditor.tsx', import.meta.url),
+  'utf8',
+);
+const SHOP_SRC = readFileSync(
+  new URL('../../components/transaction-modal/ShoppingItemsSection.tsx', import.meta.url),
+  'utf8',
+);
 const MAINT_SRC = readFileSync(
   new URL('../../components/vehicles/AddMaintenanceModal.tsx', import.meta.url),
   'utf8',
@@ -233,6 +241,12 @@ describe('Custom units: type + reappear (U1, U2, U3)', () => {
     }
     expect(SHOPCARD_SRC).toContain('newItemUnit === OTHER_MENU_UNIT');
     expect(SHOPCARD_SRC).toContain('newItemCustomUnit');
+    // [v7.6.65] The split + shopping rows moved to their own
+    // files; their selects must still read the merged list.
+    for (const src of [SPLIT_SRC, SHOP_SRC]) {
+      expect(src).toContain('menuUnitSelectOptions(knownUnits)');
+      expect(src).toContain('menuUnitNeedsCustomInput(');
+    }
   });
 
   it('custom townships reappear from the shops list (U3)', () => {

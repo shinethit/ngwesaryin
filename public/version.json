@@ -1,31 +1,11 @@
 {
-  "version": "v7.6.64",
-  "buildNumber": 378,
+  "version": "v7.6.65",
+  "buildNumber": 379,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "အစီရင်ခံစာ (Report) ကို ပုံစံအသစ်ဖြင့် ပြင်ထားပါပြီ — ကာလ ရွေးချယ်မှု၊ လက်ကျန်/အစ/အဆုံး၊ အသားတင် ဝင်ငွေ၊ အမျိုးအစား အစီရင်ခံစာ တို့ကို အစဉ်လိုက် ပြပါပြီ",
-    "မှတ်တမ်း ပြက္ခဒိန်မှာ တစ်နေ့ချင်းစီ ဝင်/ထွက် နှစ်ခုလုံး ပြပြီး၊ ရွေးထားတဲ့နေ့ကို ကတ်တစ်ခုတည်းမှာ အပြည့်အစုံ ပြပါပြီ",
-    "မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်",
-    "CSV ဖိုင်မှ မှတ်တမ်းများ ထည့်သွင်းနိုင်ပါပြီ — မှားတဲ့ အတန်း၊ ထပ်နေတဲ့ အတန်းများကို ကျော်ပြီး လစဉ် ကန့်သတ်ကိုလည်း စစ်ပါမယ်",
-    "အစစ်အမှန် Excel (.xlsx) ဖိုင် ထုတ်ယူနိုင်ပါပြီ — CSV နဲ့ ကော်လံ အတူတူပါ",
-    "ဘတ်ဂျက်မှာ မသုံးတဲ့ ကျန်ငွေ နောက်ကာလကို သယ်နိုင်ပါပြီ — ပိုသုံးတာ နောက်ကာလကနေ မနှုတ်ပါ (အပတ်စဉ် တနင်္လာ–တနင်္ဂနွေ၊ နှစ်စဉ် ဇန်နဝါရီ–ဒီဇင်ဘာ)",
-    "ယာဉ်အာမခံ အချက်အလက် (ကုမ္ပဏီ၊ ပေါ်လစီ နံပါတ်၊ သက်တမ်းကုန်ဆုံးရက်) ထည့်နိုင်ပါပြီ — သက်တမ်း ကုန်ဆုံးရက် ၃၀ ရက် အလိုမှာ သတိပေးပါမယ်",
-    "ဆိုင်တည်နေရာ (လတ္တီကျု/လောင်ဂျီကျု) ထည့်ပြီး မြေပုံမှာ ကြည့်နိုင်ပါပြီ — အင်တာနက် လိုအပ်ပါသည်",
-    "သတိပေးချက်များသည် App ဖွင့်ထားချိန်မှာပဲ ရပါမယ် — App ပိတ်ထားချိန် push သည် ဒီ version မှာ မပါသေးပါ",
-    "ခွဲခြားမှတ်တမ်း (Split) တွင် တစ်ကြောင်းချင်းစီ ပစ္စည်းအမည်၊ ဈေး၊ အရေအတွက် ထည့်နိုင်ပါပြီ — ဈေး × အရေအတွက်က စုစုပေါင်းဖြစ်ပြီး၊ စုစုပေါင်းက အပေါ်က ပမာဏကို သတ်မှတ်ပါတယ်",
-    "ခေါင်းစဉ်ဘေးက ⓘ ကို နှိပ်ရင် ရှင်းလင်းချက်ကို ပြပြီး၊ ထပ်နှိပ်ရင် ပိတ်ပါတယ် — ခေါင်းစဉ်အောက်မှာ ရှင်းလင်းချက် အမြဲမပြတော့ပါ"
+    "မှတ်တမ်းထည့်သွင်းသည့်ဖောင် ကုဒ်ကို အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — မျက်နှာပြင်နှင့် အပြုအမူ အရင်အတိုင်းပါ၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ"
   ],
   "changesEn": [
-    "The Report tab has a new layout — period chips, balance / opening / closing, net income, and the category report, in that order",
-    "The Records calendar shows in and out for each day, and the selected day's full records in one clear card",
-    "Select several records at once and delete them together — only after a confirmation step",
-    "Import records from a CSV file — bad rows and duplicates are skipped, and the monthly plan limit is enforced",
-    "Export a real Excel (.xlsx) file — the same columns as the CSV export",
-    "Budgets can carry unused money to the next period — overspend is never deducted (weekly Mon–Sun, yearly Jan–Dec)",
-    "Vehicle insurance details (company, policy number, expiry date) can be saved — with a warning 30 days before expiry",
-    "Shop locations (latitude/longitude) can be saved and viewed on a map — internet is required",
-    "Alerts work only while the app is open — closed-app push is not in this version yet",
-    "Split rows now carry an item name, price and quantity each — price × quantity is the row total, and the row totals set the top amount",
-    "Tap the ⓘ beside a heading to show its explanation, and tap again to hide it — explanations no longer sit under headings all the time"
+    "The entry-form code is split into three internal parts — the screen and behaviour are exactly as before, with no visible change"
   ]
 }

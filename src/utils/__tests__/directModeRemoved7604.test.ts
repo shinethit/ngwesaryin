@@ -352,10 +352,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
-    expect(CURRENT_BUILD_NUMBER).toBe(379);
-    expect(VERSION_JSON.version).toBe('v7.6.65');
-    expect(VERSION_JSON.buildNumber).toBe(379);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
+    expect(CURRENT_BUILD_NUMBER).toBe(380);
+    expect(VERSION_JSON.version).toBe('v7.6.66');
+    expect(VERSION_JSON.buildNumber).toBe(380);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -364,11 +364,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.65');
-    expect(top.buildNumber).toBe(379);
+    expect(top.version).toBe('v7.6.66');
+    expect(top.buildNumber).toBe(380);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe('မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း');
-    expect(top.titleEn).toBe("Entry-form code split");
+    expect(top.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
+    expect(top.titleEn).toBe("Update fix and split warnings");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

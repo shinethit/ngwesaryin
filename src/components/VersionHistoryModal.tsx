@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Sparkles, History, Calendar, Clock, CheckCircle2, ShieldCheck, RefreshCw, Zap, Award } from 'lucide-react';
 import { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, VersionItem } from '../data/versionHistory';
-import { applyAppUpdate } from '../lib/applyAppUpdate';
+import { applyAppUpdate, applyUpdateFallback } from '../lib/applyAppUpdate';
 
 interface VersionHistoryModalProps {
   isOpen: boolean;
@@ -94,12 +94,18 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
   // wait for the new worker to activate and reload once. No
   // window.confirm (the tap itself is the confirmation, and the
   // app uses inline dialogs, not native confirms), no cache
-  // wipe, no unregister. On failure the button becomes a plain
-  // Reload; on a second attempt in this session the page reloads
-  // directly, and the prompt will not loop.
+  // wipe, no unregister. On failure the button becomes Reload —
+  // and Reload runs the SAME bounded fallback as the update
+  // path (unregister + clear caches + reload from the network),
+  // never a plain reload into the cached old shell ([v7.6.66]).
+  // A second attempt in this session runs that fallback too
+  // (see applyAppUpdate), and the prompt will not loop.
   const handleForceUpdate = async () => {
     if (forceFailed || !pendingUpdate) {
-      window.location.reload();
+      // [v7.6.66] The Reload button after a failed attempt: the
+      // shared fallback, never a plain reload — a plain reload
+      // re-serves the cached old shell (the v7.6.64 trap).
+      await applyUpdateFallback();
       return;
     }
     if (forcingUpdate) return;
@@ -111,13 +117,21 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
         : 'Fetching the new version… Please wait a moment.'
     );
     try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
-    const result = await applyAppUpdate({ version: pendingUpdate.version });
+    const result = await applyAppUpdate({
+      version: pendingUpdate.version,
+      // [v7.6.66] Progress stays visible through the fallback:
+      // when no worker activates, the message swaps to the
+      // clearing-old-files line instead of going silent.
+      onFallback: () => {
+        setUpdateMsg(
+          lang === 'my'
+            ? 'အသစ်ယူတာ ကြာနေလို့ အဟောင်းဖိုင်တွေ ရှင်းပြီး ပြန်ဖွင့်နေပါသည်…'
+            : 'The update is taking a while — clearing the old files and reloading…'
+        );
+      },
+    });
     setForcingUpdate(false);
     if (result === 'reloading') return;
-    if (result === 'already-tried') {
-      window.location.reload();
-      return;
-    }
     setForceFailed(true);
     setUpdateError(true);
     setUpdateMsg(

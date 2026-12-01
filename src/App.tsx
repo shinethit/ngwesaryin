@@ -29,7 +29,7 @@ import {
 } from './types';
 import { DEFAULT_WALLET_PERMISSIONS, getCollaboratorPermissions } from './utils/permissions';
 import { setAmountDisplayMode, type AmountDisplayMode } from './utils/formatters';
-import { applyAppUpdate, updateAlreadyAttempted } from './lib/applyAppUpdate';
+import { applyAppUpdate, applyUpdateFallback, updateAlreadyAttempted } from './lib/applyAppUpdate';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
@@ -756,7 +756,9 @@ export default function App() {
     // [v7.6.64] No cache wipe, no unregister, no replace: wait for
     // the new worker to activate; the controllerchange reload in
     // main.tsx then does the single reload. On failure the modal
-    // stays open in its "failed" state with a plain Reload button.
+    // stays open in its "failed" state with a Reload button that
+    // runs the shared bounded fallback (see
+    // handleUpdateFallbackReload).
     const result = await applyAppUpdate({ version: updateAvailable?.version ?? CURRENT_APP_VERSION });
     if (result !== 'reloading') {
       setUpdatePhase('failed');
@@ -764,13 +766,20 @@ export default function App() {
   };
 
   // [v7.6.64] Plain reload the user chose after the update was
-  // ready (typing deferral) or after activation failed. In the
-  // ready case the new worker is already controlling, so this
-  // serves the new bundle; in the failed case it is the bounded
-  // fallback, and the version check will not re-prompt this
-  // version in this tab session (see applyAppUpdate).
+  // ready (typing deferral). The new worker is already
+  // controlling, so this serves the new bundle.
   const handleUpdateReload = () => {
     window.location.reload();
+  };
+
+  // [v7.6.66] Reload the user chose after activation FAILED: the
+  // shared bounded fallback (unregister + clear caches + reload
+  // from the network) — never a plain reload, which re-serves
+  // the cached old shell (the v7.6.64 trap). The version check
+  // will not re-prompt this version in this tab session
+  // (see applyAppUpdate).
+  const handleUpdateFallbackReload = async () => {
+    await applyUpdateFallback();
   };
 
   const handleUpdateLater = () => {
@@ -4657,7 +4666,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={updatePhase === 'ready' || updatePhase === 'failed' ? handleUpdateReload : handleUpdateNow}
+                onClick={updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow}
                 disabled={updatePhase === 'updating'}
                 className={`flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer ${updatePhase === 'updating' ? 'opacity-70' : ''}`}
               >

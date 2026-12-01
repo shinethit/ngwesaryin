@@ -15,6 +15,9 @@
 // - Excluded pairs stay out: AdminPanel and modal title subtitles
 //   are NOT converted; warnings, errors, field hints and
 //   empty-state text are never gated on an info icon.
+// - [v7.6.66] A 31st pair joined: the split heading in
+//   SplitEditor.tsx (Notice A); the other two split-out sections
+//   still carry no pair.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
@@ -25,8 +28,8 @@ function src(rel: string): string {
 const SHARED = src('../../components/HeadingInfo.tsx');
 
 // file (relative to this test) -> expected button count.
-// 19 files with one pair, DebtsView 3, DataManagementView 4,
-// VehiclesView 4: 19 + 3 + 4 + 4 = 30.
+// 20 files with one pair, DebtsView 3, DataManagementView 4,
+// VehiclesView 4: 20 + 3 + 4 + 4 = 31.
 const PAIRS: Record<string, number> = {
   '../../App.tsx': 1,
   '../../components/AccountModal.tsx': 1,
@@ -42,6 +45,7 @@ const PAIRS: Record<string, number> = {
   '../../components/NotificationModal.tsx': 1,
   '../../components/SavingsPots.tsx': 1,
   '../../components/SmartCalendarCard.tsx': 1,
+  '../../components/transaction-modal/SplitEditor.tsx': 1,
   '../../components/SpendingComparisonView.tsx': 1,
   '../../components/WalletModal.tsx': 1,
   '../../components/WalletsView.tsx': 1,
@@ -69,6 +73,7 @@ const HOOKS: Record<string, string[]> = {
   '../../components/NotificationModal.tsx': ['notificationsInfo'],
   '../../components/SavingsPots.tsx': ['savingsPotsInfo'],
   '../../components/SmartCalendarCard.tsx': ['smartCalendarInfo'],
+  '../../components/transaction-modal/SplitEditor.tsx': ['splitInfo'],
   '../../components/SpendingComparisonView.tsx': ['comparisonInfo'],
   '../../components/WalletModal.tsx': ['walletFormInfo'],
   '../../components/WalletsView.tsx': ['exchangeRatesInfo'],
@@ -112,7 +117,7 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
     }
   });
 
-  it('exactly 30 usages across the 22 converted files', () => {
+  it('exactly 31 usages across the 23 converted files', () => {
     let total = 0;
     for (const [rel, expected] of Object.entries(PAIRS)) {
       const text = src(rel);
@@ -120,7 +125,7 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
       expect(found, rel).toBe(expected);
       total += found;
     }
-    expect(total).toBe(30);
+    expect(total).toBe(31);
   });
 
   it('every pair has its own hook, button and open-gate', () => {
@@ -173,6 +178,8 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
       ['../../components/vehicles/VehiclesView.tsx', 'ဆီထည့်စာရင်း၊ ဆီစားနှုန်း (km/L)၊ ဆီဈေးနှုန်း အတက်အကျ'],
       ['../../components/EducationView.tsx', '၅၀/၃၀/၂၀ စည်းမျဉ်း'],
       ['../../components/FeedbackView.tsx', 'Ngwe Manager ကို အသုံးပြုသူများ၏ အကြံပြုချက်များ'],
+      ['../../components/transaction-modal/SplitEditor.tsx', 'အမည်မထည့်ထားသော တန်းသည် စုစုပေါင်းငွေတွင် ပါဝင်ပြီး ကဏ္ဍခွဲရေးအဖြစ် သိမ်းဆည်းပါသည်။ သို့သော် ပစ္စည်းအမည် မပါသဖြင့် ဆိုင်မီနူးနှင့် ဈေးနှိုင်းယှဉ်တို့တွင် ပါဝင်မည် မဟုတ်ပါ။'],
+      ['../../components/transaction-modal/SplitEditor.tsx', 'An unnamed row still counts in the record total and is saved as part of the split. But without an item name it will not appear on a shop menu or in price comparison.'],
     ];
     for (const [rel, fragment] of verbatim) {
       expect(src(rel), `${rel}: ${fragment.slice(0, 24)}`).toContain(fragment);
@@ -186,11 +193,12 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
   it('excluded pairs stay out: AdminPanel and modal subtitles are NOT converted', () => {
     expect(src('../../components/AdminPanel.tsx')).not.toContain('HeadingInfo');
     expect(src('../../components/AdminPanel.tsx')).not.toContain('useHeadingInfo');
-    // TransactionModal has no heading pair in the 30.
+    // TransactionModal has no heading pair in the 31.
     expect(src('../../components/TransactionModal.tsx')).not.toContain('HeadingInfo');
-    // [v7.6.65] The split-out sections carry no heading pair either.
+    // [v7.6.65] The split-out sections carried no heading pair.
+    // [v7.6.66] SplitEditor gained the split-heading pair (Notice A);
+    // the other two split-out sections still carry none.
     expect(src('../../components/transaction-modal/CategoryPickerSection.tsx')).not.toContain('HeadingInfo');
-    expect(src('../../components/transaction-modal/SplitEditor.tsx')).not.toContain('HeadingInfo');
     expect(src('../../components/transaction-modal/ShoppingItemsSection.tsx')).not.toContain('HeadingInfo');
   });
 

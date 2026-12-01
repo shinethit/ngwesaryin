@@ -1,11 +1,15 @@
 {
-  "version": "v7.6.65",
-  "buildNumber": 379,
+  "version": "v7.6.66",
+  "buildNumber": 380,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "မှတ်တမ်းထည့်သွင်းသည့်ဖောင် ကုဒ်ကို အပိုင်းသုံးပိုင်း ခွဲထားပါပြီ — မျက်နှာပြင်နှင့် အပြုအမူ အရင်အတိုင်းပါ၊ မြင်ရသည့် ပြောင်းလဲမှု မရှိပါ"
+    "ဗားရှင်းအသစ်ရှိလို့ Update နှိပ်ပေမယ့် ဗားရှင်းအသစ် ရောက်မလာသည့် ပြဿနာကို ပြင်ထားပါပြီ — အပ်ဒိတ်စစ်ဆေးမှု၊ ဗားရှင်းအသစ်ယူမှုနှင့် ပြန်ဖွင့်မှုတို့ တစ်ခါတည်း ပြီးအောင် လုပ်ထားပါပြီ",
+    "အမည်မထည့်ထားသော ခွဲရေးတန်းအကြောင်း ခွဲရေးခေါင်းစဉ်ဘေးက ⓘ ကို နှိပ်မှ ရှင်းလင်းချက် ပြပါပြီ",
+    "ခွဲရေးမှတ်တမ်းကို ပြင်ပြီး ခွဲရေးပိတ်ကာ သိမ်းလျှင် အမည်မပါသော တန်း၏ ငွေ ပျောက်မည်ကို အနီရောင် အတည်ပြုစာဖြင့် ကြိုသတိပေးပါပြီ"
   ],
   "changesEn": [
-    "The entry-form code is split into three internal parts — the screen and behaviour are exactly as before, with no visible change"
+    "Fixed the update that never arrived after tapping Update — the version check, the new-version fetch and the reload now complete together",
+    "An info icon beside the split heading explains what happens to unnamed split rows",
+    "Saving a split record with splits switched off now warns with a red confirm dialog when unnamed amounts would be lost"
   ]
 }

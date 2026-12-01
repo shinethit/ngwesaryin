@@ -13,8 +13,32 @@
 // tab session: the version check skips re-prompting a version that
 // was already attempted this session, so a failed update can never
 // loop the prompt.
+//
+// [v7.6.66] The wait-for-activation path above has a trap it did
+// not survive: browsers detect a service-worker update ONLY by
+// byte-comparing the worker script, and public/sw.js was
+// byte-identical across releases (CACHE_NAME stuck at v14), so
+// reg.update() NEVER produced a waiting/installing worker — the
+// 15s poll always timed out, and the caller's fallback was a plain
+// window.location.reload(), which the cache-first fetch handler
+// answers from the cached old shell. The phone could never leave
+// the old build. Two repairs, both in this file:
+// (1) sw.js now carries APP_VERSION (bumped every release), so a
+// new worker really appears; (2) when no worker activates within
+// the timeout, this helper itself runs the BOUNDED fallback —
+// unregister + delete every cache + reload from the network —
+// with the caller able to show fallback progress through
+// onFallback. A retry in the same tab session ('already-tried')
+// runs the SAME fallback instead of polling again: the tap is
+// explicit, so it cannot loop the prompt, and polling twice
+// would only repeat the same timeout. The fallback runs only
+// from an explicit Update/Reload tap, never on its own. Single
+// reload is preserved: the fallback owns the one reload (there
+// is no controllerchange to wait for once unregistered), and the
+// typing-guard deferral in main.tsx is untouched — it guards
+// background controllerchange reloads, not an explicit tap.
 
-export type ApplyUpdateResult = 'reloading' | 'failed' | 'already-tried';
+export type ApplyUpdateResult = 'reloading' | 'failed';
 
 const ATTEMPT_PREFIX = 'ngwe_update_tried:';
 
@@ -42,16 +66,69 @@ export function updateAlreadyAttempted(version: string): boolean {
   return wasAttempted(version);
 }
 
+/**
+ * Bounded escape hatch, shared by every Reload/Update retry path:
+ * unregister every worker, delete every cache, then reload from
+ * the network. The cleanup is raced against a short timeout so
+ * the reload ALWAYS happens — a hung unregister or cache delete
+ * can never leave the user staring at a stuck spinner. After the
+ * reload the page has no controlling worker, so main.tsx registers
+ * the fresh worker script and the new generation installs.
+ */
+export async function applyUpdateFallback(opts: {
+  timeoutMs?: number;
+} = {}): Promise<void> {
+  const timeoutMs = opts.timeoutMs ?? 3000;
+  if (typeof window === 'undefined') return;
+  const cleanup = (async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
+      }
+    } catch {
+      /* ignore */
+    }
+    try {
+      if (typeof caches !== 'undefined') {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+      }
+    } catch {
+      /* ignore */
+    }
+  })();
+  await Promise.race([
+    cleanup,
+    new Promise((r) => setTimeout(r, timeoutMs)),
+  ]);
+  window.location.reload();
+}
+
 export async function applyAppUpdate(opts: {
   version: string;
   timeoutMs?: number;
+  /** Called right before the bounded fallback runs, so the caller
+   *  can swap its visible progress message (fetching → clearing
+   *  old files) instead of leaving the old spinner up. */
+  onFallback?: () => void;
 }): Promise<ApplyUpdateResult> {
   const timeoutMs = opts.timeoutMs ?? 15000;
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
     return 'failed';
   }
   if (wasAttempted(opts.version)) {
-    return 'already-tried';
+    // Retry in this tab session: the normal path already failed
+    // once here. Run the SAME bounded fallback the timeout path
+    // uses — polling again would only repeat the same timeout,
+    // and the tap is explicit so this cannot loop the prompt.
+    try {
+      opts.onFallback?.();
+    } catch {
+      /* ignore */
+    }
+    await applyUpdateFallback();
+    return 'reloading';
   }
   markAttempted(opts.version);
 
@@ -75,18 +152,41 @@ export async function applyAppUpdate(opts: {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let resolveOutcome: ((result: ApplyUpdateResult) => void) | undefined;
 
+  // beginSettle() is the single gate for every exit path: the
+  // first path to settle wins, the rest are no-ops — so the
+  // timeout, the poll loop and the controllerchange listener can
+  // never double-resolve or double-reload.
+  const beginSettle = (): boolean => {
+    if (settled) return false;
+    settled = true;
+    if (timer) clearTimeout(timer);
+    navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    return true;
+  };
+
   // finish() resolves the awaiting promise from ANY path —
   // controllerchange, activation poll, or timeout — so the caller
   // can never be left awaiting forever (an earlier draft only
   // resolved from the poll loop and would have hung when the
   // reload was deferred by the typing guard).
   const finish = (result: ApplyUpdateResult): ApplyUpdateResult => {
-    if (settled) return result;
-    settled = true;
-    if (timer) clearTimeout(timer);
-    navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
-    resolveOutcome?.(result);
+    if (beginSettle()) resolveOutcome?.(result);
     return result;
+  };
+
+  // No worker activated within the timeout (byte-identical worker
+  // script, stalled precache, or a worker that never appears):
+  // run the bounded fallback instead of reporting failure into a
+  // plain reload that re-serves the cached old shell.
+  const fallbackAndReload = async (): Promise<void> => {
+    if (!beginSettle()) return;
+    try {
+      opts.onFallback?.();
+    } catch {
+      /* ignore */
+    }
+    await applyUpdateFallback();
+    resolveOutcome?.('reloading');
   };
 
   const onControllerChange = () => {
@@ -104,7 +204,9 @@ export async function applyAppUpdate(opts: {
 
   const outcome = await new Promise<ApplyUpdateResult>((resolve) => {
     resolveOutcome = resolve;
-    timer = setTimeout(() => finish('failed'), timeoutMs);
+    timer = setTimeout(() => {
+      void fallbackAndReload();
+    }, timeoutMs);
     const settle = async () => {
       try {
         await reg!.update();
@@ -140,7 +242,9 @@ export async function applyAppUpdate(opts: {
         }
         await new Promise((r) => setTimeout(r, 250));
       }
-      if (!settled) finish('failed');
+      if (!settled) {
+        void fallbackAndReload();
+      }
     };
     void settle();
   });

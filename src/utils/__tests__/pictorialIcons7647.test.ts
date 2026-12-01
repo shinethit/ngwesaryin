@@ -168,7 +168,7 @@ describe('pictorial wiring pins (v7.6.48)', () => {
 
   it('the service worker precaches all 463 icons under a bumped cache name', () => {
     const src = SRC('../../../public/sw.js');
-    expect(src).toContain("const CACHE_NAME = 'ngwesaryin-live-v14'");
+    expect(src).toContain("const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;");
     expect(src).toContain('bump CACHE_NAME on EVERY release');
     for (const key of PICTORIAL_ICON_KEYS) {
       expect(src).toContain(`'/icons/${key}.webp'`);
@@ -178,17 +178,17 @@ describe('pictorial wiring pins (v7.6.48)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
-    expect(CURRENT_BUILD_NUMBER).toBe(379);
-    expect(VERSION_JSON.version).toBe('v7.6.65');
-    expect(VERSION_JSON.buildNumber).toBe(379);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
+    expect(CURRENT_BUILD_NUMBER).toBe(380);
+    expect(VERSION_JSON.version).toBe('v7.6.66');
+    expect(VERSION_JSON.buildNumber).toBe(380);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.65');
-    expect(top.buildNumber).toBe(379);
+    expect(top.version).toBe('v7.6.66');
+    expect(top.buildNumber).toBe(380);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(1);
-    expect(top.changesEn.length).toBe(1);
+    expect(top.changesMy.length).toBe(3);
+    expect(top.changesEn.length).toBe(3);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

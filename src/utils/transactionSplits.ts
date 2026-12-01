@@ -506,6 +506,34 @@ export function splitRowItems(rows: SplitFormRow[]): TransactionItem[] {
 }
 
 /**
+ * [v7.6.66 B2] Split-off loss in the PARKED split rows: the sums
+ * of the unnamed rows' amounts and the named rows' amounts, or
+ * null when no money would actually be lost. Turning split off
+ * and saving drops the unnamed amounts entirely (the slices are
+ * cleared and the saved total is recomputed from the named rows
+ * only) — but only when BOTH kinds of row carry money: with no
+ * named row the recompute is skipped and the typed total
+ * survives, and with no unnamed row nothing is dropped. The
+ * caller gates the warning on non-null, so the dialog fires
+ * exactly when money would be lost. Amounts parse exactly as
+ * rowsToSplits parses them (parseMyanmarNumber on the row's
+ * displayed total).
+ */
+export function splitOffWarningAmounts(
+  rows: SplitFormRow[],
+): { unnamed: number; named: number } | null {
+  let unnamed = 0;
+  let named = 0;
+  for (const r of rows) {
+    const amount = parseMyanmarNumber(r.amount) || 0;
+    if (amount <= 0) continue;
+    if ((r.itemName || '').trim()) named += amount;
+    else unnamed += amount;
+  }
+  return unnamed > 0 && named > 0 ? { unnamed, named } : null;
+}
+
+/**
  * [v7.6.64] Menu-update candidates for a split-on save: each NAMED
  * row's item goes DIRECTLY to that row's effective shop (the row's
  * own shop, else the entry shop) — no category inference, because

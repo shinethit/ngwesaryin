@@ -77,7 +77,7 @@ describe('balance card typography fix (v7.6.63)', () => {
   });
 
   it('the service worker precaches both Padauk files under a bumped cache name', () => {
-    expect(SW_SRC).toContain("const CACHE_NAME = 'ngwesaryin-live-v14'");
+    expect(SW_SRC).toContain("const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;");
     expect(SW_SRC).toContain("'/fonts/padauk-regular.woff2'");
     expect(SW_SRC).toContain("'/fonts/padauk-bold.woff2'");
     expect(SW_SRC).not.toContain('/fonts/noto-sans-myanmar');

@@ -16,10 +16,33 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.65';
-export const CURRENT_BUILD_NUMBER = 379;
+export const CURRENT_APP_VERSION = 'v7.6.66';
+export const CURRENT_BUILD_NUMBER = 380;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.66',
+    buildNumber: 380,
+    releaseDate: '2026-11-30',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ',
+    titleEn: 'Update fix and split warnings',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'ဗားရှင်းအသစ်ရှိလို့ Update နှိပ်ပေမယ့် ဗားရှင်းအသစ် ရောက်မလာသည့် ပြဿနာကို ပြင်ထားပါပြီ။ အမည်မထည့်ထားသော ခွဲရေးတန်းအကြောင်း ခွဲရေးခေါင်းစဉ်ဘေးက ⓘ ကို နှိပ်မှ ရှင်းလင်းချက် ပြပြီး၊ ခွဲရေးမှတ်တမ်းကို ပြင်ကာ ခွဲရေးပိတ်ပြီး သိမ်းလျှင် အမည်မပါသော တန်း၏ ငွေ ပျောက်မည်ကို အနီရောင် အတည်ပြုစာဖြင့် ကြိုသတိပေးပါပြီ။',
+    descriptionEn: 'Fixed the bug where tapping Update never brought the new version to the phone. The split heading now carries an info icon explaining unnamed split rows, and saving a split record with splits switched off warns with a red confirm dialog when unnamed amounts would be lost.',
+    changesMy: [
+      'ဗားရှင်းအသစ်ရှိလို့ Update နှိပ်ပေမယ့် ဗားရှင်းအသစ် ရောက်မလာသည့် ပြဿနာကို ပြင်ထားပါပြီ — အပ်ဒိတ်စစ်ဆေးမှု၊ ဗားရှင်းအသစ်ယူမှုနှင့် ပြန်ဖွင့်မှုတို့ တစ်ခါတည်း ပြီးအောင် လုပ်ထားပါပြီ',
+      'အမည်မထည့်ထားသော ခွဲရေးတန်းအကြောင်း ခွဲရေးခေါင်းစဉ်ဘေးက ⓘ ကို နှိပ်မှ ရှင်းလင်းချက် ပြပါပြီ',
+      'ခွဲရေးမှတ်တမ်းကို ပြင်ပြီး ခွဲရေးပိတ်ကာ သိမ်းလျှင် အမည်မပါသော တန်း၏ ငွေ ပျောက်မည်ကို အနီရောင် အတည်ပြုစာဖြင့် ကြိုသတိပေးပါပြီ',
+    ],
+    changesEn: [
+      'Fixed the update that never arrived after tapping Update — the version check, the new-version fetch and the reload now complete together',
+      'An info icon beside the split heading explains what happens to unnamed split rows',
+      'Saving a split record with splits switched off now warns with a red confirm dialog when unnamed amounts would be lost',
+    ],
+  },
   {
     version: 'v7.6.65',
     buildNumber: 379,

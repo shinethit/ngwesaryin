@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
-    expect(CURRENT_BUILD_NUMBER).toBe(379);
-    expect(VERSION_JSON.version).toBe('v7.6.65');
-    expect(VERSION_JSON.buildNumber).toBe(379);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
+    expect(CURRENT_BUILD_NUMBER).toBe(380);
+    expect(VERSION_JSON.version).toBe('v7.6.66');
+    expect(VERSION_JSON.buildNumber).toBe(380);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.65');
-    expect(entry.buildNumber).toBe(379);
+    expect(entry.version).toBe('v7.6.66');
+    expect(entry.buildNumber).toBe(380);
     expect(entry.releaseDate).toBe('2026-11-30');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('မှတ်တမ်းထည့်သွင်းဖောင် ကုဒ်ခွဲခြင်း');
-    expect(entry.titleEn).toBe("Entry-form code split");
+    expect(entry.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
+    expect(entry.titleEn).toBe("Update fix and split warnings");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

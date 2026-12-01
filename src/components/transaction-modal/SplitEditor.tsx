@@ -14,6 +14,7 @@ import {
   resolveMenuUnitSelectValue,
 } from '../../utils/shopMenuUpdate';
 import { CategoryTile } from '../CategoryIcon';
+import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 
 export interface SplitEditorProps {
   lang: 'my' | 'en';
@@ -61,6 +62,10 @@ export function SplitEditor(props: SplitEditorProps) {
     splitRemaining,
     splitTotalAmount,
   } = props;
+  // [v7.6.66 Notice A] Per-heading explanation state for the split
+  // heading (same v7.6.64 HeadingInfo pattern as every other
+  // heading): opening it never opens any other heading.
+  const splitInfo = useHeadingInfo();
   return (
     <>
             {/* [v7.6.07] Split across categories — general
@@ -70,17 +75,38 @@ export function SplitEditor(props: SplitEditorProps) {
                 before saving. */}
             {splitSectionVisible && (
               <div className="px-4 py-3 border-b border-slate-100 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => toggleSplitSection(!splitEnabled)}
-                  aria-pressed={splitEnabled}
-                  className="w-full flex items-center justify-between gap-2 min-h-[44px] text-left"
-                >
-                  <span className="text-xs font-bold text-slate-700">{lang === 'my' ? 'အမျိုးအစားခွဲရေးခြင်း' : 'Split across categories'}</span>
-                  <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (splitEnabled ? 'bg-emerald-600' : 'bg-slate-300')}>
-                    <span className={'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (splitEnabled ? 'translate-x-5' : 'translate-x-0.5')} />
-                  </span>
-                </button>
+                {/* [v7.6.66 Notice A] The heading is a plain row, not
+                    one button: a button may not nest inside a
+                    button, and the info icon is a button of its
+                    own. The label button and the switch button
+                    both toggle split, exactly as the single
+                    toggle button did before. */}
+                <div className="w-full flex items-center justify-between gap-2 min-h-[44px] text-left">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleSplitSection(!splitEnabled)}
+                      className="text-xs font-bold text-slate-700 text-left"
+                    >
+                      {lang === 'my' ? 'အမျိုးအစားခွဲရေးခြင်း' : 'Split across categories'}
+                    </button>
+                    <HeadingInfoButton info={splitInfo} lang={lang} />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleSplitSection(!splitEnabled)}
+                    aria-pressed={splitEnabled}
+                    aria-label={lang === 'my' ? 'အမျိုးအစားခွဲရေးခြင်း' : 'Split across categories'}
+                    className="shrink-0"
+                  >
+                    <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (splitEnabled ? 'bg-emerald-600' : 'bg-slate-300')}>
+                      <span className={'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (splitEnabled ? 'translate-x-5' : 'translate-x-0.5')} />
+                    </span>
+                  </button>
+                </div>
+                {splitInfo.open && (
+                  <p className="text-xs text-slate-500 font-normal">{lang === 'my' ? 'အမည်မထည့်ထားသော တန်းသည် စုစုပေါင်းငွေတွင် ပါဝင်ပြီး ကဏ္ဍခွဲရေးအဖြစ် သိမ်းဆည်းပါသည်။ သို့သော် ပစ္စည်းအမည် မပါသဖြင့် ဆိုင်မီနူးနှင့် ဈေးနှိုင်းယှဉ်တို့တွင် ပါဝင်မည် မဟုတ်ပါ။' : 'An unnamed row still counts in the record total and is saved as part of the split. But without an item name it will not appear on a shop menu or in price comparison.'}</p>
+                )}
                 {splitEnabled && (
                   <>
                     <div className="space-y-2">

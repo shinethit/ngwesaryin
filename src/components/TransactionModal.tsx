@@ -64,6 +64,7 @@ import {
   splitRemainder,
   splitRowItems,
   splitRowMenuCandidates,
+  splitOffWarningAmounts,
   splitRowsFromTransaction,
   syncSplitRowToPrimary,
   validateSplits,
@@ -362,6 +363,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   // awaits this promise; the dialog below resolves it.
   const [backfillPrompt, setBackfillPrompt] = useState<{
     message: string;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
+  // [v7.6.66 B2] Split-off confirm (same awaited-dialog pattern as
+  // backfill above): the submit awaits this promise when saving
+  // would drop unnamed split amounts; the dialog below resolves it.
+  const [splitOffPrompt, setSplitOffPrompt] = useState<{
+    unnamed: number;
+    named: number;
     resolve: (ok: boolean) => void;
   } | null>(null);
   // [v7.5.55] Public-shop publish opt-in (B8): default UNCHECKED.
@@ -751,6 +760,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setIsSubmitting(false);
       setPendingTypeChange(null);
       setBackfillPrompt(null);
+      setSplitOffPrompt(null);
     }
   }, [isOpen, editTransaction, initialType, initialWalletId, wallets, user, fuelLogs, vehicleMaintenance, tirePressureLogs]);
 
@@ -1521,6 +1531,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       });
     });
 
+  // [v7.6.66 B2] Split-off confirm as a promise the submit awaits —
+  // same pattern as askBackfill (the dialog below resolves it).
+  // Amounts are frozen at ask time: the dialog blocks the form, so
+  // the parked rows cannot change while it is open.
+  const askSplitOff = (unnamed: number, named: number): Promise<boolean> =>
+    new Promise((resolve) => {
+      setSplitOffPrompt({ unnamed, named, resolve });
+    });
+
   // [v7.5.60 E-S73] Near-duplicate item name? Typing "ဆန်" when
   // "ဆန်(ပေါင်း)" already exists should suggest the existing name, so
   // inconsistent spellings stop breaking price comparison. Returns null
@@ -2082,6 +2101,27 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         setFormError(lang === 'my' ? 'ငွေလွှဲရန် အခြား Wallet ရွေးပေးပါ (Wallet တစ်ခုတည်းသာ ရှိသေးလျှင် Wallet အသစ် အရင်ထည့်ပါ)' : 'Please select a destination wallet for the transfer (add another wallet first if you only have one)');
         setIsSubmitting(false);
         return;
+      }
+
+      // [v7.6.66 B2] Split-off warning at Save: editing a record
+      // that HAS splits, split now OFF, parked rows still holding
+      // a named amount and an unnamed amount — saving would drop
+      // the unnamed amounts with no trace (slices cleared, total
+      // recomputed from named rows only). Ask; Cancel keeps the
+      // modal open with the rows intact (toggle split back on and
+      // nothing is lost). New records and all-named rows never
+      // reach the dialog: the helper returns null for them. The
+      // gate sits after every validation above and before every
+      // side effect below, so cancelling costs nothing.
+      if (editTransaction?.splits && editTransaction.splits.length > 0 && !splitEnabled) {
+        const loss = splitOffWarningAmounts(splitRows);
+        if (loss) {
+          const proceed = await askSplitOff(loss.unnamed, loss.named);
+          if (!proceed) {
+            setIsSubmitting(false);
+            return;
+          }
+        }
       }
 
       if (typeof localStorage !== 'undefined' && walletId) {
@@ -3067,6 +3107,31 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 </button>
                 <button type="button" onClick={() => { backfillPrompt.resolve(true); setBackfillPrompt(null); }} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
                   {lang === 'my' ? 'ဟုတ်ကဲ့၊ ပြန်ဖြည့်တာပါ' : 'Yes, backfill'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* [v7.6.66 B2] Split-off confirm — inline dialog that
+            resolves the promise handleSubmit is awaiting (same
+            pattern as the backfill dialog above, same stacking).
+            RED confirm: saving here loses money. Cancel leaves
+            the modal open with split still off and the parked
+            rows intact. */}
+        {splitOffPrompt && (
+          <div className="absolute inset-0 z-10 bg-slate-900/50 flex items-center justify-center p-4">
+            <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+              <h3 className="font-bold text-base text-slate-900">
+                {lang === 'my' ? 'ခွဲရေးခြင်းကို ပိတ်ပြီး သိမ်းမလား?' : 'Save with splits switched off?'}
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">{lang === 'my' ? `အမည်မပါသော တန်း၏ ငွေ ${formatMMK(splitOffPrompt.unnamed)} မှာ သိမ်းဆည်းခြင်း မခံရဘဲ ပျောက်သွားပါမည်။ အမည်ပါသော တန်းများ၏ ငွေ (${formatMMK(splitOffPrompt.named)}) သာ ကျန်ပါမည်။` : `The ${formatMMK(splitOffPrompt.unnamed)} of the unnamed row will not be saved and will be lost. Only the named rows' amounts (${formatMMK(splitOffPrompt.named)}) will remain.`}</p>
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onClick={() => { splitOffPrompt.resolve(false); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer">
+                  {lang === 'my' ? 'မသိမ်းသေးပါ' : "Don't save yet"}
+                </button>
+                <button type="button" onClick={() => { splitOffPrompt.resolve(true); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
+                  {lang === 'my' ? 'သိမ်းဆည်းမည်' : 'Save anyway'}
                 </button>
               </div>
             </div>

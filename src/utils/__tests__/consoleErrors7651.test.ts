@@ -33,7 +33,7 @@ describe('service-worker scheme guard (v7.6.51 item 1)', () => {
   });
 
   it('caching behaviour for http(s) is untouched', () => {
-    expect(SW_SRC).toContain("const CACHE_NAME = 'ngwesaryin-live-v14';");
+    expect(SW_SRC).toContain("const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;");
     expect(SW_SRC).toContain("if (url.pathname === '/version.json') {");
     expect(SW_SRC.match(/cache\.put\(request, responseClone\)/g)).toHaveLength(2);
   });
@@ -74,20 +74,20 @@ describe('recharts visibility gate (v7.6.51 item 2)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.65');
-    expect(CURRENT_BUILD_NUMBER).toBe(379);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
+    expect(CURRENT_BUILD_NUMBER).toBe(380);
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
     );
-    expect(VERSION_JSON.version).toBe('v7.6.65');
-    expect(VERSION_JSON.buildNumber).toBe(379);
+    expect(VERSION_JSON.version).toBe('v7.6.66');
+    expect(VERSION_JSON.buildNumber).toBe(380);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.65');
-    expect(top.buildNumber).toBe(379);
+    expect(top.version).toBe('v7.6.66');
+    expect(top.buildNumber).toBe(380);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(1);
-    expect(top.changesEn.length).toBe(1);
+    expect(top.changesMy.length).toBe(3);
+    expect(top.changesEn.length).toBe(3);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

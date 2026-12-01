@@ -1,4 +1,16 @@
-const CACHE_NAME = 'ngwesaryin-live-v14';
+// [v7.6.66] This worker script MUST change bytes on every release:
+// browsers detect a service-worker update ONLY by byte-comparing
+// this file with the installed copy. From v7.6.34 to v7.6.65 the
+// CACHE_NAME below stayed frozen at one value and this file was
+// byte-identical across releases, so reg.update() never found a
+// new worker and the in-app Update could never complete — the
+// phone stayed on the old build forever, and the fallback plain
+// reload re-served the cached old shell. APP_VERSION is bumped
+// with every release (same commit as versionHistory.ts and
+// version.json); swVersionStamp7666.test.ts fails the build if
+// the release version advances without this file changing.
+const APP_VERSION = 'v7.6.66';
+const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE
 // build (index.html + every hashed JS/CSS asset it references). The

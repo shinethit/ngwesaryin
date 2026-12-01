@@ -16,10 +16,35 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.67';
-export const CURRENT_BUILD_NUMBER = 381;
+export const CURRENT_APP_VERSION = 'v7.6.68';
+export const CURRENT_BUILD_NUMBER = 382;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.68',
+    buildNumber: 382,
+    releaseDate: '2026-12-01',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'မှတ်တမ်းမျက်နှာ ရှင်းလင်းခြင်း',
+    titleEn: 'Records page cleanup',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'လ ရွေးတန်းကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ။ ရှာဖွေမှုနဲ့ စစ်ထုတ်ရန်ခလုတ်ကို ကတ်ထဲ ပြောင်းထားပြီး၊ ပိုက်ဆံအိတ် တစ်ခုတည်းရှိရင် အိတ်နာမည် ပေါ်ပါပြီ။',
+    descriptionEn: 'The month strip is replaced by a drop down showing the current month/year, search and the Filter button moved into the card, and a single wallet shows its name on the top button.',
+    changesMy: [
+      'လ ရွေးတန်း (Horizontal Scroll) ကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ — နှိပ်လိုက်ရင် လ အားလုံး ရွေးလို့ ရပါတယ်',
+      'အောက်က ရှာဖွေရေးတန်းကို ဖြုတ်ပြီး စစ်ထုတ်ရန်ခလုတ်ကို လက်ကျန်ကတ်ထဲ ထည့်ထားပါပြီ — ရှာဖွေမှုကို စစ်ထုတ်ရန်ထဲမှာ ဖွင့်ကြည့်လို့ ရပါတယ်',
+      'စစ်ထုတ်ထားကြောင်း ပြတဲ့စာတန်းကို ဖြုတ်ပြီး ရွေးပြီး ဖျက်မည်ခလုတ်ကို စစ်ထုတ်ရန်ထဲ ပြောင်းထားပါပြီ — စစ်ထုတ်ထားရင် ကတ်အပေါ်မှာ ပြန်ဖြတ်ရန်ခလုတ် ပေါ်ပါမယ်',
+      'ပိုက်ဆံအိတ် တစ်ခုတည်းရှိရင် အပေါ်ခလုတ်မှာ အိတ်နာမည် ပေါ်ပါပြီ — တစ်ခုအထက်ဆိုရင် အရေအတွက်အတိုင်း ပေါ်ပါမယ်',
+    ],
+    changesEn: [
+      'The month strip (horizontal scroll) is replaced by a drop down showing the current month/year — tap it to pick any month',
+      'The search row below the card is gone and the Filter button moved into the balance card — search lives inside the filter sheet',
+      'The filter notice bar is gone and the select-and-delete entry moved into the filter sheet — a reset button appears on the card while filters are active',
+      'With exactly one wallet, the top button shows the wallet name — with more wallets it shows the count as before',
+    ],
+  },
   {
     version: 'v7.6.67',
     buildNumber: 381,

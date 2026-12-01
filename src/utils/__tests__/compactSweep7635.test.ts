@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
-    expect(CURRENT_BUILD_NUMBER).toBe(381);
-    expect(VERSION_JSON.version).toBe('v7.6.67');
-    expect(VERSION_JSON.buildNumber).toBe(381);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
+    expect(CURRENT_BUILD_NUMBER).toBe(382);
+    expect(VERSION_JSON.version).toBe('v7.6.68');
+    expect(VERSION_JSON.buildNumber).toBe(382);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.67');
-    expect(entry.buildNumber).toBe(381);
+    expect(entry.version).toBe('v7.6.68');
+    expect(entry.buildNumber).toBe(382);
     expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
-    expect(entry.titleEn).toBe("Records page redesign and wallet-scope follow-through");
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ရှင်းလင်းခြင်း');
+    expect(entry.titleEn).toBe("Records page cleanup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });
@@ -193,13 +193,15 @@ describe('App shell and Dashboard density (v7.6.35)', () => {
 describe('Records and Debts density (v7.6.35)', () => {
   // [v7.6.67] The D2 left-alone pin is SUPERSEDED by the user's
   // decision to delete the summary strip entirely: the count line
-  // goes with the strip. Root gap and empty-state compactness stay.
-  it('Records root gap and empty state are compact; the summary count line is gone with the strip (v7.6.67)', () => {
+  // goes with the strip. [v7.6.68] The notice bar is deleted too:
+  // the view no longer imports the filterNotice gate at all.
+  // Root gap and empty-state compactness stay.
+  it('Records root gap and empty state are compact; the summary count line is gone with the strip and the notice bar is gone (v7.6.68)', () => {
     expect(TXN_SRC).not.toContain('space-y-6');
     expect(TXN_SRC).toContain('py-5');
     expect(TXN_SRC).not.toContain('({filtered.length}');
     expect(TXN_SRC).not.toContain('FinancialSummaryTable');
-    expect(TXN_SRC).toContain('filterNotice');
+    expect(TXN_SRC).not.toContain('filterNotice');
   });
 
   it('Debts gaps and cards are compact; badge, quota chip and description stay (D3/F-De4 left alone)', () => {

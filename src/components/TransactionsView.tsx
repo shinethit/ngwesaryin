@@ -32,10 +32,13 @@ import { DebouncedSearchInput } from './DebouncedSearchInput';
 // [v7.6.15] Fuel line on Records rows (fuel type / litres / station
 // from the linked FuelLog).
 import { findFuelLogForTransaction, findMaintenanceLogForTransaction, formatFuelRowLine } from '../utils/fuelRowLine';
-// [v7.6.16] Filter-notice gate: the amber banner shows only when a
-// non-wallet filter is active (a wallet-only pick is a scope
-// choice, not a "missing records" warning).
-import { shouldShowFilterNotice } from '../utils/filterNotice';
+// [v7.6.68] Month drop down + picker, drop-down label and
+// wallet-header label helpers (the strip, the notice bar and the
+// slim bar are gone — see the card below).
+import { MonthPickerSheet } from './MonthPickerSheet';
+import { formatMonthPrefixLabel } from '../utils/monthLabels';
+import { getMonthDropdownLabel } from '../utils/monthDropdownLabel';
+import { getWalletHeaderLabel } from '../utils/walletHeaderLabel';
 // [v7.6.19] Selected-wallet label for the Records header chip —
 // [v7.6.67] chip removed; only the exactly-one scope helper remains.
 import { getSingleSelectedWalletId } from '../utils/walletSelectionLabel';
@@ -51,8 +54,8 @@ export type TimeFilterType =
   | 'last_month'
   | 'specific_date'
   | 'custom_range'
-  // [v7.6.67] Month-strip scope: one page per month (see the strip
-  // below the card figure). The prefix lives in selectedMonthPrefix.
+  // [v7.6.67] Month scope: one page per month (see the card's
+  // month drop down + picker). The prefix lives in selectedMonthPrefix.
   | 'specific_month';
 
 interface TransactionsViewProps {
@@ -157,29 +160,8 @@ const splitDayCardParts = (
   };
 };
 
-// [v7.6.67] Month-strip labels: full month names (no invented
-// abbreviations — the strip pills carry MM/YYYY numbers and the
-// card title / time-filter option carry the full name). Lists are
-// duplicated per the established pattern in this file.
-const MONTHS_MY_FULL = [
-  'ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်',
-  'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ',
-];
-const MONTHS_EN_FULL = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-const formatMonthPrefixLabel = (prefix: string, lang: 'my' | 'en'): string => {
-  const parts = prefix.split('-');
-  if (parts.length !== 2) return prefix;
-  const year = parseInt(parts[0], 10);
-  const monthIdx = parseInt(parts[1], 10) - 1;
-  if (isNaN(year) || monthIdx < 0 || monthIdx > 11) return prefix;
-  return lang === 'my'
-    ? `${MONTHS_MY_FULL[monthIdx]} ${year}`
-    : `${MONTHS_EN_FULL[monthIdx]} ${year}`;
-};
+// [v7.6.68] Month names + formatMonthPrefixLabel moved to
+// utils/monthLabels.ts so the picker sheet shares them.
 
 export const TransactionsView: React.FC<TransactionsViewProps> = ({
   transactions,
@@ -242,7 +224,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     setTimeFilterState(filter);
     safeSetItem('ngwe_tx_time_filter', filter);
   };
-  // [v7.6.67] Month-strip scope: the YYYY-MM prefix the strip (or the
+  // [v7.6.67] Month scope: the YYYY-MM prefix the picker (or the
   // dynamic time-filter option) last picked. Persists like the time
   // filter so a scoped month survives leaving the page; a saved
   // prefix from the future is clamped to the current month.
@@ -496,7 +478,8 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       if (timeFilter === 'this_week' && (t.date < sevenDaysAgoStr || t.date > todayStr)) return false;
       if (timeFilter === 'this_month' && !t.date.startsWith(currentMonthPrefix)) return false;
       if (timeFilter === 'last_month' && !t.date.startsWith(lastMonthPrefix)) return false;
-      // [v7.6.67] Month-strip scope: the strip's picked month only.
+      // [v7.6.67] Month scope: the picker's picked month only. [v7.6.68] The
+      // strip is gone; the month comes from the drop down / picker.
       if (timeFilter === 'specific_month' && !t.date.startsWith(selectedMonthPrefix)) return false;
       if (timeFilter === 'specific_date' && t.date !== specificDate) return false;
       if (timeFilter === 'custom_range') {
@@ -633,7 +616,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   // Conversion uses the Analytics converter (convertTxToMMK) so
   // multi-currency records match the Reports totals. Transfers are
   // excluded (they are not in/out).
-  // [v7.6.67] The month-strip scope DOES move the card: with a
+  // [v7.6.67] The month scope DOES move the card: with a
   // specific_month scope the card shows that month (title carries
   // the month name); every other scope keeps the current month.
   const balanceScopeWallets = useMemo(() => {
@@ -646,10 +629,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     return visibleWalletsInFilter;
   }, [wallets, selectedWalletIds, selectedWallet, visibleWalletsInFilter]);
 
-  // [v7.6.67] Month strip: every month from the earliest record
-  // to the current month, ascending. Empty months show an empty
-  // list, as in the Money Lover pattern. No transactions yet: the
-  // current month alone.
+  // [v7.6.67] Month range for the picker: every month from the
+  // earliest record to the current month, ascending. Empty months
+  // show an empty list, as in the Money Lover pattern. No
+  // transactions yet: the current month alone. [v7.6.68] The strip
+  // is gone; this range feeds the month picker sheet.
   const stripMonths = useMemo(() => {
     const months: string[] = [];
     let earliest: string | null = null;
@@ -671,11 +655,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     return months;
   }, [transactions, currentMonthPrefix]);
 
-  // [v7.6.67] The month the card figures follow: the strip's month
+  // [v7.6.67] The month the card figures follow: the picked month
   // under a specific_month scope, the current month otherwise.
   const balanceMonthPrefix = timeFilter === 'specific_month' ? selectedMonthPrefix : currentMonthPrefix;
 
-  // [v7.6.67] Card title: the month name under a non-current strip
+  // [v7.6.67] Card title: the month name under a non-current picked
   // month, 'ဒီလ / This month' for the current month and every
   // other scope.
   const cardTitle =
@@ -684,21 +668,6 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         ? `လက်ကျန် · ${formatMonthPrefixLabel(selectedMonthPrefix, lang)}`
         : `Balance · ${formatMonthPrefixLabel(selectedMonthPrefix, lang)}`)
       : (lang === 'my' ? 'လက်ကျန် · ဒီလ' : 'Balance · This month');
-
-  // [v7.6.67] Keep the selected pill centred in the strip: the
-  // strip's month under a specific_month scope, the All pill under
-  // the all-time scope, the current month under every other scope
-  // (no pill highlighted there).
-  const monthStripRef = React.useRef<HTMLDivElement | null>(null);
-  const stripActivePill = timeFilter === 'specific_month' ? selectedMonthPrefix : timeFilter === 'all' ? 'all' : currentMonthPrefix;
-  React.useEffect(() => {
-    const scroller = monthStripRef.current;
-    if (!scroller) return;
-    const pill = scroller.querySelector(`[data-strip-pill="${stripActivePill}"]`);
-    if (pill && typeof (pill as HTMLElement).scrollIntoView === 'function') {
-      (pill as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'center' });
-    }
-  }, [stripActivePill]);
 
   const monthBalance = useMemo(() => {
     let opening = 0;
@@ -715,7 +684,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         if (isTransferTransaction(t)) continue;
         const amt = convertTxToMMK(walletMap, wallets, t);
         // [v7.6.67] The wallet's stored balance is today's balance,
-        // so a past strip month's opening must subtract every LATER
+        // so a past picked month's opening must subtract every LATER
         // month's net too — otherwise closing always equals today's
         // balance. Transactions dated before the scoped month enter
         // neither sum: they are already reflected in the starting
@@ -787,6 +756,22 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     }
   };
 
+  // [v7.6.68] One reset for the header ↺ and the sheet footer:
+  // clears every filter term, exactly as the old notice-bar and
+  // panel ↺ resets did. The month-picker open state is untouched.
+  const handleResetAllFilters = () => {
+    setDebouncedSearchTerm('');
+    setTypeFilter('all');
+    setTimeFilter('all');
+    setSpecificDate(todayStr);
+    setSelectedCategory('all');
+    setSelectedWallet('all');
+    setSelectedWalletIds([]);
+    setEffectiveDataScope('all');
+  };
+  // [v7.6.68] The month picker sheet's open state.
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+
   // [v7.5.55] The transaction limit window: both Guest and Free count
   // the calendar month (v7.5.68) — so the banner counts transactions
   // dated within the plan's window.
@@ -816,6 +801,18 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   const isAtLimit =
     (plan === 'guest' || plan === 'free') && monthTxCount >= maxFreeTransactions;
 
+  // [v7.6.68] Header reset: only when a CONTENT filter goes beyond
+  // the time scope itself — a month/today-only scope has no reset
+  // button (scope controls clear themselves); any additional
+  // content filter shows it. Derived from the live timeFilter
+  // state at render time, never a stored value.
+  const showHeaderReset = activeFilterCount > (timeFilter === 'all' ? 0 : 1);
+  // [v7.6.68] Drop-down label (exactly one thing — see
+  // monthDropdownLabel.ts) and card-header wallet label (the
+  // wallet name when there is only one wallet in total).
+  const monthDropdownLabel = getMonthDropdownLabel(timeFilter, selectedMonthPrefix, lang);
+  const walletHeaderLabel = getWalletHeaderLabel(wallets, balanceScopeWallets.length, lang);
+
   return (
     <div className="space-y-3 records-area-font">
       {/* [v7.6.42] space-y-3 — measured first-viewport waste, gaps only. */}
@@ -825,7 +822,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           balance is 30px (text-3xl, the Hero's exact phone size)
           with a luminous glow; opening / closing / net sit on
           one compact row. [v7.6.67] The calendar left the card:
-          the month strip below the figure governs the page.
+          the month drop down below the figure governs the page.
+          [v7.6.68] The strip is gone; the drop down + picker sheet
+          below the figure govern the page.
           Amounts use the lakh format with
           the exact kyat in the tooltip, like the rows below.
           [v7.6.58] Whole-card vivid treatment: saturated gradient
@@ -898,12 +897,10 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               className="inline-flex min-w-11 min-h-11 items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
               title={lang === 'my' ? 'ပိုက်ဆံအိတ် ရွေးချယ်ရန် Filter ဖွင့်မည်' : 'Open filters to choose wallets'}
             >
-              <span>
-                {lang === 'my'
-                  ? `ပိုက်ဆံအိတ် ${balanceScopeWallets.length} ခု`
-                  : balanceScopeWallets.length === 1
-                    ? '1 wallet'
-                    : `${balanceScopeWallets.length} wallets`}
+              {/* [v7.6.68] One wallet in total: its name shows;
+                  more than one: the count display, as before. */}
+              <span className="min-w-0 truncate">
+                {walletHeaderLabel}
               </span>
               <ChevronDown className="w-3.5 h-3.5 opacity-80" />
             </button>
@@ -916,6 +913,21 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             >
               {balanceHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
+            {/* [v7.6.68] Header reset: only when a content filter goes
+                beyond the time scope itself (see showHeaderReset);
+                one tap clears every filter term. */}
+            {showHeaderReset && (
+              <button
+                type="button"
+                onClick={handleResetAllFilters}
+                data-header-reset
+                className="min-w-11 min-h-11 p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                aria-label={lang === 'my' ? 'Filter အားလုံး ပြန်ဖြတ်မည်' : 'Reset all filters'}
+                title={lang === 'my' ? 'Filter အားလုံး ပြန်ဖြတ်မည်' : 'Reset all filters'}
+              >
+                <span className="text-lg leading-none font-bold">↺</span>
+              </button>
+            )}
             {user && (
               <button
                 type="button"
@@ -938,44 +950,22 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           {balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)}
         </div>
 
-        {/* [v7.6.67] Month strip: one page per month (Money Lover
-            pattern, NgweSarYin styling). Tap-only; the >> jump is
-            pinned outside the scroll area so it never scrolls away. */}
-        <div className="flex items-center gap-1.5">
-          <div ref={monthStripRef} className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto py-0.5">
-            <button
-              type="button"
-              onClick={() => setTimeFilter('all')}
-              data-strip-pill="all"
-              className={`shrink-0 px-2.5 py-1 rounded-full border text-xs font-bold transition-colors cursor-pointer ${timeFilter === 'all' ? 'bg-white text-indigo-950 border-white' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
-            >
-              {lang === 'my' ? 'အားလုံး' : 'All'}
-            </button>
-            {stripMonths.map((prefix) => {
-              const selected = timeFilter === 'specific_month' && selectedMonthPrefix === prefix;
-              return (
-                <button
-                  key={prefix}
-                  type="button"
-                  onClick={() => { setSelectedMonthPrefixPersist(prefix); setTimeFilter('specific_month'); }}
-                  data-strip-pill={prefix}
-                  className={`shrink-0 px-2.5 py-1 rounded-full border text-xs font-bold tabular-nums transition-colors cursor-pointer ${selected ? 'bg-white text-indigo-950 border-white' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
-                >
-                  {`${prefix.slice(5, 7)}/${prefix.slice(0, 4)}`}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={() => { setSelectedMonthPrefixPersist(currentMonthPrefix); setTimeFilter('specific_month'); }}
-            aria-label={lang === 'my' ? 'လက်ရှိလသို့ သွားမည်' : 'Jump to current month'}
-            title={lang === 'my' ? 'လက်ရှိလသို့ သွားမည်' : 'Jump to current month'}
-            className="shrink-0 w-[30px] h-[30px] rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
-          >
-            {'>>'}
-          </button>
-        </div>
+        {/* [v7.6.68] Month drop down: the strip (pills + >> +
+            scroll container) is gone — no horizontal scroll
+            anywhere in the card. Tapping opens the picker sheet
+            (MonthPickerSheet below); the label shows exactly one
+            thing (see getMonthDropdownLabel). */}
+        <button
+          type="button"
+          onClick={() => setMonthPickerOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={monthPickerOpen}
+          data-month-dropdown
+          className="flex w-full items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-left text-sm font-bold text-white transition-colors hover:bg-white/20 cursor-pointer"
+        >
+          <span className="min-w-0 flex-1 truncate">{monthDropdownLabel}</span>
+          <ChevronDown className="w-4 h-4 shrink-0 opacity-80" />
+        </button>
 
         <div className="grid grid-cols-3 gap-2 max-[361px]:gap-1.5 text-[11px]">
           <div className="min-w-0">
@@ -1019,8 +1009,38 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             <History className="w-3.5 h-3.5" />
             {lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'Price Compare'}
           </button>
+          {/* [v7.6.68] Filter button moved into the card (the slim
+              bar below the card is gone). Same handler, same
+              active-count badge. At 361px and below the decorative
+              funnel icon hides so the label stays on one line. */}
+          <button
+            type="button"
+            onClick={() => setFiltersExpandedPersist(!filtersExpanded)}
+            aria-expanded={filtersExpanded}
+            data-filter-button
+            className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
+          >
+            <Filter className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />
+            <span>{lang === 'my' ? 'စစ်ထုတ်ရန်' : 'Filter'}</span>
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">{activeFilterCount}</span>
+            )}
+          </button>
         </div>
       </div>
+
+      {/* [v7.6.68] Month picker sheet for the drop down above. */}
+      <MonthPickerSheet
+        open={monthPickerOpen}
+        months={stripMonths}
+        selectedMonthPrefix={selectedMonthPrefix}
+        currentMonthPrefix={currentMonthPrefix}
+        timeFilter={timeFilter}
+        lang={lang}
+        onSelectAll={() => { setTimeFilter('all'); setMonthPickerOpen(false); }}
+        onSelectMonth={(prefix) => { setSelectedMonthPrefixPersist(prefix); setTimeFilter('specific_month'); setMonthPickerOpen(false); }}
+        onClose={() => setMonthPickerOpen(false)}
+      />
 
 
       {/* Free tier limit banner warning if reached or close */}
@@ -1047,11 +1067,18 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         </div>
       )}
 
-            {/* Compact Unified Filter & Summary Control Box — [v7.5.68 R6] chips raised toward 36–44px + relaxed leading so Burmese labels are not cut. [v7.5.73] Collapsible, collapsed by default: only the slim bar (search + Filter button) + summary line show; the full panel expands on tap. */}
-      <div className="bg-white p-2 sm:p-3 rounded-2xl border border-slate-200 shadow-xs space-y-1.5 sm:space-y-2">
-        {/* [v7.5.73] Slim bar — always visible: search + Filter button with active-count badge. */}
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 min-w-0">
+      {/* [v7.6.68] Filter panel — [v7.5.73] collapsible, collapsed
+          by default. Nothing persistent below the card: the
+          Filter button lives in the card above, and the search
+          field is the panel's first row (the slim bar below the
+          card is gone). Same controls in the same order. */}
+      {filtersExpanded && (
+      <div data-filter-box className="bg-white p-2 sm:p-3 rounded-2xl border border-slate-200 shadow-xs space-y-1.5 sm:space-y-2">
+        {/* [v7.6.68] Search — the list's only text search (the top
+            bar's search icon is global search, a different
+            function). Same debounced input + clear button, moved
+            in JSX to the panel's first row. */}
+        <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             {/* [v7.6.44] Shared debounced input: typing re-renders
                 only the input; the list filters on the debounced
@@ -1063,19 +1090,8 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                 <span className="text-sm leading-none">✕</span>
               </button>
             )}
-          </div>
-          <button type="button" onClick={() => setFiltersExpandedPersist(!filtersExpanded)} aria-expanded={filtersExpanded} className="relative inline-flex items-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer shrink-0">
-            <Filter className="w-4 h-4" />
-            <span>{lang === 'my' ? 'စစ်ထုတ်ရန်' : 'Filter'}</span>
-            {activeFilterCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">{activeFilterCount}</span>
-            )}
-          </button>
         </div>
-
-        {/* [v7.5.73] Full filter panel — same controls in the same order as before. */}
-        {filtersExpanded && (
-        <div className="space-y-1.5 sm:space-y-2 pt-1 sm:pt-1.5 border-t border-slate-100">
+        <div className="space-y-1.5 sm:space-y-2">
           {/* Row 1: Wallet */}
           <div className="flex-1 min-w-[200px]">
             {/* [v7.5.56] Lists only the wallets of the active scope
@@ -1104,9 +1120,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           <div className="flex-1 flex gap-1.5 min-w-[200px] basis-full sm:basis-auto">
             <select id="tx-time-filter" value={timeFilter} onChange={(e: any) => setTimeFilter(e.target.value)} className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-2 text-base font-semibold text-slate-700 focus:outline-none cursor-pointer">
               <option value="all">🌟 {lang === 'my' ? 'ရက်စွဲအားလုံး' : 'All Time'}</option>
-              {/* [v7.6.67] Dynamic month option: the month the strip
+              {/* [v7.6.67] Dynamic month option: the month the picker
                   picked (or the current month). Picking it scopes
-                  the page to that month, like tapping its pill. */}
+                  the page to that month, like picking it in the sheet. */}
               <option value="specific_month">📅 {formatMonthPrefixLabel(selectedMonthPrefix, lang)}</option>
               <option value="this_month">📅 {lang === 'my' ? 'ယခုလ' : 'This Month'}</option>
               <option value="last_month">🗓️ {lang === 'my' ? 'ပြီးခဲ့သောလ' : 'Last Month'}</option>
@@ -1145,62 +1161,38 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-            {(debouncedSearchTerm || typeFilter !== 'all' || timeFilter !== 'all' || selectedCategory !== 'all' || selectedWallet !== 'all' || selectedWalletIds.length > 0 || effectiveDataScope !== 'all') && (
-              <button type="button" onClick={() => { setDebouncedSearchTerm(''); setTypeFilter('all'); setTimeFilter('all'); setSpecificDate(todayStr); setSelectedCategory('all'); setSelectedWallet('all'); setSelectedWalletIds([]); setEffectiveDataScope('all'); }} className="text-xs text-rose-600 hover:underline font-bold px-2.5 py-2.5 leading-relaxed cursor-pointer bg-rose-50 rounded-lg">↺</button>
+        </div>
+          {/* [v7.6.68] Sheet footer: reset (the same "clears
+              everything" semantics as the old Row-2 ↺) + the
+              bulk-select entry (moved from its persistent row
+              below the card). */}
+          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+            {(debouncedSearchTerm || typeFilter !== 'all' || timeFilter !== 'all' || selectedCategory !== 'all' || selectedWallet !== 'all' || selectedWalletIds.length > 0 || effectiveDataScope !== 'all') ? (
+              <button type="button" onClick={handleResetAllFilters} className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold cursor-pointer">↺ {lang === 'my' ? 'ပြန်ဖြတ်မည်' : 'Reset'}</button>
+            ) : (
+              <span />
             )}
+            <button
+              type="button"
+              onClick={() => { setSelectedIds(new Set()); setSelectMode(true); }}
+              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer"
+            >
+              {lang === 'my' ? '☑ ရွေးပြီး ဖျက်မည်' : '☑ Select & Delete'}
+            </button>
           </div>
         </div>
-        </div>
-        )}
-
-
       </div>
-
-            {/* Active Filter Notice Bar if filtered is less than total */}
-      {shouldShowFilterNotice(transactions.length, filtered.length, { typeFilter, timeFilter, selectedCategory, searchTerm: debouncedSearchTerm }) && (
-        <div className="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-3 px-4 flex items-center justify-between gap-3 text-xs text-amber-900 shadow-xs">
-          <div className="flex items-center gap-2 font-medium min-w-0">
-            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-            <span>
-              {lang === 'my'
-                ? `Filter စစ်ထားသဖြင့် စုစုပေါင်း (${transactions.length}) ခုအနက် (${filtered.length}) ခုသာ ပြသထားပါသည် ${
-                    timeFilter === 'specific_date'
-                      ? `[ရက်စွဲ: ${specificDate}]`
-                      : timeFilter === 'custom_range'
-                      ? `[ရက်စွဲ: ${startDate} ~ ${endDate}]`
-                      : ''
-                  }`
-                : `Showing ${filtered.length} of ${transactions.length} transactions (Filters active ${
-                    timeFilter === 'specific_date'
-                      ? `[Date: ${specificDate}]`
-                      : timeFilter === 'custom_range'
-                      ? `[Range: ${startDate} ~ ${endDate}]`
-                      : ''
-                  })`}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setDebouncedSearchTerm('');
-              setTypeFilter('all');
-              setTimeFilter('all');
-              setSpecificDate(todayStr);
-              setSelectedCategory('all');
-              setSelectedWallet('all');
-              setSelectedWalletIds([]);
-              setEffectiveDataScope('all');
-            }}
-            className="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300/80 text-amber-950 font-bold transition-all shrink-0 cursor-pointer text-[11px]"
-          >
-            {lang === 'my' ? 'မှတ်တမ်းအားလုံး ပြန်ဖွင့်မည်' : 'Show All Records'}
-          </button>
-        </div>
       )}
 
-      {/* [v7.6.64] Bulk-select entry + selection bar (design1). */}
-      {selectMode ? (
+      {/* [v7.6.68] The filter notice bar is deleted: the Filter
+          badge + the header reset carry its meaning ("something
+          is filtered, one tap clears it"). STATED LOSS: the
+          "X of Y" count label. */}
+
+      {/* [v7.6.64] Bulk-select selection bar (design1). [v7.6.68]
+          The entry button moved to the filter sheet's footer, so
+          the bar renders only while selection mode is on. */}
+      {selectMode && (
         <div className="flex items-center gap-2 rounded-2xl bg-slate-900 text-white px-3.5 py-3">
           <span className="min-w-0 flex-1">
             <b>{selectedIds.size} {lang === 'my' ? 'ခု' : 'selected'}</b>{' '}
@@ -1223,16 +1215,6 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer shrink-0 disabled:opacity-50"
           >
             {lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-center justify-end">
-          <button
-            type="button"
-            onClick={() => { setSelectedIds(new Set()); setSelectMode(true); }}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer"
-          >
-            {lang === 'my' ? '☑ ရွေးပြီး ဖျက်မည်' : '☑ Select & Delete'}
           </button>
         </div>
       )}

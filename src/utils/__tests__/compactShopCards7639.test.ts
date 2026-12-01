@@ -114,12 +114,12 @@ describe('Shop cards are compact (v7.6.39)', () => {
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
-    expect(CURRENT_BUILD_NUMBER).toBe(381);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.67');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(381);
-    expect(VERSION_JSON.version).toBe('v7.6.67');
-    expect(VERSION_JSON.buildNumber).toBe(381);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
+    expect(CURRENT_BUILD_NUMBER).toBe(382);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.68');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(382);
+    expect(VERSION_JSON.version).toBe('v7.6.68');
+    expect(VERSION_JSON.buildNumber).toBe(382);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

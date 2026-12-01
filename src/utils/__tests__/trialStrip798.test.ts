@@ -264,22 +264,22 @@ describe('Left alone: PlanBanner unmounted, Navbar chip untouched (v7.5.98)', ()
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
-    expect(CURRENT_BUILD_NUMBER).toBe(381);
-    expect(VERSION_JSON.version).toBe('v7.6.67');
-    expect(VERSION_JSON.buildNumber).toBe(381);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
+    expect(CURRENT_BUILD_NUMBER).toBe(382);
+    expect(VERSION_JSON.version).toBe('v7.6.68');
+    expect(VERSION_JSON.buildNumber).toBe(382);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.67');
-    expect(entry.buildNumber).toBe(381);
+    expect(entry.version).toBe('v7.6.68');
+    expect(entry.buildNumber).toBe(382);
     expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
     expect(entry.titleMy).toBe(
-      'မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု',
+      'မှတ်တမ်းမျက်နှာ ရှင်းလင်းခြင်း',
     );
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy).toHaveLength(4);
+    expect(entry.changesEn).toHaveLength(4);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

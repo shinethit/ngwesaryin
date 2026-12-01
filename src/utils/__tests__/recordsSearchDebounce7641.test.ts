@@ -64,11 +64,16 @@ describe('Records search debounce (v7.6.41 Part D)', () => {
     expect(TX_VIEW_SRC).toContain('value={debouncedSearchTerm} onDebouncedChange={setDebouncedSearchTerm}');
   });
 
-  it('pagination reset + filter notice follow the applied (debounced) term', () => {
+  it('pagination reset follows the applied (debounced) term; the notice gate is gone (v7.6.68)', () => {
     expect(TX_VIEW_SRC).toContain(
       '}, [typeFilter, timeFilter, debouncedSearchTerm, selectedCategory',
     );
-    expect(TX_VIEW_SRC).toContain('searchTerm: debouncedSearchTerm })');
+    // The reset effect restores the visible-day window when any
+    // filter term (including the debounced search) changes.
+    expect(TX_VIEW_SRC).toContain('setVisibleDays(30);');
+    // [v7.6.68] The notice bar is deleted, so its gate call is gone
+    // with it; the badge + header reset carry the meaning.
+    expect(TX_VIEW_SRC).not.toContain('shouldShowFilterNotice(');
   });
 
   it('a global-search seed still lands in the box (then debounces)', () => {

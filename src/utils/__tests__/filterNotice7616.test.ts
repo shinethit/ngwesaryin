@@ -158,13 +158,25 @@ describe('filter notice helper purity (v7.6.16)', () => {
   });
 });
 
-describe('Records list wires the banner gate to the helper (v7.6.16)', () => {
-  it('the list imports the helper and gates the banner on it', () => {
-    expect(TX_VIEW_SRC).toContain(
+describe('Records list no longer renders the banner (v7.6.68)', () => {
+  // [v7.6.68] The amber notice bar is deleted: the Filter badge +
+  // the header reset carry its meaning. The helper itself is
+  // kept (and still unit-tested above) in case a future surface
+  // needs the gate, but the Records view no longer renders it.
+  it('the list does not import the helper and renders no banner', () => {
+    expect(TX_VIEW_SRC).not.toContain(
       "import { shouldShowFilterNotice } from '../utils/filterNotice';",
     );
-    expect(TX_VIEW_SRC).toContain(
-      'shouldShowFilterNotice(transactions.length, filtered.length, { typeFilter, timeFilter, selectedCategory, searchTerm: debouncedSearchTerm })',
+    expect(TX_VIEW_SRC).not.toContain('shouldShowFilterNotice(');
+    expect(TX_VIEW_SRC).not.toContain('Active Filter Notice Bar');
+    expect(TX_VIEW_SRC).not.toContain(
+      'Filter စစ်ထားသဖြင့် စုစုပေါင်း (${transactions.length}) ခုအနက် (${filtered.length}) ခုသာ ပြသထားပါသည်',
+    );
+    expect(TX_VIEW_SRC).not.toContain(
+      'Showing ${filtered.length} of ${transactions.length} transactions (Filters active',
+    );
+    expect(TX_VIEW_SRC).not.toContain(
+      "{lang === 'my' ? 'မှတ်တမ်းအားလုံး ပြန်ဖွင့်မည်' : 'Show All Records'}",
     );
   });
 
@@ -174,24 +186,12 @@ describe('Records list wires the banner gate to the helper (v7.6.16)', () => {
     );
   });
 
-  it('the banner text, counts and date suffixes are unchanged', () => {
-    expect(TX_VIEW_SRC).toContain(
-      'Filter စစ်ထားသဖြင့် စုစုပေါင်း (${transactions.length}) ခုအနက် (${filtered.length}) ခုသာ ပြသထားပါသည်',
-    );
-    expect(TX_VIEW_SRC).toContain(
-      'Showing ${filtered.length} of ${transactions.length} transactions (Filters active',
-    );
-    expect(TX_VIEW_SRC).toContain(
-      "{lang === 'my' ? 'မှတ်တမ်းအားလုံး ပြန်ဖွင့်မည်' : 'Show All Records'}",
-    );
-  });
-
-  it('the banner reset still clears ALL filters including the wallet pick', () => {
-    const start = TX_VIEW_SRC.indexOf('Active Filter Notice Bar');
-    const block = TX_VIEW_SRC.slice(start, TX_VIEW_SRC.indexOf('Transactions List', start));
+  it('the header/footer reset still clears ALL filters including the wallet pick', () => {
+    const start = TX_VIEW_SRC.indexOf('const handleResetAllFilters');
+    const block = TX_VIEW_SRC.slice(start, TX_VIEW_SRC.indexOf('return (', start));
     // [v7.6.44] The applied term is now the single search state
-    // (DebouncedSearchInput owns the raw keystrokes); the banner
-    // reset clears it by the same setter.
+    // (DebouncedSearchInput owns the raw keystrokes); the reset
+    // clears it by the same setter.
     expect(block).toContain("setDebouncedSearchTerm('')");
     expect(block).toContain("setTypeFilter('all')");
     expect(block).toContain("setTimeFilter('all')");
@@ -205,7 +205,7 @@ describe('Records list wires the banner gate to the helper (v7.6.16)', () => {
     // [v7.6.67] The summary strip is deleted, so its badge term
     // goes with it. The other six terms (type, scope, time,
     // category, wallet, search) and the badge display are
-    // untouched — the banner gate is a separate predicate.
+    // untouched.
     expect(TX_VIEW_SRC).toContain('BADGE-COUNT RULE');
     expect(TX_VIEW_SRC).toContain('Maximum 6');
     expect(TX_VIEW_SRC).toContain(
@@ -216,37 +216,31 @@ describe('Records list wires the banner gate to the helper (v7.6.16)', () => {
     );
     expect(TX_VIEW_SRC).toContain('{activeFilterCount}');
     expect(TX_VIEW_SRC).not.toContain('financialSystem');
-    // The banner gate never consults the badge count.
-    const gate = TX_VIEW_SRC.slice(
-      TX_VIEW_SRC.indexOf('shouldShowFilterNotice(transactions.length'),
-      TX_VIEW_SRC.indexOf('shouldShowFilterNotice(transactions.length') + 200,
-    );
-    expect(gate).not.toContain('activeFilterCount');
   });
 });
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
-    expect(CURRENT_BUILD_NUMBER).toBe(381);
-    expect(VERSION_JSON.version).toBe('v7.6.67');
-    expect(VERSION_JSON.buildNumber).toBe(381);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
+    expect(CURRENT_BUILD_NUMBER).toBe(382);
+    expect(VERSION_JSON.version).toBe('v7.6.68');
+    expect(VERSION_JSON.buildNumber).toBe(382);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.67');
-    expect(entry.buildNumber).toBe(381);
+    expect(entry.version).toBe('v7.6.68');
+    expect(entry.buildNumber).toBe(382);
     expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
-    expect(entry.titleEn).toBe("Records page redesign and wallet-scope follow-through");
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ရှင်းလင်းခြင်း');
+    expect(entry.titleEn).toBe("Records page cleanup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy).toHaveLength(4);
+    expect(entry.changesEn).toHaveLength(4);
     expect(entry.changesMy[0]).toBe(
-      'မှတ်တမ်းကတ်မှာ လ ရွေးတန်း ပါလာပြီး လ တစ်ခုချင်းကို သီးခြားစာမျက်နှာလို ကြည့်လို့ ရပါပြီ — ပြက္ခဒိန်ကိုတော့ ရှေ့စာမျက်နှာ (Main Page) မှာပဲ ကြည့်ပါ',
+      'လ ရွေးတန်း (Horizontal Scroll) ကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ — နှိပ်လိုက်ရင် လ အားလုံး ရွေးလို့ ရပါတယ်',
     );
     expect(entry.changesEn[0]).toBe(
-      "The Records card now has a month strip so each month reads as its own page — the calendar lives on the Main Page only",
+      "The month strip (horizontal scroll) is replaced by a drop down showing the current month/year — tap it to pick any month",
     );
   });
 

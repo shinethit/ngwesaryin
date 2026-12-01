@@ -62,12 +62,14 @@ describe('Records view reports its exactly-one scope (v7.6.67)', () => {
     expect(TX_VIEW_SRC).not.toContain('getWalletSelectionLabel');
   });
 
-  it('the month strip scopes card + list', () => {
+  it('the month drop down + picker scope card + list', () => {
     expect(TX_VIEW_SRC).toContain("'specific_month'");
     expect(TX_VIEW_SRC).toContain('selectedMonthPrefix');
     expect(TX_VIEW_SRC).toContain('stripMonths');
     expect(TX_VIEW_SRC).toContain('cardTitle');
-    expect(TX_VIEW_SRC).toContain('data-strip-pill="all"');
+    expect(TX_VIEW_SRC).toContain('MonthPickerSheet');
+    expect(TX_VIEW_SRC).toContain('data-month-dropdown');
+    expect(TX_VIEW_SRC).not.toContain('data-strip-pill');
   });
 
   it('the wallet button is 44px and the scope callback is wired', () => {
@@ -145,30 +147,30 @@ describe('TransactionModal is untouched: no scope prop, validated wallet path ke
   });
 });
 
-// ---------- Version bump to v7.6.67 (build 381) ----------
+// ---------- Version bump to v7.6.68 (build 382) ----------
 
-describe('Version bump to v7.6.67 (build 381)', () => {
+describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
-    expect(CURRENT_BUILD_NUMBER).toBe(381);
-    expect(VERSION_JSON.version).toBe('v7.6.67');
-    expect(VERSION_JSON.buildNumber).toBe(381);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
+    expect(CURRENT_BUILD_NUMBER).toBe(382);
+    expect(VERSION_JSON.version).toBe('v7.6.68');
+    expect(VERSION_JSON.buildNumber).toBe(382);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.67');
-    expect(entry.buildNumber).toBe(381);
+    expect(entry.version).toBe('v7.6.68');
+    expect(entry.buildNumber).toBe(382);
     expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
-    expect(entry.titleEn).toBe('Records page redesign and wallet-scope follow-through');
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ရှင်းလင်းခြင်း');
+    expect(entry.titleEn).toBe('Records page cleanup');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy).toHaveLength(4);
+    expect(entry.changesEn).toHaveLength(4);
     expect(entry.changesMy[0]).toBe(
-      'မှတ်တမ်းကတ်မှာ လ ရွေးတန်း ပါလာပြီး လ တစ်ခုချင်းကို သီးခြားစာမျက်နှာလို ကြည့်လို့ ရပါပြီ — ပြက္ခဒိန်ကိုတော့ ရှေ့စာမျက်နှာ (Main Page) မှာပဲ ကြည့်ပါ',
+      'လ ရွေးတန်း (Horizontal Scroll) ကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ — နှိပ်လိုက်ရင် လ အားလုံး ရွေးလို့ ရပါတယ်',
     );
     expect(entry.changesEn[0]).toBe(
-      'The Records card now has a month strip so each month reads as its own page — the calendar lives on the Main Page only',
+      'The month strip (horizontal scroll) is replaced by a drop down showing the current month/year — tap it to pick any month',
     );
   });
 

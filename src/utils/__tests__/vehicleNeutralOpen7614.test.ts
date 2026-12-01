@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.66');
-    expect(entry.buildNumber).toBe(380);
-    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.version).toBe('v7.6.67');
+    expect(entry.buildNumber).toBe(381);
+    expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
-    expect(entry.titleEn).toBe("Update fix and split warnings");
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
+    expect(entry.titleEn).toBe("Records page redesign and wallet-scope follow-through");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -221,3 +221,4 @@ describe('Version bump to v7.6.27 (build 342)', () => {
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });
 });
+

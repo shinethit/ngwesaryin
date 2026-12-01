@@ -10,6 +10,7 @@ import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMod
 import { convertToMMK, getCurrencyInfo } from '../utils/currency';
 import { CategoryIcon } from './CategoryIcon';
 import { MultiWalletSelector } from './MultiWalletSelector';
+import { getSingleSelectedWalletId } from '../utils/walletSelectionLabel';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { Toast } from './Toast';
 import { useAuth } from '../context/AuthContext';
@@ -33,6 +34,11 @@ interface DashboardProps {
   onAddDebt: () => void;
   onSelectTab: (tab: string) => void;
   onOpenUpgrade: () => void;
+  // [v7.6.67] Exactly-one wallet scope reported up: when the Hero
+  // pick narrows to one wallet, App pre-selects it in the entry
+  // form. Optional: without it nothing is reported. The Dashboard
+  // scope is never merged with the Records scope.
+  onSingleWalletChange?: (walletId: string | null) => void;
   onOpenAccountModal?: () => void;
   onClearAllData?: () => void;
   onExportJson?: () => void;
@@ -52,6 +58,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   fuelLogs,
   lang,
   onAddTransaction, onAddDebt, onSelectTab, onOpenUpgrade,
+  onSingleWalletChange,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   // [v7.5.56] Scope overrides come from AuthContext (loaded from the
@@ -268,6 +275,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const isSingleWalletScoped =
     selectedWalletId !== 'all' ||
     (selectedWalletIds.length > 0 && selectedWalletIds.length < wallets.length);
+
+  // [v7.6.67] Exactly-one wallet scope, reported up so the entry form
+  // opens on the scoped wallet. Separate from the Records scope:
+  // the two are never merged.
+  const dashboardSingleWalletId = getSingleSelectedWalletId(selectedWalletIds, selectedWalletId);
+  useEffect(() => {
+    onSingleWalletChange?.(dashboardSingleWalletId);
+  }, [dashboardSingleWalletId, onSingleWalletChange]);
 
   const totalIncome = useMemo(() => filteredTransactions.filter((t) => {
     if (t.type !== 'income') return false;

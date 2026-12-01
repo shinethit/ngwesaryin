@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {  Search, Filter, ArrowDownLeft, ArrowUpRight, Trash2, Edit2, Calendar, Lock, Tag, History, ChevronLeft, ChevronRight, ChevronDown, Cloud, WifiOff, AlertTriangle, Clock, Package , ShoppingCart, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import {  Search, Filter, ArrowDownLeft, ArrowUpRight, Trash2, Edit2, Lock, Tag, History, ChevronLeft, ChevronRight, ChevronDown, Cloud, WifiOff, AlertTriangle, Clock, Package , ShoppingCart, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { Category, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenance, Wallet, DataScope } from '../types';
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { formatCurrency, convertToMMK } from '../utils/currency';
@@ -9,7 +9,6 @@ import { CategoryTile, CategoryIcon } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
 import { MultiWalletSelector } from './MultiWalletSelector';
-import { FinancialSummaryTable } from './FinancialSummaryTable';
 import { TransactionSyncDetailModal } from './TransactionSyncDetailModal';
 import { TransactionDetailModal } from './TransactionDetailModal';
 import { getTransactionSyncStatus } from '../utils/transactionSyncStatus';
@@ -37,10 +36,9 @@ import { findFuelLogForTransaction, findMaintenanceLogForTransaction, formatFuel
 // non-wallet filter is active (a wallet-only pick is a scope
 // choice, not a "missing records" warning).
 import { shouldShowFilterNotice } from '../utils/filterNotice';
-// [v7.6.19] Selected-wallet label for the Records header chip.
-import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';
-// [v7.6.45] Records-top calendar (Part E) + display-time tile colours (Part D).
-import { RecordsCalendar } from './RecordsCalendar';
+// [v7.6.19] Selected-wallet label for the Records header chip —
+// [v7.6.67] chip removed; only the exactly-one scope helper remains.
+import { getSingleSelectedWalletId } from '../utils/walletSelectionLabel';
 import { getCategoryTileColor } from '../utils/categoryTileColor';
 import { balanceToneClass } from '../utils/balanceTone';
 
@@ -52,7 +50,10 @@ export type TimeFilterType =
   | 'this_month'
   | 'last_month'
   | 'specific_date'
-  | 'custom_range';
+  | 'custom_range'
+  // [v7.6.67] Month-strip scope: one page per month (see the strip
+  // below the card figure). The prefix lives in selectedMonthPrefix.
+  | 'specific_month';
 
 interface TransactionsViewProps {
   transactions: Transaction[];
@@ -86,6 +87,11 @@ interface TransactionsViewProps {
   // (App passes setActiveTab; 'analytics' is the Reports tab id).
   // Optional: without it the button is not rendered.
   onSelectTab?: (tab: string) => void;
+  // [v7.6.67] Exactly-one wallet scope reported up: when the Records
+  // pick narrows to one wallet, App pre-selects it in the entry form.
+  // Optional: without it nothing is reported. The Records scope is
+  // never merged with the Dashboard scope.
+  onSingleWalletChange?: (walletId: string | null) => void;
 }
 
 const formatLocalizedDate = (dateStr: string, lang: 'my' | 'en'): string => {
@@ -151,6 +157,30 @@ const splitDayCardParts = (
   };
 };
 
+// [v7.6.67] Month-strip labels: full month names (no invented
+// abbreviations — the strip pills carry MM/YYYY numbers and the
+// card title / time-filter option carry the full name). Lists are
+// duplicated per the established pattern in this file.
+const MONTHS_MY_FULL = [
+  'ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်',
+  'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ',
+];
+const MONTHS_EN_FULL = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const formatMonthPrefixLabel = (prefix: string, lang: 'my' | 'en'): string => {
+  const parts = prefix.split('-');
+  if (parts.length !== 2) return prefix;
+  const year = parseInt(parts[0], 10);
+  const monthIdx = parseInt(parts[1], 10) - 1;
+  if (isNaN(year) || monthIdx < 0 || monthIdx > 11) return prefix;
+  return lang === 'my'
+    ? `${MONTHS_MY_FULL[monthIdx]} ${year}`
+    : `${MONTHS_EN_FULL[monthIdx]} ${year}`;
+};
+
 export const TransactionsView: React.FC<TransactionsViewProps> = ({
   transactions,
   categories,
@@ -169,6 +199,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   maintenanceLogs = [],
   onRefreshSync,
   onSelectTab,
+  onSingleWalletChange,
 }) => {
   const { user, isSyncing } = useAuth();
   // [v7.6.52] Local spin state for the Records Manual Sync button
@@ -201,7 +232,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   const [timeFilter, setTimeFilterState] = useState<TimeFilterType>(() => {
     try {
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('ngwe_tx_time_filter') : null;
-      const valid: TimeFilterType[] = ['all', 'today', 'yesterday', 'this_week', 'this_month', 'last_month', 'specific_date', 'custom_range'];
+      const valid: TimeFilterType[] = ['all', 'today', 'yesterday', 'this_week', 'this_month', 'last_month', 'specific_date', 'custom_range', 'specific_month'];
       if (saved && (valid as string[]).includes(saved)) return saved as TimeFilterType;
     } catch { /* ignore */ }
     return 'all';
@@ -210,6 +241,23 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   const setTimeFilter = (filter: TimeFilterType) => {
     setTimeFilterState(filter);
     safeSetItem('ngwe_tx_time_filter', filter);
+  };
+  // [v7.6.67] Month-strip scope: the YYYY-MM prefix the strip (or the
+  // dynamic time-filter option) last picked. Persists like the time
+  // filter so a scoped month survives leaving the page; a saved
+  // prefix from the future is clamped to the current month.
+  const [selectedMonthPrefix, setSelectedMonthPrefix] = useState<string>(() => {
+    try {
+      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('ngwe_tx_month_prefix') : null;
+      const todayPrefix = getLocalDateString(new Date()).slice(0, 7);
+      if (saved && /^\d{4}-\d{2}$/.test(saved) && saved <= todayPrefix) return saved;
+      return todayPrefix;
+    } catch { /* ignore */ }
+    return getLocalDateString(new Date()).slice(0, 7);
+  });
+  const setSelectedMonthPrefixPersist = (prefix: string) => {
+    setSelectedMonthPrefix(prefix);
+    safeSetItem('ngwe_tx_month_prefix', prefix);
   };
   const [specificDate, setSpecificDate] = useState<string>(() => getLocalDateString());
   const [startDate, setStartDate] = useState<string>(() => {
@@ -221,19 +269,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedWallet, setSelectedWallet] = useState<string>('all');
   const [selectedWalletIds, setSelectedWalletIds] = useState<string[]>([]);
-  const [showSummaryTable, setShowSummaryTable] = useState<boolean>(true);
   const [expandedShoppingTxIds, setExpandedShoppingTxIds] = useState<Record<string, boolean>>({});
   // [v7.6.11] View-first: tapping a row opens the read-only detail
   // view; the edit form opens only from the view's Edit button
   // (or the row's explicit pencil button, unchanged).
   const [viewingTx, setViewingTx] = useState<Transaction | null>(null);
   const [selectedTxForSyncModal, setSelectedTxForSyncModal] = useState<Transaction | null>(null);
-  // [v7.6.45] Records-top balance card + calendar (Parts D/E).
-  // selectedDay filters the list to one day (calendar tap; tap
-  // again clears). calendarOpen defaults to false so the first
-  // viewport stays compact. balanceHidden masks the card amounts.
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  // [v7.6.45] Records-top balance card (Part D).
+  // balanceHidden masks the card amounts.
   const [balanceHidden, setBalanceHidden] = useState(false);
   // [v7.5.55] Delete confirmation (inline dialog — this app has no shared
   // ConfirmModal component; native window.confirm is no longer used).
@@ -246,7 +289,6 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showBulkConfirm, setShowBulkConfirm] = useState(false);
-  const [financialSystem, setFinancialSystem] = useState<'inflow_outflow' | 'opening_closing'>('opening_closing');
   // [v7.5.73] Filter panel collapsed by default; the choice persists
   // in localStorage (same lazy-initializer pattern as ngwe_tx_time_filter).
   const [filtersExpanded, setFiltersExpanded] = useState<boolean>(() => {
@@ -261,19 +303,20 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   };
   // [v7.5.73] BADGE-COUNT RULE: count 1 for EACH of these non-default
   // states — typeFilter !== 'all'; effectiveDataScope !== 'all';
-  // financialSystem !== 'opening_closing'; timeFilter !== 'all';
+  // timeFilter !== 'all';
   // selectedCategory !== 'all'; selectedWallet !== 'all' OR
   // selectedWalletIds.length > 0 (counts as 1 combined, not 2);
-  // debouncedSearchTerm.trim() !== ''. Maximum 7.
+  // debouncedSearchTerm.trim() !== ''. Maximum 6.
+  // [v7.6.67] The summary-system term is gone with the summary strip
+  // (the card above already shows opening / closing / net).
   const activeFilterCount = useMemo(() => (
     (typeFilter !== 'all' ? 1 : 0)
     + (effectiveDataScope !== 'all' ? 1 : 0)
-    + (financialSystem !== 'opening_closing' ? 1 : 0)
     + (timeFilter !== 'all' ? 1 : 0)
     + (selectedCategory !== 'all' ? 1 : 0)
     + ((selectedWallet !== 'all' || selectedWalletIds.length > 0) ? 1 : 0)
     + (debouncedSearchTerm.trim() !== '' ? 1 : 0)
-  ), [typeFilter, effectiveDataScope, financialSystem, timeFilter, selectedCategory, selectedWallet, selectedWalletIds, debouncedSearchTerm]);
+  ), [typeFilter, effectiveDataScope, timeFilter, selectedCategory, selectedWallet, selectedWalletIds, debouncedSearchTerm]);
 
   const hasSharedWallets = useMemo(() => {
     return wallets.some((w) => w.isSharedFromOther || (w.sharedWith && w.sharedWith.length > 0));
@@ -314,20 +357,22 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     return wallets;
   }, [wallets, effectiveDataScope, personalWallets, sharedWallets]);
 
-  // [v7.6.19] Header chip label: which wallet the list is scoped to,
-  // in the same wording as the filter panel's wallet selector.
-  const walletSelectionLabel = getWalletSelectionLabel(
-    visibleWalletsInFilter,
-    selectedWalletIds,
-    selectedWallet,
-    lang,
-  );
+  // [v7.6.67] Exactly-one wallet scope, reported up so the entry
+  // form opens on the scoped wallet. Null for every other scope
+  // (no pick, several picks, explicit Select All) — the form then
+  // keeps today's last-used / first-wallet fallback. The Records
+  // scope is reported separately from the Dashboard scope and the
+  // two are never merged.
+  const singleWalletIdForEntry = getSingleSelectedWalletId(selectedWalletIds, selectedWallet);
+  React.useEffect(() => {
+    onSingleWalletChange?.(singleWalletIdForEntry);
+  }, [singleWalletIdForEntry, onSingleWalletChange]);
 
   // Reset pagination when filters change (the debounced search term,
   // so typing does not reset it on every keystroke)
   React.useEffect(() => {
     setVisibleDays(30);
-  }, [typeFilter, timeFilter, debouncedSearchTerm, selectedCategory, selectedWallet, selectedWalletIds, effectiveDataScope, selectedDay]);
+  }, [typeFilter, timeFilter, debouncedSearchTerm, selectedCategory, selectedWallet, selectedWalletIds, effectiveDataScope, selectedMonthPrefix]);
 
   // [v7.5.56] A scope change invalidates the wallet pick: a personal
   // wallet selected under "Shared" would otherwise show nothing.
@@ -451,6 +496,8 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       if (timeFilter === 'this_week' && (t.date < sevenDaysAgoStr || t.date > todayStr)) return false;
       if (timeFilter === 'this_month' && !t.date.startsWith(currentMonthPrefix)) return false;
       if (timeFilter === 'last_month' && !t.date.startsWith(lastMonthPrefix)) return false;
+      // [v7.6.67] Month-strip scope: the strip's picked month only.
+      if (timeFilter === 'specific_month' && !t.date.startsWith(selectedMonthPrefix)) return false;
       if (timeFilter === 'specific_date' && t.date !== specificDate) return false;
       if (timeFilter === 'custom_range') {
         if (startDate && t.date < startDate) return false;
@@ -471,54 +518,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     })
       .sort(compareTransactionSearchEntries)
       .map((entry) => entry.tx);
-  }, [searchIndex, effectiveDataScope, personalWalletIds, sharedWalletIds, personalWallets, sharedWallets, typeFilter, selectedCategory, selectedWallet, selectedWalletIds, wallets, walletMap, timeFilter, specificDate, startDate, endDate, debouncedSearchTerm, todayStr, yesterdayStr, sevenDaysAgoStr, currentMonthPrefix, lastMonthPrefix]);
-
-  // [v7.6.45] Day drill-down (Parts D/E): the calendar tap filters
-  // the LIST to one day. It composes with every filter above but is
-  // kept OUT of `filtered` itself — the summary table and the
-  // calendar aggregate the day-free scope, so tapping a day never
-  // zeroes the calendar cells or the summary totals. The selected
-  // day always has its own visible clear chip (below), and every
-  // "clear filters" reset clears it too.
-  const visibleFiltered = useMemo(
-    () => (selectedDay ? filtered.filter((t) => t.date === selectedDay) : filtered),
-    [filtered, selectedDay],
-  );
+  }, [searchIndex, effectiveDataScope, personalWalletIds, sharedWalletIds, personalWallets, sharedWallets, typeFilter, selectedCategory, selectedWallet, selectedWalletIds, wallets, walletMap, timeFilter, specificDate, startDate, endDate, debouncedSearchTerm, todayStr, yesterdayStr, sevenDaysAgoStr, currentMonthPrefix, lastMonthPrefix, selectedMonthPrefix]);
 
   // Filtered Totals (excluding internal transfers when viewing all wallets to match Dashboard, including when viewing specific wallet)
   const isSingleWalletFilter =
     selectedWallet !== 'all' ||
     (selectedWalletIds.length > 0 && selectedWalletIds.length < wallets.length);
 
-  const filteredIncome = useMemo(() => {
-    return filtered
-      .filter((t) => {
-        if (t.type !== 'income') return false;
-        if (isTransferTransaction(t)) {
-          return isSingleWalletFilter && (t.transferType === 'transfer_in' || t.walletId === selectedWallet);
-        }
-        return true;
-      })
-      .reduce((sum, t) => {
-        const w = walletMap.get(t.walletId);
-        return sum + convertToMMK(t.amount, w?.currency, w?.exchangeRate);
-      }, 0);
-  }, [filtered, isSingleWalletFilter, selectedWallet, walletMap]);
 
-  const filteredExpense = useMemo(() => {
-    return filtered
-      .filter((t) => {
-        if (t.type !== 'expense') return false;
-        if (isTransferTransaction(t)) {
-          return isSingleWalletFilter && (t.transferType === 'transfer_out' || t.walletId === selectedWallet);
-        }
-        return true;
-      })
-      .reduce((sum, t) => {
-        const w = walletMap.get(t.walletId);
-        return sum + convertToMMK(t.amount, w?.currency, w?.exchangeRate);
-      }, 0);
-  }, [filtered, isSingleWalletFilter, selectedWallet, walletMap]);
 
   const selectedTxs = useMemo(
     () => transactions.filter((t) => selectedIds.has(t.id)),
@@ -572,8 +579,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       }
     >();
 
-    // [v7.6.45] Day-filtered list (see visibleFiltered above).
-    visibleFiltered.forEach((t) => {
+    // [v7.6.67] The list groups the filtered scope directly: the
+    // day-tap filter left with the Records calendar.
+    filtered.forEach((t) => {
       const dateKey = t.date || 'Unknown Date';
       if (!map.has(dateKey)) {
         map.set(dateKey, {
@@ -612,7 +620,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     });
 
     return groups;
-  }, [visibleFiltered, walletMap, isSingleWalletFilter]);
+  }, [filtered, walletMap, isSingleWalletFilter]);
 
   // [v7.6.45] Records balance card (Part D): this month's opening /
   // closing / net for the RECORDS wallet scope — the wallet pick
@@ -620,11 +628,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   // scope. The search text, category and time filters do NOT move
   // the balance (they filter the list, not the money), and the
   // Dashboard hero scope is never used here: the two filters stay
-  // independent. Formula = FinancialSummaryTable's: opening is the
-  // current wallet balance minus the month's net, closing is
-  // opening + inflow − outflow. Conversion uses the Analytics
-  // converter (convertTxToMMK) so multi-currency records match the
-  // Reports totals. Transfers are excluded (they are not in/out).
+  // independent. Formula: opening is the current wallet balance
+  // minus the month's net, closing is opening + inflow − outflow.
+  // Conversion uses the Analytics converter (convertTxToMMK) so
+  // multi-currency records match the Reports totals. Transfers are
+  // excluded (they are not in/out).
+  // [v7.6.67] The month-strip scope DOES move the card: with a
+  // specific_month scope the card shows that month (title carries
+  // the month name); every other scope keeps the current month.
   const balanceScopeWallets = useMemo(() => {
     if (selectedWalletIds.length > 0 && selectedWalletIds.length < wallets.length) {
       return wallets.filter((w) => selectedWalletIds.includes(w.id));
@@ -635,6 +646,60 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     return visibleWalletsInFilter;
   }, [wallets, selectedWalletIds, selectedWallet, visibleWalletsInFilter]);
 
+  // [v7.6.67] Month strip: every month from the earliest record
+  // to the current month, ascending. Empty months show an empty
+  // list, as in the Money Lover pattern. No transactions yet: the
+  // current month alone.
+  const stripMonths = useMemo(() => {
+    const months: string[] = [];
+    let earliest: string | null = null;
+    for (const t of transactions) {
+      if (!t.date || t.date.length < 7) continue;
+      const prefix = t.date.slice(0, 7);
+      if (!earliest || prefix < earliest) earliest = prefix;
+    }
+    const start = earliest ?? currentMonthPrefix;
+    let cursor = start;
+    while (cursor <= currentMonthPrefix) {
+      months.push(cursor);
+      const year = parseInt(cursor.slice(0, 4), 10);
+      const month = parseInt(cursor.slice(5, 7), 10);
+      const next = month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, '0')}`;
+      if (next === cursor) break;
+      cursor = next;
+    }
+    return months;
+  }, [transactions, currentMonthPrefix]);
+
+  // [v7.6.67] The month the card figures follow: the strip's month
+  // under a specific_month scope, the current month otherwise.
+  const balanceMonthPrefix = timeFilter === 'specific_month' ? selectedMonthPrefix : currentMonthPrefix;
+
+  // [v7.6.67] Card title: the month name under a non-current strip
+  // month, 'ဒီလ / This month' for the current month and every
+  // other scope.
+  const cardTitle =
+    timeFilter === 'specific_month' && selectedMonthPrefix !== currentMonthPrefix
+      ? (lang === 'my'
+        ? `လက်ကျန် · ${formatMonthPrefixLabel(selectedMonthPrefix, lang)}`
+        : `Balance · ${formatMonthPrefixLabel(selectedMonthPrefix, lang)}`)
+      : (lang === 'my' ? 'လက်ကျန် · ဒီလ' : 'Balance · This month');
+
+  // [v7.6.67] Keep the selected pill centred in the strip: the
+  // strip's month under a specific_month scope, the All pill under
+  // the all-time scope, the current month under every other scope
+  // (no pill highlighted there).
+  const monthStripRef = React.useRef<HTMLDivElement | null>(null);
+  const stripActivePill = timeFilter === 'specific_month' ? selectedMonthPrefix : timeFilter === 'all' ? 'all' : currentMonthPrefix;
+  React.useEffect(() => {
+    const scroller = monthStripRef.current;
+    if (!scroller) return;
+    const pill = scroller.querySelector(`[data-strip-pill="${stripActivePill}"]`);
+    if (pill && typeof (pill as HTMLElement).scrollIntoView === 'function') {
+      (pill as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  }, [stripActivePill]);
+
   const monthBalance = useMemo(() => {
     let opening = 0;
     let inflow = 0;
@@ -642,21 +707,36 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     for (const w of balanceScopeWallets) {
       let wIn = 0;
       let wOut = 0;
+      let laterIn = 0;
+      let laterOut = 0;
       for (const t of transactions) {
-        if (!t.date || !t.date.startsWith(currentMonthPrefix)) continue;
+        if (!t.date) continue;
         if (!isWalletMatch(w, t.walletId)) continue;
         if (isTransferTransaction(t)) continue;
         const amt = convertTxToMMK(walletMap, wallets, t);
-        if (t.type === 'income') wIn += amt;
-        else if (t.type === 'expense') wOut += amt;
+        // [v7.6.67] The wallet's stored balance is today's balance,
+        // so a past strip month's opening must subtract every LATER
+        // month's net too — otherwise closing always equals today's
+        // balance. Transactions dated before the scoped month enter
+        // neither sum: they are already reflected in the starting
+        // balance. Future-dated months count as later months.
+        if (t.date.slice(0, 7) > balanceMonthPrefix) {
+          if (t.type === 'income') laterIn += amt;
+          else if (t.type === 'expense') laterOut += amt;
+        } else if (t.date.startsWith(balanceMonthPrefix)) {
+          if (t.type === 'income') wIn += amt;
+          else if (t.type === 'expense') wOut += amt;
+        }
       }
-      opening += convertToMMK(Number(w.balance) || 0, w.currency, w.exchangeRate) - (wIn - wOut);
+      const scopedNet = wIn - wOut;
+      const laterNet = laterIn - laterOut;
+      opening += convertToMMK(Number(w.balance) || 0, w.currency, w.exchangeRate) - (scopedNet + laterNet);
       inflow += wIn;
       outflow += wOut;
     }
     const net = inflow - outflow;
     return { opening, inflow, outflow, net, closing: opening + net };
-  }, [balanceScopeWallets, transactions, currentMonthPrefix, walletMap, wallets]);
+  }, [balanceScopeWallets, transactions, balanceMonthPrefix, walletMap, wallets]);
 
   // [v7.5.55] Real sync refresh for the sync-detail modal: retry any
   // queued writes, then run the parent's full cloud refresh when provided.
@@ -744,8 +824,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           pill and eye share the top row (no dead space); the
           balance is 30px (text-3xl, the Hero's exact phone size)
           with a luminous glow; opening / closing / net sit on
-          one compact row. The calendar (Part E) opens inline
-          below, default hidden. Amounts use the lakh format with
+          one compact row. [v7.6.67] The calendar left the card:
+          the month strip below the figure governs the page.
+          Amounts use the lakh format with
           the exact kyat in the tooltip, like the rows below.
           [v7.6.58] Whole-card vivid treatment: saturated gradient
           ground, tinted chips behind the three sub-figures with
@@ -808,13 +889,13 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       <div className="balance-card-font rounded-3xl bg-gradient-to-br from-indigo-950 to-indigo-900 text-white px-3.5 py-3 max-[361px]:px-3 sm:px-4 shadow-[0_10px_28px_rgba(15,23,42,0.25)] space-y-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-bold leading-[1.7] text-white truncate">
-            {lang === 'my' ? 'လက်ကျန် · ဒီလ' : 'Balance · This month'}
+            {cardTitle}
           </span>
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setFiltersExpandedPersist(!filtersExpanded)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
+              className="inline-flex min-w-11 min-h-11 items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
               title={lang === 'my' ? 'ပိုက်ဆံအိတ် ရွေးချယ်ရန် Filter ဖွင့်မည်' : 'Open filters to choose wallets'}
             >
               <span>
@@ -857,6 +938,45 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           {balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)}
         </div>
 
+        {/* [v7.6.67] Month strip: one page per month (Money Lover
+            pattern, NgweSarYin styling). Tap-only; the >> jump is
+            pinned outside the scroll area so it never scrolls away. */}
+        <div className="flex items-center gap-1.5">
+          <div ref={monthStripRef} className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto py-0.5">
+            <button
+              type="button"
+              onClick={() => setTimeFilter('all')}
+              data-strip-pill="all"
+              className={`shrink-0 px-2.5 py-1 rounded-full border text-xs font-bold transition-colors cursor-pointer ${timeFilter === 'all' ? 'bg-white text-indigo-950 border-white' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
+            >
+              {lang === 'my' ? 'အားလုံး' : 'All'}
+            </button>
+            {stripMonths.map((prefix) => {
+              const selected = timeFilter === 'specific_month' && selectedMonthPrefix === prefix;
+              return (
+                <button
+                  key={prefix}
+                  type="button"
+                  onClick={() => { setSelectedMonthPrefixPersist(prefix); setTimeFilter('specific_month'); }}
+                  data-strip-pill={prefix}
+                  className={`shrink-0 px-2.5 py-1 rounded-full border text-xs font-bold tabular-nums transition-colors cursor-pointer ${selected ? 'bg-white text-indigo-950 border-white' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
+                >
+                  {`${prefix.slice(5, 7)}/${prefix.slice(0, 4)}`}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => { setSelectedMonthPrefixPersist(currentMonthPrefix); setTimeFilter('specific_month'); }}
+            aria-label={lang === 'my' ? 'လက်ရှိလသို့ သွားမည်' : 'Jump to current month'}
+            title={lang === 'my' ? 'လက်ရှိလသို့ သွားမည်' : 'Jump to current month'}
+            className="shrink-0 w-[30px] h-[30px] rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
+          >
+            {'>>'}
+          </button>
+        </div>
+
         <div className="grid grid-cols-3 gap-2 max-[361px]:gap-1.5 text-[11px]">
           <div className="min-w-0">
             <div className="font-semibold leading-[1.7] max-[361px]:text-[9px] text-slate-300">{lang === 'my' ? 'လအစလက်ကျန်' : 'Opening'}</div>
@@ -893,60 +1013,15 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           )}
           <button
             type="button"
-            onClick={() => setCalendarOpen(!calendarOpen)}
-            aria-expanded={calendarOpen}
+            onClick={() => setIsPriceHistoryOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
           >
-            <Calendar className="w-3.5 h-3.5" />
-            {calendarOpen
-              ? (lang === 'my' ? 'ပြက္ခဒိန် ဝှက်မည်' : 'Hide calendar')
-              : (lang === 'my' ? 'ပြက္ခဒိန် ပြမည်' : 'Show calendar')}
+            <History className="w-3.5 h-3.5" />
+            {lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'Price Compare'}
           </button>
         </div>
-
-        {calendarOpen && (
-          <div className="bg-white text-slate-900 rounded-2xl p-2.5 sm:p-3">
-            <RecordsCalendar
-              transactions={filtered}
-              wallets={wallets}
-              lang={lang}
-              selectedDay={selectedDay}
-              onSelectDay={setSelectedDay}
-              includeTransfers={isSingleWalletFilter}
-              categories={categories}
-            />
-          </div>
-        )}
       </div>
 
-      {/* [v7.5.73] Title card REMOVED — actions only, one slim row,
-          no card background. The record count moved to the summary line. */}
-      <div className="flex min-w-0 items-center gap-2 py-0.5">
-          {/* [v7.5.55] C10: opens the price-history / comparison modal. */}
-          <button
-            type="button"
-            onClick={() => setIsPriceHistoryOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition-all cursor-pointer active:scale-95"
-          >
-            <History className="w-4 h-4" />
-            <span>{lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'Price Compare'}</span>
-          </button>
-          {/* [v7.6.26] CSV Export moved to Data Management — the header
-              row is Price Compare + wallet chip only. */}
-          {/* [v7.6.19] Selected-wallet chip (display only): shows which
-              wallet the list is scoped to, in the empty space beside
-              the Price Compare button. Same wording as the
-              filter panel's wallet selector; scope is not shown.
-              [v7.6.23] Single-row header: the chip flexes to fill the
-              remaining row width and truncates, instead of wrapping
-              onto a second line. */}
-          <span
-            title={walletSelectionLabel}
-            className="inline-flex min-w-0 flex-1 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
-          >
-            <span className="truncate">{walletSelectionLabel}</span>
-          </span>
-      </div>
 
       {/* Free tier limit banner warning if reached or close */}
       {isAtLimit && (
@@ -1013,7 +1088,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             <button type="button" onClick={() => handleTypeFilterChange('expense')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'expense' ? 'bg-rose-600 text-white shadow-xs' : 'text-rose-700 hover:bg-rose-50'}`}><ArrowUpRight className="w-3 h-3" />{lang === 'my' ? 'ထွက်' : 'Out'}</button>
           </div>
 
-        {/* Row 2: Scope + Summary Toggle + Time + Category + Table Toggle */}
+        {/* Row 2: Scope + Time + Category */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1 sm:pt-1.5 border-t border-slate-100">
           {/* [v7.5.56] All / ကိုယ်ပိုင် / မျှဝေထား filter (finding 25) —
               wires the existing dataScope logic to real UI. Only shown
@@ -1025,14 +1100,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               <button type="button" onClick={() => setEffectiveDataScope('shared')} className={`px-3 py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${effectiveDataScope === 'shared' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-50'}`}>🤝 {lang === 'my' ? 'မျှဝေထား' : 'Shared'}</button>
             </div>
           )}
-          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 shrink-0">
-            <button type="button" onClick={() => setFinancialSystem('opening_closing')} className={'px-2.5 py-2 sm:py-2.5 rounded-md text-xs font-bold leading-relaxed transition-all cursor-pointer ' + (financialSystem === 'opening_closing' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900')}>{lang === 'my' ? 'အဖွင့် / အပိတ်' : 'Opening / Closing'}</button>
-            <button type="button" onClick={() => setFinancialSystem('inflow_outflow')} className={'px-2.5 py-2 sm:py-2.5 rounded-md text-xs font-bold leading-relaxed transition-all cursor-pointer ' + (financialSystem === 'inflow_outflow' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900')}>{lang === 'my' ? 'ဝင်ငွေ / ထွက်ငွေ' : 'Inflow / Outflow'}</button>
-          </div>
-          
+
           <div className="flex-1 flex gap-1.5 min-w-[200px] basis-full sm:basis-auto">
             <select id="tx-time-filter" value={timeFilter} onChange={(e: any) => setTimeFilter(e.target.value)} className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-2 text-base font-semibold text-slate-700 focus:outline-none cursor-pointer">
               <option value="all">🌟 {lang === 'my' ? 'ရက်စွဲအားလုံး' : 'All Time'}</option>
+              {/* [v7.6.67] Dynamic month option: the month the strip
+                  picked (or the current month). Picking it scopes
+                  the page to that month, like tapping its pill. */}
+              <option value="specific_month">📅 {formatMonthPrefixLabel(selectedMonthPrefix, lang)}</option>
               <option value="this_month">📅 {lang === 'my' ? 'ယခုလ' : 'This Month'}</option>
               <option value="last_month">🗓️ {lang === 'my' ? 'ပြီးခဲ့သောလ' : 'Last Month'}</option>
               <option value="this_week">📊 {lang === 'my' ? 'ဒီအပတ်' : 'This Week'}</option>
@@ -1072,43 +1147,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
           <div className="flex items-center gap-1.5 shrink-0 ml-auto">
             {(debouncedSearchTerm || typeFilter !== 'all' || timeFilter !== 'all' || selectedCategory !== 'all' || selectedWallet !== 'all' || selectedWalletIds.length > 0 || effectiveDataScope !== 'all') && (
-              <button type="button" onClick={() => { setDebouncedSearchTerm(''); setTypeFilter('all'); setTimeFilter('all'); setSpecificDate(todayStr); setSelectedCategory('all'); setSelectedWallet('all'); setSelectedWalletIds([]); setEffectiveDataScope('all'); setSelectedDay(null); }} className="text-xs text-rose-600 hover:underline font-bold px-2.5 py-2.5 leading-relaxed cursor-pointer bg-rose-50 rounded-lg">↺</button>
+              <button type="button" onClick={() => { setDebouncedSearchTerm(''); setTypeFilter('all'); setTimeFilter('all'); setSpecificDate(todayStr); setSelectedCategory('all'); setSelectedWallet('all'); setSelectedWalletIds([]); setEffectiveDataScope('all'); }} className="text-xs text-rose-600 hover:underline font-bold px-2.5 py-2.5 leading-relaxed cursor-pointer bg-rose-50 rounded-lg">↺</button>
             )}
-            <button type="button" onClick={() => setShowSummaryTable(!showSummaryTable)} className="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 sm:py-2.5 leading-relaxed rounded-lg border border-indigo-200 transition-all cursor-pointer shrink-0">
-              {showSummaryTable ? (lang === 'my' ? '➖ ကျဉ်းမည်' : '➖ Compact') : (lang === 'my' ? '📊 Table' : '📊 Table')}
-            </button>
           </div>
         </div>
         </div>
         )}
 
-        {/* [v7.5.73] Summary — always visible under the filter bar: slim line (state A) or compact bar (state B). */}
-        {/* Row 2 Sub: Financial Table View or Compact Bar */}
-        {showSummaryTable ? (
-          <FinancialSummaryTable slim financialSystem={financialSystem} onChangeFinancialSystem={setFinancialSystem} income={filteredIncome} expense={filteredExpense} incomeCount={filtered.filter((t) => t.type === 'income' && (!isTransferTransaction(t) || isSingleWalletFilter)).length} expenseCount={filtered.filter((t) => t.type === 'expense' && (!isTransferTransaction(t) || isSingleWalletFilter)).length} selectedWallets={selectedWalletIds.length > 0 && selectedWalletIds.length < wallets.length ? wallets.filter((w) => selectedWalletIds.includes(w.id)) : selectedWallet !== 'all' ? wallets.filter((w) => isWalletMatch(w, selectedWallet)) : wallets} transactions={filtered} lang={lang} />
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2 p-1.5 sm:p-2 bg-slate-50 rounded-xl border border-slate-100 text-xs mt-1">
-            <div className="flex items-center gap-3 flex-wrap font-mono font-bold">
-              <div className="flex items-center gap-1 text-emerald-700">
-                <ArrowDownLeft className="w-3 h-3 stroke-[2.5]" />
-                <span className="font-sans text-[10px] font-medium text-slate-500">{lang === 'my' ? 'ဝင်ငွေ:' : 'In:'}</span>
-                <span title={formatMMK(filteredIncome)}>+{formatLakhs(filteredIncome, lang)}</span>
-              </div>
-              <span className="text-slate-300">•</span>
-              <div className="flex items-center gap-1 text-rose-700">
-                <ArrowUpRight className="w-3 h-3 stroke-[2.5]" />
-                <span className="font-sans text-[10px] font-medium text-slate-500">{lang === 'my' ? 'ထွက်ငွေ:' : 'Out:'}</span>
-                <span title={formatMMK(filteredExpense)}>-{formatLakhs(filteredExpense, lang)}</span>
-              </div>
-              <span className="text-slate-300">•</span>
-              <div className={`flex items-center gap-1 ${filteredIncome - filteredExpense >= 0 ? 'text-emerald-800' : 'text-rose-800'}`}>
-                <span className="font-sans text-[10px] font-medium text-slate-500">{lang === 'my' ? 'အသားတင်:' : 'Net:'}</span>
-                <span title={formatMMK(filteredIncome - filteredExpense)}>{filteredIncome - filteredExpense >= 0 ? '+' : ''}{formatLakhs(filteredIncome - filteredExpense, lang)}</span>
-              </div>
-            </div>
-            <div className="text-[10px] font-semibold text-slate-500 font-sans">({filtered.length} {lang === 'my' ? 'မှတ်တမ်း' : 'records'})</div>
-          </div>
-        )}
+
       </div>
 
             {/* Active Filter Notice Bar if filtered is less than total */}
@@ -1145,27 +1191,10 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               setSelectedWallet('all');
               setSelectedWalletIds([]);
               setEffectiveDataScope('all');
-              setSelectedDay(null);
             }}
             className="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300/80 text-amber-950 font-bold transition-all shrink-0 cursor-pointer text-[11px]"
           >
             {lang === 'my' ? 'မှတ်တမ်းအားလုံး ပြန်ဖွင့်မည်' : 'Show All Records'}
-          </button>
-        </div>
-      )}
-
-      {/* [v7.6.45] Selected-day chip: the calendar tap always leaves
-          a visible way back, even with the calendar closed. */}
-      {selectedDay && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900">
-          <Calendar className="w-4 h-4 shrink-0" />
-          <span className="min-w-0 truncate">{formatLocalizedDate(selectedDay, lang)}</span>
-          <button
-            type="button"
-            onClick={() => setSelectedDay(null)}
-            className="ml-auto shrink-0 px-2 py-1 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-200 cursor-pointer"
-          >
-            ✕ {lang === 'my' ? 'ဖြုတ်မည်' : 'Clear'}
           </button>
         </div>
       )}
@@ -1209,7 +1238,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       )}
 
       {/* Transactions List — one card per day (Part D, v7.6.45). */}
-      {visibleFiltered.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-white/90 overflow-hidden shadow-[0_10px_28px_rgba(139,92,246,0.08),inset_1.5px_1.5px_3px_rgba(255,255,255,0.9)]">
           <div className="py-5 text-center text-slate-400 space-y-2 px-4">
             <Tag className="w-10 h-10 mx-auto text-slate-300" />
@@ -1231,7 +1260,6 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                   setSelectedWallet('all');
                   setSelectedWalletIds([]);
                   setEffectiveDataScope('all');
-                  setSelectedDay(null);
                 }}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer shadow-xs"
               >

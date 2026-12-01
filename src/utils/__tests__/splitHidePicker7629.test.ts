@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.66');
-    expect(entry.buildNumber).toBe(380);
-    expect(entry.changesMy[0]).toBe('ဗားရှင်းအသစ်ရှိလို့ Update နှိပ်ပေမယ့် ဗားရှင်းအသစ် ရောက်မလာသည့် ပြဿနာကို ပြင်ထားပါပြီ — အပ်ဒိတ်စစ်ဆေးမှု၊ ဗားရှင်းအသစ်ယူမှုနှင့် ပြန်ဖွင့်မှုတို့ တစ်ခါတည်း ပြီးအောင် လုပ်ထားပါပြီ');
+    expect(entry.version).toBe('v7.6.67');
+    expect(entry.buildNumber).toBe(381);
+    expect(entry.changesMy[0]).toBe('မှတ်တမ်းကတ်မှာ လ ရွေးတန်း ပါလာပြီး လ တစ်ခုချင်းကို သီးခြားစာမျက်နှာလို ကြည့်လို့ ရပါပြီ — ပြက္ခဒိန်ကိုတော့ ရှေ့စာမျက်နှာ (Main Page) မှာပဲ ကြည့်ပါ');
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
@@ -150,3 +150,4 @@ describe('Version bump to v7.6.29 (build 343)', () => {
     expect(guardFails('')).toBe(true);
   });
 });
+

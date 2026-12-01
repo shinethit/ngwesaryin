@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.66');
-    expect(top.buildNumber).toBe(380);
-    expect(top.releaseDate).toBe('2026-11-30');
+    expect(top.version).toBe('v7.6.67');
+    expect(top.buildNumber).toBe(381);
+    expect(top.releaseDate).toBe('2026-12-01');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
-    expect(top.titleEn).toBe("Update fix and split warnings");
+    expect(top.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
+    expect(top.titleEn).toBe("Records page redesign and wallet-scope follow-through");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');
@@ -714,3 +714,4 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
     expect(guardFails('')).toBe(true);
   });
 });
+

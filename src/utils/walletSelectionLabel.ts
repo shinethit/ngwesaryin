@@ -1,4 +1,6 @@
-// [v7.6.19] Selected-wallet label for the Records header chip.
+// [v7.6.19] Selected-wallet label for the Records header chip,
+// plus [v7.6.67] the exactly-one scope helper for the entry form
+// (getSingleSelectedWalletId below).
 //
 // The chip reuses the SAME summary wording as the filter panel's
 // wallet selector (MultiWalletSelector.getTriggerLabel): no
@@ -56,4 +58,22 @@ export function getWalletSelectionLabel(
       ? ` (${selected.length} ခု ရွေးထားသည်)`
       : ` (${selected.length} selected)`;
   return `${names}${remaining > 0 ? ` +${remaining}` : ''}${suffix}`;
+}
+
+// [v7.6.67] Exactly-one wallet scope for the entry form: when a view's
+// wallet pick narrows to ONE wallet, the entry form opens on that wallet
+// (the validated initialWalletId path). Anything else — no pick, several
+// picks, or an explicit Select All — reports null and the form keeps
+// today's last-used / first-wallet fallback. The legacy single state is
+// never set to an id by any UI (it only ever resets to 'all'), so the
+// ids branch does the real work; the legacy branch is defensive only.
+// The two views report separately and are never merged (the Hero and
+// Records scopes stay independent).
+export function getSingleSelectedWalletId(
+  selectedWalletIds: string[],
+  selectedWallet: string,
+): string | null {
+  if (selectedWalletIds.length === 1) return selectedWalletIds[0];
+  if (selectedWallet !== 'all') return selectedWallet;
+  return null;
 }

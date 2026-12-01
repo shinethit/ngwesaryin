@@ -2,6 +2,10 @@
 // same summary wording as the filter panel's wallet selector
 // (MultiWalletSelector.getTriggerLabel), computed over the
 // scope-filtered visible list. Scope itself is never shown.
+// [v7.6.67] The chip is gone (the row below the card was deleted);
+// the label util itself is kept, unit-tested below, and the list
+// now reports its exactly-one scope up via getSingleSelectedWalletId
+// (same file) so the entry form can pre-select it.
 // Source-text assertions (same pattern as filterNotice7616.test.ts)
 // — the components have no test renderer in this repo (vitest
 // node env, no testing-library). NO path comparisons in this
@@ -139,36 +143,23 @@ describe('wallet selection label (v7.6.19)', () => {
   });
 });
 
-describe('Records header chip wiring (v7.6.19)', () => {
-  it('the list computes the chip label from the scope-filtered visible list', () => {
+describe('Records chip removed; scope reporting added (v7.6.67)', () => {
+  it('the chip is gone from TransactionsView', () => {
+    expect(TX_VIEW_SRC).not.toContain('getWalletSelectionLabel');
+    expect(TX_VIEW_SRC).not.toContain('Selected-wallet chip');
+    expect(TX_VIEW_SRC).not.toContain('title={walletSelectionLabel}');
+  });
+
+  it('the list reports its exactly-one scope up for the entry form', () => {
     expect(TX_VIEW_SRC).toContain(
-      "import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';",
+      "import { getSingleSelectedWalletId } from '../utils/walletSelectionLabel';",
     );
-    expect(TX_VIEW_SRC).toContain('getWalletSelectionLabel(');
-    expect(TX_VIEW_SRC).toContain('visibleWalletsInFilter,');
-    expect(TX_VIEW_SRC).toContain('walletSelectionLabel');
-  });
-
-  it('the chip is display-only: no onClick, truncating, filling the remaining row space', () => {
-    const start = TX_VIEW_SRC.indexOf('Selected-wallet chip');
-    expect(start).toBeGreaterThan(-1);
-    const block = TX_VIEW_SRC.slice(start, TX_VIEW_SRC.indexOf('</div>', start));
-    expect(block).toContain('title={walletSelectionLabel}');
-    // [v7.6.23] Single-row header: the chip flexes to fill the rest
-    // of the row (flex-1) instead of pushing itself right with
-    // ml-auto on a wrapping row.
-    expect(block).toContain('flex-1');
-    expect(block).not.toContain('ml-auto');
-    expect(block).toContain('truncate');
-    expect(block).not.toContain('onClick');
-    expect(block).not.toContain('<button');
-  });
-
-  it('the chip sits in the header row after the Price Compare button', () => {
-    const compare = TX_VIEW_SRC.indexOf('ဈေးနှိုင်းယှဉ်');
-    const chip = TX_VIEW_SRC.indexOf('title={walletSelectionLabel}');
-    expect(compare).toBeGreaterThan(-1);
-    expect(chip).toBeGreaterThan(compare);
+    expect(TX_VIEW_SRC).toContain(
+      'getSingleSelectedWalletId(selectedWalletIds, selectedWallet)',
+    );
+    expect(TX_VIEW_SRC).toContain('onSingleWalletChange');
+    expect(TX_VIEW_SRC).toContain('singleWalletIdForEntry');
+    expect(TX_VIEW_SRC).toContain('onSingleWalletChange?.(singleWalletIdForEntry)');
   });
 
   it('MultiWalletSelector rendering is untouched by the chip', () => {
@@ -181,26 +172,26 @@ describe('Records header chip wiring (v7.6.19)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.66');
-    expect(entry.buildNumber).toBe(380);
-    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.version).toBe('v7.6.67');
+    expect(entry.buildNumber).toBe(381);
+    expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
-    expect(entry.titleEn).toBe("Update fix and split warnings");
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
+    expect(entry.titleEn).toBe("Records page redesign and wallet-scope follow-through");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
     expect(entry.changesMy[0]).toBe(
-      'ဗားရှင်းအသစ်ရှိလို့ Update နှိပ်ပေမယ့် ဗားရှင်းအသစ် ရောက်မလာသည့် ပြဿနာကို ပြင်ထားပါပြီ — အပ်ဒိတ်စစ်ဆေးမှု၊ ဗားရှင်းအသစ်ယူမှုနှင့် ပြန်ဖွင့်မှုတို့ တစ်ခါတည်း ပြီးအောင် လုပ်ထားပါပြီ',
+      'မှတ်တမ်းကတ်မှာ လ ရွေးတန်း ပါလာပြီး လ တစ်ခုချင်းကို သီးခြားစာမျက်နှာလို ကြည့်လို့ ရပါပြီ — ပြက္ခဒိန်ကိုတော့ ရှေ့စာမျက်နှာ (Main Page) မှာပဲ ကြည့်ပါ',
     );
     expect(entry.changesEn[0]).toBe(
-      "Fixed the update that never arrived after tapping Update — the version check, the new-version fetch and the reload now complete together",
+      "The Records card now has a month strip so each month reads as its own page — the calendar lives on the Main Page only",
     );
   });
 
@@ -236,3 +227,4 @@ describe('Version bump to v7.6.27 (build 342)', () => {
     expect(guardFails('')).toBe(true);
   });
 });
+

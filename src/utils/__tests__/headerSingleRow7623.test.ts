@@ -4,8 +4,10 @@
 // label, and the chip flexes to fill the remaining width and
 // truncates. [v7.6.26] The CSV Export button moved to Data
 // Management, so the header holds two controls, not three.
-// Wording, handlers, the Premium gate and the label computation
-// are untouched.
+// [v7.6.67] The row itself is gone: Price Compare moved INTO the
+// balance card (after Reports, with card-button classes) and the
+// wallet chip row below the card was deleted. Wording, handlers,
+// the Premium gate and the label computation are untouched.
 // Source-text assertions follow the established pattern (no test
 // renderer in this repo; vitest node env). NO path comparisons:
 // sources are read via new URL(..., import.meta.url).
@@ -25,66 +27,39 @@ const VERSION_JSON = JSON.parse(
   readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
 );
 
-function headerRowBlock(): string {
-  const start = TX_VIEW_SRC.indexOf('Title card REMOVED');
+function cardBlock(): string {
+  const start = TX_VIEW_SRC.indexOf('Records balance card (Part D) — Records tab ONLY');
   expect(start).toBeGreaterThan(-1);
   const end = TX_VIEW_SRC.indexOf('Free tier limit banner', start);
   expect(end).toBeGreaterThan(start);
   return TX_VIEW_SRC.slice(start, end);
 }
 
-describe('Records header single row (v7.6.23)', () => {
-  it('the header row is a single non-wrapping flex row', () => {
-    const block = headerRowBlock();
-    expect(block).toContain('flex min-w-0 items-center gap-2 py-0.5');
-    expect(block).not.toContain('flex-wrap');
-  });
-
-  it('the Price Compare button keeps its label on one line and never shrinks', () => {
-    const block = headerRowBlock();
-    expect(block).toContain('shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5');
-    expect(block).toContain('bg-indigo-50');
+describe('Records card button row (v7.6.67)', () => {
+  it('Price Compare lives in the card, after Reports, with card-button classes', () => {
+    const block = cardBlock();
+    const reports = block.indexOf("onSelectTab('analytics')");
+    const compare = block.indexOf('setIsPriceHistoryOpen(true)');
+    expect(reports).toBeGreaterThan(-1);
+    expect(compare).toBeGreaterThan(reports);
+    expect(block).toContain('bg-white/10 hover:bg-white/20 border-white/20');
     expect(block).toContain('ဈေးနှိုင်းယှဉ်');
     expect(block).toContain('Price Compare');
   });
 
-  it('no CSV button remains in the Records header (moved to Data Management in v7.6.26)', () => {
-    const block = headerRowBlock();
+  it('no CSV button remains in the card row (moved to Data Management in v7.6.26)', () => {
+    const block = cardBlock();
     expect(block).not.toContain('CSV ထုတ်ယူမည်');
     expect(block).not.toContain('Export CSV');
     expect(block).not.toContain('handleExport');
     expect(TX_VIEW_SRC).not.toContain('exportToCSV');
   });
 
-  it('the chip flexes to fill the row and truncates; label wording untouched', () => {
-    const block = headerRowBlock();
-    const chipAt = block.indexOf('title={walletSelectionLabel}');
-    expect(chipAt).toBeGreaterThan(-1);
-    expect(block).toContain('inline-flex min-w-0 flex-1 items-center gap-1');
-    expect(block).not.toContain('ml-auto');
-    expect(block).not.toContain('max-w-full');
-    // The label computation lives above the return (component body),
-    // so it is pinned against the whole file, not the row block.
-    expect(TX_VIEW_SRC).toContain('getWalletSelectionLabel(');
-    expect(TX_VIEW_SRC).toContain('visibleWalletsInFilter,');
-    expect(block).toContain('<span className="truncate">{walletSelectionLabel}</span>');
-  });
-
-  it('the chip still sits after the Price Compare button', () => {
-    const block = headerRowBlock();
-    const compare = block.indexOf('ဈေးနှိုင်းယှဉ်');
-    const chip = block.indexOf('title={walletSelectionLabel}');
-    expect(compare).toBeGreaterThan(-1);
-    expect(chip).toBeGreaterThan(compare);
-  });
-
-  it('the chip is still display-only: no onClick, no button', () => {
-    const block = headerRowBlock();
-    const start = block.indexOf('Selected-wallet chip');
-    expect(start).toBeGreaterThan(-1);
-    const chipBlock = block.slice(start);
-    expect(chipBlock).not.toContain('onClick');
-    expect(chipBlock).not.toContain('<button');
+  it('the chip row below the card is gone: no chip label, no chip row classes', () => {
+    expect(TX_VIEW_SRC).not.toContain('getWalletSelectionLabel');
+    expect(TX_VIEW_SRC).not.toContain('Selected-wallet chip');
+    expect(TX_VIEW_SRC).not.toContain('title={walletSelectionLabel}');
+    expect(TX_VIEW_SRC).not.toContain('flex min-w-0 items-center gap-2 py-0.5');
   });
 });
 
@@ -92,26 +67,26 @@ describe('Records header single row (v7.6.23)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.66');
-    expect(entry.buildNumber).toBe(380);
-    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.version).toBe('v7.6.67');
+    expect(entry.buildNumber).toBe(381);
+    expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
-    expect(entry.titleEn).toBe("Update fix and split warnings");
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
+    expect(entry.titleEn).toBe("Records page redesign and wallet-scope follow-through");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
     expect(entry.changesMy[0]).toBe(
-      'ဗားရှင်းအသစ်ရှိလို့ Update နှိပ်ပေမယ့် ဗားရှင်းအသစ် ရောက်မလာသည့် ပြဿနာကို ပြင်ထားပါပြီ — အပ်ဒိတ်စစ်ဆေးမှု၊ ဗားရှင်းအသစ်ယူမှုနှင့် ပြန်ဖွင့်မှုတို့ တစ်ခါတည်း ပြီးအောင် လုပ်ထားပါပြီ',
+      'မှတ်တမ်းကတ်မှာ လ ရွေးတန်း ပါလာပြီး လ တစ်ခုချင်းကို သီးခြားစာမျက်နှာလို ကြည့်လို့ ရပါပြီ — ပြက္ခဒိန်ကိုတော့ ရှေ့စာမျက်နှာ (Main Page) မှာပဲ ကြည့်ပါ',
     );
     expect(entry.changesEn[0]).toBe(
-      "Fixed the update that never arrived after tapping Update — the version check, the new-version fetch and the reload now complete together",
+      "The Records card now has a month strip so each month reads as its own page — the calendar lives on the Main Page only",
     );
   });
 
@@ -148,3 +123,4 @@ describe('Version bump to v7.6.27 (build 342)', () => {
     expect(guardFails('')).toBe(true);
   });
 });
+

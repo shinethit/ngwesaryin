@@ -390,16 +390,16 @@ describe('placement and UI wiring (v7.6.09)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.66');
-    expect(entry.buildNumber).toBe(380);
-    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.version).toBe('v7.6.67');
+    expect(entry.buildNumber).toBe(381);
+    expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(VERSION_JSON.changesMy).toEqual(entry.changesMy);
@@ -417,3 +417,4 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
     expect(VERSION_JSON.version).not.toBe('v7.6.9');
   });
 });
+

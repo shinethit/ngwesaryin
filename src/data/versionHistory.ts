@@ -16,10 +16,37 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.66';
-export const CURRENT_BUILD_NUMBER = 380;
+export const CURRENT_APP_VERSION = 'v7.6.67';
+export const CURRENT_BUILD_NUMBER = 381;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.67',
+    buildNumber: 381,
+    releaseDate: '2026-12-01',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု',
+    titleEn: 'Records page redesign and wallet-scope follow-through',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'မှတ်တမ်းကတ်မှာ လ ရွေးတန်း ပါလာပြီး လ တစ်ခုချင်းကို သီးခြားစာမျက်နှာလို ကြည့်လို့ ရပါပြီ။ ပြက္ခဒိန်ကို ရှေ့စာမျက်နှာမှာပဲ ကြည့်ရပြီး၊ ပိုက်ဆံအိတ် တစ်ခုတည်း ရွေးထားရင် စာရင်းထည့်တဲ့ဖောင်က အဲပိုက်ဆံအိတ်ကို အလိုအလျောက် ရွေးပြီးသား ဖြစ်ပါပြီ။ ကတ်အောက်က အကျဉ်းဇယားကိုလည်း ဖြုတ်ထားပါပြီ — ဂဏန်းတွေ အပေါ်ကတ်မှာ ရှိနှင့်ပြီးသားပါ။',
+    descriptionEn: 'The Records card now has a month strip so each month reads as its own page, the calendar lives on the Main Page only, and picking exactly one wallet pre-selects it in the entry form. The summary strip below the card is gone — its figures are already on the card above.',
+    changesMy: [
+      'မှတ်တမ်းကတ်မှာ လ ရွေးတန်း ပါလာပြီး လ တစ်ခုချင်းကို သီးခြားစာမျက်နှာလို ကြည့်လို့ ရပါပြီ — ပြက္ခဒိန်ကိုတော့ ရှေ့စာမျက်နှာ (Main Page) မှာပဲ ကြည့်ပါ',
+      'ဈေးနှိုင်းယှဉ်ခလုတ်ကို လက်ကျန်ကတ်ထဲ ထည့်ထားပြီး ကတ်အောက်က ပိုက်ဆံအိတ်အညွှန်းတန်း ဖြုတ်ထားပါပြီ',
+      'ကတ်အောက်က အကျဉ်းဇယား/အကျဉ်းဘားကို ဖြုတ်ထားပါပြီ — အဖွင့်/အပိတ်/အသားတင် ဂဏန်းတွေ အပေါ်ကတ်မှာ ရှိနှင့်ပြီးသားပါ',
+      'ပိုက်ဆံအိတ်ခလုတ်ကို မျက်လုံးခလုတ်နဲ့ အရွယ်တူ (44px) ဖြစ်အောင် ပြင်ထားပါပြီ',
+      'ပိုက်ဆံအိတ် တစ်ခုတည်း ရွေးထားရင် စာရင်းထည့်တဲ့ဖောင်က အဲပိုက်ဆံအိတ်ကို အလိုအလျောက် ရွေးပြီးသား ဖြစ်ပါပြီ (ဖောင်ထဲမှာ ပြောင်းလို့ရပါတယ်)',
+    ],
+    changesEn: [
+      'The Records card now has a month strip so each month reads as its own page — the calendar lives on the Main Page only',
+      'The Price Compare button moved into the balance card and the wallet chip row below it is gone',
+      'The summary strip below the card is gone — opening, closing and net are already on the card above',
+      'The wallet button is now the same size (44px) as the eye button beside it',
+      'Picking exactly one wallet now pre-selects it in the entry form (still changeable in the form)',
+    ],
+  },
   {
     version: 'v7.6.66',
     buildNumber: 380,

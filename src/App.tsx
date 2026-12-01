@@ -383,6 +383,20 @@ export default function App() {
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [txModalInitialType, setTxModalInitialType] = useState<TransactionType>('expense');
   const [txModalInitialWalletId, setTxModalInitialWalletId] = useState<string | undefined>(undefined);
+  // [v7.6.67] Exactly-one wallet scopes reported up by the two views,
+  // kept SEPARATE (the Hero and Records filters stay independent, per
+  // the standing 2026-11-23 decision): the entry form opens on the
+  // scope of the tab the user adds from. Null from a view means no
+  // single pick — stored as undefined so handleOpenAddTx falls back
+  // to last-used / first wallet exactly as today.
+  const [recordsSingleWalletId, setRecordsSingleWalletId] = useState<string | undefined>(undefined);
+  const [dashboardSingleWalletId, setDashboardSingleWalletId] = useState<string | undefined>(undefined);
+  const handleRecordsSingleWalletChange = useCallback((walletId: string | null) => {
+    setRecordsSingleWalletId(walletId ?? undefined);
+  }, []);
+  const handleDashboardSingleWalletChange = useCallback((walletId: string | null) => {
+    setDashboardSingleWalletId(walletId ?? undefined);
+  }, []);
   const [txModalInitialModel, setTxModalInitialModel] = useState<'general' | 'fuel' | 'vehicle_service'>('general');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   // [v7.6.11] View-first: the read-only record view opened from a
@@ -3510,10 +3524,11 @@ export default function App() {
               fuelLogs={fuelLogs}
               plan={plan}
               lang={lang}
-              onAddTransaction={(type) => handleOpenAddTx(type)}
+              onAddTransaction={(type) => handleOpenAddTx(type, dashboardSingleWalletId)}
               onAddDebt={handleOpenAddDebt}
               onSelectTab={setActiveTab}
               onOpenUpgrade={() => setIsPremiumModalOpen(true)}
+              onSingleWalletChange={handleDashboardSingleWalletChange}
               onOpenAccountModal={() => setIsAccountModalOpen(true)}
               onClearAllData={handleClearAllData}
               onExportJson={handleExportJson}
@@ -3551,6 +3566,7 @@ export default function App() {
                     onRefreshSync={handleFullManualSync}
                     // [v7.6.45] Balance card's Reports button.
                     onSelectTab={setActiveTab}
+                    onSingleWalletChange={handleRecordsSingleWalletChange}
             />
             <AdBanner
               plan={plan}
@@ -4160,7 +4176,7 @@ export default function App() {
 
           <div className="-mt-6">
             <ClayFloatingCoinButton
-              onClick={() => handleOpenAddTx('expense')}
+              onClick={() => handleOpenAddTx('expense', activeTab === 'transactions' ? recordsSingleWalletId : activeTab === 'dashboard' ? dashboardSingleWalletId : undefined)}
             />
           </div>
 

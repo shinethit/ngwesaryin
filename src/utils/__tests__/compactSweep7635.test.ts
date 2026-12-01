@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.66');
-    expect(entry.buildNumber).toBe(380);
-    expect(entry.releaseDate).toBe('2026-11-30');
+    expect(entry.version).toBe('v7.6.67');
+    expect(entry.buildNumber).toBe(381);
+    expect(entry.releaseDate).toBe('2026-12-01');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('အပ်ဒိတ်ပြဿနာပြင်ဆင်ခြင်းနှင့် ခွဲရေးသတိပေးချက်များ');
-    expect(entry.titleEn).toBe("Update fix and split warnings");
+    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပိုက်ဆံအိတ် လိုက်ပါမှု');
+    expect(entry.titleEn).toBe("Records page redesign and wallet-scope follow-through");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });
@@ -140,9 +140,11 @@ describe('Version bump to v7.6.41 (build 355)', () => {
 // ---------- Per-screen count audit (v7.6.35 sweep) ----------
 // Every number/button present before the sweep must still be present
 // after it; only PROVEN duplicates and title-repeating subtitles go.
-// Left-alone items are pinned present too (D2 summary count, D3 debt
-// badge, debt description, AdBanner subtitle) so a future edit cannot
-// silently drop them.
+// Left-alone items are pinned present too (D3 debt badge, debt
+// description, AdBanner subtitle) so a future edit cannot silently
+// drop them. [v7.6.67] The D2 summary count left-alone pin is
+// SUPERSEDED: the user ordered the whole summary strip deleted,
+// so the count line goes with it.
 const readSrc = (p: string) =>
   readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -189,10 +191,14 @@ describe('App shell and Dashboard density (v7.6.35)', () => {
 });
 
 describe('Records and Debts density (v7.6.35)', () => {
-  it('Records root gap and empty state are compact; the summary count stays (D2 left alone)', () => {
+  // [v7.6.67] The D2 left-alone pin is SUPERSEDED by the user's
+  // decision to delete the summary strip entirely: the count line
+  // goes with the strip. Root gap and empty-state compactness stay.
+  it('Records root gap and empty state are compact; the summary count line is gone with the strip (v7.6.67)', () => {
     expect(TXN_SRC).not.toContain('space-y-6');
     expect(TXN_SRC).toContain('py-5');
-    expect(TXN_SRC).toContain('({filtered.length}');
+    expect(TXN_SRC).not.toContain('({filtered.length}');
+    expect(TXN_SRC).not.toContain('FinancialSummaryTable');
     expect(TXN_SRC).toContain('filterNotice');
   });
 
@@ -333,3 +339,4 @@ describe('Categories, Wallets and banners (v7.6.35)', () => {
     expect(QUOTA_SRC).toContain('write quota is exhausted');
   });
 });
+

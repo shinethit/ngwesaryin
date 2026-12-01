@@ -2,6 +2,11 @@
 // the Records calendar. Wiring pins are source-text assertions
 // (no test renderer in this repo; vitest node env). NO path
 // comparisons: sources are read via new URL(..., import.meta.url).
+// [v7.6.67] The in-card calendar, the day filter and the summary
+// strip are gone; the month strip scopes card + list, Price
+// Compare lives in the card, and the wallet button is 44px.
+// Pins below were rewritten to the new wiring, preserving every
+// assertion that is still true.
 // Visual checks (first viewport, calendar open/closed, eye masked)
 // are covered by the Playwright renders, not here.
 import { describe, it, expect } from 'vitest';
@@ -22,6 +27,10 @@ const TX_SRC = readFileSync(
 );
 const CAL_SRC = readFileSync(
   new URL('../../components/RecordsCalendar.tsx', import.meta.url),
+  'utf8',
+);
+const DASH_SRC = readFileSync(
+  new URL('../../components/Dashboard.tsx', import.meta.url),
   'utf8',
 );
 const APP_SRC = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8');
@@ -49,8 +58,39 @@ describe('Records balance card wiring (v7.6.45 Part D)', () => {
     expect(APP_SRC).toContain('onSelectTab={setActiveTab}');
   });
 
-  it('the calendar is collapsed by default', () => {
-    expect(TX_SRC).toContain('const [calendarOpen, setCalendarOpen] = useState(false)');
+  // [v7.6.67] The in-card calendar is gone: no toggle, no
+  // expansion, no day state. The calendar lives on the Main Page
+  // only; Records day scoping uses the time-filter select.
+  it('the Records calendar is gone: no toggle, no expansion, no day state', () => {
+    expect(TX_SRC).not.toContain('calendarOpen');
+    expect(TX_SRC).not.toContain('RecordsCalendar');
+    expect(TX_SRC).not.toContain('selectedDay');
+    expect(TX_SRC).not.toContain('setSelectedDay');
+  });
+
+  it('the month strip scopes the card and the list (v7.6.67)', () => {
+    expect(TX_SRC).toContain("'specific_month'");
+    expect(TX_SRC).toContain('selectedMonthPrefix');
+    expect(TX_SRC).toContain('stripMonths');
+    expect(TX_SRC).toContain('balanceMonthPrefix');
+    expect(TX_SRC).toContain('cardTitle');
+    expect(TX_SRC).toContain('formatMonthPrefixLabel');
+    expect(TX_SRC).toContain('data-strip-pill="all"');
+    expect(TX_SRC).toContain('data-strip-pill={prefix}');
+    expect(TX_SRC).toContain("{`${prefix.slice(5, 7)}/${prefix.slice(0, 4)}`}");
+    expect(TX_SRC).toContain('လက်ကျန် · ${formatMonthPrefixLabel(selectedMonthPrefix, lang)}');
+    // The >> jump is pinned outside the scroll container and jumps
+    // to + selects the current month.
+    expect(TX_SRC).toContain("{'>>'}");
+    expect(TX_SRC).toContain(
+      "setSelectedMonthPrefixPersist(currentMonthPrefix); setTimeFilter('specific_month')",
+    );
+  });
+
+  it('the wallet button is 44px like the eye button (v7.6.67)', () => {
+    expect(TX_SRC).toContain(
+      'inline-flex min-w-11 min-h-11 items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20',
+    );
   });
 });
 
@@ -68,10 +108,12 @@ describe('day cards (v7.6.45 Part D)', () => {
     expect(TX_SRC).not.toContain('sticky top-0 z-10');
   });
 
-  it('the day filter composes with the other filters and always has a visible clear path', () => {
-    expect(TX_SRC).toContain('const [selectedDay, setSelectedDay] = useState<string | null>(null)');
-    expect(TX_SRC).toContain('visibleFiltered');
-    expect(TX_SRC).toContain('setSelectedDay(null)');
+  it('day scoping lives in the time-filter select, not in a calendar (v7.6.67)', () => {
+    expect(TX_SRC).toContain('value="specific_month"');
+    expect(TX_SRC).toContain('formatMonthPrefixLabel(selectedMonthPrefix, lang)');
+    expect(TX_SRC).toContain('groupedByDate');
+    expect(TX_SRC).not.toContain('visibleFiltered');
+    expect(TX_SRC).not.toContain('selectedDay');
   });
 });
 
@@ -88,26 +130,29 @@ describe('Records calendar (v7.6.45 Part E)', () => {
     expect(CAL_SRC).toContain('onSelectDay(isSelected ? null : dateStr)');
   });
 
-  it('the calendar is Records-only and the Dashboard calendar file is untouched by this version', () => {
-    expect(TX_SRC).toContain('<RecordsCalendar');
-    expect(TX_SRC).toContain("from './RecordsCalendar'");
+  it('the calendar file is kept but unrendered in Records; the Dashboard calendar is untouched', () => {
+    expect(TX_SRC).not.toContain('<RecordsCalendar');
+    expect(TX_SRC).not.toContain("from './RecordsCalendar'");
+    expect(CAL_SRC).toContain("localStorage.getItem(MODE_STORAGE_KEY)");
+    expect(DASH_SRC).toContain('<SmartCalendarCard');
   });
 });
 
 describe('Version pins roll to v7.6.64 / build 378', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.66');
-    expect(CURRENT_BUILD_NUMBER).toBe(380);
-    expect(VERSION_JSON.version).toBe('v7.6.66');
-    expect(VERSION_JSON.buildNumber).toBe(380);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.67');
+    expect(CURRENT_BUILD_NUMBER).toBe(381);
+    expect(VERSION_JSON.version).toBe('v7.6.67');
+    expect(VERSION_JSON.buildNumber).toBe(381);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.66');
-    expect(top.buildNumber).toBe(380);
+    expect(top.version).toBe('v7.6.67');
+    expect(top.buildNumber).toBe(381);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(3);
-    expect(top.changesEn.length).toBe(3);
+    expect(top.changesMy.length).toBe(5);
+    expect(top.changesEn.length).toBe(5);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });
 });
+

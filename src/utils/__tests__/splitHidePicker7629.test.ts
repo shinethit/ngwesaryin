@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
-    expect(CURRENT_BUILD_NUMBER).toBe(385);
-    expect(VERSION_JSON.version).toBe('v7.6.71');
-    expect(VERSION_JSON.buildNumber).toBe(385);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
+    expect(CURRENT_BUILD_NUMBER).toBe(386);
+    expect(VERSION_JSON.version).toBe('v7.6.72');
+    expect(VERSION_JSON.buildNumber).toBe(386);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.71');
-    expect(entry.buildNumber).toBe(385);
-    expect(entry.changesMy[0]).toBe('ဆိုင်အမျိုးအစားမှာ လိုတဲ့ အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထည့်ထားတဲ့ အမျိုးအစားကို နောက်တစ်ခါ ဖွင့်တဲ့အခါလည်း ရွေးလို့ရပါတယ်');
+    expect(entry.version).toBe('v7.6.72');
+    expect(entry.buildNumber).toBe(386);
+    expect(entry.changesMy[0]).toBe('ရွေးထားတဲ့ ပိုက်ဆံအိတ်ကို အမြဲ မှတ်မိနေပါပြီ — အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ရင်လည်း နောက်ဆုံးရွေးထားတဲ့ ပိုက်ဆံအိတ်ပဲ ရှိနေပါမယ်');
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

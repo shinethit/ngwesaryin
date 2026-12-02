@@ -123,7 +123,12 @@ describe('Groups 3–4 — Dashboard and Records stacks (v7.6.42)', () => {
     expect(TXN_SRC).toContain('<div className="space-y-3">');
     expect(TXN_SRC).toContain('px-4 sm:px-5 pt-3 pb-2 flex items-center justify-between gap-3 border-b border-slate-100');
     expect(TXN_SRC).toContain('p-3 sm:p-3.5 sm:px-6 hover:bg-slate-50/80');
-    expect(TXN_SRC).toContain('pt-1 sm:pt-1.5 border-t border-slate-100');
+    // [v7.6.72 top-up] The sheet footer is reset + entry only
+    // again (the search field reverted to its own row: the
+    // one-row footer cannot show the full placeholder at 361px).
+    // Same divider, single pt-1.5, space-between so the entry
+    // button stays right-aligned when no reset shows.
+    expect(TXN_SRC).toContain('flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100');
     // v7.6.41 split display untouched by the spacing pass.
     expect(TXN_SRC).toContain('splitShopGroups');
   });
@@ -203,17 +208,17 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
-    expect(CURRENT_BUILD_NUMBER).toBe(385);
-    expect(VERSION_JSON.version).toBe('v7.6.71');
-    expect(VERSION_JSON.buildNumber).toBe(385);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
+    expect(CURRENT_BUILD_NUMBER).toBe(386);
+    expect(VERSION_JSON.version).toBe('v7.6.72');
+    expect(VERSION_JSON.buildNumber).toBe(386);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.71');
-    expect(top.buildNumber).toBe(385);
+    expect(top.version).toBe('v7.6.72');
+    expect(top.buildNumber).toBe(386);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(3);
-    expect(top.changesEn.length).toBe(3);
+    expect(top.changesMy.length).toBe(7);
+    expect(top.changesEn.length).toBe(7);
   });
 });
 

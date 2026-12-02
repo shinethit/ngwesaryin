@@ -79,6 +79,29 @@ export function getSingleSelectedWalletId(
   return null;
 }
 
+// [v7.6.72] Prune a persisted wallet pick to the ids that still
+// exist. Strict id equality only — the selector builds its id lists
+// from wallet ids (MultiWalletSelector), so a persisted id that
+// matches no current wallet id is stale (deleted wallet, or another
+// account's ids on this device). Keeps first-seen order and returns
+// the SAME array reference when nothing is dropped, so callers can
+// tell "changed" from "unchanged" by length alone. Never fabricates
+// ids; an empty input stays empty.
+export function pruneStaleWalletIds(
+  selectedWalletIds: string[],
+  validWalletIds: readonly string[],
+): string[] {
+  if (selectedWalletIds.length === 0) return selectedWalletIds;
+  const valid = new Set(validWalletIds);
+  let dropped = false;
+  const kept: string[] = [];
+  for (const id of selectedWalletIds) {
+    if (valid.has(id)) kept.push(id);
+    else dropped = true;
+  }
+  return dropped ? kept : selectedWalletIds;
+}
+
 // [v7.6.69] The picked wallets for LIST filtering, from the same global
 // triple: a proper multi-subset, or the single pick, returns those
 // wallets; the untouched default and an explicit Select All return

@@ -16,10 +16,41 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.71';
-export const CURRENT_BUILD_NUMBER = 385;
+export const CURRENT_APP_VERSION = 'v7.6.72';
+export const CURRENT_BUILD_NUMBER = 386;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.72',
+    buildNumber: 386,
+    releaseDate: '2026-12-02',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'ပိုက်ဆံအိတ် ရွေးချယ်မှု မှတ်မိခြင်း',
+    titleEn: 'Wallet pick now persists',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'ရွေးထားတဲ့ ပိုက်ဆံအိတ်ကို အမြဲ မှတ်မိနေပါပြီ — အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ရင်လည်း နောက်ဆုံးရွေးထားတဲ့ ပိုက်ဆံအိတ်ပဲ ရှိနေပါမယ်။ အားလုံးကို ပြန်ကြည့်ချင်ရင် ပိုက်ဆံအိတ်ရွေးတဲ့နေရာကနေ ရွေးနိုင်ပါတယ်။ စစ်ထုတ်တဲ့ အကန့်ကိုလည်း ရှင်းလိုက်ပါပြီ — ပိုက်ဆံအိတ်ရွေးတာကို ကတ်ထဲကနေ တန်းဖွင့်လို့ရပြီး၊ လရွေးတာနဲ့ ကဏ္ဍရွေးတာကို ကတ်ထဲမှာ တစ်တန်းတည်း ထားလိုက်ပါပြီ။ ကတ်ထဲမှာ ရှာရန် ခလုတ်လည်း ပါလာပါပြီ — နှိပ်လိုက်တာနဲ့ ရှာဖွေတဲ့အကွက်မှာ တန်းရိုက်လို့ရပါတယ်။ စာရင်းညှိချက် မှတ်တမ်းတွေကိုလည်း ငွေကြေးကျန်းမာမှု အဆင့်တွက်တဲ့အခါ ထည့်မတွက်တော့ပါဘူး။ iPhone မှာ စာရင်းရှင်းတမ်းကို Print ခလုတ်နှိပ်ရုံနဲ့ မရတော့ဘဲ ဖိုင်အဖြစ် မျှဝေသိမ်းဆည်းလို့ ရပါပြီ။',
+    descriptionEn: 'The picked wallet now stays picked across reloads — reopening the app keeps the last-picked wallet instead of reverting to All wallets. Pick All in the wallet selector any time to see every wallet again. The filter sheet is tidier too — the wallet picker opens right from the card, and the month and category pickers now share one row on the card. A Search button on the card opens the sheet with the search field focused, ready to type. Balance-adjustment records no longer count toward the financial-health score. On iPhone, the statement can now be shared or saved as a file instead of a Print button that does nothing.',
+    changesMy: [
+      'ရွေးထားတဲ့ ပိုက်ဆံအိတ်ကို အမြဲ မှတ်မိနေပါပြီ — အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ရင်လည်း နောက်ဆုံးရွေးထားတဲ့ ပိုက်ဆံအိတ်ပဲ ရှိနေပါမယ်',
+      'ပိုက်ဆံအိတ်ရွေးတဲ့နေရာကို ကတ်ထဲကနေ တန်းဖွင့်လို့ရပါပြီ — စစ်ထုတ်တဲ့ အကန့်ကို ဖွင့်စရာ မလိုတော့ပါဘူး',
+      'လရွေးတာနဲ့ ကဏ္ဍရွေးတာကို ကတ်ထဲမှာ တစ်တန်းတည်း ထားလိုက်ပါပြီ',
+      'ရှာဖွေတဲ့အကွက်ကို စစ်ထုတ်တဲ့ အကန့်ရဲ့ ထိပ်မှာ သီးသန့်တစ်တန်း ထားပြီး "ဒီ စာရင်းထဲမှ ရှာမည်" လို့ ပြထားပါတယ်',
+      'ကတ်ထဲမှာ ရှာရန် ခလုတ်အသစ် ပါလာပါပြီ — နှိပ်လိုက်တာနဲ့ စစ်ထုတ်တဲ့ အကန့်ပွင့်ပြီး ရှာဖွေတဲ့အကွက်မှာ တန်းရိုက်လို့ရပါတယ်',
+      'စာရင်းညှိချက် (လက်ကျန်ငွေ ညှိတဲ့မှတ်တမ်း) တွေကို ငွေကြေးကျန်းမာမှု အဆင့်တွက်တဲ့အခါ ထည့်မတွက်တော့ပါဘူး — အဲဒါတွေက အမှန်တကယ် ဝင်ငွေ/ထွက်ငွေ မဟုတ်လို့ပါ',
+      'iPhone မှာ စာရင်းရှင်းတမ်းကို Print ခလုတ်နှိပ်ရုံနဲ့ မရတဲ့အစား ဖိုင်အဖြစ် မျှဝေသိမ်းဆည်းလို့ ရပါပြီ — အလုပ်မလုပ်တဲ့ Print ခလုတ်ကို ပြတော့မှာ မဟုတ်ပါဘူး',
+    ],
+    changesEn: [
+      'The picked wallet now stays picked — reopening the app keeps the last-picked wallet instead of reverting to All wallets',
+      'The wallet picker now opens right from the card — no need to open the filter sheet first',
+      'The month and category pickers now share one row on the card',
+      'The search field keeps its own row at the top of the filter sheet, labelled "Search within this list"',
+      'A new Search button on the card opens the filter sheet with the search field focused, ready to type',
+      'Balance-adjustment (reconcile) records no longer count toward the financial-health score — they are corrections, not real income or expense',
+      'On iPhone, the statement can now be shared or saved as a file instead of a Print button that does nothing',
+    ],
+  },
   {
     version: 'v7.6.71',
     buildNumber: 385,

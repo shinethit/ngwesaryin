@@ -99,7 +99,7 @@ import { EducationView } from './components/EducationView';
 import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, VERSION_HISTORY } from './data/versionHistory';
 import { trackVisitorSession } from './lib/analyticsService';
 import { syncWalletsWithTransactions, isWalletMatch, repairOrphanedTransactions, isTransferTransaction, buildWalletMap } from './utils/walletBalance';
-import { getSingleSelectedWalletId } from './utils/walletSelectionLabel';
+import { getSingleSelectedWalletId, pruneStaleWalletIds } from './utils/walletSelectionLabel';
 import { convertToMMK } from './utils/currency';
 import { getMaintenanceAlerts } from './utils/vehicleAnalytics';
 import { getExpiryReminders } from './utils/expiryReminders';
@@ -403,9 +403,22 @@ export default function App() {
   // (included-only) apart from an explicit Select All. The
   // entry form opens on the single pick derived below; the edit
   // form opens on it too (see useTransactionHandlers).
+  // [v7.6.72] The id list + explicit flag are PERSISTED: the pick
+  // used to be plain useState, so every reload / background kill /
+  // PWA update reset it to All wallets. The legacy single id
+  // stays plain useState('all') — no UI ever sets it to an id.
   const [globalWalletId, setGlobalWalletId] = useState<string>('all');
-  const [globalWalletIds, setGlobalWalletIds] = useState<string[]>([]);
-  const [hasExplicitGlobalWalletSelection, setHasExplicitGlobalWalletSelection] = useState(false);
+  const [globalWalletIds, setGlobalWalletIds] = usePersistedState<string[]>(
+    'ngwe_global_wallet_ids',
+    [],
+    (data): data is string[] => Array.isArray(data) && data.every((v) => typeof v === 'string'),
+  );
+  const [hasExplicitGlobalWalletSelection, setHasExplicitGlobalWalletSelection] =
+    usePersistedState<boolean>(
+      'ngwe_global_wallet_explicit',
+      false,
+      (data): data is boolean => typeof data === 'boolean',
+    );
   const handleGlobalWalletIdsChange = useCallback((ids: string[]) => {
     setGlobalWalletIds(ids);
     setGlobalWalletId('all');
@@ -1069,6 +1082,26 @@ export default function App() {
   const computedWallets = useMemo(() => {
     return syncWalletsWithTransactions(wallets, transactions, debts);
   }, [wallets, transactions, debts]);
+
+  // [v7.6.72] Prune the persisted wallet pick to wallets that still
+  // exist (a deleted wallet, or another account's ids left on this
+  // device). NEVER while the list is empty: before the cloud list
+  // arrives an empty list must not wipe the restored pick. The
+  // length check keeps the effect from rewriting storage in a loop
+  // — it only writes when an id actually dropped. When pruning
+  // empties the pick, the explicit flag resets too (untouched
+  // default), so the views fall back to All exactly as a reset.
+  useEffect(() => {
+    if (computedWallets.length === 0) return;
+    const kept = pruneStaleWalletIds(
+      globalWalletIds,
+      computedWallets.map((w) => w.id),
+    );
+    if (kept.length !== globalWalletIds.length) {
+      setGlobalWalletIds(kept);
+      if (kept.length === 0) setHasExplicitGlobalWalletSelection(false);
+    }
+  }, [computedWallets, globalWalletIds, setGlobalWalletIds, setHasExplicitGlobalWalletSelection]);
 
   // Auto-migrate & consolidate redundant legacy categories on app startup
   // [v7.5.74] Fires only for cat_phone or a missing cat_vehicle: the

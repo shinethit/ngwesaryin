@@ -309,6 +309,25 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     setFiltersExpanded(expanded);
     safeSetItem('ngwe_tx_filters_expanded', expanded ? 'true' : 'false');
   };
+  // [v7.6.72] Wallet dropdown open state (card header button): plain
+  // useState, never persisted — the dropdown always starts closed.
+  // Opening it closes the filter sheet and vice versa (the two
+  // handlers below); the pick itself is the persisted global state.
+  const [walletDropdownOpen, setWalletDropdownOpen] = useState(false);
+  // [v7.6.72] Card search button: opens the sheet AND focuses the
+  // search input (focus ONLY via that button — never via the Filter
+  // button, never on mount). The flag is a ref so opening the sheet
+  // needs no extra render; the effect below runs after the sheet
+  // mounts and focuses the input through DebouncedSearchInput's
+  // inputRef prop (the input's handler/state are untouched).
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null);
+  const focusSearchOnOpenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!filtersExpanded || !focusSearchOnOpenRef.current) return;
+    focusSearchOnOpenRef.current = false;
+    const t = setTimeout(() => searchInputRef.current?.focus(), 0);
+    return () => clearTimeout(t);
+  }, [filtersExpanded]);
   // [v7.5.73] BADGE-COUNT RULE: count 1 for EACH of these non-default
   // states — typeFilter !== 'all'; effectiveDataScope !== 'all';
   // timeFilter !== 'all';
@@ -374,8 +393,16 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   // [v7.5.56] A scope change invalidates the wallet pick: a personal
   // wallet selected under "Shared" would otherwise show nothing.
   // [v7.6.69] The pick is global, so the reset clears it everywhere.
+  // [v7.6.72] Mount guard: this effect runs on mount too, and wiping
+  // the pick on every mount would undo the persisted pick (v7.6.72)
+  // on every app start. Only a genuine scope CHANGE after mount
+  // resets; the v7.5.56 intent is unchanged.
+  const prevDataScopeRef = React.useRef(effectiveDataScope);
   React.useEffect(() => {
-    onResetWalletSelection();
+    if (prevDataScopeRef.current !== effectiveDataScope) {
+      prevDataScopeRef.current = effectiveDataScope;
+      onResetWalletSelection();
+    }
   }, [effectiveDataScope]);
 
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -428,6 +455,10 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     return getLocalDateString(d);
   }, []);
 
+  // [v7.6.72] Restored (was deleted with the sheet row): prev/next
+  // day shifting for the specific-date picker below. Verbatim
+  // pre-72 body — specificDate state survived, only this helper
+  // and its buttons were removed.
   const shiftSpecificDate = (offsetDays: number) => {
     const baseDate = specificDate || todayStr;
     const parts = baseDate.split('-').map(Number);
@@ -907,9 +938,24 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => setFiltersExpandedPersist(!filtersExpanded)}
+              // [v7.6.72] Toggles the wallet dropdown below (the
+              // selector's own trigger is hidden). The closure value
+              // (NOT a functional update) is deliberate: the
+              // selector's outside-click mousedown fires before this
+              // click and already queued "closed", so the click's
+              // own write must win with the pre-click value — a
+              // functional flip would reopen it.
+              onClick={() => {
+                const next = !walletDropdownOpen;
+                setWalletDropdownOpen(next);
+                // [v7.6.72] Closing the sheet drops a pending
+                // search-focus request with it.
+                focusSearchOnOpenRef.current = false;
+                if (next) setFiltersExpandedPersist(false);
+              }}
+              aria-expanded={walletDropdownOpen}
               className="inline-flex min-w-11 min-h-11 items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
-              title={lang === 'my' ? 'ပိုက်ဆံအိတ် ရွေးချယ်ရန် Filter ဖွင့်မည်' : 'Open filters to choose wallets'}
+              title={lang === 'my' ? 'ပိုက်ဆံအိတ် ရွေးချယ်ရန်' : 'Choose wallets'}
             >
               {/* [v7.6.68] One wallet in total: its name shows;
                   more than one: the count display, as before. */}
@@ -954,6 +1000,21 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                 <RefreshCw className={'w-4 h-4 ' + ((isSyncing || isCardSyncing) ? 'animate-spin' : '')} />
               </button>
             )}
+            {/* [v7.6.72] Wallet dropdown: the card wallet button above
+                owns the open state; the selector renders its popover
+                only (hideTrigger, null while closed — zero in-flow
+                size, no layout shift). The popover anchors below
+                this header row and overlays the card body. */}
+            <MultiWalletSelector
+              wallets={visibleWalletsInFilter}
+              selectedWalletIds={selectedWalletIds}
+              onChangeSelectedWalletIds={(ids) => { onChangeSelectedWalletIds(ids); }}
+              onExplicitSelection={onExplicitSelection}
+              lang={lang}
+              hideTrigger
+              open={walletDropdownOpen}
+              onOpenChange={setWalletDropdownOpen}
+            />
           </div>
         </div>
 
@@ -968,18 +1029,43 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             scroll container) is gone — no horizontal scroll
             anywhere in the card. Tapping opens the picker sheet
             (MonthPickerSheet below); the label shows exactly one
-            thing (see getMonthDropdownLabel). */}
-        <button
-          type="button"
-          onClick={() => setMonthPickerOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={monthPickerOpen}
-          data-month-dropdown
-          className="flex w-full items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-left text-sm font-bold text-white transition-colors hover:bg-white/20 cursor-pointer"
-        >
-          <span className="min-w-0 flex-1 truncate">{monthDropdownLabel}</span>
-          <ChevronDown className="w-4 h-4 shrink-0 opacity-80" />
-        </button>
+            thing (see getMonthDropdownLabel).
+            [v7.6.72] This row is shared with the category dropdown
+            (moved from the filter sheet): same row count as
+            before, no extra card row. Both controls keep their
+            exact handlers; the month label contract is unchanged.
+            [v7.6.72 top-up] Both default labels must stay fully
+            visible at 361px too (measured: the category label
+            clipped 3px MY / 7px EN at 361px with equal shares) —
+            px-2.5/pr-7 chrome trims, gap-1.5, and a 1.05 share
+            for the category side. No text sizing changes. */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMonthPickerOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={monthPickerOpen}
+            data-month-dropdown
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-2.5 py-2 text-left text-sm font-bold text-white transition-colors hover:bg-white/20 cursor-pointer"
+          >
+            <span className="min-w-0 flex-1 truncate">{monthDropdownLabel}</span>
+            <ChevronDown className="w-4 h-4 shrink-0 opacity-80" />
+          </button>
+          <div className="relative min-w-0 flex-[1.05_1_0%]">
+            <select
+              id="tx-cat-filter"
+              value={selectedCategory}
+              onChange={(e) => handleCategoryFilterChange(e.target.value)}
+              className="w-full appearance-none rounded-xl border border-white/20 bg-white/10 px-2.5 py-2 pr-7 text-left text-base font-bold text-white transition-colors hover:bg-white/20 focus:outline-none cursor-pointer truncate"
+            >
+              <option value="all">{lang === 'my' ? 'ကဏ္ဍ အားလုံး' : 'All Categories'}</option>
+              {sortedCategoriesForFilter.map((c) => (
+                <option key={c.id} value={c.id}>{c.type === 'income' ? '🟢' : '🔴'} {lang === 'my' ? c.name : c.nameEn}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 shrink-0 opacity-80" />
+          </div>
+        </div>
 
         <div className="grid grid-cols-3 gap-2 max-[361px]:gap-1.5 text-[11px]">
           <div className="min-w-0">
@@ -1005,12 +1091,12 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pt-0.5">
+        <div className="flex items-center gap-1 pt-0.5">
           {onSelectTab && (
             <button
               type="button"
               onClick={() => onSelectTab('analytics')}
-              className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
+              className="px-1.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {lang === 'my' ? 'အစီရင်ခံစာ' : 'Reports'}
             </button>
@@ -1018,7 +1104,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           <button
             type="button"
             onClick={() => setIsPriceHistoryOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-1.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <History className="w-3.5 h-3.5" />
             {lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'Price Compare'}
@@ -1029,16 +1115,57 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               funnel icon hides so the label stays on one line. */}
           <button
             type="button"
-            onClick={() => setFiltersExpandedPersist(!filtersExpanded)}
+            onClick={() => {
+              const next = !filtersExpanded;
+              // [v7.6.72] The Filter button never requests
+              // search focus — only the card Search button does.
+              focusSearchOnOpenRef.current = false;
+              setFiltersExpandedPersist(next);
+              // [v7.6.72] Opening the sheet closes the wallet dropdown
+              // and vice versa (the card button does the mirror) —
+              // the two popovers never stack.
+              if (next) setWalletDropdownOpen(false);
+            }}
             aria-expanded={filtersExpanded}
             data-filter-button
-            className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
+            className="relative inline-flex items-center gap-1 px-1.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Filter className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />
             <span>{lang === 'my' ? 'စစ်ထုတ်ရန်' : 'Filter'}</span>
             {activeFilterCount > 0 && (
               <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">{activeFilterCount}</span>
             )}
+          </button>
+          {/* [v7.6.72] Card search button (after Filter, filling the
+              trailing space): opens the filter sheet AND focuses
+              the search input so the user can type at once. Same
+              translucent styling as its siblings; all four buttons
+              use compact px-1.5 / gap-1 / nowrap sizing (measured:
+              the 4th button wraps at 390px at the old px-3 sizing).
+              When a search term is set it shows the filled
+              (active) treatment so the applied search reads at a
+              glance. The magnifier hides at <=361px exactly like
+              the Filter funnel, so the label stays on one line. */}
+          <button
+            type="button"
+            onClick={() => {
+              focusSearchOnOpenRef.current = true;
+              setWalletDropdownOpen(false);
+              if (filtersExpanded) {
+                // Sheet already open: focus the mounted input now.
+                setTimeout(() => searchInputRef.current?.focus(), 0);
+              } else {
+                setFiltersExpandedPersist(true);
+              }
+            }}
+            aria-expanded={filtersExpanded}
+            data-search-button
+            className={`relative inline-flex items-center gap-1 px-1.5 py-2 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${debouncedSearchTerm.trim() !== '' ? 'bg-white border-white text-slate-900' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
+            title={lang === 'my' ? 'ဒီ စာရင်းထဲမှ ရှာမည်' : 'Search within this list'}
+            aria-label={lang === 'my' ? 'ဒီ စာရင်းထဲမှ ရှာမည်' : 'Search within this list'}
+          >
+            <Search className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />
+            <span>{lang === 'my' ? 'ရှာရန်' : 'Search'}</span>
           </button>
         </div>
       </div>
@@ -1053,6 +1180,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         lang={lang}
         onSelectAll={() => { setTimeFilter('all'); setMonthPickerOpen(false); }}
         onSelectMonth={(prefix) => { setSelectedMonthPrefixPersist(prefix); setTimeFilter('specific_month'); setMonthPickerOpen(false); }}
+        onSelectRange={(filter) => { setTimeFilter(filter as TimeFilterType); setMonthPickerOpen(false); }}
         onClose={() => setMonthPickerOpen(false)}
       />
 
@@ -1088,74 +1216,58 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           card is gone). Same controls in the same order. */}
       {filtersExpanded && (
       <div data-filter-box className="bg-white p-2 sm:p-3 rounded-2xl border border-slate-200 shadow-xs space-y-1.5 sm:space-y-2">
-        {/* [v7.6.68] Search — the list's only text search (the top
-            bar's search icon is global search, a different
-            function). Same debounced input + clear button, moved
-            in JSX to the panel's first row. */}
-        <div className="relative">
+        <div className="space-y-1.5 sm:space-y-2">
+          {/* [v7.6.72 top-up] SEARCH OWN ROW — revert of the
+              footer-row move: the full placeholder ("ဒီ စာရင်းထဲမှ
+              ရှာမည်" / "Search within this list", measured 129px /
+              146px) cannot fit the one-row footer at 361px in
+              either language (49px text viewport; even zero input
+              padding leaves the row 8px short of the placeholder
+              alone). The field is back on its own row at the top
+              of the sheet — the pre-72 position — with the 72
+              placeholder wording, handler, state, and focus
+              behaviour unchanged. */}
+          <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             {/* [v7.6.44] Shared debounced input: typing re-renders
                 only the input; the list filters on the debounced
                 term (see the state comment above). */}
-            <DebouncedSearchInput id="tx-search-input" type="text" placeholder={lang === 'my' ? 'ရှာရန်...' : 'Search...'} value={debouncedSearchTerm} onDebouncedChange={setDebouncedSearchTerm} className="w-full pl-8 pr-8 py-2 sm:py-2.5 text-base bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <DebouncedSearchInput id="tx-search-input" inputRef={searchInputRef} type="text" placeholder={lang === 'my' ? 'ဒီ စာရင်းထဲမှ ရှာမည်' : 'Search within this list'} value={debouncedSearchTerm} onDebouncedChange={setDebouncedSearchTerm} className="w-full pl-8 pr-8 py-2 sm:py-2.5 text-base bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             {/* [v7.5.60 N2] Clear-search ✕, like Global Search / Categories. */}
             {debouncedSearchTerm && (
               <button type="button" onClick={() => setDebouncedSearchTerm('')} className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500 cursor-pointer" title={lang === 'my' ? 'ရှာဖွေမှု ရှင်းမည်' : 'Clear search'}>
                 <span className="text-sm leading-none">✕</span>
               </button>
             )}
-        </div>
-        <div className="space-y-1.5 sm:space-y-2">
-          {/* Row 1: Wallet */}
-          <div className="flex-1 min-w-[200px]">
-            {/* [v7.5.56] Lists only the wallets of the active scope
-                (visibleWalletsInFilter); a scope change clears the pick. */}
-            <MultiWalletSelector wallets={visibleWalletsInFilter} selectedWalletIds={selectedWalletIds} onChangeSelectedWalletIds={(ids) => { onChangeSelectedWalletIds(ids); }} onExplicitSelection={onExplicitSelection} lang={lang} />
           </div>
+          {/* [v7.6.72] ITEM 3 STOPPED (measurement gate): type + scope
+              chips on ONE row do not fit at 361px with fully-visible
+              labels (harness, Pyidaungsu loaded: 346px of chips in
+              311px, even at 10px/px-1.5 compaction 312px). Per the
+              order, the merge is NOT shipped: the two groups stay
+              on their original separate rows below, with their
+              original styling untouched. See the hold note for the
+              variants measured and the options left open. */}
           <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center">
             <button type="button" onClick={() => handleTypeFilterChange('all')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${typeFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{lang === 'my' ? 'အားလုံး' : 'All'}</button>
             <button type="button" onClick={() => handleTypeFilterChange('income')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'income' ? 'bg-emerald-600 text-white shadow-xs' : 'text-emerald-700 hover:bg-emerald-50'}`}><ArrowDownLeft className="w-3 h-3" />{lang === 'my' ? 'ဝင်' : 'In'}</button>
             <button type="button" onClick={() => handleTypeFilterChange('expense')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'expense' ? 'bg-rose-600 text-white shadow-xs' : 'text-rose-700 hover:bg-rose-50'}`}><ArrowUpRight className="w-3 h-3" />{lang === 'my' ? 'ထွက်' : 'Out'}</button>
           </div>
-
-        {/* Row 2: Scope + Time + Category */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1 sm:pt-1.5 border-t border-slate-100">
-          {/* [v7.5.56] All / ကိုယ်ပိုင် / မျှဝေထား filter (finding 25) —
-              wires the existing dataScope logic to real UI. Only shown
-              when shared wallets exist. */}
           {hasSharedWallets && (
-            <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0" role="group" aria-label={lang === 'my' ? 'ပိုက်ဆံအိတ် အမျိုးအစား' : 'Wallet scope'}>
+            <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center" role="group" aria-label={lang === 'my' ? 'ပိုက်ဆံအိတ် အမျိုးအစား' : 'Wallet scope'}>
               <button type="button" onClick={() => setEffectiveDataScope('all')} className={`px-3 py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${effectiveDataScope === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{lang === 'my' ? 'အားလုံး' : 'All'}</button>
               <button type="button" onClick={() => setEffectiveDataScope('personal')} className={`px-3 py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${effectiveDataScope === 'personal' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>👤 {lang === 'my' ? 'ကိုယ်ပိုင်' : 'Personal'}</button>
               <button type="button" onClick={() => setEffectiveDataScope('shared')} className={`px-3 py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${effectiveDataScope === 'shared' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-50'}`}>🤝 {lang === 'my' ? 'မျှဝေထား' : 'Shared'}</button>
             </div>
           )}
 
-          <div className="flex-1 flex gap-1.5 min-w-[200px] basis-full sm:basis-auto">
-            <select id="tx-time-filter" value={timeFilter} onChange={(e: any) => setTimeFilter(e.target.value)} className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-2 text-base font-semibold text-slate-700 focus:outline-none cursor-pointer">
-              <option value="all">🌟 {lang === 'my' ? 'ရက်စွဲအားလုံး' : 'All Time'}</option>
-              {/* [v7.6.67] Dynamic month option: the month the picker
-                  picked (or the current month). Picking it scopes
-                  the page to that month, like picking it in the sheet. */}
-              <option value="specific_month">📅 {formatMonthPrefixLabel(selectedMonthPrefix, lang)}</option>
-              <option value="this_month">📅 {lang === 'my' ? 'ယခုလ' : 'This Month'}</option>
-              <option value="last_month">🗓️ {lang === 'my' ? 'ပြီးခဲ့သောလ' : 'Last Month'}</option>
-              <option value="this_week">📊 {lang === 'my' ? 'ဒီအပတ်' : 'This Week'}</option>
-              <option value="today">☀️ {lang === 'my' ? 'ဒီနေ့' : 'Today'}</option>
-              <option value="yesterday">🌙 {lang === 'my' ? 'မနေ့က' : 'Yesterday'}</option>
-              <option value="specific_date">🎯 {lang === 'my' ? 'သတ်မှတ်ရက်' : 'Specific Date'}</option>
-              <option value="custom_range">📆 {lang === 'my' ? 'ရက်အပိုင်းအခြား' : 'Custom Range'}</option>
-            </select>
-            <select id="tx-cat-filter" value={selectedCategory} onChange={(e) => handleCategoryFilterChange(e.target.value)} className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-2 text-base font-medium text-slate-700 focus:outline-none cursor-pointer truncate">
-              <option value="all">{lang === 'my' ? 'ကဏ္ဍ အားလုံး' : 'All Categories'}</option>
-              {sortedCategoriesForFilter.map((c) => (
-                <option key={c.id} value={c.id}>{c.type === 'income' ? '🟢' : '🔴'} {lang === 'my' ? c.name : c.nameEn}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* [v7.5.55] B5: real date pickers — specific date (with
-              prev/next day shifting) and custom range. */}
+          {/* [v7.6.72] Time-preset date pickers (restored): the
+              specific-date / custom-range controls deleted with
+              the old sheet row. They render ONLY in those two
+              states, so the default sheet keeps its row count.
+              [v7.5.55] B5: real date pickers — specific date
+              (with prev/next day shifting) and custom range.
+              Inner markup verbatim from pre-72. */}
           {timeFilter === 'specific_date' && (
             <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-1 py-0.5 shrink-0">
               <button type="button" onClick={() => shiftSpecificDate(-1)} className="p-2 rounded-md text-slate-600 hover:bg-slate-200 cursor-pointer" title={lang === 'my' ? 'တစ်ရက် နောက်' : 'Previous day'}>
@@ -1175,21 +1287,21 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             </div>
           )}
 
-        </div>
-          {/* [v7.6.68] Sheet footer: reset (the same "clears
-              everything" semantics as the old Row-2 ↺) + the
-              bulk-select entry (moved from its persistent row
-              below the card). */}
+          {/* [v7.6.72] Sheet footer: reset + bulk-select entry.
+              The search field left this row (see the own-row
+              revert above); the buttons keep their exact handlers
+              and labels, and the spacer keeps the entry button
+              right-aligned when no reset shows (pre-72 form). */}
           <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
             {(debouncedSearchTerm || typeFilter !== 'all' || timeFilter !== 'all' || selectedCategory !== 'all' || selectedWallet !== 'all' || selectedWalletIds.length > 0 || effectiveDataScope !== 'all') ? (
-              <button type="button" onClick={handleResetAllFilters} className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold cursor-pointer">↺ {lang === 'my' ? 'ပြန်ဖြတ်မည်' : 'Reset'}</button>
+              <button type="button" onClick={handleResetAllFilters} className="inline-flex items-center gap-1 px-1.5 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap">↺ {lang === 'my' ? 'ပြန်ဖြတ်မည်' : 'Reset'}</button>
             ) : (
               <span />
             )}
             <button
               type="button"
               onClick={() => { setSelectedIds(new Set()); setSelectMode(true); }}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer"
+              className="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer shrink-0 whitespace-nowrap"
             >
               {lang === 'my' ? '☑ ရွေးပြီး ဖျက်မည်' : '☑ Select & Delete'}
             </button>

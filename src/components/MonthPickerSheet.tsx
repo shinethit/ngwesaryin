@@ -13,6 +13,14 @@ import { formatMonthPrefixLabel } from '../utils/monthLabels';
 // the callbacks (the same setters the strip pills used) and
 // closes the sheet. No behaviour change beyond the control
 // itself: the card title and list follow the scope as before.
+// [v7.6.72] Quick ranges restored: the old sheet time-filter
+// select (the ONLY UI for today / yesterday / this week /
+// specific date / custom range) was deleted with the sheet row,
+// so those scopes had no control left. They live here now, as
+// rows between All and the month list, in the old select's
+// option order with the old option labels VERBATIM (emoji +
+// words). The card label for these scopes already exists
+// (getMonthDropdownLabel SCOPE_LABELS, emoji stripped).
 interface MonthPickerSheetProps {
   open: boolean;
   months: string[];
@@ -22,8 +30,22 @@ interface MonthPickerSheetProps {
   lang: 'my' | 'en';
   onSelectAll: () => void;
   onSelectMonth: (prefix: string) => void;
+  onSelectRange: (filter: string) => void;
   onClose: () => void;
 }
+
+// [v7.6.72] Quick-range rows: verbatim option labels from the
+// pre-72 sheet time-filter select (all / specific_month are
+// covered by the All row + month rows and are NOT repeated).
+const QUICK_RANGES: { value: string; emoji: string; labelMy: string; labelEn: string }[] = [
+  { value: 'this_month', emoji: '📅', labelMy: 'ယခုလ', labelEn: 'This Month' },
+  { value: 'last_month', emoji: '🗓️', labelMy: 'ပြီးခဲ့သောလ', labelEn: 'Last Month' },
+  { value: 'this_week', emoji: '📊', labelMy: 'ဒီအပတ်', labelEn: 'This Week' },
+  { value: 'today', emoji: '☀️', labelMy: 'ဒီနေ့', labelEn: 'Today' },
+  { value: 'yesterday', emoji: '🌙', labelMy: 'မနေ့က', labelEn: 'Yesterday' },
+  { value: 'specific_date', emoji: '🎯', labelMy: 'သတ်မှတ်ရက်', labelEn: 'Specific Date' },
+  { value: 'custom_range', emoji: '📆', labelMy: 'ရက်အပိုင်းအခြား', labelEn: 'Custom Range' },
+];
 
 export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
   open,
@@ -34,6 +56,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
   lang,
   onSelectAll,
   onSelectMonth,
+  onSelectRange,
   onClose,
 }) => {
   if (!open) return null;
@@ -79,6 +102,21 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
             <span className="min-w-0 flex-1">{lang === 'my' ? 'အားလုံး' : 'All'}</span>
             {timeFilter === 'all' && <span className="text-indigo-600 shrink-0">✓</span>}
           </button>
+          {QUICK_RANGES.map((range) => {
+            const isSelected = timeFilter === range.value;
+            return (
+              <button
+                key={range.value}
+                type="button"
+                onClick={() => onSelectRange(range.value)}
+                data-month-picker-row={range.value}
+                className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${isSelected ? 'bg-indigo-50 text-indigo-900' : 'text-slate-800 hover:bg-slate-50'}`}
+              >
+                <span className="min-w-0 flex-1">{range.emoji} {lang === 'my' ? range.labelMy : range.labelEn}</span>
+                {isSelected && <span className="text-indigo-600 shrink-0">✓</span>}
+              </button>
+            );
+          })}
           {descending.map((prefix) => {
             const year = prefix.slice(0, 4);
             const showYearHeader = showYearHeaders && !seenYears.has(year);

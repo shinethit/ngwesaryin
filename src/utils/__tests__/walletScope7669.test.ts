@@ -76,8 +76,13 @@ describe('App holds the ONE global pick (v7.6.69)', () => {
     expect(APP_SRC).toContain(
       "const [globalWalletId, setGlobalWalletId] = useState<string>('all');",
     );
-    expect(APP_SRC).toContain('const [globalWalletIds, setGlobalWalletIds] = useState<string[]>([]);');
-    expect(APP_SRC).toContain('const [hasExplicitGlobalWalletSelection, setHasExplicitGlobalWalletSelection] = useState(false);');
+    // [v7.6.72] Persisted (was plain useState — the pick reset to
+    // All on every reload). Multi-line call form: generic + paren
+    // on the declaration line, the storage key on the next line.
+    expect(APP_SRC).toContain('usePersistedState<string[]>(');
+    expect(APP_SRC).toContain("'ngwe_global_wallet_ids',");
+    expect(APP_SRC).toContain('usePersistedState<boolean>(');
+    expect(APP_SRC).toContain("'ngwe_global_wallet_explicit',");
     expect(APP_SRC).toContain('const handleGlobalWalletIdsChange = useCallback((ids: string[]) => {');
     expect(APP_SRC).toContain('const handleGlobalWalletExplicit = useCallback(() => {');
     expect(APP_SRC).toContain('const handleGlobalWalletReset = useCallback(() => {');
@@ -296,21 +301,21 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
-    expect(CURRENT_BUILD_NUMBER).toBe(385);
-    expect(VERSION_JSON.version).toBe('v7.6.71');
-    expect(VERSION_JSON.buildNumber).toBe(385);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
+    expect(CURRENT_BUILD_NUMBER).toBe(386);
+    expect(VERSION_JSON.version).toBe('v7.6.72');
+    expect(VERSION_JSON.buildNumber).toBe(386);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.71');
-    expect(entry.buildNumber).toBe(385);
+    expect(entry.version).toBe('v7.6.72');
+    expect(entry.buildNumber).toBe(386);
     expect(entry.releaseDate).toBe('2026-12-02');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('ဆိုင်အမျိုးအစား စိတ်ကြိုက်နှင့် Unit မျှဝေမှု ပြင်ဆင်ခြင်း');
-    expect(entry.titleEn).toBe('Custom shop types and reliable unit sharing');
+    expect(entry.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု မှတ်မိခြင်း');
+    expect(entry.titleEn).toBe('Wallet pick now persists');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy).toHaveLength(7);
+    expect(entry.changesEn).toHaveLength(7);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -322,6 +327,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.71';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.72';");
   });
 });

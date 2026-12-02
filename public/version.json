@@ -1,15 +1,23 @@
 {
-  "version": "v7.6.71",
-  "buildNumber": 385,
+  "version": "v7.6.72",
+  "buildNumber": 386,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဆိုင်အမျိုးအစားမှာ လိုတဲ့ အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထည့်ထားတဲ့ အမျိုးအစားကို နောက်တစ်ခါ ဖွင့်တဲ့အခါလည်း ရွေးလို့ရပါတယ်",
-    "Unit အသစ်တွေ တခြားစက်နဲ့ တခြားအကောင့်မှာပါ ပေါ်အောင် ထပ်ပို့ပါပြီ — အရင်က ပို့မရဘဲ ကျန်နေခဲ့တဲ့ Unit တွေလည်း ပါဝင်ပါတယ်",
-    "စာရင်းကို ဖွင့်တာနဲ့ လက်ရှိလရဲ့ စာရင်းတွေ တန်းပေါ်ပါပြီ — လအားလုံးကို ကြည့်ချင်ရင် လ ရွေးတဲ့နေရာကနေ အားလုံး ကို ပြန်ရွေးနိုင်ပါတယ်"
+    "ရွေးထားတဲ့ ပိုက်ဆံအိတ်ကို အမြဲ မှတ်မိနေပါပြီ — အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ရင်လည်း နောက်ဆုံးရွေးထားတဲ့ ပိုက်ဆံအိတ်ပဲ ရှိနေပါမယ်",
+    "ပိုက်ဆံအိတ်ရွေးတဲ့နေရာကို ကတ်ထဲကနေ တန်းဖွင့်လို့ရပါပြီ — စစ်ထုတ်တဲ့ အကန့်ကို ဖွင့်စရာ မလိုတော့ပါဘူး",
+    "လရွေးတာနဲ့ ကဏ္ဍရွေးတာကို ကတ်ထဲမှာ တစ်တန်းတည်း ထားလိုက်ပါပြီ",
+    "ရှာဖွေတဲ့အကွက်ကို စစ်ထုတ်တဲ့ အကန့်ရဲ့ ထိပ်မှာ သီးသန့်တစ်တန်း ထားပြီး \"ဒီ စာရင်းထဲမှ ရှာမည်\" လို့ ပြထားပါတယ်",
+    "ကတ်ထဲမှာ ရှာရန် ခလုတ်အသစ် ပါလာပါပြီ — နှိပ်လိုက်တာနဲ့ စစ်ထုတ်တဲ့ အကန့်ပွင့်ပြီး ရှာဖွေတဲ့အကွက်မှာ တန်းရိုက်လို့ရပါတယ်",
+    "စာရင်းညှိချက် (လက်ကျန်ငွေ ညှိတဲ့မှတ်တမ်း) တွေကို ငွေကြေးကျန်းမာမှု အဆင့်တွက်တဲ့အခါ ထည့်မတွက်တော့ပါဘူး — အဲဒါတွေက အမှန်တကယ် ဝင်ငွေ/ထွက်ငွေ မဟုတ်လို့ပါ",
+    "iPhone မှာ စာရင်းရှင်းတမ်းကို Print ခလုတ်နှိပ်ရုံနဲ့ မရတဲ့အစား ဖိုင်အဖြစ် မျှဝေသိမ်းဆည်းလို့ ရပါပြီ — အလုပ်မလုပ်တဲ့ Print ခလုတ်ကို ပြတော့မှာ မဟုတ်ပါဘူး"
   ],
   "changesEn": [
-    "A custom shop type can now be typed in when none of the presets fit — a typed type is remembered and offered again next time",
-    "Custom units are now re-shared so they appear on other devices and accounts too — including units whose first share never went through",
-    "Records now opens on the current month — pick All in the month picker any time to see every month again"
+    "The picked wallet now stays picked — reopening the app keeps the last-picked wallet instead of reverting to All wallets",
+    "The wallet picker now opens right from the card — no need to open the filter sheet first",
+    "The month and category pickers now share one row on the card",
+    "The search field keeps its own row at the top of the filter sheet, labelled \"Search within this list\"",
+    "A new Search button on the card opens the filter sheet with the search field focused, ready to type",
+    "Balance-adjustment (reconcile) records no longer count toward the financial-health score — they are corrections, not real income or expense",
+    "On iPhone, the statement can now be shared or saved as a file instead of a Print button that does nothing"
   ]
 }

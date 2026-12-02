@@ -111,8 +111,16 @@ describe('day cards (v7.6.45 Part D)', () => {
     expect(TX_SRC).not.toContain('sticky top-0 z-10');
   });
 
-  it('day scoping lives in the time-filter select, not in a calendar (v7.6.67)', () => {
-    expect(TX_SRC).toContain('value="specific_month"');
+  // [v7.6.72 top-up] The time presets deleted with the sheet row
+  // are RESTORED in the month picker (quick-range rows +
+  // onSelectRange; date pickers in the sheet for the two date
+  // presets) — see timePresets7672. The intent below is
+  // unchanged: day scoping is by month, never by tapping a day.
+  it('day scoping lives in the month picker (time filter), not in a calendar (v7.6.67)', () => {
+    expect(TX_SRC).toContain("setTimeFilter('specific_month')");
+    expect(TX_SRC).toContain('data-month-dropdown');
+    expect(TX_SRC).not.toContain('tx-time-filter');
+    expect(TX_SRC).toContain('onSelectRange=');
     expect(TX_SRC).toContain('formatMonthPrefixLabel(selectedMonthPrefix, lang)');
     expect(TX_SRC).toContain('groupedByDate');
     expect(TX_SRC).not.toContain('visibleFiltered');
@@ -143,17 +151,17 @@ describe('Records calendar (v7.6.45 Part E)', () => {
 
 describe('Version pins roll to v7.6.68 / build 382', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
-    expect(CURRENT_BUILD_NUMBER).toBe(385);
-    expect(VERSION_JSON.version).toBe('v7.6.71');
-    expect(VERSION_JSON.buildNumber).toBe(385);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
+    expect(CURRENT_BUILD_NUMBER).toBe(386);
+    expect(VERSION_JSON.version).toBe('v7.6.72');
+    expect(VERSION_JSON.buildNumber).toBe(386);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.71');
-    expect(top.buildNumber).toBe(385);
+    expect(top.version).toBe('v7.6.72');
+    expect(top.buildNumber).toBe(386);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(3);
-    expect(top.changesEn.length).toBe(3);
+    expect(top.changesMy.length).toBe(7);
+    expect(top.changesEn.length).toBe(7);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

@@ -23,9 +23,6 @@ const TX_SRC = readFileSync(
   new URL('../../components/TransactionsView.tsx', import.meta.url),
   'utf8',
 );
-const VERSION_JSON = JSON.parse(
-  readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
-);
 
 const DELIBERATE = [
   'today',
@@ -127,12 +124,13 @@ describe('default-month wiring + label (v7.6.71)', () => {
     expect(getMonthDropdownLabel('specific_month', '2026-12', 'en')).not.toBe('All');
   });
 
-  it('the changelog carries the default-month item as the third entry in both languages', () => {
-    const entry = VERSION_HISTORY[0];
+  it('the v7.6.71 changelog entry carries the default-month item as its third entry in both languages', () => {
+    // [v7.6.72] Historical pin: the 71 entry now sits at index 1.
+    // Its change list stays 3 items; the current (72) entry has 5.
+    const entry = VERSION_HISTORY.find((e) => e.version === 'v7.6.71')!;
+    expect(entry).toBeDefined();
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
-    expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy[2]).toContain('လက်ရှိလ');
     expect(entry.changesMy[2]).toContain('အားလုံး');
     expect(entry.changesEn[2]).toContain('current month');

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Wallet as WalletIcon, ChevronDown, Check, X, Search, Filter } from 'lucide-react';
 import { Wallet } from '../types';
 import { formatCurrency } from '../utils/currency';
@@ -16,6 +16,14 @@ interface MultiWalletSelectorProps {
   onExplicitSelection?: () => void;
   lang: 'my' | 'en';
   compact?: boolean;
+  // [v7.6.72] Controlled mode for the Records card dropdown: the
+  // parent owns the open state and renders its own trigger button
+  // (the card wallet button); the component renders the popover
+  // only (hideTrigger) and reports open changes. When `open` is
+  // undefined the component is uncontrolled, exactly as before.
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }
 
 export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
@@ -25,8 +33,20 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
   onExplicitSelection,
   lang,
   compact = false,
+  open,
+  onOpenChange,
+  hideTrigger = false,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+  const setOpenState = useCallback(
+    (next: boolean) => {
+      if (open === undefined) setInternalOpen(next);
+      onOpenChange?.(next);
+    },
+    [open, onOpenChange],
+  );
   const [searchQuery, setSearchQuery] = useState('');
   // [v7.5.55] Inline notice when a preset has no matching wallets (A3).
   const [presetNotice, setPresetNotice] = useState<string | null>(null);
@@ -39,7 +59,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
+        setOpenState(false);
       }
     };
     if (isOpen) {
@@ -48,7 +68,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isOpen]);
+  }, [isOpen, setOpenState]);
 
   const allWalletIds = wallets.map((w) => w.id);
   const isAllSelected =
@@ -205,12 +225,18 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     return name.includes(q) || nameEn.includes(q) || owner.includes(q);
   });
 
+  // [v7.6.72] Controlled + triggerless mode: the parent renders
+  // its own trigger and owns the open state — render nothing at
+  // all while closed (no in-flow box, no layout shift).
+  if (hideTrigger && !isOpen) return null;
+
   return (
-    <div className="relative inline-block text-left w-full sm:w-auto" ref={popoverRef}>
+    <div className={hideTrigger ? 'relative inline-block shrink-0 text-left' : 'relative inline-block text-left w-full sm:w-auto'} ref={popoverRef}>
       {/* Trigger Button */}
+      {!hideTrigger && (
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setOpenState(!isOpen)}
         className={`w-full flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200/90 text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all active:scale-[0.99] cursor-pointer shadow-2xs ${
           compact ? 'px-3 py-1.5' : 'px-3.5 py-2.5'
         } ${!isAllSelected ? 'ring-2 ring-emerald-500/30 border-emerald-500 bg-emerald-50/50' : ''}`}
@@ -225,6 +251,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
         </div>
         <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
+      )}
 
       {/* Popover / Dropdown Modal */}
       {/* [v7.6.50] Popover width is independent of the trigger width:
@@ -241,7 +268,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => { setIsOpen(false); setPresetNotice(null); }}
+              onClick={() => { setOpenState(false); setPresetNotice(null); }}
               className="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
@@ -394,7 +421,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
             </span>
             <button
               type="button"
-              onClick={() => { setIsOpen(false); setPresetNotice(null); }}
+              onClick={() => { setOpenState(false); setPresetNotice(null); }}
               className="min-h-11 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
             >
               {/* [v7.5.55] Selection applies live on toggle; this button only

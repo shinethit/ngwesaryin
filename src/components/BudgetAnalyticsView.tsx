@@ -7,7 +7,7 @@ import { CategoryTile } from './CategoryIcon';
 import { BudgetModal } from './BudgetModal';
 import { SpendingComparisonView } from './SpendingComparisonView';
 import { FinancialHealthModal } from './FinancialHealthModal';
-import { calculateFinancialHealth } from '../utils/financialHealth';
+import { calculateFinancialHealth, isReconcileTransaction } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getPickedWallets } from '../utils/walletSelectionLabel';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
@@ -134,9 +134,19 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     .filter((t) => t.type === 'income' && !isTransferTransaction(t))
     .reduce((sum, t) => sum + convertTxToMMK(t), 0);
 
+  // [v7.6.72] Health-only sums: reconcile adjustments are excluded from
+  // the health inputs ONLY. monthlyIncome/monthlyExpense above stay
+  // untouched — they feed the displayed summary cards and budget bases.
+  const healthMonthlyIncome = monthTransactions
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))
+    .reduce((sum, t) => sum + convertTxToMMK(t), 0);
+  const healthMonthlyExpense = monthTransactions
+    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
+    .reduce((sum, t) => sum + convertTxToMMK(t), 0);
+
   const healthResult = React.useMemo(() => {
-    return calculateFinancialHealth(monthlyIncome, monthlyExpense);
-  }, [monthlyIncome, monthlyExpense]);
+    return calculateFinancialHealth(healthMonthlyIncome, healthMonthlyExpense);
+  }, [healthMonthlyIncome, healthMonthlyExpense]);
 
   // [v7.5.74] Budgeted explicit category IDs (excluding UNBUDGETED_CATEGORY_ID)
   // — a multi-category budget covers every category in its resolved list,

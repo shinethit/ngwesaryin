@@ -14,7 +14,7 @@ import { SmartCalendarCard } from './SmartCalendarCard';
 import { Toast } from './Toast';
 import { useAuth } from '../context/AuthContext';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as sharedConvertTxToMMK, isSharedWallet } from '../utils/walletBalance';
-import { calculateFinancialHealth, type FinancialHealthTier } from '../utils/financialHealth';
+import { calculateFinancialHealth, isReconcileTransaction, type FinancialHealthTier } from '../utils/financialHealth';
 import { FinancialHealthModal } from './FinancialHealthModal';
 import { TrialStrip } from './TrialStrip';
 
@@ -346,10 +346,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // it sits under). Reuses the Analytics health tiers — no new scoring.
   const heroHealth = useMemo(() => {
     const allTimeIncome = scopedTransactions
-      .filter((t) => t.type === 'income' && !isTransferTransaction(t))
+      .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))
       .reduce((s, t) => s + convertTxToMMK(t), 0);
     const allTimeExpense = scopedTransactions
-      .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
+      .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
       .reduce((s, t) => s + convertTxToMMK(t), 0);
     const totalPayable = scopedActiveDebts
       .filter((d) => d.type === 'payable')

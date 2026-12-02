@@ -154,6 +154,20 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
 ];
 
 /**
+ * [v7.6.72] Reconcile (Balance Adjustment) transactions are corrections,
+ * not real income/expense — they must never move the health tier/score.
+ * The dedicated category id is the single discriminator: record-mode
+ * reconciles carry it on the transaction itself (the sub_rec_* subcategories
+ * ride under it), for both the surplus (income) and deficit (expense) sides.
+ * Direct-mode reconciles write no transaction at all, so nothing to exclude.
+ */
+export const RECONCILE_CATEGORY_ID = 'cat_reconcile';
+
+export function isReconcileTransaction(tx: { category?: string | null }): boolean {
+  return tx.category === RECONCILE_CATEGORY_ID;
+}
+
+/**
  * Computes Financial Health according to the user's gamified tier system:
  * - + အများကြီးထွက်နေရင် -> ခရမ်းရောင် (Purple)
  * - ၁၀၀% -> အစိမ်း (Green)

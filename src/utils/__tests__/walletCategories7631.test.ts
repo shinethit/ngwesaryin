@@ -271,22 +271,22 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
-    expect(CURRENT_BUILD_NUMBER).toBe(385);
-    expect(VERSION_JSON.version).toBe('v7.6.71');
-    expect(VERSION_JSON.buildNumber).toBe(385);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
+    expect(CURRENT_BUILD_NUMBER).toBe(386);
+    expect(VERSION_JSON.version).toBe('v7.6.72');
+    expect(VERSION_JSON.buildNumber).toBe(386);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.71');
-    expect(entry.buildNumber).toBe(385);
+    expect(entry.version).toBe('v7.6.72');
+    expect(entry.buildNumber).toBe(386);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy).toHaveLength(7);
+    expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[0]).toBe(
-      'ဆိုင်အမျိုးအစားမှာ လိုတဲ့ အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထည့်ထားတဲ့ အမျိုးအစားကို နောက်တစ်ခါ ဖွင့်တဲ့အခါလည်း ရွေးလို့ရပါတယ်',
+      'ရွေးထားတဲ့ ပိုက်ဆံအိတ်ကို အမြဲ မှတ်မိနေပါပြီ — အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ရင်လည်း နောက်ဆုံးရွေးထားတဲ့ ပိုက်ဆံအိတ်ပဲ ရှိနေပါမယ်',
     );
     expect(entry.changesEn[0]).toBe(
-      "A custom shop type can now be typed in when none of the presets fit — a typed type is remembered and offered again next time",
+      "The picked wallet now stays picked — reopening the app keeps the last-picked wallet instead of reverting to All wallets",
     );
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });

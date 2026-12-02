@@ -35,7 +35,7 @@ import { CategorySpendingTrendLineChart } from './CategorySpendingTrendLineChart
 import { MonthlyComparisonCard } from './MonthlyComparisonCard';
 import { MonthlySummaryChart } from './MonthlySummaryChart';
 import { ClayCategoryCard } from './ClayIllustrations';
-import { calculateFinancialHealth } from '../utils/financialHealth';
+import { calculateFinancialHealth, isReconcileTransaction } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';
 import { MultiWalletSelector } from './MultiWalletSelector';
@@ -286,6 +286,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   const netSavings = totalIncome - totalExpense;
 
+  // [v7.6.72] Health-only sums: reconcile adjustments are excluded from
+  // the health inputs ONLY. totalIncome/totalExpense above stay untouched
+  // — they feed the displayed Analytics totals and breakdowns.
+  const healthIncome = scopedTransactions
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))
+    .reduce((s, t) => s + convertTxToMMK(t), 0);
+
+  const healthExpense = scopedTransactions
+    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
+    .reduce((s, t) => s + convertTxToMMK(t), 0);
+
   // [v7.5.55 D13] Same wallet scope as the Dashboard: exclude "separate"
   // (includeInTotals === false) wallets from the health inputs.
   // [v7.6.69] The pick-scoped wallets: identical to the default
@@ -329,8 +340,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const totalPayable = scopedActiveDebts.filter((d) => d.type === 'payable').reduce((s, d) => s + convertDebtToMMK(d), 0);
 
   const financialHealth = useMemo(() =>
-    calculateFinancialHealth(totalIncome, totalExpense, totalPayable, totalReceivable, totalWalletBalance),
-    [totalIncome, totalExpense, totalPayable, totalReceivable, totalWalletBalance]
+    calculateFinancialHealth(healthIncome, healthExpense, totalPayable, totalReceivable, totalWalletBalance),
+    [healthIncome, healthExpense, totalPayable, totalReceivable, totalWalletBalance]
   );
 
   return (

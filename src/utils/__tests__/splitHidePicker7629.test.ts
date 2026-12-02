@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
-    expect(CURRENT_BUILD_NUMBER).toBe(384);
-    expect(VERSION_JSON.version).toBe('v7.6.70');
-    expect(VERSION_JSON.buildNumber).toBe(384);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
+    expect(CURRENT_BUILD_NUMBER).toBe(385);
+    expect(VERSION_JSON.version).toBe('v7.6.71');
+    expect(VERSION_JSON.buildNumber).toBe(385);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.70');
-    expect(entry.buildNumber).toBe(384);
-    expect(entry.changesMy[0]).toBe('Split ဖွင့်ထားတဲ့အခါ အောက်က ဆိုင်အမည် အကွက် ထပ်မပြတော့ပါဘူး — တန်းတိုင်းမှာ ဆိုင်ကိုယ်စီ ရှိနေပါပြီ');
+    expect(entry.version).toBe('v7.6.71');
+    expect(entry.buildNumber).toBe(385);
+    expect(entry.changesMy[0]).toBe('ဆိုင်အမျိုးအစားမှာ လိုတဲ့ အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထည့်ထားတဲ့ အမျိုးအစားကို နောက်တစ်ခါ ဖွင့်တဲ့အခါလည်း ရွေးလို့ရပါတယ်');
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -621,6 +621,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     generalNotes: string;
     // [v7.6.43] Parent category id — `note` carries the subcategory.
     shopCategory: string;
+    // [v7.6.71] Typed custom parent label; '' for a preset parent.
+    customCategory: string;
     // [v7.5.55 C3] subCategory is collected by the modal — save it.
     subCategory: string;
     targetDirectory: 'public' | 'private' | 'both';
@@ -827,6 +829,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               addresses: data.addresses,
               note: data.note,
               shopCategory: data.shopCategory,
+              customCategory: data.customCategory,
               subCategory: data.subCategory,
               addedBy: currentUser.email || currentUser.displayName || 'အသုံးပြုသူ',
               addedByUid: currentUser.uid,
@@ -888,6 +891,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           addresses: data.addresses,
           note: data.note,
           shopCategory: data.shopCategory,
+          customCategory: data.customCategory,
           subCategory: data.subCategory,
           stateRegion: data.stateRegion,
           township: data.township,
@@ -933,6 +937,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           addresses: data.addresses,
           note: data.note,
           shopCategory: data.shopCategory,
+          customCategory: data.customCategory,
           subCategory: data.subCategory,
           addedBy: currentUser.email || currentUser.displayName || 'အသုံးပြုသူ',
           addedByUid: currentUser.uid,
@@ -1047,6 +1052,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           addresses: data.addresses,
           note: data.note,
           shopCategory: data.shopCategory,
+          customCategory: data.customCategory,
           subCategory: data.subCategory,
           stateRegion: data.stateRegion,
           township: data.township,
@@ -1080,6 +1086,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         addresses: data.addresses,
         note: data.note,
         shopCategory: data.shopCategory,
+        customCategory: data.customCategory,
         subCategory: data.subCategory,
         stateRegion: data.stateRegion,
         township: data.township,
@@ -1217,7 +1224,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           (parentMeta.labelMy.toLowerCase().includes(queryStr) ||
             parentMeta.labelEn.toLowerCase().includes(queryStr))) ||
         (shop.note && shop.note.toLowerCase().includes(queryStr)) ||
-        (shop.subCategory && shop.subCategory.toLowerCase().includes(queryStr));
+        (shop.subCategory && shop.subCategory.toLowerCase().includes(queryStr)) ||
+        // [v7.6.71] A custom parent label is searchable like a
+        // preset parent name.
+        ((shop.customCategory || '').toLowerCase().includes(queryStr));
 
       const itemsMatch = (shop.items || []).some(
         (it) => it.name.toLowerCase().includes(queryStr) || String(it.price).includes(queryStr)

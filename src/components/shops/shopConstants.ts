@@ -282,6 +282,55 @@ export function resolveShopTaxonomy(shop: {
   return { categoryId: 'other', subType: note || 'other' };
 }
 
+/**
+ * [v7.6.71] The custom parent-type label a shop carries, if any.
+ * Stored in `customCategory` (the ShopModal custom parent); the
+ * grouping id in `shopCategory` stays 'other', so grouping and
+ * filtering never see this value. Empty / whitespace-only reads
+ * as absent — a preset pick stores '' and legacy docs lack the
+ * field entirely.
+ */
+export function customCategoryLabel(shop: {
+  customCategory?: string;
+}): string {
+  return (shop.customCategory || '').trim();
+}
+
+/**
+ * [v7.6.71] Custom parent-type labels worth offering again: the
+ * distinct labels on the LOADED shops (the same combined
+ * public + private list the form's duplicate check consults),
+ * first-seen order. Dropped: empties, the generic 'other' /
+ * 'unknown' values, and anything that merely repeats a preset
+ * (id or label in either language) — the preset chip already
+ * offers that. The label rides on the shop doc, so it travels
+ * with the shop to other devices on the same account; no new
+ * collection is needed.
+ */
+export function collectCustomCategoryLabels(
+  shops: readonly { customCategory?: string }[],
+): string[] {
+  const presetWords = new Set<string>();
+  for (const cat of SHOP_CATEGORIES) {
+    presetWords.add(cat.id.toLowerCase());
+    presetWords.add(cat.labelMy.trim().toLowerCase());
+    presetWords.add(cat.labelEn.trim().toLowerCase());
+  }
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const s of shops || []) {
+    const label = (s.customCategory || '').trim();
+    if (!label) continue;
+    const key = label.toLowerCase();
+    if (key === 'other' || key === 'unknown') continue;
+    if (presetWords.has(key)) continue;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(label);
+  }
+  return out;
+}
+
 export const MYANMAR_REGIONS: RegionData[] = [
   {
     id: 'yangon',

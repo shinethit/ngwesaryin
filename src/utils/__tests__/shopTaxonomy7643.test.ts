@@ -175,8 +175,15 @@ describe('two-step picker + two-level filter wiring (v7.6.43)', () => {
     expect(modal).toContain('data-testid="shop-subcategory-picker"');
     expect(modal).toContain('data-testid="shop-custom-subtype"');
     expect(modal).toContain("{formSubType === 'custom' && (");
-    expect(modal).toContain('shopCategory: formCategory,');
-    expect(modal).not.toContain('formCustomCategory');
+    // [v7.6.71] The PARENT level has the same custom pattern now:
+    // a custom chip + a required input gated on the custom pick,
+    // and a custom parent saves as shopCategory 'other' + the
+    // typed label (never swallowed into the 'အခြား' label).
+    expect(modal).toContain('data-testid="shop-custom-category"');
+    expect(modal).toContain("{formCategory === 'custom' && (");
+    expect(modal).toContain("shopCategory: formCategory === 'custom' ? 'other' : formCategory,");
+    expect(modal).toContain('customCategory: finalCustomCategory,');
+    expect(modal).toContain('collectCustomCategoryLabels(existingShops');
   });
 
   it('ShopsView filters and groups by the resolved two levels', () => {
@@ -193,5 +200,6 @@ describe('two-step picker + two-level filter wiring (v7.6.43)', () => {
     const save = read('../shopSave.ts');
     expect(save).toContain('shopCategory: string;');
     expect(save).toContain('shopCategory: data.shopCategory,');
+    expect(save).toContain('customCategory: data.customCategory,');
   });
 });

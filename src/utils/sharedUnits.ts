@@ -28,6 +28,25 @@ import { isCustomMenuUnit, normalizeMenuUnit, SHOP_MENU_UNITS } from './shopMenu
 
 export const SHARED_UNITS_COLLECTION = 'public_units';
 
+/**
+ * [v7.6.71] Longest unit value the client will try to share, in
+ * UTF-8 BYTES. The firestore.rules bound is expressed in the rule
+ * engine's size() units, and how that counts multi-byte Myanmar
+ * text is not something the client can rely on — gating by bytes
+ * <= 60 is safe under EITHER reading (bytes <= 60 implies at most
+ * 60 characters, and a 60-byte Myanmar value is ~20 glyphs: far
+ * longer than any real unit). The rules bound moved 20 -> 60 in
+ * the same version; values over the gate stay local-only, exactly
+ * as before — they are simply never offered to the store.
+ */
+export const SHARED_UNIT_MAX_LENGTH = 60;
+
+/** UTF-8 byte length of a string (TextEncoder is available in
+ * every runtime this app targets: browsers + the node vitest env). */
+export function utf8ByteLength(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
+
 /** One shared-unit doc: the normalized value is the fact; the
  * writer's uid/name and the publish time are provenance only. */
 export interface SharedUnitDoc {
@@ -61,6 +80,40 @@ export function mergeSharedUnits(localCustoms: string[], sharedUnits: string[]):
   };
   for (const u of sharedUnits || []) push(u);
   for (const u of localCustoms || []) push(u);
+  return out;
+}
+
+/**
+ * [v7.6.71] Local customs that have NOT reached the shared list:
+ * the retry set. A local custom whose single save-time publish
+ * failed (offline, denied, too long) already sits in the local
+ * list, so the save path never offers it again — this helper
+ * finds it by comparing the LOCAL list against the LOADED shared
+ * list, with the same normalization, preset-dropping, byte-gate
+ * and dedupe rules as the merge. First-seen order.
+ */
+export function missingSharedUnits(
+  localCustoms: readonly unknown[],
+  sharedUnits: readonly unknown[],
+): string[] {
+  const shared = new Set<string>();
+  for (const raw of sharedUnits || []) {
+    if (typeof raw !== 'string') continue;
+    const normalized = normalizeMenuUnit(raw.trim());
+    if (normalized) shared.add(normalized);
+  }
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of localCustoms || []) {
+    if (typeof raw !== 'string') continue;
+    const normalized = normalizeMenuUnit(raw.trim());
+    if (!normalized) continue;
+    if (SHOP_MENU_UNITS.some((u) => u.value === normalized)) continue;
+    if (utf8ByteLength(normalized) > SHARED_UNIT_MAX_LENGTH) continue;
+    if (shared.has(normalized) || seen.has(normalized)) continue;
+    seen.add(normalized);
+    out.push(normalized);
+  }
   return out;
 }
 
@@ -151,7 +204,9 @@ async function defaultSharedUnitStore(): Promise<SharedUnitStore> {
  * must not gate a save on it. No-op without a uid (guests and
  * signed-out users keep the local-only list) or when nothing
  * custom remains after normalization (presets are never published).
- * One failed unit must not block the rest.
+ * Values over SHARED_UNIT_MAX_LENGTH bytes are skipped (the rules
+ * bound; they stay local-only). One failed unit must not block the
+ * rest.
  */
 export async function publishSharedUnits(
   units: (string | undefined)[],
@@ -165,6 +220,7 @@ export async function publishSharedUnits(
     for (const raw of units || []) {
       if (!isCustomMenuUnit(raw)) continue;
       const normalized = normalizeMenuUnit((raw as string).trim());
+      if (utf8ByteLength(normalized) > SHARED_UNIT_MAX_LENGTH) continue;
       if (!customs.includes(normalized)) customs.push(normalized);
     }
     if (customs.length === 0) return;
@@ -175,7 +231,8 @@ export async function publishSharedUnits(
         await s.writeUnit(encodeSharedUnitId(value), buildSharedUnitDoc(value, uid, addedBy, now));
       } catch {
         // One failed unit must not block the rest — the local list
-        // still has it, and it is re-published on the next save.
+        // still has it, and the App-level retry (v7.6.71) re-offers
+        // every local custom missing from the shared list.
       }
     }
   } catch (err) {

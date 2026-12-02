@@ -126,17 +126,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source)', () => {
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
-    expect(CURRENT_BUILD_NUMBER).toBe(384);
-    expect(VERSION_JSON.version).toBe('v7.6.70');
-    expect(VERSION_JSON.buildNumber).toBe(384);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
+    expect(CURRENT_BUILD_NUMBER).toBe(385);
+    expect(VERSION_JSON.version).toBe('v7.6.71');
+    expect(VERSION_JSON.buildNumber).toBe(385);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.70');
-    expect(entry.buildNumber).toBe(384);
+    expect(entry.version).toBe('v7.6.71');
+    expect(entry.buildNumber).toBe(385);
     expect(entry.releaseDate).toBe('2026-12-02');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('Split မှတ်တမ်း ပြသမှုနှင့် Menu Update ပြင်ဆင်ခြင်း');
-    expect(entry.titleEn).toBe('Split-row display and menu update fixes');
+    expect(entry.titleMy).toBe('ဆိုင်အမျိုးအစား စိတ်ကြိုက်နှင့် Unit မျှဝေမှု ပြင်ဆင်ခြင်း');
+    expect(entry.titleEn).toBe('Custom shop types and reliable unit sharing');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -152,6 +152,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.70';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.71';");
   });
 });

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Store, Phone, MapPin, Edit2, Trash2, Copy, ExternalLink, Sparkles, Check, ThumbsUp, User, AlertTriangle, Plus, X, CreditCard, ChevronDown, ChevronUp, ShoppingBag, Pill, Utensils, Wrench, Package, RefreshCw } from 'lucide-react';
 import { ShopContact, PublicShop } from '../../types';
-import { PRESET_TAGS } from './shopConstants';
+import { PRESET_TAGS, customCategoryLabel } from './shopConstants';
 import { auth } from '../../lib/firebase';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { DEFAULT_MENU_UNIT, SHOP_MENU_UNITS, OTHER_MENU_UNIT, collectNewCustomUnits, menuUnitSelectOptions, normalizeMenuUnit, resolveSavedMenuUnit, type ShopMenuState } from '../../utils/shopMenuUpdate';
@@ -167,8 +167,17 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   // Resolve Tag
   const isUnknown = shop.name.startsWith('Unknown ');
   const tagMeta = PRESET_TAGS.find((t) => t.value === (isUnknown ? 'unknown' : shop.note));
+  // [v7.6.71] A custom parent label names the shop's type when the
+  // subcategory carries no display text of its own (a generic
+  // 'other' / 'unknown' / empty note) — otherwise the gold shop
+  // would still read as 'အခြားဆိုင်များ'. A real subcategory
+  // label (preset or custom text) keeps winning, as before.
+  const customParentLabel = customCategoryLabel(shop);
+  const genericNote = !shop.note || shop.note === 'other' || shop.note === 'unknown';
   const tagLabel = isUnknown
     ? (lang === 'my' ? 'အမည်မသိ' : 'Unknown')
+    : customParentLabel && genericNote
+    ? customParentLabel
     : tagMeta
     ? (lang === 'my' ? tagMeta.labelMy : tagMeta.labelEn)
     : shop.note || (lang === 'my' ? 'ဆိုင်' : 'Store');

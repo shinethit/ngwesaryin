@@ -72,7 +72,7 @@ import {
   type StashedMenuCandidate,
 } from './utils/shopMenuUpdate';
 import { submitShopPriceAlert } from './utils/shopPriceAlerts';
-import { collectSharedUnits } from './utils/sharedUnits';
+import { collectSharedUnits, missingSharedUnits, publishSharedUnits } from './utils/sharedUnits';
 import { LoginScreen } from './components/LoginScreen';
 import { FortuneLogo, LogoStyle } from './components/FortuneLogo';
 import { ClayFloatingCoinButton } from './components/ClayIllustrations';
@@ -373,6 +373,12 @@ export default function App() {
   // SDK shares the stream; the listener runs un-gated (guests read
   // too — the rules allow get/list for everyone).
   const [sharedUnits, setSharedUnits] = useState<string[]>([]);
+  // [v7.6.71] Whether the shared-units snapshot has fired at least
+  // once, and whether it errored: the retry below runs only on a
+  // LOADED list — on error the list is empty-by-failure and a
+  // publish attempt would be pointless.
+  const [sharedUnitsLoaded, setSharedUnitsLoaded] = useState(false);
+  const [sharedUnitsLoadFailed, setSharedUnitsLoadFailed] = useState(false);
   const [vehicles, setVehicles] = usePersistedState<Vehicle[]>('ngwe_vehicles', []);
   const [fuelLogs, setFuelLogs] = usePersistedState<FuelLog[]>('ngwe_fuel_logs', []);
   const [vehicleMaintenance, setVehicleMaintenance] = usePersistedState<VehicleMaintenance[]>('ngwe_vehicle_maintenance', []);
@@ -2236,13 +2242,71 @@ export default function App() {
       q,
       (snap) => {
         setSharedUnits(collectSharedUnits(snap.docs.map((d) => (d.data() as any).value)));
+        setSharedUnitsLoaded(true);
       },
       () => {
         setSharedUnits([]);
+        setSharedUnitsLoaded(true);
+        setSharedUnitsLoadFailed(true);
       }
     );
     return () => unsub();
   }, []);
+
+  // [v7.6.71] Retry sharing local custom units that never reached
+  // `public_units`. Save-time publish (TransactionModal /
+  // ShopsView / VehiclesView) fires ONCE per new-vs-local unit
+  // and never retries: a unit whose single attempt failed
+  // (offline, denied, too long) sat in localStorage forever and
+  // never appeared anywhere else. This effect re-publishes every
+  // local custom missing from the loaded shared list — once per
+  // missing set, and again when connectivity returns or the tab
+  // becomes visible (the attempted signature is cleared then).
+  // It never shows UI and never gates anything; the save-time
+  // calls stay as the fast path.
+  const sharedUnitsRetryAttemptedRef = useRef<string | null>(null);
+  const [sharedUnitsRetryTick, setSharedUnitsRetryTick] = useState(0);
+  useEffect(() => {
+    const kick = () => {
+      sharedUnitsRetryAttemptedRef.current = null;
+      setSharedUnitsRetryTick((t) => t + 1);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') kick();
+    };
+    window.addEventListener('online', kick);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('online', kick);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+  useEffect(() => {
+    // The retry tick is a dep only: the online/visible listeners
+    // bump it to re-run this effect after clearing the signature.
+    void sharedUnitsRetryTick;
+    if (!user?.uid || !sharedUnitsLoaded || sharedUnitsLoadFailed) return;
+    let local: unknown = null;
+    try {
+      // App does not own this list (each unit surface persists
+      // it) — read the raw localStorage value defensively.
+      const raw = window.localStorage.getItem('ngwe_custom_units');
+      local = raw ? JSON.parse(raw) : null;
+    } catch {
+      return;
+    }
+    if (!Array.isArray(local)) return;
+    const missing = missingSharedUnits(local, sharedUnits);
+    if (missing.length === 0) return;
+    const signature = user.uid + '|' + missing.join('\n');
+    if (sharedUnitsRetryAttemptedRef.current === signature) return;
+    sharedUnitsRetryAttemptedRef.current = signature;
+    void publishSharedUnits(
+      missing,
+      user.uid,
+      user.email || user.displayName || 'အသုံးပြုသူ',
+    );
+  }, [user?.uid, sharedUnitsLoaded, sharedUnitsLoadFailed, sharedUnits, sharedUnitsRetryTick]);
 
   // Real-time listener for incoming shared wallets from collaborators
   useEffect(() => {

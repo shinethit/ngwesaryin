@@ -765,9 +765,16 @@ describe('Firestore Rules — shared wallet security', () => {
       addedBy: MEMBER_EMAIL,
       createdAt: 1790000000000,
     }));
-    // …NOT with a value over 20 chars (ASCII: bytes == chars).
-    await assertFails(setDoc(doc(asMember(), 'public_units', 'unit_5'), {
-      value: 'a'.repeat(21),
+    // …but a value up to the 60 bound succeeds (ASCII: bytes == chars).
+    await assertSucceeds(setDoc(doc(asMember(), 'public_units', 'unit_5'), {
+      value: 'a'.repeat(60),
+      addedByUid: MEMBER_UID,
+      addedBy: MEMBER_EMAIL,
+      createdAt: 1790000000000,
+    }));
+    // …NOT with a value over 60 chars (ASCII: bytes == chars).
+    await assertFails(setDoc(doc(asMember(), 'public_units', 'unit_6'), {
+      value: 'a'.repeat(61),
       addedByUid: MEMBER_UID,
       addedBy: MEMBER_EMAIL,
       createdAt: 1790000000000,

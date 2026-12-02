@@ -16,10 +16,33 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.70';
-export const CURRENT_BUILD_NUMBER = 384;
+export const CURRENT_APP_VERSION = 'v7.6.71';
+export const CURRENT_BUILD_NUMBER = 385;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.71',
+    buildNumber: 385,
+    releaseDate: '2026-12-02',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'ဆိုင်အမျိုးအစား စိတ်ကြိုက်နှင့် Unit မျှဝေမှု ပြင်ဆင်ခြင်း',
+    titleEn: 'Custom shop types and reliable unit sharing',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'ဆိုင်အမျိုးအစားမှာ လိုတဲ့အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထားတဲ့အမည်ကို နောက်တစ်ခါလည်း ရွေးလို့ရပါတယ်။ Unit အသစ်တွေကိုလည်း တခြားစက်နဲ့ အကောင့်တွေမှာ ပေါ်အောင် ထပ်ပို့ပါပြီ။',
+    descriptionEn: 'A custom shop type can now be typed in when none of the presets fit, and a typed type is remembered and offered again. Custom units are re-shared reliably so they appear on other devices and accounts.',
+    changesMy: [
+      'ဆိုင်အမျိုးအစားမှာ လိုတဲ့ အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထည့်ထားတဲ့ အမျိုးအစားကို နောက်တစ်ခါ ဖွင့်တဲ့အခါလည်း ရွေးလို့ရပါတယ်',
+      'Unit အသစ်တွေ တခြားစက်နဲ့ တခြားအကောင့်မှာပါ ပေါ်အောင် ထပ်ပို့ပါပြီ — အရင်က ပို့မရဘဲ ကျန်နေခဲ့တဲ့ Unit တွေလည်း ပါဝင်ပါတယ်',
+      'စာရင်းကို ဖွင့်တာနဲ့ လက်ရှိလရဲ့ စာရင်းတွေ တန်းပေါ်ပါပြီ — လအားလုံးကို ကြည့်ချင်ရင် လ ရွေးတဲ့နေရာကနေ အားလုံး ကို ပြန်ရွေးနိုင်ပါတယ်',
+    ],
+    changesEn: [
+      'A custom shop type can now be typed in when none of the presets fit — a typed type is remembered and offered again next time',
+      'Custom units are now re-shared so they appear on other devices and accounts too — including units whose first share never went through',
+      'Records now opens on the current month — pick All in the month picker any time to see every month again',
+    ],
+  },
   {
     version: 'v7.6.70',
     buildNumber: 384,

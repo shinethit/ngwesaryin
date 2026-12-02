@@ -38,6 +38,7 @@ import { findFuelLogForTransaction, findMaintenanceLogForTransaction, formatFuel
 import { MonthPickerSheet } from './MonthPickerSheet';
 import { formatMonthPrefixLabel } from '../utils/monthLabels';
 import { getMonthDropdownLabel } from '../utils/monthDropdownLabel';
+import { needsTimeFilterMigration, resolveInitialMonthPrefix, resolveInitialTimeFilter } from '../utils/recordsTimeDefaults';
 import { getWalletHeaderLabel } from '../utils/walletHeaderLabel';
 import { getCategoryTileColor } from '../utils/categoryTileColor';
 import { balanceToneClass } from '../utils/balanceTone';
@@ -217,13 +218,16 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   // [v7.5.60 S13] The time filter is saved on every change — read it
   // back on mount so the choice survives leaving the page (the old
   // code always started at 'all' even though it saved the value).
+  // [v7.6.71] Default scope is the CURRENT month: no stored choice
+  // (or the old 'all' default) opens at 'specific_month'; a
+  // deliberate stored choice is respected exactly (see
+  // recordsTimeDefaults.ts).
   const [timeFilter, setTimeFilterState] = useState<TimeFilterType>(() => {
     try {
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('ngwe_tx_time_filter') : null;
-      const valid: TimeFilterType[] = ['all', 'today', 'yesterday', 'this_week', 'this_month', 'last_month', 'specific_date', 'custom_range', 'specific_month'];
-      if (saved && (valid as string[]).includes(saved)) return saved as TimeFilterType;
+      return resolveInitialTimeFilter(saved) as TimeFilterType;
     } catch { /* ignore */ }
-    return 'all';
+    return 'specific_month';
   });
 
   const setTimeFilter = (filter: TimeFilterType) => {
@@ -234,12 +238,15 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   // dynamic time-filter option) last picked. Persists like the time
   // filter so a scoped month survives leaving the page; a saved
   // prefix from the future is clamped to the current month.
+  // [v7.6.71] A prefix saved under the old 'all' default is stale
+  // context, not a choice — the default month is the current
+  // month (resolveInitialMonthPrefix ignores it).
   const [selectedMonthPrefix, setSelectedMonthPrefix] = useState<string>(() => {
     try {
+      const filterSaved = typeof localStorage !== 'undefined' ? localStorage.getItem('ngwe_tx_time_filter') : null;
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('ngwe_tx_month_prefix') : null;
       const todayPrefix = getLocalDateString(new Date()).slice(0, 7);
-      if (saved && /^\d{4}-\d{2}$/.test(saved) && saved <= todayPrefix) return saved;
-      return todayPrefix;
+      return resolveInitialMonthPrefix(filterSaved, saved, todayPrefix);
     } catch { /* ignore */ }
     return getLocalDateString(new Date()).slice(0, 7);
   });
@@ -247,6 +254,21 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     setSelectedMonthPrefix(prefix);
     safeSetItem('ngwe_tx_month_prefix', prefix);
   };
+  // [v7.6.71] One-time migration to the current-month default: a
+  // stored 'all' (or nothing, or garbage) is the OLD default, not
+  // a deliberate pick — persist the new default + the current
+  // prefix through the existing setters so the next open agrees
+  // with this one. Deliberate choices are never touched; All stays
+  // one tap away in the month picker.
+  React.useEffect(() => {
+    try {
+      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('ngwe_tx_time_filter') : null;
+      if (needsTimeFilterMigration(saved)) {
+        setTimeFilter('specific_month');
+        setSelectedMonthPrefixPersist(getLocalDateString(new Date()).slice(0, 7));
+      }
+    } catch { /* ignore */ }
+  }, []);
   const [specificDate, setSpecificDate] = useState<string>(() => getLocalDateString());
   const [startDate, setStartDate] = useState<string>(() => {
     const d = new Date();

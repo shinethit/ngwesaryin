@@ -261,26 +261,26 @@ describe('calendar wiring (v7.6.20)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
-    expect(CURRENT_BUILD_NUMBER).toBe(384);
-    expect(VERSION_JSON.version).toBe('v7.6.70');
-    expect(VERSION_JSON.buildNumber).toBe(384);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
+    expect(CURRENT_BUILD_NUMBER).toBe(385);
+    expect(VERSION_JSON.version).toBe('v7.6.71');
+    expect(VERSION_JSON.buildNumber).toBe(385);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.70');
-    expect(entry.buildNumber).toBe(384);
+    expect(entry.version).toBe('v7.6.71');
+    expect(entry.buildNumber).toBe(385);
     expect(entry.releaseDate).toBe('2026-12-02');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('Split မှတ်တမ်း ပြသမှုနှင့် Menu Update ပြင်ဆင်ခြင်း');
-    expect(entry.titleEn).toBe("Split-row display and menu update fixes");
+    expect(entry.titleMy).toBe('ဆိုင်အမျိုးအစား စိတ်ကြိုက်နှင့် Unit မျှဝေမှု ပြင်ဆင်ခြင်း');
+    expect(entry.titleEn).toBe("Custom shop types and reliable unit sharing");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
     expect(entry.changesMy[0]).toBe(
-      'Split ဖွင့်ထားတဲ့အခါ အောက်က ဆိုင်အမည် အကွက် ထပ်မပြတော့ပါဘူး — တန်းတိုင်းမှာ ဆိုင်ကိုယ်စီ ရှိနေပါပြီ',
+      'ဆိုင်အမျိုးအစားမှာ လိုတဲ့ အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထည့်ထားတဲ့ အမျိုးအစားကို နောက်တစ်ခါ ဖွင့်တဲ့အခါလည်း ရွေးလို့ရပါတယ်',
     );
     expect(entry.changesEn[0]).toBe(
-      "With split on, the duplicate Shop Name field at the bottom is hidden — every row already has its own shop",
+      "A custom shop type can now be typed in when none of the presets fit — a typed type is remembered and offered again next time",
     );
   });
 

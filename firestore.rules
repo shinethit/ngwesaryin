@@ -344,8 +344,11 @@ service cloud.firestore {
     // (Date.now() number). Anyone may read (guests included — the
     // listener runs un-gated, like public_shops). A signed-in user
     // may CREATE a unit with their own uid and a short non-empty
-    // value (1..20 chars — the spam bound; a longer typed unit
-    // simply stays local-only, the write fails silently). Units
+    // value (1..60 in the rule engine's size() units — the spam
+    // bound, generous for Burmese unit names; the client gates by
+    // UTF-8 bytes <= 60, safe under either counting. A longer
+    // typed unit simply stays local-only, the write fails
+    // silently). Units
     // are immutable shared facts: there is NO owner-update path —
     // a re-publish of an already-shared unit is evaluated as an
     // update and is admin-only (it fails silently and harmlessly:
@@ -360,7 +363,7 @@ service cloud.firestore {
         && request.resource.data.addedByUid == request.auth.uid
         && request.resource.data.value is string
         && request.resource.data.value.size() >= 1
-        && request.resource.data.value.size() <= 20;
+        && request.resource.data.value.size() <= 60;
       allow update, delete: if isAdmin();
     }
 

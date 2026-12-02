@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { X, Store, Phone, MapPin, Plus, Globe, Lock, AlertTriangle, Check } from 'lucide-react';
 import { ShopContact, PublicShop } from '../../types';
-import { MYANMAR_REGIONS, PRESET_TAGS, SHOP_CATEGORIES, SHOP_CATEGORY_IDS, SUBCATEGORY_PARENT } from './shopConstants';
+import { MYANMAR_REGIONS, PRESET_TAGS, SHOP_CATEGORIES, SHOP_CATEGORY_IDS, SUBCATEGORY_PARENT, collectCustomCategoryLabels } from './shopConstants';
 import { toLatinDigits } from '../../utils/myanmarDigits';
 import { parseCoordinate } from '../../utils/shopMap';
 
@@ -36,6 +36,9 @@ interface ShopModalProps {
     name: string;
     note: string;
     shopCategory: string;
+    // [v7.6.71] Typed custom parent label; '' when a preset parent
+    // is picked (so a stale label can never survive a switch).
+    customCategory: string;
     phones: string[];
     addresses: string[];
     stateRegion: string;
@@ -73,6 +76,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const [formSubType, setFormSubType] = useState('grocery');
   const [formSubCategory, setFormSubCategory] = useState('');
   const [formCustomSubType, setFormCustomSubType] = useState('');
+  // [v7.6.71] Custom parent type: formCategory === 'custom' means
+  // the custom chip is picked and this text is the type. The text
+  // persists when a preset is picked (mirrors formCustomSubType),
+  // so switching back restores it.
+  const [formCustomCategory, setFormCustomCategory] = useState('');
   const [formPhones, setFormPhones] = useState<string[]>(['']);
   const [formAddresses, setFormAddresses] = useState<string[]>(['']);
   const [formStateRegion, setFormStateRegion] = useState('');
@@ -121,17 +129,25 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       // note is used here (not the Unknown-name display override),
       // so editing never rewrites a stored value.
       const rawNote = (editingShop.note || '').trim();
+      // [v7.6.71] A stored custom parent label restores the custom
+      // parent pick with its text; the subcategory restores from
+      // the note exactly as before, so editing never rewrites a
+      // stored value.
+      const storedCustomLabel = (editingShop.customCategory || '').trim();
       if (rawNote && SUBCATEGORY_PARENT[rawNote]) {
-        setFormCategory(SUBCATEGORY_PARENT[rawNote]);
+        setFormCategory(storedCustomLabel ? 'custom' : SUBCATEGORY_PARENT[rawNote]);
+        setFormCustomCategory(storedCustomLabel);
         setFormSubType(rawNote);
         setFormCustomSubType('');
       } else if (rawNote) {
         const storedParent = (editingShop as { shopCategory?: string }).shopCategory || '';
-        setFormCategory(SHOP_CATEGORY_IDS.includes(storedParent) ? storedParent : 'other');
+        setFormCategory(storedCustomLabel ? 'custom' : (SHOP_CATEGORY_IDS.includes(storedParent) ? storedParent : 'other'));
+        setFormCustomCategory(storedCustomLabel);
         setFormSubType('custom');
         setFormCustomSubType(rawNote);
       } else {
-        setFormCategory('other');
+        setFormCategory(storedCustomLabel ? 'custom' : 'other');
+        setFormCustomCategory(storedCustomLabel);
         setFormSubType('other');
         setFormCustomSubType('');
       }
@@ -186,6 +202,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       setFormCategory('food');
       setFormSubType('grocery');
       setFormCustomSubType('');
+      setFormCustomCategory('');
       setFormSubCategory('');
       setFormPhones(['']);
       setFormAddresses(['']);
@@ -230,6 +247,15 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     }
     return out;
   }, [existingShops, formStateRegion, currentRegionObj]);
+
+  // [v7.6.71] Custom parent types typed before (saved on the loaded
+  // shops, public + private) reappear as extra chips, additive
+  // only — the static preset list is untouched. Same pattern as
+  // customTownships above.
+  const customCategories = useMemo(
+    () => collectCustomCategoryLabels(existingShops || []),
+    [existingShops],
+  );
 
   if (!isOpen) return null;
 
@@ -403,6 +429,16 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       return;
     }
 
+    // [v7.6.71] A picked-but-empty custom parent must block the
+    // save with an in-app message — never silently swallow it
+    // into the 'အခြား' label. That silent swallow is the exact
+    // complaint: the real type could never be entered.
+    if (formCategory === 'custom' && !formCustomCategory.trim()) {
+      setFormError(lang === 'my' ? 'စိတ်ကြိုက် ဆိုင်အမျိုးအစားကို ထည့်သွင်းပေးပါ' : 'Please enter a custom shop type');
+      scrollToField('custom-category');
+      return;
+    }
+
     // [v7.6.43] `note` carries the subcategory value; the parent id
     // is stored alongside it in `shopCategory`. Custom text is used
     // only when the user picked the custom fallback (the input
@@ -410,6 +446,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     // Other sub-type, as the old flat custom fallback did.
     const finalSubType = formSubType === 'custom' ? formCustomSubType.trim() || 'other' : formSubType;
     const finalTownship = formTownship === 'custom' ? formCustomTownship.trim() || 'အခြား' : formTownship;
+    // [v7.6.71] Custom parent: the grouping id stays 'other'
+    // (resolveShopTaxonomy trusts only the 6 preset ids), and the
+    // typed label rides alongside in `customCategory`. A preset
+    // pick stores '' so a stale label can never survive a switch.
+    const finalCustomCategory = formCategory === 'custom' ? formCustomCategory.trim() : '';
     const cleanedAddresses = formAddresses.map((a) => a.trim()).filter(Boolean);
     // [v7.6.64] Coordinates are optional; when entered they must
     // be real numbers (Myanmar digits allowed). A bad value
@@ -440,7 +481,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     const success = await onSave({
       name: formName.trim(),
       note: finalSubType,
-      shopCategory: formCategory,
+      shopCategory: formCategory === 'custom' ? 'other' : formCategory,
+      customCategory: finalCustomCategory,
       subCategory: formSubCategory.trim(),
       phones: cleanedPhones,
       addresses: cleanedAddresses,
@@ -717,7 +759,65 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     </button>
                   );
                 })}
+                {/* [v7.6.71] Custom parent types typed before, offered
+                    again (same list the duplicate check consults). A
+                    remembered chip picks the custom parent with its
+                    text prefilled. */}
+                {customCategories.map((label) => {
+                  const isSelected = formCategory === 'custom' && formCustomCategory.trim() === label;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => {
+                        setFormCategory('custom');
+                        setFormCustomCategory(label);
+                        setFormSubType('other');
+                      }}
+                      className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer flex items-center justify-center ${
+                        isSelected
+                          ? 'bg-slate-900 border-slate-900 text-white shadow-2xs'
+                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormCategory('custom');
+                    setFormSubType('other');
+                  }}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer flex items-center justify-center ${
+                    formCategory === 'custom' && !customCategories.includes(formCustomCategory.trim())
+                      ? 'bg-slate-900 border-slate-900 text-white shadow-2xs'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {lang === 'my' ? '+ စိတ်ကြိုက်' : '+ Custom'}
+                </button>
               </div>
+
+              {/* [v7.6.71] Custom parent text — same pattern as the
+                  Step 2 custom input. Picking a preset hides it but
+                  keeps the typed text, so switching back restores
+                  it. Required when the custom parent is picked: an
+                  empty value blocks the save (see handleSubmit). */}
+              {formCategory === 'custom' && (
+                <div className="mt-2 animate-fade-in" data-field="custom-category">
+                  <input
+                    type="text"
+                    required
+                    data-testid="shop-custom-category"
+                    value={formCustomCategory}
+                    onChange={(e) => setFormCustomCategory(e.target.value)}
+                    placeholder={lang === 'my' ? 'ဥပမာ - ရွှေဆိုင်' : 'e.g. Gold shop'}
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                  />
+                </div>
+              )}
 
               {/* [v7.6.43] Step 2: Subcategory chips of the picked parent.
                   The free-text input appears ONLY via the custom
@@ -728,7 +828,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   {lang === 'my' ? 'အမျိုးအစားခွဲ *' : 'Subcategory *'}
                 </label>
                 <div className="flex items-center gap-2 flex-wrap" data-testid="shop-subcategory-picker">
-                  {(SHOP_CATEGORIES.find((c) => c.id === formCategory) || SHOP_CATEGORIES[0]).subTypes.map((subValue) => {
+                  {/* [v7.6.71] A custom parent groups under 'other',
+                      so Step 2 shows the 'other' chips exactly as if
+                      'other' were picked. */}
+                  {(SHOP_CATEGORIES.find((c) => c.id === (formCategory === 'custom' ? 'other' : formCategory)) || SHOP_CATEGORIES[0]).subTypes.map((subValue) => {
                     const tag = PRESET_TAGS.find((t) => t.value === subValue);
                     const isSelected = formSubType === subValue;
                     return (

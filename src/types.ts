@@ -419,6 +419,12 @@ export interface ShopContact {
   ward?: string;        // ရပ်ကွက်/ကျေးရွာ
   note?: string;       // ဆိုင်အမျိုးအစား သို့မဟုတ် မှတ်စု
   shopCategory?: string; // အမျိုးအစား (parent) — 'food' | 'health' | 'vehicle' | 'jobs' | 'services' | 'other' (v7.6.43; ရှေးဆိုင်များတွင် မပါသော်လည်း note ကနေ တွက်ယူသည်)
+  // [v7.6.71] Custom parent-type label typed by the user when none
+  // of the 6 presets fits (e.g. a gold shop). The grouping id in
+  // `shopCategory` stays 'other'; this label is display + recall
+  // only. '' (preset pick) and absent (legacy docs) both read as
+  // no custom label.
+  customCategory?: string; // စိတ်ကြိုက် ဆိုင်အမျိုးအစား (parent) အမည်
   subCategory?: string; // အမျိုးအစားခွဲ (e.g. bank, atm)
   userId: string;      // ပိုင်ရှင် UID
   createdAt: number;
@@ -449,6 +455,10 @@ export interface PublicShop {
   addresses?: string[]; // လိပ်စာများ (တိုးလို့ရသည်)
   note?: string;       // ဆိုင်အမျိုးအစား (preset သို့မဟုတ် custom)
   shopCategory?: string; // အမျိုးအစား (parent) — 'food' | 'health' | 'vehicle' | 'jobs' | 'services' | 'other' (v7.6.43; ရှေးဆိုင်များတွင် မပါသော်လည်း note ကနေ တွက်ယူသည်)
+  // [v7.6.71] Custom parent-type label (same meaning as on
+  // ShopContact): the grouping id stays 'other'; this label is
+  // display + recall only. '' and absent both read as no label.
+  customCategory?: string; // စိတ်ကြိုက် ဆိုင်အမျိုးအစား (parent) အမည်
   subCategory?: string; // အမျိုးအစားခွဲ (e.g. bank, atm, clinic)
   addedBy: string;     // တင်ပေးသူ (Email သို့မဟုတ် DisplayName)
   addedByUid: string;  // တင်ပေးသူ UID

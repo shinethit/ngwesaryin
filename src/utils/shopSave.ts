@@ -24,6 +24,10 @@ export interface ShopFormFields {
   // [v7.6.43] Parent category id ('food' | 'health' | 'vehicle' |
   // 'jobs' | 'services' | 'other') — `note` carries the subcategory.
   shopCategory: string;
+  // [v7.6.71] Typed custom parent label; '' when a preset parent is
+  // picked (so a stale label can never survive a switch). The
+  // grouping id above stays 'other' for a custom parent.
+  customCategory: string;
   phones: string[];
   addresses: string[];
   stateRegion: string;
@@ -160,6 +164,7 @@ export function buildPublicShopFields(
     addresses: data.addresses,
     note: data.note,
     shopCategory: data.shopCategory,
+    customCategory: data.customCategory,
     subCategory: data.subCategory,
     addedBy,
     addedByUid,
@@ -194,6 +199,7 @@ export function buildPrivateShopFields(
     addresses: data.addresses,
     note: data.note,
     shopCategory: data.shopCategory,
+    customCategory: data.customCategory,
     subCategory: data.subCategory,
     stateRegion: data.stateRegion,
     township: data.township,
@@ -225,6 +231,7 @@ export function buildCounterpartUpdateFields(data: ShopFormFields) {
     addresses: data.addresses,
     note: data.note,
     shopCategory: data.shopCategory,
+    customCategory: data.customCategory,
     subCategory: data.subCategory,
     stateRegion: data.stateRegion,
     township: data.township,

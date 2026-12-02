@@ -12,8 +12,11 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   SHARED_UNITS_COLLECTION,
+  SHARED_UNIT_MAX_LENGTH,
   mergeSharedUnits,
   collectSharedUnits,
+  missingSharedUnits,
+  utf8ByteLength,
   encodeSharedUnitId,
   buildSharedUnitDoc,
   publishSharedUnits,
@@ -178,6 +181,82 @@ describe('publishSharedUnits (v7.6.24, stub store)', () => {
   });
 });
 
+describe('missingSharedUnits + byte gate (v7.6.71)', () => {
+  it('returns local customs absent from the shared list, first-seen order', () => {
+    expect(missingSharedUnits(['ဗူး', 'ဖာ'], ['ဗူး'])).toEqual(['ဖာ']);
+    expect(missingSharedUnits(['ဗူး'], ['ဗူး', 'ဖာ'])).toEqual([]);
+    expect(missingSharedUnits([], ['ဗူး'])).toEqual([]);
+    expect(missingSharedUnits(['ဗူး'], [])).toEqual(['ဗူး']);
+  });
+
+  it('normalizes before comparing, so a number-word unit matches its bare form', () => {
+    expect(missingSharedUnits(['တစ်ဗူး'], ['ဗူး'])).toEqual([]);
+    expect(missingSharedUnits(['တစ်ဗူး'], [])).toEqual(['ဗူး']);
+  });
+
+  it('drops presets, empties and duplicates with the same rules as the merge', () => {
+    expect(missingSharedUnits(['ခု', '', '  ', 'ဗူး', 'ဗူး', 'ဖာ'], [])).toEqual(['ဗူး', 'ဖာ']);
+    expect(missingSharedUnits(['ပါကင်', 'လီတာ'], [])).toEqual([]);
+  });
+
+  it('tolerates non-strings on either side', () => {
+    expect(
+      missingSharedUnits(
+        ['ဗူး', undefined as unknown as string, null as unknown as string],
+        [undefined as unknown as string, 42 as unknown as string],
+      ),
+    ).toEqual(['ဗူး']);
+  });
+
+  it('the byte gate is UTF-8 bytes: 60 allowed, 61 skipped', () => {
+    expect(SHARED_UNIT_MAX_LENGTH).toBe(60);
+    expect(utf8ByteLength('a'.repeat(60))).toBe(60);
+    expect(utf8ByteLength('a'.repeat(61))).toBe(61);
+    // 'ဗူး' is 3 code points x 3 bytes = 9 bytes.
+    expect(utf8ByteLength('ဗူး')).toBe(9);
+    expect(missingSharedUnits(['a'.repeat(60)], [])).toEqual(['a'.repeat(60)]);
+    expect(missingSharedUnits(['a'.repeat(61)], [])).toEqual([]);
+    expect(missingSharedUnits(['ဗူး'.repeat(6)], [])).toEqual(['ဗူး'.repeat(6)]);
+    expect(missingSharedUnits(['ဗူး'.repeat(7)], [])).toEqual([]);
+  });
+
+  it('publishSharedUnits skips over-gate values and still publishes the rest', async () => {
+    const store: SharedUnitStore & { writeUnit: ReturnType<typeof vi.fn> } = {
+      writeUnit: vi.fn(async () => true),
+    } as any;
+    await publishSharedUnits(['a'.repeat(61), 'ဗူး'], 'uid-1', undefined, store);
+    expect(store.writeUnit).toHaveBeenCalledTimes(1);
+    expect(store.writeUnit).toHaveBeenCalledWith(
+      encodeSharedUnitId('ဗူး'),
+      expect.objectContaining({ value: 'ဗူး', addedByUid: 'uid-1' }),
+    );
+  });
+});
+
+describe('shared-units retry wiring (v7.6.71)', () => {
+  it('App re-publishes local customs missing from the loaded shared list, once per missing set, and retries on reconnect/visibility', () => {
+    expect(APP_SRC).toContain('missingSharedUnits(local, sharedUnits)');
+    expect(APP_SRC).toContain('sharedUnitsLoaded');
+    expect(APP_SRC).toContain('sharedUnitsLoadFailed');
+    expect(APP_SRC).toContain("window.localStorage.getItem('ngwe_custom_units')");
+    expect(APP_SRC).toContain("window.addEventListener('online'");
+    expect(APP_SRC).toContain("document.addEventListener('visibilitychange'");
+    expect(APP_SRC).toContain('sharedUnitsRetryAttemptedRef');
+    expect(APP_SRC).toContain('void publishSharedUnits(');
+  });
+
+  it('App does not retry when the shared-units snapshot errored', () => {
+    expect(APP_SRC).toContain('if (!user?.uid || !sharedUnitsLoaded || sharedUnitsLoadFailed) return;');
+  });
+
+  it('the stale re-publish-on-next-save claim is gone', () => {
+    const sharedUnitsSrc = readFileSync(new URL('../sharedUnits.ts', import.meta.url), 'utf8');
+    expect(sharedUnitsSrc).not.toContain('re-published on the next save');
+    expect(sharedUnitsSrc).toContain('SHARED_UNIT_MAX_LENGTH');
+    expect(sharedUnitsSrc).toContain('missingSharedUnits');
+  });
+});
+
 describe('shared-units wiring (v7.6.24)', () => {
   it('App subscribes to public_units un-gated and threads sharedUnits to all three surfaces', () => {
     expect(APP_SRC).toContain("query(collection(db, 'public_units'))");
@@ -236,36 +315,37 @@ describe('shared-units wiring (v7.6.24)', () => {
     expect(RULES_SRC).toContain('match /public_units/{unitId} {');
     expect(RULES_SRC).toContain('allow get, list: if true;');
     expect(RULES_SRC).toContain('request.resource.data.addedByUid == request.auth.uid');
-    expect(RULES_SRC).toContain('request.resource.data.value.size() <= 20');
+    expect(RULES_SRC).toContain('request.resource.data.value.size() <= 60');
+    expect(RULES_SRC).not.toContain('request.resource.data.value.size() <= 20');
     expect(RULES_SRC).toContain('allow update, delete: if isAdmin();');
     expect(RULES_SRC).not.toContain('serverTimestamp');
   });
 });
 
-// ---------- Version bump to v7.6.27 (build 342) ----------
+// ---------- Version bump to v7.6.71 (build 385) ----------
 
-describe('Version bump to v7.6.27 (build 342)', () => {
+describe('Version bump to v7.6.71 (build 385)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
-    expect(CURRENT_BUILD_NUMBER).toBe(384);
-    expect(VERSION_JSON.version).toBe('v7.6.70');
-    expect(VERSION_JSON.buildNumber).toBe(384);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.71');
+    expect(CURRENT_BUILD_NUMBER).toBe(385);
+    expect(VERSION_JSON.version).toBe('v7.6.71');
+    expect(VERSION_JSON.buildNumber).toBe(385);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.70');
-    expect(entry.buildNumber).toBe(384);
+    expect(entry.version).toBe('v7.6.71');
+    expect(entry.buildNumber).toBe(385);
     expect(entry.releaseDate).toBe('2026-12-02');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('Split မှတ်တမ်း ပြသမှုနှင့် Menu Update ပြင်ဆင်ခြင်း');
-    expect(entry.titleEn).toBe("Split-row display and menu update fixes");
+    expect(entry.titleMy).toBe('ဆိုင်အမျိုးအစား စိတ်ကြိုက်နှင့် Unit မျှဝေမှု ပြင်ဆင်ခြင်း');
+    expect(entry.titleEn).toBe('Custom shop types and reliable unit sharing');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
     expect(entry.changesMy[0]).toBe(
-      'Split ဖွင့်ထားတဲ့အခါ အောက်က ဆိုင်အမည် အကွက် ထပ်မပြတော့ပါဘူး — တန်းတိုင်းမှာ ဆိုင်ကိုယ်စီ ရှိနေပါပြီ',
+      'ဆိုင်အမျိုးအစားမှာ လိုတဲ့ အမျိုးအစားကို စိတ်ကြိုက် ရိုက်ထည့်လို့ရပါပြီ — ရိုက်ထည့်ထားတဲ့ အမျိုးအစားကို နောက်တစ်ခါ ဖွင့်တဲ့အခါလည်း ရွေးလို့ရပါတယ်',
     );
     expect(entry.changesEn[0]).toBe(
-      "With split on, the duplicate Shop Name field at the bottom is hidden — every row already has its own shop",
+      'A custom shop type can now be typed in when none of the presets fit — a typed type is remembered and offered again next time',
     );
   });
 

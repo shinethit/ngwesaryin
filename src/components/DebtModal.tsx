@@ -17,6 +17,11 @@ interface DebtModalProps {
   // onUpdate={handleUpdateDebt} — DebtModal stays inert for edits until then.
   editingDebt?: Debt | null;
   onUpdate?: (debt: Debt) => void;
+  // [v7.6.69] The global wallet pick (App): when set, the form
+  // opens on the PICKED wallet for new debts and for edits alike.
+  // Without it the form keeps today's own-wallet / first-wallet
+  // defaults.
+  initialWalletId?: string;
 }
 
 export const DebtModal: React.FC<DebtModalProps> = ({
@@ -27,6 +32,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
   onSubmit,
   editingDebt,
   onUpdate,
+  initialWalletId,
 }) => {
   const [type, setType] = useState<DebtType>('receivable');
   const [personName, setPersonName] = useState('');
@@ -51,6 +57,13 @@ export const DebtModal: React.FC<DebtModalProps> = ({
     if (!isOpen) return;
     setIsSubmitting(false);
     setError('');
+    // [v7.6.69] A valid global pick opens the form on the PICKED
+    // wallet (new and edit alike); without one the branches below
+    // keep today's defaults.
+    const pickedWalletId =
+      initialWalletId && wallets.some((w) => w.id === initialWalletId)
+        ? initialWalletId
+        : null;
     if (editingDebt) {
       // [v7.5.55 D31] The pre-filled total is stored kyat, not lakhs —
       // start converted so the multiply button is disabled and "+1 သိန်း"
@@ -63,9 +76,10 @@ export const DebtModal: React.FC<DebtModalProps> = ({
       setStartDate(editingDebt.startDate || getLocalDateString());
       setDueDate(editingDebt.dueDate || '');
       setWalletId(
-        wallets.some((w) => w.id === editingDebt.walletId)
-          ? editingDebt.walletId
-          : wallets[0]?.id || 'cash'
+        pickedWalletId ||
+          (wallets.some((w) => w.id === editingDebt.walletId)
+            ? editingDebt.walletId
+            : wallets[0]?.id || 'cash')
       );
       setNote(editingDebt.note || '');
     } else {
@@ -76,10 +90,10 @@ export const DebtModal: React.FC<DebtModalProps> = ({
       setTotalAmount('');
       setStartDate(getLocalDateString());
       setDueDate('');
-      setWalletId(wallets[0]?.id || 'cash');
+      setWalletId(pickedWalletId || wallets[0]?.id || 'cash');
       setNote('');
     }
-  }, [isOpen, editingDebt]);
+  }, [isOpen, editingDebt, initialWalletId]);
   // NOTE: `wallets` is intentionally not a dep — the reset must run only
   // when the modal opens (or the edited debt changes), never mid-edit.
 

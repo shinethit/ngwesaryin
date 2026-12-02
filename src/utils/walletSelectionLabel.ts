@@ -12,7 +12,7 @@
 // in the active scope". Pure function; the selector's own
 // rendering is untouched.
 import type { Wallet } from '../types';
-import { isSharedWallet } from './walletBalance';
+import { isSharedWallet, isWalletMatch } from './walletBalance';
 
 function walletDisplayName(w: Wallet, lang: 'my' | 'en'): string {
   return lang === 'my' ? w.name : w.nameEn || w.name;
@@ -67,13 +67,36 @@ export function getWalletSelectionLabel(
 // today's last-used / first-wallet fallback. The legacy single state is
 // never set to an id by any UI (it only ever resets to 'all'), so the
 // ids branch does the real work; the legacy branch is defensive only.
-// The two views report separately and are never merged (the Hero and
-// Records scopes stay independent).
+// [v7.6.69] The pick is now ONE global state held by App: every view
+// reads and writes the same (ids, single, explicit) triple, so a pick
+// in any view is the pick everywhere.
 export function getSingleSelectedWalletId(
   selectedWalletIds: string[],
   selectedWallet: string,
 ): string | null {
   if (selectedWalletIds.length === 1) return selectedWalletIds[0];
   if (selectedWallet !== 'all') return selectedWallet;
+  return null;
+}
+
+// [v7.6.69] The picked wallets for LIST filtering, from the same global
+// triple: a proper multi-subset, or the single pick, returns those
+// wallets; the untouched default and an explicit Select All return
+// null (no restriction — the caller keeps its own default scope).
+// Callers that must tell explicit-All apart from the untouched
+// default (Dashboard / Analytics totals) keep their own explicit
+// flag check; this helper is only for "narrow the list to the pick".
+export function getPickedWallets(
+  wallets: Wallet[],
+  selectedWalletIds: string[],
+  selectedWallet: string,
+): Wallet[] | null {
+  if (selectedWalletIds.length > 0 && selectedWalletIds.length < wallets.length) {
+    return wallets.filter((w) => selectedWalletIds.some((id) => isWalletMatch(w, id)));
+  }
+  if (selectedWallet !== 'all') {
+    const single = wallets.find((w) => isWalletMatch(w, selectedWallet));
+    return single ? [single] : null;
+  }
   return null;
 }

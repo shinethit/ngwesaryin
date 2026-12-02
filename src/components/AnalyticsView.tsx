@@ -37,6 +37,8 @@ import { MonthlySummaryChart } from './MonthlySummaryChart';
 import { ClayCategoryCard } from './ClayIllustrations';
 import { calculateFinancialHealth } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
+import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';
+import { MultiWalletSelector } from './MultiWalletSelector';
 
 interface AnalyticsViewProps {
   transactions: Transaction[];
@@ -52,6 +54,16 @@ interface AnalyticsViewProps {
   onDeleteBudget: (id: string) => void;
   onOpenUpgradeModal: () => void;
   onSelectTab?: (tab: string) => void;
+  // [v7.6.69] ONE global wallet pick held by App: Reports reads
+  // and writes the same triple every view uses (the picker below
+  // is the same MultiWalletSelector Records uses). A pick here
+  // is the pick everywhere; the Reports totals, the statement
+  // PDF and the Budget summary cards all follow it.
+  selectedWalletIds: string[];
+  selectedWallet: string;
+  hasExplicitWalletSelection: boolean;
+  onChangeSelectedWalletIds: (ids: string[]) => void;
+  onExplicitSelection?: () => void;
   // [v7.5.87] Other-shop menus for Price Compare (App threads the
   // full-docs public_shops subscription + its own private shops).
   menuPublicShops?: PublicShop[];
@@ -84,6 +96,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   plan, lang, maxBudgetCategories,
   onAddBudget, onUpdateBudget, onDeleteBudget,
   onOpenUpgradeModal, onSelectTab, initialSubTab,
+  selectedWalletIds, selectedWallet, hasExplicitWalletSelection,
+  onChangeSelectedWalletIds, onExplicitSelection,
   menuPublicShops, menuPrivateShops, onCreatePotTransfer, onSelectTransaction,
   fuelLogs, maintenanceLogs,
 }) => {
@@ -170,15 +184,36 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // Trend and Monthly charts — exactly like the Dashboard's
   // scopedTransactions. Transactions whose wallet cannot be matched are
   // dropped here (Dashboard does the same via scopedWallets).
-  const scopedWallets = useMemo(
+  // [v7.6.69] The global wallet pick narrows this scope: an explicit
+  // Select All means ALL wallets, a subset means exactly that subset,
+  // a single pick means that wallet. With no pick the untouched
+  // default below (included-only) is unchanged.
+  const defaultScopedWallets = useMemo(
     () => wallets.filter((w) => effectiveIncludeInTotals(w, sharedWalletScopeOverrides)),
     [wallets, sharedWalletScopeOverrides]
   );
+  const hasGlobalWalletPick =
+    hasExplicitWalletSelection ||
+    selectedWalletIds.length > 0 ||
+    selectedWallet !== 'all';
+  const scopedWallets = useMemo(() => {
+    if (hasExplicitWalletSelection && wallets.length > 0 && selectedWalletIds.length === wallets.length) {
+      return wallets;
+    }
+    if (selectedWalletIds.length > 0 && selectedWalletIds.length < wallets.length) {
+      return wallets.filter((w) => selectedWalletIds.some((id) => isWalletMatch(w, id)));
+    }
+    if (selectedWallet !== 'all') {
+      const single = wallets.find((w) => isWalletMatch(w, selectedWallet));
+      return single ? [single] : wallets;
+    }
+    return defaultScopedWallets;
+  }, [wallets, selectedWalletIds, selectedWallet, hasExplicitWalletSelection, defaultScopedWallets]);
   const scopedWalletIds = useMemo(
     () => getMatchingWalletIds(scopedWallets),
     [scopedWallets]
   );
-  const excludedWalletCount = wallets.length - scopedWallets.length;
+  const excludedWalletCount = wallets.length - defaultScopedWallets.length;
   const scopedTransactions = useMemo(
     () => transactions.filter((t) => scopedWalletIds.has(t.walletId)),
     [transactions, scopedWalletIds]
@@ -190,8 +225,24 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const convertTxToMMK = (t: Transaction, amount: number = t.amount) =>
     sharedConvertTxToMMK(walletMap, wallets, t, amount);
 
+  // [v7.6.69] Statement scope label: the picked wallet(s) when a
+  // global pick exists (same wording as the filter selector), the
+  // included-wallets label otherwise. Used by the PDF export and
+  // the iOS print preview alike, so the exported statement always
+  // names the scope it was built from.
+  const statementScopeLabel = useMemo(() => {
+    if (!hasGlobalWalletPick) {
+      return lang === 'my'
+        ? `ပါဝင်သည့် ပိုက်ဆံအိတ် ${defaultScopedWallets.length} ခု`
+        : `Included wallets: ${defaultScopedWallets.length}`;
+    }
+    return getWalletSelectionLabel(wallets, selectedWalletIds, selectedWallet, lang);
+  }, [hasGlobalWalletPick, defaultScopedWallets.length, wallets, selectedWalletIds, selectedWallet, lang]);
+
   // [v7.6.27] Build the statement from live state at click time:
   // included-wallet scope + the statement period only.
+  // [v7.6.69] The transactions are the pick-scoped ones above, so
+  // the PDF follows the global pick.
   // [v7.6.36] iOS standalone has no print sheet, so window.print()
   // is a silent no-op there: show the full-screen preview instead.
   // Otherwise mount the portal synchronously (flushSync) and call
@@ -209,10 +260,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       fuelLogs,
       maintenanceLogs,
     });
-    const scopeLabel =
-      lang === 'my'
-        ? `ပါဝင်သည့် ပိုက်ဆံအိတ် ${scopedWallets.length} ခု`
-        : `Included wallets: ${scopedWallets.length}`;
+    const scopeLabel = statementScopeLabel;
     if (isPrintBlockedEnvironment(readPrintEnvironment())) {
       saveStatementPreview({
         data,
@@ -240,8 +288,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   // [v7.5.55 D13] Same wallet scope as the Dashboard: exclude "separate"
   // (includeInTotals === false) wallets from the health inputs.
-  const totalWalletBalance = wallets
-    .filter((w) => effectiveIncludeInTotals(w, sharedWalletScopeOverrides))
+  // [v7.6.69] The pick-scoped wallets: identical to the default
+  // scope when no pick exists.
+  const totalWalletBalance = scopedWallets
     .reduce(
       (s, w) => s + convertToMMK(w.balance, w.currency, w.exchangeRate), 0
     );
@@ -319,18 +368,32 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       </div>
 
       {/* [v7.5.60 M-01] Scope note — Separate wallets are excluded from
-          every total on this screen, same as the Dashboard. */}
-      {excludedWalletCount > 0 && (
+          every total on this screen, same as the Dashboard. Shown
+          only for the untouched default scope: with a global pick
+          the picker trigger below names the pick instead. */}
+      {excludedWalletCount > 0 && !hasGlobalWalletPick && (
         <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
           {lang === 'my'
-            ? `ပါဝင်သည့် ပိုက်ဆံအိတ် ${scopedWallets.length} ခု (သီးသန့် ${excludedWalletCount} ခု မပါ) — စုစုပေါင်း အားလုံးမှာ ပါဝင်သည့် အိတ်များသာ တွက်ထားပါသည်`
-            : `Included wallets: ${scopedWallets.length} (Separate: ${excludedWalletCount} excluded) — all totals on this screen count included wallets only`}
+            ? `ပါဝင်သည့် ပိုက်ဆံအိတ် ${defaultScopedWallets.length} ခု (သီးသန့် ${excludedWalletCount} ခု မပါ) — စုစုပေါင်း အားလုံးမှာ ပါဝင်သည့် အိတ်များသာ တွက်ထားပါသည်`
+            : `Included wallets: ${defaultScopedWallets.length} (Separate: ${excludedWalletCount} excluded) — all totals on this screen count included wallets only`}
         </p>
       )}
 
       {/* REPORTS SUB-TAB */}
       {subTab === 'reports' && (
         <div className="space-y-3">
+          {/* [v7.6.69] Wallet picker — the same MultiWalletSelector
+              Records uses, bound to the ONE global pick: changing
+              it here changes Dashboard, Records and Debts too, and
+              a pick made there shows here. It scopes every total
+              on this tab and the statement PDF below. */}
+          <MultiWalletSelector
+            wallets={wallets}
+            selectedWalletIds={selectedWalletIds}
+            onChangeSelectedWalletIds={onChangeSelectedWalletIds}
+            onExplicitSelection={onExplicitSelection}
+            lang={lang}
+          />
           {/* [v7.6.64] Money Lover report (period chips → balance →
               net + bar → donuts → category rows). The statement,
               health and chart sections below keep their all-time
@@ -601,6 +664,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             budgets={budgets}
             plan={plan}
             lang={lang}
+            selectedWalletIds={selectedWalletIds}
+            selectedWallet={selectedWallet}
             maxBudgetCategories={maxBudgetCategories}
             onAddBudget={onAddBudget}
             onUpdateBudget={onUpdateBudget}
@@ -631,11 +696,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             <StatementPrintView
               data={printData}
               lang={lang}
-              walletScopeLabel={
-                lang === 'my'
-                  ? `ပါဝင်သည့် ပိုက်ဆံအိတ် ${scopedWallets.length} ခု`
-                  : `Included wallets: ${scopedWallets.length}`
-              }
+              walletScopeLabel={statementScopeLabel}
             />
           </div>,
           document.body,

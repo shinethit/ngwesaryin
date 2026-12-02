@@ -77,6 +77,11 @@ interface UseTransactionHandlersParams {
   setTirePressureLogs: Dispatch<SetStateAction<TirePressureLog[]>>;
   setCloudTxIds: Dispatch<SetStateAction<Set<string>>>;
   handleSaveVehicle: (vehicle: Vehicle) => void;
+  // [v7.6.69] The ONE global wallet pick (App): when a wallet is picked,
+  // the edit form opens on the PICKED wallet even when the record
+  // belongs to another wallet (saving moves the record — ordered
+  // behavior). Undefined = no pick = edit keeps the record's wallet.
+  globalSingleWalletId?: string;
 }
 
 export function useTransactionHandlers({
@@ -111,6 +116,7 @@ export function useTransactionHandlers({
   setTirePressureLogs,
   setCloudTxIds,
   handleSaveVehicle,
+  globalSingleWalletId,
 }: UseTransactionHandlersParams) {
 
   // [v7.5.55] safe* Firestore helpers return false when the write did not
@@ -316,6 +322,11 @@ export function useTransactionHandlers({
       showToast(denyEditMsg(tx.type));
       return;
     }
+    // [v7.6.69] Edit-override: a global wallet pick opens the form on
+    // the PICKED wallet (TransactionModal prefers a valid
+    // initialWalletId over the record's wallet); no pick leaves the
+    // initial wallet unset so the form keeps the record's wallet.
+    setTxModalInitialWalletId(globalSingleWalletId);
     setEditingTransaction(tx);
     setIsTxModalOpen(true);
   };

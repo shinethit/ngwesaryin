@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { HandCoins, Plus, ArrowUpRight, ArrowDownLeft, Phone, Clock, AlertTriangle, CreditCard, Trash2, Lock, ChevronDown, ChevronUp, Pencil } from 'lucide-react';
 import { Debt, PlanType, Wallet } from '../types';
 import { formatMMK, formatLakhs, formatShortDate, isOverdue } from '../utils/formatters';
-import { buildWalletMap } from '../utils/walletBalance';
+import { buildWalletMap, getMatchingWalletIds } from '../utils/walletBalance';
+import { getPickedWallets, getSingleSelectedWalletId } from '../utils/walletSelectionLabel';
 import { convertToMMK, formatCurrency } from '../utils/currency';
 import { useAuth } from '../context/AuthContext';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
@@ -23,6 +24,14 @@ interface DebtsViewProps {
   // edit mode with onUpdate={handleUpdateDebt}).
   onEditDebt?: (debt: Debt) => void;
   onOpenUpgradeModal: () => void;
+  // [v7.6.69] ONE global wallet pick held by App: the filter chips
+  // read the same triple every view uses and write single picks
+  // back (null = reset all views). A multi-wallet pick made
+  // elsewhere narrows this list too; the chips show the single
+  // pick, or All when the pick is not exactly one wallet.
+  selectedWalletIds: string[];
+  selectedWallet: string;
+  onPickSingleWallet: (walletId: string | null) => void;
 }
 
 export const DebtsView: React.FC<DebtsViewProps> = ({
@@ -39,6 +48,9 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
   onToggleStatus,
   onEditDebt,
   onOpenUpgradeModal,
+  selectedWalletIds,
+  selectedWallet,
+  onPickSingleWallet,
 }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'receivable' | 'payable' | 'settled'>('all');
   // [v7.6.64] Heading explanations behind info icons (one state per
@@ -46,7 +58,6 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
   const debtsHeaderInfo = useHeadingInfo();
   const receivableInfo = useHeadingInfo();
   const payableInfo = useHeadingInfo();
-  const [selectedWalletFilter, setSelectedWalletFilter] = useState<string>('all');
   const [expandedDebtId, setExpandedDebtId] = useState<string | null>(null);
   // [v7.5.60 S-47] App-styled confirm modal state (replaces native
   // window.confirm). The message keeps the exact amounts, like before.
@@ -83,11 +94,21 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
 
   const walletMap = buildWalletMap(wallets);
 
+  // [v7.6.69] Filter from the global pick: the chips show the
+  // exactly-one pick (or All); a multi-wallet pick made elsewhere
+  // narrows the list to those wallets (debt's wallet or any
+  // repayment wallet in the set). No pick = all debts.
+  const selectedWalletFilter = getSingleSelectedWalletId(selectedWalletIds, selectedWallet) ?? 'all';
+  const pickedWalletIds = React.useMemo(() => {
+    const picked = getPickedWallets(wallets, selectedWalletIds, selectedWallet);
+    return picked ? getMatchingWalletIds(picked) : null;
+  }, [wallets, selectedWalletIds, selectedWallet]);
+
   // Filter debts by selected wallet
   const walletFilteredDebts = React.useMemo(() => {
-    if (selectedWalletFilter === 'all') return debts;
-    return debts.filter((d) => d.walletId === selectedWalletFilter || d.repayments?.some((r) => r.walletId === selectedWalletFilter));
-  }, [debts, selectedWalletFilter]);
+    if (!pickedWalletIds) return debts;
+    return debts.filter((d) => pickedWalletIds.has(d.walletId) || d.repayments?.some((r) => pickedWalletIds.has(r.walletId)));
+  }, [debts, pickedWalletIds]);
 
   const activeDebts = walletFilteredDebts.filter((d) => d.status === 'active');
   const settledDebts = walletFilteredDebts.filter((d) => d.status === 'settled');
@@ -310,7 +331,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           {selectedWalletFilter !== 'all' && (
             <button
               type="button"
-              onClick={() => setSelectedWalletFilter('all')}
+              onClick={() => onPickSingleWallet(null)}
               className="text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
             >
               {lang === 'my' ? 'အကောင့် အားလုံးပြပါ' : 'Show All Wallets'}
@@ -321,7 +342,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           <button
             type="button"
-            onClick={() => setSelectedWalletFilter('all')}
+            onClick={() => onPickSingleWallet(null)}
             className={`px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               selectedWalletFilter === 'all'
                 ? 'bg-amber-600 text-white shadow-xs'
@@ -338,7 +359,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               <button
                 key={w.id}
                 type="button"
-                onClick={() => setSelectedWalletFilter(w.id)}
+                onClick={() => onPickSingleWallet(w.id)}
                 className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   isSelected
                     ? 'bg-amber-600 text-white shadow-xs'

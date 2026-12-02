@@ -40,6 +40,10 @@ interface WalletsViewProps {
   // insufficient balance / rolling limit) so the modal stays open with
   // the error instead of closing on a failed transfer.
   onTransferFunds: (fromWalletId: string, toWalletId: string, amount: number, note?: string) => Promise<boolean> | boolean | void;
+  // [v7.6.69] The global wallet pick (App): the generic transfer
+  // button opens with the PICKED wallet as the from-wallet. A
+  // per-wallet transfer button passes its own wallet and wins.
+  defaultTransferFromWalletId?: string;
   onOpenUpgradeModal: () => void;
   onOpenReconcileModal: (walletId?: string) => void;
   onAddTransaction?: (type?: 'income' | 'expense', walletId?: string) => void;
@@ -81,6 +85,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   onUpdateWallet,
   onDeleteWallet,
   onTransferFunds,
+  defaultTransferFromWalletId,
   onOpenUpgradeModal,
   onOpenReconcileModal,
   onAddTransaction,
@@ -140,7 +145,15 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   const [transferOwnerError, setTransferOwnerError] = useState('');
 
   const handleOpenTransferModal = (fromId?: string) => {
-    const validFrom = fromId && wallets.some((w) => w.id === fromId) ? fromId : wallets[0]?.id || '';
+    // [v7.6.69] From-wallet precedence: the tapped wallet (an
+    // explicit fromId), then the global pick, then the first
+    // wallet. The to-wallet is always a DIFFERENT wallet (the
+    // first wallet that is not the from-wallet).
+    const pickedFrom =
+      defaultTransferFromWalletId && wallets.some((w) => w.id === defaultTransferFromWalletId)
+        ? defaultTransferFromWalletId
+        : undefined;
+    const validFrom = fromId && wallets.some((w) => w.id === fromId) ? fromId : pickedFrom || wallets[0]?.id || '';
     const otherWallets = wallets.filter((w) => w.id !== validFrom);
     const validTo = otherWallets[0]?.id || '';
     setTransferFrom(validFrom);

@@ -15,6 +15,10 @@ interface RepaymentModalProps {
   lang: 'my' | 'en';
   onClose: () => void;
   onSubmit: (debtId: string, amount: number, date: string, walletId: string, note?: string, repaymentId?: string) => void;
+  // [v7.6.69] The global wallet pick (App): when set, the form
+  // opens on the PICKED wallet (new repayment and edit alike).
+  // Without it the form keeps today's debt's-own-wallet default.
+  initialWalletId?: string;
 }
 
 export const RepaymentModal: React.FC<RepaymentModalProps> = ({
@@ -25,6 +29,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
   lang,
   onClose,
   onSubmit,
+  initialWalletId,
 }) => {
   const remaining = debt ? Math.max(0, debt.totalAmount - debt.paidAmount) : 0;
   const maxAllowedAmount = editingRepayment ? remaining + editingRepayment.amount : remaining;
@@ -41,11 +46,18 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
 
   React.useEffect(() => {
     if (isOpen && debt) {
+      // [v7.6.69] A valid global pick opens the form on the PICKED
+      // wallet; without one the branches below keep today's
+      // repayment's-own / debt's-own wallet defaults.
+      const pickedWalletId =
+        initialWalletId && wallets.some((w) => w.id === initialWalletId)
+          ? initialWalletId
+          : null;
       if (editingRepayment) {
         setAmount(editingRepayment.amount.toString());
         setLakhConverted(true);
         setDate(editingRepayment.date ? getLocalDateString(editingRepayment.date) : getLocalDateString());
-        setWalletId(editingRepayment.walletId || wallets[0]?.id || 'cash');
+        setWalletId(pickedWalletId || editingRepayment.walletId || wallets[0]?.id || 'cash');
         setNote(editingRepayment.note || '');
       } else {
         const rem = Math.max(0, debt.totalAmount - debt.paidAmount);
@@ -54,13 +66,13 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
         setDate(getLocalDateString());
         // [v7.5.55 D12] Default to the debt's own wallet so the repayment
         // uses the same currency as the debt.
-        setWalletId(debt.walletId || wallets[0]?.id || 'cash');
+        setWalletId(pickedWalletId || debt.walletId || wallets[0]?.id || 'cash');
         setNote('');
       }
       setError('');
       setIsSubmitting(false);
     }
-  }, [isOpen, debt, editingRepayment, wallets]);
+  }, [isOpen, debt, editingRepayment, wallets, initialWalletId]);
 
   if (!isOpen || !debt) return null;
 

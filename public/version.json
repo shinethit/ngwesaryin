@@ -1,17 +1,17 @@
 {
-  "version": "v7.6.68",
-  "buildNumber": 382,
+  "version": "v7.6.69",
+  "buildNumber": 383,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "လ ရွေးတန်း (Horizontal Scroll) ကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ — နှိပ်လိုက်ရင် လ အားလုံး ရွေးလို့ ရပါတယ်",
-    "အောက်က ရှာဖွေရေးတန်းကို ဖြုတ်ပြီး စစ်ထုတ်ရန်ခလုတ်ကို လက်ကျန်ကတ်ထဲ ထည့်ထားပါပြီ — ရှာဖွေမှုကို စစ်ထုတ်ရန်ထဲမှာ ဖွင့်ကြည့်လို့ ရပါတယ်",
-    "စစ်ထုတ်ထားကြောင်း ပြတဲ့စာတန်းကို ဖြုတ်ပြီး ရွေးပြီး ဖျက်မည်ခလုတ်ကို စစ်ထုတ်ရန်ထဲ ပြောင်းထားပါပြီ — စစ်ထုတ်ထားရင် ကတ်အပေါ်မှာ ပြန်ဖြတ်ရန်ခလုတ် ပေါ်ပါမယ်",
-    "ပိုက်ဆံအိတ် တစ်ခုတည်းရှိရင် အပေါ်ခလုတ်မှာ အိတ်နာမည် ပေါ်ပါပြီ — တစ်ခုအထက်ဆိုရင် အရေအတွက်အတိုင်း ပေါ်ပါမယ်"
+    "ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ အားလုံးကို ချိတ်ဆက်ထားပါပြီ — Dashboard၊ မှတ်တမ်းများ၊ အကြွေး၊ အစီရင်ခံစာမှာ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပါတယ်",
+    "မှတ်တမ်း ပြင်တဲ့အခါ ရွေးထားတဲ့ အိတ်ကို အလိုအလျောက် ဖွင့်ပေးပါပြီ — သိမ်းလိုက်ရင် မှတ်တမ်းက ရွေးထားတဲ့ အိတ်ဆီ ပြောင်းသွားပါတယ်",
+    "အစီရင်ခံစာ (Analytics) မှာ ပိုက်ဆံအိတ် ရွေးလို့ရပါပြီ — ရွေးထားတဲ့ အိတ်အလိုက် စုစုပေါင်းနဲ့ PDF ထုတ်ယူမှု ပြောင်းပါတယ်",
+    "အကြွေး၊ ငွေလွှဲ၊ ဆီ/ပြုပြင်မှု ဖောင်တွေလည်း ရွေးထားတဲ့ အိတ်ကို လိုက်ပါတယ်"
   ],
   "changesEn": [
-    "The month strip (horizontal scroll) is replaced by a drop down showing the current month/year — tap it to pick any month",
-    "The search row below the card is gone and the Filter button moved into the balance card — search lives inside the filter sheet",
-    "The filter notice bar is gone and the select-and-delete entry moved into the filter sheet — a reset button appears on the card while filters are active",
-    "With exactly one wallet, the top button shows the wallet name — with more wallets it shows the count as before"
+    "One wallet pick now syncs everywhere — Dashboard, Records, Debts and Reports all follow a pick made in any of them",
+    "Editing a record opens on the picked wallet — saving moves the record to the picked wallet",
+    "Analytics has a wallet picker — totals and the PDF statement follow the pick",
+    "Debt, transfer, fuel and maintenance forms follow the picked wallet too"
   ]
 }

@@ -14,6 +14,10 @@ interface AddTirePressureModalProps {
   wallets: Wallet[];
   selectedVehicleId?: string;
   lang: 'my' | 'en';
+  // [v7.6.69] The global wallet pick (VehiclesView, from App):
+  // when set, the form opens on the PICKED wallet (new and edit
+  // alike). Without it today's vehicle-wallet default stands.
+  initialWalletId?: string;
 }
 
 export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
@@ -25,6 +29,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
   vehicles,
   wallets,
   selectedVehicleId,
+  initialWalletId,
   lang,
 }) => {
   const [vehicleId, setVehicleId] = useState('');
@@ -59,6 +64,13 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
   };
 
   useEffect(() => {
+    // [v7.6.69] A valid global pick opens the form on the PICKED
+    // wallet (edit and new alike); without one the branches below
+    // keep today's log's-own / vehicle-wallet defaults.
+    const pickedWalletId =
+      initialWalletId && wallets.some((w) => w.id === initialWalletId)
+        ? initialWalletId
+        : null;
     if (editingLog) {
       setVehicleId(editingLog.vehicleId);
       setDate(editingLog.date);
@@ -72,7 +84,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
       setTireCondition(editingLog.tireCondition || 'good');
       setServicePlace(editingLog.servicePlace || '');
       setCost(editingLog.cost ?? '');
-      setWalletId(editingLog.walletId || '');
+      setWalletId(pickedWalletId || editingLog.walletId || '');
       setSyncToExpense(editingLog.syncToExpense ?? false);
       setNote(editingLog.note || '');
     } else {
@@ -92,11 +104,11 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
       setCost('');
       // [FIX v6.1.3] Only use vehicle.walletId if that wallet STILL exists.
       const vehicleWalletExists = v?.walletId && wallets.some((w) => w.id === v.walletId);
-      setWalletId(vehicleWalletExists ? v!.walletId! : (wallets[0]?.id || ''));
+      setWalletId(pickedWalletId || (vehicleWalletExists ? v!.walletId! : (wallets[0]?.id || '')));
       setSyncToExpense(false);
       setNote('');
     }
-  }, [editingLog, isOpen, vehicles, selectedVehicleId, wallets]);
+  }, [editingLog, isOpen, vehicles, selectedVehicleId, wallets, initialWalletId]);
 
   if (!isOpen) return null;
 

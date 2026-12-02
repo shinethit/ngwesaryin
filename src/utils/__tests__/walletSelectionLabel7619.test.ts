@@ -143,23 +143,24 @@ describe('wallet selection label (v7.6.19)', () => {
   });
 });
 
-describe('Records chip removed; scope reporting added (v7.6.67)', () => {
+describe('Records reads the global pick; the old reporting is gone (v7.6.69)', () => {
   it('the chip is gone from TransactionsView', () => {
     expect(TX_VIEW_SRC).not.toContain('getWalletSelectionLabel');
     expect(TX_VIEW_SRC).not.toContain('Selected-wallet chip');
     expect(TX_VIEW_SRC).not.toContain('title={walletSelectionLabel}');
   });
 
-  it('the list reports its exactly-one scope up for the entry form', () => {
-    expect(TX_VIEW_SRC).toContain(
-      "import { getSingleSelectedWalletId } from '../utils/walletSelectionLabel';",
-    );
-    expect(TX_VIEW_SRC).toContain(
-      'getSingleSelectedWalletId(selectedWalletIds, selectedWallet)',
-    );
-    expect(TX_VIEW_SRC).toContain('onSingleWalletChange');
-    expect(TX_VIEW_SRC).toContain('singleWalletIdForEntry');
-    expect(TX_VIEW_SRC).toContain('onSingleWalletChange?.(singleWalletIdForEntry)');
+  it('the list reads the global pick from props and writes through the global handlers', () => {
+    expect(TX_VIEW_SRC).not.toContain('getSingleSelectedWalletId');
+    expect(TX_VIEW_SRC).not.toContain('onSingleWalletChange');
+    expect(TX_VIEW_SRC).not.toContain('singleWalletIdForEntry');
+    expect(TX_VIEW_SRC).toContain('selectedWallet: string;');
+    expect(TX_VIEW_SRC).toContain('selectedWalletIds: string[];');
+    expect(TX_VIEW_SRC).toContain('onChangeSelectedWalletIds: (ids: string[]) => void;');
+    expect(TX_VIEW_SRC).toContain('onExplicitSelection?: () => void;');
+    expect(TX_VIEW_SRC).toContain('onResetWalletSelection: () => void;');
+    expect(TX_VIEW_SRC).toContain('onChangeSelectedWalletIds={(ids) => { onChangeSelectedWalletIds(ids); }}');
+    expect(TX_VIEW_SRC).toContain('onExplicitSelection={onExplicitSelection}');
   });
 
   it('MultiWalletSelector rendering is untouched by the chip', () => {
@@ -172,26 +173,26 @@ describe('Records chip removed; scope reporting added (v7.6.67)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
-    expect(CURRENT_BUILD_NUMBER).toBe(382);
-    expect(VERSION_JSON.version).toBe('v7.6.68');
-    expect(VERSION_JSON.buildNumber).toBe(382);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.69');
+    expect(CURRENT_BUILD_NUMBER).toBe(383);
+    expect(VERSION_JSON.version).toBe('v7.6.69');
+    expect(VERSION_JSON.buildNumber).toBe(383);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.68');
-    expect(entry.buildNumber).toBe(382);
-    expect(entry.releaseDate).toBe('2026-12-01');
+    expect(entry.version).toBe('v7.6.69');
+    expect(entry.buildNumber).toBe(383);
+    expect(entry.releaseDate).toBe('2026-12-02');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('မှတ်တမ်းမျက်နှာ ရှင်းလင်းခြင်း');
-    expect(entry.titleEn).toBe("Records page cleanup");
+    expect(entry.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု တစ်နေရာတည်း ချိတ်ဆက်ခြင်း');
+    expect(entry.titleEn).toBe('One shared wallet pick everywhere');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(4);
     expect(entry.changesEn).toHaveLength(4);
     expect(entry.changesMy[0]).toBe(
-      'လ ရွေးတန်း (Horizontal Scroll) ကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ — နှိပ်လိုက်ရင် လ အားလုံး ရွေးလို့ ရပါတယ်',
+      'ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ အားလုံးကို ချိတ်ဆက်ထားပါပြီ — Dashboard၊ မှတ်တမ်းများ၊ အကြွေး၊ အစီရင်ခံစာမှာ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပါတယ်',
     );
     expect(entry.changesEn[0]).toBe(
-      "The month strip (horizontal scroll) is replaced by a drop down showing the current month/year — tap it to pick any month",
+      'One wallet pick now syncs everywhere — Dashboard, Records, Debts and Reports all follow a pick made in any of them',
     );
   });
 

@@ -39,9 +39,6 @@ import { MonthPickerSheet } from './MonthPickerSheet';
 import { formatMonthPrefixLabel } from '../utils/monthLabels';
 import { getMonthDropdownLabel } from '../utils/monthDropdownLabel';
 import { getWalletHeaderLabel } from '../utils/walletHeaderLabel';
-// [v7.6.19] Selected-wallet label for the Records header chip —
-// [v7.6.67] chip removed; only the exactly-one scope helper remains.
-import { getSingleSelectedWalletId } from '../utils/walletSelectionLabel';
 import { getCategoryTileColor } from '../utils/categoryTileColor';
 import { balanceToneClass } from '../utils/balanceTone';
 
@@ -90,11 +87,16 @@ interface TransactionsViewProps {
   // (App passes setActiveTab; 'analytics' is the Reports tab id).
   // Optional: without it the button is not rendered.
   onSelectTab?: (tab: string) => void;
-  // [v7.6.67] Exactly-one wallet scope reported up: when the Records
-  // pick narrows to one wallet, App pre-selects it in the entry form.
-  // Optional: without it nothing is reported. The Records scope is
-  // never merged with the Dashboard scope.
-  onSingleWalletChange?: (walletId: string | null) => void;
+  // [v7.6.69] ONE global wallet pick held by App: Records reads
+  // and writes the same triple every view uses. A pick here is
+  // the pick everywhere. The reset callback clears the pick in
+  // ALL views (the Records resets are global resets); the
+  // reporting callback is gone.
+  selectedWallet: string;
+  selectedWalletIds: string[];
+  onChangeSelectedWalletIds: (ids: string[]) => void;
+  onExplicitSelection?: () => void;
+  onResetWalletSelection: () => void;
 }
 
 const formatLocalizedDate = (dateStr: string, lang: 'my' | 'en'): string => {
@@ -181,7 +183,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   maintenanceLogs = [],
   onRefreshSync,
   onSelectTab,
-  onSingleWalletChange,
+  selectedWallet,
+  selectedWalletIds,
+  onChangeSelectedWalletIds,
+  onExplicitSelection,
+  onResetWalletSelection,
 }) => {
   const { user, isSyncing } = useAuth();
   // [v7.6.52] Local spin state for the Records Manual Sync button
@@ -249,8 +255,6 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   });
   const [endDate, setEndDate] = useState<string>(() => getLocalDateString());
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedWallet, setSelectedWallet] = useState<string>('all');
-  const [selectedWalletIds, setSelectedWalletIds] = useState<string[]>([]);
   const [expandedShoppingTxIds, setExpandedShoppingTxIds] = useState<Record<string, boolean>>({});
   // [v7.6.11] View-first: tapping a row opens the read-only detail
   // view; the edit form opens only from the view's Edit button
@@ -339,17 +343,6 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     return wallets;
   }, [wallets, effectiveDataScope, personalWallets, sharedWallets]);
 
-  // [v7.6.67] Exactly-one wallet scope, reported up so the entry
-  // form opens on the scoped wallet. Null for every other scope
-  // (no pick, several picks, explicit Select All) — the form then
-  // keeps today's last-used / first-wallet fallback. The Records
-  // scope is reported separately from the Dashboard scope and the
-  // two are never merged.
-  const singleWalletIdForEntry = getSingleSelectedWalletId(selectedWalletIds, selectedWallet);
-  React.useEffect(() => {
-    onSingleWalletChange?.(singleWalletIdForEntry);
-  }, [singleWalletIdForEntry, onSingleWalletChange]);
-
   // Reset pagination when filters change (the debounced search term,
   // so typing does not reset it on every keystroke)
   React.useEffect(() => {
@@ -358,9 +351,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
   // [v7.5.56] A scope change invalidates the wallet pick: a personal
   // wallet selected under "Shared" would otherwise show nothing.
+  // [v7.6.69] The pick is global, so the reset clears it everywhere.
   React.useEffect(() => {
-    setSelectedWalletIds([]);
-    setSelectedWallet('all');
+    onResetWalletSelection();
   }, [effectiveDataScope]);
 
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -765,8 +758,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
     setTimeFilter('all');
     setSpecificDate(todayStr);
     setSelectedCategory('all');
-    setSelectedWallet('all');
-    setSelectedWalletIds([]);
+    onResetWalletSelection();
     setEffectiveDataScope('all');
   };
   // [v7.6.68] The month picker sheet's open state.
@@ -1096,7 +1088,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           <div className="flex-1 min-w-[200px]">
             {/* [v7.5.56] Lists only the wallets of the active scope
                 (visibleWalletsInFilter); a scope change clears the pick. */}
-            <MultiWalletSelector wallets={visibleWalletsInFilter} selectedWalletIds={selectedWalletIds} onChangeSelectedWalletIds={(ids) => { setSelectedWalletIds(ids); setSelectedWallet('all'); }} lang={lang} />
+            <MultiWalletSelector wallets={visibleWalletsInFilter} selectedWalletIds={selectedWalletIds} onChangeSelectedWalletIds={(ids) => { onChangeSelectedWalletIds(ids); }} onExplicitSelection={onExplicitSelection} lang={lang} />
           </div>
           <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center">
             <button type="button" onClick={() => handleTypeFilterChange('all')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${typeFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{lang === 'my' ? 'အားလုံး' : 'All'}</button>
@@ -1239,8 +1231,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                   setTypeFilter('all');
                   setTimeFilter('all');
                   setSelectedCategory('all');
-                  setSelectedWallet('all');
-                  setSelectedWalletIds([]);
+                  onResetWalletSelection();
                   setEffectiveDataScope('all');
                 }}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer shadow-xs"

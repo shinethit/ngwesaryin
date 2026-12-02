@@ -35,6 +35,10 @@ interface AddMaintenanceModalProps {
   // Wired by VehiclesView (which owns the signed-in uid); the modal
   // itself has no auth. Optional: no-op when absent.
   onPublishCustomUnits?: (units: string[]) => void;
+  // [v7.6.69] The global wallet pick (VehiclesView, from App):
+  // when set, the form opens on the PICKED wallet (new and edit
+  // alike). Without it today's vehicle-wallet default stands.
+  initialWalletId?: string;
 }
 
 // [v7.5.93] One blank service row — serviceType defaults to the
@@ -64,6 +68,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
   vehicleMaintenance = [],
   sharedUnits = [],
   onPublishCustomUnits,
+  initialWalletId,
 }) => {
   const [vehicleId, setVehicleId] = useState('');
   // [v7.6.64] Heading explanation behind an info icon.
@@ -294,6 +299,13 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
   useEffect(() => {
     // A fresh form (new or edit) starts with auto-calc enabled again.
     lifespanDaysEditedRef.current = false;
+    // [v7.6.69] A valid global pick opens the form on the PICKED
+    // wallet (edit and new alike); without one the branches below
+    // keep today's log's-own / vehicle-wallet defaults.
+    const pickedWalletId =
+      initialWalletId && wallets.some((w) => w.id === initialWalletId)
+        ? initialWalletId
+        : null;
     if (editingMaintenance) {
       setVehicleId(editingMaintenance.vehicleId);
       setDate(editingMaintenance.date);
@@ -326,7 +338,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
           editingMaintenance.expectedLifespanDays ?? 180
         )
       );
-      setWalletId(editingMaintenance.walletId);
+      setWalletId(pickedWalletId || editingMaintenance.walletId);
       setSyncToExpense(editingMaintenance.syncToExpense ?? true);
       setNote(editingMaintenance.note || '');
       // [v7.5.93] Edit mode: restore the rows from the linked
@@ -368,7 +380,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
       // the previous entry's date.
       setExpiryDate('');
       const vehicleWalletExists = v?.walletId && wallets.some((w) => w.id === v.walletId);
-      setWalletId(vehicleWalletExists ? v!.walletId! : (wallets[0]?.id || ''));
+      setWalletId(pickedWalletId || (vehicleWalletExists ? v!.walletId! : (wallets[0]?.id || '')));
       setSyncToExpense(true);
       setNote('');
       // [v7.5.93] A new entry always starts with one blank row (its
@@ -376,7 +388,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
       setUseServiceRows(true);
       setServiceRows([blankServiceRow('engine_oil')]);
     }
-  }, [editingMaintenance, editingTransactionItems, isOpen, vehicles, selectedVehicleId, wallets, lang]);
+  }, [editingMaintenance, editingTransactionItems, isOpen, vehicles, selectedVehicleId, wallets, lang, initialWalletId]);
 
   if (!isOpen) return null;
 

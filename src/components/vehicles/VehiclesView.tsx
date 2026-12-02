@@ -49,6 +49,10 @@ interface VehiclesViewProps {
   // (App listener) — passed to AddMaintenanceModal for the row unit
   // selects. Optional: other call sites pass nothing.
   sharedUnits?: string[];
+  // [v7.6.69] The global wallet pick (App): the fuel /
+  // maintenance / tire forms open on the PICKED wallet. Optional:
+  // without it the forms keep today's vehicle-wallet defaults.
+  initialWalletId?: string;
 }
 
 type SubTab = 'fuel' | 'maintenance' | 'tires';
@@ -75,6 +79,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
   onOpenUpgradeModal,
   lang,
   sharedUnits = [],
+  initialWalletId,
 }) => {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(() => vehicles[0]?.id || '');
   // [v7.6.64] Heading explanations behind info icons (one state per
@@ -1594,6 +1599,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
         vehicles={activeVehicles}
         wallets={wallets}
         selectedVehicleId={currentVehicle?.id}
+        initialWalletId={initialWalletId}
         lang={lang}
         fuelLogs={vehicleFuelLogs}
       />
@@ -1608,6 +1614,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
         vehicles={activeVehicles}
         wallets={wallets}
         selectedVehicleId={currentVehicle?.id}
+        initialWalletId={initialWalletId}
         lang={lang}
         vehicleMaintenance={vehicleMaintenanceLogs}
         sharedUnits={sharedUnits}
@@ -1630,6 +1637,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
         vehicles={activeVehicles}
         wallets={wallets}
         selectedVehicleId={currentVehicle?.id}
+        initialWalletId={initialWalletId}
         lang={lang}
       />
 

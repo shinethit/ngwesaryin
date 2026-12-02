@@ -180,8 +180,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const categoryExplicitRef = useRef(false);
   const [subCategoryId, setSubCategoryId] = useState<string>(editTransaction?.subCategoryId || '');
   const [walletId, setWalletId] = useState<string>(() => {
-    if (editTransaction?.walletId) return editTransaction.walletId;
+    // [v7.6.69] A valid initial wallet (the global pick) wins over
+    // the record's wallet, for edit and new alike; without one an
+    // edit keeps the record's wallet and a new entry keeps the
+    // last-used / first-wallet fallback below.
     if (initialWalletId && wallets.some((w) => w.id === initialWalletId)) return initialWalletId;
+    if (editTransaction?.walletId) return editTransaction.walletId;
     const lastUsed = typeof localStorage !== 'undefined' ? localStorage.getItem('fortune_last_used_wallet_id') : null;
     if (lastUsed && wallets.some((w) => w.id === lastUsed)) return lastUsed;
     return wallets[0]?.id || 'cash';
@@ -453,7 +457,22 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               splitEditOrderRef.current[i] = restoredShoppingEditOrder();
             });
           }
-          setWalletId(editTransaction.walletId || wallets[0]?.id || 'cash');
+          // [v7.6.69] Edit-override: a valid initial wallet (the
+          // global pick) opens the form on the PICKED wallet even
+          // when the record belongs to another wallet — saving
+          // moves the record. Without a pick the record keeps its
+          // own wallet. A transfer whose destination IS the picked
+          // wallet would show from == to (save-blocked), so its
+          // destination falls back to the record's own wallet,
+          // which is always different.
+          const overrideWalletId =
+            initialWalletId && wallets.some((w) => w.id === initialWalletId)
+              ? initialWalletId
+              : null;
+          setWalletId(overrideWalletId || editTransaction.walletId || wallets[0]?.id || 'cash');
+          if (overrideWalletId && editTransaction.transferToWalletId === overrideWalletId) {
+            setTransferToWalletId(editTransaction.walletId);
+          }
           setDate(getLocalDateString(editTransaction.date));
           const fullNote = editTransaction.note || '';
           // [v7.6.25] One form: the name / extra-note split is computed
@@ -629,6 +648,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         shoppingEditOrderRef.current = {};
         splitEditOrderRef.current = {};
         const lastUsedWalletId = typeof localStorage !== 'undefined' ? localStorage.getItem('fortune_last_used_wallet_id') : null;
+        // [v7.6.69] The vehicle's own wallet is only the fallback:
+        // a valid initial wallet (the global pick) wins for fuel /
+        // maintenance / tire entries too.
+        const hasInitialWalletPick = !!(initialWalletId && wallets.some((w) => w.id === initialWalletId));
         let chosenWalletId =
           (initialWalletId && wallets.some((w) => w.id === initialWalletId))
             ? initialWalletId
@@ -666,7 +689,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             setVehicleId(activeVehicles[0].id);
             if (activeVehicles[0].fuelType) setFuelType(activeVehicles[0].fuelType);
             if (activeVehicles[0].currentOdometer) setVehicleOdometer(String(activeVehicles[0].currentOdometer));
-            if (activeVehicles[0].walletId && wallets.some((w) => w.id === activeVehicles[0].walletId)) {
+            if (!hasInitialWalletPick && activeVehicles[0].walletId && wallets.some((w) => w.id === activeVehicles[0].walletId)) {
               chosenWalletId = activeVehicles[0].walletId;
               setWalletId(activeVehicles[0].walletId);
             }
@@ -687,7 +710,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           if (activeVehicles.length > 0) {
             setVehicleId(activeVehicles[0].id);
             if (activeVehicles[0].currentOdometer) setVehicleOdometer(String(activeVehicles[0].currentOdometer));
-            if (activeVehicles[0].walletId && wallets.some((w) => w.id === activeVehicles[0].walletId)) {
+            if (!hasInitialWalletPick && activeVehicles[0].walletId && wallets.some((w) => w.id === activeVehicles[0].walletId)) {
               chosenWalletId = activeVehicles[0].walletId;
               setWalletId(activeVehicles[0].walletId);
             }
@@ -709,7 +732,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           if (activeVehicles.length > 0) {
             setVehicleId(activeVehicles[0].id);
             if (activeVehicles[0].currentOdometer) setVehicleOdometer(String(activeVehicles[0].currentOdometer));
-            if (activeVehicles[0].walletId && wallets.some((w) => w.id === activeVehicles[0].walletId)) {
+            if (!hasInitialWalletPick && activeVehicles[0].walletId && wallets.some((w) => w.id === activeVehicles[0].walletId)) {
               chosenWalletId = activeVehicles[0].walletId;
               setWalletId(activeVehicles[0].walletId);
             }

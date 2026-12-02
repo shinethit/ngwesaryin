@@ -271,22 +271,22 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
-    expect(CURRENT_BUILD_NUMBER).toBe(382);
-    expect(VERSION_JSON.version).toBe('v7.6.68');
-    expect(VERSION_JSON.buildNumber).toBe(382);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.69');
+    expect(CURRENT_BUILD_NUMBER).toBe(383);
+    expect(VERSION_JSON.version).toBe('v7.6.69');
+    expect(VERSION_JSON.buildNumber).toBe(383);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.68');
-    expect(entry.buildNumber).toBe(382);
+    expect(entry.version).toBe('v7.6.69');
+    expect(entry.buildNumber).toBe(383);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(4);
     expect(entry.changesEn).toHaveLength(4);
     expect(entry.changesMy[0]).toBe(
-      'လ ရွေးတန်း (Horizontal Scroll) ကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ — နှိပ်လိုက်ရင် လ အားလုံး ရွေးလို့ ရပါတယ်',
+      'ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ အားလုံးကို ချိတ်ဆက်ထားပါပြီ — Dashboard၊ မှတ်တမ်းများ၊ အကြွေး၊ အစီရင်ခံစာမှာ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပါတယ်',
     );
     expect(entry.changesEn[0]).toBe(
-      "The month strip (horizontal scroll) is replaced by a drop down showing the current month/year — tap it to pick any month",
+      "One wallet pick now syncs everywhere — Dashboard, Records, Debts and Reports all follow a pick made in any of them",
     );
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });

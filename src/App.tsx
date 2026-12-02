@@ -98,6 +98,7 @@ import { EducationView } from './components/EducationView';
 import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, VERSION_HISTORY } from './data/versionHistory';
 import { trackVisitorSession } from './lib/analyticsService';
 import { syncWalletsWithTransactions, isWalletMatch, repairOrphanedTransactions, isTransferTransaction, buildWalletMap } from './utils/walletBalance';
+import { getSingleSelectedWalletId } from './utils/walletSelectionLabel';
 import { convertToMMK } from './utils/currency';
 import { getMaintenanceAlerts } from './utils/vehicleAnalytics';
 import { getExpiryReminders } from './utils/expiryReminders';
@@ -383,20 +384,48 @@ export default function App() {
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [txModalInitialType, setTxModalInitialType] = useState<TransactionType>('expense');
   const [txModalInitialWalletId, setTxModalInitialWalletId] = useState<string | undefined>(undefined);
-  // [v7.6.67] Exactly-one wallet scopes reported up by the two views,
-  // kept SEPARATE (the Hero and Records filters stay independent, per
-  // the standing 2026-11-23 decision): the entry form opens on the
-  // scope of the tab the user adds from. Null from a view means no
-  // single pick — stored as undefined so handleOpenAddTx falls back
-  // to last-used / first wallet exactly as today.
-  const [recordsSingleWalletId, setRecordsSingleWalletId] = useState<string | undefined>(undefined);
-  const [dashboardSingleWalletId, setDashboardSingleWalletId] = useState<string | undefined>(undefined);
-  const handleRecordsSingleWalletChange = useCallback((walletId: string | null) => {
-    setRecordsSingleWalletId(walletId ?? undefined);
+  // [v7.6.69] ONE global wallet pick (reverses the 2026-11-23
+  // independence decision + the v7.6.67 separate scopes, by the
+  // user's explicit order): the (ids, single, explicit) triple is
+  // the single source of truth. Dashboard, Records, Debts and
+  // Analytics all read it and write it — a pick in ANY view is
+  // the pick everywhere. The triple keeps the exact shape the
+  // views held locally: the multi-select id list, the legacy
+  // single id (only ever 'all' — no UI sets it), and the
+  // explicit-selection flag that tells the untouched default
+  // (included-only) apart from an explicit Select All. The
+  // entry form opens on the single pick derived below; the edit
+  // form opens on it too (see useTransactionHandlers).
+  const [globalWalletId, setGlobalWalletId] = useState<string>('all');
+  const [globalWalletIds, setGlobalWalletIds] = useState<string[]>([]);
+  const [hasExplicitGlobalWalletSelection, setHasExplicitGlobalWalletSelection] = useState(false);
+  const handleGlobalWalletIdsChange = useCallback((ids: string[]) => {
+    setGlobalWalletIds(ids);
+    setGlobalWalletId('all');
   }, []);
-  const handleDashboardSingleWalletChange = useCallback((walletId: string | null) => {
-    setDashboardSingleWalletId(walletId ?? undefined);
+  const handleGlobalWalletExplicit = useCallback(() => {
+    setHasExplicitGlobalWalletSelection(true);
   }, []);
+  const handleGlobalWalletReset = useCallback(() => {
+    setGlobalWalletIds([]);
+    setGlobalWalletId('all');
+    setHasExplicitGlobalWalletSelection(false);
+  }, []);
+  const handleGlobalWalletSingleChange = useCallback((walletId: string | null) => {
+    if (walletId == null) {
+      setGlobalWalletIds([]);
+      setGlobalWalletId('all');
+      setHasExplicitGlobalWalletSelection(false);
+      return;
+    }
+    setGlobalWalletIds([walletId]);
+    setGlobalWalletId('all');
+    setHasExplicitGlobalWalletSelection(true);
+  }, []);
+  // Exactly-one pick for the entry/edit forms (null = no single
+  // pick: the forms keep today's last-used / first-wallet and
+  // record's-own-wallet fallbacks).
+  const globalSingleWalletId = getSingleSelectedWalletId(globalWalletIds, globalWalletId) ?? undefined;
   const [txModalInitialModel, setTxModalInitialModel] = useState<'general' | 'fuel' | 'vehicle_service'>('general');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   // [v7.6.11] View-first: the read-only record view opened from a
@@ -3106,6 +3135,7 @@ export default function App() {
     setTirePressureLogs,
     setCloudTxIds,
     handleSaveVehicle,
+    globalSingleWalletId,
   });
 
   // [v7.6.13] Savings-pot wallet transfers: one callback for BOTH
@@ -3524,11 +3554,15 @@ export default function App() {
               fuelLogs={fuelLogs}
               plan={plan}
               lang={lang}
-              onAddTransaction={(type) => handleOpenAddTx(type, dashboardSingleWalletId)}
+              onAddTransaction={(type) => handleOpenAddTx(type, globalSingleWalletId)}
               onAddDebt={handleOpenAddDebt}
               onSelectTab={setActiveTab}
               onOpenUpgrade={() => setIsPremiumModalOpen(true)}
-              onSingleWalletChange={handleDashboardSingleWalletChange}
+              selectedWalletId={globalWalletId}
+              selectedWalletIds={globalWalletIds}
+              hasExplicitWalletSelection={hasExplicitGlobalWalletSelection}
+              onChangeSelectedWalletIds={handleGlobalWalletIdsChange}
+              onExplicitSelection={handleGlobalWalletExplicit}
               onOpenAccountModal={() => setIsAccountModalOpen(true)}
               onClearAllData={handleClearAllData}
               onExportJson={handleExportJson}
@@ -3566,7 +3600,11 @@ export default function App() {
                     onRefreshSync={handleFullManualSync}
                     // [v7.6.45] Balance card's Reports button.
                     onSelectTab={setActiveTab}
-                    onSingleWalletChange={handleRecordsSingleWalletChange}
+                    selectedWallet={globalWalletId}
+                    selectedWalletIds={globalWalletIds}
+                    onChangeSelectedWalletIds={handleGlobalWalletIdsChange}
+                    onExplicitSelection={handleGlobalWalletExplicit}
+                    onResetWalletSelection={handleGlobalWalletReset}
             />
             <AdBanner
               plan={plan}
@@ -3636,6 +3674,9 @@ export default function App() {
                 plan={plan}
                 maxFreeDebts={limits.maxDebts}
                 lang={lang}
+                selectedWalletIds={globalWalletIds}
+                selectedWallet={globalWalletId}
+                onPickSingleWallet={handleGlobalWalletSingleChange}
                 onAddDebt={handleOpenAddDebt}
                 onEditDebt={(debt) => { setEditingDebt(debt); setIsDebtModalOpen(true); }}
                 onRecordRepayment={(debt) => {
@@ -3676,6 +3717,7 @@ export default function App() {
               onUpdateWallet={handleUpdateWallet}
               onDeleteWallet={handleDeleteWallet}
               onTransferFunds={handleTransferFunds}
+              defaultTransferFromWalletId={globalSingleWalletId}
               onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
                     onOpenReconcileModal={(walletId) => {
                 setSelectedWalletForReconcile(walletId);
@@ -3775,6 +3817,11 @@ export default function App() {
                 onDeleteBudget={handleDeleteBudget}
                 onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
                         onSelectTab={setActiveTab}
+                        selectedWalletIds={globalWalletIds}
+                        selectedWallet={globalWalletId}
+                        hasExplicitWalletSelection={hasExplicitGlobalWalletSelection}
+                        onChangeSelectedWalletIds={handleGlobalWalletIdsChange}
+                        onExplicitSelection={handleGlobalWalletExplicit}
                         menuPublicShops={publicShopsFull}
                         menuPrivateShops={shops}
                         onCreatePotTransfer={handleCreatePotTransfer}
@@ -4106,6 +4153,7 @@ export default function App() {
             transactions={transactions}
             plan={plan}
             sharedUnits={sharedUnits}
+            initialWalletId={globalSingleWalletId}
             onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
                 onSaveVehicle={(v) => handleSaveVehicle(v as Vehicle)}
             onDeleteVehicle={handleDeleteVehicle}
@@ -4176,7 +4224,7 @@ export default function App() {
 
           <div className="-mt-6">
             <ClayFloatingCoinButton
-              onClick={() => handleOpenAddTx('expense', activeTab === 'transactions' ? recordsSingleWalletId : activeTab === 'dashboard' ? dashboardSingleWalletId : undefined)}
+              onClick={() => handleOpenAddTx('expense', globalSingleWalletId)}
             />
           </div>
 
@@ -4353,6 +4401,7 @@ export default function App() {
         wallets={computedWallets}
         lang={lang}
         editingDebt={editingDebt}
+        initialWalletId={globalSingleWalletId}
         onUpdate={handleUpdateDebt}
         onClose={() => { setIsDebtModalOpen(false); setEditingDebt(null); }}
         onSubmit={handleAddDebt}
@@ -4364,6 +4413,7 @@ export default function App() {
         editingRepayment={editingRepayment}
         wallets={computedWallets}
         lang={lang}
+        initialWalletId={globalSingleWalletId}
         onClose={() => {
           setIsRepaymentModalOpen(false);
           setSelectedDebtForRepayment(null);
@@ -4551,7 +4601,7 @@ export default function App() {
         }}
         wallets={computedWallets}
         transactions={transactions}
-        initialWalletId={selectedWalletForReconcile}
+        initialWalletId={selectedWalletForReconcile ?? globalSingleWalletId}
         lang={lang}
         onReconcile={handleReconcileBalance}
       />

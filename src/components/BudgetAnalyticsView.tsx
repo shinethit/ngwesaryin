@@ -9,6 +9,7 @@ import { SpendingComparisonView } from './SpendingComparisonView';
 import { FinancialHealthModal } from './FinancialHealthModal';
 import { calculateFinancialHealth } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
+import { getPickedWallets } from '../utils/walletSelectionLabel';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
 import { getLocalDateString } from '../utils/dateUtils';
@@ -25,6 +26,11 @@ interface BudgetAnalyticsViewProps {
   onUpdateBudget: (config: BudgetConfig) => void;
   onDeleteBudget: (categoryId: string) => void;
   onOpenUpgradeModal: () => void;
+  // [v7.6.69] The global wallet pick (App, via AnalyticsView):
+  // the summary cards follow it. Optional: without it the scope
+  // toggle alone governs, exactly as before.
+  selectedWalletIds?: string[];
+  selectedWallet?: string;
 }
 
 export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
@@ -39,6 +45,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   onUpdateBudget,
   onDeleteBudget,
   onOpenUpgradeModal,
+  selectedWalletIds = [],
+  selectedWallet = 'all',
 }) => {
   const [subTab, setSubTab] = useState<'budgets' | 'comparison'>('budgets');
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
@@ -69,17 +77,28 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   const hasExcludedWallets = excludedWalletIds.size > 0;
   const [walletScope, setWalletScope] = useState<'all' | 'included' | 'separate'>('included');
 
+  // [v7.6.69] The global pick narrows the summary cards (an
+  // intersection with the scope toggle below): a picked wallet
+  // set counts only its wallets. No pick = the toggle alone.
+  // The per-budget numbers (monthTransactionsAll, M-13) never
+  // use this — a budget's own walletId governs those.
+  const pickedWalletIds = React.useMemo(() => {
+    const picked = getPickedWallets(wallets, selectedWalletIds, selectedWallet);
+    return picked ? getMatchingWalletIds(picked) : null;
+  }, [wallets, selectedWalletIds, selectedWallet]);
+
   // Month & wallet scope filters
   const monthTransactions = React.useMemo(() => {
     return transactions.filter((t) => {
       if (!t.date.startsWith(selectedMonth)) return false;
+      if (pickedWalletIds && !pickedWalletIds.has(t.walletId)) return false;
       if (hasExcludedWallets) {
         if (walletScope === 'included') return includedWalletIds.has(t.walletId);
         if (walletScope === 'separate') return excludedWalletIds.has(t.walletId);
       }
       return true;
     });
-  }, [transactions, selectedMonth, walletScope, hasExcludedWallets, includedWalletIds, excludedWalletIds]);
+  }, [transactions, selectedMonth, walletScope, hasExcludedWallets, includedWalletIds, excludedWalletIds, pickedWalletIds]);
 
   // [v7.5.60 M-13] Per-budget math NEVER uses the scope filter — a budget
   // linked to a Separate wallet showed spent 0 while scope was

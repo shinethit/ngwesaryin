@@ -16,10 +16,35 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.68';
-export const CURRENT_BUILD_NUMBER = 382;
+export const CURRENT_APP_VERSION = 'v7.6.69';
+export const CURRENT_BUILD_NUMBER = 383;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.69',
+    buildNumber: 383,
+    releaseDate: '2026-12-02',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'ပိုက်ဆံအိတ် ရွေးချယ်မှု တစ်နေရာတည်း ချိတ်ဆက်ခြင်း',
+    titleEn: 'One shared wallet pick everywhere',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ ချိတ်ဆက်ထားပါပြီ။ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပြီး၊ မှတ်တမ်း ပြင်တဲ့အခါလည်း ရွေးထားတဲ့ အိတ်ကို ဖွင့်ပေးပါတယ်။ အစီရင်ခံစာမှာ အိတ်ရွေးပြီး PDF ထုတ်လို့ ရပါပြီ။',
+    descriptionEn: 'One wallet pick now syncs across Dashboard, Records, Debts and Reports. Editing a record opens on the picked wallet, and Analytics has its own wallet picker scoping the totals and the PDF statement.',
+    changesMy: [
+      'ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ အားလုံးကို ချိတ်ဆက်ထားပါပြီ — Dashboard၊ မှတ်တမ်းများ၊ အကြွေး၊ အစီရင်ခံစာမှာ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပါတယ်',
+      'မှတ်တမ်း ပြင်တဲ့အခါ ရွေးထားတဲ့ အိတ်ကို အလိုအလျောက် ဖွင့်ပေးပါပြီ — သိမ်းလိုက်ရင် မှတ်တမ်းက ရွေးထားတဲ့ အိတ်ဆီ ပြောင်းသွားပါတယ်',
+      'အစီရင်ခံစာ (Analytics) မှာ ပိုက်ဆံအိတ် ရွေးလို့ရပါပြီ — ရွေးထားတဲ့ အိတ်အလိုက် စုစုပေါင်းနဲ့ PDF ထုတ်ယူမှု ပြောင်းပါတယ်',
+      'အကြွေး၊ ငွေလွှဲ၊ ဆီ/ပြုပြင်မှု ဖောင်တွေလည်း ရွေးထားတဲ့ အိတ်ကို လိုက်ပါတယ်',
+    ],
+    changesEn: [
+      'One wallet pick now syncs everywhere — Dashboard, Records, Debts and Reports all follow a pick made in any of them',
+      'Editing a record opens on the picked wallet — saving moves the record to the picked wallet',
+      'Analytics has a wallet picker — totals and the PDF statement follow the pick',
+      'Debt, transfer, fuel and maintenance forms follow the picked wallet too',
+    ],
+  },
   {
     version: 'v7.6.68',
     buildNumber: 382,

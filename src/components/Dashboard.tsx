@@ -10,7 +10,6 @@ import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMod
 import { convertToMMK, getCurrencyInfo } from '../utils/currency';
 import { CategoryIcon } from './CategoryIcon';
 import { MultiWalletSelector } from './MultiWalletSelector';
-import { getSingleSelectedWalletId } from '../utils/walletSelectionLabel';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { Toast } from './Toast';
 import { useAuth } from '../context/AuthContext';
@@ -34,11 +33,14 @@ interface DashboardProps {
   onAddDebt: () => void;
   onSelectTab: (tab: string) => void;
   onOpenUpgrade: () => void;
-  // [v7.6.67] Exactly-one wallet scope reported up: when the Hero
-  // pick narrows to one wallet, App pre-selects it in the entry
-  // form. Optional: without it nothing is reported. The Dashboard
-  // scope is never merged with the Records scope.
-  onSingleWalletChange?: (walletId: string | null) => void;
+  // [v7.6.69] ONE global wallet pick held by App: the Hero reads
+  // and writes the same triple every view uses. A pick here is
+  // the pick everywhere; the reporting callback is gone.
+  selectedWalletId: string;
+  selectedWalletIds: string[];
+  hasExplicitWalletSelection: boolean;
+  onChangeSelectedWalletIds: (ids: string[]) => void;
+  onExplicitSelection?: () => void;
   onOpenAccountModal?: () => void;
   onClearAllData?: () => void;
   onExportJson?: () => void;
@@ -58,7 +60,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   fuelLogs,
   lang,
   onAddTransaction, onAddDebt, onSelectTab, onOpenUpgrade,
-  onSingleWalletChange,
+  selectedWalletId, selectedWalletIds, hasExplicitWalletSelection,
+  onChangeSelectedWalletIds, onExplicitSelection,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   // [v7.5.56] Scope overrides come from AuthContext (loaded from the
@@ -76,15 +79,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [tempFrom, setTempFrom] = useState('');
   const [tempTo, setTempTo] = useState('');
   const periodDropdownRef = useRef<HTMLDivElement>(null);
-  const [selectedWalletId, setSelectedWalletId] = useState<string>('all');
-  const [selectedWalletIds, setSelectedWalletIds] = useState<string[]>([]);
-  const [hasExplicitWalletSelection, setHasExplicitWalletSelection] = useState(false);
-  // [v7.5.56] Explicit-selection flag (finding 15): set the first time the
-  // user picks via the wallet selector (Select All, a preset, or a toggle).
-  // Until then the scope is the DEFAULT (included-only). An explicit
-  // "Select All" means ALL wallets — Separate included — while a manual
-  // subset means exactly that subset. Never inferred from the ids alone:
-  // [] is the untouched default, not a selection.
+  // [v7.6.69] The wallet pick is the global triple from App (props
+  // above), not local state. The explicit-selection flag still
+  // tells the untouched default (included-only) apart from an
+  // explicit Select All: [] is the untouched default, never a
+  // selection — the flag is set only by an explicit user pick.
 
   // [v7.5.2] Currency-breakdown drill-down modal (Q4a=C)
   const [showCurrencyBreakdown, setShowCurrencyBreakdown] = useState<boolean>(false);
@@ -276,14 +275,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     selectedWalletId !== 'all' ||
     (selectedWalletIds.length > 0 && selectedWalletIds.length < wallets.length);
 
-  // [v7.6.67] Exactly-one wallet scope, reported up so the entry form
-  // opens on the scoped wallet. Separate from the Records scope:
-  // the two are never merged.
-  const dashboardSingleWalletId = getSingleSelectedWalletId(selectedWalletIds, selectedWalletId);
-  useEffect(() => {
-    onSingleWalletChange?.(dashboardSingleWalletId);
-  }, [dashboardSingleWalletId, onSingleWalletChange]);
-
   const totalIncome = useMemo(() => filteredTransactions.filter((t) => {
     if (t.type !== 'income') return false;
     if (isTransferTransaction(t)) return isSingleWalletScoped && (t.transferType === 'transfer_in' || t.walletId === selectedWalletId);
@@ -449,8 +440,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <MultiWalletSelector
             wallets={wallets}
             selectedWalletIds={selectedWalletIds}
-            onChangeSelectedWalletIds={(ids) => { setSelectedWalletIds(ids); setSelectedWalletId('all'); setHasExplicitWalletSelection(true); }}
-            onExplicitSelection={() => setHasExplicitWalletSelection(true)}
+            onChangeSelectedWalletIds={(ids) => { onChangeSelectedWalletIds(ids); }}
+            onExplicitSelection={onExplicitSelection}
             lang={lang}
             compact
           />

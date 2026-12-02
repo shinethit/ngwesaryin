@@ -14,6 +14,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// [v7.6.69] Slow-machine guard (v7.6.64 precedent): this file's simulated
+// sync waits exceed vitest's 5000ms default under full-suite parallel load
+// (127 workers) — the delete-wins test timed out at 5000ms in a full-suite
+// run while passing 39/39 alone. 30000ms keeps every assertion identical;
+// it only gives a loaded machine room to finish.
+vi.setConfig({ testTimeout: 30000 });
+
 // ---------------------------------------------------------------- fake server
 const h = vi.hoisted(() => {
   const server = new Map<string, any>();

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.68');
-    expect(CURRENT_BUILD_NUMBER).toBe(382);
-    expect(VERSION_JSON.version).toBe('v7.6.68');
-    expect(VERSION_JSON.buildNumber).toBe(382);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.69');
+    expect(CURRENT_BUILD_NUMBER).toBe(383);
+    expect(VERSION_JSON.version).toBe('v7.6.69');
+    expect(VERSION_JSON.buildNumber).toBe(383);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.68');
-    expect(entry.buildNumber).toBe(382);
-    expect(entry.changesMy[0]).toBe('လ ရွေးတန်း (Horizontal Scroll) ကို ဖြုတ်ပြီး လက်ရှိလ/နှစ်ပြတဲ့ Drop Down နဲ့ အစားထိုးထားပါပြီ — နှိပ်လိုက်ရင် လ အားလုံး ရွေးလို့ ရပါတယ်');
+    expect(entry.version).toBe('v7.6.69');
+    expect(entry.buildNumber).toBe(383);
+    expect(entry.changesMy[0]).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ အားလုံးကို ချိတ်ဆက်ထားပါပြီ — Dashboard၊ မှတ်တမ်းများ၊ အကြွေး၊ အစီရင်ခံစာမှာ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပါတယ်');
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

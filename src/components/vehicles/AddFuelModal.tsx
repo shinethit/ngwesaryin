@@ -16,6 +16,10 @@ interface AddFuelModalProps {
   selectedVehicleId?: string;
   lang: 'my' | 'en';
   fuelLogs?: FuelLog[];
+  // [v7.6.69] The global wallet pick (VehiclesView, from App):
+  // when set, the form opens on the PICKED wallet (new and edit
+  // alike). Without it today's vehicle-wallet default stands.
+  initialWalletId?: string;
 }
 
 const DEFAULT_GAS_STATIONS = ['Denko', 'BOC', 'Max Energy'];
@@ -29,6 +33,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
   vehicles,
   wallets,
   selectedVehicleId,
+  initialWalletId,
   lang,
   fuelLogs = [],
 }) => {
@@ -116,6 +121,13 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
   }, [fuelLogs, vehicleId, editingLog, gasStation, fuelType]);
 
   useEffect(() => {
+    // [v7.6.69] A valid global pick opens the form on the PICKED
+    // wallet (edit and new alike); without one the branches below
+    // keep today's log's-own / vehicle-wallet defaults.
+    const pickedWalletId =
+      initialWalletId && wallets.some((w) => w.id === initialWalletId)
+        ? initialWalletId
+        : null;
     if (editingLog) {
       setVehicleId(editingLog.vehicleId);
       setDate(editingLog.date);
@@ -133,7 +145,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
         setGasStation('Other');
         setCustomGasStation(editingLog.gasStation || '');
       }
-      setWalletId(editingLog.walletId);
+      setWalletId(pickedWalletId || editingLog.walletId);
       setSyncToExpense(editingLog.syncToExpense ?? true);
       setNote(editingLog.note || '');
     } else {
@@ -160,11 +172,11 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
       setGasStation('Denko');
       setCustomGasStation('');
       const vehicleWalletExists = v?.walletId && wallets.some((w) => w.id === v.walletId);
-      setWalletId(vehicleWalletExists ? v!.walletId! : (wallets[0]?.id || ''));
+      setWalletId(pickedWalletId || (vehicleWalletExists ? v!.walletId! : (wallets[0]?.id || '')));
       setSyncToExpense(true);
       setNote('');
     }
-  }, [editingLog, isOpen, vehicles, selectedVehicleId, wallets]);
+  }, [editingLog, isOpen, vehicles, selectedVehicleId, wallets, initialWalletId]);
 
   // Auto-calc logic: Liters = Total Cost / Price per Liter
   // [v7.5.55 D3] Myanmar digits (၀-၉) parse through parseMyanmarNumber.

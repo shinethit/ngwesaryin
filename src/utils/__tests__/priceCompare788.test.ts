@@ -127,10 +127,10 @@ describe('Price Compare v7.5.88 — Plans tile rename', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.69');
-    expect(CURRENT_BUILD_NUMBER).toBe(383);
-    expect(VERSION_JSON.version).toBe('v7.6.69');
-    expect(VERSION_JSON.buildNumber).toBe(383);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
+    expect(CURRENT_BUILD_NUMBER).toBe(384);
+    expect(VERSION_JSON.version).toBe('v7.6.70');
+    expect(VERSION_JSON.buildNumber).toBe(384);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -141,20 +141,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.69');
-    expect(entry.buildNumber).toBe(383);
+    expect(entry.version).toBe('v7.6.70');
+    expect(entry.buildNumber).toBe(384);
     expect(entry.releaseDate).toBe('2026-12-02');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('Bug Fix');
     expect(entry.tagLabelEn).toBe('Bug Fix');
-    expect(entry.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု တစ်နေရာတည်း ချိတ်ဆက်ခြင်း');
-    expect(entry.titleEn).toBe("One shared wallet pick everywhere");
+    expect(entry.titleMy).toBe('Split မှတ်တမ်း ပြသမှုနှင့် Menu Update ပြင်ဆင်ခြင်း');
+    expect(entry.titleEn).toBe("Split-row display and menu update fixes");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(4);
-    expect(entry.changesEn).toHaveLength(4);
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
   });
 });
 

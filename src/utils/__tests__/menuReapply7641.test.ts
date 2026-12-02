@@ -83,14 +83,22 @@ describe('menu queue + details sequencing wiring (v7.6.41 A)', () => {
   });
 });
 
-describe('Records per-shop lines wiring (v7.6.41 A)', () => {
+describe('Records per-row lines wiring (v7.6.41 A, display superseded v7.6.70)', () => {
   const src = SRC('../../components/TransactionsView.tsx');
 
-  it('lines expand per shop group, first line only for whole-record facts', () => {
-    expect(src).toContain('splitShopGroups(t)');
-    expect(src).toContain('isMultiShop');
+  it('lines expand per split row, split badge on every line, whole-record facts first-line-only', () => {
+    // [v7.6.70] One line per stored split row (stored order) replaces
+    // the v7.6.41 one-line-per-shop-group rendering: rows differ in
+    // shop AND category, and the Shopping List table no longer
+    // carries the display. splitShopGroups stays intact for its
+    // other readers; the list no longer uses it.
+    expect(src).toContain('getSplitAttribution(t)');
+    expect(src).toContain('storedRows[groupIdx]');
+    expect(src).toContain('isSplitRecord');
     expect(src).toContain('isFirstLine');
-    expect(src).toContain('🏪 {shopGroup.shopName}');
+    expect(src).toContain('🏪 {attribution.shopName}');
+    expect(src).not.toContain('splitShopGroups(t)');
+    expect(src).not.toContain('isMultiShop');
   });
 
   it('search matches a shop carried by any split row', () => {
@@ -149,13 +157,13 @@ describe('menu re-apply button wiring (v7.6.41 B)', () => {
 
 describe('Version bump to v7.6.42 (build 356)', () => {
   it('version surfaces agree on v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.69');
-    expect(CURRENT_BUILD_NUMBER).toBe(383);
-    expect(VERSION_JSON.version).toBe('v7.6.69');
-    expect(VERSION_JSON.buildNumber).toBe(383);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
+    expect(CURRENT_BUILD_NUMBER).toBe(384);
+    expect(VERSION_JSON.version).toBe('v7.6.70');
+    expect(VERSION_JSON.buildNumber).toBe(384);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.69');
-    expect(entry.buildNumber).toBe(383);
+    expect(entry.version).toBe('v7.6.70');
+    expect(entry.buildNumber).toBe(384);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

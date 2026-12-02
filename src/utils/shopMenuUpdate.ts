@@ -633,6 +633,39 @@ export interface StashedMenuCandidate {
   items: TransactionItem[];
 }
 
+/**
+ * [v7.6.70] Which stashed menu candidates the user must be TOLD are
+ * waiting. A stash is silent by design (its shop does not exist
+ * yet) — but when the shop-details prompt for that shop is
+ * dismissed, or the shop was already dismissed so no prompt will
+ * ever open, the wait must be visible: otherwise a two-shop save
+ * reads as "only one shop updated". Pure decision helper — App is
+ * a thin wrapper around it, so the rule is unit-testable.
+ *
+ * - `dismissedPromptName` given: the user just dismissed the
+ *   details prompt for that name — return it (trimmed) ONLY when
+ *   a stashed candidate names the same shop (folded-name match,
+ *   so Myanmar digits fold the same way everywhere else).
+ * - Otherwise (stash time): return every stashed shop whose name
+ *   is already in the dismissed-keys set — no details prompt will
+ *   ever open for it, so the wait would otherwise be invisible
+ *   forever. Names are returned trimmed, in stash order.
+ */
+export function stashedMenuWaitNames(
+  stashedShopNames: string[],
+  dismissedKeys: Iterable<string>,
+  dismissedPromptName?: string | null,
+): string[] {
+  const stashed = stashedShopNames.map((s) => (s || '').trim()).filter(Boolean);
+  const promptName = (dismissedPromptName || '').trim();
+  if (promptName) {
+    const key = normalizeShopName(promptName);
+    return stashed.some((s) => normalizeShopName(s) === key) ? [promptName] : [];
+  }
+  const dismissed = new Set([...dismissedKeys].map((k) => normalizeShopName(k)));
+  return stashed.filter((s) => dismissed.has(normalizeShopName(s)));
+}
+
 // ---------------------------------------------------------------------------
 // [v7.5.90 F2] A details-fill save that RENAMED the shop (X → Y) must
 // move the stashed candidate with it. Pure decision helper — App's

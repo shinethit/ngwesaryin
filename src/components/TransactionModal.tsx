@@ -3056,7 +3056,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               </div>
             </div>
 
-            {entryModel === "general" && (
+            {/* [v7.6.70] Hidden while split is on: every split row
+                already has its own shop selector, so the
+                record-level field only duplicates it. The typed
+                value is state, never cleared — toggling split off
+                shows the field again with its value intact, and
+                the save-path entry-shop fallback is unchanged. */}
+            {entryModel === "general" && !splitEnabled && (
               <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
                   <Store className="w-5 h-5 text-emerald-600" />

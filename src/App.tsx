@@ -63,6 +63,7 @@ import {
   resolveMenuShop,
   resolveMenuShopById,
   shouldOfferMenuUpdate,
+  stashedMenuWaitNames,
   updateStashedCandidateForSavedShop,
   type MenuUpdateRow,
   type GlobalMenuSection,
@@ -1177,6 +1178,29 @@ export default function App() {
     setToastMessage(msg);
   };
 
+  // [v7.6.70] Name the shops whose menu update is WAITING on shop
+  // details: a stashed candidate is invisible by itself, so a
+  // two-shop save reads as "only one shop updated". One shop uses
+  // the singular wording; several are joined with a Myanmar comma.
+  const showStashedMenuWaitToast = (names: string[]) => {
+    if (names.length === 0) return;
+    if (names.length === 1) {
+      showToast(
+        lang === 'my'
+          ? `${names[0]} ဆိုင်ရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။`
+          : `Menu update for ${names[0]} is waiting — fill in the shop details to update it.`,
+        'warning',
+      );
+    } else {
+      showToast(
+        lang === 'my'
+          ? `${names.join('၊ ')} ဆိုင်တွေရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။`
+          : `Menu updates for ${names.join(', ')} are waiting — fill in the shop details to update them.`,
+        'warning',
+      );
+    }
+  };
+
   // [v7.5.82] DETAILS-PROMPT SEQUENCING — the details prompt must NOT
   // stack on top of the menu prompt. A details name that arrives while
   // a menu candidate is resolving or a prompt is open is queued in
@@ -1302,7 +1326,19 @@ export default function App() {
           menuCandidatePendingRef.current = true;
           const outcome = await openMenuPrompt(candidate);
           if (outcome === 'opened') return;
-          if (outcome === 'unresolved') stashMenuCandidate(candidate);
+          if (outcome === 'unresolved') {
+            stashMenuCandidate(candidate);
+            // [v7.6.70] Stash-time notice: when this shop was already
+            // dismissed, no details prompt will ever open for it —
+            // name it now, or the wait stays invisible forever.
+            // Resolution, gating and stash semantics are unchanged.
+            showStashedMenuWaitToast(
+              stashedMenuWaitNames(
+                stashedMenuCandidatesRef.current.map((c) => c.shopName),
+                loadShopDetailDismissedKeys(),
+              ),
+            );
+          }
           // 'nodiff': nothing differs or the gate refused — dropped.
         }
       } finally {
@@ -4358,12 +4394,30 @@ export default function App() {
           addShopDetailReminder(name);
           detailsPromptOpenRef.current = false;
           setShopDetailsPromptName(null);
+          // [v7.6.70] The prompt was dismissed: if a menu candidate
+          // for this shop is stashed, name the wait.
+          showStashedMenuWaitToast(
+            stashedMenuWaitNames(
+              stashedMenuCandidatesRef.current.map((c) => c.shopName),
+              loadShopDetailDismissedKeys(),
+              name,
+            ),
+          );
           flushPendingShopDetails();
         }}
         onNotNow={(name) => {
           dismissShopDetailReminder(name);
           detailsPromptOpenRef.current = false;
           setShopDetailsPromptName(null);
+          // [v7.6.70] Same as Later: a dismissed prompt with a
+          // stashed candidate names the wait.
+          showStashedMenuWaitToast(
+            stashedMenuWaitNames(
+              stashedMenuCandidatesRef.current.map((c) => c.shopName),
+              loadShopDetailDismissedKeys(),
+              name,
+            ),
+          );
           flushPendingShopDetails();
         }}
       />

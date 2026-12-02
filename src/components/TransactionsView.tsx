@@ -19,7 +19,7 @@ import { getCollaboratorPermissions } from '../utils/permissions';
 import { buildWalletMap, convertTxToMMK, getMatchingWalletIds, isWalletMatch, isTransferTransaction, isSharedWallet } from '../utils/walletBalance';
 import { displayMenuUnit } from '../utils/shopMenuUpdate';
 // [v7.6.07] Split badge on collapsed rows.
-import { hasSplits, splitShopGroups } from '../utils/transactionSplits';
+import { getSplitAttribution, hasSplits, splitItemsExactlyCovered } from '../utils/transactionSplits';
 // [v7.6.44] Records-search index (haystack + sort keys built once) and
 // the shared debounced search input (typing re-renders only the input).
 import {
@@ -1310,27 +1310,46 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
                   {/* Transactions for this date */}
                   <div className="divide-y divide-slate-100">
-                    {/* [v7.6.41] One line PER SHOP: a split record whose
-                        rows name different shops renders one line per
-                        shop group (each line: that shop's rows, their
-                        categories, their summed amount). Rows sharing
-                        a shop stay grouped, and a single-shop record
-                        renders exactly one line, as today. Day
-                        subtotals, the day count, and the summary table
-                        above stay transaction-level — nothing is
-                        double-counted. Every line opens the same
-                        whole-record detail view. */}
+                    {/* [v7.6.70] One line PER SPLIT ROW (stored order):
+                        a split record's rows differ in shop AND
+                        category, and the user combined them into one
+                        record only to enter once — the display splits
+                        row by row, never through the Shopping List
+                        table. Rows sharing a shop still get separate
+                        lines. Unsplit records render exactly one line,
+                        as today. Day subtotals and the day count stay
+                        transaction-level — nothing is double-counted.
+                        Every line opens the same whole-record detail
+                        view. splitShopGroups stays intact for its
+                        other readers; the list no longer uses it. */}
                     {group.transactions.flatMap((t) => {
-                      const shopGroups = splitShopGroups(t);
-                      const isMultiShop = shopGroups.length > 1;
-                      return shopGroups.map((shopGroup, groupIdx) => {
+                      const rowAttributions = getSplitAttribution(t);
+                      const storedRows = hasSplits(t) ? t.splits! : null;
+                      const isSplitRecord = storedRows !== null;
+                      // The whole-record table is redundant only when
+                      // every item is already on a row-line (exact
+                      // name + amount cover); otherwise it stays on
+                      // line 1, labeled as the record total.
+                      const itemsExactlyCovered = isSplitRecord && splitItemsExactlyCovered(t);
+                      return rowAttributions.map((attribution, groupIdx) => {
+                      const row = storedRows ? storedRows[groupIdx] : undefined;
                       const isFirstLine = groupIdx === 0;
-                      // Line 1 shows THIS group's first row's category
-                      // (the primary for a single-group record — the
-                      // same value as today); Line 2 shows THIS
-                      // group's summed amount.
-                      const lineCatId = shopGroup.attributions[0]?.categoryId || t.category;
-                      const lineSubId = shopGroup.attributions[0]?.subCategoryId;
+                      // Each line shows ITS row's category (the
+                      // primary for a single-line record — the same
+                      // value as today); Line 2 shows THIS row's
+                      // amount.
+                      const lineCatId = attribution.categoryId || t.category;
+                      const lineSubId = attribution.subCategoryId;
+                      // [v7.6.70] The row's OWN stored item (never
+                      // inferred): name plus the stored price × qty ×
+                      // unit in the items-table format. No breakdown
+                      // → the name alone.
+                      const rowItemName = (row?.itemName || '').trim();
+                      const rowPrice = row?.price;
+                      const rowHasBreakdown = typeof rowPrice === 'number' && Number.isFinite(rowPrice) && rowPrice > 0;
+                      const rowQuantityRaw = row?.quantity;
+                      const rowQuantity = rowHasBreakdown ? (typeof rowQuantityRaw === 'number' && Number.isFinite(rowQuantityRaw) && rowQuantityRaw > 0 ? rowQuantityRaw : 1) : 0;
+                      const rowUnit = (row?.unit || '').trim();
                       const cat = catMap.get(lineCatId);
                       const subCat = lineSubId ? subCatMap.get(lineSubId) : undefined;
                       const wallet = walletMap.get(t.walletId);
@@ -1348,7 +1367,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       // [v7.5.60 S3] Row amounts in lakhs like the summary
                       // bar (exact kyat in the tooltip); foreign-currency
                       // wallets keep their own currency format.
-                      const amountMMK = convertToMMK(shopGroup.amount, wallet?.currency, wallet?.exchangeRate);
+                      const amountMMK = convertToMMK(attribution.amount, wallet?.currency, wallet?.exchangeRate);
                       const isMMK = !wallet?.currency || wallet.currency === 'MMK';
                       // [v7.6.15] Fuel line: the linked FuelLog's type /
                       // litres / station, joined by transactionId only.
@@ -1364,11 +1383,13 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       const rowCanDelete = isIncome ? rowPerms.canDeleteIncome : rowPerms.canDeleteExpense;
                       // [v7.5.62] Line 3 only exists when it has content —
                       // an empty div still costs pt-0.5 + space-y-1 on
-                      // every row. [v7.6.41] Note / items / split badge /
-                      // fuel line / creator chip are whole-record facts:
-                      // they render on the FIRST line only. Later lines
-                      // of a multi-shop record get Line 3 only for
-                      // their shop pill.
+                      // every row. [v7.6.41] Note / items / fuel line /
+                      // creator chip are whole-record facts: they render
+                      // on the FIRST line only. [v7.6.70] Every split
+                      // row-line carries Line 3 (its shop pill, its item
+                      // name, its split badge), so any split record
+                      // renders Line 3 on every line; unsplit records
+                      // keep the first-line-only rule exactly as today.
                       const hasLine3Content =
                         (isFirstLine &&
                           (!!t.note ||
@@ -1377,7 +1398,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                             !!fuelLine ||
                             (isSharedWallet(wallet) &&
                               !!(t.createdByName || (t.createdBy && t.createdBy === user?.uid))))) ||
-                        (isMultiShop && !!shopGroup.shopName);
+                        hasSplits(t);
                       // [v7.6.02] Collapsed unit_qty rows: the item name
                       // lives only in t.items[0].name while t.note is
                       // only the typed note, so the name was unreachable
@@ -1466,7 +1487,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                               {/* Line 2: Amount & Wallet */}
                               <div className="flex items-center gap-2 min-w-0 flex-wrap">
                                 <span className={`font-mono font-extrabold text-[13px] sm:text-sm shrink-0 ${isIncome ? 'text-emerald-600' : 'text-rose-500'}`} title={formatMMK(amountMMK)}>
-                                  {isIncome ? `+${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(shopGroup.amount, wallet?.currency)}` : `-${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(shopGroup.amount, wallet?.currency)}`}
+                                  {isIncome ? `+${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}` : `-${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}`}
                                 </span>
                                 {wallet && wallet.currency && wallet.currency !== 'MMK' && (
                                   <span
@@ -1510,14 +1531,29 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                               {/* Line 3: Note / Shopping / Package */}
                               {hasLine3Content && (
                               <div className="flex items-center gap-2 min-w-0 flex-wrap text-xs text-slate-500 pt-0.5">
-                                {/* [v7.6.41] Shop pill — ONLY on lines of
-                                    a multi-shop record: the shop this
-                                    line's rows were bought at.
-                                    Single-shop records show no pill,
-                                    exactly as today. */}
-                                {isMultiShop && shopGroup.shopName && (
+                                {/* [v7.6.70] Shop pill — on every split
+                                    row-line: the shop THIS row was bought
+                                    at (the row's effective shop). Unsplit
+                                    records show no pill, exactly as
+                                    today. */}
+                                {isSplitRecord && attribution.shopName && (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-bold border border-emerald-300 shrink-0">
-                                    🏪 {shopGroup.shopName}
+                                    🏪 {attribution.shopName}
+                                  </span>
+                                )}
+                                {/* [v7.6.70] Row item, inline: the row's
+                                    OWN stored name (never inferred) with
+                                    its stored price × qty × unit in the
+                                    items-table format. A row with no
+                                    stored name shows nothing here. */}
+                                {isSplitRecord && rowItemName && (
+                                  <span className="text-slate-700 font-semibold text-[11px] min-w-0 break-words">
+                                    {rowItemName}
+                                    {rowHasBreakdown && (
+                                      <span className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
+                                        {' '}({formatMMK(rowPrice ?? 0)} × {rowQuantity}{rowUnit ? ` ${displayMenuUnit(rowUnit)}` : ''})
+                                      </span>
+                                    )}
                                   </span>
                                 )}
                                 {/* [v7.5.56] Who added it (finding 38): the
@@ -1554,8 +1590,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                 {/* [v7.6.07] Split badge: how many
                                     categories this one record is split
                                     across (primary category + amount stay
-                                    in Lines 1–2, as today). */}
-                                {isFirstLine && hasSplits(t) && (
+                                    in Lines 1–2, as today). [v7.6.70] On
+                                    EVERY split row-line: a later line
+                                    without it reads as a standalone
+                                    record. */}
+                                {hasSplits(t) && (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-violet-50 text-violet-900 border border-violet-300 shadow-2xs shrink-0">
                                     {lang === 'my' ? `${t.splits!.length} မျိုး ခွဲ` : `Split ×${t.splits!.length}`}
                                   </span>
@@ -1574,6 +1613,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                         <History className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
                                         <span>{lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'Compare'}</span>
                                       </button>
+                                      {/* [v7.6.70] No Shopping button when
+                                          the table is suppressed: every
+                                          item is already on a row-line.
+                                          The Compare button above stays. */}
+                                      {!(isSplitRecord && itemsExactlyCovered) && (
                                       <button
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); setExpandedShoppingTxIds((p) => ({ ...p, [t.id]: !p[t.id] })); }}
@@ -1583,6 +1627,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                         <span>{lang === 'my' ? 'စျေးဝယ်စာရင်း' : 'Shopping'}</span>
                                         <span className="text-[8px] opacity-60">{expandedShoppingTxIds[t.id] ? '▲' : '▼'}</span>
                                       </button>
+                                      )}
                                       </>
                                     ) : (
                                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs">
@@ -1687,11 +1732,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                         </div>
                         {/* [v7.5.95 T1] Expanded table hoisted out of the
                             flex-1 middle column to full row width. Whole-
-                            record items: shown under the first line only. */}
-                        {isFirstLine && t.items && t.items.length > 0 && expandedShoppingTxIds[t.id] && (
+                            record items: shown under the first line only.
+                            [v7.6.70] Suppressed for a split record whose
+                            items are exactly covered by its row-lines;
+                            when kept, its header says record total. */}
+                        {isFirstLine && t.items && t.items.length > 0 && expandedShoppingTxIds[t.id] && !(isSplitRecord && itemsExactlyCovered) && (
                           <div className="mt-2.5 w-full p-2.5 bg-amber-50/70 rounded-xl border border-amber-200 text-xs space-y-1.5 animate-fadeIn">
                             <div className="text-[11px] font-bold text-amber-950 pb-1 border-b border-amber-200/80 flex items-center justify-between">
-                              <span>🛒 {lang === 'my' ? 'ဝယ်ယူခဲ့သည့် ပစ္စည်းအသေးစိတ်:' : 'Itemized Purchases:'}</span>
+                              <span>🛒 {lang === 'my' ? (isSplitRecord ? 'ဝယ်ယူခဲ့သည့် ပစ္စည်းအသေးစိတ် (မှတ်တမ်းစုစုပေါင်း):' : 'ဝယ်ယူခဲ့သည့် ပစ္စည်းအသေးစိတ်:') : (isSplitRecord ? 'Itemized Purchases (record total):' : 'Itemized Purchases:')}</span>
                               <span className="font-mono text-amber-900">{t.items.length} items</span>
                             </div>
                             <div className="space-y-1">

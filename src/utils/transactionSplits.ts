@@ -317,6 +317,52 @@ export function attributeItemsToShops(
   return byShop;
 }
 
+/**
+ * [v7.6.70] Is the whole-record Shopping List table redundant for
+ * this split record? TRUE only when EVERY item in `tx.items`
+ * matches (normalized name + kyat-exact amount) an as-yet-unused
+ * stored split row, AND every amount-bearing row is named — so
+ * each row-line already shows everything the table would show,
+ * with its own shop. Anything else (an unmatched item, an
+ * unnamed amount-bearing row, an unsplit record) keeps the table:
+ * the list never guesses an item onto a line, and never hides
+ * item detail the lines do not carry. The kept table's header is
+ * labeled as the record total (TransactionsView). A blank-named
+ * item can match no row, so it keeps the table too. Two stored
+ * rows sharing one name + amount each cover one item (multiset
+ * matching) — the lines show the name on both rows either way,
+ * so hiding the table loses nothing visible.
+ */
+export function splitItemsExactlyCovered(tx: Transaction): boolean {
+  if (!hasSplits(tx)) return false;
+  const splits = tx.splits as TransactionSplit[];
+  for (const s of splits) {
+    const amount = isFiniteNumber(s.amount) ? s.amount : 0;
+    if (amount > 0 && !(s.itemName || '').trim()) return false;
+  }
+  const items = tx.items || [];
+  const rowKeys = new Map<string, number>();
+  for (const s of splits) {
+    const name = (s.itemName || '').trim();
+    if (!name) continue;
+    const key = normalizeItemName(name).key;
+    if (!key) continue;
+    const k = key + '|' + toKyat(isFiniteNumber(s.amount) ? s.amount : 0);
+    rowKeys.set(k, (rowKeys.get(k) ?? 0) + 1);
+  }
+  for (const it of items) {
+    const name = (it.name || '').trim();
+    if (!name) return false;
+    const key = normalizeItemName(name).key;
+    if (!key) return false;
+    const k = key + '|' + toKyat(isFiniteNumber(it.amount) ? it.amount : 0);
+    const remaining = rowKeys.get(k) ?? 0;
+    if (remaining <= 0) return false;
+    rowKeys.set(k, remaining - 1);
+  }
+  return true;
+}
+
 /** Sum of the given splits' amounts (0 for absent/empty). */
 export function splitsTotal(splits: TransactionSplit[] | undefined): number {
   if (!Array.isArray(splits)) return 0;

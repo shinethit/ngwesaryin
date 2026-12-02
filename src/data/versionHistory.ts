@@ -16,10 +16,33 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.69';
-export const CURRENT_BUILD_NUMBER = 383;
+export const CURRENT_APP_VERSION = 'v7.6.70';
+export const CURRENT_BUILD_NUMBER = 384;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.70',
+    buildNumber: 384,
+    releaseDate: '2026-12-02',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'Split မှတ်တမ်း ပြသမှုနှင့် Menu Update ပြင်ဆင်ခြင်း',
+    titleEn: 'Split-row display and menu update fixes',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'Split မှတ်တမ်းတွေကို တတန်းစီ ခွဲပြထားပါပြီ — တန်းတိုင်းမှာ ဆိုင်နဲ့ ပစ္စည်း တစ်ခါတည်း မြင်ရပါတယ်။ ဆိုင် ၂ ဆိုင်ပါရင် Menu Update က ဆိုင် ၂ ဆိုင်လုံးအတွက် တစ်ခုပြီးတစ်ခု တက်ပါတယ်။',
+    descriptionEn: 'Split records now show one line per row, with the shop and item together on each line. A two-shop split offers a menu update for each shop in turn.',
+    changesMy: [
+      'Split ဖွင့်ထားတဲ့အခါ အောက်က ဆိုင်အမည် အကွက် ထပ်မပြတော့ပါဘူး — တန်းတိုင်းမှာ ဆိုင်ကိုယ်စီ ရှိနေပါပြီ',
+      'ဆိုင် ၂ ဆိုင်ပါတဲ့ Split မှတ်တမ်းမှာ ဆိုင် ၂ ဆိုင်လုံးရဲ့ Menu Update prompt တစ်ခုပြီးတစ်ခု တက်ပါပြီ — ဆိုင်အသစ်ကြောင့် စောင့်နေရင် ဘယ်ဆိုင်စောင့်နေလဲ အသိပေးပါမယ်',
+      'Split မှတ်တမ်းကို တတန်းစီ ခွဲပြပါပြီ — တန်းတိုင်းမှာ ဆိုင်၊ ပစ္စည်း၊ ဈေးနဲ့ ပမာဏ တစ်ခါတည်း ပါပါတယ်',
+    ],
+    changesEn: [
+      'With split on, the duplicate Shop Name field at the bottom is hidden — every row already has its own shop',
+      'A two-shop split now offers a menu update prompt for each shop in turn, and names the shop when an update waits on shop details',
+      'Split records now show one line per row — shop, item, price and amount together on each line',
+    ],
+  },
   {
     version: 'v7.6.69',
     buildNumber: 383,

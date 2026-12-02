@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.69');
-    expect(CURRENT_BUILD_NUMBER).toBe(383);
-    expect(VERSION_JSON.version).toBe('v7.6.69');
-    expect(VERSION_JSON.buildNumber).toBe(383);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
+    expect(CURRENT_BUILD_NUMBER).toBe(384);
+    expect(VERSION_JSON.version).toBe('v7.6.70');
+    expect(VERSION_JSON.buildNumber).toBe(384);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.69');
-    expect(entry.buildNumber).toBe(383);
-    expect(entry.changesMy[0]).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ အားလုံးကို ချိတ်ဆက်ထားပါပြီ — Dashboard၊ မှတ်တမ်းများ၊ အကြွေး၊ အစီရင်ခံစာမှာ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပါတယ်');
+    expect(entry.version).toBe('v7.6.70');
+    expect(entry.buildNumber).toBe(384);
+    expect(entry.changesMy[0]).toBe('Split ဖွင့်ထားတဲ့အခါ အောက်က ဆိုင်အမည် အကွက် ထပ်မပြတော့ပါဘူး — တန်းတိုင်းမှာ ဆိုင်ကိုယ်စီ ရှိနေပါပြီ');
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

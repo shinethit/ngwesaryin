@@ -527,26 +527,26 @@ describe('iOS print fallback detection (v7.6.36)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.69');
-    expect(CURRENT_BUILD_NUMBER).toBe(383);
-    expect(VERSION_JSON.version).toBe('v7.6.69');
-    expect(VERSION_JSON.buildNumber).toBe(383);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.70');
+    expect(CURRENT_BUILD_NUMBER).toBe(384);
+    expect(VERSION_JSON.version).toBe('v7.6.70');
+    expect(VERSION_JSON.buildNumber).toBe(384);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.69');
-    expect(entry.buildNumber).toBe(383);
+    expect(entry.version).toBe('v7.6.70');
+    expect(entry.buildNumber).toBe(384);
     expect(entry.releaseDate).toBe('2026-12-02');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု တစ်နေရာတည်း ချိတ်ဆက်ခြင်း');
-    expect(entry.titleEn).toBe("One shared wallet pick everywhere");
+    expect(entry.titleMy).toBe('Split မှတ်တမ်း ပြသမှုနှင့် Menu Update ပြင်ဆင်ခြင်း');
+    expect(entry.titleEn).toBe("Split-row display and menu update fixes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(4);
-    expect(entry.changesEn).toHaveLength(4);
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
     expect(entry.changesMy[0]).toBe(
-      'ပိုက်ဆံအိတ် ရွေးချယ်မှုကို တစ်နေရာတည်းကနေ အားလုံးကို ချိတ်ဆက်ထားပါပြီ — Dashboard၊ မှတ်တမ်းများ၊ အကြွေး၊ အစီရင်ခံစာမှာ ဘယ်နေရာက ရွေးရွေး နေရာတိုင်းမှာ အတူတူ ပြောင်းပါတယ်',
+      'Split ဖွင့်ထားတဲ့အခါ အောက်က ဆိုင်အမည် အကွက် ထပ်မပြတော့ပါဘူး — တန်းတိုင်းမှာ ဆိုင်ကိုယ်စီ ရှိနေပါပြီ',
     );
     expect(entry.changesEn[0]).toBe(
-      "One wallet pick now syncs everywhere — Dashboard, Records, Debts and Reports all follow a pick made in any of them",
+      "With split on, the duplicate Shop Name field at the bottom is hidden — every row already has its own shop",
     );
   });
 

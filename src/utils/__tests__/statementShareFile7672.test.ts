@@ -334,8 +334,8 @@ describe('preview overlay button matrix (v7.6.72)', () => {
 
 describe('print changelog (v7.6.72)', () => {
   it('the 72 entry describes the iPhone print fix as its seventh change', () => {
-    // [v7.6.73] The 72 entry moved to [1]; its seventh change is unchanged.
-    const entry = VERSION_HISTORY[1];
+    // [v7.6.74] The 72 entry moved to [2]; its seventh change is unchanged.
+    const entry = VERSION_HISTORY[2];
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[6]).toContain('iPhone');

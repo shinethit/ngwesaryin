@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(387);
-    expect(VERSION_JSON.version).toBe('v7.6.73');
-    expect(VERSION_JSON.buildNumber).toBe(387);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(388);
+    expect(VERSION_JSON.version).toBe('v7.6.74');
+    expect(VERSION_JSON.buildNumber).toBe(388);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.73');
-    expect(entry.buildNumber).toBe(387);
-    expect(entry.changesMy[0]).toBe("လက်ကျန်ငွေ ညှိတဲ့အခါ ညှိလိုက်တဲ့ ပမာဏကို စာရင်းထဲမှာ လိုင်းတစ်ကြောင်းအဖြစ် အမြဲမြင်ရတော့မှာပါ — အဲဒီလိုင်းကို ဘယ်စုစုပေါင်းမှာမှ ထည့်မတွက်ပါဘူး");
+    expect(entry.version).toBe('v7.6.74');
+    expect(entry.buildNumber).toBe(388);
+    expect(entry.changesMy[0]).toBe("ကဏ္ဍ ရွေးချယ်ရန် အကွက်က အောက်ခြေမှာ ကပ်နေတာကနေ အလယ်မှာ ပေါ်တဲ့ ကတ်ပုံစံ ဖြစ်သွားပါပြီ — ဘေးပတ်လည် အနားသတ်နဲ့ ထောင့်အဝိုင်းပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

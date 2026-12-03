@@ -161,17 +161,17 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8')
     );
-    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(387);
-    expect(VERSION_JSON.version).toBe('v7.6.73');
-    expect(VERSION_JSON.buildNumber).toBe(387);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(388);
+    expect(VERSION_JSON.version).toBe('v7.6.74');
+    expect(VERSION_JSON.buildNumber).toBe(388);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.73');
-    expect(top.buildNumber).toBe(387);
+    expect(top.version).toBe('v7.6.74');
+    expect(top.buildNumber).toBe(388);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(5);
-    expect(top.changesEn.length).toBe(5);
+    expect(top.changesMy.length).toBe(1);
+    expect(top.changesEn.length).toBe(1);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });
@@ -182,26 +182,26 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8')
     );
-    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(387);
-    expect(VERSION_JSON.version).toBe('v7.6.73');
-    expect(VERSION_JSON.buildNumber).toBe(387);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(388);
+    expect(VERSION_JSON.version).toBe('v7.6.74');
+    expect(VERSION_JSON.buildNumber).toBe(388);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.73');
-    expect(entry.buildNumber).toBe(387);
-    expect(entry.releaseDate).toBe('2026-12-02');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("စာရင်းညှိချက် မြင်ရခြင်း၊ ဝင်ငွေဖောင် သပ်သပ်နှင့် အလိုအလျောက် အပ်ဒိတ်");
-    expect(entry.titleEn).toBe("Visible reconciles, a separate income form, and automatic updates");
+    expect(entry.version).toBe('v7.6.74');
+    expect(entry.buildNumber).toBe(388);
+    expect(entry.releaseDate).toBe('2026-12-03');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ကဏ္ဍ ရွေးချယ်ရန် အကွက် ပုံစံပြင်ခြင်း");
+    expect(entry.titleEn).toBe("Category picker dialog fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      "လက်ကျန်ငွေ ညှိတဲ့အခါ ညှိလိုက်တဲ့ ပမာဏကို စာရင်းထဲမှာ လိုင်းတစ်ကြောင်းအဖြစ် အမြဲမြင်ရတော့မှာပါ — အဲဒီလိုင်းကို ဘယ်စုစုပေါင်းမှာမှ ထည့်မတွက်ပါဘူး"
+      "ကဏ္ဍ ရွေးချယ်ရန် အကွက်က အောက်ခြေမှာ ကပ်နေတာကနေ အလယ်မှာ ပေါ်တဲ့ ကတ်ပုံစံ ဖြစ်သွားပါပြီ — ဘေးပတ်လည် အနားသတ်နဲ့ ထောင့်အဝိုင်းပါ။"
     );
     expect(entry.changesEn[0]).toBe(
-      "Reconciling a balance now always leaves one visible adjustment line in your records — and that line is never counted in any total"
+      "The category picker now opens as a centered card with margins on all sides, instead of sticking to the bottom of the screen."
     );
   });
 });

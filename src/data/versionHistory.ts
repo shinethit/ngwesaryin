@@ -16,10 +16,29 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.73';
-export const CURRENT_BUILD_NUMBER = 387;
+export const CURRENT_APP_VERSION = 'v7.6.74';
+export const CURRENT_BUILD_NUMBER = 388;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.74',
+    buildNumber: 388,
+    releaseDate: '2026-12-03',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: "ကဏ္ဍ ရွေးချယ်ရန် အကွက် ပုံစံပြင်ခြင်း",
+    titleEn: "Category picker dialog fix",
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: "ကဏ္ဍ ရွေးချယ်ရန် အကွက်က အောက်ခြေမှာ ကပ်နေတာကနေ အလယ်မှာ ပေါ်တဲ့ ကတ်ပုံစံ ဖြစ်သွားပါပြီ — ဘေးပတ်လည် အနားသတ်နဲ့ ထောင့်အဝိုင်းပါ။",
+    descriptionEn: "The category picker now opens as a centered card with margins on all sides, instead of sticking to the bottom of the screen.",
+    changesMy: [
+      "ကဏ္ဍ ရွေးချယ်ရန် အကွက်က အောက်ခြေမှာ ကပ်နေတာကနေ အလယ်မှာ ပေါ်တဲ့ ကတ်ပုံစံ ဖြစ်သွားပါပြီ — ဘေးပတ်လည် အနားသတ်နဲ့ ထောင့်အဝိုင်းပါ။",
+    ],
+    changesEn: [
+      "The category picker now opens as a centered card with margins on all sides, instead of sticking to the bottom of the screen.",
+    ],
+  },
   {
     version: 'v7.6.73',
     buildNumber: 387,

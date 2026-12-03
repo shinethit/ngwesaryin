@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(387);
-    expect(VERSION_JSON.version).toBe('v7.6.73');
-    expect(VERSION_JSON.buildNumber).toBe(387);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(388);
+    expect(VERSION_JSON.version).toBe('v7.6.74');
+    expect(VERSION_JSON.buildNumber).toBe(388);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.73');
-    expect(entry.buildNumber).toBe(387);
-    expect(entry.releaseDate).toBe('2026-12-02');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("စာရင်းညှိချက် မြင်ရခြင်း၊ ဝင်ငွေဖောင် သပ်သပ်နှင့် အလိုအလျောက် အပ်ဒိတ်");
-    expect(entry.titleEn).toBe("Visible reconciles, a separate income form, and automatic updates");
+    expect(entry.version).toBe('v7.6.74');
+    expect(entry.buildNumber).toBe(388);
+    expect(entry.releaseDate).toBe('2026-12-03');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ကဏ္ဍ ရွေးချယ်ရန် အကွက် ပုံစံပြင်ခြင်း");
+    expect(entry.titleEn).toBe("Category picker dialog fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

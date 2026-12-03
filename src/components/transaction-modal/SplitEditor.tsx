@@ -39,6 +39,10 @@ export interface SplitEditorProps {
   splitRowsTotal: number;
   splitRemaining: number;
   splitTotalAmount: number;
+  // [v7.6.73] The separate income form: split rows show item name +
+  // price/qty/total + category only — no unit select, no per-row
+  // shop. Parked row values stay in state and are stripped at save.
+  isIncomeForm: boolean;
 }
 
 export function SplitEditor(props: SplitEditorProps) {
@@ -61,6 +65,7 @@ export function SplitEditor(props: SplitEditorProps) {
     splitRowsTotal,
     splitRemaining,
     splitTotalAmount,
+    isIncomeForm,
   } = props;
   // [v7.6.66 Notice A] Per-heading explanation state for the split
   // heading (same v7.6.64 HeadingInfo pattern as every other
@@ -105,7 +110,7 @@ export function SplitEditor(props: SplitEditorProps) {
                   </button>
                 </div>
                 {splitInfo.open && (
-                  <p className="text-xs text-slate-500 font-normal">{lang === 'my' ? 'အမည်မထည့်ထားသော တန်းသည် စုစုပေါင်းငွေတွင် ပါဝင်ပြီး ကဏ္ဍခွဲရေးအဖြစ် သိမ်းဆည်းပါသည်။ သို့သော် ပစ္စည်းအမည် မပါသဖြင့် ဆိုင်မီနူးနှင့် ဈေးနှိုင်းယှဉ်တို့တွင် ပါဝင်မည် မဟုတ်ပါ။' : 'An unnamed row still counts in the record total and is saved as part of the split. But without an item name it will not appear on a shop menu or in price comparison.'}</p>
+                  <p className="text-xs text-slate-500 font-normal">{lang === 'my' ? (isIncomeForm ? 'အမည်မထည့်ထားသော တန်းသည် စုစုပေါင်းငွေတွင် ပါဝင်ပြီး ကဏ္ဍခွဲရေးအဖြစ် သိမ်းဆည်းပါသည်။' : 'အမည်မထည့်ထားသော တန်းသည် စုစုပေါင်းငွေတွင် ပါဝင်ပြီး ကဏ္ဍခွဲရေးအဖြစ် သိမ်းဆည်းပါသည်။ သို့သော် ပစ္စည်းအမည် မပါသဖြင့် ဆိုင်မီနူးနှင့် ဈေးနှိုင်းယှဉ်တို့တွင် ပါဝင်မည် မဟုတ်ပါ။') : (isIncomeForm ? 'An unnamed row still counts in the record total and is saved as part of the split.' : 'An unnamed row still counts in the record total and is saved as part of the split. But without an item name it will not appear on a shop menu or in price comparison.')}</p>
                 )}
                 {splitEnabled && (
                   <>
@@ -207,6 +212,10 @@ export function SplitEditor(props: SplitEditorProps) {
                                 known-units list as the shopping rows,
                                 with the ကျန် (fill-remainder) button
                                 kept at its right end. */}
+                            {/* [v7.6.73] Income split rows show no
+                                unit block: the value stays parked in
+                                row state and is stripped at save. */}
+                            {!isIncomeForm && (
                             <div className="flex items-center gap-2">
                               <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
                               <select
@@ -228,7 +237,8 @@ export function SplitEditor(props: SplitEditorProps) {
                                 {lang === 'my' ? 'ကျန်' : 'Rest'}
                               </button>
                             </div>
-                            {menuUnitNeedsCustomInput(row.unit, knownUnits) && (
+                            )}
+                            {!isIncomeForm && menuUnitNeedsCustomInput(row.unit, knownUnits) && (
                               <input
                                 type="text"
                                 value={customMenuUnitText(row.unit)}
@@ -244,6 +254,11 @@ export function SplitEditor(props: SplitEditorProps) {
                               placeholder={lang === 'my' ? 'မှတ်ချက် (ရွေးချယ်နိုင်)' : 'Note (optional)'}
                               className="w-full text-xs font-bold bg-white border border-slate-200 rounded-lg px-2 py-2 focus:outline-none"
                             />
+                            {/* [v7.6.73] Income split rows show no
+                                per-row shop: the value stays parked in
+                                row state and is stripped at save. */}
+                            {!isIncomeForm && (
+                              <>
                             {/* [v7.6.41] Per-row shop: blank = this row
                                 was bought at the entry shop above; a
                                 typed/picked name makes this row its own
@@ -269,6 +284,8 @@ export function SplitEditor(props: SplitEditorProps) {
                                 <option key={s.id} value={s.name} />
                               ))}
                             </datalist>
+                              </>
+                            )}
                           </div>
                         );
                       })}

@@ -91,7 +91,15 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       : `${formatDateDisplay(data.start || '', lang)} — ${formatDateDisplay(data.end || '', lang)}`;
 
   const generalLabel = lang === 'my' ? 'အထွေထွေ' : 'General';
-  const groups = groupStatementDetails(data, generalLabel);
+  // [v7.6.73] Reconcile rows foot separately: split the detail rows
+  // into the main section (footing to income - expense = balance)
+  // and the balance-adjustments section (footing only to its own
+  // subtotal). Neither section's rows enter the other's total.
+  const mainDetails = data.details.filter((r) => !r.isReconcile);
+  const reconcileDetails = data.details.filter((r) => r.isReconcile);
+  const groups = groupStatementDetails({ ...data, details: mainDetails }, generalLabel);
+  const reconcileGroups = groupStatementDetails({ ...data, details: reconcileDetails }, generalLabel);
+  const reconcileNet = reconcileDetails.reduce((s, r) => s + (r.type === 'income' ? r.amount : -r.amount), 0);
 
   // Donut geometry: pathLength=100 makes dash units whole percents;
   // dashoffset 25 starts the first slice at the top.
@@ -372,6 +380,69 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
             ))}
           </tbody>
         </table>
+      )}
+      {reconcileDetails.length > 0 && (
+        <>
+          <h2 className="stmt-heading">{lang === 'my' ? 'လက်ကျန်ငွေ ညှိချက်များ' : 'Balance adjustments'}</h2>
+          <table className="stmt-table">
+            <thead>
+              <tr>
+                <th scope="col">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</th>
+                <th scope="col">{lang === 'my' ? 'အကြောင်းအရာ' : 'Description'}</th>
+                <th scope="col" className="stmt-num">
+                  {lang === 'my' ? 'ပမာဏ' : 'Amount'}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {reconcileGroups.map((group) => (
+                <React.Fragment key={group.categoryName}>
+                  <tr className="stmt-group-row">
+                    <th scope="row" colSpan={3}>
+                      {group.categoryName}
+                    </th>
+                  </tr>
+                  {group.subs.map((sub) => (
+                    <React.Fragment key={sub.subName}>
+                      <tr className="stmt-subhead-row">
+                        <th scope="row" colSpan={3}>
+                          ↳ {sub.subName}
+                        </th>
+                      </tr>
+                      {sub.rows.map((row) => (
+                        <tr key={row.id}>
+                          <td className="stmt-nowrap">{row.date ? formatShortDate(row.date) : '—'}</td>
+                          <td>
+                            {row.label}
+                            {row.isSplit && (
+                              <span className="stmt-split">
+                                {' '}
+                                ({lang === 'my' ? `ခွဲရေး ${row.splitCount} မျိုး` : `Split ×${row.splitCount}`})
+                              </span>
+                            )}
+                          </td>
+                          <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
+                            {row.type === 'income' ? '+' : '−'}
+                            {formatMMK(row.amount)}
+                          </td>
+                        </tr>
+                      ))}
+                    </React.Fragment>
+                  ))}
+                </React.Fragment>
+              ))}
+              <tr className="stmt-group-row">
+                <th scope="row" colSpan={2}>
+                  {lang === 'my' ? 'စုစုပေါင်း ညှိချက် (အသား)' : 'Net balance adjustments'}
+                </th>
+                <td className={`stmt-num ${reconcileNet >= 0 ? 'stmt-income' : 'stmt-expense'}`}>
+                  {reconcileNet >= 0 ? '+' : '−'}
+                  {formatMMK(Math.abs(reconcileNet))}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </>
       )}
     </div>
   );

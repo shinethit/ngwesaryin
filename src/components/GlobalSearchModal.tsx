@@ -123,6 +123,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           const subName = (subCat?.name || '').toLowerCase();
           const subNameEn = (subCat?.nameEn || '').toLowerCase();
           const note = (t.note || '').toLowerCase();
+          const source = (t.source || '').toLowerCase(); // [v7.6.73] Income "Received from" is searchable.
           // [v7.5.60 S5] Shopping-list item names, like the Transactions
           // list search already does — "ဆန်" in a shopping list must be
           // findable from Global Search too.
@@ -139,6 +140,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             subName.includes(q) ||
             subNameEn.includes(q) ||
             note.includes(q) ||
+            source.includes(q) ||
             itemNames.includes(q) ||
             walletName.includes(q) ||
             walletNameEn.includes(q) ||
@@ -481,6 +483,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           </div>
                           <div className="text-xs text-slate-500 truncate flex items-center gap-2 mt-0.5">
                             {t.note && <span className="font-normal text-slate-700">"{t.note}"</span>}
+                            {t.source && <span className="font-normal text-slate-700">· {t.source}</span>}
                             <span>• {t.date}</span>
                           </div>
                         </div>

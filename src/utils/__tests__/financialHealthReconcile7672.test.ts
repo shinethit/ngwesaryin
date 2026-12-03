@@ -176,14 +176,18 @@ describe('health call-site pins (v7.6.72)', () => {
     'utf8',
   );
 
-  it('all three call sites use the ONE shared predicate (import + 2 filters each)', () => {
+  // [v7.6.73] Still ONE shared predicate everywhere; the call-site
+  // counts grew by the new sum-site gates (Dashboard S-03/S-04,
+  // AnalyticsView S-13/S-14/S-16/S-17, BudgetAnalyticsView S-27/S-28/S-29).
+  it('all three call sites use the ONE shared predicate (per-file call-site counts pinned)', () => {
+    const expected: Record<string, number> = { Dashboard: 5, AnalyticsView: 7, BudgetAnalyticsView: 9 };
     for (const [name, src] of [
       ['Dashboard', dashboardSrc],
       ['AnalyticsView', analyticsSrc],
       ['BudgetAnalyticsView', budgetSrc],
     ] as const) {
       const hits = src.match(/isReconcileTransaction/g) ?? [];
-      expect(hits.length, `${name} predicate uses`).toBe(3);
+      expect(hits.length, `${name} predicate uses`).toBe(expected[name]);
       expect(src).toMatch(/import \{[^}]*isReconcileTransaction[^}]*\} from '\.\.\/utils\/financialHealth'/);
     }
   });

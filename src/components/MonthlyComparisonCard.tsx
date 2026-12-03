@@ -15,6 +15,7 @@ import { BarChart3, TrendingUp, TrendingDown, Calendar, ArrowRight, Sparkles } f
 import { Category, Transaction, Wallet } from '../types';
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { isTransferTransaction, buildWalletMap, isWalletMatch, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted.
 import { useAuth } from '../context/AuthContext';
 import { CategoryTile } from './CategoryIcon';
 
@@ -122,6 +123,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
 
     transactions.forEach((tx) => {
       if (isTransferTransaction(tx)) return;
+      if (isReconcileTransaction(tx)) return; // [v7.6.73] Reconcile lines are visible but never counted.
       if (tx.type !== 'expense') return;
       // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope).
       const w = walletMap.get(tx.walletId) || wallets.find((wall) => isWalletMatch(wall, tx.walletId));

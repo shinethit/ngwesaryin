@@ -12,6 +12,7 @@ import { TrendingUp } from 'lucide-react';
 import { Transaction, Category, Wallet } from '../types';
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { buildWalletMap, isTransferTransaction, isWalletMatch, isScopedTx as sharedIsScopedTx, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted. A reconcile slice inside a non-reconcile record can still surface cat_reconcile as a top category (tx-level edge, by design).
 import { DeferredChart } from './DeferredChart';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { useAuth } from '../context/AuthContext';
@@ -78,7 +79,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
   const topCategories = useMemo(() => {
     const categoryTotals: Record<string, number> = {};
     transactions.forEach((t) => {
-      if (t.type !== 'expense' || isTransferTransaction(t)) return;
+      if (t.type !== 'expense' || isTransferTransaction(t) || isReconcileTransaction(t)) return; // [v7.6.73] Reconcile lines are visible but never counted.
       if (!isScopedTx(t)) return;
       const monthKey = t.date?.slice(0, 7);
       const isInLast6 = lastSixMonths.some((m) => m.key === monthKey);
@@ -113,7 +114,8 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
         // [v7.6.07] Split-aware: only the slices in this category
         // count toward the category's monthly line.
         const sum = transactions
-          .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && isScopedTx(t) && t.date?.startsWith(m.key) && getSplitAttribution(t).some((a) => a.categoryId === catId))
+          // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
+          .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && isScopedTx(t) && t.date?.startsWith(m.key) && getSplitAttribution(t).some((a) => a.categoryId === catId))
           .reduce((acc, t) => acc + convertTxToMMK(t, splitAmountMatching(t, (a) => a.categoryId === catId)), 0);
 
         row[catName] = sum;
@@ -121,8 +123,9 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
 
       // [v7.5.55 D18] "Total Expense" is the TRUE monthly total across ALL
       // expense categories — previously it summed only the top-N lines.
+      // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
       const totalMonthExpense = transactions
-        .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && isScopedTx(t) && t.date?.startsWith(m.key))
+        .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && isScopedTx(t) && t.date?.startsWith(m.key))
         .reduce((acc, t) => acc + convertTxToMMK(t), 0);
 
       row[lang === 'my' ? 'စုစုပေါင်းထွက်ငွေ' : 'Total Expense'] = totalMonthExpense;

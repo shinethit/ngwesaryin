@@ -6,6 +6,8 @@
 // is serialised with renderToStaticMarkup, so the file's figures
 // are identical to the on-screen statement by construction —
 // there is no second aggregation path and no hand-copied markup.
+// [v7.6.73] The balance-adjustments section flows through the same
+// component, so the shared/saved file carries it too.
 // The document carries its own CSS (a frozen copy of the .stmt
 // rules from src/index.css, plus a standalone body shell) so it
 // renders correctly opened on its own in Files/Safari. React

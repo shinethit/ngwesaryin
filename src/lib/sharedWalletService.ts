@@ -10,6 +10,7 @@ import {
   FieldPath,
 } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType, cleanForFirestore, safeSetDoc, safeDeleteDoc, safeUpdateDoc, isQuotaExhausted } from './firebase';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted: recomputeSharedWalletBalance skips them, so the absorb lives in initialBalance.
 import { Wallet, Transaction, Debt } from '../types';
 import { writeSharedWalletRef, deleteSharedWalletRef, deleteRefsForWallet, subscribeMyRefs } from './sharedWalletRefs';
 
@@ -127,6 +128,10 @@ export async function recomputeSharedWalletBalance(sharedDocId: string): Promise
     let expense = 0;
     txSnap.forEach((d) => {
       const tx = d.data() as any;
+      // [v7.6.73] Reconcile lines are visible but never counted: the
+      // absorb lives in initialBalance (read above), so a line here
+      // must not move the recomputed balance.
+      if (isReconcileTransaction(tx)) return;
       const amount = typeof tx?.amount === 'number' ? tx.amount : 0;
       if (tx?.type === 'income') income += amount;
       else if (tx?.type === 'expense' || tx?.type === 'transfer') expense += amount;

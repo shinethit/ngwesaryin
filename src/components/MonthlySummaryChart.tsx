@@ -16,6 +16,7 @@ import { BarChart3, TrendingUp, TrendingDown, Sparkles, Filter } from 'lucide-re
 import { Category, Transaction, Wallet } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
 import { buildWalletMap, isTransferTransaction, isWalletMatch, isScopedTx as sharedIsScopedTx, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted — including the txCount/itemCount denominators (average-cost divisors).
 // [v7.6.07] Split-aware average-cost-per-category: only the slices in
 // the selected category count (a record counts once; 'all' keeps
 // the whole amount, as before).
@@ -98,6 +99,8 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
     // Populate data with actual transactions (exclude internal transfers)
     transactions.forEach((tx) => {
       if (isTransferTransaction(tx)) return;
+      if (isReconcileTransaction(tx)) return; // [v7.6.73] Reconcile lines are visible but never counted.
+      // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
       if (!isScopedTx(tx)) return;
       const monthKey = tx.date.slice(0, 7);
       if (monthsMap[monthKey]) {
@@ -164,7 +167,8 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
 
     // Populate category transaction metrics
     transactions.forEach((tx) => {
-      if (tx.type !== 'expense' || isTransferTransaction(tx)) return;
+      if (tx.type !== 'expense' || isTransferTransaction(tx) || isReconcileTransaction(tx)) return; // [v7.6.73] Reconcile lines are visible but never counted — the txCount/itemCount denominators exclude them too.
+      // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
       if (!isScopedTx(tx)) return;
       const monthKey = tx.date.slice(0, 7);
       if (!monthCatMap[monthKey]) return;

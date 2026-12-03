@@ -261,22 +261,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
-    expect(CURRENT_BUILD_NUMBER).toBe(386);
-    expect(VERSION_JSON.version).toBe('v7.6.72');
-    expect(VERSION_JSON.buildNumber).toBe(386);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
+    expect(CURRENT_BUILD_NUMBER).toBe(387);
+    expect(VERSION_JSON.version).toBe('v7.6.73');
+    expect(VERSION_JSON.buildNumber).toBe(387);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.72');
-    expect(top.buildNumber).toBe(386);
+    expect(top.version).toBe('v7.6.73');
+    expect(top.buildNumber).toBe(387);
     expect(top.releaseDate).toBe('2026-12-02');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု မှတ်မိခြင်း');
-    expect(top.titleEn).toBe("Wallet pick now persists");
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("စာရင်းညှိချက် မြင်ရခြင်း၊ ဝင်ငွေဖောင် သပ်သပ်နှင့် အလိုအလျောက် အပ်ဒိတ်");
+    expect(top.titleEn).toBe("Visible reconciles, a separate income form, and automatic updates");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

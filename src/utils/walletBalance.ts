@@ -1,5 +1,6 @@
 import { Wallet, Transaction, Debt } from '../types';
 import { convertToMMK } from './currency';
+import { isReconcileTransaction } from './financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted: calculateWalletLiveBalance skips them; the absorb lives in initialBalance.
 
 /**
  * Checks whether a transaction is an internal transfer between wallets.
@@ -472,6 +473,12 @@ export function calculateWalletLiveBalance(
 
   // 2. Transactions strictly matched to this specific wallet (သူ့ Wallet နဲ့သူ)
   const txTotal = (transactions || []).reduce((sum, t) => {
+    // [v7.6.73] Reconcile lines are visible but never counted, at the
+    // same gate that already excludes transfers. A record whose note
+    // merely contains [စာရင်းညှိ] but whose category is not
+    // cat_reconcile is NOT excluded (the predicate reads the primary
+    // category only, by design — see isReconcileTransaction).
+    if (isReconcileTransaction(t)) return sum;
     const amt = Number(t.amount) || 0;
     const isTransfer = isTransferTransaction(t);
 

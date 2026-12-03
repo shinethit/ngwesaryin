@@ -4,6 +4,7 @@ import { formatMMK, formatLakhs } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
 
 import { buildWalletMap, isWalletMatch, isTransferTransaction } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted; the opening-from-balance identity holds only because S-02 agrees.
 
 interface FinancialSummaryTableProps {
   income: number;
@@ -50,7 +51,7 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
     let opening = 0, inflow = 0, outflow = 0;
     const walletMap = buildWalletMap(selectedWallets);
     for (const w of selectedWallets) {
-      const wTxs = transactions.filter((t) => isWalletMatch(w, t.walletId) && !isTransferTransaction(t));
+      const wTxs = transactions.filter((t) => isWalletMatch(w, t.walletId) && !isTransferTransaction(t) && !isReconcileTransaction(t)); // [v7.6.73] Reconcile lines are visible but never counted.
       let wIn = 0, wOut = 0;
       wTxs.forEach((t) => {
         let tw = walletMap.get(t.walletId);

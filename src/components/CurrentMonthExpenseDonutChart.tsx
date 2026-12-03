@@ -3,6 +3,7 @@ import { PieChart, Tag, ChevronDown } from 'lucide-react';
 import { Transaction, Category, Wallet } from '../types';
 import { formatMMK, formatLakhs, formatShortDate } from '../utils/formatters';
 import { buildWalletMap, isTransferTransaction, isWalletMatch, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted. A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice.
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { useAuth } from '../context/AuthContext';
 import { getLocalDateString } from '../utils/dateUtils';
@@ -58,6 +59,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
     return transactions.filter((t) => {
       if (t.type !== 'expense') return false;
       if (isTransferTransaction(t)) return false;
+      if (isReconcileTransaction(t)) return false; // [v7.6.73] Reconcile lines are visible but never counted.
       if (!t.date || !t.date.startsWith(currentYearMonth)) return false;
       // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope).
       const w = walletMap.get(t.walletId) || wallets.find((wall) => isWalletMatch(wall, t.walletId));

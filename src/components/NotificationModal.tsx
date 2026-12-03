@@ -17,6 +17,7 @@ import {
 import { formatMMK, formatLakhAmount as formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
 import { buildWalletMap, isTransferTransaction } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted; S-31 changes identically so badge and modal agree.
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { getMaintenanceAlerts, SERVICE_TYPE_CONFIG } from '../utils/vehicleAnalytics';
 // [v7.6.06] Expiry reminders — overdue + due-within-30-days license /
@@ -232,11 +233,13 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     const w = notifWalletMap.get(t.walletId);
     return convertToMMK(amount, (w as any)?.currency, (w as any)?.exchangeRate);
   };
+  // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
+  // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
   const currentMonthTx = transactions.filter(
-    (t) => t.type === 'expense' && !isTransferTransaction(t) && t.date && t.date.startsWith(currentMonthStr)
+    (t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date && t.date.startsWith(currentMonthStr)
   );
   const monthlyIncomeForBudgets = transactions
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && t.date && t.date.startsWith(currentMonthStr))
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date && t.date.startsWith(currentMonthStr))
     .reduce((sum, t) => sum + notifConvertTx(t), 0);
   // [v7.5.74] Multi-category budgets: every category a budget covers
   // counts as explicitly budgeted, so the General pool excludes them.

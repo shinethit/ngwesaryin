@@ -65,6 +65,11 @@ export interface Transaction {
   walletId: string;
   date: string; // YYYY-MM-DD
   note?: string;
+  // [v7.6.73] Income "Received from" (ဘယ်ကရလဲ): who/where the
+  // income came from. Optional, plain text, never a prefix of
+  // `note`. Displayed only on note surfaces (§2.5). Never feeds
+  // item learning, menus, or price history.
+  source?: string;
   shopName?: string; // [v7.5.54] Shop where the item was bought (for shop price comparison)
   items?: TransactionItem[]; // Shopping list items breakdown
   // [v7.6.07] Category splits: when present and non-empty, the

@@ -37,6 +37,12 @@
 // is no controllerchange to wait for once unregistered), and the
 // typing-guard deferral in main.tsx is untouched — it guards
 // background controllerchange reloads, not an explicit tap.
+//
+// [v7.6.73] The bounded fallback ALSO runs from the automatic
+// path (App's background check), but only when the user is not
+// editing: the deferFallbackWhileEditing opt-in below skips it
+// while a form is open, resolving 'failed' so the caller retries
+// on the next trigger. The tap path never passes the opt-in.
 
 export type ApplyUpdateResult = 'reloading' | 'failed';
 
@@ -112,16 +118,43 @@ export async function applyAppUpdate(opts: {
    *  can swap its visible progress message (fetching → clearing
    *  old files) instead of leaving the old spinner up. */
   onFallback?: () => void;
+  /**
+   * [v7.6.73] Automatic-path only: when provided and returning
+   * true at a fallback entry point, the bounded fallback is
+   * SKIPPED and the helper resolves 'failed' instead, so an
+   * automatic update never yanks a form out from under the
+   * user's typing. The caller retries on the next trigger.
+   * The tap path never passes this (its fallback is explicit).
+   */
+  deferFallbackWhileEditing?: () => boolean;
 }): Promise<ApplyUpdateResult> {
   const timeoutMs = opts.timeoutMs ?? 15000;
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
     return 'failed';
   }
+  // [v7.6.73] Editing deferral for the automatic path: consulted
+  // at EACH fallback entry point. A throwing callback is treated
+  // as "not editing" (never block the fallback on a bad probe).
+  const shouldDeferFallback = (): boolean => {
+    try {
+      return opts.deferFallbackWhileEditing?.() ?? false;
+    } catch {
+      return false;
+    }
+  };
   if (wasAttempted(opts.version)) {
     // Retry in this tab session: the normal path already failed
     // once here. Run the SAME bounded fallback the timeout path
     // uses — polling again would only repeat the same timeout,
     // and the tap is explicit so this cannot loop the prompt.
+    // [v7.6.73] Automatic path: if the user is editing, do NOT
+    // run the fallback — resolve 'failed' (before onFallback /
+    // fallback) so the caller retries on the next trigger
+    // instead of reloading mid-form. No listener/timer exists
+    // yet in this branch, so there is nothing to settle.
+    if (shouldDeferFallback()) {
+      return 'failed';
+    }
     try {
       opts.onFallback?.();
     } catch {
@@ -180,6 +213,14 @@ export async function applyAppUpdate(opts: {
   // plain reload that re-serves the cached old shell.
   const fallbackAndReload = async (): Promise<void> => {
     if (!beginSettle()) return;
+    // [v7.6.73] Automatic path: editing at fallback time defers
+    // the fallback — settle as 'failed' (beginSettle already ran,
+    // so the listener/timer hygiene above applies) and let the
+    // caller retry on the next trigger.
+    if (shouldDeferFallback()) {
+      resolveOutcome?.('failed');
+      return;
+    }
     try {
       opts.onFallback?.();
     } catch {

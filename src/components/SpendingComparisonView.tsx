@@ -5,6 +5,7 @@ import { formatMMK, formatLakhs, formatDateDisplay } from '../utils/formatters';
 import { CategoryIcon, CategoryTile } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in the comparison stats; txA/txB construction is NOT gated (those lists also feed drill-down record lists, which keep list semantics).
 import { useAuth } from '../context/AuthContext';
 import { convertToMMK } from '../utils/currency';
 // [v7.6.07] Split-aware category/sub-category comparisons: each slice
@@ -124,7 +125,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
   // could contain income categories like cat_salary.
   const [randomFreeCatIds, setRandomFreeCatIds] = useState<string[]>(() => {
     const activeExpenseCatIds = Array.from(
-      new Set(transactions.filter((t) => t.type === 'expense').flatMap((t) => getSplitAttribution(t).map((a) => a.categoryId)))
+      new Set(transactions.filter((t) => t.type === 'expense' && !isReconcileTransaction(t)).flatMap((t) => getSplitAttribution(t).map((a) => a.categoryId)))
     );
     const expenseCatIds = categories.filter((c) => c.type === 'expense').map((c) => c.id);
     const pool = activeExpenseCatIds.length >= 2 ? activeExpenseCatIds : expenseCatIds;
@@ -135,7 +136,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
   // The expense-only pool, recomputed when transactions/categories arrive.
   const expenseCategoryPool = useMemo(() => {
     const activeExpenseCatIds = Array.from(
-      new Set(transactions.filter((t) => t.type === 'expense').flatMap((t) => getSplitAttribution(t).map((a) => a.categoryId)))
+      new Set(transactions.filter((t) => t.type === 'expense' && !isReconcileTransaction(t)).flatMap((t) => getSplitAttribution(t).map((a) => a.categoryId)))
     );
     const expenseCatIds = categories.filter((c) => c.type === 'expense').map((c) => c.id);
     if (activeExpenseCatIds.length >= 2) return activeExpenseCatIds;
@@ -297,6 +298,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
     txA.forEach((t) => {
       if (isTransferTransaction(t)) return;
+      if (isReconcileTransaction(t)) return; // [v7.6.73] Reconcile lines are visible but never counted.
       const amt = convertTx(t);
       if (t.type === 'income') {
         incomeA += amt;
@@ -314,6 +316,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
     txB.forEach((t) => {
       if (isTransferTransaction(t)) return;
+      if (isReconcileTransaction(t)) return; // [v7.6.73] Reconcile lines are visible but never counted.
       const amt = convertTx(t);
       if (t.type === 'income') {
         incomeB += amt;
@@ -384,7 +387,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
     const subExpensesB: Record<string, { catId: string; subId: string; name: string; amount: number }> = {};
 
     txA.forEach((t) => {
-      if (isTransferTransaction(t) || t.type !== 'expense') return;
+      if (isTransferTransaction(t) || isReconcileTransaction(t) || t.type !== 'expense') return; // [v7.6.73] Reconcile lines are visible but never counted.
       // [v7.6.07] Split-aware: each slice under its own category /
       // sub-category (a slice without a sub-category is 'general').
       getSplitAttribution(t).forEach((slice) => {
@@ -406,7 +409,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
     });
 
     txB.forEach((t) => {
-      if (isTransferTransaction(t) || t.type !== 'expense') return;
+      if (isTransferTransaction(t) || isReconcileTransaction(t) || t.type !== 'expense') return; // [v7.6.73] Reconcile lines are visible but never counted.
       getSplitAttribution(t).forEach((slice) => {
         const subId = slice.subCategoryId || 'general';
         const key = `${slice.categoryId}:::${subId}`;

@@ -249,8 +249,13 @@ describe('merged entry form — one form only (v7.6.25)', () => {
     // [v7.6.64] Split-on saves are gated off the single-row
     // unitPrice/quantity fold: a split record renders through its
     // splits, not a single-item unitPrice row.
-    expect(MODAL_SRC).toContain('unitPrice: entryModel === \'general\' && !isTransferTx && !splitSaveActive && validItems.length === 1');
-    expect(MODAL_SRC).toContain('quantity: entryModel === \'general\' && !isTransferTx && !splitSaveActive && validItems.length === 1');
+    // [v7.6.73] The single-row fold now lives in the payload consts:
+    // income saves preserve the stored values, non-income saves keep
+    // exactly this expression.
+    expect(MODAL_SRC).toContain('unitPrice: payloadUnitPrice,');
+    expect(MODAL_SRC).toContain('quantity: payloadQuantity,');
+    expect(MODAL_SRC).toContain("const payloadUnitPrice = isIncomeSave ? editTransaction?.unitPrice : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1");
+    expect(MODAL_SRC).toContain("const payloadQuantity = isIncomeSave ? editTransaction?.quantity : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1");
   });
 
   it('the lakh hint and the v7.6.03 vehicle tiles are untouched', () => {
@@ -352,10 +357,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
-    expect(CURRENT_BUILD_NUMBER).toBe(386);
-    expect(VERSION_JSON.version).toBe('v7.6.72');
-    expect(VERSION_JSON.buildNumber).toBe(386);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
+    expect(CURRENT_BUILD_NUMBER).toBe(387);
+    expect(VERSION_JSON.version).toBe('v7.6.73');
+    expect(VERSION_JSON.buildNumber).toBe(387);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -364,11 +369,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.72');
-    expect(top.buildNumber).toBe(386);
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု မှတ်မိခြင်း');
-    expect(top.titleEn).toBe("Wallet pick now persists");
+    expect(top.version).toBe('v7.6.73');
+    expect(top.buildNumber).toBe(387);
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("စာရင်းညှိချက် မြင်ရခြင်း၊ ဝင်ငွေဖောင် သပ်သပ်နှင့် အလိုအလျောက် အပ်ဒိတ်");
+    expect(top.titleEn).toBe("Visible reconciles, a separate income form, and automatic updates");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

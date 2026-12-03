@@ -13,6 +13,7 @@ import React, { useMemo, useState } from 'react';
 import { Category, Transaction, Wallet as WalletType } from '../types';
 import { formatLakhs, formatMMK } from '../utils/formatters';
 import { isTransferTransaction } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in category totals, period totals, or detail buckets.
 // [v7.6.64 repair] Split-aware category totals use the same helper
 // as CurrentMonthExpenseDonutChart — never a new split model.
 import { getSplitAttribution } from '../utils/transactionSplits';
@@ -62,6 +63,7 @@ export function computeMlCategoryTotals(
   const sums = new Map<string, number>();
   for (const t of txs) {
     if (isTransferTransaction(t)) continue;
+    if (isReconcileTransaction(t)) continue; // [v7.6.73] Reconcile lines are visible but never counted. A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
     for (const slice of getSplitAttribution(t)) {
       sums.set(slice.categoryId, (sums.get(slice.categoryId) || 0) + convertTxToMMK(t, slice.amount));
     }
@@ -114,10 +116,10 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
   );
 
   const periodIncome = periodTransactions
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t))
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
   const periodExpense = periodTransactions
-    .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
+    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
   const periodNet = periodIncome - periodExpense;
   // Opening = closing − net: the balance before this period's flow.
@@ -187,7 +189,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       let inc = 0;
       let exp = 0;
       for (const t of transactions) {
-        if (!t.date || t.date < start || t.date > end || isTransferTransaction(t)) continue;
+        if (!t.date || t.date < start || t.date > end || isTransferTransaction(t) || isReconcileTransaction(t)) continue; // [v7.6.73] Reconcile lines are visible but never counted.
         if (t.type === 'income') inc += convertTxToMMK(t);
         else if (t.type === 'expense') exp += convertTxToMMK(t);
       }

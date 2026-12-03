@@ -9,6 +9,7 @@ import { convertToMMK } from '../utils/currency';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { isTransferTransaction } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in today-spent.
 import { getLocalDateString } from '../utils/dateUtils';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
@@ -91,7 +92,8 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
   // currencies (e.g. a USD wallet's 50 counted as 50 MMK).
   const todaySpent = useMemo(() => {
     return transactions
-      .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && t.date === todayStr)
+      // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
+      .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date === todayStr)
       .reduce((sum, t) => {
         const w = wallets.find((x) => x.id === t.walletId);
         return sum + convertToMMK(Number(t.amount) || 0, w?.currency, w?.exchangeRate);

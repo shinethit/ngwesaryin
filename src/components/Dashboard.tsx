@@ -277,12 +277,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const totalIncome = useMemo(() => filteredTransactions.filter((t) => {
     if (t.type !== 'income') return false;
+    if (isReconcileTransaction(t)) return false; // [v7.6.73] Reconcile lines are visible but never counted.
     if (isTransferTransaction(t)) return isSingleWalletScoped && (t.transferType === 'transfer_in' || t.walletId === selectedWalletId);
     return true;
   }).reduce((s, t) => s + convertTxToMMK(t), 0), [filteredTransactions, convertTxToMMK, isSingleWalletScoped, selectedWalletId]);
 
   const totalExpense = useMemo(() => filteredTransactions.filter((t) => {
     if (t.type !== 'expense') return false;
+    if (isReconcileTransaction(t)) return false; // [v7.6.73] Reconcile lines are visible but never counted.
     if (isTransferTransaction(t)) return isSingleWalletScoped && (t.transferType === 'transfer_out' || t.walletId === selectedWalletId);
     return true;
   }).reduce((s, t) => s + convertTxToMMK(t), 0), [filteredTransactions, convertTxToMMK, isSingleWalletScoped, selectedWalletId]);

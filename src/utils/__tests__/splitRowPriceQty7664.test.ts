@@ -341,9 +341,12 @@ describe('split wiring in TransactionModal (source text)', () => {
     expect(TXMODAL_SRC).toContain(
       'finalAmount = rowsToSplits(splitRows).reduce((sum, s) => sum + s.amount, 0);',
     );
-    expect(TXMODAL_SRC).toContain(
-      'txItems = splitRowItems(splitRows).map((i) => ({ ...i, unit: resolveSavedMenuUnit(i.unit) }));',
-    );
+    // [v7.6.73] Split-on items branch by save kind: income rows keep
+    // names with the unit stripped; expense rows keep the menu-unit
+    // resolution exactly as before.
+    expect(TXMODAL_SRC).toContain('txItems = isIncomeSave');
+    expect(TXMODAL_SRC).toContain('const { unit: _incomeUnit, ...rest } = i;');
+    expect(TXMODAL_SRC).toContain(': splitRowItems(splitRows).map((i) => ({ ...i, unit: resolveSavedMenuUnit(i.unit) }));');
     // Split OFF keeps today's shopping-items save path.
     expect(TXMODAL_SRC).toContain('txItems = validItems.length > 0 ? validItems : undefined;');
   });

@@ -9,6 +9,7 @@
 import type { Category, FuelLog, Transaction, VehicleMaintenance } from '../types';
 import { getSplitAttribution, hasSplits } from './transactionSplits';
 import { isTransferTransaction } from './walletBalance';
+import { isReconcileTransaction } from './financialHealth'; // [v7.6.73] Reconcile rows are carried in details[] for visibility but excluded from income/expense/categories.
 import { getCategoryDisplayName } from './formatters';
 // [v7.6.45] Vehicle-log detail labels (Part B) + stale "Starex ()"
 // cleanup for names saved before the empty-plate guard.
@@ -48,6 +49,10 @@ export interface StatementDetailRow {
   amount: number;
   isSplit: boolean;
   splitCount: number;
+  /** [v7.6.73] True when this row is a reconcile (cat_reconcile)
+      line: carried in details[] for visibility, excluded from
+      income/expense/categories, footed only in its own section. */
+  isReconcile: boolean;
 }
 
 export interface StatementData {
@@ -60,9 +65,11 @@ export interface StatementData {
   /** Expense only, largest first. Zero-spend categories omitted. */
   categories: StatementCategoryRow[];
   /** Income + expense, oldest first. A split record appears ONCE
-      with its whole total plus a split marker — the summaries above
-      use split attribution, so summary totals still foot to the
-      detail total. */
+      with its whole total plus a split marker. Reconcile rows are
+      carried here too (isReconcile) for visibility, but the
+      summaries above exclude them: the main detail rows foot to
+      income - expense = balance, and reconcile rows foot only to
+      their own section subtotal in the print view. */
   details: StatementDetailRow[];
 }
 
@@ -211,6 +218,11 @@ function detailLabel(
   }
   const note = tx.note?.trim();
   if (note) return note;
+  // [v7.6.73] Income "Received from": when a record has no items and
+  // no note, the source is the detail label. When both note and
+  // source exist, the note wins (single-label surface).
+  const src = tx.source?.trim();
+  if (src) return src;
   // [v7.6.45] A note-less fuel/maintenance record still has its
   // detail in the linked vehicle log — resolve it at display time
   // instead of falling back to the bare category name (the user saw
@@ -325,11 +337,21 @@ export function buildStatementData(args: {
   for (const tx of transactions) {
     if (isTransferTransaction(tx)) continue;
     if (!inPeriod(tx, start, end)) continue;
+    // [v7.6.73] Reconcile rows are carried in details[] for
+    // visibility (isReconcile) but excluded from income/expense
+    // and from the category map: the main sections foot to
+    // income - expense = balance, and reconcile rows foot only
+    // to their own section subtotal in the print view. A
+    // NON-reconcile record carrying a cat_reconcile split slice
+    // stays countable, including its reconcile slice.
+    const isRec = isReconcileTransaction(tx);
     const total = convertAmount(tx, tx.amount);
-    if (tx.type === 'income') income += total;
-    else expense += total;
+    if (!isRec) {
+      if (tx.type === 'income') income += total;
+      else expense += total;
+    }
 
-    if (tx.type === 'expense') {
+    if (!isRec && tx.type === 'expense') {
       getSplitAttribution(tx).forEach((slice, sliceIdx) => {
         const sliceTotal = convertAmount(tx, slice.amount);
         const entry = catMap.get(slice.categoryId) || { total: 0, count: 0, subs: new Map() };
@@ -353,6 +375,7 @@ export function buildStatementData(args: {
       amount: total,
       isSplit: hasSplits(tx),
       splitCount: tx.splits?.length ?? 0,
+      isReconcile: isRec,
     });
   }
 

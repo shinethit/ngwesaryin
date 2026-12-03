@@ -304,22 +304,22 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
-    expect(CURRENT_BUILD_NUMBER).toBe(386);
-    expect(VERSION_JSON.version).toBe('v7.6.72');
-    expect(VERSION_JSON.buildNumber).toBe(386);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
+    expect(CURRENT_BUILD_NUMBER).toBe(387);
+    expect(VERSION_JSON.version).toBe('v7.6.73');
+    expect(VERSION_JSON.buildNumber).toBe(387);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.72');
-    expect(entry.buildNumber).toBe(386);
+    expect(entry.version).toBe('v7.6.73');
+    expect(entry.buildNumber).toBe(387);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(7);
-    expect(entry.changesEn).toHaveLength(7);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
     expect(entry.changesMy[0]).toBe(
-      'ရွေးထားတဲ့ ပိုက်ဆံအိတ်ကို အမြဲ မှတ်မိနေပါပြီ — အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်ရင်လည်း နောက်ဆုံးရွေးထားတဲ့ ပိုက်ဆံအိတ်ပဲ ရှိနေပါမယ်',
+      "လက်ကျန်ငွေ ညှိတဲ့အခါ ညှိလိုက်တဲ့ ပမာဏကို စာရင်းထဲမှာ လိုင်းတစ်ကြောင်းအဖြစ် အမြဲမြင်ရတော့မှာပါ — အဲဒီလိုင်းကို ဘယ်စုစုပေါင်းမှာမှ ထည့်မတွက်ပါဘူး",
     );
     expect(entry.changesEn[0]).toBe(
-      "The picked wallet now stays picked — reopening the app keeps the last-picked wallet instead of reverting to All wallets",
+      "Reconciling a balance now always leaves one visible adjustment line in your records — and that line is never counted in any total",
     );
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });

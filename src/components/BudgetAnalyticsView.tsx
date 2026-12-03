@@ -119,10 +119,10 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   );
 
   const monthlyIncome = monthTransactions
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t))
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((sum, t) => sum + convertTxToMMK(t), 0);
   const monthlyExpense = monthTransactions
-    .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
+    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((sum, t) => sum + convertTxToMMK(t), 0);
 
   // [v7.5.60] BudgetModal % preview must NOT use the scope toggle -
@@ -131,7 +131,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   // (Approximation: the modal shows one income number, not the
   // per-wallet base - the saved limit math itself is wallet-based. [v7.5.74] The three income figures are labelled distinctly in the UI so they are not confused: the header card shows Included-wallets income, each budget card's footer shows that budget's own wallet income base, and the modal preview shows all-wallets income.)
   const monthlyIncomeAllWallets = monthTransactionsAll
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t))
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((sum, t) => sum + convertTxToMMK(t), 0);
 
   // [v7.6.72] Health-only sums: reconcile adjustments are excluded from
@@ -179,7 +179,13 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     const breakdown: Record<string, number> = {};
     transactions
       .filter((t) => t.date && t.date >= startDate && t.date <= endDate)
-      .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
+      // [v7.6.73] Reconcile lines are visible but never counted: a
+      // reconcile line's slices no longer count as General spent,
+      // and a budget configured ON cat_reconcile reads zero forever
+      // (correct — corrections are not spend; the category stays
+      // selectable in BudgetModal).
+      // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
+      .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
       .forEach((t) => {
         const targetW = b.walletId && b.walletId !== 'all' ? walletMap.get(b.walletId) : undefined;
         const matchesWallet =
@@ -213,7 +219,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     const budgetBaseIncome = transactions
       .filter((t) => t.date && t.date >= startDate && t.date <= endDate)
       .filter((t) => {
-        if (t.type !== 'income' || isTransferTransaction(t)) return false;
+        if (t.type !== 'income' || isTransferTransaction(t) || isReconcileTransaction(t)) return false; // [v7.6.73] Reconcile lines are visible but never counted.
         if (!b.walletId || b.walletId === 'all') return true;
         const targetW = walletMap.get(b.walletId);
         return targetW ? isWalletMatch(targetW, t.walletId) : t.walletId === b.walletId;
@@ -306,8 +312,9 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   const unbudgetedSpentWithoutGeneral = !hasGeneralBudget
     ? monthTransactionsAll
         .filter(
+          // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
           (t) =>
-            t.type === 'expense' && !isTransferTransaction(t) && getSplitAttribution(t).some((a) => !explicitBudgetedCatIds.has(a.categoryId))
+            t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && getSplitAttribution(t).some((a) => !explicitBudgetedCatIds.has(a.categoryId))
         )
         .reduce((sum, t) => sum + convertTxToMMK(t, splitAmountMatching(t, (a) => !explicitBudgetedCatIds.has(a.categoryId))), 0)
     : 0;

@@ -765,125 +765,167 @@ export function useWalletHandlers({
   const handleReconcileBalance = async (
     walletId: string,
     actualBalance: number,
-    recordTransaction: boolean,
     note?: string
   ): Promise<boolean> => {
+    // [v7.6.73] ONE path only (the zero-record option is removed, so
+    // the recordTransaction parameter is gone — a boolean that must
+    // always be true is a trap, and dropping it makes the
+    // zero-record path unrepresentable). EVERY reconcile writes ONE
+    // visible cat_reconcile line AND absorbs via initialBalance +=
+    // difference (as direct mode did). All 36 sum sites exclude the
+    // line, so balances stay byte-identical to today: closing =
+    // initialBalance_new + real flows. Past direct-mode reconciles
+    // stay traceless; no estimated figure is ever written.
     const targetWallet = computedWallets.find((w) => w.id === walletId);
+    if (!targetWallet) return false;
     const prevBalance = targetWallet?.balance || 0;
     const difference = actualBalance - prevBalance;
+    // Zero difference: nothing to do — no write, no version bump,
+    // no toast, no line. (The old direct branch bumped version and
+    // rewrote identical values even at zero difference.)
+    if (difference === 0) return true;
     const sharedWalletFlag = isSharedWallet(targetWallet);
     const isOwnerOfShared = Boolean(
       targetWallet && !targetWallet.isSharedFromOther && targetWallet.sharedWith && targetWallet.sharedWith.length > 0
     );
+    const isIncome = difference > 0;
 
-    if (!recordTransaction) {
-      setWallets((prev) => {
-        const next = prev.map((w) => {
-          if (w.id === walletId) {
-            const newInitial = (w.initialBalance ?? 0) + difference;
-            return { ...w, initialBalance: newInitial, balance: actualBalance, updatedAt: Date.now(), version: (w.version || 0) + 1, lastEditedBy: user?.uid || 'guest' };
-          }
-          return w;
-        });
-        safeSetItem('ngwe_wallets', JSON.stringify(next));
-        if (user?.uid) {
-          const targetUid = activeWorkspaceId || user.uid;
-          const updatedW = next.find((w) => w.id === walletId);
-          if (updatedW) {
-            // [v7.5.56] No phantom personal doc for a wallet the user
-            // doesn't own; only the owner syncs a shared wallet.
-            if (!updatedW.isSharedFromOther) {
-              persistDoc(doc(db, 'users', targetUid, 'wallets', walletId), {
-                ...updatedW,
-                userId: targetUid,
-              }, { merge: true });
-            }
-            if (!updatedW.isSharedFromOther && updatedW.sharedWith && updatedW.sharedWith.length > 0) {
-              syncSharedWalletToCloud(updatedW, user);
-            }
-          }
-        }
-        return next;
-      });
+    // Permission, shared wallets only, BEFORE the limit check and
+    // before any write (moved earlier than the old record-mode
+    // code, which checked after setTransactions). Owners always
+    // pass; guests (no uid) have no permission gate.
+    if (sharedWalletFlag && user?.uid) {
+      const adjPerms = getCollaboratorPermissions(targetWallet, user.email, user.uid);
+      const mayWriteShared = isIncome ? adjPerms.canAddIncome : adjPerms.canAddExpense;
+      if (!mayWriteShared) {
+        showToast(lang === 'my'
+          ? 'စာရင်းညှိ မှတ်တမ်း ထည့်သွင်းခွင့် သင့်တွင် မရှိပါ'
+          : "You don't have permission to record this adjustment on the shared wallet");
+        return false;
+      }
     }
 
-    if (recordTransaction && difference !== 0) {
-      // [v7.5.60 S-45] A recorded reconcile creates 1 transaction — it
-      // counts toward the plan limit like any other.
-      if (!checkRollingLimitForAutoTx(1, targetWallet)) return false;
+    // [v7.5.60 S-45] A recorded reconcile creates 1 transaction — it
+    // counts toward the plan limit like any other. Counting is a
+    // count, not a sum: the line is excluded from totals but still
+    // counts toward the Guest/Free calendar-month limit.
+    if (!checkRollingLimitForAutoTx(1, targetWallet)) return false;
 
-      const isIncome = difference > 0;
-      const absDiff = Math.abs(difference);
-      const walletName = targetWallet
-        ? lang === 'my'
-          ? targetWallet.name
-          : targetWallet.nameEn || targetWallet.name
-        : 'Wallet';
+    // Local commit, Tier 1 (synchronous, no await): build the updated
+    // wallet from the STORED wallet in `wallets` state (never from
+    // computedWallets), absorb the difference into initialBalance,
+    // and write the visible cat_reconcile line — then write BOTH
+    // localStorage keys from closure values BEFORE the setters.
+    // React 18 batches the setters; the localStorage writes make
+    // the commit crash-safe. No updater-function writes, no await
+    // between the two safeSetItem calls: this one synchronous block
+    // is the atomicity mechanism. There is NO multi-document atomic
+    // primitive in this write path (safeSetDoc is strictly
+    // per-document; syncQueue.enqueue takes one entity/operation; a
+    // raw writeBatch would bypass the quota guard, DELETE-WINS
+    // guard, REST fallback and retry queue — do NOT use it). The
+    // transfer handler is the established precedent. Tier 1 local
+    // is strong (no interleave possible, including offline and
+    // tab-kill); Tier 2 remote below is eventual and ordered
+    // (wallet first). If only the wallet write lands, other devices
+    // show the correct balance with the line missing until the
+    // queued transaction lands; the reverse order would
+    // double-count until the wallet write lands, and S-02 excludes
+    // the line so that window is exactly the queue-retry window.
+    // Cross-device simultaneity is NOT guaranteed: another device
+    // can transiently show the pre-reconcile balance or the
+    // correct balance without the line.
+    const storedWallet = wallets.find((w) => w.id === walletId);
+    if (!storedWallet) return false;
+    const updatedW = {
+      ...storedWallet,
+      initialBalance: (storedWallet.initialBalance ?? 0) + difference,
+      balance: actualBalance,
+      updatedAt: Date.now(),
+      version: (storedWallet.version || 0) + 1,
+      lastEditedBy: user?.uid || 'guest',
+    };
+    const walletName = lang === 'my'
+      ? targetWallet.name
+      : targetWallet.nameEn || targetWallet.name;
+    const absDiff = Math.abs(difference);
+    // [v7.5.60 M-09] Reconcile adjustments ALWAYS use the dedicated
+    // cat_reconcile category — never the first income/expense
+    // category. isReconcileTransaction reads this primary category
+    // only: a record whose note merely contains [စာရင်းညှိ] but
+    // whose category is not cat_reconcile is NOT excluded.
+    const newTx: Transaction = {
+      id: `reconcile_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      type: isIncome ? 'income' : 'expense',
+      amount: absDiff,
+      category: 'cat_reconcile',
+      date: new Date().toISOString().split('T')[0],
+      note: note
+        ? `[စာရင်းညှိ] ${note} (${walletName})`
+        : isIncome
+        ? `[စာရင်းညှိ] လက်ကျန်ငွေ ပိုငွေညှိချက် (${walletName})`
+        : `[စာရင်းညှိ] လက်ကျန်ငွေ လိုငွေညှိချက် (${walletName})`,
+      walletId: walletId,
+      createdAt: Date.now(),
+    };
+    const nextWallets = wallets.map((w) => (w.id === walletId ? updatedW : w));
+    safeSetItem('ngwe_wallets', JSON.stringify(nextWallets));
+    const nextTransactions = [newTx, ...transactions];
+    safeSetItem('ngwe_transactions', JSON.stringify(nextTransactions));
+    setWallets(nextWallets);
+    setTransactions(nextTransactions);
 
-      // [v7.5.60 M-09] Reconcile adjustments ALWAYS use the dedicated
-      // cat_reconcile category ("စာရင်းညှိချက်") — never the first income
-      // category (salary) / first expense category (food). The old
-      // 'other_income' / 'other_expense' lookup never matched a real
-      // category id, so every surplus landed in Salary and every deficit
-      // in Food.
-      const adjCategoryId = 'cat_reconcile';
-
-      const newTx: Transaction = {
-        id: `reconcile_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        type: isIncome ? 'income' : 'expense',
-        amount: absDiff,
-        category: adjCategoryId,
-        date: new Date().toISOString().split('T')[0],
-        note: note
-          ? `[စာရင်းညှိ] ${note} (${walletName})`
-          : isIncome
-          ? `[စာရင်းညှိ] လက်ကျန်ငွေ ပိုငွေညှိချက် (${walletName})`
-          : `[စာရင်းညှိ] လက်ကျန်ငွေ လိုငွေညှိချက် (${walletName})`,
-        walletId: walletId,
-        createdAt: Date.now(),
-      };
-
-      setTransactions((prev) => {
-        const next = [newTx, ...prev];
-        safeSetItem('ngwe_transactions', JSON.stringify(next));
-        return next;
-      });
-
-      if (user?.uid) {
-        const targetUid = activeWorkspaceId || user.uid;
-        persistDoc(doc(db, 'users', targetUid, 'transactions', newTx.id), {
-          ...newTx,
+    // Remote, own docs (Tier 2, wallet FIRST): fire-and-forget via
+    // the existing persistDoc wrapper (toasts cloudPendingMsg when
+    // safeSetDoc returns false). Do NOT await, do NOT branch on the
+    // result for the return value. No phantom personal doc for a
+    // wallet the user doesn't own (same guard as before).
+    if (user?.uid) {
+      const targetUid = activeWorkspaceId || user.uid;
+      if (!updatedW.isSharedFromOther) {
+        persistDoc(doc(db, 'users', targetUid, 'wallets', walletId), {
+          ...updatedW,
           userId: targetUid,
         }, { merge: true });
+      }
+      persistDoc(doc(db, 'users', targetUid, 'transactions', newTx.id), {
+        ...newTx,
+        userId: targetUid,
+      }, { merge: true });
+    }
 
-        // [v7.5.56] The adjustment transaction must ALSO be written to
-        // the shared wallet (owner path), followed by a balance
-        // recompute — otherwise the shared balance goes stale and the
-        // other members never see the adjustment. A collaborator with
-        // the matching add right may write the shared tx too, but only
-        // the owner recomputes (rules: balance is owner-only).
-        if (sharedWalletFlag && targetWallet) {
-          const adjPerms = getCollaboratorPermissions(targetWallet, user.email, user.uid);
-          const mayWriteShared = isIncome ? adjPerms.canAddIncome : adjPerms.canAddExpense;
-          if (!mayWriteShared) {
-            showToast(lang === 'my'
-              ? 'စာရင်းညှိ မှတ်တမ်း ထည့်သွင်းခွင့် သင့်တွင် မရှိပါ'
-              : 'You don\'t have permission to record this adjustment on the shared wallet');
-            return false;
-          }
-          const sharedDocId = getSharedWalletDocId(targetWallet, user.uid);
-          const saved = await saveSharedWalletTransaction(walletId, newTx, sharedDocId, user.uid);
-          if (!saved) {
-            showToast(cloudPendingMsg);
-            return false;
-          }
-          if (isOwnerOfShared) {
-            const recomputed = await recomputeSharedWalletBalance(sharedDocId);
-            if (!recomputed) {
-              showToast(cloudPendingMsg);
-              return false;
-            }
-          }
+    // Remote, shared (Tier 2, after own docs): syncSharedWalletToCloud
+    // FIRST (fire-and-forget, as the old direct branch had no await;
+    // its trailing recompute reads the subcollection before the line
+    // lands and, with S-01 excluding the line, derives the correct
+    // new balance from the new initialBalance), then the shared
+    // transaction write. Only the owner syncs: a collaborator
+    // calling syncSharedWalletToCloud would stamp ownership — NEVER
+    // call it for isSharedFromOther wallets.
+    // LIMITATION (not fixed in v7.6.73): a collaborator's reconcile
+    // cannot move the shared doc's initialBalance (owner-only field
+    // per Firestore rules; recomputeSharedWalletBalance returns
+    // false for members). The collaborator's absorb lives ONLY in
+    // their local wallet copy + personal-doc path (skipped for
+    // shared-from-other wallets), while the line IS written to the
+    // shared subcollection. Other members see the line (excluded
+    // from totals) with the shared stored balance unchanged until
+    // the owner reconciles or re-syncs. The owner's boot recompute
+    // (reconcileOwnedSharedWallets) recomputes from the shared
+    // doc's OWN initialBalance and does NOT absorb a collaborator's
+    // reconcile either.
+    if (sharedWalletFlag && targetWallet && user?.uid) {
+      if (isOwnerOfShared) {
+        syncSharedWalletToCloud(updatedW, user);
+      }
+      const sharedDocId = getSharedWalletDocId(targetWallet, user.uid);
+      const saved = await saveSharedWalletTransaction(walletId, newTx, sharedDocId, user.uid);
+      if (!saved) {
+        showToast(cloudPendingMsg);
+      } else if (isOwnerOfShared) {
+        const recomputed = await recomputeSharedWalletBalance(sharedDocId);
+        if (!recomputed) {
+          showToast(cloudPendingMsg);
         }
       }
     }

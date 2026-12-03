@@ -25,6 +25,7 @@ import { parseMyanmarNumber } from '../utils/myanmarDigits';
 // [v7.6.07] Admin benchmarks count each split slice under its own
 // category / sub-category (raw amounts, as before — no conversion).
 import { getSplitAttribution } from '../utils/transactionSplits';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in the live benchmarks. Reconcile filter ONLY: no transfer exclusion is added (pre-existing looseness, out of scope).
 // [v7.5.99 top-up] Currency-ambiguous admin surface (totals mix all
 // users/currencies): formatLakhs is aliased to the lakh-only form so
 // no foreign-currency amount ever gains a ကျပ် suffix.
@@ -1085,7 +1086,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   // Live Category Spending Benchmark computed from ALL users' transactions
   const liveCategoryBenchmarks = useMemo(() => {
-    const expenseTxs = (effectiveTransactions || []).filter((t) => t.type === 'expense');
+    const expenseTxs = (effectiveTransactions || []).filter((t) => t.type === 'expense' && !isReconcileTransaction(t)); // [v7.6.73] Reconcile lines are visible but never counted.
     const totalExpense = expenseTxs.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
     const colors = [
@@ -1149,7 +1150,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   // Live Sub-Category Spending Breakdown computed from ALL users' transactions
   const liveSubCategoryBenchmarks = useMemo(() => {
-    const expenseTxs = (effectiveTransactions || []).filter((t) => t.type === 'expense');
+    const expenseTxs = (effectiveTransactions || []).filter((t) => t.type === 'expense' && !isReconcileTransaction(t)); // [v7.6.73] Reconcile lines are visible but never counted.
     const colorList = ['amber', 'sky', 'indigo', 'pink', 'emerald', 'violet', 'cyan'];
 
     // [v7.5.55 E31] No expense data yet -> empty, not fabricated rows.

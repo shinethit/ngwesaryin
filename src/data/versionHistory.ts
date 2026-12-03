@@ -16,10 +16,37 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.72';
-export const CURRENT_BUILD_NUMBER = 386;
+export const CURRENT_APP_VERSION = 'v7.6.73';
+export const CURRENT_BUILD_NUMBER = 387;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.73',
+    buildNumber: 387,
+    releaseDate: '2026-12-02',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: "စာရင်းညှိချက် မြင်ရခြင်း၊ ဝင်ငွေဖောင် သပ်သပ်နှင့် အလိုအလျောက် အပ်ဒိတ်",
+    titleEn: "Visible reconciles, a separate income form, and automatic updates",
+    tag: 'feature',
+    tagLabelMy: 'Feature အသစ်',
+    tagLabelEn: 'New Feature',
+    descriptionMy: "လက်ကျန်ငွေ ညှိတဲ့အခါ ညှိလိုက်တဲ့ ပမာဏကို စာရင်းထဲမှာ လိုင်းတစ်ကြောင်းအဖြစ် အမြဲမြင်ရတော့မှာပါ — အဲဒီလိုင်းကို ဘယ်စုစုပေါင်းမှာမှ ထည့်မတွက်ပါဘူး။ ဝင်ငွေဖောင်လည်း သပ်သပ်ဖြစ်သွားပါပြီ — ဆိုင်အမည်နဲ့ ဈေးဝယ်စာရင်း မပြတော့ဘဲ ဘယ်ကရလဲ ဆိုတဲ့ အကွက်အသစ် ပါလာပါတယ်။ ဗားရှင်းအသစ်ရှိရင်လည်း အက်ပ်ကို ပိတ်ပြီး ပြန်ဖွင့်စရာ မလိုဘဲ သူ့အလိုလို အသစ်ယူတော့မှာပါ။",
+    descriptionEn: "Reconciling a balance now always leaves one visible adjustment line in your records, and that line is never counted in any total. The income form is now its own clean form, with a new \"Received from\" field instead of shop and shopping sections. And new versions now apply automatically, without reopening the app.",
+    changesMy: [
+      "လက်ကျန်ငွေ ညှိတဲ့အခါ ညှိလိုက်တဲ့ ပမာဏကို စာရင်းထဲမှာ လိုင်းတစ်ကြောင်းအဖြစ် အမြဲမြင်ရတော့မှာပါ — အဲဒီလိုင်းကို ဘယ်စုစုပေါင်းမှာမှ ထည့်မတွက်ပါဘူး",
+      "ဝင်ငွေဖောင်က သပ်သပ်ဖြစ်သွားပါပြီ — ဆိုင်အမည်နဲ့ ဈေးဝယ်စာရင်း မပြတော့ဘဲ၊ ဘယ်ကရလဲ ဆိုတဲ့ အကွက်အသစ် ပါလာပါတယ်",
+      "ဝင်ငွေကို ကဏ္ဍအလိုက် ခွဲရေးလို့ ရပါသေးတယ် — ခွဲရေးတန်းတွေမှာ ပစ္စည်းအမည်၊ ဈေး၊ အရေအတွက်ပဲ ထည့်ရပါတယ်",
+      "စာရင်းရှင်းတမ်းမှာ လက်ကျန်ငွေ ညှိချက်တွေကို သီးသန့်အပိုင်းနဲ့ သူ့စုစုပေါင်းနဲ့ ပြပေးပါပြီ",
+      "ဗားရှင်းအသစ်ရှိရင် အက်ပ်ကို ပြန်ဖွင့်စရာ မလိုဘဲ သူ့အလိုလို အသစ်ယူတော့မှာပါ — စာရိုက်နေတုန်း ရိုက်ထားတာ မပျောက်အောင် စောင့်ပေးပါတယ်",
+    ],
+    changesEn: [
+      "Reconciling a balance now always leaves one visible adjustment line in your records — and that line is never counted in any total",
+      "The income form is now its own clean form — no shop name or shopping list, with a new \"Received from\" field",
+      "Income can still be split across categories — split rows take an item name, price and quantity only",
+      "Statements now show balance adjustments in their own section with their own subtotal",
+      "New versions now apply automatically without reopening the app — typing is never interrupted, and unsaved forms are protected",
+    ],
+  },
   {
     version: 'v7.6.72',
     buildNumber: 386,

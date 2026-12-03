@@ -30,6 +30,7 @@ import {
 import { DEFAULT_WALLET_PERMISSIONS, getCollaboratorPermissions } from './utils/permissions';
 import { setAmountDisplayMode, type AmountDisplayMode } from './utils/formatters';
 import { applyAppUpdate, applyUpdateFallback, updateAlreadyAttempted } from './lib/applyAppUpdate';
+import { isReconcileTransaction } from './utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in the budget badge/modal math; S-32 changes identically so badge and modal agree.
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
@@ -486,7 +487,12 @@ export default function App() {
   // in the design (updating / ready-after-typing-deferral / failed).
   // Colours and the full change log are untouched; only this
   // short status line and the button state change.
-  const [updatePhase, setUpdatePhase] = useState<'idle' | 'updating' | 'ready' | 'failed'>('idle');
+  // [v7.6.73] 'deferred': a new version is available but the
+  // automatic apply is held because a form is being edited. The
+  // modal shows (unless snoozed) with the Update label routing to
+  // handleUpdateNow — no worker has taken over yet, so a plain
+  // reload would re-serve the old shell.
+  const [updatePhase, setUpdatePhase] = useState<'idle' | 'updating' | 'ready' | 'failed' | 'deferred'>('idle');
   const [cloudTxIds, setCloudTxIds] = useState<Set<string>>(() => {
     try {
       const saved = safeGetItem('ngwe_cloud_tx_ids');
@@ -741,61 +747,175 @@ export default function App() {
     bootstrapExchangeRates();
   }, []);
 
-  // [v7.2.6] Background Cloud version check.
-  // Fetches /version.json (no-store, bypasses cache) and compares against
-  // the bundled CURRENT_APP_VERSION. If cloud is newer → popup. If same → silent.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
+  // [v7.6.73] Background Cloud version check + AUTOMATIC apply.
+  // The check itself is unchanged (same fetch, parse, version/build
+  // guards, changelog validation, 5s timeout, silent catch), but it
+  // now runs on mount AND on foreground return / online, and a newer
+  // version is applied in the background instead of only prompting.
+  // Prompt vs background are SPLIT: "Later" snoozes the prompt for
+  // 24h but never blocks the background path; an already-attempted
+  // version is skipped unless a deferred pending version waits.
+  const updatePhaseRef = useRef(updatePhase);
+  useEffect(() => { updatePhaseRef.current = updatePhase; }, [updatePhase]);
+  const autoUpdateInFlightRef = useRef(false);
+  const pendingAutoVersionRef = useRef<{ version: string; buildNumber: number; changesMy?: string[]; changesEn?: string[] } | null>(null);
+
+  // True while the user is typing in a field or a data-entry modal
+  // is open. The editable test mirrors main.tsx's typing guard
+  // (same four-part test, same shape) so both sides agree on what
+  // "editing" means. Search/account/premium/version-history modals
+  // are not editing surfaces and do not defer.
+  const isEditingNow = useCallback(() => {
+    const el = document.activeElement as HTMLElement | null;
+    const typing =
+      !!el &&
+      (el.tagName === 'INPUT' ||
+        el.tagName === 'TEXTAREA' ||
+        el.tagName === 'SELECT' ||
+        el.isContentEditable);
+    return typing || isTxModalOpen || isDebtModalOpen || isRepaymentModalOpen || isReconcileModalOpen;
+  }, [isTxModalOpen, isDebtModalOpen, isRepaymentModalOpen, isReconcileModalOpen]);
+
+  const attemptAutoUpdate = useCallback(async (
+    version: string,
+    buildNumber: number,
+    changesMy: string[] | undefined,
+    changesEn: string[] | undefined,
+    snoozed: boolean,
+  ) => {
+    if (autoUpdateInFlightRef.current) return;
+    if (isEditingNow()) {
+      pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn };
+      if (!snoozed) {
+        setUpdateAvailable({ version, buildNumber, changesMy, changesEn });
+        setUpdatePhase('deferred');
+      }
+      return;
+    }
+    autoUpdateInFlightRef.current = true;
+    // Same one-shot flag as handleUpdateNow, so the What's New
+    // modal survives the reload that follows this one.
+    try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
+    setUpdatePhase('updating');
+    const result = await applyAppUpdate({ version, timeoutMs: 15000, deferFallbackWhileEditing: () => isEditingNow() });
+    autoUpdateInFlightRef.current = false;
+    if (result === 'reloading') {
+      pendingAutoVersionRef.current = null;
+      return;
+    }
+    // 'failed': keep the pending version so the next trigger
+    // retries (through the helper's already-attempted retry branch,
+    // which consults the editing callback again before any
+    // fallback). Show the modal unless snoozed; when editing at
+    // failure time, show the deferred state instead.
+    pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn };
+    if (isEditingNow()) {
+      if (!snoozed) {
+        setUpdateAvailable({ version, buildNumber, changesMy, changesEn });
+        setUpdatePhase('deferred');
+      }
+      return;
+    }
+    if (!snoozed) {
+      setUpdateAvailable({ version, buildNumber, changesMy, changesEn });
+      setUpdatePhase('failed');
+    }
+  }, [isEditingNow]);
+
+  const checkForUpdate = useCallback(async () => {
+    if (updatePhaseRef.current === 'updating') return;
+    try {
+      // [iosupd-fix] Cache-bust query + 5s timeout — iOS SW can
+      // intercept no-store and serve stale; unique URL bypasses it.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      let res: Response;
       try {
-        // [iosupd-fix] Cache-bust query + 5s timeout — iOS SW can
-        // intercept no-store and serve stale; unique URL bypasses it.
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        let res: Response;
-        try {
-          res = await fetch('/version.json?t=' + Date.now(), {
-            cache: 'no-store',
-            signal: controller.signal,
-          });
-        } finally {
-          clearTimeout(timer);
-        }
-        if (!res.ok) return;
-        const data = (await res.json()) as { version?: string; buildNumber?: number; changesMy?: unknown; changesEn?: unknown };
-        if (cancelled) return;
-        const cloudVersion = (data.version || '').trim();
-        const cloudBuild = Number(data.buildNumber) || 0;
-        if (!cloudVersion) return;
-        if (cloudVersion === CURRENT_APP_VERSION) return;
-        if (cloudBuild && cloudBuild <= CURRENT_BUILD_NUMBER) return;
-        // [v7.5.76] Read the new version's change log from version.json.
-        // Validate strictly: only a real array of strings counts — a
-        // missing, malformed or older version.json yields undefined and the
-        // modal falls back to the generic one-liner, never an empty list.
-        const asStringArray = (v: unknown): string[] | undefined =>
-          Array.isArray(v) && v.every((x) => typeof x === 'string') ? (v as string[]) : undefined;
-        const changesMy = asStringArray(data.changesMy);
-        const changesEn = asStringArray(data.changesEn);
-        const laterFor = safeGetItem('ngwe_version_later') || '';
-        const [laterVersion, laterAt] = laterFor.split('|');
-        // [v7.6.64] One attempt per version per tab session: if this
-        // version's update was already attempted and the bundle is
-        // still old, do not loop the prompt in this session. The
-        // user can still check from Version History.
-        if (updateAlreadyAttempted(cloudVersion)) return;
-        // "Later" snoozes this version for 24h instead of hiding it
-        // forever — a user who taps Later by accident still gets asked.
-        if (laterVersion === cloudVersion && laterAt && Date.now() - Number(laterAt) < 24 * 60 * 60 * 1000) return;
+        res = await fetch('/version.json?t=' + Date.now(), {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!res.ok) return;
+      const data = (await res.json()) as { version?: string; buildNumber?: number; changesMy?: unknown; changesEn?: unknown };
+      const cloudVersion = (data.version || '').trim();
+      const cloudBuild = Number(data.buildNumber) || 0;
+      if (!cloudVersion) return;
+      if (cloudVersion === CURRENT_APP_VERSION) { pendingAutoVersionRef.current = null; return; }
+      if (cloudBuild && cloudBuild <= CURRENT_BUILD_NUMBER) { pendingAutoVersionRef.current = null; return; }
+      // [v7.5.76] Read the new version's change log from version.json.
+      // Validate strictly: only a real array of strings counts — a
+      // missing, malformed or older version.json yields undefined and the
+      // modal falls back to the generic one-liner, never an empty list.
+      const asStringArray = (v: unknown): string[] | undefined =>
+        Array.isArray(v) && v.every((x) => typeof x === 'string') ? (v as string[]) : undefined;
+      const changesMy = asStringArray(data.changesMy);
+      const changesEn = asStringArray(data.changesEn);
+      const laterFor = safeGetItem('ngwe_version_later') || '';
+      const [laterVersion, laterAt] = laterFor.split('|');
+      // [v7.6.64] One attempt per version per tab session: if this
+      // version's update was already attempted and the bundle is
+      // still old, do not loop the prompt in this session — UNLESS
+      // a deferred pending version waits for its retry. The user
+      // can still check from Version History.
+      const attempted = updateAlreadyAttempted(cloudVersion);
+      // "Later" snoozes this version for 24h instead of hiding it
+      // forever — a user who taps Later by accident still gets asked.
+      // Snooze silences the PROMPT only; the background apply below
+      // still runs.
+      const snoozed = Boolean(laterVersion === cloudVersion && laterAt && Date.now() - Number(laterAt) < 24 * 60 * 60 * 1000);
+      const pending = pendingAutoVersionRef.current;
+      if (attempted && !(pending && pending.version === cloudVersion)) return;
+      if (!snoozed && !attempted) {
         console.log('[NgweSarYin] Update available: ' + cloudVersion + ' (local: ' + CURRENT_APP_VERSION + ')');
         setUpdateAvailable({ version: cloudVersion, buildNumber: cloudBuild, changesMy, changesEn });
         setUpdatePhase('idle');
-      } catch (e) {
-        // Network or missing file — silent skip
       }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+      await attemptAutoUpdate(cloudVersion, cloudBuild, changesMy, changesEn, snoozed);
+    } catch (e) {
+      // Network or missing file — silent skip
+    }
+  }, [attemptAutoUpdate]);
+
+  useEffect(() => { void checkForUpdate(); }, [checkForUpdate]);
+
+  // Re-check on foreground return / online, in its own effect (App
+  // already has other visibilitychange/online listeners for sync —
+  // do not merge into them, do not disturb them).
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') void checkForUpdate(); };
+    const onOnline = () => { void checkForUpdate(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+      pendingAutoVersionRef.current = null;
+    };
+  }, [checkForUpdate]);
+
+  // Retry a deferred pending version when focus leaves a field
+  // (mirrors main.tsx's 300ms deferral).
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onFocusOut = () => {
+      if (!pendingAutoVersionRef.current) return;
+      timer = setTimeout(() => { void checkForUpdate(); }, 300);
+    };
+    window.addEventListener('focusout', onFocusOut);
+    return () => {
+      window.removeEventListener('focusout', onFocusOut);
+      if (timer) clearTimeout(timer);
+    };
+  }, [checkForUpdate]);
+
+  // Retry a deferred pending version when any data-entry modal
+  // closes. Fires on mount too, but the pending ref is null then.
+  useEffect(() => {
+    if (pendingAutoVersionRef.current) { void checkForUpdate(); }
+  }, [isTxModalOpen, isDebtModalOpen, isRepaymentModalOpen, isReconcileModalOpen, checkForUpdate]);
 
   // [v7.6.64] When the new worker has taken over but the reload
   // was deferred because the user is typing (main.tsx), show the
@@ -849,6 +969,11 @@ export default function App() {
     if (updateAvailable) {
       safeSetItem('ngwe_version_later', `${updateAvailable.version}|${Date.now()}`);
     }
+    // [v7.6.73] Later snoozes the PROMPT only: clear the pending
+    // ref so the deferred state does not stick, but the background
+    // retry on the next trigger still auto-applies (snooze never
+    // blocks the background path).
+    pendingAutoVersionRef.current = null;
     setUpdateAvailable(null);
     setUpdatePhase('idle');
   };
@@ -956,7 +1081,9 @@ export default function App() {
       return convertToMMK(amount, (w as any)?.currency, (w as any)?.exchangeRate);
     };
     const currentMonthTx = transactions.filter(
-      (t) => t.type === 'expense' && !isTransferTransaction(t) && t.date && t.date.startsWith(currentMonthStr)
+      // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
+      // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
+      (t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date && t.date.startsWith(currentMonthStr)
     );
     const explicitBudgetedCatIds = new Set(
       budgets.map((b) => b.categoryId).filter((id) => id !== 'cat_general_unbudgeted')
@@ -971,7 +1098,9 @@ export default function App() {
       .reduce((sum, t) => sum + badgeConvertTx(t, splitAmountMatching(t, (a) => !explicitBudgetedCatIds.has(a.categoryId))), 0);
 
     const monthlyIncome = transactions
-      .filter((t) => t.type === 'income' && t.date && t.date.startsWith(currentMonthStr) && !isTransferTransaction(t))
+      // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
+      // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
+      .filter((t) => t.type === 'income' && t.date && t.date.startsWith(currentMonthStr) && !isTransferTransaction(t) && !isReconcileTransaction(t))
       .reduce((sum, t) => sum + badgeConvertTx(t), 0);
 
     budgets.forEach((budget) => {
@@ -4854,7 +4983,7 @@ export default function App() {
                 className={`rounded-xl border px-3 py-2.5 text-sm leading-relaxed ${
                   updatePhase === 'updating'
                     ? 'bg-sky-50 border-sky-200 text-sky-900'
-                    : updatePhase === 'ready'
+                    : updatePhase === 'ready' || updatePhase === 'deferred'
                     ? 'bg-amber-50 border-amber-200 text-amber-900'
                     : 'bg-rose-50 border-rose-200 text-rose-900'
                 }`}
@@ -4867,6 +4996,10 @@ export default function App() {
                   ? (lang === 'my'
                       ? 'ဗားရှင်းအသစ် အသင့်ဖြစ်နေပါပြီ။ စာရိုက်နေတဲ့ အကွက် ရှိနေလို့ ရိုက်ထားတာ မပျောက်အောင် အခု ပြန်မဖွင့်သေးပါ။ ရိုက်ပြီးရင် "ပြန်ဖွင့်မည်" ကို နှိပ်ပါ။'
                       : 'The new version is ready. A form field is still being edited, so the app has not reloaded yet to protect what was typed. Tap "Reload" when finished.')
+                  : updatePhase === 'deferred'
+                  ? (lang === 'my'
+                      ? 'ဗားရှင်းအသစ် ရောက်နေပါပြီ။ အခု စာရိုက်နေလို့ / ဖောင်ဖြည့်နေလို့ ရိုက်ထားတာ မပျောက်အောင် အလိုအလျောက် မယူသေးပါ။ ပြီးရင် "Update လုပ်မည်" ကို နှိပ်ပါ။'
+                      : 'A new version is available. It has not been applied automatically because a form is being edited, to protect what was typed. Tap "Update" when finished.')
                   : (lang === 'my'
                       ? 'အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။'
                       : 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.')}
@@ -4883,7 +5016,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow}
+                onClick={updatePhase === 'deferred' ? handleUpdateNow : updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow}
                 disabled={updatePhase === 'updating'}
                 className={`flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer ${updatePhase === 'updating' ? 'opacity-70' : ''}`}
               >
@@ -4895,6 +5028,17 @@ export default function App() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* [v7.6.73] Auto-apply flight banner: shown while the new
+          version is being fetched in the background, only when the
+          update modal is NOT open. No buttons, no dismissal, no
+          focus steal — the page reloads when the new worker takes
+          over (main.tsx), or the modal appears if it fails. */}
+      {updatePhase === 'updating' && !updateAvailable && (
+        <div className="fixed bottom-4 inset-x-4 z-[150] bg-sky-50 border border-sky-200 text-sky-900 rounded-xl px-3 py-2.5 text-sm">
+          {lang === 'my' ? 'အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။' : 'Fetching the new version… Please wait a moment.'}
         </div>
       )}
 

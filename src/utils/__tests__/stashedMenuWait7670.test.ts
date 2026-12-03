@@ -126,21 +126,21 @@ describe('stashed-candidate notice wiring (v7.6.70 source)', () => {
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
-    expect(CURRENT_BUILD_NUMBER).toBe(386);
-    expect(VERSION_JSON.version).toBe('v7.6.72');
-    expect(VERSION_JSON.buildNumber).toBe(386);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
+    expect(CURRENT_BUILD_NUMBER).toBe(387);
+    expect(VERSION_JSON.version).toBe('v7.6.73');
+    expect(VERSION_JSON.buildNumber).toBe(387);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.72');
-    expect(entry.buildNumber).toBe(386);
+    expect(entry.version).toBe('v7.6.73');
+    expect(entry.buildNumber).toBe(387);
     expect(entry.releaseDate).toBe('2026-12-02');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု မှတ်မိခြင်း');
-    expect(entry.titleEn).toBe('Wallet pick now persists');
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("စာရင်းညှိချက် မြင်ရခြင်း၊ ဝင်ငွေဖောင် သပ်သပ်နှင့် အလိုအလျောက် အပ်ဒိတ်");
+    expect(entry.titleEn).toBe("Visible reconciles, a separate income form, and automatic updates");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(7);
-    expect(entry.changesEn).toHaveLength(7);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -152,6 +152,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.72';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.73';");
   });
 });

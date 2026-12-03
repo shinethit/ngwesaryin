@@ -31,6 +31,7 @@ import type { Category, Transaction, Wallet } from '../types';
 import { formatMMK, formatLakhs, getAmountDisplayMode, getCategoryDisplayName } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
 import { buildWalletMap, isTransferTransaction } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted (dormant component: preventive, so a resurrection cannot leak them into totals).
 import { getLocalDateString } from '../utils/dateUtils';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile } from './CategoryIcon';
@@ -123,6 +124,10 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
     for (const t of transactions) {
       if (!t.date || !t.date.startsWith(monthPrefix)) continue;
       if (!includeTransfers && isTransferTransaction(t)) continue;
+      // [v7.6.73] Reconcile lines are excluded UNCONDITIONALLY —
+      // unlike transfers they have no toggle: the line is visible
+      // in the list but never counted in any total.
+      if (isReconcileTransaction(t)) continue;
       const w = walletMap.get(t.walletId);
       const amt = convertToMMK(t.amount, w?.currency, w?.exchangeRate);
       const entry = totals.get(t.date) || { in: 0, out: 0 };
@@ -324,10 +329,12 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
         const dayNum = parts[2];
         const weekday = (lang === 'my' ? WEEKDAYS_MY : WEEKDAYS_EN)[dayDate.getDay()];
         const monthName = (lang === 'my' ? MONTHS_MY : MONTHS_EN)[parts[1] - 1];
-        const dayNet = selectedDayRows.reduce(
-          (s, r) => s + (r.tx.type === 'income' ? r.amountMMK : -r.amountMMK),
-          0,
-        );
+        const dayNet = selectedDayRows
+          .filter((r) => !isReconcileTransaction(r.tx)) // [v7.6.73] Reconcile lines are visible in the rows but never counted in the day net.
+          .reduce(
+            (s, r) => s + (r.tx.type === 'income' ? r.amountMMK : -r.amountMMK),
+            0,
+          );
         return (
           <div className="rounded-2xl border border-slate-200 bg-white p-3.5">
             <div className="flex items-start gap-3 border-b border-slate-100 pb-2.5">

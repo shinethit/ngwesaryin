@@ -277,11 +277,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   };
 
   const totalIncome = scopedTransactions
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t))
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
 
   const totalExpense = scopedTransactions
-    .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
+    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
 
   const netSavings = totalIncome - totalExpense;
@@ -314,10 +314,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`;
   })();
   const currentMonthIncome = scopedTransactions
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && t.date?.startsWith(currentMonthKey))
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date?.startsWith(currentMonthKey)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
   const currentMonthExpense = scopedTransactions
-    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && t.date?.startsWith(currentMonthKey))
+    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date?.startsWith(currentMonthKey)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
 
   const activeDebts = debts.filter((d) => d.status === 'active');

@@ -11,6 +11,7 @@ import {
   formatFuelRowLineWithRate,
 } from '../utils/fuelRowLine';
 import { isTransferTransaction, isWalletMatch, isSharedWallet } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in daily totals; the day still counts as having records.
 import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
@@ -169,18 +170,24 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
       if (!t.date.startsWith(monthKey)) return;
       if (!matchesWalletFilter(t.walletId)) return;
 
+      // [v7.6.73] A reconcile line is visible but never counted: its
+      // amounts stay out of every daily total, while the day still
+      // counts as having records (count increments below).
+      const isRec = isReconcileTransaction(t);
       const existing = map.get(t.date) || { income: 0, expense: 0, count: 0, net: 0, sharedIncome: 0, sharedExpense: 0 };
       const amt = Number(t.amount) || 0;
       // [v7.5.56] Shared/own split for the month summary (finding 24).
       const shared = isSharedWallet(findWalletForTx(t.walletId));
-      if (t.type === 'income') {
-        existing.income += amt;
-        if (shared) existing.sharedIncome += amt;
-      } else if (t.type === 'expense') {
-        existing.expense += amt;
-        if (shared) existing.sharedExpense += amt;
+      if (!isRec) {
+        if (t.type === 'income') {
+          existing.income += amt;
+          if (shared) existing.sharedIncome += amt;
+        } else if (t.type === 'expense') {
+          existing.expense += amt;
+          if (shared) existing.sharedExpense += amt;
+        }
+        existing.net = existing.income - existing.expense;
       }
-      existing.net = existing.income - existing.expense;
       existing.count += 1;
       map.set(t.date, existing);
     });
@@ -229,6 +236,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     let income = 0;
     let expense = 0;
     selectedDayTxs.forEach((t) => {
+      if (isReconcileTransaction(t)) return; // [v7.6.73] Visible but never counted; the list above keeps the line.
       const amt = Number(t.amount) || 0;
       if (t.type === 'income') income += amt;
       else if (t.type === 'expense') expense += amt;
@@ -242,6 +250,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     let expense = 0;
     selectedDayTxs.forEach((t) => {
       if (!isSharedWallet(findWalletForTx(t.walletId))) return;
+      if (isReconcileTransaction(t)) return; // [v7.6.73] Same exclusion as selectedDaySummary: the two summaries must agree.
       const amt = Number(t.amount) || 0;
       if (t.type === 'income') income += amt;
       else if (t.type === 'expense') expense += amt;

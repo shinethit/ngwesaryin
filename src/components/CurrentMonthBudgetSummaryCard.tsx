@@ -4,6 +4,7 @@ import { Budget, Category, Transaction, UNBUDGETED_CATEGORY_ID, Wallet, getBudge
 import { formatMMK, formatLakhs } from '../utils/formatters';
 import { CategoryTile } from './CategoryIcon';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted: a reconcile line's slices no longer count as General spent, and a budget configured ON cat_reconcile reads zero forever (correct — corrections are not spend).
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
 import { getLocalDateString } from '../utils/dateUtils';
@@ -76,7 +77,9 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
     const budgetCatIds = getBudgetCategoryIds(b);
     let spent = 0;
     txs
-      .filter((t) => t.type === 'expense' && !isTransferTransaction(t))
+      // [v7.6.73] Reconcile lines are corrections: visible in lists, never counted in totals (Design A — absorb via initialBalance, line excluded here like transfers).
+      // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
+      .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
       .forEach((t) => {
         const targetW = b.walletId && b.walletId !== 'all' ? walletMap.get(b.walletId) : undefined;
         const matchesWallet =
@@ -94,7 +97,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
       });
     const budgetBaseIncome = txs
       .filter((t) => {
-        if (t.type !== 'income' || isTransferTransaction(t)) return false;
+        if (t.type !== 'income' || isTransferTransaction(t) || isReconcileTransaction(t)) return false; // [v7.6.73] Reconcile lines are visible but never counted.
         if (!b.walletId || b.walletId === 'all') return true;
         const targetW = walletMap.get(b.walletId);
         return targetW ? isWalletMatch(targetW, t.walletId) : t.walletId === b.walletId;

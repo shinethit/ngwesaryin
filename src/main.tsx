@@ -56,6 +56,11 @@ if (typeof window !== 'undefined') {
 // Register Service Worker with instant Auto-Update & Cache Refresh for Android / iOS
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.meta.env.DEV) {
   let refreshing = false;
+  // [v7.6.73] A worker has taken over but the reload is owed: set
+  // while the typing guard defers it, cleared when the reload
+  // path runs. Re-checked on foreground return / online so the
+  // user gets the update without waiting for focusout.
+  let updatePending = false;
   // [v7.6.64] A controllerchange on a page that loaded with NO
   // controller (first install / after a fresh load) must NOT reload:
   // the page already has the freshest code from the network, and
@@ -83,10 +88,12 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.met
         el.tagName === 'SELECT' ||
         el.isContentEditable);
     if (editing) {
+      updatePending = true;
       window.dispatchEvent(new CustomEvent('ngwe:update-pending'));
       document.addEventListener('focusout', () => setTimeout(reloadForUpdate, 300), { once: true });
       return;
     }
+    updatePending = false;
     refreshing = true;
     window.location.reload();
   };
@@ -128,7 +135,23 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.met
         navigator.serviceWorker.getRegistration().then((reg) => {
           reg?.update().catch(() => {});
         });
+        // [v7.6.73] UNVERIFIED on real devices: whether a
+        // backgrounded mobile browser fires controllerchange /
+        // reload while hidden, and whether iOS delivers
+        // visibilitychange before the PWA is foregrounded. The
+        // design degrades gracefully either way: reloadForUpdate
+        // re-checks the active element, so a user who finished
+        // typing gets the owed reload on foreground return.
+        if (updatePending) reloadForUpdate();
       }
+    });
+
+    // [v7.6.73] Same re-check when connectivity returns.
+    window.addEventListener('online', () => {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        reg?.update().catch(() => {});
+      });
+      if (updatePending) reloadForUpdate();
     });
   });
 }   // ← ⭐ FIX: SW if ကို ဒီမှာ ပိတ်လိုက်ပြီ (အရင် ဖိုင်အဆုံးမှာ ရောက်နေခဲ့တယ်)

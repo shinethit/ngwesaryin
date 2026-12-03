@@ -50,7 +50,7 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
     // Save: the row-sum branch covers every general non-transfer
     // entry (transfers and vehicle visits keep their own totals).
     expect(MODAL_SRC).toContain(
-      "const isMultiRow = (entryModel === 'general' && !isTransferLike) || (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal');",
+      "const isMultiRow = (!isIncomeSave && entryModel === 'general' && !isTransferLike) || (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal');",
     );
     expect(MODAL_SRC).toContain(
       'finalAmount = validItems.reduce((sum, item) => sum + item.amount, 0)',
@@ -149,7 +149,10 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
   });
 
   it('one record keeps one entry shop; menu candidates go per row shop (v7.6.41 revises the v7.6.25 rule for splits)', () => {
-    expect(MODAL_SRC).toContain('shopName: derivedShopName || undefined,');
+    // [v7.6.73] The entry shop is now the payload const: income saves
+    // preserve the stored shop, non-income saves keep the derivation.
+    expect(MODAL_SRC).toContain('shopName: payloadShopName,');
+    expect(MODAL_SRC).toContain('const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || undefined);');
     // [v7.6.41] The saved record still carries its items once and one
     // entry-level shop — but the MENU candidate is now one per row
     // shop (each row's items → that shop), via the shared queue.
@@ -162,21 +165,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.72');
-    expect(CURRENT_BUILD_NUMBER).toBe(386);
-    expect(VERSION_JSON.version).toBe('v7.6.72');
-    expect(VERSION_JSON.buildNumber).toBe(386);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.73');
+    expect(CURRENT_BUILD_NUMBER).toBe(387);
+    expect(VERSION_JSON.version).toBe('v7.6.73');
+    expect(VERSION_JSON.buildNumber).toBe(387);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.72');
-    expect(top.buildNumber).toBe(386);
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe('ပိုက်ဆံအိတ် ရွေးချယ်မှု မှတ်မိခြင်း');
-    expect(top.titleEn).toBe("Wallet pick now persists");
+    expect(top.version).toBe('v7.6.73');
+    expect(top.buildNumber).toBe(387);
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("စာရင်းညှိချက် မြင်ရခြင်း၊ ဝင်ငွေဖောင် သပ်သပ်နှင့် အလိုအလျောက် အပ်ဒိတ်");
+    expect(top.titleEn).toBe("Visible reconciles, a separate income form, and automatic updates");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

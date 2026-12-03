@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Calendar, Wallet, Tag, FileText, Lock, Sparkles, Check, History, TrendingUp, TrendingDown, Minus, ShoppingCart, Trash2, X, Car, Fuel, Wrench, Gauge, ChevronDown, ChevronUp, HelpCircle, Store, Calculator, Delete, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Calendar, Wallet, User, Tag, FileText, Lock, Sparkles, Check, History, TrendingUp, TrendingDown, Minus, ShoppingCart, Trash2, X, Car, Fuel, Wrench, Gauge, ChevronDown, ChevronUp, HelpCircle, Store, Calculator, Delete, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Category,
   PlanType,
@@ -200,6 +200,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   );
   const [itemName, setItemName] = useState(editTransaction?.note || '');
   const [extraNote, setExtraNote] = useState('');
+  // [v7.6.73] Income "Received from" (ဘယ်ကရလဲ): shown only on the
+  // separate income form. Never cleared by a type toggle — switching
+  // expense -> income -> expense keeps the typed value in state.
+  const [sourceInput, setSourceInput] = useState('');
   const [shopName, setShopName] = useState(editTransaction?.shopName || '');
   const [shopInput, setShopInput] = useState(editTransaction?.shopName || '');
   const [itemInput, setItemInput] = useState('');
@@ -498,6 +502,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           }
           setItemName(parsedItemName);
           setExtraNote(parsedExtraNote);
+          // [v7.6.73] Restore the stored source verbatim — never
+          // derived from the note (the source is a dedicated key).
+          setSourceInput(editTransaction.source || '');
           // [v7.5.55] Prefill the shop name on edit — never clear it.
           setShopName(editTransaction.shopName || '');
           setShopInput(editTransaction.shopName || '');
@@ -754,6 +761,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         setDate(getLocalDateString());
         setItemName('');
         setExtraNote('');
+        setSourceInput('');
         setShopName('');
         setShopInput('');
         setPublishShopOptIn(false);
@@ -1615,6 +1623,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   // category itself). [v7.6.25] The unit_qty gate is gone: the one
   // form's rows drive the shared amount input, so the remaining
   // indicator reads the same row-sum total.
+  // [v7.6.73] The separate income form: general + income + not a
+  // transfer category. Transfer_in records (type income, transfer
+  // category) keep the transfer form; vehicle models force expense
+  // and never satisfy this.
+  const isIncomeForm = type === 'income' && entryModel === 'general' && !isTransferCategory;
   const splitSectionVisible = entryModel === 'general' && !isTransferCategory;
   // Live total for the remaining indicator: the shared amount input
   // is driven live by the item rows (updateShoppingItem).
@@ -1769,6 +1782,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     e.preventDefault();
     if (isSubmitting || !isActionAllowed) return;
     const numAmount = parseMyanmarNumber(amount);
+    // [v7.6.73] Moved up verbatim from below (isMultiRow): the save
+    // predicate must be defined before its first use, and the old
+    // declaration is deleted so no duplicate const can exist.
+    const isTransferLike = isTransferCategory || subCategoryId === 'sub_tf_out' || subCategoryId === 'sub_tf_in';
+    // [v7.6.73] The income-save identity: general + income + not a
+    // transfer-like record. Every save gate below keys off this.
+    const isIncomeSave = type === 'income' && entryModel === 'general' && !isTransferLike;
     // [v7.5.55] A free 0-Ks tire-pressure check bypasses the amount > 0
     // gate (C8) and creates no expense transaction — the save handler
     // deals with it. Every other empty/0 amount shows a message instead
@@ -1810,8 +1830,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     // its rows' total (transfers keep the typed amount — their rows
     // never render; vehicle multi-row visits keep the rows total,
     // as before).
-    const isTransferLike = isTransferCategory || subCategoryId === 'sub_tf_out' || subCategoryId === 'sub_tf_in';
-    const isMultiRow = (entryModel === 'general' && !isTransferLike) || (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal');
+    const isMultiRow = (!isIncomeSave && entryModel === 'general' && !isTransferLike) || (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal');
     if (isMultiRow && validItems.length > 0) {
       // [v7.6.49] Labor adds to the visit total (parts + labor) for
       // vehicle-service entries. ONLY inside this branch: when no
@@ -1830,6 +1849,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     // using them would resurrect the old bug (hidden rows driving
     // the total). The row sum below overrides it; validateSplits
     // then checks the slices against this same sum.
+    // [v7.6.73] Income split rows drive the total identically.
     const splitSaveActive = entryModel === 'general' && splitEnabled && !isTransferLike && splitRows.length > 0;
     if (splitSaveActive) {
       finalAmount = rowsToSplits(splitRows).reduce((sum, s) => sum + s.amount, 0);
@@ -1839,7 +1859,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     // options next time (same pattern as custom gas stations).
     // [v7.6.25] One form: the row units are the only source — the
     // single row's unit joins the same list the rows always did.
-    const newCustomUnits = collectNewCustomUnits(
+    // [v7.6.73] Income saves publish no custom units: the row units
+    // are parked state, stripped at save (see txItems/validSplits).
+    const newCustomUnits = isIncomeSave ? [] : collectNewCustomUnits(
       splitSaveActive ? splitRows.map((r) => resolveSavedMenuUnit(r.unit)) : validItems.map((i) => i.unit),
       customUnits,
     );
@@ -2069,7 +2091,21 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           // array when no row is named deterministically replaces
           // any previously saved (parked) shopping items through
           // the merge writes instead of letting them resurrect.
-          txItems = splitRowItems(splitRows).map((i) => ({ ...i, unit: resolveSavedMenuUnit(i.unit) }));
+          // [v7.6.73] Income split rows keep their item names (item
+          // learning is NOT gated for income) but the parked row
+          // unit is stripped: income items carry no unit. The shared
+          // helper is never mutated — the strip is a fresh object.
+          txItems = isIncomeSave
+            ? splitRowItems(splitRows).map((i) => {
+                const { unit: _incomeUnit, ...rest } = i;
+                return rest;
+              })
+            : splitRowItems(splitRows).map((i) => ({ ...i, unit: resolveSavedMenuUnit(i.unit) }));
+        } else if (isIncomeSave) {
+          // [v7.6.73] Income without splits preserves the stored
+          // items on edit and saves none for a new record: the
+          // parked (hidden) shopping rows never drive the payload.
+          txItems = editTransaction?.items;
         } else {
           txItems = validItems.length > 0 ? validItems : undefined;
         }
@@ -2095,7 +2131,17 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // footer warning promises.
       let validSplits: TransactionSplit[] | undefined = undefined;
       if (entryModel === 'general' && splitEnabled && !isTransferTx && splitRows.length > 0) {
-        const built = rowsToSplits(splitRows);
+        // [v7.6.73] Income slices carry no shop name or unit: strip
+        // them BEFORE validation and the primary-category
+        // assignment below. Parked row state is untouched, so
+        // toggling back to expense re-shows the values. The strip
+        // builds fresh objects; rowsToSplits is never mutated.
+        const built = isIncomeSave
+          ? rowsToSplits(splitRows).map((s) => {
+              const { shopName: _incomeShop, unit: _incomeUnit, ...rest } = s;
+              return rest;
+            })
+          : rowsToSplits(splitRows);
         const splitError = validateSplits(built, numAmount);
         if (splitError) {
           setFormError(
@@ -2164,6 +2210,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (!derivedShopName && entryModel === 'vehicle_service') {
         derivedShopName = maintWorkshopName.trim();
       }
+      // [v7.6.73] Income saves never carry a shop name: force the
+      // derived name empty AFTER every derivation, so the publish
+      // block below no-ops and the payload preserves the stored
+      // shopName on edit (see payloadShopName).
+      if (isIncomeSave) derivedShopName = '';
       const cleanShopForAdd = derivedShopName;
       if (cleanShopForAdd && user && publishShopOptIn) {
         const inPrivate = shops.some((s) => s.name.trim().toLowerCase() === cleanShopForAdd.toLowerCase());
@@ -2234,8 +2285,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // unsplit entry produces the single entry-shop candidate
       // exactly as before. A row shop typed while the entry shop is
       // blank still produces its own candidate.
+      // [v7.6.73] Income saves produce no menu candidates:
+      // candidates carry no type info downstream (App receives
+      // only shopName + items), so the gate MUST live here. The
+      // vehicle branch below returns null for general entries
+      // in any case.
       const menuUpdateCandidates: { shopName: string; items: TransactionItem[] }[] = [];
-      if (entryModel === 'general') {
+      if (entryModel === 'general' && !isIncomeSave) {
         if (splitSaveActive) {
           // [v7.6.64] Named split rows go DIRECTLY to their own
           // row's shop (no category inference — the row already
@@ -2286,6 +2342,17 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         if (vehicleCandidate) menuUpdateCandidates.push(vehicleCandidate);
       }
 
+      // [v7.6.73] Income payload shaping: the source is the trimmed
+      // input for income saves, the stored value for non-income
+      // edits, and omitted for new non-income records. Shop name,
+      // unitPrice and quantity are PRESERVED from the stored record
+      // for income (never read from hidden state); for non-income
+      // saves they follow today's derivation exactly.
+      const sourcePayload = isIncomeSave ? (sourceInput.trim() || undefined) : (isEditing ? editTransaction.source : undefined);
+      const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || undefined);
+      const payloadUnitPrice = isIncomeSave ? editTransaction?.unitPrice : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].price > 0 ? validItems[0].price : undefined);
+      const payloadQuantity = isIncomeSave ? editTransaction?.quantity : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].quantity > 0 ? validItems[0].quantity : undefined);
+
             const saveOk = onSubmit({
         type: entryModel === 'fuel' || entryModel === 'vehicle_service' ? 'expense' : type,
         amount: finalAmount,
@@ -2294,7 +2361,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         walletId: walletId,
         date,
         note: finalNote,
-        shopName: derivedShopName || undefined,
+        // [v7.6.73] Income saves carry the optional "Received from"
+        // source; non-income edits preserve the stored source.
+        ...(sourcePayload !== undefined ? { source: sourcePayload } : {}),
+        shopName: payloadShopName,
         isTransfer: isTransferTx,
         transferType: isTransferTx ? (type === 'expense' ? 'transfer_out' : 'transfer_in') : undefined,
         transferToWalletId: isTransferTx && transferToWalletId && transferToWalletId !== walletId ? transferToWalletId : undefined,
@@ -2309,8 +2379,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         // [v7.6.64] Split-on saves never take these from the parked
         // shopping rows — a split record renders through its
         // splits, not a single-item unitPrice row.
-        unitPrice: entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].price > 0 ? validItems[0].price : undefined,
-        quantity: entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].quantity > 0 ? validItems[0].quantity : undefined,
+        unitPrice: payloadUnitPrice,
+        quantity: payloadQuantity,
       }, vehicleLinkPayload);
       // [v7.5.55] Close ONLY on a successful save. Validation returns
       // above (backfill cancel / double-entry / missing fields) keep the
@@ -2324,13 +2394,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         // prompt and stash the details name until it closes, so the
         // two prompts never stack.
         if (menuUpdateCandidates.length > 0) onShopMenuUpdateCandidates?.(menuUpdateCandidates);
-        if (needsShopDetailsPrompt) onShopNeedsDetails?.(detailsShopName);
+        if (!isIncomeSave && needsShopDetailsPrompt) onShopNeedsDetails?.(detailsShopName);
         // [v7.6.41] Split rows may name shops the entry shop does
         // not: each distinct row shop gets the same details check
         // (App dedupes by normalized name, so a name already
         // prompted for is not prompted twice).
         const seenDetailNames = new Set([detailsShopName.toLowerCase()]);
-        for (const s of validSplits || []) {
+        for (const s of (!isIncomeSave ? validSplits || [] : [])) {
           const rowShop = (s.shopName || '').trim();
           const rowKey = rowShop.toLowerCase();
           if (rowShop && !seenDetailNames.has(rowKey)) {
@@ -2602,6 +2672,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               splitRowsTotal={splitRowsTotal}
               splitRemaining={splitRemaining}
               splitTotalAmount={splitTotalAmount}
+              isIncomeForm={isIncomeForm}
             />
 
             {/* [v7.6.03] Tiles render in ONE row and ONLY once a
@@ -2978,22 +3049,28 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               </>
             )}
 
-            <ShoppingItemsSection
-              lang={lang}
-              entryModel={entryModel}
-              isTransferCategory={isTransferCategory}
-              splitEnabled={splitEnabled}
-              shoppingItems={shoppingItems}
-              shoppingListContainerRef={shoppingListContainerRef}
-              getPastPriceForItem={getPastPriceForItem}
-              findSimilarItemName={findSimilarItemName}
-              updateShoppingItem={updateShoppingItem}
-              removeShoppingItemRow={removeShoppingItemRow}
-              setIsShoppingPriceHistoryOpen={setIsShoppingPriceHistoryOpen}
-              onAutoGenerateShoppingNote={autoGenerateShoppingNote}
-              addShoppingItemRow={addShoppingItemRow}
-              knownUnits={knownUnits}
-            />
+            {/* [v7.6.73] The separate income form never shows the
+                shopping list (rows, Price Compare link, note button,
+                hints and add button all vanish with it). State is
+                preserved; the save path gates it, not the render. */}
+            {!isIncomeForm && (
+              <ShoppingItemsSection
+                lang={lang}
+                entryModel={entryModel}
+                isTransferCategory={isTransferCategory}
+                splitEnabled={splitEnabled}
+                shoppingItems={shoppingItems}
+                shoppingListContainerRef={shoppingListContainerRef}
+                getPastPriceForItem={getPastPriceForItem}
+                findSimilarItemName={findSimilarItemName}
+                updateShoppingItem={updateShoppingItem}
+                removeShoppingItemRow={removeShoppingItemRow}
+                setIsShoppingPriceHistoryOpen={setIsShoppingPriceHistoryOpen}
+                onAutoGenerateShoppingNote={autoGenerateShoppingNote}
+                addShoppingItemRow={addShoppingItemRow}
+                knownUnits={knownUnits}
+              />
+            )}
 
             {entryModel === "general" && !splitEnabled && latestPreviousPurchase && currentEffectivePrice > 0 && priceComparison && (
               <div className="px-4 py-3 border-b border-slate-100">
@@ -3062,7 +3139,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 value is state, never cleared — toggling split off
                 shows the field again with its value intact, and
                 the save-path entry-shop fallback is unchanged. */}
-            {entryModel === "general" && !splitEnabled && (
+            {/* [v7.6.73] The separate income form never shows the shop
+                field: the typed value stays in state, never cleared. */}
+            {entryModel === "general" && !splitEnabled && !isIncomeForm && (
               <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
                   <Store className="w-5 h-5 text-emerald-600" />
@@ -3098,6 +3177,29 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               </button>
               {noteExpanded && (<input type="text" value={extraNote} onChange={(e) => setExtraNote(e.target.value)} autoFocus placeholder={lang === 'my' ? 'မှတ်ချက် ထည့်ပါ...' : 'Note...'} className="w-full mt-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none" />)}
             </div>
+
+            {/* [v7.6.73] Income "Received from" (ဘယ်ကရလဲ): the
+                separate income form only, directly under the note
+                row, always visible (no collapse). On non-income
+                edits the stored value is preserved invisibly via
+                the payload, never shown. */}
+            {isIncomeForm && (
+              <div className="px-4 py-3 border-b border-slate-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><User className="w-5 h-5 text-slate-600" /></div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ဘယ်ကရလဲ' : 'Received from'}</div>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  value={sourceInput}
+                  onChange={(e) => setSourceInput(e.target.value)}
+                  placeholder={lang === 'my' ? 'ဘယ်ကရလဲ ရိုက်ထည့်ပါ...' : 'Where did it come from?...'}
+                  className="w-full mt-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none"
+                />
+              </div>
+            )}
 
             {!isActionAllowed && (
               <div className="mx-3 my-3 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2 text-amber-800 text-xs font-bold">

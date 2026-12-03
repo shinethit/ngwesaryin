@@ -45,6 +45,7 @@ import type { Transaction } from '../types';
 import { getLocalDateString } from './dateUtils';
 import { getSplitAttribution } from './transactionSplits';
 import { isTransferTransaction } from './walletBalance';
+import { isReconcileTransaction } from './financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted: a huge correction must not raise a spending anomaly.
 
 /** The ONE multiplier — never hardcoded anywhere else. */
 export const ANOMALY_MULTIPLIER = 2;
@@ -172,6 +173,7 @@ export function getAnomalyAlerts(
   for (const tx of transactions || []) {
     if (!tx || tx.type !== 'expense') continue;
     if (isTransferTransaction(tx)) continue;
+    if (isReconcileTransaction(tx)) continue; // [v7.6.73] Reconcile lines are visible but never counted. A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice.
     const txDate = parseLocalDate(tx.date);
     if (!txDate) continue;
     // daysAgo: 0 = today, 6 = 6 days ago (current window);

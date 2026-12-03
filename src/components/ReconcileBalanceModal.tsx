@@ -5,6 +5,7 @@ import { formatMMK, getAmountDisplayMode } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import { isWalletMatch } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] The "From Records" autofill excludes reconcile lines: the absorb lives in initialBalance, so counting a line would double-count it.
 
 interface ReconcileBalanceModalProps {
   isOpen: boolean;
@@ -13,10 +14,13 @@ interface ReconcileBalanceModalProps {
   transactions?: Transaction[];
   initialWalletId?: string;
   lang: 'my' | 'en';
+  // [v7.6.73] One path only: every reconcile writes one visible
+  // cat_reconcile line AND absorbs via initialBalance. The
+  // zero-record option is removed, so the callback takes exactly
+  // three arguments.
   onReconcile: (
     walletId: string,
     actualBalance: number,
-    recordTransaction: boolean,
     note?: string
   ) => void;
 }
@@ -34,7 +38,6 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
     initialWalletId || wallets[0]?.id || ''
   );
   const [actualBalanceInput, setActualBalanceInput] = useState<string>('');
-  const [recordTx, setRecordTx] = useState<boolean>(false);
   const [note, setNote] = useState<string>('');
   // [v7.5.60 M-11] One-shot lakh guard (same pattern as DebtModal):
   // the "သိန်း (x100,000)" button multiplies once per edit, never twice.
@@ -61,6 +64,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
     const openingBalance = Number(currentWallet.initialBalance) || 0;
     const walletTxs = transactions.filter((t) => isWalletMatch(currentWallet, t.walletId));
     return walletTxs.reduce((sum, t) => {
+      if (isReconcileTransaction(t)) return sum; // [v7.6.73] S-12: reconcile lines are excluded — their absorb already lives in the opening balance above.
       if (t.type === 'income') return sum + (Number(t.amount) || 0);
       if (t.type === 'expense') return sum - (Number(t.amount) || 0);
       return sum;
@@ -111,12 +115,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
     e.preventDefault();
     if (isNaN(actualBalance) || actualBalance < 0) return;
 
-    onReconcile(
-      selectedWalletId,
-      actualBalance,
-      recordTx && difference !== 0,
-      note.trim() || undefined
-    );
+    onReconcile(selectedWalletId, actualBalance, note.trim() || undefined);
     onClose();
   };
 
@@ -344,69 +343,23 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             </div>
           </div>
 
-          {/* Reconcile Mode Selection */}
-          {!isExact && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {/* Option 1: Direct Balance Set (No fake transactions) */}
-                <button
-                  type="button"
-                  onClick={() => setRecordTx(false)}
-                  className={`p-3 rounded-xl text-left border transition-all cursor-pointer ${
-                    !recordTx
-                      ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20 text-emerald-950 font-bold'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-bold">
-                    <span className="min-w-0">✨ {lang === 'my' ? 'လက်ကျန်ငွေ တိုက်ရိုက်ညှိမည်' : 'Direct Balance Set'}</span>
-                    {!recordTx && <span className="text-emerald-600 ml-auto shrink-0">✓</span>}
-                  </div>
-                  <div className="text-[11px] font-normal text-slate-500 mt-1">
-                    {lang === 'my'
-                      ? 'ဝင်ငွေ/ထွက်ငွေ စာရင်းမှတ်တမ်း အသစ် မဖန်တီးဘဲ လက်ကျန်ငွေကိုသာ တိုက်ရိုက် ပြင်ဆင်မည် (အကြံပြုထားသည်)'
-                      : 'Update balance directly without creating extra income/expense records (Recommended)'}
-                  </div>
-                </button>
-
-                {/* Option 2: Record Adjustment Transaction */}
-                <button
-                  type="button"
-                  onClick={() => setRecordTx(true)}
-                  className={`p-3 rounded-xl text-left border transition-all cursor-pointer ${
-                    recordTx
-                      ? 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-500/20 text-indigo-950 font-bold'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-bold">
-                    <span className="min-w-0">📝 {lang === 'my' ? 'စာရင်းမှတ်တမ်းပါ ထည့်မည်' : 'Record Transaction'}</span>
-                    {recordTx && <span className="text-indigo-600 ml-auto shrink-0">✓</span>}
-                  </div>
-                  <div className="text-[11px] font-normal text-slate-500 mt-1">
-                    {lang === 'my'
-                      ? `ကွာဟချက် ${formatMMK(Math.abs(difference))} အား ${isSurplus ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} စာရင်းအဖြစ် ထည့်သွင်းမည်`
-                      : `Log ${formatMMK(Math.abs(difference))} as an ${isSurplus ? 'Income' : 'Expense'} transaction`}
-                  </div>
-                </button>
-              </div>
-
-              {recordTx && (
-                <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2 animate-fadeIn">
-                  <label className="block text-[11px] font-semibold text-slate-700">
-                    {lang === 'my' ? 'မှတ်ချက် (Adjustment Note):' : 'Adjustment Note:'}
-                  </label>
-                  <input
-                    type="text"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder={lang === 'my' ? 'ဥပမာ - မေ့ကျန်ခဲ့သော ကော်ဖီဖိုး ညှိခြင်း' : 'e.g. Cash count reconcile'}
-                    className="w-full px-3 py-2 text-base rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 focus:outline-none shadow-2xs"
-                  />
-                </div>
-              )}
-            </div>
-          )}
+          {/* [v7.6.73] One path only: every reconcile leaves a visible
+              cat_reconcile line AND absorbs via initialBalance, so the
+              note is always offered — never gated on a mode, and shown
+              even when the balance is already exact. Same markup,
+              classes, label and placeholder as before. */}
+          <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2 animate-fadeIn">
+            <label className="block text-[11px] font-semibold text-slate-700">
+              {lang === 'my' ? 'မှတ်ချက် (Adjustment Note):' : 'Adjustment Note:'}
+            </label>
+            <input
+              type="text"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={lang === 'my' ? 'ဥပမာ - မေ့ကျန်ခဲ့သော ကော်ဖီဖိုး ညှိခြင်း' : 'e.g. Cash count reconcile'}
+              className="w-full px-3 py-2 text-base rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 focus:outline-none shadow-2xs"
+            />
+          </div>
 
           {/* [v7.5.60 M-11] Lakh-button refusal message (already-kyat value). */}
           {error && (

@@ -17,6 +17,7 @@ import { syncQueue } from '../lib/syncQueue';
 import { useAuth } from '../context/AuthContext';
 import { getCollaboratorPermissions } from '../utils/permissions';
 import { buildWalletMap, convertTxToMMK, getMatchingWalletIds, isWalletMatch, isTransferTransaction, isSharedWallet } from '../utils/walletBalance';
+import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines stay visible in the list but never enter day/month totals.
 import { displayMenuUnit } from '../utils/shopMenuUpdate';
 // [v7.6.07] Split badge on collapsed rows.
 import { getSplitAttribution, hasSplits, splitItemsExactlyCovered } from '../utils/transactionSplits';
@@ -624,12 +625,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       const group = map.get(dateKey)!;
       group.transactions.push(t);
       const txMMK = convertToMMK(t.amount, walletMap.get(t.walletId)?.currency, walletMap.get(t.walletId)?.exchangeRate);
+      // [v7.6.73] Reconcile lines stay in group.transactions
+      // (the list below) but never enter the day totals.
       if (t.type === 'income') {
-        if (!isTransferTransaction(t) || isSingleWalletFilter) {
+        if (!isReconcileTransaction(t) && (!isTransferTransaction(t) || isSingleWalletFilter)) {
           group.totalIncome += txMMK;
         }
       } else if (t.type === 'expense') {
-        if (!isTransferTransaction(t) || isSingleWalletFilter) {
+        if (!isReconcileTransaction(t) && (!isTransferTransaction(t) || isSingleWalletFilter)) {
           group.totalExpense += txMMK;
         }
       }
@@ -728,6 +731,10 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         if (!t.date) continue;
         if (!isWalletMatch(w, t.walletId)) continue;
         if (isTransferTransaction(t)) continue;
+        // [v7.6.73] Reconcile lines are excluded here AND in
+        // calculateWalletLiveBalance (S-02): opening = balance -
+        // (scopedNet + laterNet) holds only because both agree.
+        if (isReconcileTransaction(t)) continue;
         const amt = convertTxToMMK(walletMap, wallets, t);
         // [v7.6.67] The wallet's stored balance is today's balance,
         // so a past picked month's opening must subtract every LATER
@@ -1527,6 +1534,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       const hasLine3Content =
                         (isFirstLine &&
                           (!!t.note ||
+                            !!t.source ||
                             (t.items && t.items.length > 0) ||
                             hasSplits(t) ||
                             !!fuelLine ||
@@ -1718,6 +1726,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                 {isFirstLine && t.note && !noteRepeatsItemName && (
                                   <span className="text-slate-600 italic text-[11px]">
                                     "{t.note}"
+                                  </span>
+                                )}
+                                {isFirstLine && t.source && (
+                                  <span className="text-slate-600 italic text-[11px]">
+                                    · {t.source}
                                   </span>
                                 )}
 

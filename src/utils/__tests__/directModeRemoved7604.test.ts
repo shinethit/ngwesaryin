@@ -357,10 +357,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
-    expect(CURRENT_BUILD_NUMBER).toBe(389);
-    expect(VERSION_JSON.version).toBe('v7.6.75');
-    expect(VERSION_JSON.buildNumber).toBe(389);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
+    expect(CURRENT_BUILD_NUMBER).toBe(390);
+    expect(VERSION_JSON.version).toBe('v7.6.76');
+    expect(VERSION_JSON.buildNumber).toBe(390);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -369,11 +369,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.75');
-    expect(top.buildNumber).toBe(389);
+    expect(top.version).toBe('v7.6.76');
+    expect(top.buildNumber).toBe(390);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အစအဆုံး ပြန်လည်သုံးသပ်မှု ပြင်ဆင်ချက်များ");
-    expect(top.titleEn).toBe("End-to-end review fixes");
+    expect(top.titleMy).toBe("ယာဉ်လုပ်ဆောင်ချက်တန်း နှင့် ကုန်ကျစရိတ် အကျဉ်းချုပ် ပြင်ဆင်ချက်များ");
+    expect(top.titleEn).toBe("Vehicles action-row fix and Cost Summary preset guard");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

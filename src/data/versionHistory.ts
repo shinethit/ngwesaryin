@@ -16,10 +16,31 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.75';
-export const CURRENT_BUILD_NUMBER = 389;
+export const CURRENT_APP_VERSION = 'v7.6.76';
+export const CURRENT_BUILD_NUMBER = 390;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.76',
+    buildNumber: 390,
+    releaseDate: '2026-12-03',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: "ယာဉ်လုပ်ဆောင်ချက်တန်း နှင့် ကုန်ကျစရိတ် အကျဉ်းချုပ် ပြင်ဆင်ချက်များ",
+    titleEn: "Vehicles action-row fix and Cost Summary preset guard",
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: "ယာဉ်စာမျက်နှာမှာ ခလုတ် ၄ ခု ညာဘက်အစွန်းကျော်ထွက်နေတာကို ပြင်လိုက်ပြီး၊ ယာဉ်ကုန်ကျစရိတ် အကျဉ်းချုပ်မှာ မမှန်ကန်သော သိမ်းဆည်းတန်ဖိုးရှိရင် 'အချိန်အားလုံး' ကို ပြန်ပြပါပြီ။",
+    descriptionEn: "Fixed the Vehicles action-button row overflowing at 361px in English, and made the Cost Summary card fall back to All-time when its stored period is not a valid preset.",
+    changesMy: [
+      "ယာဉ်စာမျက်နှာမှာ အင်္ဂလိပ်ဘာသာနဲ့ ဖုန်းစခရင်ကျဉ်း (361px) မှာ လုပ်ဆောင်ချက် ခလုတ် ၄ ခု ညာဘက်အစွန်းကို ကျော်ထွက်နေတာကို ပြင်လိုက်ပါပြီ — ခလုတ် ၄ ခုလုံး တစ်တန်းတည်း အပြည့်အဝ မြင်ရပါပြီ။",
+      "ယာဉ်ကုန်ကျစရိတ် အကျဉ်းချုပ်မှာ သိမ်းထားတဲ့ ကာလရွေးချယ်မှု တန်ဖိုးက မမှန်ကန်ရင် ဘာမှမပြတဲ့ ကတ်အလွတ်အစား 'အချိန်အားလုံး' (All-time) ကို ပြန်ပြပါပြီ။",
+    ],
+    changesEn: [
+      "Fixed the Vehicles action-button row overflowing the right edge at 361px in English — all four buttons now fit on one row in full.",
+      "If the stored Cost Summary period is not a valid preset, the card now falls back to All-time instead of showing an empty card with no totals.",
+    ],
+  },
   {
     version: 'v7.6.75',
     buildNumber: 389,

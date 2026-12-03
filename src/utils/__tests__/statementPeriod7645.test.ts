@@ -113,17 +113,17 @@ describe('statementPeriodBounds (v7.6.45 Part F)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
-    expect(CURRENT_BUILD_NUMBER).toBe(389);
-    expect(VERSION_JSON.version).toBe('v7.6.75');
-    expect(VERSION_JSON.buildNumber).toBe(389);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
+    expect(CURRENT_BUILD_NUMBER).toBe(390);
+    expect(VERSION_JSON.version).toBe('v7.6.76');
+    expect(VERSION_JSON.buildNumber).toBe(390);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.75');
-    expect(top.buildNumber).toBe(389);
+    expect(top.version).toBe('v7.6.76');
+    expect(top.buildNumber).toBe(390);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(25);
-    expect(top.changesEn.length).toBe(25);
+    expect(top.changesMy.length).toBe(2);
+    expect(top.changesEn.length).toBe(2);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

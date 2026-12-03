@@ -264,22 +264,22 @@ describe('Left alone: PlanBanner unmounted, Navbar chip untouched (v7.5.98)', ()
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
-    expect(CURRENT_BUILD_NUMBER).toBe(389);
-    expect(VERSION_JSON.version).toBe('v7.6.75');
-    expect(VERSION_JSON.buildNumber).toBe(389);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
+    expect(CURRENT_BUILD_NUMBER).toBe(390);
+    expect(VERSION_JSON.version).toBe('v7.6.76');
+    expect(VERSION_JSON.buildNumber).toBe(390);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.75');
-    expect(entry.buildNumber).toBe(389);
+    expect(entry.version).toBe('v7.6.76');
+    expect(entry.buildNumber).toBe(390);
     expect(entry.releaseDate).toBe('2026-12-03');
     expect(entry.tag).toBe('fix');
     expect(entry.titleMy).toBe(
-      "အစအဆုံး ပြန်လည်သုံးသပ်မှု ပြင်ဆင်ချက်များ",
+      "ယာဉ်လုပ်ဆောင်ချက်တန်း နှင့် ကုန်ကျစရိတ် အကျဉ်းချုပ် ပြင်ဆင်ချက်များ",
     );
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(25);
-    expect(entry.changesEn).toHaveLength(25);
+    expect(entry.changesMy).toHaveLength(2);
+    expect(entry.changesEn).toHaveLength(2);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -135,22 +135,22 @@ describe('addSplitRow wiring (v7.6.30)', () => {
 
 describe('Version bump to v7.6.30 (build 344)', () => {
   it('version surfaces agree on v7.6.30 / build 344', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
-    expect(CURRENT_BUILD_NUMBER).toBe(389);
-    expect(VERSION_JSON.version).toBe('v7.6.75');
-    expect(VERSION_JSON.buildNumber).toBe(389);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
+    expect(CURRENT_BUILD_NUMBER).toBe(390);
+    expect(VERSION_JSON.version).toBe('v7.6.76');
+    expect(VERSION_JSON.buildNumber).toBe(390);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.75');
-    expect(entry.buildNumber).toBe(389);
+    expect(entry.version).toBe('v7.6.76');
+    expect(entry.buildNumber).toBe(390);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(25);
-    expect(entry.changesEn).toHaveLength(25);
+    expect(entry.changesMy).toHaveLength(2);
+    expect(entry.changesEn).toHaveLength(2);
     expect(entry.changesMy[0]).toBe(
-      "ငွေလွှဲမှတ်တမ်းကို ပိုက်ဆံအိတ်တစ်ခုချင်းစီရဲ့ လက်ကျန်မှာ နှစ်ခါတွက်မိတာကို ပြင်လိုက်ပါပြီ — ငွေလွှဲပြီးနောက် အိတ်တစ်ခုချင်းစီရဲ့ လက်ကျန်အမှန် ပေါ်ပါပြီ။",
+      "ယာဉ်စာမျက်နှာမှာ အင်္ဂလိပ်ဘာသာနဲ့ ဖုန်းစခရင်ကျဉ်း (361px) မှာ လုပ်ဆောင်ချက် ခလုတ် ၄ ခု ညာဘက်အစွန်းကို ကျော်ထွက်နေတာကို ပြင်လိုက်ပါပြီ — ခလုတ် ၄ ခုလုံး တစ်တန်းတည်း အပြည့်အဝ မြင်ရပါပြီ။",
     );
     expect(entry.changesEn[0]).toBe(
-      "Fixed transfer pairs being counted twice in each wallet's balance — per-wallet balances now show the correct amount after a transfer.",
+      "Fixed the Vehicles action-button row overflowing the right edge at 361px in English — all four buttons now fit on one row in full.",
     );
   });
 

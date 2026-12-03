@@ -91,9 +91,16 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
   const [activeTab, setActiveTab] = useState<SubTab>('fuel');
 
   // [v6.1.6] Vehicle Cost Summary with Date Range
+  // [v7.6.76] Guard the stored preset: without a validator any stored
+  // JSON value is adopted verbatim, so a corrupted value renders a
+  // chipless today-only card with zero totals. Unknown values fall
+  // back to 'all' (and the mount effect writes 'all' back). Stored
+  // 'custom'/'3m' from an earlier chip click still restore as before.
   const [costRangePreset, setCostRangePreset] = usePersistedState<'1m' | '3m' | '6m' | '1y' | 'all' | 'custom'>(
     'ngwe_veh_cost_range',
-    'all'
+    'all',
+    (v): v is '1m' | '3m' | '6m' | '1y' | 'all' | 'custom' =>
+      typeof v === 'string' && ['1m', '3m', '6m', '1y', 'all', 'custom'].includes(v),
   );
   const [costRangeCustomStart, setCostRangeCustomStart] = useState<string>('');
   const [costRangeCustomEnd, setCostRangeCustomEnd] = useState<string>('');
@@ -690,25 +697,31 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           {/* [v7.5.60 D-S5] Quick actions ≥40px tall. [v7.5.60 D-N6] Action
               verbs, not bare nouns — "+ ဆီထည့်မည်" says what it does.
               [v7.6.55] All four on ONE non-wrapping row at 390px and
-              360px, MY + EN: compact padding/text (tighter still at
-              ≤360px), height kept at py-3.5 — never below 40px. */}
+              361px, MY + EN: compact padding/text, height kept at
+              py-3.5 — never below 40px. [v7.6.76] The ≤361px tightening
+              MUST use the explicit [@media(max-width:361px)] variant:
+              Tailwind v4 compiles max-[361px]: to strictly BELOW 361px,
+              so at exactly 361px the old 10px text never fired and the
+              EN row overflowed 15px (Guide cut at the right edge).
+              At ≤361px the Guide icon also hides (label stays) — the
+              v7.6.68 Filter/Search icon pattern. No label text changed. */}
           <button
             onClick={() => { setEditingFuelLog(null); setIsFuelModalOpen(true); }}
-            className="px-1 py-3.5 bg-amber-500 hover:bg-amber-600 text-white text-[11px] max-[361px]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
+            className="px-1 py-3.5 bg-amber-500 hover:bg-amber-600 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Fuel className="w-3 h-3" />
             <span>{lang === 'my' ? '+ ဆီထည့်မည်' : '+ Add Fuel'}</span>
           </button>
           <button
             onClick={() => { setEditingMaintenance(null); setIsMaintenanceModalOpen(true); }}
-            className="px-1 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] max-[361px]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
+            className="px-1 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Wrench className="w-3 h-3" />
             <span>{lang === 'my' ? '+ ဝန်ဆောင်မှု' : '+ Add Service'}</span>
           </button>
           <button
             onClick={() => { setEditingTireLog(null); setIsTireModalOpen(true); }}
-            className="px-1 py-3.5 bg-teal-600 hover:bg-teal-700 text-white text-[11px] max-[361px]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
+            className="px-1 py-3.5 bg-teal-600 hover:bg-teal-700 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Disc className="w-3 h-3" />
             <span>{lang === 'my' ? '+ လေချိန်မည်' : '+ Log Pressure'}</span>
@@ -716,10 +729,10 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           <button
             type="button"
             onClick={() => setIsFuelGuideOpen(true)}
-            className="px-1 py-3.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 text-[11px] max-[361px]:text-[10px] font-bold shrink-0 whitespace-nowrap"
+            className="px-1 py-3.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 text-[11px] [@media(max-width:361px)]:text-[10px] font-bold shrink-0 whitespace-nowrap"
             title={lang === 'my' ? 'ဆီဖိုး ထည့်နည်း' : 'Fuel Guide'}
           >
-            <HelpCircle className="w-3 h-3 text-amber-600" />
+            <HelpCircle className="w-3 h-3 text-amber-600 [@media(max-width:361px)]:hidden" />
             <span>{lang === 'my' ? 'လမ်းညွှန်' : 'Guide'}</span>
           </button>
 

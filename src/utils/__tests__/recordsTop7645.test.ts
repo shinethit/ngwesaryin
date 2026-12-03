@@ -43,7 +43,10 @@ describe('Records balance card wiring (v7.6.45 Part D)', () => {
     expect(TX_SRC).toContain('အသားတင်');
     expect(TX_SRC).toContain('getWalletHeaderLabel(wallets, balanceScopeWallets.length, lang)');
     expect(TX_SRC).toContain('{walletHeaderLabel}');
-    expect(TX_SRC).toContain('text-3xl sm:text-4xl font-bold tabular-nums leading-[1.7]');
+    // [v7.6.75 PENDING-C] Figure weight superseded by user order
+    // ('ပြောင်းပါ'): font-black in the Hero's typeface stack
+    // (records-balance-figure), size/tabular/leading unchanged.
+    expect(TX_SRC).toContain('text-3xl sm:text-4xl font-black tabular-nums leading-[1.7] records-balance-figure');
     expect(TX_SRC).toContain('••••');
   });
 
@@ -151,17 +154,17 @@ describe('Records calendar (v7.6.45 Part E)', () => {
 
 describe('Version pins roll to v7.6.68 / build 382', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
-    expect(CURRENT_BUILD_NUMBER).toBe(388);
-    expect(VERSION_JSON.version).toBe('v7.6.74');
-    expect(VERSION_JSON.buildNumber).toBe(388);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
+    expect(CURRENT_BUILD_NUMBER).toBe(389);
+    expect(VERSION_JSON.version).toBe('v7.6.75');
+    expect(VERSION_JSON.buildNumber).toBe(389);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.74');
-    expect(top.buildNumber).toBe(388);
+    expect(top.version).toBe('v7.6.75');
+    expect(top.buildNumber).toBe(389);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(1);
-    expect(top.changesEn.length).toBe(1);
+    expect(top.changesMy.length).toBe(25);
+    expect(top.changesEn.length).toBe(25);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

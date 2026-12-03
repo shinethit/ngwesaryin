@@ -228,7 +228,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="font-extrabold text-base text-slate-900">
                     {lang === 'my' ? 'ငွေစာရင်း' : 'NgweSarYin'}
                   </span>
-                  {currentPlan === 'premium' ? (
+                  {/* [v7.6.75 6-F1] Guest sessions are labelled Guest
+                      (as the Navbar does), never Free. */}
+                  {isGuest ? (
+                    <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-300">
+                      {lang === 'my' ? 'ဧည့်သည်' : 'Guest'}
+                    </span>
+                  ) : currentPlan === 'premium' ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300">
                       <Crown className="w-2.5 h-2.5 text-amber-600 fill-amber-500" />
                       VIP

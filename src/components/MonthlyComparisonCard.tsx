@@ -18,6 +18,69 @@ import { isTransferTransaction, buildWalletMap, isWalletMatch, effectiveIncludeI
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted.
 import { useAuth } from '../context/AuthContext';
 import { CategoryTile } from './CategoryIcon';
+import { getSplitAttribution } from '../utils/transactionSplits';
+
+// [v7.6.75 4-F4] Split-aware month totals, extracted pure so the
+// attribution is unit-testable: each slice of a split record counts
+// under its OWN category (the getSplitAttribution contract, as the
+// breakdowns use), while the month totals stay whole-record totals
+// (a record whose slices do not foot to its amount can never move
+// the headline total). `isExcluded` carries the caller's
+// transfer / reconcile / wallet-scope gates; `convertAmount`
+// converts one slice amount (or the whole record) to MMK.
+export interface MonthlyComparisonOptions {
+  currentMonthKey: string;
+  prevMonthKey: string;
+  comparisonPeriod: 'full' | 'toDate' | 'custom';
+  currentDay: number;
+  customStartDay: number;
+  customEndDay: number;
+  convertAmount: (tx: Transaction, amount: number) => number;
+  isExcluded?: (tx: Transaction) => boolean;
+}
+
+export function computeMonthlyComparison(
+  transactions: Transaction[],
+  opts: MonthlyComparisonOptions,
+): {
+  prevMonthTotal: number;
+  thisMonthTotal: number;
+  prevByCategory: Record<string, number>;
+  thisByCategory: Record<string, number>;
+} {
+  let prevMonthTotal = 0;
+  let thisMonthTotal = 0;
+  const prevByCategory: Record<string, number> = {};
+  const thisByCategory: Record<string, number> = {};
+  for (const tx of transactions) {
+    if (opts.isExcluded?.(tx)) continue;
+    if (tx.type !== 'expense') continue;
+    const txDate = tx.date;
+    const txMonth = txDate.slice(0, 7);
+    const txDay = parseInt(txDate.slice(8, 10), 10) || 1;
+    if (opts.comparisonPeriod === 'toDate' && txDay > opts.currentDay) continue;
+    if (
+      opts.comparisonPeriod === 'custom' &&
+      (txDay < opts.customStartDay || txDay > opts.customEndDay)
+    ) {
+      continue;
+    }
+    const target =
+      txMonth === opts.currentMonthKey
+        ? { total: 'this' as const, byCat: thisByCategory }
+        : txMonth === opts.prevMonthKey
+          ? { total: 'prev' as const, byCat: prevByCategory }
+          : null;
+    if (!target) continue;
+    if (target.total === 'this') thisMonthTotal += opts.convertAmount(tx, tx.amount);
+    else prevMonthTotal += opts.convertAmount(tx, tx.amount);
+    for (const slice of getSplitAttribution(tx)) {
+      target.byCat[slice.categoryId] =
+        (target.byCat[slice.categoryId] || 0) + opts.convertAmount(tx, slice.amount);
+    }
+  }
+  return { prevMonthTotal, thisMonthTotal, prevByCategory, thisByCategory };
+}
 
 interface MonthlyComparisonCardProps {
   transactions: Transaction[];
@@ -105,54 +168,37 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
   // [v7.5.68] Per-viewer shared-wallet scope overrides.
   const { sharedWalletScopeOverrides } = useAuth();
 
-  const convertTxToMMK = useMemo(() => {
-    return (tx: Transaction) => sharedConvertTxToMMK(walletMap, wallets, tx);
+  // Filter transactions for previous month & this month.
+  // [v7.6.75 4-F4] Split-aware via computeMonthlyComparison above:
+  // each slice counts under its own category; the totals stay
+  // whole-record totals.
+  const convertSliceToMMK = useMemo(() => {
+    return (tx: Transaction, amount: number) => sharedConvertTxToMMK(walletMap, wallets, tx, amount);
   }, [walletMap, wallets]);
 
-  // Filter transactions for previous month & this month
   const {
     prevMonthTotal,
     thisMonthTotal,
     categoryComparisonData,
     prevDayCount,
   } = useMemo(() => {
-    let pTotal = 0;
-    let cTotal = 0;
-    const pCatMap: Record<string, number> = {};
-    const cCatMap: Record<string, number> = {};
-
-    transactions.forEach((tx) => {
-      if (isTransferTransaction(tx)) return;
-      if (isReconcileTransaction(tx)) return; // [v7.6.73] Reconcile lines are visible but never counted.
-      if (tx.type !== 'expense') return;
-      // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope).
-      const w = walletMap.get(tx.walletId) || wallets.find((wall) => isWalletMatch(wall, tx.walletId));
-      if (w && !effectiveIncludeInTotals(w, sharedWalletScopeOverrides)) return;
-
-      const txDate = tx.date;
-      const txMonth = txDate.slice(0, 7);
-      const txDay = parseInt(txDate.slice(8, 10), 10) || 1;
-
-      // Handle "toDate" mode (only compare up to currentDay of each month)
-      if (comparisonPeriod === 'toDate' && txDay > currentDay) {
-        return;
-      }
-
-      // [v7.5.70] Custom range — only the picked days, in both months.
-      if (comparisonPeriod === 'custom' && (txDay < customStartDay || txDay > customEndDay)) {
-        return;
-      }
-
-      const amtMMK = convertTxToMMK(tx);
-
-      if (txMonth === currentMonthKey) {
-        cTotal += amtMMK;
-        cCatMap[tx.category] = (cCatMap[tx.category] || 0) + amtMMK;
-      } else if (txMonth === prevMonthKey) {
-        pTotal += amtMMK;
-        pCatMap[tx.category] = (pCatMap[tx.category] || 0) + amtMMK;
-      }
-    });
+    const { prevMonthTotal: pTotal, thisMonthTotal: cTotal, prevByCategory: pCatMap, thisByCategory: cCatMap } =
+      computeMonthlyComparison(transactions, {
+        currentMonthKey,
+        prevMonthKey,
+        comparisonPeriod,
+        currentDay,
+        customStartDay,
+        customEndDay,
+        convertAmount: convertSliceToMMK,
+        isExcluded: (tx) => {
+          if (isTransferTransaction(tx)) return true;
+          if (isReconcileTransaction(tx)) return true; // [v7.6.73] Reconcile lines are visible but never counted.
+          // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope).
+          const w = walletMap.get(tx.walletId) || wallets.find((wall) => isWalletMatch(wall, tx.walletId));
+          return !!w && !effectiveIncludeInTotals(w, sharedWalletScopeOverrides);
+        },
+      });
 
     // Build category comparison items
     const allCatKeys = Array.from(new Set([...Object.keys(pCatMap), ...Object.keys(cCatMap)]));
@@ -183,7 +229,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
       categoryComparisonData: topCats,
       prevDayCount: currentDay,
     };
-  }, [transactions, currentMonthKey, prevMonthKey, comparisonPeriod, currentDay, customStartDay, customEndDay, catMap, lang, sharedWalletScopeOverrides]);
+  }, [transactions, currentMonthKey, prevMonthKey, comparisonPeriod, currentDay, customStartDay, customEndDay, catMap, lang, sharedWalletScopeOverrides, convertSliceToMMK, walletMap, wallets]);
 
   const diffAmount = thisMonthTotal - prevMonthTotal;
   const isSpendingIncreased = diffAmount > 0;

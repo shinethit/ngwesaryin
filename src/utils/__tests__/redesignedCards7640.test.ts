@@ -69,7 +69,10 @@ describe('Redesigned wallet cards (v7.6.40)', () => {
 
   it('Row B: balance, this-month flow, and Reconcile share one row', () => {
     expect(CARD_BLOCK).toContain('flex flex-wrap items-baseline gap-x-2 gap-y-0.5');
-    expect(CARD_BLOCK).toContain('text-xl font-black text-slate-900 tracking-tight leading-tight');
+    // [v7.6.75 PENDING-A] The balance carries the light-surface
+    // tone (rose/amber/slate by MMK-converted balance) instead of
+    // the hardcoded slate-900; size/weight/spacing unchanged.
+    expect(CARD_BLOCK).toContain('text-xl font-black tracking-tight leading-tight ${balanceToneClassLight(convertToMMK(wallet.balance, wallet.currency, wallet.exchangeRate))}');
     expect(CARD_BLOCK).toContain('ဒီလ');
     expect(CARD_BLOCK).toContain('This month');
     expect(CARD_BLOCK).toContain('onOpenReconcileModal(wallet.id)');
@@ -160,12 +163,12 @@ describe('Redesigned shop cards (v7.6.40)', () => {
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
-    expect(CURRENT_BUILD_NUMBER).toBe(388);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.74');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(388);
-    expect(VERSION_JSON.version).toBe('v7.6.74');
-    expect(VERSION_JSON.buildNumber).toBe(388);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
+    expect(CURRENT_BUILD_NUMBER).toBe(389);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.75');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(389);
+    expect(VERSION_JSON.version).toBe('v7.6.75');
+    expect(VERSION_JSON.buildNumber).toBe(389);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

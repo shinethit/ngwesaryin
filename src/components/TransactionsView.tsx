@@ -936,7 +936,19 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           the leading (1.7 — Burmese tall stacks no longer
           collide) and the eye/refresh button sizes changed.
           Tone meanings, numbers, labels, buttons and functions
-          are unchanged. */}
+          are unchanged.
+          [v7.6.75 PENDING-C] SUPERSEDES the v7.6.62 position FOR
+          THE FIGURE ONLY: the user answered 'ပြောင်းပါ' (2026-12-03)
+          — the Records balance figure must match the Hero standard
+          (30px, weight 900). The 700 cap was structural
+          (Pyidaungsu/Padauk self-host 400/700 only, with
+          font-synthesis:none), so the FIGURE alone now renders in
+          the Hero's typeface stack (records-balance-figure in
+          index.css) with font-black; the gradient ground, the
+          balance-tone colour, the 30px size and the 1.7 leading
+          are unchanged, and the REST of the Records area keeps
+          Pyidaungsu. The v7.6.62 'verbatim Hero copy was never
+          ordered' statement no longer governs the figure. */}
       <div className="balance-card-font rounded-3xl bg-gradient-to-br from-indigo-950 to-indigo-900 text-white px-3.5 py-3 max-[361px]:px-3 sm:px-4 shadow-[0_10px_28px_rgba(15,23,42,0.25)] space-y-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-bold leading-[1.7] text-white truncate">
@@ -1026,7 +1038,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         </div>
 
         <div
-          className={`text-3xl sm:text-4xl font-bold tabular-nums leading-[1.7] ${balanceToneClass(monthBalance.closing)}`}
+          className={`text-3xl sm:text-4xl font-black tabular-nums leading-[1.7] records-balance-figure ${balanceToneClass(monthBalance.closing)}`}
           title={formatMMK(monthBalance.closing)}
         >
           {balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)}

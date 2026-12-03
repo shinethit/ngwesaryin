@@ -390,7 +390,9 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 text-white text-xs font-semibold backdrop-blur-xs">
               <span>{lang === 'my' ? 'လက်ရှိအဆင့်:' : 'Current Plan:'}</span>
               <span className="font-bold text-amber-200 uppercase">
-                {currentPlan === 'premium' ? '✨ Premium Active' : 'Free Plan'}
+                {/* [v7.6.75 6-F1] Guest (!user, AuthContext isGuest)
+                    is labelled Guest, never Free. */}
+                {currentPlan === 'premium' ? '✨ Premium Active' : !user ? 'Guest' : 'Free Plan'}
               </span>
             </div>
             {currentPlan === 'premium' && daysLeft !== null && (
@@ -851,7 +853,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         <span className="flex items-center gap-1.5 shrink-0">
                           <a href={`tel:${contactInfo.viberPhone}`} className="font-bold text-indigo-900 underline underline-offset-2">{contactInfo.viberPhone}</a>
                           <button type="button" onClick={() => copyToClipboard(contactInfo.viberPhone || '', 'viber')} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                            {copiedAccount === 'viber' ? '✓ ကူးပြီး' : 'ကူးမည်'}
+                            {copiedAccount === 'viber' ? (lang === 'my' ? '✓ ကူးပြီး' : '✓ Copied') : (lang === 'my' ? 'ကူးမည်' : 'Copy')}
                           </button>
                         </span>
                       </div>
@@ -864,7 +866,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         <span className="flex items-center gap-1.5 shrink-0">
                           <a href={`tel:${contactInfo.kpayPhone}`} className="font-bold text-emerald-800 underline underline-offset-2">{contactInfo.kpayPhone}</a>
                           <button type="button" onClick={() => copyToClipboard(contactInfo.kpayPhone || '', 'kpay')} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                            {copiedAccount === 'kpay' ? '✓ ကူးပြီး' : 'ကူးမည်'}
+                            {copiedAccount === 'kpay' ? (lang === 'my' ? '✓ ကူးပြီး' : '✓ Copied') : (lang === 'my' ? 'ကူးမည်' : 'Copy')}
                           </button>
                         </span>
                       </div>
@@ -877,7 +879,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         <span className="flex items-center gap-1.5 shrink-0">
                           <a href={`tel:${contactInfo.wavePhone}`} className="font-bold text-amber-800 underline underline-offset-2">{contactInfo.wavePhone}</a>
                           <button type="button" onClick={() => copyToClipboard(contactInfo.wavePhone || '', 'wave')} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                            {copiedAccount === 'wave' ? '✓ ကူးပြီး' : 'ကူးမည်'}
+                            {copiedAccount === 'wave' ? (lang === 'my' ? '✓ ကူးပြီး' : '✓ Copied') : (lang === 'my' ? 'ကူးမည်' : 'Copy')}
                           </button>
                         </span>
                       </div>

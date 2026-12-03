@@ -110,16 +110,19 @@ describe('Shop cards are compact (v7.6.39)', () => {
     // Row 1 beside Unknown as an h-11 (44px) toggle — same target
     // height, different class spelling, so the min-h-[44px] count
     // drops by one. Nothing shrank; one control moved.
-    expect(count(SHOPS_SRC, 'min-h-[44px]')).toBe(27);
+    // [v7.6.75 3-F3] 27 -> 28: the needs-details reminder "Fill now"
+    // button is itself a 44px target. Nothing shrank; one control
+    // was added.
+    expect(count(SHOPS_SRC, 'min-h-[44px]')).toBe(28);
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
-    expect(CURRENT_BUILD_NUMBER).toBe(388);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.74');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(388);
-    expect(VERSION_JSON.version).toBe('v7.6.74');
-    expect(VERSION_JSON.buildNumber).toBe(388);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
+    expect(CURRENT_BUILD_NUMBER).toBe(389);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.75');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(389);
+    expect(VERSION_JSON.version).toBe('v7.6.75');
+    expect(VERSION_JSON.buildNumber).toBe(389);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

@@ -573,6 +573,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   <h4 className="font-bold text-xs sm:text-sm text-slate-900">
                     {plan === 'premium'
                       ? lang === 'my' ? '✨ Premium အဖွဲ့ဝင်' : '✨ Premium Plan Active'
+                      : isGuest
+                      ? lang === 'my' ? 'ဧည့်သည် အကောင့်' : 'Guest Account'
                       : lang === 'my' ? 'အခြေခံအဆင့် (Free Plan)' : 'Free Plan'}
                   </h4>
                   {plan === 'premium' && daysLeft !== null && (
@@ -1442,21 +1444,29 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
         {/* Version Info */}
         {onOpenVersionHistory && (
-          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-slate-50 border border-purple-200/80 flex items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-slate-50 border border-purple-200/80 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            {/* [v7.6.75 6-F3] Re-balanced: the text column needs room
+                at 390px, so it takes a 240px basis and the button
+                wraps below on narrow widths instead of squeezing
+                the title into a word stack. Same card, same order,
+                single row again once the modal is wide enough. */}
+            <div className="flex grow shrink basis-60 items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                 <History className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-slate-900 truncate">
+                <div className="flex items-center gap-2 min-w-0">
+                  {/* [v7.6.75 6-F3] No clipping class: the full title
+                      must read at 390px — it wraps instead. */}
+                  <span className="font-bold text-sm text-slate-900 leading-snug min-w-0">
                     {lang === 'my' ? 'ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ' : 'Version History & Changelog'}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-600 text-white shadow-2xs shrink-0">
                     {CURRENT_APP_VERSION}
                   </span>
                 </div>
-                <div className="text-xs text-slate-500 truncate">
+                {/* [v7.6.75 6-F3] Subtitle wraps instead of being cut off. */}
+                <div className="text-xs text-slate-500 leading-relaxed">
                   {lang === 'my'
                     ? 'စတင်ချိန်မှစ၍ ပြင်ဆင်ခဲ့သမျှ Version မှတ်တမ်းများ'
                     : 'Track all releases and system updates from day 1'}

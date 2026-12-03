@@ -11,7 +11,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Category, Transaction, Wallet as WalletType } from '../types';
-import { formatLakhs, formatMMK } from '../utils/formatters';
+import { formatLakhs, formatMMK, getCategoryDisplayName } from '../utils/formatters';
 import { isTransferTransaction } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in category totals, period totals, or detail buckets.
 // [v7.6.64 repair] Split-aware category totals use the same helper
@@ -60,20 +60,31 @@ export function computeMlCategoryTotals(
   catMap: Map<string, Category>,
   convertTxToMMK: (t: Transaction, amount?: number) => number,
 ): { income: [string, number][]; expense: [string, number][] } {
-  const sums = new Map<string, number>();
+  // [v7.6.75 4-F2] Debt pseudo-categories (cat_debt_*) are absent from
+  // INITIAL_CATEGORIES, so catMap has no entry — and therefore no
+  // type — for them. The old `type !== 'income'` test sent EVERY
+  // debt slice to the expense bucket, including income-type debt
+  // flows (cat_debt_received / cat_debt_repayment), so the income
+  // segments footed short of the period income total and the
+  // expense segments exceeded it (113%). A category with a known
+  // type still buckets by that type (unchanged behaviour); a
+  // category with no entry buckets by its record's own type, which
+  // is exactly how the period totals above are built, so the two
+  // segment lists now foot to their denominators.
+  const incomeSums = new Map<string, number>();
+  const expenseSums = new Map<string, number>();
   for (const t of txs) {
     if (isTransferTransaction(t)) continue;
     if (isReconcileTransaction(t)) continue; // [v7.6.73] Reconcile lines are visible but never counted. A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
     for (const slice of getSplitAttribution(t)) {
+      const knownType = catMap.get(slice.categoryId)?.type;
+      const isIncome = knownType ? knownType === 'income' : t.type === 'income';
+      const sums = isIncome ? incomeSums : expenseSums;
       sums.set(slice.categoryId, (sums.get(slice.categoryId) || 0) + convertTxToMMK(t, slice.amount));
     }
   }
-  const income = [...sums.entries()]
-    .filter(([id]) => catMap.get(id)?.type === 'income')
-    .sort((a, b) => b[1] - a[1]);
-  const expense = [...sums.entries()]
-    .filter(([id]) => catMap.get(id)?.type !== 'income')
-    .sort((a, b) => b[1] - a[1]);
+  const income = [...incomeSums.entries()].sort((a, b) => b[1] - a[1]);
+  const expense = [...expenseSums.entries()].sort((a, b) => b[1] - a[1]);
   return { income, expense };
 }
 
@@ -165,8 +176,11 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
     return entries
       .slice(0, count)
       .map(([id, amt]) => {
-        const name = lang === 'my' ? catMap.get(id)?.name : catMap.get(id)?.nameEn || catMap.get(id)?.name;
-        return `${name || id} ${Math.round((amt / total) * 100)}%`;
+        // [v7.6.75 4-F2] Debt pseudo-categories have no entry in
+        // `categories`, so the old catMap lookup fell back to the
+        // raw id. getCategoryDisplayName carries their labels.
+        const name = getCategoryDisplayName(id, categories, lang);
+        return `${name} ${Math.round((amt / total) * 100)}%`;
       })
       .join(' · ');
   };
@@ -505,7 +519,10 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
                       extraClassName="text-white"
                     />
                     <span className="text-[13px] font-bold text-slate-900 truncate">
-                      {lang === 'my' ? cat?.name : cat?.nameEn || cat?.name || id}
+                      {/* [v7.6.75 4-F2] Debt pseudo-categories have no
+                          entry in `categories` — getCategoryDisplayName
+                          carries their labels instead of the raw id. */}
+                      {getCategoryDisplayName(id, categories, lang)}
                     </span>
                   </div>
                   <span className="font-bold text-[13px] text-slate-900 shrink-0" title={formatMMK(amt)}>

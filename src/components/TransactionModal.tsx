@@ -66,6 +66,7 @@ import {
   splitRowMenuCandidates,
   splitOffWarningAmounts,
   splitRowsFromTransaction,
+  splitRowsOnToggleOn,
   syncSplitRowToPrimary,
   validateSplits,
   type SplitFormRow,
@@ -1638,8 +1639,21 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const toggleSplitSection = (on: boolean) => {
     setSplitEnabled(on);
     if (on) {
-      setSplitRows(defaultSplitRows(categoryId, subCategoryId));
-      splitEditOrderRef.current = {};
+      // [v7.6.75 2-F1] PARKED split rows survive re-toggling ON:
+      // restore them (row 1 re-synced to the primary category)
+      // instead of seeding fresh defaults over them. The old
+      // unconditional seed wiped the rows, blinded the split-off
+      // warning gate (which reads these rows), and let the next
+      // save silently drop the unnamed amount. Fresh defaults
+      // only when nothing is parked; the per-row edit history is
+      // likewise kept for restored rows and reset only for fresh
+      // defaults, so a restored row keeps its stored-triple anchor.
+      if (splitRows.length === 0) {
+        setSplitRows(defaultSplitRows(categoryId, subCategoryId));
+        splitEditOrderRef.current = {};
+      } else {
+        setSplitRows(splitRowsOnToggleOn(splitRows, categoryId, subCategoryId));
+      }
     }
     // [v7.6.64] STATE RULE — shopping items are PARKED, never
     // cleared, by this toggle: turning split on hides the Shopping
@@ -2978,7 +2992,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                                 </button>
                               )}
                               <div className="grid grid-cols-3 gap-1.5">
-                                <input type="text" inputMode="decimal" value={item.price || ''} onChange={(e) => updateShoppingItem(item.id || '', 'price', e.target.value)} placeholder="ဈေး" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
+                                <input type="text" inputMode="decimal" value={item.price || ''} onChange={(e) => updateShoppingItem(item.id || '', 'price', e.target.value)} placeholder={lang === 'my' ? 'ဈေး' : 'Price'} className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
                                 <input type="text" inputMode="decimal" value={item.quantity || ''} onChange={(e) => updateShoppingItem(item.id || '', 'quantity', e.target.value)} placeholder="Qty" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center" />
                                 <input type="text" inputMode="decimal" value={item.amount || ''} onChange={(e) => updateShoppingItem(item.id || '', 'amount', e.target.value)} placeholder="Total" className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right" />
                               </div>
@@ -3141,7 +3155,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 the save-path entry-shop fallback is unchanged. */}
             {/* [v7.6.73] The separate income form never shows the shop
                 field: the typed value stays in state, never cleared. */}
-            {entryModel === "general" && !splitEnabled && !isIncomeForm && (
+            {/* [v7.6.75 2-F3] The transfer form never shows it either:
+                the transfer handler rebuilds both legs without a
+                shop name, so a visible field would accept input
+                that is silently discarded. The typed value stays
+                in state, never cleared — switching back to a
+                non-transfer category shows it again intact. */}
+            {entryModel === "general" && !splitEnabled && !isIncomeForm && !isTransferCategory && (
               <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
                   <Store className="w-5 h-5 text-emerald-600" />

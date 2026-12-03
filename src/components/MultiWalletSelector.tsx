@@ -237,19 +237,32 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
       <button
         type="button"
         onClick={() => setOpenState(!isOpen)}
-        className={`w-full flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200/90 text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all active:scale-[0.99] cursor-pointer shadow-2xs ${
-          compact ? 'px-3 py-1.5' : 'px-3.5 py-2.5'
-        } ${!isAllSelected ? 'ring-2 ring-emerald-500/30 border-emerald-500 bg-emerald-50/50' : ''}`}
+        className={`w-full flex items-center justify-between ${compact ? 'gap-1 px-1.5 py-1.5' : 'gap-2 px-3.5 py-2.5'} bg-slate-100 hover:bg-slate-200/90 text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all active:scale-[0.99] cursor-pointer shadow-2xs ${!isAllSelected ? 'ring-2 ring-emerald-500/30 border-emerald-500 bg-emerald-50/50' : ''}`}
       >
-        <div className={`flex items-center gap-1.5 min-w-0 ${compact ? '' : 'truncate'}`}>
+        <div className={`flex items-center ${compact ? 'gap-1' : 'gap-1.5'} min-w-0 ${compact ? '' : 'truncate'}`}>
           <Filter className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
           {/* [v7.6.50] Compact (Dashboard one-row header): the label
               wraps to two lines so the wallet count stays visible in
               the narrow pill instead of truncating to "ပါဝင်သ…".
-              Non-compact keeps the single-line truncate. */}
-          <span className={compact ? 'line-clamp-2 leading-snug text-left break-words' : 'truncate'}>{getTriggerLabel()}</span>
+              [v7.6.75 1-F3] Measured: the MY all-wallets label breaks
+              into two lines ("🌟 Wallet" / "အားလုံးပေါင်း (2 ခု)")
+              only when the label span is ~79px+; at max-w-[40%] it
+              was 73px/62px (390/361px) and the count wrapped to a
+              third line that line-clamp-2 cut away (scrollHeight
+              50px vs clientHeight 33px, MY and EN-361 alike).
+              Widening alone would steal the date's room — the
+              worst-case date ("ကြာသပတေး၊ အောက်တိုဘာ 28 ရက်")
+              measures 191px, so the pill stays at max-w-[42%]
+              (Dashboard.tsx) and the span is won from the compact
+              trigger itself: 11px label type + 8px less chrome
+              (px-1.5, tighter gaps, smaller chevron) give an 88px
+              span at 361px with the label text UNCHANGED. The
+              count stays on line 2 at both widths, in both
+              languages. Non-compact keeps the single-line
+              truncate at 12px. */}
+          <span className={compact ? 'line-clamp-2 leading-snug text-left break-words text-[11px]' : 'truncate'}>{getTriggerLabel()}</span>
         </div>
-        <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`${compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-slate-500 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       )}
 

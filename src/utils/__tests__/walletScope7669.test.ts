@@ -7,8 +7,10 @@
 // Analytics gains the same MultiWalletSelector Records uses, and
 // the pick scopes its totals and the PDF statement. Debt,
 // repayment, transfer and the three vehicle forms follow the pick.
-// BudgetModal, SavingsPots and SpendingComparisonView are
-// deliberately excluded (see the last describe).
+// BudgetModal and SavingsPots are deliberately excluded (see the
+// last describe). SpendingComparisonView was excluded in v7.6.69
+// too; [v7.6.75 4-F6] reverses that exclusion — the comparison now
+// follows the global pick (see the amended test below).
 // Source-text assertions (no test renderer in this repo; vitest
 // node env). NO path comparisons: sources are read via
 // new URL(..., import.meta.url).
@@ -192,14 +194,19 @@ describe('Analytics picker scopes content and the PDF statement (v7.6.69)', () =
     expect(BUDGET_ANALYTICS_SRC).toContain('if (pickedWalletIds && !pickedWalletIds.has(t.walletId)) return false;');
   });
 
-  it('per-budget numbers stay unscoped and the comparison view stays local', () => {
+  // [v7.6.75 4-F6] REVERSES the v7.6.69 exclusion: per-budget
+  // numbers stay unscoped, but the comparison view now follows
+  // the global pick (the local selector only narrows within it).
+  it('per-budget numbers stay unscoped and the comparison view follows the global pick', () => {
     expect(BUDGET_ANALYTICS_SRC).toContain('const monthTransactionsAll = React.useMemo(() => {');
     expect(BUDGET_ANALYTICS_SRC).toContain(
       'return transactions.filter((t) => t.date.startsWith(selectedMonth));',
     );
+    expect(BUDGET_ANALYTICS_SRC).toContain('globalWalletIds={pickedWalletIds ? [...pickedWalletIds] : null}');
     expect(COMPARE_SRC).toContain("const [walletFilter, setWalletFilter] = useState<string>('all');");
+    expect(COMPARE_SRC).toContain('globalWalletIds?: string[] | null;');
+    expect(COMPARE_SRC).toContain('buildSpendingComparisonWalletFilter(');
     expect(COMPARE_SRC).not.toContain('initialWalletId');
-    expect(COMPARE_SRC).not.toContain('selectedWalletIds');
   });
 });
 
@@ -301,21 +308,21 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
-    expect(CURRENT_BUILD_NUMBER).toBe(388);
-    expect(VERSION_JSON.version).toBe('v7.6.74');
-    expect(VERSION_JSON.buildNumber).toBe(388);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
+    expect(CURRENT_BUILD_NUMBER).toBe(389);
+    expect(VERSION_JSON.version).toBe('v7.6.75');
+    expect(VERSION_JSON.buildNumber).toBe(389);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.74');
-    expect(entry.buildNumber).toBe(388);
+    expect(entry.version).toBe('v7.6.75');
+    expect(entry.buildNumber).toBe(389);
     expect(entry.releaseDate).toBe('2026-12-03');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကဏ္ဍ ရွေးချယ်ရန် အကွက် ပုံစံပြင်ခြင်း");
-    expect(entry.titleEn).toBe("Category picker dialog fix");
+    expect(entry.titleMy).toBe("အစအဆုံး ပြန်လည်သုံးသပ်မှု ပြင်ဆင်ချက်များ");
+    expect(entry.titleEn).toBe("End-to-end review fixes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(25);
+    expect(entry.changesEn).toHaveLength(25);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -327,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.74';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.75';");
   });
 });

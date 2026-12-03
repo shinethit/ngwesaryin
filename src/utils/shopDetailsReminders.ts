@@ -395,6 +395,22 @@ export function filterStaleShopDetailReminders(
 }
 
 /**
+ * [v7.6.75 3-F3] Reminders whose shop STILL needs details: no shop
+ * record (either list) carries a phone/address under the folded name.
+ * Exactly the keep-set of filterStaleShopDetailReminders — the
+ * reminder names the badge promises, including transaction-only
+ * names with no shop record at all. ShopsView surfaces these in
+ * the needs-details filtered view so a badge tap lands on names
+ * that can be acted on (Fill now), instead of an empty list.
+ */
+export function remindersStillNeedingDetails(
+  reminders: ShopDetailReminder[],
+  shops: ({ name: string } & ShopDetailsLike)[]
+): ShopDetailReminder[] {
+  return filterStaleShopDetailReminders(reminders, shops);
+}
+
+/**
  * Load-time sweep (D1): persist the re-validated reminder list, dropping
  * reminders whose shop now has details — without the user opening
  * anything. Only writes when something actually dropped.

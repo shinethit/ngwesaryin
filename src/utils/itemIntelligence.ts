@@ -203,8 +203,30 @@ export function getAllItemSuggestions(
       });
     } else {
       existing.frequency += 1;
-      // If this transaction is newer, update price, date, and category associations
-      if (date && date >= existing.latestDate && price > 0) {
+      // [v7.6.75 2-F2] Unit-price precedence: `latestPrice` is the
+      // figure the row hint, the datalist labels and the footer
+      // fallback all show as the previous price, and the footer
+      // scans item/unit matches BEFORE note matches — so a
+      // note-path record (the whole transaction amount, a line
+      // total) must never displace a unit price from a shopping
+      // item or a unitPrice x quantity record. A unit price
+      // displaces a note total at the same date, and newer records
+      // displace older ones within the same source class; a note
+      // total is learned only when no unit price exists for the
+      // item. Without this, one record whose note repeats its
+      // item name (item 10,000 x 2 = 20,000, note "ဆန်") recorded
+      // 10,000 and then overwrote it with 20,000 on the same date,
+      // so the row hint showed the line total while the footer
+      // showed the unit price.
+      const incomingRank =
+        source === 'shopping_item' || source === 'unit_price' ? 2 : source === 'note' ? 1 : 0;
+      const existingRank =
+        existing.source === 'shopping_item' || existing.source === 'unit_price'
+          ? 2
+          : existing.source === 'note'
+            ? 1
+            : 0;
+      if (date && date >= existing.latestDate && price > 0 && incomingRank >= existingRank) {
         existing.latestPrice = price;
         existing.latestDate = date;
         if (categoryId) existing.categoryId = categoryId;

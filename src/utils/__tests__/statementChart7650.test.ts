@@ -81,11 +81,15 @@ describe('PDF stacked-column chart (v7.6.51 item 1)', () => {
 describe('Dashboard one-row header + Hero gap (v7.6.51 items 2, 4, 5)', () => {
   it('header is one row: date + wallet pill, no wallet-count subline', () => {
     // [v7.6.51 render fix] gap-1.5 (was gap-2): the full date only
-    // fits beside the pill at 360px with the tighter gap + 40% pill
-    // cap. The negative pin still rules out the old wrapping row.
+    // fits beside the pill at 360px with the tighter gap + pill
+    // cap. [v7.6.75 1-F3] Cap 40% -> 42% (measured: the worst-case
+    // date is 191px, so the pill must NOT grow further; the label
+    // span is won from the compact trigger's own chrome + 11px
+    // type instead). The negative pin still rules out the old
+    // wrapping row.
     expect(DASH_SRC).toContain('flex items-center justify-between gap-1.5');
     expect(DASH_SRC).not.toContain('flex flex-wrap items-center justify-between gap-1.5');
-    expect(DASH_SRC).toContain('max-w-[40%]');
+    expect(DASH_SRC).toContain('max-w-[42%]');
     expect(DASH_SRC).toContain('{todayStr}');
     expect(DASH_SRC).not.toContain("(စုစုပေါင်း ${wallets.length} ခု)");
     expect(DASH_SRC).not.toContain('(total ${wallets.length})');
@@ -136,17 +140,17 @@ describe('Quick Access one row of 6 (v7.6.51 item 3)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
-    expect(CURRENT_BUILD_NUMBER).toBe(388);
-    expect(VERSION_JSON.version).toBe('v7.6.74');
-    expect(VERSION_JSON.buildNumber).toBe(388);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
+    expect(CURRENT_BUILD_NUMBER).toBe(389);
+    expect(VERSION_JSON.version).toBe('v7.6.75');
+    expect(VERSION_JSON.buildNumber).toBe(389);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.74');
-    expect(top.buildNumber).toBe(388);
+    expect(top.version).toBe('v7.6.75');
+    expect(top.buildNumber).toBe(389);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(1);
-    expect(top.changesEn).toHaveLength(1);
+    expect(top.changesMy).toHaveLength(25);
+    expect(top.changesEn).toHaveLength(25);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(VERSION_JSON.changesMy.join(' ')).not.toContain('Admin');

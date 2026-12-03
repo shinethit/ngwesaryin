@@ -38,3 +38,26 @@ export function balanceToneClass(
   if (value < LOW_BALANCE_THRESHOLD_MMK) return 'text-amber-400';
   return 'text-white';
 }
+
+// [v7.6.75 PENDING-A] Light-surface variant of the SAME rule, for
+// balances shown on WHITE cards (wallet cards in WalletsView).
+// The dark-surface -400 shades are unreadable on white (measured
+// WCAG contrast on #ffffff: rose-400 2.69:1, amber-400 1.67:1),
+// so the variant uses the -600 shades instead: rose-600 4.70:1
+// (passes AA), amber-600 3.19:1 (passes the 3:1 large-text bar
+// for the text-xl font-black figure), high stays slate-900
+// (17.85:1 — the colour the cards already used for every
+// balance). Semantics and boundaries are IDENTICAL to
+// balanceToneClass: red takes precedence, exactly 100,000 is
+// high, 0 is low. `value` is MMK: convert a foreign-currency
+// balance with convertToMMK first, as WalletsView does for every
+// other MMK comparison. balanceToneClass is UNCHANGED — the
+// Records navy card keeps its colours exactly.
+/** Tailwind text colour for a balance value on a white card. */
+export function balanceToneClassLight(
+  valueMMK: number,
+): 'text-rose-600' | 'text-amber-600' | 'text-slate-900' {
+  if (valueMMK < 0) return 'text-rose-600';
+  if (valueMMK < LOW_BALANCE_THRESHOLD_MMK) return 'text-amber-600';
+  return 'text-slate-900';
+}

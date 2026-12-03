@@ -861,17 +861,25 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Top Header */}
-        <div className="px-4 py-3 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
+        <div className="px-3 py-3 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
               <Bell className="w-5 h-5 text-amber-300 animate-bounce" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <h3 className="text-base sm:text-lg font-bold flex items-center gap-2 min-w-0">
-                  <span className="truncate">{lang === 'my' ? 'အသိပေးချက်များ' : 'Notifications & Alerts'}</span>
+                {/* [v7.6.75 1-F4] Header re-balanced so the full MY
+                    title fits at 390px AND 361px: the 44px info
+                    button + the unread pill left ~1px of slack, so
+                    the title's truncate cut it to "အသိပေးချက်…".
+                    Spacing/sizing only (px-3, smaller icon, tighter
+                    gaps, slimmer pill, smaller close hit-area, 15px
+                    title below sm) — no text changed, the pill
+                    still conveys the unread count. */}
+                <h3 className="text-[15px] sm:text-lg font-bold flex items-center gap-1 min-w-0">
+                  <span>{lang === 'my' ? 'အသိပေးချက်များ' : 'Notifications & Alerts'}</span>
                   {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 text-xs font-black bg-rose-500 text-white rounded-full shadow-xs shrink-0">
+                    <span className="px-1.5 py-0.5 text-xs font-black bg-rose-500 text-white rounded-full shadow-xs shrink-0">
                       {unreadCount} {lang === 'my' ? 'ခု မဖတ်ရသေး' : 'Unread'}
                     </span>
                   )}
@@ -892,7 +900,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-emerald-100 hover:text-white hover:bg-white/15 rounded-xl transition-colors cursor-pointer"
+            className="p-1.5 text-emerald-100 hover:text-white hover:bg-white/15 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

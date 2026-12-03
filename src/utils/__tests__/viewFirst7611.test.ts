@@ -102,26 +102,26 @@ describe('view-first records (v7.6.11)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.74');
-    expect(CURRENT_BUILD_NUMBER).toBe(388);
-    expect(VERSION_JSON.version).toBe('v7.6.74');
-    expect(VERSION_JSON.buildNumber).toBe(388);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.75');
+    expect(CURRENT_BUILD_NUMBER).toBe(389);
+    expect(VERSION_JSON.version).toBe('v7.6.75');
+    expect(VERSION_JSON.buildNumber).toBe(389);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.74');
-    expect(entry.buildNumber).toBe(388);
+    expect(entry.version).toBe('v7.6.75');
+    expect(entry.buildNumber).toBe(389);
     expect(entry.releaseDate).toBe('2026-12-03');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကဏ္ဍ ရွေးချယ်ရန် အကွက် ပုံစံပြင်ခြင်း");
-    expect(entry.titleEn).toBe("Category picker dialog fix");
+    expect(entry.titleMy).toBe("အစအဆုံး ပြန်လည်သုံးသပ်မှု ပြင်ဆင်ချက်များ");
+    expect(entry.titleEn).toBe("End-to-end review fixes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(25);
+    expect(entry.changesEn).toHaveLength(25);
     expect(entry.changesMy[0]).toBe(
-      "ကဏ္ဍ ရွေးချယ်ရန် အကွက်က အောက်ခြေမှာ ကပ်နေတာကနေ အလယ်မှာ ပေါ်တဲ့ ကတ်ပုံစံ ဖြစ်သွားပါပြီ — ဘေးပတ်လည် အနားသတ်နဲ့ ထောင့်အဝိုင်းပါ။",
+      "ငွေလွှဲမှတ်တမ်းကို ပိုက်ဆံအိတ်တစ်ခုချင်းစီရဲ့ လက်ကျန်မှာ နှစ်ခါတွက်မိတာကို ပြင်လိုက်ပါပြီ — ငွေလွှဲပြီးနောက် အိတ်တစ်ခုချင်းစီရဲ့ လက်ကျန်အမှန် ပေါ်ပါပြီ။",
     );
     expect(entry.changesEn[0]).toBe(
-      "The category picker now opens as a centered card with margins on all sides, instead of sticking to the bottom of the screen.",
+      "Fixed transfer pairs being counted twice in each wallet's balance — per-wallet balances now show the correct amount after a transfer.",
     );
   });
 

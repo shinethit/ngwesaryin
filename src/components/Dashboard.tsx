@@ -343,24 +343,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
     [activeDebts, scopedWallets]
   );
 
-  // [v7.5.57] Hero financial-health badge: all-time, scoped to the same
-  // wallets as the balance above (so the badge always explains the number
-  // it sits under). Reuses the Analytics health tiers — no new scoring.
+  // [v7.6.75] Hero financial-health badge follows the SELECTED
+  // period: its income/expense inputs are totalIncome/totalExpense —
+  // the same period-filtered (filteredTransactions) sums as the hero
+  // in/out/net row beside it, with the same transfer + reconcile
+  // exclusions — so the badge always explains the row it sits under.
+  // The balance argument stays all-time (totalWalletBalance), per
+  // the S1 comment above: only the flow inputs follow the period.
+  // Reuses the Analytics health tiers — no new scoring;
+  // calculateFinancialHealth is untouched.
   const heroHealth = useMemo(() => {
-    const allTimeIncome = scopedTransactions
-      .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))
-      .reduce((s, t) => s + convertTxToMMK(t), 0);
-    const allTimeExpense = scopedTransactions
-      .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
-      .reduce((s, t) => s + convertTxToMMK(t), 0);
     const totalPayable = scopedActiveDebts
       .filter((d) => d.type === 'payable')
       .reduce((s, d) => s + convertDebtToMMK(d), 0);
     const totalReceivable = scopedActiveDebts
       .filter((d) => d.type === 'receivable')
       .reduce((s, d) => s + convertDebtToMMK(d), 0);
-    return calculateFinancialHealth(allTimeIncome, allTimeExpense, totalPayable, totalReceivable, totalWalletBalance);
-  }, [scopedTransactions, scopedActiveDebts, convertTxToMMK, convertDebtToMMK, totalWalletBalance]);
+    return calculateFinancialHealth(totalIncome, totalExpense, totalPayable, totalReceivable, totalWalletBalance);
+  }, [totalIncome, totalExpense, scopedActiveDebts, convertDebtToMMK, totalWalletBalance]);
 
   // [v7.5.57] Balance number color on the dark hero, by health tier.
   const heroHealthText: Record<FinancialHealthTier, string> = {
@@ -438,7 +438,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <div className="min-w-0 flex-1">
           <div className="text-sm font-bold tracking-tight text-slate-900 truncate">{todayStr}</div>
         </div>
-        <div className="shrink-0 min-w-0 max-w-[40%] sm:max-w-none sm:w-auto sm:min-w-[180px]">
+        <div className="shrink-0 min-w-0 max-w-[42%] sm:max-w-none sm:w-auto sm:min-w-[180px]">
           <MultiWalletSelector
             wallets={wallets}
             selectedWalletIds={selectedWalletIds}

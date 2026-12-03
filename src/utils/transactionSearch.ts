@@ -25,6 +25,12 @@ export interface TransactionSearchEntry {
   subNameEn: string;
   note: string;
   itemNames: string;
+  // [v7.6.75 1-F2] Split-row item names: a split row stores its name
+  // on the stored split itself (TransactionSplit.itemName, types.ts)
+  // — NOT on the getSplitAttribution slice, which carries only
+  // category/amount/shop. Read t.splits directly, mirroring
+  // rowShopNames below.
+  splitItemNames: string;
   shopName: string;
   rowShopNames: string;
   walletName: string;
@@ -62,6 +68,10 @@ export function buildTransactionSearchIndex(
       subNameEn: (subCat?.nameEn || '').toLowerCase(),
       note: (t.note || '').toLowerCase(),
       itemNames: (t.items || []).map((it) => (it.name || '').toLowerCase()).join(' '),
+      // [v7.6.75 1-F2] A split record matches a search for a name
+      // printed on one of its rows, exactly as a shopping-list item
+      // name already does. Empty/blank names contribute nothing.
+      splitItemNames: (t.splits || []).map((s) => (s.itemName || '').toLowerCase()).join(' '),
       shopName: (t.shopName || '').toLowerCase(),
       // [v7.6.41] A split record matches a shop search when ANY row
       // carries that shop, not only the entry-level shop name.
@@ -100,6 +110,7 @@ export function transactionSearchEntryMatches(
     entry.subNameEn.includes(query) ||
     entry.note.includes(query) ||
     entry.itemNames.includes(query) ||
+    entry.splitItemNames.includes(query) ||
     entry.shopName.includes(query) ||
     entry.rowShopNames.includes(query) ||
     entry.walletName.includes(query) ||

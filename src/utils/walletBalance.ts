@@ -471,6 +471,44 @@ export function calculateWalletLiveBalance(
     openingBalance = hasTxs ? 0 : (Number(wallet.balance) || 0);
   }
 
+  // [v7.6.75 1-F1] Transfer-pair mate detection, computed ONCE for
+  // the whole list: a transfer leg whose mate leg is also present
+  // must be counted through its OWN walletId only. The old code
+  // applied the transferToWalletId (else-if) branch as well, so an
+  // entry-form pair was counted TWICE in each wallet (out leg via
+  // walletId + in leg via transferToWalletId on cash, and the mirror
+  // image on bank). The else-if branch stays for a SINGLE-leg
+  // transfer only: a leg with no mate in the list still moves the
+  // other wallet. Mate shapes, all seen in the wild:
+  //   (a) cross-referenced ids — the save paths stamp
+  //       out.transferPairId = in.id and in.transferPairId = out.id
+  //       (useTransactionHandlers / useWalletHandlers);
+  //   (b) a shared pair id carried by both legs (the review seed
+  //       shape: both legs carry transferPairId 'pair1');
+  //   (c) a one-sided pointer — one leg's transferPairId names the
+  //       other leg's id. A self-pointer (transferPairId === own id)
+  //       is never a mate on its own.
+  const transferIdSet = new Set<string>();
+  const pairIdCounts = new Map<string, number>();
+  for (const t of transactions || []) {
+    if (!isTransferTransaction(t)) continue;
+    if (typeof t.id === 'string' && t.id) transferIdSet.add(t.id);
+    if (typeof t.transferPairId === 'string' && t.transferPairId) {
+      pairIdCounts.set(t.transferPairId, (pairIdCounts.get(t.transferPairId) || 0) + 1);
+    }
+  }
+  const hasMateLeg = (t: Transaction): boolean => {
+    const pid = t.transferPairId;
+    // (a) this leg names its mate's id, and that id is a transfer leg.
+    if (pid && pid !== t.id && transferIdSet.has(pid)) return true;
+    // (c) another transfer leg names this leg's id.
+    const refsToSelf = pairIdCounts.get(t.id) || 0;
+    if (refsToSelf > (pid === t.id ? 1 : 0)) return true;
+    // (b) two or more transfer legs carry the same pair id.
+    if (pid && (pairIdCounts.get(pid) || 0) >= 2) return true;
+    return false;
+  };
+
   // 2. Transactions strictly matched to this specific wallet (သူ့ Wallet နဲ့သူ)
   const txTotal = (transactions || []).reduce((sum, t) => {
     // [v7.6.73] Reconcile lines are visible but never counted, at the
@@ -486,7 +524,16 @@ export function calculateWalletLiveBalance(
       if (isWalletMatch(wallet, t.walletId)) {
         if (t.transferType === 'transfer_in' || t.type === 'income') return sum + amt;
         if (t.transferType === 'transfer_out' || t.type === 'expense') return sum - amt;
-      } else if (t.transferToWalletId && isWalletMatch(wallet, t.transferToWalletId)) {
+      } else if (
+        t.transferToWalletId &&
+        isWalletMatch(wallet, t.transferToWalletId) &&
+        // [v7.6.75 1-F1] Only a mate-less (single-leg) transfer moves
+        // the other wallet through transferToWalletId. When the mate
+        // leg is present it carries this wallet in its own walletId,
+        // and the walletId branch above (on the mate leg) already
+        // applies the movement exactly once.
+        !hasMateLeg(t)
+      ) {
         if (t.transferType === 'transfer_out' || t.type === 'expense') return sum + amt;
         if (t.transferType === 'transfer_in' || t.type === 'income') return sum - amt;
       }

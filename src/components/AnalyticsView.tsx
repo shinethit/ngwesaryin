@@ -545,8 +545,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <FinancialSummaryTable
             income={totalIncome}
             expense={totalExpense}
-            incomeCount={scopedTransactions.filter((t) => t.type === 'income' && !isTransferTransaction(t)).length}
-            expenseCount={scopedTransactions.filter((t) => t.type === 'expense' && !isTransferTransaction(t)).length}
+            incomeCount={scopedTransactions.filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t)).length}
+            expenseCount={scopedTransactions.filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t)).length}
             selectedWallets={scopedWallets}
             transactions={scopedTransactions}
             lang={lang}

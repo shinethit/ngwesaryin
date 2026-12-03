@@ -296,3 +296,116 @@ describe('repairOrphanedTransactions', () => {
     expect(r.repaired[0].walletId).toBe('w1');
   });
 });
+
+// =================================================
+// calculateWalletLiveBalance — transfer pairs (v7.6.75 1-F1)
+// =================================================
+// The entry-form save path (useTransactionHandlers) stamps
+// transferToWalletId on BOTH legs of a pair; the WalletsView path
+// (useWalletHandlers) stamps it on NEITHER. Both shapes must move
+// the money exactly once per wallet, and a lone single-leg transfer
+// must still move the other wallet through transferToWalletId.
+describe('calculateWalletLiveBalance — transfer pairs (1-F1)', () => {
+  const cash = () => W({ id: 'cash', name: 'Cash', initialBalance: 400000, balance: 400000 });
+  const bank = () => W({ id: 'bank', name: 'Bank', initialBalance: 30000, balance: 30000 });
+
+  // Entry-form shape: cross-referenced ids + transferToWalletId on both legs.
+  const entryFormPair = () => [
+    T({ id: 'tx_tf_out_1', type: 'expense', amount: 50000, category: 'cat_transfer', walletId: 'cash', isTransfer: true, transferType: 'transfer_out', transferToWalletId: 'bank', transferPairId: 'tx_tf_in_1' }),
+    T({ id: 'tx_tf_in_1', type: 'income', amount: 50000, category: 'cat_transfer', walletId: 'bank', isTransfer: true, transferType: 'transfer_in', transferToWalletId: 'cash', transferPairId: 'tx_tf_out_1' }),
+  ];
+
+  // Review-seed shape: both legs carry the SAME shared pair id.
+  const sharedPairIdPair = () => [
+    T({ id: 'tx5', type: 'expense', amount: 50000, category: 'cat_transfer', walletId: 'cash', isTransfer: true, transferType: 'transfer_out', transferToWalletId: 'bank', transferPairId: 'pair1' }),
+    T({ id: 'tx6', type: 'income', amount: 50000, category: 'cat_transfer', walletId: 'bank', isTransfer: true, transferType: 'transfer_in', transferToWalletId: 'cash', transferPairId: 'pair1' }),
+  ];
+
+  // WalletsView shape: transferPairId cross-referenced, NO transferToWalletId.
+  const walletsViewPair = () => [
+    T({ id: 'tx_tf_out_2', type: 'expense', amount: 10000, category: 'cat_transfer', walletId: 'cash', isTransfer: true, transferType: 'transfer_out', transferPairId: 'tx_tf_in_2' }),
+    T({ id: 'tx_tf_in_2', type: 'income', amount: 10000, category: 'cat_transfer', walletId: 'kpay', isTransfer: true, transferType: 'transfer_in', transferPairId: 'tx_tf_out_2' }),
+  ];
+
+  it('counts an entry-form transfer pair ONCE per wallet (cross-referenced ids)', () => {
+    const pair = entryFormPair();
+    expect(calculateWalletLiveBalance(cash(), pair)).toBe(350000);
+    expect(calculateWalletLiveBalance(bank(), pair)).toBe(80000);
+  });
+
+  it('counts a shared-pair-id transfer pair ONCE per wallet', () => {
+    const pair = sharedPairIdPair();
+    expect(calculateWalletLiveBalance(cash(), pair)).toBe(350000);
+    expect(calculateWalletLiveBalance(bank(), pair)).toBe(80000);
+  });
+
+  it('counts a WalletsView transfer pair ONCE per wallet (no transferToWalletId)', () => {
+    const pair = walletsViewPair();
+    const from = W({ id: 'cash', name: 'Cash', initialBalance: 239000, balance: 239000 });
+    const to = W({ id: 'kpay', name: 'KPay', initialBalance: 60000, balance: 60000 });
+    expect(calculateWalletLiveBalance(from, pair)).toBe(229000);
+    expect(calculateWalletLiveBalance(to, pair)).toBe(70000);
+  });
+
+  it('reproduces the v7.6.74 review repro: Cash 610,000 / Bank 80,000 over the full 9-transaction seed', () => {
+    const txs = [
+      T({ id: 'tx1', type: 'income', amount: 500000, category: 'cat_salary', walletId: 'cash', date: '2026-12-01', note: 'December salary' }),
+      T({ id: 'tx2', type: 'expense', amount: 120000, category: 'cat_food', walletId: 'cash', date: '2026-12-01', note: 'Lunch' }),
+      T({ id: 'tx3', type: 'expense', amount: 90000, category: 'cat_food', walletId: 'cash', date: '2026-12-02', note: 'Market' }),
+      // Reconcile line: visible, never counted (initialBalance already absorbs it).
+      T({ id: 'tx4', type: 'expense', amount: 25000, category: 'cat_reconcile', walletId: 'cash', date: '2026-12-02', note: 'စာရင်းညှိ' }),
+      ...sharedPairIdPair(),
+      T({ id: 'tx7', type: 'expense', amount: 30000, category: 'cat_transport', walletId: 'cash', date: '2026-12-03', note: 'Bus' }),
+      T({ id: 'tx8', type: 'income', amount: 60000, category: 'cat_freelance', walletId: 'bank', date: '2026-12-03', note: 'Design work' }),
+      T({ id: 'tx9', type: 'expense', amount: 60000, category: 'cat_shopping', walletId: 'bank', date: '2026-11-15', note: 'November shopping' }),
+    ];
+    expect(calculateWalletLiveBalance(cash(), txs)).toBe(610000);
+    expect(calculateWalletLiveBalance(bank(), txs)).toBe(80000);
+    expect(calculateWalletLiveBalance(cash(), txs) + calculateWalletLiveBalance(bank(), txs)).toBe(690000);
+  });
+
+  it('syncWalletsWithTransactions feeds the corrected balances to every view', () => {
+    const result = syncWalletsWithTransactions([cash(), bank()], entryFormPair());
+    expect(result.find((w) => w.id === 'cash')!.balance).toBe(350000);
+    expect(result.find((w) => w.id === 'bank')!.balance).toBe(80000);
+  });
+
+  it('a single-leg transfer-out still moves the destination wallet via transferToWalletId', () => {
+    const [outLeg] = entryFormPair();
+    const singleLeg = [{ ...outLeg, transferPairId: undefined }];
+    expect(calculateWalletLiveBalance(cash(), singleLeg)).toBe(350000);
+    expect(calculateWalletLiveBalance(bank(), singleLeg)).toBe(80000);
+  });
+
+  it('a single-leg transfer-in still moves the source wallet via transferToWalletId', () => {
+    const [, inLeg] = entryFormPair();
+    const singleLeg = [{ ...inLeg, transferPairId: undefined }];
+    expect(calculateWalletLiveBalance(bank(), singleLeg)).toBe(80000);
+    expect(calculateWalletLiveBalance(cash(), singleLeg)).toBe(350000);
+  });
+
+  it('a one-sided pointer (only the out leg names the mate) still counts once', () => {
+    const [outLeg, inLeg] = entryFormPair();
+    const pair = [outLeg, { ...inLeg, transferPairId: undefined }];
+    expect(calculateWalletLiveBalance(cash(), pair)).toBe(350000);
+    expect(calculateWalletLiveBalance(bank(), pair)).toBe(80000);
+  });
+
+  it('a self-pointer transferPairId is not a mate: the single leg still moves the other wallet', () => {
+    const [outLeg] = entryFormPair();
+    const singleLeg = [{ ...outLeg, id: 'tx_self', transferPairId: 'tx_self' }];
+    expect(calculateWalletLiveBalance(cash(), singleLeg)).toBe(350000);
+    expect(calculateWalletLiveBalance(bank(), singleLeg)).toBe(80000);
+  });
+
+  it('two independent transfers between the same wallets each count once', () => {
+    const first = entryFormPair();
+    const second = [
+      T({ id: 'tx_tf_out_9', type: 'expense', amount: 20000, category: 'cat_transfer', walletId: 'cash', isTransfer: true, transferType: 'transfer_out', transferToWalletId: 'bank', transferPairId: 'tx_tf_in_9' }),
+      T({ id: 'tx_tf_in_9', type: 'income', amount: 20000, category: 'cat_transfer', walletId: 'bank', isTransfer: true, transferType: 'transfer_in', transferToWalletId: 'cash', transferPairId: 'tx_tf_out_9' }),
+    ];
+    const all = [...first, ...second];
+    expect(calculateWalletLiveBalance(cash(), all)).toBe(330000);
+    expect(calculateWalletLiveBalance(bank(), all)).toBe(100000);
+  });
+});

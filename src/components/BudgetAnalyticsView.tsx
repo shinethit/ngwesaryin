@@ -410,6 +410,11 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           plan={plan}
           lang={lang}
           onOpenUpgradeModal={onOpenUpgradeModal}
+          // [v7.6.75 4-F6] The global pick governs the comparison
+          // scope (the local selector narrows within it). Per-budget
+          // numbers are untouched — monthTransactionsAll above
+          // never uses the pick.
+          globalWalletIds={pickedWalletIds ? [...pickedWalletIds] : null}
         />
       ) : (
         <>

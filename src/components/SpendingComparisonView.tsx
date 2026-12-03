@@ -1,10 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowUpDown, TrendingUp, TrendingDown, Minus, Search, Wallet as WalletIcon, Download, Filter, BarChart3, Sparkles, Check, Copy, Info, Lock, Shuffle, Tag } from 'lucide-react';
 import { Category, PlanType, Transaction, Wallet } from '../types';
-import { formatMMK, formatLakhs, formatDateDisplay } from '../utils/formatters';
+import { formatMMK, formatLakhs, formatDateDisplay, getCategoryDisplayName } from '../utils/formatters';
 import { CategoryIcon, CategoryTile } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
-import { buildWalletMap, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals } from '../utils/walletBalance';
+import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in the comparison stats; txA/txB construction is NOT gated (those lists also feed drill-down record lists, which keep list semantics).
 import { useAuth } from '../context/AuthContext';
 import { convertToMMK } from '../utils/currency';
@@ -20,6 +20,12 @@ interface SpendingComparisonViewProps {
   plan: PlanType;
   lang: 'my' | 'en';
   onOpenUpgradeModal: () => void;
+  // [v7.6.75 4-F6] The global wallet pick (App → AnalyticsView →
+  // BudgetAnalyticsView), as the set of matching wallet ids, or
+  // null when there is no pick. When set it GOVERNS the comparison
+  // scope: the local wallet selector below only narrows within
+  // it. Null keeps the old local-only scope exactly.
+  globalWalletIds?: string[] | null;
 }
 
 // Burmese month labels
@@ -61,6 +67,81 @@ function formatMonthLabel(yearMonthStr: string, lang: 'my' | 'en'): string {
   return `${monthName} ${y}`;
 }
 
+// [v7.6.75 4-F5] Drill-down rows for one category, built from the SAME
+// split attribution as the stats above (getSplitAttribution): a
+// record contributes the sum of its slices under THIS category —
+// not its whole amount under its primary category, and not at all
+// when none of its slices belong here. Transfers and reconcile
+// lines are excluded, exactly as the stats exclude them, so the
+// rows foot to the category amounts they drill into. `convertAmount`
+// is the stats' own MMK converter (per-slice). Rows keep input
+// order; a record appears at most once per category.
+export interface SpendingComparisonDrillDownRow {
+  tx: Transaction;
+  /** Slice amount(s) under this category, converted to MMK. */
+  amount: number;
+}
+
+export function buildSpendingComparisonDrillDownRows(
+  txs: Transaction[],
+  categoryId: string,
+  convertAmount: (t: Transaction, amount: number) => number,
+): SpendingComparisonDrillDownRow[] {
+  const rows: SpendingComparisonDrillDownRow[] = [];
+  for (const t of txs) {
+    if (isTransferTransaction(t)) continue;
+    if (isReconcileTransaction(t)) continue;
+    let amount = 0;
+    let hasSlice = false;
+    for (const slice of getSplitAttribution(t)) {
+      if (slice.categoryId !== categoryId) continue;
+      hasSlice = true;
+      amount += convertAmount(t, slice.amount);
+    }
+    if (hasSlice && t.type === 'expense') rows.push({ tx: t, amount });
+  }
+  return rows;
+}
+
+// [v7.6.75 4-F6] The wallet-scope predicate for txA/txB. The global
+// pick governs: when `globalWalletIds` is a non-null set, only
+// transactions whose wallet is in it pass, and the local
+// `walletFilter` then narrows WITHIN that set. With no global pick
+// (null) the predicate is exactly the old local-only behaviour:
+// 'all' means included wallets (unknown wallets kept), a single
+// wallet means that wallet. Extracted pure so the intersection is
+// unit-testable.
+export function buildSpendingComparisonWalletFilter(
+  globalWalletIds: string[] | null | undefined,
+  walletFilter: string,
+  wallets: Wallet[],
+  sharedWalletScopeOverrides: Record<string, boolean>,
+): (t: Transaction) => boolean {
+  const walletMap = buildWalletMap(wallets);
+  const globalSet = globalWalletIds ? new Set(globalWalletIds) : null;
+  return (t: Transaction) => {
+    if (globalSet) {
+      // The global pick governs (the Reports scope: exactly the
+      // picked wallets, whether or not they are "included"): the
+      // gate admits the pick, and the local filter then narrows
+      // within it — local 'all' IS the picked set.
+      if (!globalSet.has(t.walletId)) return false;
+      if (walletFilter === 'all') return true;
+      const targetW = walletMap.get(walletFilter);
+      if (targetW) return isWalletMatch(targetW, t.walletId);
+      return t.walletId === walletFilter;
+    }
+    if (walletFilter === 'all') {
+      const w = walletMap.get(t.walletId);
+      if (!w) return true;
+      return effectiveIncludeInTotals(w, sharedWalletScopeOverrides);
+    }
+    const targetW = walletMap.get(walletFilter);
+    if (targetW) return isWalletMatch(targetW, t.walletId);
+    return t.walletId === walletFilter;
+  };
+}
+
 export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
   transactions,
   categories,
@@ -68,6 +149,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
   plan,
   lang,
   onOpenUpgradeModal,
+  globalWalletIds = null,
 }) => {
   // Helper dates
   // [v7.5.55 D1] Build YYYY-MM / YYYY-MM-DD from LOCAL getFullYear() /
@@ -227,6 +309,37 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
   // [v7.5.68] Per-viewer shared-wallet scope overrides.
   const { sharedWalletScopeOverrides } = useAuth();
 
+  // [v7.5.60 E15/S-75] Convert every amount to MMK via its wallet —
+  // raw sums mixed foreign-currency amounts with MMK. Shared by
+  // the stats memo and the drill-down rows (4-F5) so both use the
+  // same converter for the same slice.
+  const convertTxAmount = useMemo(() => {
+    return (t: Transaction, amount: number = t.amount) => {
+      const w = walletMap.get(t.walletId) || wallets.find((wall) => isWalletMatch(wall, t.walletId));
+      return convertToMMK(amount, w?.currency, w?.exchangeRate);
+    };
+  }, [walletMap, wallets]);
+
+  // [v7.6.75 4-F6] Wallets the local selector may offer: with a
+  // global pick, only the picked wallets (the pick governs); the
+  // selector then narrows within the pick. A local single-wallet
+  // choice left outside a new pick resets to the picked scope.
+  const visibleWallets = useMemo(() => {
+    if (!globalWalletIds) return wallets;
+    const picked = new Set(globalWalletIds);
+    return wallets.filter((w) => {
+      const ids = getMatchingWalletIds([w]);
+      for (const id of ids) if (picked.has(id)) return true;
+      return false;
+    });
+  }, [wallets, globalWalletIds]);
+
+  useEffect(() => {
+    if (!globalWalletIds || walletFilter === 'all') return;
+    const stillVisible = visibleWallets.some((w) => isWalletMatch(w, walletFilter));
+    if (!stillVisible) setWalletFilter('all');
+  }, [globalWalletIds, visibleWallets, walletFilter]);
+
   // Filter transactions based on periods
   const {
     txA,
@@ -239,19 +352,16 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
     let lA = '';
     let lB = '';
 
-    // [v7.5.55 D21] "All" means all INCLUDED wallets (includeInTotals !==
-    // false), matching the Dashboard scope — separate wallets are excluded.
-    // Transactions whose wallet is unknown are kept (scope cannot be judged).
-    const filterWallet = (t: Transaction) => {
-      if (walletFilter === 'all') {
-        const w = walletMap.get(t.walletId);
-        if (!w) return true;
-        return effectiveIncludeInTotals(w, sharedWalletScopeOverrides);
-      }
-      const targetW = walletMap.get(walletFilter);
-      if (targetW) return isWalletMatch(targetW, t.walletId);
-      return t.walletId === walletFilter;
-    };
+    // [v7.6.75 4-F6] Scope predicate: the global pick governs (see
+    // buildSpendingComparisonWalletFilter); the local filter only
+    // narrows within it. With no pick this is the old local-only
+    // behaviour unchanged.
+    const filterWallet = buildSpendingComparisonWalletFilter(
+      globalWalletIds,
+      walletFilter,
+      wallets,
+      sharedWalletScopeOverrides,
+    );
 
     if (effectivePeriodType === 'monthly') {
       lA = formatMonthLabel(effectiveMonthA, lang);
@@ -282,16 +392,11 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
     }
 
     return { txA: tA, txB: tB, labelA: lA, labelB: lB };
-  }, [effectivePeriodType, effectiveMonthA, effectiveMonthB, startA, endA, startB, endB, walletFilter, transactions, lang, walletMap, sharedWalletScopeOverrides]);
+  }, [effectivePeriodType, effectiveMonthA, effectiveMonthB, startA, endA, startB, endB, walletFilter, transactions, lang, wallets, globalWalletIds, sharedWalletScopeOverrides]);
 
   // Financial aggregates for Period A and Period B
   const stats = useMemo(() => {
-    // [v7.5.60 E15/S-75] Convert every amount to MMK via its wallet —
-    // raw sums mixed foreign-currency amounts with MMK.
-    const convertTx = (t: Transaction, amount: number = t.amount) => {
-      const w = walletMap.get(t.walletId) || wallets.find((wall) => isWalletMatch(wall, t.walletId));
-      return convertToMMK(amount, w?.currency, w?.exchangeRate);
-    };
+    const convertTx = convertTxAmount;
     let incomeA = 0;
     let expenseA = 0;
     const catExpensesA: Record<string, number> = {};
@@ -495,7 +600,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
       highestIncreaseCat,
       highestSavingsCat,
     };
-  }, [txA, txB, categoryMap, lang, walletMap, wallets]);
+  }, [txA, txB, categoryMap, lang, convertTxAmount]);
 
   // All unique comparisons computed from transactions
   // When plan !== 'premium', only the 2 random categories are exposed
@@ -561,7 +666,12 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
       list = list.filter((c) => {
         const nameMy = c.category?.name?.toLowerCase() || '';
         const nameEn = c.category?.nameEn?.toLowerCase() || '';
-        return nameMy.includes(q) || nameEn.includes(q);
+        // [v7.6.75 4-F8] Debt pseudo-categories have no Category
+        // entry, so their display names (both languages) must be
+        // searchable too, or the row is unfindable by name.
+        const displayMy = getCategoryDisplayName(c.categoryId, categories, 'my').toLowerCase();
+        const displayEn = getCategoryDisplayName(c.categoryId, categories, 'en').toLowerCase();
+        return nameMy.includes(q) || nameEn.includes(q) || displayMy.includes(q) || displayEn.includes(q);
       });
     }
 
@@ -573,8 +683,11 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
       if (sortBy === 'percent_increase') return b.pctChange - a.pctChange;
       if (sortBy === 'percent_decrease') return a.pctChange - b.pctChange;
       if (sortBy === 'name') {
-        const nameA = a.category?.name || '';
-        const nameB = b.category?.name || '';
+        // [v7.6.75 4-F8] Sort by the display name so debt
+        // pseudo-categories (no Category entry) sort by their
+        // label instead of an empty string.
+        const nameA = getCategoryDisplayName(a.categoryId, categories, lang);
+        const nameB = getCategoryDisplayName(b.categoryId, categories, lang);
         return nameA.localeCompare(nameB);
       }
       return 0;
@@ -602,7 +715,11 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         const nameSub = s.name.toLowerCase();
         const nameCatMy = s.category?.name?.toLowerCase() || '';
         const nameCatEn = s.category?.nameEn?.toLowerCase() || '';
-        return nameSub.includes(q) || nameCatMy.includes(q) || nameCatEn.includes(q);
+        // [v7.6.75 4-F8] Debt pseudo-categories have no Category
+        // entry — include their display names (both languages).
+        const displayCatMy = getCategoryDisplayName(s.categoryId, categories, 'my').toLowerCase();
+        const displayCatEn = getCategoryDisplayName(s.categoryId, categories, 'en').toLowerCase();
+        return nameSub.includes(q) || nameCatMy.includes(q) || nameCatEn.includes(q) || displayCatMy.includes(q) || displayCatEn.includes(q);
       });
     }
 
@@ -695,16 +812,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
       }%)`,
       activeHighlights.highestIncreaseCat
         ? `⚠️ ${lang === 'my' ? 'အများဆုံး တိုးလာသော ကဏ္ဍ' : 'Highest Increase'}: ${
-            lang === 'my'
-              ? activeHighlights.highestIncreaseCat.category?.name
-              : activeHighlights.highestIncreaseCat.category?.nameEn
+            // [v7.6.75 4-F8] Debt pseudo-categories have no Category
+            // entry — the old name lookup rendered blank.
+            getCategoryDisplayName(activeHighlights.highestIncreaseCat.categoryId, categories, lang)
           } (+${formatLakhs(activeHighlights.highestIncreaseCat.diff, lang)})`
         : '',
       activeHighlights.highestSavingsCat
         ? `✅ ${lang === 'my' ? 'အများဆုံး လျော့ချနိုင်သော ကဏ္ဍ' : 'Highest Savings'}: ${
-            lang === 'my'
-              ? activeHighlights.highestSavingsCat.category?.name
-              : activeHighlights.highestSavingsCat.category?.nameEn
+            getCategoryDisplayName(activeHighlights.highestSavingsCat.categoryId, categories, lang)
           } (${formatLakhs(activeHighlights.highestSavingsCat.diff, lang)})`
         : '',
     ]
@@ -735,7 +850,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
     const rows = stats.categoryComparisons.map((c) => [
       c.categoryId,
-      `"${c.category?.name || c.categoryId}"`,
+      // [v7.6.75 4-F8] Readable name, never the raw id: debt
+      // pseudo-categories have no Category entry, so the old
+      // name-or-id fallback printed the id.
+      `"${getCategoryDisplayName(c.categoryId, categories, lang)}"`,
       c.amountA,
       c.amountB,
       c.diff,
@@ -1049,8 +1167,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 onChange={(e) => setWalletFilter(e.target.value)}
                 className="text-xs font-semibold max-w-[200px] truncate px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="all">{lang === 'my' ? 'ပိုက်ဆံအိတ် အားလုံး (ရောထားသည်များသာ)' : 'All Wallets (included only)'}</option>
-                {wallets.map((w) => (
+                <option value="all">
+                  {/* [v7.6.75 4-F6] With a global pick, "all" is the
+                      picked scope, not every included wallet. */}
+                  {globalWalletIds
+                    ? (lang === 'my' ? 'ရွေးထားသော ပိုက်ဆံအိတ်များ' : 'Picked wallets')
+                    : (lang === 'my' ? 'ပိုက်ဆံအိတ် အားလုံး (ရောထားသည်များသာ)' : 'All Wallets (included only)')}
+                </option>
+                {visibleWallets.map((w) => (
                   <option key={w.id} value={w.id}>
                     {lang === 'my' ? w.name : w.nameEn}
                   </option>
@@ -1283,7 +1407,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               {activeHighlights.highestIncreaseCat ? (
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-rose-700 font-medium truncate">
-                    ⬆️ {lang === 'my' ? activeHighlights.highestIncreaseCat.category?.name : activeHighlights.highestIncreaseCat.category?.nameEn}
+                    ⬆️ {getCategoryDisplayName(activeHighlights.highestIncreaseCat.categoryId, categories, lang)}
                   </span>
                   <span className="font-bold text-rose-800 whitespace-nowrap">
                     +{formatLakhs(activeHighlights.highestIncreaseCat.diff, lang)}
@@ -1296,7 +1420,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               {activeHighlights.highestSavingsCat ? (
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-emerald-700 font-medium truncate">
-                    ⬇️ {lang === 'my' ? activeHighlights.highestSavingsCat.category?.name : activeHighlights.highestSavingsCat.category?.nameEn}
+                    ⬇️ {getCategoryDisplayName(activeHighlights.highestSavingsCat.categoryId, categories, lang)}
                   </span>
                   <span className="font-bold text-emerald-800 whitespace-nowrap">
                     {formatLakhs(activeHighlights.highestSavingsCat.diff, lang)}
@@ -1395,7 +1519,9 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                         extraClassName="text-white"
                       />
                       <span className="font-bold text-slate-900 truncate">
-                        {lang === 'my' ? c.category?.name : c.category?.nameEn}
+                        {/* [v7.6.75 4-F8] Debt pseudo-categories have
+                            no Category entry — display name, never blank. */}
+                        {getCategoryDisplayName(c.categoryId, categories, lang)}
                       </span>
                     </div>
 
@@ -1632,8 +1758,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 <tbody className="divide-y divide-slate-100">
                   {filteredCategoryList.map((item) => {
                     const isExpanded = expandedCatId === item.categoryId;
-                    const matchingTxA = txA.filter((t) => t.category === item.categoryId && t.type === 'expense');
-                    const matchingTxB = txB.filter((t) => t.category === item.categoryId && t.type === 'expense');
+                    // [v7.6.75 4-F5] Drill-down rows from the same split
+                    // attribution as the stats: slice amounts under
+                    // this category, transfers/reconcile excluded.
+                    // The old primary-category filter showed whole
+                    // record amounts and missed split slices filed
+                    // under other primaries.
+                    const matchingTxA = buildSpendingComparisonDrillDownRows(txA, item.categoryId, convertTxAmount);
+                    const matchingTxB = buildSpendingComparisonDrillDownRows(txB, item.categoryId, convertTxAmount);
                     const subList = stats.subCategoryByCatMap?.get(item.categoryId) || [];
 
                     return (
@@ -1655,7 +1787,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                               />
                               <div className="min-w-0">
                                 <span className="font-bold text-slate-900 block break-words group-hover:text-indigo-600 transition-colors">
-                                  {lang === 'my' ? item.category?.name : item.category?.nameEn}
+                                  {/* [v7.6.75 4-F8] Debt pseudo-categories
+                                      have no Category entry — display
+                                      name, never blank. */}
+                                  {getCategoryDisplayName(item.categoryId, categories, lang)}
                                 </span>
                                 <span className="text-[10px] text-slate-400 flex flex-wrap items-center gap-1">
                                   <span>{subList.length} {lang === 'my' ? 'ကဏ္ဍခွဲ' : 'sub-cats'}</span>
@@ -1745,9 +1880,12 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                     <h4 className="font-bold text-xs text-indigo-950 flex items-center gap-1.5 min-w-0">
                                       <Tag className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                                       <span>
+                                        {/* [v7.6.75 4-F8] Display name:
+                                            debt pseudo-categories have
+                                            no Category entry. */}
                                         {lang === 'my'
-                                          ? `"${item.category?.name}" အတွင်း ကဏ္ဍခွဲများ နှိုင်းယှဉ်ချက်`
-                                          : `Sub-Category Breakdown for "${item.category?.nameEn || item.category?.name}"`}
+                                          ? `"${getCategoryDisplayName(item.categoryId, categories, lang)}" အတွင်း ကဏ္ဍခွဲများ နှိုင်းယှဉ်ချက်`
+                                          : `Sub-Category Breakdown for "${getCategoryDisplayName(item.categoryId, categories, lang)}"`}
                                       </span>
                                     </h4>
                                     <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md shrink-0">
@@ -1805,13 +1943,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                     <p className="text-[11px] text-slate-400 py-1">{lang === 'my' ? 'စာရင်းမရှိပါ' : 'No records'}</p>
                                   ) : (
                                     <div className="space-y-1.5 max-h-40 overflow-y-auto overflow-x-hidden pr-1">
-                                      {matchingTxA.map((t) => (
+                                      {matchingTxA.map(({ tx: t, amount }) => (
                                         <div key={t.id} className="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-0 text-[11px]">
                                           <div className="min-w-0">
-                                            <span className="block truncate font-medium text-slate-800">{t.note || item.category?.name}</span>
+                                            <span className="block truncate font-medium text-slate-800">{t.note || getCategoryDisplayName(item.categoryId, categories, lang)}</span>
                                             <span className="block text-[10px] text-slate-400">{formatDateDisplay(t.date)}</span>
                                           </div>
-                                          <span className="font-bold text-slate-900 shrink-0">{formatLakhs(t.amount, lang)}</span>
+                                          <span className="font-bold text-slate-900 shrink-0">{formatLakhs(amount, lang)}</span>
                                         </div>
                                       ))}
                                     </div>
@@ -1830,13 +1968,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                     <p className="text-[11px] text-slate-400 py-1">{lang === 'my' ? 'စာရင်းမရှိပါ' : 'No records'}</p>
                                   ) : (
                                     <div className="space-y-1.5 max-h-40 overflow-y-auto overflow-x-hidden pr-1">
-                                      {matchingTxB.map((t) => (
+                                      {matchingTxB.map(({ tx: t, amount }) => (
                                         <div key={t.id} className="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-0 text-[11px]">
                                           <div className="min-w-0">
-                                            <span className="block truncate font-medium text-slate-800">{t.note || item.category?.name}</span>
+                                            <span className="block truncate font-medium text-slate-800">{t.note || getCategoryDisplayName(item.categoryId, categories, lang)}</span>
                                             <span className="block text-[10px] text-slate-400">{formatDateDisplay(t.date)}</span>
                                           </div>
-                                          <span className="font-bold text-slate-900 shrink-0">{formatLakhs(t.amount, lang)}</span>
+                                          <span className="font-bold text-slate-900 shrink-0">{formatLakhs(amount, lang)}</span>
                                         </div>
                                       ))}
                                     </div>
@@ -1895,7 +2033,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                         {/* [v7.6.38] Parent category under the name (was its own column) — same info, no horizontal scroll. */}
                         <span className="mt-1 inline-flex max-w-full items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">
                           <CategoryIcon name={item.category?.icon || 'Tag'} categoryId={item.category?.id} className="w-3 h-3 shrink-0 text-indigo-600" />
-                          <span className="min-w-0 break-words">{lang === 'my' ? item.category?.name : item.category?.nameEn}</span>
+                          <span className="min-w-0 break-words">{getCategoryDisplayName(item.categoryId, categories, lang)}</span>
                         </span>
                       </td>
 

@@ -169,7 +169,8 @@ describe('sum-site source pins (v7.6.73)', () => {
     const ms = src('../../components/MonthlySummaryChart.tsx');
     expect(countOccurrences(ms, 'isReconcileTransaction(tx)')).toBe(2);
     expect(ms).toContain('denominators exclude them too');
-    expect(src('../../components/MonthlyComparisonCard.tsx')).toContain('if (isReconcileTransaction(tx)) return;');
+    expect(src('../../components/MonthlyComparisonCard.tsx')).toContain('if (isReconcileTransaction(tx)) return true;');
+    expect(src('../../components/MonthlyComparisonCard.tsx')).toContain('isExcluded: (tx) => {');
   });
 
   it('Budget S-27/S-28/S-29/S-30 gate spent and base filters', () => {
@@ -187,9 +188,14 @@ describe('sum-site source pins (v7.6.73)', () => {
     expect(countOccurrences(n, 'isReconcileTransaction(t)')).toBe(2);
   });
 
-  it('SpendingComparison S-34 gates six sites; tA/tB construction ungated', () => {
+  it('SpendingComparison S-34 gates seven sites; tA/tB construction ungated', () => {
     const s = src('../../components/SpendingComparisonView.tsx');
-    expect(countOccurrences(s, 'isReconcileTransaction(t)')).toBe(6);
+    // [v7.6.75 4-F5] Six stat sites (v7.6.73) + the drill-down-row
+    // gate in buildSpendingComparisonDrillDownRows: the rows must
+    // agree with the stats, so they exclude reconcile lines at
+    // row-build time. The period lists themselves (tA/tB) stay
+    // ungated — list semantics unchanged.
+    expect(countOccurrences(s, 'isReconcileTransaction(t)')).toBe(7);
     // The period lists are built as tA/tB (returned as txA/txB) from
     // date + wallet filters only — no reconcile term: drill-down
     // record lists keep list semantics.

@@ -6,6 +6,7 @@ import { syncQueue } from '../lib/syncQueue';
 import { markTxDeleted } from '../utils/deletedMarkers';
 import { getLocalDateString } from '../utils/dateUtils';
 import { isWalletMatch, isSharedWallet } from '../utils/walletBalance';
+import { convertToMMK, getCurrencyInfo } from '../utils/currency';
 import {
   getSharedWalletDocId,
   saveSharedWalletTransaction,
@@ -33,6 +34,46 @@ interface UseDebtHandlersParams {
   setTransactions: Dispatch<SetStateAction<Transaction[]>>;
   setCloudTxIds: Dispatch<SetStateAction<Set<string>>>;
   markDebtLocalWrite: (debtId: string) => void;
+}
+
+/**
+ * [v7.6.75 4-F7] Convert a debt-currency amount to a wallet-currency
+ * amount for the wallet leg of a repayment. Repayment amounts are
+ * entered in the DEBT's currency (RepaymentModal), while a
+ * transaction's amount is denominated in its WALLET's currency —
+ * writing the same number into both double-counted the value
+ * across currencies. No new rate is invented: the conversion
+ * pivots through MMK with the app's existing rate source —
+ * `convertToMMK` (src/utils/currency.ts) for the debt leg, whose
+ * pinned rate is the debt wallet's `exchangeRate` only when that
+ * wallet's currency IS the debt currency (the DebtsView rule,
+ * src/components/DebtsView.tsx), else the currency default/live
+ * rate; the wallet leg divides by the target wallet's effective
+ * rate (`exchangeRate` when pinned, else the same default/live
+ * rate). Same currency returns the amount byte-identical — the
+ * same-currency flow is untouched. Zero-decimal currencies
+ * (MMK/JPY/KRW, as in formatCurrency) round to whole units;
+ * others round to 2dp.
+ */
+export function convertDebtAmountToWalletAmount(
+  amount: number,
+  debtCurrency: string,
+  debtExchangeRate: number | undefined,
+  walletCurrency: string | undefined,
+  walletExchangeRate: number | undefined,
+): number {
+  const from = (debtCurrency || 'MMK').toUpperCase();
+  const to = (walletCurrency || 'MMK').toUpperCase();
+  if (from === to) return amount;
+  const mmk = convertToMMK(amount, from, debtExchangeRate);
+  const targetRate =
+    walletExchangeRate && walletExchangeRate > 0
+      ? walletExchangeRate
+      : getCurrencyInfo(to).defaultRateToMMK;
+  if (!Number.isFinite(targetRate) || targetRate <= 0) return amount;
+  const converted = mmk / targetRate;
+  const isZeroDecimal = to === 'MMK' || to === 'JPY' || to === 'KRW';
+  return isZeroDecimal ? Math.round(converted) : Math.round(converted * 100) / 100;
 }
 
 /**
@@ -80,6 +121,27 @@ export function useDebtHandlers({
     !w || !w.isSharedFromOther || !w.ownerUid || w.ownerUid === user?.uid;
   const randomSuffix = () => Math.random().toString(36).slice(2, 8);
   const txEffect = (t: Transaction): number => (t.type === 'income' ? t.amount : -t.amount);
+  // [v7.6.75 4-F7] Wallet-leg amount for a repayment: the amount is
+  // entered in the debt's currency, but the linked transaction must
+  // carry the wallet's currency. The repayment record and
+  // paidAmount keep the debt-currency amount; only this leg
+  // converts (identity when the currencies match).
+  const walletLegAmount = (debt: Debt, amountInDebtCurrency: number, walletId: string): number => {
+    const debtWallet = wallets.find((w) => isWalletMatch(w, debt.walletId));
+    const debtCurrency = debt.currency || debtWallet?.currency || 'MMK';
+    const debtRate =
+      debtWallet && (debtWallet.currency || 'MMK').toUpperCase() === debtCurrency.toUpperCase()
+        ? debtWallet.exchangeRate
+        : undefined;
+    const wallet = wallets.find((w) => isWalletMatch(w, walletId));
+    return convertDebtAmountToWalletAmount(
+      amountInDebtCurrency,
+      debtCurrency,
+      debtRate,
+      wallet?.currency,
+      wallet?.exchangeRate,
+    );
+  };
   const sharedFailMsg =
     lang === 'my'
       ? '⚠️ မျှဝေထားသော ပိုက်ဆံအိတ်သို့ Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်'
@@ -486,7 +548,10 @@ export function useDebtHandlers({
         newSettlementTx = {
           id: settlementTxId,
           type: isReceivable ? 'income' : 'expense',
-          amount: remaining,
+          // [v7.6.75 4-F7] Wallet leg in the wallet's currency; the
+          // settlement repayment record above keeps `remaining`
+          // in the debt's currency.
+          amount: walletLegAmount(targetDebt, remaining, targetDebt.walletId),
           category: isReceivable ? 'cat_debt_repayment' : 'cat_debt_payment',
           walletId: targetDebt.walletId,
           date: today,
@@ -858,7 +923,11 @@ export function useDebtHandlers({
       const repTx: Transaction = {
         id: repTxId,
         type: isReceivable ? 'income' : 'expense',
-        amount: finalAmount, // [v6.9-phase2a-v2] cap-aware
+        // [v7.6.75 4-F7] Wallet leg in the wallet's currency (was
+        // the debt-currency number verbatim). The repayment record
+        // and paidAmount below keep finalAmount in the debt's
+        // currency; same-currency wallets are unchanged.
+        amount: walletLegAmount(targetDebt, finalAmount, walletId), // [v6.9-phase2a-v2] cap-aware
         category: isReceivable ? 'cat_debt_repayment' : 'cat_debt_payment',
         walletId,
         date,
@@ -978,7 +1047,10 @@ export function useDebtHandlers({
       const updatedLinkedTx: Transaction = {
         id: linkedTxIdForEdit,
         type: isReceivable ? 'income' : 'expense',
-        amount,
+        // [v7.6.75 4-F7] Wallet leg in the wallet's currency; the
+        // edited repayment record below keeps `amount` in the
+        // debt's currency.
+        amount: walletLegAmount(targetDebtForEdit, amount, walletId),
         category: isReceivable ? 'cat_debt_repayment' : 'cat_debt_payment',
         walletId,
         date,

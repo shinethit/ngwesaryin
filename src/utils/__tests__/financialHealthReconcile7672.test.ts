@@ -179,8 +179,14 @@ describe('health call-site pins (v7.6.72)', () => {
   // [v7.6.73] Still ONE shared predicate everywhere; the call-site
   // counts grew by the new sum-site gates (Dashboard S-03/S-04,
   // AnalyticsView S-13/S-14/S-16/S-17, BudgetAnalyticsView S-27/S-28/S-29).
+  // [v7.6.75 4-F3] AnalyticsView grows by 2 more: the summary-table
+  // income/expense counts now exclude reconcile lines too.
+  // [v7.6.75 Option 1] Dashboard drops from 5 to 3: heroHealth no
+  // longer filters in place — it reuses totalIncome/totalExpense,
+  // so the predicate appears once (import) + once in each row sum.
+  // The exclusion itself is unchanged and still applied upstream.
   it('all three call sites use the ONE shared predicate (per-file call-site counts pinned)', () => {
-    const expected: Record<string, number> = { Dashboard: 5, AnalyticsView: 7, BudgetAnalyticsView: 9 };
+    const expected: Record<string, number> = { Dashboard: 3, AnalyticsView: 9, BudgetAnalyticsView: 9 };
     for (const [name, src] of [
       ['Dashboard', dashboardSrc],
       ['AnalyticsView', analyticsSrc],
@@ -207,12 +213,97 @@ describe('health call-site pins (v7.6.72)', () => {
     expect(budgetSrc).toContain('formatLakhs(monthlyIncome, lang)');
   });
 
-  it('Dashboard hero sums exclude reconciles in place (its sums feed nothing else)', () => {
+  it('Dashboard hero row sums exclude reconciles (heroHealth reuses those sums — Option 1)', () => {
     expect(dashboardSrc).toContain(
-      ".filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))",
+      "if (t.type !== 'income') return false;\n    if (isReconcileTransaction(t)) return false;",
     );
     expect(dashboardSrc).toContain(
-      ".filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))",
+      "if (t.type !== 'expense') return false;\n    if (isReconcileTransaction(t)) return false;",
     );
+    expect(dashboardSrc).toContain(
+      'calculateFinancialHealth(totalIncome, totalExpense, totalPayable, totalReceivable, totalWalletBalance)',
+    );
+  });
+});
+
+// [v7.6.75 Option 1] The Dashboard hero health badge follows the
+// SELECTED period: its flow inputs are the hero row's own
+// period-filtered sums (totalIncome/totalExpense), not all-time
+// scoped sums. Scoring (calculateFinancialHealth) is UNTOUCHED —
+// only the inputs change. The balance argument stays all-time and
+// the debt arguments stay scopedActiveDebts. The E-S68 no-data
+// guard reads the same period metrics, so an empty selected period
+// shows no-data instead of a false 100%.
+describe('hero health follows the selected period (v7.6.75 Option 1)', () => {
+  const dashboardSrc = readFileSync(
+    new URL('../../components/Dashboard.tsx', import.meta.url),
+    'utf8',
+  );
+
+  function heroHealthBlock(): string {
+    const start = dashboardSrc.indexOf('const heroHealth = useMemo');
+    expect(start).toBeGreaterThan(-1);
+    const end = dashboardSrc.indexOf(']);', start);
+    expect(end).toBeGreaterThan(start);
+    return dashboardSrc.slice(start, end + 3);
+  }
+
+  it('heroHealth feeds calculateFinancialHealth the hero row sums, not all-time sums', () => {
+    const block = heroHealthBlock();
+    expect(block).toContain(
+      'calculateFinancialHealth(totalIncome, totalExpense, totalPayable, totalReceivable, totalWalletBalance)',
+    );
+    expect(block).not.toContain('allTimeIncome');
+    expect(block).not.toContain('allTimeExpense');
+    expect(block).not.toContain('scopedTransactions');
+    expect(block).toContain('totalIncome, totalExpense, scopedActiveDebts, convertDebtToMMK, totalWalletBalance');
+  });
+
+  it('December shape (user screenshot: +3.05 lakh in, -0.807 out, +2.623 balance) reads a positive badge', () => {
+    const r = calculateFinancialHealth(305000, 80700, 0, 0, 262300);
+    expect(r.tier).toBe('super_surplus');
+    expect(r.score).toBe(119);
+    expect(r.scoreDisplay).toBe('+119%');
+    expect(r.metrics.totalIncome).toBe(305000);
+    expect(r.metrics.totalExpense).toBe(80700);
+  });
+
+  it('the same balance with all-time flows still reads negative (period switch is what changes the badge)', () => {
+    const r = calculateFinancialHealth(672500, 4550102, 0, 0, 262300);
+    expect(r.tier).toBe('negative');
+    expect(r.score).toBe(-100);
+    expect(r.scoreDisplay).toBe('-100%');
+  });
+
+  it('a negative-flow month reads negative under the unchanged formula', () => {
+    const r = calculateFinancialHealth(100000, 150000, 0, 0, 262300);
+    expect(r.tier).toBe('negative');
+    expect(r.score).toBe(-25);
+    expect(r.scoreDisplay).toBe('-25%');
+  });
+
+  it('an empty selected period yields zero period metrics, so the E-S68 no-data guard fires (never a false 100%)', () => {
+    const r = calculateFinancialHealth(0, 0, 0, 0, 262300);
+    expect(r.metrics.totalIncome).toBe(0);
+    expect(r.metrics.totalExpense).toBe(0);
+    expect(r.metrics.totalPayableDebt).toBe(0);
+    expect(r.metrics.totalReceivableDebt).toBe(0);
+    // The scorer alone would read perfect on a bare balance; the
+    // heroHasNoData guard (heroHealth.metrics, all four zero) is
+    // what suppresses it in the UI.
+    expect(r.tier).toBe('perfect');
+    const guard = dashboardSrc.slice(
+      dashboardSrc.indexOf('const heroHasNoData'),
+      dashboardSrc.indexOf('const heroHasNoData') + 400,
+    );
+    expect(guard).toContain('heroHealth.metrics.totalIncome === 0');
+    expect(guard).toContain('heroHealth.metrics.totalExpense === 0');
+    expect(guard).toContain('heroHealth.metrics.totalPayableDebt === 0');
+    expect(guard).toContain('heroHealth.metrics.totalReceivableDebt === 0');
+  });
+
+  it('positive-flow months keep their unchanged tiers', () => {
+    expect(calculateFinancialHealth(100000, 60000, 0, 0, 0).tier).toBe('good');
+    expect(calculateFinancialHealth(100000, 80000, 0, 0, 0).tier).toBe('moderate');
   });
 });

@@ -16,6 +16,7 @@ import {
   TransactionItem,
   TransactionType,
   UNBUDGETED_CATEGORY_ID,
+  getBudgetCategoryIds,
   Wallet,
   WalletPermissions,
   ShopContact,
@@ -1085,8 +1086,13 @@ export default function App() {
       // [v7.6.73] A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice (tx-level exclusion only).
       (t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date && t.date.startsWith(currentMonthStr)
     );
+    // [v7.6.75 4-F1] Multi-category budgets: every category a
+    // budget covers counts as explicitly budgeted (same as
+    // NotificationModal), so the General pool excludes secondary
+    // categories too. The old b.categoryId-only set let secondary
+    // spending leak into the General pool.
     const explicitBudgetedCatIds = new Set(
-      budgets.map((b) => b.categoryId).filter((id) => id !== 'cat_general_unbudgeted')
+      budgets.flatMap((b) => getBudgetCategoryIds(b)).filter((id) => id !== 'cat_general_unbudgeted')
     );
     const spendingByCategory: Record<string, number> = {};
     currentMonthTx.forEach((t) => {
@@ -1105,7 +1111,11 @@ export default function App() {
 
     budgets.forEach((budget) => {
       const isGeneralBudget = budget.categoryId === 'cat_general_unbudgeted';
-      const spent = isGeneralBudget ? generalPoolSpent : (spendingByCategory[budget.categoryId] || 0);
+      // [v7.6.75 4-F1] Sum spending across ALL categories the budget
+      // covers (same as NotificationModal), not just the primary
+      // categoryId. Single-category budgets resolve to [categoryId],
+      // so their behaviour is unchanged.
+      const spent = isGeneralBudget ? generalPoolSpent : getBudgetCategoryIds(budget).reduce((sum, id) => sum + (spendingByCategory[id] || 0), 0);
       // [v6.7e] Percentage budget: value is % of monthly income
       const limit = budget.calcType === 'percentage'
         ? Math.round((monthlyIncome * budget.value) / 100)
@@ -2860,6 +2870,11 @@ export default function App() {
   };
 
   const handleClearAllData = async (force = false) => {
+    // [v7.6.75 5-F1] NEVER treat a non-boolean argument as `force`:
+    // a bare handler reference wired to onClick receives the click
+    // SyntheticEvent (truthy), which used to skip the typed
+    // confirmation entirely. Only an explicit boolean true forces.
+    if (typeof force !== 'boolean') force = false;
     // [v6.7f] Require typing confirmation + auto-backup
     if (!force) {
       const expected = lang === 'my' ? 'ဖျက်မည်' : 'DELETE';
@@ -3826,7 +3841,7 @@ export default function App() {
               onChangeSelectedWalletIds={handleGlobalWalletIdsChange}
               onExplicitSelection={handleGlobalWalletExplicit}
               onOpenAccountModal={() => setIsAccountModalOpen(true)}
-              onClearAllData={handleClearAllData}
+              onClearAllData={() => handleClearAllData()}
               onExportJson={handleExportJson}
               onImportJson={handleImportJson}
               onManualSync={handleFullManualSync}
@@ -4125,7 +4140,7 @@ export default function App() {
             plan={plan}
             lang={lang}
             cloudTxIds={cloudTxIds}
-            onClearAllData={handleClearAllData}
+            onClearAllData={() => handleClearAllData()}
             onExportJson={handleExportJson}
             onImportJson={handleImportJson}
             onOpenPremiumModal={() => setIsPremiumModalOpen(true)}
@@ -4171,7 +4186,7 @@ export default function App() {
                       )}
                     </div>
                     <div className="text-xl font-black text-slate-900 mt-2">
-                      0 MMK <span className="text-xs font-normal text-slate-500">/ Account မလို</span>
+                      0 MMK <span className="text-xs font-normal text-slate-500">/ {lang === 'my' ? 'Account မလို' : 'No account needed'}</span>
                     </div>
 
                     <ul className="mt-4 space-y-2 text-xs text-slate-600">
@@ -4864,7 +4879,7 @@ export default function App() {
         onImportJson={handleImportJson}
         pinSettings={pinSettings}
         onUpdatePinSettings={setPinSettings}
-        onClearAllData={handleClearAllData}
+        onClearAllData={() => handleClearAllData()}
         onOpenAdminPanel={handleOpenAdminPanel}
         plan={plan}
         onOpenPremium={() => setIsPremiumModalOpen(true)}

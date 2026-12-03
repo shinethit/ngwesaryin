@@ -16,7 +16,7 @@ import { ShopModal } from './shops/ShopModal';
 import { ShopReportModal } from './shops/ShopReportModal';
 import type { SubmitShopReportResult } from '../utils/shopReports';
 import { useSearchSeed } from '../hooks/useSearchSeed';
-import { resolveShopDetailReminder, normalizeShopName, dispatchShopDetailsSaved, shopHasDetails, filterShopsNeedingDetails, clearShopDetailDismissal, OPEN_SHOPS_NEEDS_DETAILS_EVENT } from '../utils/shopDetailsReminders';
+import { resolveShopDetailReminder, normalizeShopName, dispatchShopDetailsSaved, dispatchOpenShopForm, shopHasDetails, filterShopsNeedingDetails, clearShopDetailDismissal, remindersStillNeedingDetails, useShopDetailReminders, OPEN_SHOPS_NEEDS_DETAILS_EVENT } from '../utils/shopDetailsReminders';
 import { buildMyShopsList, findShopByName } from '../utils/myShops';
 import {
   isDuplicateShopName,
@@ -197,6 +197,17 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   // `ngwe:open-shops-needs-details` (ShopsView stays mounted while
   // hidden, so the listener is always live).
   const [showNeedsDetailsOnly, setShowNeedsDetailsOnly] = useState(false);
+  // [v7.6.75 3-F3] Reminder names the bottom-nav badge promises:
+  // transaction-only names may have NO shop record on either tab,
+  // so the record filter alone shows 0. These stay live via the
+  // hook (same change-event refresh as the bell badge) and are
+  // re-validated against BOTH lists — a name with details filled
+  // anywhere drops out here too.
+  const shopDetailReminders = useShopDetailReminders();
+  const pendingDetailReminders = useMemo(
+    () => remindersStillNeedingDetails(shopDetailReminders, [...myShopsList, ...publicShops]),
+    [shopDetailReminders, myShopsList, publicShops]
+  );
   useEffect(() => {
     const onNeedsDetails = () => {
       setSearchMode('shop');
@@ -1970,6 +1981,42 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             </div>)}
           </div>
 
+          {/* [v7.6.75 3-F3] Reminder names in the needs-details view.
+              The record filter alone can show 0 while the badge
+              promises N: a reminded name may have no shop record on
+              either tab. List every still-unresolved reminder name
+              here with a Fill-now action (the existing prefilled
+              ShopModal path) so the badge tap never dead-ends. */}
+          {showNeedsDetailsOnly && searchMode === 'shop' && pendingDetailReminders.length > 0 && (
+            <div data-testid="shop-detail-reminders" className="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+              <p className="text-xs font-bold text-amber-900">
+                {lang === 'my'
+                  ? `အသေးစိတ် ဖြည့်ရန် ကျန်နေသော ဆိုင် ${pendingDetailReminders.length} ဆိုင်`
+                  : `${pendingDetailReminders.length} shop(s) still need details`}
+              </p>
+              <p className="text-[11px] text-amber-800 leading-relaxed">
+                {lang === 'my'
+                  ? 'မှတ်တမ်းထဲက ဆိုင်အမည်များဖြစ်ပြီး ဆိုင်မှတ်တမ်း မရှိသေးပါ (သို့မဟုတ်) ဖုန်း/လိပ်စာ မရှိသေးပါ။'
+                  : 'Names from your records with no shop record yet, or no phone/address on record.'}
+              </p>
+              <ul className="space-y-1.5">
+                {pendingDetailReminders.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-2 bg-white border border-amber-200/80 rounded-xl px-3 py-2">
+                    <span className="min-w-0 font-bold text-sm text-slate-900 truncate">{r.shopName}</span>
+                    <button
+                      type="button"
+                      data-testid="reminder-fill-now"
+                      onClick={() => dispatchOpenShopForm(r.shopName)}
+                      className="shrink-0 px-3 py-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                    >
+                      {lang === 'my' ? 'အခုဖြည့်မည်' : 'Fill now'}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* ----------------------------------------------------------------- */}
           {/* 4. SHOPS LIST / GRID DISPLAY (with sort + group)                  */}
           {/* ----------------------------------------------------------------- */}
@@ -2109,9 +2156,13 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 {showNeedsDetailsOnly
-                  ? (lang === 'my'
-                    ? 'ဒီစာရင်းထဲက ဆိုင်တိုင်းမှာ ဖုန်း သို့မဟုတ် လိပ်စာ ရှိနေပါပြီ။'
-                    : 'Every shop in this list already has a phone or an address.')
+                  ? pendingDetailReminders.length > 0
+                    ? (lang === 'my'
+                      ? 'အထက်တွင် ပြထားသော ဆိုင်အမည်များအတွက် အသေးစိတ် ဖြည့်နိုင်ပါသည် — ဆိုင်မှတ်တမ်း မရှိသေးပါ။'
+                      : 'Fill in details for the shop names listed above — no shop record exists for them yet.')
+                    : (lang === 'my'
+                      ? 'ဒီစာရင်းထဲက ဆိုင်တိုင်းမှာ ဖုန်း သို့မဟုတ် လိပ်စာ ရှိနေပါပြီ။'
+                      : 'Every shop in this list already has a phone or an address.')
                   : (lang === 'my'
                   ? 'အခြားမြို့နယ် သို့မဟုတ် ဆိုင်အမျိုးအစား ပြောင်းလဲရှာဖွေပါ၊ သို့မဟုတ် ဆိုင်အချက်အလက် အသစ် ထည့်သွင်းပေးနိုင်ပါသည်။'
                   : 'Try adjusting your search criteria or contribute this shop to the directory.')}

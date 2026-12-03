@@ -547,3 +547,24 @@ label,
   font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', system-ui, sans-serif;
   font-synthesis: none;
 }
+
+/* [v7.6.75 PENDING-C] Records balance figure ONLY: the Hero's
+   typeface stack — var(--font-sans), the Tailwind v4 default the
+   Dashboard hero's font-black figure renders in (built CSS:
+   -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+   "Helvetica Neue", "Noto Sans", Arial, sans-serif + emoji
+   fallbacks; no --font-sans override exists in this project, and
+   the Outfit webfont loaded in index.html is referenced by no
+   font-family). Pyidaungsu/Padauk self-host only 400/700 faces
+   with font-synthesis:none, so font-black on the Records stack
+   could never render a real 900. This rule is unlayered and more
+   specific (two classes) than .records-area-font * (one class),
+   so it wins for the figure alone; font-synthesis is restored to
+   the initial value, exactly as the Hero inherits it — no
+   faux-bold, no synthesis hack on the Myanmar faces. The rest of
+   the Records area keeps Pyidaungsu (user choice 2026-11-27);
+   card ground, tone colour, size and leading are unchanged. */
+.records-area-font .records-balance-figure {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+  font-synthesis: weight style;
+}

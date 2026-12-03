@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { PieChart, Tag, ChevronDown } from 'lucide-react';
 import { Transaction, Category, Wallet } from '../types';
-import { formatMMK, formatLakhs, formatShortDate } from '../utils/formatters';
+import { formatMMK, formatLakhs, formatShortDate, getCategoryDisplayName } from '../utils/formatters';
 import { buildWalletMap, isTransferTransaction, isWalletMatch, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted. A NON-reconcile record carrying a cat_reconcile split slice stays countable, including its reconcile slice.
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
@@ -91,7 +91,13 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
     return Array.from(map.values())
       .map((item) => {
         const cat = catMap.get(item.categoryId);
-        const name = lang === 'my' ? (cat?.name || item.categoryId) : (cat?.nameEn || item.categoryId);
+        // [v7.6.75 4-F2] Debt pseudo-categories (cat_debt_issued /
+        // cat_debt_payment) have no entry in `categories`, so the
+        // old fallback printed the raw id. getCategoryDisplayName
+        // carries their labels; for listed categories it returns
+        // the same name (falling back to the Myanmar name in EN
+        // when no English name exists, instead of the raw id).
+        const name = getCategoryDisplayName(item.categoryId, categories, lang);
         const color = cat?.color || '#6366F1';
         const icon = cat?.icon || 'Tag';
         const percentage = totalExpense > 0 ? Math.round((item.amount / totalExpense) * 100) : 0;

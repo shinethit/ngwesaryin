@@ -18,6 +18,7 @@ import {
 } from '../lib/exchangeRates';
 import { getCollaboratorPermissions, DEFAULT_WALLET_PERMISSIONS } from '../utils/permissions';
 import { isWalletMatch, effectiveIncludeInTotals, isSharedWallet } from '../utils/walletBalance';
+import { balanceToneClassLight } from '../utils/balanceTone'; // [v7.6.75 PENDING-A] Light-surface tone for the white card balance.
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { ShareWalletModal } from './ShareWalletModal';
@@ -532,7 +533,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4 text-white stroke-[2.5]" />
-            <span>{lang === 'my' ? '+ အကောင့်သစ်' : '+ Add Wallet'}</span>
+            <span>{lang === 'my' ? 'အကောင့်သစ်' : 'Add Wallet'}</span>
             {isAtLimit && <Lock className="w-3 h-3 text-amber-200" />}
           </button>
         </div>
@@ -1126,7 +1127,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       full kyat); exact kyat is the title tooltip. Foreign
                       wallets keep their own currency format. */}
                   <div
-                    className="text-xl font-black text-slate-900 tracking-tight leading-tight"
+                    className={`text-xl font-black tracking-tight leading-tight ${balanceToneClassLight(convertToMMK(wallet.balance, wallet.currency, wallet.exchangeRate))}`}
                     title={(wallet.currency || 'MMK') === 'MMK' ? formatMMK(wallet.balance) : undefined}
                   >
                     {(wallet.currency || 'MMK') === 'MMK'

@@ -376,7 +376,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
           <button
             type="button"
             id="btn-clear-all-data-main"
-            onClick={onClearAllData}
+            onClick={() => onClearAllData()}
             className="w-full sm:w-auto px-5 py-3 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <Trash2 className="w-4 h-4" />

@@ -66,10 +66,12 @@ describe('flat card wiring (v7.6.60)', () => {
 
   it('the big figure is bold tabular numerals with generous leading', () => {
     // [v7.6.59] Phone size kept: the figure is text-3xl, 30px,
-    // not 26px; [v7.6.63] weight is bold — the REAL Padauk Bold
-    // face (font-synthesis:none forbids faux-bold) — with
-    // leading 1.7 for the Tall Myanmar script.
-    expect(TX_SRC).toContain('text-3xl sm:text-4xl font-bold tabular-nums leading-[1.7]');
+    // not 26px. [v7.6.75 PENDING-C] Weight SUPERSEDED by user
+    // order ('ပြောင်းပါ'): font-black in the Hero's typeface
+    // stack (records-balance-figure in index.css) — the 700 cap
+    // was structural (Pyidaungsu/Padauk 400/700 only). Leading
+    // 1.7 for the Tall Myanmar script is unchanged.
+    expect(TX_SRC).toContain('text-3xl sm:text-4xl font-black tabular-nums leading-[1.7] records-balance-figure');
     expect(TX_SRC).not.toContain('text-[26px] leading-tight font-black');
     expect(TX_SRC).toContain('balanceToneClass(monthBalance.closing)');
   });

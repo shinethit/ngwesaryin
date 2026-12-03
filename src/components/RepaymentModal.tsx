@@ -246,9 +246,12 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
             )}
             {walletCurrencyMismatch && (
               <p className="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 mt-1">
+                {/* [v7.6.75 4-F7] The repayment record stays in the
+                    debt's currency, but the wallet entry is
+                    converted to the wallet's currency. */}
                 {lang === 'my'
-                  ? `မှတ်ချက် — ဤငွေပေးချေမှုကို အကြွေး၏ ငွေကြေး (${debtCurrency}) ဖြင့် မှတ်တမ်းတင်ပါမည်`
-                  : `Note — this payment is recorded in the debt's currency (${debtCurrency})`}
+                  ? `မှတ်ချက် — ဆပ်ငွေမှတ်တမ်းကို အကြွေး၏ ငွေကြေး (${debtCurrency}) ဖြင့် သိမ်းပြီး၊ ပိုက်ဆံအိတ်ထဲဝင်ငွေကိုမူ ထို ပိုက်ဆံအိတ်၏ ငွေကြေးဖြင့် ပြောင်းလဲ သိမ်းပါမည်`
+                  : `Note — the repayment record stays in the debt's currency (${debtCurrency}); the wallet entry is converted to the wallet's currency`}
               </p>
             )}
             <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">

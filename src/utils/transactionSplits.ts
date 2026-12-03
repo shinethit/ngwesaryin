@@ -424,6 +424,24 @@ export function defaultSplitRows(categoryId: string, subCategoryId: string): Spl
   ];
 }
 
+/** [v7.6.75 2-F1] Rows restored when the split section is switched
+ *  back ON: the PARKED rows survive toggling off (the B2 comment at
+ *  the split-off gate promises "toggle split back on and nothing is
+ *  lost"), so switching on must restore them — row 1 re-synced to
+ *  the primary category, exactly as a primary pick syncs it — and
+ *  must only seed fresh defaults when no rows are parked (a fresh
+ *  open or an unsplit record). Seeding defaults over parked rows
+ *  wiped the unnamed row, blinded the split-off gate, and let the
+ *  next save silently drop its amount. */
+export function splitRowsOnToggleOn(
+  parkedRows: SplitFormRow[],
+  categoryId: string,
+  subCategoryId: string,
+): SplitFormRow[] {
+  if (parkedRows.length === 0) return defaultSplitRows(categoryId, subCategoryId);
+  return syncSplitRowToPrimary(parkedRows, categoryId, subCategoryId);
+}
+
 /** [v7.6.30] The row appended by "Add row": copies the LAST row's
  *  category + sub-category, so the user only re-picks when the
  *  category changes. [v7.6.41] The last row's shop carries over too

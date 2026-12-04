@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
-    expect(CURRENT_BUILD_NUMBER).toBe(390);
-    expect(VERSION_JSON.version).toBe('v7.6.76');
-    expect(VERSION_JSON.buildNumber).toBe(390);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
+    expect(CURRENT_BUILD_NUMBER).toBe(391);
+    expect(VERSION_JSON.version).toBe('v7.6.77');
+    expect(VERSION_JSON.buildNumber).toBe(391);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.76');
-    expect(entry.buildNumber).toBe(390);
+    expect(entry.version).toBe('v7.6.77');
+    expect(entry.buildNumber).toBe(391);
     expect(entry.releaseDate).toBe('2026-12-03');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ယာဉ်လုပ်ဆောင်ချက်တန်း နှင့် ကုန်ကျစရိတ် အကျဉ်းချုပ် ပြင်ဆင်ချက်များ");
-    expect(entry.titleEn).toBe("Vehicles action-row fix and Cost Summary preset guard");
+    expect(entry.titleMy).toBe("ဆိုင်ကတ်များတွင် Update လုပ်သူ၏ နာမည် မပြတော့ခြင်း");
+    expect(entry.titleEn).toBe("Updater name hidden on shop cards");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

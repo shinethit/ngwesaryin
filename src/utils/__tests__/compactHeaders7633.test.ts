@@ -161,26 +161,26 @@ describe('Budget header compacted, the rest of the sweep left alone (v7.6.33)', 
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
-    expect(CURRENT_BUILD_NUMBER).toBe(390);
-    expect(VERSION_JSON.version).toBe('v7.6.76');
-    expect(VERSION_JSON.buildNumber).toBe(390);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
+    expect(CURRENT_BUILD_NUMBER).toBe(391);
+    expect(VERSION_JSON.version).toBe('v7.6.77');
+    expect(VERSION_JSON.buildNumber).toBe(391);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.76');
-    expect(entry.buildNumber).toBe(390);
+    expect(entry.version).toBe('v7.6.77');
+    expect(entry.buildNumber).toBe(391);
     expect(entry.releaseDate).toBe('2026-12-03');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ယာဉ်လုပ်ဆောင်ချက်တန်း နှင့် ကုန်ကျစရိတ် အကျဉ်းချုပ် ပြင်ဆင်ချက်များ");
-    expect(entry.titleEn).toBe("Vehicles action-row fix and Cost Summary preset guard");
+    expect(entry.titleMy).toBe("ဆိုင်ကတ်များတွင် Update လုပ်သူ၏ နာမည် မပြတော့ခြင်း");
+    expect(entry.titleEn).toBe("Updater name hidden on shop cards");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(2);
-    expect(entry.changesEn).toHaveLength(2);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      "ယာဉ်စာမျက်နှာမှာ အင်္ဂလိပ်ဘာသာနဲ့ ဖုန်းစခရင်ကျဉ်း (361px) မှာ လုပ်ဆောင်ချက် ခလုတ် ၄ ခု ညာဘက်အစွန်းကို ကျော်ထွက်နေတာကို ပြင်လိုက်ပါပြီ — ခလုတ် ၄ ခုလုံး တစ်တန်းတည်း အပြည့်အဝ မြင်ရပါပြီ။",
+      "ဆိုင်ကတ်တွေမှာ ဈေးနှုန်း Update လုပ်သူ၏ နာမည်ကို မပြတော့ပါ — Update လုပ်သည့်ရက်စွဲ၊ ဈေးနှုန်းနှင့် ခလုတ်များက အတိုင်းအတာအတိုင်း ရှိနေပါမည်။ သိမ်းဆည်းထားသော မှတ်တမ်းအချက်အလက်မှာ ပြောင်းလဲမှု မရှိပါ။",
     );
     expect(entry.changesEn[0]).toBe(
-      "Fixed the Vehicles action-button row overflowing the right edge at 361px in English — all four buttons now fit on one row in full.",
+      "Shop cards no longer show the name of the person who updated a price — the update date, prices and buttons stay exactly as before. The stored record is unchanged.",
     );
   });
 

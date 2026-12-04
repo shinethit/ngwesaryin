@@ -127,10 +127,10 @@ describe('Price Compare v7.5.88 — Plans tile rename', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
-    expect(CURRENT_BUILD_NUMBER).toBe(390);
-    expect(VERSION_JSON.version).toBe('v7.6.76');
-    expect(VERSION_JSON.buildNumber).toBe(390);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
+    expect(CURRENT_BUILD_NUMBER).toBe(391);
+    expect(VERSION_JSON.version).toBe('v7.6.77');
+    expect(VERSION_JSON.buildNumber).toBe(391);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -141,20 +141,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.76');
-    expect(entry.buildNumber).toBe(390);
+    expect(entry.version).toBe('v7.6.77');
+    expect(entry.buildNumber).toBe(391);
     expect(entry.releaseDate).toBe('2026-12-03');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('Bug Fix');
     expect(entry.tagLabelEn).toBe('Bug Fix');
-    expect(entry.titleMy).toBe("ယာဉ်လုပ်ဆောင်ချက်တန်း နှင့် ကုန်ကျစရိတ် အကျဉ်းချုပ် ပြင်ဆင်ချက်များ");
-    expect(entry.titleEn).toBe("Vehicles action-row fix and Cost Summary preset guard");
+    expect(entry.titleMy).toBe("ဆိုင်ကတ်များတွင် Update လုပ်သူ၏ နာမည် မပြတော့ခြင်း");
+    expect(entry.titleEn).toBe("Updater name hidden on shop cards");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(2);
-    expect(entry.changesEn).toHaveLength(2);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
   });
 });
 

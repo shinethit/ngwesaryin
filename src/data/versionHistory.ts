@@ -16,10 +16,29 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.76';
-export const CURRENT_BUILD_NUMBER = 390;
+export const CURRENT_APP_VERSION = 'v7.6.77';
+export const CURRENT_BUILD_NUMBER = 391;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.77',
+    buildNumber: 391,
+    releaseDate: '2026-12-03',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'ဆိုင်ကတ်များတွင် Update လုပ်သူ၏ နာမည် မပြတော့ခြင်း',
+    titleEn: 'Updater name hidden on shop cards',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'ဆိုင်ကတ်တွေမှာ ဈေးနှုန်း Update လုပ်သူ၏ နာမည်ကို မပြတော့ပါ — Update လုပ်သည့်ရက်စွဲ၊ ဈေးနှုန်းနှင့် ခလုတ်များက အတိုင်းအတာအတိုင်း ရှိနေပါမည်။',
+    descriptionEn: 'Shop cards no longer show the name of the person who updated a price — the update date, prices and buttons stay exactly as before.',
+    changesMy: [
+      'ဆိုင်ကတ်တွေမှာ ဈေးနှုန်း Update လုပ်သူ၏ နာမည်ကို မပြတော့ပါ — Update လုပ်သည့်ရက်စွဲ၊ ဈေးနှုန်းနှင့် ခလုတ်များက အတိုင်းအတာအတိုင်း ရှိနေပါမည်။ သိမ်းဆည်းထားသော မှတ်တမ်းအချက်အလက်မှာ ပြောင်းလဲမှု မရှိပါ။',
+    ],
+    changesEn: [
+      'Shop cards no longer show the name of the person who updated a price — the update date, prices and buttons stay exactly as before. The stored record is unchanged.',
+    ],
+  },
   {
     version: 'v7.6.76',
     buildNumber: 390,

@@ -1,13 +1,11 @@
 {
-  "version": "v7.6.76",
-  "buildNumber": 390,
+  "version": "v7.6.77",
+  "buildNumber": 391,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ယာဉ်စာမျက်နှာမှာ အင်္ဂလိပ်ဘာသာနဲ့ ဖုန်းစခရင်ကျဉ်း (361px) မှာ လုပ်ဆောင်ချက် ခလုတ် ၄ ခု ညာဘက်အစွန်းကို ကျော်ထွက်နေတာကို ပြင်လိုက်ပါပြီ — ခလုတ် ၄ ခုလုံး တစ်တန်းတည်း အပြည့်အဝ မြင်ရပါပြီ။",
-    "ယာဉ်ကုန်ကျစရိတ် အကျဉ်းချုပ်မှာ သိမ်းထားတဲ့ ကာလရွေးချယ်မှု တန်ဖိုးက မမှန်ကန်ရင် ဘာမှမပြတဲ့ ကတ်အလွတ်အစား 'အချိန်အားလုံး' (All-time) ကို ပြန်ပြပါပြီ။"
+    "ဆိုင်ကတ်တွေမှာ ဈေးနှုန်း Update လုပ်သူ၏ နာမည်ကို မပြတော့ပါ — Update လုပ်သည့်ရက်စွဲ၊ ဈေးနှုန်းနှင့် ခလုတ်များက အတိုင်းအတာအတိုင်း ရှိနေပါမည်။ သိမ်းဆည်းထားသော မှတ်တမ်းအချက်အလက်မှာ ပြောင်းလဲမှု မရှိပါ။"
   ],
   "changesEn": [
-    "Fixed the Vehicles action-button row overflowing the right edge at 361px in English — all four buttons now fit on one row in full.",
-    "If the stored Cost Summary period is not a valid preset, the card now falls back to All-time instead of showing an empty card with no totals."
+    "Shop cards no longer show the name of the person who updated a price — the update date, prices and buttons stay exactly as before. The stored record is unchanged."
   ]
 }

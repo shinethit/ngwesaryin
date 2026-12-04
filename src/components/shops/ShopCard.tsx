@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Store, Phone, MapPin, Edit2, Trash2, Copy, ExternalLink, Sparkles, Check, ThumbsUp, User, AlertTriangle, Plus, X, CreditCard, ChevronDown, ChevronUp, ShoppingBag, Pill, Utensils, Wrench, Package, RefreshCw } from 'lucide-react';
+import { Store, Phone, MapPin, Edit2, Trash2, Copy, ExternalLink, Sparkles, Check, ThumbsUp, AlertTriangle, Plus, X, CreditCard, ChevronDown, ChevronUp, ShoppingBag, Pill, Utensils, Wrench, Package, RefreshCw } from 'lucide-react';
 import { ShopContact, PublicShop } from '../../types';
 import { PRESET_TAGS, customCategoryLabel } from './shopConstants';
 import { auth } from '../../lib/firebase';
@@ -342,11 +342,6 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     <span className="truncate min-w-0">{locationString}</span>
                   </span>
                 )}
-                {isPublic && pub?.addedBy && (
-                  <span className="text-[11px] text-slate-400 break-all">
-                    👤 {pub.addedBy.split('@')[0]}
-                  </span>
-                )}
               </div>
             </div>
           </div>
@@ -592,7 +587,6 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   <div key={idx} className="p-1.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                     <div className="min-w-0">
                       <span className="font-bold text-slate-800 text-xs block break-words">{item.name}</span>
-                      <span className="text-[10px] text-slate-400 break-all">{item.addedBy ? item.addedBy.split('@')[0] : 'User'}</span>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-xs font-black text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-slate-200">
@@ -972,8 +966,6 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     <div className="min-w-0 pr-2">
                       <div className="font-bold text-slate-900 break-words">{item.name}</div>
                       <div className="text-[10px] text-slate-400 flex items-center gap-1.5">
-                        <span className="truncate min-w-0">👤 {item.addedBy ? item.addedBy.split('@')[0] : 'User'}</span>
-                        <span>•</span>
                         <span>{new Date(item.updatedAt).toLocaleDateString('en-GB')}</span>
                       </div>
                     </div>
@@ -1082,14 +1074,6 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
       {/* CARD FOOTER ACTIONS */}
       <div className="p-2 bg-slate-50/50 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
-        {/* Contributor Attribution */}
-        {isPublic && pub && (
-          <div className="flex items-center gap-1 text-[11px] text-slate-400 truncate max-w-[130px]" title={pub.addedBy}>
-            <User className="w-3 h-3 shrink-0" />
-            <span className="truncate">{pub.addedBy.split('@')[0]}</span>
-          </div>
-        )}
-
         {!isPublic && (
           <div className="text-[11px] text-amber-700 font-medium truncate min-w-0">
             ⭐️ {lang === 'my' ? 'ကိုယ်ပိုင်မှတ်တမ်း' : 'Private'}

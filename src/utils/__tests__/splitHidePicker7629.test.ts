@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
-    expect(CURRENT_BUILD_NUMBER).toBe(390);
-    expect(VERSION_JSON.version).toBe('v7.6.76');
-    expect(VERSION_JSON.buildNumber).toBe(390);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
+    expect(CURRENT_BUILD_NUMBER).toBe(391);
+    expect(VERSION_JSON.version).toBe('v7.6.77');
+    expect(VERSION_JSON.buildNumber).toBe(391);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.76');
-    expect(entry.buildNumber).toBe(390);
-    expect(entry.changesMy[0]).toBe("ယာဉ်စာမျက်နှာမှာ အင်္ဂလိပ်ဘာသာနဲ့ ဖုန်းစခရင်ကျဉ်း (361px) မှာ လုပ်ဆောင်ချက် ခလုတ် ၄ ခု ညာဘက်အစွန်းကို ကျော်ထွက်နေတာကို ပြင်လိုက်ပါပြီ — ခလုတ် ၄ ခုလုံး တစ်တန်းတည်း အပြည့်အဝ မြင်ရပါပြီ။");
+    expect(entry.version).toBe('v7.6.77');
+    expect(entry.buildNumber).toBe(391);
+    expect(entry.changesMy[0]).toBe("ဆိုင်ကတ်တွေမှာ ဈေးနှုန်း Update လုပ်သူ၏ နာမည်ကို မပြတော့ပါ — Update လုပ်သည့်ရက်စွဲ၊ ဈေးနှုန်းနှင့် ခလုတ်များက အတိုင်းအတာအတိုင်း ရှိနေပါမည်။ သိမ်းဆည်းထားသော မှတ်တမ်းအချက်အလက်မှာ ပြောင်းလဲမှု မရှိပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

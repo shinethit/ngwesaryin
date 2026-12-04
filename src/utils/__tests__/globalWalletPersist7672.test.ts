@@ -110,13 +110,13 @@ describe('the scope effect resets only on a genuine change (v7.6.72)', () => {
 });
 
 describe('version history for v7.6.72', () => {
-  // [v7.6.76] The wallet-persistence entry is now fifth: the 76
+  // [v7.6.77] The wallet-persistence entry is now sixth: the 77
   // entry is the current top entry. Constants roll; the entry
-  // lookup moves to [4]; the entry's own pins are unchanged.
+  // lookup moves to [5]; the entry's own pins are unchanged.
   it('is the current version with the wallet-persistence entry', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.76');
-    expect(CURRENT_BUILD_NUMBER).toBe(390);
-    const entry = VERSION_HISTORY[4];
+    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
+    expect(CURRENT_BUILD_NUMBER).toBe(391);
+    const entry = VERSION_HISTORY[5];
     expect(entry.version).toBe('v7.6.72');
     expect(entry.buildNumber).toBe(386);
     expect(entry.changesMy.join(' ')).toContain('ပိုက်ဆံအိတ်');
@@ -138,8 +138,8 @@ describe('version history for v7.6.72', () => {
   });
 
   it('covers all seven changes, including the card search button, the reconcile-health exclusion, and the iPhone print fix', () => {
-    // [v7.6.76] The 72 entry moved to [4]; its seven changes are unchanged.
-    const entry = VERSION_HISTORY[4];
+    // [v7.6.77] The 72 entry moved to [5]; its seven changes are unchanged.
+    const entry = VERSION_HISTORY[5];
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[4]).toContain('ရှာရန်');

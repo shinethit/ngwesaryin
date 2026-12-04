@@ -28,7 +28,8 @@ import type { StatementData } from './statementData';
 
 /**
  * Frozen copy of the .stmt rules from src/index.css (the block
- * starting `.stmt {`, through `.stmt-chart-legend-name`), plus the
+ * starting `.stmt {`, through `.stmt-chart-legend-name`, including
+ * the [v7.6.78] item sub-row rules after `.stmt-split`), plus the
  * standalone shell: body padding, the app's Myanmar font stack,
  * and @page A4 so the saved file prints paginated from Safari.
  * If the app's statement styles change, this copy is updated
@@ -136,6 +137,22 @@ body {
 
 .stmt .stmt-split {
   color: #444;
+}
+
+.stmt .stmt-item-row td {
+  font-size: 11px;
+}
+
+.stmt .stmt-item-row td:nth-child(2) {
+  padding-left: 22px;
+}
+
+.stmt .stmt-item-label {
+  color: #444;
+}
+
+.stmt .stmt-item-detail {
+  color: #64748b;
 }
 
 .stmt .stmt-donut-wrap {

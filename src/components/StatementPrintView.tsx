@@ -10,7 +10,7 @@
 // a slice) and the category table is a stacked-column chart; the
 // detail list is grouped category → sub-category → records.
 import React from 'react';
-import type { StatementData } from '../utils/statementData';
+import type { StatementCategoryGroup, StatementData } from '../utils/statementData';
 import {
   flowShares,
   groupStatementDetails,
@@ -27,6 +27,78 @@ interface StatementPrintViewProps {
 
 function pct(percent: number | null): string {
   return percent === null ? '—' : `${percent}%`;
+}
+
+// [v7.6.78] Shared detail-row rendering for the income, expense
+// and balance-adjustments sections: category → sub-category →
+// records, with each record's item lines directly under it.
+// Pure presentational JSX — no hooks, no state, no browser APIs —
+// so renderToStaticMarkup (the share file) renders it identically
+// to the on-screen preview and print.
+function DetailRows({
+  groups,
+  lang,
+}: {
+  groups: StatementCategoryGroup[];
+  lang: 'my' | 'en';
+}) {
+  return (
+    <>
+      {groups.map((group) => (
+        <React.Fragment key={group.categoryName}>
+          <tr className="stmt-group-row">
+            <th scope="row" colSpan={3}>
+              {group.categoryName}
+            </th>
+          </tr>
+          {group.subs.map((sub) => (
+            <React.Fragment key={sub.subName}>
+              <tr className="stmt-subhead-row">
+                <th scope="row" colSpan={3}>
+                  ↳ {sub.subName}
+                </th>
+              </tr>
+              {sub.rows.map((row) => (
+                <React.Fragment key={row.id}>
+                  <tr>
+                    <td className="stmt-nowrap">{row.date ? formatShortDate(row.date) : '—'}</td>
+                    <td>
+                      {row.label}
+                      {row.isSplit && (
+                        <span className="stmt-split">
+                          {' '}
+                          ({lang === 'my' ? `ခွဲရေး ${row.splitCount} မျိုး` : `Split ×${row.splitCount}`})
+                        </span>
+                      )}
+                    </td>
+                    <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
+                      {row.type === 'income' ? '+' : '−'}
+                      {formatMMK(row.amount)}
+                    </td>
+                  </tr>
+                  {(row.items ?? []).map((item, itemIdx) => (
+                    <tr key={`${row.id}:item:${itemIdx}`} className="stmt-item-row">
+                      <td />
+                      <td>
+                        <span className="stmt-item-label">↳ {item.label}</span>
+                        {item.detail ? (
+                          <span className="stmt-item-detail"> {item.detail}</span>
+                        ) : null}
+                      </td>
+                      <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
+                        {row.type === 'income' ? '+' : '−'}
+                        {formatMMK(item.amount)}
+                      </td>
+                    </tr>
+                  ))}
+                </React.Fragment>
+              ))}
+            </React.Fragment>
+          ))}
+        </React.Fragment>
+      ))}
+    </>
+  );
 }
 
 // [v7.6.50] Stacked-column chart model (expense categories, largest
@@ -97,7 +169,11 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
   // subtotal). Neither section's rows enter the other's total.
   const mainDetails = data.details.filter((r) => !r.isReconcile);
   const reconcileDetails = data.details.filter((r) => r.isReconcile);
-  const groups = groupStatementDetails({ ...data, details: mainDetails }, generalLabel);
+  // [v7.6.78] The detail list is split into income and expense
+  // sections: the same grouping/ordering rules as before
+  // (groupStatementDetails), filtered by row type, income first.
+  const incomeGroups = groupStatementDetails({ ...data, details: mainDetails.filter((r) => r.type === 'income') }, generalLabel);
+  const expenseGroups = groupStatementDetails({ ...data, details: mainDetails.filter((r) => r.type === 'expense') }, generalLabel);
   const reconcileGroups = groupStatementDetails({ ...data, details: reconcileDetails }, generalLabel);
   const reconcileNet = reconcileDetails.reduce((s, r) => s + (r.type === 'income' ? r.amount : -r.amount), 0);
 
@@ -326,7 +402,10 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       <h2 className="stmt-heading">
         {lang === 'my' ? 'အသေးစိတ်စာရင်း' : 'Detailed records'}
       </h2>
-      {groups.length === 0 ? (
+      <h3 className="stmt-heading">
+        {lang === 'my' ? 'ဝင်ငွေစာရင်း' : 'Income'}
+      </h3>
+      {incomeGroups.length === 0 ? (
         <p className="stmt-empty">
           {lang === 'my' ? 'ဤကာလအတွင်း မှတ်တမ်းမရှိပါ' : 'No records in this period'}
         </p>
@@ -342,42 +421,46 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
             </tr>
           </thead>
           <tbody>
-            {groups.map((group) => (
-              <React.Fragment key={group.categoryName}>
-                <tr className="stmt-group-row">
-                  <th scope="row" colSpan={3}>
-                    {group.categoryName}
-                  </th>
-                </tr>
-                {group.subs.map((sub) => (
-                  <React.Fragment key={sub.subName}>
-                    <tr className="stmt-subhead-row">
-                      <th scope="row" colSpan={3}>
-                        ↳ {sub.subName}
-                      </th>
-                    </tr>
-                    {sub.rows.map((row) => (
-                      <tr key={row.id}>
-                        <td className="stmt-nowrap">{row.date ? formatShortDate(row.date) : '—'}</td>
-                        <td>
-                          {row.label}
-                          {row.isSplit && (
-                            <span className="stmt-split">
-                              {' '}
-                              ({lang === 'my' ? `ခွဲရေး ${row.splitCount} မျိုး` : `Split ×${row.splitCount}`})
-                            </span>
-                          )}
-                        </td>
-                        <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
-                          {row.type === 'income' ? '+' : '−'}
-                          {formatMMK(row.amount)}
-                        </td>
-                      </tr>
-                    ))}
-                  </React.Fragment>
-                ))}
-              </React.Fragment>
-            ))}
+            <DetailRows groups={incomeGroups} lang={lang} />
+            <tr className="stmt-group-row">
+              <th scope="row" colSpan={2}>
+                {lang === 'my' ? 'ဝင်ငွေ စုစုပေါင်း' : 'Income total'}
+              </th>
+              <td className="stmt-num stmt-income">
+                +{formatMMK(data.income)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      )}
+      <h3 className="stmt-heading">
+        {lang === 'my' ? 'ထွက်ငွေစာရင်း' : 'Expense'}
+      </h3>
+      {expenseGroups.length === 0 ? (
+        <p className="stmt-empty">
+          {lang === 'my' ? 'ဤကာလအတွင်း မှတ်တမ်းမရှိပါ' : 'No records in this period'}
+        </p>
+      ) : (
+        <table className="stmt-table">
+          <thead>
+            <tr>
+              <th scope="col">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</th>
+              <th scope="col">{lang === 'my' ? 'အကြောင်းအရာ' : 'Description'}</th>
+              <th scope="col" className="stmt-num">
+                {lang === 'my' ? 'ပမာဏ' : 'Amount'}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <DetailRows groups={expenseGroups} lang={lang} />
+            <tr className="stmt-group-row">
+              <th scope="row" colSpan={2}>
+                {lang === 'my' ? 'ထွက်ငွေ စုစုပေါင်း' : 'Expense total'}
+              </th>
+              <td className="stmt-num stmt-expense">
+                −{formatMMK(data.expense)}
+              </td>
+            </tr>
           </tbody>
         </table>
       )}
@@ -395,42 +478,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
               </tr>
             </thead>
             <tbody>
-              {reconcileGroups.map((group) => (
-                <React.Fragment key={group.categoryName}>
-                  <tr className="stmt-group-row">
-                    <th scope="row" colSpan={3}>
-                      {group.categoryName}
-                    </th>
-                  </tr>
-                  {group.subs.map((sub) => (
-                    <React.Fragment key={sub.subName}>
-                      <tr className="stmt-subhead-row">
-                        <th scope="row" colSpan={3}>
-                          ↳ {sub.subName}
-                        </th>
-                      </tr>
-                      {sub.rows.map((row) => (
-                        <tr key={row.id}>
-                          <td className="stmt-nowrap">{row.date ? formatShortDate(row.date) : '—'}</td>
-                          <td>
-                            {row.label}
-                            {row.isSplit && (
-                              <span className="stmt-split">
-                                {' '}
-                                ({lang === 'my' ? `ခွဲရေး ${row.splitCount} မျိုး` : `Split ×${row.splitCount}`})
-                              </span>
-                            )}
-                          </td>
-                          <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
-                            {row.type === 'income' ? '+' : '−'}
-                            {formatMMK(row.amount)}
-                          </td>
-                        </tr>
-                      ))}
-                    </React.Fragment>
-                  ))}
-                </React.Fragment>
-              ))}
+              <DetailRows groups={reconcileGroups} lang={lang} />
               <tr className="stmt-group-row">
                 <th scope="row" colSpan={2}>
                   {lang === 'my' ? 'စုစုပေါင်း ညှိချက် (အသား)' : 'Net balance adjustments'}

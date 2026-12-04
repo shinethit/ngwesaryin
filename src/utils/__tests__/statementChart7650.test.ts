@@ -140,13 +140,13 @@ describe('Quick Access one row of 6 (v7.6.51 item 3)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
-    expect(CURRENT_BUILD_NUMBER).toBe(391);
-    expect(VERSION_JSON.version).toBe('v7.6.77');
-    expect(VERSION_JSON.buildNumber).toBe(391);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.78');
+    expect(CURRENT_BUILD_NUMBER).toBe(392);
+    expect(VERSION_JSON.version).toBe('v7.6.78');
+    expect(VERSION_JSON.buildNumber).toBe(392);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.77');
-    expect(top.buildNumber).toBe(391);
+    expect(top.version).toBe('v7.6.78');
+    expect(top.buildNumber).toBe(392);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(1);

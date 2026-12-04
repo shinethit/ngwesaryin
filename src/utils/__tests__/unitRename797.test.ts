@@ -358,17 +358,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
-    expect(CURRENT_BUILD_NUMBER).toBe(391);
-    expect(VERSION_JSON.version).toBe('v7.6.77');
-    expect(VERSION_JSON.buildNumber).toBe(391);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.78');
+    expect(CURRENT_BUILD_NUMBER).toBe(392);
+    expect(VERSION_JSON.version).toBe('v7.6.78');
+    expect(VERSION_JSON.buildNumber).toBe(392);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.77');
-    expect(entry.buildNumber).toBe(391);
-    expect(entry.releaseDate).toBe('2026-12-03');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဆိုင်ကတ်များတွင် Update လုပ်သူ၏ နာမည် မပြတော့ခြင်း");
-    expect(entry.titleEn).toBe("Updater name hidden on shop cards");
+    expect(entry.version).toBe('v7.6.78');
+    expect(entry.buildNumber).toBe(392);
+    expect(entry.releaseDate).toBe('2026-12-04');
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်း ခွဲခြားပြခြင်း");
+    expect(entry.titleEn).toBe("Statement detail split by type, with item lines");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(1);

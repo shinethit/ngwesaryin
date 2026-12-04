@@ -6,11 +6,11 @@
 // via an injected converter (the caller passes the same converter
 // AnalyticsView uses). No second aggregation path: if Reports math
 // changes, this follows it through the shared helpers.
-import type { Category, FuelLog, Transaction, VehicleMaintenance } from '../types';
+import type { Category, FuelLog, Transaction, TransactionSplit, VehicleMaintenance } from '../types';
 import { getSplitAttribution, hasSplits } from './transactionSplits';
 import { isTransferTransaction } from './walletBalance';
 import { isReconcileTransaction } from './financialHealth'; // [v7.6.73] Reconcile rows are carried in details[] for visibility but excluded from income/expense/categories.
-import { getCategoryDisplayName } from './formatters';
+import { getCategoryDisplayName, formatMMK } from './formatters';
 // [v7.6.45] Vehicle-log detail labels (Part B) + stale "Starex ()"
 // cleanup for names saved before the empty-plate guard.
 import { SERVICE_TYPE_CONFIG } from './vehicleAnalytics';
@@ -38,6 +38,19 @@ export interface StatementCategoryRow {
   subs: StatementSubRow[];
 }
 
+/** [v7.6.78] One display-only decomposition line under a detail
+    row: a split slice or a shopping item of the same record.
+    `amount` is converted (MMK) like the parent row; `detail` is
+    the STORED price × quantity (native figures, never converted)
+    or '' when no price/quantity was stored. These lines are never
+    counted anywhere — the parent row keeps the whole-record
+    total, and category/income/expense totals are untouched. */
+export interface StatementItemLine {
+  label: string;
+  detail: string;
+  amount: number;
+}
+
 export interface StatementDetailRow {
   id: string;
   date: string;
@@ -53,6 +66,11 @@ export interface StatementDetailRow {
       line: carried in details[] for visibility, excluded from
       income/expense/categories, footed only in its own section. */
   isReconcile: boolean;
+  /** [v7.6.78] Display-only item lines under the row (see
+      StatementItemLine). Optional: payloads saved before v7.6.78
+      (the iOS preview restore path replays stored StatementData)
+      carry no field; renderers treat a missing field as no lines. */
+  items?: StatementItemLine[];
 }
 
 export interface StatementData {
@@ -302,6 +320,68 @@ function vehicleDetailLabel(
   return '';
 }
 
+function finiteAmount(n: unknown): number {
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0;
+}
+
+/** [v7.6.78] Stored price × quantity text, verbatim native
+    figures: "2 × 5,000 MMK ခု" (quantity × formatMMK(price), unit
+    appended when present). '' when either side was not stored
+    with a positive value (amount-only split rows, zero-priced
+    items) — never derived from the amount, and the unit price is
+    never converted: only the line amount goes through
+    convertAmount. */
+function priceQtyDetail(
+  price: unknown,
+  quantity: unknown,
+  unit: string | undefined,
+): string {
+  if (typeof price !== 'number' || !Number.isFinite(price) || !(price > 0)) return '';
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity) || !(quantity > 0)) return '';
+  const u = (unit || '').trim();
+  return `${quantity.toLocaleString('en-US')} × ${formatMMK(price)}${u ? ` ${u}` : ''}`;
+}
+
+/** [v7.6.78] Item lines for one record, in stored order. Splits
+    win when hasSplits is true, even if tx.items also exists —
+    never both lists for one record. getSplitAttribution drops
+    the breakdown fields (itemName / price / quantity / note /
+    unit) by design (attribution is category + amount + shop
+    only), so split lines are built from tx.splits directly,
+    gated by hasSplits. No name is ever invented: an unnamed
+    slice falls back to its note, then to its resolved category
+    name. No forced balancing: line amounts are shown as
+    stored/converted, even when they do not sum to the record
+    total. */
+function buildItemLines(
+  tx: Transaction,
+  categories: Category[],
+  lang: 'my' | 'en',
+  convertAmount: (tx: Transaction, amount: number) => number,
+): StatementItemLine[] {
+  if (hasSplits(tx)) {
+    return (tx.splits as TransactionSplit[]).map((slice) => {
+      const itemName = (slice.itemName || '').trim();
+      const note = (slice.note || '').trim();
+      return {
+        label:
+          itemName ||
+          note ||
+          resolveCategoryName(slice.categoryId || '', categories, lang),
+        detail: priceQtyDetail(slice.price, slice.quantity, slice.unit),
+        amount: convertAmount(tx, finiteAmount(slice.amount)),
+      };
+    });
+  }
+  const items = tx.items || [];
+  if (items.length === 0) return [];
+  return items.map((item) => ({
+    label: (item.name || '').trim(),
+    detail: priceQtyDetail(item.price, item.quantity, item.unit),
+    amount: convertAmount(tx, finiteAmount(item.amount)),
+  }));
+}
+
 function inPeriod(tx: Transaction, start: string | null, end: string | null): boolean {
   // YYYY-MM-DD strings compare lexicographically. A dateless record
   // belongs to no bounded period but is included when unbounded.
@@ -376,6 +456,9 @@ export function buildStatementData(args: {
       isSplit: hasSplits(tx),
       splitCount: tx.splits?.length ?? 0,
       isReconcile: isRec,
+      // [v7.6.78] Display-only decomposition; totals above are
+      // computed without these lines (no double counting).
+      items: buildItemLines(tx, categories, lang, convertAmount),
     });
   }
 

@@ -309,6 +309,25 @@
   color: #444;
 }
 
+/* [v7.6.78] Item sub-rows under each detail record: smaller,
+   indented label cell; the amount keeps the parent row's
+   income/expense colour via .stmt-income/.stmt-expense. */
+.stmt .stmt-item-row td {
+  font-size: 11px;
+}
+
+.stmt .stmt-item-row td:nth-child(2) {
+  padding-left: 22px;
+}
+
+.stmt .stmt-item-label {
+  color: #444;
+}
+
+.stmt .stmt-item-detail {
+  color: #64748b;
+}
+
 /* [v7.6.36] Donut chart (income vs expense; balance = centre label). */
 .stmt .stmt-donut-wrap {
   display: flex;

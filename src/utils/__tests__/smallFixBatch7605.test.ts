@@ -261,22 +261,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
-    expect(CURRENT_BUILD_NUMBER).toBe(391);
-    expect(VERSION_JSON.version).toBe('v7.6.77');
-    expect(VERSION_JSON.buildNumber).toBe(391);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.78');
+    expect(CURRENT_BUILD_NUMBER).toBe(392);
+    expect(VERSION_JSON.version).toBe('v7.6.78');
+    expect(VERSION_JSON.buildNumber).toBe(392);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.77');
-    expect(top.buildNumber).toBe(391);
-    expect(top.releaseDate).toBe('2026-12-03');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဆိုင်ကတ်များတွင် Update လုပ်သူ၏ နာမည် မပြတော့ခြင်း");
-    expect(top.titleEn).toBe("Updater name hidden on shop cards");
+    expect(top.version).toBe('v7.6.78');
+    expect(top.buildNumber).toBe(392);
+    expect(top.releaseDate).toBe('2026-12-04');
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်း ခွဲခြားပြခြင်း");
+    expect(top.titleEn).toBe("Statement detail split by type, with item lines");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

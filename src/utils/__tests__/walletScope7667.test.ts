@@ -44,26 +44,26 @@ describe('getSingleSelectedWalletId helper (v7.6.67)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.77');
-    expect(CURRENT_BUILD_NUMBER).toBe(391);
-    expect(VERSION_JSON.version).toBe('v7.6.77');
-    expect(VERSION_JSON.buildNumber).toBe(391);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.78');
+    expect(CURRENT_BUILD_NUMBER).toBe(392);
+    expect(VERSION_JSON.version).toBe('v7.6.78');
+    expect(VERSION_JSON.buildNumber).toBe(392);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.77');
-    expect(entry.buildNumber).toBe(391);
-    expect(entry.releaseDate).toBe('2026-12-03');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဆိုင်ကတ်များတွင် Update လုပ်သူ၏ နာမည် မပြတော့ခြင်း");
-    expect(entry.titleEn).toBe("Updater name hidden on shop cards");
+    expect(entry.version).toBe('v7.6.78');
+    expect(entry.buildNumber).toBe(392);
+    expect(entry.releaseDate).toBe('2026-12-04');
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်း ခွဲခြားပြခြင်း");
+    expect(entry.titleEn).toBe("Statement detail split by type, with item lines");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(1);
     expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      "ဆိုင်ကတ်တွေမှာ ဈေးနှုန်း Update လုပ်သူ၏ နာမည်ကို မပြတော့ပါ — Update လုပ်သည့်ရက်စွဲ၊ ဈေးနှုန်းနှင့် ခလုတ်များက အတိုင်းအတာအတိုင်း ရှိနေပါမည်။ သိမ်းဆည်းထားသော မှတ်တမ်းအချက်အလက်မှာ ပြောင်းလဲမှု မရှိပါ။",
+      "စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်းကို ဝင်ငွေစာရင်းနှင့် ထွက်ငွေစာရင်း နှစ်ပိုင်းခွဲပြီး၊ အပိုင်းတစ်ခုစီမှာ စုစုပေါင်းကို သပ်သပ်ပြထားပါပြီ — မှတ်တမ်းတစ်ခုချင်းစီအောက်မှာလည်း ခွဲရေးအပိုင်းများ သို့မဟုတ် ဈေးဝယ်ပစ္စည်းများကို ဈေး × အရေအတွက်နှင့်အတူ အသေးစိတ်လိုင်းအဖြစ် ပြထားပါတယ်။ စုစုပေါင်းပမာဏနှင့် သိမ်းဆည်းထားသော အချက်အလက်များ ပြောင်းလဲမှု မရှိပါ။",
     );
     expect(entry.changesEn[0]).toBe(
-      "Shop cards no longer show the name of the person who updated a price — the update date, prices and buttons stay exactly as before. The stored record is unchanged.",
+      "The statement detail list is now split into Income and Expense sections, each with its own subtotal — and each record shows its split slices or shopping items as detail lines with price × quantity underneath. Totals and stored data are unchanged.",
     );
   });
 

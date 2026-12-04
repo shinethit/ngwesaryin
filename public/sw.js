@@ -9,7 +9,7 @@
 // with every release (same commit as versionHistory.ts and
 // version.json); swVersionStamp7666.test.ts fails the build if
 // the release version advances without this file changing.
-const APP_VERSION = 'v7.6.77';
+const APP_VERSION = 'v7.6.78';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

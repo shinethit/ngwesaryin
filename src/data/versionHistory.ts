@@ -16,10 +16,29 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.77';
-export const CURRENT_BUILD_NUMBER = 391;
+export const CURRENT_APP_VERSION = 'v7.6.78';
+export const CURRENT_BUILD_NUMBER = 392;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.78',
+    buildNumber: 392,
+    releaseDate: '2026-12-04',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်း ခွဲခြားပြခြင်း',
+    titleEn: 'Statement detail split by type, with item lines',
+    tag: 'feature',
+    tagLabelMy: 'Feature အသစ်',
+    tagLabelEn: 'New Feature',
+    descriptionMy: 'စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်းကို ဝင်ငွေစာရင်းနှင့် ထွက်ငွေစာရင်း နှစ်ပိုင်းခွဲပြီး၊ အပိုင်းတစ်ခုစီမှာ စုစုပေါင်းကို သပ်သပ်ပြထားပါပြီ — မှတ်တမ်းတစ်ခုချင်းစီအောက်မှာလည်း ခွဲရေးအပိုင်းများ သို့မဟုတ် ဈေးဝယ်ပစ္စည်းများကို ဈေး × အရေအတွက်နှင့်အတူ အသေးစိတ်လိုင်းအဖြစ် ပြထားပါတယ်။',
+    descriptionEn: 'The statement detail list is now split into Income and Expense sections, each with its own subtotal — and each record shows its split slices or shopping items as detail lines with price × quantity underneath.',
+    changesMy: [
+      'စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်းကို ဝင်ငွေစာရင်းနှင့် ထွက်ငွေစာရင်း နှစ်ပိုင်းခွဲပြီး၊ အပိုင်းတစ်ခုစီမှာ စုစုပေါင်းကို သပ်သပ်ပြထားပါပြီ — မှတ်တမ်းတစ်ခုချင်းစီအောက်မှာလည်း ခွဲရေးအပိုင်းများ သို့မဟုတ် ဈေးဝယ်ပစ္စည်းများကို ဈေး × အရေအတွက်နှင့်အတူ အသေးစိတ်လိုင်းအဖြစ် ပြထားပါတယ်။ စုစုပေါင်းပမာဏနှင့် သိမ်းဆည်းထားသော အချက်အလက်များ ပြောင်းလဲမှု မရှိပါ။',
+    ],
+    changesEn: [
+      'The statement detail list is now split into Income and Expense sections, each with its own subtotal — and each record shows its split slices or shopping items as detail lines with price × quantity underneath. Totals and stored data are unchanged.',
+    ],
+  },
   {
     version: 'v7.6.77',
     buildNumber: 391,

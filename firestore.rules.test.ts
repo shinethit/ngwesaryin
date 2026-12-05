@@ -1116,4 +1116,61 @@ describe('Firestore Rules — shared wallet security', () => {
       updatedAt: new Date().toISOString(),
     }));
   });
+
+  it('55. [phase6] /users/{uid}/passkeys: owner can read, rename deviceLabel, and delete; CANNOT create or tamper credId', async () => {
+    const passkeyPath = `users/${OWNER_UID}/passkeys/cred_abc_1`;
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), passkeyPath), {
+        credId: 'cred_abc_1',
+        uid: OWNER_UID,
+        deviceLabel: 'iPhone',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      });
+    });
+
+    await assertSucceeds(getDoc(doc(asOwner(), passkeyPath)));
+    await assertFails(getDoc(doc(asMember(), passkeyPath)));
+
+    // Client create must fail (server-verified endpoint only).
+    await assertFails(setDoc(doc(asOwner(), `users/${OWNER_UID}/passkeys/cred_forged`), {
+      credId: 'cred_forged',
+      uid: OWNER_UID,
+      deviceLabel: 'Forged',
+    }));
+
+    // Owner can rename deviceLabel + updatedAt, but NOT credId/uid.
+    await assertSucceeds(updateDoc(doc(asOwner(), passkeyPath), {
+      deviceLabel: 'My iPhone 16',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    }));
+    await assertFails(updateDoc(doc(asOwner(), passkeyPath), {
+      credId: 'tampered',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    }));
+
+    // Owner can delete own passkey; outsider cannot.
+    await assertFails(deleteDoc(doc(asMember(), passkeyPath)));
+    await assertSucceeds(deleteDoc(doc(asOwner(), passkeyPath)));
+  });
+
+  it('56. [phase6] /passkeyIndex/{credIdHash} denies ALL client SDK reads and writes (even admin)', async () => {
+    const idxPath = `passkeyIndex/${VALID_HASH_A}`;
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), idxPath), {
+        credIdHash: VALID_HASH_A,
+        credId: 'cred_abc_1',
+        uid: OWNER_UID,
+        publicKeyBase64: 'AAAA',
+        counter: 0,
+      });
+    });
+
+    await assertFails(getDoc(doc(asGuest(), idxPath)));
+    await assertFails(getDoc(doc(asOwner(), idxPath)));
+    await assertFails(getDoc(doc(asAdmin(), idxPath)));
+    await assertFails(setDoc(doc(asOwner(), idxPath), { uid: OWNER_UID }));
+    await assertFails(setDoc(doc(asAdmin(), idxPath), { uid: OWNER_UID }));
+    await assertFails(deleteDoc(doc(asAdmin(), idxPath)));
+  });
 });

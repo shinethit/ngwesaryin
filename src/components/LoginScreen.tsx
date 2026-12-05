@@ -1,10 +1,36 @@
-import React, { useState } from 'react';
-import { ShieldCheck, AlertCircle, Loader2, X, ArrowRight, ExternalLink, Mail, Lock, User as UserIcon, Eye, EyeOff, CheckCircle2, Copy, Check, Globe, AlertTriangle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  ShieldCheck,
+  AlertCircle,
+  Loader2,
+  X,
+  ArrowRight,
+  ExternalLink,
+  Mail,
+  Lock,
+  User as UserIcon,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  Copy,
+  Check,
+  Globe,
+  Fingerprint,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
-
 import { getAuthErrorDetails, validateEmailAuthInput } from '../utils/authErrorMapper';
 import { getRuntimeAppUrl } from '../lib/appUrl';
+import {
+  cancelPendingPasskeyCeremony,
+  isConditionalPasskeySupported,
+  isPasskeySupportedOnCurrentHost,
+} from '../lib/passkeyService';
+import {
+  clearSavedLoginPreference,
+  readSavedLoginPreference,
+  writeSavedLoginPreference,
+} from '../lib/savedLoginCookie';
 
 interface LoginScreenProps {
   lang: 'my' | 'en';
@@ -35,6 +61,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     loginWithGoogle,
     loginWithEmail,
     signupWithEmail,
+    loginWithPasskey,
     resetPassword,
     reauthenticateCurrentUser,
     continueAsGuest,
@@ -42,39 +69,120 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     isSyncing,
   } = useAuth();
 
-  // [v7.5.60 G-S1] Default to Sign In — most visitors are returning
-  // users; defaulting to Sign Up invited accidental new accounts
-  // (whose old data then "vanished").
+  const initialSaved = readSavedLoginPreference();
+
+  // [v7.5.60 G-S1] Default to Sign In — most visitors are returning users.
   const [isSignUp, setIsSignUp] = useState(false);
-  const [email, setEmail] = useState(() => lockedEmail || '');
+  const [email, setEmail] = useState(() => lockedEmail || (initialSaved.rememberMe ? initialSaved.email || '' : ''));
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [saveLogin, setSaveLogin] = useState<boolean>(() => initialSaved.rememberMe);
+  const [savedCookieHint, setSavedCookieHint] = useState(() =>
+    !isForgotPinMode && initialSaved.rememberMe && initialSaved.email
+      ? { email: initialSaved.email, lastMethod: initialSaved.lastMethod, hasPasskey: initialSaved.hasPasskey }
+      : null,
+  );
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showNewTabOption, setShowNewTabOption] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  // [v7.5.60 G-M1] Forgot-password flow state.
+  const [passkeySubmitting, setPasskeySubmitting] = useState(false);
   const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [resetSending, setResetSending] = useState(false);
 
   const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
-
-  // [v7.5.60 G-S3] ONE official link everywhere (same as Share modal):
-  // the live site. The old Cloud Run fallback URL is gone.
   const appUrl = getRuntimeAppUrl();
+  const passkeySupported = isPasskeySupportedOnCurrentHost();
+  const isPagesDevHost =
+    typeof window !== 'undefined' && window.location?.hostname?.toLowerCase() === 'ngwesaryin.pages.dev';
 
-  // Friendly error formatter
+  // Passive WebAuthn Conditional UI autofill while on Sign In mode
+  useEffect(() => {
+    if (isSignUp || isForgotPinMode || !passkeySupported) return;
+    let active = true;
+
+    isConditionalPasskeySupported()
+      .then((available) => {
+        if (!available || !active) return;
+        return loginWithPasskey({ useBrowserAutofill: true, rememberMe: saveLogin }).then((res) => {
+          if (active && res.success && onClose) {
+            onClose();
+          }
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      cancelPendingPasskeyCeremony();
+    };
+    // Run only when sign-in mode / host passkey support flips
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSignUp, isForgotPinMode, passkeySupported]);
+
   const formatAuthError = (err: any): string => {
     const details = getAuthErrorDetails(err, lang);
     if (details.isIframeRelated || details.isVpnRelated) setShowNewTabOption(true);
     return `${details.title}: ${details.message}`;
   };
 
+  const handleToggleSaveLogin = (checked: boolean) => {
+    setSaveLogin(checked);
+    writeSavedLoginPreference({ rememberMe: checked });
+    if (!checked) {
+      setSavedCookieHint(null);
+    }
+  };
+
+  const handleForgetSavedCookie = () => {
+    clearSavedLoginPreference(true);
+    setSavedCookieHint(null);
+    if (!lockedEmail) setEmail('');
+  };
+
+  const handlePasskeySignIn = async () => {
+    setErrorMsg(null);
+    setShowNewTabOption(false);
+    cancelPendingPasskeyCeremony();
+    setPasskeySubmitting(true);
+    try {
+      const res = await loginWithPasskey({ useBrowserAutofill: false, rememberMe: saveLogin });
+      if (res.success) {
+        if (onClose) onClose();
+        return;
+      }
+      if (res.error === 'NotAllowedError' || res.error === 'AbortError') {
+        setErrorMsg(
+          lang === 'my'
+            ? '⚠️ Passkey အတည်ပြုမှု ပယ်ဖျက်လိုက်ပါသည်။ Email သို့မဟုတ် Google ဖြင့်လည်း ဝင်နိုင်ပါသည်။'
+            : '⚠️ Passkey verification was cancelled. You can also sign in with Email or Google.',
+        );
+        return;
+      }
+      if (res.error === 'PASSKEY_NOT_FOUND') {
+        setErrorMsg(
+          lang === 'my'
+            ? '⚠️ ဤ Passkey နှင့် ချိတ်ဆက်ထားသော အကောင့် မတွေ့ပါ။ Email/Google ဖြင့် ဝင်ပြီး Account ထဲတွင် Passkey ထည့်ထားပါ။'
+            : '⚠️ No account linked to this passkey yet. Sign in with Email or Google and register a passkey in Account Settings.',
+        );
+        return;
+      }
+      setErrorMsg(
+        lang === 'my'
+          ? `⚠️ Passkey ဖြင့် ဝင်ရောက်၍ မရပါ (${res.error || 'error'})။`
+          : `⚠️ Passkey sign-in failed (${res.error || 'error'}).`,
+      );
+    } finally {
+      setPasskeySubmitting(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setShowNewTabOption(false);
+    cancelPendingPasskeyCeremony();
     setSubmitting(true);
     try {
       if (isForgotPinMode && lockedEmail) {
@@ -92,7 +200,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         if (onClose) onClose();
         return;
       }
-      await loginWithGoogle();
+      await loginWithGoogle({ rememberMe: saveLogin });
       if (onClose) onClose();
     } catch (err: any) {
       setErrorMsg(formatAuthError(err));
@@ -108,16 +216,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       setErrorMsg(lang === 'my' ? 'အီးမေးလ်နှင့် စကားဝှက် ဖြည့်စွက်ပေးပါ' : 'Please enter email and password');
       return;
     }
-    // [v7.6.44] Client-side check BEFORE submit, rendered through
-    // the same mapper texts the server errors use — with noValidate
-    // on the form the browser's English bubble never appears, and a
-    // short sign-up password shows the Burmese weak-password message.
     const clientError = validateEmailAuthInput(email, password, isSignUp);
     if (clientError) {
       setErrorMsg(formatAuthError({ code: clientError }));
       return;
     }
     setErrorMsg(null);
+    cancelPendingPasskeyCeremony();
     setSubmitting(true);
     try {
       if (isForgotPinMode && lockedEmail) {
@@ -137,7 +242,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       }
       if (isSignUp) {
         try {
-          await signupWithEmail(effectiveEmail, password, displayName.trim());
+          await signupWithEmail(effectiveEmail, password, displayName.trim(), { rememberMe: saveLogin });
         } catch (signUpErr: any) {
           if (signUpErr?.code === 'auth/account-exists-with-google-unlinked') {
             const linkRes = await linkGoogleAndPasswordOnEmailCollision(effectiveEmail, password);
@@ -151,7 +256,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           throw signUpErr;
         }
       } else {
-        await loginWithEmail(effectiveEmail, password);
+        await loginWithEmail(effectiveEmail, password, { rememberMe: saveLogin });
       }
       if (onClose) onClose();
     } catch (err: any) {
@@ -162,6 +267,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   const handleGuestContinue = () => {
+    cancelPendingPasskeyCeremony();
     continueAsGuest();
     if (onClose) onClose();
   };
@@ -170,9 +276,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     window.open(window.location.href, '_blank', 'noopener,noreferrer');
   };
 
-  // [v7.5.60 G-M1] Forgot password — sends a reset email to the
-  // address typed above. The email itself tells the user to check
-  // Spam if it doesn't arrive.
   const handleForgotPassword = async () => {
     setErrorMsg(null);
     setResetMsg(null);
@@ -180,7 +283,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       setErrorMsg(
         lang === 'my'
           ? 'အရင် အထက်က Email အကွက်မှာ သင့်အီးမေးလ်ကို ရိုက်ထည့်ပါ၊ ပြီးမှ "စကားဝှက် မေ့သွားပြီ" ကို နှိပ်ပါ။'
-          : 'Enter your email in the field above first, then tap "Forgot password?".'
+          : 'Enter your email in the field above first, then tap "Forgot password?".',
       );
       return;
     }
@@ -190,7 +293,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       setResetMsg(
         lang === 'my'
           ? `စကားဝှက် ပြန်လည်သတ်မှတ်ရန် Email ကို ${email.trim()} သို့ ပို့လိုက်ပါပြီ။ Email မရောက်လျှင် Spam / Junk Folder ကို စစ်ပါ၊ Email လိပ်စာ မှန်မမှန် ပြန်စစ်ပါ။`
-          : `A password-reset email was sent to ${email.trim()}. If it doesn't arrive, check your Spam / Junk folder and verify the email address.`
+          : `A password-reset email was sent to ${email.trim()}. If it doesn't arrive, check your Spam / Junk folder and verify the email address.`,
       );
     } catch (err: any) {
       setErrorMsg(formatAuthError(err));
@@ -199,9 +302,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     }
   };
 
+  const handleCopyOfficialLink = () => {
+    navigator.clipboard?.writeText(appUrl).then(() => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    }).catch(() => {});
+  };
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between selection:bg-emerald-500 selection:text-white relative px-4 py-6 sm:py-10">
-      {/* Top Bar with Language switcher & optional close */}
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between selection:bg-emerald-500 selection:text-white relative px-4 py-5 sm:py-8">
+      {/* Top Bar */}
       <div className="max-w-md w-full mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <FortuneLogo size="sm" style={logoStyle} />
@@ -233,102 +343,30 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       </div>
 
       {/* Main Authentication Card */}
-      <div className="max-w-md w-full mx-auto my-auto py-6">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+      <div className="max-w-md w-full mx-auto my-auto py-4">
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-5">
           {/* Logo & Headline */}
-          <div className="text-center mb-5">
-            <div className="inline-flex p-3 rounded-2xl bg-emerald-50 text-emerald-700 mb-3 border border-emerald-100">
+          <div className="text-center">
+            <div className="inline-flex p-2.5 rounded-2xl bg-emerald-50 text-emerald-700 mb-2.5 border border-emerald-100">
               <FortuneLogo size="md" style={logoStyle} />
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               {lang === 'my' ? 'ငွေစာရင်းသို့ ဝင်ရောက်ပါ' : 'Welcome to NgweSarYin'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1.5 font-normal leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal leading-relaxed">
               {lang === 'my'
                 ? 'ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်းများကို စိတ်ချလုံခြုံစွာ စီမံခန့်ခွဲပါ'
                 : 'Manage your income, expenses, and debts securely'}
             </p>
-            {/* [v7.5.98] One trial line on the hero: static text only
-                (this screen IS sign-in; claiming happens after sign-in
-                via the Home strip / Premium modal). */}
-            <p className="mt-2 text-[11px] sm:text-xs font-semibold text-amber-700 leading-relaxed">
+            <p className="mt-1.5 text-[11px] sm:text-xs font-semibold text-amber-700 leading-relaxed">
               {lang === 'my'
                 ? '🎁 အကောင့်သစ်များ — Premium ၃ လ အခမဲ့ စမ်းသုံးနိုင်ပါသည်'
                 : '🎁 New accounts get 3 months of Premium free'}
             </p>
           </div>
 
-          {/* Official Web App URL info box */}
-          <div className="mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5 text-slate-700">
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-800">
-              <span className="flex items-center gap-1.5 min-w-0">
-                <Globe className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span className="min-w-0">{lang === 'my' ? 'အက်ပ်၏ လိပ်စာအမှန်:' : 'Official App URL:'}</span>
-              </span>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(appUrl);
-                    setCopiedLink(true);
-                    setTimeout(() => setCopiedLink(false), 2000);
-                  } catch {}
-                }}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer whitespace-nowrap shrink-0"
-              >
-                {copiedLink ? (
-                  <>
-                    <Check className="w-3 h-3 text-emerald-600" />
-                    <span>{lang === 'my' ? 'ကူးပြီး' : 'Copied'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3 h-3" />
-                    <span>{lang === 'my' ? 'လင့်ခ် ကူးမည်' : 'Copy'}</span>
-                  </>
-                )}
-              </button>
-            </div>
-            <div className="text-[11px] font-mono text-slate-500 truncate bg-white px-2 py-1 rounded-lg border border-slate-200 select-all">
-              {appUrl}
-            </div>
-            <p className="text-[11px] text-amber-800 flex items-start gap-1 font-medium leading-tight">
-              <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0 mt-0.5" />
-              <span>
-                {lang === 'my'
-                  ? 'သတိပြုရန်: ngwesaryin.ai.studio ဟု ရိုက်ထည့်ပါက Website ရှာမတွေ့နိုင်ပါ။ အထက်ပါ လင့်ခ်အပြည့်အစုံကိုသာ အသုံးပြုပါ'
-                  : 'Note: Do not type ngwesaryin.ai.studio. Please use the official link above.'}
-              </span>
-            </p>
-          </div>
-
-          {/* Guest Mode Option — [v7.5.60 G-S2] moved ABOVE the email
-              form so it is visible on a phone without scrolling. */}
-          {!hideGuestOption && !isForgotPinMode && (
-            <div className="text-center mb-4">
-              <button
-                type="button"
-                id="btn-guest-login"
-                onClick={handleGuestContinue}
-                className="w-full py-3 px-4 rounded-2xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
-              >
-                <span>
-                  {lang === 'my'
-                    ? 'အကောင့်မဖွင့်ဘဲ ဧည့်သည်အဖြစ် စမ်းသုံးမည်'
-                    : 'Continue as Guest (Offline Mode)'}
-                </span>
-                <ArrowRight className="w-4 h-4 text-slate-500" />
-              </button>
-              <p className="text-[11px] text-slate-400 mt-2 font-normal">
-                {lang === 'my'
-                  ? 'ဒေတာများကို သင့်စက်ထဲ၌သာ သိမ်းဆည်းထားမည်ဖြစ်ပြီး အချိန်မရွေး Google အကောင့် ချိတ်ဆက်နိုင်ပါသည်'
-                  : 'Data is saved on this device. You can connect your Google account anytime.'}
-              </p>
-            </div>
-          )}
-
           {isForgotPinMode && (
-            <div className="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+            <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
               {lockedEmail ? (
                 <span>
                   {lang === 'my'
@@ -345,231 +383,252 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </div>
           )}
 
-          {/* Prominent Email Registration / Login Card */}
-          <div className="mb-4">
-            <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100 mb-4">
+          {/* Saved Login Cookie Banner (returning users) */}
+          {savedCookieHint && (
+            <div className="px-3.5 py-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-slate-900 flex items-center gap-1.5">
-                  <Mail className="w-4 h-4 text-emerald-600" />
-                  <span>
-                    {isSignUp
-                      ? (lang === 'my' ? 'Email ဖြင့် အကောင့်သစ်ဖွင့်မည်' : 'Create Account with Email')
-                      : (lang === 'my' ? 'Email ဖြင့် အကောင့်ဝင်မည်' : 'Sign In with Email')}
-                  </span>
-                </h2>
-                <p className="text-[11px] text-emerald-700 font-medium">
-                  {lang === 'my' ? '⚡ VPN မလိုဘဲ တိုက်ရိုက် အသုံးပြုနိုင်ပါသည်' : '⚡ No VPN needed - Instant access'}
-                </p>
+                <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                  {lang === 'my' ? 'သိမ်းဆည်းထားသော အကောင့်' : 'Saved Account'}
+                </div>
+                <div className="font-semibold text-slate-800 truncate">{savedCookieHint.email}</div>
               </div>
+              <button
+                type="button"
+                onClick={handleForgetSavedCookie}
+                className="text-[11px] font-bold text-slate-500 hover:text-rose-700 underline shrink-0 cursor-pointer"
+              >
+                {lang === 'my' ? 'ဖယ်ရှားမည်' : 'Forget'}
+              </button>
+            </div>
+          )}
 
-              {!(isForgotPinMode && lockedEmail) && (
+          {/* Sign In / Create Account Mode Switcher */}
+          {!isForgotPinMode && (
+            <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/70">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSignUp(false);
+                  setErrorMsg(null);
+                  setResetMsg(null);
+                }}
+                className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  !isSignUp
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {lang === 'my' ? 'အကောင့်ဝင်မည်' : 'Sign In'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSignUp(true);
+                  setErrorMsg(null);
+                  setResetMsg(null);
+                }}
+                className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  isSignUp
+                    ? 'bg-white text-emerald-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {lang === 'my' ? 'အကောင့်သစ်ဖွင့်ရန်' : 'Create Account'}
+              </button>
+            </div>
+          )}
+
+          {/* Primary Passwordless Passkey Action (Sign In mode on supported host) */}
+          {!isSignUp && !isForgotPinMode && (
+            passkeySupported ? (
+              <button
+                type="button"
+                id="btn-passkey-login"
+                onClick={() => void handlePasskeySignIn()}
+                disabled={passkeySubmitting || submitting || isSyncing}
+                className="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-98 disabled:opacity-60"
+              >
+                {passkeySubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-emerald-700" />
+                ) : (
+                  <Fingerprint className="w-4 h-4 text-emerald-700 shrink-0" />
+                )}
+                <span>
+                  {lang === 'my'
+                    ? 'Face ID / Touch ID / Passkey ဖြင့် ဝင်မည်'
+                    : 'Sign in with Passkey (Face ID / Touch ID)'}
+                </span>
+              </button>
+            ) : isPagesDevHost ? (
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 text-center">
+                {lang === 'my'
+                  ? 'Passkey ဖြင့် ဝင်ရောက်ရန် Official domain (https://www.ngwesaryin.cc.cd) မှ ဖွင့်ပါ။'
+                  : 'For Passkey sign-in, open https://www.ngwesaryin.cc.cd.'}
+              </div>
+            ) : null
+          )}
+
+          {/* Error Banner */}
+          {errorMsg && (
+            <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <div className="flex-1 font-medium leading-relaxed">{errorMsg}</div>
+              </div>
+              {(showNewTabOption || isInIframe) && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsSignUp(!isSignUp);
-                    setErrorMsg(null);
-                  }}
-                  className="px-2.5 py-1 text-xs font-bold rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200 whitespace-nowrap shrink-0"
+                  onClick={openInNewTab}
+                  className="mt-2.5 w-full py-2 px-3 bg-white border border-rose-200 hover:border-rose-300 text-rose-900 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                 >
-                  {isSignUp
-                    ? (lang === 'my' ? 'Sign In သို့' : 'Switch to Sign In')
-                    : (lang === 'my' ? 'အကောင့်သစ်ဖွင့်ရန်' : 'Switch to Sign Up')}
+                  <ExternalLink className="w-3.5 h-3.5 text-rose-600" />
+                  <span>
+                    {lang === 'my'
+                      ? '🚀 Tab အသစ်တွင် သီးသန့်ဖွင့်၍ Google ဝင်ရောက်မည်'
+                      : 'Open App in New Tab for Google Sign In'}
+                  </span>
                 </button>
               )}
             </div>
+          )}
 
-            {/* Error Banner */}
-            {errorMsg && (
-              <div className="mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                  <div className="flex-1 font-medium leading-relaxed">{errorMsg}</div>
+          {/* Email Form (with WebAuthn Conditional UI autofill support) */}
+          <form onSubmit={handleEmailAuth} noValidate className="space-y-3.5">
+            {isSignUp && (
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {lang === 'my' ? 'သင့်အမည် (Full Name)' : 'Full Name'}
+                </label>
+                <div className="relative">
+                  <UserIcon className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={displayName}
+                    onChange={(e) => {
+                      setDisplayName(e.target.value);
+                        setErrorMsg(null);
+                    }}
+                    placeholder={lang === 'my' ? 'ဥပမာ - မောင်မောင်' : 'e.g. John Doe'}
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
                 </div>
-                {(showNewTabOption || isInIframe) && (
-                  <button
-                    type="button"
-                    onClick={openInNewTab}
-                    className="mt-2.5 w-full py-2 px-3 bg-white border border-rose-200 hover:border-rose-300 text-rose-900 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 text-rose-600" />
-                    <span>
-                      {lang === 'my'
-                        ? '🚀 Tab အသစ်တွင် သီးသန့်ဖွင့်၍ Google ဝင်ရောက်မည်'
-                        : 'Open App in New Tab for Google Sign In'}
-                    </span>
-                  </button>
-                )}
               </div>
             )}
 
-            {/* Email Form — [v7.6.44] noValidate: the browser's native
-                English bubble is suppressed; validation runs in
-                handleEmailAuth and renders Burmese mapper text. The
-                required/type/minLength attributes stay for a11y. */}
-            <form onSubmit={handleEmailAuth} noValidate className="space-y-3.5">
-              {isSignUp && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    {lang === 'my' ? 'သင့်အမည် (Full Name)' : 'Full Name'}
-                  </label>
-                  <div className="relative">
-                    <UserIcon className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={displayName}
-                      onChange={(e) => {
-                        setDisplayName(e.target.value);
-                        setErrorMsg(null);
-                      }}
-                      placeholder={lang === 'my' ? 'ဥပမာ - မောင်မောင်' : 'e.g. John Doe'}
-                      className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {lang === 'my' ? 'အီးမေးလ်လိပ်စာ (Gmail / Email)' : 'Email Address'}
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="email"
-                    required
-                    readOnly={Boolean(isForgotPinMode && lockedEmail)}
-                    value={isForgotPinMode && lockedEmail ? lockedEmail : email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {lang === 'my' ? 'အီးမေးလ်လိပ်စာ (Email)' : 'Email Address'}
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="username webauthn"
+                  readOnly={Boolean(isForgotPinMode && lockedEmail)}
+                  value={isForgotPinMode && lockedEmail ? lockedEmail : email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
                       setErrorMsg(null);
-                    }}
-                    placeholder="yourname@gmail.com"
-                    className={`w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none ${
-                      isForgotPinMode && lockedEmail ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''
-                    }`}
-                  />
-                </div>
+                  }}
+                  placeholder="yourname@gmail.com"
+                  className={`w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none ${
+                    isForgotPinMode && lockedEmail ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''
+                  }`}
+                />
               </div>
+            </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {lang === 'my' ? 'စကားဝှက် (Password - အနည်းဆုံး ၆ လုံး)' : 'Password (min. 6 characters)'}
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {lang === 'my' ? 'စကားဝှက် (Password)' : 'Password'}
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  autoComplete={isSignUp ? 'new-password' : 'current-password webauthn'}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
                       setErrorMsg(null);
-                    }}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
+                  }}
+                  placeholder={lang === 'my' ? 'အနည်းဆုံး ၆ လုံး' : 'At least 6 characters'}
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
+            </div>
 
-              {/* [v7.5.60 G-M1] Forgot password — sign-in mode only. */}
-              {!isSignUp && (
-                <div className="flex items-center justify-end">
+            {/* Save Login Cookie & Persistence Toggle + Forgot Password */}
+            {!isForgotPinMode && (
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                  <input
+                    id="chk-save-login"
+                    type="checkbox"
+                    checked={saveLogin}
+                    onChange={(e) => handleToggleSaveLogin(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                  />
+                  <span>
+                    {lang === 'my' ? 'Login မှတ်ထားမည် (Save login)' : 'Keep me signed in (Save login)'}
+                  </span>
+                </label>
+
+                {!isSignUp && (
                   <button
                     type="button"
                     onClick={handleForgotPassword}
                     disabled={resetSending}
-                    className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition-colors cursor-pointer disabled:opacity-60"
+                    className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
                   >
                     {resetSending
                       ? (lang === 'my' ? 'ပို့နေသည်...' : 'Sending...')
                       : (lang === 'my' ? 'စကားဝှက် မေ့သွားပြီ?' : 'Forgot password?')}
                   </button>
-                </div>
-              )}
-              {resetMsg && (
-                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium leading-relaxed">
-                  {resetMsg}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition-all cursor-pointer active:scale-98 shadow-md hover:shadow-lg disabled:opacity-60 flex items-center justify-center gap-2"
-              >
-                {submitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
-                ) : (
-                  <CheckCircle2 className="w-4 h-4 text-white" />
                 )}
-                <span>
-                  {isSignUp
-                    ? lang === 'my'
-                      ? 'အကောင့်သစ် စတင်ဖွင့်မည်'
-                      : 'Create Account Now'
-                    : lang === 'my'
-                    ? 'အီးမေးလ်ဖြင့် တန်းဝင်မည်'
-                    : 'Sign In Now'}
-                </span>
-              </button>
-            </form>
-          </div>
+              </div>
+            )}
 
-          {/* Secondary Alternative: Google Account (Moved below) */}
-          <div className="pt-2 border-t border-slate-100">
-            <div className="text-center mb-2">
-              <span className="text-[11px] text-slate-400 font-medium">
-                {lang === 'my' ? 'သို့မဟုတ် Google အကောင့်ဖြင့် ဝင်လိုပါက' : 'Or continue with Google'}
-              </span>
-            </div>
+            {resetMsg && (
+              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium leading-relaxed">
+                {resetMsg}
+              </div>
+            )}
 
             <button
-              type="button"
-              id="btn-google-login"
-              onClick={handleGoogleSignIn}
-              disabled={submitting || isSyncing}
-              className="w-full py-2.5 px-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-white text-slate-700 font-semibold text-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-98 disabled:opacity-60"
+              type="submit"
+              disabled={submitting || passkeySubmitting}
+              className="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition-all cursor-pointer active:scale-98 shadow-md hover:shadow-lg disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {submitting ? (
-                <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
               ) : (
-                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  />
-                </svg>
+                <CheckCircle2 className="w-4 h-4 text-white" />
               )}
               <span>
-                {lang === 'my'
-                  ? 'Google ဖြင့် ဝင်မည် (VPN လိုအပ်နိုင်ပါသည် — မရလျှင် Email ဖြင့် ဝင်ပါ)'
-                  : 'Continue with Google (VPN may be needed — use Email if it fails)'}
+                {isSignUp
+                  ? lang === 'my'
+                    ? 'အကောင့်သစ် စတင်ဖွင့်မည်'
+                    : 'Create Account Now'
+                  : lang === 'my'
+                  ? 'အီးမေးလ်ဖြင့် ဝင်မည်'
+                  : 'Sign In with Email'}
               </span>
             </button>
-          </div>
+          </form>
 
           {/* Divider */}
-          <div className="relative my-5">
+          <div className="relative">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-200" />
             </div>
@@ -579,11 +638,86 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </span>
             </div>
           </div>
+
+          {/* Google Sign-In (Clean button without scary VPN wall of text) */}
+          <button
+            type="button"
+            id="btn-google-login"
+            onClick={handleGoogleSignIn}
+            disabled={submitting || passkeySubmitting || isSyncing}
+            className="w-full py-2.5 px-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-white text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-98 disabled:opacity-60"
+          >
+            {submitting ? (
+              <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
+            ) : (
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path
+                  fill="#4285F4"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                />
+              </svg>
+            )}
+            <span>
+              {lang === 'my' ? 'Google ဖြင့် ဝင်မည်' : 'Continue with Google'}
+            </span>
+          </button>
+
+          {/* Quiet Guest Mode Option */}
+          {!hideGuestOption && !isForgotPinMode && (
+            <button
+              type="button"
+              id="btn-guest-login"
+              onClick={handleGuestContinue}
+              className="w-full py-2.5 px-4 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-98"
+            >
+              <span>
+                {lang === 'my'
+                  ? 'အကောင့်မဖွင့်ဘဲ ဧည့်သည်အဖြစ် စမ်းသုံးမည်'
+                  : 'Continue as Guest (Offline Mode)'}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+            </button>
+          )}
+
+          {/* Calm Connectivity & Official App URL Footnote */}
+          <div className="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-500">
+            <p className="text-center leading-relaxed">
+              {lang === 'my'
+                ? 'Google ဝင်ရောက်မှု အဆင်မပြေပါက VPN လိုအပ်နိုင်ပါသည် — Email သို့မဟုတ် Passkey ဖြင့် တိုက်ရိုက်ဝင်နိုင်ပါသည်။'
+                : 'If Google sign-in is blocked on your network, VPN may be needed — Email & Passkey work directly.'}
+            </p>
+            <div className="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/80">
+              <span className="flex items-center gap-1.5 truncate font-mono text-[10px] text-slate-600">
+                <Globe className="w-3 h-3 text-emerald-600 shrink-0" />
+                <span className="truncate">{appUrl}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyOfficialLink}
+                className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer shrink-0"
+              >
+                {copiedLink ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedLink ? (lang === 'my' ? 'ကူးပြီး' : 'Copied') : (lang === 'my' ? 'Copy' : 'Copy')}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Footer reassurance */}
-      <div className="max-w-md w-full mx-auto text-center space-y-2">
+      <div className="max-w-md w-full mx-auto text-center space-y-2 pt-2">
         <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 font-normal">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
           <span>

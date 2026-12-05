@@ -913,6 +913,20 @@ service cloud.firestore {
           && request.resource.data.id == logId;
         allow delete: if canWriteOwnerOnly(userId) || isAdmin();
       }
+
+      // ----- Passkeys (WebAuthn credentials) — [phase6] -----
+      // Created & updated on login only by verified Cloudflare Pages
+      // Functions (Service Account REST). Owner may read, rename label,
+      // or delete their own passkey.
+      match /passkeys/{credId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if false;
+        allow update: if canWriteOwnerOnly(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deviceLabel', 'updatedAt'])
+          && request.resource.data.deviceLabel is string
+          && request.resource.data.deviceLabel.size() <= 80;
+        allow delete: if isOwner(userId) || isMasterAdmin();
+      }
     }
 
     // =========================================================
@@ -956,6 +970,15 @@ service cloud.firestore {
         && (!('deletionScheduledFor' in request.resource.data) || request.resource.data.deletionScheduledFor == null || request.resource.data.deletionScheduledFor is number);
 
       allow delete: if (isSignedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
+    // =========================================================
+    // 12. /passkeyIndex/{credIdHash} — [phase6] Server-only WebAuthn
+    //     credential lookup index (accessed via Cloudflare Function
+    //     Service Account REST only; never exposed to client SDKs).
+    // =========================================================
+    match /passkeyIndex/{credIdHash} {
+      allow read, write: if false;
     }
   }
 }

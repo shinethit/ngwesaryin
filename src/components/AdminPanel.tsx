@@ -2416,6 +2416,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       'savingsTargets',
       'tombstones',
       'shops',
+      'passkeys',
     ] as const;
 
     try {

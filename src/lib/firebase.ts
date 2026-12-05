@@ -15,8 +15,38 @@ import {
 import firebaseConfig from '@/firebase-applet-config.json';
 import { generateEntityId } from '../utils/identity';
 
+export const FIRST_PARTY_AUTH_HOSTS = new Set([
+  'www.ngwesaryin.cc.cd',
+  'ngwesaryin.cc.cd',
+  'ngwesaryin.pages.dev',
+]);
+
+/**
+ * Resolves the Firebase Auth domain dynamically so first-party domains
+ * (`www.ngwesaryin.cc.cd`, `ngwesaryin.cc.cd`, `ngwesaryin.pages.dev`)
+ * serve `/__/auth/*` from the same origin instead of `firebaseapp.com`.
+ */
+export function resolveAuthDomain(
+  hostname: string | undefined = typeof window !== 'undefined' ? window.location?.hostname : undefined,
+  fallbackAuthDomain: string = firebaseConfig.authDomain,
+): string {
+  const envOverride = (import.meta as any)?.env?.VITE_AUTH_DOMAIN;
+  if (typeof envOverride === 'string' && envOverride.trim()) {
+    return envOverride.trim();
+  }
+  const cleanHost = (hostname || '').trim().toLowerCase();
+  if (cleanHost && FIRST_PARTY_AUTH_HOSTS.has(cleanHost)) {
+    return cleanHost;
+  }
+  return fallbackAuthDomain;
+}
+
 // Initialize Firebase App
-export const app = initializeApp(firebaseConfig);
+export const resolvedFirebaseConfig = {
+  ...firebaseConfig,
+  authDomain: resolveAuthDomain(),
+};
+export const app = initializeApp(resolvedFirebaseConfig);
 
 // =============================================================
 // iOS / PWA Detection (Web Locks API deadlock prevention)

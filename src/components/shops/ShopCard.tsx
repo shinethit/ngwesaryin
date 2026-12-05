@@ -64,6 +64,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   sharedUnits = [],
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [isItemsExpanded, setIsItemsExpanded] = useState(false);
 
   // [v7.6.56] Menu re-apply button: ONE render helper for both
@@ -210,6 +211,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   // show an error when copying really fails.
   const handleCopyText = async (id: string, text: string) => {
     const markCopied = () => {
+      setCopyError(null);
       setCopiedId(id);
       setTimeout(() => {
         setCopiedId((prev) => (prev === id ? null : prev));
@@ -235,9 +237,10 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           return;
         }
       } catch {
-        // fall through to the error alert below
+        // fall through to the inline notice below
       }
-      alert(lang === 'my' ? 'ကူးယူ၍ မရပါ — ဘရောက်ဆာ ခွင့်ပြုချက် စစ်ပေးပါ' : 'Could not copy — please check browser permissions');
+      setCopyError(lang === 'my' ? 'ကူးယူ၍ မရပါ — ဘရောက်ဆာ ခွင့်ပြုချက် စစ်ပေးပါ' : 'Could not copy — please check browser permissions');
+      setTimeout(() => setCopyError(null), 4000);
     }
   };
 
@@ -1091,6 +1094,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
       </div>
 
       {/* CARD FOOTER ACTIONS */}
+      {copyError && (
+        <div className="px-3 py-1.5 bg-rose-50 border-t border-rose-200 text-[11px] font-semibold text-rose-700">
+          {copyError}
+        </div>
+      )}
       <div className="p-2 bg-slate-50/50 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
         {!isPublic && (
           <div className="text-[11px] text-amber-700 font-medium truncate min-w-0">

@@ -18,7 +18,7 @@ import { ShopReport, ShopReportStatus, shopReportReasonLabel } from '../utils/sh
 import { ShopPriceAlert, ShopPriceAlertStatus, SHOP_PRICE_ALERTS_COLLECTION } from '../utils/shopPriceAlerts';
 import { displayMenuUnit } from '../utils/shopMenuUpdate';
 import { resolveShopDetailReminder } from '../utils/shopDetailsReminders';
-import { useAuth, parseExpiryTime } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import { AdminSystemMessage, AdminMessageType, ContactInfo, VisitorDoc, Transaction, Wallet, Category, PublicShop } from '../types';
 import { INITIAL_CATEGORIES } from '../data/initialData';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
@@ -38,33 +38,23 @@ import { logAdminAction, subscribeAdminAuditLog, AdminAuditLogEntry } from '../l
 import { parseShopImportFile, previewShopImport, mapShopRow, shopDedupeKey, firstPhoneOf } from '../lib/shopImport';
 import type { ShopImportPreview } from '../lib/shopImport';
 import { QuotaDashboard } from './QuotaDashboard';
+import {
+  type ActivationCode,
+  type UserDoc,
+  MASTER_ADMIN_EMAIL,
+  sortUsersNewestFirst,
+  sortShopReportsNewestFirst,
+  formatShopReportDate,
+  sortShopPriceAlertsNewestFirst,
+  formatShopPriceAlertDate,
+  computeUserEffectivePlan,
+  getAuditActionLabel,
+  findAssignedUserForCode,
+  isActivationCodeExpired,
+  buildRegisteredUserSet,
+  isRegisteredMemberVisitor,
+} from './admin/adminHelpers';
 import { X, Copy, CheckCircle, Trash2, Eraser, Plus, RefreshCw, Key, Megaphone, AlertTriangle, FileText, Edit2, Check, Users, Search, Clock, Sparkles, ShieldCheck, UserCheck, Crown, Phone, Send, CreditCard, Save, Globe, Smartphone, Tablet, Monitor, Eye, Activity, TrendingUp, PieChart, Wallet as WalletIcon, ArrowUpRight, Sliders, Calendar, Flame, ArrowUpDown, ArrowUp, ArrowDown, Store, Upload } from 'lucide-react';
-
-interface ActivationCode {
-  code: string;
-  months: number;
-  isUsed: boolean;
-  usedBy?: string;
-  usedEmail?: string;
-  usedAt?: string;
-  createdAt: string;
-  createdBy: string;
-  expiresAt?: string;
-  expiresAtMs?: number;
-}
-
-interface UserDoc {
-  id: string;
-  email?: string;
-  displayName?: string;
-  plan?: 'free' | 'premium';
-  premiumExpiresAt?: string;
-  premiumActivatedAt?: string;
-  premiumMonths?: number;
-  premiumCodeUsed?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
 
 interface AdminPanelProps {
   isOpen: boolean;
@@ -75,57 +65,6 @@ interface AdminPanelProps {
   // tabs (e.g. jumping to the Shops tab from a price alert).
   onNavigate?: (tab: string) => void;
 }
-
-// ⚠️ Master Admin Email — must match AuthContext and Firestore rules
-const MASTER_ADMIN_EMAIL = 'khunthanshwe@gmail.com';
-
-// [v7.5.67] Newest users first, sorted CLIENT-SIDE. Firestore
-// orderBy('createdAt') silently EXCLUDES documents that lack the
-// field — that is how 2 of 9 user profiles went missing from the
-// Admin Panel. ISO date strings sort lexicographically =
-// chronologically; a missing/empty createdAt sorts last.
-const sortUsersNewestFirst = (users: UserDoc[]): UserDoc[] =>
-  [...users].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-
-// [v7.5.81] Shop reports, newest first, sorted CLIENT-SIDE. reportedAt
-// is a Date.now() epoch-ms NUMBER (safeSetDoc's cleanForFirestore
-// corrupts serverTimestamp sentinels, so the client writes a number).
-// The Timestamp/string/seconds fallbacks below are only defensive —
-// a number is what is actually stored. (Same lesson as the users list
-// above — a Firestore orderBy would silently exclude docs lacking the
-// field, so the query has no orderBy and sorting is client-side.)
-const shopReportTime = (r: { reportedAt: unknown }): number => {
-  const v = r.reportedAt as unknown;
-  if (!v) return 0;
-  if (typeof (v as { toDate?: unknown }).toDate === 'function') {
-    try { return (v as { toDate: () => Date }).toDate().getTime(); } catch { return 0; }
-  }
-  if (typeof v === 'number') return v;
-  if (typeof v === 'string') {
-    const t = Date.parse(v);
-    return Number.isNaN(t) ? 0 : t;
-  }
-  if (typeof (v as { seconds?: unknown }).seconds === 'number') return (v as { seconds: number }).seconds * 1000;
-  return 0;
-};
-const sortShopReportsNewestFirst = (reports: ShopReport[]): ShopReport[] =>
-  [...reports].sort((a, b) => shopReportTime(b) - shopReportTime(a));
-// [v7.5.81] Report date for the admin list ('—' when the report has
-// no usable timestamp, so a fresh report never shows a bogus date).
-const formatShopReportDate = (r: ShopReport): string => {
-  const t = shopReportTime(r);
-  return t ? new Date(t).toLocaleDateString('en-GB') : '—';
-};
-
-// [v7.5.82] Shop price alerts, newest first, sorted CLIENT-SIDE —
-// same shape as the reports above (reportedAt is a Date.now() number;
-// no orderBy on the query, so no doc ever drops out of the list).
-const sortShopPriceAlertsNewestFirst = (alerts: ShopPriceAlert[]): ShopPriceAlert[] =>
-  [...alerts].sort((a, b) => shopReportTime(b) - shopReportTime(a));
-const formatShopPriceAlertDate = (a: ShopPriceAlert): string => {
-  const t = shopReportTime(a);
-  return t ? new Date(t).toLocaleDateString('en-GB') : '—';
-};
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   isOpen,
@@ -802,30 +741,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // of a local copy of the parser. Fail-open on unparseable dates is
   // DELIBERATE and matches AuthContext (a corrupt expiry never demotes
   // a paying user from the badge side alone).
-  const getUserEffectivePlan = (u: UserDoc): 'free' | 'premium' => {
-    if (u.plan !== 'premium') return 'free';
-    if (!u.premiumExpiresAt) return 'premium';
-    const t = parseExpiryTime(u.premiumExpiresAt);
-    if (t === null) return 'premium';
-    return t < Date.now() ? 'free' : 'premium';
-  };
+  const getUserEffectivePlan = (u: UserDoc): 'free' | 'premium' =>
+    computeUserEffectivePlan(u);
 
   // [v7.5.64 B-12] Display labels for audit-log action codes.
-  const auditActionLabel = (action: string): string => {
-    const labels: Record<string, [string, string]> = {
-      grant_premium: ['Premium ပေးခြင်း', 'Granted Premium'],
-      revoke_code: ['ကုဒ် ရုပ်သိမ်းခြင်း', 'Revoked code'],
-      delete_code: ['ကုဒ် ဖျက်ခြင်း', 'Deleted code'],
-      delete_account: ['အကောင့် ဖျက်ခြင်း', 'Deleted account'],
-      purge_user: ['အသုံးပြုသူ မှတ်တမ်းများ ရှင်းလင်းခြင်း', 'Purged user records'],
-      purge_category: ['ကဏ္ဍ မှတ်တမ်းများ ရှင်းလင်းခြင်း', 'Purged category records'],
-      generate_codes: ['ကုဒ်များ ထုတ်ပေးခြင်း', 'Generated codes'],
-      delete_broadcast: ['ကြေညာချက် ဖျက်ခြင်း', 'Deleted broadcast'],
-      save_contact_info: ['ဆက်သွယ်ရန် အချက်အလက် ပြင်ဆင်ခြင်း', 'Updated contact info'],
-    };
-    const pair = labels[action];
-    return pair ? (lang === 'my' ? pair[0] : pair[1]) : action;
-  };
+  const auditActionLabel = (action: string): string =>
+    getAuditActionLabel(action, lang);
 
   // [v7.5.81] Shop Reports actions. Both only flip the report status —
   // report docs are NEVER deleted; the live listener drops a resolved /
@@ -1668,35 +1589,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // Helper to find assigned user for a code
   const getAssignedUser = (
     code: ActivationCode
-  ): { email: string; id: string; expiresAt?: string } | null => {
-    if (!code.isUsed) return null;
-
-    // First check direct code fields
-    if (code.usedEmail || code.usedBy) {
-      const foundUser = usersList.find(
-        (u) =>
-          u.id === code.usedBy ||
-          (u.email && u.email.toLowerCase() === code.usedEmail?.toLowerCase())
-      );
-      return {
-        email: code.usedEmail || foundUser?.email || code.usedBy || 'Unknown User',
-        id: code.usedBy || foundUser?.id || '',
-        expiresAt: foundUser?.premiumExpiresAt,
-      };
-    }
-
-    // Check by user whose premiumCodeUsed matches this code
-    const matchedUser = usersList.find((u) => u.premiumCodeUsed === code.code);
-    if (matchedUser) {
-      return {
-        email: matchedUser.email || matchedUser.id,
-        id: matchedUser.id,
-        expiresAt: matchedUser.premiumExpiresAt,
-      };
-    }
-
-    return null;
-  };
+  ): { email: string; id: string; expiresAt?: string } | null =>
+    findAssignedUserForCode(code, usersList);
 
   // [v7.5.55 E19] Revoke Premium for the user a used code belongs to.
   // Deleting the code alone never touched users/{uid}.plan.
@@ -2026,7 +1920,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // [v7.5.64 B-11] Unused code past its 1-year expiry — mirrors the redeem
   // rejection in PremiumModal.tsx (expiresAt < now).
   const isCodeExpired = (c: ActivationCode): boolean =>
-    !c.isUsed && !!c.expiresAt && new Date(c.expiresAt).getTime() < Date.now();
+    isActivationCodeExpired(c);
 
   // [v7.5.64 B-13] Trim the query once — a pasted email/UID with a
   // trailing space or newline used to match nothing.
@@ -2079,38 +1973,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const premiumUsersCount = usersList.filter((u) => getUserEffectivePlan(u) === 'premium').length;
 
   // Registered user lookup set for instant, rock-solid Member recognition
-  const registeredUserSet = useMemo(() => {
-    const set = new Set<string>();
-    usersList.forEach((u) => {
-      if (u.id) {
-        set.add(u.id);
-        set.add(u.id.toLowerCase());
-      }
-      if (u.email) {
-        set.add(u.email.toLowerCase());
-      }
-    });
-    return set;
-  }, [usersList]);
+  const registeredUserSet = useMemo(() => buildRegisteredUserSet(usersList), [usersList]);
 
   // Helper to reliably distinguish registered Members from anonymous Guests
-  const isMemberVisitor = (v: VisitorDoc): boolean => {
-    const cleanId = v.id?.replace(/^u_/, '').replace(/^user_/, '');
-    const isRegistered =
-      registeredUserSet.has(v.id) ||
-      registeredUserSet.has(v.id.toLowerCase()) ||
-      (Boolean(cleanId) && (registeredUserSet.has(cleanId) || registeredUserSet.has(cleanId.toLowerCase()))) ||
-      (Boolean(v.userId) && (registeredUserSet.has(v.userId!) || registeredUserSet.has(v.userId!.toLowerCase()))) ||
-      (Boolean(v.userEmail) && registeredUserSet.has(v.userEmail!.toLowerCase()));
-
-    if (isRegistered || v.id?.startsWith('u_') || v.id?.startsWith('user_') || Boolean(v.userId || v.userEmail)) {
-      return true;
-    }
-    // [v7.5.64 A-15/C-12] Default to guest unless membership is
-    // positively established — a doc without isGuest used to count as
-    // a Member and inflate the Members list.
-    return false;
-  };
+  const isMemberVisitor = (v: VisitorDoc): boolean =>
+    isRegisteredMemberVisitor(v, registeredUserSet);
 
   const handleDeleteVisitor = async (visitorId: string, name: string) => {
     const confirmMsg = lang === 'my'

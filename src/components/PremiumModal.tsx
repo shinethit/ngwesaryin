@@ -39,6 +39,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
   const [promoSuccess, setPromoSuccess] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [copiedAccount, setCopiedAccount] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState('');
   const [contactInfo, setContactInfo] = useState<ContactInfo>(DEFAULT_CONTACT_INFO);
 
   // Free Trial State
@@ -202,10 +203,16 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
       } catch { ok = false; }
     }
     if (ok) {
+      setCopyError('');
       setCopiedAccount(type);
       setTimeout(() => setCopiedAccount(null), 2000);
     } else {
-      alert(lang === 'my' ? 'ကူးယူ၍ မရပါ — နံပါတ်ကို လက်ဖြင့် ရွေးပြီး ကူးပါ' : 'Copy failed — please select and copy the number manually');
+      setCopyError(
+        lang === 'my'
+          ? 'ကူးယူ၍ မရပါ — နံပါတ်ကို လက်ဖြင့် ရွေးပြီး ကူးပါ'
+          : 'Copy failed — please select and copy the number manually'
+      );
+      setTimeout(() => setCopyError(''), 4000);
     }
   };
 
@@ -935,6 +942,9 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           </button>
                         </span>
                       </div>
+                    )}
+                    {copyError && (
+                      <p className="text-[11px] font-semibold text-rose-600 pt-1">{copyError}</p>
                     )}
                   </div>
                 )}

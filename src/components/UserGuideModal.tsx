@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, BookOpen, Search, Sparkles, CheckCircle2, Wallet, ArrowLeftRight, HandCoins, PieChart, Cloud, ShieldCheck, Lock, Smartphone, HelpCircle, Plus, RefreshCw, TrendingUp, FileSpreadsheet, Zap, Users, KeyRound, ShieldAlert, LogOut, UserPlus, Layers, Activity, Database, Crown, Tags, Car, Store, GraduationCap, MessageCircle } from 'lucide-react';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
+import { getOfficialAppUrl } from '../lib/appUrl';
 
 interface UserGuideModalProps {
   isOpen: boolean;
@@ -595,11 +596,11 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: ShieldAlert,
       steps: lang === 'my' ? [
         'ngwesaryin.ai.studio ဟူသော Domain မှာ အမှန်တကယ် မရှိသော အမည်ဖြစ်သဖြင့် Browser တွင် ရိုက်ထည့်ပါက DNS_PROBE_FINISHED_NXDOMAIN ဟု ပြသပါမည်။',
-        'မှန်ကန်သော အက်ပ်လင့်ခ်မှာ https://ngwesaryin.pages.dev သာ ဖြစ်ပါသည် — ဤ URL အပြည့်အစုံကိုသာ အသုံးပြုပါ။',
+        `မှန်ကန်သော အက်ပ်လင့်ခ်မှာ ${getOfficialAppUrl()} သာ ဖြစ်ပါသည် — ဤ URL အပြည့်အစုံကိုသာ အသုံးပြုပါ။`,
         'အက်ပ်ကို သူငယ်ချင်း၊ မိသားစုထံ မျှဝေလိုပါက အပေါ်ရှိ "မျှဝေရန် (Share)" ခလုတ် သို့မဟုတ် Sidebar ရှိ "အက်ပ်လင့်ခ်နှင့် မျှဝေရန် လမ်းညွှန်" မှတစ်ဆင့် တိုက်ရိုက် Copy ကူး၍ ပေးပို့နိုင်ပါသည်။',
       ] : [
         '"ngwesaryin.ai.studio" is an invalid domain and will return DNS NXDOMAIN error.',
-        'The only official app link is https://ngwesaryin.pages.dev — always use that full URL.',
+        `The only official app link is ${getOfficialAppUrl()} — always use that full URL.`,
         'Use the "Share App" button in the Navbar or Sidebar to copy the genuine web link directly.',
       ],
     },

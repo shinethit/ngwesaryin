@@ -104,9 +104,10 @@ beforeEach(async () => {
 });
 
 // ─── Context helpers ───────────────────────────────────────────
-const asOwner = () => testEnv.authenticatedContext(OWNER_UID, { email: OWNER_EMAIL }).firestore();
-const asMember = () => testEnv.authenticatedContext(MEMBER_UID, { email: MEMBER_EMAIL }).firestore();
-const asOutsider = () => testEnv.authenticatedContext(OUTSIDER_UID, { email: OUTSIDER_EMAIL }).firestore();
+const asOwner = () => testEnv.authenticatedContext(OWNER_UID, { email: OWNER_EMAIL, email_verified: true }).firestore();
+const asMember = () => testEnv.authenticatedContext(MEMBER_UID, { email: MEMBER_EMAIL, email_verified: true }).firestore();
+const asOutsider = () => testEnv.authenticatedContext(OUTSIDER_UID, { email: OUTSIDER_EMAIL, email_verified: true }).firestore();
+const asUnverifiedMember = () => testEnv.authenticatedContext(MEMBER_UID, { email: MEMBER_EMAIL, email_verified: false }).firestore();
 
 // ─── Tests ─────────────────────────────────────────────────────
 describe('Firestore Rules — shared wallet security', () => {
@@ -544,7 +545,8 @@ describe('Firestore Rules — shared wallet security', () => {
 
   const ADMIN_UID = 'admin_uid_A';
   const ADMIN_EMAIL = 'khunthanshwe@gmail.com';
-  const asAdmin = () => testEnv.authenticatedContext(ADMIN_UID, { email: ADMIN_EMAIL }).firestore();
+  const asAdmin = () => testEnv.authenticatedContext(ADMIN_UID, { email: ADMIN_EMAIL, email_verified: true }).firestore();
+  const asUnverifiedAdmin = () => testEnv.authenticatedContext(ADMIN_UID, { email: ADMIN_EMAIL, email_verified: false }).firestore();
 
   const seedPublicShop = async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -794,5 +796,115 @@ describe('Firestore Rules — shared wallet security', () => {
     await assertFails(deleteDoc(doc(asOwner(), 'public_units', 'unit_1')));
     await assertSucceeds(updateDoc(doc(asAdmin(), 'public_units', 'unit_1'), { value: 'ထုပ်' }));
     await assertSucceeds(deleteDoc(doc(asAdmin(), 'public_units', 'unit_1')));
+  });
+
+  // ── Phase 2 — Security & Email Verification Hardening ──
+
+  it('42. [phase2] Unverified email member CANNOT access sharedWallets or sharedWalletRefs', async () => {
+    await assertFails(getDoc(doc(asUnverifiedMember(), WALLET_PATH)));
+    await assertFails(getDoc(doc(asUnverifiedMember(), 'sharedWalletRefs', MEMBER_EMAIL, 'wallets', WALLET_ID)));
+  });
+
+  it('43. [phase2] Unverified email matching master admin CANNOT create /admins or read /visitors', async () => {
+    await assertFails(setDoc(doc(asUnverifiedAdmin(), 'admins', ADMIN_UID), {
+      email: ADMIN_EMAIL,
+      createdAt: new Date().toISOString(),
+    }));
+    await assertFails(getDocs(collection(asUnverifiedAdmin(), 'visitors')));
+  });
+
+  it('44. [phase2] Expired activation code (expiresAtMs) and months mismatch DENIED', async () => {
+    await seedProductionUser();
+    const EXPIRED_CODE = 'EXPIRED1';
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'activationCodes', EXPIRED_CODE), {
+        code: EXPIRED_CODE,
+        isUsed: false,
+        months: 1,
+        createdAt: new Date(Date.now() - 400 * 86400000).toISOString(),
+        createdBy: ADMIN_UID,
+        expiresAt: new Date(Date.now() - 86400000).toISOString(),
+        expiresAtMs: Date.now() - 86400000,
+      });
+    });
+    await assertFails(updateDoc(doc(asOwner(), 'activationCodes', EXPIRED_CODE), {
+      isUsed: true,
+      usedBy: OWNER_UID,
+    }));
+
+    await seedUnusedCode(); // months: 3
+    await assertSucceeds(updateDoc(doc(asOwner(), 'activationCodes', CODE_ID), {
+      isUsed: true,
+      usedBy: OWNER_UID,
+    }));
+    // Trying to claim 999 months with a 3-month code must fail.
+    await assertFails(updateDoc(doc(asOwner(), 'users', OWNER_UID), {
+      plan: 'premium',
+      premiumMonths: 999,
+      premiumExpiresAt: new Date(Date.now() + 999 * 30 * 86400000).toISOString(),
+      premiumActivatedAt: new Date().toISOString(),
+      premiumCodeUsed: CODE_ID,
+    }));
+  });
+
+  it('45. [phase2] User cannot mutate immutable createdAt or userId on update', async () => {
+    await seedProductionUser();
+    await assertFails(updateDoc(doc(asOwner(), 'users', OWNER_UID), {
+      createdAt: new Date(Date.now() + 86400000).toISOString(),
+    }));
+    await assertFails(updateDoc(doc(asOwner(), 'users', OWNER_UID), {
+      userId: 'someone_else',
+    }));
+  });
+
+  it('46. [phase2] Visitors collection blocks member identity spoofing and cross-user tampering', async () => {
+    // Guest cannot spoof member record (`u_` / `isGuest: false`).
+    await assertFails(setDoc(doc(asGuest(), 'visitors', 'u_fake'), {
+      id: 'u_fake',
+      isGuest: false,
+      userId: OWNER_UID,
+      country: 'Myanmar',
+      countryCode: 'MM',
+      city: 'Yangon',
+      device: 'desktop',
+      browser: 'Chrome',
+      visitCount: 1,
+      firstSeenAt: Date.now(),
+      lastActiveAt: Date.now(),
+    }));
+    // Seed a valid member visitor record.
+    await setDoc(doc(asOwner(), 'visitors', `u_${OWNER_UID}`), {
+      id: `u_${OWNER_UID}`,
+      isGuest: false,
+      userId: OWNER_UID,
+      userEmail: OWNER_EMAIL,
+      country: 'Myanmar',
+      countryCode: 'MM',
+      city: 'Yangon',
+      device: 'desktop',
+      browser: 'Chrome',
+      visitCount: 1,
+      firstSeenAt: 1700000000000,
+      lastActiveAt: 1700000000000,
+    });
+    // Another user or guest cannot alter the member visitor record.
+    await assertFails(updateDoc(doc(asGuest(), 'visitors', `u_${OWNER_UID}`), {
+      visitCount: 99,
+      lastActiveAt: Date.now(),
+    }));
+    await assertFails(updateDoc(doc(asMember(), 'visitors', `u_${OWNER_UID}`), {
+      visitCount: 99,
+      lastActiveAt: Date.now(),
+    }));
+  });
+
+  it('47. [phase2] Non-adder public_shops items-only update rejects non-list or wiping non-empty list', async () => {
+    await seedPublicShop();
+    await assertFails(updateDoc(doc(asMember(), 'public_shops', 'shop_1'), {
+      items: 'corrupted' as unknown as unknown[],
+    }));
+    await assertFails(updateDoc(doc(asMember(), 'public_shops', 'shop_1'), {
+      items: [],
+    }));
   });
 });

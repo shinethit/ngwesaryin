@@ -304,6 +304,9 @@ export interface ActivationCode {
   // [v7.5.55] ISO date after which the code can no longer be redeemed
   // (codes expire 1 year after creation). Unset = no expiry (legacy codes).
   expiresAt?: string;
+  // [phase2] Epoch ms mirror of expiresAt so firestore.rules can enforce
+  // request.time.toMillis() <= expiresAtMs natively.
+  expiresAtMs?: number;
 }
 
 export type AdminMessageType = 'announcement' | 'notice' | 'note';

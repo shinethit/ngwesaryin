@@ -22,9 +22,17 @@ service cloud.firestore {
       return userEmail().lower();
     }
 
+    // [phase2] Email-based privilege and collaboration checks require a
+    // verified Firebase email claim.
+    function isVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+
     // Master admin — MUST match AuthContext.tsx isMasterAdminEmail()
     function isMasterAdmin() {
-      return isSignedIn() && userEmailLower() == 'khunthanshwe@gmail.com';
+      return isVerifiedEmail() && userEmailLower() == 'khunthanshwe@gmail.com';
     }
 
     // Registered admin via /admins/{uid} collection
@@ -113,6 +121,12 @@ service cloud.firestore {
             request.resource.data.premiumCodeUsed is string
             && request.resource.data.premiumCodeUsed.size() > 0
             && exists(/databases/$(database)/documents/activationCodes/$(request.resource.data.premiumCodeUsed))
+            && request.resource.data.premiumMonths == get(/databases/$(database)/documents/activationCodes/$(request.resource.data.premiumCodeUsed)).data.months
+            && (
+              !('expiresAtMs' in get(/databases/$(database)/documents/activationCodes/$(request.resource.data.premiumCodeUsed)).data)
+              || !(get(/databases/$(database)/documents/activationCodes/$(request.resource.data.premiumCodeUsed)).data.expiresAtMs is number)
+              || request.time.toMillis() <= get(/databases/$(database)/documents/activationCodes/$(request.resource.data.premiumCodeUsed)).data.expiresAtMs
+            )
             && (
               (
                 get(/databases/$(database)/documents/activationCodes/$(request.resource.data.premiumCodeUsed)).data.isUsed == true
@@ -125,14 +139,19 @@ service cloud.firestore {
         );
     }
 
-    // Shared wallet membership check
+    // Shared wallet membership check (uid owner OR verified email member)
     function isSharedWalletMember(walletId) {
       return isSignedIn()
         && exists(/databases/$(database)/documents/sharedWallets/$(walletId))
         && (
           get(/databases/$(database)/documents/sharedWallets/$(walletId)).data.ownerUid == request.auth.uid
-          || userEmail() in get(/databases/$(database)/documents/sharedWallets/$(walletId)).data.get('sharedWith', [])
-          || userEmailLower() in get(/databases/$(database)/documents/sharedWallets/$(walletId)).data.get('sharedWith', [])
+          || (
+            isVerifiedEmail()
+            && (
+              userEmail() in get(/databases/$(database)/documents/sharedWallets/$(walletId)).data.get('sharedWith', [])
+              || userEmailLower() in get(/databases/$(database)/documents/sharedWallets/$(walletId)).data.get('sharedWith', [])
+            )
+          )
         );
     }
 
@@ -219,7 +238,13 @@ service cloud.firestore {
         && request.resource.data.code == resource.data.code
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.createdBy == resource.data.createdBy
-        && request.resource.data.expiresAt == resource.data.expiresAt;
+        && request.resource.data.expiresAt == resource.data.expiresAt
+        && request.resource.data.get('expiresAtMs', null) == resource.data.get('expiresAtMs', null)
+        && (
+          !('expiresAtMs' in resource.data)
+          || !(resource.data.expiresAtMs is number)
+          || request.time.toMillis() <= resource.data.expiresAtMs
+        );
 
       // [v7.6.56] Admin maintenance (unmark / revoke: isUsed back to
       // false, code deleted) is denied for EVERYONE by the redeem
@@ -277,7 +302,23 @@ service cloud.firestore {
     // [v6.9-phase1a] Visitors — was: any signed-in user could list all visitor PII
     match /visitors/{visitorId} {
       // [v6.16.0] Field whitelist + immutable critical fields on update.
-      allow create: if request.resource.data.country is string
+      // [phase2] Prevent identity spoofing on visitor docs and member tampering.
+      allow create: if (!('id' in request.resource.data) || request.resource.data.id == visitorId)
+        && (
+          (
+            request.resource.data.get('isGuest', true) == true
+            && visitorId.matches('^v_.*')
+            && !('userId' in request.resource.data)
+            && !('userEmail' in request.resource.data)
+          )
+          || (
+            isSignedIn()
+            && request.resource.data.get('isGuest', false) == false
+            && request.resource.data.userId == request.auth.uid
+            && visitorId == ('u_' + request.auth.uid)
+          )
+        )
+        && request.resource.data.country is string
         && request.resource.data.country.size() <= 100
         && request.resource.data.countryCode is string
         && request.resource.data.countryCode.size() <= 8
@@ -292,12 +333,22 @@ service cloud.firestore {
         && request.resource.data.firstSeenAt is number
         && request.resource.data.lastActiveAt is number;
 
-      allow update: if request.resource.data.country == resource.data.country
+      allow update: if (
+          resource.data.get('isGuest', true) == true
+          || (isSignedIn() && resource.data.get('userId', '') == request.auth.uid)
+          || isAdmin()
+        )
+        && request.resource.data.get('id', null) == resource.data.get('id', null)
+        && request.resource.data.get('isGuest', null) == resource.data.get('isGuest', null)
+        && request.resource.data.get('userId', null) == resource.data.get('userId', null)
+        && request.resource.data.get('userEmail', null) == resource.data.get('userEmail', null)
+        && request.resource.data.get('firstSeenAt', null) == resource.data.get('firstSeenAt', null)
+        && request.resource.data.country == resource.data.country
         && request.resource.data.countryCode == resource.data.countryCode
         && request.resource.data.device == resource.data.device
         && request.resource.data.browser == resource.data.browser
         && request.resource.data.visitCount is number
-        && request.resource.data.visitCount >= 0
+        && request.resource.data.visitCount >= resource.data.visitCount
         && request.resource.data.visitCount <= 10000000
         && request.resource.data.lastActiveAt is number;
 
@@ -329,7 +380,13 @@ service cloud.firestore {
       // adder or admin); (iii) delete stays adder/admin only (the
       // delete rule is untouched).
       allow update: if isSignedIn()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 500
+        && (
+          resource.data.get('items', []).size() == 0
+          || request.resource.data.items.size() > 0
+        );
       allow delete: if isSignedIn()
         && (resource.data.addedByUid == request.auth.uid || isAdmin());
     }
@@ -415,9 +472,8 @@ service cloud.firestore {
       // Only the owner of the email may read their refs.
       // [v7.5.64 B-03] Admins may also read refs — needed to clean up a
       // deleted user's discovery refs. Refs carry no financial data.
-      allow get, list: if isSignedIn()
-        && ((request.auth.token.email != null
-        && request.auth.token.email.lower() == email) || isAdmin());
+      allow get, list: if isAdmin()
+        || (isVerifiedEmail() && request.auth.token.email.lower() == email);
 
       // [v6.21.0] Only the owner (auth.uid == ownerUid) may create a ref.
       // Prevents fake refs pointed at arbitrary wallets or owners.
@@ -449,8 +505,7 @@ service cloud.firestore {
       // ref, to 'pending' or 'accepted'. Every other field is frozen
       // by the affectedKeys check. Decline is a delete (rule below),
       // which already allows the recipient to remove their own ref.
-      allow update: if isSignedIn()
-        && request.auth.token.email != null
+      allow update: if isVerifiedEmail()
         && request.auth.token.email.lower() == email
         && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status'])
@@ -461,7 +516,7 @@ service cloud.firestore {
       // [v7.5.64 B-03] Admins may also delete refs (deleted-user cleanup).
       allow delete: if isSignedIn()
         && (
-          (request.auth.token.email != null && request.auth.token.email.lower() == email)
+          (isVerifiedEmail() && request.auth.token.email.lower() == email)
           || resource.data.ownerUid == request.auth.uid
           || isAdmin()
         );
@@ -685,6 +740,11 @@ service cloud.firestore {
       allow update: if isMasterAdmin()
         || (
           isOwner(userId)
+          && request.resource.data.get('userId', userId) == userId
+          && (
+            !('createdAt' in resource.data)
+            || request.resource.data.get('createdAt', resource.data.createdAt) == resource.data.createdAt
+          )
           && (
             !touchingPremiumFields(request.resource.data, resource.data)
             || canUpgradePremium()

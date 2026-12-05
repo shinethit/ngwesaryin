@@ -19,6 +19,7 @@ import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { friendlySyncErrorMessage } from '../utils/syncErrorMessage';
 import { PinSetupModal } from './PinSetupModal';
 import { PinLockScreen } from './PinLockScreen';
+import { EmailVerificationBanner } from './EmailVerificationBanner';
 
 interface AccountModalProps {
   isOpen: boolean;
@@ -495,49 +496,52 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         {/* Current Account Status Box */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 mb-4">
           {user ? (
-            <div className="flex items-center gap-3">
-              {user.photoURL ? (
-                <img
-                  src={user.photoURL}
-                  alt={user.displayName || 'User'}
-                  className="w-11 h-11 rounded-full border border-emerald-300 shadow-xs"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <div className="w-11 h-11 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-sm shadow-xs">
-                  {user.displayName ? user.displayName[0].toUpperCase() : 'U'}
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-sm text-slate-900 truncate min-w-0">
-                    {user.displayName || 'User'}
-                  </span>
-                  <span className="inline-flex items-center gap-0.5 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                    {lang === 'my' ? 'ချိတ်ဆက်ပြီး' : 'Connected'}
-                  </span>
-                  {isAdmin && (
-                    <button
-                      onClick={() => {
-                        onClose();
-                        onOpenAdminPanel?.();
-                      }}
-                      className="ml-auto px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 shrink-0"
-                    >
-                      Admin Panel
-                    </button>
+            <>
+              <div className="flex items-center gap-3">
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || 'User'}
+                    className="w-11 h-11 rounded-full border border-emerald-300 shadow-xs"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="w-11 h-11 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                    {user.displayName ? user.displayName[0].toUpperCase() : 'U'}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-sm text-slate-900 truncate min-w-0">
+                      {user.displayName || 'User'}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      {lang === 'my' ? 'ချိတ်ဆက်ပြီး' : 'Connected'}
+                    </span>
+                    {isAdmin && (
+                      <button
+                        onClick={() => {
+                          onClose();
+                          onOpenAdminPanel?.();
+                        }}
+                        className="ml-auto px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 shrink-0"
+                      >
+                        Admin Panel
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                  {lastSyncedAt && (
+                    <p className="text-[10px] text-emerald-700 font-medium mt-0.5">
+                      {lang === 'my' ? 'နောက်ဆုံး Sync:' : 'Last synced:'}{' '}
+                      {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </p>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                {lastSyncedAt && (
-                  <p className="text-[10px] text-emerald-700 font-medium mt-0.5">
-                    {lang === 'my' ? 'နောက်ဆုံး Sync:' : 'Last synced:'}{' '}
-                    {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                )}
               </div>
-            </div>
+              <EmailVerificationBanner lang={lang} variant="card" />
+            </>
           ) : (
             <div className="flex items-center justify-between">
               <div className="min-w-0">

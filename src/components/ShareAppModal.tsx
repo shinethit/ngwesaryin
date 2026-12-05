@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Share2, Copy, Check, Download, Globe, ShieldAlert, QrCode, FileText, AlertTriangle } from 'lucide-react';
+import { getOfficialAppUrl } from '../lib/appUrl';
 
 interface ShareAppModalProps {
   isOpen: boolean;
@@ -23,7 +24,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
 
   // [v7.5.60 G-S3] ONE official link everywhere (same as LoginScreen):
   // the live site.
-  const officialUrl = 'https://ngwesaryin.pages.dev';
+  const officialUrl = getOfficialAppUrl();
   
   const shareText = `📱 NgweSarYin (ငွေစာရင်း) App
 ✨ ကိုယ်ပိုင်/မိသားစု ငွေစာရင်း၊ အကြွေးနှင့် ယာဉ်စီမံခန့်ခွဲမှု အားလုံးကို တစ်နေရာတည်းမှာ စီမံနိုင်ပါပြီ။

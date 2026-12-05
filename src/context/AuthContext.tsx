@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useRef, ReactNode } from 'react';
-import { User, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, sendPasswordResetEmail, linkWithCredential } from 'firebase/auth';
+import { User, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, reload, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, sendPasswordResetEmail, linkWithCredential } from 'firebase/auth';
 import {
   doc,
   getDoc,
@@ -30,6 +30,7 @@ import { pullCollection } from '../utils/pullResult';
 
 interface AuthContextType {
   user: User | null;
+  emailVerified: boolean;
   userProfile: {
     plan?: PlanType;
     premiumExpiresAt?: string | null;
@@ -119,6 +120,8 @@ interface AuthContextType {
   // [phase1-fix] Re-authenticate the ALREADY signed-in user for Forgot-PIN
   // recovery so another throwaway account can never wipe this user's PIN.
   reauthenticateCurrentUser: (password?: string) => Promise<{ success: boolean; error?: string }>;
+  resendVerificationEmail: () => Promise<{ success: boolean; error?: string }>;
+  reloadCurrentUser: () => Promise<boolean>;
   deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string; ownedSharedWallets?: string[] }>;
 }
 
@@ -156,6 +159,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   });
   const [loading, setLoading] = useState(true);
+  const [emailVerifiedState, setEmailVerifiedState] = useState<boolean>(false);
   const [isGuestSession, setIsGuestSession] = useState<boolean>(() => {
     return safeGetItem('ngwe_guest_mode') === 'true';
   });
@@ -543,6 +547,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Logic settled inside this callback
       try {
         setUser(currentUser);
+        setEmailVerifiedState(Boolean(currentUser?.emailVerified));
         // [v6.11.0 S4] Scope localStorage to the current user (or guest).
         // Must run before any safe*Item() read/write in this callback.
         setStorageScope(currentUser ? currentUser.uid : 'guest');
@@ -797,6 +802,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         safeRemoveItem('ngwe_guest_mode');
         setShowLoginModal(false);
         setUser(loggedUser);
+        setEmailVerifiedState(Boolean(loggedUser?.emailVerified));
 
         // Ensure user document exists in background non-blockingly
         try {
@@ -911,6 +917,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (displayName.trim()) {
           await updateProfile(loggedUser, { displayName: displayName.trim() });
         }
+        // [phase2] Trigger Firebase email verification on email/password signup.
+        await sendEmailVerification(loggedUser).catch((verifyErr) => {
+          console.warn('Initial verification email failed:', verifyErr);
+        });
+        setEmailVerifiedState(Boolean(loggedUser.emailVerified));
         const userDocRef = doc(db, 'users', loggedUser.uid);
         await safeSetDoc(userDocRef, {
           userId: loggedUser.uid,
@@ -1023,6 +1034,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsSyncing(true);
       await firebaseSignOut(auth);
       setUser(null);
+      setEmailVerifiedState(false);
       setUserProfile(null);
       setCollaborators([]);
       setSharedWalletScopeOverrides({});
@@ -1070,6 +1082,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: 'NETWORK_ERROR' };
       }
       return { success: false, error: err?.code || err?.message || 'FAILED' };
+    }
+  };
+
+  const resendVerificationEmail = async (): Promise<{ success: boolean; error?: string }> => {
+    const cu = auth.currentUser;
+    if (!cu) return { success: false, error: 'NOT_LOGGED_IN' };
+    try {
+      await sendEmailVerification(cu);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.code || err?.message || 'SEND_FAILED' };
+    }
+  };
+
+  const reloadCurrentUser = async (): Promise<boolean> => {
+    const cu = auth.currentUser;
+    if (!cu) return false;
+    try {
+      await reload(cu);
+      const verified = Boolean(auth.currentUser?.emailVerified);
+      setEmailVerifiedState(verified);
+      setUser(auth.currentUser);
+      return verified;
+    } catch {
+      return Boolean(auth.currentUser?.emailVerified);
     }
   };
 
@@ -2111,6 +2148,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // (4) Delete the Auth user, then clear local state.
       await deleteUser(cu);
       setUser(null);
+      setEmailVerifiedState(false);
       setUserProfile(null);
       setCollaborators([]);
       setSharedWalletScopeOverrides({});
@@ -2195,6 +2233,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         sharedWalletScopeOverrides,
         updateSharedWalletScopeOverride,
         reauthenticateCurrentUser,
+        resendVerificationEmail,
+        reloadCurrentUser,
+        emailVerified: emailVerifiedState || Boolean(user?.emailVerified),
         deleteAccount,
       }}
     >

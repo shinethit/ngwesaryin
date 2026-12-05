@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
 
 import { getAuthErrorDetails, validateEmailAuthInput } from '../utils/authErrorMapper';
+import { getRuntimeAppUrl } from '../lib/appUrl';
 
 interface LoginScreenProps {
   lang: 'my' | 'en';
@@ -61,10 +62,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   // [v7.5.60 G-S3] ONE official link everywhere (same as Share modal):
   // the live site. The old Cloud Run fallback URL is gone.
-  const appUrl =
-    typeof window !== 'undefined' && window.location.origin && !window.location.origin.includes('localhost')
-      ? window.location.origin
-      : 'https://ngwesaryin.pages.dev';
+  const appUrl = getRuntimeAppUrl();
 
   // Friendly error formatter
   const formatAuthError = (err: any): string => {

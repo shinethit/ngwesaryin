@@ -37,13 +37,15 @@ const VERSION_JSON = JSON.parse(
 );
 
 /** The note parse, copied expression-for-expression from the
- * TransactionModal edit-restore (shared by every no-items branch). */
+ * TransactionModal edit-restore (shared by every no-items branch).
+ * [v7.6.80] extraNote is the FULL note: the no-items branch no
+ * longer drains it into the row name. */
 function parseNote(fullNote: string): { itemName: string; extraNote: string } {
   const match = fullNote.match(/^(.*) \((.*)\)$/);
   if (match) {
-    return { itemName: match[1].trim(), extraNote: match[2].trim() };
+    return { itemName: match[1].trim(), extraNote: fullNote };
   }
-  return { itemName: fullNote, extraNote: '' };
+  return { itemName: fullNote, extraNote: fullNote };
 }
 
 interface SavedRow {
@@ -277,7 +279,7 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
       unit: DEFAULT_MENU_UNIT,
     });
     expect(r.itemName).toBe('ဆန်');
-    expect(r.extraNote).toBe('မနက်စာ');
+    expect(r.extraNote).toBe('ဆန် (မနက်စာ)');
   });
 
   it('legacy unit_qty record with items[]: the saved row unit is kept', () => {
@@ -304,13 +306,13 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
       unit: DEFAULT_MENU_UNIT,
     });
     expect(r.itemName).toBe('ဆန်');
-    expect(r.extraNote).toBe('');
+    expect(r.extraNote).toBe('ဆန်');
   });
 
-  it('greedy paren parse: the last paren group is the extra text', () => {
+  it('greedy paren parse: itemName takes the outer text, extraNote keeps the full note', () => {
     const r = restoreForEdit({ amount: 5000, note: 'ဆန် (မနက်) (ည)' });
     expect(r.itemName).toBe('ဆန် (မနက်)');
-    expect(r.extraNote).toBe('ည');
+    expect(r.extraNote).toBe('ဆန် (မနက်) (ည)');
     expect(r.rows[0].name).toBe('ဆန် (မနက်)');
   });
 
@@ -357,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.79');
-    expect(CURRENT_BUILD_NUMBER).toBe(393);
-    expect(VERSION_JSON.version).toBe('v7.6.79');
-    expect(VERSION_JSON.buildNumber).toBe(393);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
+    expect(CURRENT_BUILD_NUMBER).toBe(394);
+    expect(VERSION_JSON.version).toBe('v7.6.80');
+    expect(VERSION_JSON.buildNumber).toBe(394);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -369,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.79');
-    expect(top.buildNumber).toBe(393);
+    expect(top.version).toBe('v7.6.80');
+    expect(top.buildNumber).toBe(394);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ခွဲရေးပစ္စည်းများ ဈေးနှိုင်းယှဉ်မှာ ပေါ်လာခြင်း");
-    expect(top.titleEn).toBe("Split slices now appear in Price Compare");
+    expect(top.titleMy).toBe("မှတ်ချက် ပြန်ပေါ်လာခြင်းနှင့် Premium ဒိုင်ယာလော့ ပြင်ဆင်ခြင်း");
+    expect(top.titleEn).toBe("Saved notes restore in the edit form; Premium dialog traps keyboard focus");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -308,21 +308,21 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.79');
-    expect(CURRENT_BUILD_NUMBER).toBe(393);
-    expect(VERSION_JSON.version).toBe('v7.6.79');
-    expect(VERSION_JSON.buildNumber).toBe(393);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
+    expect(CURRENT_BUILD_NUMBER).toBe(394);
+    expect(VERSION_JSON.version).toBe('v7.6.80');
+    expect(VERSION_JSON.buildNumber).toBe(394);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.79');
-    expect(entry.buildNumber).toBe(393);
+    expect(entry.version).toBe('v7.6.80');
+    expect(entry.buildNumber).toBe(394);
     expect(entry.releaseDate).toBe('2026-12-04');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ခွဲရေးပစ္စည်းများ ဈေးနှိုင်းယှဉ်မှာ ပေါ်လာခြင်း");
-    expect(entry.titleEn).toBe("Split slices now appear in Price Compare");
+    expect(entry.titleMy).toBe("မှတ်ချက် ပြန်ပေါ်လာခြင်းနှင့် Premium ဒိုင်ယာလော့ ပြင်ဆင်ခြင်း");
+    expect(entry.titleEn).toBe("Saved notes restore in the edit form; Premium dialog traps keyboard focus");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(2);
+    expect(entry.changesEn).toHaveLength(2);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.79';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.80';");
   });
 });

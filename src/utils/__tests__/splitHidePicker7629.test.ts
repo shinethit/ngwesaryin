@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.79');
-    expect(CURRENT_BUILD_NUMBER).toBe(393);
-    expect(VERSION_JSON.version).toBe('v7.6.79');
-    expect(VERSION_JSON.buildNumber).toBe(393);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
+    expect(CURRENT_BUILD_NUMBER).toBe(394);
+    expect(VERSION_JSON.version).toBe('v7.6.80');
+    expect(VERSION_JSON.buildNumber).toBe(394);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.79');
-    expect(entry.buildNumber).toBe(393);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခွဲရေးဖွင့်ထားတဲ့ မှတ်တမ်းမှာ ဈေးဝယ်စာရင်းမပါတော့ ဈေးနှိုင်းယှဉ်က ပစ္စည်းတစ်ခုမှ မတွေ့ခဲ့ပါဘူး။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အမည်ပါတဲ့ ခွဲရေးအပိုင်းတိုင်းကို ဈေးဝယ်ပစ္စည်းတစ်ခုလို ဖတ်ပြီး ဈေးနှိုင်းယှဉ်မှာ ပြထားပါတယ် — ဈေး၊ အရေအတွက်၊ ဆိုင်၊ ကဏ္ဍအတိုင်း၊ တခြားဆိုင်တွေရဲ့ဈေးနဲ့လည်း ယှဉ်ပြပါတယ်။ ပစ္စည်းရော ခွဲရေးရော ပါတဲ့ မှတ်တမ်းဆိုရင် ခွဲရေးအပိုင်းတွေကိုပဲ ပြပြီး နှစ်ခါ မတွက်ပါဘူး။ အမည်မပါတဲ့ အပိုင်းကတော့ ပစ္စည်းအဖြစ် မပေါ်ပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ခွဲရေးမှတ်တမ်း၊ နှစ်မျိုးလုံးပါတဲ့ မှတ်တမ်း၊ အမည်မပါတဲ့ အပိုင်း၊ ခရီးစဉ်စုစုပေါင်း မှတ်တမ်းတွေနဲ့ စစ်ဆေးပြီး ဈေးနှိုင်းယှဉ် မျက်နှာပြင်မှာ မှန်ကန်စွာ ပေါ်တာ အတည်ပြုထားပါတယ်။ စုစုပေါင်းပမာဏနှင့် သိမ်းဆည်းထားသော အချက်အလက်များ ပြောင်းလဲမှု မရှိပါ။");
+    expect(entry.version).toBe('v7.6.80');
+    expect(entry.buildNumber).toBe(394);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ဈေးဝယ်စာရင်း မပါတဲ့ မှတ်တမ်းကို ပြင်တဲ့အခါ သိမ်းထားတဲ့ မှတ်ချက်ကို ပစ္စည်းအမည်လို့ ဖတ်ပြီး မှတ်ချက်နေရာမှာ ဗလာပြခဲ့ပါတယ် — ပြန်သိမ်းရင် မှတ်ချက်ပါ ပျောက်သွားနိုင်ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — သိမ်းထားတဲ့ မှတ်ချက် အပြည့်အစုံကို မှတ်ချက်နေရာမှာ ပြန်ပြထားပါတယ် — ပစ္စည်းအမည်၊ ခွဲရေး၊ ဆီ၊ ယာဉ်၊ ဝင်ငွေ နေရာတွေမှာ ဘာမှ မပြောင်းလဲပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဈေးဝယ်စာရင်း မပါတဲ့ မှတ်တမ်း၊ ခွဲရေး၊ ဝင်ငွေ၊ ဆီ၊ ယာဉ်ပြုပြင် မှတ်တမ်းတွေနဲ့ မြန်မာ/အင်္ဂလိပ် နှစ်ဘာသာလုံး စစ်ဆေးပြီး မှတ်ချက် အပြည့်အစုံ ပြန်ပေါ်တာ၊ ပြန်သိမ်းလည်း မပျောက်တာ အတည်ပြုထားပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

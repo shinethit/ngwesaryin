@@ -495,11 +495,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             const match = fullNote.match(/^(.*) \((.*)\)$/);
             if (match) {
               parsedItemName = match[1].trim();
-              parsedExtraNote = match[2].trim();
             } else {
               parsedItemName = fullNote;
-              parsedExtraNote = '';
             }
+            // [v7.6.80] parsedExtraNote keeps its initial value
+            // (fullNote): the whole saved note loads into the visible note field.
           }
           setItemName(parsedItemName);
           setExtraNote(parsedExtraNote);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { Crown, Check, X, Sparkles, ShieldCheck, ExternalLink, LogIn, KeyRound, CreditCard, ListCheck, Calendar, Clock, Phone, Gift, Timer, AlertCircle, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -48,10 +48,62 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
 
   const { user, userProfile, refreshUserProfile, claimFreeTrial } = useAuth();
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (isOpen) {
       fetchContactInfo().then((info) => { if (info) setContactInfo(info); }).catch(() => {});
     }
+  }, [isOpen]);
+
+  // [v7.6.80] Focus trap: keyboard focus stays inside the dialog
+  // while it is open. On open, save the opener and focus the first
+  // focusable element inside the dialog; Tab wraps at both ends.
+  // On close, focus returns to the opener ONLY if focus is still
+  // inside the dialog or was lost with it (BODY after unmount, when
+  // the focused node is removed) — focus the user already moved
+  // elsewhere (e.g. the login screen via onOpenLogin) is never
+  // yanked back. No key-close, no overlay-click-to-close,
+  // no visual change.
+  useEffect(() => {
+    if (!isOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+    const getFocusable = (): HTMLElement[] =>
+      Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector)).filter((el) => {
+        if (el.getClientRects().length === 0) return false;
+        const style = getComputedStyle(el);
+        return style.visibility !== 'hidden' && style.display !== 'none';
+      });
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    dialog.addEventListener('keydown', onKeyDown);
+    getFocusable()[0]?.focus();
+    return () => {
+      dialog.removeEventListener('keydown', onKeyDown);
+      if (
+        previouslyFocused &&
+        (dialog.contains(document.activeElement) ||
+          document.activeElement === document.body)
+      ) {
+        previouslyFocused?.focus?.();
+      }
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -360,7 +412,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden animate-fadeIn">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={lang === 'my' ? 'ငွေစာရင်း Premium ဝန်ဆောင်မှု' : 'NgweSarYin Premium Membership'} className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden animate-fadeIn">
       <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="relative bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-600 text-white p-5 sm:p-6 text-center shrink-0">

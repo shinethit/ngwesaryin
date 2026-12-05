@@ -16,10 +16,31 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.79';
-export const CURRENT_BUILD_NUMBER = 393;
+export const CURRENT_APP_VERSION = 'v7.6.80';
+export const CURRENT_BUILD_NUMBER = 394;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.80',
+    buildNumber: 394,
+    releaseDate: '2026-12-04',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'မှတ်ချက် ပြန်ပေါ်လာခြင်းနှင့် Premium ဒိုင်ယာလော့ ပြင်ဆင်ခြင်း',
+    titleEn: 'Saved notes restore in the edit form; Premium dialog traps keyboard focus',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'ဈေးဝယ်စာရင်း မပါတဲ့ မှတ်တမ်းကို ပြင်တဲ့အခါ မှတ်ချက် ဗလာပြပြီး ပြန်သိမ်းရင် ပျောက်သွားနိုင်တဲ့ ပြဿနာကို ပြင်ထားပြီး၊ Premium ဒိုင်ယာလော့ ဖွင့်ထားချိန် ကီးဘုတ် အာရုံစိုက်မှု နောက်ခံကို မရောက်တော့အောင် ပြင်ထားပါတယ်။ အသွင်အပြင် ဘာမှ မပြောင်းလဲပါဘူး။',
+    descriptionEn: 'Fixed the edit form dropping a saved note for records with no shopping-list items, and trapped keyboard focus inside the Premium dialog while it is open. No visual change.',
+    changesMy: [
+      'ဘာကြောင့် ဖြစ်ရတာလဲ — ဈေးဝယ်စာရင်း မပါတဲ့ မှတ်တမ်းကို ပြင်တဲ့အခါ သိမ်းထားတဲ့ မှတ်ချက်ကို ပစ္စည်းအမည်လို့ ဖတ်ပြီး မှတ်ချက်နေရာမှာ ဗလာပြခဲ့ပါတယ် — ပြန်သိမ်းရင် မှတ်ချက်ပါ ပျောက်သွားနိုင်ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — သိမ်းထားတဲ့ မှတ်ချက် အပြည့်အစုံကို မှတ်ချက်နေရာမှာ ပြန်ပြထားပါတယ် — ပစ္စည်းအမည်၊ ခွဲရေး၊ ဆီ၊ ယာဉ်၊ ဝင်ငွေ နေရာတွေမှာ ဘာမှ မပြောင်းလဲပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဈေးဝယ်စာရင်း မပါတဲ့ မှတ်တမ်း၊ ခွဲရေး၊ ဝင်ငွေ၊ ဆီ၊ ယာဉ်ပြုပြင် မှတ်တမ်းတွေနဲ့ မြန်မာ/အင်္ဂလိပ် နှစ်ဘာသာလုံး စစ်ဆေးပြီး မှတ်ချက် အပြည့်အစုံ ပြန်ပေါ်တာ၊ ပြန်သိမ်းလည်း မပျောက်တာ အတည်ပြုထားပါတယ်။',
+      'ဘာကြောင့် ဖြစ်ရတာလဲ — Premium ဒိုင်ယာလော့ ဖွင့်ထားချိန်မှာ ကီးဘုတ် Tab နှိပ်ရင် ဒိုင်ယာလော့ နောက်က ခလုတ်တွေဆီ အာရုံစိုက်မှု ရောက်သွားခဲ့ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ဒိုင်ယာလော့ ဖွင့်တာနဲ့ အာရုံစိုက်မှုကို ဒိုင်ယာလော့ ထဲ ရောက်စေပြီး Tab နှိပ်တိုင်း ဒိုင်ယာလော့ ထဲမှာပဲ လှည့်ပတ်စေပါတယ် — ပိတ်လိုက်ရင် အရင်ဖွင့်ခဲ့တဲ့ ခလုတ်ဆီ ပြန်ရောက်ပါတယ်။ အသွင်အပြင်၊ ခလုတ်၊ စာသား ဘာမှ မပြောင်းလဲပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးနဲ့ ဒိုင်ယာလော့ရဲ့ တက်ဘ် သုံးခုလုံးမှာ Tab ရှေ့နောက် လှည့်ပတ်တာ၊ နောက်ခံ ခလုတ်ဆီ လုံးဝ မရောက်တာ၊ ပိတ်ပြီးနောက် အာရုံစိုက်မှု ပြန်ရောက်တာ စစ်ဆေးအတည်ပြုထားပါတယ်။',
+    ],
+    changesEn: [
+      'Root cause — editing a record with no shopping-list items read its saved note as an item name, so the note field showed empty — and re-saving could drop the note. How it was fixed — the full saved note now loads into the visible note field; item names, splits, fuel, vehicle and income rendering are unchanged. Verification — checked with no-items, split, income, fuel and vehicle-service records in Myanmar and English: the full note shows in the note field and survives an untouched re-save.',
+      'Root cause — while the Premium dialog was open, pressing Tab moved keyboard focus to controls behind it. How it was fixed — opening the dialog moves focus inside it, Tab wraps within the dialog in both directions, and closing returns focus to the opener; no visual, button or text change. Verification — checked in Myanmar and English at two phone widths across all three dialog tabs: Tab wraps both ways, focus never reaches background controls, and focus returns to the opener on close.',
+    ],
+  },
   {
     version: 'v7.6.79',
     buildNumber: 393,

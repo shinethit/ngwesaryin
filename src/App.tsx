@@ -103,12 +103,11 @@ import { QuotaExceededNotificationBanner } from './components/QuotaExceededNotif
 import { ConflictBanner } from './components/ConflictBanner';
 import { ReconcileBalanceModal } from './components/ReconcileBalanceModal';
 import { PinSetupModal } from './components/PinSetupModal';
-import { VersionHistoryModal } from './components/VersionHistoryModal';
 import { DatabaseSyncTrackerModal } from './components/DatabaseSyncTrackerModal';
 import { SyncHealthModal } from './components/SyncHealthModal';
 import { SyncStatusDrawer } from './components/SyncStatusDrawer';
 import { EducationView } from './components/EducationView';
-import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, VERSION_HISTORY } from './data/versionHistory';
+import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, LATEST_VERSION_ENTRY } from './data/versionMeta';
 import { trackVisitorSession } from './lib/analyticsService';
 import { syncWalletsWithTransactions, isWalletMatch, repairOrphanedTransactions, isTransferTransaction, buildWalletMap } from './utils/walletBalance';
 import { getSingleSelectedWalletId, pruneStaleWalletIds } from './utils/walletSelectionLabel';
@@ -184,6 +183,7 @@ const PremiumModal = lazyWithRetry(() => import('./components/PremiumModal').the
 const ShareAppModal = lazyWithRetry(() => import('./components/ShareAppModal').then(m => ({ default: m.ShareAppModal })));
 const ShopsView = lazyWithRetry(() => import('./components/ShopsView').then(m => ({ default: m.ShopsView })));
 const VehiclesView = lazyWithRetry(() => import('./components/vehicles/VehiclesView').then(m => ({ default: m.VehiclesView })));
+const VersionHistoryModal = lazyWithRetry(() => import('./components/VersionHistoryModal').then(m => ({ default: m.VersionHistoryModal })));
 
 // [v6.7e] Local date helper (avoids UTC offset bugs)
 const getTodayLocalStr = (): string => {
@@ -367,14 +367,15 @@ export default function App() {
   const [overlayPickerOpen, setOverlayPickerOpen] = useState(false);
 
   const [activeTab, setActiveTab] = useState<string>('dashboard');
-  // [v7.5.55 E14] Tabs stay MOUNTED (hidden with CSS) so in-tab
-  // filters/search survive a switch. Scroll position is saved per
-  // tab when leaving and restored when returning; a tab never
-  // visited before starts at the top.
+  // [phase3] Track visited tabs so heavy lazy chunks (AnalyticsView + charts,
+  // ShopsView, VehiclesView, FeedbackView) mount on first visit instead of on
+  // boot, while remaining mounted afterwards to preserve scroll/filters.
+  const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>({ dashboard: true });
   const tabScrollRef = useRef<Record<string, number>>({});
   const visitedTabsRef = useRef<Set<string>>(new Set(['dashboard']));
   const prevTabRef = useRef<string>('dashboard');
   useEffect(() => {
+    setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
     const prev = prevTabRef.current;
     if (prev === activeTab) return;
     tabScrollRef.current[prev] = window.scrollY;
@@ -767,12 +768,14 @@ export default function App() {
       if (justUpdated) {
         // If this bundle has no matching entry the modal can never
         // render — drop the stale flag instead of re-triggering forever.
-        const wnEntry = VERSION_HISTORY[0];
+        const wnEntry = LATEST_VERSION_ENTRY;
         if (!wnEntry || wnEntry.version !== CURRENT_APP_VERSION) {
           try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ }
         }
         setShowWhatsNew(true);
-      } else {
+      } else if (savedVersion) {
+        // [phase3] Auto-open Version History only when upgrading from a
+        // previously recorded version, never on brand-new first login.
         setIsVersionHistoryModalOpen(true);
       }
       safeSetItem('ngwe_app_version', CURRENT_APP_VERSION);
@@ -2135,10 +2138,10 @@ export default function App() {
     }
   });
   useEffect(() => {
-    if (pwaPromptReady) return;
+    if (pwaPromptReady || (!user && !isGuestSession)) return;
     const t = setTimeout(() => setPwaPromptReady(true), 30000);
     return () => clearTimeout(t);
-  }, [pwaPromptReady]);
+  }, [pwaPromptReady, user, isGuestSession]);
 
   const {
     handleManualSyncUp,
@@ -3906,7 +3909,7 @@ export default function App() {
   // own entry is VERSION_HISTORY[0]. Guard the version match so a stale or
   // missing entry never shows another version's changes — and an empty list
   // never renders (the modal is only shown when this is non-empty).
-  const whatsNewEntry = VERSION_HISTORY[0];
+  const whatsNewEntry = LATEST_VERSION_ENTRY;
   const whatsNewChanges: string[] =
     whatsNewEntry && whatsNewEntry.version === CURRENT_APP_VERSION
       ? (lang === 'my' ? whatsNewEntry.changesMy : whatsNewEntry.changesEn)
@@ -3928,7 +3931,16 @@ export default function App() {
           {lang === 'my' ? '📶 အင်တာနက် မရှိပါ — စက်ထဲက ဒေတာဖြင့် သုံးနေပါသည်။ အင်တာနက် ပြန်ရလျှင် အလိုအလျောက် Sync လုပ်ပါမည်။' : '📶 You are offline — using data stored on this device. It will sync automatically when you are back online.'}
         </div>
       )}
-      {pwaPromptReady && <PWAInstallPrompt lang={lang} />}
+      {pwaPromptReady &&
+        !firstLaunchPicker &&
+        !overlayPickerOpen &&
+        !isAccountModalOpen &&
+        !isVersionHistoryModalOpen &&
+        !guestMigrationSummary &&
+        !isTxModalOpen &&
+        !isDebtModalOpen &&
+        !isRepaymentModalOpen &&
+        !isReconcileModalOpen && <PWAInstallPrompt lang={lang} />}
 
       <Navbar
         onOpenShareApp={() => setIsShareAppModalOpen(true)}
@@ -4291,7 +4303,7 @@ export default function App() {
               </div>
               <SavingsPots lang={lang} wallets={computedWallets} categories={categories} onCreatePotTransfer={handleCreatePotTransfer} />
               </>
-            ) : (
+            ) : ['analytics', 'budgets', 'reports', 'budget', 'compare'].some((t) => visitedTabs[t]) ? (
               <AnalyticsView
                 transactions={transactions}
                 categories={categories}
@@ -4330,7 +4342,7 @@ export default function App() {
                         // → Reports (the default).
                         initialSubTab={activeTab === 'budget' ? 'budget' : activeTab === 'compare' ? 'compare' : 'reports'}
               />
-            )}
+            ) : null}
             <AdBanner
               plan={plan}
               lang={lang}
@@ -4608,52 +4620,58 @@ export default function App() {
         </div>
 
         <div className={activeTab === 'feedback' ? '' : 'hidden'}>
-          <FeedbackView
-            lang={lang}
-            currentPlan={plan}
-            onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
-              />
+          {visitedTabs.feedback && (
+            <FeedbackView
+              lang={lang}
+              currentPlan={plan}
+              onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
+            />
+          )}
         </div>
 
         <div className={activeTab === 'shops' ? '' : 'hidden'}>
-          <ShopsView
-            shops={shops}
-            lang={lang}
-            plan={plan}
-            sharedUnits={sharedUnits}
-            onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
-            onOpenSignIn={() => setIsAuthModalOpen(true)}
-                onAddShop={handleAddShop}
-            onUpdateShop={handleUpdateShop}
-            onDeleteShop={handleDeleteShop}
-            onReapplyShopMenu={handleReapplyShopMenu}
-            onReapplyAllShopMenus={handleReapplyAllShopMenus}
-            globalMenuPending={globalMenuPendingState}
-          />
+          {visitedTabs.shops && (
+            <ShopsView
+              shops={shops}
+              lang={lang}
+              plan={plan}
+              sharedUnits={sharedUnits}
+              onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
+              onOpenSignIn={() => setIsAuthModalOpen(true)}
+                  onAddShop={handleAddShop}
+              onUpdateShop={handleUpdateShop}
+              onDeleteShop={handleDeleteShop}
+              onReapplyShopMenu={handleReapplyShopMenu}
+              onReapplyAllShopMenus={handleReapplyAllShopMenus}
+              globalMenuPending={globalMenuPendingState}
+            />
+          )}
         </div>
 
         <div className={activeTab === 'vehicles' ? '' : 'hidden'}>
-          <VehiclesView
-            vehicles={vehicles}
-            fuelLogs={fuelLogs}
-            vehicleMaintenance={vehicleMaintenance}
-            tirePressureLogs={tirePressureLogs}
-            wallets={computedWallets}
-            transactions={transactions}
-            plan={plan}
-            sharedUnits={sharedUnits}
-            initialWalletId={globalSingleWalletId}
-            onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
-                onSaveVehicle={(v) => handleSaveVehicle(v as Vehicle)}
-            onDeleteVehicle={handleDeleteVehicle}
-            onSaveFuelLog={handleSaveFuelLogWithMenu}
-            onDeleteFuelLog={handleDeleteFuelLog}
-            onSaveMaintenance={handleSaveMaintenanceWithMenu}
-            onDeleteMaintenance={handleDeleteMaintenance}
-            onSaveTirePressure={(t) => handleSaveTirePressure(t as TirePressureLog)}
-            onDeleteTirePressure={handleDeleteTirePressure}
-            lang={lang}
-          />
+          {visitedTabs.vehicles && (
+            <VehiclesView
+              vehicles={vehicles}
+              fuelLogs={fuelLogs}
+              vehicleMaintenance={vehicleMaintenance}
+              tirePressureLogs={tirePressureLogs}
+              wallets={computedWallets}
+              transactions={transactions}
+              plan={plan}
+              sharedUnits={sharedUnits}
+              initialWalletId={globalSingleWalletId}
+              onOpenUpgradeModal={() => setIsPremiumModalOpen(true)}
+                  onSaveVehicle={(v) => handleSaveVehicle(v as Vehicle)}
+              onDeleteVehicle={handleDeleteVehicle}
+              onSaveFuelLog={handleSaveFuelLogWithMenu}
+              onDeleteFuelLog={handleDeleteFuelLog}
+              onSaveMaintenance={handleSaveMaintenanceWithMenu}
+              onDeleteMaintenance={handleDeleteMaintenance}
+              onSaveTirePressure={(t) => handleSaveTirePressure(t as TirePressureLog)}
+              onDeleteTirePressure={handleDeleteTirePressure}
+              lang={lang}
+            />
+          )}
         </div>
         </React.Suspense>
       </main>
@@ -4967,11 +4985,13 @@ export default function App() {
         )}
 
         {isVersionHistoryModalOpen && (
-          <VersionHistoryModal
-            isOpen={isVersionHistoryModalOpen}
-            onClose={() => setIsVersionHistoryModalOpen(false)}
-            lang={lang}
-          />
+          <React.Suspense fallback={null}>
+            <VersionHistoryModal
+              isOpen={isVersionHistoryModalOpen}
+              onClose={() => setIsVersionHistoryModalOpen(false)}
+              lang={lang}
+            />
+          </React.Suspense>
         )}
 
         {isNotificationModalOpen && (

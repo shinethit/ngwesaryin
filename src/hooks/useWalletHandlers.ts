@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { db, safeSetDoc } from '../lib/firebase';
 import { safeSetItem } from '../utils/storage';
+import { generateEntityId } from '../utils/identity';
 import {
   syncSharedWalletToCloud,
   deleteSharedWalletDoc,
@@ -532,8 +533,8 @@ export function useWalletHandlers({
     if (!checkRollingLimitForAutoTx(2, fromWallet, toWallet)) return false;
 
     const nowStr = new Date().toISOString().split('T')[0];
-    const outId = `tx_tf_out_${Date.now()}`;
-    const inId = `tx_tf_in_${Date.now() + 1}`;
+    const outId = generateEntityId('tx_tf_out');
+    const inId = generateEntityId('tx_tf_in');
 
     const outTx: Transaction = {
       id: outId,

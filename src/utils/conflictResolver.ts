@@ -23,6 +23,7 @@
  */
 
 import { safeGetItem, safeSetItem, safeRemoveItem } from './storage';
+import { generateEntityId } from './identity';
 
 export interface ConflictRecord {
   id: string;              // uuid
@@ -66,7 +67,7 @@ function writeQueue(records: ConflictRecord[]): void {
 }
 
 function uuid(): string {
-  return 'conf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  return generateEntityId('conf');
 }
 
 /**

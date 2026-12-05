@@ -186,8 +186,22 @@ export function getAuthErrorDetails(error: any, lang: 'my' | 'en'): AuthErrorDet
       return {
         title: lang === 'my' ? 'အကောင့် ရှိနှင့်ပြီးသားပါ' : 'Account already exists',
         message: lang === 'my'
-          ? 'ဤ Email ဖြင့် အခြားနည်းဖြင့် (Google သို့မဟုတ် Email) အကောင့် ဖွင့်ပြီးသားပါ။ အရင် ဝင်ခဲ့တဲ့ နည်းဖြင့် ပြန်ဝင်ပါ။'
-          : 'This email already has an account created another way (Google or Email). Sign in with the method you used before.',
+          ? 'ဤ Email ဖြင့် အခြားနည်းဖြင့် (Google သို့မဟုတ် Email) အကောင့် ဖွင့်ပြီးသားပါ။ အရင် ဝင်ခဲ့တဲ့ နည်းဖြင့် ဝင်ရောက်ပါက တူညီသော User ID တစ်ခုတည်းသို့ အလိုအလျောက် ချိတ်ဆက်ပေးပါမည်။'
+          : 'This email already has an account created another way (Google or Email). Sign in with your previous method to automatically link them to your single User ID.',
+      };
+    case 'auth/account-exists-with-google-unlinked':
+      return {
+        title: lang === 'my' ? 'Google အကောင့် ရှိနှင့်ပြီးသားပါ' : 'Google account already exists',
+        message: lang === 'my'
+          ? 'ဤ Email ဖြင့် Google အကောင့် ရှိနှင့်ပြီးသားပါ။ အကောင့်သစ် မခွဲဘဲ Google ဖြင့် ဝင်ရောက်ကာ တူညီသော User ID ထဲသို့ စကားဝှက် ချိတ်ဆက်အသုံးပြုပါ။'
+          : 'This email already belongs to a Google account. Sign in with Google to link your password onto the same User ID without creating a duplicate account.',
+      };
+    case 'auth/email-mismatch-on-link':
+      return {
+        title: lang === 'my' ? 'ရွေးချယ်သည့် Email မတူညီပါ' : 'Email mismatch while linking',
+        message: lang === 'my'
+          ? 'Google ဖြင့် ရွေးဝင်သည့် Email သည် အထက်တွင် ဖြည့်ထားသော Email နှင့် မတူညီပါ။ တူညီသော Gmail ဖြင့်သာ ဝင်ရောက်ချိတ်ဆက်ပါ။'
+          : 'The Google account you signed in with does not match the email entered above. Please choose the matching Gmail to link them.',
       };
     case 'auth/requires-recent-login':
       return {

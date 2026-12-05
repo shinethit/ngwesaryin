@@ -746,6 +746,12 @@ service cloud.firestore {
             || request.resource.data.get('createdAt', resource.data.createdAt) == resource.data.createdAt
           )
           && (
+            !('accountUuid' in resource.data)
+            || resource.data.accountUuid == null
+            || resource.data.accountUuid == ''
+            || request.resource.data.get('accountUuid', resource.data.accountUuid) == resource.data.accountUuid
+          )
+          && (
             !touchingPremiumFields(request.resource.data, resource.data)
             || canUpgradePremium()
           )
@@ -899,6 +905,45 @@ service cloud.firestore {
           && request.resource.data.id == logId;
         allow delete: if canWriteOwnerOnly(userId) || isAdmin();
       }
+    }
+
+    // =========================================================
+    // 11. /emailRegistry/{emailHash} — [phase5] Privacy-preserving
+    //     canonical email -> single UID registry.
+    //     Only stores SHA-256 hex digest + uid + provider IDs (no raw PII).
+    // =========================================================
+    match /emailRegistry/{emailHash} {
+      // Pre-auth signup/collision lookup by exact SHA-256 hash only.
+      allow get: if true;
+      // Never allow collection enumeration by non-admins.
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && emailHash.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['emailHash', 'uid', 'providers', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['emailHash', 'uid', 'providers', 'createdAt', 'updatedAt'])
+        && request.resource.data.emailHash == emailHash
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.providers is list
+        && request.resource.data.providers.size() >= 1
+        && request.resource.data.providers.size() <= 5
+        && request.resource.data.createdAt is number
+        && request.resource.data.updatedAt is number;
+
+      allow update: if isSignedIn()
+        && emailHash.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['emailHash', 'uid', 'providers', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['emailHash', 'uid', 'providers', 'createdAt', 'updatedAt'])
+        && request.resource.data.emailHash == emailHash
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.providers is list
+        && request.resource.data.providers.size() >= 1
+        && request.resource.data.providers.size() <= 5
+        && request.resource.data.updatedAt is number;
+
+      allow delete: if (isSignedIn() && resource.data.uid == request.auth.uid) || isAdmin();
     }
   }
 }

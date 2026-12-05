@@ -38,6 +38,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     resetPassword,
     reauthenticateCurrentUser,
     continueAsGuest,
+    linkGoogleAndPasswordOnEmailCollision,
     isSyncing,
   } = useAuth();
 
@@ -135,7 +136,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         return;
       }
       if (isSignUp) {
-        await signupWithEmail(effectiveEmail, password, displayName.trim());
+        try {
+          await signupWithEmail(effectiveEmail, password, displayName.trim());
+        } catch (signUpErr: any) {
+          if (signUpErr?.code === 'auth/account-exists-with-google-unlinked') {
+            const linkRes = await linkGoogleAndPasswordOnEmailCollision(effectiveEmail, password);
+            if (!linkRes.success) {
+              setErrorMsg(formatAuthError({ code: linkRes.errorCode || 'auth/account-exists-with-google-unlinked' }));
+              return;
+            }
+            if (onClose) onClose();
+            return;
+          }
+          throw signUpErr;
+        }
       } else {
         await loginWithEmail(effectiveEmail, password);
       }

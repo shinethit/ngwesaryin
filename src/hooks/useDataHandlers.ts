@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { doc } from 'firebase/firestore';
 import { db, safeSetDoc, safeDeleteDoc } from '../lib/firebase';
 import { safeSetItem } from '../utils/storage';
+import { generateEntityId } from '../utils/identity';
 import { mergeAndCleanCategories } from '../utils/categoryCleanUp';
 import { DEFAULT_PLAN_LIMITS } from '../data/initialData';
 import { normalizeShopName, resolveShopDetailReminder, clearShopDetailDismissal } from '../utils/shopDetailsReminders';
@@ -207,7 +208,7 @@ export function useDataHandlers({
     }
     const cat: Category = {
       ...newCat,
-      id: `cat_custom_${Date.now()}`,
+      id: generateEntityId('cat_custom'),
       updatedAt: Date.now(),
       version: 1,
       lastEditedBy: user?.uid || 'guest',
@@ -318,7 +319,7 @@ export function useDataHandlers({
   const handleAddSubCategory = (categoryId: string, newSub: Omit<SubCategory, 'id'>) => {
     const subCat: SubCategory = {
       ...newSub,
-      id: `sub_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      id: generateEntityId('sub'),
     };
     let updatedParent: Category | null = null;
     let nextCategories: Category[] = [];

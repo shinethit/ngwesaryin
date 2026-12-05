@@ -7,6 +7,7 @@
 
 import { doc, setDoc, waitForPendingWrites, writeBatch } from 'firebase/firestore';
 import { db, cleanForFirestore, handleFirestoreError, OperationType, withTimeout, auth, isQuotaExhausted, isPermissionError } from './firebase';
+import { generateEntityId } from '../utils/identity';
 import { executeSyncTask } from './syncTransport';
 import {
   addTxTombstone,
@@ -447,7 +448,7 @@ export class SyncQueueManager {
       (item) => item.entityType === entityType && item.entityId === entityId && item.targetUid === targetUid
     );
 
-    const taskId = existingIdx >= 0 ? this.queue[existingIdx].id : `task_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const taskId = existingIdx >= 0 ? this.queue[existingIdx].id : generateEntityId('task');
     const newItem: SyncQueueItem = {
       id: taskId,
       entityType,
@@ -579,7 +580,7 @@ export class SyncQueueManager {
         (item) => item.entityType === entityType && item.entityId === entityId && item.targetUid === targetUid
       );
 
-      const taskId = existingIdx >= 0 ? this.queue[existingIdx].id : `task_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const taskId = existingIdx >= 0 ? this.queue[existingIdx].id : generateEntityId('task');
       const newItem: SyncQueueItem = {
         id: taskId,
         entityType,

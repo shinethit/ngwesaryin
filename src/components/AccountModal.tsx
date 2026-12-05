@@ -532,6 +532,21 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     )}
                   </div>
                   <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                    {userProfile?.accountUuid && (
+                      <span className="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600 font-mono text-[10px]" title={userProfile.accountUuid}>
+                        ID: {userProfile.accountUuid.slice(0, 8)}
+                      </span>
+                    )}
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                      {(user.providerData || []).some((p) => p.providerId === 'google.com') &&
+                      (user.providerData || []).some((p) => p.providerId === 'password')
+                        ? (lang === 'my' ? 'Google + Password ချိတ်ဆက်ပြီး' : 'Google + Password Linked')
+                        : (user.providerData || []).some((p) => p.providerId === 'google.com')
+                        ? 'Google SSO'
+                        : 'Email / Password'}
+                    </span>
+                  </div>
                   {lastSyncedAt && (
                     <p className="text-[10px] text-emerald-700 font-medium mt-0.5">
                       {lang === 'my' ? 'နောက်ဆုံး Sync:' : 'Last synced:'}{' '}

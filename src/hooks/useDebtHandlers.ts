@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { doc } from 'firebase/firestore';
 import { db, safeSetDoc, safeDeleteDoc, isQuotaExhausted } from '../lib/firebase';
 import { safeSetItem } from '../utils/storage';
+import { generateEntityId } from '../utils/identity';
 import { syncQueue } from '../lib/syncQueue';
 import { markTxDeleted } from '../utils/deletedMarkers';
 import { getLocalDateString } from '../utils/dateUtils';
@@ -534,9 +535,9 @@ export function useDebtHandlers({
         // [v7.5.60 S-45] Auto-settle creates 1 wallet transaction — it
         // counts toward the plan limit.
         if (!checkRollingLimitForAutoTx(1, walletOfDebt(targetDebt))) return;
-        const settlementTxId = `tx_rep_${id}_settle_${Date.now()}_${randomSuffix()}`;
+        const settlementTxId = generateEntityId(`tx_rep_${id}_settle`);
         updatedRepayments = [{
-          id: `rep_settle_${Date.now()}`,
+          id: generateEntityId('rep_settle'),
           amount: remaining,
           date: today,
           walletId: targetDebt.walletId,
@@ -919,7 +920,7 @@ export function useDebtHandlers({
       if (!checkRollingLimitForAutoTx(1, repWalletForLimit)) return;
 
       const isReceivable = targetDebt.type === 'receivable';
-      repTxId = `tx_rep_${debtId}_${Date.now()}_${randomSuffix()}`;  // [FIX v6.3.1] assigned, not declared
+      repTxId = generateEntityId(`tx_rep_${debtId}`); // [phase5] UUID v4 repayment tx id
       const repTx: Transaction = {
         id: repTxId,
         type: isReceivable ? 'income' : 'expense',
@@ -972,7 +973,7 @@ export function useDebtHandlers({
       const next = prev.map((d) => {
         if (d.id === debtId) {
           const newRepayment = {
-            id: `rep_${Date.now()}`,
+            id: generateEntityId('rep'),
             amount: finalAmount, // [v6.9-phase2a-v2] cap-aware
             date,
             walletId,

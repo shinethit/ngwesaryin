@@ -4,6 +4,8 @@
  * success/failure status, error messages, timestamps, and item counts.
  */
 
+import { generateEntityId } from '../utils/identity';
+
 export type SyncOperationType = 'push' | 'pull' | 'rest_push' | 'single_push' | 'retry_push';
 export type SyncOperationStatus = 'success' | 'failed' | 'in_progress';
 
@@ -75,7 +77,7 @@ export function recordSyncOperationStart(
   itemCount: number = 0,
   targetUid?: string
 ): string {
-  const id = `synclog_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const id = generateEntityId('synclog');
   const direction: 'push' | 'pull' = type === 'pull' ? 'pull' : 'push';
   const newLog: SyncOperationLog = {
     id,

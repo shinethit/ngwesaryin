@@ -10,6 +10,7 @@ import {
 import { db, handleFirestoreError, OperationType, safeSetDoc, safeUpdateDoc, safeDeleteDoc } from './firebase';
 import { Feedback, FeedbackCategory, PlanType } from '../types';
 import { safeGetItem, safeSetItem } from '../utils/storage';
+import { generateEntityId } from '../utils/identity';
 
 const FEEDBACKS_STORAGE_KEY = 'ngwe_feedbacks_cache';
 
@@ -105,7 +106,7 @@ export async function submitFeedback(data: {
   category: FeedbackCategory;
   comment: string;
 }): Promise<boolean> {
-  const newId = `fb_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const newId = generateEntityId('fb');
   const feedback: Feedback = {
     id: newId,
     userId: data.userId || undefined,

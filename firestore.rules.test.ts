@@ -395,14 +395,15 @@ describe('Firestore Rules — shared wallet security', () => {
   });
 
   it('23. [v7.5.56] Owner CAN transfer ownership to a member', async () => {
-    await assertSucceeds(updateDoc(doc(asOwner(), WALLET_PATH), {
+    // A MEMBER cannot transfer ownership to themself while OWNER_UID owns the wallet…
+    await assertFails(updateDoc(doc(asMember(), WALLET_PATH), {
       ownerUid: MEMBER_UID,
       ownerEmail: MEMBER_EMAIL,
       ownerName: 'Member',
       updatedAt: Date.now(),
     }));
-    // …but a MEMBER cannot transfer ownership to themself.
-    await assertFails(updateDoc(doc(asMember(), WALLET_PATH), {
+    // …while the OWNER CAN transfer ownership to that member.
+    await assertSucceeds(updateDoc(doc(asOwner(), WALLET_PATH), {
       ownerUid: MEMBER_UID,
       ownerEmail: MEMBER_EMAIL,
       ownerName: 'Member',

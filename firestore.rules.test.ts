@@ -1066,4 +1066,54 @@ describe('Firestore Rules — shared wallet security', () => {
     await assertFails(deleteDoc(doc(asGuest(), 'users', OWNER_UID)));
     await assertSucceeds(deleteDoc(doc(asOwner(), 'users', OWNER_UID)));
   });
+
+  it('53. [phase5.3] /emailRegistry/{emailHash} accepts pending_deletion hold status + reactivation to active; rejects invalid status', async () => {
+    await assertSucceeds(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      emailHash: VALID_HASH_A,
+      uid: OWNER_UID,
+      providers: ['password'],
+      status: 'active',
+      deletionScheduledFor: null,
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+
+    const scheduledFor = 1790000000000 + 90 * 86_400_000;
+    await assertSucceeds(updateDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      status: 'pending_deletion',
+      deletionScheduledFor: scheduledFor,
+      updatedAt: 1790000001000,
+    }));
+
+    // Invalid status must be denied.
+    await assertFails(updateDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      status: 'bogus_status',
+      updatedAt: 1790000002000,
+    }));
+
+    // Reactivating back to active succeeds.
+    await assertSucceeds(updateDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      status: 'active',
+      deletionScheduledFor: null,
+      updatedAt: 1790000003000,
+    }));
+  });
+
+  it('54. [phase5.3] Shared wallet member self-leave CAN append own uid to deletedMemberUids; CANNOT inject another uid', async () => {
+    // Injecting an unrelated uid into deletedMemberUids must fail.
+    await assertFails(updateDoc(doc(asMember(), WALLET_PATH), {
+      sharedWith: [],
+      collaboratorPermissions: {},
+      deletedMemberUids: [OUTSIDER_UID],
+      updatedAt: new Date().toISOString(),
+    }));
+
+    // Appending member own uid while removing self from sharedWith succeeds.
+    await assertSucceeds(updateDoc(doc(asMember(), WALLET_PATH), {
+      sharedWith: [],
+      collaboratorPermissions: {},
+      deletedMemberUids: [MEMBER_UID],
+      updatedAt: new Date().toISOString(),
+    }));
+  });
 });

@@ -11,6 +11,8 @@ export interface EmailRegistryEntry {
   providers: string[];
   createdAt?: number;
   updatedAt: number;
+  status?: 'active' | 'pending_deletion';
+  deletionScheduledFor?: number | null;
 }
 
 /**
@@ -25,13 +27,15 @@ export async function lookupEmailRegistry(email: string): Promise<EmailRegistryE
     const snap = await getDoc(doc(db, EMAIL_REGISTRY_COLLECTION, emailHash));
     if (!snap.exists()) return null;
     const data = snap.data() as Partial<EmailRegistryEntry>;
-    if (!data || typeof data.uid !== 'string') return null;
+    if (!data?.uid) return null;
     return {
       emailHash,
       uid: data.uid,
-      providers: Array.isArray(data.providers) ? data.providers.filter((p): p is string => typeof p === 'string') : [],
+      providers: Array.isArray(data.providers) ? data.providers : [],
       createdAt: typeof data.createdAt === 'number' ? data.createdAt : undefined,
       updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : Date.now(),
+      status: data.status === 'pending_deletion' ? 'pending_deletion' : 'active',
+      deletionScheduledFor: typeof data.deletionScheduledFor === 'number' ? data.deletionScheduledFor : null,
     };
   } catch {
     return null;
@@ -42,7 +46,10 @@ export async function lookupEmailRegistry(email: string): Promise<EmailRegistryE
  * Records or updates the canonical email -> single UID mapping for the
  * currently authenticated user. Never overwrites a different UID's lock.
  */
-export async function syncEmailRegistryForUser(user: User | null | undefined): Promise<boolean> {
+export async function syncEmailRegistryForUser(
+  user: User | null | undefined,
+  options?: { status?: 'active' | 'pending_deletion'; deletionScheduledFor?: number | null },
+): Promise<boolean> {
   if (!user?.uid || !user.email) return false;
   const canonical = canonicalizeEmail(user.email);
   if (!canonical || !canonical.includes('@')) return false;
@@ -70,19 +77,24 @@ export async function syncEmailRegistryForUser(user: User | null | undefined): P
     if (mergedProviders.length === 0) mergedProviders.push('password');
 
     const now = Date.now();
-    return await safeSetDoc(
-      ref,
-      {
-        emailHash,
-        uid: user.uid,
-        providers: mergedProviders.slice(0, 5),
-        createdAt: existing && existing.exists() && typeof existing.data()?.createdAt === 'number'
-          ? existing.data()!.createdAt
-          : now,
-        updatedAt: now,
-      },
-      { merge: true },
-    );
+    const nextStatus =
+      options?.status || (existing?.data()?.status === 'pending_deletion' ? 'pending_deletion' : 'active');
+    const payload: Record<string, unknown> = {
+      emailHash,
+      uid: user.uid,
+      providers: mergedProviders.slice(0, 5),
+      createdAt: existing && existing.exists() && typeof existing.data()?.createdAt === 'number'
+        ? existing.data()!.createdAt
+        : now,
+      updatedAt: now,
+      status: nextStatus,
+    };
+    if (nextStatus === 'pending_deletion' && typeof options?.deletionScheduledFor === 'number') {
+      payload.deletionScheduledFor = options.deletionScheduledFor;
+    } else if (nextStatus === 'active') {
+      payload.deletionScheduledFor = null;
+    }
+    return await safeSetDoc(ref, payload, { merge: true });
   } catch (err) {
     console.warn('[emailRegistry] Sync notice:', err);
     return false;

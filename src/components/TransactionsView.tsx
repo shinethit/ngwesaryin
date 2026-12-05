@@ -4,6 +4,7 @@ import { Category, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenan
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { formatCurrency, convertToMMK } from '../utils/currency';
 import { getLocalDateString } from '../utils/dateUtils';
+import { DELETED_USER_LABEL } from '../data/accountDeletionPolicy';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
@@ -1716,7 +1717,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                     is missing but the creator is the viewer. */}
                                 {isFirstLine && isSharedWallet(wallet) && (t.createdByName || (t.createdBy && t.createdBy === user?.uid)) && (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-bold border border-amber-300 shrink-0">
-                                    👤 {t.createdByName || (lang === 'my' ? 'ကိုယ်တိုင်' : 'You')}
+                                    👤 {t.createdBy && Array.isArray((wallet as any)?.deletedMemberUids) && (wallet as any).deletedMemberUids.includes(t.createdBy)
+                                      ? DELETED_USER_LABEL[lang]
+                                      : (t.createdByName || (lang === 'my' ? 'ကိုယ်တိုင်' : 'You'))}
                                   </span>
                                 )}
                                 {/* [v7.6.15] Fuel line (linked FuelLog only):

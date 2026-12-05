@@ -29,6 +29,8 @@ import { mapSetPasswordError } from '../utils/authErrorMapper';
 import { pullCollection } from '../utils/pullResult';
 import { canonicalizeEmail, generateUuidV4 } from '../utils/identity';
 import { deleteEmailRegistryForEmail, lookupEmailRegistry, syncEmailRegistryForUser } from '../lib/emailRegistry';
+import { deleteSharedWalletDoc, leaveSharedWallet } from '../lib/sharedWalletService';
+import { classifyOwnedSharedWallets, computeDeletionSchedule, isDeletionHoldExpired } from '../data/accountDeletionPolicy';
 
 interface AuthContextType {
   user: User | null;
@@ -43,6 +45,13 @@ interface AuthContextType {
     trialClaimedAt?: string | null;
     accountCreatedAt?: string;
     accountUuid?: string | null;
+    accountStatus?: 'active' | 'pending_deletion';
+    deletionRequestedAt?: string | null;
+    deletionScheduledFor?: string | null;
+  } | null;
+  pendingDeletionInfo: {
+    scheduledFor: string;
+    requestedAt: string | null;
   } | null;
   loading: boolean;
   isGuest: boolean;
@@ -125,7 +134,17 @@ interface AuthContextType {
   reauthenticateCurrentUser: (password?: string) => Promise<{ success: boolean; error?: string }>;
   resendVerificationEmail: () => Promise<{ success: boolean; error?: string }>;
   reloadCurrentUser: () => Promise<boolean>;
-  deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string; ownedSharedWallets?: string[] }>;
+  cancelAccountDeletion: () => Promise<{ success: boolean; error?: string }>;
+  deleteAccount: (
+    password?: string,
+    options?: { confirmSoloSharedDelete?: boolean; mode?: 'grace_90d' | 'immediate' }
+  ) => Promise<{
+    success: boolean;
+    error?: string;
+    ownedSharedWallets?: string[];
+    soloSharedWallets?: string[];
+    deletionScheduledFor?: string;
+  }>;
   linkGoogleAndPasswordOnEmailCollision: (expectedEmail: string, password: string) => Promise<{ success: boolean; errorCode?: string }>;
   linkGoogleToCurrentUser: () => Promise<{ success: boolean; errorCode?: string }>;
 }
@@ -156,6 +175,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     trialClaimedAt?: string | null;
     accountCreatedAt?: string;
     accountUuid?: string | null;
+    accountStatus?: 'active' | 'pending_deletion';
+    deletionRequestedAt?: string | null;
+    deletionScheduledFor?: string | null;
   } | null>(() => {
     try {
       const saved = safeGetItem('ngwe_user_profile');
@@ -170,6 +192,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return safeGetItem('ngwe_guest_mode') === 'true';
   });
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [pendingDeletionInfo, setPendingDeletionInfo] = useState<{ scheduledFor: string; requestedAt: string | null } | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const lastSyncedSignatureRef = useRef<string>('');
   // [phase5] Pending OAuth credential captured when Firebase raises
@@ -278,6 +301,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const refreshUserProfile = async () => {
     if (!auth.currentUser) {
+      setPendingDeletionInfo(null);
       setUserProfile(null);
       safeRemoveItem('ngwe_user_profile');
       safeRemoveItem('ngwe_plan');
@@ -305,8 +329,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           trialClaimedAt: data.trialClaimedAt,
           accountCreatedAt: data.createdAt,
           accountUuid: data.accountUuid || null,
+          accountStatus: (data.accountStatus === 'pending_deletion' ? 'pending_deletion' : 'active') as 'active' | 'pending_deletion',
+          deletionRequestedAt: data.deletionRequestedAt || null,
+          deletionScheduledFor: data.deletionScheduledFor || null,
         };
         setUserProfile(profile);
+        if (data.accountStatus === 'pending_deletion' && data.deletionScheduledFor) {
+          setPendingDeletionInfo({
+            scheduledFor: data.deletionScheduledFor,
+            requestedAt: data.deletionRequestedAt || null,
+          });
+        } else {
+          setPendingDeletionInfo(null);
+        }
         setCollaborators(Array.isArray(data.collaborators) ? data.collaborators : []);
         // [v7.5.56] Load the viewer's per-wallet scope overrides.
         setSharedWalletScopeOverrides(
@@ -670,6 +705,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                   effectivePlan = 'free';
                 }
               }
+              if (uData.accountStatus === 'pending_deletion') {
+                if (isDeletionHoldExpired(uData.deletionScheduledFor)) {
+                  try {
+                    await purgeAccountRecordsAndAuth(currentUser);
+                  } catch {
+                    await firebaseSignOut(auth).catch(() => {});
+                  }
+                  setSyncError('90-day deletion grace period expired — account permanently erased.');
+                  setLoading(false);
+                  return;
+                }
+                setPendingDeletionInfo({
+                  scheduledFor: uData.deletionScheduledFor || new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
+                  requestedAt: uData.deletionRequestedAt || null,
+                });
+              } else {
+                setPendingDeletionInfo(null);
+              }
               const profile = {
                 plan: effectivePlan,
                 premiumExpiresAt: expAt || null,
@@ -680,6 +733,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 trialClaimedAt: uData?.trialClaimedAt || null,
                 accountCreatedAt: uData?.createdAt || new Date().toISOString(),
                 accountUuid: resolvedAccountUuid,
+                accountStatus: uData.accountStatus === 'pending_deletion' ? ('pending_deletion' as const) : ('active' as const),
+                deletionRequestedAt: uData?.deletionRequestedAt || null,
+                deletionScheduledFor: uData?.deletionScheduledFor || null,
               };
               setUserProfile(profile);
               setCollaborators(Array.isArray(uData?.collaborators) ? uData.collaborators : []);
@@ -1140,6 +1196,28 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // [phase1-fix] Re-authenticate the ALREADY signed-in user for Forgot-PIN recovery.
+  const removeCollaborator = async (emailToRemove: string): Promise<boolean> => {
+    if (!auth.currentUser) return false;
+    try {
+      const userRef = doc(db, 'users', auth.currentUser.uid);
+      const userSnap = await getDoc(userRef);
+      if (userSnap.exists()) {
+        const data = userSnap.data();
+        const currentCollaborators: string[] = Array.isArray(data.collaborators) ? data.collaborators : [];
+        const updated = currentCollaborators.filter(
+          (c) => c.toLowerCase() !== emailToRemove.toLowerCase()
+        );
+        await safeSetDoc(userRef, { collaborators: updated }, { merge: true });
+        setCollaborators(updated);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('Failed to remove collaborator', err);
+      return false;
+    }
+  };
+
   const reauthenticateCurrentUser = async (
     password?: string
   ): Promise<{ success: boolean; error?: string }> => {
@@ -2173,25 +2251,139 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // removed and the user stays listed in sharedWith until the owner
   // removes them (members cannot edit the shared doc). (4) Delete the
   // Auth user and clear local state.
+  const purgeAccountRecordsAndAuth = async (cu: User): Promise<void> => {
+    const uid = cu.uid;
+    const subcollections = [
+      'transactions',
+      'tombstones',
+      'debts',
+      'wallets',
+      'categories',
+      'budgets',
+      'savingsTargets',
+      'shops',
+      'vehicles',
+      'fuelLogs',
+      'vehicleMaintenance',
+      'tirePressureLogs',
+    ];
+    for (const subcol of subcollections) {
+      try {
+        const snap = await getDocs(collection(db, 'users', uid, subcol)).catch(() => null);
+        if (snap && !snap.empty) {
+          for (const docItem of snap.docs) {
+            await safeDeleteDoc(docItem.ref);
+          }
+        }
+      } catch (subErr) {
+        console.warn('purgeAccount: could not clear subcollection ' + subcol + ':', subErr);
+      }
+    }
+    const me = (cu.email || '').trim().toLowerCase();
+    if (me) {
+      const refs = await fetchMyRefs(me).catch(() => []);
+      for (const r of refs) {
+        await deleteSharedWalletRef(me, r.docId).catch(() => {});
+      }
+    }
+    await safeDeleteDoc(doc(db, 'users', uid));
+    await deleteEmailRegistryForEmail(cu.email);
+    await safeDeleteDoc(doc(db, 'admins', uid));
+    await deleteUser(cu);
+
+    setUser(null);
+    setEmailVerifiedState(false);
+    setPendingDeletionInfo(null);
+    setUserProfile(null);
+    setCollaborators([]);
+    setSharedWalletScopeOverrides({});
+    setInvitedWorkspaces([]);
+    safeRemoveItem('ngwe_user_profile');
+    safeRemoveItem('ngwe_plan');
+    safeRemoveItem('ngwe_premium_expires_at');
+  };
+
+  const cancelAccountDeletion = async (): Promise<{ success: boolean; error?: string }> => {
+    const cu = auth.currentUser;
+    if (!cu) return { success: false, error: 'NOT_LOGGED_IN' };
+    try {
+      const nowIso = new Date().toISOString();
+      const ok = await safeSetDoc(
+        doc(db, 'users', cu.uid),
+        {
+          accountStatus: 'active',
+          deletionRequestedAt: null,
+          deletionScheduledFor: null,
+          deactivatedAt: null,
+          updatedAt: nowIso,
+        },
+        { merge: true },
+      );
+      if (!ok) return { success: false, error: 'UPDATE_FAILED' };
+      await syncEmailRegistryForUser(cu, { status: 'active', deletionScheduledFor: null });
+      setPendingDeletionInfo(null);
+      await refreshUserProfile();
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'RESTORE_FAILED' };
+    }
+  };
+
   const deleteAccount = async (
-    password?: string
-  ): Promise<{ success: boolean; error?: string; ownedSharedWallets?: string[] }> => {
+    password?: string,
+    options?: { confirmSoloSharedDelete?: boolean; mode?: 'grace_90d' | 'immediate' }
+  ): Promise<{
+    success: boolean;
+    error?: string;
+    ownedSharedWallets?: string[];
+    soloSharedWallets?: string[];
+    deletionScheduledFor?: string;
+  }> => {
     const cu = auth.currentUser;
     if (!cu) return { success: false, error: 'NOT_LOGGED_IN' };
     const uid = cu.uid;
+    const mode = options?.mode || 'grace_90d';
 
     try {
-      // (1) Owned shared wallets block deletion — no silent orphans.
+      // (1) Inspect owned wallets: block if other active members exist;
+      //     prompt solo-workspace deletion confirm if owner is sole member.
       const walletsSnap = await getDocs(collection(db, 'users', uid, 'wallets'));
-      const ownedShared: string[] = [];
-      walletsSnap.docs.forEach((d) => {
-        const w = d.data() as Wallet;
-        if (Array.isArray(w.sharedWith) && w.sharedWith.length > 0) {
-          ownedShared.push(w.name || d.id);
-        }
-      });
-      if (ownedShared.length > 0) {
-        return { success: false, error: 'OWNED_SHARED_WALLETS', ownedSharedWallets: ownedShared };
+      const walletInputs = await Promise.all(
+        walletsSnap.docs.map(async (d) => {
+          const w = d.data() as Wallet;
+          let hasCloudSharedDoc = false;
+          let cloudSharedWith = w.sharedWith;
+          if (!Array.isArray(cloudSharedWith) || cloudSharedWith.length === 0) {
+            const candidateDocId = `${uid}_${d.id}`;
+            const swSnap = await getDoc(doc(db, 'sharedWallets', candidateDocId)).catch(() => null);
+            if (swSnap && swSnap.exists()) {
+              hasCloudSharedDoc = true;
+              const swData = swSnap.data() as any;
+              if (Array.isArray(swData?.sharedWith)) cloudSharedWith = swData.sharedWith;
+            }
+          }
+          return {
+            id: d.id,
+            name: w.name,
+            nameEn: w.nameEn,
+            isShared: Boolean((w as any).isShared),
+            sharedWith: cloudSharedWith,
+            sharedDocId: (w as any).sharedDocId,
+            hasCloudSharedDoc,
+          };
+        }),
+      );
+
+      const { activeMemberWallets, soloSharedWallets } = classifyOwnedSharedWallets(walletInputs, cu.email);
+      if (activeMemberWallets.length > 0) {
+        return { success: false, error: 'OWNED_SHARED_WALLETS', ownedSharedWallets: activeMemberWallets };
+      }
+      if (soloSharedWallets.length > 0 && !options?.confirmSoloSharedDelete) {
+        return {
+          success: false,
+          error: 'SOLO_SHARED_WALLETS_CONFIRM',
+          soloSharedWallets: soloSharedWallets.map((s) => s.name),
+        };
       }
 
       // (2) Re-authenticate (Firebase requires a recent login).
@@ -2204,37 +2396,51 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         await reauthenticateWithPopup(cu, new GoogleAuthProvider());
       }
 
-      // (3) Delete Firestore data.
-      const subcollections = ['transactions', 'tombstones', 'debts', 'wallets', 'categories', 'budgets', 'savingsTargets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs'];
-      for (const subcol of subcollections) {
-        try {
-          const snap = await getDocs(collection(db, 'users', uid, subcol)).catch(() => null);
-          if (snap && !snap.empty) {
-            for (const docItem of snap.docs) {
-              await safeDeleteDoc(docItem.ref);
-            }
-          }
-        } catch (subErr) {
-          console.warn('deleteAccount: could not clear subcollection ' + subcol + ':', subErr);
-        }
+      // (3) Clean up confirmed solo shared workspaces + leave joined shared ledgers
+      //     with UID anonymization (transactions stay intact as "Deleted User").
+      for (const solo of soloSharedWallets) {
+        await deleteSharedWalletDoc(solo.id, uid).catch(() => {});
       }
-      // Remove my own discovery refs so joined shared wallets stop
-      // appearing for this (deleted) identity.
       const me = (cu.email || '').trim().toLowerCase();
       if (me) {
         const refs = await fetchMyRefs(me).catch(() => []);
         for (const r of refs) {
+          await leaveSharedWallet(r.docId, me, r.docId, r.ownerUid, uid).catch(() => {});
           await deleteSharedWalletRef(me, r.docId).catch(() => {});
         }
       }
-      await safeDeleteDoc(doc(db, 'users', uid));
-      await deleteEmailRegistryForEmail(cu.email);
-      await safeDeleteDoc(doc(db, 'admins', uid));
 
-      // (4) Delete the Auth user, then clear local state.
-      await deleteUser(cu);
+      if (mode === 'immediate') {
+        await purgeAccountRecordsAndAuth(cu);
+        return { success: true };
+      }
+
+      // (4) 90-Day Grace Period: mark account deactivated / pending_deletion,
+      //     preserve encrypted/cloud state for 90 days, and sign out locally.
+      const schedule = computeDeletionSchedule();
+      const userUpdated = await safeSetDoc(
+        doc(db, 'users', uid),
+        {
+          accountStatus: 'pending_deletion',
+          deletionRequestedAt: schedule.deletionRequestedAt,
+          deletionScheduledFor: schedule.deletionScheduledFor,
+          deactivatedAt: schedule.deletionRequestedAt,
+          updatedAt: schedule.deletionRequestedAt,
+        },
+        { merge: true },
+      );
+      if (!userUpdated) {
+        return { success: false, error: 'DEACTIVATION_WRITE_FAILED' };
+      }
+      await syncEmailRegistryForUser(cu, {
+        status: 'pending_deletion',
+        deletionScheduledFor: schedule.deletionScheduledMs,
+      });
+
+      await firebaseSignOut(auth).catch(() => {});
       setUser(null);
       setEmailVerifiedState(false);
+      setPendingDeletionInfo(null);
       setUserProfile(null);
       setCollaborators([]);
       setSharedWalletScopeOverrides({});
@@ -2242,7 +2448,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       safeRemoveItem('ngwe_user_profile');
       safeRemoveItem('ngwe_plan');
       safeRemoveItem('ngwe_premium_expires_at');
-      return { success: true };
+      return { success: true, deletionScheduledFor: schedule.deletionScheduledFor };
     } catch (err: any) {
       console.error('Failed to delete account:', err);
       const code = String(err?.code || err?.message || '');
@@ -2256,28 +2462,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: false, error: 'REAUTH_CANCELLED' };
       }
       return { success: false, error: err?.message || 'FAILED' };
-    }
-  };
-
-  const removeCollaborator = async (emailToRemove: string): Promise<boolean> => {
-    if (!auth.currentUser) return false;
-    try {
-      const userRef = doc(db, 'users', auth.currentUser.uid);
-      const userSnap = await getDoc(userRef);
-      if (userSnap.exists()) {
-        const data = userSnap.data();
-        const currentCollaborators: string[] = Array.isArray(data.collaborators) ? data.collaborators : [];
-        const updated = currentCollaborators.filter(
-          (c) => c.toLowerCase() !== emailToRemove.toLowerCase()
-        );
-        await safeSetDoc(userRef, { collaborators: updated }, { merge: true });
-        setCollaborators(updated);
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error('Failed to remove collaborator', err);
-      return false;
     }
   };
 
@@ -2373,6 +2557,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         resendVerificationEmail,
         reloadCurrentUser,
         emailVerified: emailVerifiedState || Boolean(user?.emailVerified),
+        pendingDeletionInfo,
+        cancelAccountDeletion,
         deleteAccount,
         linkGoogleAndPasswordOnEmailCollision,
         linkGoogleToCurrentUser,

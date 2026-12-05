@@ -41,6 +41,7 @@ interface AccountModalProps {
   onOpenPrivacy?: () => void;
   onOpenUserGuide?: () => void;
   onOpenVersionHistory?: () => void;
+  onNavigateToWallets?: () => void;
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({
@@ -63,6 +64,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onOpenPrivacy,
   onOpenUserGuide,
   onOpenVersionHistory,
+  onNavigateToWallets,
 }) => {
   const {
     user,
@@ -108,6 +110,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [showDeletePassword, setShowDeletePassword] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteMsg, setDeleteMsg] = useState({ type: '', text: '' });
+  const [blockedSharedWallets, setBlockedSharedWallets] = useState<string[]>([]);
+  const [soloSharedWalletsConfirmList, setSoloSharedWalletsConfirmList] = useState<string[]>([]);
   // [v7.6.53] Set-a-password card (Google users link an email/password
   // credential to their EXISTING account). All state lives with the
   // other modal state above the `if (!isOpen)` early return — never
@@ -188,29 +192,49 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   // ask for the password inline, then call deleteAccount() and report
   // its result honestly — success is shown only when it returns
   // success, and every error code gets its own message.
-  const handleDeleteAccount = async (password?: string) => {
+  const handleDeleteAccount = async (password?: string, confirmSoloSharedDelete = false) => {
     setDeletingAccount(true);
     setDeleteMsg({ type: '', text: '' });
+    setBlockedSharedWallets([]);
     try {
-      const res = await deleteAccount(password);
+      const res = await deleteAccount(password, { confirmSoloSharedDelete });
       if (res.success) {
         setShowDeletePassword(false);
         setDeletePassword('');
+        setSoloSharedWalletsConfirmList([]);
+        const dateStr = res.deletionScheduledFor
+          ? new Date(res.deletionScheduledFor).toLocaleDateString(lang === 'my' ? 'my-MM' : 'en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+            })
+          : '';
         setDeleteMsg({
           type: 'success',
           text: lang === 'my'
-            ? '✓ အကောင့်ဖျက်ပြီးပါပြီ။ သင့်ဒေတာအားလုံး ဖျက်သိမ်းလိုက်ပါပြီ။'
-            : '✓ Account deleted. All of your data has been removed.',
+            ? `✓ အကောင့်ကို ယာယီပိတ်သိမ်း (Deactivated) ပြီးပါပြီ။ ရက်ပေါင်း ၉၀ အတွင်း (${dateStr} မတိုင်မီ) ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်ပါသည် — ရက် ၉၀ ပြည့်ပါက အပြီးတိုင် ဖျက်သိမ်းပါမည်။`
+            : `✓ Account deactivated for 90-day hold. Log back in before ${dateStr || '90 days'} to restore, otherwise it will be permanently purged.`,
         });
         return;
       }
       if (res.error === 'OWNED_SHARED_WALLETS') {
-        const names = (res.ownedSharedWallets || []).join(', ');
+        const list = res.ownedSharedWallets || [];
+        setBlockedSharedWallets(list);
+        const names = list.join(', ');
         setDeleteMsg({
           type: 'error',
           text: lang === 'my'
-            ? `⛔ အကောင့်မဖျက်နိုင်သေးပါ — သင်ပိုင်ဆိုင်ပြီး မျှဝေထားသော Wallet များ ရှိနေပါသည် (${names})။ အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးပြီးမှ အကောင့်ဖျက်နိုင်ပါမည်။`
-            : `⛔ Cannot delete your account yet — you still own shared wallets (${names}). Transfer ownership of them first, then delete your account.`,
+            ? `⛔ အကောင့်မဖျက်မီ အောက်ပါ Shared Ledger များအတွက် စီမံခန့်ခွဲခွင့် (Ownership) ကို အခြားသူထံ ဦးစွာ လွှဲပြောင်းပေးပါ (${names})။`
+            : `⛔ Before deleting your account, please transfer Ownership of the following shared ledgers to another member (${names}).`,
+        });
+      } else if (res.error === 'SOLO_SHARED_WALLETS_CONFIRM') {
+        const soloList = res.soloSharedWallets || [];
+        setSoloSharedWalletsConfirmList(soloList);
+        setDeleteMsg({
+          type: 'error',
+          text: lang === 'my'
+            ? `⚠️ သင်တစ်ဦးတည်းသာ ပါဝင်သော Shared Ledger (${soloList.join(', ')}) ကိုပါ တစ်ပါတည်း အပြီးတိုင် ဖျက်သိမ်းရန် အောက်ပါခလုတ်ဖြင့် အတည်ပြုပါ။`
+            : `⚠️ Confirm deleting your solo shared workspace(s) (${soloList.join(', ')}) together with your account.`,
         });
       } else if (res.error === 'WRONG_PASSWORD') {
         setDeleteMsg({
@@ -1562,8 +1586,32 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     </div>
                     <div className="text-xs text-slate-600 mt-1 leading-relaxed max-w-xs">
                       {lang === 'my'
-                        ? 'အကောင့်နှင့် ဒေတာအားလုံး (စာရင်း၊ အကြွေး၊ ပိုက်ဆံအိတ်၊ Cloud ဒေတာ) အပြီးတိုင် ပျောက်ကွယ်သွားမည်။ မျှဝေထားသော Wallet ပိုင်ဆိုင်နေသေးပါက အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးရပါမည်။'
-                        : 'Permanently removes your account and all data (transactions, debts, wallets, Cloud data). If you still own shared wallets, transfer their ownership first.'}
+                        ? 'အတည်ပြုပြီးသည်နှင့် အကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်း (Deactivate) မည်ဖြစ်ပြီး ၉၀ ရက် စောင့်ဆိုင်းကာလ ပြည့်မြောက်မှသာ ကိုယ်ပိုင်ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် (၉၀ ရက်အတွင်း ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်သည်)။'
+                        : 'Deactivates your account immediately for a 90-day grace period before permanent erasure (log back in within 90 days to restore). Transfer shared ledgers with active members first.'}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      {onOpenPrivacy && (
+                        <button
+                          type="button"
+                          id="btn-account-deletion-policy"
+                          onClick={() => {
+                            onClose();
+                            onOpenPrivacy();
+                          }}
+                          className="text-[11px] font-bold text-rose-700 hover:text-rose-900 underline cursor-pointer"
+                        >
+                          {lang === 'my' ? 'အကောင့်ဖျက်သိမ်းခြင်း မူဝါဒ ဖတ်ရန်' : 'Read Account Deletion Policy'}
+                        </button>
+                      )}
+                      {onExportJson && (
+                        <button
+                          type="button"
+                          onClick={onExportJson}
+                          className="text-[11px] font-semibold text-slate-700 hover:text-slate-900 underline cursor-pointer"
+                        >
+                          {lang === 'my' ? 'မဖျက်မီ JSON Export ကူးမည်' : 'Export JSON Backup First'}
+                        </button>
+                      )}
                     </div>
                   </div>
                   <button
@@ -1588,7 +1636,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         value={deletePassword}
                         onChange={(e) => setDeletePassword(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' && deletePassword) void handleDeleteAccount(deletePassword);
+                          if (e.key === 'Enter' && deletePassword) void handleDeleteAccount(deletePassword, soloSharedWalletsConfirmList.length > 0);
                         }}
                         placeholder={lang === 'my' ? 'စကားဝှက်' : 'Password'}
                         autoComplete="current-password"
@@ -1596,7 +1644,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       />
                       <button
                         type="button"
-                        onClick={() => void handleDeleteAccount(deletePassword)}
+                        onClick={() => void handleDeleteAccount(deletePassword, soloSharedWalletsConfirmList.length > 0)}
                         disabled={!deletePassword || deletingAccount}
                         className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-lg disabled:opacity-50 cursor-pointer shrink-0"
                       >
@@ -1606,8 +1654,39 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   </div>
                 )}
                 {deleteMsg.text && (
-                  <div className={`mt-3 text-xs p-2 rounded-lg break-words ${deleteMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-800'}`}>
-                    {deleteMsg.text}
+                  <div className={`mt-3 text-xs p-2.5 rounded-lg break-words space-y-2 ${deleteMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-800'}`}>
+                    <div>{deleteMsg.text}</div>
+                    {blockedSharedWallets.length > 0 && onNavigateToWallets && (
+                      <button
+                        type="button"
+                        id="btn-go-transfer-ownership"
+                        onClick={() => {
+                          onNavigateToWallets();
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                      >
+                        {lang === 'my' ? 'ပိုင်ဆိုင်မှု လွှဲပြောင်းရန် ပိုက်ဆံအိတ်များသို့ သွားမည် →' : 'Go to Wallets to Transfer Ownership →'}
+                      </button>
+                    )}
+                    {soloSharedWalletsConfirmList.length > 0 && (
+                      <button
+                        type="button"
+                        id="btn-confirm-solo-shared-delete"
+                        disabled={deletingAccount}
+                        onClick={() => {
+                          if (isPasswordUser && !deletePassword) {
+                            setShowDeletePassword(true);
+                            return;
+                          }
+                          void handleDeleteAccount(deletePassword || undefined, true);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold cursor-pointer disabled:opacity-60"
+                      >
+                        {lang === 'my'
+                          ? 'Solo Shared Ledger များကိုပါ ဖျက်သိမ်းပြီး အကောင့်ပိတ်မည်'
+                          : 'Confirm Delete Solo Workspaces & Deactivate Account'}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

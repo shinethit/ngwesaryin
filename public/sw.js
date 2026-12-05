@@ -12,6 +12,7 @@
 // [phase3.1] Service Worker byte bump so PWA clients refresh Phase 3.1 chunks atomically.
 // [phase4] Service Worker byte bump so PWA clients refresh Phase 4 lazy chunks & dialogs atomically.
 // [phase5] Service Worker byte bump so PWA clients refresh Phase 5 unified identity & UUID v4 chunks atomically.
+// [phase5.1] Service Worker byte bump & /__/auth/* passthrough for first-party ngwesaryin authDomain.
 const APP_VERSION = 'v7.6.84';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
@@ -624,6 +625,11 @@ self.addEventListener('fetch', (event) => {
   // good connection. Returning here (no respondWith) lets the
   // browser fetch it directly from the server.
   if (url.pathname === '/version.json') {
+    return;
+  }
+
+  // [phase5.1] Never intercept Firebase first-party auth/init proxy routes (/__/auth/*, /__/firebase/*).
+  if (url.pathname.startsWith('/__/')) {
     return;
   }
 

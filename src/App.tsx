@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { safeGetItem, safeSetItem, safeRemoveItem } from './utils/storage';
+import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
+import { GuestMigrationModal } from './components/GuestMigrationModal';
+import {
+  inspectGuestMigrationData,
+  mergeGuestSnapshotIntoAccount,
+  clearGuestMigratedData,
+  dismissGuestMigrationForUid,
+  migrateGuestSavingsToUid,
+  type GuestMigrationSummary,
+} from './utils/guestMigration';
 import {
   INITIAL_BUDGETS,
   INITIAL_CATEGORIES,
@@ -226,6 +235,32 @@ if (typeof window !== 'undefined') {
       console.log('[migration] ngwe_lang converted to JSON');
     }
   } catch {}
+}
+
+// [phase1-fix] Shared helpers for reading PIN settings & lock state per scope
+function readPinSettingsFromStorage(): PinLockSettings {
+  try {
+    const saved = safeGetItem('ngwe_pin');
+    if (!saved) {
+      return { isEnabled: false, pin: '', pinSalt: '', requireOnStart: false };
+    }
+    const parsed = JSON.parse(saved);
+    return {
+      isEnabled: Boolean(parsed.isEnabled),
+      pin: typeof parsed.pin === 'string' ? parsed.pin : '',
+      pinSalt: typeof parsed.pinSalt === 'string' ? parsed.pinSalt : '',
+      requireOnStart: Boolean(parsed.requireOnStart),
+    };
+  } catch {
+    return { isEnabled: false, pin: '', pinSalt: '', requireOnStart: false };
+  }
+}
+
+function shouldLockWithSettings(settings: PinLockSettings): boolean {
+  if (!settings.isEnabled || !settings.requireOnStart || !settings.pin) return false;
+  const isLegacyPin = settings.pin.length === 4 && /^\d{4}$/.test(settings.pin);
+  const isHashedPin = settings.pin.length === 64 && /^[0-9a-fA-F]+$/.test(settings.pin);
+  return isLegacyPin || isHashedPin;
 }
 
 export default function App() {
@@ -471,6 +506,8 @@ export default function App() {
   // [v7.5.55 E1] Forgot-PIN recovery: stays locked until a FRESH
   // sign-in succeeds (the login modal is shown non-dismissible).
   const [isForgotPinRecovery, setIsForgotPinRecovery] = useState(false);
+  const [guestMigrationSummary, setGuestMigrationSummary] = useState<GuestMigrationSummary | null>(null);
+  const [isMigratingGuestData, setIsMigratingGuestData] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
   const [isUserGuideModalOpen, setIsUserGuideModalOpen] = useState(false);
   const [isShareAppModalOpen, setIsShareAppModalOpen] = useState(false);
@@ -1182,40 +1219,39 @@ export default function App() {
     return count;
   }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, shopDetailReminders, isNotificationModalOpen]);
 
-    const [pinSettings, setPinSettings] = useState<PinLockSettings>(() => {
-    try {
-      const saved = safeGetItem('ngwe_pin');
-      if (!saved) {
-        return { isEnabled: false, pin: '', pinSalt: '', requireOnStart: false };
-      }
-      const parsed = JSON.parse(saved);
-      // Normalize: ensure pinSalt field exists (legacy data may not have it)
-      return {
-        isEnabled: Boolean(parsed.isEnabled),
-        pin: typeof parsed.pin === 'string' ? parsed.pin : '',
-        pinSalt: typeof parsed.pinSalt === 'string' ? parsed.pinSalt : '',
-        requireOnStart: Boolean(parsed.requireOnStart),
+    const [pinSettings, setPinSettings] = useState<PinLockSettings>(readPinSettingsFromStorage);
+    const pinScopeRef = useRef<string | null>(readActiveScope());
+    const [isLocked, setIsLocked] = useState(() => shouldLockWithSettings(readPinSettingsFromStorage()));
+
+    useEffect(() => {
+      if (typeof window === 'undefined') return;
+      const onScopeChanged = (e: Event) => {
+        const detail = (e as CustomEvent<{ nextScope?: string | null }>).detail;
+        pinScopeRef.current = detail?.nextScope ?? readActiveScope();
+
+        const nextPin = readPinSettingsFromStorage();
+        setPinSettings(nextPin);
+        setIsLocked(shouldLockWithSettings(nextPin));
+        setIsForgotPinRecovery(false);
+        confirmedSharedTxIdsRef.current = new Map();
+        prevSharedWalletKeysRef.current = new Set();
+
+        try {
+          const savedCloud = safeGetItem('ngwe_cloud_tx_ids');
+          setCloudTxIds(savedCloud ? new Set<string>(JSON.parse(savedCloud)) : new Set<string>());
+        } catch {
+          setCloudTxIds(new Set<string>());
+        }
+        try {
+          const savedRead = safeGetItem('ngwe_read_notifications');
+          setReadNotificationIds(savedRead ? JSON.parse(savedRead) : []);
+        } catch {
+          setReadNotificationIds([]);
+        }
       };
-    } catch {
-      return { isEnabled: false, pin: '', pinSalt: '', requireOnStart: false };
-    }
-  });
-    const [isLocked, setIsLocked] = useState(() => {
-    try {
-      const saved = safeGetItem('ngwe_pin');
-      if (saved) {
-        const parsed: PinLockSettings = JSON.parse(saved);
-        if (!parsed.isEnabled || !parsed.requireOnStart || !parsed.pin) return false;
-        // Support both legacy plaintext (4 chars) and new hashed (64 chars) formats
-        const isLegacyPin = parsed.pin.length === 4 && /^\d{4}$/.test(parsed.pin);
-        const isHashedPin = parsed.pin.length === 64 && /^[0-9a-fA-F]+$/.test(parsed.pin);
-        return isLegacyPin || isHashedPin;
-      }
-    } catch {
-      return false;
-    }
-    return false;
-  });
+      window.addEventListener(STORAGE_SCOPE_CHANGED_EVENT, onScopeChanged);
+      return () => window.removeEventListener(STORAGE_SCOPE_CHANGED_EVENT, onScopeChanged);
+    }, []);
 
   // Dynamically synchronize each wallet's balance with all income, expense, and debt records
   const computedWallets = useMemo(() => {
@@ -2056,6 +2092,31 @@ export default function App() {
     <Toast message={toastMessage} type={toastType} onClose={() => setToastMessage(null)} />
   ) : null;
 
+  const sharedInfoModalsElement = (
+    <React.Suspense fallback={null}>
+      {isPrivacyModalOpen && (
+        <PrivacyModal
+          isOpen={isPrivacyModalOpen}
+          onClose={() => setIsPrivacyModalOpen(false)}
+          lang={lang}
+          logoStyle={logoStyle}
+        />
+      )}
+      {isUserGuideModalOpen && (
+        <UserGuideModal
+          isOpen={isUserGuideModalOpen}
+          onClose={() => setIsUserGuideModalOpen(false)}
+          lang={lang}
+          logoStyle={logoStyle}
+          onNavigateTab={(tab) => {
+            setIsUserGuideModalOpen(false);
+            setActiveTab(tab);
+          }}
+        />
+      )}
+    </React.Suspense>
+  );
+
   // [v7.5.60 G-S7/S-105] First-launch PWA install modal waits ~30s
   // so the user sees the Dashboard first instead of a modal 1.5s
   // after entry. The prompt component itself still owns "first
@@ -2250,7 +2311,151 @@ export default function App() {
     safeSetItem('ngwe_budgets', JSON.stringify(budgets));
   }, [budgets]);
 
+  // [phase1-fix] Detect un-migrated local Guest data when a user signs in
   useEffect(() => {
+    if (loading || !user?.uid) {
+      setGuestMigrationSummary(null);
+      return;
+    }
+    const summary = inspectGuestMigrationData(user.uid);
+    setGuestMigrationSummary(summary);
+  }, [loading, user?.uid]);
+
+  const handleMergeGuestData = async () => {
+    if (!user?.uid || !guestMigrationSummary) return;
+    setIsMigratingGuestData(true);
+    try {
+      const uid = user.uid;
+      const { merged, addedEntities } = mergeGuestSnapshotIntoAccount(
+        guestMigrationSummary.snapshot,
+        {
+          transactions,
+          debts,
+          wallets: computedWallets,
+          categories,
+          budgets,
+          shops,
+          vehicles,
+          fuelLogs,
+          vehicleMaintenance,
+          tirePressureLogs,
+        },
+        uid
+      );
+
+      setTransactions(merged.transactions);
+      safeSetItem('ngwe_transactions', JSON.stringify(merged.transactions));
+      setDebts(merged.debts);
+      safeSetItem('ngwe_debts', JSON.stringify(merged.debts));
+      setWallets(merged.wallets);
+      safeSetItem('ngwe_wallets', JSON.stringify(merged.wallets));
+      setCategories(merged.categories);
+      safeSetItem('ngwe_categories', JSON.stringify(merged.categories));
+      setBudgets(merged.budgets);
+      safeSetItem('ngwe_budgets', JSON.stringify(merged.budgets));
+      setShops(merged.shops);
+      safeSetItem('ngwe_shops', JSON.stringify(merged.shops));
+      setVehicles(merged.vehicles);
+      safeSetItem('ngwe_vehicles', JSON.stringify(merged.vehicles));
+      setFuelLogs(merged.fuelLogs);
+      safeSetItem('ngwe_fuel_logs', JSON.stringify(merged.fuelLogs));
+      setVehicleMaintenance(merged.vehicleMaintenance);
+      safeSetItem('ngwe_vehicle_maintenance', JSON.stringify(merged.vehicleMaintenance));
+      setTirePressureLogs(merged.tirePressureLogs);
+      safeSetItem('ngwe_tire_logs', JSON.stringify(merged.tirePressureLogs));
+      migrateGuestSavingsToUid(guestMigrationSummary.snapshot, uid);
+
+      const batchOps: Array<{
+        entityType: any;
+        entityId: string;
+        operation: 'upsert';
+        targetUid: string;
+        data: any;
+      }> = [];
+      addedEntities.transactions.forEach((tx) =>
+        batchOps.push({ entityType: 'transactions', entityId: tx.id, operation: 'upsert', targetUid: uid, data: { ...tx, userId: uid } })
+      );
+      addedEntities.debts.forEach((d) =>
+        batchOps.push({ entityType: 'debts', entityId: d.id, operation: 'upsert', targetUid: uid, data: { ...d, userId: uid } })
+      );
+      addedEntities.wallets
+        .filter((w) => !w.isSharedFromOther && !w.id.startsWith('shared_'))
+        .forEach((w) =>
+          batchOps.push({ entityType: 'wallets', entityId: w.id, operation: 'upsert', targetUid: uid, data: { ...w, userId: uid } })
+        );
+      addedEntities.categories.forEach((c) =>
+        batchOps.push({ entityType: 'categories', entityId: c.id, operation: 'upsert', targetUid: uid, data: { ...c, userId: uid } })
+      );
+      addedEntities.budgets.forEach((b) =>
+        batchOps.push({ entityType: 'budgets', entityId: b.categoryId, operation: 'upsert', targetUid: uid, data: { ...b, userId: uid } })
+      );
+      addedEntities.shops.forEach((s) =>
+        batchOps.push({ entityType: 'shops', entityId: s.id, operation: 'upsert', targetUid: uid, data: { ...s, userId: uid } })
+      );
+      addedEntities.vehicles.forEach((v) =>
+        batchOps.push({ entityType: 'vehicles', entityId: v.id, operation: 'upsert', targetUid: uid, data: { ...v, userId: uid } })
+      );
+      addedEntities.fuelLogs.forEach((f) =>
+        batchOps.push({ entityType: 'fuelLogs', entityId: f.id, operation: 'upsert', targetUid: uid, data: { ...f, userId: uid } })
+      );
+      addedEntities.vehicleMaintenance.forEach((m) =>
+        batchOps.push({ entityType: 'vehicleMaintenance', entityId: m.id, operation: 'upsert', targetUid: uid, data: { ...m, userId: uid } })
+      );
+      addedEntities.tirePressureLogs.forEach((t) =>
+        batchOps.push({ entityType: 'tirePressureLogs', entityId: t.id, operation: 'upsert', targetUid: uid, data: { ...t, userId: uid } })
+      );
+
+      if (batchOps.length > 0) {
+        syncQueue.enqueueBatch(batchOps);
+      }
+
+      clearGuestMigratedData();
+      setGuestMigrationSummary(null);
+
+      await syncDataToCloud(
+        merged.transactions,
+        merged.debts,
+        merged.wallets.filter((w) => !w.isSharedFromOther && !w.id.startsWith('shared_')),
+        merged.categories,
+        merged.budgets,
+        plan,
+        uid,
+        merged.shops,
+        merged.vehicles,
+        merged.fuelLogs,
+        merged.vehicleMaintenance,
+        merged.tirePressureLogs,
+        true,
+        cloudTxIds
+      );
+
+      showToast(
+        lang === 'my'
+          ? '✓ Guest ဒေတာများကို အကောင့်ထဲသို့ အောင်မြင်စွာ ပေါင်းထည့်ပြီးပါပြီ'
+          : '✓ Guest records merged into your account'
+      );
+    } catch (err) {
+      console.error('Guest migration failed:', err);
+      showToast(
+        lang === 'my'
+          ? '⚠️ ဒေတာပေါင်းထည့်ရာတွင် အမှားရှိပါသည် — စက်ထဲတွင် မပျောက်ဘဲ ကျန်နေသေးပါသည်'
+          : '⚠️ Could not complete merge — your guest records are still safe on this device',
+        'error'
+      );
+    } finally {
+      setIsMigratingGuestData(false);
+    }
+  };
+
+  const handleKeepGuestSeparate = () => {
+    if (user?.uid && guestMigrationSummary) {
+      dismissGuestMigrationForUid(user.uid, guestMigrationSummary.signature);
+    }
+    setGuestMigrationSummary(null);
+  };
+
+  useEffect(() => {
+    if (pinScopeRef.current !== readActiveScope()) return;
     safeSetItem('ngwe_pin', JSON.stringify(pinSettings));
   }, [pinSettings]);
 
@@ -3621,7 +3826,10 @@ export default function App() {
           lang={lang}
           onToggleLang={handleToggleLang}
           logoStyle={logoStyle}
+          onOpenPrivacy={() => setIsPrivacyModalOpen(true)}
+          onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
         />
+        {sharedInfoModalsElement}
         {toastElement}
       </>
     );
@@ -3651,13 +3859,14 @@ export default function App() {
                 ? 'ဧည့်သည်အဖြစ် သုံးနေပါသည် — အကောင့် မရှိသဖြင့် PIN ကို Email ဖြင့် ပြန်ယူ၍ မရပါ။\n\nGoogle/Email အကောင့်ဖြင့် ဝင်လိုက်လျှင် အကောင့်အသစ်သို့ ပြောင်းသွားပြီး ယခု Guest ဒေတာကို ဒီအကောင့်မှာ မမြင်ရပါ (ဒေတာက စက်ထဲမှာ ကျန်နေသေးပြီး အကောင့်ထွက်ပြီး Guest အဖြစ် ပြန်ဝင်လျှင် ပြန်မြင်ရပါမည်)။ PIN အဟောင်းကို ဖျက်ပြီး အက်ပ်ကို ဖွင့်ပေးပါမည်။\n\nဆက်လုပ်မလား?'
                 : 'You are using Guest Mode — there is no account, so the PIN cannot be reset by email.\n\nSigning in with Google/Email moves you to a new account and this guest data will not show there (it stays on the device — sign out and continue as guest to see it again). The forgotten PIN will be cleared and the app unlocked.\n\nContinue?')
               : (lang === 'my'
-                ? 'PIN ပြန်လည်သတ်မှတ်ရန် Google/Email အကောင့် ပြန်ဝင်ရန် လိုအပ်ပါသည်။ App ကို လော့ခ်ဖွင့်ရန် အကောင့် ပြန်ဝင်ရပါမည်။ ဝင်ပြီးလျှင် PIN အဟောင်းကို ဖျက်ပေးပါမည် — အကောင့်ထဲမှာ PIN အသစ် ပြန်သတ်မှတ်နိုင်ပါသည်။\n\nဆက်လုပ်မလား?'
-                : 'PIN recovery requires signing in again. The app stays locked until a fresh sign-in succeeds. After signing in, the forgotten PIN is cleared — you can set a new PIN in Account.\n\nContinue?');
+                ? 'PIN ပြန်လည်သတ်မှတ်ရန် ယခုအကောင့်ဖြင့် ပြန်လည်အတည်ပြုဝင်ရောက်ရန် လိုအပ်ပါသည်။ App ကို လော့ခ်ဖွင့်ရန် အကောင့် ပြန်ဝင်ရပါမည်။ ဝင်ပြီးလျှင် PIN အဟောင်းကို ဖျက်ပေးပါမည် — အကောင့်ထဲမှာ PIN အသစ် ပြန်သတ်မှတ်နိုင်ပါသည်။\n\nဆက်လုပ်မလား?'
+                : 'PIN recovery requires re-authenticating your current account. The app stays locked until verification succeeds. After verifying, the forgotten PIN is cleared — you can set a new PIN in Account.\n\nContinue?');
             if (!window.confirm(msg)) return;
             setIsForgotPinRecovery(true);
           }}
         />
         {toastElement}
+        {sharedInfoModalsElement}
         {isForgotPinRecovery && (
           <div className="fixed inset-0 z-[110] overflow-y-auto overflow-x-hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4">
             <div className="w-full min-h-screen sm:min-h-0 sm:max-w-lg">
@@ -3665,20 +3874,21 @@ export default function App() {
                 lang={lang}
                 onToggleLang={handleToggleLang}
                 allowClose={false}
+                hideGuestOption={true}
+                isForgotPinMode={true}
+                lockedEmail={user?.email || null}
                 logoStyle={logoStyle}
                 onOpenPrivacy={() => setIsPrivacyModalOpen(true)}
                 onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
                 onClose={() => {
-                  // Only reachable after a successful sign-in
-                  // (LoginScreen calls onClose only on success, and
-                  // its X button is hidden when allowClose is false).
-                  // [v7.5.60 G-M2] Fresh sign-in proves identity, so
-                  // the forgotten PIN is cleared — otherwise the app
-                  // would re-lock on the next launch with a PIN
-                  // nobody knows. The user can set a new PIN later.
                   const clearedSettings: PinLockSettings = { isEnabled: false, pin: '', pinSalt: '', requireOnStart: false };
                   setPinSettings(clearedSettings);
                   safeSetItem('ngwe_pin', JSON.stringify(clearedSettings));
+                  safeRemoveItem('ngwe_pin_lockout');
+                  if (!user) {
+                    removeScopedRawItem('guest', 'ngwe_pin');
+                    removeScopedRawItem('guest', 'ngwe_pin_lockout');
+                  }
                   setIsForgotPinRecovery(false);
                   setIsLocked(false);
                   setShowLoginModal(false);
@@ -4746,28 +4956,6 @@ export default function App() {
           />
         )}
 
-        {isPrivacyModalOpen && (
-          <PrivacyModal
-            isOpen={isPrivacyModalOpen}
-            onClose={() => setIsPrivacyModalOpen(false)}
-            lang={lang}
-            logoStyle={logoStyle}
-          />
-        )}
-
-        {isUserGuideModalOpen && (
-          <UserGuideModal
-            isOpen={isUserGuideModalOpen}
-            onClose={() => setIsUserGuideModalOpen(false)}
-            lang={lang}
-            logoStyle={logoStyle}
-            onNavigateTab={(tab) => {
-              setIsUserGuideModalOpen(false);
-              setActiveTab(tab);
-            }}
-          />
-        )}
-
         {isShareAppModalOpen && (
           <ShareAppModal
             isOpen={isShareAppModalOpen}
@@ -4820,7 +5008,15 @@ export default function App() {
         )}
       </React.Suspense>
 
+      {sharedInfoModalsElement}
       {toastElement}
+      <GuestMigrationModal
+        summary={guestMigrationSummary}
+        lang={lang}
+        isMigrating={isMigratingGuestData}
+        onMergeAndUpload={() => void handleMergeGuestData()}
+        onKeepSeparate={handleKeepGuestSeparate}
+      />
 
       <GlobalSearchModal
         isOpen={isSearchModalOpen}

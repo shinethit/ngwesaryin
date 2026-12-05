@@ -1,53 +1,79 @@
 import { useState, useEffect, useRef } from 'react';
+import { readActiveScope, STORAGE_SCOPE_CHANGED_EVENT } from '../utils/storage';
+
+function readPersistedValue<T>(
+  key: string,
+  initial: T,
+  validator?: (data: any) => data is T
+): T {
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) {
+      // ⭐ Defensive: legacy raw string ဖြစ်နေရင် JSON.parse မလုပ်ဘဲ as-is ပြန်ပေး
+      // 'my', 'en', 'true', 'false', 'null' တွေ JSON tokens တွေနဲ့ မတူဘူး
+      const isLikelyRawString =
+        !saved.startsWith('"') &&
+        !saved.startsWith('{') &&
+        !saved.startsWith('[') &&
+        !saved.startsWith('t') &&
+        !saved.startsWith('f') &&
+        !saved.startsWith('n') &&
+        !/^-?\d/.test(saved);
+
+      if (isLikelyRawString) {
+        // Legacy format — assume it's the raw string value
+        if (!validator || validator(saved)) {
+          return saved as unknown as T;
+        }
+      }
+
+      const parsed = JSON.parse(saved);
+      if (!validator || validator(parsed)) {
+        return parsed;
+      }
+    }
+  } catch (e) {
+    console.warn(`Error parsing persisted state for ${key}:`, e);
+  }
+  return initial;
+}
 
 export function usePersistedState<T>(
   key: string,
   initial: T,
   validator?: (data: any) => data is T
 ): [T, (value: T | ((prev: T) => T)) => void] {
-  const [state, setState] = useState<T>(() => {
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved) {
-        // ⭐ Defensive: legacy raw string ဖြစ်နေရင် JSON.parse မလုပ်ဘဲ as-is ပြန်ပေး
-        // 'my', 'en', 'true', 'false', 'null' တွေ JSON tokens တွေနဲ့ မတူဘူး
-        const isLikelyRawString =
-          !saved.startsWith('"') &&
-          !saved.startsWith('{') &&
-          !saved.startsWith('[') &&
-          !saved.startsWith('t') &&
-          !saved.startsWith('f') &&
-          !saved.startsWith('n') &&
-          !/^-?\d/.test(saved);
-
-        if (isLikelyRawString) {
-          // Legacy format — assume it's the raw string value
-          if (!validator || validator(saved)) {
-            return saved as unknown as T;
-          }
-        }
-
-        const parsed = JSON.parse(saved);
-        if (!validator || validator(parsed)) {
-          return parsed;
-        }
-      }
-    } catch (e) {
-      console.warn(`Error parsing persisted state for ${key}:`, e);
-    }
-    return initial;
-  });
+  const [state, setState] = useState<T>(() => readPersistedValue(key, initial, validator));
 
   const stateRef = useRef(state);
+  const loadedScopeRef = useRef<string | null>(readActiveScope());
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
 
   useEffect(() => {
     stateRef.current = state;
+    if (loadedScopeRef.current !== readActiveScope()) {
+      return;
+    }
     try {
       localStorage.setItem(key, JSON.stringify(state));  // ✅ always JSON
     } catch (e) {
       console.warn(`Error persisting state for ${key}:`, e);
     }
   }, [key, state]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onScopeChanged = (e: Event) => {
+      const detail = (e as CustomEvent<{ nextScope?: string | null }>).detail;
+      loadedScopeRef.current = detail?.nextScope ?? readActiveScope();
+      const hydrated = readPersistedValue(key, initialRef.current, validator);
+      stateRef.current = hydrated;
+      setState(hydrated);
+    };
+    window.addEventListener(STORAGE_SCOPE_CHANGED_EVENT, onScopeChanged);
+    return () => window.removeEventListener(STORAGE_SCOPE_CHANGED_EVENT, onScopeChanged);
+  }, [key, validator]);
 
   // [v7.5.95 U2] Same-tab sync: useState reads localStorage once at mount,
   // so a second mounted component sharing this key (e.g. TransactionModal

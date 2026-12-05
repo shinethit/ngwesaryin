@@ -98,6 +98,7 @@ export class SyncQueueManager {
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => this.triggerImmediateProcess());
       window.addEventListener('focus', () => this.triggerImmediateProcess());
+      window.addEventListener('ngwe:storage-scope-changed', () => this.reloadForScope());
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           this.triggerImmediateProcess();
@@ -123,8 +124,10 @@ export class SyncQueueManager {
             // Reset in_progress items to pending on boot
             status: item.status === 'in_progress' ? 'pending' : item.status,
           }));
+          return;
         }
       }
+      this.queue = [];
     } catch {
       this.queue = [];
     }
@@ -142,11 +145,19 @@ export class SyncQueueManager {
       const saved = localStorage.getItem(DEAD_LETTER_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) this.deadLetter = parsed;
+        this.deadLetter = Array.isArray(parsed) ? parsed : [];
+      } else {
+        this.deadLetter = [];
       }
     } catch {
       this.deadLetter = [];
     }
+  }
+
+  public reloadForScope() {
+    this.loadQueue();
+    this.loadDeadLetter();
+    this.notifyListeners();
   }
 
   private saveDeadLetter() {

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useRef, ReactNode } from 'react';
-import { User, onAuthStateChanged, signInWithPopup, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, sendPasswordResetEmail, linkWithCredential } from 'firebase/auth';
+import { User, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, sendPasswordResetEmail, linkWithCredential } from 'firebase/auth';
 import {
   doc,
   getDoc,
@@ -116,6 +116,9 @@ interface AuthContextType {
   // user owns shared wallets (lists them — ownership must be transferred
   // first). Password users must pass their password; Google users are
   // re-authenticated with a popup.
+  // [phase1-fix] Re-authenticate the ALREADY signed-in user for Forgot-PIN
+  // recovery so another throwaway account can never wipe this user's PIN.
+  reauthenticateCurrentUser: (password?: string) => Promise<{ success: boolean; error?: string }>;
   deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string; ownedSharedWallets?: string[] }>;
 }
 
@@ -154,8 +157,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   });
   const [loading, setLoading] = useState(true);
   const [isGuestSession, setIsGuestSession] = useState<boolean>(() => {
-    const saved = safeGetItem('ngwe_guest_mode');
-    return saved !== 'false';
+    return safeGetItem('ngwe_guest_mode') === 'true';
   });
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -544,6 +546,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // [v6.11.0 S4] Scope localStorage to the current user (or guest).
         // Must run before any safe*Item() read/write in this callback.
         setStorageScope(currentUser ? currentUser.uid : 'guest');
+        lastSyncedSignatureRef.current = '';
+        const scopedLastSynced = safeGetItem('ngwe_last_synced');
+        setLastSyncedAt(scopedLastSynced ? new Date(scopedLastSynced) : null);
+        setActiveWorkspaceIdState(safeGetItem('ngwe_active_workspace'));
         if (currentUser) {
           console.log('AuthContext: User authenticated');
           setIsGuestSession(false);
@@ -768,6 +774,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const result = await signInWithPopup(auth, googleProvider);
         loggedUser = result.user;
       } catch (popupErr: any) {
+        const popupCode = String(popupErr?.code || '');
+        const isStandalonePwa =
+          typeof window !== 'undefined' &&
+          ((window.navigator as any).standalone === true ||
+            (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches));
+        if (
+          popupCode === 'auth/popup-blocked' ||
+          popupCode === 'auth/operation-not-supported-in-this-environment' ||
+          (isStandalonePwa && popupCode === 'auth/cancelled-popup-request')
+        ) {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
         console.warn('Google Popup sign-in notice:', popupErr);
         throw popupErr;
       }
@@ -1004,12 +1023,53 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsSyncing(true);
       await firebaseSignOut(auth);
       setUser(null);
+      setUserProfile(null);
+      setCollaborators([]);
+      setSharedWalletScopeOverrides({});
+      setInvitedWorkspaces([]);
+      setActiveWorkspaceId(null);
+      setLastSyncedAt(null);
+      lastSyncedSignatureRef.current = '';
       setIsGuestSession(false);
       safeRemoveItem('ngwe_guest_mode');
+      safeRemoveItem('ngwe_user_profile');
+      safeRemoveItem('ngwe_plan');
+      safeRemoveItem('ngwe_premium_expires_at');
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
       setIsSyncing(false);
+    }
+  };
+
+  // [phase1-fix] Re-authenticate the ALREADY signed-in user for Forgot-PIN recovery.
+  const reauthenticateCurrentUser = async (
+    password?: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    const cu = auth.currentUser;
+    if (!cu) return { success: false, error: 'NOT_LOGGED_IN' };
+    try {
+      const providerIds = (cu.providerData || []).map((p) => p.providerId);
+      if (providerIds.includes('password')) {
+        if (!password) return { success: false, error: 'PASSWORD_REQUIRED' };
+        const cred = EmailAuthProvider.credential(cu.email || '', password);
+        await reauthenticateWithCredential(cu, cred);
+      } else {
+        await reauthenticateWithPopup(cu, googleProvider);
+      }
+      return { success: true };
+    } catch (err: any) {
+      const code = String(err?.code || err?.message || '');
+      if (code.includes('wrong-password') || code.includes('invalid-credential') || code.includes('invalid-password')) {
+        return { success: false, error: 'WRONG_PASSWORD' };
+      }
+      if (code.includes('popup-closed-by-user') || code.includes('cancelled-popup-request')) {
+        return { success: false, error: 'REAUTH_CANCELLED' };
+      }
+      if (code.includes('network-request-failed') || code.includes('network')) {
+        return { success: false, error: 'NETWORK_ERROR' };
+      }
+      return { success: false, error: err?.code || err?.message || 'FAILED' };
     }
   };
 
@@ -2134,6 +2194,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         removeCollaborator,
         sharedWalletScopeOverrides,
         updateSharedWalletScopeOverride,
+        reauthenticateCurrentUser,
         deleteAccount,
       }}
     >

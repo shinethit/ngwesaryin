@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Lock, Delete } from 'lucide-react';
 import { FortuneLogo } from './FortuneLogo';
 import { verifyPin, isHashedPinFormat } from '../utils/pinHash';
+import { safeGetItem, safeSetItem, safeRemoveItem } from '../utils/storage';
 
 interface PinLockScreenProps {
   /**
@@ -21,9 +22,26 @@ interface PinLockScreenProps {
   onForgotPin?: () => void;
 }
 
-// [v7.5.55 E11] 5 failed attempts -> 30s lockout.
+// [v7.5.55 E11] 5 failed attempts -> 30s lockout (persisted across reloads).
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 30 * 1000;
+const LOCKOUT_STORAGE_KEY = 'ngwe_pin_lockout';
+
+function readPersistedLockout(): { failedAttempts: number; lockedUntil: number } {
+  try {
+    const raw = safeGetItem(LOCKOUT_STORAGE_KEY);
+    if (!raw) return { failedAttempts: 0, lockedUntil: 0 };
+    const parsed = JSON.parse(raw);
+    const failedAttempts = typeof parsed?.failedAttempts === 'number' ? parsed.failedAttempts : 0;
+    const lockedUntil = typeof parsed?.lockedUntil === 'number' ? parsed.lockedUntil : 0;
+    if (lockedUntil > Date.now()) {
+      return { failedAttempts: 0, lockedUntil };
+    }
+    return { failedAttempts: Math.min(failedAttempts, MAX_ATTEMPTS - 1), lockedUntil: 0 };
+  } catch {
+    return { failedAttempts: 0, lockedUntil: 0 };
+  }
+}
 
 export const PinLockScreen: React.FC<PinLockScreenProps> = ({
   pinHash,
@@ -33,12 +51,17 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
   onLegacyPinVerified,
   onForgotPin,
 }) => {
+  const initialLockout = readPersistedLockout();
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [lockedUntil, setLockedUntil] = useState(0);
-  const [lockoutLeft, setLockoutLeft] = useState(0);
+  const [failedAttempts, setFailedAttempts] = useState(initialLockout.failedAttempts);
+  const [lockedUntil, setLockedUntil] = useState(initialLockout.lockedUntil);
+  const [lockoutLeft, setLockoutLeft] = useState(() =>
+    initialLockout.lockedUntil > Date.now()
+      ? Math.ceil((initialLockout.lockedUntil - Date.now()) / 1000)
+      : 0
+  );
 
   // [v7.5.55 E2] Re-entry guard is a ref, NOT state: setting state
   // mid-verification used to re-run this effect, whose cleanup marked
@@ -75,6 +98,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
         // NOTE: deliberately NOT `if (cancelled) return` before
         // onUnlock — a cleanup must never swallow a correct PIN.
         if (isCorrect) {
+          safeRemoveItem(LOCKOUT_STORAGE_KEY);
           if (!isHashedPinFormat({ pin: pinHash, pinSalt }) && onLegacyPinVerifiedRef.current) {
             try {
               onLegacyPinVerifiedRef.current(pin);
@@ -89,13 +113,16 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
           if (typeof navigator !== 'undefined' && navigator.vibrate) {
             try { navigator.vibrate(200); } catch {}
           }
-          // [v7.5.55 E11] Count failures; lock out after 5.
+          // [v7.5.55 E11] Count failures; lock out after 5 (persisted).
           setFailedAttempts((prev) => {
             const next = prev + 1;
             if (next >= MAX_ATTEMPTS) {
-              setLockedUntil(Date.now() + LOCKOUT_MS);
+              const until = Date.now() + LOCKOUT_MS;
+              setLockedUntil(until);
+              safeSetItem(LOCKOUT_STORAGE_KEY, JSON.stringify({ failedAttempts: 0, lockedUntil: until }));
               return 0;
             }
+            safeSetItem(LOCKOUT_STORAGE_KEY, JSON.stringify({ failedAttempts: next, lockedUntil: 0 }));
             return next;
           });
           setTimeout(() => {

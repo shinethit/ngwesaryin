@@ -1059,4 +1059,11 @@ describe('Firestore Rules — shared wallet security', () => {
       accountUuid: uuid2,
     }));
   });
+
+  it('52. [phase5.2] Owner CAN delete own /users/{userId} doc for self-service account deletion; outsider CANNOT', async () => {
+    await seedProductionUser();
+    await assertFails(deleteDoc(doc(asMember(), 'users', OWNER_UID)));
+    await assertFails(deleteDoc(doc(asGuest(), 'users', OWNER_UID)));
+    await assertSucceeds(deleteDoc(doc(asOwner(), 'users', OWNER_UID)));
+  });
 });

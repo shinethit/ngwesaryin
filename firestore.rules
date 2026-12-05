@@ -756,7 +756,7 @@ service cloud.firestore {
             || canUpgradePremium()
           )
         );
-      allow delete: if isMasterAdmin();
+      allow delete: if isOwner(userId) || isMasterAdmin();
 
       // ----- Transactions -----
       // [v6.16.0] Amount/type/walletId/date validation also on UPDATE

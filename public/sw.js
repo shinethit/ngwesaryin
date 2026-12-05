@@ -13,6 +13,7 @@
 // [phase4] Service Worker byte bump so PWA clients refresh Phase 4 lazy chunks & dialogs atomically.
 // [phase5] Service Worker byte bump so PWA clients refresh Phase 5 unified identity & UUID v4 chunks atomically.
 // [phase5.1] Service Worker byte bump & /__/auth/* passthrough for first-party ngwesaryin authDomain.
+// [phase5.2] Service Worker byte bump so PWA clients refresh deleteAccount tombstones cleanup.
 const APP_VERSION = 'v7.6.84';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

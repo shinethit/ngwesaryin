@@ -56,14 +56,22 @@ describe('Phase 3: First-Login Modal Stacking & Myanmar Font Fallback', () => {
     expect(appSrc).toContain('if (pwaPromptReady || (!user && !isGuestSession)) return;');
   });
 
-  it('includes self-hosted Pyidaungsu and Padauk in body fallback font stack', () => {
+  it('includes self-hosted Pyidaungsu and Padauk in body fallback and Tailwind --font-sans', () => {
     const cssSrc = readSrc('src/index.css');
+    expect(cssSrc).toContain("--font-sans:");
     expect(cssSrc).toContain("'Pyidaungsu', 'Padauk', sans-serif");
+  });
+
+  it('closes auth modal on sign-in and avoids blocking loginWithEmail/Google on Firestore getDoc', () => {
+    const appSrc = readSrc('src/App.tsx');
+    const authSrc = readSrc('src/context/AuthContext.tsx');
+    expect(appSrc).toContain('if (user && isAuthModalOpen) {');
+    expect(authSrc).toContain('[phase3.1]');
   });
 
   it('keeps sw.js release stamp valid and bumped for Phase 3 chunk refresh', () => {
     const swSrc = readSrc('public/sw.js');
-    expect(swSrc).toContain('[phase3]');
+    expect(swSrc).toContain('[phase3.1]');
     expect(swSrc).toContain(`const APP_VERSION = '${META_VERSION}';`);
   });
 });

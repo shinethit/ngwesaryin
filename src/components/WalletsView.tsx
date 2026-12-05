@@ -35,7 +35,7 @@ interface WalletsViewProps {
   maxFreeWallets: number;
   lang: 'my' | 'en';
   onAddWallet: (wallet: Omit<Wallet, 'id'>) => void;
-  onUpdateWallet?: (wallet: Wallet) => void;
+  onUpdateWallet?: (wallet: Wallet, opts?: { adjustmentDate?: string; prevBalance?: number }) => boolean | void;
   onDeleteWallet: (id: string) => void;
   // [v7.5.60 M-10] Returns false when the transfer was refused (e.g.
   // insufficient balance / rolling limit) so the modal stays open with
@@ -462,9 +462,12 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
     setIsWalletModalOpen(true);
   };
 
-  const handleSaveWallet = (walletData: Omit<Wallet, 'id'> | Wallet) => {
+  // [v7.6.84] Thread the wallet-edit date/prevBalance opts through
+  // to the handler and return its boolean, so the modal stays open
+  // when the plan-limit gate blocks a balance-changing save.
+  const handleSaveWallet = (walletData: Omit<Wallet, 'id'> | Wallet, opts?: { adjustmentDate?: string; prevBalance?: number }) => {
     if ('id' in walletData && onUpdateWallet) {
-      onUpdateWallet(walletData as Wallet);
+      return onUpdateWallet(walletData as Wallet, opts);
     } else {
       onAddWallet(walletData as Omit<Wallet, 'id'>);
     }

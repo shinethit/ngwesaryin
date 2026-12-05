@@ -159,12 +159,12 @@ describe('Premium dialog focus trap (v7.6.80) — explicitly excluded', () => {
     ).toBe('/home/user/ngwesaryin/src/components/PremiumModal.tsx');
   });
 
-  it('version pins agree: v7.6.83 / build 397', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.83');
-    expect(CURRENT_BUILD_NUMBER).toBe(397);
-    expect(VERSION_JSON.version).toBe('v7.6.83');
-    expect(VERSION_JSON.buildNumber).toBe(397);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.83');
+  it('version pins agree: v7.6.84 / build 398', () => {
+    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
+    expect(CURRENT_BUILD_NUMBER).toBe(398);
+    expect(VERSION_JSON.version).toBe('v7.6.84');
+    expect(VERSION_JSON.buildNumber).toBe(398);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.84');
     expect(VERSION_HISTORY[0].changesMy).toHaveLength(1);
     expect(VERSION_HISTORY[0].changesEn).toHaveLength(1);
   });

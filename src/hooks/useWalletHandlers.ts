@@ -193,7 +193,7 @@ export function useWalletHandlers({
     showToast(lang === 'my' ? 'အကောင့်သစ် ထည့်သွင်းပြီးပါပြီ' : 'Wallet added successfully');
   };
 
-  const handleUpdateWallet = (updatedWallet: Wallet) => {
+  const handleUpdateWallet = (updatedWallet: Wallet, opts?: { adjustmentDate?: string; prevBalance?: number }): boolean => {
     const existing = wallets.find((w) => w.id === updatedWallet.id);
     const sharedWalletFlag = isSharedWallet(existing);
     // [v7.5.56] Never rewrite ownerUid/ownerEmail/ownerName for a shared
@@ -209,28 +209,113 @@ export function useWalletHandlers({
       };
     }
     updatedWallet = { ...updatedWallet, updatedAt: Date.now(), version: (updatedWallet.version || 0) + 1, lastEditedBy: user?.uid || 'guest' };
-    setWallets((prev) => {
-      const next = prev.map((w) => (w.id === updatedWallet.id ? updatedWallet : w));
-      safeSetItem('ngwe_wallets', JSON.stringify(next));
-      return next;
-    });
-    // [v7.5.56] Never write the phantom personal doc for a wallet the
-    // user doesn't own — a shared-from-other wallet lives only in
-    // sharedWallets, not under users/{uid}/wallets.
-    if (user?.uid && !updatedWallet.isSharedFromOther) {
+    // [v7.6.84] Balance-change dating: the delta is computed from
+    // the previous balance the EDIT FORM saw (passed in opts), with
+    // the stored wallet's balance as the fallback for callers that
+    // pass no opts (never computedWallets — same source discipline
+    // as the reconcile handler's stored-wallet read). The modal
+    // already moved initialBalance by exactly this delta; the
+    // handler must NOT move it again.
+    const prevBal = opts?.prevBalance ?? existing?.balance ?? updatedWallet.balance;
+    const delta = updatedWallet.balance - prevBal;
+    const lineDate = opts?.adjustmentDate ? getLocalDateString(opts.adjustmentDate) : undefined;
+    // No line: no date supplied (rename/color/toggle callers) or no
+    // balance change — the EXACT pre-7.6.84 path: stamps, wallet
+    // write, shared sync, toast. No gate, no line.
+    if (lineDate === undefined || delta === 0) {
+      setWallets((prev) => {
+        const next = prev.map((w) => (w.id === updatedWallet.id ? updatedWallet : w));
+        safeSetItem('ngwe_wallets', JSON.stringify(next));
+        return next;
+      });
+      // [v7.5.56] Never write the phantom personal doc for a wallet the
+      // user doesn't own — a shared-from-other wallet lives only in
+      // sharedWallets, not under users/{uid}/wallets.
+      if (user?.uid && !updatedWallet.isSharedFromOther) {
+        const targetUid = activeWorkspaceId || user.uid;
+        persistDoc(doc(db, 'users', targetUid, 'wallets', updatedWallet.id), {
+          ...updatedWallet,
+          userId: targetUid,
+        }, { merge: true });
+      }
+      // [v7.5.56] Only the OWNER syncs a shared wallet to the cloud.
+      // syncSharedWalletToCloud stamps ownerUid = current user, so a
+      // collaborator sync would silently steal ownership.
+      if (user && sharedWalletFlag && !updatedWallet.isSharedFromOther) {
+        syncSharedWalletToCloud(updatedWallet, user);
+      }
+      showToast(lang === 'my' ? 'အကောင့် အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓' : 'Wallet updated successfully ✓');
+      return true;
+    }
+    // [v7.6.84] Dated balance change: the visible cat_reconcile line
+    // is a record, so the plan-limit gate runs FIRST, exactly like
+    // the reconcile gate — before any write, with the same block
+    // UX. On failure return false WITHOUT writing anything and
+    // WITHOUT the success toast, so the modal stays open.
+    const storedWallet = wallets.find((w) => w.id === updatedWallet.id);
+    if (!checkRollingLimitForAutoTx(1, storedWallet)) return false;
+    // Local commit, Tier 1 (synchronous, no await): the wallet as
+    // passed (initialBalance already moved by the modal) + the
+    // visible cat_reconcile line — then write BOTH localStorage
+    // keys from closure values BEFORE the setters. The same
+    // atomicity pattern as the v7.6.73 reconcile handler: one
+    // synchronous block is the mechanism; NO writeBatch (it would
+    // bypass the quota guard, DELETE-WINS guard, REST fallback
+    // and retry queue). Tier 2 remote below is eventual and
+    // ordered (wallet first). If only the wallet write lands,
+    // other devices show the correct balance with the line
+    // missing until the queued transaction lands; S-02 excludes
+    // the line, so that window is exactly the queue-retry window.
+    // The line carries a source-identifying auto note (no note
+    // input on the wallet form): the list shows WHY it exists.
+    const walletName = lang === 'my'
+      ? updatedWallet.name
+      : updatedWallet.nameEn || updatedWallet.name;
+    const isIncome = delta > 0;
+    const newTx: Transaction = {
+      id: `reconcile_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      type: isIncome ? 'income' : 'expense',
+      amount: Math.abs(delta),
+      category: 'cat_reconcile',
+      date: lineDate,
+      note: isIncome
+        ? `[စာရင်းညှိ] ပိုငွေညှိချက် (အိတ်ပြင်ခြင်း · ${walletName})`
+        : `[စာရင်းညှိ] လိုငွေညှိချက် (အိတ်ပြင်ခြင်း · ${walletName})`,
+      walletId: updatedWallet.id,
+      createdAt: Date.now(),
+    };
+    const nextWallets = wallets.map((w) => (w.id === updatedWallet.id ? updatedWallet : w));
+    safeSetItem('ngwe_wallets', JSON.stringify(nextWallets));
+    const nextTransactions = [newTx, ...transactions];
+    safeSetItem('ngwe_transactions', JSON.stringify(nextTransactions));
+    setWallets(nextWallets);
+    setTransactions(nextTransactions);
+    // Remote, own docs (Tier 2, wallet FIRST): fire-and-forget via
+    // the existing persistDoc wrapper. Identical guards to the
+    // reconcile handler: no phantom personal doc for a wallet the
+    // user doesn't own. No shared-transaction write is added here:
+    // the modal already refuses shared-wallet edits, so the shared
+    // branch is unreachable; the owner shared sync below is kept
+    // exactly as the old path had it.
+    if (user?.uid) {
       const targetUid = activeWorkspaceId || user.uid;
-      persistDoc(doc(db, 'users', targetUid, 'wallets', updatedWallet.id), {
-        ...updatedWallet,
+      if (!updatedWallet.isSharedFromOther) {
+        persistDoc(doc(db, 'users', targetUid, 'wallets', updatedWallet.id), {
+          ...updatedWallet,
+          userId: targetUid,
+        }, { merge: true });
+      }
+      persistDoc(doc(db, 'users', targetUid, 'transactions', newTx.id), {
+        ...newTx,
         userId: targetUid,
       }, { merge: true });
     }
     // [v7.5.56] Only the OWNER syncs a shared wallet to the cloud.
-    // syncSharedWalletToCloud stamps ownerUid = current user, so a
-    // collaborator sync would silently steal ownership.
     if (user && sharedWalletFlag && !updatedWallet.isSharedFromOther) {
       syncSharedWalletToCloud(updatedWallet, user);
     }
     showToast(lang === 'my' ? 'အကောင့် အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓' : 'Wallet updated successfully ✓');
+    return true;
   };
 
   const handleDeleteWallet = async (walletId: string) => {
@@ -765,7 +850,8 @@ export function useWalletHandlers({
   const handleReconcileBalance = async (
     walletId: string,
     actualBalance: number,
-    note?: string
+    note?: string,
+    date?: string
   ): Promise<boolean> => {
     // [v7.6.73] ONE path only (the zero-record option is removed, so
     // the recordTransaction parameter is gone — a boolean that must
@@ -780,6 +866,23 @@ export function useWalletHandlers({
     if (!targetWallet) return false;
     const prevBalance = targetWallet?.balance || 0;
     const difference = actualBalance - prevBalance;
+    // [v7.6.84] The line date is the picked LOCAL calendar date
+    // (default today-local). This also fixes the UTC bug: the old
+    // UTC-day construction dated 00:00-06:29 MMT reconciles as
+    // yesterday. getLocalDateString falls back to today on
+    // empty/invalid input. Safety net behind the modal validation:
+    // a future date asserts knowledge of a future balance, so it
+    // is refused (never clamped silently — a clamped date would
+    // misstate the user's record) and NOTHING is written.
+    const lineDate = getLocalDateString(date ?? new Date());
+    if (lineDate > getLocalDateString()) {
+      showToast(
+        lang === 'my'
+          ? 'အနာဂတ် ရက်စွဲနဲ့ စာရင်းညှိလို့ မရပါ — ဒီနေ့ ဒါမှမဟုတ် အတိတ်ရက်စွဲ ရွေးပါ'
+          : 'A future date cannot be used for a balance adjustment — pick today or a past date.'
+      );
+      return false;
+    }
     // Zero difference: nothing to do — no write, no version bump,
     // no toast, no line. (The old direct branch bumped version and
     // rewrote identical values even at zero difference.)
@@ -859,7 +962,7 @@ export function useWalletHandlers({
       type: isIncome ? 'income' : 'expense',
       amount: absDiff,
       category: 'cat_reconcile',
-      date: new Date().toISOString().split('T')[0],
+      date: lineDate,
       note: note
         ? `[စာရင်းညှိ] ${note} (${walletName})`
         : isIncome

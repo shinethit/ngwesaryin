@@ -127,10 +127,10 @@ describe('Price Compare v7.5.88 — Plans tile rename', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.83');
-    expect(CURRENT_BUILD_NUMBER).toBe(397);
-    expect(VERSION_JSON.version).toBe('v7.6.83');
-    expect(VERSION_JSON.buildNumber).toBe(397);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
+    expect(CURRENT_BUILD_NUMBER).toBe(398);
+    expect(VERSION_JSON.version).toBe('v7.6.84');
+    expect(VERSION_JSON.buildNumber).toBe(398);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -141,14 +141,14 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.83');
-    expect(entry.buildNumber).toBe(397);
+    expect(entry.version).toBe('v7.6.84');
+    expect(entry.buildNumber).toBe(398);
     expect(entry.releaseDate).toBe('2026-12-05');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('Bug Fix');
     expect(entry.tagLabelEn).toBe('Bug Fix');
-    expect(entry.titleMy).toBe("တူညီတဲ့ Unit ရှိနှင့်ပြီးသားဆို သတိပေးပြီး ထပ်မထည့်ခြင်း");
-    expect(entry.titleEn).toBe("Duplicate units are blocked with an alert instead of being added again");
+    expect(entry.titleMy).toBe("လက်ကျန်ပြောင်းတိုင်း ရက်စွဲပါတဲ့ ညှိချက်စာကြောင်း ကျန်အောင် ပြင်ဆင်ခြင်း");
+    expect(entry.titleEn).toBe("Balance changes now leave a visible, dated adjustment line");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

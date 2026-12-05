@@ -1,10 +1,13 @@
 // [v7.6.73] Reconcile modal: ONE path. The mode selection is
 // gone, the note input is unconditional, the submit calls
-// onReconcile with exactly three arguments, and the "From Records"
+// onReconcile with the balance, note and date, and the "From Records"
 // autofill excludes reconcile lines (S-12). The handler's
 // zero-record parameter is gone everywhere. Sources are read via
 // new URL(..., import.meta.url): NO path comparisons, so no Windows
 // separator risk.
+// [v7.6.84] The onReconcile callback gained a fourth, optional
+// argument (the local adjustment date); the pins below roll to
+// the four-argument contract. Nothing else in this file changes.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { isReconcileTransaction } from '../financialHealth';
@@ -31,12 +34,12 @@ describe('single reconcile path (v7.6.73)', () => {
     expect(HANDLER_SRC).not.toContain('recordTransaction: boolean');
   });
 
-  it('declares the three-argument onReconcile type', () => {
-    expect(MODAL_SRC).toContain('onReconcile: (\n    walletId: string,\n    actualBalance: number,\n    note?: string\n  ) => void;');
+  it('declares the four-argument onReconcile type (date optional)', () => {
+    expect(MODAL_SRC).toContain('onReconcile: (\n    walletId: string,\n    actualBalance: number,\n    note?: string,\n    date?: string\n  ) => void;');
   });
 
-  it('submits with exactly three arguments', () => {
-    expect(MODAL_SRC).toContain('onReconcile(selectedWalletId, actualBalance, note.trim() || undefined);');
+  it('submits with the balance, note and picked date', () => {
+    expect(MODAL_SRC).toContain('onReconcile(selectedWalletId, actualBalance, note.trim() || undefined, pickedDate);');
   });
 
   it('renders the note input unconditionally with the same markup', () => {

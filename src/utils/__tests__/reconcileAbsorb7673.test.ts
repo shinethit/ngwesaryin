@@ -6,6 +6,8 @@
 // + S-01 recompute behaviour via mocked Firestore reads. Sources
 // are read via new URL(..., import.meta.url): NO path comparisons,
 // so no Windows separator risk.
+// [v7.6.84] The reconcile signature gained the optional date
+// argument; the signature pin below rolls to four arguments.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { calculateWalletLiveBalance } from '../walletBalance';
@@ -127,9 +129,9 @@ describe('balance identity: absorb + excluded line (v7.6.73)', () => {
 });
 
 describe('handleReconcileBalance contract (v7.6.73)', () => {
-  it('drops the recordTransaction parameter: the signature takes wallet, balance, note only', () => {
+  it('drops the recordTransaction parameter: the signature takes wallet, balance, note and optional date', () => {
     expect(HANDLER_SLICE).toContain(
-      'const handleReconcileBalance = async (\n    walletId: string,\n    actualBalance: number,\n    note?: string\n  ): Promise<boolean> => {',
+      'const handleReconcileBalance = async (\n    walletId: string,\n    actualBalance: number,\n    note?: string,\n    date?: string\n  ): Promise<boolean> => {',
     );
     expect(HANDLER_SLICE).not.toContain('recordTransaction: boolean');
   });
@@ -177,19 +179,23 @@ describe('handleReconcileBalance contract (v7.6.73)', () => {
   });
 
   it('writes remote own docs wallet-first, then syncs the shared wallet before the shared line', () => {
-    const walletDocIdx = HANDLER_SRC.indexOf("'wallets', walletId");
-    const txDocIdx = HANDLER_SRC.indexOf("'transactions', newTx.id");
+    // [v7.6.84] Scoped to the reconcile slice: the wallet-edit
+    // handler above reuses the same newTx/commit shapes, so
+    // whole-file indexOf pins no longer single out this handler.
+    const walletDocIdx = HANDLER_SLICE.indexOf("'wallets', walletId");
+    const txDocIdx = HANDLER_SLICE.indexOf("'transactions', newTx.id");
     expect(walletDocIdx).toBeGreaterThan(-1);
     expect(txDocIdx).toBeGreaterThan(walletDocIdx);
-    expect(HANDLER_SRC.indexOf('syncSharedWalletToCloud(updatedW, user)')).toBeLessThan(
-      HANDLER_SRC.indexOf('saveSharedWalletTransaction(walletId, newTx, sharedDocId, user.uid)'),
+    expect(HANDLER_SLICE.indexOf('syncSharedWalletToCloud(updatedW, user)')).toBeLessThan(
+      HANDLER_SLICE.indexOf('saveSharedWalletTransaction(walletId, newTx, sharedDocId, user.uid)'),
     );
-    expect(HANDLER_SRC).toContain('} else if (isOwnerOfShared) {');
-    expect(HANDLER_SRC).toContain('recomputeSharedWalletBalance(sharedDocId)');
+    expect(HANDLER_SLICE).toContain('} else if (isOwnerOfShared) {');
+    expect(HANDLER_SLICE).toContain('recomputeSharedWalletBalance(sharedDocId)');
   });
 
   it('never returns false after the local commit', () => {
-    const afterCommit = HANDLER_SRC.slice(HANDLER_SRC.indexOf('setTransactions(nextTransactions);'));
+    // [v7.6.84] Scoped to the reconcile slice (see above).
+    const afterCommit = HANDLER_SLICE.slice(HANDLER_SLICE.indexOf('setTransactions(nextTransactions);'));
     const toastIdx = afterCommit.indexOf('Wallet balance reconciled successfully');
     expect(afterCommit.slice(0, toastIdx)).not.toContain('return false');
   });

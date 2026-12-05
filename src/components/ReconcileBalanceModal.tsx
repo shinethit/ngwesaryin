@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Scale, X, ArrowUpRight, ArrowDownRight, Check, Wallet as WalletIcon, Calculator } from 'lucide-react';
+import { Scale, X, ArrowUpRight, ArrowDownRight, Check, Wallet as WalletIcon, Calculator, Calendar } from 'lucide-react';
 import { Wallet, Transaction } from '../types';
 import { formatMMK, getAmountDisplayMode } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import { isWalletMatch } from '../utils/walletBalance';
+import { getLocalDateString } from '../utils/dateUtils'; // [v7.6.84] The adjustment date defaults to the LOCAL calendar date (never UTC).
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] The "From Records" autofill excludes reconcile lines: the absorb lives in initialBalance, so counting a line would double-count it.
 
 interface ReconcileBalanceModalProps {
@@ -16,12 +17,15 @@ interface ReconcileBalanceModalProps {
   lang: 'my' | 'en';
   // [v7.6.73] One path only: every reconcile writes one visible
   // cat_reconcile line AND absorbs via initialBalance. The
-  // zero-record option is removed, so the callback takes exactly
-  // three arguments.
+  // zero-record option is removed.
+  // [v7.6.84] The callback takes a fourth, optional argument: the
+  // local calendar date the adjustment is posted on (default today;
+  // backdating allowed, future dates blocked in the modal).
   onReconcile: (
     walletId: string,
     actualBalance: number,
-    note?: string
+    note?: string,
+    date?: string
   ) => void;
 }
 
@@ -43,6 +47,10 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
   // the "သိန်း (x100,000)" button multiplies once per edit, never twice.
   const [lakhConverted, setLakhConverted] = useState(false);
   const [error, setError] = useState('');
+  // [v7.6.84] Adjustment date: the date the visible reconcile line
+  // carries. Defaults to today (LOCAL calendar date, never UTC);
+  // reset to today-local on every open, never sticky across opens.
+  const [adjustmentDate, setAdjustmentDate] = useState<string>(getLocalDateString());
 
   useEffect(() => {
     if (initialWalletId && wallets.some((w) => w.id === initialWalletId)) {
@@ -76,6 +84,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
       setActualBalanceInput(currentWallet.balance.toString());
       setLakhConverted(false);
       setError('');
+      setAdjustmentDate(getLocalDateString());
       setNote(lang === 'my' ? 'လက်ကျန်ငွေ စာရင်းညှိခြင်း' : 'Balance reconciliation');
     }
   }, [currentWallet?.id, isOpen, lang]);
@@ -115,7 +124,22 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
     e.preventDefault();
     if (isNaN(actualBalance)) return;
 
-    onReconcile(selectedWalletId, actualBalance, note.trim() || undefined);
+    // [v7.6.84] A correction asserts a present/past fact: a future
+    // date is incoherent (the balance changes the instant the user
+    // saves). Block it with an inline form error, beside the Confirm
+    // button, and write nothing. Empty/invalid input normalizes to
+    // today through getLocalDateString's own fallback.
+    const pickedDate = getLocalDateString(adjustmentDate);
+    if (pickedDate > getLocalDateString()) {
+      setError(
+        lang === 'my'
+          ? 'အနာဂတ် ရက်စွဲနဲ့ စာရင်းညှိလို့ မရပါ — ဒီနေ့ ဒါမှမဟုတ် အတိတ်ရက်စွဲ ရွေးပါ'
+          : 'A future date cannot be used for a balance adjustment — pick today or a past date.'
+      );
+      return;
+    }
+
+    onReconcile(selectedWalletId, actualBalance, note.trim() || undefined, pickedDate);
     onClose();
   };
 
@@ -340,6 +364,30 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                   {isSurplus ? `+${formatMMK(difference)}` : `-${formatMMK(Math.abs(difference))}`}
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* [v7.6.84] Adjustment date — the date the visible
+              reconcile line carries. Default today (local); earlier
+              dates allowed; future dates blocked on submit. Same
+              icon + label + date-input shape as the entry form. */}
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/90">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+              <Calendar className="w-4 h-4 text-blue-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <label className="block text-xs font-bold text-slate-700">
+                {lang === 'my' ? 'ညှိတဲ့ရက်စွဲ' : 'Adjustment date'}
+              </label>
+              <input
+                type="date"
+                value={adjustmentDate}
+                onChange={(e) => {
+                  setAdjustmentDate(e.target.value);
+                  setError('');
+                }}
+                className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5"
+              />
             </div>
           </div>
 

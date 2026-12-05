@@ -14,6 +14,7 @@ import {
   Check,
   X,
   TrendingUp,
+  Calendar,
 } from 'lucide-react';
 import { Wallet, Category } from '../types';
 import {
@@ -23,6 +24,7 @@ import {
   convertToMMK,
 } from '../utils/currency';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
+import { getLocalDateString } from '../utils/dateUtils'; // [v7.6.84] Edit-only balance-change date: local calendar date, never UTC.
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { CategoryTile } from './CategoryIcon';
 import {
@@ -36,7 +38,7 @@ interface WalletModalProps {
   isOpen: boolean;
   onClose: () => void;
   walletToEdit?: Wallet | null;
-  onSaveWallet: (walletData: Omit<Wallet, 'id'> | Wallet) => void;
+  onSaveWallet: (walletData: Omit<Wallet, 'id'> | Wallet, opts?: { adjustmentDate?: string; prevBalance?: number }) => boolean | void;
   lang: 'my' | 'en';
   // [v7.6.31] All global categories, for the per-wallet visibility
   // checklist below. Optional: call sites that do not pass it get
@@ -104,6 +106,12 @@ export const WalletModal: React.FC<WalletModalProps> = ({
   // [v7.5.55 D31] Message when the multiply button is refused because the
   // field already holds a kyat-scale value (see the guard below).
   const [lakhMsg, setLakhMsg] = useState('');
+  // [v7.6.84] Balance-change date, edit-only: the date the visible
+  // adjustment line carries when the balance changes. Always shown
+  // on edit (never conditional on the balance differing); ignored
+  // when the balance does not change; never rendered on create.
+  // Defaults to today (LOCAL); reset on every open.
+  const [adjustmentDate, setAdjustmentDate] = useState<string>(getLocalDateString());
 
   // Q1=A: Currency is locked when editing an existing wallet.
   const isCurrencyLocked = Boolean(walletToEdit);
@@ -134,6 +142,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         setFormError('');
         setLastLakhResult(null);
         setLakhMsg('');
+        setAdjustmentDate(getLocalDateString());
       } else {
         setName('');
         setNameEn('');
@@ -147,6 +156,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         setFormError('');
         setLastLakhResult(null);
         setLakhMsg('');
+        setAdjustmentDate(getLocalDateString());
         setOverrideRate(false); // [v7.5.1] New wallet: default to live rate
       }
       // [v7.5.1] On edit: auto-detect if the stored rate differs from live.
@@ -226,6 +236,26 @@ export const WalletModal: React.FC<WalletModalProps> = ({
       return;
     }
 
+    // [v7.6.84] Balance-change date validation, AFTER the S-50 check
+    // (existing order preserved: shared guard -> name -> S-50 ->
+    // date). A correction asserts a present/past fact, so a future
+    // date is blocked with an inline form error and no save. The
+    // date is validated only on edit; the create branch below never
+    // uses it. Empty/invalid input normalizes to today through
+    // getLocalDateString's own fallback.
+    let lineDate: string | undefined;
+    if (walletToEdit) {
+      lineDate = getLocalDateString(adjustmentDate);
+      if (lineDate > getLocalDateString()) {
+        setFormError(
+          lang === 'my'
+            ? 'အနာဂတ် ရက်စွဲနဲ့ လက်ကျန်ပြင်လို့ မရပါ — ဒီနေ့ ဒါမှမဟုတ် အတိတ်ရက်စွဲ ရွေးပါ'
+            : 'A future date cannot be used for a balance change — pick today or a past date.'
+        );
+        return;
+      }
+    }
+
     if (walletToEdit) {
       // Editing existing wallet
       // [v7.5.55] B19 — KEPT as-is deliberately: the live balance is
@@ -256,7 +286,12 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         // resurrect the previous denylist after the user cleared it.
         hiddenCategoryIds: [...hiddenCategoryIds],
       };
-      onSaveWallet(updated);
+      // [v7.6.84] The handler needs the date and the previous balance
+      // to write the dated adjustment line (delta != 0 only). When
+      // the plan-limit gate blocks the save the handler returns
+      // false and the modal stays open with the gate's message.
+      const saved = onSaveWallet(updated, { adjustmentDate: lineDate, prevBalance: prevBal });
+      if (saved === false) return;
     } else {
       // Adding new wallet
       const newWalletData: Omit<Wallet, 'id'> = {
@@ -569,6 +604,31 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               <p className="text-[11px] font-semibold text-amber-700 pt-1">{lakhMsg}</p>
             )}
           </div>
+
+          {/* [v7.6.84] Balance-change date, edit-only, always visible
+              on edit (D12). The date the adjustment line carries
+              when the balance changes; ignored when it does not.
+              Same icon + label + date-input shape as the entry
+              form. No min/max: backdating is unbounded, future
+              dates are blocked by validation, not by the picker. */}
+          {walletToEdit && (
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                <Calendar className="w-4 h-4 text-blue-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <label className="block text-xs font-bold text-slate-700">
+                  {lang === 'my' ? 'လက်ကျန်ပြောင်းတဲ့ ရက်စွဲ' : 'Balance change date'}
+                </label>
+                <input
+                  type="date"
+                  value={adjustmentDate}
+                  onChange={(e) => setAdjustmentDate(e.target.value)}
+                  className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Color & Icon Picker */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">

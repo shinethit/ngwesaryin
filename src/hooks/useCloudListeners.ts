@@ -224,6 +224,22 @@ export function useCloudListeners({
   void activeTab; // keep API param used
 
   useEffect(() => {
+    hasInitialSyncedRef.current = false;
+    confirmedTxIdsRef.current = new Set<string>();
+    sharedTxsRef.current = new Map<string, Transaction>();
+    walletPushRequestedRef.current = new Set<string>();
+    confirmedIdsRef.current = {
+      vehicles: new Set<string>(),
+      fuelLogs: new Set<string>(),
+      vehicleMaintenance: new Set<string>(),
+      tirePressureLogs: new Set<string>(),
+      wallets: new Set<string>(),
+      debts: new Set<string>(),
+      categories: new Set<string>(),
+      budgets: new Set<string>(),
+      shops: new Set<string>(),
+    };
+
     if (!user) {
       setIsCloudLoaded(false);
       return;

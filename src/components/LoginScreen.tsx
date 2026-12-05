@@ -13,6 +13,9 @@ interface LoginScreenProps {
   logoStyle?: LogoStyle;
   onOpenPrivacy?: () => void;
   onOpenUserGuide?: () => void;
+  hideGuestOption?: boolean;
+  isForgotPinMode?: boolean;
+  lockedEmail?: string | null;
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
@@ -23,12 +26,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   logoStyle = 'pixiu',
   onOpenPrivacy,
   onOpenUserGuide,
+  hideGuestOption = false,
+  isForgotPinMode = false,
+  lockedEmail = null,
 }) => {
   const {
     loginWithGoogle,
     loginWithEmail,
     signupWithEmail,
     resetPassword,
+    reauthenticateCurrentUser,
     continueAsGuest,
     isSyncing,
   } = useAuth();
@@ -37,7 +44,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   // users; defaulting to Sign Up invited accidental new accounts
   // (whose old data then "vanished").
   const [isSignUp, setIsSignUp] = useState(false);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => lockedEmail || '');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -71,6 +78,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setShowNewTabOption(false);
     setSubmitting(true);
     try {
+      if (isForgotPinMode && lockedEmail) {
+        const res = await reauthenticateCurrentUser();
+        if (!res.success) {
+          const mappedCode =
+            res.error === 'REAUTH_CANCELLED'
+              ? 'auth/popup-closed-by-user'
+              : res.error === 'NETWORK_ERROR'
+              ? 'auth/network-request-failed'
+              : 'auth/unknown';
+          setErrorMsg(formatAuthError({ code: mappedCode }));
+          return;
+        }
+        if (onClose) onClose();
+        return;
+      }
       await loginWithGoogle();
       if (onClose) onClose();
     } catch (err: any) {
@@ -82,7 +104,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) {
+    const effectiveEmail = (isForgotPinMode && lockedEmail ? lockedEmail : email).trim();
+    if (!effectiveEmail || !password) {
       setErrorMsg(lang === 'my' ? 'အီးမေးလ်နှင့် စကားဝှက် ဖြည့်စွက်ပေးပါ' : 'Please enter email and password');
       return;
     }
@@ -98,10 +121,25 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setErrorMsg(null);
     setSubmitting(true);
     try {
+      if (isForgotPinMode && lockedEmail) {
+        const res = await reauthenticateCurrentUser(password);
+        if (!res.success) {
+          const mappedCode =
+            res.error === 'WRONG_PASSWORD'
+              ? 'auth/wrong-password'
+              : res.error === 'NETWORK_ERROR'
+              ? 'auth/network-request-failed'
+              : 'auth/unknown';
+          setErrorMsg(formatAuthError({ code: mappedCode }));
+          return;
+        }
+        if (onClose) onClose();
+        return;
+      }
       if (isSignUp) {
-        await signupWithEmail(email.trim(), password, displayName.trim());
+        await signupWithEmail(effectiveEmail, password, displayName.trim());
       } else {
-        await loginWithEmail(email.trim(), password);
+        await loginWithEmail(effectiveEmail, password);
       }
       if (onClose) onClose();
     } catch (err: any) {
@@ -109,6 +147,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleGuestContinue = () => {
+    continueAsGuest();
+    if (onClose) onClose();
   };
 
   const openInNewTab = () => {
@@ -249,26 +292,46 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           {/* Guest Mode Option — [v7.5.60 G-S2] moved ABOVE the email
               form so it is visible on a phone without scrolling. */}
-          <div className="text-center mb-4">
-            <button
-              type="button"
-              id="btn-guest-login"
-              onClick={continueAsGuest}
-              className="w-full py-3 px-4 rounded-2xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
-            >
-              <span>
+          {!hideGuestOption && !isForgotPinMode && (
+            <div className="text-center mb-4">
+              <button
+                type="button"
+                id="btn-guest-login"
+                onClick={handleGuestContinue}
+                className="w-full py-3 px-4 rounded-2xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+              >
+                <span>
+                  {lang === 'my'
+                    ? 'အကောင့်မဖွင့်ဘဲ ဧည့်သည်အဖြစ် စမ်းသုံးမည်'
+                    : 'Continue as Guest (Offline Mode)'}
+                </span>
+                <ArrowRight className="w-4 h-4 text-slate-500" />
+              </button>
+              <p className="text-[11px] text-slate-400 mt-2 font-normal">
                 {lang === 'my'
-                  ? 'အကောင့်မဖွင့်ဘဲ ဧည့်သည်အဖြစ် စမ်းသုံးမည်'
-                  : 'Continue as Guest (Offline Mode)'}
-              </span>
-              <ArrowRight className="w-4 h-4 text-slate-500" />
-            </button>
-            <p className="text-[11px] text-slate-400 mt-2 font-normal">
-              {lang === 'my'
-                ? 'ဒေတာများကို သင့်စက်ထဲ၌သာ သိမ်းဆည်းထားမည်ဖြစ်ပြီး အချိန်မရွေး Google အကောင့် ချိတ်ဆက်နိုင်ပါသည်'
-                : 'Data is saved on this device. You can connect your Google account anytime.'}
-            </p>
-          </div>
+                  ? 'ဒေတာများကို သင့်စက်ထဲ၌သာ သိမ်းဆည်းထားမည်ဖြစ်ပြီး အချိန်မရွေး Google အကောင့် ချိတ်ဆက်နိုင်ပါသည်'
+                  : 'Data is saved on this device. You can connect your Google account anytime.'}
+              </p>
+            </div>
+          )}
+
+          {isForgotPinMode && (
+            <div className="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+              {lockedEmail ? (
+                <span>
+                  {lang === 'my'
+                    ? `🔒 PIN ပြန်လည်သတ်မှတ်ရန် ယခုအကောင့် (${lockedEmail}) ဖြင့်သာ ပြန်လည်အတည်ပြုဝင်ရောက်ပါ။`
+                    : `🔒 Re-authenticate as ${lockedEmail} to verify your identity and clear the forgotten PIN.`}
+                </span>
+              ) : (
+                <span>
+                  {lang === 'my'
+                    ? '🔒 PIN အဟောင်းကို ကျော်လွန်ရန် Google သို့မဟုတ် Email အကောင့်ဖြင့် ဝင်ရောက်ပါ။'
+                    : '🔒 Sign in with a Google or Email account to unlock and reset the forgotten PIN.'}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Prominent Email Registration / Login Card */}
           <div className="mb-4">
@@ -287,18 +350,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSignUp(!isSignUp);
-                  setErrorMsg(null);
-                }}
-                className="px-2.5 py-1 text-xs font-bold rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200 whitespace-nowrap shrink-0"
-              >
-                {isSignUp
-                  ? (lang === 'my' ? 'Sign In သို့' : 'Switch to Sign In')
-                  : (lang === 'my' ? 'အကောင့်သစ်ဖွင့်ရန်' : 'Switch to Sign Up')}
-              </button>
+              {!(isForgotPinMode && lockedEmail) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSignUp(!isSignUp);
+                    setErrorMsg(null);
+                  }}
+                  className="px-2.5 py-1 text-xs font-bold rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200 whitespace-nowrap shrink-0"
+                >
+                  {isSignUp
+                    ? (lang === 'my' ? 'Sign In သို့' : 'Switch to Sign In')
+                    : (lang === 'my' ? 'အကောင့်သစ်ဖွင့်ရန်' : 'Switch to Sign Up')}
+                </button>
+              )}
             </div>
 
             {/* Error Banner */}
@@ -360,13 +425,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   <input
                     type="email"
                     required
-                    value={email}
+                    readOnly={Boolean(isForgotPinMode && lockedEmail)}
+                    value={isForgotPinMode && lockedEmail ? lockedEmail : email}
                     onChange={(e) => {
                       setEmail(e.target.value);
                       setErrorMsg(null);
                     }}
                     placeholder="yourname@gmail.com"
-                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className={`w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none ${
+                      isForgotPinMode && lockedEmail ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''
+                    }`}
                   />
                 </div>
               </div>

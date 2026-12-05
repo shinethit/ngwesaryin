@@ -40,10 +40,9 @@ const __DEVICE_GLOBAL_KEYS = new Set<string>([
   'ngwe_lang',
   'ngwe_lang_picker_seen',  // [v7.4.1] first-launch flag
   'ngwe_amount_display',  // [v7.5.99] display preference, like ngwe_lang
-  'ngwe_pin',
-  'ngwe_pin_salt',
-  'ngwe_pin_settings',
 ]);
+
+export const STORAGE_SCOPE_CHANGED_EVENT = 'ngwe:storage-scope-changed';
 
 const __LAST_SCOPE_KEY   = '__ngwe_last_scope';
 const __MIGRATION_MARKER = '__ngwe_mig_v610_owner';
@@ -147,22 +146,72 @@ function __migrateLegacyKeysOnce(scope: string): void {
   }
 }
 
+const __PIN_LEGACY_KEYS = ['ngwe_pin', 'ngwe_pin_salt', 'ngwe_pin_settings'] as const;
+
+function __migrateLegacyPinKeysOnce(scope: string): void {
+  try {
+    for (const key of __PIN_LEGACY_KEYS) {
+      const oldVal = __rawGet(key);
+      if (oldVal === null) continue;
+      const newKey = '_u_' + scope + '_' + key;
+      if (__rawGet(newKey) === null) {
+        __rawSet(newKey, oldVal);
+      }
+      __rawRemove(key);
+    }
+  } catch { /* ignore */ }
+}
+
+export function readActiveScope(): string | null {
+  return __storageScope;
+}
+
+export function readScopedRawItem(scope: string, key: string): string | null {
+  try {
+    return __rawGet('_u_' + scope + '_' + key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeScopedRawItem(scope: string, key: string, value: string): void {
+  try {
+    __rawSet('_u_' + scope + '_' + key, value);
+  } catch { /* ignore */ }
+}
+
+export function removeScopedRawItem(scope: string, key: string): void {
+  try {
+    __rawRemove('_u_' + scope + '_' + key);
+  } catch { /* ignore */ }
+}
+
+export function enumerateScopedKeys(scope: string): string[] {
+  const prefix = '_u_' + scope + '_';
+  const out: string[] = [];
+  try {
+    const len = localStorage.length;
+    for (let i = 0; i < len; i++) {
+      const k = __rawKey(i);
+      if (k && k.startsWith(prefix)) {
+        out.push(k.slice(prefix.length));
+      }
+    }
+  } catch { /* ignore */ }
+  return out;
+}
+
 /**
  * Set the active storage scope. Called by AuthContext whenever the
  * Firebase auth state resolves or changes.
  *
- * - First fire after a cold boot with no prior data → apply scope
- *   silently (no reload).
- * - Login / logout / account switch → apply scope and trigger a
- *   one-shot reload so every React state slice re-initializes
- *   against the new scope.
+ * Updates the active prefix, migrates any legacy keys into the scope,
+ * and broadcasts STORAGE_SCOPE_CHANGED_EVENT so React hooks and
+ * singletons re-hydrate in place without a destructive page reload.
  */
 export function setStorageScope(scope: string | null): void {
   const prev = __storageScope;
   if (scope === prev) return;
-
-  const hadPrevMarker  = __rawGet(__LAST_SCOPE_KEY) !== null;
-  const hasLegacyData  = __enumerateLegacyKeys().length > 0;
 
   __storageScope = scope;
   try {
@@ -170,16 +219,17 @@ export function setStorageScope(scope: string | null): void {
     else       __rawRemove(__LAST_SCOPE_KEY);
   } catch { /* ignore */ }
 
-  if (scope) __migrateLegacyKeysOnce(scope);
+  if (scope) {
+    __migrateLegacyKeysOnce(scope);
+    __migrateLegacyPinKeysOnce(scope);
+  }
 
   if (typeof window === 'undefined') return;
-  const shouldReload = (hadPrevMarker || hasLegacyData) && prev !== scope;
-  if (shouldReload) {
-    setTimeout(() => {
-      try { window.location.reload(); }
-      catch {
-        try { window.location.href = window.location.href; } catch { /* ignore */ }
-      }
-    }, 120);
-  }
+  try {
+    window.dispatchEvent(
+      new CustomEvent(STORAGE_SCOPE_CHANGED_EVENT, {
+        detail: { prevScope: prev, nextScope: scope },
+      })
+    );
+  } catch { /* ignore */ }
 }

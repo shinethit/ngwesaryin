@@ -285,6 +285,11 @@ export default function App() {
   // [v7.6.64] Heading explanation behind an info icon (plans page).
   const plansInfo = useHeadingInfo();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  useEffect(() => {
+    if (user && isAuthModalOpen) {
+      setIsAuthModalOpen(false);
+    }
+  }, [user, isAuthModalOpen]);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [isSyncStatusDrawerOpen, setIsSyncStatusDrawerOpen] = useState(false);
 

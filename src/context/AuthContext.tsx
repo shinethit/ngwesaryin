@@ -804,38 +804,40 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setUser(loggedUser);
         setEmailVerifiedState(Boolean(loggedUser?.emailVerified));
 
-        // Ensure user document exists in background non-blockingly
-        try {
-          const userDocRef = doc(db, 'users', loggedUser.uid);
-          const userSnap = await getDoc(userDocRef);
-          if (!userSnap.exists()) {
-            await safeSetDoc(userDocRef, {
-              userId: loggedUser.uid,
-              email: loggedUser.email || '',
-              displayName: loggedUser.displayName || 'User',
-              photoURL: loggedUser.photoURL || '',
-              plan: 'free',
-              collaborators: [],
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            });
-          }
-          
-          // Admin Bootstrap check
-          if (isMasterAdminEmail(loggedUser.email)) {
-            const adminDocRef = doc(db, 'admins', loggedUser.uid);
-            const adminSnap = await getDoc(adminDocRef);
-            if (!adminSnap.exists()) {
-              await safeSetDoc(adminDocRef, {
-                email: loggedUser.email,
+        // [phase3.1] Ensure user doc & admin bootstrap truly run in the
+        // background so Firestore latency never leaves LoginScreen spinning.
+        void (async () => {
+          try {
+            const userDocRef = doc(db, 'users', loggedUser.uid);
+            const userSnap = await getDoc(userDocRef);
+            if (!userSnap.exists()) {
+              await safeSetDoc(userDocRef, {
+                userId: loggedUser.uid,
+                email: loggedUser.email || '',
+                displayName: loggedUser.displayName || 'User',
+                photoURL: loggedUser.photoURL || '',
+                plan: 'free',
+                collaborators: [],
                 createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
               });
             }
-            setIsAdminState(true);
+
+            if (isMasterAdminEmail(loggedUser.email)) {
+              const adminDocRef = doc(db, 'admins', loggedUser.uid);
+              const adminSnap = await getDoc(adminDocRef);
+              if (!adminSnap.exists()) {
+                await safeSetDoc(adminDocRef, {
+                  email: loggedUser.email,
+                  createdAt: new Date().toISOString(),
+                });
+              }
+              setIsAdminState(true);
+            }
+          } catch (docErr) {
+            console.warn('User document initialization background notice:', docErr);
           }
-        } catch (docErr) {
-          console.warn('User document initialization background notice:', docErr);
-        }
+        })();
       }
     } catch (error: any) {
       const errCode = String(error?.code || error?.message || error || '').toLowerCase();
@@ -867,36 +869,45 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const result = await signInWithEmailAndPassword(auth, email.trim(), pass);
       const loggedUser = result.user;
       if (loggedUser) {
-        const userDocRef = doc(db, 'users', loggedUser.uid);
-        const userSnap = await getDoc(userDocRef);
-        if (!userSnap.exists()) {
-          await safeSetDoc(userDocRef, {
-            userId: loggedUser.uid,
-            email: loggedUser.email || '',
-            displayName: loggedUser.displayName || email.split('@')[0] || 'User',
-            photoURL: '',
-            plan: 'free',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          });
-        }
-        
-        // Admin Bootstrap check
-        if (isMasterAdminEmail(loggedUser.email)) {
-          const adminDocRef = doc(db, 'admins', loggedUser.uid);
-          const adminSnap = await getDoc(adminDocRef);
-          if (!adminSnap.exists()) {
-            await safeSetDoc(adminDocRef, {
-              email: loggedUser.email,
-              createdAt: new Date().toISOString(),
-            });
-            setIsAdminState(true);
-          }
-        }
-        
         setIsGuestSession(false);
         safeRemoveItem('ngwe_guest_mode');
         setShowLoginModal(false);
+        setUser(loggedUser);
+        setEmailVerifiedState(Boolean(loggedUser?.emailVerified));
+
+        // [phase3.1] Run Firestore user/admin bootstrap in the background so
+        // email sign-in closes LoginScreen immediately once Auth resolves.
+        void (async () => {
+          try {
+            const userDocRef = doc(db, 'users', loggedUser.uid);
+            const userSnap = await getDoc(userDocRef);
+            if (!userSnap.exists()) {
+              await safeSetDoc(userDocRef, {
+                userId: loggedUser.uid,
+                email: loggedUser.email || '',
+                displayName: loggedUser.displayName || email.split('@')[0] || 'User',
+                photoURL: '',
+                plan: 'free',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              });
+            }
+
+            if (isMasterAdminEmail(loggedUser.email)) {
+              const adminDocRef = doc(db, 'admins', loggedUser.uid);
+              const adminSnap = await getDoc(adminDocRef);
+              if (!adminSnap.exists()) {
+                await safeSetDoc(adminDocRef, {
+                  email: loggedUser.email,
+                  createdAt: new Date().toISOString(),
+                });
+                setIsAdminState(true);
+              }
+            }
+          } catch (bgErr) {
+            console.warn('Background user profile check after email login:', bgErr);
+          }
+        })();
       }
     } catch (error: any) {
       console.error('Email login failed:', error);

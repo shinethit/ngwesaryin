@@ -9,7 +9,7 @@
 // with every release (same commit as versionHistory.ts and
 // version.json); swVersionStamp7666.test.ts fails the build if
 // the release version advances without this file changing.
-// [phase3] Service Worker byte bump so PWA clients refresh Phase 3 chunks atomically.
+// [phase3.1] Service Worker byte bump so PWA clients refresh Phase 3.1 chunks atomically.
 const APP_VERSION = 'v7.6.84';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

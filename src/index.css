@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, 'Pyidaungsu', 'Padauk', sans-serif;
+}
+
 /* [v7.6.63] Self-hosted Padauk (SIL OFL 1.1, full files — NO
    unicode-range splitting, NO variable subsets): the Records
    balance card uses this face via .balance-card-font. Two static

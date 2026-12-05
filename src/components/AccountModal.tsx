@@ -1,11 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { safeGetItem } from '../utils/storage';
 import {
   resolvePremiumExpiryIso,
   getPremiumDaysLeft,
   formatPremiumRemaining,
 } from '../utils/premiumExpiry';
-import { X, Cloud, CheckCircle2, LogOut, Sparkles, Smartphone, Laptop, ArrowUpCircle, ArrowDownCircle, FileJson, Download, Upload, Lock, Trash2, Crown, Clock, Calendar, Users, Mail, ShieldCheck, BookOpen, RefreshCw, AlertCircle, History, Eye, EyeOff } from 'lucide-react';
+import { X, Cloud, CheckCircle2, LogOut, Sparkles, Smartphone, Laptop, ArrowUpCircle, ArrowDownCircle, FileJson, Download, Upload, Lock, Trash2, Crown, Clock, Calendar, Users, Mail, ShieldCheck, BookOpen, RefreshCw, AlertCircle, History, Eye, EyeOff, Fingerprint, KeyRound } from 'lucide-react';
+import {
+  getDefaultPasskeyDeviceLabel,
+  isPasskeySupportedOnCurrentHost,
+  listUserPasskeys,
+  registerPasskeyForUser,
+  revokeUserPasskeys,
+  type UserPasskeyRecord,
+} from '../lib/passkeyService';
+import { writeSavedLoginPreference } from '../lib/savedLoginCookie';
 import { useAuth } from '../context/AuthContext';
 import { resetFirestoreConnection } from '../lib/firebase';
 import { PinLockSettings, PlanType } from '../types';
@@ -127,6 +136,99 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [passwordJustSet, setPasswordJustSet] = useState(false);
   const isPasswordUser = (user?.providerData || []).some((p) => p.providerId === 'password');
 
+  // [phase6] Passkey management state
+  const [userPasskeys, setUserPasskeys] = useState<UserPasskeyRecord[]>([]);
+  const [passkeysLoading, setPasskeysLoading] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyDeviceLabel, setPasskeyDeviceLabel] = useState(() => getDefaultPasskeyDeviceLabel());
+  const [passkeyMsg, setPasskeyMsg] = useState<{ type: '' | 'success' | 'error'; text: string }>({ type: '', text: '' });
+  const passkeySupportedHere = isPasskeySupportedOnCurrentHost();
+
+  useEffect(() => {
+    if (!isOpen || isGuest || !user?.uid) {
+      setUserPasskeys([]);
+      return;
+    }
+    let cancelled = false;
+    setPasskeysLoading(true);
+    listUserPasskeys(user.uid)
+      .then((list) => {
+        if (!cancelled) {
+          setUserPasskeys(list);
+          if (list.length > 0) {
+            writeSavedLoginPreference({ hasPasskey: true });
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setPasskeysLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isGuest, user?.uid]);
+
+  const handleAddPasskey = async () => {
+    if (!user) return;
+    setPasskeyBusy(true);
+    setPasskeyMsg({ type: '', text: '' });
+    try {
+      const created = await registerPasskeyForUser(user, passkeyDeviceLabel);
+      setUserPasskeys((prev) => [created, ...prev.filter((p) => p.credId !== created.credId)]);
+      writeSavedLoginPreference({ email: user.email || undefined, hasPasskey: true });
+      setPasskeyMsg({
+        type: 'success',
+        text: lang === 'my'
+          ? '✓ Passkey (Face ID / Touch ID) ကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ။ နောက်တစ်ကြိမ် စကားဝှက်မလိုဘဲ ဝင်နိုင်ပါပြီ။'
+          : '✓ Passkey added! You can now sign in with Face ID, Touch ID, or Security Key without a password.',
+      });
+    } catch (err: any) {
+      const code = String(err?.code || err?.name || '');
+      const cancelled = code === 'NotAllowedError' || code === 'AbortError';
+      setPasskeyMsg({
+        type: 'error',
+        text: cancelled
+          ? (lang === 'my' ? '⚠️ Passkey ထည့်သွင်းမှုကို ပယ်ဖျက်လိုက်ပါသည်။' : '⚠️ Passkey setup was cancelled.')
+          : (lang === 'my'
+              ? `⚠️ Passkey ထည့်သွင်း၍ မရပါ (${err?.message || code || 'error'})။`
+              : `⚠️ Could not register passkey (${err?.message || code || 'error'}).`),
+      });
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
+
+  const handleRemovePasskey = async (credId: string) => {
+    if (!user) return;
+    if (
+      !window.confirm(
+        lang === 'my'
+          ? 'ဤ Passkey ကို ဖျက်သိမ်းမည်လား? ဤစက်မှ Biometric ဖြင့် ဝင်ရောက်၍ ရတော့မည် မဟုတ်ပါ။'
+          : 'Remove this passkey? You will no longer be able to sign in with it on this device.',
+      )
+    ) {
+      return;
+    }
+    setPasskeyBusy(true);
+    setPasskeyMsg({ type: '', text: '' });
+    try {
+      await revokeUserPasskeys(user, { credId });
+      setUserPasskeys((prev) => prev.filter((p) => p.credId !== credId));
+      setPasskeyMsg({
+        type: 'success',
+        text: lang === 'my' ? '✓ Passkey ကို ဖယ်ရှားပြီးပါပြီ။' : '✓ Passkey removed.',
+      });
+    } catch (err: any) {
+      setPasskeyMsg({
+        type: 'error',
+        text: lang === 'my' ? '⚠️ Passkey ဖယ်ရှား၍ မရပါ။' : `⚠️ Could not remove passkey: ${err?.message || ''}`,
+      });
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
+
   const handleResetVpnConnection = async () => {
     setReconnectingVpn(true);
     setVpnMsg(null);
@@ -192,12 +294,16 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   // ask for the password inline, then call deleteAccount() and report
   // its result honestly — success is shown only when it returns
   // success, and every error code gets its own message.
-  const handleDeleteAccount = async (password?: string, confirmSoloSharedDelete = false) => {
+  const handleDeleteAccount = async (
+    password?: string,
+    confirmSoloSharedDelete = false,
+    usePasskeyReauth = false,
+  ) => {
     setDeletingAccount(true);
     setDeleteMsg({ type: '', text: '' });
     setBlockedSharedWallets([]);
     try {
-      const res = await deleteAccount(password, { confirmSoloSharedDelete });
+      const res = await deleteAccount(password, { confirmSoloSharedDelete, usePasskeyReauth });
       if (res.success) {
         setShowDeletePassword(false);
         setDeletePassword('');
@@ -1345,6 +1451,113 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 )}
               </div>
             )}
+
+            {/* [phase6] Passkeys (Face ID / Touch ID / Security Key) card */}
+            {!isGuest && user && (
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Fingerprint className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="font-bold text-sm text-slate-900">
+                      {lang === 'my' ? 'Passkeys (Face ID / လက်ဗွေဖြင့် ဝင်ရောက်ခြင်း)' : 'Passkeys (Biometric Sign-In)'}
+                    </span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
+                    {userPasskeys.length} {lang === 'my' ? 'ခု' : 'saved'}
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  {lang === 'my'
+                    ? 'စကားဝှက် သို့မဟုတ် Google Popup မလိုဘဲ Face ID / Touch ID / Device PIN ဖြင့် လုံခြုံမြန်ဆန်စွာ ဝင်ရောက်နိုင်ရန် Passkey ထည့်သွင်းထားနိုင်ပါသည်။'
+                    : 'Sign in quickly without passwords or popups using Face ID, Touch ID, Windows Hello, or a hardware key.'}
+                </p>
+
+                {!passkeySupportedHere ? (
+                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                    {lang === 'my'
+                      ? 'Passkey ကို https://www.ngwesaryin.cc.cd (သို့မဟုတ် https://ngwesaryin.cc.cd) တွင်သာ ဖွင့်သုံးနိုင်ပါသည်။'
+                      : 'Passkeys require https://www.ngwesaryin.cc.cd or https://ngwesaryin.cc.cd in a WebAuthn-capable browser.'}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={passkeyDeviceLabel}
+                        onChange={(e) => setPasskeyDeviceLabel(e.target.value)}
+                        maxLength={80}
+                        placeholder={lang === 'my' ? 'စက်အမည် (ဥပမာ - My iPhone)' : 'Device label (e.g. My iPhone)'}
+                        className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                      <button
+                        type="button"
+                        id="btn-add-passkey"
+                        onClick={() => void handleAddPasskey()}
+                        disabled={passkeyBusy}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
+                      >
+                        <KeyRound className="w-3.5 h-3.5" />
+                        <span>
+                          {passkeyBusy
+                            ? (lang === 'my' ? 'စစ်ဆေးနေသည်...' : 'Working...')
+                            : (lang === 'my' ? 'Passkey အသစ် ထည့်မည်' : 'Add Passkey')}
+                        </span>
+                      </button>
+                    </div>
+
+                    {passkeysLoading ? (
+                      <div className="text-[11px] text-slate-400">
+                        {lang === 'my' ? 'Passkeys များ ဖတ်နေသည်...' : 'Loading passkeys...'}
+                      </div>
+                    ) : userPasskeys.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {userPasskeys.map((pk) => (
+                          <div
+                            key={pk.credId}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-800 truncate flex items-center gap-1.5">
+                                <span>{pk.deviceLabel || 'Passkey Device'}</span>
+                                {pk.credentialBackedUp && (
+                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    Synced
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-slate-400">
+                                {pk.lastUsedAt
+                                  ? `${lang === 'my' ? 'နောက်ဆုံးသုံး' : 'Last used'}: ${new Date(pk.lastUsedAt).toLocaleDateString('en-GB')}`
+                                  : ''}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => void handleRemovePasskey(pk.credId)}
+                              disabled={passkeyBusy}
+                              aria-label="Remove passkey"
+                              className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0 disabled:opacity-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+
+                {passkeyMsg.text && (
+                  <p
+                    role="status"
+                    className={`p-2.5 rounded-xl border text-[11px] font-semibold leading-relaxed ${passkeyMsg.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`}
+                  >
+                    {passkeyMsg.text}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -1625,6 +1838,30 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     <span>{deletingAccount ? (lang === 'my' ? 'ဖျက်နေသည်...' : 'Deleting...') : (lang === 'my' ? 'အကောင့်ဖျက်မည်' : 'Delete Account')}</span>
                   </button>
                 </div>
+                {!isPasswordUser && userPasskeys.length > 0 && passkeySupportedHere && (
+                  <div className="mt-2.5 flex justify-end">
+                    <button
+                      type="button"
+                      id="btn-delete-via-passkey"
+                      disabled={deletingAccount}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            lang === 'my'
+                              ? 'Passkey (Face ID / Touch ID) ဖြင့် အတည်ပြု၍ အကောင့်ကို ၉၀ ရက် Deactivate လုပ်မည်လား?'
+                              : 'Confirm with your Passkey (Face ID / Touch ID) to deactivate your account for the 90-day hold?',
+                          )
+                        ) {
+                          void handleDeleteAccount(undefined, soloSharedWalletsConfirmList.length > 0, true);
+                        }
+                      }}
+                      className="text-[11px] font-bold text-rose-700 hover:text-rose-900 underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    >
+                      <Fingerprint className="w-3.5 h-3.5" />
+                      <span>{lang === 'my' ? 'Google Popup မရပါက Passkey ဖြင့် အတည်ပြုဖျက်မည်' : 'Confirm deletion using Passkey instead'}</span>
+                    </button>
+                  </div>
+                )}
                 {showDeletePassword && (
                   <div className="mt-3 pt-3 border-t border-rose-200 space-y-2">
                     <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">

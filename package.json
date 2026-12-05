@@ -16,6 +16,8 @@
     "test:rules": "firebase emulators:exec --only firestore \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^14.0.0",
+    "@simplewebauthn/server": "^14.1.0",
     "@tailwindcss/vite": "^4.1.14",
     "autoprefixer": "^10.4.21",
     "canvas-confetti": "^1.9.4",

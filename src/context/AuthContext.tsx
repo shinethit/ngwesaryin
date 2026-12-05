@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useRef, ReactNode } from 'react';
-import { User, AuthCredential, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, reload, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, linkWithPopup, sendPasswordResetEmail, linkWithCredential } from 'firebase/auth';
+import { User, AuthCredential, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, reload, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, linkWithPopup, sendPasswordResetEmail, signInWithCustomToken, setPersistence, browserLocalPersistence, browserSessionPersistence, linkWithCredential } from 'firebase/auth';
 import {
   doc,
   getDoc,
@@ -29,6 +29,8 @@ import { mapSetPasswordError } from '../utils/authErrorMapper';
 import { pullCollection } from '../utils/pullResult';
 import { canonicalizeEmail, generateUuidV4 } from '../utils/identity';
 import { deleteEmailRegistryForEmail, lookupEmailRegistry, syncEmailRegistryForUser } from '../lib/emailRegistry';
+import { authenticateWithPasskey, revokeUserPasskeys } from '../lib/passkeyService';
+import { clearSavedLoginPreference, readSavedLoginPreference, writeSavedLoginPreference } from '../lib/savedLoginCookie';
 import { deleteSharedWalletDoc, leaveSharedWallet } from '../lib/sharedWalletService';
 import { classifyOwnedSharedWallets, computeDeletionSchedule, isDeletionHoldExpired } from '../data/accountDeletionPolicy';
 
@@ -64,9 +66,10 @@ interface AuthContextType {
   isAdmin: boolean;
   showLoginModal: boolean;
   setShowLoginModal: (show: boolean) => void;
-  loginWithGoogle: () => Promise<void>;
-  loginWithEmail: (email: string, pass: string) => Promise<void>;
-  signupWithEmail: (email: string, pass: string, displayName: string) => Promise<void>;
+  loginWithGoogle: (options?: { rememberMe?: boolean }) => Promise<void>;
+  loginWithEmail: (email: string, pass: string, options?: { rememberMe?: boolean }) => Promise<void>;
+  signupWithEmail: (email: string, pass: string, displayName: string, options?: { rememberMe?: boolean }) => Promise<void>;
+  loginWithPasskey: (options?: { useBrowserAutofill?: boolean; rememberMe?: boolean }) => Promise<{ success: boolean; error?: string }>;
   // [v7.5.60 G-M1] Forgot password — sends a reset email (Firebase).
   resetPassword: (email: string) => Promise<void>;
   // [v7.6.53] Set an email/password on the EXISTING account (Google
@@ -137,7 +140,7 @@ interface AuthContextType {
   cancelAccountDeletion: () => Promise<{ success: boolean; error?: string }>;
   deleteAccount: (
     password?: string,
-    options?: { confirmSoloSharedDelete?: boolean; mode?: 'grace_90d' | 'immediate' }
+    options?: { confirmSoloSharedDelete?: boolean; mode?: 'grace_90d' | 'immediate'; usePasskeyReauth?: boolean }
   ) => Promise<{
     success: boolean;
     error?: string;
@@ -853,10 +856,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setShowLoginModal(false);
   };
 
-  const loginWithGoogle = async () => {
+  const applyLoginPersistence = async (rememberMe?: boolean): Promise<boolean> => {
+    const remember = rememberMe ?? readSavedLoginPreference().rememberMe;
+    await setPersistence(
+      auth,
+      remember ? browserLocalPersistence : browserSessionPersistence,
+    ).catch(() => {});
+    return remember;
+  };
+
+  const loginWithGoogle = async (options?: { rememberMe?: boolean }) => {
     try {
       setSyncError(null);
       setIsSyncing(true);
+      const remember = await applyLoginPersistence(options?.rememberMe);
       
       let loggedUser: User | null = null;
       try {
@@ -882,6 +895,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Ensure user state and modal close immediately on popup success
       if (loggedUser) {
+        writeSavedLoginPreference({
+          rememberMe: remember,
+          email: loggedUser.email || undefined,
+          lastMethod: 'google',
+        });
         setIsGuestSession(false);
         safeRemoveItem('ngwe_guest_mode');
         setShowLoginModal(false);
@@ -957,13 +975,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const loginWithEmail = async (email: string, pass: string) => {
+  const loginWithEmail = async (email: string, pass: string, options?: { rememberMe?: boolean }) => {
     try {
       setSyncError(null);
       setIsSyncing(true);
+      const remember = await applyLoginPersistence(options?.rememberMe);
       const result = await signInWithEmailAndPassword(auth, email.trim(), pass);
       const loggedUser = result.user;
       if (loggedUser) {
+        writeSavedLoginPreference({
+          rememberMe: remember,
+          email: loggedUser.email || email.trim(),
+          lastMethod: 'email',
+        });
         if (
           pendingOAuthCredentialRef.current &&
           pendingOAuthEmailRef.current &&
@@ -1031,10 +1055,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const signupWithEmail = async (email: string, pass: string, displayName: string) => {
+  const signupWithEmail = async (email: string, pass: string, displayName: string, options?: { rememberMe?: boolean }) => {
     try {
       setSyncError(null);
       setIsSyncing(true);
+      const remember = await applyLoginPersistence(options?.rememberMe);
       const canonical = canonicalizeEmail(email);
       const existingRegistry = await lookupEmailRegistry(canonical);
       if (existingRegistry) {
@@ -1084,6 +1109,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setIsAdminState(true);
         }
 
+        writeSavedLoginPreference({
+          rememberMe: remember,
+          email: email.trim(),
+          lastMethod: 'email',
+        });
         setIsGuestSession(false);
         safeRemoveItem('ngwe_guest_mode');
         setShowLoginModal(false);
@@ -1100,6 +1130,49 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // [v7.5.60 G-M1] Forgot password — sends a Firebase reset email to
   // the address. Throws the Firebase error so the caller can map it
   // to a friendly message (authErrorMapper).
+  const loginWithPasskey = async (options?: {
+    useBrowserAutofill?: boolean;
+    rememberMe?: boolean;
+  }): Promise<{ success: boolean; error?: string }> => {
+    try {
+      setSyncError(null);
+      setIsSyncing(true);
+      const remember = await applyLoginPersistence(options?.rememberMe);
+      const authRes = await authenticateWithPasskey({
+        useBrowserAutofill: options?.useBrowserAutofill,
+        purpose: 'login',
+      });
+      if (!authRes.verified || !authRes.customToken) {
+        return { success: false, error: 'PASSKEY_VERIFY_FAILED' };
+      }
+      const cred = await signInWithCustomToken(auth, authRes.customToken);
+      const loggedUser = cred.user;
+      if (loggedUser) {
+        writeSavedLoginPreference({
+          rememberMe: remember,
+          email: loggedUser.email || undefined,
+          lastMethod: 'passkey',
+          hasPasskey: true,
+        });
+        setIsGuestSession(false);
+        safeRemoveItem('ngwe_guest_mode');
+        setShowLoginModal(false);
+        setUser(loggedUser);
+        setEmailVerifiedState(Boolean(loggedUser.emailVerified));
+      }
+      return { success: true };
+    } catch (err: any) {
+      const code = String(err?.code || err?.name || '');
+      if (code === 'AbortError' || code === 'NotAllowedError') {
+        return { success: false, error: code };
+      }
+      console.warn('Passkey login error:', err);
+      return { success: false, error: code || err?.message || 'PASSKEY_LOGIN_FAILED' };
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const resetPassword = async (email: string) => {
     try {
       await sendPasswordResetEmail(auth, email.trim());
@@ -1188,6 +1261,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       safeRemoveItem('ngwe_user_profile');
       safeRemoveItem('ngwe_plan');
       safeRemoveItem('ngwe_premium_expires_at');
+      if (!readSavedLoginPreference().rememberMe) {
+        clearSavedLoginPreference(false);
+      }
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
@@ -2253,6 +2329,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Auth user and clear local state.
   const purgeAccountRecordsAndAuth = async (cu: User): Promise<void> => {
     const uid = cu.uid;
+    await revokeUserPasskeys(cu, { all: true }).catch(() => {});
     const subcollections = [
       'transactions',
       'tombstones',
@@ -2266,6 +2343,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       'fuelLogs',
       'vehicleMaintenance',
       'tirePressureLogs',
+      'passkeys',
     ];
     for (const subcol of subcollections) {
       try {
@@ -2331,7 +2409,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const deleteAccount = async (
     password?: string,
-    options?: { confirmSoloSharedDelete?: boolean; mode?: 'grace_90d' | 'immediate' }
+    options?: { confirmSoloSharedDelete?: boolean; mode?: 'grace_90d' | 'immediate'; usePasskeyReauth?: boolean }
   ): Promise<{
     success: boolean;
     error?: string;
@@ -2388,7 +2466,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // (2) Re-authenticate (Firebase requires a recent login).
       const providerIds = (cu.providerData || []).map((p) => p.providerId);
-      if (providerIds.includes('password')) {
+      if (options?.usePasskeyReauth) {
+        const idToken = await cu.getIdToken();
+        const passkeyCheck = await authenticateWithPasskey({ purpose: 'reauth', idToken });
+        if (!passkeyCheck.reauthenticated) {
+          return { success: false, error: 'REAUTH_CANCELLED' };
+        }
+      } else if (providerIds.includes('password')) {
         if (!password) return { success: false, error: 'PASSWORD_REQUIRED' };
         const cred = EmailAuthProvider.credential(cu.email || '', password);
         await reauthenticateWithCredential(cu, cred);
@@ -2535,6 +2619,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         loginWithGoogle,
         loginWithEmail,
         signupWithEmail,
+        loginWithPasskey,
         resetPassword,
         setAccountPassword,
         continueAsGuest,

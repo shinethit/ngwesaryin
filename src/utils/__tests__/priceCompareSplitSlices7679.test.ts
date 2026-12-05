@@ -228,11 +228,11 @@ describe('Price Compare split slices (v7.6.79) — helpers the branch is built f
     expect(getCheapestMenuPrice(menus, 'နို့')).toBeNull();
   });
 
-  it('version pins agree: v7.6.82 / build 396', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.82');
-    expect(CURRENT_BUILD_NUMBER).toBe(396);
-    expect(VERSION_JSON.version).toBe('v7.6.82');
-    expect(VERSION_JSON.buildNumber).toBe(396);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.82');
+  it('version pins agree: v7.6.83 / build 397', () => {
+    expect(CURRENT_APP_VERSION).toBe('v7.6.83');
+    expect(CURRENT_BUILD_NUMBER).toBe(397);
+    expect(VERSION_JSON.version).toBe('v7.6.83');
+    expect(VERSION_JSON.buildNumber).toBe(397);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.83');
   });
 });

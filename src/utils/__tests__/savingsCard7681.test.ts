@@ -325,22 +325,22 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
   });
 });
 
-describe('Version pins roll to v7.6.82 / build 396', () => {
+describe('Version pins roll to v7.6.83 / build 397', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.82');
-    expect(CURRENT_BUILD_NUMBER).toBe(396);
-    expect(VERSION_JSON.version).toBe('v7.6.82');
-    expect(VERSION_JSON.buildNumber).toBe(396);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.83');
+    expect(CURRENT_BUILD_NUMBER).toBe(397);
+    expect(VERSION_JSON.version).toBe('v7.6.83');
+    expect(VERSION_JSON.buildNumber).toBe(397);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.82');
-    expect(top.buildNumber).toBe(396);
+    expect(top.version).toBe('v7.6.83');
+    expect(top.buildNumber).toBe(397);
     expect(top.releaseDate).toBe('2026-12-05');
     expect(top.tag).toBe('fix');
     expect(top.titleMy).toBe(
-      'အနှုတ် လက်ကျန်ငွေနဲ့လည်း စာရင်းညှိနိုင်အောင် ပြင်ဆင်ခြင်း',
+      'တူညီတဲ့ Unit ရှိနှင့်ပြီးသားဆို သတိပေးပြီး ထပ်မထည့်ခြင်း',
     );
     expect(top.titleEn).toBe(
-      'Reconcile works with a negative actual balance',
+      'Duplicate units are blocked with an alert instead of being added again',
     );
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
@@ -349,10 +349,10 @@ describe('Version pins roll to v7.6.82 / build 396', () => {
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy[0]).toBe(
-      'ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းညှိတဲ့အခါ လက်ကျန်ငွေ အမှန်က အနှုတ်ဖြစ်နေရင် (ဥပမာ -၅၀၀၀၀) အတည်ပြုခလုတ်က နှိပ်၍မရဘဲ ညှိ၍မရခဲ့ပါ။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အနှုတ် လက်ကျန်ငွေကိုလည်း ညှိနိုင်အောင် ပြင်ပေးထားပါတယ် — အနှုတ်ရိုက်ထည့်လိုက်တာနဲ့ အတည်ပြုခလုတ် ပွင့်ပြီး ညှိပြီးရင် လက်ကျန်ငွေက အနှုတ်အတိုင်း သိမ်းပါတယ် — လိုအပ်ရင် စာရင်းညှိချက် စာကြောင်းလည်း ပုံမှန်အတိုင်း ထွက်ပါတယ်။ တခြားအရာ ဘာမှ မပြောင်းလဲပါ။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အနှုတ်လက်ကျန်နဲ့ ညှိတာ၊ အပေါင်းကနေ အနှုတ်ကို ညှိတာ၊ အနှုတ်ကနေ အပေါင်းကို ညှိတာ၊ မြန်မာဂဏန်းနဲ့ အနှုတ်ရိုက်တာတွေကို မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စစ်ဆေးအတည်ပြုထားပါတယ်။',
+      'ဘာကြောင့် ဖြစ်ရတာလဲ — ဆိုင်ကတ်မှာ ဈေးနှုန်းထည့်တဲ့အခါ ရှိနှင့်ပြီးသား Unit ကို ထပ်ရိုက်ထည့်မိရင် သတိပေးချက် မပြဘဲ Unit စာရင်းထဲမှာ ထပ်တိုးသွားခဲ့ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ရိုက်ထည့်တဲ့ Unit က ရှိနှင့်ပြီးသား Unit နဲ့ တူနေရင် အဲဒီ Unit နာမည်နဲ့ သတိပေးချက် ပြပြီး ထပ်မထည့်တော့ပါဘူး — ဈေးနှုန်းကိုတော့ ရှိနှင့်ပြီးသား Unit နဲ့ပဲ ပုံမှန်အတိုင်း သိမ်းပါတယ် — စာရင်းထဲက ရွေးချယ်တဲ့ Unit ကိုတော့ သတိပေးချက် မပြပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ရှိနှင့်ပြီးသား Unit၊ အသစ် Unit၊ ရွေးချယ်တဲ့ Unit၊ ဂဏန်းစကားလုံးပါတဲ့ Unit တွေကို မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စစ်ဆေးအတည်ပြုထားပါတယ်။',
     );
     expect(top.changesEn[0]).toBe(
-      'Root cause — when reconciling, a negative actual balance (for example -50000) could not be reconciled: the Confirm button stayed disabled and the submit was blocked. How it was fixed — a negative actual balance can now be reconciled: typing a negative value enables the Confirm button, and after reconciling the balance is saved as the negative value, with the usual reconcile adjustment line when one is needed. Nothing else changed. Verification — reconciling with a negative balance, from positive to negative, from negative to positive, and typing a negative Myanmar-digit value were checked in Myanmar and English at two phone widths.',
+      'Root cause — when adding a price on a shop card, typing a unit that already existed added it to the unit list again silently, with no warning. How it was fixed — a typed unit that matches an existing unit now shows an alert naming that unit and is not added again — the price itself still saves with the existing unit — and picking a unit from the dropdown never shows the alert. Verification — existing-unit, new-unit, dropdown-selection and number-word unit cases were checked in Myanmar and English at two phone widths.',
     );
   });
 });

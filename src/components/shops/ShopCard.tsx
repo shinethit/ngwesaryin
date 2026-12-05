@@ -4,7 +4,7 @@ import { ShopContact, PublicShop } from '../../types';
 import { PRESET_TAGS, customCategoryLabel } from './shopConstants';
 import { auth } from '../../lib/firebase';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
-import { DEFAULT_MENU_UNIT, SHOP_MENU_UNITS, OTHER_MENU_UNIT, collectNewCustomUnits, menuUnitSelectOptions, normalizeMenuUnit, resolveSavedMenuUnit, type ShopMenuState } from '../../utils/shopMenuUpdate';
+import { DEFAULT_MENU_UNIT, SHOP_MENU_UNITS, OTHER_MENU_UNIT, collectDuplicateCustomUnits, collectNewCustomUnits, menuUnitSelectOptions, normalizeMenuUnit, resolveSavedMenuUnit, type ShopMenuState } from '../../utils/shopMenuUpdate';
 import { mergeSharedUnits } from '../../utils/sharedUnits';
 import { filterItemNameSuggestions } from '../../utils/shopItemSearch';
 import { usePersistedState } from '../../hooks/usePersistedState';
@@ -255,8 +255,26 @@ export const ShopCard: React.FC<ShopCardProps> = ({
     const effectiveUnit = resolveSavedMenuUnit(
       newItemUnit === OTHER_MENU_UNIT ? newItemCustomUnit : newItemUnit,
     );
-    const newCustoms = collectNewCustomUnits([effectiveUnit], customUnits);
-    if (newCustoms.length > 0) setCustomUnits((prev) => [...prev, ...newCustoms]);
+    // [v7.6.83] A free-text-TYPED unit that already exists in Units is
+    // NOT added again — alert once, naming the existing unit. The
+    // check runs ONLY on typed text (select is 'အခြား' + custom text):
+    // picking an existing unit from the dropdown never alerts. The
+    // pricing item itself still saves below with the existing unit.
+    const typedDuplicates =
+      newItemUnit === OTHER_MENU_UNIT
+        ? collectDuplicateCustomUnits([newItemCustomUnit], knownUnits)
+        : [];
+    if (typedDuplicates.length > 0) {
+      const names = typedDuplicates.map((u) => `«${u}»`).join(', ');
+      window.alert(
+        lang === 'my'
+          ? `${names} ဆိုတဲ့ Unit က ရှိနှင့်ပြီးသားမို့ ထပ်ထည့်လို့ မရပါ။`
+          : `The unit ${names} already exists, so it was not added again.`,
+      );
+    } else {
+      const newCustoms = collectNewCustomUnits([effectiveUnit], customUnits);
+      if (newCustoms.length > 0) setCustomUnits((prev) => [...prev, ...newCustoms]);
+    }
     const success = await onAddPricingItem(shop, newItemName.trim(), priceNum, effectiveUnit);
     setIsSubmittingItem(false);
     if (success) {

@@ -212,17 +212,17 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.82');
-    expect(CURRENT_BUILD_NUMBER).toBe(396);
-    expect(VERSION_JSON.version).toBe('v7.6.82');
-    expect(VERSION_JSON.buildNumber).toBe(396);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.83');
+    expect(CURRENT_BUILD_NUMBER).toBe(397);
+    expect(VERSION_JSON.version).toBe('v7.6.83');
+    expect(VERSION_JSON.buildNumber).toBe(397);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.82');
-    expect(entry.buildNumber).toBe(396);
+    expect(entry.version).toBe('v7.6.83');
+    expect(entry.buildNumber).toBe(397);
     expect(entry.releaseDate).toBe('2026-12-05');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အနှုတ် လက်ကျန်ငွေနဲ့လည်း စာရင်းညှိနိုင်အောင် ပြင်ဆင်ခြင်း");
-    expect(entry.titleEn).toBe("Reconcile works with a negative actual balance");
+    expect(entry.titleMy).toBe("တူညီတဲ့ Unit ရှိနှင့်ပြီးသားဆို သတိပေးပြီး ထပ်မထည့်ခြင်း");
+    expect(entry.titleEn).toBe("Duplicate units are blocked with an alert instead of being added again");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(1);

@@ -218,6 +218,34 @@ export function collectNewCustomUnits(
   return out;
 }
 
+/** [v7.6.83] Typed custom units that ALREADY exist in the known list
+ * (presets + local customs + loaded shared units) — the duplicate
+ * set a caller must NOT add again. Only free-text-TYPED candidates
+ * belong here: the caller passes exactly the typed text, never a
+ * select-option selection, so selecting an existing unit never
+ * reports a duplicate. Presets and empty text are not custom and
+ * never report (a typed preset form canonicalizes to the preset and
+ * is never added, exactly as before). Matching is exact string
+ * equality on the NORMALIZED form — the same rule every other unit
+ * match in the codebase uses, so 'KG' vs 'kg' are different units.
+ * First-seen order, deduped. */
+export function collectDuplicateCustomUnits(
+  typedUnits: (string | undefined)[],
+  knownUnits: string[],
+): string[] {
+  const known = new Set(
+    (knownUnits || []).map((u) => (typeof u === 'string' ? normalizeMenuUnit(u.trim()) : '')),
+  );
+  const out: string[] = [];
+  for (const u of typedUnits) {
+    if (!isCustomMenuUnit(u)) continue;
+    const normalized = normalizeMenuUnit((u as string).trim());
+    if (!known.has(normalized) || out.includes(normalized)) continue;
+    out.push(normalized);
+  }
+  return out;
+}
+
 /** Trim + lowercase — the matching key for menu item names. */
 export function normalizeMenuItemName(name: unknown): string {
   if (typeof name !== 'string') return '';

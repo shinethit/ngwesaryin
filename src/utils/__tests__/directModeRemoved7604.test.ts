@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.82');
-    expect(CURRENT_BUILD_NUMBER).toBe(396);
-    expect(VERSION_JSON.version).toBe('v7.6.82');
-    expect(VERSION_JSON.buildNumber).toBe(396);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.83');
+    expect(CURRENT_BUILD_NUMBER).toBe(397);
+    expect(VERSION_JSON.version).toBe('v7.6.83');
+    expect(VERSION_JSON.buildNumber).toBe(397);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.82');
-    expect(top.buildNumber).toBe(396);
+    expect(top.version).toBe('v7.6.83');
+    expect(top.buildNumber).toBe(397);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အနှုတ် လက်ကျန်ငွေနဲ့လည်း စာရင်းညှိနိုင်အောင် ပြင်ဆင်ခြင်း");
-    expect(top.titleEn).toBe("Reconcile works with a negative actual balance");
+    expect(top.titleMy).toBe("တူညီတဲ့ Unit ရှိနှင့်ပြီးသားဆို သတိပေးပြီး ထပ်မထည့်ခြင်း");
+    expect(top.titleEn).toBe("Duplicate units are blocked with an alert instead of being added again");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

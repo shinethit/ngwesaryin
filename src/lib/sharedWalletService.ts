@@ -44,6 +44,7 @@ export interface SharedWalletPayload {
   // Members write only their own entry (see rules); the owner may
   // write the map as part of a transfer.
   memberUids?: Record<string, string>;
+  deletedMemberUids?: string[];
   updatedAt: string;
 }
 
@@ -863,7 +864,8 @@ export async function leaveSharedWallet(
   walletId: string,
   userEmail: string,
   sharedDocId?: string,
-  ownerUid?: string
+  ownerUid?: string,
+  anonymizeUid?: string
 ): Promise<boolean> {
   try {
     const cleanEmail = userEmail.trim().toLowerCase();
@@ -902,11 +904,16 @@ export async function leaveSharedWallet(
 
           // [v7.5.56] Check the result — a failed write must not
           // report success (rules now allow this self-removal write).
+          const existingDeleted = Array.isArray(data.deletedMemberUids) ? data.deletedMemberUids : [];
+          const nextDeleted = anonymizeUid
+            ? Array.from(new Set([...existingDeleted, anonymizeUid]))
+            : undefined;
           const ok = await safeUpdateDoc(
             walletRef,
             cleanForFirestore({
               sharedWith: updatedSharedWith,
               collaboratorPermissions: updatedPerms,
+              ...(nextDeleted ? { deletedMemberUids: nextDeleted } : {}),
               updatedAt: new Date().toISOString(),
             })
           );

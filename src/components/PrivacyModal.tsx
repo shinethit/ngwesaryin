@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, ShieldCheck, Lock, Cloud, HardDrive, AlertTriangle, FileText, CheckCircle2 } from 'lucide-react';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
+import { ACCOUNT_DELETION_POLICY } from '../data/accountDeletionPolicy';
 
 interface PrivacyModalProps {
   isOpen: boolean;
@@ -153,6 +154,29 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
                 ? 'သုံးစွဲသူများသည် မိမိတို့၏ စာရင်းဒေတာများကို ပိုင်ဆိုင်ပါသည်။ Premium အဖွဲ့ဝင်များက Excel/JSON အဖြစ် စက်ထဲသို့ Export ထုတ်ယူနိုင်ပြီး မလိုလားပါက "ဒေတာ အားလုံး ဖျက်မည်" ခလုတ်ဖြင့် အပြီးတိုင် ဖျက်ဆီးပစ်နိုင်ပါသည်။'
                 : 'Users retain full ownership of their financial records. Premium members can export data in Excel or JSON formats, or permanently delete all data via the Data Management menu.'}
             </p>
+          </div>
+
+          {/* Section 6: Bilingual Account Deletion Policy */}
+          <div id="account-deletion-policy" className="space-y-3 p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+            <h4 className="font-bold text-rose-950 text-sm flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{lang === 'my' ? '၆။ ' + ACCOUNT_DELETION_POLICY.my.title : '6. ' + ACCOUNT_DELETION_POLICY.en.title}</span>
+            </h4>
+            <p className="text-xs text-slate-700 leading-relaxed">
+              {ACCOUNT_DELETION_POLICY[lang].intro}
+            </p>
+            <div className="space-y-3">
+              {ACCOUNT_DELETION_POLICY[lang].sections.map((sec) => (
+                <div key={sec.heading} className="space-y-1">
+                  <div className="font-bold text-xs text-slate-900">{sec.heading}</div>
+                  <ul className="list-disc pl-5 space-y-1 text-xs text-slate-600">
+                    {sec.bullets.map((b, idx) => (
+                      <li key={idx}>{b}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

@@ -45,11 +45,12 @@ describe('AdminPanel visible redesign (v7.6.46 Part B)', () => {
     expect(ADMIN_SRC.match(/\[v7\.6\.46\] Tab header/g)?.length).toBeGreaterThanOrEqual(5);
   });
 
-  it('the full function inventory is intact: 78 buttons, 5 tables, 32 inputs', () => {
+  it('the full function inventory is intact: 79 buttons, 5 tables, 32 inputs', () => {
     // BEFORE (v7.6.45): 77 buttons, 5 tables, 32 inputs. The +1 is
     // the deliberate overview Refresh button (fetchAllData) in the
     // new overview header block — the only addition.
-    expect(lineCount('<button')).toBe(78);
+    // [phase5.3] +1 for the Pending Delete (90d) filter button on the Users tab.
+    expect(lineCount('<button')).toBe(79);
     expect(lineCount('<table')).toBe(5);
     expect(
       ADMIN_SRC.split('\n').filter((line) => line.includes('<input') || line.includes('<select') || line.includes('<textarea')).length,

@@ -25,6 +25,9 @@ export interface UserDoc {
   premiumActivatedAt?: string;
   premiumMonths?: number;
   premiumCodeUsed?: string;
+  accountStatus?: 'active' | 'pending_deletion';
+  deletionRequestedAt?: string;
+  deletionScheduledFor?: string;
   createdAt?: string;
   updatedAt?: string;
 }

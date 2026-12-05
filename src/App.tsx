@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
+import { PendingDeletionModal } from './components/PendingDeletionModal';
 import { EmailVerificationBanner } from './components/EmailVerificationBanner';
 import {
   inspectGuestMigrationData,
@@ -281,6 +282,7 @@ export default function App() {
     addCollaborator,
     removeCollaborator,
     activeWorkspaceId,
+    pendingDeletionInfo,
   } = useAuth();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -5078,6 +5080,9 @@ export default function App() {
         onMergeAndUpload={() => void handleMergeGuestData()}
         onKeepSeparate={handleKeepGuestSeparate}
       />
+      {user && pendingDeletionInfo && (
+        <PendingDeletionModal lang={lang} />
+      )}
 
       <React.Suspense fallback={null}>
         {isSearchModalOpen && (
@@ -5147,6 +5152,10 @@ export default function App() {
             onOpenPrivacy={() => setIsPrivacyModalOpen(true)}
             onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
             onOpenVersionHistory={() => setIsVersionHistoryModalOpen(true)}
+            onNavigateToWallets={() => {
+              setIsAccountModalOpen(false);
+              setActiveTab('wallets');
+            }}
           />
         )}
 

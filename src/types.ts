@@ -189,6 +189,7 @@ export interface Wallet {
   collaboratorPermissions?: Record<string, WalletPermissions>; // email -> permissions mapping
   ownerUid?: string; // UID of the user who owns and shared this wallet
   ownerEmail?: string; // Email of the user who owns and shared this wallet
+  deletedMemberUids?: string[]; // UIDs of former members whose accounts were deactivated/deleted
   ownerName?: string; // Name of the owner
   isSharedFromOther?: boolean; // True if this wallet is shared to the current user by someone else
   originalId?: string; // Original wallet id if local id was namespaced

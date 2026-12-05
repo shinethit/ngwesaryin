@@ -33,6 +33,7 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 import { formatLakhAmount as formatLakhs, formatMMK } from '../utils/formatters';
 import { fetchContactInfo, saveContactInfo, DEFAULT_CONTACT_INFO } from '../lib/contactInfo';
 import { subscribeVisitors, getVisitorsTotalCount, getCountryFlag, deleteVisitorDoc } from '../lib/analyticsService';
+import { deleteEmailRegistryForEmail } from '../lib/emailRegistry';
 import { fetchMyRefs, deleteSharedWalletRef } from '../lib/sharedWalletRefs';
 import { logAdminAction, subscribeAdminAuditLog, AdminAuditLogEntry } from '../lib/adminAuditLog';
 import { parseShopImportFile, previewShopImport, mapShopRow, shopDedupeKey, firstPhoneOf } from '../lib/shopImport';
@@ -123,7 +124,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [generateCount, setGenerateCount] = useState<number>(1);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [planFilter, setPlanFilter] = useState<'all' | 'premium' | 'free' | 'expired'>('all');
+  const [planFilter, setPlanFilter] = useState<'all' | 'premium' | 'free' | 'expired' | 'pending_deletion'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'used' | 'available' | 'expired' | 'users'>('all');
 
   // Broadcast state
@@ -1958,6 +1959,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (planFilter === 'premium') return getUserEffectivePlan(u) === 'premium';
     if (planFilter === 'free') return getUserEffectivePlan(u) === 'free';
     if (planFilter === 'expired') return u.plan === 'premium' && getUserEffectivePlan(u) === 'free';
+    if (planFilter === 'pending_deletion') return u.accountStatus === 'pending_deletion';
     return true;
   });
 
@@ -2411,6 +2413,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       'vehicleMaintenance',
       'tirePressureLogs',
       'budgets',
+      'savingsTargets',
+      'tombstones',
       'shops',
     ] as const;
 
@@ -2434,6 +2438,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       // 4. Delete user document — only reached when all subcollections are gone.
       const userDocOk = await safeDeleteDoc(doc(db, 'users', userId));
+      if (userDocOk && userEmail) {
+        await deleteEmailRegistryForEmail(userEmail).catch(() => {});
+      }
       if (!userDocOk) {
         alert(lang === 'my' ? '⚠️ အကောင့်ကို ဖျက်၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက်ကို စစ်ဆေးပါ' : '⚠️ Could not delete the user account — check connection / permissions.');
         return;
@@ -4358,6 +4365,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   >
                     {lang === 'my' ? 'သက်တမ်းကုန်' : 'Expired'} ({usersList.filter((u) => u.plan === 'premium' && getUserEffectivePlan(u) === 'free').length})
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setPlanFilter('pending_deletion')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      planFilter === 'pending_deletion'
+                        ? 'bg-red-700 text-white'
+                        : 'bg-red-50 text-red-800 border border-red-200 hover:bg-red-100'
+                    }`}
+                  >
+                    {lang === 'my' ? 'ဖျက်သိမ်းရန် စောင့်ဆိုင်း' : 'Pending Delete (90d)'} ({usersList.filter((u) => u.accountStatus === 'pending_deletion').length})
+                  </button>
                   <span className="ml-auto text-xs text-slate-500 font-semibold">
                     {lang === 'my'
                       ? `ပြသနေသည် ${filteredUsers.length} / စုစုပေါင်း ${usersList.length} ဦး`
@@ -4407,6 +4425,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 <div className="text-[10px] text-slate-400 font-mono mt-0.5 truncate max-w-[160px]">
                                   UID: {u.id}
                                 </div>
+                                {u.accountStatus === 'pending_deletion' && (
+                                  <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                    {lang === 'my' ? 'ယာယီပိတ်သိမ်း (၉၀ ရက်)' : 'Deactivated (90d Hold)'}
+                                    {u.deletionScheduledFor ? ` · ${new Date(u.deletionScheduledFor).toLocaleDateString('en-GB')}` : ''}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3 px-4">
                                 {(() => {
@@ -4579,6 +4603,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <div className="text-[10px] text-slate-400 font-mono break-all">
                           UID: {u.id}
                         </div>
+                        {u.accountStatus === 'pending_deletion' && (
+                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200 w-fit">
+                            {lang === 'my' ? 'ယာယီပိတ်သိမ်း (၉၀ ရက်)' : 'Deactivated (90d Hold)'}
+                            {u.deletionScheduledFor ? ` · ${new Date(u.deletionScheduledFor).toLocaleDateString('en-GB')}` : ''}
+                          </div>
+                        )}
                         <div className="flex items-center gap-2 flex-wrap text-slate-600">
                           <span className="font-semibold text-slate-800">
                             {userTxCount > 0 ? (

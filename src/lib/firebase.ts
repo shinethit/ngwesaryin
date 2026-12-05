@@ -13,6 +13,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import firebaseConfig from '@/firebase-applet-config.json';
+import { generateEntityId } from '../utils/identity';
 
 // Initialize Firebase App
 export const app = initializeApp(firebaseConfig);
@@ -472,7 +473,7 @@ export async function safeSetDoc(
     // and intentionally not forwarded.
     const { executeSyncTask } = await import('./syncTransport');
     const result = await executeSyncTask({
-      id: `safe_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      id: generateEntityId('safe'),
       entityType: entityType || (isSharedTx ? 'sharedWallets' : undefined),
       entityId: entityId || (isSharedTx ? `${sharedDocId}/transactions/${sharedTxId}` : undefined),
       operation: 'upsert',
@@ -600,7 +601,7 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
     // confirmation — the queued task stays for REST re-confirmation.
     const { executeSyncTask } = await import('./syncTransport');
     const result = await executeSyncTask({
-      id: `safe_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      id: generateEntityId('safe'),
       entityType: queueEntityType,
       entityId: queueEntityId,
       operation: 'delete',

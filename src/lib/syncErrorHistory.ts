@@ -4,6 +4,8 @@
  * with specific error messages, entity information, and timestamps.
  */
 
+import { generateEntityId } from '../utils/identity';
+
 export interface SyncErrorEntry {
   id: string;
   timestamp: number;
@@ -58,7 +60,7 @@ export function recordSyncError(entry: {
   targetUid?: string;
 }): SyncErrorEntry {
   const newRecord: SyncErrorEntry = {
-    id: `err_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    id: generateEntityId('err'),
     timestamp: Date.now(),
     operationType: entry.operationType || 'write',
     entityType: entry.entityType,

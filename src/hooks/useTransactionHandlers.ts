@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { deleteField, doc, updateDoc } from 'firebase/firestore';
 import { db, safeSetDoc, safeDeleteDoc, isQuotaExhausted } from '../lib/firebase';
 import { safeSetItem } from '../utils/storage';
+import { generateEntityId } from '../utils/identity';
 import { syncQueue } from '../lib/syncQueue';
 import { markTxDeleted, unmarkTxDeleted, markVehicleLogDeleted } from '../utils/deletedMarkers';
 import { getCollaboratorPermissions } from '../utils/permissions';
@@ -587,8 +588,8 @@ export function useTransactionHandlers({
               markVehicleLogDeleted('vehicleMaintenance', old.id);
               if (uid) deleteDocChecked(doc(db, 'users', uid, 'vehicleMaintenance', old.id));
             }
-            const recreated: VehicleMaintenance[] = editRowGroups.map((g, gi) => ({
-              id: `maint_${Date.now()}_${gi}`,
+            const recreated: VehicleMaintenance[] = editRowGroups.map((g) => ({
+              id: generateEntityId('maint'),
               vehicleId: vehicleLinkData.vehicleId,
               vehicleName: linkedMaint.vehicleName,
               date: sanitizedTx.date,
@@ -827,10 +828,9 @@ export function useTransactionHandlers({
       const fromName = fromW ? (lang === 'my' ? fromW.name : fromW.nameEn || fromW.name) : 'Wallet';
       const toName = toW ? (lang === 'my' ? toW.name : toW.nameEn || toW.name) : 'Wallet';
 
-      // [v7.5.56 A7] Random suffix so two transfers in the same
-      // millisecond can never collide; [v7.5.56 A1] stamp the creator.
-      const outId = `tx_tf_out_${Date.now()}_${randomSuffix()}`;
-      const inId = `tx_tf_in_${Date.now()}_${randomSuffix()}`;
+      // [phase5] Cryptographic UUID v4 IDs prevent transfer-leg collisions.
+      const outId = generateEntityId('tx_tf_out');
+      const inId = generateEntityId('tx_tf_in');
 
       const outTx: Transaction = {
         id: outId,
@@ -959,9 +959,8 @@ export function useTransactionHandlers({
       return true;
     }
 
-    // [v7.5.56 A7] Random suffix so two adds in the same millisecond
-    // can never collide; [v7.5.56 A1] stamp the creator.
-    const id = `tx_${Date.now()}_${randomSuffix()}`;
+    // [phase5] Cryptographic UUID v4 ID ensures collision-free transaction keys.
+    const id = generateEntityId('tx');
     unmarkTxDeleted(id);
     const transaction: Transaction = {
       ...sanitizedTx,
@@ -1085,8 +1084,8 @@ export function useTransactionHandlers({
           vehicleLinkData.laborCost,
         );
         if (rowGroups.length > 0) {
-          const newMaints: VehicleMaintenance[] = rowGroups.map((g, gi) => ({
-            id: `maint_${Date.now()}_${gi}`,
+          const newMaints: VehicleMaintenance[] = rowGroups.map((g) => ({
+            id: generateEntityId('maint'),
             vehicleId: vehicleLinkData.vehicleId,
             vehicleName,
             date: sanitizedTx.date,

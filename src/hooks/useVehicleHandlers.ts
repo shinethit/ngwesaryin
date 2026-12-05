@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { deleteField, doc, updateDoc } from 'firebase/firestore';
 import { db, safeSetDoc, safeDeleteDoc } from '../lib/firebase';
 import { safeSetItem } from '../utils/storage';
+import { generateEntityId } from '../utils/identity';
 import { markVehicleLogDeleted, markTxDeleted } from '../utils/deletedMarkers';
 import type {
   Category,
@@ -70,7 +71,7 @@ export function useVehicleHandlers({
   // Vehicle Management Handlers & Wallet Sync
   // ==========================================
   const handleSaveVehicle = (vehicle: Vehicle) => {
-    const vehId = vehicle.id || `veh_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const vehId = vehicle.id || generateEntityId('veh');
     // [v7.5.60 D-N9] Stamp the starting odometer once, at creation — it is
     // the fallback when all logs are later deleted. Edits never overwrite
     // an existing value.
@@ -231,7 +232,7 @@ export function useVehicleHandlers({
   };
 
   const handleSaveFuelLog = (logData: FuelLog) => {
-    const logId = logData.id || `fuel_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const logId = logData.id || generateEntityId('fuel');
     const targetVehicle = vehicles.find((v) => v.id === logData.vehicleId);
     const vehicleName = formatVehicleDisplayName(targetVehicle);
     const txId = logData.transactionId || `tx_fuel_${logId}`;
@@ -360,7 +361,7 @@ export function useVehicleHandlers({
   // and no maintenance record ever stores them).
   const handleSaveMaintenance = (maintData: VehicleMaintenance & { items?: TransactionItem[] }) => {
     const { items: incomingItems, ...maintInput } = maintData;
-    const maintId = maintInput.id || `maint_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const maintId = maintInput.id || generateEntityId('maint');
     const targetVehicle = vehicles.find((v) => v.id === maintInput.vehicleId);
     const vehicleName = formatVehicleDisplayName(targetVehicle);
     const txId = maintInput.transactionId || `tx_maint_${maintId}`;
@@ -474,8 +475,8 @@ export function useVehicleHandlers({
       // multi-row edit (state filter + markVehicleLogDeleted +
       // safeDeleteDoc per record).
       const newRecords: VehicleMaintenance[] = hasRows
-        ? rowGroups.map((g, gi) => ({
-            id: `maint_${Date.now()}_${gi}`,
+        ? rowGroups.map((g) => ({
+            id: generateEntityId('maint'),
             vehicleId: maint.vehicleId,
             vehicleName: maint.vehicleName,
             date: maint.date,
@@ -636,7 +637,7 @@ export function useVehicleHandlers({
   };
 
   const handleSaveTirePressure = (logData: TirePressureLog) => {
-    const tireId = logData.id || `tire_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const tireId = logData.id || generateEntityId('tire');
     const targetVehicle = vehicles.find((v) => v.id === logData.vehicleId);
     const vehicleName = formatVehicleDisplayName(targetVehicle);
     const txId = logData.transactionId || `tx_tire_${tireId}`;

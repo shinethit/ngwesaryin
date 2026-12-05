@@ -908,4 +908,155 @@ describe('Firestore Rules — shared wallet security', () => {
       items: [],
     }));
   });
+
+  // ── Phase 5 — Unified Single-Account Email Registry & accountUuid ──
+
+  const VALID_HASH_A = 'a'.repeat(64);
+  const VALID_HASH_B = 'b'.repeat(64);
+
+  it('48. [phase5] Anyone can GET /emailRegistry/{emailHash}, non-admins CANNOT LIST, admin CAN LIST', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'emailRegistry', VALID_HASH_A), {
+        emailHash: VALID_HASH_A,
+        uid: OWNER_UID,
+        providers: ['password'],
+        createdAt: 1790000000000,
+        updatedAt: 1790000000000,
+      });
+    });
+
+    await assertSucceeds(getDoc(doc(asGuest(), 'emailRegistry', VALID_HASH_A)));
+    await assertSucceeds(getDoc(doc(asOutsider(), 'emailRegistry', VALID_HASH_A)));
+    await assertFails(getDocs(collection(asGuest(), 'emailRegistry')));
+    await assertFails(getDocs(collection(asOwner(), 'emailRegistry')));
+    await assertSucceeds(getDocs(collection(asAdmin(), 'emailRegistry')));
+  });
+
+  it('49. [phase5] Owner can create/update own /emailRegistry/{emailHash}; rejects invalid hash, PII fields, or bad providers', async () => {
+    await assertSucceeds(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      emailHash: VALID_HASH_A,
+      uid: OWNER_UID,
+      providers: ['password'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+
+    // Merge-update adding google.com while preserving uid & createdAt succeeds.
+    await assertSucceeds(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      emailHash: VALID_HASH_A,
+      uid: OWNER_UID,
+      providers: ['password', 'google.com'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000005000,
+    }, { merge: true }));
+
+    // Non-64-hex document ID rejected.
+    await assertFails(setDoc(doc(asOwner(), 'emailRegistry', 'owner@example.com'), {
+      emailHash: 'owner@example.com',
+      uid: OWNER_UID,
+      providers: ['password'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+
+    // Extra raw email PII field rejected.
+    await assertFails(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_B), {
+      emailHash: VALID_HASH_B,
+      email: OWNER_EMAIL,
+      uid: OWNER_UID,
+      providers: ['password'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+
+    // Empty or oversized providers list rejected.
+    await assertFails(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_B), {
+      emailHash: VALID_HASH_B,
+      uid: OWNER_UID,
+      providers: [],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+    await assertFails(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_B), {
+      emailHash: VALID_HASH_B,
+      uid: OWNER_UID,
+      providers: ['a', 'b', 'c', 'd', 'e', 'f'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+  });
+
+  it('50. [phase5] Non-owner CANNOT overwrite/hijack/delete another user emailRegistry; owner & admin CAN delete', async () => {
+    await assertSucceeds(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      emailHash: VALID_HASH_A,
+      uid: OWNER_UID,
+      providers: ['google.com'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+
+    // Guest cannot create or delete.
+    await assertFails(setDoc(doc(asGuest(), 'emailRegistry', VALID_HASH_B), {
+      emailHash: VALID_HASH_B,
+      uid: OWNER_UID,
+      providers: ['password'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+    await assertFails(deleteDoc(doc(asGuest(), 'emailRegistry', VALID_HASH_A)));
+
+    // Another signed-in user cannot hijack or delete OWNER_UID's entry.
+    await assertFails(setDoc(doc(asMember(), 'emailRegistry', VALID_HASH_A), {
+      emailHash: VALID_HASH_A,
+      uid: MEMBER_UID,
+      providers: ['password'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000001000,
+    }, { merge: true }));
+    await assertFails(deleteDoc(doc(asMember(), 'emailRegistry', VALID_HASH_A)));
+
+    // Owner cannot mutate createdAt or uid on existing entry.
+    await assertFails(updateDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      createdAt: 1790000009999,
+      updatedAt: 1790000009999,
+    }));
+    await assertFails(updateDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      uid: MEMBER_UID,
+      updatedAt: 1790000009999,
+    }));
+
+    // Owner CAN delete their own entry, and admin CAN delete any entry.
+    await assertSucceeds(deleteDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A)));
+    await assertSucceeds(setDoc(doc(asOwner(), 'emailRegistry', VALID_HASH_A), {
+      emailHash: VALID_HASH_A,
+      uid: OWNER_UID,
+      providers: ['google.com'],
+      createdAt: 1790000000000,
+      updatedAt: 1790000000000,
+    }));
+    await assertSucceeds(deleteDoc(doc(asAdmin(), 'emailRegistry', VALID_HASH_A)));
+  });
+
+  it('51. [phase5] /users/{userId} accepts accountUuid + canonicalEmail backfill once and keeps accountUuid immutable', async () => {
+    await seedProductionUser();
+    const uuid1 = '11111111-1111-4111-8111-111111111111';
+    const uuid2 = '22222222-2222-4222-8222-222222222222';
+
+    await assertSucceeds(setDoc(doc(asOwner(), 'users', OWNER_UID), {
+      accountUuid: uuid1,
+      canonicalEmail: OWNER_EMAIL,
+      updatedAt: new Date().toISOString(),
+    }, { merge: true }));
+
+    // Subsequent normal profile sync (without touching accountUuid) still succeeds.
+    await assertSucceeds(setDoc(doc(asOwner(), 'users', OWNER_UID), {
+      displayName: 'Updated Owner',
+      updatedAt: new Date().toISOString(),
+    }, { merge: true }));
+
+    // Trying to overwrite an already-assigned accountUuid fails.
+    await assertFails(updateDoc(doc(asOwner(), 'users', OWNER_UID), {
+      accountUuid: uuid2,
+    }));
+  });
 });

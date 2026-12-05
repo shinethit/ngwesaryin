@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useRef, ReactNode } from 'react';
-import { User, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, reload, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, sendPasswordResetEmail, linkWithCredential } from 'firebase/auth';
+import { User, AuthCredential, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, reload, signOut as firebaseSignOut, deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider, linkWithPopup, sendPasswordResetEmail, linkWithCredential } from 'firebase/auth';
 import {
   doc,
   getDoc,
@@ -27,6 +27,8 @@ import { buildTrialProfileUpdate } from '../utils/premiumActivation';
 import { isWalletMatch } from '../utils/walletBalance';
 import { mapSetPasswordError } from '../utils/authErrorMapper';
 import { pullCollection } from '../utils/pullResult';
+import { canonicalizeEmail, generateUuidV4 } from '../utils/identity';
+import { deleteEmailRegistryForEmail, lookupEmailRegistry, syncEmailRegistryForUser } from '../lib/emailRegistry';
 
 interface AuthContextType {
   user: User | null;
@@ -40,6 +42,7 @@ interface AuthContextType {
     trialClaimed?: boolean;
     trialClaimedAt?: string | null;
     accountCreatedAt?: string;
+    accountUuid?: string | null;
   } | null;
   loading: boolean;
   isGuest: boolean;
@@ -123,6 +126,8 @@ interface AuthContextType {
   resendVerificationEmail: () => Promise<{ success: boolean; error?: string }>;
   reloadCurrentUser: () => Promise<boolean>;
   deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string; ownedSharedWallets?: string[] }>;
+  linkGoogleAndPasswordOnEmailCollision: (expectedEmail: string, password: string) => Promise<{ success: boolean; errorCode?: string }>;
+  linkGoogleToCurrentUser: () => Promise<{ success: boolean; errorCode?: string }>;
 }
 
 // Cross-platform safe date parser (Safari/iOS compatible)
@@ -150,6 +155,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     trialClaimed?: boolean;
     trialClaimedAt?: string | null;
     accountCreatedAt?: string;
+    accountUuid?: string | null;
   } | null>(() => {
     try {
       const saved = safeGetItem('ngwe_user_profile');
@@ -166,6 +172,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const lastSyncedSignatureRef = useRef<string>('');
+  // [phase5] Pending OAuth credential captured when Firebase raises
+  // auth/account-exists-with-different-credential so the next sign-in links
+  // providers onto the single existing UID instead of splitting accounts.
+  const pendingOAuthCredentialRef = useRef<AuthCredential | null>(null);
+  const pendingOAuthEmailRef = useRef<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(() => {
     const saved = safeGetItem('ngwe_last_synced');
     return saved ? new Date(saved) : null;
@@ -293,6 +304,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           trialClaimed: !!data.trialClaimed,
           trialClaimedAt: data.trialClaimedAt,
           accountCreatedAt: data.createdAt,
+          accountUuid: data.accountUuid || null,
         };
         setUserProfile(profile);
         setCollaborators(Array.isArray(data.collaborators) ? data.collaborators : []);
@@ -627,6 +639,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             if (userDoc && userDoc.exists() && uData) {
               let effectivePlan = (uData.plan as PlanType) || (isAdminUser ? 'premium' : 'free');
               let expAt = uData.premiumExpiresAt;
+              let resolvedAccountUuid: string | null = typeof uData.accountUuid === 'string' && uData.accountUuid ? uData.accountUuid : null;
+              if (!resolvedAccountUuid) {
+                resolvedAccountUuid = generateUuidV4();
+                await safeSetDoc(userDocRef, {
+                  accountUuid: resolvedAccountUuid,
+                  ...(currentUser.email ? { canonicalEmail: canonicalizeEmail(currentUser.email) } : {}),
+                  updatedAt: new Date().toISOString(),
+                }, { merge: true }).catch(() => {});
+              }
               if (isAdminUser && (!uData.plan || uData.plan === 'free')) {
                 effectivePlan = 'premium';
                 expAt = new Date(Date.now() + 100 * 365.25 * 24 * 60 * 60 * 1000).toISOString();
@@ -658,6 +679,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 trialClaimed: !!uData?.trialClaimed,
                 trialClaimedAt: uData?.trialClaimedAt || null,
                 accountCreatedAt: uData?.createdAt || new Date().toISOString(),
+                accountUuid: resolvedAccountUuid,
               };
               setUserProfile(profile);
               setCollaborators(Array.isArray(uData?.collaborators) ? uData.collaborators : []);
@@ -675,6 +697,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             } else if (userDoc) {
               const isAutoPrem = isAdminUser;
               const expAt = isAutoPrem ? new Date(Date.now() + 100 * 365.25 * 24 * 60 * 60 * 1000).toISOString() : undefined;
+              const defaultAccountUuid = generateUuidV4();
               const defaultProfile = {
                 plan: (isAutoPrem ? 'premium' : 'free') as PlanType,
                 premiumExpiresAt: expAt || null,
@@ -682,6 +705,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 premiumMonths: isAutoPrem ? 999 : null,
                 trialClaimed: false,
                 accountCreatedAt: new Date().toISOString(),
+                accountUuid: defaultAccountUuid,
               };
               setUserProfile(defaultProfile);
               setCollaborators([]);
@@ -693,7 +717,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               }
               await safeSetDoc(userDocRef, {
                 userId: currentUser.uid,
+                accountUuid: defaultAccountUuid,
                 email: currentUser.email || '',
+                canonicalEmail: currentUser.email ? canonicalizeEmail(currentUser.email) : '',
                 displayName: currentUser.displayName || 'User',
                 photoURL: currentUser.photoURL || '',
                 plan: defaultProfile.plan,
@@ -708,6 +734,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             console.warn('Failed to load user profile doc on auth change', e);
           }
 
+          // [phase5] Ensure canonical email registry always reflects current UID + linked providers.
+          void syncEmailRegistryForUser(currentUser);
           // [v7.5.56] Owner boot: prune stale collaborators + recompute
           // owned shared wallet balances (fire-and-forget, never blocks).
           void reconcileOwnedSharedWallets();
@@ -813,7 +841,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             if (!userSnap.exists()) {
               await safeSetDoc(userDocRef, {
                 userId: loggedUser.uid,
+                accountUuid: generateUuidV4(),
                 email: loggedUser.email || '',
+                canonicalEmail: loggedUser.email ? canonicalizeEmail(loggedUser.email) : '',
                 displayName: loggedUser.displayName || 'User',
                 photoURL: loggedUser.photoURL || '',
                 plan: 'free',
@@ -822,6 +852,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 updatedAt: new Date().toISOString(),
               });
             }
+            await syncEmailRegistryForUser(loggedUser);
 
             if (isMasterAdminEmail(loggedUser.email)) {
               const adminDocRef = doc(db, 'admins', loggedUser.uid);
@@ -840,6 +871,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         })();
       }
     } catch (error: any) {
+      if (error?.code === 'auth/account-exists-with-different-credential') {
+        const cred = GoogleAuthProvider.credentialFromError(error);
+        const errEmail = error?.customData?.email;
+        if (cred && typeof errEmail === 'string' && errEmail.trim()) {
+          pendingOAuthCredentialRef.current = cred;
+          pendingOAuthEmailRef.current = canonicalizeEmail(errEmail);
+        }
+      }
       const errCode = String(error?.code || error?.message || error || '').toLowerCase();
       console.warn('Google Sign-in status:', error);
       
@@ -869,6 +908,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const result = await signInWithEmailAndPassword(auth, email.trim(), pass);
       const loggedUser = result.user;
       if (loggedUser) {
+        if (
+          pendingOAuthCredentialRef.current &&
+          pendingOAuthEmailRef.current &&
+          loggedUser.email &&
+          canonicalizeEmail(loggedUser.email) === pendingOAuthEmailRef.current
+        ) {
+          try {
+            await linkWithCredential(loggedUser, pendingOAuthCredentialRef.current);
+          } catch (linkErr) {
+            console.warn('Auto-link pending credential after email login failed:', linkErr);
+          } finally {
+            pendingOAuthCredentialRef.current = null;
+            pendingOAuthEmailRef.current = null;
+          }
+        }
         setIsGuestSession(false);
         safeRemoveItem('ngwe_guest_mode');
         setShowLoginModal(false);
@@ -884,7 +938,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             if (!userSnap.exists()) {
               await safeSetDoc(userDocRef, {
                 userId: loggedUser.uid,
+                accountUuid: generateUuidV4(),
                 email: loggedUser.email || '',
+                canonicalEmail: loggedUser.email ? canonicalizeEmail(loggedUser.email) : '',
                 displayName: loggedUser.displayName || email.split('@')[0] || 'User',
                 photoURL: '',
                 plan: 'free',
@@ -892,6 +948,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 updatedAt: new Date().toISOString(),
               });
             }
+            await syncEmailRegistryForUser(loggedUser);
 
             if (isMasterAdminEmail(loggedUser.email)) {
               const adminDocRef = doc(db, 'admins', loggedUser.uid);
@@ -922,6 +979,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       setSyncError(null);
       setIsSyncing(true);
+      const canonical = canonicalizeEmail(email);
+      const existingRegistry = await lookupEmailRegistry(canonical);
+      if (existingRegistry) {
+        if (existingRegistry.providers.includes('google.com') && !existingRegistry.providers.includes('password')) {
+          const err: any = new Error('An account already exists via Google');
+          err.code = 'auth/account-exists-with-google-unlinked';
+          err.canonicalEmail = canonical;
+          throw err;
+        }
+        const err: any = new Error('Email already in use');
+        err.code = 'auth/email-already-in-use';
+        throw err;
+      }
       const result = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       const loggedUser = result.user;
       if (loggedUser) {
@@ -936,7 +1006,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const userDocRef = doc(db, 'users', loggedUser.uid);
         await safeSetDoc(userDocRef, {
           userId: loggedUser.uid,
+          accountUuid: generateUuidV4(),
           email: loggedUser.email || '',
+          canonicalEmail: canonical,
           displayName: displayName.trim() || email.split('@')[0] || 'User',
           photoURL: '',
           plan: 'free',
@@ -944,6 +1016,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         });
+        await syncEmailRegistryForUser(loggedUser);
 
         // Admin Bootstrap check
         if (isMasterAdminEmail(loggedUser.email)) {
@@ -1037,6 +1110,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // 'password') reaches the UI at once; the auth-state listener
     // fires as well, so this is a belt-and-suspenders refresh.
     setUser(auth.currentUser);
+    void syncEmailRegistryForUser(auth.currentUser);
     return { success: true };
   };
 
@@ -2154,6 +2228,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       }
       await safeDeleteDoc(doc(db, 'users', uid));
+      await deleteEmailRegistryForEmail(cu.email);
       await safeDeleteDoc(doc(db, 'admins', uid));
 
       // (4) Delete the Auth user, then clear local state.
@@ -2206,6 +2281,57 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const linkGoogleAndPasswordOnEmailCollision = async (
+    expectedEmail: string,
+    password: string,
+  ): Promise<{ success: boolean; errorCode?: string }> => {
+    try {
+      const popupResult = await signInWithPopup(auth, googleProvider);
+      const cu = popupResult.user;
+      const expectedCanon = canonicalizeEmail(expectedEmail);
+      const actualCanon = canonicalizeEmail(cu.email || '');
+      if (!actualCanon || actualCanon !== expectedCanon) {
+        await firebaseSignOut(auth).catch(() => {});
+        return { success: false, errorCode: 'auth/email-mismatch-on-link' };
+      }
+      const providerIds = (cu.providerData || []).map((p) => p.providerId);
+      if (!providerIds.includes('password') && password && password.length >= 6) {
+        const cred = EmailAuthProvider.credential((cu.email || expectedEmail).trim(), password);
+        await linkWithCredential(cu, cred).catch((linkErr) => {
+          console.warn('Link password after Google collision notice:', linkErr);
+        });
+      }
+      setIsGuestSession(false);
+      safeRemoveItem('ngwe_guest_mode');
+      setShowLoginModal(false);
+      setUser(auth.currentUser);
+      setEmailVerifiedState(Boolean(auth.currentUser?.emailVerified));
+      void syncEmailRegistryForUser(auth.currentUser);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, errorCode: err?.code || 'auth/unknown' };
+    }
+  };
+
+  const linkGoogleToCurrentUser = async (): Promise<{ success: boolean; errorCode?: string }> => {
+    const cu = auth.currentUser;
+    if (!cu) return { success: false, errorCode: 'auth/user-not-found' };
+    try {
+      const res = await linkWithPopup(cu, googleProvider);
+      const expectedCanon = canonicalizeEmail(cu.email || '');
+      const googleEmail = res.user.providerData.find((p) => p.providerId === 'google.com')?.email || res.user.email || '';
+      if (expectedCanon && googleEmail && canonicalizeEmail(googleEmail) !== expectedCanon) {
+        console.warn('Linked Google email differs from account canonical email');
+      }
+      setUser(auth.currentUser);
+      setEmailVerifiedState(Boolean(auth.currentUser?.emailVerified));
+      void syncEmailRegistryForUser(auth.currentUser);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, errorCode: err?.code || 'auth/unknown' };
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -2248,6 +2374,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         reloadCurrentUser,
         emailVerified: emailVerifiedState || Boolean(user?.emailVerified),
         deleteAccount,
+        linkGoogleAndPasswordOnEmailCollision,
+        linkGoogleToCurrentUser,
       }}
     >
       {children}

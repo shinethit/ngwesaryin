@@ -2,6 +2,7 @@ import { collection, doc, getDoc, query, orderBy, limit, onSnapshot, setDoc, del
 import { db, isQuotaExhausted, safeDeleteDoc } from './firebase';
 import { VisitorDoc } from '../types';
 import { safeGetItem, safeSetItem, safeRemoveItem } from '../utils/storage';
+import { generateEntityId } from '../utils/identity';
 
 const VISITOR_ID_KEY = 'ngwe_visitor_id';
 const SESSION_LOGGED_KEY = 'ngwe_session_logged';
@@ -204,7 +205,7 @@ export async function trackVisitorSession(user?: {
       // 2. Anonymous Guest Visitor - MUST strictly start with v_
       let guestId = safeGetItem(VISITOR_ID_KEY);
       if (!guestId || !guestId.startsWith('v_')) {
-        guestId = `v_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+        guestId = generateEntityId('v');
         safeSetItem(VISITOR_ID_KEY, guestId);
       }
       targetDocId = guestId;
@@ -273,7 +274,7 @@ export async function trackVisitorSession(user?: {
       // GUEST PAYLOAD - Pure anonymous guest
       // Safety check: Never overwrite an existing member record or non-guest ID with guest data!
       if (!targetDocId.startsWith('v_') || prevData?.userId || prevData?.userEmail || prevData?.id?.startsWith('u_') || prevData?.isGuest === false) {
-        const freshGuestId = `v_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+        const freshGuestId = generateEntityId('v');
         safeSetItem(VISITOR_ID_KEY, freshGuestId);
         const freshDocRef = doc(db, 'visitors', freshGuestId);
         const guestPayload: Record<string, any> = {

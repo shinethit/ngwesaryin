@@ -259,7 +259,7 @@ describe('creation path reuse — the hook reports the created id (v7.6.13)', ()
     const calls = HOOK_SRC.match(/onCreated\?\.\(transaction\)/g) || [];
     expect(calls).toHaveLength(1);
     const callAt = HOOK_SRC.indexOf('onCreated?.(transaction)');
-    const plainBranchAt = HOOK_SRC.indexOf("const id = `tx_${Date.now()}_${randomSuffix()}`");
+    const plainBranchAt = HOOK_SRC.indexOf("const id = generateEntityId('tx');");
     expect(callAt).toBeGreaterThan(plainBranchAt);
     // The edit branch returns before the create branch and never
     // reports an id; the paired-transfer branch builds its own ids.

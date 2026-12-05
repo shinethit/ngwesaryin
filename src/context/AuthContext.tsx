@@ -1076,6 +1076,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const result = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       const loggedUser = result.user;
       if (loggedUser) {
+        writeSavedLoginPreference({
+          rememberMe: remember,
+          email: email.trim(),
+          lastMethod: 'email',
+        });
         if (displayName.trim()) {
           await updateProfile(loggedUser, { displayName: displayName.trim() });
         }
@@ -1136,8 +1141,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }): Promise<{ success: boolean; error?: string }> => {
     try {
       setSyncError(null);
-      setIsSyncing(true);
-      const remember = await applyLoginPersistence(options?.rememberMe);
+      if (!options?.useBrowserAutofill) {
+        setIsSyncing(true);
+      }
       const authRes = await authenticateWithPasskey({
         useBrowserAutofill: options?.useBrowserAutofill,
         purpose: 'login',
@@ -1145,6 +1151,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (!authRes.verified || !authRes.customToken) {
         return { success: false, error: 'PASSKEY_VERIFY_FAILED' };
       }
+      setIsSyncing(true);
+      const remember = await applyLoginPersistence(options?.rememberMe);
       const cred = await signInWithCustomToken(auth, authRes.customToken);
       const loggedUser = cred.user;
       if (loggedUser) {

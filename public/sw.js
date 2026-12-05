@@ -16,6 +16,7 @@
 // [phase5.2] Service Worker byte bump so PWA clients refresh deleteAccount tombstones cleanup.
 // [phase5.3] Service Worker byte bump for 90-day account deletion policy, solo shared workspace delete, and reactivation flow.
 // [phase6] Service Worker byte bump & /api/ passkey passthrough for WebAuthn login + save-login persistence.
+// [phase6.1] Service Worker byte bump so passive Conditional UI keeps Passkey/Google buttons enabled.
 const APP_VERSION = 'v7.6.84';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

@@ -49,15 +49,9 @@ import { TransactionsView } from './components/TransactionsView';
 import { DebtsView } from './components/DebtsView';
 import { WalletsView } from './components/WalletsView';
 import { CategoriesView } from './components/CategoriesView';
-import { TransactionModal } from './components/TransactionModal';
 import { TransactionDetailModal } from './components/TransactionDetailModal';
-import { DebtModal } from './components/DebtModal';
-import { RepaymentModal } from './components/RepaymentModal';
 import { AdBanner } from './components/AdBanner';
 import { HeadingInfoButton, useHeadingInfo } from './components/HeadingInfo';
-import { GlobalSearchModal } from './components/GlobalSearchModal';
-import { AccountModal } from './components/AccountModal';
-import { NotificationModal } from './components/NotificationModal';
 import { dispatchOpenShopForm, loadShopDetailReminders, shopReminderId, useShopDetailReminders, addShopDetailReminder, dismissShopDetailReminder, loadShopDetailDismissedKeys, pruneShopDetailReminders, dispatchOpenShopsNeedsDetails, normalizeShopName, isShopNameNeedingDetails, SHOP_DETAILS_SAVED_EVENT, type ShopDetailsSavedDetail } from './utils/shopDetailsReminders';
 import { ShopDetailsPromptModal } from './components/ShopDetailsPromptModal';
 // [v7.5.82] Shop menu auto-update prompt (shopping-list entries).
@@ -101,12 +95,6 @@ import { AdminBroadcastBanner } from './components/AdminBroadcastBanner';
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
 import { QuotaExceededNotificationBanner } from './components/QuotaExceededNotificationBanner';
 import { ConflictBanner } from './components/ConflictBanner';
-import { ReconcileBalanceModal } from './components/ReconcileBalanceModal';
-import { PinSetupModal } from './components/PinSetupModal';
-import { DatabaseSyncTrackerModal } from './components/DatabaseSyncTrackerModal';
-import { SyncHealthModal } from './components/SyncHealthModal';
-import { SyncStatusDrawer } from './components/SyncStatusDrawer';
-import { EducationView } from './components/EducationView';
 import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, LATEST_VERSION_ENTRY } from './data/versionMeta';
 import { trackVisitorSession } from './lib/analyticsService';
 import { syncWalletsWithTransactions, isWalletMatch, repairOrphanedTransactions, isTransferTransaction, buildWalletMap } from './utils/walletBalance';
@@ -142,6 +130,7 @@ import {
   // [v7.5.56] Provided by the shared-wallet service worker.
   acceptSharedWalletInvite,
   declineSharedWalletInvite,
+  backfillMyRefs,
 } from './lib/sharedWalletService';
 import { subscribeMyRefs } from './lib/sharedWalletRefs';
 import { areArraysEqual } from './utils/syncGuards';
@@ -152,6 +141,7 @@ import { lazyWithRetry } from './utils/lazyWithRetry';
 // [v6.8-i18n] Centralized translations
 import { t, type Lang } from './utils/i18n';
 import { LanguagePickerModal } from './components/LanguagePickerModal';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { bootstrapExchangeRates } from './lib/exchangeRates';
 import { useVehicleHandlers } from './hooks/useVehicleHandlers';
 import { useDataHandlers } from './hooks/useDataHandlers';
@@ -184,6 +174,18 @@ const ShareAppModal = lazyWithRetry(() => import('./components/ShareAppModal').t
 const ShopsView = lazyWithRetry(() => import('./components/ShopsView').then(m => ({ default: m.ShopsView })));
 const VehiclesView = lazyWithRetry(() => import('./components/vehicles/VehiclesView').then(m => ({ default: m.VehiclesView })));
 const VersionHistoryModal = lazyWithRetry(() => import('./components/VersionHistoryModal').then(m => ({ default: m.VersionHistoryModal })));
+const TransactionModal = lazyWithRetry(() => import('./components/TransactionModal').then(m => ({ default: m.TransactionModal })));
+const DebtModal = lazyWithRetry(() => import('./components/DebtModal').then(m => ({ default: m.DebtModal })));
+const RepaymentModal = lazyWithRetry(() => import('./components/RepaymentModal').then(m => ({ default: m.RepaymentModal })));
+const GlobalSearchModal = lazyWithRetry(() => import('./components/GlobalSearchModal').then(m => ({ default: m.GlobalSearchModal })));
+const AccountModal = lazyWithRetry(() => import('./components/AccountModal').then(m => ({ default: m.AccountModal })));
+const NotificationModal = lazyWithRetry(() => import('./components/NotificationModal').then(m => ({ default: m.NotificationModal })));
+const ReconcileBalanceModal = lazyWithRetry(() => import('./components/ReconcileBalanceModal').then(m => ({ default: m.ReconcileBalanceModal })));
+const PinSetupModal = lazyWithRetry(() => import('./components/PinSetupModal').then(m => ({ default: m.PinSetupModal })));
+const DatabaseSyncTrackerModal = lazyWithRetry(() => import('./components/DatabaseSyncTrackerModal').then(m => ({ default: m.DatabaseSyncTrackerModal })));
+const SyncHealthModal = lazyWithRetry(() => import('./components/SyncHealthModal').then(m => ({ default: m.SyncHealthModal })));
+const SyncStatusDrawer = lazyWithRetry(() => import('./components/SyncStatusDrawer').then(m => ({ default: m.SyncStatusDrawer })));
+const EducationView = lazyWithRetry(() => import('./components/EducationView').then(m => ({ default: m.EducationView })));
 
 // [v6.7e] Local date helper (avoids UTC offset bugs)
 const getTodayLocalStr = (): string => {
@@ -452,6 +454,7 @@ export default function App() {
   // PWA update reset it to All wallets. The legacy single id
   // stays plain useState('all') — no UI ever sets it to an id.
   const [globalWalletId, setGlobalWalletId] = useState<string>('all');
+  const [guestPromptMessage, setGuestPromptMessage] = useState<string | null>(null);
   const [globalWalletIds, setGlobalWalletIds] = usePersistedState<string[]>(
     'ngwe_global_wallet_ids',
     [],
@@ -3047,8 +3050,7 @@ export default function App() {
     if (!user?.uid || !user?.email) return;
     if (wallets.length === 0) return;
     refBackfillDoneRef.current = true;
-    import('./lib/sharedWalletService')
-      .then((m) => m.backfillMyRefs(wallets, user.uid, user.email || ''))
+    backfillMyRefs(wallets, user.uid, user.email || '')
       .then((count) => {
         if (count > 0) console.log('[v6.23.6] backfilled ' + count + ' shared wallet refs');
       })
@@ -3626,6 +3628,7 @@ export default function App() {
     setTirePressureLogs,
     setCloudTxIds,
     handleSaveVehicle,
+    onPromptGuestSignIn: setGuestPromptMessage,
     globalSingleWalletId,
   });
 
@@ -4144,7 +4147,13 @@ export default function App() {
                   />
           </div>
         </div>
-        <div className={activeTab === 'education' ? '' : 'hidden'}><EducationView lang={lang} /></div>
+        <div className={activeTab === 'education' ? '' : 'hidden'}>
+          {visitedTabs.education && (
+            <React.Suspense fallback={null}>
+              <EducationView lang={lang} />
+            </React.Suspense>
+          )}
+        </div>
         <div className={activeTab === 'debts' ? '' : 'hidden'}>
           <div className="space-y-4">
             {plan === 'guest' || !limits.hasDebts ? (
@@ -4803,43 +4812,47 @@ export default function App() {
           check needs the details fields to suppress the prompt for a
           filled public shop. Autocomplete / isNewShopName only read
           id+name, so the full docs are compatible there. */}
-      <TransactionModal
-        isOpen={isTxModalOpen}
-        initialType={txModalInitialType}
-        initialWalletId={txModalInitialWalletId}
-        initialModel={txModalInitialModel}
-        editTransaction={editingTransaction || undefined}
-        categories={categories}
-        wallets={computedWallets}
-        vehicles={vehicles}
-        allTransactions={transactions}
-        publicShops={publicShopsFull}
-        shops={shops}
-        sharedUnits={sharedUnits}
-        onShopNeedsDetails={handleShopNeedsDetails}
-        onShopMenuUpdateCandidates={handleShopMenuUpdateCandidates}
-        plan={plan}
-        lang={lang}
-        fuelLogs={fuelLogs}
-        vehicleMaintenance={vehicleMaintenance}
-        tirePressureLogs={tirePressureLogs}
-        onClose={() => {
-          setIsTxModalOpen(false);
-          setEditingTransaction(null);
-          setTxModalInitialWalletId(undefined);
-          setTxModalInitialModel('general');
-        }}
-        onSubmit={handleAddTransaction}
-        onOpenUpgrade={() => {
-          setIsTxModalOpen(false);
-          setIsPremiumModalOpen(true);
-        }}
-        onAddSubCategory={handleAddSubCategory}
-        onManageCategories={() => {
-          setIsTxModalOpen(false);
-          setActiveTab('categories');
-        }}
-      />
+      {isTxModalOpen && (
+        <React.Suspense fallback={null}>
+          <TransactionModal
+            isOpen={isTxModalOpen}
+            initialType={txModalInitialType}
+            initialWalletId={txModalInitialWalletId}
+            initialModel={txModalInitialModel}
+            editTransaction={editingTransaction || undefined}
+            categories={categories}
+            wallets={computedWallets}
+            vehicles={vehicles}
+            allTransactions={transactions}
+            publicShops={publicShopsFull}
+            shops={shops}
+            sharedUnits={sharedUnits}
+            onShopNeedsDetails={handleShopNeedsDetails}
+            onShopMenuUpdateCandidates={handleShopMenuUpdateCandidates}
+            plan={plan}
+            lang={lang}
+            fuelLogs={fuelLogs}
+            vehicleMaintenance={vehicleMaintenance}
+            tirePressureLogs={tirePressureLogs}
+            onClose={() => {
+              setIsTxModalOpen(false);
+              setEditingTransaction(null);
+              setTxModalInitialWalletId(undefined);
+              setTxModalInitialModel('general');
+            }}
+            onSubmit={handleAddTransaction}
+            onOpenUpgrade={() => {
+              setIsTxModalOpen(false);
+              setIsPremiumModalOpen(true);
+            }}
+            onAddSubCategory={handleAddSubCategory}
+            onManageCategories={() => {
+              setIsTxModalOpen(false);
+              setActiveTab('categories');
+            }}
+          />
+        </React.Suspense>
+      )}
       {/* [v7.6.11] Read-only record view for search hits. */}
       <TransactionDetailModal
         transaction={viewingTransaction}
@@ -4926,37 +4939,45 @@ export default function App() {
         onSkip={handleGlobalMenuPromptSkip}
       />
 
-      <DebtModal
-        isOpen={isDebtModalOpen}
-        wallets={computedWallets}
-        lang={lang}
-        editingDebt={editingDebt}
-        initialWalletId={globalSingleWalletId}
-        onUpdate={handleUpdateDebt}
-        onClose={() => { setIsDebtModalOpen(false); setEditingDebt(null); }}
-        onSubmit={handleAddDebt}
-      />
+      {isDebtModalOpen && (
+        <React.Suspense fallback={null}>
+          <DebtModal
+            isOpen={isDebtModalOpen}
+            wallets={computedWallets}
+            lang={lang}
+            editingDebt={editingDebt}
+            initialWalletId={globalSingleWalletId}
+            onUpdate={handleUpdateDebt}
+            onClose={() => { setIsDebtModalOpen(false); setEditingDebt(null); }}
+            onSubmit={handleAddDebt}
+          />
+        </React.Suspense>
+      )}
 
-      <RepaymentModal
-        isOpen={isRepaymentModalOpen}
-        debt={selectedDebtForRepayment}
-        editingRepayment={editingRepayment}
-        wallets={computedWallets}
-        lang={lang}
-        initialWalletId={globalSingleWalletId}
-        onClose={() => {
-          setIsRepaymentModalOpen(false);
-          setSelectedDebtForRepayment(null);
-          setEditingRepayment(null);
-        }}
-        onSubmit={(debtId, amount, date, walletId, note, repaymentId) => {
-          if (repaymentId) {
-            handleEditRepayment(debtId, repaymentId, amount, date, walletId, note);
-          } else {
-            handleRecordRepaymentSubmit(debtId, amount, date, walletId, note);
-          }
-        }}
-      />
+      {isRepaymentModalOpen && (
+        <React.Suspense fallback={null}>
+          <RepaymentModal
+            isOpen={isRepaymentModalOpen}
+            debt={selectedDebtForRepayment}
+            editingRepayment={editingRepayment}
+            wallets={computedWallets}
+            lang={lang}
+            initialWalletId={globalSingleWalletId}
+            onClose={() => {
+              setIsRepaymentModalOpen(false);
+              setSelectedDebtForRepayment(null);
+              setEditingRepayment(null);
+            }}
+            onSubmit={(debtId, amount, date, walletId, note, repaymentId) => {
+              if (repaymentId) {
+                handleEditRepayment(debtId, repaymentId, amount, date, walletId, note);
+              } else {
+                handleRecordRepaymentSubmit(debtId, amount, date, walletId, note);
+              }
+            }}
+          />
+        </React.Suspense>
+      )}
 
       <React.Suspense fallback={null}>
         {isPremiumModalOpen && (
@@ -5037,6 +5058,19 @@ export default function App() {
 
       {sharedInfoModalsElement}
       {toastElement}
+      <ConfirmDialog
+        isOpen={!!guestPromptMessage}
+        variant="primary"
+        title={lang === 'my' ? 'Google Account ဖြင့် ဝင်ရောက်ပါ' : 'Sign In with Google'}
+        message={guestPromptMessage || ''}
+        confirmLabel={lang === 'my' ? 'Sign in လုပ်မည်' : 'Sign In'}
+        cancelLabel={lang === 'my' ? 'နောက်မှ' : 'Later'}
+        onConfirm={() => {
+          setGuestPromptMessage(null);
+          setIsAuthModalOpen(true);
+        }}
+        onCancel={() => setGuestPromptMessage(null)}
+      />
       <GuestMigrationModal
         summary={guestMigrationSummary}
         lang={lang}
@@ -5045,132 +5079,148 @@ export default function App() {
         onKeepSeparate={handleKeepGuestSeparate}
       />
 
-      <GlobalSearchModal
-        isOpen={isSearchModalOpen}
-        onClose={() => setIsSearchModalOpen(false)}
-        transactions={transactions}
-        debts={debts}
-        wallets={computedWallets}
-        categories={categories}
-        shops={shops}
-        vehicles={vehicles}
-        lang={lang}
-        onNavigateToTab={(tab) => {
-          setIsSearchModalOpen(false);
-          setActiveTab(tab);
-        }}
-        onSelectDebtForRepayment={(debt) => {
-          setSelectedDebtForRepayment(debt);
-          setEditingRepayment(null);
-          setIsRepaymentModalOpen(true);
-        }}
-        onSelectTransaction={(t) => {
-          // [v7.6.11] View-first: a search hit opens the read-only
-          // record view, never the edit form directly. The view's
-          // Edit button opens the edit form.
-          setIsSearchModalOpen(false);
-          setViewingTransaction(t);
-        }}
-        onSelectWallet={(w) => {
-          setIsSearchModalOpen(false);
-          setActiveTab('wallets');
-        }}
-        onSelectCategory={(c) => {
-          setIsSearchModalOpen(false);
-          setActiveTab('categories');
-        }}
-        onSelectShop={(shop) => {
-          setIsSearchModalOpen(false);
-          setActiveTab('shops');
-        }}
-        onSelectVehicle={(v) => {
-          setIsSearchModalOpen(false);
-          setActiveTab('vehicles');
-        }}
-      />
+      <React.Suspense fallback={null}>
+        {isSearchModalOpen && (
+          <GlobalSearchModal
+            isOpen={isSearchModalOpen}
+            onClose={() => setIsSearchModalOpen(false)}
+            transactions={transactions}
+            debts={debts}
+            wallets={computedWallets}
+            categories={categories}
+            shops={shops}
+            vehicles={vehicles}
+            lang={lang}
+            onNavigateToTab={(tab) => {
+              setIsSearchModalOpen(false);
+              setActiveTab(tab);
+            }}
+            onSelectDebtForRepayment={(debt) => {
+              setSelectedDebtForRepayment(debt);
+              setEditingRepayment(null);
+              setIsRepaymentModalOpen(true);
+            }}
+            onSelectTransaction={(t) => {
+              // [v7.6.11] View-first: a search hit opens the read-only
+              // record view, never the edit form directly. The view's
+              // Edit button opens the edit form.
+              setIsSearchModalOpen(false);
+              setViewingTransaction(t);
+            }}
+            onSelectWallet={(w) => {
+              setIsSearchModalOpen(false);
+              setActiveTab('wallets');
+            }}
+            onSelectCategory={(c) => {
+              setIsSearchModalOpen(false);
+              setActiveTab('categories');
+            }}
+            onSelectShop={(shop) => {
+              setIsSearchModalOpen(false);
+              setActiveTab('shops');
+            }}
+            onSelectVehicle={(v) => {
+              setIsSearchModalOpen(false);
+              setActiveTab('vehicles');
+            }}
+          />
+        )}
 
-      <AccountModal
-        isOpen={isAccountModalOpen}
-        onClose={() => setIsAccountModalOpen(false)}
-        lang={lang}
-        amountDisplayMode={amountDisplayMode}
-        onSetAmountDisplayMode={handleSetAmountDisplayMode}
-        onManualSyncUp={handleManualSyncUp}
-        onManualSyncDown={handleManualSyncDown}
-        onOpenLoginScreen={() => setIsAuthModalOpen(true)}
-        onExportJson={handleExportJson}
-        onImportJson={handleImportJson}
-        pinSettings={pinSettings}
-        onUpdatePinSettings={setPinSettings}
-        onClearAllData={() => handleClearAllData()}
-        onOpenAdminPanel={handleOpenAdminPanel}
-        plan={plan}
-        onOpenPremium={() => setIsPremiumModalOpen(true)}
-        onOpenPrivacy={() => setIsPrivacyModalOpen(true)}
-        onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
-        onOpenVersionHistory={() => setIsVersionHistoryModalOpen(true)}
-      />
+        {isAccountModalOpen && (
+          <AccountModal
+            isOpen={isAccountModalOpen}
+            onClose={() => setIsAccountModalOpen(false)}
+            lang={lang}
+            amountDisplayMode={amountDisplayMode}
+            onSetAmountDisplayMode={handleSetAmountDisplayMode}
+            onManualSyncUp={handleManualSyncUp}
+            onManualSyncDown={handleManualSyncDown}
+            onOpenLoginScreen={() => setIsAuthModalOpen(true)}
+            onExportJson={handleExportJson}
+            onImportJson={handleImportJson}
+            pinSettings={pinSettings}
+            onUpdatePinSettings={setPinSettings}
+            onClearAllData={() => handleClearAllData()}
+            onOpenAdminPanel={handleOpenAdminPanel}
+            plan={plan}
+            onOpenPremium={() => setIsPremiumModalOpen(true)}
+            onOpenPrivacy={() => setIsPrivacyModalOpen(true)}
+            onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
+            onOpenVersionHistory={() => setIsVersionHistoryModalOpen(true)}
+          />
+        )}
 
-      <ReconcileBalanceModal
-        isOpen={isReconcileModalOpen}
-        onClose={() => {
-          setIsReconcileModalOpen(false);
-          setSelectedWalletForReconcile(undefined);
-        }}
-        wallets={computedWallets}
-        transactions={transactions}
-        initialWalletId={selectedWalletForReconcile ?? globalSingleWalletId}
-        lang={lang}
-        onReconcile={handleReconcileBalance}
-      />
+        {isReconcileModalOpen && (
+          <ReconcileBalanceModal
+            isOpen={isReconcileModalOpen}
+            onClose={() => {
+              setIsReconcileModalOpen(false);
+              setSelectedWalletForReconcile(undefined);
+            }}
+            wallets={computedWallets}
+            transactions={transactions}
+            initialWalletId={selectedWalletForReconcile ?? globalSingleWalletId}
+            lang={lang}
+            onReconcile={handleReconcileBalance}
+          />
+        )}
 
-           <PinSetupModal
-        isOpen={isPinSetupModalOpen}
-        onClose={() => setIsPinSetupModalOpen(false)}
-        lang={lang}
-        isGuest={isGuestSession || !user}
-        onLinkAccount={() => {
-          setIsPinSetupModalOpen(false);
-          setIsAuthModalOpen(true);
-        }}
-        onSavePin={handleSavePinAndLock}
-      />
+        {isPinSetupModalOpen && (
+          <PinSetupModal
+            isOpen={isPinSetupModalOpen}
+            onClose={() => setIsPinSetupModalOpen(false)}
+            lang={lang}
+            isGuest={isGuestSession || !user}
+            onLinkAccount={() => {
+              setIsPinSetupModalOpen(false);
+              setIsAuthModalOpen(true);
+            }}
+            onSavePin={handleSavePinAndLock}
+          />
+        )}
 
-      <DatabaseSyncTrackerModal
-        isOpen={isDatabaseTrackerOpen}
-        onClose={() => setIsDatabaseTrackerOpen(false)}
-        lang={lang}
-        transactions={transactions}
-        cloudTxIds={cloudTxIds}
-        onForcePushAll={handleForcePushAll}
-        onForcePullAll={handleForcePullAll}
-        onOpenLogin={() => setIsAuthModalOpen(true)}
-        onOpenSyncHealth={() => setIsSyncHealthModalOpen(true)}
-        onUpdateCloudTxIds={handleUpdateConfirmedCloudTxIds}
-      />
+        {isDatabaseTrackerOpen && (
+          <DatabaseSyncTrackerModal
+            isOpen={isDatabaseTrackerOpen}
+            onClose={() => setIsDatabaseTrackerOpen(false)}
+            lang={lang}
+            transactions={transactions}
+            cloudTxIds={cloudTxIds}
+            onForcePushAll={handleForcePushAll}
+            onForcePullAll={handleForcePullAll}
+            onOpenLogin={() => setIsAuthModalOpen(true)}
+            onOpenSyncHealth={() => setIsSyncHealthModalOpen(true)}
+            onUpdateCloudTxIds={handleUpdateConfirmedCloudTxIds}
+          />
+        )}
 
-      <SyncHealthModal
-        isOpen={isSyncHealthModalOpen}
-        onClose={() => setIsSyncHealthModalOpen(false)}
-        lang={lang}
-        transactions={transactions}
-        cloudTxIds={cloudTxIds}
-        activeWorkspaceId={activeWorkspaceId || undefined}
-        onUpdateCloudTxIds={handleUpdateConfirmedCloudTxIds}
-      />
+        {isSyncHealthModalOpen && (
+          <SyncHealthModal
+            isOpen={isSyncHealthModalOpen}
+            onClose={() => setIsSyncHealthModalOpen(false)}
+            lang={lang}
+            transactions={transactions}
+            cloudTxIds={cloudTxIds}
+            activeWorkspaceId={activeWorkspaceId || undefined}
+            onUpdateCloudTxIds={handleUpdateConfirmedCloudTxIds}
+          />
+        )}
 
-      <SyncStatusDrawer
-        isOpen={isSyncStatusDrawerOpen}
-        onClose={() => setIsSyncStatusDrawerOpen(false)}
-        lang={lang}
-        transactions={transactions}
-        cloudTxIds={cloudTxIds}
-        categories={categories}
-        onDeleteTransaction={handleDeleteTransaction}
-        // [v7.6.60 F7] The drawer's footer button is the single
-        // opener for the database sync tracker.
-        onOpenDatabaseTracker={() => setIsDatabaseTrackerOpen(true)}
-      />
+        {isSyncStatusDrawerOpen && (
+          <SyncStatusDrawer
+            isOpen={isSyncStatusDrawerOpen}
+            onClose={() => setIsSyncStatusDrawerOpen(false)}
+            lang={lang}
+            transactions={transactions}
+            cloudTxIds={cloudTxIds}
+            categories={categories}
+            onDeleteTransaction={handleDeleteTransaction}
+            // [v7.6.60 F7] The drawer's footer button is the single
+            // opener for the database sync tracker.
+            onOpenDatabaseTracker={() => setIsDatabaseTrackerOpen(true)}
+          />
+        )}
+      </React.Suspense>
 
       {updateAvailable && (
         <div className="fixed inset-0 z-[200] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">

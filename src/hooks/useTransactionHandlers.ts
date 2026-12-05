@@ -77,6 +77,8 @@ interface UseTransactionHandlersParams {
   setTirePressureLogs: Dispatch<SetStateAction<TirePressureLog[]>>;
   setCloudTxIds: Dispatch<SetStateAction<Set<string>>>;
   handleSaveVehicle: (vehicle: Vehicle) => void;
+  // [phase4] In-app guest sign-in prompt (replaces blocking window.confirm).
+  onPromptGuestSignIn?: (message: string) => void;
   // [v7.6.69] The ONE global wallet pick (App): when a wallet is picked,
   // the edit form opens on the PICKED wallet even when the record
   // belongs to another wallet (saving moves the record — ordered
@@ -116,6 +118,7 @@ export function useTransactionHandlers({
   setTirePressureLogs,
   setCloudTxIds,
   handleSaveVehicle,
+  onPromptGuestSignIn,
   globalSingleWalletId,
 }: UseTransactionHandlersParams) {
 
@@ -293,9 +296,12 @@ export function useTransactionHandlers({
     const monthTxCount = countCalendarMonthTransactions(transactions);
 
     if (plan === 'guest' && monthTxCount >= limits.maxTransactions) {
-      if (window.confirm(lang === 'my'
+      const msg = lang === 'my'
         ? `Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ သို့မဟုတ် Premium သို့ တိုးမြှင့်ပါ`
-        : `Guest Mode allows up to ${limits.maxTransactions} transactions this month. Please Sign In with Google or Upgrade.`)) {
+        : `Guest Mode allows up to ${limits.maxTransactions} transactions this month. Please Sign In with Google or Upgrade.`;
+      if (onPromptGuestSignIn) {
+        onPromptGuestSignIn(msg);
+      } else {
         setIsAuthModalOpen(true);
       }
       return;
@@ -333,9 +339,12 @@ export function useTransactionHandlers({
 
   const handleOpenAddDebt = () => {
     if (!limits.hasDebts || plan === 'guest') {
-      if (window.confirm(lang === 'my'
+      const msg = lang === 'my'
         ? 'Guest Mode တွင် အကြွေးစာရင်း သုံးစွဲ၍ မရပါခင်ဗျာ။ စာရင်းမှတ်တမ်းတင်ရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ'
-        : 'Debts feature is not available in Guest mode. Please Sign In with Google.')) {
+        : 'Debts feature is not available in Guest mode. Please Sign In with Google.';
+      if (onPromptGuestSignIn) {
+        onPromptGuestSignIn(msg);
+      } else {
         setIsAuthModalOpen(true);
       }
       return;
@@ -757,9 +766,12 @@ export function useTransactionHandlers({
     if (plan === 'guest') {
       // [v7.5.55] Calendar-month re-check (same rule as handleOpenAddTx).
       if (countCalendarMonthTransactions(transactions) >= limits.maxTransactions) {
-        if (window.confirm(lang === 'my'
+        const msg = lang === 'my'
           ? `Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ`
-          : `Guest Mode allows up to ${limits.maxTransactions} transactions this month. Please Sign In with Google.`)) {
+          : `Guest Mode allows up to ${limits.maxTransactions} transactions this month. Please Sign In with Google.`;
+        if (onPromptGuestSignIn) {
+          onPromptGuestSignIn(msg);
+        } else {
           setIsAuthModalOpen(true);
         }
         // [v7.5.60 S2] Blocked: keep the modal open, typed data intact.

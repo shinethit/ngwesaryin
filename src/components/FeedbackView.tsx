@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { subscribeFeedbacks, readFeedbacksCache, replyToFeedback, deleteFeedback } from '../lib/feedbackService';
 import { FeedbackModal } from './FeedbackModal';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import { ConfirmDialog } from './ConfirmDialog';
 
 interface FeedbackViewProps {
   lang: 'my' | 'en';
@@ -32,6 +33,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
   const [adminReplyStatus, setAdminReplyStatus] = useState<'reviewed' | 'resolved'>('reviewed');
   // [v7.5.60 N-47] Delete failures must be visible, not silent.
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     // [phase3] firestore.rules requires isSignedIn() for /feedbacks list.
@@ -105,20 +107,25 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
     }
   };
 
-  const handleDelete = async (feedbackId: string) => {
-    if (confirm(lang === 'my' ? 'ဤ Feedback ကို ဖျက်ရန် သေချာပါသလား။' : 'Delete this feedback?')) {
-      // [v7.5.60 N-47] A failed delete used to vanish silently — surface it.
-      setDeleteError(null);
-      try {
-        await deleteFeedback(feedbackId);
-      } catch (e) {
-        console.error('Error deleting feedback:', e);
-        setDeleteError(
-          lang === 'my'
-            ? 'ဖျက်၍မရပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ'
-            : 'Could not delete — check your connection and try again'
-        );
-      }
+  const handleDelete = (feedbackId: string) => {
+    setPendingDeleteId(feedbackId);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDeleteId) return;
+    const targetId = pendingDeleteId;
+    setPendingDeleteId(null);
+    // [v7.5.60 N-47] A failed delete used to vanish silently — surface it.
+    setDeleteError(null);
+    try {
+      await deleteFeedback(targetId);
+    } catch (e) {
+      console.error('Error deleting feedback:', e);
+      setDeleteError(
+        lang === 'my'
+          ? 'ဖျက်၍မရပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ'
+          : 'Could not delete — check your connection and try again'
+      );
     }
   };
 
@@ -605,6 +612,17 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         onClose={() => setIsModalOpen(false)}
         lang={lang}
         currentPlan={currentPlan}
+      />
+
+      <ConfirmDialog
+        isOpen={!!pendingDeleteId}
+        variant="danger"
+        title={lang === 'my' ? 'Feedback ဖျက်မည်' : 'Delete Feedback'}
+        message={lang === 'my' ? 'ဤ Feedback ကို ဖျက်ရန် သေချာပါသလား။' : 'Delete this feedback?'}
+        confirmLabel={lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+        cancelLabel={lang === 'my' ? 'မဖျက်တော့ပါ' : 'Cancel'}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setPendingDeleteId(null)}
       />
     </div>
   );

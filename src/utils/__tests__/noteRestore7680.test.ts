@@ -180,13 +180,13 @@ describe('edit-form note restore (v7.6.80) — branch mirror', () => {
     ).toBe('/home/user/ngwesaryin/src/components/TransactionModal.tsx');
   });
 
-  it('version pins agree: v7.6.80 / build 394', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
-    expect(CURRENT_BUILD_NUMBER).toBe(394);
-    expect(VERSION_JSON.version).toBe('v7.6.80');
-    expect(VERSION_JSON.buildNumber).toBe(394);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.80');
-    expect(VERSION_HISTORY[0].changesMy).toHaveLength(2);
-    expect(VERSION_HISTORY[0].changesEn).toHaveLength(2);
+  it('version pins agree: v7.6.81 / build 395', () => {
+    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
+    expect(CURRENT_BUILD_NUMBER).toBe(395);
+    expect(VERSION_JSON.version).toBe('v7.6.81');
+    expect(VERSION_JSON.buildNumber).toBe(395);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.81');
+    expect(VERSION_HISTORY[0].changesMy).toHaveLength(1);
+    expect(VERSION_HISTORY[0].changesEn).toHaveLength(1);
   });
 });

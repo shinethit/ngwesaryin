@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
-    expect(CURRENT_BUILD_NUMBER).toBe(394);
-    expect(VERSION_JSON.version).toBe('v7.6.80');
-    expect(VERSION_JSON.buildNumber).toBe(394);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
+    expect(CURRENT_BUILD_NUMBER).toBe(395);
+    expect(VERSION_JSON.version).toBe('v7.6.81');
+    expect(VERSION_JSON.buildNumber).toBe(395);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.80');
-    expect(top.buildNumber).toBe(394);
+    expect(top.version).toBe('v7.6.81');
+    expect(top.buildNumber).toBe(395);
     expect(top.releaseDate).toBe('2026-12-04');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("မှတ်ချက် ပြန်ပေါ်လာခြင်းနှင့် Premium ဒိုင်ယာလော့ ပြင်ဆင်ခြင်း");
-    expect(top.titleEn).toBe("Saved notes restore in the edit form; Premium dialog traps keyboard focus");
+    expect(top.titleMy).toBe("စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားမှသာ ပြပြီး ရွေးထားတဲ့ ကာလအတွင်း အသားတင်ကိုသာ ပြခြင်း");
+    expect(top.titleEn).toBe("Savings card shows only with an open Savings Pot, with the selected period’s net");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -161,26 +161,26 @@ describe('CSV export moved to Data Management (v7.6.26)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
-    expect(CURRENT_BUILD_NUMBER).toBe(394);
-    expect(VERSION_JSON.version).toBe('v7.6.80');
-    expect(VERSION_JSON.buildNumber).toBe(394);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
+    expect(CURRENT_BUILD_NUMBER).toBe(395);
+    expect(VERSION_JSON.version).toBe('v7.6.81');
+    expect(VERSION_JSON.buildNumber).toBe(395);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.80');
-    expect(entry.buildNumber).toBe(394);
+    expect(entry.version).toBe('v7.6.81');
+    expect(entry.buildNumber).toBe(395);
     expect(entry.releaseDate).toBe('2026-12-04');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်ချက် ပြန်ပေါ်လာခြင်းနှင့် Premium ဒိုင်ယာလော့ ပြင်ဆင်ခြင်း");
-    expect(entry.titleEn).toBe("Saved notes restore in the edit form; Premium dialog traps keyboard focus");
+    expect(entry.titleMy).toBe("စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားမှသာ ပြပြီး ရွေးထားတဲ့ ကာလအတွင်း အသားတင်ကိုသာ ပြခြင်း");
+    expect(entry.titleEn).toBe("Savings card shows only with an open Savings Pot, with the selected period’s net");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(2);
-    expect(entry.changesEn).toHaveLength(2);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — ဈေးဝယ်စာရင်း မပါတဲ့ မှတ်တမ်းကို ပြင်တဲ့အခါ သိမ်းထားတဲ့ မှတ်ချက်ကို ပစ္စည်းအမည်လို့ ဖတ်ပြီး မှတ်ချက်နေရာမှာ ဗလာပြခဲ့ပါတယ် — ပြန်သိမ်းရင် မှတ်ချက်ပါ ပျောက်သွားနိုင်ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — သိမ်းထားတဲ့ မှတ်ချက် အပြည့်အစုံကို မှတ်ချက်နေရာမှာ ပြန်ပြထားပါတယ် — ပစ္စည်းအမည်၊ ခွဲရေး၊ ဆီ၊ ယာဉ်၊ ဝင်ငွေ နေရာတွေမှာ ဘာမှ မပြောင်းလဲပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဈေးဝယ်စာရင်း မပါတဲ့ မှတ်တမ်း၊ ခွဲရေး၊ ဝင်ငွေ၊ ဆီ၊ ယာဉ်ပြုပြင် မှတ်တမ်းတွေနဲ့ မြန်မာ/အင်္ဂလိပ် နှစ်ဘာသာလုံး စစ်ဆေးပြီး မှတ်ချက် အပြည့်အစုံ ပြန်ပေါ်တာ၊ ပြန်သိမ်းလည်း မပျောက်တာ အတည်ပြုထားပါတယ်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာ စာမျက်နှာက စုငွေ ကတ်က အချိန်အားလုံးရဲ့ ဝင်ငွေ ထွက်ငွေ အသားတင်ကို ပြခဲ့ပါတယ် — စုငွေအိုး တစ်ခုမှ မဖွင့်ထားရင်တောင် အနုတ်အသားတင် ပေါ်နေခဲ့ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စုငွေအိုး ဖွင့်ထားတာ တစ်ခုမှ မရှိရင် စုငွေ ကတ်ကို လုံးဝ မပြတော့ပါဘူး — ဖွင့်ထားတဲ့ အိုး ရှိမှသာ ပေါ်ပါတယ် — ပြတဲ့အခါမှာလည်း ရွေးထားတဲ့ ကာလ အတွင်း (ပုံမှန်အားဖြင့် ဒီလ) ဝင်ငွေ ထွက်ငွေ အသားတင်ကိုသာ ပြပါတယ် — စာရင်းရှင်းတမ်း ကာလ ပြောင်းရင် ကတ်ထဲက ပမာဏလည်း လိုက်ပြောင်းပါတယ်။ စာရင်းညှိချက် မှတ်တမ်းတွေကို ထည့်မတွက်တဲ့ စည်းမျဉ်းနဲ့ တခြား ကတ်တွေ၊ စုစုပေါင်းတွေမှာ ဘာမှ မပြောင်းလဲပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အိုးမရှိ၊ သိမ်းထားတဲ့ အိုးသာ ရှိ၊ ဖွင့်ထားတဲ့ အိုး ရှိ အခြေအနေတွေနဲ့ မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ ကတ် ပေါ်/မပေါ်တာ၊ ဒီလနဲ့ တခြားကာလတွေမှာ ပမာဏ မှန်ကန်တာ စစ်ဆေးအတည်ပြုထားပါတယ်။",
     );
     expect(entry.changesEn[0]).toBe(
-      "Root cause — editing a record with no shopping-list items read its saved note as an item name, so the note field showed empty — and re-saving could drop the note. How it was fixed — the full saved note now loads into the visible note field; item names, splits, fuel, vehicle and income rendering are unchanged. Verification — checked with no-items, split, income, fuel and vehicle-service records in Myanmar and English: the full note shows in the note field and survives an untouched re-save.",
+      "Root cause — the Reports Savings card showed the all-time income-minus-expense net, so it could show a negative net even with no savings and no Savings Pot open. How it was fixed — the card now renders only when at least one non-archived Savings Pot exists, and its figure is the selected period’s net (the current month by default), following the same statement-period selection as the statement export, so changing the period moves the figure. The reconcile no-count rule, the other cards, totals and the statement output are unchanged. Verification — checked with no pots, only-archived pots and an open pot in Myanmar and English at two phone widths: the card is hidden with no open pot, and with an open pot its figure equals the selected period’s income minus expense, including across period changes.",
     );
   });
 

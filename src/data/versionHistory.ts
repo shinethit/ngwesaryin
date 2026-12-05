@@ -16,10 +16,29 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.80';
-export const CURRENT_BUILD_NUMBER = 394;
+export const CURRENT_APP_VERSION = 'v7.6.81';
+export const CURRENT_BUILD_NUMBER = 395;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.81',
+    buildNumber: 395,
+    releaseDate: '2026-12-04',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားမှသာ ပြပြီး ရွေးထားတဲ့ ကာလအတွင်း အသားတင်ကိုသာ ပြခြင်း',
+    titleEn: 'Savings card shows only with an open Savings Pot, with the selected period’s net',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'အစီရင်ခံစာ စာမျက်နှာက စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားတာ ရှိမှသာ ပြတော့မှာဖြစ်ပြီး၊ ပြတဲ့အခါမှာလည်း ရွေးထားတဲ့ ကာလ (ပုံမှန်အားဖြင့် ဒီလ) အတွင်း ဝင်ငွေ ထွက်ငွေ အသားတင်ကိုသာ ပြပါမယ်။',
+    descriptionEn: 'The Reports Savings card now appears only when a Savings Pot is open, and shows the selected period’s net (the current month by default) instead of the all-time net.',
+    changesMy: [
+      'ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာ စာမျက်နှာက စုငွေ ကတ်က အချိန်အားလုံးရဲ့ ဝင်ငွေ ထွက်ငွေ အသားတင်ကို ပြခဲ့ပါတယ် — စုငွေအိုး တစ်ခုမှ မဖွင့်ထားရင်တောင် အနုတ်အသားတင် ပေါ်နေခဲ့ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စုငွေအိုး ဖွင့်ထားတာ တစ်ခုမှ မရှိရင် စုငွေ ကတ်ကို လုံးဝ မပြတော့ပါဘူး — ဖွင့်ထားတဲ့ အိုး ရှိမှသာ ပေါ်ပါတယ် — ပြတဲ့အခါမှာလည်း ရွေးထားတဲ့ ကာလ အတွင်း (ပုံမှန်အားဖြင့် ဒီလ) ဝင်ငွေ ထွက်ငွေ အသားတင်ကိုသာ ပြပါတယ် — စာရင်းရှင်းတမ်း ကာလ ပြောင်းရင် ကတ်ထဲက ပမာဏလည်း လိုက်ပြောင်းပါတယ်။ စာရင်းညှိချက် မှတ်တမ်းတွေကို ထည့်မတွက်တဲ့ စည်းမျဉ်းနဲ့ တခြား ကတ်တွေ၊ စုစုပေါင်းတွေမှာ ဘာမှ မပြောင်းလဲပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အိုးမရှိ၊ သိမ်းထားတဲ့ အိုးသာ ရှိ၊ ဖွင့်ထားတဲ့ အိုး ရှိ အခြေအနေတွေနဲ့ မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ ကတ် ပေါ်/မပေါ်တာ၊ ဒီလနဲ့ တခြားကာလတွေမှာ ပမာဏ မှန်ကန်တာ စစ်ဆေးအတည်ပြုထားပါတယ်။',
+    ],
+    changesEn: [
+      'Root cause — the Reports Savings card showed the all-time income-minus-expense net, so it could show a negative net even with no savings and no Savings Pot open. How it was fixed — the card now renders only when at least one non-archived Savings Pot exists, and its figure is the selected period’s net (the current month by default), following the same statement-period selection as the statement export, so changing the period moves the figure. The reconcile no-count rule, the other cards, totals and the statement output are unchanged. Verification — checked with no pots, only-archived pots and an open pot in Myanmar and English at two phone widths: the card is hidden with no open pot, and with an open pot its figure equals the selected period’s income minus expense, including across period changes.',
+    ],
+  },
   {
     version: 'v7.6.80',
     buildNumber: 394,

@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
-    expect(CURRENT_BUILD_NUMBER).toBe(394);
-    expect(VERSION_JSON.version).toBe('v7.6.80');
-    expect(VERSION_JSON.buildNumber).toBe(394);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
+    expect(CURRENT_BUILD_NUMBER).toBe(395);
+    expect(VERSION_JSON.version).toBe('v7.6.81');
+    expect(VERSION_JSON.buildNumber).toBe(395);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.80');
-    expect(entry.buildNumber).toBe(394);
+    expect(entry.version).toBe('v7.6.81');
+    expect(entry.buildNumber).toBe(395);
     expect(entry.releaseDate).toBe('2026-12-04');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်ချက် ပြန်ပေါ်လာခြင်းနှင့် Premium ဒိုင်ယာလော့ ပြင်ဆင်ခြင်း");
-    expect(entry.titleEn).toBe("Saved notes restore in the edit form; Premium dialog traps keyboard focus");
+    expect(entry.titleMy).toBe("စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားမှသာ ပြပြီး ရွေးထားတဲ့ ကာလအတွင်း အသားတင်ကိုသာ ပြခြင်း");
+    expect(entry.titleEn).toBe("Savings card shows only with an open Savings Pot, with the selected period’s net");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

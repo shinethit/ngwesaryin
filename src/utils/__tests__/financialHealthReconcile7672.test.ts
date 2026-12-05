@@ -185,8 +185,12 @@ describe('health call-site pins (v7.6.72)', () => {
   // longer filters in place — it reuses totalIncome/totalExpense,
   // so the predicate appears once (import) + once in each row sum.
   // The exclusion itself is unchanged and still applied upstream.
+  // [v7.6.81] AnalyticsView grows by 2 more: the Savings card's
+  // selected-period income/expense sums (periodIncome/periodExpense)
+  // exclude reconcile lines with the SAME shared predicate, so the
+  // card's period figure never counts a reconcile adjustment.
   it('all three call sites use the ONE shared predicate (per-file call-site counts pinned)', () => {
-    const expected: Record<string, number> = { Dashboard: 3, AnalyticsView: 9, BudgetAnalyticsView: 9 };
+    const expected: Record<string, number> = { Dashboard: 3, AnalyticsView: 11, BudgetAnalyticsView: 9 };
     for (const [name, src] of [
       ['Dashboard', dashboardSrc],
       ['AnalyticsView', analyticsSrc],

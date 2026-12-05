@@ -390,16 +390,16 @@ describe('placement and UI wiring (v7.6.09)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.80');
-    expect(CURRENT_BUILD_NUMBER).toBe(394);
-    expect(VERSION_JSON.version).toBe('v7.6.80');
-    expect(VERSION_JSON.buildNumber).toBe(394);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
+    expect(CURRENT_BUILD_NUMBER).toBe(395);
+    expect(VERSION_JSON.version).toBe('v7.6.81');
+    expect(VERSION_JSON.buildNumber).toBe(395);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.80');
-    expect(entry.buildNumber).toBe(394);
+    expect(entry.version).toBe('v7.6.81');
+    expect(entry.buildNumber).toBe(395);
     expect(entry.releaseDate).toBe('2026-12-04');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်ချက် ပြန်ပေါ်လာခြင်းနှင့် Premium ဒိုင်ယာလော့ ပြင်ဆင်ခြင်း");
+    expect(entry.titleMy).toBe("စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားမှသာ ပြပြီး ရွေးထားတဲ့ ကာလအတွင်း အသားတင်ကိုသာ ပြခြင်း");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(VERSION_JSON.changesMy).toEqual(entry.changesMy);

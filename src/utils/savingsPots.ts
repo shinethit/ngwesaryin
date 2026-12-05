@@ -1,4 +1,5 @@
 import type { Category, Transaction, TransactionType } from '../types';
+import { safeGetItem } from './storage';
 
 // [v7.6.09] Named savings pots — tracking-only progress toward a
 // named goal (e.g. "ဆိုင်ကယ် အသစ်") by DEFAULT: an entry with no
@@ -225,6 +226,38 @@ export function summarizeActivePots(pots: SavingsPot[]): {
     if (progress.complete) completedCount += 1;
   }
   return { potCount: active.length, totalSaved, totalTarget, totalRemaining, completedCount };
+}
+
+/**
+ * [v7.6.81] "Open" = at least one pot with `archived` falsy, regardless
+ * of balance or contributions. The predicate is the exact one
+ * `summarizeActivePots` and SavingsPots' `activePots` use
+ * (`archived !== true`); after `sanitizeSavingsPots`, `archived` is
+ * either `true` or absent, so a list of only archived pots — or an
+ * empty list — has no open pot.
+ */
+export function hasOpenSavingsPot(pots: SavingsPot[]): boolean {
+  return pots.some((p) => p.archived !== true);
+}
+
+/**
+ * [v7.6.81] Read the stored pots list through the SAME storage the
+ * SavingsPots component reads: the `ngwe_savings_pots` device key via
+ * `safeGetItem` (per-user scoped, so guests and signed-in users read
+ * their own list) + `sanitizeSavingsPots`. This is line-for-line the
+ * component's private `loadLocalPots` (SavingsPots.tsx) — the one
+ * stored list, never a second copy, never new storage or a new field.
+ * Callers that need a live gate read it on every render (see
+ * AnalyticsView), because pot create/archive writes land here first.
+ */
+export function loadLocalSavingsPots(): SavingsPot[] {
+  try {
+    const raw = safeGetItem(SAVINGS_POTS_STORAGE_KEY);
+    if (raw === null) return [];
+    return sanitizeSavingsPots(JSON.parse(raw));
+  } catch {
+    return [];
+  }
 }
 
 /**

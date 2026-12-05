@@ -50,10 +50,24 @@ const __MIGRATION_MARKER = '__ngwe_mig_v610_owner';
 
 let __storageScope: string | null = null;
 
-const __rawGet    = localStorage.getItem.bind(localStorage);
-const __rawSet    = localStorage.setItem.bind(localStorage);
-const __rawRemove = localStorage.removeItem.bind(localStorage);
-const __rawKey    = localStorage.key.bind(localStorage);
+// [v7.6.81] Node-safe load: savingsPots.ts now imports safeGetItem,
+// so this module is evaluated in node test contexts where `localStorage`
+// does not exist. The raw bindings become inert stubs there (every
+// consumer already guards with try/catch or a window check); in the
+// browser the bindings are exactly as before.
+const __hasLocalStorage = typeof localStorage !== 'undefined';
+const __rawGet = __hasLocalStorage
+  ? localStorage.getItem.bind(localStorage)
+  : (_key: string): string | null => null;
+const __rawSet = __hasLocalStorage
+  ? localStorage.setItem.bind(localStorage)
+  : (_key: string, _value: string): void => {};
+const __rawRemove = __hasLocalStorage
+  ? localStorage.removeItem.bind(localStorage)
+  : (_key: string): void => {};
+const __rawKey = __hasLocalStorage
+  ? localStorage.key.bind(localStorage)
+  : (_index: number): string | null => null;
 
 // Restore last-known scope immediately, so initial reads (before
 // Firebase auth resolves) see the correct user's data.

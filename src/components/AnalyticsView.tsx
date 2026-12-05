@@ -8,6 +8,9 @@ import { getLocalDateString } from '../utils/dateUtils';
 import { buildStatementData, type StatementData } from '../utils/statementData';
 // [v7.6.45] Statement-period bounds (Day/Week/Quarter/Year presets).
 import { statementPeriodBounds, type StatementPeriodId } from '../utils/statementPeriod';
+// [v7.6.81] Savings-card gate: the same stored pots list SavingsPots
+// reads (see loadLocalSavingsPots in utils/savingsPots).
+import { hasOpenSavingsPot, loadLocalSavingsPots } from '../utils/savingsPots';
 import { StatementPrintView } from './StatementPrintView';
 import { StatementPrintPreview } from './StatementPrintPreview';
 import {
@@ -125,6 +128,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // belongs ONLY to the printed statement, so the other cards keep
   // their all-time totals untouched. Default: the current month, the
   // usual "၁ လတာ စာရင်းရှင်းတမ်း".
+  // [v7.6.81] One exception: the Savings ("စုငွေ") Insight Card below
+  // shows the SELECTED period's net (statementBounds), not all-time.
+  // Every other card keeps its all-time total.
   const [statementPeriod, setStatementPeriod] = useState<StatementPeriodId>('thisMonth');
   const [statementStart, setStatementStart] = useState(() =>
     getLocalDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
@@ -284,7 +290,36 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
 
-  const netSavings = totalIncome - totalExpense;
+  // [v7.6.81] Savings card ONLY: the SELECTED period's net, not
+  // all-time. Same bounds object and same inclusive YYYY-MM-DD
+  // predicate as the printed statement (statementData `inPeriod`):
+  // a dateless record belongs to no bounded period but counts when
+  // unbounded ('all'). Same type / transfer / reconcile filters as
+  // totalIncome/totalExpense above, so the v7.6.73 reconcile no-count
+  // rule is unchanged, and the same wallet scope + currency
+  // conversion, so the global wallet pick scopes this figure too.
+  // totalIncome/totalExpense stay all-time for the Summary Table /
+  // ratio below — only this card's figure is period-scoped.
+  const inStatementPeriod = (date: string): boolean => {
+    if (!date) return statementBounds.start === null && statementBounds.end === null;
+    if (statementBounds.start !== null && date < statementBounds.start) return false;
+    if (statementBounds.end !== null && date > statementBounds.end) return false;
+    return true;
+  };
+  const periodIncome = scopedTransactions
+    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t) && inStatementPeriod(t.date)) // [v7.6.73] Reconcile lines are visible but never counted.
+    .reduce((s, t) => s + convertTxToMMK(t), 0);
+  const periodExpense = scopedTransactions
+    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && inStatementPeriod(t.date)) // [v7.6.73] Reconcile lines are visible but never counted.
+    .reduce((s, t) => s + convertTxToMMK(t), 0);
+  const periodNetSavings = periodIncome - periodExpense;
+
+  // [v7.6.81] Savings card gate: the card renders ONLY when at least
+  // one NON-archived Savings Pot exists. The stored list is read fresh
+  // on every render through the same key/sanitiser SavingsPots uses,
+  // so creating/archiving a pot in the Budget sub-tab is reflected
+  // when Reports renders again. Balance/contributions do not matter.
+  const showSavingsCard = hasOpenSavingsPot(loadLocalSavingsPots());
 
   // [v7.6.72] Health-only sums: reconcile adjustments are excluded from
   // the health inputs ONLY. totalIncome/totalExpense above stay untouched
@@ -419,7 +454,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           />
 
           {/* [v7.6.27] Statement period + Print/PDF. Statement-scoped
-              only — the cards below keep their all-time totals. */}
+              only — the cards below keep their all-time totals, except
+              the Savings card, whose figure follows this period
+              ([v7.6.81]). */}
           <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
             <div className="text-xs font-bold text-slate-700">
               {lang === 'my' ? 'စာရင်းရှင်းတမ်း ကာလ' : 'Statement period'}
@@ -490,14 +527,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
           {/* Insight Cards */}
           <div className="grid grid-cols-3 gap-2.5">
+            {/* [v7.6.81] Savings card renders ONLY with an open Savings
+                Pot (see showSavingsCard). Grid definition unchanged:
+                with no open pot the third cell simply stays empty. */}
+            {showSavingsCard && (
             <ClayCategoryCard
               type="alpha"
               title={lang === 'my' ? 'စုငွေ' : 'Savings'}
               // [v7.5.60 E2] Lakhs, not full kyat — a 13-char full-kyat
               // value overflows the ~106px card on a 390px phone. The
               // exact kyat value is the card's title tooltip.
-              subtitle={formatLakhs(netSavings, lang)}
-              subtitleTitle={formatMMK(netSavings)}
+              // [v7.6.81] Selected-period net, not all-time.
+              subtitle={formatLakhs(periodNetSavings, lang)}
+              subtitleTitle={formatMMK(periodNetSavings)}
               badge="Net"
               // [v7.5.55 D27] Was onSelectTab('analytics') while already on
               // Analytics (a no-op). Now opens the Budget tab, where the
@@ -505,6 +547,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               // top-level tab now, so this goes through goToSubTab.
               onClick={() => goToSubTab('budget')}
             />
+            )}
             <ClayCategoryCard
               type="avatar"
               title={lang === 'my' ? 'အကြွေး' : 'Debts'}

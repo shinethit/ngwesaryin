@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
+import { EmailVerificationBanner } from './components/EmailVerificationBanner';
 import {
   inspectGuestMigrationData,
   mergeGuestSnapshotIntoAccount,
@@ -3947,6 +3948,7 @@ export default function App() {
       />
 
       <AdminBroadcastBanner lang={lang} />
+      <EmailVerificationBanner lang={lang} variant="banner" />
       {/* [v7.5.56 D2] Pending share invites — owner label is the
           ownerEmail prefix, never the literal 'Partner' (D5). */}
       {pendingInvites.map((inv) => {

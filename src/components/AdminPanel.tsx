@@ -22,6 +22,7 @@ import { useAuth, parseExpiryTime } from '../context/AuthContext';
 import { AdminSystemMessage, AdminMessageType, ContactInfo, VisitorDoc, Transaction, Wallet, Category, PublicShop } from '../types';
 import { INITIAL_CATEGORIES } from '../data/initialData';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
+import { generateSecureActivationCode } from '../utils/activationCode';
 // [v7.6.07] Admin benchmarks count each split slice under its own
 // category / sub-category (raw amounts, as before — no conversion).
 import { getSplitAttribution } from '../utils/transactionSplits';
@@ -49,6 +50,7 @@ interface ActivationCode {
   createdAt: string;
   createdBy: string;
   expiresAt?: string;
+  expiresAtMs?: number;
 }
 
 interface UserDoc {
@@ -1515,12 +1517,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const generateRandomCode = () => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let result = '';
-    for (let i = 0; i < 8; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result.slice(0, 4) + '-' + result.slice(4);
+    return generateSecureActivationCode();
   };
 
   const handleGenerateCodes = async () => {
@@ -1566,13 +1563,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         }
         if (exists) continue;
         // [v7.5.55 E30] Codes expire 1 year after creation.
+        const createdMs = Date.now();
+        const expiresMs = createdMs + 365 * 24 * 60 * 60 * 1000;
         const newCode: ActivationCode = {
           code: codeString,
           months: selectedMonths,
           isUsed: false,
-          createdAt: new Date().toISOString(),
+          createdAt: new Date(createdMs).toISOString(),
           createdBy: user.uid,
-          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+          expiresAt: new Date(expiresMs).toISOString(),
+          expiresAtMs: expiresMs,
         };
         const ok = await safeSetDoc(doc(db, 'activationCodes', codeString), newCode);
         if (ok) made += 1;

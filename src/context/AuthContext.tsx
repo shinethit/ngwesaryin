@@ -2205,7 +2205,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       // (3) Delete Firestore data.
-      const subcollections = ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs'];
+      const subcollections = ['transactions', 'tombstones', 'debts', 'wallets', 'categories', 'budgets', 'savingsTargets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs'];
       for (const subcol of subcollections) {
         try {
           const snap = await getDocs(collection(db, 'users', uid, subcol)).catch(() => null);

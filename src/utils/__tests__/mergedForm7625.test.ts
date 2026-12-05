@@ -165,21 +165,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
-    expect(CURRENT_BUILD_NUMBER).toBe(395);
-    expect(VERSION_JSON.version).toBe('v7.6.81');
-    expect(VERSION_JSON.buildNumber).toBe(395);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.82');
+    expect(CURRENT_BUILD_NUMBER).toBe(396);
+    expect(VERSION_JSON.version).toBe('v7.6.82');
+    expect(VERSION_JSON.buildNumber).toBe(396);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.81');
-    expect(top.buildNumber).toBe(395);
+    expect(top.version).toBe('v7.6.82');
+    expect(top.buildNumber).toBe(396);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားမှသာ ပြပြီး ရွေးထားတဲ့ ကာလအတွင်း အသားတင်ကိုသာ ပြခြင်း");
-    expect(top.titleEn).toBe("Savings card shows only with an open Savings Pot, with the selected period’s net");
+    expect(top.titleMy).toBe("အနှုတ် လက်ကျန်ငွေနဲ့လည်း စာရင်းညှိနိုင်အောင် ပြင်ဆင်ခြင်း");
+    expect(top.titleEn).toBe("Reconcile works with a negative actual balance");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

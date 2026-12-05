@@ -161,13 +161,13 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8')
     );
-    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
-    expect(CURRENT_BUILD_NUMBER).toBe(395);
-    expect(VERSION_JSON.version).toBe('v7.6.81');
-    expect(VERSION_JSON.buildNumber).toBe(395);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.82');
+    expect(CURRENT_BUILD_NUMBER).toBe(396);
+    expect(VERSION_JSON.version).toBe('v7.6.82');
+    expect(VERSION_JSON.buildNumber).toBe(396);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.81');
-    expect(top.buildNumber).toBe(395);
+    expect(top.version).toBe('v7.6.82');
+    expect(top.buildNumber).toBe(396);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(1);
@@ -182,26 +182,26 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8')
     );
-    expect(CURRENT_APP_VERSION).toBe('v7.6.81');
-    expect(CURRENT_BUILD_NUMBER).toBe(395);
-    expect(VERSION_JSON.version).toBe('v7.6.81');
-    expect(VERSION_JSON.buildNumber).toBe(395);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.82');
+    expect(CURRENT_BUILD_NUMBER).toBe(396);
+    expect(VERSION_JSON.version).toBe('v7.6.82');
+    expect(VERSION_JSON.buildNumber).toBe(396);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.81');
-    expect(entry.buildNumber).toBe(395);
-    expect(entry.releaseDate).toBe('2026-12-04');
+    expect(entry.version).toBe('v7.6.82');
+    expect(entry.buildNumber).toBe(396);
+    expect(entry.releaseDate).toBe('2026-12-05');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("စုငွေ ကတ်ကို စုငွေအိုး ဖွင့်ထားမှသာ ပြပြီး ရွေးထားတဲ့ ကာလအတွင်း အသားတင်ကိုသာ ပြခြင်း");
-    expect(entry.titleEn).toBe("Savings card shows only with an open Savings Pot, with the selected period’s net");
+    expect(entry.titleMy).toBe("အနှုတ် လက်ကျန်ငွေနဲ့လည်း စာရင်းညှိနိုင်အောင် ပြင်ဆင်ခြင်း");
+    expect(entry.titleEn).toBe("Reconcile works with a negative actual balance");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(1);
     expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာ စာမျက်နှာက စုငွေ ကတ်က အချိန်အားလုံးရဲ့ ဝင်ငွေ ထွက်ငွေ အသားတင်ကို ပြခဲ့ပါတယ် — စုငွေအိုး တစ်ခုမှ မဖွင့်ထားရင်တောင် အနုတ်အသားတင် ပေါ်နေခဲ့ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စုငွေအိုး ဖွင့်ထားတာ တစ်ခုမှ မရှိရင် စုငွေ ကတ်ကို လုံးဝ မပြတော့ပါဘူး — ဖွင့်ထားတဲ့ အိုး ရှိမှသာ ပေါ်ပါတယ် — ပြတဲ့အခါမှာလည်း ရွေးထားတဲ့ ကာလ အတွင်း (ပုံမှန်အားဖြင့် ဒီလ) ဝင်ငွေ ထွက်ငွေ အသားတင်ကိုသာ ပြပါတယ် — စာရင်းရှင်းတမ်း ကာလ ပြောင်းရင် ကတ်ထဲက ပမာဏလည်း လိုက်ပြောင်းပါတယ်။ စာရင်းညှိချက် မှတ်တမ်းတွေကို ထည့်မတွက်တဲ့ စည်းမျဉ်းနဲ့ တခြား ကတ်တွေ၊ စုစုပေါင်းတွေမှာ ဘာမှ မပြောင်းလဲပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အိုးမရှိ၊ သိမ်းထားတဲ့ အိုးသာ ရှိ၊ ဖွင့်ထားတဲ့ အိုး ရှိ အခြေအနေတွေနဲ့ မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ ကတ် ပေါ်/မပေါ်တာ၊ ဒီလနဲ့ တခြားကာလတွေမှာ ပမာဏ မှန်ကန်တာ စစ်ဆေးအတည်ပြုထားပါတယ်။"
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းညှိတဲ့အခါ လက်ကျန်ငွေ အမှန်က အနှုတ်ဖြစ်နေရင် (ဥပမာ -၅၀၀၀၀) အတည်ပြုခလုတ်က နှိပ်၍မရဘဲ ညှိ၍မရခဲ့ပါ။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အနှုတ် လက်ကျန်ငွေကိုလည်း ညှိနိုင်အောင် ပြင်ပေးထားပါတယ် — အနှုတ်ရိုက်ထည့်လိုက်တာနဲ့ အတည်ပြုခလုတ် ပွင့်ပြီး ညှိပြီးရင် လက်ကျန်ငွေက အနှုတ်အတိုင်း သိမ်းပါတယ် — လိုအပ်ရင် စာရင်းညှိချက် စာကြောင်းလည်း ပုံမှန်အတိုင်း ထွက်ပါတယ်။ တခြားအရာ ဘာမှ မပြောင်းလဲပါ။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အနှုတ်လက်ကျန်နဲ့ ညှိတာ၊ အပေါင်းကနေ အနှုတ်ကို ညှိတာ၊ အနှုတ်ကနေ အပေါင်းကို ညှိတာ၊ မြန်မာဂဏန်းနဲ့ အနှုတ်ရိုက်တာတွေကို မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စစ်ဆေးအတည်ပြုထားပါတယ်။"
     );
     expect(entry.changesEn[0]).toBe(
-      "Root cause — the Reports Savings card showed the all-time income-minus-expense net, so it could show a negative net even with no savings and no Savings Pot open. How it was fixed — the card now renders only when at least one non-archived Savings Pot exists, and its figure is the selected period’s net (the current month by default), following the same statement-period selection as the statement export, so changing the period moves the figure. The reconcile no-count rule, the other cards, totals and the statement output are unchanged. Verification — checked with no pots, only-archived pots and an open pot in Myanmar and English at two phone widths: the card is hidden with no open pot, and with an open pot its figure equals the selected period’s income minus expense, including across period changes."
+      "Root cause — when reconciling, a negative actual balance (for example -50000) could not be reconciled: the Confirm button stayed disabled and the submit was blocked. How it was fixed — a negative actual balance can now be reconciled: typing a negative value enables the Confirm button, and after reconciling the balance is saved as the negative value, with the usual reconcile adjustment line when one is needed. Nothing else changed. Verification — reconciling with a negative balance, from positive to negative, from negative to positive, and typing a negative Myanmar-digit value were checked in Myanmar and English at two phone widths."
     );
   });
 });

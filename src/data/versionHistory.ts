@@ -16,10 +16,29 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.81';
-export const CURRENT_BUILD_NUMBER = 395;
+export const CURRENT_APP_VERSION = 'v7.6.82';
+export const CURRENT_BUILD_NUMBER = 396;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.82',
+    buildNumber: 396,
+    releaseDate: '2026-12-05',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'အနှုတ် လက်ကျန်ငွေနဲ့လည်း စာရင်းညှိနိုင်အောင် ပြင်ဆင်ခြင်း',
+    titleEn: 'Reconcile works with a negative actual balance',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'စာရင်းညှိတဲ့အခါ လက်ကျန်ငွေ အမှန်က အနှုတ် ဖြစ်နေရင်လည်း ညှိနိုင်ပါပြီ — အတည်ပြုခလုတ်က ပွင့်ပြီး လက်ကျန်ငွေကို အနှုတ်အတိုင်း သိမ်းပါတယ်။',
+    descriptionEn: 'Reconciling now accepts a negative actual balance — the Confirm button enables and the balance is saved as the negative value.',
+    changesMy: [
+      'ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းညှိတဲ့အခါ လက်ကျန်ငွေ အမှန်က အနှုတ်ဖြစ်နေရင် (ဥပမာ -၅၀၀၀၀) အတည်ပြုခလုတ်က နှိပ်၍မရဘဲ ညှိ၍မရခဲ့ပါ။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အနှုတ် လက်ကျန်ငွေကိုလည်း ညှိနိုင်အောင် ပြင်ပေးထားပါတယ် — အနှုတ်ရိုက်ထည့်လိုက်တာနဲ့ အတည်ပြုခလုတ် ပွင့်ပြီး ညှိပြီးရင် လက်ကျန်ငွေက အနှုတ်အတိုင်း သိမ်းပါတယ် — လိုအပ်ရင် စာရင်းညှိချက် စာကြောင်းလည်း ပုံမှန်အတိုင်း ထွက်ပါတယ်။ တခြားအရာ ဘာမှ မပြောင်းလဲပါ။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အနှုတ်လက်ကျန်နဲ့ ညှိတာ၊ အပေါင်းကနေ အနှုတ်ကို ညှိတာ၊ အနှုတ်ကနေ အပေါင်းကို ညှိတာ၊ မြန်မာဂဏန်းနဲ့ အနှုတ်ရိုက်တာတွေကို မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စစ်ဆေးအတည်ပြုထားပါတယ်။',
+    ],
+    changesEn: [
+      'Root cause — when reconciling, a negative actual balance (for example -50000) could not be reconciled: the Confirm button stayed disabled and the submit was blocked. How it was fixed — a negative actual balance can now be reconciled: typing a negative value enables the Confirm button, and after reconciling the balance is saved as the negative value, with the usual reconcile adjustment line when one is needed. Nothing else changed. Verification — reconciling with a negative balance, from positive to negative, from negative to positive, and typing a negative Myanmar-digit value were checked in Myanmar and English at two phone widths.',
+    ],
+  },
   {
     version: 'v7.6.81',
     buildNumber: 395,

@@ -113,7 +113,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isNaN(actualBalance) || actualBalance < 0) return;
+    if (isNaN(actualBalance)) return;
 
     onReconcile(selectedWalletId, actualBalance, note.trim() || undefined);
     onClose();
@@ -379,7 +379,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={isNaN(actualBalance) || actualBalance < 0}
+              disabled={isNaN(actualBalance)}
               className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Check className="w-4 h-4 stroke-[2.5] shrink-0" />

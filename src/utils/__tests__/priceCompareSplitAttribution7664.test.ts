@@ -1,7 +1,11 @@
 // [v7.6.64 F-2] Price Compare split attribution: a split-saved item
 // is compared under its own ROW's category/sub-category/shop (from
 // the stored breakdown), not the record's primary category/entry
-// shop. The matcher is the shared pure helper exported by
+// shop. [v7.6.79] The counts below rolled with the splits branch: the
+// stored breakdown is now ALSO read by the splits branch (a second
+// `tx.splits` read, a fourth record push). The matcher call itself
+// is still exactly once, in the shopping-items loop only.
+// The matcher is the shared pure helper exported by
 // ItemPriceHistoryModal and used by both Price Compare readers;
 // its disambiguation rule is IDENTICAL to Team A's F-1 direct match
 // in attributeItemsToShops (same normalized name, then stored
@@ -126,15 +130,20 @@ describe('F-2 wiring in both Price Compare readers (v7.6.64)', () => {
     expect(HISTORY_SRC).toContain('export function findSplitRowForItem(');
     expect(HISTORY_SRC).toContain("import { resolveSplitShopName } from '../utils/transactionSplits';");
     expect(ANALYTICS_SRC).toContain("import { findSplitRowForItem } from './ItemPriceHistoryModal';");
-    expect(ANALYTICS_SRC).toContain("import { resolveSplitShopName } from '../utils/transactionSplits';");
+    // [v7.6.79] Price Compare also imports hasSplits for the splits
+    // branch and its guards; the history modal does not.
+    expect(ANALYTICS_SRC).toContain("import { hasSplits, resolveSplitShopName } from '../utils/transactionSplits';");
   });
 
-  it('each view resolves the row exactly once, in the shopping-items loop only', () => {
+  it('the row matcher is still called exactly once, in the shopping-items loop; the splits branch reads the breakdown directly', () => {
     const call = 'const splitRow = findSplitRowForItem(item, tx.splits);';
     expect(ANALYTICS_SRC.split(call).length - 1).toBe(1);
     expect(HISTORY_SRC.split(call).length - 1).toBe(1);
-    // The stored breakdown is read nowhere else in either view.
-    expect(ANALYTICS_SRC.split('tx.splits').length - 1).toBe(1);
+    // [v7.6.79] The stored breakdown is read twice in Price Compare:
+    // the matcher call above, and the splits branch's own iteration
+    // (`tx.splits as TransactionSplit[]`). The history modal is
+    // unchanged — it has no splits branch and still reads it once.
+    expect(ANALYTICS_SRC.split('tx.splits').length - 1).toBe(2);
     expect(HISTORY_SRC.split('tx.splits').length - 1).toBe(1);
   });
 
@@ -168,8 +177,8 @@ describe('F-2 wiring in both Price Compare readers (v7.6.64)', () => {
     expect(HISTORY_SRC.split('shopName: tx.shopName').length - 1).toBe(2);
   });
 
-  it('no double-count: still exactly one record push per branch in each view', () => {
-    expect(ANALYTICS_SRC.split('.records.push({').length - 1).toBe(3);
+  it('no double-count: exactly one record push per branch — three old branches plus the v7.6.79 splits branch in Price Compare', () => {
+    expect(ANALYTICS_SRC.split('.records.push({').length - 1).toBe(4);
     expect(HISTORY_SRC.split('.records.push({').length - 1).toBe(3);
   });
 

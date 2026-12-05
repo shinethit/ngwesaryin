@@ -221,10 +221,15 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
     const pushes = [...ANALYTICS_SRC.matchAll(/records\.push\(\{[\s\S]*?\}\);/g)].map(
       (m) => m[0],
     );
-    expect(pushes).toHaveLength(3);
-    expect(pushes[0]).toContain('unit: item.unit');
-    expect(pushes[1]).toContain('unit: norm.unit || undefined');
+    // [v7.6.79] Four ingestion sites, in file order: split slices,
+    // shopping items, sub-category trip totals, note trip totals.
+    // The slice site carries the slice's own stored unit, like the
+    // items site.
+    expect(pushes).toHaveLength(4);
+    expect(pushes[0]).toContain('unit: slice.unit');
+    expect(pushes[1]).toContain('unit: item.unit');
     expect(pushes[2]).toContain('unit: norm.unit || undefined');
+    expect(pushes[3]).toContain('unit: norm.unit || undefined');
   });
 
   it('rows render the canonicalized unit, guarded so unit-less rows are unchanged', () => {
@@ -261,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.78');
-    expect(CURRENT_BUILD_NUMBER).toBe(392);
-    expect(VERSION_JSON.version).toBe('v7.6.78');
-    expect(VERSION_JSON.buildNumber).toBe(392);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.79');
+    expect(CURRENT_BUILD_NUMBER).toBe(393);
+    expect(VERSION_JSON.version).toBe('v7.6.79');
+    expect(VERSION_JSON.buildNumber).toBe(393);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.78');
-    expect(top.buildNumber).toBe(392);
+    expect(top.version).toBe('v7.6.79');
+    expect(top.buildNumber).toBe(393);
     expect(top.releaseDate).toBe('2026-12-04');
-    expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("စာရင်းရှင်းတမ်း အသေးစိတ်စာရင်း ခွဲခြားပြခြင်း");
-    expect(top.titleEn).toBe("Statement detail split by type, with item lines");
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe("ခွဲရေးပစ္စည်းများ ဈေးနှိုင်းယှဉ်မှာ ပေါ်လာခြင်း");
+    expect(top.titleEn).toBe("Split slices now appear in Price Compare");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

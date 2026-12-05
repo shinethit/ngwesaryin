@@ -14,7 +14,7 @@ import {
   Legend,
 } from 'recharts';
 import { DeferredChart } from './DeferredChart';
-import { Category, PlanType, Transaction, Wallet, ShopContact, PublicShop } from '../types';
+import { Category, PlanType, Transaction, TransactionSplit, Wallet, ShopContact, PublicShop } from '../types';
 import { formatMMK, formatLakhs, formatDateDisplay } from '../utils/formatters';
 import { normalizeItemName, parseNoteAsItem } from '../utils/itemIntelligence';
 import { getCheapestMenuPrice, describeOwnVsShopDiff, type CheapestMenuPrice } from '../utils/shopItemSearch';
@@ -35,7 +35,7 @@ const VEHICLE_SUB_CATEGORY_IDS = new Set([
 import { buildWalletMap, isTransferTransaction, isWalletMatch, isScopedTx as sharedIsScopedTx } from '../utils/walletBalance';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { findSplitRowForItem } from './ItemPriceHistoryModal';
-import { resolveSplitShopName } from '../utils/transactionSplits';
+import { hasSplits, resolveSplitShopName } from '../utils/transactionSplits';
 import { useAuth } from '../context/AuthContext';
 import { convertToMMK } from '../utils/currency';
 
@@ -287,8 +287,77 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
       if (tx.type !== 'expense' || isTransferTransaction(tx)) return;
       if (!isScopedTx(tx)) return;
 
+      // [v7.6.79] Split slices become catalog items. A split-first
+      // record (Split on, so the Shopping List is hidden) contributes
+      // its named slices ONLY — splits win over branches 1-3 below,
+      // so the same record is never counted twice (the v7.5.55
+      // C2/D15 double-count rule, consistent with the v7.6.78
+      // statement rule). Unnamed slices are skipped: no invented
+      // name, no note/category fallback (Notice-A rule, v7.6.66) —
+      // an unnamed row counts in the record total but is NOT
+      // recorded as an item. Mapping mirrors branch 1 exactly.
+      if (hasSplits(tx)) {
+        const splits = tx.splits as TransactionSplit[];
+        splits.forEach((slice, sliceIndex) => {
+          if (!slice.itemName || slice.itemName.trim().length === 0) return;
+          // [v7.5.53] Normalize so "ဆန်", "ဆန် ၁ပြည်", "ဆန် 1 ပြည်" group
+          // as one item; different units stay separate (never averaged together).
+          const norm = normalizeItemName(slice.itemName);
+          const cleanName = norm.display;
+          const normalized = norm.key;
+          const mapKey = normalized + '|' + norm.unit;
+          const qty = slice.quantity && slice.quantity > 0 ? slice.quantity : 1;
+          const rawUnitPrice =
+            slice.price && slice.price > 0
+              ? slice.price
+              : slice.amount && qty > 0
+              ? Math.round(slice.amount / qty)
+              : slice.amount || 0;
+          // [v7.5.60 E12] Prices are in the buying wallet's currency —
+          // convert to MMK before comparing.
+          const unitPrice = Math.round(convertAmount(rawUnitPrice, tx.walletId));
+
+          if (unitPrice <= 0) return;
+
+          // The slice's own category/shop/note when it names them;
+          // otherwise the record-level fields below, as in branch 1.
+          const sliceCategoryId = slice.categoryId || tx.category;
+          const sliceShopName = resolveSplitShopName(slice, tx.shopName);
+          const sliceNote = slice.note && slice.note.trim().length > 0 ? slice.note : tx.note;
+
+          if (!itemMap.has(mapKey)) {
+            itemMap.set(mapKey, {
+              name: cleanName,
+              normalizedName: normalized,
+              unit: norm.unit,
+              chartKey: mapKey,
+              categoryId: tx.category,
+              records: [],
+            });
+          }
+
+          itemMap.get(mapKey)!.records.push({
+            id: `${tx.id}_split_${sliceIndex}`,
+            txId: tx.id,
+            date: tx.date,
+            unitPrice,
+            quantity: qty,
+            totalAmount: slice.amount ? Math.round(convertAmount(slice.amount, tx.walletId)) : unitPrice * qty,
+            walletId: tx.walletId,
+            categoryId: sliceCategoryId,
+            note: sliceNote,
+            shopName: sliceShopName,
+            isShoppingList: true,
+            // [v7.6.05] The slice's own unit, as stored on the record.
+            unit: slice.unit,
+          });
+        });
+      }
+
       // 1. Process breakdown shopping list items
-      if (tx.items && tx.items.length > 0) {
+      // [v7.6.79] Splits win: skipped entirely when the record has
+      // splits — the splits branch above already emitted its slices.
+      if (tx.items && tx.items.length > 0 && !hasSplits(tx)) {
         tx.items.forEach((item) => {
           if (!item.name || item.name.trim().length === 0) return;
           // [v7.5.53] Normalize so "ဆန်", "ဆန် ၁ပြည်", "ဆန် 1 ပြည်" group
@@ -353,9 +422,12 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
       // [v7.5.55 C2/D15] The old code ran this branch even when the tx had
       // items, so a shopping trip was counted TWICE (once per item, once
       // as a phantom sub-category record priced at the whole tx amount).
+      // [v7.6.79] Splits win too: a split-first record whose record-level
+      // subCategoryId is set must NOT also emit a phantom trip-total
+      // record priced at the whole amount.
       // [v7.5.55 C19] Vehicle sub-categories are excluded entirely.
       // [v7.5.55 C9] This record is a TRIP TOTAL, not a per-unit price.
-      if (tx.subCategoryId && (!tx.items || tx.items.length === 0)) {
+      if (tx.subCategoryId && (!tx.items || tx.items.length === 0) && !hasSplits(tx)) {
         if (VEHICLE_SUB_CATEGORY_IDS.has(tx.subCategoryId)) {
           // Vehicle cost — not a purchasable item. Skip.
         } else {
@@ -393,7 +465,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
             });
           }
         }
-      } else if ((!tx.items || tx.items.length === 0) && tx.note && tx.note.trim().length >= 2) {
+      } else if ((!tx.items || tx.items.length === 0) && !hasSplits(tx) && tx.note && tx.note.trim().length >= 2) {
         // [v7.5.55 D20] A free-text note becomes an item ONLY when it
         // parses as an item name (+ quantity/unit) — otherwise the whole
         // note would become a phantom "item" priced at the full amount.

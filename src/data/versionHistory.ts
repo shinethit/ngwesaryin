@@ -16,10 +16,29 @@ export interface VersionItem {
   changesEn: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.78';
-export const CURRENT_BUILD_NUMBER = 392;
+export const CURRENT_APP_VERSION = 'v7.6.79';
+export const CURRENT_BUILD_NUMBER = 393;
 
 export const VERSION_HISTORY: VersionItem[] = [
+  {
+    version: 'v7.6.79',
+    buildNumber: 393,
+    releaseDate: '2026-12-04',
+    releaseTime: '12:00 PM (MMT)',
+    titleMy: 'ခွဲရေးပစ္စည်းများ ဈေးနှိုင်းယှဉ်မှာ ပေါ်လာခြင်း',
+    titleEn: 'Split slices now appear in Price Compare',
+    tag: 'fix',
+    tagLabelMy: 'Bug Fix',
+    tagLabelEn: 'Bug Fix',
+    descriptionMy: 'ခွဲရေးဖွင့်ပြီး ထည့်တဲ့ ပစ္စည်းတွေက ဈေးနှိုင်းယှဉ်မှာ မပေါ်ခဲ့ပါဘူး — ခွဲရေးအပိုင်းတွေကို ဈေးဝယ်စာရင်းလို မဖတ်ခဲ့လို့ပါ။ အခုတော့ အမည်ပါတဲ့ ခွဲရေးအပိုင်းတိုင်းကို ပစ္စည်းတစ်ခုအဖြစ် ဈေးနှိုင်းယှဉ်မှာ ပြပြီး တခြားဆိုင်တွေရဲ့ဈေးနဲ့ ယှဉ်ပြပါပြီ။ အမည်မပါတဲ့ အပိုင်းတွေကတော့ ပစ္စည်းအဖြစ် မပေါ်ပါဘူး။',
+    descriptionEn: 'Items entered with Split on never reached Price Compare — the catalog only read shopping-list items. Named split slices now appear as catalog items with their own price, quantity, shop and category, and compare against other shops’ menu prices. Unnamed slices stay out, and totals and stored data are unchanged.',
+    changesMy: [
+      'ဘာကြောင့် ဖြစ်ရတာလဲ — ခွဲရေးဖွင့်ထားတဲ့ မှတ်တမ်းမှာ ဈေးဝယ်စာရင်းမပါတော့ ဈေးနှိုင်းယှဉ်က ပစ္စည်းတစ်ခုမှ မတွေ့ခဲ့ပါဘူး။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အမည်ပါတဲ့ ခွဲရေးအပိုင်းတိုင်းကို ဈေးဝယ်ပစ္စည်းတစ်ခုလို ဖတ်ပြီး ဈေးနှိုင်းယှဉ်မှာ ပြထားပါတယ် — ဈေး၊ အရေအတွက်၊ ဆိုင်၊ ကဏ္ဍအတိုင်း၊ တခြားဆိုင်တွေရဲ့ဈေးနဲ့လည်း ယှဉ်ပြပါတယ်။ ပစ္စည်းရော ခွဲရေးရော ပါတဲ့ မှတ်တမ်းဆိုရင် ခွဲရေးအပိုင်းတွေကိုပဲ ပြပြီး နှစ်ခါ မတွက်ပါဘူး။ အမည်မပါတဲ့ အပိုင်းကတော့ ပစ္စည်းအဖြစ် မပေါ်ပါဘူး။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ခွဲရေးမှတ်တမ်း၊ နှစ်မျိုးလုံးပါတဲ့ မှတ်တမ်း၊ အမည်မပါတဲ့ အပိုင်း၊ ခရီးစဉ်စုစုပေါင်း မှတ်တမ်းတွေနဲ့ စစ်ဆေးပြီး ဈေးနှိုင်းယှဉ် မျက်နှာပြင်မှာ မှန်ကန်စွာ ပေါ်တာ အတည်ပြုထားပါတယ်။ စုစုပေါင်းပမာဏနှင့် သိမ်းဆည်းထားသော အချက်အလက်များ ပြောင်းလဲမှု မရှိပါ။',
+    ],
+    changesEn: [
+      'Root cause — a split-first record has no shopping-list items, so Price Compare found nothing to show. How it was fixed — every named split slice is now read as a catalog item, with its own price, quantity, shop and category, and compared against other shops’ menu prices; a record with both items and splits shows the slices only, never double-counted, and unnamed slices never become items. Verification — checked with split-first, both-items-and-splits, unnamed-slice and trip-total records on the Price Compare screen. Totals and stored data are unchanged.',
+    ],
+  },
   {
     version: 'v7.6.78',
     buildNumber: 392,

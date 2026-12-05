@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Star, MessageSquareHeart, Plus, Filter, Lightbulb, Bug, Smile, Crown, Trash2, Reply, Sparkles, Search } from 'lucide-react';
 import { Feedback, FeedbackCategory, PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
-import { subscribeFeedbacks, replyToFeedback, deleteFeedback } from '../lib/feedbackService';
+import { subscribeFeedbacks, readFeedbacksCache, replyToFeedback, deleteFeedback } from '../lib/feedbackService';
 import { FeedbackModal } from './FeedbackModal';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
@@ -34,6 +34,13 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
+    // [phase3] firestore.rules requires isSignedIn() for /feedbacks list.
+    // Skip subscribing while in Guest mode so unauthenticated boots never
+    // trigger permission-denied console errors.
+    if (!user?.uid) {
+      setFeedbacks(readFeedbacksCache());
+      return;
+    }
     // [v7.6.56] The list query is constrained to a branch the
     // rules can prove (public for 'all', own for 'mine', open for
     // admins) — an unconstrained query is denied outright.
@@ -41,7 +48,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       (list) => {
         setFeedbacks(list);
       },
-      { scope: selectedScope, userId: user?.uid, isAdmin }
+      { scope: selectedScope, userId: user.uid, isAdmin }
     );
     return () => unsubscribe();
   }, [selectedScope, user?.uid, isAdmin]);
@@ -184,6 +191,14 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
           </button>
         </div>
       </div>
+
+      {!user && (
+        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+          {lang === 'my'
+            ? '💡 Guest Mode တွင် အသုံးပြုနေပါသည် — သုံးသပ်ချက်အသစ်များ ကြည့်ရှုရန်နှင့် ပေးပို့ရန် အကောင့်ဝင်ရောက်ပါ။'
+            : '💡 You are browsing in Guest Mode — sign in to load live community reviews and submit feedback.'}
+        </div>
+      )}
 
       {/* Ratings Breakdown Summary Grid */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">

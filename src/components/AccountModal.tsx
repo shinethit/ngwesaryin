@@ -11,7 +11,7 @@ import { resetFirestoreConnection } from '../lib/firebase';
 import { PinLockSettings, PlanType } from '../types';
 import type { AmountDisplayMode } from '../utils/formatters';
 // [v7.5.60 G-M8] Version badge reads the live version, never hardcoded.
-import { CURRENT_APP_VERSION } from '../data/versionHistory';
+import { CURRENT_APP_VERSION } from '../data/versionMeta';
 // [v7.5.60 G-M3] Google sign-in errors go through the same mapper as
 // the login screen — no raw Firebase codes shown to the user.
 import { getAuthErrorDetails, validateEmailAuthInput, VPN_ADVICE_MY, VPN_ADVICE_EN } from '../utils/authErrorMapper';

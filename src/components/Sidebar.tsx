@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { syncQueue } from '../lib/syncQueue';
 import { FortuneLogo } from './FortuneLogo';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { CURRENT_APP_VERSION } from '../data/versionHistory';
+import { CURRENT_APP_VERSION } from '../data/versionMeta';
 
 interface SidebarProps {
   isOpen: boolean;

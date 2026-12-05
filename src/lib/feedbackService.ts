@@ -71,17 +71,21 @@ export function subscribeFeedbacks(
   }
 }
 
-function fallbackToLocalCache(onUpdate: (feedbacks: Feedback[]) => void) {
+export function readFeedbacksCache(): Feedback[] {
   try {
     const cached = safeGetItem(FEEDBACKS_STORAGE_KEY);
     if (cached) {
-      onUpdate(JSON.parse(cached));
-    } else {
-      onUpdate([]);
+      const parsed = JSON.parse(cached);
+      return Array.isArray(parsed) ? parsed : [];
     }
   } catch {
-    onUpdate([]);
+    // ignore malformed cache
   }
+  return [];
+}
+
+function fallbackToLocalCache(onUpdate: (feedbacks: Feedback[]) => void) {
+  onUpdate(readFeedbacksCache());
 }
 
 /**

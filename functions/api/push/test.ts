@@ -82,7 +82,10 @@ export const onRequestPost = async (context: {
       }
     }
 
-    return jsonResponse({ sent, failed, purged, statuses }, sent > 0 ? 200 : 502);
+    if (sent === 0) {
+      return jsonResponse({ error: "PUSH_DELIVERY_FAILED", sent, failed, purged, statuses }, 422);
+    }
+    return jsonResponse({ sent, failed, purged, statuses }, 200);
   } catch (err: any) {
     return jsonResponse({ error: 'PUSH_TEST_FAILED', message: err?.message || 'Internal error' }, 500);
   }

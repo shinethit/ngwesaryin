@@ -36,6 +36,7 @@ import { subscribeVisitors, getVisitorsTotalCount, getCountryFlag, deleteVisitor
 import { deleteEmailRegistryForEmail } from '../lib/emailRegistry';
 import { fetchMyRefs, deleteSharedWalletRef } from '../lib/sharedWalletRefs';
 import { logAdminAction, subscribeAdminAuditLog, AdminAuditLogEntry } from '../lib/adminAuditLog';
+import { sendAdminBroadcastWebPush } from '../lib/pushSubscriptionService';
 import { parseShopImportFile, previewShopImport, mapShopRow, shopDedupeKey, firstPhoneOf } from '../lib/shopImport';
 import type { ShopImportPreview } from '../lib/shopImport';
 import { QuotaDashboard } from './QuotaDashboard';
@@ -271,6 +272,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // [v7.5.64 B-17/C-17] In-flight broadcast message id for the Active /
   // Marquee toggles (that row's badge buttons disable while it is set).
   const [togglingMsgId, setTogglingMsgId] = useState<string | null>(null);
+  const [pushingMsgId, setPushingMsgId] = useState<string | null>(null);
+  const [broadcastPushNote, setBroadcastPushNote] = useState<Record<string, string>>({});
   const [isPurgingBatch, setIsPurgingBatch] = useState(false);
   // [v7.5.64 B-17] Which user row has a delete/purge in flight (row-button label reads this).
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
@@ -4936,6 +4939,31 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                       {/* Action buttons */}
                       <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                        {m.isActive && (
+                          <button
+                            type="button"
+                            disabled={pushingMsgId === m.id}
+                            onClick={async () => {
+                              setPushingMsgId(m.id);
+                              const res = await sendAdminBroadcastWebPush({
+                                title: m.title,
+                                content: m.content,
+                                messageId: m.id,
+                              });
+                              setPushingMsgId(null);
+                              setBroadcastPushNote((prev) => ({
+                                ...prev,
+                                [m.id]: res.ok
+                                  ? (lang === 'my' ? `Push ပို့ပြီး: ${res.sent}/${res.total}` : `Push sent: ${res.sent}/${res.total}`)
+                                  : (res.error || 'Push error'),
+                              }));
+                            }}
+                            className="px-2 py-1 text-[10px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-lg cursor-pointer disabled:opacity-50"
+                            title={lang === 'my' ? 'Subscribed စက်များသို့ Web Push ပို့မည်' : 'Send Web Push to subscribed devices'}
+                          >
+                            {pushingMsgId === m.id ? '...' : (broadcastPushNote[m.id] || (lang === 'my' ? '📲 Push ပို့မည်' : '📲 Push'))}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleEditClick(m)}

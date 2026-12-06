@@ -1173,4 +1173,53 @@ describe('Firestore Rules — shared wallet security', () => {
     await assertFails(setDoc(doc(asAdmin(), idxPath), { uid: OWNER_UID }));
     await assertFails(deleteDoc(doc(asAdmin(), idxPath)));
   });
+
+  it('57. [phase7] /users/{uid}/pushSubscriptions: owner can register/update/read/delete own subscription; cross-user denied', async () => {
+    const subId = 'sub_hash_abc123';
+    const subPath = `users/${OWNER_UID}/pushSubscriptions/${subId}`;
+    const validDoc = {
+      id: subId,
+      userId: OWNER_UID,
+      endpoint: 'https://fcm.googleapis.com/fcm/send/example-token-123',
+      p256dh: 'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      auth: 'AAAAAAAAAAAAAAAAAAAAAA',
+      dailyReminderEnabled: true,
+      dailyReminderHour: 21,
+      dailyReminderMinute: 0,
+    };
+
+    await assertSucceeds(setDoc(doc(asOwner(), subPath), validDoc));
+    await assertSucceeds(getDoc(doc(asOwner(), subPath)));
+    await assertFails(getDoc(doc(asMember(), subPath)));
+    await assertFails(setDoc(doc(asMember(), subPath), { ...validDoc, userId: MEMBER_UID }));
+    await assertFails(setDoc(doc(asOwner(), `users/${OWNER_UID}/pushSubscriptions/bad_endpoint`), {
+      id: 'bad_endpoint',
+      userId: OWNER_UID,
+      endpoint: 'short',
+      p256dh: 'a',
+      auth: 'b',
+    }));
+    await assertFails(deleteDoc(doc(asMember(), subPath)));
+    await assertSucceeds(deleteDoc(doc(asOwner(), subPath)));
+  });
+
+  it('58. [phase7] /pushIndex/{subId} denies ALL client SDK reads and writes (even admin)', async () => {
+    const idxPath = 'pushIndex/sub_hash_abc123';
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), idxPath), {
+        id: 'sub_hash_abc123',
+        uid: OWNER_UID,
+        endpoint: 'https://web.push.apple.com/example',
+        p256dh: 'BAAA',
+        auth: 'AAAA',
+      });
+    });
+
+    await assertFails(getDoc(doc(asGuest(), idxPath)));
+    await assertFails(getDoc(doc(asOwner(), idxPath)));
+    await assertFails(getDoc(doc(asAdmin(), idxPath)));
+    await assertFails(setDoc(doc(asOwner(), idxPath), { uid: OWNER_UID }));
+    await assertFails(setDoc(doc(asAdmin(), idxPath), { uid: OWNER_UID }));
+    await assertFails(deleteDoc(doc(asAdmin(), idxPath)));
+  });
 });

@@ -36,9 +36,25 @@ import { dispatchOpenShopForm, dismissShopDetailReminder, useShopDetailReminders
 // [v7.6.64 repair] The in-app-alerts preference: this modal's toggle
 // and App's bell badge read the SAME helper, so OFF hides the list
 // here AND zeroes the badge.
-import { readInAppAlertsEnabled, writeInAppAlertsEnabled } from '../utils/inAppAlerts';
+import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled, writeInAppAlertsEnabled } from '../utils/inAppAlerts';
 import type { Lang } from '../utils/i18n';
 import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
+import { useActiveSystemMessages } from '../lib/adminBroadcastService';
+import { useAuth } from '../context/AuthContext';
+import {
+  getNotificationPermissionSafe,
+  isIOSNonStandalone,
+  isNotificationApiSupported,
+  isWebPushSupported,
+  showWebNotification,
+} from '../utils/webNotifications';
+import {
+  disableWebPushSubscription,
+  enableOrSyncWebPushSubscription,
+  fetchVapidConfigStatus,
+  getCurrentPushSubscription,
+  sendServerTestWebPush,
+} from '../lib/pushSubscriptionService';
 
 export interface NotificationItem {
   id: string;
@@ -107,11 +123,20 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   onMarkAllAsRead,
   onOpenShopReminder,
 }) => {
+  const { user, isGuest } = useAuth();
   const [filterTab, setFilterTab] = useState<'all' | 'debt' | 'budget' | 'vehicle' | 'system' | 'shop' | 'expiry' | 'anomaly'>('all');
   // [v7.6.64] Heading explanation behind an info icon.
   const notificationsInfo = useHeadingInfo();
   const [browserPermission, setBrowserPermission] = useState<NotificationPermission>('default');
   const [isTestSending, setIsTestSending] = useState(false);
+  const activeBroadcasts = useActiveSystemMessages();
+  const [pushConfigured, setPushConfigured] = useState(false);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [notifFeedback, setNotifFeedback] = useState<{ kind: 'ok' | 'err' | 'info'; text: string } | null>(null);
+  const iosNonStandalone = isIOSNonStandalone();
+  const notifApiSupported = isNotificationApiSupported();
+  const webPushSupported = isWebPushSupported();
   // [v7.6.64] In-app alerts only (design3): this toggle gates
   // the in-app reminder list's sound/banner surface; closed-app
   // push is NOT in this version (needs a server + VAPID key) —
@@ -132,13 +157,24 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   const shopReminders = useShopDetailReminders();
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      try {
-        setBrowserPermission(Notification.permission);
-      } catch {
-        // Fallback for restricted iframes
-      }
+    const syncPerm = () => {
+      const p = getNotificationPermissionSafe();
+      if (p !== 'unsupported') setBrowserPermission(p);
+    };
+    syncPerm();
+    setInAppAlertsOn(readInAppAlertsEnabled());
+    if (isOpen) {
+      setNotifFeedback(null);
+      fetchVapidConfigStatus().then((st) => setPushConfigured(st.configured)).catch(() => {});
+      getCurrentPushSubscription().then((sub) => setPushSubscribed(Boolean(sub))).catch(() => {});
     }
+    const onAlertsChanged = () => setInAppAlertsOn(readInAppAlertsEnabled());
+    window.addEventListener(IN_APP_ALERTS_CHANGED_EVENT, onAlertsChanged);
+    window.addEventListener('ngwe:storage-scope-changed', onAlertsChanged);
+    return () => {
+      window.removeEventListener(IN_APP_ALERTS_CHANGED_EVENT, onAlertsChanged);
+      window.removeEventListener('ngwe:storage-scope-changed', onAlertsChanged);
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -153,10 +189,17 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   const currentDayNum = new Date().getDate();
 
   const generatedNotifications: NotificationItem[] = [];
+  const expiryReminders = getExpiryReminders(maintenanceLogs, debts, todayStr);
+  const expiryDebtRecordIds = new Set(
+    expiryReminders.filter((r) => r.kind === 'debt').map((r) => r.recordId),
+  );
+  const expiryMaintRecordIds = new Set(
+    expiryReminders.filter((r) => r.kind === 'maintenance').map((r) => r.recordId),
+  );
 
-  // 1. Debts Due / Overdue Notifications
+  // 1. Debts Due / Overdue Notifications (fallback only when not already in Expiry Reminders)
   debts.forEach((debt) => {
-    if (debt.status === 'active') {
+    if (debt.status === 'active' && !expiryDebtRecordIds.has(debt.id)) {
       const remainingAmount = debt.totalAmount - debt.paidAmount;
       if (remainingAmount > 0 && debt.dueDate) {
         const isOverdue = debt.dueDate < todayStr;
@@ -338,6 +381,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     if (vLogs.length === 0) return;
     const alerts = getMaintenanceAlerts(vehicle, vLogs, lang);
     alerts.forEach((a) => {
+      const coveredByExpiry =
+        a.milestone !== '90d' &&
+        a.id.startsWith('notif_license_') &&
+        Array.from(expiryMaintRecordIds).some((rid) => a.id.startsWith(`notif_license_${rid}_`));
+      if (coveredByExpiry) return;
       generatedNotifications.push({
         id: a.id,
         type: 'vehicle',
@@ -348,6 +396,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         actionText: pick('ယာဉ်စာရင်း ကြည့်မည်', 'View Vehicle', lang),
         createdAt: a.createdAt,
       });
+    });
+  });
+
+  // 5. [phase7] Live Admin Broadcasts & System Announcements
+  activeBroadcasts.forEach((m) => {
+    generatedNotifications.push({
+      id: `notif_system_${m.id}`,
+      type: 'system',
+      title: `📢 ${m.title}`,
+      message: m.content,
+      severity: m.type === 'notice' ? 'warning' : 'info',
+      createdAt: new Date(m.createdAt).getTime() || Date.now(),
     });
   });
 
@@ -383,7 +443,6 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   // below; the existing sections above are untouched. A record
   // already warned about by the older vehicle alerts keeps those
   // alerts too — this section ADDS, never replaces.
-  const expiryReminders = getExpiryReminders(maintenanceLogs, debts, todayStr);
   expiryReminders.forEach((r) => {
     const isOverdue = r.band === 'overdue';
     const daysOverdue = -r.daysUntilExpiry;
@@ -551,6 +610,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   // [v7.5.78 C] Same dead-UI rule for the Shops tab: show it only when
   // at least one shop-details reminder exists.
   const hasShopNotifications = shownNotifications.some((n) => n.type === 'shop');
+  const hasBroadcastItems = shownNotifications.some((n) => n.type === 'system' || n.type === 'recurring');
 
   // [v7.6.06] Same dead-UI rule as the Shops tab: the Expiry tab
   // shows only when at least one expiry reminder exists. The
@@ -577,10 +637,17 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   const unreadCount = shownNotifications.filter((n) => !readNotificationIds.includes(n.id)).length;
 
   const handleRequestPermission = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      alert(
-        pick('သင့် Browser တွင် Notification API မပါဝင်ပါ သို့မဟုတ် ကန့်သတ်ထားပါသည်။', 'Notification API is not supported in this browser environment.', lang)
-      );
+    if (!notifApiSupported) {
+      setNotifFeedback({
+        kind: 'info',
+        text: iosNonStandalone
+          ? lang === 'my'
+            ? 'iPhone/iPad Safari တွင် Share → Add to Home Screen ပြုလုပ်ပြီး App မှတစ်ဆင့် Notification ဖွင့်နိုင်ပါသည်။'
+            : 'On iPhone/iPad Safari, tap Share → Add to Home Screen first, then enable notifications from the installed app.'
+          : lang === 'my'
+          ? 'သင့် Browser တွင် Notification API မပါဝင်ပါ သို့မဟုတ် ကန့်သတ်ထားပါသည်။'
+          : 'Notification API is not supported in this browser environment.',
+      });
       return;
     }
 
@@ -589,46 +656,158 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       setBrowserPermission(perm);
 
       if (perm === 'granted') {
-        new Notification(pick('ငွေစာရင်း (NgweSarYin)', 'NgweSarYin Notification', lang), {
-          body:
-            pick('Browser Notification စနစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ။', 'Browser Notification system successfully enabled.', lang),
-          icon: '/pwa-192x192.png',
+        await showWebNotification(
+          lang === 'my' ? 'ငွေစာရင်း (NgweSarYin)' : 'NgweSarYin Notification',
+          {
+            body:
+              lang === 'my'
+                ? 'Browser Notification စနစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ။'
+                : 'Browser Notification system successfully enabled.',
+            icon: '/pwa-192x192.png',
+            tag: 'ngwe-perm-enabled',
+          },
+        );
+        if (user && !isGuest && webPushSupported && pushConfigured) {
+          const pushRes = await enableOrSyncWebPushSubscription({ lang });
+          setPushSubscribed(pushRes.subscribed);
+        }
+        setNotifFeedback({
+          kind: 'ok',
+          text: lang === 'my' ? '✅ သတိပေးချက်စနစ် ဖွင့်ပြီးပါပြီ။' : '✅ Notifications enabled successfully.',
+        });
+      } else if (perm === 'denied') {
+        setNotifFeedback({
+          kind: 'err',
+          text:
+            lang === 'my'
+              ? '⚠️ Browser Settings တွင် Notification ကို ပိတ်ထားပါသည်။ ပြန်ဖွင့်ပြီး စမ်းသပ်ပါ။'
+              : '⚠️ Notifications are blocked in Browser Settings. Re-enable them to continue.',
         });
       }
     } catch (err) {
       console.warn('Error requesting notification permission:', err);
+      setNotifFeedback({
+        kind: 'err',
+        text: lang === 'my' ? '⚠️ Notification ခွင့်ပြုချက် တောင်းခံ၍ မရပါ။' : '⚠️ Could not request notification permission.',
+      });
     }
   };
 
-  const handleTestBrowserNotification = () => {
+  const handleToggleBackgroundPush = async () => {
+    if (!user || isGuest) {
+      setNotifFeedback({
+        kind: 'info',
+        text:
+          lang === 'my'
+            ? 'Background Push (App ပိတ်ထားချိန်) ကို အကောင့်ဝင်ထားသူများသာ အသုံးပြုနိုင်ပါသည်။'
+            : 'Background Push while closed requires a signed-in account.',
+      });
+      return;
+    }
+    setPushBusy(true);
+    setNotifFeedback(null);
+    try {
+      if (pushSubscribed) {
+        await disableWebPushSubscription();
+        setPushSubscribed(false);
+        setNotifFeedback({
+          kind: 'info',
+          text: lang === 'my' ? 'Background Push ကို ပိတ်လိုက်ပါပြီ။' : 'Background Push disabled on this device.',
+        });
+      } else {
+        if (getNotificationPermissionSafe() !== 'granted' && notifApiSupported) {
+          const perm = await Notification.requestPermission();
+          setBrowserPermission(perm);
+          if (perm !== 'granted') {
+            setPushBusy(false);
+            return;
+          }
+        }
+        const res = await enableOrSyncWebPushSubscription({ lang });
+        setPushSubscribed(res.subscribed);
+        if (res.ok) {
+          setNotifFeedback({
+            kind: 'ok',
+            text:
+              lang === 'my'
+                ? '✅ App ပိတ်ထားချိန် Background Push ဖွင့်ပြီးပါပြီ။'
+                : '✅ Background Push enabled for this device.',
+          });
+        } else {
+          setNotifFeedback({
+            kind: 'err',
+            text:
+              lang === 'my'
+                ? `⚠️ Background Push ဖွင့်၍ မရပါ (${res.error || 'error'})`
+                : `⚠️ Could not enable Background Push (${res.error || 'error'})`,
+          });
+        }
+      }
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleTestBrowserNotification = async () => {
     // [v7.6.64 repair] The in-app-alerts toggle gates the test
     // alert too: with alerts off, no test notification is sent.
     if (!inAppAlertsOn) return;
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      alert(pick('Browser Notification API မရရှိနိုင်ပါ။', 'Notification API unavailable.', lang));
+    if (!notifApiSupported) {
+      setNotifFeedback({
+        kind: 'err',
+        text: iosNonStandalone
+          ? lang === 'my'
+            ? 'iOS Safari တွင် Share → Add to Home Screen ပြုလုပ်ပြီးမှ စမ်းသပ်နိုင်ပါသည်။'
+            : 'Add this app to your iPhone/iPad Home Screen first to test OS notifications.'
+          : lang === 'my'
+          ? 'Browser Notification API မရရှိနိုင်ပါ။'
+          : 'Notification API unavailable.',
+      });
       return;
     }
 
-    if (Notification.permission !== 'granted') {
-      handleRequestPermission();
+    if (getNotificationPermissionSafe() !== 'granted') {
+      await handleRequestPermission();
       return;
     }
 
     setIsTestSending(true);
-    setTimeout(() => {
-      try {
-        new Notification(pick('ငွေစာရင်း - စမ်းသပ်သတိပေးချက်', 'NgweSarYin - Test Alert', lang), {
+    setNotifFeedback(null);
+    try {
+      const result = await showWebNotification(
+        lang === 'my' ? 'ငွေစာရင်း - စမ်းသပ်သတိပေးချက်' : 'NgweSarYin - Test Alert',
+        {
           body:
             unreadCount > 0
               ? pickTpl('သင့်ထံတွင် သတိပေးချက် ({0}) ခု ရှိနေပါသည်။', 'You have ({0}) pending alerts in your account.', lang, unreadCount)
               : pick('သင့်ထံတွင် ယခုအချိန်၌ စာရင်း သတိပေးချက် မရှိသေးပါ။', 'You have no pending alerts right now.', lang),
           icon: '/pwa-192x192.png',
-        });
-      } catch (e) {
-        console.warn('Browser notification send error:', e);
+          tag: `ngwe-local-test-${Date.now()}`,
+        },
+      );
+      if (pushSubscribed && user && !isGuest) {
+        await sendServerTestWebPush(lang).catch(() => {});
       }
+      setNotifFeedback(
+        result.shown
+          ? {
+              kind: 'ok',
+              text:
+                lang === 'my'
+                  ? '✅ စမ်းသပ်သတိပေးချက် ပေးပို့ပြီးပါပြီ။'
+                  : '✅ Test alert delivered.',
+            }
+          : {
+              kind: 'err',
+              text:
+                lang === 'my'
+                  ? `⚠️ စမ်းသပ်သတိပေးချက် မပို့နိုင်ပါ (${result.reason || 'blocked'})`
+                  : `⚠️ Could not deliver test alert (${result.reason || 'blocked'})`,
+            },
+      );
+    } finally {
       setIsTestSending(false);
-    }, 400);
+    }
   };
 
   // [v7.6.06] One expiry-reminder row — mirrors the generic card
@@ -897,9 +1076,59 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${inAppAlertsOn ? 'left-[22px]' : 'left-0.5'}`} />
             </button>
           </div>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
-            {pick('App ပိတ်ထားချိန်မှာ push သတိပေးချက် မရသေးပါ — အဲဒါက server နဲ့ VAPID key လိုအပ်လို့ ဖြစ်ပြီး၊ ဒီ version မှာ မပါသေးပါ။ App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။', 'Push alerts while the app is closed are not in this version — they need a server and a VAPID key. Alerts work only while the app is open.', lang)}
-          </p>
+          {webPushSupported && pushConfigured && user && !isGuest ? (
+            <div className="flex items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-emerald-950">
+                  {pushSubscribed
+                    ? (lang === 'my' ? '🟢 App ပိတ်ထားချိန် Push ဖွင့်ထားသည်' : '🟢 Background Push Active')
+                    : (lang === 'my' ? '📲 App ပိတ်ထားချိန် Push ဖွင့်မည်' : '📲 Enable Closed-App Push Alerts')}
+                </p>
+                <p className="text-[11px] text-emerald-800/80 leading-snug">
+                  {lang === 'my'
+                    ? 'ညစဉ် Reminder နှင့် အရေးကြီးအကြွေး/သက်တမ်းကုန် Alert များကို App ပိတ်ထားချိန်တွင်ပါ ပို့ပေးပါမည်။'
+                    : 'Receive daily reminders & urgent expiry alerts even when the app is closed.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={pushBusy || !inAppAlertsOn}
+                onClick={handleToggleBackgroundPush}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 ${
+                  pushSubscribed
+                    ? 'bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }`}
+              >
+                {pushBusy
+                  ? '...'
+                  : pushSubscribed
+                  ? (lang === 'my' ? 'ပိတ်မည်' : 'Turn off')
+                  : (lang === 'my' ? 'ဖွင့်မည်' : 'Enable Push')}
+              </button>
+            </div>
+          ) : (
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              {iosNonStandalone
+                ? lang === 'my'
+                  ? '📱 iPhone/iPad တွင် App ပိတ်ထားချိန် Push ရရှိရန် Safari → Share → "Add to Home Screen" ပြုလုပ်ပြီး App မှ ဖွင့်ပါ။'
+                  : '📱 On iPhone/iPad, tap Share → "Add to Home Screen" in Safari and open the installed app to enable closed-app push.'
+                : pick('App ပိတ်ထားချိန်မှာ push သတိပေးချက် မရသေးပါ — အဲဒါက server နဲ့ VAPID key လိုအပ်လို့ ဖြစ်ပြီး၊ ဒီ version မှာ မပါသေးပါ။ App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။', 'Push alerts while the app is closed are not in this version — they need a server and a VAPID key. Alerts work only while the app is open.', lang)}
+            </p>
+          )}
+          {notifFeedback && (
+            <p
+              className={`text-[11px] font-medium px-2.5 py-1.5 rounded-lg border ${
+                notifFeedback.kind === 'ok'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : notifFeedback.kind === 'err'
+                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : 'bg-sky-50 text-sky-800 border-sky-200'
+              }`}
+            >
+              {notifFeedback.text}
+            </p>
+          )}
           <button
             type="button"
             onClick={handleTestBrowserNotification}
@@ -967,6 +1196,20 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               🚗 {pick('ယာဉ်စနစ်', 'Vehicles', lang)}
             </button>
 
+
+            {hasBroadcastItems && (
+              <button
+                type="button"
+                onClick={() => setFilterTab('system')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  filterTab === 'system'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                📢 {lang === 'my' ? 'ကြေညာချက်' : 'Announcements'}
+              </button>
+            )}
 
             {hasShopNotifications && (
               <button

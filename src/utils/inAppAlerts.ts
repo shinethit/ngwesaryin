@@ -8,6 +8,7 @@
 // separate surface and is NOT gated here (it is not built).
 
 export const IN_APP_ALERTS_KEY = 'ngwe_in_app_alerts';
+export const IN_APP_ALERTS_CHANGED_EVENT = 'ngwe:in-app-alerts-changed';
 
 export function readInAppAlertsEnabled(): boolean {
   try {
@@ -22,6 +23,9 @@ export function writeInAppAlertsEnabled(on: boolean): void {
   try {
     if (typeof localStorage === 'undefined') return;
     localStorage.setItem(IN_APP_ALERTS_KEY, on ? 'on' : 'off');
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent(IN_APP_ALERTS_CHANGED_EVENT, { detail: { enabled: on } }));
+    }
   } catch {
     // Storage unavailable — the in-memory toggle state still applies.
   }

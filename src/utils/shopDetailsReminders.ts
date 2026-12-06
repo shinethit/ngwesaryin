@@ -487,9 +487,11 @@ export function useShopDetailReminders(): ShopDetailReminder[] {
     const refresh = () => setReminders(loadShopDetailReminders());
     refresh();
     window.addEventListener(SHOP_REMINDERS_CHANGED_EVENT, refresh);
+    window.addEventListener('ngwe:storage-scope-changed', refresh);
     window.addEventListener('storage', refresh);
     return () => {
       window.removeEventListener(SHOP_REMINDERS_CHANGED_EVENT, refresh);
+      window.removeEventListener('ngwe:storage-scope-changed', refresh);
       window.removeEventListener('storage', refresh);
     };
   }, []);

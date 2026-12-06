@@ -30,6 +30,7 @@ import { pullCollection } from '../utils/pullResult';
 import { canonicalizeEmail, generateUuidV4 } from '../utils/identity';
 import { deleteEmailRegistryForEmail, lookupEmailRegistry, syncEmailRegistryForUser } from '../lib/emailRegistry';
 import { authenticateWithPasskey, revokeUserPasskeys } from '../lib/passkeyService';
+import { disableWebPushSubscription } from '../lib/pushSubscriptionService';
 import { clearSavedLoginPreference, readSavedLoginPreference, writeSavedLoginPreference } from '../lib/savedLoginCookie';
 import { deleteSharedWalletDoc, leaveSharedWallet } from '../lib/sharedWalletService';
 import { classifyOwnedSharedWallets, computeDeletionSchedule, isDeletionHoldExpired } from '../data/accountDeletionPolicy';
@@ -2338,6 +2339,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const purgeAccountRecordsAndAuth = async (cu: User): Promise<void> => {
     const uid = cu.uid;
     await revokeUserPasskeys(cu, { all: true }).catch(() => {});
+    await disableWebPushSubscription({ all: true }).catch(() => {});
     const subcollections = [
       'transactions',
       'tombstones',
@@ -2352,6 +2354,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       'vehicleMaintenance',
       'tirePressureLogs',
       'passkeys',
+      'pushSubscriptions',
     ];
     for (const subcol of subcollections) {
       try {

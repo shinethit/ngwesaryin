@@ -354,3 +354,49 @@ export async function firestoreListCollection(
     data: decodeFirestoreFields(doc.fields),
   }));
 }
+export async function firestoreListCollectionAll(
+  env: PasskeyEnv,
+  collectionPath: string,
+  pageSize = 200,
+  maxDocs = 2000,
+): Promise<Array<{ id: string; data: Record<string, any> }>> {
+  const token = await getGoogleAdminAccessToken(env);
+  const out: Array<{ id: string; data: Record<string, any> }> = [];
+  let pageToken = '';
+  while (out.length < maxDocs) {
+    const url = new URL(firestoreDocUrl(collectionPath));
+    url.searchParams.set('pageSize', String(pageSize));
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+    const res = await fetch(url.toString(), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.status === 404) break;
+    if (!res.ok) {
+      throw new Error(`FIRESTORE_LIST_FAILED_${res.status}`);
+    }
+    const json = (await res.json()) as {
+      documents?: Array<{ name: string; fields?: Record<string, any> }>;
+      nextPageToken?: string;
+    };
+    for (const doc of json.documents || []) {
+      out.push({
+        id: doc.name.split('/').pop() || '',
+        data: decodeFirestoreFields(doc.fields),
+      });
+    }
+    if (!json.nextPageToken || !json.documents?.length) break;
+    pageToken = json.nextPageToken;
+  }
+  return out;
+}
+
+export async function isServerAdminUser(
+  env: PasskeyEnv,
+  verified: VerifiedIdToken,
+): Promise<boolean> {
+  if (verified.emailVerified && verified.email.trim().toLowerCase() === 'khunthanshwe@gmail.com') {
+    return true;
+  }
+  const adminDoc = await firestoreGetDoc(env, `admins/${verified.uid}`).catch(() => null);
+  return adminDoc !== null;
+}

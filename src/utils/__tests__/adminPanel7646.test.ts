@@ -50,7 +50,8 @@ describe('AdminPanel visible redesign (v7.6.46 Part B)', () => {
     // the deliberate overview Refresh button (fetchAllData) in the
     // new overview header block — the only addition.
     // [phase5.3] +1 for the Pending Delete (90d) filter button on the Users tab.
-    expect(lineCount('<button')).toBe(79);
+    // [phase7] +1 for the Web Push Broadcast button on active broadcasts.
+    expect(lineCount('<button')).toBe(80);
     expect(lineCount('<table')).toBe(5);
     expect(
       ADMIN_SRC.split('\n').filter((line) => line.includes('<input') || line.includes('<select') || line.includes('<textarea')).length,

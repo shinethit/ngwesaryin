@@ -13,7 +13,7 @@ import {
   validateEmailAuthInput,
 } from '../authErrorMapper';
 
-const SRC = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+const SRC = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 describe('validateEmailAuthInput (v7.6.44)', () => {
   it('a well-formed email + 6-char password passes in both modes', () => {

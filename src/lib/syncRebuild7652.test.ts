@@ -1014,7 +1014,7 @@ describe('no-bypass regression guards (source text)', () => {
     // here and the live signed-in render stays on the not-verified list.
     expect(src).toContain('onClick={handleCardSync}');
     expect(src).toContain('disabled={isSyncing || isCardSyncing}');
-    expect(src).toContain("aria-label={lang === 'my' ? 'Cloud နှင့် ထပ်မံချိတ်ဆက်မည်' : 'Sync with Cloud'}");
+    expect(src).toContain("aria-label={pick('Cloud နှင့် ထပ်မံချိတ်ဆက်မည်', 'Sync with Cloud', lang)}");
     const guardIdx = src.indexOf('{user && (');
     const btnIdx = src.indexOf('onClick={handleCardSync}');
     expect(guardIdx).toBeGreaterThan(-1);

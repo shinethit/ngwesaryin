@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { AlertTriangle, RotateCcw, CheckCircle2, RefreshCw, Layers } from 'lucide-react';
 import { syncQueue } from '../lib/syncQueue';
 import { resetFirestoreConnection, isQuotaExhausted } from '../lib/firebase';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface QuotaExceededNotificationBannerProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   onOpenSyncStatus?: () => void;
 }
 
@@ -70,9 +72,7 @@ export const QuotaExceededNotificationBanner: React.FC<QuotaExceededNotification
       if (isStillExhausted || result.failed > 0) {
         // CRITICAL: Data did NOT reach DB! Do NOT show OK!
         setErrorMsg(
-          lang === 'my'
-            ? `⚠️ ဒေတာ DB သို့ မရောက်သေးပါ (Queue တွင် မအောင်မြင်သော မှတ်တမ်း ${result.failed} ခု ရှိသည်)။ Sync Status Drawer တွင် အသေးစိတ် ကြည့်ရှုနိုင်ပါသည်။`
-            : `⚠️ Data has NOT reached DB (${result.failed} failed items in queue). Open Sync Status for details.`
+          pickTpl('⚠️ ဒေတာ DB သို့ မရောက်သေးပါ (Queue တွင် မအောင်မြင်သော မှတ်တမ်း {0} ခု ရှိသည်)။ Sync Status Drawer တွင် အသေးစိတ် ကြည့်ရှုနိုင်ပါသည်။', '⚠️ Data has NOT reached DB ({0} failed items in queue). Open Sync Status for details.', lang, result.failed)
         );
         setIsRetrying(false);
         return;
@@ -86,9 +86,7 @@ export const QuotaExceededNotificationBanner: React.FC<QuotaExceededNotification
       }
 
       setSuccessMsg(
-        lang === 'my'
-          ? '✅ ဒေတာများ Cloud Database သို့ အောင်မြင်စွာ ရောက်ရှိသွားပါပြီ!'
-          : '✅ Data successfully delivered to Cloud Database!'
+        pick('✅ ဒေတာများ Cloud Database သို့ အောင်မြင်စွာ ရောက်ရှိသွားပါပြီ!', '✅ Data successfully delivered to Cloud Database!', lang)
       );
 
       setTimeout(() => {
@@ -99,9 +97,7 @@ export const QuotaExceededNotificationBanner: React.FC<QuotaExceededNotification
     } catch (err: any) {
       console.warn('Retry sync error:', err);
       setErrorMsg(
-        lang === 'my'
-          ? `❌ DB သို့ ပို့ဆောင်၍ မရသေးပါ: ${err?.message || 'Error'}`
-          : `❌ Failed to reach DB: ${err?.message || 'Error'}`
+        pickTpl('❌ DB သို့ ပို့ဆောင်၍ မရသေးပါ: {0}', '❌ Failed to reach DB: {0}', lang, err?.message || 'Error')
       );
       setIsRetrying(false);
     }
@@ -119,21 +115,17 @@ export const QuotaExceededNotificationBanner: React.FC<QuotaExceededNotification
           <div>
             <h4 className="font-bold text-xs sm:text-sm">
               {successMsg
-                ? (lang === 'my' ? 'ချိတ်ဆက်မှု အောင်မြင်သည်' : 'Delivery Confirmed')
+                ? (pick('ချိတ်ဆက်မှု အောင်မြင်သည်', 'Delivery Confirmed', lang))
                 : errorMsg
-                ? (lang === 'my' ? '❌ ဒေတာ မရောက်သေးပါ' : '❌ Data Not Delivered')
+                ? (pick('❌ ဒေတာ မရောက်သေးပါ', '❌ Data Not Delivered', lang))
                 : isOffline
-                ? (lang === 'my' ? '📶 အင်တာနက် ချိတ်ဆက်မှု မရှိပါ' : '📶 No internet connection')
-                : (lang === 'my' ? '⚠️ Firestore နေ့စဉ် ရေးခွင့် (Quota) ပြည့်သွားပါပြီ' : '⚠️ Daily Firestore write quota exhausted')}
+                ? (pick('📶 အင်တာနက် ချိတ်ဆက်မှု မရှိပါ', '📶 No internet connection', lang))
+                : (pick('⚠️ Firestore နေ့စဉ် ရေးခွင့် (Quota) ပြည့်သွားပါပြီ', '⚠️ Daily Firestore write quota exhausted', lang))}
             </h4>
             <p className="text-[11px] sm:text-xs text-rose-100 opacity-95 break-words">
               {successMsg || errorMsg || (isOffline
-                ? (lang === 'my'
-                    ? 'အင်တာနက် ပြတ်နေပါသည် — ဒေတာများ စက်ထဲတွင် သိမ်းထားပြီး အင်တာနက်ရတာနဲ့ အလိုအလျောက် ပို့ပါမည်။'
-                    : 'You are offline — records are saved on this device and will sync automatically when you are back online.')
-                : (lang === 'my'
-                    ? 'ယနေ့အတွက် Cloud သို့ ရေးခွင့် ကုန်သွားပါပြီ — ဒေတာများ စက်ထဲတွင် သိမ်းထားပြီး quota ပြန်စတာနဲ့ အလိုအလျောက် ပို့ပါမည်။ Retry ဖြင့် ထပ်မံ စစ်ဆေးနိုင်ပါသည်။'
-                    : 'Today’s write quota is exhausted — records are saved on this device and will sync automatically once the quota resets. Retry to re-check.'))}
+                ? (pick('အင်တာနက် ပြတ်နေပါသည် — ဒေတာများ စက်ထဲတွင် သိမ်းထားပြီး အင်တာနက်ရတာနဲ့ အလိုအလျောက် ပို့ပါမည်။', 'You are offline — records are saved on this device and will sync automatically when you are back online.', lang))
+                : (pick('ယနေ့အတွက် Cloud သို့ ရေးခွင့် ကုန်သွားပါပြီ — ဒေတာများ စက်ထဲတွင် သိမ်းထားပြီး quota ပြန်စတာနဲ့ အလိုအလျောက် ပို့ပါမည်။ Retry ဖြင့် ထပ်မံ စစ်ဆေးနိုင်ပါသည်။', 'Today’s write quota is exhausted — records are saved on this device and will sync automatically once the quota resets. Retry to re-check.', lang)))}
             </p>
           </div>
         </div>
@@ -146,7 +138,7 @@ export const QuotaExceededNotificationBanner: React.FC<QuotaExceededNotification
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 text-white transition-all shadow-sm cursor-pointer whitespace-nowrap"
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? '📋 Sync Status ကြည့်ရန်' : 'View Sync Status'}</span>
+              <span>{pick('📋 Sync Status ကြည့်ရန်', 'View Sync Status', lang)}</span>
             </button>
           )}
 
@@ -160,12 +152,12 @@ export const QuotaExceededNotificationBanner: React.FC<QuotaExceededNotification
               {isRetrying ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin text-rose-600" />
-                  <span>{lang === 'my' ? 'DB သို့ စစ်ဆေးနေသည်...' : 'Verifying with DB...'}</span>
+                  <span>{pick('DB သို့ စစ်ဆေးနေသည်...', 'Verifying with DB...', lang)}</span>
                 </>
               ) : (
                 <>
                   <RotateCcw className="w-4 h-4 text-rose-600" />
-                  <span>{lang === 'my' ? '🔄 Retry & Verify Sync' : '🔄 Retry & Verify Sync'}</span>
+                  <span>{pick('🔄 Retry & Verify Sync', '🔄 Retry & Verify Sync', lang)}</span>
                 </>
               )}
             </button>

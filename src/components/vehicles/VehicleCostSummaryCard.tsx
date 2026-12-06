@@ -4,6 +4,8 @@ import { FuelLog, VehicleMaintenance, TirePressureLog } from '../../types';
 import { calculateCostPerKm } from '../../utils/vehicleAnalytics';
 import { formatLakhs, formatShortDate } from '../../utils/formatters';
 import { getLocalDateString } from '../../utils/dateUtils';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, pick } from '../../utils/i18nText';
 
 type RangePreset = '1m' | '3m' | '6m' | '1y' | 'all' | 'custom';
 
@@ -11,7 +13,7 @@ interface VehicleCostSummaryCardProps {
   fuelLogs: FuelLog[];
   maintenanceLogs: VehicleMaintenance[];
   tireLogs: TirePressureLog[];
-  lang: 'my' | 'en';
+  lang: Lang;
   preset: RangePreset;
   onPresetChange: (p: RangePreset) => void;
   customStart: string;
@@ -100,8 +102,8 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
   ];
 
   const rangeLabel = () => {
-    if (preset === 'all') return lang === 'my' ? 'အချိန်အားလုံး' : 'All time';
-    if (!range.start && !range.end) return lang === 'my' ? 'ရက်စွဲ ရွေးပါ' : 'Select dates';
+    if (preset === 'all') return pick('အချိန်အားလုံး', 'All time', lang);
+    if (!range.start && !range.end) return pick('ရက်စွဲ ရွေးပါ', 'Select dates', lang);
     // [v7.5.60 D-S2] DD/MM/YYYY, not ISO.
     return `${range.start ? formatShortDate(range.start) : '...'} → ${range.end ? formatShortDate(range.end) : '...'}`;
   };
@@ -123,7 +125,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
               <TrendingUp className="w-4 h-4" />
             </div>
             <h4 className="font-bold text-slate-800 text-sm">
-              {lang === 'my' ? 'ကုန်ကျစရိတ် အနှစ်ချုပ်' : 'Vehicle Cost Summary'}
+              {pick('ကုန်ကျစရိတ် အနှစ်ချုပ်', 'Vehicle Cost Summary', lang)}
             </h4>
           </div>
           <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
@@ -145,7 +147,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {lang === 'my' ? p.labelMy : p.labelEn}
+              {labelOf(p, lang)}
             </button>
           ))}
         </div>
@@ -156,7 +158,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
         <div className="grid grid-cols-2 gap-2.5 p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80">
           <div>
             <label className="block text-[10px] font-bold text-slate-600 mb-1">
-              {lang === 'my' ? 'စတင်' : 'From'}
+              {pick('စတင်', 'From', lang)}
             </label>
             <input
               type="date"
@@ -167,7 +169,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           </div>
           <div>
             <label className="block text-[10px] font-bold text-slate-600 mb-1">
-              {lang === 'my' ? 'အဆုံး' : 'To'}
+              {pick('အဆုံး', 'To', lang)}
             </label>
             <input
               type="date"
@@ -184,14 +186,10 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
       {isCustomRangeEmpty ? (
         <div className="p-6 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300">
           <p className="text-xs font-bold text-slate-600">
-            {lang === 'my'
-              ? '📅 ရက်စွဲ ရွေးချယ်ပါ — စတင်ရက် (သို့မဟုတ်) အဆုံးရက် တစ်ခုခု ရွေးမှ ကုန်ကျစရိတ် ပြသပါမည်'
-              : '📅 Pick a start or end date to see costs for a custom range'}
+            {pick('📅 ရက်စွဲ ရွေးချယ်ပါ — စတင်ရက် (သို့မဟုတ်) အဆုံးရက် တစ်ခုခု ရွေးမှ ကုန်ကျစရိတ် ပြသပါမည်', '📅 Pick a start or end date to see costs for a custom range', lang)}
           </p>
           <p className="text-[11px] text-slate-400 mt-1">
-            {lang === 'my'
-              ? 'ရက်စွဲ မရွေးရသေးသဖြင့် စုစုပေါင်း ပြမထားပါ'
-              : 'No totals are shown until a date is picked'}
+            {pick('ရက်စွဲ မရွေးရသေးသဖြင့် စုစုပေါင်း ပြမထားပါ', 'No totals are shown until a date is picked', lang)}
           </p>
         </div>
       ) : (
@@ -203,7 +201,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           <div className="flex items-center gap-2 text-amber-900">
             <Fuel className="w-3.5 h-3.5" />
             <span className="text-[11px] font-bold">
-              {lang === 'my' ? 'ဆီဖိုး' : 'Fuel'}
+              {pick('ဆီဖိုး', 'Fuel', lang)}
             </span>
           </div>
           {/* [v7.5.60 D-S1] Lakh display, exact kyat in tooltip. */}
@@ -217,7 +215,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
             {formatLakhs(fuelTotal, lang)}
           </div>
           <div className="text-[11px] text-amber-700">
-            {filteredFuel.length} {lang === 'my' ? 'ကြိမ်' : 'logs'}
+            {filteredFuel.length} {pick('ကြိမ်', 'logs', lang)}
           </div>
         </div>
 
@@ -226,7 +224,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           <div className="flex items-center gap-2 text-blue-900">
             <Wrench className="w-3.5 h-3.5" />
             <span className="text-[11px] font-bold">
-              {lang === 'my' ? 'ပြုပြင်ထိန်းသိမ်းမှု' : 'Maintenance'}
+              {pick('ပြုပြင်ထိန်းသိမ်းမှု', 'Maintenance', lang)}
             </span>
           </div>
           <div
@@ -236,7 +234,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
             {formatLakhs(maintTotal, lang)}
           </div>
           <div className="text-[11px] text-blue-700">
-            {filteredMaint.length} {lang === 'my' ? 'ကြိမ်' : 'services'}
+            {filteredMaint.length} {pick('ကြိမ်', 'services', lang)}
           </div>
         </div>
 
@@ -245,7 +243,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           <div className="flex items-center gap-2 text-teal-900">
             <Disc className="w-3.5 h-3.5" />
             <span className="text-[11px] font-bold">
-              {lang === 'my' ? 'တာယာ' : 'Tires'}
+              {pick('တာယာ', 'Tires', lang)}
             </span>
           </div>
           <div
@@ -255,7 +253,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
             {formatLakhs(tireTotal, lang)}
           </div>
           <div className="text-[11px] text-teal-700">
-            {filteredTire.length} {lang === 'my' ? 'ကြိမ်' : 'checks'}
+            {filteredTire.length} {pick('ကြိမ်', 'checks', lang)}
           </div>
         </div>
       </div>
@@ -266,9 +264,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
         <p className="text-[11px] text-slate-500 flex items-center gap-1 px-0.5">
           <span>⚠️</span>
           <span>
-            {lang === 'my'
-              ? 'ငွေစာရင်းသို့ မသွင်းထားသော မှတ်တမ်းများပါ ပါဝင်သည် — Dashboard ထွက်ငွေနှင့် ကွာနိုင်သည်'
-              : 'Includes logs not synced to expenses — totals may differ from the Dashboard'}
+            {pick('ငွေစာရင်းသို့ မသွင်းထားသော မှတ်တမ်းများပါ ပါဝင်သည် — Dashboard ထွက်ငွေနှင့် ကွာနိုင်သည်', 'Includes logs not synced to expenses — totals may differ from the Dashboard', lang)}
           </span>
         </p>
       )}
@@ -279,7 +275,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           {/* Grand Total */}
           <div className="p-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white">
             <div className="text-[11px] font-bold text-indigo-200 uppercase tracking-wider">
-              {lang === 'my' ? '💰 စုစုပေါင်း' : '💰 Total'}
+              {pick('💰 စုစုပေါင်း', '💰 Total', lang)}
             </div>
             <div className="mt-0.5 flex items-baseline gap-0.5">
               <span
@@ -298,7 +294,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           <div className="p-2.5 bg-gradient-to-br from-indigo-50 to-emerald-50">
             <div className="text-[11px] font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1">
               <Gauge className="w-3 h-3" />
-              {lang === 'my' ? '⛽ /km' : '⛽ per km'}
+              {pick('⛽ /km', '⛽ per km', lang)}
             </div>
             {costPerKmData.costPerKm !== null ? (
               <>
@@ -317,9 +313,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
               <div className="mt-1">
                 <div className="font-bold text-xs text-slate-400 leading-none">N/A</div>
                 <div className="text-[11px] text-slate-500 mt-1 leading-snug">
-                  {lang === 'my'
-                    ? 'ဆီမှတ်တမ်း ၂ ကြိမ်နှင့် အထက် ရှိမှ တွက်နိုင်ပါမည်'
-                    : 'Needs 2+ fuel logs to calculate'}
+                  {pick('ဆီမှတ်တမ်း ၂ ကြိမ်နှင့် အထက် ရှိမှ တွက်နိုင်ပါမည်', 'Needs 2+ fuel logs to calculate', lang)}
                 </div>
               </div>
             )}

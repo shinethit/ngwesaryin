@@ -10,13 +10,15 @@ import { db, safeUpdateDoc, safeSetDoc } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 import { DEFAULT_PLAN_LIMITS } from '../data/initialData';
 import { toMyanmarDigits } from '../utils/myanmarDigits';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl, textOf } from '../utils/i18nText';
 
 interface PremiumModalProps {
   currentPlan: PlanType;
   isOpen: boolean;
   onClose: () => void;
   onSelectPlan: (plan: PlanType) => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   onOpenLogin?: () => void;
   // [v7.5.68] Shown ONLY when the modal opened because the Free
   // transaction limit was reached — explains why it opened.
@@ -147,9 +149,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
       const res = await claimFreeTrial();
       if (res.success) {
         setTrialSuccess(
-          lang === 'my'
-            ? '🎉 ဂုဏ်ယူပါသည်! ၃ လ အခမဲ့ Premium အောင်မြင်စွာ ရရှိပြီးပါပြီ!'
-            : '🎉 Congratulations! 3 Months Free Premium trial activated successfully!'
+          pick('🎉 ဂုဏ်ယူပါသည်! ၃ လ အခမဲ့ Premium အောင်မြင်စွာ ရရှိပြီးပါပြီ!', '🎉 Congratulations! 3 Months Free Premium trial activated successfully!', lang)
         );
         confetti({
           particleCount: 150,
@@ -163,9 +163,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
       } else {
         setTrialError(
           res.error ||
-            (lang === 'my'
-              ? 'အခမဲ့ စမ်းသပ်ခွင့် ရယူရာတွင် အမှားအယွင်း ဖြစ်ပေါ်ခဲ့သည်'
-              : 'Failed to claim trial')
+            (pick('အခမဲ့ စမ်းသပ်ခွင့် ရယူရာတွင် အမှားအယွင်း ဖြစ်ပေါ်ခဲ့သည်', 'Failed to claim trial', lang))
         );
       }
     } catch (err: any) {
@@ -176,11 +174,11 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
   };
 
   const PRICING = {
-    '1': { price: '2,000', original: null, my: '၁ လ', en: '1 Month' },
-    '2': { price: '4,000', original: null, my: '၂ လ', en: '2 Months' },
-    '3': { price: '5,500', original: '6,000', my: '၃ လ', en: '3 Months' },
-    '6': { price: '10,000', original: '12,000', my: '၆ လ', en: '6 Months' },
-    '12': { price: '20,000', original: '24,000', my: '၁၂ လ', en: '12 Months' },
+    '1': { price: '2,000', original: null, my: '၁ လ', en: '1 Month', th: '1 เดือน', zh: '1 个月' },
+    '2': { price: '4,000', original: null, my: '၂ လ', en: '2 Months', th: '2 เดือน', zh: '2 个月' },
+    '3': { price: '5,500', original: '6,000', my: '၃ လ', en: '3 Months', th: '3 เดือน', zh: '3 个月' },
+    '6': { price: '10,000', original: '12,000', my: '၆ လ', en: '6 Months', th: '6 เดือน', zh: '6 个月' },
+    '12': { price: '20,000', original: '24,000', my: '၁၂ လ', en: '12 Months', th: '12 เดือน', zh: '12 个月' },
   };
 
   // [v7.5.55 E12] Copy only shows "Copied" when the write really
@@ -208,9 +206,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
       setTimeout(() => setCopiedAccount(null), 2000);
     } else {
       setCopyError(
-        lang === 'my'
-          ? 'ကူးယူ၍ မရပါ — နံပါတ်ကို လက်ဖြင့် ရွေးပြီး ကူးပါ'
-          : 'Copy failed — please select and copy the number manually'
+        pick('ကူးယူ၍ မရပါ — နံပါတ်ကို လက်ဖြင့် ရွေးပြီး ကူးပါ', 'Copy failed — please select and copy the number manually', lang)
       );
       setTimeout(() => setCopyError(''), 4000);
     }
@@ -220,15 +216,13 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     e.preventDefault();
     const cleanCode = promoCode.trim().toUpperCase();
     if (!cleanCode) {
-      setPromoError(lang === 'my' ? 'ကျေးဇူးပြု၍ Activation Code ထည့်သွင်းပါ' : 'Please enter an Activation Code');
+      setPromoError(pick('ကျေးဇူးပြု၍ Activation Code ထည့်သွင်းပါ', 'Please enter an Activation Code', lang));
       return;
     }
 
     if (!user) {
       setPromoError(
-        lang === 'my'
-          ? 'Activation Code အတည်ပြုရန် ကျေးဇူးပြု၍ အကောင့် အရင်ဝင်ပါ'
-          : 'Please sign in first to verify activation code'
+        pick('Activation Code အတည်ပြုရန် ကျေးဇူးပြု၍ အကောင့် အရင်ဝင်ပါ', 'Please sign in first to verify activation code', lang)
       );
       return;
     }
@@ -243,24 +237,18 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
 
       if (!codeSnap.exists()) {
         setPromoError(
-          lang === 'my'
-            ? 'ကုဒ်မမှန်ကန်ပါ။ Admin ထံမှ ရရှိသော Activation Code ကို သေချာစွာ စစ်ဆေးထည့်ပါ။'
-            : 'Invalid Activation Code. Please check the code received from Admin.'
+          pick('ကုဒ်မမှန်ကန်ပါ။ Admin ထံမှ ရရှိသော Activation Code ကို သေချာစွာ စစ်ဆေးထည့်ပါ။', 'Invalid Activation Code. Please check the code received from Admin.', lang)
         );
       } else {
         const codeData = codeSnap.data();
         if (codeData.isUsed) {
           setPromoError(
-            lang === 'my'
-              ? 'ဤကုဒ်ကို အသုံးပြုပြီး ဖြစ်ပါသည် (Code already used)'
-              : 'This activation code has already been redeemed.'
+            pick('ဤကုဒ်ကို အသုံးပြုပြီး ဖြစ်ပါသည် (Code already used)', 'This activation code has already been redeemed.', lang)
           );
         } else if (codeData.expiresAt && new Date(codeData.expiresAt).getTime() < Date.now()) {
           // [v7.5.55 E6/E30] Expired activation code — reject, do not burn.
           setPromoError(
-            lang === 'my'
-              ? 'ဤကုဒ်သည် သက်တမ်းကုန်ဆုံးသွားပါပြီ။ Admin ထံမှ ကုဒ်အသစ် တောင်းယူပါ'
-              : 'This activation code has expired. Please request a new code from Admin.'
+            pick('ဤကုဒ်သည် သက်တမ်းကုန်ဆုံးသွားပါပြီ။ Admin ထံမှ ကုဒ်အသစ် တောင်းယူပါ', 'This activation code has expired. Please request a new code from Admin.', lang)
           );
         } else {
           // [v7.5.92] Write ORDER matters — burn FIRST, profile SECOND.
@@ -349,9 +337,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     } catch (err: any) {
       console.error('Error verifying code', err);
       setPromoError(
-        lang === 'my'
-          ? 'ကုဒ်စစ်ဆေးရာတွင် အင်တာနက် သို့မဟုတ် အမှားအယွင်း ဖြစ်ပေါ်ခဲ့ပါသည်: ' + (err.message || '')
-          : 'Network or verification error: ' + (err.message || '')
+        pickTpl('ကုဒ်စစ်ဆေးရာတွင် အင်တာနက် သို့မဟုတ် အမှားအယွင်း ဖြစ်ပေါ်ခဲ့ပါသည်: {0}', 'Network or verification error: {0}', lang, err.message || '')
       );
     } finally {
       setIsVerifying(false);
@@ -361,30 +347,30 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
   // [v7.5.55 E7] Free-column numbers come from the limits table
   // (DEFAULT_PLAN_LIMITS.free) — never hardcoded here.
   const freeLimits = DEFAULT_PLAN_LIMITS.free;
-  const features = [
+  const features: { titleMy: string; titleEn: string; titleTh?: string; titleZh?: string; free: string | boolean; premium: string | boolean }[] = [
     {
       titleMy: 'ဝင်ငွေ/ထွက်ငွေ မှတ်တမ်း',
       titleEn: 'Transactions Recording',
-      free: lang === 'my' ? `${toMyanmarDigits(freeLimits.maxTransactions)} ခု/လ` : `${freeLimits.maxTransactions} / month`,
-      premium: lang === 'my' ? 'မကန့်သတ်' : 'Unlimited',
+      free: pickTpl('{0} ခု/လ', '{1} / month', lang, toMyanmarDigits(freeLimits.maxTransactions), freeLimits.maxTransactions),
+      premium: pick('မကန့်သတ်', 'Unlimited', lang),
     },
     {
       titleMy: 'အကြွေးစာရင်း (ပေးရန်/ရရန်)',
       titleEn: 'Debt & Loan Tracking',
-      free: lang === 'my' ? `အများဆုံး ${toMyanmarDigits(freeLimits.maxDebts)} ခု` : `Up to ${freeLimits.maxDebts} active`,
-      premium: lang === 'my' ? 'မကန့်သတ် + အရစ်ကျ' : 'Unlimited + Installments',
+      free: pickTpl('အများဆုံး {0} ခု', 'Up to {1} active', lang, toMyanmarDigits(freeLimits.maxDebts), freeLimits.maxDebts),
+      premium: pick('မကန့်သတ် + အရစ်ကျ', 'Unlimited + Installments', lang),
     },
     {
       titleMy: 'ပိုက်ဆံအိတ်နှင့် ဘဏ်အကောင့်များ',
       titleEn: 'Wallets & Bank Accounts',
-      free: lang === 'my' ? `${toMyanmarDigits(freeLimits.maxWallets)} ခု အထိ` : `Up to ${freeLimits.maxWallets} accounts`,
-      premium: lang === 'my' ? 'စိတ်ကြိုက် အကန့်အသတ်မဲ့' : 'Unlimited accounts',
+      free: pickTpl('{0} ခု အထိ', 'Up to {1} accounts', lang, toMyanmarDigits(freeLimits.maxWallets), freeLimits.maxWallets),
+      premium: pick('စိတ်ကြိုက် အကန့်အသတ်မဲ့', 'Unlimited accounts', lang),
     },
     {
       titleMy: 'ဘတ်ဂျက်နှင့် ကဏ္ဍခွဲများ',
       titleEn: 'Custom Categories & Sub-categories',
-      free: lang === 'my' ? `ကဏ္ဍ ${toMyanmarDigits(freeLimits.maxBudgetCategories)} ခု` : `${freeLimits.maxBudgetCategories} categories`,
-      premium: lang === 'my' ? 'စိတ်ကြိုက်ကဏ္ဍ/ကဏ္ဍခွဲ ထပ်တိုးနိုင်' : 'Unlimited custom categories',
+      free: pickTpl('ကဏ္ဍ {0} ခု', '{1} categories', lang, toMyanmarDigits(freeLimits.maxBudgetCategories), freeLimits.maxBudgetCategories),
+      premium: pick('စိတ်ကြိုက်ကဏ္ဍ/ကဏ္ဍခွဲ ထပ်တိုးနိုင်', 'Unlimited custom categories', lang),
     },
     {
       titleMy: 'Excel / CSV ထုတ်ယူသိမ်းဆည်းခြင်း',
@@ -395,20 +381,20 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     {
       titleMy: 'အဖွဲ့ဝင်/မိသားစု တွဲဖက်သုံးစွဲခြင်း (Collaborators)',
       titleEn: 'Collaborators / Workspace Sharing',
-      free: lang === 'my' ? `${toMyanmarDigits(freeLimits.maxCollaborators)} ယောက် အထိ` : `Up to ${freeLimits.maxCollaborators} members`,
-      premium: lang === 'my' ? 'စိတ်ကြိုက် အကန့်အသတ်မဲ့' : 'Unlimited members',
+      free: pickTpl('{0} ယောက် အထိ', 'Up to {1} members', lang, toMyanmarDigits(freeLimits.maxCollaborators), freeLimits.maxCollaborators),
+      premium: pick('စိတ်ကြိုက် အကန့်အသတ်မဲ့', 'Unlimited members', lang),
     },
     {
       titleMy: 'အဆင့်မြင့် နှိုင်းယှဉ်ချက် စာရင်းဇယားများ',
       titleEn: 'Advanced Financial Analytics',
-      free: lang === 'my' ? 'အခြေခံ (၂ မျိုးသာ)' : 'Basic (2 random cats)',
-      premium: lang === 'my' ? 'အပြည့်အစုံ ကဏ္ဍအားလုံး' : 'Full Pro Analytics',
+      free: pick('အခြေခံ (၂ မျိုးသာ)', 'Basic (2 random cats)', lang),
+      premium: pick('အပြည့်အစုံ ကဏ္ဍအားလုံး', 'Full Pro Analytics', lang),
     },
     {
       titleMy: 'ယာဉ်စီမံခန့်ခွဲမှု (ဆီစားနှုန်း၊ ပြုပြင်စရိတ်နှင့် တာယာလေပေါင်)',
       titleEn: 'Vehicle & Fleet Management (Fuel km/L, Maintenance & Tires)',
-      free: lang === 'my' ? `ယာဉ် ${toMyanmarDigits(freeLimits.maxVehicles)} စီး` : `${freeLimits.maxVehicles} vehicle`,
-      premium: lang === 'my' ? 'အကန့်အသတ်မဲ့' : 'Unlimited',
+      free: pickTpl('ယာဉ် {0} စီး', '{1} vehicle', lang, toMyanmarDigits(freeLimits.maxVehicles), freeLimits.maxVehicles),
+      premium: pick('အကန့်အသတ်မဲ့', 'Unlimited', lang),
     },
     {
       titleMy: 'ကြော်ငြာမပါ၊ အနှောင့်အယှက်ကင်းရှင်းမှု',
@@ -419,7 +405,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
   ];
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={lang === 'my' ? 'ငွေစာရင်း Premium ဝန်ဆောင်မှု' : 'NgweSarYin Premium Membership'} className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden animate-fadeIn">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={pick('ငွေစာရင်း Premium ဝန်ဆောင်မှု', 'NgweSarYin Premium Membership', lang)} className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden animate-fadeIn">
       <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="relative bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-600 text-white p-5 sm:p-6 text-center shrink-0">
@@ -436,18 +422,16 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-            {lang === 'my' ? 'ငွေစာရင်း Premium ဝန်ဆောင်မှု' : 'NgweSarYin Premium Membership'}
+            {pick('ငွေစာရင်း Premium ဝန်ဆောင်မှု', 'NgweSarYin Premium Membership', lang)}
           </h2>
           <p className="text-xs sm:text-sm text-white/90 max-w-md mx-auto mt-1">
-            {lang === 'my'
-              ? 'ကြော်ငြာမပါ၊ အကန့်အသတ်မရှိ မှတ်တမ်းတင်နိုင်ပြီး အင်္ဂါရပ်အားလုံး သုံးနိုင်မည့် အဆင့်'
-              : 'Unlimited records, custom categories, Excel export, and ad-free experience'}
+            {pick('ကြော်ငြာမပါ၊ အကန့်အသတ်မရှိ မှတ်တမ်းတင်နိုင်ပြီး အင်္ဂါရပ်အားလုံး သုံးနိုင်မည့် အဆင့်', 'Unlimited records, custom categories, Excel export, and ad-free experience', lang)}
           </p>
 
           {/* Current Plan Badge */}
           <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 text-white text-xs font-semibold backdrop-blur-xs">
-              <span>{lang === 'my' ? 'လက်ရှိအဆင့်:' : 'Current Plan:'}</span>
+              <span>{pick('လက်ရှိအဆင့်:', 'Current Plan:', lang)}</span>
               <span className="font-bold text-amber-200 uppercase">
                 {/* [v7.6.75 6-F1] Guest (!user, AuthContext isGuest)
                     is labelled Guest, never Free. */}
@@ -458,7 +442,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-300/40 text-emerald-100 text-xs font-bold backdrop-blur-xs">
                 <Clock className="w-3.5 h-3.5 text-amber-300" />
                 <span>
-                  {lang === 'my' ? `ကျန်ရှိသောရက်: ${daysLeft} ရက်` : `Days Left: ${daysLeft} days`}
+                  {pickTpl('ကျန်ရှိသောရက်: {0} ရက်', 'Days Left: {0} days', lang, daysLeft)}
                 </span>
               </div>
             )}
@@ -469,9 +453,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             opened because the Free transaction limit was reached. */}
         {showTxLimitNotice && (
           <div className="px-4 sm:px-6 py-3 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm font-medium leading-relaxed shrink-0">
-            {lang === 'my'
-              ? `ဒီလ အတွင်း မှတ်တမ်း ${toMyanmarDigits(freeLimits.maxTransactions)} ပြည့်သွားပါပြီ — နောက်လ ၁ ရက်နေ့မှာ ပြန်စလို့ ရပါမယ်`
-              : `You've reached ${freeLimits.maxTransactions} records this month — you can add records again on the 1st of next month.`}
+            {pickTpl('ဒီလ အတွင်း မှတ်တမ်း {0} ပြည့်သွားပါပြီ — နောက်လ ၁ ရက်နေ့မှာ ပြန်စလို့ ရပါမယ်', 'You\'ve reached {1} records this month — you can add records again on the 1st of next month.', lang, toMyanmarDigits(freeLimits.maxTransactions), freeLimits.maxTransactions)}
           </div>
         )}
 
@@ -487,7 +469,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             }`}
           >
             <KeyRound className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            <span className="leading-tight">{lang === 'my' ? 'Code ထည့်မည်' : 'Enter Code'}</span>
+            <span className="leading-tight">{pick('Code ထည့်မည်', 'Enter Code', lang)}</span>
           </button>
 
           <button
@@ -500,7 +482,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             }`}
           >
             <CreditCard className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span className="leading-tight">{lang === 'my' ? 'Code တောင်းရန်' : 'Buy Code'}</span>
+            <span className="leading-tight">{pick('Code တောင်းရန်', 'Buy Code', lang)}</span>
           </button>
 
           <button
@@ -513,7 +495,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             }`}
           >
             <ListCheck className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-            <span className="leading-tight">{lang === 'my' ? 'အင်္ဂါရပ်များ' : 'Features'}</span>
+            <span className="leading-tight">{pick('အင်္ဂါရပ်များ', 'Features', lang)}</span>
           </button>
         </div>
 
@@ -530,12 +512,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                     </div>
                     <div>
                       <h3 className="font-bold text-base text-emerald-950">
-                        {lang === 'my' ? 'Premium အဆင့် အပြည့်အစုံ ရရှိပြီး ဖြစ်ပါသည်' : 'Premium Active'}
+                        {pick('Premium အဆင့် အပြည့်အစုံ ရရှိပြီး ဖြစ်ပါသည်', 'Premium Active', lang)}
                       </h3>
                       <p className="text-xs text-emerald-800 max-w-sm mx-auto mt-1">
-                        {lang === 'my'
-                          ? 'လူကြီးမင်း၏ အကောင့်တွင် Premium အင်္ဂါရပ်အားလုံး အကန့်အသတ်မရှိ အသုံးပြုနိုင်ပါသည်'
-                          : 'You have full access to all premium features without restrictions.'}
+                        {pick('လူကြီးမင်း၏ အကောင့်တွင် Premium အင်္ဂါရပ်အားလုံး အကန့်အသတ်မရှိ အသုံးပြုနိုင်ပါသည်', 'You have full access to all premium features without restrictions.', lang)}
                       </p>
                     </div>
 
@@ -547,10 +527,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-medium text-slate-500">
-                              {lang === 'my' ? 'ကျန်ရှိသော သက်တမ်း' : 'Subscription Time Left'}
+                              {pick('ကျန်ရှိသော သက်တမ်း', 'Subscription Time Left', lang)}
                             </div>
                             <div className="text-lg font-black text-emerald-900">
-                              {lang === 'my' ? `${daysLeft} ရက် ကျန်ရှိ` : `${daysLeft} Days Left`}
+                              {pickTpl('{0} ရက် ကျန်ရှိ', '{0} Days Left', lang, daysLeft)}
                             </div>
                           </div>
                         </div>
@@ -559,7 +539,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           <div className="text-xs text-slate-500 flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
                             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span>
-                              {lang === 'my' ? 'သက်တမ်းကုန်ဆုံးမည့်ရက်:' : 'Expires on:'}{' '}
+                              {pick('သက်တမ်းကုန်ဆုံးမည့်ရက်:', 'Expires on:', lang)}{' '}
                               <strong className="text-slate-700 font-semibold">
                                 {new Date(expiryIso).toLocaleDateString('en-GB')}
                               </strong>
@@ -574,7 +554,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                   <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
                     <h4 className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
                       <KeyRound className="w-3.5 h-3.5 text-amber-600" />
-                      <span>{lang === 'my' ? 'သက်တမ်းတိုးရန် Code အသစ်ထည့်မည်' : 'Renew / Extend Subscription'}</span>
+                      <span>{pick('သက်တမ်းတိုးရန် Code အသစ်ထည့်မည်', 'Renew / Extend Subscription', lang)}</span>
                     </h4>
                     <form onSubmit={handleApplyPromo} className="flex gap-2">
                       <input
@@ -589,7 +569,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         disabled={isVerifying || !promoCode.trim()}
                         className="px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors shrink-0"
                       >
-                        {isVerifying ? '...' : lang === 'my' ? 'တိုးမည်' : 'Extend'}
+                        {isVerifying ? '...' : pick('တိုးမည်', 'Extend', lang)}
                       </button>
                     </form>
                     {promoError && <p className="text-xs text-rose-600 font-medium">{promoError}</p>}
@@ -610,18 +590,14 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-black text-sm sm:text-base text-slate-900">
-                              {lang === 'my'
-                                ? '🎁 ၃ လ အခမဲ့ Premium အထူးလက်ဆောင်'
-                                : '🎁 3-Month Free Premium Trial'}
+                              {pick('🎁 ၃ လ အခမဲ့ Premium အထူးလက်ဆောင်', '🎁 3-Month Free Premium Trial', lang)}
                             </h4>
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white shadow-2xs">
-                              {lang === 'my' ? '၃ လ အခမဲ့' : '3 Months FREE'}
+                              {pick('၃ လ အခမဲ့', '3 Months FREE', lang)}
                             </span>
                           </div>
                           <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                            {lang === 'my'
-                              ? 'အကောင့်ဖွင့်သည့် နေ့မှ ၁ လ (ရက် ၃၀) အတွင်း ၃ လ အခမဲ့ Premium စမ်းသုံးခွင့်ကို ရယူနိုင်ပါသည်'
-                              : 'Eligible for new accounts within 1 month (30 days) of registration to claim 3 months free Premium.'}
+                            {pick('အကောင့်ဖွင့်သည့် နေ့မှ ၁ လ (ရက် ၃၀) အတွင်း ၃ လ အခမဲ့ Premium စမ်းသုံးခွင့်ကို ရယူနိုင်ပါသည်', 'Eligible for new accounts within 1 month (30 days) of registration to claim 3 months free Premium.', lang)}
                           </p>
                         </div>
                       </div>
@@ -641,9 +617,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           >
                             <LogIn className="w-4 h-4" />
                             <span>
-                              {lang === 'my'
-                                ? 'အကောင့်ဖွင့်/ဝင်ရောက်၍ ၃ လ အခမဲ့ ရယူမည် ›'
-                                : 'Sign In to Claim 3 Months Free Trial ›'}
+                              {pick('အကောင့်ဖွင့်/ဝင်ရောက်၍ ၃ လ အခမဲ့ ရယူမည် ›', 'Sign In to Claim 3 Months Free Trial ›', lang)}
                             </span>
                           </button>
                         )}
@@ -652,18 +626,14 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                       <div className="p-3 bg-emerald-100/70 border border-emerald-300 rounded-xl text-xs font-bold text-emerald-900 flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                         <span className="min-w-0">
-                          {lang === 'my'
-                            ? '✅ ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ Premium စမ်းသုံးခွင့် ရယူအသုံးပြုပြီး ဖြစ်ပါသည်'
-                            : '✅ 3 Months Free Premium trial has already been claimed for this account.'}
+                          {pick('✅ ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ Premium စမ်းသုံးခွင့် ရယူအသုံးပြုပြီး ဖြစ်ပါသည်', '✅ 3 Months Free Premium trial has already been claimed for this account.', lang)}
                         </span>
                       </div>
                     ) : !isEligibleForTrial ? (
                       <div className="p-3 bg-slate-100 border border-slate-300 rounded-xl text-xs font-medium text-slate-600 flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
                         <span className="min-w-0">
-                          {lang === 'my'
-                            ? 'အကောင့်သက်တမ်း ၁ လ (ရက် ၃၀) ကျော်လွန်သွားသဖြင့် အခမဲ့ စမ်းသုံးခွင့် လက်ဆောင် သက်တမ်းကုန်ဆုံးသွားပါပြီ'
-                            : 'Trial eligibility expired (account is older than 30 days). You can still activate via Activation Code below.'}
+                          {pick('အကောင့်သက်တမ်း ၁ လ (ရက် ၃၀) ကျော်လွန်သွားသဖြင့် အခမဲ့ စမ်းသုံးခွင့် လက်ဆောင် သက်တမ်းကုန်ဆုံးသွားပါပြီ', 'Trial eligibility expired (account is older than 30 days). You can still activate via Activation Code below.', lang)}
                         </span>
                       </div>
                     ) : (
@@ -672,11 +642,11 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           <span className="flex items-center gap-1 font-semibold text-amber-900 min-w-0">
                             <Timer className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                             <span>
-                              {lang === 'my' ? 'ရယူရန် လက်ကျန်ရက်:' : 'Days left to claim:'}
+                              {pick('ရယူရန် လက်ကျန်ရက်:', 'Days left to claim:', lang)}
                             </span>
                           </span>
                           <span className="font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
-                            {lang === 'my' ? `${trialDaysLeft} ရက် အတွင်း` : `${trialDaysLeft} days remaining`}
+                            {pickTpl('{0} ရက် အတွင်း', '{0} days remaining', lang, trialDaysLeft)}
                           </span>
                         </div>
 
@@ -687,14 +657,12 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           {isClaimingTrial ? (
-                            <span>{lang === 'my' ? 'စတင်အသက်သွင်းနေပါသည်...' : 'Activating Trial...'}</span>
+                            <span>{pick('စတင်အသက်သွင်းနေပါသည်...', 'Activating Trial...', lang)}</span>
                           ) : (
                             <>
                               <Sparkles className="w-4 h-4 fill-white" />
                               <span>
-                                {lang === 'my'
-                                  ? '✨ ၃ လ အခမဲ့ Premium ရယူမည် (Get Free Trial 3 Months)'
-                                  : '✨ Claim 3 Months Free Premium Trial'}
+                                {pick('✨ ၃ လ အခမဲ့ Premium ရယူမည် (Get Free Trial 3 Months)', '✨ Claim 3 Months Free Premium Trial', lang)}
                               </span>
                             </>
                           )}
@@ -722,12 +690,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         </div>
                         <div className="space-y-1 min-w-0">
                           <h4 className="font-bold text-sm text-amber-950">
-                            {lang === 'my' ? 'အကောင့်ဝင်ရန် လိုအပ်ပါသည်' : 'Sign In Required'}
+                            {pick('အကောင့်ဝင်ရန် လိုအပ်ပါသည်', 'Sign In Required', lang)}
                           </h4>
                           <p className="text-xs text-amber-800 leading-relaxed">
-                            {lang === 'my'
-                              ? 'Activation Code အား သင့် Google သို့မဟုတ် Email အကောင့်နှင့် ချိတ်ဆက်ကာ လုံခြုံစွာ သိမ်းဆည်းရန် ဦးစွာ အကောင့်ဝင်ပေးရန် လိုအပ်ပါသည်။'
-                              : 'To link and securely save your premium license to your account, please sign in first.'}
+                            {pick('Activation Code အား သင့် Google သို့မဟုတ် Email အကောင့်နှင့် ချိတ်ဆက်ကာ လုံခြုံစွာ သိမ်းဆည်းရန် ဦးစွာ အကောင့်ဝင်ပေးရန် လိုအပ်ပါသည်။', 'To link and securely save your premium license to your account, please sign in first.', lang)}
                           </p>
                         </div>
                       </div>
@@ -742,14 +708,14 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                         >
                           <LogIn className="w-4 h-4" />
-                          <span>{lang === 'my' ? 'Google / Email ဖြင့် အကောင့်ဝင်မည်' : 'Sign In with Google / Email'}</span>
+                          <span>{pick('Google / Email ဖြင့် အကောင့်ဝင်မည်', 'Sign In with Google / Email', lang)}</span>
                         </button>
                       )}
                     </div>
                   ) : (
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-slate-500">{lang === 'my' ? 'ချိတ်ဆက်ထားသော အကောင့်:' : 'Signed in as:'}</span>{' '}
+                        <span className="text-slate-500">{pick('ချိတ်ဆက်ထားသော အကောင့်:', 'Signed in as:', lang)}</span>{' '}
                         <span className="font-bold text-slate-800 truncate inline-block max-w-full align-middle">{user.email || user.displayName || 'User'}</span>
                       </div>
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 shrink-0">
@@ -762,12 +728,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                     <div>
                       <h3 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
                         <KeyRound className="w-4 h-4 text-amber-600" />
-                        <span>{lang === 'my' ? 'Activation Code ထည့်သွင်းပါ' : 'Enter Activation Code'}</span>
+                        <span>{pick('Activation Code ထည့်သွင်းပါ', 'Enter Activation Code', lang)}</span>
                       </h3>
                       <p className="text-xs text-slate-500 mt-1">
-                        {lang === 'my'
-                          ? 'Admin ထံမှ ရရှိထားသော ဂဏန်း/အက္ခရာ ကုဒ်ကို ထည့်သွင်း၍ အတည်ပြုပါ'
-                          : 'Enter the activation code received from Admin to unlock Premium'}
+                        {pick('Admin ထံမှ ရရှိထားသော ဂဏန်း/အက္ခရာ ကုဒ်ကို ထည့်သွင်း၍ အတည်ပြုပါ', 'Enter the activation code received from Admin to unlock Premium', lang)}
                       </p>
                     </div>
 
@@ -786,11 +750,11 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           className="px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-amber-500/20 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0 flex items-center justify-center gap-2"
                         >
                           {isVerifying ? (
-                            <span>{lang === 'my' ? 'စစ်ဆေးနေသည်...' : 'Verifying...'}</span>
+                            <span>{pick('စစ်ဆေးနေသည်...', 'Verifying...', lang)}</span>
                           ) : (
                             <>
                               <Sparkles className="w-4 h-4" />
-                              <span>{lang === 'my' ? 'အတည်ပြုမည်' : 'Activate Code'}</span>
+                              <span>{pick('အတည်ပြုမည်', 'Activate Code', lang)}</span>
                             </>
                           )}
                         </button>
@@ -811,14 +775,14 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
 
                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                       <span className="text-slate-500 min-w-0">
-                        {lang === 'my' ? 'Activation Code မရှိသေးပါက' : "Don't have a code yet?"}
+                        {pick('Activation Code မရှိသေးပါက', 'Don\'t have a code yet?', lang)}
                       </span>
                       <button
                         type="button"
                         onClick={() => setActiveTab('payment')}
                         className="text-amber-700 font-bold hover:underline flex items-center gap-1 cursor-pointer shrink-0"
                       >
-                        <span>{lang === 'my' ? 'ငွေလွှဲ၍ Code တောင်းရန် နှိပ်ပါ →' : 'Get / Buy Code →'}</span>
+                        <span>{pick('ငွေလွှဲ၍ Code တောင်းရန် နှိပ်ပါ →', 'Get / Buy Code →', lang)}</span>
                       </button>
                     </div>
                   </div>
@@ -833,7 +797,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
               {/* Duration Switcher */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700">
-                  {lang === 'my' ? '၁။ လိုအပ်သော ကာလအလိုက် နှုန်းထားကို ရွေးပါ:' : '1. Select Subscription Duration:'}
+                  {pick('၁။ လိုအပ်သော ကာလအလိုက် နှုန်းထားကို ရွေးပါ:', '1. Select Subscription Duration:', lang)}
                 </label>
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {(Object.keys(PRICING) as Array<keyof typeof PRICING>).map((months) => (
@@ -847,7 +811,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
-                      <div className="text-xs font-semibold">{lang === 'my' ? PRICING[months].my : PRICING[months].en}</div>
+                      <div className="text-xs font-semibold">{textOf(PRICING[months], lang)}</div>
                       <div className="text-xs font-black text-amber-700 mt-0.5">{PRICING[months].price} Ks</div>
                     </button>
                   ))}
@@ -858,7 +822,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
                 <div className="min-w-0">
                   <div className="text-xs font-medium text-amber-800">
-                    {lang === 'my' ? `${PRICING[planDuration].my} အတွက် ကျသင့်ငွေ:` : `Total for ${PRICING[planDuration].en}:`}
+                    {pickTpl('{0} အတွက် ကျသင့်ငွေ:', 'Total for {1}:', lang, PRICING[planDuration].my, PRICING[planDuration].en)}
                   </div>
                   <div className="text-xl font-black text-amber-900 mt-0.5">
                     {PRICING[planDuration].price} MMK
@@ -866,7 +830,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                 </div>
                 {PRICING[planDuration].original && (
                   <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-200/70 text-amber-900 shrink-0">
-                    {lang === 'my' ? 'သက်သာသော နှုန်းထား' : 'Best Value'}
+                    {pick('သက်သာသော နှုန်းထား', 'Best Value', lang)}
                   </span>
                 )}
               </div>
@@ -896,7 +860,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold group-hover:bg-sky-700 transition-colors shrink-0">
-                    <span>{lang === 'my' ? 'Telegram သို့ သွားမည်' : 'Open Telegram'}</span>
+                    <span>{pick('Telegram သို့ သွားမည်', 'Open Telegram', lang)}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </div>
                 </a>
@@ -912,7 +876,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         <span className="flex items-center gap-1.5 shrink-0">
                           <a href={`tel:${contactInfo.viberPhone}`} className="font-bold text-indigo-900 underline underline-offset-2">{contactInfo.viberPhone}</a>
                           <button type="button" onClick={() => copyToClipboard(contactInfo.viberPhone || '', 'viber')} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                            {copiedAccount === 'viber' ? (lang === 'my' ? '✓ ကူးပြီး' : '✓ Copied') : (lang === 'my' ? 'ကူးမည်' : 'Copy')}
+                            {copiedAccount === 'viber' ? (pick('✓ ကူးပြီး', '✓ Copied', lang)) : (pick('ကူးမည်', 'Copy', lang))}
                           </button>
                         </span>
                       </div>
@@ -925,7 +889,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         <span className="flex items-center gap-1.5 shrink-0">
                           <a href={`tel:${contactInfo.kpayPhone}`} className="font-bold text-emerald-800 underline underline-offset-2">{contactInfo.kpayPhone}</a>
                           <button type="button" onClick={() => copyToClipboard(contactInfo.kpayPhone || '', 'kpay')} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                            {copiedAccount === 'kpay' ? (lang === 'my' ? '✓ ကူးပြီး' : '✓ Copied') : (lang === 'my' ? 'ကူးမည်' : 'Copy')}
+                            {copiedAccount === 'kpay' ? (pick('✓ ကူးပြီး', '✓ Copied', lang)) : (pick('ကူးမည်', 'Copy', lang))}
                           </button>
                         </span>
                       </div>
@@ -938,7 +902,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         <span className="flex items-center gap-1.5 shrink-0">
                           <a href={`tel:${contactInfo.wavePhone}`} className="font-bold text-amber-800 underline underline-offset-2">{contactInfo.wavePhone}</a>
                           <button type="button" onClick={() => copyToClipboard(contactInfo.wavePhone || '', 'wave')} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
-                            {copiedAccount === 'wave' ? (lang === 'my' ? '✓ ကူးပြီး' : '✓ Copied') : (lang === 'my' ? 'ကူးမည်' : 'Copy')}
+                            {copiedAccount === 'wave' ? (pick('✓ ကူးပြီး', '✓ Copied', lang)) : (pick('ကူးမည်', 'Copy', lang))}
                           </button>
                         </span>
                       </div>
@@ -958,7 +922,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                   className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <KeyRound className="w-4 h-4" />
-                  <span>{lang === 'my' ? 'ကုဒ်ရရှိပြီးပါက ဤနေရာတွင် ထည့်သွင်းပါ →' : 'I have a code, Enter it now →'}</span>
+                  <span>{pick('ကုဒ်ရရှိပြီးပါက ဤနေရာတွင် ထည့်သွင်းပါ →', 'I have a code, Enter it now →', lang)}</span>
                 </button>
               </div>
             </div>
@@ -969,8 +933,8 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             <div className="space-y-4">
               <div className="border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-100 text-xs sm:text-sm">
                 <div className="grid grid-cols-12 gap-2 bg-slate-50 p-3 font-bold text-slate-600 uppercase text-[11px] tracking-wider">
-                  <div className="col-span-5">{lang === 'my' ? 'ဝန်ဆောင်မှု အင်္ဂါရပ်' : 'Features'}</div>
-                  <div className="col-span-3 text-center">{lang === 'my' ? 'Free အခမဲ့' : 'Free'}</div>
+                  <div className="col-span-5">{pick('ဝန်ဆောင်မှု အင်္ဂါရပ်', 'Features', lang)}</div>
+                  <div className="col-span-3 text-center">{pick('Free အခမဲ့', 'Free', lang)}</div>
                   <div className="col-span-4 text-center text-amber-700 font-extrabold flex items-center justify-center gap-1">
                     <Crown className="w-3.5 h-3.5" />
                     <span>Premium</span>
@@ -980,7 +944,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                 {features.map((feat, idx) => (
                   <div key={idx} className="grid grid-cols-12 gap-2 p-3 items-center hover:bg-slate-50/60 transition-colors">
                     <div className="col-span-5 font-medium text-slate-800 min-w-0 break-words">
-                      {lang === 'my' ? feat.titleMy : feat.titleEn}
+                      {textOf({ my: feat.titleMy, en: feat.titleEn, th: feat.titleTh, zh: feat.titleZh }, lang)}
                     </div>
 
                     {/* Free Column */}
@@ -1018,7 +982,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
         {/* Modal Footer */}
         <div className="bg-slate-50 p-4 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-slate-500 min-w-0">
-            {lang === 'my' ? 'လုံခြုံသော စနစ်ဖြင့် ကာကွယ်ထားပါသည်' : 'Secure activation guaranteed'}
+            {pick('လုံခြုံသော စနစ်ဖြင့် ကာကွယ်ထားပါသည်', 'Secure activation guaranteed', lang)}
           </div>
 
           <button
@@ -1026,7 +990,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
       </div>

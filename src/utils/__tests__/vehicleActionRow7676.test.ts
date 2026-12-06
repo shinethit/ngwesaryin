@@ -35,7 +35,7 @@ describe('Vehicles action row fits 361px EN (v7.6.76)', () => {
     expect(block).toContain(
       '<HelpCircle className="w-3 h-3 text-amber-600 [@media(max-width:361px)]:hidden" />',
     );
-    expect(block).toContain("lang === 'my' ? 'လမ်းညွှန်' : 'Guide'");
+    expect(block).toContain("pick('လမ်းညွှန်', 'Guide', lang)");
   });
 
   it('the row stays one non-wrapping row, >=40px tall, labels unchanged', () => {

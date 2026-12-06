@@ -11,6 +11,7 @@
 // and scope state never satisfy the predicate on their own,
 // and the financial-system toggle does not affect the filtered
 // count, so it is not part of the predicate either.
+import { pick } from './i18nText';
 export interface FilterNoticeFilterState {
   typeFilter: string;
   timeFilter: string;

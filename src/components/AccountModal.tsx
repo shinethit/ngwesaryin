@@ -29,11 +29,13 @@ import { friendlySyncErrorMessage } from '../utils/syncErrorMessage';
 import { PinSetupModal } from './PinSetupModal';
 import { PinLockScreen } from './PinLockScreen';
 import { EmailVerificationBanner } from './EmailVerificationBanner';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface AccountModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   amountDisplayMode?: AmountDisplayMode;
   onSetAmountDisplayMode?: (mode: AmountDisplayMode) => void;
   onManualSyncUp: () => Promise<void>;
@@ -235,9 +237,9 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     try {
       await resetFirestoreConnection();
       await onManualSyncDown();
-      setVpnMsg(lang === 'my' ? '✓ VPN / လိုင်း ပြန်လည် ချိတ်ဆက်ပြီးပါပြီ' : '✓ Reconnected successfully');
+      setVpnMsg(pick('✓ VPN / လိုင်း ပြန်လည် ချိတ်ဆက်ပြီးပါပြီ', '✓ Reconnected successfully', lang));
     } catch (err) {
-      setVpnMsg(lang === 'my' ? '⚠️ လိုင်းပြန်ချိတ်ရန် ကြိုးပမ်းမှု မအောင်မြင်ပါ' : '⚠️ Reconnect failed');
+      setVpnMsg(pick('⚠️ လိုင်းပြန်ချိတ်ရန် ကြိုးပမ်းမှု မအောင်မြင်ပါ', '⚠️ Reconnect failed', lang));
     } finally {
       setReconnectingVpn(false);
     }
@@ -263,7 +265,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   // with no confirm and no proof the user knows the PIN.
   const handleDisablePin = () => {
     setPinError(null);
-    if (!window.confirm(lang === 'my' ? 'PIN Lock ကို ပိတ်မည်လား? အက်ပ်ဖွင့်တိုင်း PIN တောင်းတော့မည် မဟုတ်ပါ။' : 'Turn off PIN Lock? The app will no longer ask for a PIN on start.')) return;
+    if (!window.confirm(pick('PIN Lock ကို ပိတ်မည်လား? အက်ပ်ဖွင့်တိုင်း PIN တောင်းတော့မည် မဟုတ်ပါ။', 'Turn off PIN Lock? The app will no longer ask for a PIN on start.', lang))) return;
     setPinVerifyFor('disable');
   };
 
@@ -345,37 +347,27 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       } else if (res.error === 'WRONG_PASSWORD') {
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ စကားဝှက် မှားနေပါသည်။ မှန်ကန်သော စကားဝှက်ကို ပြန်ရိုက်ထည့်ပါ။'
-            : '⚠️ Wrong password. Please enter your correct password.',
+          text: pick('⚠️ စကားဝှက် မှားနေပါသည်။ မှန်ကန်သော စကားဝှက်ကို ပြန်ရိုက်ထည့်ပါ။', '⚠️ Wrong password. Please enter your correct password.', lang),
         });
       } else if (res.error === 'PASSWORD_REQUIRED') {
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ အကောင့်ဖျက်ရန် သင့်စကားဝှက် လိုအပ်ပါသည်။'
-            : '⚠️ Your password is required to delete your account.',
+          text: pick('⚠️ အကောင့်ဖျက်ရန် သင့်စကားဝှက် လိုအပ်ပါသည်။', '⚠️ Your password is required to delete your account.', lang),
         });
       } else if (res.error === 'REAUTH_CANCELLED') {
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ အတည်ပြုခြင်း ပြတင်းပေါက် ပိတ်သွားပါသည်။ အကောင့် မဖျက်ရသေးပါ။'
-            : '⚠️ The confirmation popup was closed. Your account was not deleted.',
+          text: pick('⚠️ အတည်ပြုခြင်း ပြတင်းပေါက် ပိတ်သွားပါသည်။ အကောင့် မဖျက်ရသေးပါ။', '⚠️ The confirmation popup was closed. Your account was not deleted.', lang),
         });
       } else if (res.error === 'REQUIRES_RECENT_LOGIN') {
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ အကောင့်ဖျက်ရန် မကြာသေးခင် အကောင့်ဝင်ထားဖို့ လိုပါသည်။ အရင် အကောင့်ထွက်ပြီး ပြန်ဝင်ပြီးမှ ထပ်ကြိုးစားပါ။'
-            : '⚠️ For security, please sign out and sign back in, then try deleting your account again.',
+          text: pick('⚠️ အကောင့်ဖျက်ရန် မကြာသေးခင် အကောင့်ဝင်ထားဖို့ လိုပါသည်။ အရင် အကောင့်ထွက်ပြီး ပြန်ဝင်ပြီးမှ ထပ်ကြိုးစားပါ။', '⚠️ For security, please sign out and sign back in, then try deleting your account again.', lang),
         });
       } else if (res.error === 'NOT_LOGGED_IN') {
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ အကောင့် ဝင်ထားခြင်း မရှိပါ။'
-            : '⚠️ You are not signed in.',
+          text: pick('⚠️ အကောင့် ဝင်ထားခြင်း မရှိပါ။', '⚠️ You are not signed in.', lang),
         });
       } else {
         setDeleteMsg({
@@ -394,9 +386,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setDeleteMsg({ type: '', text: '' });
     if (
       !window.confirm(
-        lang === 'my'
-          ? 'အကောင့်ကို အပြီးတိုင် ဖျက်မည်လား?\n\nသင့်စာရင်းမှတ်တမ်းများ၊ အကြွေးများ၊ ပိုက်ဆံအိတ်များ၊ ဘတ်ဂျက်များနှင့် Cloud ဒေတာအားလုံး အပြီးတိုင် ပျောက်ကွယ်သွားပါမည်။ ပြန်လည်ရယူ၍ မရပါ။\n\nမျှဝေထားသော Wallet များကို သင်ပိုင်ဆိုင်နေသေးပါက အကောင့် ဖျက်၍မရပါ — အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးရပါမည်။'
-          : 'Permanently delete your account?\n\nAll of your transactions, debts, wallets, budgets and Cloud data will be permanently removed and cannot be recovered.\n\nIf you still own any shared wallets, the account cannot be deleted until you transfer their ownership first.'
+        pick('အကောင့်ကို အပြီးတိုင် ဖျက်မည်လား?\n\nသင့်စာရင်းမှတ်တမ်းများ၊ အကြွေးများ၊ ပိုက်ဆံအိတ်များ၊ ဘတ်ဂျက်များနှင့် Cloud ဒေတာအားလုံး အပြီးတိုင် ပျောက်ကွယ်သွားပါမည်။ ပြန်လည်ရယူ၍ မရပါ။\n\nမျှဝေထားသော Wallet များကို သင်ပိုင်ဆိုင်နေသေးပါက အကောင့် ဖျက်၍မရပါ — အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးရပါမည်။', 'Permanently delete your account?\n\nAll of your transactions, debts, wallets, budgets and Cloud data will be permanently removed and cannot be recovered.\n\nIf you still own any shared wallets, the account cannot be deleted until you transfer their ownership first.', lang)
       )
     ) {
       return;
@@ -420,18 +410,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     if (!newPassword || !confirmPassword) {
       setSetPasswordMsg({
         type: 'error',
-        text: lang === 'my'
-          ? '⚠️ စကားဝှက်အသစ်ကို နှစ်နေရာလုံး ရိုက်ထည့်ပါ။'
-          : '⚠️ Enter the new password in both fields.',
+        text: pick('⚠️ စကားဝှက်အသစ်ကို နှစ်နေရာလုံး ရိုက်ထည့်ပါ။', '⚠️ Enter the new password in both fields.', lang),
       });
       return;
     }
     if (newPassword !== confirmPassword) {
       setSetPasswordMsg({
         type: 'error',
-        text: lang === 'my'
-          ? '⚠️ စကားဝှက် နှစ်ခု တူမနေပါ။ ပြန်ရိုက်ကြည့်ပါ။'
-          : '⚠️ The two passwords do not match. Please re-enter them.',
+        text: pick('⚠️ စကားဝှက် နှစ်ခု တူမနေပါ။ ပြန်ရိုက်ကြည့်ပါ။', '⚠️ The two passwords do not match. Please re-enter them.', lang),
       });
       return;
     }
@@ -450,9 +436,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         setPasswordJustSet(true);
         setSetPasswordMsg({
           type: 'success',
-          text: lang === 'my'
-            ? '✓ စကားဝှက် သတ်မှတ်ပြီးပါပြီ — Google နဲ့လည်း ဝင်လို့ရပါတယ်၊ Email + စကားဝှက်နဲ့လည်း ဝင်လို့ရပါပြီ။'
-            : '✓ Password set — you can now sign in with Google or with email + password.',
+          text: pick('✓ စကားဝှက် သတ်မှတ်ပြီးပါပြီ — Google နဲ့လည်း ဝင်လို့ရပါတယ်၊ Email + စကားဝှက်နဲ့လည်း ဝင်လို့ရပါပြီ။', '✓ Password set — you can now sign in with Google or with email + password.', lang),
         });
         return;
       }
@@ -460,16 +444,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         setPasswordJustSet(true);
         setSetPasswordMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ စကားဝှက် ရှိနှင့်ပြီးသားပါ။ ပြောင်းလိုလျှင် အောက်က "စကားဝှက်ပြောင်းမည်" ကို သုံးပါ။'
-            : '⚠️ A password is already set. Use "Change password" below to change it.',
+          text: pick('⚠️ စကားဝှက် ရှိနှင့်ပြီးသားပါ။ ပြောင်းလိုလျှင် အောက်က "စကားဝှက်ပြောင်းမည်" ကို သုံးပါ။', '⚠️ A password is already set. Use "Change password" below to change it.', lang),
         });
       } else if (res.error === 'CREDENTIAL_ALREADY_IN_USE') {
         setSetPasswordMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ ဤ Email ဖြင့် အခြားအကောင့် ရှိနှင့်ပြီးသားပါ — စကားဝှက် သတ်မှတ်၍ မရပါ။ အရင် ဝင်ခဲ့တဲ့ နည်းဖြင့် ပြန်ဝင်ပါ။'
-            : '⚠️ This email already belongs to another account — a password cannot be set here. Sign in with the method you used before.',
+          text: pick('⚠️ ဤ Email ဖြင့် အခြားအကောင့် ရှိနှင့်ပြီးသားပါ — စကားဝှက် သတ်မှတ်၍ မရပါ။ အရင် ဝင်ခဲ့တဲ့ နည်းဖြင့် ပြန်ဝင်ပါ။', '⚠️ This email already belongs to another account — a password cannot be set here. Sign in with the method you used before.', lang),
         });
       } else if (res.error === 'WEAK_PASSWORD') {
         const details = getAuthErrorDetails({ code: 'auth/weak-password' }, lang);
@@ -477,16 +457,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       } else if (res.error === 'REQUIRES_RECENT_LOGIN') {
         setSetPasswordMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ လုံခြုံရေးအတွက် မကြာသေးခင် အကောင့်ဝင်ထားဖို့ လိုပါသည်။ အရင် အကောင့်ထွက်ပြီး ပြန်ဝင်ပြီးမှ ထပ်ကြိုးစားပါ။'
-            : '⚠️ For security, please sign out and sign back in, then try again.',
+          text: pick('⚠️ လုံခြုံရေးအတွက် မကြာသေးခင် အကောင့်ဝင်ထားဖို့ လိုပါသည်။ အရင် အကောင့်ထွက်ပြီး ပြန်ဝင်ပြီးမှ ထပ်ကြိုးစားပါ။', '⚠️ For security, please sign out and sign back in, then try again.', lang),
         });
       } else if (res.error === 'REAUTH_CANCELLED') {
         setSetPasswordMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ အတည်ပြုခြင်း ပြတင်းပေါက် ပိတ်သွားပါသည်။ စကားဝှက် မသတ်မှတ်ရသေးပါ။'
-            : '⚠️ The confirmation popup was closed. No password was set.',
+          text: pick('⚠️ အတည်ပြုခြင်း ပြတင်းပေါက် ပိတ်သွားပါသည်။ စကားဝှက် မသတ်မှတ်ရသေးပါ။', '⚠️ The confirmation popup was closed. No password was set.', lang),
         });
       } else if (res.error === 'NETWORK_ERROR') {
         setSetPasswordMsg({
@@ -496,16 +472,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       } else if (res.error === 'NOT_LOGGED_IN') {
         setSetPasswordMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ အကောင့် ဝင်ထားခြင်း မရှိပါ။'
-            : '⚠️ You are not signed in.',
+          text: pick('⚠️ အကောင့် ဝင်ထားခြင်း မရှိပါ။', '⚠️ You are not signed in.', lang),
         });
       } else {
         setSetPasswordMsg({
           type: 'error',
-          text: lang === 'my'
-            ? '⚠️ စကားဝှက် သတ်မှတ်၍ မရပါ။ အင်တာနက် စစ်ပြီး ပြန်ကြိုးစားပါ။'
-            : '⚠️ Could not set the password. Check your connection and try again.',
+          text: pick('⚠️ စကားဝှက် သတ်မှတ်၍ မရပါ။ အင်တာနက် စစ်ပြီး ပြန်ကြိုးစားပါ။', '⚠️ Could not set the password. Check your connection and try again.', lang),
         });
       }
     } finally {
@@ -525,9 +497,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       await resetPassword(email);
       setSetPasswordMsg({
         type: 'success',
-        text: lang === 'my'
-          ? `✓ စကားဝှက်ပြောင်းရန် Email ပို့ပြီးပါပြီ (${email}) — Email ထဲက လင့်ကို နှိပ်ပြီး စကားဝှက်အသစ် သတ်မှတ်ပါ။`
-          : `✓ Password reset email sent (${email}) — tap the link in the email to set a new password.`,
+        text: pickTpl('✓ စကားဝှက်ပြောင်းရန် Email ပို့ပြီးပါပြီ ({0}) — Email ထဲက လင့်ကို နှိပ်ပြီး စကားဝှက်အသစ် သတ်မှတ်ပါ။', '✓ Password reset email sent ({0}) — tap the link in the email to set a new password.', lang, email),
       });
     } catch (err: any) {
       const details = getAuthErrorDetails(err, lang);
@@ -541,12 +511,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     try {
       if (!workspaceInput.trim()) {
         setActiveWorkspaceId(null);
-        setWorkspaceMsg({ type: 'success', text: lang === 'my' ? 'မူလ Workspace သို့ ပြန်ပြောင်းလိုက်ပါပြီ' : 'Reverted to own workspace' });
+        setWorkspaceMsg({ type: 'success', text: pick('မူလ Workspace သို့ ပြန်ပြောင်းလိုက်ပါပြီ', 'Reverted to own workspace', lang) });
         await handleSyncDown(user?.uid);
         return;
       }
       setActiveWorkspaceId(workspaceInput.trim());
-      setWorkspaceMsg({ type: 'success', text: lang === 'my' ? 'Workspace ပြောင်းပြီးပါပြီ' : 'Workspace switched' });
+      setWorkspaceMsg({ type: 'success', text: pick('Workspace ပြောင်းပြီးပါပြီ', 'Workspace switched', lang) });
       await handleSyncDown(workspaceInput.trim());
     } catch (err) {
       setWorkspaceMsg({ type: 'error', text: 'Sync failed' });
@@ -608,16 +578,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1">
               <h2 className="text-lg font-bold text-slate-900 tracking-tight min-w-0">
-                {lang === 'my' ? 'အကောင့်နှင့် Cloud Sync' : 'Account & Cloud Sync'}
+                {pick('အကောင့်နှင့် Cloud Sync', 'Account & Cloud Sync', lang)}
               </h2>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={accountSyncInfo} lang={lang} />
             </div>
             {accountSyncInfo.open && (
             <p className="text-xs text-slate-500 font-normal">
-              {lang === 'my'
-                ? 'ဒေတာများ မပျောက်ပျက်စေရန် Cloud ပေါ်တွင် သိမ်းဆည်းပါ'
-                : 'Safeguard your finances with Cloud Backup'}
+              {pick('ဒေတာများ မပျောက်ပျက်စေရန် Cloud ပေါ်တွင် သိမ်းဆည်းပါ', 'Safeguard your finances with Cloud Backup', lang)}
             </p>
             )}
           </div>
@@ -647,7 +615,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     </span>
                     <span className="inline-flex items-center gap-0.5 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      {lang === 'my' ? 'ချိတ်ဆက်ပြီး' : 'Connected'}
+                      {pick('ချိတ်ဆက်ပြီး', 'Connected', lang)}
                     </span>
                     {isAdmin && (
                       <button
@@ -679,7 +647,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   </div>
                   {lastSyncedAt && (
                     <p className="text-[10px] text-emerald-700 font-medium mt-0.5">
-                      {lang === 'my' ? 'နောက်ဆုံး Sync:' : 'Last synced:'}{' '}
+                      {pick('နောက်ဆုံး Sync:', 'Last synced:', lang)}{' '}
                       {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   )}
@@ -692,16 +660,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-sm text-slate-800">
-                    {lang === 'my' ? 'ဧည့်သည်အဆင့် (Guest Mode)' : 'Guest Mode (Local Storage)'}
+                    {pick('ဧည့်သည်အဆင့် (Guest Mode)', 'Guest Mode (Local Storage)', lang)}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-900 border border-amber-200 shrink-0">
-                    {lang === 'my' ? 'စက်ထဲတွင်သာ' : 'Offline / Local'}
+                    {pick('စက်ထဲတွင်သာ', 'Offline / Local', lang)}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                  {lang === 'my'
-                    ? 'လက်ရှိတွင် သင့်ဒေတာများကို ဤစက်ထဲ၌သာ သိမ်းထားပါသည်။'
-                    : 'Your records are stored securely in this browser local storage.'}
+                  {pick('လက်ရှိတွင် သင့်ဒေတာများကို ဤစက်ထဲ၌သာ သိမ်းထားပါသည်။', 'Your records are stored securely in this browser local storage.', lang)}
                 </p>
               </div>
             </div>
@@ -721,10 +687,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <div className="flex items-center gap-2">
                   <h4 className="font-bold text-xs sm:text-sm text-slate-900">
                     {plan === 'premium'
-                      ? lang === 'my' ? '✨ Premium အဖွဲ့ဝင်' : '✨ Premium Plan Active'
+                      ? pick('✨ Premium အဖွဲ့ဝင်', '✨ Premium Plan Active', lang)
                       : isGuest
-                      ? lang === 'my' ? 'ဧည့်သည် အကောင့်' : 'Guest Account'
-                      : lang === 'my' ? 'အခြေခံအဆင့် (Free Plan)' : 'Free Plan'}
+                      ? pick('ဧည့်သည် အကောင့်', 'Guest Account', lang)
+                      : pick('အခြေခံအဆင့် (Free Plan)', 'Free Plan', lang)}
                   </h4>
                   {plan === 'premium' && daysLeft !== null && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
@@ -737,12 +703,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   {plan === 'premium'
                     ? expiryIso
                       ? daysLeft && daysLeft > 3650
-                        ? lang === 'my' ? 'သက်တမ်း: တစ်သက်တာ (Lifetime Access)' : 'Duration: Lifetime Access'
-                        : `${lang === 'my' ? 'သက်တမ်းကုန်မည့်ရက်: ' : 'Expires: '}${new Date(expiryIso).toLocaleDateString('en-GB')}`
-                      : lang === 'my' ? 'အကန့်အသတ်မရှိ အင်္ဂါရပ်အားလုံး သုံးနိုင်ပါသည်' : 'Unlimited features and ad-free experience'
-                    : lang === 'my'
-                    ? 'အကန့်အသတ်မရှိ သုံးစွဲရန် Premium သို့ မြှင့်တင်ပါ'
-                    : 'Upgrade to Premium for unlimited records & features'}
+                        ? pick('သက်တမ်း: တစ်သက်တာ (Lifetime Access)', 'Duration: Lifetime Access', lang)
+                        : `${pick('သက်တမ်းကုန်မည့်ရက်: ', 'Expires: ', lang)}${new Date(expiryIso).toLocaleDateString('en-GB')}`
+                      : pick('အကန့်အသတ်မရှိ အင်္ဂါရပ်အားလုံး သုံးနိုင်ပါသည်', 'Unlimited features and ad-free experience', lang)
+                    : pick('အကန့်အသတ်မရှိ သုံးစွဲရန် Premium သို့ မြှင့်တင်ပါ', 'Upgrade to Premium for unlimited records & features', lang)}
                 </p>
               </div>
             </div>
@@ -761,8 +725,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 }`}
               >
                 {plan === 'premium'
-                  ? lang === 'my' ? 'သက်တမ်းတိုး' : 'Extend / Renew'
-                  : lang === 'my' ? 'Upgrade' : 'Upgrade'}
+                  ? pick('သက်တမ်းတိုး', 'Extend / Renew', lang)
+                  : pick('Upgrade', 'Upgrade', lang)}
               </button>
             )}
           </div>
@@ -780,7 +744,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 min-w-0">
                   <Users className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                  <span className="truncate">{lang === 'my' ? 'ပူးပေါင်းအသုံးပြုခြင်း (Workspace Sharing)' : 'Workspace Sharing'}</span>
+                  <span className="truncate">{pick('ပူးပေါင်းအသုံးပြုခြင်း (Workspace Sharing)', 'Workspace Sharing', lang)}</span>
                 </h3>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                   plan === 'premium'
@@ -788,24 +752,22 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     : 'bg-slate-100 text-slate-700 border border-slate-200'
                 }`}>
                   {plan === 'premium'
-                    ? (lang === 'my' ? '👑 Premium: အကန့်အသတ်မဲ့' : '👑 Premium: Unlimited')
-                    : (lang === 'my' ? 'Free: အများဆုံး ၂ ယောက်' : 'Free: Up to 2 members')}
+                    ? (pick('👑 Premium: အကန့်အသတ်မဲ့', '👑 Premium: Unlimited', lang))
+                    : (pick('Free: အများဆုံး ၂ ယောက်', 'Free: Up to 2 members', lang))}
                 </span>
               </div>
 
               <div className="mb-3 p-2.5 rounded-xl bg-indigo-50/90 border border-indigo-200/80 text-[11px] text-indigo-950 leading-relaxed font-medium flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
                 <span>
-                  {lang === 'my'
-                    ? '💡 Wallet အလိုက် သီးသန့် မျှဝေလိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Wallet ကဒ်တစ်ခုချင်းစီ၏ Share ခလုတ်ကို နှိပ်၍ အီးမေးလ်ဖြင့် ဖိတ်ခေါ်နိုင်ပါသည်!'
-                    : '💡 To share specific individual wallets, go to the "Wallets" page and click the Share button on each wallet card!'}
+                  {pick('💡 Wallet အလိုက် သီးသန့် မျှဝေလိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Wallet ကဒ်တစ်ခုချင်းစီ၏ Share ခလုတ်ကို နှိပ်၍ အီးမေးလ်ဖြင့် ဖိတ်ခေါ်နိုင်ပါသည်!', '💡 To share specific individual wallets, go to the "Wallets" page and click the Share button on each wallet card!', lang)}
                 </span>
               </div>
               
               <div className="space-y-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                    {lang === 'my' ? 'သင့် Workspace ID (အခြားသူသို့ပေးရန်)' : 'Your Workspace ID'}
+                    {pick('သင့် Workspace ID (အခြားသူသို့ပေးရန်)', 'Your Workspace ID', lang)}
                   </label>
                   <div className="flex items-center gap-2">
                     <code className="flex-1 min-w-0 px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-xs font-mono text-slate-700 truncate select-all">
@@ -819,9 +781,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     each wallet card (Wallets page, Share button). The old
                     root array is no longer written and grants nothing. */}
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                  {lang === 'my'
-                    ? '💡 ပူးပေါင်းအသုံးပြုသူများကို Wallet တစ်ခုချင်းစီတွင် ကြည့်နိုင်ပါသည် — "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Share ခလုတ်မှ ဖိတ်ခေါ်ထားသူများကို စစ်ဆေးပါ။'
-                    : '💡 Collaborators are listed per wallet — check the Share button on each wallet card on the "Wallets" page.'}
+                  {pick('💡 ပူးပေါင်းအသုံးပြုသူများကို Wallet တစ်ခုချင်းစီတွင် ကြည့်နိုင်ပါသည် — "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Share ခလုတ်မှ ဖိတ်ခေါ်ထားသူများကို စစ်ဆေးပါ။', '💡 Collaborators are listed per wallet — check the Share button on each wallet card on the "Wallets" page.', lang)}
                 </div>
 
                 {/* [v7.5.56] No add-collaborator box here any more: it
@@ -830,9 +790,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     card in WalletsView). Direct users there instead of
                     leaving a dead input that implies it adds someone. */}
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                  {lang === 'my'
-                    ? '💡 ပူးပေါင်းအသုံးပြုသူ ထည့်လိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာတွင် Wallet တစ်ခုချင်းစီ၏ Share ခလုတ်မှ ဖိတ်ခေါ်ပါ — ဤနေရာမှ တိုက်ရိုက် ထည့်၍မရပါ။'
-                    : '💡 To invite a collaborator, share a wallet from the "Wallets" page using its Share button — collaborators can no longer be added from here.'}
+                  {pick('💡 ပူးပေါင်းအသုံးပြုသူ ထည့်လိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာတွင် Wallet တစ်ခုချင်းစီ၏ Share ခလုတ်မှ ဖိတ်ခေါ်ပါ — ဤနေရာမှ တိုက်ရိုက် ထည့်၍မရပါ။', '💡 To invite a collaborator, share a wallet from the "Wallets" page using its Share button — collaborators can no longer be added from here.', lang)}
                 </div>
 
                 <hr className="border-slate-100" />
@@ -840,7 +798,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 {invitedWorkspaces && invitedWorkspaces.length > 0 && (
                   <div className="space-y-2">
                     <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                      {lang === 'my' ? 'သင့်ထံ မျှဝေဖိတ်ခေါ်ထားသော Workspace များ' : 'Workspaces Invited To You'}
+                      {pick('သင့်ထံ မျှဝေဖိတ်ခေါ်ထားသော Workspace များ', 'Workspaces Invited To You', lang)}
                     </label>
                     <div className="space-y-2">
                       {invitedWorkspaces.map((ws) => {
@@ -861,7 +819,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                                 </p>
                                 {isActive && (
                                   <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">
-                                    {lang === 'my' ? 'လက်ရှိ' : 'Active'}
+                                    {pick('လက်ရှိ', 'Active', lang)}
                                   </span>
                                 )}
                               </div>
@@ -874,13 +832,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                                   await switchWorkspace(null);
                                   setWorkspaceMsg({
                                     type: 'success',
-                                    text: lang === 'my' ? 'မူလ Workspace သို့ ပြန်ပြောင်းလိုက်ပါပြီ' : 'Switched back to your own workspace',
+                                    text: pick('မူလ Workspace သို့ ပြန်ပြောင်းလိုက်ပါပြီ', 'Switched back to your own workspace', lang),
                                   });
                                   await onManualSyncDown(user?.uid);
                                 }}
                                 className="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-100 shadow-2xs cursor-pointer shrink-0"
                               >
-                                {lang === 'my' ? 'မူလသို့ပြန်မည်' : 'Switch Back'}
+                                {pick('မူလသို့ပြန်မည်', 'Switch Back', lang)}
                               </button>
                             ) : (
                               <button
@@ -889,13 +847,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                                   await switchWorkspace(ws.uid);
                                   setWorkspaceMsg({
                                     type: 'success',
-                                    text: lang === 'my' ? `${ws.email} ၏ Workspace သို့ ပြောင်းလိုက်ပါပြီ` : `Switched to ${ws.email}'s workspace`,
+                                    text: pickTpl('{0} ၏ Workspace သို့ ပြောင်းလိုက်ပါပြီ', 'Switched to {0}\'s workspace', lang, ws.email),
                                   });
                                   await onManualSyncDown(ws.uid);
                                 }}
                                 className="px-3 py-1 text-xs font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-2xs cursor-pointer shrink-0"
                               >
-                                {lang === 'my' ? 'ချိတ်ဆက်မည်' : 'Connect'}
+                                {pick('ချိတ်ဆက်မည်', 'Connect', lang)}
                               </button>
                             )}
                           </div>
@@ -907,26 +865,26 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
                 <div className="space-y-2">
                   <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                    {lang === 'my' ? 'အခြား Workspace သို့ ချိတ်ဆက်ရန် (ID ထည့်ပါ)' : 'Join Workspace (Enter ID)'}
+                    {pick('အခြား Workspace သို့ ချိတ်ဆက်ရန် (ID ထည့်ပါ)', 'Join Workspace (Enter ID)', lang)}
                   </label>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={workspaceInput}
                       onChange={(e) => setWorkspaceInput(e.target.value)}
-                      placeholder={lang === 'my' ? 'Workspace ID ထည့်ပါ (အလွတ်ထားပါက မူလသို့ပြန်ရောက်မည်)' : 'Workspace ID (Leave empty to reset)'}
+                      placeholder={pick('Workspace ID ထည့်ပါ (အလွတ်ထားပါက မူလသို့ပြန်ရောက်မည်)', 'Workspace ID (Leave empty to reset)', lang)}
                       className="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 font-mono"
                     />
                     <button
                       onClick={handleSwitchWorkspace}
                       className="px-3 py-1.5 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-200 shrink-0"
                     >
-                      {lang === 'my' ? 'ပြောင်းမည်' : 'Switch'}
+                      {pick('ပြောင်းမည်', 'Switch', lang)}
                     </button>
                   </div>
                   {activeWorkspaceId && activeWorkspaceId !== user?.uid && (
                     <p className="text-[10px] text-indigo-600 font-medium">
-                      {lang === 'my' ? 'အခြား Workspace သို့ ချိတ်ဆက်ထားပါသည်။' : 'Connected to shared workspace.'}
+                      {pick('အခြား Workspace သို့ ချိတ်ဆက်ထားပါသည်။', 'Connected to shared workspace.', lang)}
                     </p>
                   )}
                 </div>
@@ -958,23 +916,23 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
               <div className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{lang === 'my' ? 'အကောင့်ဝင်ရောက်ခြင်း၏ အကျိုးကျေးဇူးများ' : 'Benefits of Connecting'}</span>
+                <span>{pick('အကောင့်ဝင်ရောက်ခြင်း၏ အကျိုးကျေးဇူးများ', 'Benefits of Connecting', lang)}</span>
               </div>
               <ul className="text-xs text-slate-600 space-y-1.5 pl-1">
                 <li className="flex items-start gap-2">
                   <span className="text-emerald-600 font-bold">✓</span>
-                  <span>{lang === 'my' ? 'ဖုန်းလဲသည့်အခါ/စက်ပျက်သည့်အခါ ဒေတာမပျောက်ပျက်စေခြင်း' : 'Never lose your financial history when switching phones'}</span>
+                  <span>{pick('ဖုန်းလဲသည့်အခါ/စက်ပျက်သည့်အခါ ဒေတာမပျောက်ပျက်စေခြင်း', 'Never lose your financial history when switching phones', lang)}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="flex items-center gap-1 text-slate-600 pt-0.5">
                     <Smartphone className="w-3 h-3" />
                     <Laptop className="w-3 h-3" />
                   </div>
-                  <span>{lang === 'my' ? 'ဖုန်းရော ကွန်ပျူတာပါ စက်အစုံမှ တပြိုင်နက်တည်း ကြည့်ရှုနိုင်ခြင်း' : 'Access records simultaneously across phone and laptop'}</span>
+                  <span>{pick('ဖုန်းရော ကွန်ပျူတာပါ စက်အစုံမှ တပြိုင်နက်တည်း ကြည့်ရှုနိုင်ခြင်း', 'Access records simultaneously across phone and laptop', lang)}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-emerald-600 font-bold">✓</span>
-                  <span>{lang === 'my' ? 'Firebase Firestore ဖြင့် အလိုအလျောက် Cloud Backup ပြုလုပ်ခြင်း' : 'Automatic real-time cloud backup on Google Cloud'}</span>
+                  <span>{pick('Firebase Firestore ဖြင့် အလိုအလျောက် Cloud Backup ပြုလုပ်ခြင်း', 'Automatic real-time cloud backup on Google Cloud', lang)}</span>
                 </li>
               </ul>
             </div>
@@ -1004,9 +962,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               >
                 <Mail className="w-4 h-4 text-emerald-200" />
                 <span>
-                  {lang === 'my'
-                    ? 'Email ဖြင့် အကောင့်သစ်ဖွင့်မည် / ဝင်မည် (VPN မလိုပါ)'
-                    : 'Create Account / Sign In with Email (No VPN)'}
+                  {pick('Email ဖြင့် အကောင့်သစ်ဖွင့်မည် / ဝင်မည် (VPN မလိုပါ)', 'Create Account / Sign In with Email (No VPN)', lang)}
                 </span>
               </button>
             )}
@@ -1026,8 +982,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </svg>
                 <span>
                   {isSyncing
-                    ? (lang === 'my' ? 'ချိတ်ဆက်နေသည်...' : 'Connecting...')
-                    : (lang === 'my' ? 'Google ဖြင့် ဝင်မည် (VPN လိုအပ်နိုင်ပါသည် — မရလျှင် Email ဖြင့် ဝင်ပါ)' : 'Continue with Google (VPN may be needed — use Email if it fails)')}
+                    ? (pick('ချိတ်ဆက်နေသည်...', 'Connecting...', lang))
+                    : (pick('Google ဖြင့် ဝင်မည် (VPN လိုအပ်နိုင်ပါသည် — မရလျှင် Email ဖြင့် ဝင်ပါ)', 'Continue with Google (VPN may be needed — use Email if it fails)', lang))}
                 </span>
               </button>
             </div>
@@ -1041,7 +997,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 className="p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-xs flex flex-col items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
               >
                 <ArrowUpCircle className={`w-5 h-5 text-emerald-600 ${syncingAction === 'up' ? 'animate-bounce' : ''}`} />
-                <span>{lang === 'my' ? 'Cloud ပေါ်သိမ်းမည်' : 'Upload to Cloud'}</span>
+                <span>{pick('Cloud ပေါ်သိမ်းမည်', 'Upload to Cloud', lang)}</span>
               </button>
 
               <button
@@ -1050,7 +1006,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 className="p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-xs flex flex-col items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
               >
                 <ArrowDownCircle className={`w-5 h-5 text-teal-600 ${syncingAction === 'down' ? 'animate-bounce' : ''}`} />
-                <span>{lang === 'my' ? 'Cloud မှ ပြန်ဆွဲမည်' : 'Restore from Cloud'}</span>
+                <span>{pick('Cloud မှ ပြန်ဆွဲမည်', 'Restore from Cloud', lang)}</span>
               </button>
             </div>
 
@@ -1059,7 +1015,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <div className="flex items-center gap-2 min-w-0">
                   <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
                   <span className="text-xs font-bold text-slate-800">
-                    {lang === 'my' ? 'VPN / လိုင်း မငြိမ်ပါက ချိတ်ဆက်မှု ပြန်စမည်' : 'VPN / Network Reconnect'}
+                    {pick('VPN / လိုင်း မငြိမ်ပါက ချိတ်ဆက်မှု ပြန်စမည်', 'VPN / Network Reconnect', lang)}
                   </span>
                 </div>
                 <button
@@ -1069,13 +1025,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-60 shadow-xs shrink-0"
                 >
                   <RefreshCw className={`w-3 h-3 ${reconnectingVpn ? 'animate-spin' : ''}`} />
-                  <span>{reconnectingVpn ? (lang === 'my' ? 'ချိတ်နေသည်...' : 'Connecting...') : (lang === 'my' ? 'ပြန်လည်ချိတ်မည်' : 'Reconnect')}</span>
+                  <span>{reconnectingVpn ? (pick('ချိတ်နေသည်...', 'Connecting...', lang)) : (pick('ပြန်လည်ချိတ်မည်', 'Reconnect', lang))}</span>
                 </button>
               </div>
               <p className="text-[10px] text-slate-500 leading-tight">
-                {lang === 'my'
-                  ? 'VPN ဖွင့်ထား၍ လိုင်းနှေးနေပါက သို့မဟုတ် Sync ခလုတ် ငြိမ်နေပါက ဤခလုတ်ကို နှိပ်ပါ'
-                  : 'If VPN packet loss causes sync delay, click to reset connection immediately'}
+                {pick('VPN ဖွင့်ထား၍ လိုင်းနှေးနေပါက သို့မဟုတ် Sync ခလုတ် ငြိမ်နေပါက ဤခလုတ်ကို နှိပ်ပါ', 'If VPN packet loss causes sync delay, click to reset connection immediately', lang)}
               </p>
               {vpnMsg && (
                 <p className="text-[11px] font-bold text-indigo-700 mt-1">
@@ -1090,14 +1044,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'အကောင့်ထွက်မည်' : 'Disconnect / Sign Out'}</span>
+                <span>{pick('အကောင့်ထွက်မည်', 'Disconnect / Sign Out', lang)}</span>
               </button>
 
               <button
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer"
               >
-                {lang === 'my' ? 'ပြီးပါပြီ' : 'Done'}
+                {pick('ပြီးပါပြီ', 'Done', lang)}
               </button>
             </div>
           </div>
@@ -1108,7 +1062,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="flex items-center gap-1.5 mb-3">
             <FileJson className="w-4 h-4 text-slate-500" />
             <h3 className="text-xs font-bold text-slate-700">
-              {lang === 'my' ? 'Manual Backup (JSON)' : 'Local File Backup'}
+              {pick('Manual Backup (JSON)', 'Local File Backup', lang)}
             </h3>
           </div>
           <div className={`grid gap-3 ${plan === 'premium' ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -1118,17 +1072,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 className="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs flex flex-col items-center gap-1 hover:bg-slate-50 transition-colors shadow-xs"
               >
                 <Download className="w-4 h-4 text-slate-400" />
-                <span>{lang === 'my' ? 'Save to File' : 'Export Data'}</span>
+                <span>{pick('Save to File', 'Export Data', lang)}</span>
               </button>
             )}
             <label className="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs flex flex-col items-center gap-1 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer">
               <Upload className="w-4 h-4 text-slate-400" />
-              <span>{lang === 'my' ? 'Restore from File' : 'Import Data'}</span>
+              <span>{pick('Restore from File', 'Import Data', lang)}</span>
               <input type="file" accept=".json" onChange={onImportJson} className="hidden" />
             </label>
           </div>
           <p className="text-[10px] text-slate-400 mt-2 text-center">
-            {lang === 'my' ? 'အင်တာနက်မလိုဘဲ ဖုန်းထဲသို့တိုက်ရိုက်သိမ်းနိုင်သည်' : 'Keep an offline copy of your records.'}
+            {pick('အင်တာနက်မလိုဘဲ ဖုန်းထဲသို့တိုက်ရိုက်သိမ်းနိုင်သည်', 'Keep an offline copy of your records.', lang)}
           </p>
         </div>
 
@@ -1138,36 +1092,34 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center gap-1.5 mb-3">
               <Calendar className="w-4 h-4 text-slate-500" />
               <h3 className="text-xs font-bold text-slate-700">
-                {lang === 'my' ? 'သတိပေးချက်များ (Reminders)' : 'Reminders & Notifications'}
+                {pick('သတိပေးချက်များ (Reminders)', 'Reminders & Notifications', lang)}
               </h3>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-sm text-slate-900">
-                    {lang === 'my' ? 'နေ့စဉ် သတိပေးချက်' : 'Daily Reminder'}
+                    {pick('နေ့စဉ် သတိပေးချက်', 'Daily Reminder', lang)}
                   </div>
                   <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">
-                    {lang === 'my'
-                      ? 'ည ၉ နာရီတွင် ဒီနေ့၏ စာရင်းများ သွင်းရန် သတိပေးမည် — အက်ပ်ဖွင့်ထားမှသာ သတိပေးပါမည်'
-                      : 'Reminder at 9 PM to record daily transactions — only while the app is open'}
+                    {pick('ည ၉ နာရီတွင် ဒီနေ့၏ စာရင်းများ သွင်းရန် သတိပေးမည် — အက်ပ်ဖွင့်ထားမှသာ သတိပေးပါမည်', 'Reminder at 9 PM to record daily transactions — only while the app is open', lang)}
                   </div>
                   <div className="mt-1.5">
                     {Notification.permission === 'granted' && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                         <CheckCircle2 className="w-3 h-3" />
-                        {lang === 'my' ? 'ဖွင့်ပြီး' : 'Enabled'}
+                        {pick('ဖွင့်ပြီး', 'Enabled', lang)}
                       </span>
                     )}
                     {Notification.permission === 'denied' && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
                         <AlertCircle className="w-3 h-3" />
-                        {lang === 'my' ? 'ပိတ်ထား (Browser Settings)' : 'Blocked (Browser Settings)'}
+                        {pick('ပိတ်ထား (Browser Settings)', 'Blocked (Browser Settings)', lang)}
                       </span>
                     )}
                     {Notification.permission === 'default' && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                        {lang === 'my' ? 'မဖွင့်ရသေး' : 'Not enabled'}
+                        {pick('မဖွင့်ရသေး', 'Not enabled', lang)}
                       </span>
                     )}
                   </div>
@@ -1184,14 +1136,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   }`}
                 >
                   {Notification.permission === 'granted'
-                    ? (lang === 'my' ? 'ပြန်စမ်း' : 'Re-check')
-                    : (lang === 'my' ? 'ဖွင့်မည်' : 'Enable')}
+                    ? (pick('ပြန်စမ်း', 'Re-check', lang))
+                    : (pick('ဖွင့်မည်', 'Enable', lang))}
                 </button>
               </div>
               <p className="text-[10px] text-slate-400 mt-2 leading-tight">
-                {lang === 'my'
-                  ? '💡 သတိပေးချက်များကို App စတင်ဖွင့်ချိန်တွင် မတောင်းတော့ပါ။ ဤနေရာမှ ကိုယ်တိုင် ဖွင့်ပါ။'
-                  : '💡 Reminders are no longer requested at app startup. Enable them here manually.'}
+                {pick('💡 သတိပေးချက်များကို App စတင်ဖွင့်ချိန်တွင် မတောင်းတော့ပါ။ ဤနေရာမှ ကိုယ်တိုင် ဖွင့်ပါ။', '💡 Reminders are no longer requested at app startup. Enable them here manually.', lang)}
               </p>
             </div>
           </div>
@@ -1206,10 +1156,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center gap-1.5 mb-3">
               <Eye className="w-4 h-4 text-slate-500" />
               <h3 className="text-xs font-bold text-slate-700">
-                {lang === 'my' ? 'ပမာဏ ပြပုံ' : 'Amount display'}
+                {pick('ပမာဏ ပြပုံ', 'Amount display', lang)}
               </h3>
             </div>
-            <div className="space-y-2" role="radiogroup" aria-label={lang === 'my' ? 'ပမာဏ ပြပုံ' : 'Amount display'}>
+            <div className="space-y-2" role="radiogroup" aria-label={pick('ပမာဏ ပြပုံ', 'Amount display', lang)}>
               <button
                 type="button"
                 role="radio"
@@ -1226,10 +1176,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold text-sm text-slate-900">
-                    {lang === 'my' ? 'သိန်းဂဏန်း ဖြတ်မယ်' : 'Show amounts in lakhs'}
+                    {pick('သိန်းဂဏန်း ဖြတ်မယ်', 'Show amounts in lakhs', lang)}
                   </span>
                   <span className="block text-[11px] text-slate-500 mt-0.5">
-                    {lang === 'my' ? 'ဥပမာ: 15.07502 သိန်း' : 'e.g. 15.07502 lakh'}
+                    {pick('ဥပမာ: 15.07502 သိန်း', 'e.g. 15.07502 lakh', lang)}
                   </span>
                 </span>
               </button>
@@ -1249,10 +1199,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold text-sm text-slate-900">
-                    {lang === 'my' ? 'သိန်းဂဏန်း မဖြတ်ဘူး' : 'Show full kyat amounts'}
+                    {pick('သိန်းဂဏန်း မဖြတ်ဘူး', 'Show full kyat amounts', lang)}
                   </span>
                   <span className="block text-[11px] text-slate-500 mt-0.5">
-                    {lang === 'my' ? 'ဥပမာ: 1,507,502 ကျပ်' : 'e.g. 1,507,502 MMK'}
+                    {pick('ဥပမာ: 1,507,502 ကျပ်', 'e.g. 1,507,502 MMK', lang)}
                   </span>
                 </span>
               </button>
@@ -1266,17 +1216,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center gap-1.5 mb-3">
               <Lock className="w-4 h-4 text-slate-500" />
               <h3 className="text-xs font-bold text-slate-700">
-                {lang === 'my' ? 'လုံခြုံရေး (Security)' : 'App Security'}
+                {pick('လုံခြုံရေး (Security)', 'App Security', lang)}
               </h3>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
                   <div className="font-semibold text-sm text-slate-900">
-                    {lang === 'my' ? 'လျှို့ဝှက်နံပါတ် ဖွင့်မည်' : 'App PIN Lock'}
+                    {pick('လျှို့ဝှက်နံပါတ် ဖွင့်မည်', 'App PIN Lock', lang)}
                   </div>
                   <div className="text-[10px] text-slate-500 mt-0.5">
-                    {lang === 'my' ? 'အက်ပ်ဖွင့်တိုင်း ၄ လုံး PIN တောင်းမည်' : 'Require 4-digit PIN on start'}
+                    {pick('အက်ပ်ဖွင့်တိုင်း ၄ လုံး PIN တောင်းမည်', 'Require 4-digit PIN on start', lang)}
                   </div>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1301,9 +1251,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               {isGuest && !pinSettings.isEnabled && (
                 <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                   <p className="text-[11px] text-amber-900 font-semibold leading-relaxed">
-                    {lang === 'my'
-                      ? '⚠️ သတိပေးချက် — ဧည့်သည်အဖြစ် သုံးနေပါသည်။ PIN မေ့သွားလျှင် Email ဖြင့် ပြန်ယူ၍ မရပါ — ဒေတာ အပြီးတိုင် ပျောက်နိုင်ပါသည်။ PIN မဖွင့်မီ အကောင့် ချိတ်ဆက်ထားပါ။'
-                      : '⚠️ Warning — you are using Guest Mode. If you forget the PIN there is no email recovery — your data may be lost for good. Link an account before turning on the PIN lock.'}
+                    {pick('⚠️ သတိပေးချက် — ဧည့်သည်အဖြစ် သုံးနေပါသည်။ PIN မေ့သွားလျှင် Email ဖြင့် ပြန်ယူ၍ မရပါ — ဒေတာ အပြီးတိုင် ပျောက်နိုင်ပါသည်။ PIN မဖွင့်မီ အကောင့် ချိတ်ဆက်ထားပါ။', '⚠️ Warning — you are using Guest Mode. If you forget the PIN there is no email recovery — your data may be lost for good. Link an account before turning on the PIN lock.', lang)}
                   </p>
                   {onOpenLoginScreen && (
                     <button
@@ -1314,7 +1262,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       }}
                       className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer active:scale-95"
                     >
-                      {lang === 'my' ? 'အရင် Google / Email အကောင့် ချိတ်ဆက်မည်' : 'Link a Google / Email account first'}
+                      {pick('အရင် Google / Email အကောင့် ချိတ်ဆက်မည်', 'Link a Google / Email account first', lang)}
                     </button>
                   )}
                 </div>
@@ -1325,14 +1273,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     onClick={handleChangePin}
                     className="text-xs font-semibold text-emerald-600 hover:text-emerald-700"
                   >
-                    {lang === 'my' ? 'PIN ပြောင်းမည်' : 'Change PIN'}
+                    {pick('PIN ပြောင်းမည်', 'Change PIN', lang)}
                   </button>
                 </div>
               )}
               <p className="text-[10px] text-slate-400 mt-2 leading-tight">
-                {lang === 'my'
-                  ? '🔒 PIN ကို PBKDF2-SHA256 ဖြင့် hash လုပ်ပြီး သိမ်းဆည်းပါသည် (plaintext မသိမ်းပါ)'
-                  : '🔒 PIN is stored as PBKDF2-SHA256 hash (never as plaintext)'}
+                {pick('🔒 PIN ကို PBKDF2-SHA256 ဖြင့် hash လုပ်ပြီး သိမ်းဆည်းပါသည် (plaintext မသိမ်းပါ)', '🔒 PIN is stored as PBKDF2-SHA256 hash (never as plaintext)', lang)}
               </p>
             </div>
 
@@ -1346,7 +1292,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <div className="flex items-center gap-1.5 mb-1">
                   <Mail className="w-4 h-4 text-slate-500" />
                   <div className="font-semibold text-sm text-slate-900">
-                    {lang === 'my' ? 'Email + စကားဝှက် ဖြင့် ဝင်ခြင်း' : 'Email + password sign-in'}
+                    {pick('Email + စကားဝှက် ဖြင့် ဝင်ခြင်း', 'Email + password sign-in', lang)}
                   </div>
                 </div>
                 {isPasswordUser || passwordJustSet ? (
@@ -1354,9 +1300,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     <p className="text-[11px] text-slate-500 leading-relaxed flex items-start gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <span>
-                        {lang === 'my'
-                          ? `စကားဝှက် သတ်မှတ်ပြီးပါပြီ — Email + စကားဝှက်နဲ့လည်း ဝင်လို့ရပါတယ်။ အကောင့်: ${user.email || ''}`
-                          : `A password is set — you can also sign in with email + password. Account: ${user.email || ''}`}
+                        {pickTpl('စကားဝှက် သတ်မှတ်ပြီးပါပြီ — Email + စကားဝှက်နဲ့လည်း ဝင်လို့ရပါတယ်။ အကောင့်: {0}', 'A password is set — you can also sign in with email + password. Account: {0}', lang, user.email || '')}
                       </span>
                     </p>
                     <div className="mt-3 flex justify-end">
@@ -1367,24 +1311,22 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         disabled={setPasswordBusy}
                         className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
                       >
-                        {lang === 'my' ? 'စကားဝှက်ပြောင်းမည် (Email ပို့မည်)' : 'Change password (send email)'}
+                        {pick('စကားဝှက်ပြောင်းမည် (Email ပို့မည်)', 'Change password (send email)', lang)}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div>
                     <p className="text-[11px] text-slate-500 leading-relaxed">
-                      {lang === 'my'
-                        ? 'အခု Google နဲ့ပဲ ဝင်နေပါတယ်။ အောက်မှာ စကားဝှက် သတ်မှတ်ထားလိုက်ရင် Email + စကားဝှက်နဲ့လည်း ဝင်လို့ရပါပြီ — Google နဲ့လည်း ဆက်ဝင်လို့ရပါတယ်။'
-                        : 'You currently sign in with Google only. Set a password below to also sign in with email + password — Google sign-in keeps working too.'}
+                      {pick('အခု Google နဲ့ပဲ ဝင်နေပါတယ်။ အောက်မှာ စကားဝှက် သတ်မှတ်ထားလိုက်ရင် Email + စကားဝှက်နဲ့လည်း ဝင်လို့ရပါပြီ — Google နဲ့လည်း ဆက်ဝင်လို့ရပါတယ်။', 'You currently sign in with Google only. Set a password below to also sign in with email + password — Google sign-in keeps working too.', lang)}
                     </p>
                     <p className="text-[11px] text-slate-500 mt-1.5">
-                      {lang === 'my' ? 'အကောင့်: ' : 'Account: '}
+                      {pick('အကောင့်: ', 'Account: ', lang)}
                       <span className="font-semibold text-slate-700">{user.email || ''}</span>
                     </p>
                     <label className="block mt-3">
                       <span className="block text-[11px] font-semibold text-slate-600 mb-1">
-                        {lang === 'my' ? 'စကားဝှက်အသစ် (အနည်းဆုံး ၆ လုံး)' : 'New password (at least 6 characters)'}
+                        {pick('စကားဝှက်အသစ် (အနည်းဆုံး ၆ လုံး)', 'New password (at least 6 characters)', lang)}
                       </span>
                       <span className="relative block">
                         <input
@@ -1397,7 +1339,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowNewPassword((v) => !v)}
-                          aria-label={showNewPassword ? (lang === 'my' ? 'စကားဝှက် ဖျောက်မည်' : 'Hide password') : (lang === 'my' ? 'စကားဝှက် ပြမည်' : 'Show password')}
+                          aria-label={showNewPassword ? (pick('စကားဝှက် ဖျောက်မည်', 'Hide password', lang)) : (pick('စကားဝှက် ပြမည်', 'Show password', lang))}
                           className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer"
                         >
                           {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1406,7 +1348,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     </label>
                     <label className="block mt-2.5">
                       <span className="block text-[11px] font-semibold text-slate-600 mb-1">
-                        {lang === 'my' ? 'စကားဝှက် အတည်ပြုခြင်း' : 'Confirm password'}
+                        {pick('စကားဝှက် အတည်ပြုခြင်း', 'Confirm password', lang)}
                       </span>
                       <span className="relative block">
                         <input
@@ -1419,7 +1361,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword((v) => !v)}
-                          aria-label={showConfirmPassword ? (lang === 'my' ? 'စကားဝှက် ဖျောက်မည်' : 'Hide password') : (lang === 'my' ? 'စကားဝှက် ပြမည်' : 'Show password')}
+                          aria-label={showConfirmPassword ? (pick('စကားဝှက် ဖျောက်မည်', 'Hide password', lang)) : (pick('စကားဝှက် ပြမည်', 'Show password', lang))}
                           className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer"
                         >
                           {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1435,8 +1377,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
                       >
                         {setPasswordBusy
-                          ? (lang === 'my' ? 'လုပ်ဆောင်နေသည်…' : 'Working…')
-                          : (lang === 'my' ? 'စကားဝှက် သတ်မှတ်မည်' : 'Set password')}
+                          ? (pick('လုပ်ဆောင်နေသည်…', 'Working…', lang))
+                          : (pick('စကားဝှက် သတ်မှတ်မည်', 'Set password', lang))}
                       </button>
                     </div>
                   </div>
@@ -1571,16 +1513,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h4 className="font-extrabold text-xs sm:text-sm text-white truncate">
-                    {lang === 'my' ? 'Admin Control Center' : 'Admin Control Center'}
+                    {pick('Admin Control Center', 'Admin Control Center', lang)}
                   </h4>
                   <span className="px-2 py-0.2 rounded-full text-[9px] font-bold bg-purple-500/30 text-purple-200 border border-purple-400/30">
                     Dashboard
                   </span>
                 </div>
                 <p className="text-[11px] text-purple-200/80 truncate">
-                  {lang === 'my'
-                    ? 'Quota Dashboard၊ Activation Codes နှင့် စနစ် စီမံခန့်ခွဲမှု'
-                    : 'Quota metrics, activation codes & broadcast'}
+                  {pick('Quota Dashboard၊ Activation Codes နှင့် စနစ် စီမံခန့်ခွဲမှု', 'Quota metrics, activation codes & broadcast', lang)}
                 </p>
               </div>
             </div>
@@ -1595,7 +1535,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white font-bold text-xs transition-all cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? 'ဖွင့်မည်' : 'Open'}</span>
+              <span>{pick('ဖွင့်မည်', 'Open', lang)}</span>
             </button>
           </div>
         )}
@@ -1606,15 +1546,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-950">
               <Smartphone className="w-4 h-4 text-emerald-600" />
               <span>
-                {lang === 'my'
-                  ? 'ဖုန်း/ကွန်ပျူတာထဲတွင် App အဖြစ် ထည့်သွင်းမည်'
-                  : 'Install App on Phone / PC'}
+                {pick('ဖုန်း/ကွန်ပျူတာထဲတွင် App အဖြစ် ထည့်သွင်းမည်', 'Install App on Phone / PC', lang)}
               </span>
             </div>
             <div className="text-[11px] text-emerald-800/80">
-              {lang === 'my'
-                ? 'Play Store မလိုဘဲ Native App ကဲ့သို့ ဖွင့်လှစ်အသုံးပြုနိုင်ပါသည်'
-                : 'Install as standalone PWA app for 1-tap fast access'}
+              {pick('Play Store မလိုဘဲ Native App ကဲ့သို့ ဖွင့်လှစ်အသုံးပြုနိုင်ပါသည်', 'Install as standalone PWA app for 1-tap fast access', lang)}
             </div>
           </div>
           <button
@@ -1626,7 +1562,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0 flex items-center gap-1.5 active:scale-95"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{lang === 'my' ? 'App သွင်းမည်' : 'Install'}</span>
+            <span>{pick('App သွင်းမည်', 'Install', lang)}</span>
           </button>
         </div>
 
@@ -1639,14 +1575,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h4 className="font-bold text-xs sm:text-sm text-white">
-                  {lang === 'my'
-                    ? 'အသုံးပြုပုံ လမ်းညွှန်နှင့် Features များ'
-                    : 'User Guide & App Features'}
+                  {pick('အသုံးပြုပုံ လမ်းညွှန်နှင့် Features များ', 'User Guide & App Features', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-300">
-                  {lang === 'my'
-                    ? 'အက်ပလီကေးရှင်း၏ လုပ်ဆောင်ချက်များအား အသေးစိတ် လေ့လာရန်'
-                    : 'Learn how to use cash flow, debt, budgets & multi-wallets'}
+                  {pick('အက်ပလီကေးရှင်း၏ လုပ်ဆောင်ချက်များအား အသေးစိတ် လေ့လာရန်', 'Learn how to use cash flow, debt, budgets & multi-wallets', lang)}
                 </p>
               </div>
             </div>
@@ -1659,7 +1591,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               }}
               className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition-all cursor-pointer shrink-0 text-center shadow-xs active:scale-95"
             >
-              {lang === 'my' ? 'လမ်းညွှန် ကြည့်မည်' : 'View Guide'}
+              {pick('လမ်းညွှန် ကြည့်မည်', 'View Guide', lang)}
             </button>
           </div>
         )}
@@ -1673,14 +1605,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h4 className="font-bold text-xs sm:text-sm text-white">
-                  {lang === 'my'
-                    ? 'ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒများ'
-                    : 'Data Privacy Policy & Disclaimer'}
+                  {pick('ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒများ', 'Data Privacy Policy & Disclaimer', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-300">
-                  {lang === 'my'
-                    ? 'Google Cloud လုံခြုံရေးနှင့် ဒေတာ အာမခံချက်များကို ဖတ်ရှုရန်'
-                    : 'View privacy rights, encryption guarantees, and disclaimers'}
+                  {pick('Google Cloud လုံခြုံရေးနှင့် ဒေတာ အာမခံချက်များကို ဖတ်ရှုရန်', 'View privacy rights, encryption guarantees, and disclaimers', lang)}
                 </p>
               </div>
             </div>
@@ -1693,7 +1621,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               }}
               className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-all cursor-pointer shrink-0 text-center border border-white/20 active:scale-95"
             >
-              {lang === 'my' ? 'ဖတ်ရှုမည်' : 'View Policy'}
+              {pick('ဖတ်ရှုမည်', 'View Policy', lang)}
             </button>
           </div>
         )}
@@ -1715,7 +1643,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   {/* [v7.6.75 6-F3] No clipping class: the full title
                       must read at 390px — it wraps instead. */}
                   <span className="font-bold text-sm text-slate-900 leading-snug min-w-0">
-                    {lang === 'my' ? 'ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ' : 'Version History & Changelog'}
+                    {pick('ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ', 'Version History & Changelog', lang)}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-600 text-white shadow-2xs shrink-0">
                     {CURRENT_APP_VERSION}
@@ -1723,9 +1651,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </div>
                 {/* [v7.6.75 6-F3] Subtitle wraps instead of being cut off. */}
                 <div className="text-xs text-slate-500 leading-relaxed">
-                  {lang === 'my'
-                    ? 'စတင်ချိန်မှစ၍ ပြင်ဆင်ခဲ့သမျှ Version မှတ်တမ်းများ'
-                    : 'Track all releases and system updates from day 1'}
+                  {pick('စတင်ချိန်မှစ၍ ပြင်ဆင်ခဲ့သမျှ Version မှတ်တမ်းများ', 'Track all releases and system updates from day 1', lang)}
                 </div>
               </div>
             </div>
@@ -1738,7 +1664,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               }}
               className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-all cursor-pointer shrink-0 shadow-xs active:scale-95 whitespace-nowrap"
             >
-              {lang === 'my' ? 'မှတ်တမ်းကြည့်မည်' : 'View History'}
+              {pick('မှတ်တမ်းကြည့်မည်', 'View History', lang)}
             </button>
           </div>
         )}
@@ -1749,22 +1675,20 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center gap-2 mb-3">
               <Trash2 className="w-4 h-4 text-rose-600" />
               <h3 className="text-xs font-bold text-rose-600 uppercase tracking-wider">
-                {lang === 'my' ? 'ဒေတာ စီမံခန့်ခွဲမှု (Danger Zone)' : 'Data Management (Danger Zone)'}
+                {pick('ဒေတာ စီမံခန့်ခွဲမှု (Danger Zone)', 'Data Management (Danger Zone)', lang)}
               </h3>
             </div>
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                    <span>{lang === 'my' ? 'ဒေတာအားလုံး ဖျက်မည်' : 'Clear All Data'}</span>
+                    <span>{pick('ဒေတာအားလုံး ဖျက်မည်', 'Clear All Data', lang)}</span>
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-200/80 text-rose-800 shrink-0">
                       Reset
                     </span>
                   </div>
                   <div className="text-xs text-slate-600 mt-1 leading-relaxed max-w-xs">
-                    {lang === 'my'
-                      ? 'စာရင်းများ၊ အကြွေးစာရင်းများနှင့် စိတ်ကြိုက်ကဏ္ဍများကို ဖျက်မည်။ (Cash ပိုက်ဆံအိတ်တစ်ခုသာ ကျန်ရှိမည်)'
-                      : 'Reset all transactions, debts, and custom categories. (Keeps Cash wallet only)'}
+                    {pick('စာရင်းများ၊ အကြွေးစာရင်းများနှင့် စိတ်ကြိုက်ကဏ္ဍများကို ဖျက်မည်။ (Cash ပိုက်ဆံအိတ်တစ်ခုသာ ကျန်ရှိမည်)', 'Reset all transactions, debts, and custom categories. (Keeps Cash wallet only)', lang)}
                   </div>
                 </div>
                 <button
@@ -1777,7 +1701,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>{lang === 'my' ? 'ဒေတာဖျက်မည်' : 'Clear Data'}</span>
+                  <span>{pick('ဒေတာဖျက်မည်', 'Clear Data', lang)}</span>
                 </button>
               </div>
             </div>
@@ -1792,9 +1716,9 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                      <span>{lang === 'my' ? 'အကောင့် ဖျက်မည်' : 'Delete Account'}</span>
+                      <span>{pick('အကောင့် ဖျက်မည်', 'Delete Account', lang)}</span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-200/80 text-rose-800 shrink-0">
-                        {lang === 'my' ? 'အပြီးတိုင်' : 'Permanent'}
+                        {pick('အပြီးတိုင်', 'Permanent', lang)}
                       </span>
                     </div>
                     <div className="text-xs text-slate-600 mt-1 leading-relaxed max-w-xs">
@@ -1835,7 +1759,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     className="px-4 py-2.5 bg-rose-700 hover:bg-rose-800 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all shrink-0 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    <span>{deletingAccount ? (lang === 'my' ? 'ဖျက်နေသည်...' : 'Deleting...') : (lang === 'my' ? 'အကောင့်ဖျက်မည်' : 'Delete Account')}</span>
+                    <span>{deletingAccount ? (pick('ဖျက်နေသည်...', 'Deleting...', lang)) : (pick('အကောင့်ဖျက်မည်', 'Delete Account', lang))}</span>
                   </button>
                 </div>
                 {!isPasswordUser && userPasskeys.length > 0 && passkeySupportedHere && (
@@ -1865,7 +1789,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 {showDeletePassword && (
                   <div className="mt-3 pt-3 border-t border-rose-200 space-y-2">
                     <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                      {lang === 'my' ? 'အတည်ပြုရန် သင့်စကားဝှက် ရိုက်ထည့်ပါ' : 'Enter your password to confirm'}
+                      {pick('အတည်ပြုရန် သင့်စကားဝှက် ရိုက်ထည့်ပါ', 'Enter your password to confirm', lang)}
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -1875,7 +1799,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' && deletePassword) void handleDeleteAccount(deletePassword, soloSharedWalletsConfirmList.length > 0);
                         }}
-                        placeholder={lang === 'my' ? 'စကားဝှက်' : 'Password'}
+                        placeholder={pick('စကားဝှက်', 'Password', lang)}
                         autoComplete="current-password"
                         className="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-rose-500 bg-white"
                       />
@@ -1885,7 +1809,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         disabled={!deletePassword || deletingAccount}
                         className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-lg disabled:opacity-50 cursor-pointer shrink-0"
                       >
-                        {lang === 'my' ? 'အတည်ပြုပြီး ဖျက်မည်' : 'Confirm Delete'}
+                        {pick('အတည်ပြုပြီး ဖျက်မည်', 'Confirm Delete', lang)}
                       </button>
                     </div>
                   </div>
@@ -1966,9 +1890,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           onForgotPin={() => {
             setPinVerifyFor(null);
             setPinError(
-              lang === 'my'
-                ? 'PIN မေ့နေပါက အက်ပ်ကို လော့ခ်ချပြီး Forgot PIN မှ ပြန်ဝင်ပါ'
-                : 'If you forgot the PIN, lock the app and use Forgot PIN from the lock screen.'
+              pick('PIN မေ့နေပါက အက်ပ်ကို လော့ခ်ချပြီး Forgot PIN မှ ပြန်ဝင်ပါ', 'If you forgot the PIN, lock the app and use Forgot PIN from the lock screen.', lang)
             );
           }}
         />

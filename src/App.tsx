@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
+import { versionText } from './utils/versionText';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { PendingDeletionModal } from './components/PendingDeletionModal';
 import { EmailVerificationBanner } from './components/EmailVerificationBanner';
@@ -140,7 +141,7 @@ import { usePersistedState } from './hooks/usePersistedState';
 import { hashPin, generateSalt, isHashedPinFormat } from './utils/pinHash';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 // [v6.8-i18n] Centralized translations
-import { t, type Lang } from './utils/i18n';
+import { t, type Lang, isLang } from './utils/i18n';
 import { LanguagePickerModal } from './components/LanguagePickerModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { bootstrapExchangeRates } from './lib/exchangeRates';
@@ -159,6 +160,7 @@ import {
   unmarkWalletDeleted,
   isWalletDeleted,
 } from './utils/deletedMarkers';
+import { pick, pickTpl } from './utils/i18nText';
 
 // Lazy loaded heavy/secondary components
 const AdminPanel = lazyWithRetry(() => import('./components/AdminPanel').then(m => ({ default: m.AdminPanel })));
@@ -335,11 +337,19 @@ export default function App() {
   }, [user, userProfile]);
 
 
-  // [v7.4.0] lang state stores Lang ('my'|'en').
-  // [v7.5.60 G-M7] zh/th are no longer offered — a stored legacy
-  // 'zh'/'th' value falls through to English below.
+  // [v7.4.0] lang state stores Lang ('my'|'en'|'th'|'zh').
+  // [v7.6.85] G-M7 unwind: zh/th render real translations now — a
+  // stored legacy value is validated by isLang below; anything else
+  // falls through to 'my' (the default), never to English by accident.
   const [langRaw, setLangRaw] = usePersistedState<Lang>('ngwe_lang', 'my');
-  const lang: 'my' | 'en' = langRaw === 'my' ? 'my' : 'en';
+  const lang: Lang = isLang(langRaw) ? langRaw : 'my';
+
+  // [v7.6.85] documentElement.lang for rendering + screen readers:
+  // zh maps to zh-CN (Simplified Han variant selection); my/en/th map
+  // to themselves.
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+  }, [lang]);
 
   // [v7.5.99] Amount-display preference — the same mechanism as lang:
   // usePersistedState over localStorage (device-global key, see
@@ -529,7 +539,7 @@ export default function App() {
   // [v7.2.6] Cloud version update popup state
   // [v7.5.76] Carries the new version's change log from version.json so the
   // modal can show the FULL list (the old app has no such entry itself).
-  const [updateAvailable, setUpdateAvailable] = useState<{ version: string; buildNumber: number; changesMy?: string[]; changesEn?: string[] } | null>(null);
+  const [updateAvailable, setUpdateAvailable] = useState<{ version: string; buildNumber: number; changesMy?: string[]; changesEn?: string[]; changesTh?: string[]; changesZh?: string[] } | null>(null);
   // [v7.5.76] Post-update "What's New" modal — shown once after tapping
   // Update Now (triggered by the ?_updated= param, see boot effect below).
   const [showWhatsNew, setShowWhatsNew] = useState(false);
@@ -810,7 +820,7 @@ export default function App() {
   const updatePhaseRef = useRef(updatePhase);
   useEffect(() => { updatePhaseRef.current = updatePhase; }, [updatePhase]);
   const autoUpdateInFlightRef = useRef(false);
-  const pendingAutoVersionRef = useRef<{ version: string; buildNumber: number; changesMy?: string[]; changesEn?: string[] } | null>(null);
+  const pendingAutoVersionRef = useRef<{ version: string; buildNumber: number; changesMy?: string[]; changesEn?: string[]; changesTh?: string[]; changesZh?: string[] } | null>(null);
 
   // True while the user is typing in a field or a data-entry modal
   // is open. The editable test mirrors main.tsx's typing guard
@@ -833,13 +843,15 @@ export default function App() {
     buildNumber: number,
     changesMy: string[] | undefined,
     changesEn: string[] | undefined,
+    changesTh: string[] | undefined,
+    changesZh: string[] | undefined,
     snoozed: boolean,
   ) => {
     if (autoUpdateInFlightRef.current) return;
     if (isEditingNow()) {
-      pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn };
+      pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn, changesTh, changesZh };
       if (!snoozed) {
-        setUpdateAvailable({ version, buildNumber, changesMy, changesEn });
+        setUpdateAvailable({ version, buildNumber, changesMy, changesEn, changesTh, changesZh });
         setUpdatePhase('deferred');
       }
       return;
@@ -860,16 +872,16 @@ export default function App() {
     // which consults the editing callback again before any
     // fallback). Show the modal unless snoozed; when editing at
     // failure time, show the deferred state instead.
-    pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn };
+    pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn, changesTh, changesZh };
     if (isEditingNow()) {
       if (!snoozed) {
-        setUpdateAvailable({ version, buildNumber, changesMy, changesEn });
+        setUpdateAvailable({ version, buildNumber, changesMy, changesEn, changesTh, changesZh });
         setUpdatePhase('deferred');
       }
       return;
     }
     if (!snoozed) {
-      setUpdateAvailable({ version, buildNumber, changesMy, changesEn });
+      setUpdateAvailable({ version, buildNumber, changesMy, changesEn, changesTh, changesZh });
       setUpdatePhase('failed');
     }
   }, [isEditingNow]);
@@ -891,7 +903,7 @@ export default function App() {
         clearTimeout(timer);
       }
       if (!res.ok) return;
-      const data = (await res.json()) as { version?: string; buildNumber?: number; changesMy?: unknown; changesEn?: unknown };
+      const data = (await res.json()) as { version?: string; buildNumber?: number; changesMy?: unknown; changesEn?: unknown; changesTh?: unknown; changesZh?: unknown };
       const cloudVersion = (data.version || '').trim();
       const cloudBuild = Number(data.buildNumber) || 0;
       if (!cloudVersion) return;
@@ -905,6 +917,8 @@ export default function App() {
         Array.isArray(v) && v.every((x) => typeof x === 'string') ? (v as string[]) : undefined;
       const changesMy = asStringArray(data.changesMy);
       const changesEn = asStringArray(data.changesEn);
+      const changesTh = asStringArray(data.changesTh);
+      const changesZh = asStringArray(data.changesZh);
       const laterFor = safeGetItem('ngwe_version_later') || '';
       const [laterVersion, laterAt] = laterFor.split('|');
       // [v7.6.64] One attempt per version per tab session: if this
@@ -922,10 +936,10 @@ export default function App() {
       if (attempted && !(pending && pending.version === cloudVersion)) return;
       if (!snoozed && !attempted) {
         console.log('[NgweSarYin] Update available: ' + cloudVersion + ' (local: ' + CURRENT_APP_VERSION + ')');
-        setUpdateAvailable({ version: cloudVersion, buildNumber: cloudBuild, changesMy, changesEn });
+        setUpdateAvailable({ version: cloudVersion, buildNumber: cloudBuild, changesMy, changesEn, changesTh, changesZh });
         setUpdatePhase('idle');
       }
-      await attemptAutoUpdate(cloudVersion, cloudBuild, changesMy, changesEn, snoozed);
+      await attemptAutoUpdate(cloudVersion, cloudBuild, changesMy, changesEn, changesTh, changesZh, snoozed);
     } catch (e) {
       // Network or missing file — silent skip
     }
@@ -1414,16 +1428,12 @@ export default function App() {
     if (names.length === 0) return;
     if (names.length === 1) {
       showToast(
-        lang === 'my'
-          ? `${names[0]} ဆိုင်ရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။`
-          : `Menu update for ${names[0]} is waiting — fill in the shop details to update it.`,
+        pickTpl('{0} ဆိုင်ရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။', 'Menu update for {0} is waiting — fill in the shop details to update it.', lang, names[0]),
         'warning',
       );
     } else {
       showToast(
-        lang === 'my'
-          ? `${names.join('၊ ')} ဆိုင်တွေရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။`
-          : `Menu updates for ${names.join(', ')} are waiting — fill in the shop details to update them.`,
+        pickTpl('{0} ဆိုင်တွေရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။', 'Menu updates for {1} are waiting — fill in the shop details to update them.', lang, names.join('၊ '), names.join(', ')),
         'warning',
       );
     }
@@ -1724,9 +1734,7 @@ export default function App() {
     try {
       const contributorName = user
         ? user.email || user.displayName || 'အသုံးပြုသူ'
-        : lang === 'my'
-          ? 'ဧည့်သည်'
-          : 'Guest';
+        : pick('ဧည့်သည်', 'Guest', lang);
       // [v7.5.85 FIX 2] RE-RESOLVE AT APPLY — the prompt holds the
       // shop SNAPSHOT from save time, but the shop may have been
       // MOVED (private → public), RENAMED, or DELETED since.
@@ -1744,9 +1752,7 @@ export default function App() {
         (await resolveMenuShop(menuPrompt.shopName, publicShops, shops, fetchPublicMenuShop));
       if (!fresh) {
         setMenuPromptError(
-          lang === 'my'
-            ? 'ဆိုင်ကို ရှာမတွေ့တော့ပါ — ရွှેષလိုက်ပြီ ဒါမှမဟုတ် ဖျက်လိုက်ပြီ ဖြစ်နိုင်ပါတယ်။'
-            : 'Shop not found anymore — it may have been moved or deleted.'
+          pick('ဆိုင်ကို ရှာမတွေ့တော့ပါ — ရွှેષလိုက်ပြီ ဒါမှမဟုတ် ဖျက်လိုက်ပြီ ဖြစ်နိုင်ပါတယ်။', 'Shop not found anymore — it may have been moved or deleted.', lang)
         );
         return;
       }
@@ -1754,7 +1760,7 @@ export default function App() {
       const result = await applyResolvedMenuUpdate(fresh, selectedRows, contributorName, store);
       if (result === 'failed') {
         setMenuPromptError(
-          lang === 'my' ? 'Menu Update မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ' : 'Menu update failed — please try again'
+          pick('Menu Update မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ', 'Menu update failed — please try again', lang)
         );
         return;
       }
@@ -1781,7 +1787,7 @@ export default function App() {
           .catch((err) => console.warn('[shopMenuUpdate] price alert failed:', err));
       }
       showToast(
-        lang === 'my' ? 'ဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓' : 'Shop menu updated with the new prices ✓'
+        pick('ဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓', 'Shop menu updated with the new prices ✓', lang)
       );
       setMenuPrompt(null);
       menuPromptOpenRef.current = false;
@@ -1821,9 +1827,7 @@ export default function App() {
       (await resolveMenuShop(shop.name, publicShops, shops, fetchPublicMenuShop));
     if (!resolved) {
       showToast(
-        lang === 'my'
-          ? 'ဆိုင်ကို ရှာမတွေ့ပါ — ရွှေ့လိုက်ပြီ ဒါမှမဟုတ် ဖျက်လိုက်ပြီ ဖြစ်နိုင်ပါတယ်။'
-          : 'Shop not found — it may have been moved or deleted.',
+        pick('ဆိုင်ကို ရှာမတွေ့ပါ — ရွှေ့လိုက်ပြီ ဒါမှမဟုတ် ဖျက်လိုက်ပြီ ဖြစ်နိုင်ပါတယ်။', 'Shop not found — it may have been moved or deleted.', lang),
         'error',
       );
       return;
@@ -1843,7 +1847,7 @@ export default function App() {
     const items = shopEntry ? [...shopEntry.latest.values()] : [];
     if (items.length === 0) {
       showToast(
-        lang === 'my' ? 'ဤဆိုင်မှာ ဝယ်ခဲ့သည့် မှတ်တမ်း မရှိသေးပါ။' : 'No purchase history for this shop yet.',
+        pick('ဤဆိုင်မှာ ဝယ်ခဲ့သည့် မှတ်တမ်း မရှိသေးပါ။', 'No purchase history for this shop yet.', lang),
         'error',
       );
       return;
@@ -1854,7 +1858,7 @@ export default function App() {
     const diff = computeMenuDiff(resolved.shop.items || [], items);
     if (diff.length === 0) {
       showToast(
-        lang === 'my' ? 'ဆိုင်ရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓' : 'This shop menu is already up to date ✓',
+        pick('ဆိုင်ရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓', 'This shop menu is already up to date ✓', lang),
       );
       return;
     }
@@ -1868,9 +1872,7 @@ export default function App() {
       })
     ) {
       showToast(
-        lang === 'my'
-          ? 'အများပြင် ဆိုင်ရဲ့ Menu ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။'
-          : 'Sign in to update a public shop menu.',
+        pick('အများပြင် ဆိုင်ရဲ့ Menu ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။', 'Sign in to update a public shop menu.', lang),
         'error',
       );
       return;
@@ -1922,9 +1924,7 @@ export default function App() {
     if (globalMenuBuildRef.current) return;
     if (menuPromptOpenRef.current) {
       showToast(
-        lang === 'my'
-          ? 'Menu prompt တစ်ခု ဖွင့်ထားပါတယ် — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။'
-          : 'A menu prompt is already open — finish it first, then try again.',
+        pick('Menu prompt တစ်ခု ဖွင့်ထားပါတယ် — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။', 'A menu prompt is already open — finish it first, then try again.', lang),
         'error',
       );
       return;
@@ -1940,7 +1940,7 @@ export default function App() {
       const latestByShop = collectLatestItemsByShop(transactions, suggestions, vehicleMaintenance, fuelLogs);
       if (latestByShop.size === 0) {
         showToast(
-          lang === 'my' ? 'ဝယ်ခဲ့သည့် မှတ်တမ်း မရှိသေးပါ။' : 'No purchase history yet.',
+          pick('ဝယ်ခဲ့သည့် မှတ်တမ်း မရှိသေးပါ။', 'No purchase history yet.', lang),
           'error',
         );
         return;
@@ -1962,9 +1962,7 @@ export default function App() {
       // resolving — the combined prompt must never stack on it.
       if (menuPromptOpenRef.current) {
         showToast(
-          lang === 'my'
-            ? 'Menu prompt တစ်ခု ဖွင့်သွားပါပြီ — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။'
-            : 'A menu prompt just opened — finish it first, then try again.',
+          pick('Menu prompt တစ်ခု ဖွင့်သွားပါပြီ — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။', 'A menu prompt just opened — finish it first, then try again.', lang),
           'error',
         );
         return;
@@ -1972,14 +1970,12 @@ export default function App() {
       if (built.sections.length === 0) {
         if (built.skippedPublicCount > 0 && built.upToDateCount === 0 && built.checkedCount > 0) {
           showToast(
-            lang === 'my'
-              ? 'အများပြင် ဆိုင်တွေရဲ့ Menu ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။'
-              : 'Sign in to update public shop menus.',
+            pick('အများပြင် ဆိုင်တွေရဲ့ Menu ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။', 'Sign in to update public shop menus.', lang),
             'error',
           );
         } else {
           showToast(
-            lang === 'my' ? 'ဆိုင်အားလုံးရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓' : 'All shop menus are already up to date ✓',
+            pick('ဆိုင်အားလုံးရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓', 'All shop menus are already up to date ✓', lang),
           );
         }
         return;
@@ -2013,9 +2009,7 @@ export default function App() {
     try {
       const contributorName = user
         ? user.email || user.displayName || 'အသုံးပြုသူ'
-        : lang === 'my'
-          ? 'ဧည့်သည်'
-          : 'Guest';
+        : pick('ဧည့်သည်', 'Guest', lang);
       const store: ShopMenuStore = buildMenuPromptStore();
       const failures: string[] = [];
       const appliedIds = new Set<string>();
@@ -2054,16 +2048,12 @@ export default function App() {
       }
       if (appliedIds.size > 0) {
         showToast(
-          lang === 'my'
-            ? `ဆိုင် ${appliedIds.size} ဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓`
-            : `Updated menus for ${appliedIds.size} ${appliedIds.size === 1 ? 'shop' : 'shops'} ✓`,
+          pickTpl('ဆိုင် {0} ဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓', 'Updated menus for {0} {1} ✓', lang, appliedIds.size, appliedIds.size === 1 ? 'shop' : 'shops'),
         );
       }
       if (failures.length > 0) {
         setMenuPromptError(
-          lang === 'my'
-            ? `ဆိုင်တွေကို Update လုပ်မရပါ — ${failures.join(', ')} — ထပ်ကြိုးစားပေးပါ၊ ဒါမှမဟုတ် မလုပ်တော့ ကို နှိပ်ပါ။`
-            : `Could not update: ${failures.join(', ')} — please try again, or Skip.`,
+          pickTpl('ဆိုင်တွေကို Update လုပ်မရပါ — {0} — ထပ်ကြိုးစားပေးပါ၊ ဒါမှမဟုတ် မလုပ်တော့ ကို နှိပ်ပါ။', 'Could not update: {0} — please try again, or Skip.', lang, failures.join(', ')),
         );
         // Keep the failed sections open for retry; drop the applied
         // ones so the retry only covers what failed.
@@ -2767,10 +2757,10 @@ export default function App() {
     try {
       const ok = await acceptSharedWalletInvite(docId);
       showToast(ok
-        ? (lang === 'my' ? 'မျှဝေထားသော ပိုက်ဆံအိတ်ကို လက်ခံပြီးပါပြီ ✓' : 'Shared wallet accepted ✓')
-        : (lang === 'my' ? '⚠️ လက်ခံ၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : '⚠️ Could not accept the invite — check your connection and retry'));
+        ? (pick('မျှဝေထားသော ပိုက်ဆံအိတ်ကို လက်ခံပြီးပါပြီ ✓', 'Shared wallet accepted ✓', lang))
+        : (pick('⚠️ လက်ခံ၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', '⚠️ Could not accept the invite — check your connection and retry', lang)));
     } catch {
-      showToast(lang === 'my' ? '⚠️ လက်ခံ၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : '⚠️ Could not accept the invite — check your connection and retry', 'warning');
+      showToast(pick('⚠️ လက်ခံ၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', '⚠️ Could not accept the invite — check your connection and retry', lang), 'warning');
     } finally {
       setInviteBusyDocId(null);
     }
@@ -2780,10 +2770,10 @@ export default function App() {
     try {
       const ok = await declineSharedWalletInvite(docId);
       showToast(ok
-        ? (lang === 'my' ? 'မျှဝေမှုကို ငြင်းပယ်ပြီးပါပြီ' : 'Share invite declined')
-        : (lang === 'my' ? '⚠️ ငြင်းပယ်၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : '⚠️ Could not decline the invite — check your connection and retry'));
+        ? (pick('မျှဝေမှုကို ငြင်းပယ်ပြီးပါပြီ', 'Share invite declined', lang))
+        : (pick('⚠️ ငြင်းပယ်၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', '⚠️ Could not decline the invite — check your connection and retry', lang)));
     } catch {
-      showToast(lang === 'my' ? '⚠️ ငြင်းပယ်၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : '⚠️ Could not decline the invite — check your connection and retry', 'warning');
+      showToast(pick('⚠️ ငြင်းပယ်၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', '⚠️ Could not decline the invite — check your connection and retry', lang), 'warning');
     } finally {
       setInviteBusyDocId(null);
     }
@@ -3005,17 +2995,17 @@ export default function App() {
       return true;
     }).length;
     const activeDebtCount = debts.filter((x) => x.status === 'active').length;
-    const planLabel = plan === 'guest' ? (lang === 'my' ? 'ဧည့်သည်' : 'Guest') : plan === 'premium' ? 'Premium' : 'Free';
+    const planLabel = plan === 'guest' ? (pick('ဧည့်သည်', 'Guest', lang)) : plan === 'premium' ? 'Premium' : 'Free';
     const txPart =
       plan === 'premium'
-        ? (lang === 'my' ? `မှတ်တမ်း ${usedTx}` : `Records ${usedTx}`)
-        : (lang === 'my' ? `မှတ်တမ်း ${usedTx}/${limits.maxTransactions}` : `Records ${usedTx}/${limits.maxTransactions}`);
+        ? (pickTpl('မှတ်တမ်း {0}', 'Records {0}', lang, usedTx))
+        : (pickTpl('မှတ်တမ်း {0}/{1}', 'Records {0}/{1}', lang, usedTx, limits.maxTransactions));
     const debtPart =
       limits.maxDebts <= 0
         ? ''
         : plan === 'premium'
-          ? (lang === 'my' ? `အကြွေး ${activeDebtCount}` : `Debts ${activeDebtCount}`)
-          : (lang === 'my' ? `အကြွေး ${activeDebtCount}/${limits.maxDebts}` : `Debts ${activeDebtCount}/${limits.maxDebts}`);
+          ? (pickTpl('အကြွေး {0}', 'Debts {0}', lang, activeDebtCount))
+          : (pickTpl('အကြွေး {0}/{1}', 'Debts {0}/{1}', lang, activeDebtCount, limits.maxDebts));
     return [planLabel, txPart, debtPart].filter(Boolean).join(' · ');
   }, [transactions, debts, wallets, computedWallets, user?.uid, plan, limits, lang]);
 
@@ -3095,10 +3085,8 @@ export default function App() {
     if (typeof force !== 'boolean') force = false;
     // [v6.7f] Require typing confirmation + auto-backup
     if (!force) {
-      const expected = lang === 'my' ? 'ဖျက်မည်' : 'DELETE';
-      const promptMsg = lang === 'my'
-        ? `ဒေတာအားလုံး အပြီးတိုင် ဖျက်ရန် "${expected}" လို့ ရိုက်ထည့်ပါ:`
-        : `Type "${expected}" to permanently delete ALL data:`;
+      const expected = pick('ဖျက်မည်', 'DELETE', lang);
+      const promptMsg = pickTpl('ဒေတာအားလုံး အပြီးတိုင် ဖျက်ရန် "{0}" လို့ ရိုက်ထည့်ပါ:', 'Type "{0}" to permanently delete ALL data:', lang, expected);
       const input = window.prompt(promptMsg);
       if (input !== expected) {
         showToast(t('toast.deleteCancelled', lang));
@@ -3260,7 +3248,7 @@ export default function App() {
     // [v7.5.55 Decision 2] Export is Premium-only. The pre-delete
     // auto-backup in handleClearAllData is NOT gated (safety net).
     if (plan !== 'premium') {
-      showToast(lang === 'my' ? 'Export သည် Premium အဆင့်အတွက်သာ ဖြစ်ပါသည်' : 'Export is available on Premium only', 'warning');
+      showToast(pick('Export သည် Premium အဆင့်အတွက်သာ ဖြစ်ပါသည်', 'Export is available on Premium only', lang), 'warning');
       return;
     }
     // [v7.5.55 E4] Include monthly savings targets + deletion markers
@@ -3310,9 +3298,7 @@ export default function App() {
         // [v7.5.55 E4/E29] Validate FIRST, confirm only a valid file.
         const validation = validateImportPayload(parsed);
         if (!validation.valid) {
-          alert(lang === 'my'
-            ? `Backup ဖိုင် မမှန်ပါ: ${validation.error}`
-            : `Invalid backup file: ${validation.error}`);
+          alert(pickTpl('Backup ဖိုင် မမှန်ပါ: {0}', 'Invalid backup file: {0}', lang, validation.error));
           return;
         }
         // Import is a PER-COLLECTION PATCH, not a full replace:
@@ -3333,7 +3319,7 @@ export default function App() {
         };
         ['savingsTargets', 'deletedMarkers'].forEach(countObj);
         const counts = countParts.join(', ');
-        if (!window.confirm(lang === 'my' ? `Backup ဖိုင်မှ ဒေတာများကို ထည့်သွင်းမည် — ⚠️ ဖိုင်တွင် ပါသော စာရင်းများ၏ လက်ရှိ ဒေတာ အစားထိုးခံရပါမည် (ဖိုင်တွင် မပါသော စာရင်းများ ပြောင်းလဲမည် မဟုတ်ပါ) — ${counts} — သေချာပါသလား?` : `Import data from this backup? ⚠️ Existing data in the included collections will be replaced (collections not in the file are left unchanged) — ${counts} — Continue?`)) {
+        if (!window.confirm(pickTpl('Backup ဖိုင်မှ ဒေတာများကို ထည့်သွင်းမည် — ⚠️ ဖိုင်တွင် ပါသော စာရင်းများ၏ လက်ရှိ ဒေတာ အစားထိုးခံရပါမည် (ဖိုင်တွင် မပါသော စာရင်းများ ပြောင်းလဲမည် မဟုတ်ပါ) — {0} — သေချာပါသလား?', 'Import data from this backup? ⚠️ Existing data in the included collections will be replaced (collections not in the file are left unchanged) — {0} — Continue?', lang, counts))) {
           return;
         }
         // [v7.5.55 Decision 1] Guest may not restore debts/budgets/
@@ -3366,7 +3352,7 @@ export default function App() {
             });
           } catch { /* ignore */ }
         }
-        if (parsed.lang) setLangRaw(parsed.lang === 'my' ? 'my' : 'en');
+        if (parsed.lang) setLangRaw(isLang(parsed.lang) ? parsed.lang : 'my');
         // [v7.5.55 E4] Imported transactions used to vanish for
         // signed-in users: the cloud listener is cloud-authoritative
         // and drops local txs that are neither confirmed nor pending.
@@ -3407,14 +3393,14 @@ export default function App() {
             cloudTxIds
           ).then((ok) => {
             if (!ok) {
-              showToast(lang === 'my' ? '⚠️ ဒေတာ ထည့်သွင်းပြီး Cloud သို့ ပို့ဆောင်၍ မရသေးပါ — Sync ထပ်ကြိုးစားပါ' : '⚠️ Imported locally, but cloud upload did not finish — please sync again', 'warning');
+              showToast(pick('⚠️ ဒေတာ ထည့်သွင်းပြီး Cloud သို့ ပို့ဆောင်၍ မရသေးပါ — Sync ထပ်ကြိုးစားပါ', '⚠️ Imported locally, but cloud upload did not finish — please sync again', lang), 'warning');
             }
           }).catch(() => {
-            showToast(lang === 'my' ? '⚠️ Cloud သို့ ပို့ဆောင်၍ မရပါ — Sync ထပ်ကြိုးစားပါ' : '⚠️ Could not upload to cloud — please sync again', 'warning');
+            showToast(pick('⚠️ Cloud သို့ ပို့ဆောင်၍ မရပါ — Sync ထပ်ကြိုးစားပါ', '⚠️ Could not upload to cloud — please sync again', lang), 'warning');
           });
         }
         if (!allowDebts && parsed.debts) {
-          showToast(lang === 'my' ? 'Guest Mode တွင် အကြွေးစာရင်း ပြန်ထည့်၍ မရပါ' : 'Debts were not imported in Guest Mode', 'warning');
+          showToast(pick('Guest Mode တွင် အကြွေးစာရင်း ပြန်ထည့်၍ မရပါ', 'Debts were not imported in Guest Mode', lang), 'warning');
         } else {
           showToast(t('toast.backupRestored', lang));
         }
@@ -3422,13 +3408,11 @@ export default function App() {
         // old toast named debts only. Name every kind that was
         // present in the file but skipped for the guest plan.
         const droppedGuest: string[] = [];
-        if (!allowBudgets && parsed.budgets) droppedGuest.push(lang === 'my' ? 'ဘတ်ဂျက်' : 'budgets');
-        if (!allowSavings && parsed.savingsTargets) droppedGuest.push(lang === 'my' ? 'စုငွေပစ်မှတ်' : 'savings targets');
+        if (!allowBudgets && parsed.budgets) droppedGuest.push(pick('ဘတ်ဂျက်', 'budgets', lang));
+        if (!allowSavings && parsed.savingsTargets) droppedGuest.push(pick('စုငွေပစ်မှတ်', 'savings targets', lang));
         if (droppedGuest.length > 0) {
           showToast(
-            lang === 'my'
-              ? `Guest Mode တွင် ${droppedGuest.join('၊ ')} ပြန်ထည့်၍ မရပါ — ကျော်သွားပါမည်`
-              : `${droppedGuest.join(' and ')} were not imported in Guest Mode — skipped`,
+            pickTpl('Guest Mode တွင် {0} ပြန်ထည့်၍ မရပါ — ကျော်သွားပါမည်', '{1} were not imported in Guest Mode — skipped', lang, droppedGuest.join('၊ '), droppedGuest.join(' and ')),
             'warning'
           );
         }
@@ -3493,13 +3477,13 @@ export default function App() {
         cloudTxIds
       ).then((ok) => {
         if (!ok) {
-          showToast(lang === 'my' ? '⚠️ ဒေတာ ထည့်သွင်းပြီး Cloud သို့ ပို့ဆောင်၍ မရသေးပါ — Sync ထပ်ကြိုးစားပါ' : '⚠️ Imported locally, but cloud upload did not finish — please sync again', 'warning');
+          showToast(pick('⚠️ ဒေတာ ထည့်သွင်းပြီး Cloud သို့ ပို့ဆောင်၍ မရသေးပါ — Sync ထပ်ကြိုးစားပါ', '⚠️ Imported locally, but cloud upload did not finish — please sync again', lang), 'warning');
         }
       }).catch(() => {
-        showToast(lang === 'my' ? '⚠️ Cloud သို့ ပို့ဆောင်၍ မရပါ — Sync ထပ်ကြိုးစားပါ' : '⚠️ Could not upload to cloud — please sync again', 'warning');
+        showToast(pick('⚠️ Cloud သို့ ပို့ဆောင်၍ မရပါ — Sync ထပ်ကြိုးစားပါ', '⚠️ Could not upload to cloud — please sync again', lang), 'warning');
       });
     }
-    showToast(lang === 'my' ? `CSV မှ မှတ်တမ်း ${importedTxs.length} ခု ထည့်သွင်းပြီးပါပြီ` : `Imported ${importedTxs.length} records from CSV`);
+    showToast(pickTpl('CSV မှ မှတ်တမ်း {0} ခု ထည့်သွင်းပြီးပါပြီ', 'Imported {0} records from CSV', lang, importedTxs.length));
   };
 
 
@@ -3869,9 +3853,7 @@ export default function App() {
             // new account; the guest data stays on the device and
             // comes back by signing out and continuing as guest.
             const msg = isGuestSession
-              ? (lang === 'my'
-                ? 'ဧည့်သည်အဖြစ် သုံးနေပါသည် — အကောင့် မရှိသဖြင့် PIN ကို Email ဖြင့် ပြန်ယူ၍ မရပါ။\n\nGoogle/Email အကောင့်ဖြင့် ဝင်လိုက်လျှင် အကောင့်အသစ်သို့ ပြောင်းသွားပြီး ယခု Guest ဒေတာကို ဒီအကောင့်မှာ မမြင်ရပါ (ဒေတာက စက်ထဲမှာ ကျန်နေသေးပြီး အကောင့်ထွက်ပြီး Guest အဖြစ် ပြန်ဝင်လျှင် ပြန်မြင်ရပါမည်)။ PIN အဟောင်းကို ဖျက်ပြီး အက်ပ်ကို ဖွင့်ပေးပါမည်။\n\nဆက်လုပ်မလား?'
-                : 'You are using Guest Mode — there is no account, so the PIN cannot be reset by email.\n\nSigning in with Google/Email moves you to a new account and this guest data will not show there (it stays on the device — sign out and continue as guest to see it again). The forgotten PIN will be cleared and the app unlocked.\n\nContinue?')
+              ? (pick('ဧည့်သည်အဖြစ် သုံးနေပါသည် — အကောင့် မရှိသဖြင့် PIN ကို Email ဖြင့် ပြန်ယူ၍ မရပါ။\n\nGoogle/Email အကောင့်ဖြင့် ဝင်လိုက်လျှင် အကောင့်အသစ်သို့ ပြောင်းသွားပြီး ယခု Guest ဒေတာကို ဒီအကောင့်မှာ မမြင်ရပါ (ဒေတာက စက်ထဲမှာ ကျန်နေသေးပြီး အကောင့်ထွက်ပြီး Guest အဖြစ် ပြန်ဝင်လျှင် ပြန်မြင်ရပါမည်)။ PIN အဟောင်းကို ဖျက်ပြီး အက်ပ်ကို ဖွင့်ပေးပါမည်။\n\nဆက်လုပ်မလား?', 'You are using Guest Mode — there is no account, so the PIN cannot be reset by email.\n\nSigning in with Google/Email moves you to a new account and this guest data will not show there (it stays on the device — sign out and continue as guest to see it again). The forgotten PIN will be cleared and the app unlocked.\n\nContinue?', lang))
               : (lang === 'my'
                 ? 'PIN ပြန်လည်သတ်မှတ်ရန် ယခုအကောင့်ဖြင့် ပြန်လည်အတည်ပြုဝင်ရောက်ရန် လိုအပ်ပါသည်။ App ကို လော့ခ်ဖွင့်ရန် အကောင့် ပြန်ဝင်ရပါမည်။ ဝင်ပြီးလျှင် PIN အဟောင်းကို ဖျက်ပေးပါမည် — အကောင့်ထဲမှာ PIN အသစ် ပြန်သတ်မှတ်နိုင်ပါသည်။\n\nဆက်လုပ်မလား?'
                 : 'PIN recovery requires re-authenticating your current account. The app stays locked until verification succeeds. After verifying, the forgotten PIN is cleared — you can set a new PIN in Account.\n\nContinue?');
@@ -3922,14 +3904,14 @@ export default function App() {
   const whatsNewEntry = LATEST_VERSION_ENTRY;
   const whatsNewChanges: string[] =
     whatsNewEntry && whatsNewEntry.version === CURRENT_APP_VERSION
-      ? (lang === 'my' ? whatsNewEntry.changesMy : whatsNewEntry.changesEn)
+      ? versionText(whatsNewEntry, 'changes', lang)
       : [];
 
   // [v7.5.76] Update-modal change list in the user's language. Empty when
   // version.json carried no usable changes — the modal then falls back to
   // the generic one-liner instead of showing an empty list.
   const updateChanges: string[] = updateAvailable
-    ? (lang === 'my' ? (updateAvailable.changesMy ?? []) : (updateAvailable.changesEn ?? []))
+    ? versionText(updateAvailable, 'changes', lang)
     : [];
 
   return (
@@ -3938,7 +3920,7 @@ export default function App() {
       <ConflictBanner lang={lang} />
       {!isOnline && (
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-semibold text-amber-900">
-          {lang === 'my' ? '📶 အင်တာနက် မရှိပါ — စက်ထဲက ဒေတာဖြင့် သုံးနေပါသည်။ အင်တာနက် ပြန်ရလျှင် အလိုအလျောက် Sync လုပ်ပါမည်။' : '📶 You are offline — using data stored on this device. It will sync automatically when you are back online.'}
+          {pick('📶 အင်တာနက် မရှိပါ — စက်ထဲက ဒေတာဖြင့် သုံးနေပါသည်။ အင်တာနက် ပြန်ရလျှင် အလိုအလျောက် Sync လုပ်ပါမည်။', '📶 You are offline — using data stored on this device. It will sync automatically when you are back online.', lang)}
         </div>
       )}
       {pwaPromptReady &&
@@ -3991,7 +3973,7 @@ export default function App() {
                   onClick={() => handleAcceptInvite(inv.docId)}
                   className="px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                 >
-                  {lang === 'my' ? 'လက်ခံမည်' : 'Accept'}
+                  {pick('လက်ခံမည်', 'Accept', lang)}
                 </button>
                 <button
                   type="button"
@@ -3999,7 +3981,7 @@ export default function App() {
                   onClick={() => handleDeclineInvite(inv.docId)}
                   className="px-3 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-800 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                 >
-                  {lang === 'my' ? 'ငြင်းပယ်မည်' : 'Decline'}
+                  {pick('ငြင်းပယ်မည်', 'Decline', lang)}
                 </button>
               </span>
             </div>
@@ -4012,9 +3994,9 @@ export default function App() {
         return (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
             <div className="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-amber-900 flex items-center justify-between gap-3">
-              <span className="min-w-0">{lang === 'my' ? `⚠️ Premium သက်တမ်း ${daysLeft} ရက်သာ ကျန်ပါသည် — သက်တမ်းတိုးရန် Code အသစ် ထည့်ပါ` : `⚠️ Premium expires in ${daysLeft} day(s) — redeem a new code to renew`}</span>
+              <span className="min-w-0">{pickTpl('⚠️ Premium သက်တမ်း {0} ရက်သာ ကျန်ပါသည် — သက်တမ်းတိုးရန် Code အသစ် ထည့်ပါ', '⚠️ Premium expires in {0} day(s) — redeem a new code to renew', lang, daysLeft)}</span>
               <button type="button" onClick={() => setIsPremiumModalOpen(true)} className="px-3 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold cursor-pointer shrink-0">
-                {lang === 'my' ? 'သက်တမ်းတိုးမည်' : 'Renew'}
+                {pick('သက်တမ်းတိုးမည်', 'Renew', lang)}
               </button>
             </div>
           </div>
@@ -4165,15 +4147,13 @@ export default function App() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">
-                    {lang === 'my' ? 'အကြွေး စာရင်း' : 'Debt Tracking'}
+                    {pick('အကြွေး စာရင်း', 'Debt Tracking', lang)}
                   </h2>
                   <p className="text-xs font-semibold text-amber-700 mt-1">
-                    {lang === 'my' ? 'Guest Mode တွင် မရရှိနိုင်ပါ' : 'Locked in Guest Mode'}
+                    {pick('Guest Mode တွင် မရရှိနိုင်ပါ', 'Locked in Guest Mode', lang)}
                   </p>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1.5 leading-relaxed">
-                    {lang === 'my'
-                      ? 'အကြွေးနှင့် အရစ်ကျ မှတ်တမ်းများ ထည့်သွင်းရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ — Free အစီအစဉ်နဲ့ပင် ရပါသည် (Premium မလိုပါ)'
-                      : 'To track debts and repayments, please Sign in with Google for free — even on the Free plan, no Premium needed.'}
+                    {pick('အကြွေးနှင့် အရစ်ကျ မှတ်တမ်းများ ထည့်သွင်းရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ — Free အစီအစဉ်နဲ့ပင် ရပါသည် (Premium မလိုပါ)', 'To track debts and repayments, please Sign in with Google for free — even on the Free plan, no Premium needed.', lang)}
                   </p>
                 </div>
                 <button
@@ -4181,7 +4161,7 @@ export default function App() {
                   onClick={() => setIsAuthModalOpen(true)}
                   className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
-                  {lang === 'my' ? 'Google Account ဖြင့် ဝင်ရောက်မည်' : 'Sign In with Google'}
+                  {pick('Google Account ဖြင့် ဝင်ရောက်မည်', 'Sign In with Google', lang)}
                 </button>
               </div>
             ) : (
@@ -4296,17 +4276,15 @@ export default function App() {
                       'analytics' alias — a guest sees this identical
                       lock on every one of them. */}
                   <h2 className="text-lg font-bold text-slate-900">
-                    {lang === 'my' ? 'Analysis၊ ဈေးနှုန်း နှိုင်းယှဉ် နှင့် ဘတ်ဂျက် (Guest Mode တွင် မရရှိနိုင်ပါ)' : 'Analysis, Compare Price & Budgets Locked in Guest Mode'}
+                    {pick('Analysis၊ ဈေးနှုန်း နှိုင်းယှဉ် နှင့် ဘတ်ဂျက် (Guest Mode တွင် မရရှိနိုင်ပါ)', 'Analysis, Compare Price & Budgets Locked in Guest Mode', lang)}
                   </h2>
                   <ul className="text-xs text-slate-500 max-w-sm mx-auto mt-2 space-y-1 text-left list-none">
-                    <li>🔒 {lang === 'my' ? 'Analysis — ဝင်ငွေ/ထွက်ငွေ အစီရင်ခံစာနှင့် ဇယားများ' : 'Analysis — income/expense reports and charts'}</li>
-                    <li>🔒 {lang === 'my' ? 'ဈေးနှုန်း နှိုင်းယှဉ် — ပစ္စည်းဈေးနှုန်း နှိုင်းယှဉ်ခြင်း' : 'Compare Price — comparing item prices'}</li>
-                    <li>🔒 {lang === 'my' ? 'ဘတ်ဂျက် — လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲခြင်း' : 'Budgets — managing monthly budgets'}</li>
+                    <li>🔒 {pick('Analysis — ဝင်ငွေ/ထွက်ငွေ အစီရင်ခံစာနှင့် ဇယားများ', 'Analysis — income/expense reports and charts', lang)}</li>
+                    <li>🔒 {pick('ဈေးနှုန်း နှိုင်းယှဉ် — ပစ္စည်းဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', 'Compare Price — comparing item prices', lang)}</li>
+                    <li>🔒 {pick('ဘတ်ဂျက် — လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲခြင်း', 'Budgets — managing monthly budgets', lang)}</li>
                   </ul>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1.5 leading-relaxed">
-                    {lang === 'my'
-                      ? 'Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ရုံနဲ့ အထက်ပါ feature တွေ သုံးနိုင်ပါပြီ — Free အစီအစဉ်နဲ့ပင် ရပါသည် (Premium မလိုပါ)'
-                      : 'Just sign in with Google for free to use the features above — even on the Free plan, no Premium needed.'}
+                    {pick('Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ရုံနဲ့ အထက်ပါ feature တွေ သုံးနိုင်ပါပြီ — Free အစီအစဉ်နဲ့ပင် ရပါသည် (Premium မလိုပါ)', 'Just sign in with Google for free to use the features above — even on the Free plan, no Premium needed.', lang)}
                   </p>
                 </div>
                 <button
@@ -4314,7 +4292,7 @@ export default function App() {
                   onClick={() => setIsAuthModalOpen(true)}
                   className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
-                  {lang === 'my' ? 'Google Account ဖြင့် ဝင်ရောက်မည်' : 'Sign In with Google'}
+                  {pick('Google Account ဖြင့် ဝင်ရောက်မည်', 'Sign In with Google', lang)}
                 </button>
               </div>
               <SavingsPots lang={lang} wallets={computedWallets} categories={categories} onCreatePotTransfer={handleCreatePotTransfer} />
@@ -4396,16 +4374,14 @@ export default function App() {
               <div className="text-center max-w-xl mx-auto mb-8">
                 <div className="flex items-center justify-center gap-1">
                   <h1 className="text-2xl sm:text-3xl font-black text-slate-900 min-w-0">
-                    {lang === 'my' ? 'Guest / Free / Premium ဝန်ဆောင်မှု အဆင့်များ' : 'Guest vs Free vs Premium Membership Plans'}
+                    {pick('Guest / Free / Premium ဝန်ဆောင်မှု အဆင့်များ', 'Guest vs Free vs Premium Membership Plans', lang)}
                   </h1>
                   {/* [v7.6.64] Heading explanation behind an info icon. */}
                   <HeadingInfoButton info={plansInfo} lang={lang} />
                 </div>
                 {plansInfo.open && (
                 <p className="text-xs sm:text-sm text-slate-500 mt-2">
-                  {lang === 'my'
-                    ? 'လူကြီးမင်း၏ လိုအပ်ချက်နှင့်ကိုက်ညီသော အစီအစဉ်ကို ရွေးချယ်အသုံးပြုနိုင်ပါသည်'
-                    : 'Choose the plan that best fits your financial management needs'}
+                  {pick('လူကြီးမင်း၏ လိုအပ်ချက်နှင့်ကိုက်ညီသော အစီအစဉ်ကို ရွေးချယ်အသုံးပြုနိုင်ပါသည်', 'Choose the plan that best fits your financial management needs', lang)}
                 </p>
                 )}
               </div>
@@ -4421,7 +4397,7 @@ export default function App() {
                       <h3 className="font-bold text-base text-slate-900">Guest Mode</h3>
                       {plan === 'guest' && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-white">
-                          {lang === 'my' ? 'လက်ရှိသုံးနေသည်' : 'Current'}
+                          {pick('လက်ရှိသုံးနေသည်', 'Current', lang)}
                         </span>
                       )}
                     </div>
@@ -4430,13 +4406,13 @@ export default function App() {
                     </div>
 
                     <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                      <li className="flex items-center gap-1.5 font-medium">✓ {lang === 'my' ? `တစ်လ အတွင်း မှတ်တမ်း ${guestLimits.maxTransactions} ခု` : `${guestLimits.maxTransactions} tx / calendar month`}</li>
-                      <li className="flex items-center gap-1.5 font-medium">✓ {lang === 'my' ? `Wallet ${guestLimits.maxWallets} ခုသာ (Cash)` : `${guestLimits.maxWallets} Wallet only`}</li>
-                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {lang === 'my' ? 'အကြွေး စာရင်း (မရပါ)' : 'No Debt Tracking'}</li>
-                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {lang === 'my' ? 'စုငွေ ပန်းတိုင် (မရပါ)' : 'No Savings Target'}</li>
-                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {lang === 'my' ? 'ဘတ်ဂျက် စီမံခြင်း (မရပါ)' : 'No Budgeting'}</li>
-                      <li className="flex items-center gap-1.5 text-slate-400">✕ {lang === 'my' ? 'Wallet မျှဝေခြင်း (မရပါ)' : 'No Wallet Sharing'}</li>
-                      <li className="flex items-center gap-1.5 text-slate-400">✕ {lang === 'my' ? 'Cloud Auto-Sync (မပါ)' : 'No Cloud Sync'}</li>
+                      <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, guestLimits.maxTransactions)}</li>
+                      <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('Wallet {0} ခုသာ (Cash)', '{0} Wallet only', lang, guestLimits.maxWallets)}</li>
+                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {pick('အကြွေး စာရင်း (မရပါ)', 'No Debt Tracking', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {pick('စုငွေ ပန်းတိုင် (မရပါ)', 'No Savings Target', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {pick('ဘတ်ဂျက် စီမံခြင်း (မရပါ)', 'No Budgeting', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Wallet မျှဝေခြင်း (မရပါ)', 'No Wallet Sharing', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Cloud Auto-Sync (မပါ)', 'No Cloud Sync', lang)}</li>
                     </ul>
                   </div>
 
@@ -4451,7 +4427,7 @@ export default function App() {
                         : 'border border-slate-300 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    {plan === 'guest' ? (lang === 'my' ? 'လက်ရှိသုံးနေသည်' : 'Active Plan') : (lang === 'my' ? 'Guest အဆင့်' : 'Guest Tier')}
+                    {plan === 'guest' ? (pick('လက်ရှိသုံးနေသည်', 'Active Plan', lang)) : (pick('Guest အဆင့်', 'Guest Tier', lang))}
                   </button>
                 </div>
 
@@ -4465,7 +4441,7 @@ export default function App() {
                       <h3 className="font-bold text-base text-slate-900">Free Plan</h3>
                       {plan === 'free' && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                          {lang === 'my' ? 'လက်ရှိသုံးနေသည်' : 'Current'}
+                          {pick('လက်ရှိသုံးနေသည်', 'Current', lang)}
                         </span>
                       )}
                     </div>
@@ -4474,15 +4450,15 @@ export default function App() {
                     </div>
 
                     <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {lang === 'my' ? `တစ်လ အတွင်း မှတ်တမ်း ${freeLimits.maxTransactions} ခု` : `${freeLimits.maxTransactions} tx / calendar month`}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {lang === 'my' ? `အကြွေးစာရင်း ${freeLimits.maxDebts} ခု` : `Up to ${freeLimits.maxDebts} Debts`}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {lang === 'my' ? `Wallet ${freeLimits.maxWallets} ခု` : `${freeLimits.maxWallets} Wallets`}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-indigo-700">✓ {lang === 'my' ? `Wallet မျှဝေခြင်း (${freeLimits.maxCollaborators} ယောက်)` : `Share Wallet (${freeLimits.maxCollaborators} members)`}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {lang === 'my' ? 'စုငွေ ပန်းတိုင် ရရှိမည်' : 'Savings Target'}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {lang === 'my' ? `ဘတ်ဂျက် ကဏ္ဍ ${freeLimits.maxBudgetCategories} ခု` : `${freeLimits.maxBudgetCategories} Budget Categories`}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {lang === 'my' ? `ယာဉ်စီမံခန့်ခွဲမှု (ယာဉ် ${freeLimits.maxVehicles} စီး)` : `Vehicle Tracking (${freeLimits.maxVehicles} Vehicle)`}</li>
-                      <li className="flex items-center gap-1.5 text-slate-500">✕ {lang === 'my' ? 'Custom Categories (မပါ)' : 'No Custom Categories'}</li>
-                      <li className="flex items-center gap-1.5 text-slate-400">✕ {lang === 'my' ? 'Excel Export (မပါ)' : 'No Excel Export'}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, freeLimits.maxTransactions)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('အကြွေးစာရင်း {0} ခု', 'Up to {0} Debts', lang, freeLimits.maxDebts)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('Wallet {0} ခု', '{0} Wallets', lang, freeLimits.maxWallets)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-indigo-700">✓ {pickTpl('Wallet မျှဝေခြင်း ({0} ယောက်)', 'Share Wallet ({0} members)', lang, freeLimits.maxCollaborators)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pick('စုငွေ ပန်းတိုင် ရရှိမည်', 'Savings Target', lang)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ဘတ်ဂျက် ကဏ္ဍ {0} ခု', '{0} Budget Categories', lang, freeLimits.maxBudgetCategories)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ယာဉ်စီမံခန့်ခွဲမှု (ယာဉ် {0} စီး)', 'Vehicle Tracking ({0} Vehicle)', lang, freeLimits.maxVehicles)}</li>
+                      <li className="flex items-center gap-1.5 text-slate-500">✕ {pick('Custom Categories (မပါ)', 'No Custom Categories', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Excel Export (မပါ)', 'No Excel Export', lang)}</li>
                     </ul>
                   </div>
 
@@ -4501,7 +4477,7 @@ export default function App() {
                         : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
                     }`}
                   >
-                    {plan === 'free' ? (lang === 'my' ? 'လက်ရှိသုံးနေသည်' : 'Active Plan') : (lang === 'my' ? 'Sign In ဖြင့် Free သုံးမည်' : 'Sign In for Free')}
+                    {plan === 'free' ? (pick('လက်ရှိသုံးနေသည်', 'Active Plan', lang)) : (pick('Sign In ဖြင့် Free သုံးမည်', 'Sign In for Free', lang))}
                   </button>
                 </div>
 
@@ -4519,7 +4495,7 @@ export default function App() {
                       </div>
                       {plan === 'premium' ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">
-                          {lang === 'my' ? 'လက်ရှိသုံးနေသည်' : 'Active'}
+                          {pick('လက်ရှိသုံးနေသည်', 'Active', lang)}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-200 text-amber-900 uppercase">
@@ -4568,9 +4544,7 @@ export default function App() {
                       <span>{lang === 'my' ? 'Activation Code ထည့်သွင်းရန် / ရယူရန်' : 'Activation Code & Payment'}</span>
                     </h3>
                     <p className="text-xs text-amber-800 mt-1 leading-relaxed">
-                      {lang === 'my'
-                        ? 'Admin ထံမှ ရရှိသော Activation Code ဖြင့် Premium ဖွင့်ရန် (သို့မဟုတ်) KBZPay/WavePay ဖြင့် ဝယ်ယူရန်'
-                        : 'Redeem your activation code or view payment instructions to purchase Premium'}
+                      {pick('Admin ထံမှ ရရှိသော Activation Code ဖြင့် Premium ဖွင့်ရန် (သို့မဟုတ်) KBZPay/WavePay ဖြင့် ဝယ်ယူရန်', 'Redeem your activation code or view payment instructions to purchase Premium', lang)}
                     </p>
                   </div>
                   <button
@@ -4578,7 +4552,7 @@ export default function App() {
                     className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 shrink-0 flex items-center gap-1.5 cursor-pointer"
                   >
                     <KeyRound className="w-4 h-4" />
-                    <span>{lang === 'my' ? 'Code ထည့်မည် / အသေးစိတ်' : 'Enter Code / Details'}</span>
+                    <span>{pick('Code ထည့်မည် / အသေးစိတ်', 'Enter Code / Details', lang)}</span>
                   </button>
                 </div>
               </div>
@@ -4587,14 +4561,12 @@ export default function App() {
                 <div className="flex items-center gap-2 mb-2">
                   <Trash2 className="w-4 h-4 text-rose-600" />
                   <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">
-                    {lang === 'my' ? 'ဒေတာ စီမံခန့်ခွဲမှု (Data Management)' : 'Data Management'}
+                    {pick('ဒေတာ စီမံခန့်ခွဲမှု (Data Management)', 'Data Management', lang)}
                   </h3>
                 </div>
 
                 <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-                  {lang === 'my'
-                    ? 'စာရင်းမှတ်တမ်းများအား သန့်ရှင်းစင်ကြယ်စွာ အသစ်ပြန်လည်စတင်လိုပါက ဤနေရာမှ ရှင်းလင်းနိုင်ပါသည် (သို့မဟုတ်) Backup သိမ်းဆည်းနိုင်ပါသည်'
-                    : 'Manage your local dataset, backup file, or reset records to start completely fresh.'}
+                  {pick('စာရင်းမှတ်တမ်းများအား သန့်ရှင်းစင်ကြယ်စွာ အသစ်ပြန်လည်စတင်လိုပါက ဤနေရာမှ ရှင်းလင်းနိုင်ပါသည် (သို့မဟုတ်) Backup သိမ်းဆည်းနိုင်ပါသည်', 'Manage your local dataset, backup file, or reset records to start completely fresh.', lang)}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -4605,7 +4577,7 @@ export default function App() {
                     className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
-                    <span>{lang === 'my' ? 'ဒေတာအားလုံး ဖျက်မည်' : 'Clear All Data'}</span>
+                    <span>{pick('ဒေတာအားလုံး ဖျက်မည်', 'Clear All Data', lang)}</span>
                   </button>
 
                   {plan === 'premium' && (
@@ -4615,13 +4587,13 @@ export default function App() {
                       className="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Download className="w-4 h-4 text-slate-500" />
-                      <span>{lang === 'my' ? 'JSON Backup သိမ်းမည်' : 'Export Backup'}</span>
+                      <span>{pick('JSON Backup သိမ်းမည်', 'Export Backup', lang)}</span>
                     </button>
                   )}
 
                   <label className="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-4 h-4 text-slate-500" />
-                    <span>{lang === 'my' ? 'JSON Backup ထည့်မည်' : 'Import Backup'}</span>
+                    <span>{pick('JSON Backup ထည့်မည်', 'Import Backup', lang)}</span>
                     <input
                       type="file"
                       accept=".json"
@@ -4696,12 +4668,10 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <div>
             <span className="font-semibold text-slate-700">ငွေစာရင်း (NgweSarYin)</span> —{' '}
-            {lang === 'my'
-              ? 'ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု'
-              : 'Income, Expense & Debt Manager'}
+            {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Income, Expense & Debt Manager', lang)}
           </div>
           <div className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span>{lang === 'my' ? 'လုံခြုံစိတ်ချစွာ သိမ်းဆည်းထားပါသည်' : 'Secure & Cloud-synced'}</span>
+            <span>{pick('လုံခြုံစိတ်ချစွာ သိမ်းဆည်းထားပါသည်', 'Secure & Cloud-synced', lang)}</span>
             <span>•</span>
             <button
               type="button"
@@ -4710,7 +4680,7 @@ export default function App() {
               title="Click to view full version history and changelog"
             >
               <span>{CURRENT_APP_VERSION}</span>
-              <span>({lang === 'my' ? 'ဗားရှင်းမှတ်တမ်း' : 'Changelog'})</span>
+              <span>({pick('ဗားရှင်းမှတ်တမ်း', 'Changelog', lang)})</span>
             </button>
           </div>
         </div>
@@ -4729,7 +4699,7 @@ export default function App() {
             title="Dashboard"
           >
             <LayoutDashboard className="w-6 h-6" />
-            <span className="text-[10px] leading-[1.6]">{lang === 'my' ? 'ပင်မ' : 'Home'}</span>
+            <span className="text-[10px] leading-[1.6]">{pick('ပင်မ', 'Home', lang)}</span>
           </button>
 
           <button
@@ -4742,7 +4712,7 @@ export default function App() {
             title="Transactions"
           >
             <ArrowLeftRight className="w-6 h-6" />
-            <span className="text-[10px] leading-[1.6]">{lang === 'my' ? 'စာရင်း' : 'Records'}</span>
+            <span className="text-[10px] leading-[1.6]">{pick('စာရင်း', 'Records', lang)}</span>
           </button>
 
           <div className="-mt-6">
@@ -4771,7 +4741,7 @@ export default function App() {
               title="Shops"
             >
               <Store className="w-6 h-6" />
-              <span className="text-[10px] leading-[1.6]">{lang === 'my' ? 'ဆိုင်လိပ်စာ' : 'Shops'}</span>
+              <span className="text-[10px] leading-[1.6]">{pick('ဆိုင်လိပ်စာ', 'Shops', lang)}</span>
             </button>
             {shopDetailReminders.length > 0 && (
               <button
@@ -4783,14 +4753,10 @@ export default function App() {
                 }}
                 className="absolute -top-1 right-0 min-w-[28px] min-h-[28px] px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center cursor-pointer"
                 title={
-                  lang === 'my'
-                    ? `အသေးစိတ် မဖြည့်ရသေးသော ဆိုင် ${shopDetailReminders.length} ဆိုင်`
-                    : `${shopDetailReminders.length} shop(s) still need details`
+                  pickTpl('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင် {0} ဆိုင်', '{0} shop(s) still need details', lang, shopDetailReminders.length)
                 }
                 aria-label={
-                  lang === 'my'
-                    ? 'အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်'
-                    : 'Show only shops missing details'
+                  pick('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်', 'Show only shops missing details', lang)
                 }
               >
                 {shopDetailReminders.length}
@@ -4801,10 +4767,10 @@ export default function App() {
           <button
             onClick={() => setIsSidebarOpen(true)}
             className="flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl text-slate-500 hover:text-slate-900 transition-all cursor-pointer active:scale-95"
-            title={lang === 'my' ? 'မီနူး' : 'Menu'}
+            title={pick('မီနူး', 'Menu', lang)}
           >
             <Menu className="w-6 h-6 text-slate-700" />
-            <span className="text-[10px] font-bold leading-[1.6] text-slate-700">{lang === 'my' ? 'မီနူး' : 'Menu'}</span>
+            <span className="text-[10px] font-bold leading-[1.6] text-slate-700">{pick('မီနူး', 'Menu', lang)}</span>
           </button>
         </div>
       </div>
@@ -4990,9 +4956,7 @@ export default function App() {
             onClose={() => { setShowPremiumTxLimitNotice(false); setIsPremiumModalOpen(false); }}
             onSelectPlan={(_newPlan) => {
               showToast(
-                lang === 'my'
-                  ? '✨ Premium အဆင့်သို့ အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ'
-                  : '✨ Upgraded to Premium Plan'
+                pick('✨ Premium အဆင့်သို့ အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ', '✨ Upgraded to Premium Plan', lang)
               );
             }}
             lang={lang}
@@ -5066,7 +5030,7 @@ export default function App() {
         title={lang === 'my' ? 'Google Account ဖြင့် ဝင်ရောက်ပါ' : 'Sign In with Google'}
         message={guestPromptMessage || ''}
         confirmLabel={lang === 'my' ? 'Sign in လုပ်မည်' : 'Sign In'}
-        cancelLabel={lang === 'my' ? 'နောက်မှ' : 'Later'}
+        cancelLabel={pick('နောက်မှ', 'Later', lang)}
         onConfirm={() => {
           setGuestPromptMessage(null);
           setIsAuthModalOpen(true);
@@ -5238,12 +5202,12 @@ export default function App() {
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">✨</div>
               <div className="min-w-0">
                 <h2 className="font-bold text-lg text-slate-900 leading-tight">
-                  {lang === 'my' ? 'ဗားရှင်းအသစ် ရရှိပါပြီ' : 'New Version Available'}
+                  {pick('ဗားရှင်းအသစ် ရရှိပါပြီ', 'New Version Available', lang)}
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  {lang === 'my' ? 'အသစ်' : 'New'}: <span className="font-mono font-bold text-emerald-700">{updateAvailable.version}</span>
+                  {pick('အသစ်', 'New', lang)}: <span className="font-mono font-bold text-emerald-700">{updateAvailable.version}</span>
                   <span className="text-slate-300"> • </span>
-                  <span className="font-mono">{lang === 'my' ? 'လက်ရှိ' : 'Current'}: {CURRENT_APP_VERSION}</span>
+                  <span className="font-mono">{pick('လက်ရှိ', 'Current', lang)}: {CURRENT_APP_VERSION}</span>
                 </p>
               </div>
             </div>
@@ -5253,7 +5217,7 @@ export default function App() {
             {updateChanges.length > 0 ? (
               <div>
                 <p className="text-sm font-bold text-slate-900 mb-2">
-                  {lang === 'my' ? 'ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့' : "What's new in this version"}
+                  {pick('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့', 'What\'s new in this version', lang)}
                 </p>
                 <div className="max-h-56 overflow-y-auto space-y-1.5 bg-slate-50/80 rounded-xl p-3 border border-slate-100">
                   {updateChanges.map((change, cIdx) => (
@@ -5266,9 +5230,7 @@ export default function App() {
               </div>
             ) : (
               <p className="text-sm text-slate-700 leading-relaxed">
-                {lang === 'my'
-                  ? 'ပိုမိုကောင်းမွန်သော ဗားရှင်းအသစ် ထွက်ရှိပါပြီ။ Update လုပ်ရန် နှိပ်ပါ။'
-                  : 'A newer version has been released. Tap Update to load the latest.'}
+                {pick('ပိုမိုကောင်းမွန်သော ဗားရှင်းအသစ် ထွက်ရှိပါပြီ။ Update လုပ်ရန် နှိပ်ပါ။', 'A newer version has been released. Tap Update to load the latest.', lang)}
               </p>
             )}
             {/* [v7.6.64] Update progress states (design-as-shown):
@@ -5286,20 +5248,12 @@ export default function App() {
                 }`}
               >
                 {updatePhase === 'updating'
-                  ? (lang === 'my'
-                      ? 'အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။ ခလုတ်ကို ထပ်မနှိပ်ပါနှင့်။'
-                      : 'Fetching the new version… Please wait a moment. Please do not tap again.')
+                  ? (pick('အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။ ခလုတ်ကို ထပ်မနှိပ်ပါနှင့်။', 'Fetching the new version… Please wait a moment. Please do not tap again.', lang))
                   : updatePhase === 'ready'
-                  ? (lang === 'my'
-                      ? 'ဗားရှင်းအသစ် အသင့်ဖြစ်နေပါပြီ။ စာရိုက်နေတဲ့ အကွက် ရှိနေလို့ ရိုက်ထားတာ မပျောက်အောင် အခု ပြန်မဖွင့်သေးပါ။ ရိုက်ပြီးရင် "ပြန်ဖွင့်မည်" ကို နှိပ်ပါ။'
-                      : 'The new version is ready. A form field is still being edited, so the app has not reloaded yet to protect what was typed. Tap "Reload" when finished.')
+                  ? (pick('ဗားရှင်းအသစ် အသင့်ဖြစ်နေပါပြီ။ စာရိုက်နေတဲ့ အကွက် ရှိနေလို့ ရိုက်ထားတာ မပျောက်အောင် အခု ပြန်မဖွင့်သေးပါ။ ရိုက်ပြီးရင် "ပြန်ဖွင့်မည်" ကို နှိပ်ပါ။', 'The new version is ready. A form field is still being edited, so the app has not reloaded yet to protect what was typed. Tap "Reload" when finished.', lang))
                   : updatePhase === 'deferred'
-                  ? (lang === 'my'
-                      ? 'ဗားရှင်းအသစ် ရောက်နေပါပြီ။ အခု စာရိုက်နေလို့ / ဖောင်ဖြည့်နေလို့ ရိုက်ထားတာ မပျောက်အောင် အလိုအလျောက် မယူသေးပါ။ ပြီးရင် "Update လုပ်မည်" ကို နှိပ်ပါ။'
-                      : 'A new version is available. It has not been applied automatically because a form is being edited, to protect what was typed. Tap "Update" when finished.')
-                  : (lang === 'my'
-                      ? 'အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။'
-                      : 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.')}
+                  ? (pick('ဗားရှင်းအသစ် ရောက်နေပါပြီ။ အခု စာရိုက်နေလို့ / ဖောင်ဖြည့်နေလို့ ရိုက်ထားတာ မပျောက်အောင် အလိုအလျောက် မယူသေးပါ။ ပြီးရင် "Update လုပ်မည်" ကို နှိပ်ပါ။', 'A new version is available. It has not been applied automatically because a form is being edited, to protect what was typed. Tap "Update" when finished.', lang))
+                  : (pick('အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။', 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.', lang))}
               </p>
             )}
             <div className="flex gap-2 pt-1">
@@ -5309,7 +5263,7 @@ export default function App() {
                 disabled={updatePhase === 'updating'}
                 className={`flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors cursor-pointer ${updatePhase === 'updating' ? 'opacity-55' : ''}`}
               >
-                {lang === 'my' ? 'နောက်မှ' : 'Later'}
+                {pick('နောက်မှ', 'Later', lang)}
               </button>
               <button
                 type="button"
@@ -5318,10 +5272,10 @@ export default function App() {
                 className={`flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer ${updatePhase === 'updating' ? 'opacity-70' : ''}`}
               >
                 {updatePhase === 'updating'
-                  ? (lang === 'my' ? 'အသစ်ယူနေပါသည်…' : 'Updating…')
+                  ? (pick('အသစ်ယူနေပါသည်…', 'Updating…', lang))
                   : updatePhase === 'ready' || updatePhase === 'failed'
-                  ? (lang === 'my' ? 'ပြန်ဖွင့်မည်' : 'Reload')
-                  : (lang === 'my' ? '✨ Update လုပ်မည်' : '✨ Update Now')}
+                  ? (pick('ပြန်ဖွင့်မည်', 'Reload', lang))
+                  : (pick('✨ Update လုပ်မည်', '✨ Update Now', lang))}
               </button>
             </div>
           </div>
@@ -5335,7 +5289,7 @@ export default function App() {
           over (main.tsx), or the modal appears if it fails. */}
       {updatePhase === 'updating' && !updateAvailable && (
         <div className="fixed bottom-4 inset-x-4 z-[150] bg-sky-50 border border-sky-200 text-sky-900 rounded-xl px-3 py-2.5 text-sm">
-          {lang === 'my' ? 'အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။' : 'Fetching the new version… Please wait a moment.'}
+          {pick('အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။', 'Fetching the new version… Please wait a moment.', lang)}
         </div>
       )}
 
@@ -5350,10 +5304,10 @@ export default function App() {
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">✨</div>
               <div className="min-w-0">
                 <h2 className="font-bold text-lg text-slate-900 leading-tight">
-                  {lang === 'my' ? `${CURRENT_APP_VERSION} မှာ ဘာတွေ အသစ်ပါလဲ` : `What's new in ${CURRENT_APP_VERSION}`}
+                  {pickTpl('{0} မှာ ဘာတွေ အသစ်ပါလဲ', 'What\'s new in {0}', lang, CURRENT_APP_VERSION)}
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  {lang === 'my' ? 'အသစ်' : 'New'}: <span className="font-mono font-bold text-emerald-700">{CURRENT_APP_VERSION}</span>
+                  {pick('အသစ်', 'New', lang)}: <span className="font-mono font-bold text-emerald-700">{CURRENT_APP_VERSION}</span>
                 </p>
               </div>
             </div>
@@ -5371,7 +5325,7 @@ export default function App() {
                 onClick={() => { try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ } setShowWhatsNew(false); }}
                 className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
               >
-                {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+                {pick('ပိတ်မည်', 'Close', lang)}
               </button>
             </div>
           </div>

@@ -15,12 +15,14 @@ import type {
   SubCategory,
   Transaction,
 } from '../types';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface UseDataHandlersParams {
   user: { uid: string; email?: string | null } | null;
   activeWorkspaceId: string | null | undefined;
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   showToast: (msg: string) => void;
   setIsPremiumModalOpen: (open: boolean) => void;
   categories: Category[];
@@ -59,10 +61,10 @@ export function useDataHandlers({
   const reportCloudWrite = (p: Promise<boolean>) => {
     p.then((ok) => {
       if (!ok) {
-        showToast(lang === 'my' ? 'Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : 'Could not save to cloud — check connection and retry');
+        showToast(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not save to cloud — check connection and retry', lang));
       }
     }).catch(() => {
-      showToast(lang === 'my' ? 'Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : 'Could not save to cloud — check connection and retry');
+      showToast(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not save to cloud — check connection and retry', lang));
     });
   };
   // [v7.5.55] Custom categories are Premium-only per the limits table
@@ -99,12 +101,12 @@ export function useDataHandlers({
         userId: targetUid,
       }, { merge: true });
       if (!ok) {
-        showToast(lang === 'my' ? 'Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : 'Could not save to cloud — check connection and retry');
+        showToast(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not save to cloud — check connection and retry', lang));
         return false;
       }
     }
 
-    showToast(lang === 'my' ? 'ဆိုင်အသစ် ထည့်သွင်းပြီးပါပြီ ✓' : 'Shop added successfully ✓');
+    showToast(pick('ဆိုင်အသစ် ထည့်သွင်းပြီးပါပြီ ✓', 'Shop added successfully ✓', lang));
     return true;
   };
 
@@ -134,12 +136,12 @@ export function useDataHandlers({
         userId: targetUid,
       }, { merge: true });
       if (!ok) {
-        showToast(lang === 'my' ? 'Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : 'Could not save to cloud — check connection and retry');
+        showToast(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not save to cloud — check connection and retry', lang));
         return false;
       }
     }
 
-    showToast(lang === 'my' ? 'ဆိုင်အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓' : 'Shop updated successfully ✓');
+    showToast(pick('ဆိုင်အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓', 'Shop updated successfully ✓', lang));
     return true;
   };
 
@@ -150,12 +152,12 @@ export function useDataHandlers({
       const targetUid = activeWorkspaceId || user.uid;
       const ok = await safeDeleteDoc(doc(db, 'users', targetUid, 'shops', shopId));
       if (!ok) {
-        showToast(lang === 'my' ? 'Cloud မှ ဖျက်၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : 'Could not delete from cloud — check connection and retry');
+        showToast(pick('Cloud မှ ဖျက်၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not delete from cloud — check connection and retry', lang));
         return false;
       }
     }
 
-    showToast(lang === 'my' ? 'ဆိုင်အချက်အလက် ဖျက်ပြီးပါပြီ ✓' : 'Shop deleted successfully ✓');
+    showToast(pick('ဆိုင်အချက်အလက် ဖျက်ပြီးပါပြီ ✓', 'Shop deleted successfully ✓', lang));
     return true;
   };
 
@@ -224,9 +226,7 @@ export function useDataHandlers({
       }, { merge: true }));
     }
     showToast(
-      lang === 'my'
-        ? `ကဏ္ဍသစ် "${cat.name}" ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ`
-        : `Created custom category "${cat.name}"`
+      pickTpl('ကဏ္ဍသစ် "{0}" ကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ', 'Created custom category "{0}"', lang, cat.name)
     );
   };
 
@@ -247,9 +247,7 @@ export function useDataHandlers({
       }, { merge: true }));
     }
     showToast(
-      lang === 'my'
-        ? `ကဏ္ဍ "${updatedCat.name}" ကို ပြင်ဆင်ပြီးပါပြီ`
-        : `Updated category "${updatedCat.name}"`
+      pickTpl('ကဏ္ဍ "{0}" ကို ပြင်ဆင်ပြီးပါပြီ', 'Updated category "{0}"', lang, updatedCat.name)
     );
   };
 
@@ -310,9 +308,7 @@ export function useDataHandlers({
       reportCloudWrite(safeDeleteDoc(doc(db, 'users', targetUid, 'categories', categoryId)));
     }
     showToast(
-      lang === 'my'
-        ? `ကဏ္ဍ "${catToDelete.name}" ကို ဖျက်ပြီးပါပြီ`
-        : `Deleted category "${catToDelete.name}"`
+      pickTpl('ကဏ္ဍ "{0}" ကို ဖျက်ပြီးပါပြီ', 'Deleted category "{0}"', lang, catToDelete.name)
     );
   };
 
@@ -349,9 +345,7 @@ export function useDataHandlers({
       }, { merge: true }));
     }
     showToast(
-      lang === 'my'
-        ? `ကဏ္ဍခွဲ "${subCat.name}" ကို အသစ်ထည့်သွင်းပြီးပါပြီ`
-        : `Added sub-category "${subCat.name}"`
+      pickTpl('ကဏ္ဍခွဲ "{0}" ကို အသစ်ထည့်သွင်းပြီးပါပြီ', 'Added sub-category "{0}"', lang, subCat.name)
     );
   };
 
@@ -452,9 +446,7 @@ export function useDataHandlers({
       }, { merge: true }));
     }
     showToast(
-      lang === 'my'
-        ? `ကဏ္ဍခွဲ "${updatedSub.name}" ကို ပြင်ဆင်ပြီးပါပြီ`
-        : `Updated sub-category "${updatedSub.name}"`
+      pickTpl('ကဏ္ဍခွဲ "{0}" ကို ပြင်ဆင်ပြီးပါပြီ', 'Updated sub-category "{0}"', lang, updatedSub.name)
     );
   };
 
@@ -470,9 +462,7 @@ export function useDataHandlers({
 
     if (result.mergedCount === 0) {
       showToast(
-        lang === 'my'
-          ? 'ထပ်နေသော သို့မဟုတ် ပေါင်းစပ်ရန် ကဏ္ဍများ မရှိတော့ပါ (အားလုံး ရှင်းလင်းပြီးဖြစ်ပါသည်)'
-          : 'No duplicate or redundant categories found (all clean!)'
+        pick('ထပ်နေသော သို့မဟုတ် ပေါင်းစပ်ရန် ကဏ္ဍများ မရှိတော့ပါ (အားလုံး ရှင်းလင်းပြီးဖြစ်ပါသည်)', 'No duplicate or redundant categories found (all clean!)', lang)
       );
       return;
     }
@@ -512,9 +502,7 @@ export function useDataHandlers({
     }
 
     showToast(
-      lang === 'my'
-        ? `ကဏ္ဍ ${result.mergedCount} ခုကို အောင်မြင်စွာ ပေါင်းစပ်ရှင်းလင်းပြီးပါပြီ`
-        : `Successfully merged and cleaned up ${result.mergedCount} categories!`
+      pickTpl('ကဏ္ဍ {0} ခုကို အောင်မြင်စွာ ပေါင်းစပ်ရှင်းလင်းပြီးပါပြီ', 'Successfully merged and cleaned up {0} categories!', lang, result.mergedCount)
     );
   };
 

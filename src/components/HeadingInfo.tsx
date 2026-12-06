@@ -10,6 +10,8 @@
 // are NOT converted — they stay visible as before.
 import { useState } from 'react';
 import { Info } from 'lucide-react';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 /** Per-heading open state, owned by the component that renders the
  *  heading. Call once per heading, unconditionally at the top of
@@ -36,7 +38,7 @@ export function HeadingInfoButton({
   className = '',
 }: {
   info: HeadingInfoState;
-  lang: 'my' | 'en';
+  lang: Lang;
   tone?: 'light' | 'dark';
   className?: string;
 }): React.ReactElement {
@@ -47,9 +49,9 @@ export function HeadingInfoButton({
       onClick={info.toggle}
       aria-expanded={info.open}
       aria-label={
-        lang === 'my' ? 'ရှင်းလင်းချက် ပြရန် / ပိတ်ရန်' : 'Show or hide the explanation'
+        pick('ရှင်းလင်းချက် ပြရန် / ပိတ်ရန်', 'Show or hide the explanation', lang)
       }
-      title={lang === 'my' ? 'ရှင်းလင်းချက်' : 'Explanation'}
+      title={pick('ရှင်းလင်းချက်', 'Explanation', lang)}
       className={
         'shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ' +
         (info.open

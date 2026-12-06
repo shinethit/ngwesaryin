@@ -13,6 +13,9 @@ import { getPickedWallets } from '../utils/walletSelectionLabel';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
 import { getLocalDateString } from '../utils/dateUtils';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 interface BudgetAnalyticsViewProps {
   transactions: Transaction[];
@@ -20,7 +23,7 @@ interface BudgetAnalyticsViewProps {
   wallets: Wallet[];
   budgets: BudgetConfig[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   maxBudgetCategories: number;
   onAddBudget: (config: BudgetConfig) => void;
   onUpdateBudget: (config: BudgetConfig) => void;
@@ -353,7 +356,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     const monthIdx = parseInt(month, 10) - 1;
     const monthsMy = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
     const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    return lang === 'my' ? `${monthsMy[monthIdx]} ${year}` : `${monthsEn[monthIdx]} ${year}`;
+    return pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[monthIdx], year, monthsEn[monthIdx]);
   };
 
   return (
@@ -372,7 +375,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             }`}
           >
             <PieChart className="w-4 h-4 text-indigo-600" />
-            <span>{lang === 'my' ? 'လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု' : 'Budget Limits & Tracking'}</span>
+            <span>{pick('လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု', 'Budget Limits & Tracking', lang)}</span>
           </button>
           <button
             type="button"
@@ -385,19 +388,15 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             }`}
           >
             <ArrowUpDown className="w-4 h-4 text-emerald-600" />
-            <span>{lang === 'my' ? 'ကာလအလိုက် သုံးစွဲမှု' : 'Spending Comparison'}</span>
+            <span>{pick('ကာလအလိုက် သုံးစွဲမှု', 'Spending Comparison', lang)}</span>
           </button>
         </div>
 
         <div className="text-right px-2 hidden md:block">
           <span className="text-xs text-slate-400 font-medium">
             {subTab === 'budgets'
-              ? lang === 'my'
-                ? 'ကဏ္ဍအလိုက် ကန့်သတ်ချက်များ'
-                : 'Active budget rules'
-              : lang === 'my'
-              ? 'ကာလနှစ်ခုကြား ကွာခြားချက်များ'
-              : 'Delta analysis'}
+              ? pick('ကဏ္ဍအလိုက် ကန့်သတ်ချက်များ', 'Active budget rules', lang)
+              : pick('ကာလနှစ်ခုကြား ကွာခြားချက်များ', 'Delta analysis', lang)}
           </span>
         </div>
       </div>
@@ -422,11 +421,11 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white px-3 py-2.5 sm:px-3.5 rounded-2xl border border-slate-200 shadow-xs">
             <div className="flex items-center gap-2 flex-wrap min-w-0">
               <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                {lang === 'my' ? 'လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု' : 'Monthly Budget Management'}
+                {pick('လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု', 'Monthly Budget Management', lang)}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
                 <PieChart className="w-3.5 h-3.5 text-indigo-600" />
-                {lang === 'my' ? 'ဘတ်ဂျက် ထိန်းချုပ်စနစ်' : 'Budget Control'}
+                {pick('ဘတ်ဂျက် ထိန်းချုပ်စနစ်', 'Budget Control', lang)}
               </span>
             </div>
 
@@ -443,7 +442,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                         : 'text-slate-600 hover:text-emerald-700'
                     }`}
                   >
-                    📊 {lang === 'my' ? 'ရောထားသည်' : 'Included'}
+                    📊 {pick('ရောထားသည်', 'Included', lang)}
                   </button>
                   <button
                     type="button"
@@ -454,7 +453,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    🚫 {lang === 'my' ? 'သီးသန့်' : 'Separate'}
+                    🚫 {pick('သီးသန့်', 'Separate', lang)}
                   </button>
                   <button
                     type="button"
@@ -465,7 +464,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    🌟 {lang === 'my' ? 'အားလုံး' : 'All'}
+                    🌟 {pick('အားလုံး', 'All', lang)}
                   </button>
                 </div>
               )}
@@ -492,12 +491,12 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 {isFreeAtLimit ? (
                   <>
                     <Lock className="w-4 h-4" />
-                    <span>{lang === 'my' ? 'ကဏ္ဍတိုးရန် PRO သို့မြှင့်ပါ' : 'Unlock More with PRO'}</span>
+                    <span>{pick('ကဏ္ဍတိုးရန် PRO သို့မြှင့်ပါ', 'Unlock More with PRO', lang)}</span>
                   </>
                 ) : (
                   <>
                     <Plus className="w-4 h-4" />
-                    <span>{lang === 'my' ? '+ ဘတ်ဂျက်ကဏ္ဍ အသစ်ထည့်မည်' : '+ Add Budget Category'}</span>
+                    <span>{pick('+ ဘတ်ဂျက်ကဏ္ဍ အသစ်ထည့်မည်', '+ Add Budget Category', lang)}</span>
                   </>
                 )}
               </button>
@@ -508,7 +507,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
       <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-bold text-slate-700">
-            {lang === 'my' ? 'ဘတ်ဂျက်ကဏ္ဍ အသုံးပြုမှု:' : 'Budget Categories Quota:'}
+            {pick('ဘတ်ဂျက်ကဏ္ဍ အသုံးပြုမှု:', 'Budget Categories Quota:', lang)}
           </span>
           <span className="font-black px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-900">
             {budgets.length} / {plan !== 'premium' ? `${maxBudgetCategories} (${plan === 'guest' ? 'Guest' : 'Free Plan'})` : '∞ (Premium)'}
@@ -521,13 +520,13 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             className="text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 text-xs"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{lang === 'my' ? 'ကဏ္ဍ အကန့်အသတ်မရှိ သတ်မှတ်လိုပါက Premium' : 'Upgrade for unlimited categories'}</span>
+            <span>{pick('ကဏ္ဍ အကန့်အသတ်မရှိ သတ်မှတ်လိုပါက Premium', 'Upgrade for unlimited categories', lang)}</span>
             <ArrowRight className="w-3 h-3" />
           </button>
         ) : (
           <span className="text-emerald-700 font-semibold flex items-center gap-1">
             <CheckCircle className="w-3.5 h-3.5" />
-            <span>{lang === 'my' ? 'Premium ဖြင့် အကန့်အသတ်မရှိ ကဏ္ဍများ သတ်မှတ်နိုင်သည်' : 'Unlimited budget categories enabled'}</span>
+            <span>{pick('Premium ဖြင့် အကန့်အသတ်မရှိ ကဏ္ဍများ သတ်မှတ်နိုင်သည်', 'Unlimited budget categories enabled', lang)}</span>
           </span>
         )}
       </div>
@@ -536,7 +535,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
       <div
         onClick={() => setIsHealthModalOpen(true)}
         className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer shadow-xs active:scale-98 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${healthResult.theme.cardBg} ${healthResult.theme.cardBorder} ${healthResult.theme.glowEffect}`}
-        title={lang === 'my' ? 'ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ' : 'Click to view Financial Health breakdown'}
+        title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Click to view Financial Health breakdown', lang)}
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs text-xl ${healthResult.theme.iconBg}`}>
@@ -545,23 +544,23 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className={`text-xs sm:text-sm font-bold tracking-tight ${healthResult.theme.titleColor}`}>
-                {lang === 'my' ? 'ယခုလ ငွေကြေးကျန်းမာမှု အဆင့်' : 'Monthly Financial Health'}
+                {pick('ယခုလ ငွေကြေးကျန်းမာမှု အဆင့်', 'Monthly Financial Health', lang)}
               </span>
               <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${healthResult.theme.badgeBg} ${healthResult.theme.badgeText}`}>
-                {lang === 'my' ? healthResult.badgeText.my : healthResult.badgeText.en}
+                {textOf(healthResult.badgeText, lang)}
               </span>
             </div>
             <p className={`text-xs font-semibold truncate mt-0.5 ${healthResult.theme.subtitleColor}`}>
-              {lang === 'my' ? healthResult.statusText.my : healthResult.statusText.en}
+              {textOf(healthResult.statusText, lang)}
               {' • '}
-              <span className="opacity-90">{lang === 'my' ? healthResult.summary.my : healthResult.summary.en}</span>
+              <span className="opacity-90">{textOf(healthResult.summary, lang)}</span>
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
           <span className={`text-xs font-bold underline ${healthResult.theme.isDarkTheme ? 'text-rose-300' : 'text-indigo-600'}`}>
-            {lang === 'my' ? 'အရောင် ၇ မျိုး အသေးစိတ် ❯' : '7 Tiers Details ❯'}
+            {pick('အရောင် ၇ မျိုး အသေးစိတ် ❯', '7 Tiers Details ❯', lang)}
           </span>
         </div>
       </div>
@@ -571,23 +570,21 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         {/* Income Reference */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
-            <span>{lang === 'my' ? 'ယခုလ ဝင်ငွေ (ရောထားသော ပိုက်ဆံအိတ်များ)' : 'Monthly Income (Included Wallets)'}</span>
+            <span>{pick('ယခုလ ဝင်ငွေ (ရောထားသော ပိုက်ဆံအိတ်များ)', 'Monthly Income (Included Wallets)', lang)}</span>
             <Percent className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-bold text-emerald-700 mt-1" title={formatMMK(monthlyIncome)}>
             {formatLakhs(monthlyIncome, lang)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            {lang === 'my'
-              ? 'ရောထားသော ပိုက်ဆံအိတ်များ၏ ဝင်ငွေသာ — သီးသန့်ပိုက်ဆံအိတ်နှင့် ချိတ်ထားသော % ဘတ်ဂျက်များသည် ထိုပိုက်ဆံအိတ်၏ ဝင်ငွေကို အခြေခံသည် (ဘတ်ဂျက်ကတ်တစ်ခုချင်းစီတွင် ဖော်ပြထားသည်)'
-              : 'Included-wallets income only — a % budget on a Separate wallet uses that wallet’s own income as its base (shown on each budget card)'}
+            {pick('ရောထားသော ပိုက်ဆံအိတ်များ၏ ဝင်ငွေသာ — သီးသန့်ပိုက်ဆံအိတ်နှင့် ချိတ်ထားသော % ဘတ်ဂျက်များသည် ထိုပိုက်ဆံအိတ်၏ ဝင်ငွေကို အခြေခံသည် (ဘတ်ဂျက်ကတ်တစ်ခုချင်းစီတွင် ဖော်ပြထားသည်)', 'Included-wallets income only — a % budget on a Separate wallet uses that wallet’s own income as its base (shown on each budget card)', lang)}
           </p>
         </div>
 
         {/* Total Budget Limit */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
-            <span>{lang === 'my' ? 'စုစုပေါင်း ဘတ်ဂျက်' : 'Total Budget Cap'}</span>
+            <span>{pick('စုစုပေါင်း ဘတ်ဂျက်', 'Total Budget Cap', lang)}</span>
             <PieChart className="w-4 h-4 text-indigo-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1" title={formatMMK(totalBudgetLimit)}>
@@ -598,7 +595,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         {/* Total Actual Spent */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
-            <span>{lang === 'my' ? 'ဘတ်ဂျက်အတွင်း သုံးစွဲပြီး' : 'Budgeted Spent'}</span>
+            <span>{pick('ဘတ်ဂျက်အတွင်း သုံးစွဲပြီး', 'Budgeted Spent', lang)}</span>
             <TrendingDown className="w-4 h-4 text-rose-500" />
           </div>
           <div className="text-2xl font-bold text-rose-600 mt-1" title={formatMMK(totalBudgetSpent)}>
@@ -606,15 +603,15 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
             {totalBudgetLimit > 0
-              ? `${Math.round((totalBudgetSpent / totalBudgetLimit) * 100)}% ${lang === 'my' ? 'သုံးစွဲပြီး' : 'used'}`
-              : totalBudgetSpent > 0 ? `— ${lang === 'my' ? 'ဘတ်ဂျက်ကျော်လွန်' : 'Over budget'}` : '0%'}
+              ? `${Math.round((totalBudgetSpent / totalBudgetLimit) * 100)}% ${pick('သုံးစွဲပြီး', 'used', lang)}`
+              : totalBudgetSpent > 0 ? `— ${pick('ဘတ်ဂျက်ကျော်လွန်', 'Over budget', lang)}` : '0%'}
           </p>
         </div>
 
         {/* Budget Balance */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
-            <span>{lang === 'my' ? 'ဘတ်ဂျက် လက်ကျန်ငွေ' : 'Budget Remaining'}</span>
+            <span>{pick('ဘတ်ဂျက် လက်ကျန်ငွေ', 'Budget Remaining', lang)}</span>
             {totalBudgetLimit - totalBudgetSpent >= 0 ? (
               <CheckCircle className="w-4 h-4 text-emerald-500" />
             ) : (
@@ -632,8 +629,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
             {totalBudgetLimit - totalBudgetSpent >= 0
-              ? (lang === 'my' ? 'ငွေပိုမထွက်ဘဲ ပုံမှန်ရှိသည်' : 'Safe cash flow')
-              : (lang === 'my' ? 'ဘတ်ဂျက် ကျော်လွန်နေသည်' : 'Over budget overall')}
+              ? (pick('ငွေပိုမထွက်ဘဲ ပုံမှန်ရှိသည်', 'Safe cash flow', lang))
+              : (pick('ဘတ်ဂျက် ကျော်လွန်နေသည်', 'Over budget overall', lang))}
           </p>
         </div>
       </div>
@@ -644,14 +641,10 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <span className="font-bold text-amber-900">
-              {lang === 'my'
-                ? `ဘတ်ဂျက်စုစုပေါင်းက လစဉ်ဝင်ငွေထက် များနေပါသည် (${totalPercentBudgets}%)`
-                : `Total budgets exceed monthly income (${totalPercentBudgets}%)`}
+              {pickTpl('ဘတ်ဂျက်စုစုပေါင်းက လစဉ်ဝင်ငွေထက် များနေပါသည် ({0}%)', 'Total budgets exceed monthly income ({0}%)', lang, totalPercentBudgets)}
             </span>
             <p className="text-[11px] text-amber-800/80 mt-0.5">
-              {lang === 'my'
-                ? 'ရာခိုင်နှုန်း (%) ဘတ်ဂျက်များ ပေါင်းလိုက်ရင် ၁၀၀% ကျော်နေပါသည် — ဘတ်ဂျက်တစ်ခုချင်းစီကို ပြန်စစ်ပြီး လျှော့ချပါ။'
-                : 'Your % budgets add up to more than 100% of income — review and lower one of them.'}
+              {pick('ရာခိုင်နှုန်း (%) ဘတ်ဂျက်များ ပေါင်းလိုက်ရင် ၁၀၀% ကျော်နေပါသည် — ဘတ်ဂျက်တစ်ခုချင်းစီကို ပြန်စစ်ပြီး လျှော့ချပါ။', 'Your % budgets add up to more than 100% of income — review and lower one of them.', lang)}
             </p>
           </div>
         </div>
@@ -664,14 +657,10 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-amber-900" title={formatMMK(unbudgetedSpentWithoutGeneral)}>
-                {lang === 'my'
-                  ? `သီးသန့်ဘတ်ဂျက် မရှိသေးသော အခြားကဏ္ဍများတွင် သုံးစွဲငွေ: ${formatLakhs(unbudgetedSpentWithoutGeneral, lang)}`
-                  : `Spent in unbudgeted categories: ${formatLakhs(unbudgetedSpentWithoutGeneral, lang)}`}
+                {pickTpl('သီးသန့်ဘတ်ဂျက် မရှိသေးသော အခြားကဏ္ဍများတွင် သုံးစွဲငွေ: {0}', 'Spent in unbudgeted categories: {0}', lang, formatLakhs(unbudgetedSpentWithoutGeneral, lang))}
               </span>
               <p className="text-[11px] text-amber-800/80 mt-0.5">
-                {lang === 'my'
-                  ? 'အခြားကဏ္ဍများ၏ အသုံးစရိတ်များကို စုစည်းထိန်းချုပ်ရန် "အထွေထွေ (General)" ဘတ်ဂျက် ထည့်သွင်းနိုင်ပါသည်'
-                  : 'Add a "General / Others" budget to monitor and cap unbudgeted spending collectively.'}
+                {pick('အခြားကဏ္ဍများ၏ အသုံးစရိတ်များကို စုစည်းထိန်းချုပ်ရန် "အထွေထွေ (General)" ဘတ်ဂျက် ထည့်သွင်းနိုင်ပါသည်', 'Add a "General / Others" budget to monitor and cap unbudgeted spending collectively.', lang)}
               </p>
             </div>
           </div>
@@ -692,7 +681,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             }}
             className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 shadow-2xs"
           >
-            {lang === 'my' ? '+ အထွေထွေ ဘတ်ဂျက်သတ်မှတ်မည်' : '+ Add General Budget'}
+            {pick('+ အထွေထွေ ဘတ်ဂျက်သတ်မှတ်မည်', '+ Add General Budget', lang)}
           </button>
         </div>
       )}
@@ -701,9 +690,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-slate-900">
-            {lang === 'my'
-              ? `${formatMonthLabel(selectedMonth)} အတွက် ဘတ်ဂျက်ကဏ္ဍများ`
-              : `Budget Categories for ${formatMonthLabel(selectedMonth)}`}
+            {pickTpl('{0} အတွက် ဘတ်ဂျက်ကဏ္ဍများ', 'Budget Categories for {0}', lang, formatMonthLabel(selectedMonth))}
           </h2>
         </div>
 
@@ -713,18 +700,16 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
               <PieChart className="w-6 h-6" />
             </div>
             <h3 className="font-bold text-slate-800 text-base">
-              {lang === 'my' ? 'ဘတ်ဂျက်ကဏ္ဍများ မသတ်မှတ်ရသေးပါ' : 'No budget categories configured'}
+              {pick('ဘတ်ဂျက်ကဏ္ဍများ မသတ်မှတ်ရသေးပါ', 'No budget categories configured', lang)}
             </h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {lang === 'my'
-                ? 'လစဉ် အသုံးစရိတ်ကို ထိန်းချုပ်ရန် အစားအသောက်၊ ခရီးစရိတ် သို့မဟုတ် အထွေထွေ ဘတ်ဂျက်တစ်ခု စတင်သတ်မှတ်ပါ'
-                : 'Set your first category budget with % of income or fixed amount to start tracking.'}
+              {pick('လစဉ် အသုံးစရိတ်ကို ထိန်းချုပ်ရန် အစားအသောက်၊ ခရီးစရိတ် သို့မဟုတ် အထွေထွေ ဘတ်ဂျက်တစ်ခု စတင်သတ်မှတ်ပါ', 'Set your first category budget with % of income or fixed amount to start tracking.', lang)}
             </p>
             <button
               onClick={handleOpenAdd}
               className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs"
             >
-              {lang === 'my' ? '+ ဘတ်ဂျက် စတင်သတ်မှတ်မည်' : '+ Create First Budget'}
+              {pick('+ ဘတ်ဂျက် စတင်သတ်မှတ်မည်', '+ Create First Budget', lang)}
             </button>
           </div>
         ) : (
@@ -758,10 +743,10 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 // (လစဉ် / အပတ်စဉ် / နှစ်စဉ်, Monthly / Weekly / Yearly).
                 const periodLabel =
                   normalizeBudgetPeriod(budget.period) === 'weekly'
-                    ? (lang === 'my' ? 'အပတ်စဉ်' : 'Weekly')
+                    ? (pick('အပတ်စဉ်', 'Weekly', lang))
                     : normalizeBudgetPeriod(budget.period) === 'yearly'
-                    ? (lang === 'my' ? 'နှစ်စဉ်' : 'Yearly')
-                    : (lang === 'my' ? 'လစဉ်' : 'Monthly');
+                    ? (pick('နှစ်စဉ်', 'Yearly', lang))
+                    : (pick('လစဉ်', 'Monthly', lang));
 
                 return (
                   <div
@@ -798,19 +783,17 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                             <div className="flex items-center gap-2 flex-wrap">
                               <h3 className="font-bold text-sm sm:text-base text-slate-900">
                                 {isGeneral
-                                  ? (lang === 'my' ? 'အထွေထွေ (အခြား အသုံးစရိတ်များ)' : 'General & Others')
-                                  : lang === 'my'
-                                  ? cat?.name
-                                  : cat?.nameEn}
+                                  ? (pick('အထွေထွေ (အခြား အသုံးစရိတ်များ)', 'General & Others', lang))
+                                  : (cat ? nameOf(cat, lang) : undefined)}
                               </h3>
                               {isGeneral && (
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
-                                  {lang === 'my' ? 'ဘတ်ဂျက်သီးသန့်မရှိသော ကဏ္ဍပေါင်းစုံ' : 'Catch-all Pool'}
+                                  {pick('ဘတ်ဂျက်သီးသန့်မရှိသော ကဏ္ဍပေါင်းစုံ', 'Catch-all Pool', lang)}
                                 </span>
                               )}
                               {isMulti && (
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                                  {lang === 'my' ? `ကဏ္ဍ ${budgetCatIds.length} ခု ပေါင်းစပ်` : `Grouped (${budgetCatIds.length} categories)`}
+                                  {pickTpl('ကဏ္ဍ {0} ခု ပေါင်းစပ်', 'Grouped ({0} categories)', lang, budgetCatIds.length)}
                                 </span>
                               )}
                             </div>
@@ -829,7 +812,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                                         className="w-2 h-2 rounded-full shrink-0"
                                         style={{ backgroundColor: c?.color || '#94A3B8' }}
                                       />
-                                      {lang === 'my' ? c?.name || id : c?.nameEn || id}
+                                      {(c ? (nameOf(c, lang) || id) : id)}
                                     </span>
                                   );
                                 })}
@@ -849,15 +832,13 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                                   <>
                                     <Percent className="w-3 h-3 text-indigo-500" />
                                     <span>
-                                      {lang === 'my'
-                                        ? `ဝင်ငွေ၏ ${budget.value}%`
-                                        : `${budget.value}% of Income`}
+                                      {pickTpl('ဝင်ငွေ၏ {0}%', '{0}% of Income', lang, budget.value)}
                                     </span>
                                   </>
                                 ) : (
                                   <>
                                     <Banknote className="w-3 h-3 text-indigo-500" />
-                                    <span>{lang === 'my' ? 'သတ်မှတ်ငွေ' : 'Fixed MMK'}</span>
+                                    <span>{pick('သတ်မှတ်ငွေ', 'Fixed MMK', lang)}</span>
                                   </>
                                 )}
                               </span>
@@ -867,8 +848,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                                 <WalletIcon className="w-3 h-3 text-slate-500" />
                                 <span>
                                   {wallet
-                                    ? (lang === 'my' ? wallet.name : wallet.nameEn)
-                                    : (lang === 'my' ? 'ပိုက်ဆံအိတ်အားလုံး' : 'All Wallets')}
+                                    ? (nameOf(wallet, lang))
+                                    : (pick('ပိုက်ဆံအိတ်အားလုံး', 'All Wallets', lang))}
                                 </span>
                               </span>
                             </div>
@@ -882,19 +863,19 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                               <ShieldAlert className="w-3.5 h-3.5" />
                               <span>
                                 {noIncomeBase
-                                  ? (lang === 'my' ? 'ဝင်ငွေမရှိသေးပါ' : 'No income to base on')
-                                  : (lang === 'my' ? 'ဘတ်ဂျက်ကျော်လွန်' : 'Over Budget')}
+                                  ? (pick('ဝင်ငွေမရှိသေးပါ', 'No income to base on', lang))
+                                  : (pick('ဘတ်ဂျက်ကျော်လွန်', 'Over Budget', lang))}
                               </span>
                             </span>
                           ) : isNear ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
                               <AlertTriangle className="w-3.5 h-3.5" />
-                              <span>{lang === 'my' ? '၈၀% ရောက်ရှိ' : 'Near Limit'}</span>
+                              <span>{pick('၈၀% ရောက်ရှိ', 'Near Limit', lang)}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                               <CheckCircle className="w-3.5 h-3.5" />
-                              <span>{lang === 'my' ? 'ပုံမှန်အခြေအနေ' : 'Within Budget'}</span>
+                              <span>{pick('ပုံမှန်အခြေအနေ', 'Within Budget', lang)}</span>
                             </span>
                           )}
                         </div>
@@ -904,7 +885,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                       <div className="mt-3 grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                         <div>
                           <span className="text-slate-400 block text-[11px]">
-                            {lang === 'my' ? 'သုံးစွဲပြီးငွေ:' : 'Actual Spent:'}
+                            {pick('သုံးစွဲပြီးငွေ:', 'Actual Spent:', lang)}
                           </span>
                           <span className="font-bold text-slate-900 text-sm" title={formatMMK(spent)}>
                             {formatLakhs(spent, lang)}
@@ -912,7 +893,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[11px]">
-                            {lang === 'my' ? 'သတ်မှတ်ဘတ်ဂျက်:' : 'Budget Limit:'}
+                            {pick('သတ်မှတ်ဘတ်ဂျက်:', 'Budget Limit:', lang)}
                           </span>
                           <span className="font-bold text-slate-900 text-sm" title={formatMMK(limitMMK)}>
                             {formatLakhs(limitMMK, lang)}
@@ -923,24 +904,22 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                           carry-over added something this period. */}
                       {carriedFromPrevious > 0 && (
                         <p className="mt-2 text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
-                          {lang === 'my'
-                            ? `ပြီးခဲ့တဲ့ ကာလက ကျန်ငွေ ${formatLakhs(carriedFromPrevious, lang)} သယ်လာပါတယ်`
-                            : `Carried over ${formatLakhs(carriedFromPrevious, lang)} unused from the previous period`}
+                          {pickTpl('ပြီးခဲ့တဲ့ ကာလက ကျန်ငွေ {0} သယ်လာပါတယ်', 'Carried over {0} unused from the previous period', lang, formatLakhs(carriedFromPrevious, lang))}
                         </p>
                       )}
 
                       {/* Progress Bar */}
                       <div className="mt-3 space-y-1">
                         <div className="flex items-center justify-between text-xs text-slate-500">
-                          <span className="font-semibold">{percent === null ? '—' : `${percent}% ${lang === 'my' ? 'သုံးစွဲပြီး' : 'used'}`}</span>
+                          <span className="font-semibold">{percent === null ? '—' : `${percent}% ${pick('သုံးစွဲပြီး', 'used', lang)}`}</span>
                           <span>
                             {isOver ? (
                               <span className="text-rose-600 font-bold" title={formatMMK(overAmount)}>
-                                +{formatLakhs(overAmount, lang)} {lang === 'my' ? 'ပိုထွက်' : 'over'}
+                                +{formatLakhs(overAmount, lang)} {pick('ပိုထွက်', 'over', lang)}
                               </span>
                             ) : (
                               <span className="text-emerald-700 font-medium" title={formatMMK(remaining)}>
-                                {lang === 'my' ? 'ကျန်ငွေ:' : 'Left:'} {formatLakhs(remaining, lang)}
+                                {pick('ကျန်ငွေ:', 'Left:', lang)} {formatLakhs(remaining, lang)}
                               </span>
                             )}
                           </span>
@@ -968,9 +947,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                             className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between w-full"
                           >
                             <span>
-                              {lang === 'my'
-                                ? `ပါဝင်သော ကဏ္ဍများ (${Object.keys(breakdown).length} ခု)`
-                                : `Contributing Categories (${Object.keys(breakdown).length})`}
+                              {pickTpl('ပါဝင်သော ကဏ္ဍများ ({0} ခု)', 'Contributing Categories ({0})', lang, Object.keys(breakdown).length)}
                             </span>
                             {expandedGeneral ? (
                               <ChevronUp className="w-3.5 h-3.5" />
@@ -997,9 +974,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                                         }}
                                       />
                                       <span className="truncate max-w-[150px]">
-                                        {lang === 'my'
-                                          ? subCat?.name || catId
-                                          : subCat?.nameEn || catId}
+                                        {(subCat ? (nameOf(subCat, lang) || catId) : catId)}
                                       </span>
                                     </div>
                                     <span className="font-semibold" title={formatMMK(Number(amt))}>
@@ -1020,12 +995,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                         {budget.calcType === 'percentage' && (
                           <span>
                             {budgetBaseIncome > 0
-                              ? (lang === 'my'
-                                  ? `ဝင်ငွေ ${formatLakhs(budgetBaseIncome, lang)} ၏ ${budget.value}%`
-                                  : `${budget.value}% of ${formatLakhs(budgetBaseIncome, lang)} income`)
-                              : (lang === 'my'
-                                  ? 'ယခုလ ဝင်ငွေ မရှိသေးပါ'
-                                  : 'No income recorded yet')}
+                              ? (pickTpl('ဝင်ငွေ {0} ၏ {1}%', '{1}% of {0} income', lang, formatLakhs(budgetBaseIncome, lang), budget.value))
+                              : (pick('ယခုလ ဝင်ငွေ မရှိသေးပါ', 'No income recorded yet', lang))}
                           </span>
                         )}
                       </div>
@@ -1036,7 +1007,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                           className="px-2.5 py-2.5 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3 h-3" />
-                          <span>{lang === 'my' ? 'ပြင်ဆင်မည်' : 'Edit'}</span>
+                          <span>{pick('ပြင်ဆင်မည်', 'Edit', lang)}</span>
                         </button>
                         <button
                           onClick={() => setConfirmDeleteCategoryId(budget.categoryId)}
@@ -1062,12 +1033,10 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
             <h3 className="font-bold text-base text-slate-900">
-              {lang === 'my' ? 'ဘတ်ဂျက်ကဏ္ဍ ပယ်ဖျက်မလား?' : 'Remove this budget category?'}
+              {pick('ဘတ်ဂျက်ကဏ္ဍ ပယ်ဖျက်မလား?', 'Remove this budget category?', lang)}
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {lang === 'my'
-                ? `“${confirmDeleteCategoryId === UNBUDGETED_CATEGORY_ID ? 'အထွေထွေ' : (catMap.get(confirmDeleteCategoryId)?.name || confirmDeleteCategoryId)}” ဘတ်ဂျက်ကို ပယ်ဖျက်ပါမည်။ ငွေစာရင်းမှတ်တမ်းများ မပျက်ပါ။`
-                : `The “${confirmDeleteCategoryId === UNBUDGETED_CATEGORY_ID ? 'General' : (catMap.get(confirmDeleteCategoryId)?.nameEn || confirmDeleteCategoryId)}” budget will be removed. Transactions are not affected.`}
+              {pickTpl('“{0}” ဘတ်ဂျက်ကို ပယ်ဖျက်ပါမည်။ ငွေစာရင်းမှတ်တမ်းများ မပျက်ပါ။', 'The “{1}” budget will be removed. Transactions are not affected.', lang, confirmDeleteCategoryId === UNBUDGETED_CATEGORY_ID ? 'အထွေထွေ' : (catMap.get(confirmDeleteCategoryId)?.name || confirmDeleteCategoryId), confirmDeleteCategoryId === UNBUDGETED_CATEGORY_ID ? 'General' : (catMap.get(confirmDeleteCategoryId)?.nameEn || confirmDeleteCategoryId))}
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
@@ -1075,14 +1044,14 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 onClick={() => setConfirmDeleteCategoryId(null)}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => { onDeleteBudget(confirmDeleteCategoryId); setConfirmDeleteCategoryId(null); }}
                 className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
               >
-                {lang === 'my' ? 'ပယ်ဖျက်မည်' : 'Remove'}
+                {pick('ပယ်ဖျက်မည်', 'Remove', lang)}
               </button>
             </div>
           </div>

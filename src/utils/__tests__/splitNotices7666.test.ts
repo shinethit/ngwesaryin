@@ -70,10 +70,10 @@ describe('Notice B2-red — split-off confirm at Save (v7.6.66)', () => {
   it('carries the exact approved title, body and button strings', () => {
     expect(MODAL).toContain('ခွဲရေးခြင်းကို ပိတ်ပြီး သိမ်းမလား?');
     expect(MODAL).toContain('Save with splits switched off?');
-    expect(MODAL).toContain('အမည်မပါသော တန်း၏ ငွေ ${formatMMK(splitOffPrompt.unnamed)}');
-    expect(MODAL).toContain('The ${formatMMK(splitOffPrompt.unnamed)} of the unnamed row will not be saved and will be lost.');
+    expect(MODAL).toContain('အမည်မပါသော တန်း၏ ငွေ {0}');
+    expect(MODAL).toContain('The {0} of the unnamed row will not be saved and will be lost.');
     expect(MODAL).toContain('မသိမ်းသေးပါ');
-    expect(MODAL).toContain("Don't save yet");
+    expect(MODAL).toContain("Don\\'t save yet");
     expect(MODAL).toContain('သိမ်းဆည်းမည်');
     expect(MODAL).toContain('Save anyway');
   });

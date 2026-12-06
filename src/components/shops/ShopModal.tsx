@@ -4,6 +4,8 @@ import { ShopContact, PublicShop } from '../../types';
 import { MYANMAR_REGIONS, PRESET_TAGS, SHOP_CATEGORIES, SHOP_CATEGORY_IDS, SUBCATEGORY_PARENT, collectCustomCategoryLabels } from './shopConstants';
 import { toLatinDigits } from '../../utils/myanmarDigits';
 import { parseCoordinate } from '../../utils/shopMap';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, pick, pickTpl, textOf } from '../../utils/i18nText';
 
 // [v7.5.55 C16] Normalize a Myanmar phone number before storing and
 // before building tel: links: Myanmar digits → Latin, strip spaces/dashes,
@@ -30,7 +32,7 @@ interface ShopModalProps {
   isEditingPublic: boolean;
   directoryType: 'public' | 'private';
   plan?: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   onOpenUpgradeModal?: () => void;
   onSave: (shopData: {
     name: string;
@@ -314,9 +316,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
       if (dupPhone) {
         setDuplicateWarning(
-          lang === 'my'
-            ? `သတိပေးချက်: ဤဖုန်းနံပါတ် (${testPhone}) ဖြင့် "${dupPhone.name}" ဆိုင် မှတ်တမ်းတင်ထားပြီးဖြစ်ပါသည်။`
-            : `Warning: A shop "${dupPhone.name}" already uses this phone number (${testPhone}).`
+          pickTpl('သတိပေးချက်: ဤဖုန်းနံပါတ် ({0}) ဖြင့် "{1}" ဆိုင် မှတ်တမ်းတင်ထားပြီးဖြစ်ပါသည်။', 'Warning: A shop "{1}" already uses this phone number ({0}).', lang, testPhone, dupPhone.name)
         );
         return;
       }
@@ -332,9 +332,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       });
       if (dupName) {
         setDuplicateWarning(
-          lang === 'my'
-            ? `သတိပေးချက်: "${effectiveTs}" တွင် "${testName}" အမည်တူ ဆိုင်ရှိနေပါသည်။`
-            : `Warning: A shop named "${testName}" already exists in ${effectiveTs}.`
+          pickTpl('သတိပေးချက်: "{0}" တွင် "{1}" အမည်တူ ဆိုင်ရှိနေပါသည်။', 'Warning: A shop named "{1}" already exists in {0}.', lang, effectiveTs, testName)
         );
         return;
       }
@@ -348,10 +346,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   // failure only shows a plain message and never blocks saving.
   const handleUseGps = () => {
     if (!('geolocation' in navigator)) {
-      setGpsMessage(lang === 'my' ? 'ဒီစက်မှာ GPS မရပါ' : 'GPS is not available on this device');
+      setGpsMessage(pick('ဒီစက်မှာ GPS မရပါ', 'GPS is not available on this device', lang));
       return;
     }
-    setGpsMessage(lang === 'my' ? 'နေရာ ရှာနေပါသည်…' : 'Locating…');
+    setGpsMessage(pick('နေရာ ရှာနေပါသည်…', 'Locating…', lang));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setFormLatitude(String(pos.coords.latitude));
@@ -359,7 +357,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         setGpsMessage(null);
       },
       () => {
-        setGpsMessage(lang === 'my' ? 'နေရာ ရှာ၍ မရပါ — လက်ဖြင့် ထည့်နိုင်ပါသည်' : 'Could not get your location — you can enter coordinates by hand');
+        setGpsMessage(pick('နေရာ ရှာ၍ မရပါ — လက်ဖြင့် ထည့်နိုင်ပါသည်', 'Could not get your location — you can enter coordinates by hand', lang));
       },
       { timeout: 10000 },
     );
@@ -373,7 +371,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     // show the reason in-app instead of leaving the user wondering why
     // the Save tap did nothing.
     if (!formName.trim()) {
-      setFormError(lang === 'my' ? 'ဆိုင်အမည် ထည့်သွင်းပေးပါ' : 'Please enter a shop name');
+      setFormError(pick('ဆိုင်အမည် ထည့်သွင်းပေးပါ', 'Please enter a shop name', lang));
       scrollToField('name');
       return;
     }
@@ -388,9 +386,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       .filter(Boolean);
     if (cleanedPhones.length > 0 && !cleanedPhones.every((p) => isValidMyanmarPhone(p))) {
       setFormError(
-        lang === 'my'
-          ? 'ဖုန်းနံပါတ် မမှန်ကန်ပါ — 09 ဖြင့် စပြီး ဂဏန်း ၉–၁၁ လုံး ဖြစ်ရပါမည် (ဥပမာ 09123456789)'
-          : 'Invalid phone number — it must start with 09 and have 9–11 digits (e.g. 09123456789)'
+        pick('ဖုန်းနံပါတ် မမှန်ကန်ပါ — 09 ဖြင့် စပြီး ဂဏန်း ၉–၁၁ လုံး ဖြစ်ရပါမည် (ဥပမာ 09123456789)', 'Invalid phone number — it must start with 09 and have 9–11 digits (e.g. 09123456789)', lang)
       );
       scrollToField('phone');
       return;
@@ -400,9 +396,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     const cleanKpay = normalizeMyanmarPhone(formKpayNumber.trim());
     if (cleanKpay && !isValidMyanmarPhone(cleanKpay)) {
       setFormError(
-        lang === 'my'
-          ? 'KPay နံပါတ် မမှန်ကန်ပါ — 09 ဖြင့် စပြီး ဂဏန်း ၉–၁၁ လုံး ဖြစ်ရပါမည်'
-          : 'Invalid KPay number — it must start with 09 and have 9–11 digits'
+        pick('KPay နံပါတ် မမှန်ကန်ပါ — 09 ဖြင့် စပြီး ဂဏန်း ၉–၁၁ လုံး ဖြစ်ရပါမည်', 'Invalid KPay number — it must start with 09 and have 9–11 digits', lang)
       );
       scrollToField('kpay');
       return;
@@ -411,9 +405,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     // [v7.5.55 C27] Region and township must be picked (no more Yangon/လသာ default).
     if (!formStateRegion || !formTownship) {
       setFormError(
-        lang === 'my'
-          ? 'ပြည်နယ်/တိုင်း နှင့် မြို့နယ် ရွေးချယ်ပေးပါ'
-          : 'Please pick a state/region and a township'
+        pick('ပြည်နယ်/တိုင်း နှင့် မြို့နယ် ရွေးချယ်ပေးပါ', 'Please pick a state/region and a township', lang)
       );
       scrollToField('region');
       return;
@@ -424,7 +416,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     // township — the old native `required` blocked it; keep that block
     // as an in-app message instead.
     if (formTownship === 'custom' && !formCustomTownship.trim()) {
-      setFormError(lang === 'my' ? 'စိတ်ကြိုက် မြို့နယ်အမည် ထည့်သွင်းပေးပါ' : 'Please enter a custom township name');
+      setFormError(pick('စိတ်ကြိုက် မြို့နယ်အမည် ထည့်သွင်းပေးပါ', 'Please enter a custom township name', lang));
       scrollToField('custom-township');
       return;
     }
@@ -434,7 +426,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     // into the 'အခြား' label. That silent swallow is the exact
     // complaint: the real type could never be entered.
     if (formCategory === 'custom' && !formCustomCategory.trim()) {
-      setFormError(lang === 'my' ? 'စိတ်ကြိုက် ဆိုင်အမျိုးအစားကို ထည့်သွင်းပေးပါ' : 'Please enter a custom shop type');
+      setFormError(pick('စိတ်ကြိုက် ဆိုင်အမျိုးအစားကို ထည့်သွင်းပေးပါ', 'Please enter a custom shop type', lang));
       scrollToField('custom-category');
       return;
     }
@@ -464,7 +456,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     // ignored by buildShopMapUrl (it needs both), so the user
     // believed the shop was pinned when it was not.
     if ((latRaw && !lngRaw) || (!latRaw && lngRaw)) {
-      setFormError(lang === 'my' ? 'လတ္တီကျု နှင့် လောင်ဂျီကျု နှစ်ခုလုံး ထည့်ပါ (သို့မဟုတ် နှစ်ခုလုံး ချန်ထားပါ)' : 'Enter both latitude and longitude, or leave both blank');
+      setFormError(pick('လတ္တီကျု နှင့် လောင်ဂျီကျု နှစ်ခုလုံး ထည့်ပါ (သို့မဟုတ် နှစ်ခုလုံး ချန်ထားပါ)', 'Enter both latitude and longitude, or leave both blank', lang));
       return;
     }
     // parseCoordinate returns undefined for blank/non-numeric text;
@@ -473,7 +465,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     const latOk = !latRaw || (parsedLat !== undefined && parsedLat >= -90 && parsedLat <= 90);
     const lngOk = !lngRaw || (parsedLng !== undefined && parsedLng >= -180 && parsedLng <= 180);
     if (!latOk || !lngOk) {
-      setFormError(lang === 'my' ? 'လတ္တီကျု / လောင်ဂျီကျု ဂဏန်း မမှန်ကန်ပါ' : 'Invalid latitude / longitude number');
+      setFormError(pick('လတ္တီကျု / လောင်ဂျီကျု ဂဏန်း မမှန်ကန်ပါ', 'Invalid latitude / longitude number', lang));
       return;
     }
 
@@ -516,28 +508,16 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               <h3 className="font-extrabold text-slate-900 text-base leading-normal break-words">
                 {editingShop && !editingShop.id.startsWith('__prefill_')
                   ? isEditingPublic
-                    ? lang === 'my'
-                      ? 'ပြည်သူ့လမ်းညွှန် ပြင်ဆင်ရန်'
-                      : 'Edit Public Shop Contact'
-                    : lang === 'my'
-                    ? 'ကိုယ်ပိုင်ဆိုင် ပြင်ဆင်ရန်'
-                    : 'Edit Private Shop Contact'
-                  : lang === 'my'
-                  ? 'ဆိုင်အချက်အလက် အသစ်ထည့်သွင်းရန်'
-                  : 'Add New Shop Contact'}
+                    ? pick('ပြည်သူ့လမ်းညွှန် ပြင်ဆင်ရန်', 'Edit Public Shop Contact', lang)
+                    : pick('ကိုယ်ပိုင်ဆိုင် ပြင်ဆင်ရန်', 'Edit Private Shop Contact', lang)
+                  : pick('ဆိုင်အချက်အလက် အသစ်ထည့်သွင်းရန်', 'Add New Shop Contact', lang)}
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed break-words">
                 {formDirectoryType === 'public'
-                  ? lang === 'my'
-                    ? 'ပြည်သူလူထု အတူတကွ ရှာဖွေနိုင်ရန် ဝိုင်းဝန်းဖြည့်သွင်းပေးပါ'
-                    : 'Share shop details with the community'
+                  ? pick('ပြည်သူလူထု အတူတကွ ရှာဖွေနိုင်ရန် ဝိုင်းဝန်းဖြည့်သွင်းပေးပါ', 'Share shop details with the community', lang)
                   : formDirectoryType === 'both'
-                  ? lang === 'my'
-                    ? 'နှစ်နေရာလုံးမှာ တစ်ပုံစံတည်း သိမ်းမယ်'
-                    : 'Save identically in both places'
-                  : lang === 'my'
-                  ? 'သင်တစ်ဦးတည်းသာ မြင်တွေ့နိုင်မည့် သီးသန့်စာရင်းတွင် သိမ်းဆည်းမည်'
-                  : 'Save privately for your personal reference'}
+                  ? pick('နှစ်နေရာလုံးမှာ တစ်ပုံစံတည်း သိမ်းမယ်', 'Save identically in both places', lang)
+                  : pick('သင်တစ်ဦးတည်းသာ မြင်တွေ့နိုင်မည့် သီးသန့်စာရင်းတွင် သိမ်းဆည်းမည်', 'Save privately for your personal reference', lang)}
               </p>
             </div>
           </div>
@@ -565,13 +545,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
           {(
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                {lang === 'my' ? 'သိမ်းဆည်းမည့် နေရာရွေးချယ်ရန် *' : 'Save Location *'}
+                {pick('သိမ်းဆည်းမည့် နေရာရွေးချယ်ရန် *', 'Save Location *', lang)}
               </label>
               {editingShop && !editingShop.id.startsWith('__prefill_') && (
                 <p className="text-[11px] font-semibold text-slate-500">
-                  {lang === 'my'
-                    ? `လက်ရှိနေရာ: ${isEditingPublic ? 'ပြည်သူ့လမ်းညွှန်' : 'ကိုယ်ပိုင်စာရင်း'}`
-                    : `Current location: ${isEditingPublic ? 'Public Directory' : 'Private List'}`}
+                  {pickTpl('လက်ရှိနေရာ: {0}', 'Current location: {1}', lang, isEditingPublic ? 'ပြည်သူ့လမ်းညွှန်' : 'ကိုယ်ပိုင်စာရင်း', isEditingPublic ? 'Public Directory' : 'Private List')}
                 </p>
               )}
               <div className="flex flex-col gap-2">
@@ -593,12 +571,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   <div className="flex items-center justify-between mb-1">
                     <span className="flex items-center gap-1 font-bold text-slate-900 text-xs min-w-0">
                       <Globe className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>{lang === 'my' ? 'ပြည်သူ့လမ်းညွှန်' : 'Public Directory'}</span>
+                      <span>{pick('ပြည်သူ့လမ်းညွှန်', 'Public Directory', lang)}</span>
                     </span>
                     {formDirectoryType === 'public' && <Check className="w-4 h-4 text-emerald-600 shrink-0" />}
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    {lang === 'my' ? 'လူတိုင်း ကြည့်ရှုအသုံးပြုနိုင်မည့် အများပိုင်စာရင်း' : 'Visible to all community users'}
+                    {pick('လူတိုင်း ကြည့်ရှုအသုံးပြုနိုင်မည့် အများပိုင်စာရင်း', 'Visible to all community users', lang)}
                   </p>
                 </button>
 
@@ -608,9 +586,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   onClick={() => {
                     if (plan !== 'premium') {
                       setFormError(
-                        lang === 'my'
-                          ? 'ကိုယ်ပိုင်သီးသန့်ဆိုင်စာရင်းမှာ Premium အင်္ဂါရပ် ဖြစ်ပါသည်။ Premium သို့ အဆင့်မြှင့်တင်ပါ'
-                          : 'Private list is a Premium VIP feature. Please upgrade to unlock.'
+                        pick('ကိုယ်ပိုင်သီးသန့်ဆိုင်စာရင်းမှာ Premium အင်္ဂါရပ် ဖြစ်ပါသည်။ Premium သို့ အဆင့်မြှင့်တင်ပါ', 'Private list is a Premium VIP feature. Please upgrade to unlock.', lang)
                       );
                       if (onOpenUpgradeModal) onOpenUpgradeModal();
                     } else {
@@ -626,12 +602,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   <div className="flex items-center justify-between mb-1">
                     <span className="flex items-center gap-1 font-bold text-slate-900 text-xs min-w-0">
                       <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>{lang === 'my' ? 'ကိုယ်ပိုင်စာရင်း ⭐️' : 'Private List ⭐️'}</span>
+                      <span>{pick('ကိုယ်ပိုင်စာရင်း ⭐️', 'Private List ⭐️', lang)}</span>
                     </span>
                     {formDirectoryType === 'private' && <Check className="w-4 h-4 text-amber-600 shrink-0" />}
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    {lang === 'my' ? 'မိမိတစ်ဦးတည်းသာ လုံခြုံစွာ သီးသန့်သိမ်းဆည်းမည့်စာရင်း' : 'Visible only to your account'}
+                    {pick('မိမိတစ်ဦးတည်းသာ လုံခြုံစွာ သီးသန့်သိမ်းဆည်းမည့်စာရင်း', 'Visible only to your account', lang)}
                   </p>
                 </button>
 
@@ -647,9 +623,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   onClick={() => {
                     if (plan !== 'premium') {
                       setFormError(
-                        lang === 'my'
-                          ? 'နှစ်နေရာလုံးမှာ သိမ်းဆည်းခြင်းက Premium အင်္ဂါရပ် ဖြစ်ပါသည်။ Premium သို့ အဆင့်မြှင့်တင်ပါ'
-                          : 'Saving in both places is a Premium VIP feature. Please upgrade to unlock.'
+                        pick('နှစ်နေရာလုံးမှာ သိမ်းဆည်းခြင်းက Premium အင်္ဂါရပ် ဖြစ်ပါသည်။ Premium သို့ အဆင့်မြှင့်တင်ပါ', 'Saving in both places is a Premium VIP feature. Please upgrade to unlock.', lang)
                       );
                       if (onOpenUpgradeModal) onOpenUpgradeModal();
                     } else {
@@ -667,12 +641,12 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     <span className="flex items-center gap-1 font-bold text-slate-900 text-xs min-w-0">
                       <Globe className="w-4 h-4 text-emerald-600 shrink-0" />
                       <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>{lang === 'my' ? 'နှစ်ခုလုံး' : 'Both'}</span>
+                      <span>{pick('နှစ်ခုလုံး', 'Both', lang)}</span>
                     </span>
                     {formDirectoryType === 'both' && <Check className="w-4 h-4 text-teal-600 shrink-0" />}
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    {lang === 'my' ? 'ပြည်သူ့လမ်းညွှန်နဲ့ ကိုယ်ပိုင်စာရင်း နှစ်ခုလုံး' : 'Public directory and private list'}
+                    {pick('ပြည်သူ့လမ်းညွှန်နဲ့ ကိုယ်ပိုင်စာရင်း နှစ်ခုလုံး', 'Public directory and private list', lang)}
                   </p>
                 </button>
               </div>
@@ -680,9 +654,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   later edits of one copy do not change the other. */}
               {formDirectoryType === 'both' && (
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  {lang === 'my'
-                    ? 'နှစ်နေရာလုံးမှာ တစ်ပုံစံတည်း သိမ်းမယ်။ နောက်ပိုင်း တစ်ခုချင်း ပြင်ရင် တစ်ခုချင်းစီပဲ ပြောင်းမယ်။'
-                    : 'Saved identically in both places. Later edits to one copy do not change the other.'}
+                  {pick('နှစ်နေရာလုံးမှာ တစ်ပုံစံတည်း သိမ်းမယ်။ နောက်ပိုင်း တစ်ခုချင်း ပြင်ရင် တစ်ခုချင်းစီပဲ ပြောင်းမယ်။', 'Saved identically in both places. Later edits to one copy do not change the other.', lang)}
                 </p>
               )}
             </div>
@@ -709,14 +681,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                 <Store className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{lang === 'my' ? 'အခြေခံ အချက်အလက်' : 'Basic Information'}</span>
+                <span>{pick('အခြေခံ အချက်အလက်', 'Basic Information', lang)}</span>
               </span>
             </div>
 
             {/* Shop Name */}
             <div data-field="name">
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ဆိုင်အမည် *' : 'Shop Name *'}
+                {pick('ဆိုင်အမည် *', 'Shop Name *', lang)}
               </label>
               <input
                 type="text"
@@ -728,7 +700,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   setFormName(e.target.value);
                   checkDuplicates(formPhones[0] || '', e.target.value, formTownship);
                 }}
-                placeholder={lang === 'my' ? 'ဥပမာ - ရွှေမန်း ကုန်စုံဆိုင်' : 'e.g. Shwe Man Grocery'}
+                placeholder={pick('ဥပမာ - ရွှေမန်း ကုန်စုံဆိုင်', 'e.g. Shwe Man Grocery', lang)}
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
               />
             </div>
@@ -736,7 +708,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             {/* [v7.6.43] Step 1: parent Category chips */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {lang === 'my' ? 'ဆိုင်အမျိုးအစား *' : 'Shop Type *'}
+                {pick('ဆိုင်အမျိုးအစား *', 'Shop Type *', lang)}
               </label>
               <div className="flex items-center gap-2 flex-wrap" data-testid="shop-category-picker">
                 {SHOP_CATEGORIES.map((cat) => {
@@ -755,7 +727,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
-                      {lang === 'my' ? cat.labelMy : cat.labelEn}
+                      {labelOf(cat, lang)}
                     </button>
                   );
                 })}
@@ -796,7 +768,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  {lang === 'my' ? '+ စိတ်ကြိုက်' : '+ Custom'}
+                  {pick('+ စိတ်ကြိုက်', '+ Custom', lang)}
                 </button>
               </div>
 
@@ -813,7 +785,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     data-testid="shop-custom-category"
                     value={formCustomCategory}
                     onChange={(e) => setFormCustomCategory(e.target.value)}
-                    placeholder={lang === 'my' ? 'ဥပမာ - ရွှေဆိုင်' : 'e.g. Gold shop'}
+                    placeholder={pick('ဥပမာ - ရွှေဆိုင်', 'e.g. Gold shop', lang)}
                     className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                   />
                 </div>
@@ -825,7 +797,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   no preset fits). */}
               <div className="mt-3">
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  {lang === 'my' ? 'အမျိုးအစားခွဲ *' : 'Subcategory *'}
+                  {pick('အမျိုးအစားခွဲ *', 'Subcategory *', lang)}
                 </label>
                 <div className="flex items-center gap-2 flex-wrap" data-testid="shop-subcategory-picker">
                   {/* [v7.6.71] A custom parent groups under 'other',
@@ -845,7 +817,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                             : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                         }`}
                       >
-                        {tag ? (lang === 'my' ? tag.labelMy : tag.labelEn) : subValue}
+                        {tag ? (labelOf(tag, lang)) : subValue}
                       </button>
                     );
                   })}
@@ -858,7 +830,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                         : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                     }`}
                   >
-                    {lang === 'my' ? '+ စိတ်ကြိုက်' : '+ Custom'}
+                    {pick('+ စိတ်ကြိုက်', '+ Custom', lang)}
                   </button>
                 </div>
 
@@ -870,7 +842,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       data-testid="shop-custom-subtype"
                       value={formCustomSubType}
                       onChange={(e) => setFormCustomSubType(e.target.value)}
-                      placeholder={lang === 'my' ? 'ဥပမာ - စာအုပ်နှင့် စာရေးကိရိယာ' : 'e.g. Stationery & Books'}
+                      placeholder={pick('ဥပမာ - စာအုပ်နှင့် စာရေးကိရိယာ', 'e.g. Stationery & Books', lang)}
                       className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                     />
                   </div>
@@ -880,13 +852,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             {/* Sub Category (Optional) */}
             <div className="mt-3">
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'အမျိုးအစားခွဲ (ဥပမာ - bank, atm)' : 'Sub Category (e.g. bank, atm)'}
+                {pick('အမျိုးအစားခွဲ (ဥပမာ - bank, atm)', 'Sub Category (e.g. bank, atm)', lang)}
               </label>
               <input
                 type="text"
                 value={formSubCategory}
                 onChange={(e) => setFormSubCategory(e.target.value)}
-                placeholder={lang === 'my' ? 'ဥပမာ - bank, atm' : 'e.g. bank, atm'}
+                placeholder={pick('ဥပမာ - bank, atm', 'e.g. bank, atm', lang)}
                 className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
               />
             </div>
@@ -898,7 +870,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{lang === 'my' ? 'တည်နေရာ အချက်အလက်များ' : 'Location Details'}</span>
+                <span>{pick('တည်နေရာ အချက်အလက်များ', 'Location Details', lang)}</span>
               </span>
             </div>
 
@@ -906,7 +878,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               {/* State/Region */}
               <div data-field="region">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'ပြည်နယ် / တိုင်း *' : 'State / Region *'}
+                  {pick('ပြည်နယ် / တိုင်း *', 'State / Region *', lang)}
                 </label>
                 <select
                   value={formStateRegion}
@@ -924,10 +896,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   }}
                   className="w-full px-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl text-base font-medium text-slate-900 outline-none focus:bg-white cursor-pointer"
                 >
-                  <option value="">{lang === 'my' ? '-- ပြည်နယ်/တိုင်း ရွေးပါ --' : '-- Pick a state / region --'}</option>
+                  <option value="">{pick('-- ပြည်နယ်/တိုင်း ရွေးပါ --', '-- Pick a state / region --', lang)}</option>
                   {MYANMAR_REGIONS.map((r) => (
                     <option key={r.id} value={r.nameMy}>
-                      {lang === 'my' ? r.nameMy : r.nameEn}
+                      {textOf({ my: r.nameMy, en: r.nameEn, th: r.nameTh, zh: r.nameZh }, lang)}
                     </option>
                   ))}
                 </select>
@@ -936,7 +908,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               {/* Township */}
               <div data-field="township">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'မြို့နယ် *' : 'Township *'}
+                  {pick('မြို့နယ် *', 'Township *', lang)}
                 </label>
                 <select
                   value={formTownship}
@@ -952,10 +924,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   }}
                   className="w-full px-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl text-base font-medium text-slate-900 outline-none focus:bg-white cursor-pointer disabled:opacity-50"
                 >
-                  <option value="">{lang === 'my' ? '-- မြို့နယ် ရွေးပါ --' : '-- Pick a township --'}</option>
+                  <option value="">{pick('-- မြို့နယ် ရွေးပါ --', '-- Pick a township --', lang)}</option>
                   {(currentRegionObj?.townships || []).map((t) => (
                     <option key={t.id} value={t.nameMy}>
-                      {lang === 'my' ? t.nameMy : t.nameEn}
+                      {textOf({ my: t.nameMy, en: t.nameEn, th: t.nameTh, zh: t.nameZh }, lang)}
                     </option>
                   ))}
                   {customTownships.map((ts) => (
@@ -963,7 +935,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       {ts}
                     </option>
                   ))}
-                  <option value="custom">{lang === 'my' ? 'အခြား (စိတ်ကြိုက်ရေးရန်)' : 'Other (Custom)'}</option>
+                  <option value="custom">{pick('အခြား (စိတ်ကြိုက်ရေးရန်)', 'Other (Custom)', lang)}</option>
                 </select>
               </div>
             </div>
@@ -971,7 +943,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             {formTownship === 'custom' && (
               <div data-field="custom-township" className="animate-fade-in">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'စိတ်ကြိုက် မြို့နယ်အမည် *' : 'Custom Township *'}
+                  {pick('စိတ်ကြိုက် မြို့နယ်အမည် *', 'Custom Township *', lang)}
                 </label>
                 <input
                   type="text"
@@ -984,7 +956,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     // [v7.5.55 C27] Never overwrite an already-typed city.
                     checkDuplicates(formPhones[0] || '', formName, e.target.value);
                   }}
-                  placeholder={lang === 'my' ? 'ဥပမာ - နောင်ချို' : 'e.g. Naungcho'}
+                  placeholder={pick('ဥပမာ - နောင်ချို', 'e.g. Naungcho', lang)}
                   className="w-full px-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl text-base text-slate-900 outline-none focus:bg-white"
                 />
               </div>
@@ -993,25 +965,25 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'ရပ်ကွက် / ကျေးရွာ' : 'Ward / Village'}
+                  {pick('ရပ်ကွက် / ကျေးရွာ', 'Ward / Village', lang)}
                 </label>
                 <input
                   type="text"
                   value={formWard}
                   onChange={(e) => setFormWard(e.target.value)}
-                  placeholder={lang === 'my' ? 'ဥပမာ - ၁၂ ရပ်ကွက်' : 'e.g. Ward 12'}
+                  placeholder={pick('ဥပမာ - ၁၂ ရပ်ကွက်', 'e.g. Ward 12', lang)}
                   className="w-full px-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl text-base text-slate-900 outline-none focus:bg-white"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'မြို့ / မြို့မ (ရှိလျှင်)' : 'City / Sub-town'}
+                  {pick('မြို့ / မြို့မ (ရှိလျှင်)', 'City / Sub-town', lang)}
                 </label>
                 <input
                   type="text"
                   value={formCity}
                   onChange={(e) => setFormCity(e.target.value)}
-                  placeholder={lang === 'my' ? 'ဥပမာ - ရန်ကုန်' : 'e.g. Yangon'}
+                  placeholder={pick('ဥပမာ - ရန်ကုန်', 'e.g. Yangon', lang)}
                   className="w-full px-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl text-base text-slate-900 outline-none focus:bg-white"
                 />
               </div>
@@ -1023,7 +995,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{lang === 'my' ? 'ဆက်သွယ်ရန်နှင့် ငွေပေးချေမှု' : 'Contact & Payment'}</span>
+                <span>{pick('ဆက်သွယ်ရန်နှင့် ငွေပေးချေမှု', 'Contact & Payment', lang)}</span>
               </span>
             </div>
 
@@ -1031,7 +1003,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div data-field="phone" className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-slate-700">
-                  {lang === 'my' ? 'ဖုန်းနံပါတ်များ (ရွေးချယ်)' : 'Phone Numbers (Optional)'}
+                  {pick('ဖုန်းနံပါတ်များ (ရွေးချယ်)', 'Phone Numbers (Optional)', lang)}
                 </label>
                 <button
                   type="button"
@@ -1039,7 +1011,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   className="min-h-[44px] px-2.5 py-2 text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{lang === 'my' ? 'ဖုန်းထပ်ထည့်မည်' : 'Add Phone'}</span>
+                  <span>{pick('ဖုန်းထပ်ထည့်မည်', 'Add Phone', lang)}</span>
                 </button>
               </div>
 
@@ -1049,7 +1021,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     type="tel"
                     value={ph}
                     onChange={(e) => handlePhoneChange(idx, e.target.value)}
-                    placeholder={lang === 'my' ? `ဖုန်းနံပါတ် ${idx + 1} (ဥပမာ - ၀၉၁၂၃၄၅၆၇၈)` : `Phone number ${idx + 1}`}
+                    placeholder={pickTpl('ဖုန်းနံပါတ် {0} (ဥပမာ - ၀၉၁၂၃၄၅၆၇၈)', 'Phone number {0}', lang, idx + 1)}
                     className="flex-1 px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                   />
                   {formPhones.length > 1 && (
@@ -1057,7 +1029,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       type="button"
                       onClick={() => handleRemovePhone(idx)}
                       className="min-h-[44px] min-w-[44px] p-2.5 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center"
-                      title={lang === 'my' ? 'ဖယ်ရှားမည်' : 'Remove'}
+                      title={pick('ဖယ်ရှားမည်', 'Remove', lang)}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1069,7 +1041,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             {/* KPay Number */}
             <div data-field="kpay">
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'KPay ဖုန်း / အကောင့်နံပါတ် (ရှိလျှင်)' : 'KPay Account / Phone (Optional)'}
+                {pick('KPay ဖုန်း / အကောင့်နံပါတ် (ရှိလျှင်)', 'KPay Account / Phone (Optional)', lang)}
               </label>
               <div className="relative">
                 <input
@@ -1080,7 +1052,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     setFormError(null);
                     setFormKpayNumber(e.target.value);
                   }}
-                  placeholder={lang === 'my' ? 'ဥပမာ - ၀၉၁၂၃၄၅၆၇၈၉' : 'e.g. 09123456789'}
+                  placeholder={pick('ဥပမာ - ၀၉၁၂၃၄၅၆၇၈၉', 'e.g. 09123456789', lang)}
                   className="w-full pl-14 pr-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                 />
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-indigo-600 text-white rounded text-[9px] font-black pointer-events-none">
@@ -1093,7 +1065,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-slate-700">
-                  {lang === 'my' ? 'ဆိုင်လိပ်စာများ (လမ်း၊ အမှတ် စသဖြင့်)' : 'Physical Addresses'}
+                  {pick('ဆိုင်လိပ်စာများ (လမ်း၊ အမှတ် စသဖြင့်)', 'Physical Addresses', lang)}
                 </label>
                 <button
                   type="button"
@@ -1101,7 +1073,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   className="min-h-[44px] px-2.5 py-2 text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{lang === 'my' ? 'လိပ်စာထပ်ထည့်မည်' : 'Add Address'}</span>
+                  <span>{pick('လိပ်စာထပ်ထည့်မည်', 'Add Address', lang)}</span>
                 </button>
               </div>
 
@@ -1111,7 +1083,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     type="text"
                     value={addr}
                     onChange={(e) => handleAddressChange(idx, e.target.value)}
-                    placeholder={lang === 'my' ? `လိပ်စာ ${idx + 1} (ဥပမာ - ဗိုလ်ချုပ်လမ်း၊ အမှတ် ၄၅)` : `Address line ${idx + 1}`}
+                    placeholder={pickTpl('လိပ်စာ {0} (ဥပမာ - ဗိုလ်ချုပ်လမ်း၊ အမှတ် ၄၅)', 'Address line {0}', lang, idx + 1)}
                     className="flex-1 px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                   />
                   {formAddresses.length > 1 && (
@@ -1133,7 +1105,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               location — no coordinates means the plain fallback. */}
           <div className="space-y-2 pt-2">
             <label className="block text-xs font-semibold text-slate-700">
-              {lang === 'my' ? 'ဆိုင်တည်နေရာ (မဖြစ်မနေ မဟုတ်)' : 'Shop location (optional)'}
+              {pick('ဆိုင်တည်နေရာ (မဖြစ်မနေ မဟုတ်)', 'Shop location (optional)', lang)}
             </label>
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -1141,7 +1113,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 inputMode="decimal"
                 value={formLatitude}
                 onChange={(e) => setFormLatitude(e.target.value)}
-                placeholder={lang === 'my' ? 'လတ္တီကျု (ဥပမာ 20.788)' : 'Latitude (e.g. 20.788)'}
+                placeholder={pick('လတ္တီကျု (ဥပမာ 20.788)', 'Latitude (e.g. 20.788)', lang)}
                 className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
               />
               <input
@@ -1149,7 +1121,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 inputMode="decimal"
                 value={formLongitude}
                 onChange={(e) => setFormLongitude(e.target.value)}
-                placeholder={lang === 'my' ? 'လောင်ဂျီကျု (ဥပမာ 97.037)' : 'Longitude (e.g. 97.037)'}
+                placeholder={pick('လောင်ဂျီကျု (ဥပမာ 97.037)', 'Longitude (e.g. 97.037)', lang)}
                 className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
               />
             </div>
@@ -1158,13 +1130,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               onClick={handleUseGps}
               className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer"
             >
-              {lang === 'my' ? '📍 ကိုယ့်နေရာ သုံးမည် (GPS)' : '📍 Use my location (GPS)'}
+              {pick('📍 ကိုယ့်နေရာ သုံးမည် (GPS)', '📍 Use my location (GPS)', lang)}
             </button>
             {gpsMessage && <p className="text-[11px] text-slate-500">{gpsMessage}</p>}
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              {lang === 'my'
-                ? 'မြေပုံ ကြည့်ရန် အင်တာနက် လိုအပ်ပါသည်။ GPS သည် ရွေးချယ်ခွင့်သာ ဖြစ်ပြီး၊ တည်နေရာ မထည့်ဘဲ ဆိုင် သိမ်းနိုင်ပါသည်။'
-                : 'Viewing the map needs internet. GPS is optional, and the shop saves without a location.'}
+              {pick('မြေပုံ ကြည့်ရန် အင်တာနက် လိုအပ်ပါသည်။ GPS သည် ရွေးချယ်ခွင့်သာ ဖြစ်ပြီး၊ တည်နေရာ မထည့်ဘဲ ဆိုင် သိမ်းနိုင်ပါသည်။', 'Viewing the map needs internet. GPS is optional, and the shop saves without a location.', lang)}
             </p>
           </div>
 
@@ -1172,13 +1142,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
           {/* SECTION 4: GENERAL NOTES */}
           <div className="space-y-2 pt-2">
             <label className="block text-xs font-semibold text-slate-700">
-              {lang === 'my' ? 'အထွေထွေ မှတ်ချက်များ / အခြားအချက်အလက်' : 'Additional Notes (Optional)'}
+              {pick('အထွေထွေ မှတ်ချက်များ / အခြားအချက်အလက်', 'Additional Notes (Optional)', lang)}
             </label>
             <textarea
               rows={2}
               value={formGeneralNotes}
               onChange={(e) => setFormGeneralNotes(e.target.value)}
-              placeholder={lang === 'my' ? 'ဥပမာ - အိမ်အရောက်ပို့ပေးသည်။ မနက် ၈ နာရီမှ ည ၈ နာရီအထိ ဖွင့်သည်။' : 'e.g. Delivery available. Open 8am - 8pm.'}
+              placeholder={pick('ဥပမာ - အိမ်အရောက်ပို့ပေးသည်။ မနက် ၈ နာရီမှ ည ၈ နာရီအထိ ဖွင့်သည်။', 'e.g. Delivery available. Open 8am - 8pm.', lang)}
               className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all resize-none"
             />
           </div>
@@ -1202,7 +1172,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               onClick={onClose}
               className="min-h-[44px] px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-all cursor-pointer"
             >
-              {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+              {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
             <button
               type="submit"
@@ -1212,16 +1182,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               <Check className="w-4 h-4" />
               <span>
                 {isSubmitting
-                  ? lang === 'my'
-                    ? 'သိမ်းဆည်းနေပါသည်...'
-                    : 'Saving...'
+                  ? pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)
                   : editingShop
-                  ? lang === 'my'
-                    ? 'ပြင်ဆင်မှု သိမ်းဆည်းမည်'
-                    : 'Update Shop'
-                  : lang === 'my'
-                  ? 'ဆိုင်အချက်အလက် သိမ်းဆည်းမည်'
-                  : 'Save Shop'}
+                  ? pick('ပြင်ဆင်မှု သိမ်းဆည်းမည်', 'Update Shop', lang)
+                  : pick('ဆိုင်အချက်အလက် သိမ်းဆည်းမည်', 'Save Shop', lang)}
               </span>
             </button>
             </div>

@@ -5,12 +5,14 @@ import {
   FINANCIAL_HEALTH_TIERS,
 } from '../utils/financialHealth';
 import { formatMMK, formatLakhs } from '../utils/formatters';
+import type { Lang } from '../utils/i18n';
+import { pick, textOf } from '../utils/i18nText';
 
 interface FinancialHealthModalProps {
   isOpen: boolean;
   onClose: () => void;
   health: FinancialHealthResult;
-  lang: 'my' | 'en';
+  lang: Lang;
   onNavigateToAnalytics?: () => void;
 }
 
@@ -70,17 +72,17 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
             <div className="space-y-1 pr-6 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
-                  {lang === 'my' ? health.colorName.my : health.colorName.en}
+                  {textOf(health.colorName, lang)}
                 </span>
                 <span className="text-xs font-bold text-white/80">
-                  {lang === 'my' ? 'ငွေကြေးကျန်းမာမှု အဆင့်' : 'Health Score Tier'}
+                  {pick('ငွေကြေးကျန်းမာမှု အဆင့်', 'Health Score Tier', lang)}
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
-                <span>{lang === 'my' ? health.statusText.my : health.statusText.en}</span>
+                <span>{textOf(health.statusText, lang)}</span>
               </h2>
               <p className="text-xs sm:text-sm text-white/80 leading-relaxed font-medium">
-                {lang === 'my' ? health.summary.my : health.summary.en}
+                {textOf(health.summary, lang)}
               </p>
             </div>
           </div>
@@ -93,13 +95,13 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>{lang === 'my' ? 'လက်ရှိ ငွေကြေးအခြေအနေ စာရင်းအင်းများ' : 'Current Financial Standing'}</span>
+              <span>{pick('လက်ရှိ ငွေကြေးအခြေအနေ စာရင်းအင်းများ', 'Current Financial Standing', lang)}</span>
             </h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 min-w-0">
                 <span className="text-[11px] text-slate-500 font-semibold block mb-0.5">
-                  {lang === 'my' ? 'စုစုပေါင်း ဝင်ငွေ' : 'Total Income'}
+                  {pick('စုစုပေါင်း ဝင်ငွေ', 'Total Income', lang)}
                 </span>
                 <span className="text-sm font-bold text-emerald-600 break-words" title={formatMMK(metrics.totalIncome)}>
                   {formatLakhs(metrics.totalIncome, lang)}
@@ -108,7 +110,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
 
               <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 min-w-0">
                 <span className="text-[11px] text-slate-500 font-semibold block mb-0.5">
-                  {lang === 'my' ? 'စုစုပေါင်း အသုံး' : 'Total Expense'}
+                  {pick('စုစုပေါင်း အသုံး', 'Total Expense', lang)}
                 </span>
                 <span className="text-sm font-bold text-rose-600 break-words" title={formatMMK(metrics.totalExpense)}>
                   {formatLakhs(metrics.totalExpense, lang)}
@@ -121,7 +123,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
                   : 'bg-emerald-50 border-emerald-200'
               }`}>
                 <span className="text-[11px] text-slate-600 font-semibold block mb-0.5">
-                  {lang === 'my' ? 'ပိုလျှံ / အရှုံး' : 'Net Savings'}
+                  {pick('ပိုလျှံ / အရှုံး', 'Net Savings', lang)}
                 </span>
                 <span className={`text-sm font-black break-words ${
                   metrics.netSavings < 0 ? 'text-rose-700' : 'text-emerald-700'
@@ -132,7 +134,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
 
               <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 min-w-0">
                 <span className="text-[11px] text-slate-500 font-semibold block mb-0.5">
-                  {lang === 'my' ? 'ပေးရန် အကြွေး' : 'Payable Debt'}
+                  {pick('ပေးရန် အကြွေး', 'Payable Debt', lang)}
                 </span>
                 <span className={`text-sm font-bold break-words ${
                   metrics.totalPayableDebt > 0 ? 'text-amber-700' : 'text-slate-700'
@@ -148,10 +150,10 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
             <Info className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold block text-indigo-900 mb-0.5">
-                {lang === 'my' ? '💡 အကြံပြုချက် (Recommendation)' : '💡 Recommendation'}
+                {pick('💡 အကြံပြုချက် (Recommendation)', '💡 Recommendation', lang)}
               </span>
               <p className="text-indigo-800">
-                {lang === 'my' ? health.advice.my : health.advice.en}
+                {textOf(health.advice, lang)}
               </p>
             </div>
           </div>
@@ -162,13 +164,11 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-amber-500" />
                 <span>
-                  {lang === 'my'
-                    ? 'ငွေကြေးကျန်းမာမှု အရောင် ၇ မျိုး သတ်မှတ်ချက်'
-                    : 'The 7-Color Health Tier Spectrum'}
+                  {pick('ငွေကြေးကျန်းမာမှု အရောင် ၇ မျိုး သတ်မှတ်ချက်', 'The 7-Color Health Tier Spectrum', lang)}
                 </span>
               </h3>
               <span className="text-[10px] text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-full">
-                {lang === 'my' ? 'တိုက်ရိုက်စစ်ဆေးမှု' : 'Live Health Rules'}
+                {pick('တိုက်ရိုက်စစ်ဆေးမှု', 'Live Health Rules', lang)}
               </span>
             </div>
 
@@ -200,17 +200,17 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
                                 : 'text-slate-900'
                             }`}
                           >
-                            {lang === 'my' ? item.rangeLabel.my : item.rangeLabel.en}
+                            {textOf(item.rangeLabel, lang)}
                           </span>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.badgeClass}`}
                           >
-                            {lang === 'my' ? item.colorName.my : item.colorName.en}
+                            {textOf(item.colorName, lang)}
                           </span>
                           {isCurrent && (
                             <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white shadow-2xs flex items-center gap-1 animate-pulse">
                               <CheckCircle2 className="w-3 h-3" />
-                              <span>{lang === 'my' ? 'လက်ရှိအဆင့်' : 'Your Tier'}</span>
+                              <span>{pick('လက်ရှိအဆင့်', 'Your Tier', lang)}</span>
                             </span>
                           )}
                         </div>
@@ -221,7 +221,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
                               : 'text-slate-600'
                           }`}
                         >
-                          {lang === 'my' ? item.description.my : item.description.en}
+                          {textOf(item.description, lang)}
                         </p>
                       </div>
                     </div>
@@ -246,7 +246,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
               }}
               className="text-xs font-bold text-indigo-700 hover:text-indigo-900 transition-colors flex items-center gap-1 cursor-pointer min-w-0 text-left"
             >
-              <span>{lang === 'my' ? 'ဘတ်ဂျက်နှင့် စာရင်းအင်းသို့ သွားမည်' : 'View Budgets & Analytics'}</span>
+              <span>{pick('ဘတ်ဂျက်နှင့် စာရင်းအင်းသို့ သွားမည်', 'View Budgets & Analytics', lang)}</span>
               <ChevronRight className="w-4 h-4 shrink-0" />
             </button>
           ) : (
@@ -257,7 +257,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs shrink-0"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
       </div>

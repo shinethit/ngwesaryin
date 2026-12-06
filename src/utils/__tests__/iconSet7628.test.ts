@@ -123,8 +123,8 @@ describe('every icon renders a real glyph', () => {
 
   it('the picker renders groups with headings, not a flat list', () => {
     expect(PICKER_SRC).toContain('CATEGORY_ICON_GROUPS.map');
-    expect(PICKER_SRC).toContain('group.labelMy');
-    expect(PICKER_SRC).toContain('group.labelEn');
+    expect(PICKER_SRC).toContain('labelOf(group, lang)');
+    expect(PICKER_SRC).toContain('labelOf(group, lang)');
     expect(PICKER_SRC).not.toContain('AVAILABLE_CATEGORY_ICONS.map');
   });
 });

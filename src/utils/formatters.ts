@@ -1,4 +1,7 @@
 import { formatCurrency } from './currency';
+import type { Lang } from './i18n';
+import { nameOf, pick, textOf } from './i18nText';
+import { getMonthNames } from './monthLabels';
 
 export const formatMMK = (amount: number, useBurmeseNumerals = false): string => {
   const formattedNumber = Math.abs(amount).toLocaleString('en-US');
@@ -99,13 +102,18 @@ export const resetAmountDisplayMode = (): void => {
 // stay in lakhs regardless of the user's mode (e.g. a non-MMK amount
 // that was already converted to MMK is NOT such a case — only a
 // display whose unit is lakhs by definition belongs here).
-export const formatLakhAmount = (amount: number, lang: 'my' | 'en' = 'my'): string => {
+// [v7.6.85] Lakh form, 4-way unit + zh x10 scaling (spec 4.7). The
+// unscaled value rounds to 5 places FIRST (existing behaviour), then
+// scales x10 and re-rounds to 4 — the second rounding moves the
+// display by at most 0.0001 万 (10 kyat). Zero / non-finite / sign
+// conventions unchanged.
+export const formatLakhAmount = (amount: number, lang: Lang = 'my'): string => {
   if (!Number.isFinite(amount)) return '—';
-  if (amount === 0) return '0' + (lang === 'my' ? ' သိန်း' : ' L');
+  const unit = lang === 'my' ? ' သိန်း' : lang === 'th' ? ' แสน' : lang === 'zh' ? ' 万' : ' L';
+  if (amount === 0) return '0' + unit;
   const sign = amount < 0 ? '-' : '';
-  const lakhs = Math.abs(amount) / 100000;
-  const str = Number(lakhs.toFixed(5)).toString();
-  const unit = lang === 'my' ? ' သိန်း' : ' L';
+  const str = Number((Math.abs(amount) / 100000).toFixed(5)).toString();
+  if (lang === 'zh') return sign + Number((Number(str) * 10).toFixed(4)).toString() + unit;
   return sign + str + unit;
 };
 
@@ -114,12 +122,14 @@ export const formatLakhAmount = (amount: number, lang: 'my' | 'en' = 'my'): stri
 // Fractional amounts round to the NEAREST whole kyat, display-only —
 // the stored value is never changed. Examples: 1507502 →
 // "1,507,502 ကျပ်" | -5200 → "-5,200 ကျပ်" | 0 → "0 ကျပ်".
-export const formatKyatAmount = (amount: number, lang: 'my' | 'en' = 'my'): string => {
+// [v7.6.85] Kyat form, 4-way unit, NO scaling in any language
+// (kyat is kyat). Same shape as today: sign + grouped kyats + unit.
+export const formatKyatAmount = (amount: number, lang: Lang = 'my'): string => {
   if (!Number.isFinite(amount)) return '—';
-  if (amount === 0) return '0' + (lang === 'my' ? ' ကျပ်' : ' MMK');
+  const unit = lang === 'my' ? ' ကျပ်' : lang === 'th' ? ' จ๊าด' : lang === 'zh' ? ' 缅元' : ' MMK';
+  if (amount === 0) return '0' + unit;
   const sign = amount < 0 ? '-' : '';
   const grouped = Math.round(Math.abs(amount)).toLocaleString('en-US');
-  const unit = lang === 'my' ? ' ကျပ်' : ' MMK';
   return sign + grouped + unit;
 };
 
@@ -133,24 +143,28 @@ export const formatAbsoluteKyats = (amount: number): string => {
   return Math.round(Math.abs(amount)).toLocaleString('en-US');
 };
 
-export const formatLakhs = (amount: number, lang: 'my' | 'en' = 'my'): string => {
+export const formatLakhs = (amount: number, lang: Lang = 'my'): string => {
   return getAmountDisplayMode() === 'kyat'
     ? formatKyatAmount(amount, lang)
     : formatLakhAmount(amount, lang);
 };
 
-export const formatDateDisplay = (dateString: string, lang: 'my' | 'en' = 'my'): string => {
+// [v7.6.85] M22 long-form date (spec 4.6, filed patterns, Gregorian
+// year in all four languages — Q4). my/en branches byte-identical.
+export const formatDateDisplay = (dateString: string, lang: Lang = 'my'): string => {
   if (!dateString) return '';
   const parts = dateString.split('-');
   if (parts.length !== 3) return dateString;
-  
   const [year, month, day] = parts;
+  const mIdx = parseInt(month, 10) - 1;
+  const dNum = parseInt(day, 10);
+  if (lang === 'th') return `${dNum} ${getMonthNames('th')[mIdx]} ${year}`;
+  if (lang === 'zh') return `${year}年${getMonthNames('zh')[mIdx]}${dNum}日`;
   if (lang === 'en') {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${parseInt(day)} ${months[parseInt(month) - 1]} ${year}`;
+    return `${dNum} ${months[mIdx]} ${year}`;
   }
-  
-  return `${year} ခုနှစ်၊ ${parseInt(month)} လ၊ ${parseInt(day)} ရက်`;
+  return `${year} ခုနှစ်၊ ${parseInt(month)} လ၊ ${dNum} ရက်`;
 };
 
 // [v7.5.55 D23] Short DD/MM/YYYY date (the app-wide date format chosen in
@@ -166,39 +180,38 @@ export const formatShortDate = (dateString: string): string => {
 
 export const getCategoryDisplayName = (
   categoryId: string,
-  categories: { id: string; name: string; nameEn?: string }[] = [],
-  lang: 'my' | 'en' = 'my'
+  categories: { id: string; name: string; nameEn?: string; nameTh?: string; nameZh?: string }[] = [],
+  lang: Lang = 'my'
 ): string => {
-  if (!categoryId) return lang === 'my' ? 'အထွေထွေ' : 'General';
+  if (!categoryId) return pick('အထွေထွေ', 'General', lang);
   const found = categories.find((c) => c.id === categoryId);
   if (found) {
-    return lang === 'my' ? found.name : (found.nameEn || found.name);
+    return nameOf(found, lang);
   }
-  const map: Record<string, { my: string; en: string }> = {
-    cat_food: { my: 'အစားအသောက်နှင့် ကုန်စုံ', en: 'Food & Groceries' },
-    cat_transport: { my: 'သယ်ယူပို့ဆောင်ရေးနှင့် လမ်းစရိတ်', en: 'Transportation & Travel' },
-    cat_vehicle: { my: '🚘 ယာဉ်စီမံခန့်ခွဲမှု', en: 'Vehicle Management' },
-    cat_utilities: { my: 'အိမ်စရိတ်နှင့် ဘေလ်များ', en: 'Bills & Utilities' },
-    cat_shopping: { my: 'ဈေးဝယ်ခြင်း / အဝတ်အထည်', en: 'Shopping' },
-    cat_health: { my: 'ကျန်းမာရေးနှင့် ဆေးဝါး', en: 'Health & Medical' },
-    cat_charity: { my: 'လှူဒါန်းခြင်းနှင့် ကုသိုလ်', en: 'Charity & Donation' },
-    cat_entertainment: { my: 'အပန်းဖြေခြင်းနှင့် ဖျော်ဖြေရေး', en: 'Entertainment' },
-    cat_expense_other: { my: 'အခြား အသုံးစရိတ်များ', en: 'Other Expenses' },
-    cat_salary: { my: 'လစာဝင်ငွေ', en: 'Salary' },
-    cat_business: { my: 'လုပ်ငန်းဝင်ငွေ', en: 'Business Income' },
-    cat_freelance: { my: 'ဖရီးလန့် / အခကြေးငွေ', en: 'Freelance' },
-    cat_bonus: { my: 'ဆုကြေး / ဘောနပ်စ်', en: 'Bonus' },
-    cat_investment: { my: 'ရင်းနှီးမြှုပ်နှံမှု အမြတ်', en: 'Investment' },
-    cat_income_other: { my: 'အခြား ဝင်ငွေများ', en: 'Other Income' },
-    cat_transfer: { my: 'ငွေလွှဲပြောင်းမှု', en: 'Transfer' },
-    cat_debt_issued: { my: 'ချေးငွေ ထုတ်ပေးခြင်း', en: 'Debt Issued' },
-    cat_debt_received: { my: 'ချေးငွေ ရယူခြင်း', en: 'Debt Received' },
-    cat_debt_repayment: { my: 'ကြွေးယူသူမှ ပြန်ဆပ်ခြင်း', en: 'Borrower Repays' },
-    cat_debt_payment: { my: 'ကြွေးရှင်ထံ ပြန်ဆပ်ခြင်း', en: 'Repay to Lender' },
+  const map: Record<string, { my: string; en: string; th?: string; zh?: string }> = {
+    cat_food: { my: 'အစားအသောက်နှင့် ကုန်စုံ', en: 'Food & Groceries', th: 'อาหารและของชำ', zh: '餐饮与日用品' },
+    cat_transport: { my: 'သယ်ယူပို့ဆောင်ရေးနှင့် လမ်းစရိတ်', en: 'Transportation & Travel', th: 'การเดินทางและค่าเดินทาง', zh: '交通与出行' },
+    cat_vehicle: { my: '🚘 ယာဉ်စီမံခန့်ခွဲမှု', en: 'Vehicle Management', th: '🚘 การจัดการยานพาหนะ', zh: '🚘 车辆管理' },
+    cat_utilities: { my: 'အိမ်စရိတ်နှင့် ဘေလ်များ', en: 'Bills & Utilities', th: 'ค่าใช้จ่ายในบ้านและบิลต่าง ๆ', zh: '家庭开支与账单' },
+    cat_shopping: { my: 'ဈေးဝယ်ခြင်း / အဝတ်အထည်', en: 'Shopping', th: 'ช้อปปิ้ง', zh: '购物' },
+    cat_health: { my: 'ကျန်းမာရေးနှင့် ဆေးဝါး', en: 'Health & Medical', th: 'ยาและสุขภาพ', zh: '医药与健康' },
+    cat_charity: { my: 'လှူဒါန်းခြင်းနှင့် ကုသိုလ်', en: 'Charity & Donation', th: 'การบริจาค / การกุศล', zh: '捐赠与慈善' },
+    cat_entertainment: { my: 'အပန်းဖြေခြင်းနှင့် ဖျော်ဖြေရေး', en: 'Entertainment', th: 'บันเทิง / พักผ่อน', zh: '娱乐 / 休闲' },
+    cat_expense_other: { my: 'အခြား အသုံးစရိတ်များ', en: 'Other Expenses', th: 'ค่าใช้จ่ายอื่น ๆ', zh: '其他支出' },
+    cat_salary: { my: 'လစာဝင်ငွေ', en: 'Salary', th: 'เงินเดือน', zh: '工资' },
+    cat_business: { my: 'လုပ်ငန်းဝင်ငွေ', en: 'Business Income', th: 'รายได้จากธุรกิจ', zh: '企业收入' },
+    cat_freelance: { my: 'ဖရီးလန့် / အခကြေးငွေ', en: 'Freelance', th: 'งานฟรีแลนซ์', zh: '自由职业' },
+    cat_bonus: { my: 'ဆုကြေး / ဘောနပ်စ်', en: 'Bonus', th: 'โบนัส', zh: '奖金' },
+    cat_investment: { my: 'ရင်းနှီးမြှုပ်နှံမှု အမြတ်', en: 'Investment', th: 'การลงทุน', zh: '投资' },
+    cat_income_other: { my: 'အခြား ဝင်ငွေများ', en: 'Other Income', th: 'รายรับอื่น ๆ', zh: '其他收入' },
+    cat_transfer: { my: 'ငွေလွှဲပြောင်းမှု', en: 'Transfer', th: 'การโอนเงิน', zh: '转账' },
+    cat_debt_issued: { my: 'ချေးငွေ ထုတ်ပေးခြင်း', en: 'Debt Issued', th: 'ปล่อยเงินกู้', zh: '发放贷款' },
+    cat_debt_received: { my: 'ချေးငွေ ရယူခြင်း', en: 'Debt Received', th: 'รับเงินกู้', zh: '收到借款' },
+    cat_debt_repayment: { my: 'ကြွေးယူသူမှ ပြန်ဆပ်ခြင်း', en: 'Borrower Repays', th: 'ผู้กู้ชำระคืน', zh: '借款人还款' },
+    cat_debt_payment: { my: 'ကြွေးရှင်ထံ ပြန်ဆပ်ခြင်း', en: 'Repay to Lender', th: 'ชำระคืนให้ผู้ให้กู้', zh: '向贷款人还款' },
+    cat_reconcile: { my: 'စာရင်းညှိချက်', en: 'Reconciliation', th: 'การปรับยอด', zh: '对账调整' },
   };
-  if (map[categoryId]) {
-    return lang === 'my' ? map[categoryId].my : map[categoryId].en;
-  }
+  if (map[categoryId]) return textOf(map[categoryId], lang);
   return categoryId.replace(/^cat_/, '').replace(/_/g, ' ');
 };
 

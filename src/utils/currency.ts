@@ -3,22 +3,24 @@ export interface CurrencyInfo {
   symbol: string;
   name: string;
   nameEn: string;
+  nameTh?: string;
+  nameZh?: string;
   defaultRateToMMK: number;
   flag: string;
 }
 
 export const SUPPORTED_CURRENCIES: CurrencyInfo[] = [
-  { code: 'MMK', symbol: 'Ks', name: 'မြန်မာကျပ် (MMK)', nameEn: 'Myanmar Kyat (MMK)', defaultRateToMMK: 1, flag: '🇲🇲' },
-  { code: 'USD', symbol: '$', name: 'အမေရိကန်ဒေါ်လာ (USD)', nameEn: 'US Dollar (USD)', defaultRateToMMK: 4500, flag: '🇺🇸' },
-  { code: 'THB', symbol: '฿', name: 'ထိုင်းဘတ် (THB)', nameEn: 'Thai Baht (THB)', defaultRateToMMK: 130, flag: '🇹🇭' },
-  { code: 'SGD', symbol: 'S$', name: 'စင်ကာပူဒေါ်လာ (SGD)', nameEn: 'Singapore Dollar (SGD)', defaultRateToMMK: 3400, flag: '🇸🇬' },
-  { code: 'EUR', symbol: '€', name: 'ယူရို (EUR)', nameEn: 'Euro (EUR)', defaultRateToMMK: 4900, flag: '🇪🇺' },
-  { code: 'CNY', symbol: '¥', name: 'တရုတ်ယွမ် (CNY)', nameEn: 'Chinese Yuan (CNY)', defaultRateToMMK: 620, flag: '🇨🇳' },
-  { code: 'MYR', symbol: 'RM', name: 'မလေးရှားရင်းဂစ် (MYR)', nameEn: 'Malaysian Ringgit (MYR)', defaultRateToMMK: 1050, flag: '🇲🇾' },
-  { code: 'JPY', symbol: '¥', name: 'ဂျပန်ယန်း (JPY)', nameEn: 'Japanese Yen (JPY)', defaultRateToMMK: 30, flag: '🇯🇵' },
-  { code: 'GBP', symbol: '£', name: 'ဗြိတိသျှပေါင် (GBP)', nameEn: 'British Pound (GBP)', defaultRateToMMK: 5700, flag: '🇬🇧' },
-  { code: 'KRW', symbol: '₩', name: 'ကိုရီးယားဝမ် (KRW)', nameEn: 'Korean Won (KRW)', defaultRateToMMK: 3.3, flag: '🇰🇷' },
-  { code: 'AED', symbol: 'د.إ', name: 'UAE ဒါဟမ် (AED)', nameEn: 'UAE Dirham (AED)', defaultRateToMMK: 1225, flag: '🇦🇪' },
+  { code: 'MMK', symbol: 'Ks', name: 'မြန်မာကျပ် (MMK)', nameEn: 'Myanmar Kyat (MMK)', nameTh: 'เงินจ๊าดเมียนมา (MMK)', nameZh: '缅甸元 (MMK)', defaultRateToMMK: 1, flag: '🇲🇲' },
+  { code: 'USD', symbol: '$', name: 'အမေရိကန်ဒေါ်လာ (USD)', nameEn: 'US Dollar (USD)', nameTh: 'ดอลลาร์สหรัฐ (USD)', nameZh: '美元 (USD)', defaultRateToMMK: 4500, flag: '🇺🇸' },
+  { code: 'THB', symbol: '฿', name: 'ထိုင်းဘတ် (THB)', nameEn: 'Thai Baht (THB)', nameTh: 'บาทไทย (THB)', nameZh: '泰铢 (THB)', defaultRateToMMK: 130, flag: '🇹🇭' },
+  { code: 'SGD', symbol: 'S$', name: 'စင်ကာပူဒေါ်လာ (SGD)', nameEn: 'Singapore Dollar (SGD)', nameTh: 'ดอลลาร์สิงคโปร์ (SGD)', nameZh: '新加坡元 (SGD)', defaultRateToMMK: 3400, flag: '🇸🇬' },
+  { code: 'EUR', symbol: '€', name: 'ယူရို (EUR)', nameEn: 'Euro (EUR)', nameTh: 'ยูโร (EUR)', nameZh: '欧元 (EUR)', defaultRateToMMK: 4900, flag: '🇪🇺' },
+  { code: 'CNY', symbol: '¥', name: 'တရုတ်ယွမ် (CNY)', nameEn: 'Chinese Yuan (CNY)', nameTh: 'หยวนจีน (CNY)', nameZh: '人民币 (CNY)', defaultRateToMMK: 620, flag: '🇨🇳' },
+  { code: 'MYR', symbol: 'RM', name: 'မလေးရှားရင်းဂစ် (MYR)', nameEn: 'Malaysian Ringgit (MYR)', nameTh: 'ริงกิตมาเลเซีย (MYR)', nameZh: '马来西亚林吉特 (MYR)', defaultRateToMMK: 1050, flag: '🇲🇾' },
+  { code: 'JPY', symbol: '¥', name: 'ဂျပန်ယန်း (JPY)', nameEn: 'Japanese Yen (JPY)', nameTh: 'เยนญี่ปุ่น (JPY)', nameZh: '日元 (JPY)', defaultRateToMMK: 30, flag: '🇯🇵' },
+  { code: 'GBP', symbol: '£', name: 'ဗြိတိသျှပေါင် (GBP)', nameEn: 'British Pound (GBP)', nameTh: 'ปอนด์อังกฤษ (GBP)', nameZh: '英镑 (GBP)', defaultRateToMMK: 5700, flag: '🇬🇧' },
+  { code: 'KRW', symbol: '₩', name: 'ကိုရီးယားဝမ် (KRW)', nameEn: 'Korean Won (KRW)', nameTh: 'วอนเกาหลี (KRW)', nameZh: '韩元 (KRW)', defaultRateToMMK: 3.3, flag: '🇰🇷' },
+  { code: 'AED', symbol: 'د.إ', name: 'UAE ဒါဟမ် (AED)', nameEn: 'UAE Dirham (AED)', nameTh: 'เดอร์แฮมสหรัฐอาหรับเอมิเรตส์ (AED)', nameZh: '阿联酋迪拉姆 (AED)', defaultRateToMMK: 1225, flag: '🇦🇪' },
 ];
 
 // [v7.5.0] Live rate override — populated by src/lib/exchangeRates.ts.

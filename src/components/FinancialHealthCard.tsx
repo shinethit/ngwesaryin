@@ -1,10 +1,12 @@
 import React from 'react';
 import { Activity } from 'lucide-react';
 import { FinancialHealthResult } from '../utils/financialHealth';
+import type { Lang } from '../utils/i18n';
+import { pick, textOf } from '../utils/i18nText';
 
 interface FinancialHealthCardProps {
   health: FinancialHealthResult;
-  lang: 'my' | 'en';
+  lang: Lang;
   onClick: () => void;
 }
 
@@ -29,7 +31,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
     <div
       onClick={onClick}
       className={`group cursor-pointer p-4 sm:p-4.5 rounded-2xl transition-all duration-200 relative overflow-hidden select-none border active:scale-98 ${theme.cardBg} ${theme.cardBorder} ${theme.glowEffect}`}
-      title={lang === 'my' ? 'ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ' : 'Click to view Financial Health breakdown'}
+      title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Click to view Financial Health breakdown', lang)}
     >
       {/* Top row: Icon + Badge */}
       <div className="flex items-center justify-between mb-2.5">
@@ -43,8 +45,8 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
           className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap tracking-wide border ${showNoData ? 'bg-slate-500 text-white border-slate-400' : `${theme.badgeBg} ${theme.badgeText}`}`}
         >
           {showNoData
-            ? (lang === 'my' ? '📭 ဒေတာ မလုံလောက်သေးပါ' : '📭 Not enough data yet')
-            : (lang === 'my' ? health.badgeText.my : health.badgeText.en)}
+            ? (pick('📭 ဒေတာ မလုံလောက်သေးပါ', '📭 Not enough data yet', lang))
+            : (textOf(health.badgeText, lang))}
         </span>
       </div>
 
@@ -57,7 +59,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
             }`}
           />
           <h4 className={`font-bold text-xs sm:text-sm tracking-tight ${theme.titleColor}`}>
-            {lang === 'my' ? 'ငွေကြေး ကျန်းမာမှု' : 'Financial Health'}
+            {pick('ငွေကြေး ကျန်းမာမှု', 'Financial Health', lang)}
           </h4>
         </div>
 
@@ -67,8 +69,8 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
           }`}
         >
           {showNoData
-            ? (lang === 'my' ? 'ဒေတာ မလုံလောက်သေးပါ' : 'Not enough data yet')
-            : (lang === 'my' ? health.statusText.my : health.statusText.en)}
+            ? (pick('ဒေတာ မလုံလောက်သေးပါ', 'Not enough data yet', lang))
+            : (textOf(health.statusText, lang))}
         </div>
 
         {/* Mini progress / health bar */}
@@ -93,11 +95,11 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
         <div className="flex items-center justify-between text-[10px] font-bold pt-1 opacity-80">
           <span className={theme.isDarkTheme ? 'text-slate-300' : 'text-slate-500'}>
             {tier === 'negative'
-              ? (lang === 'my' ? '⚠️ အနှုတ် — ထွက်ငွေက ဝင်ငွေထက် များနေသည်' : '⚠️ Deficit — spending exceeds income')
-              : (lang === 'my' ? health.colorName.my : health.colorName.en)}
+              ? (pick('⚠️ အနှုတ် — ထွက်ငွေက ဝင်ငွေထက် များနေသည်', '⚠️ Deficit — spending exceeds income', lang))
+              : (textOf(health.colorName, lang))}
           </span>
           <span className={theme.isDarkTheme ? 'text-rose-300 underline' : 'text-indigo-600 underline'}>
-            {lang === 'my' ? 'အသေးစိတ် ❯' : 'Details ❯'}
+            {pick('အသေးစိတ် ❯', 'Details ❯', lang)}
           </span>
         </div>
       </div>

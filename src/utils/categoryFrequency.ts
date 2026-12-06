@@ -21,14 +21,16 @@ import type {
   Transaction,
   TransactionType,
 } from '../types';
+import type { Lang } from './i18n';
+import { nameOf } from './i18nText';
 
-type Lang = 'my' | 'en';
+
 
 function displayName(
   item: { name: string; nameEn: string },
   lang: Lang,
 ): string {
-  return lang === 'my' ? item.name : item.nameEn;
+  return nameOf(item, lang);
 }
 
 function countsForTab(t: Transaction, activeType: TransactionType): boolean {

@@ -7,6 +7,8 @@ import {
   READ_ONLY_PERMISSIONS,
   ADD_ONLY_PERMISSIONS,
 } from '../utils/permissions';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface ShareWalletModalProps {
   wallet: Wallet | null;
@@ -18,7 +20,7 @@ interface ShareWalletModalProps {
   onUnshareWallet: (walletId: string, email: string) => Promise<boolean> | boolean | void;
   onUpdatePermissions?: (walletId: string, email: string, permissions: WalletPermissions) => void;
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   // [v7.5.56] Coordinator wires these from App/WalletsView:
   // currentUserEmail = signed-in user's email (self-invite block);
   // maxCollaborators = limits.maxCollaborators from the limits table
@@ -125,22 +127,22 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
 
     const email = emailInput.trim().toLowerCase();
     if (!email) {
-      setErrorMsg(lang === 'my' ? 'Email လိပ်စာ ထည့်သွင်းပါ' : 'Please enter an email address');
+      setErrorMsg(pick('Email လိပ်စာ ထည့်သွင်းပါ', 'Please enter an email address', lang));
       return;
     }
 
     if (!EMAIL_RE.test(email)) {
-      setErrorMsg(lang === 'my' ? 'မှန်ကန်သော Email လိပ်စာ ဖြစ်ရပါမည် (ဥပမာ - name@gmail.com)' : 'Please enter a valid email address (e.g. name@gmail.com)');
+      setErrorMsg(pick('မှန်ကန်သော Email လိပ်စာ ဖြစ်ရပါမည် (ဥပမာ - name@gmail.com)', 'Please enter a valid email address (e.g. name@gmail.com)', lang));
       return;
     }
 
     if (currentUserEmail && email === currentUserEmail.trim().toLowerCase()) {
-      setErrorMsg(lang === 'my' ? 'ကိုယ့်ကိုယ်ကို ဖိတ်ခေါ်၍ မရပါ' : 'You cannot invite yourself');
+      setErrorMsg(pick('ကိုယ့်ကိုယ်ကို ဖိတ်ခေါ်၍ မရပါ', 'You cannot invite yourself', lang));
       return;
     }
 
     if (sharedList.some((e) => e.trim().toLowerCase() === email)) {
-      setErrorMsg(lang === 'my' ? 'ဤ Email သည် ထည့်သွင်းပြီးသား ဖြစ်ပါသည်' : 'This email is already added');
+      setErrorMsg(pick('ဤ Email သည် ထည့်သွင်းပြီးသား ဖြစ်ပါသည်', 'This email is already added', lang));
       return;
     }
 
@@ -150,9 +152,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
     // own pre-check instead of hardcoding a number.
     if (maxCollaborators !== undefined && sharedList.length >= maxCollaborators) {
       setErrorMsg(
-        lang === 'my'
-          ? `Free Plan တွင် ၁ ခါလျှင် Collaborator (${maxCollaborators}) ယောက်အထိသာ မျှဝေနိုင်ပါသည်။ Premium သို့ အဆင့်မြှင့်ပါ`
-          : `Free plan allows up to ${maxCollaborators} collaborators per wallet. Upgrade to Premium for more`
+        pickTpl('Free Plan တွင် ၁ ခါလျှင် Collaborator ({0}) ယောက်အထိသာ မျှဝေနိုင်ပါသည်။ Premium သို့ အဆင့်မြှင့်ပါ', 'Free plan allows up to {0} collaborators per wallet. Upgrade to Premium for more', lang, maxCollaborators)
       );
       return;
     }
@@ -178,9 +178,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
       setUnsharedEmails((prev) => prev.filter((e) => e !== email));
     }
     setSuccessMsg(
-      lang === 'my'
-        ? `${email} အား ဤ Wallet သို့ အောင်မြင်စွာ ဖိတ်ခေါ်ပြီးပါပြီ`
-        : `Successfully invited ${email} to this wallet`
+      pickTpl('{0} အား ဤ Wallet သို့ အောင်မြင်စွာ ဖိတ်ခေါ်ပြီးပါပြီ', 'Successfully invited {0} to this wallet', lang, email)
     );
     setTimeout(() => setSuccessMsg(''), 3500);
   };
@@ -209,14 +207,14 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-base text-slate-900 truncate min-w-0">
-                  {lang === 'my' ? wallet.name : wallet.nameEn}
+                  {nameOf(wallet, lang)}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
                   Permissions & Sharing
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                {lang === 'my' ? 'Wallet မျှဝေခြင်းနှင့် လုပ်ပိုင်ခွင့် သတ်မှတ်ခြင်း' : 'Share access and customize rights'}
+                {pick('Wallet မျှဝေခြင်းနှင့် လုပ်ပိုင်ခွင့် သတ်မှတ်ခြင်း', 'Share access and customize rights', lang)}
               </p>
             </div>
           </div>
@@ -235,23 +233,17 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
           <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-1.5 text-amber-950">
             <div className="flex items-center gap-2 font-bold text-xs">
               <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>{lang === 'my' ? 'လုံခြုံရေးနှင့် ပိုင်ဆိုင်မှု စည်းကမ်းချက်များ' : 'Security & Ownership Guidelines'}</span>
+              <span>{pick('လုံခြုံရေးနှင့် ပိုင်ဆိုင်မှု စည်းကမ်းချက်များ', 'Security & Ownership Guidelines', lang)}</span>
             </div>
             <div className="text-[11px] leading-relaxed text-amber-900 space-y-1">
               <p>
-                {lang === 'my'
-                  ? '• မူရင်းပိုင်ရှင် (Owner) သာလျှင် ဤ Wallet ကို အပြီးတိုင် ဖျက်ပိုင်ခွင့် (Delete Wallet) ရှိပြီး ဖျက်လိုက်ပါက အဖွဲ့ဝင်အားလုံးထံမှလည်း အလိုအလျောက် ပျက်သွားမည် ဖြစ်ပါသည်။'
-                  : '• Only the Owner can permanently delete this wallet (which removes it for all collaborators).'}
+                {pick('• မူရင်းပိုင်ရှင် (Owner) သာလျှင် ဤ Wallet ကို အပြီးတိုင် ဖျက်ပိုင်ခွင့် (Delete Wallet) ရှိပြီး ဖျက်လိုက်ပါက အဖွဲ့ဝင်အားလုံးထံမှလည်း အလိုအလျောက် ပျက်သွားမည် ဖြစ်ပါသည်။', '• Only the Owner can permanently delete this wallet (which removes it for all collaborators).', lang)}
               </p>
               <p>
-                {lang === 'my'
-                  ? '• ဖိတ်ခေါ်ခံရသူ (Collaborator) သည် Wallet ကို ဖျက်ခွင့် လုံးဝမရှိဘဲ၊ ထွက်ခွာခြင်း (Leave Shared Wallet) သာ ပြုလုပ်နိုင်ပါသည်။'
-                  : '• Collaborators cannot delete this wallet; they can only choose to leave.'}
+                {pick('• ဖိတ်ခေါ်ခံရသူ (Collaborator) သည် Wallet ကို ဖျက်ခွင့် လုံးဝမရှိဘဲ၊ ထွက်ခွာခြင်း (Leave Shared Wallet) သာ ပြုလုပ်နိုင်ပါသည်။', '• Collaborators cannot delete this wallet; they can only choose to leave.', lang)}
               </p>
               <p>
-                {lang === 'my'
-                  ? '• ဖိတ်ခေါ်ထားသူတစ်ဦးချင်းစီအလိုက် ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်ခွင့်များကို အောက်တွင် အသေးစိတ် သတ်မှတ်နိုင်ပါသည်။'
-                  : '• Granular permissions (Add/Edit/Delete for Income/Expense) can be configured below per collaborator.'}
+                {pick('• ဖိတ်ခေါ်ထားသူတစ်ဦးချင်းစီအလိုက် ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်ခွင့်များကို အောက်တွင် အသေးစိတ် သတ်မှတ်နိုင်ပါသည်။', '• Granular permissions (Add/Edit/Delete for Income/Expense) can be configured below per collaborator.', lang)}
               </p>
             </div>
           </div>
@@ -261,14 +253,10 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
           {plan === 'guest' ? (
             <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center space-y-2">
               <p className="text-xs font-bold text-indigo-900">
-                {lang === 'my'
-                  ? 'Guest Mode တွင် Wallet မျှဝေခြင်း မရရှိနိုင်ပါ'
-                  : 'Wallet sharing is not available in Guest mode'}
+                {pick('Guest Mode တွင် Wallet မျှဝေခြင်း မရရှိနိုင်ပါ', 'Wallet sharing is not available in Guest mode', lang)}
               </p>
               <p className="text-[11px] text-indigo-800 leading-relaxed">
-                {lang === 'my'
-                  ? 'Wallet မျှဝေရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ'
-                  : 'Please sign in with Google to share this wallet'}
+                {pick('Wallet မျှဝေရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Please sign in with Google to share this wallet', lang)}
               </p>
               {onOpenSignIn && (
                 <button
@@ -276,7 +264,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                   onClick={onOpenSignIn}
                   className="mt-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
                 >
-                  {lang === 'my' ? 'Sign in ဝင်မည်' : 'Sign in'}
+                  {pick('Sign in ဝင်မည်', 'Sign in', lang)}
                 </button>
               )}
             </div>
@@ -284,7 +272,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
           <form onSubmit={handleInvite} className="space-y-2">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <UserPlus className="w-3.5 h-3.5 text-indigo-600" />
-              <span>{lang === 'my' ? 'Collaborator အီးမေးလ် ဖိတ်ခေါ်ရန်:' : 'Invite Collaborator Email:'}</span>
+              <span>{pick('Collaborator အီးမေးလ် ဖိတ်ခေါ်ရန်:', 'Invite Collaborator Email:', lang)}</span>
             </label>
 
             <div className="flex gap-2">
@@ -303,7 +291,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                 className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer shrink-0 flex items-center gap-1"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'ဖိတ်ခေါ်မည်' : 'Invite'}</span>
+                <span>{pick('ဖိတ်ခေါ်မည်', 'Invite', lang)}</span>
               </button>
             </div>
 
@@ -329,21 +317,19 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
           {pendingInvite && plan !== 'guest' && (
             <div className="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2.5">
               <p className="text-xs font-bold text-indigo-950">
-                {lang === 'my' ? 'ဖိတ်ခေါ်မှု အတည်ပြုပါ' : 'Confirm invite'}
+                {pick('ဖိတ်ခေါ်မှု အတည်ပြုပါ', 'Confirm invite', lang)}
               </p>
               <div className="text-xs text-slate-700 space-y-1 leading-relaxed">
                 <p>
-                  <span className="font-semibold">{lang === 'my' ? 'Email: ' : 'Email: '}</span>
+                  <span className="font-semibold">{pick('Email: ', 'Email: ', lang)}</span>
                   <span className="font-bold text-slate-900 break-all">{pendingInvite}</span>
                 </p>
                 <p>
-                  <span className="font-semibold">{lang === 'my' ? 'Wallet: ' : 'Wallet: '}</span>
-                  <span className="font-bold text-slate-900 break-words">{lang === 'my' ? wallet.name : wallet.nameEn || wallet.name}</span>
+                  <span className="font-semibold">{pick('Wallet: ', 'Wallet: ', lang)}</span>
+                  <span className="font-bold text-slate-900 break-words">{nameOf(wallet, lang)}</span>
                 </p>
                 <p className="text-[11px] text-slate-600">
-                  {lang === 'my'
-                    ? 'ဖိတ်ခေါ်ခံရသူသည် ဤ Wallet ၏ လက်ကျန်ငွေ၊ ဝင်ငွေ/ထွက်ငွေ စာရင်းများကို မြင်ရမည်။ ခွင့်ပြုချက် (အပြည့်အဝ): ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်နိုင်သည်။ ခွင့်ပြုချက်များကို အောက်တွင် နောက်မှ ပြင်ဆင်နိုင်ပါသည်။'
-                    : 'The invitee will see this wallet\'s balance and income/expense records. Default access (Full): they can add, edit and delete income and expense. You can change the permissions below afterwards.'}
+                  {pick('ဖိတ်ခေါ်ခံရသူသည် ဤ Wallet ၏ လက်ကျန်ငွေ၊ ဝင်ငွေ/ထွက်ငွေ စာရင်းများကို မြင်ရမည်။ ခွင့်ပြုချက် (အပြည့်အဝ): ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်နိုင်သည်။ ခွင့်ပြုချက်များကို အောက်တွင် နောက်မှ ပြင်ဆင်နိုင်ပါသည်။', 'The invitee will see this wallet\'s balance and income/expense records. Default access (Full): they can add, edit and delete income and expense. You can change the permissions below afterwards.', lang)}
                 </p>
               </div>
               <div className="flex items-center justify-end gap-2 pt-1">
@@ -352,14 +338,14 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                   onClick={() => setPendingInvite(null)}
                   className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-200/70 font-semibold text-xs cursor-pointer transition-colors"
                 >
-                  {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                  {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmInvite}
                   className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition-colors"
                 >
-                  {lang === 'my' ? 'ဖိတ်ခေါ်မှု အတည်ပြုမည်' : 'Confirm Invite'}
+                  {pick('ဖိတ်ခေါ်မှု အတည်ပြုမည်', 'Confirm Invite', lang)}
                 </button>
               </div>
             </div>
@@ -370,18 +356,16 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
               <span className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-slate-500" />
-                <span>{lang === 'my' ? 'မျှဝေထားသော သူများနှင့် ပြင်ဆင်ခွင့်များ:' : 'Collaborators & Permissions:'}</span>
+                <span>{pick('မျှဝေထားသော သူများနှင့် ပြင်ဆင်ခွင့်များ:', 'Collaborators & Permissions:', lang)}</span>
               </span>
               <span className="text-[11px] text-slate-500 font-normal">
-                {sharedList.length} {lang === 'my' ? 'ဦး' : 'user(s)'}
+                {sharedList.length} {pick('ဦး', 'user(s)', lang)}
               </span>
             </div>
 
             {sharedList.length === 0 ? (
               <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
-                {lang === 'my'
-                  ? 'ဤ Wallet ကို အခြားသူများနှင့် မျှဝေထားခြင်း မရှိသေးပါ'
-                  : 'This wallet is not shared with anyone yet'}
+                {pick('ဤ Wallet ကို အခြားသူများနှင့် မျှဝေထားခြင်း မရှိသေးပါ', 'This wallet is not shared with anyone yet', lang)}
               </div>
             ) : (
               <div className="space-y-3">
@@ -416,10 +400,10 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                 }`}
                               >
                                 {allowedCount === 6
-                                  ? (lang === 'my' ? 'အပြည့်အဝခွင့်ပြု' : 'Full Access')
+                                  ? (pick('အပြည့်အဝခွင့်ပြု', 'Full Access', lang))
                                   : allowedCount === 0
-                                  ? (lang === 'my' ? 'ဖတ်ရှုခွင့်သာ' : 'View Only')
-                                  : `${allowedCount}/6 ${lang === 'my' ? 'ခွင့်ပြုထား' : 'Permissions'}`}
+                                  ? (pick('ဖတ်ရှုခွင့်သာ', 'View Only', lang))
+                                  : `${allowedCount}/6 ${pick('ခွင့်ပြုထား', 'Permissions', lang)}`}
                               </span>
                             </div>
                           </div>
@@ -430,11 +414,11 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             type="button"
                             onClick={() => setExpandedEmail(isExpanded ? null : email)}
                             className="px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1 transition-colors cursor-pointer"
-                            title={lang === 'my' ? 'ခွင့်ပြုချက်များ ပြင်ဆင်ရန်' : 'Configure Permissions'}
+                            title={pick('ခွင့်ပြုချက်များ ပြင်ဆင်ရန်', 'Configure Permissions', lang)}
                           >
                             <Sliders className="w-3.5 h-3.5 text-indigo-600" />
                             <span className="hidden sm:inline">
-                              {lang === 'my' ? 'ခွင့်ပြုချက်' : 'Rights'}
+                              {pick('ခွင့်ပြုချက်', 'Rights', lang)}
                             </span>
                             {isExpanded ? (
                               <ChevronUp className="w-3.5 h-3.5" />
@@ -447,7 +431,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             type="button"
                             onClick={() => setPendingUnshareEmail(email)}
                             className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
-                            title={lang === 'my' ? 'မျှဝေမှု ဖယ်ရှားမည်' : 'Remove sharing'}
+                            title={pick('မျှဝေမှု ဖယ်ရှားမည်', 'Remove sharing', lang)}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -459,9 +443,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                       {pendingUnshareEmail === email && (
                         <div className="p-3 border-t border-rose-200 bg-rose-50 space-y-2">
                           <p className="text-xs font-semibold text-rose-900 leading-relaxed">
-                            {lang === 'my'
-                              ? `“${email}” ရဲ့ မျှဝေမှုကို ဖြုတ်မလား? သူ့ရဲ့ ခွင့်ပြုချက်တွေ ပျက်သွားပြီး ဤ Wallet ကို မြင်ရ/သုံးရ တော့မည် မဟုတ်ပါ။`
-                              : `Remove sharing for “${email}”? Their permissions will be revoked and they will no longer see or use this wallet.`}
+                            {pickTpl('“{0}” ရဲ့ မျှဝေမှုကို ဖြုတ်မလား? သူ့ရဲ့ ခွင့်ပြုချက်တွေ ပျက်သွားပြီး ဤ Wallet ကို မြင်ရ/သုံးရ တော့မည် မဟုတ်ပါ။', 'Remove sharing for “{0}”? Their permissions will be revoked and they will no longer see or use this wallet.', lang, email)}
                           </p>
                           <div className="flex items-center gap-2">
                             <button
@@ -469,14 +451,14 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                               onClick={() => handleUnshare(email)}
                               className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
                             >
-                              {lang === 'my' ? 'မျှဝေမှု ဖြုတ်မည်' : 'Remove sharing'}
+                              {pick('မျှဝေမှု ဖြုတ်မည်', 'Remove sharing', lang)}
                             </button>
                             <button
                               type="button"
                               onClick={() => setPendingUnshareEmail(null)}
                               className="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
                             >
-                              {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                              {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
                             </button>
                           </div>
                         </div>
@@ -490,15 +472,13 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                               from the Full default and must be set again. */}
                           {reAddedEmail === email.trim().toLowerCase() && (
                             <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-                              {lang === 'my'
-                                ? '⚠️ ယခင် မျှဝေမှု ဖယ်ရှားစဉ်က ခွင့်ပြုချက်များ ဖျက်လိုက်ပြီးဖြစ်ပါသည် — ခွင့်ပြုချက်များကို အသစ် ပြန်သတ်မှတ်ပေးပါ (ယခု အပြည့်အဝ ဖြစ်နေပါသည်)'
-                                : '⚠️ Previous permissions were removed when unshared — please set them again (currently Full access)'}
+                              {pick('⚠️ ယခင် မျှဝေမှု ဖယ်ရှားစဉ်က ခွင့်ပြုချက်များ ဖျက်လိုက်ပြီးဖြစ်ပါသည် — ခွင့်ပြုချက်များကို အသစ် ပြန်သတ်မှတ်ပေးပါ (ယခု အပြည့်အဝ ဖြစ်နေပါသည်)', '⚠️ Previous permissions were removed when unshared — please set them again (currently Full access)', lang)}
                             </p>
                           )}
                           {/* Presets */}
                           <div className="flex items-center justify-between gap-1 flex-wrap">
                             <span className="text-[11px] font-bold text-slate-600">
-                              {lang === 'my' ? 'အမြန်သတ်မှတ်ရန်:' : 'Quick Presets:'}
+                              {pick('အမြန်သတ်မှတ်ရန်:', 'Quick Presets:', lang)}
                             </span>
                             <div className="flex items-center gap-1">
                               {/* [v7.5.56] "Full" = DEFAULT_WALLET_PERMISSIONS,
@@ -510,21 +490,21 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                 onClick={() => handleApplyPreset(email, DEFAULT_WALLET_PERMISSIONS)}
                                 className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shadow-2xs"
                               >
-                                {lang === 'my' ? 'အပြည့်အဝ' : 'Full'}
+                                {pick('အပြည့်အဝ', 'Full', lang)}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleApplyPreset(email, ADD_ONLY_PERMISSIONS)}
                                 className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shadow-2xs"
                               >
-                                {lang === 'my' ? 'ထည့်ခွင့်သာ' : 'Add Only'}
+                                {pick('ထည့်ခွင့်သာ', 'Add Only', lang)}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleApplyPreset(email, READ_ONLY_PERMISSIONS)}
                                 className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shadow-2xs"
                               >
-                                {lang === 'my' ? 'ဖတ်ရှုသာ' : 'Read Only'}
+                                {pick('ဖတ်ရှုသာ', 'Read Only', lang)}
                               </button>
                             </div>
                           </div>
@@ -534,11 +514,11 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             <div className="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
                               <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 border-b border-emerald-200/60 pb-1.5">
                                 <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>{lang === 'my' ? 'ဝင်ငွေ (Income) ခွင့်ပြုချက်' : 'Income Rights'}</span>
+                                <span>{pick('ဝင်ငွေ (Income) ခွင့်ပြုချက်', 'Income Rights', lang)}</span>
                               </div>
                               <div className="space-y-1.5">
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{lang === 'my' ? 'ထည့်သွင်းခွင့်' : 'Add Income'}</span>
+                                  <span>{pick('ထည့်သွင်းခွင့်', 'Add Income', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canAddIncome}
@@ -547,7 +527,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{lang === 'my' ? 'ပြင်ဆင်ခွင့် (Edit)' : 'Edit Income'}</span>
+                                  <span>{pick('ပြင်ဆင်ခွင့် (Edit)', 'Edit Income', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canEditIncome}
@@ -556,7 +536,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{lang === 'my' ? 'ဖျက်ပိုင်ခွင့် (Delete)' : 'Delete Income'}</span>
+                                  <span>{pick('ဖျက်ပိုင်ခွင့် (Delete)', 'Delete Income', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canDeleteIncome}
@@ -571,11 +551,11 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             <div className="p-2.5 rounded-xl bg-rose-50/80 border border-rose-200 space-y-2">
                               <div className="flex items-center gap-1.5 text-xs font-bold text-rose-900 border-b border-rose-200/60 pb-1.5">
                                 <TrendingDown className="w-3.5 h-3.5 text-rose-600" />
-                                <span>{lang === 'my' ? 'ထွက်ငွေ (Expense) ခွင့်ပြုချက်' : 'Expense Rights'}</span>
+                                <span>{pick('ထွက်ငွေ (Expense) ခွင့်ပြုချက်', 'Expense Rights', lang)}</span>
                               </div>
                               <div className="space-y-1.5">
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{lang === 'my' ? 'ထည့်သွင်းခွင့်' : 'Add Expense'}</span>
+                                  <span>{pick('ထည့်သွင်းခွင့်', 'Add Expense', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canAddExpense}
@@ -584,7 +564,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{lang === 'my' ? 'ပြင်ဆင်ခွင့် (Edit)' : 'Edit Expense'}</span>
+                                  <span>{pick('ပြင်ဆင်ခွင့် (Edit)', 'Edit Expense', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canEditExpense}
@@ -593,7 +573,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{lang === 'my' ? 'ဖျက်ပိုင်ခွင့် (Delete)' : 'Delete Expense'}</span>
+                                  <span>{pick('ဖျက်ပိုင်ခွင့် (Delete)', 'Delete Expense', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canDeleteExpense}
@@ -618,14 +598,14 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
         <div className="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
           <div className="text-[11px] text-slate-500 flex items-center gap-1 min-w-0">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span className="truncate">{lang === 'my' ? 'ပြင်ဆင်မှုများ အလိုအလျောက် သိမ်းဆည်းပါသည်' : 'Changes save automatically'}</span>
+            <span className="truncate">{pick('ပြင်ဆင်မှုများ အလိုအလျောက် သိမ်းဆည်းပါသည်', 'Changes save automatically', lang)}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition-colors cursor-pointer shadow-xs shrink-0"
           >
-            {lang === 'my' ? 'ပြီးပြီ' : 'Done'}
+            {pick('ပြီးပြီ', 'Done', lang)}
           </button>
         </div>
       </div>

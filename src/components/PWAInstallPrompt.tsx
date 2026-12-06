@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { Download, Smartphone, Apple, X, ShieldCheck, Zap } from 'lucide-react';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 interface PWAInstallPromptProps {
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
@@ -102,15 +104,11 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
       // Fallback instructions if browser doesn't support beforeinstallprompt
       if (isAndroid) {
         alert(
-          lang === 'my'
-            ? 'Chrome Browser ၏ အပေါ်ညာဘက် အစက်သုံးစက် (⋮) ကို နှိပ်ပြီး "Install app" သို့မဟုတ် "Add to Home screen" ကို နှိပ်ပါ'
-            : 'Tap the three dots (⋮) in Chrome and select "Install app" or "Add to Home screen"'
+          pick('Chrome Browser ၏ အပေါ်ညာဘက် အစက်သုံးစက် (⋮) ကို နှိပ်ပြီး "Install app" သို့မဟုတ် "Add to Home screen" ကို နှိပ်ပါ', 'Tap the three dots (⋮) in Chrome and select "Install app" or "Add to Home screen"', lang)
         );
       } else {
         alert(
-          lang === 'my'
-            ? 'Browser ၏ Address bar ညာဘက်ရှိ Install သင်္ကေတ (သို့မဟုတ် Browser Menu) မှတစ်ဆင့် ကွန်ပျူတာ/ဖုန်းထဲသို့ Install ပြုလုပ်နိုင်ပါသည်'
-            : 'Click the install icon in your browser address bar to install this app'
+          pick('Browser ၏ Address bar ညာဘက်ရှိ Install သင်္ကေတ (သို့မဟုတ် Browser Menu) မှတစ်ဆင့် ကွန်ပျူတာ/ဖုန်းထဲသို့ Install ပြုလုပ်နိုင်ပါသည်', 'Click the install icon in your browser address bar to install this app', lang)
         );
       }
     }
@@ -155,10 +153,10 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                   </span>
                 </div>
                 <h3 className="text-lg font-black text-slate-900 leading-snug mt-1">
-                  {lang === 'my' ? 'ဖုန်းထဲသို့ Install ပြုလုပ်မည်လား?' : 'Install Ngwe Sar Yin App?'}
+                  {pick('ဖုန်းထဲသို့ Install ပြုလုပ်မည်လား?', 'Install Ngwe Sar Yin App?', lang)}
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
-                  {lang === 'my' ? 'ငွေစာရင်း - ဘဏ္ဍာရေး စီမံခန့်ခွဲမှု' : 'Income & Debt Manager'}
+                  {pick('ငွေစာရင်း - ဘဏ္ဍာရေး စီမံခန့်ခွဲမှု', 'Income & Debt Manager', lang)}
                 </p>
               </div>
             </div>
@@ -170,9 +168,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                   <Zap className="w-3 h-3" />
                 </div>
                 <span>
-                  {lang === 'my'
-                    ? 'Play Store / App Store ဒေါင်းလုဒ်စရာမလိုဘဲ တန်း install နိုင်ခြင်း'
-                    : 'Instant install without waiting for app store downloads'}
+                  {pick('Play Store / App Store ဒေါင်းလုဒ်စရာမလိုဘဲ တန်း install နိုင်ခြင်း', 'Instant install without waiting for app store downloads', lang)}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -180,9 +176,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                   <Smartphone className="w-3 h-3" />
                 </div>
                 <span>
-                  {lang === 'my'
-                    ? 'ဖုန်း Home Screen ပေါ်တွင် Native App ကဲ့သို့ မျက်နှာပြင်အပြည့် အသုံးပြုနိုင်ခြင်း'
-                    : 'Runs in standalone fullscreen mode right from home screen'}
+                  {pick('ဖုန်း Home Screen ပေါ်တွင် Native App ကဲ့သို့ မျက်နှာပြင်အပြည့် အသုံးပြုနိုင်ခြင်း', 'Runs in standalone fullscreen mode right from home screen', lang)}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -190,9 +184,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                   <ShieldCheck className="w-3 h-3" />
                 </div>
                 <span>
-                  {lang === 'my'
-                    ? 'ပေါ့ပါးမြန်ဆန်ပြီး Offline (အင်တာနက်ပြတ်တောက်ချိန်) တွင်လည်း ဖွင့်နိုင်ခြင်း'
-                    : 'Lightweight & instant loading with offline caching'}
+                  {pick('ပေါ့ပါးမြန်ဆန်ပြီး Offline (အင်တာနက်ပြတ်တောက်ချိန်) တွင်လည်း ဖွင့်နိုင်ခြင်း', 'Lightweight & instant loading with offline caching', lang)}
                 </span>
               </div>
             </div>
@@ -207,12 +199,8 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 <Download className="w-4 h-4" />
                 <span>
                   {isIOS
-                    ? lang === 'my'
-                      ? '📲 iPhone/iPad တွင် သွင်းနည်းကြည့်မည်'
-                      : 'Install on iPhone / iPad'
-                    : lang === 'my'
-                    ? '📲 ဖုန်းထဲသို့ အခုပဲ Install ပြုလုပ်မည်'
-                    : 'Install App Now'}
+                    ? pick('📲 iPhone/iPad တွင် သွင်းနည်းကြည့်မည်', 'Install on iPhone / iPad', lang)
+                    : pick('📲 ဖုန်းထဲသို့ အခုပဲ Install ပြုလုပ်မည်', 'Install App Now', lang)}
                 </span>
               </button>
 
@@ -221,7 +209,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 onClick={handleDismiss}
                 className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               >
-                {lang === 'my' ? 'နောက်မှ လုပ်မည် (Browser ဖြင့်သာ ဆက်သုံးမည်)' : 'Maybe Later'}
+                {pick('နောက်မှ လုပ်မည် (Browser ဖြင့်သာ ဆက်သုံးမည်)', 'Maybe Later', lang)}
               </button>
             </div>
           </div>
@@ -238,12 +226,10 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               </div>
               <div className="min-w-0">
                 <h4 className="text-xs sm:text-sm font-bold truncate">
-                  {lang === 'my' ? 'ငွေစာရင်း App ကို Install လုပ်မည်' : 'Install Ngwe Sar Yin App'}
+                  {pick('ငွေစာရင်း App ကို Install လုပ်မည်', 'Install Ngwe Sar Yin App', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-300 truncate">
-                  {lang === 'my'
-                    ? 'ဖုန်း Home Screen ပေါ်တွင် အမြန်ဖွင့်နိုင်ရန် ထည့်သွင်းပါ'
-                    : 'Add to home screen for 1-tap fast access'}
+                  {pick('ဖုန်း Home Screen ပေါ်တွင် အမြန်ဖွင့်နိုင်ရန် ထည့်သွင်းပါ', 'Add to home screen for 1-tap fast access', lang)}
                 </p>
               </div>
             </div>
@@ -255,7 +241,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all active:scale-95 cursor-pointer flex items-center gap-1 shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{isIOS ? (lang === 'my' ? 'သွင်းနည်း' : 'How to install') : (lang === 'my' ? 'Install' : 'Install')}</span>
+                <span>{isIOS ? (pick('သွင်းနည်း', 'How to install', lang)) : (pick('Install', 'Install', lang))}</span>
               </button>
               <button
                 type="button"
@@ -288,10 +274,10 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               </div>
               <div className="min-w-0">
                 <h3 className="text-base font-black text-slate-900">
-                  {lang === 'my' ? 'iPhone / iPad တွင် ထည့်သွင်းနည်း' : 'Install on iPhone / iPad'}
+                  {pick('iPhone / iPad တွင် ထည့်သွင်းနည်း', 'Install on iPhone / iPad', lang)}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {lang === 'my' ? 'Safari Browser ဖြင့် အောက်ပါ အဆင့် ၃ ဆင့် လုပ်ဆောင်ပါ' : 'Follow these 3 simple steps in Safari'}
+                  {pick('Safari Browser ဖြင့် အောက်ပါ အဆင့် ၃ ဆင့် လုပ်ဆောင်ပါ', 'Follow these 3 simple steps in Safari', lang)}
                 </p>
               </div>
             </div>
@@ -303,12 +289,10 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 </div>
                 <div>
                   <span className="font-bold text-slate-800 block">
-                    {lang === 'my' ? 'Safari ၏ Share (မျှဝေခြင်း) ခလုတ်ကို နှိပ်ပါ' : 'Tap the Share Button'}
+                    {pick('Safari ၏ Share (မျှဝေခြင်း) ခလုတ်ကို နှိပ်ပါ', 'Tap the Share Button', lang)}
                   </span>
                   <span className="text-slate-500 text-xs">
-                    {lang === 'my'
-                      ? 'မျက်နှာပြင် အောက်ခြေဘားရှိ မျှဝေသင်္ကေတ (မြှားအပေါ်ထိုးထားသော လေးထောင့်အကွက်) ကို နှိပ်ပါ'
-                      : 'Tap the Share icon (square with upward arrow) at bottom of Safari'}
+                    {pick('မျက်နှာပြင် အောက်ခြေဘားရှိ မျှဝေသင်္ကေတ (မြှားအပေါ်ထိုးထားသော လေးထောင့်အကွက်) ကို နှိပ်ပါ', 'Tap the Share icon (square with upward arrow) at bottom of Safari', lang)}
                   </span>
                 </div>
               </div>
@@ -319,14 +303,10 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 </div>
                 <div>
                   <span className="font-bold text-slate-800 block">
-                    {lang === 'my'
-                      ? '"Add to Home Screen" (ပင်မမျက်နှာပြင်သို့ ထည့်မည်) ကို ရွေးပါ'
-                      : 'Tap "Add to Home Screen"'}
+                    {pick('"Add to Home Screen" (ပင်မမျက်နှာပြင်သို့ ထည့်မည်) ကို ရွေးပါ', 'Tap "Add to Home Screen"', lang)}
                   </span>
                   <span className="text-slate-500 text-xs">
-                    {lang === 'my'
-                      ? 'ရွေးချယ်စရာများထဲတွင် အောက်သို့ဆွဲပြီး ပေါင်းလက္ခဏာ (+) ပါသော စာတန်းကို နှိပ်ပါ'
-                      : 'Scroll down the share sheet and tap Add to Home Screen with the (+) icon'}
+                    {pick('ရွေးချယ်စရာများထဲတွင် အောက်သို့ဆွဲပြီး ပေါင်းလက္ခဏာ (+) ပါသော စာတန်းကို နှိပ်ပါ', 'Scroll down the share sheet and tap Add to Home Screen with the (+) icon', lang)}
                   </span>
                 </div>
               </div>
@@ -337,12 +317,10 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 </div>
                 <div>
                   <span className="font-bold text-slate-800 block">
-                    {lang === 'my' ? 'ညာဘက်အပေါ်ရှိ "Add" ကို နှိပ်ပါ' : 'Tap "Add" on Top-Right'}
+                    {pick('ညာဘက်အပေါ်ရှိ "Add" ကို နှိပ်ပါ', 'Tap "Add" on Top-Right', lang)}
                   </span>
                   <span className="text-slate-500 text-xs">
-                    {lang === 'my'
-                      ? 'သင့်ဖုန်း Screen ပေါ်တွင် အခြား App များကဲ့သို့ တန်းရောက်သွားပါမည်!'
-                      : 'The app icon will now appear on your iPhone home screen!'}
+                    {pick('သင့်ဖုန်း Screen ပေါ်တွင် အခြား App များကဲ့သို့ တန်းရောက်သွားပါမည်!', 'The app icon will now appear on your iPhone home screen!', lang)}
                   </span>
                 </div>
               </div>
@@ -353,7 +331,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               onClick={handleCloseIOSGuide}
               className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              {lang === 'my' ? 'နားလည်ပါပြီ' : 'Got it'}
+              {pick('နားလည်ပါပြီ', 'Got it', lang)}
             </button>
           </div>
         </div>

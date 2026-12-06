@@ -19,7 +19,7 @@
 // [phase6.1] Service Worker byte bump so passive Conditional UI keeps Passkey/Google buttons enabled.
 // [phase6.2] Service Worker byte bump so iOS Safari ignores cross-origin/extension Script error.
 // [phase6.3] Service Worker byte bump: batched precache & non-blocking Google Fonts for iOS Standalone PWA.
-const APP_VERSION = 'v7.6.84';
+const APP_VERSION = 'v7.6.85';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

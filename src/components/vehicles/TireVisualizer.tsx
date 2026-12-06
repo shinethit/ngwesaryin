@@ -1,13 +1,15 @@
 import React from 'react';
 import { Vehicle, TirePressureLog } from '../../types';
 import { Disc, AlertTriangle, Clock } from 'lucide-react';
+import type { Lang } from '../../utils/i18n';
+import { pick, pickTpl } from '../../utils/i18nText';
 
 
 interface TireVisualizerProps {
   vehicle: Vehicle;
   latestLog?: TirePressureLog | null;
   onOpenAddModal: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const TireVisualizer: React.FC<TireVisualizerProps> = ({
@@ -50,17 +52,17 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
     if (Math.abs(diff) <= 2) {
       return {
         color: 'text-emerald-700 bg-emerald-50 border-emerald-300',
-        label: lang === 'my' ? 'ပုံမှန်' : 'Normal',
+        label: pick('ပုံမှန်', 'Normal', lang),
       };
     } else if (diff < -2) {
       return {
         color: 'text-amber-700 bg-amber-50 border-amber-300',
-        label: lang === 'my' ? 'လေလျော့' : 'Low',
+        label: pick('လေလျော့', 'Low', lang),
       };
     } else {
       return {
         color: 'text-blue-700 bg-blue-50 border-blue-300',
-        label: lang === 'my' ? 'လေပို' : 'High',
+        label: pick('လေပို', 'High', lang),
       };
     }
   };
@@ -72,7 +74,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h4 className="font-bold text-slate-800 text-sm">
-              {lang === 'my' ? 'တာယာ လေပေါင်ချိန် အခြေအနေ' : 'Tire Pressure & Status'}
+              {pick('တာယာ လေပေါင်ချိန် အခြေအနေ', 'Tire Pressure & Status', lang)}
             </h4>
             {daysSince !== null && (
               <span
@@ -83,16 +85,12 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
                 }`}
               >
                 <Clock className="w-3 h-3" />
-                {lang === 'my'
-                  ? `${daysSince} ရက်အကြာက ချိန်ထားသည်`
-                  : `${daysSince} days ago`}
+                {pickTpl('{0} ရက်အကြာက ချိန်ထားသည်', '{0} days ago', lang, daysSince)}
               </span>
             )}
           </div>
           <p className="text-xs text-slate-500">
-            {lang === 'my'
-              ? `အကြံပြု လေပေါင် - ရှေ့ (${recFront} PSI) ၊ နောက် (${recRear} PSI)`
-              : `Recommended PSI - Front: ${recFront}, Rear: ${recRear}`}
+            {pickTpl('အကြံပြု လေပေါင် - ရှေ့ ({0} PSI) ၊ နောက် ({1} PSI)', 'Recommended PSI - Front: {0}, Rear: {1}', lang, recFront, recRear)}
           </p>
         </div>
 
@@ -101,7 +99,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
           onClick={onOpenAddModal}
           className="px-3.5 py-2.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition-all cursor-pointer self-start sm:self-auto"
         >
-          {lang === 'my' ? '+ လေထိုး/လေချိန် မှတ်မည်' : '+ Log Tire Check'}
+          {pick('+ လေထိုး/လေချိန် မှတ်မည်', '+ Log Tire Check', lang)}
         </button>
       </div>
 
@@ -111,9 +109,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
         <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-2xl flex items-start gap-2.5 text-xs text-amber-800">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <span>
-            {lang === 'my'
-              ? 'တာယာလေပေါင်ချိန် မစစ်ဆေးရသေးပါ — မှတ်တမ်း မရှိသေးပါ။ အထက်က "+ လေထိုး/လေချိန် မှတ်မည်" ကို နှိပ်၍ ပထမဆုံး စစ်ဆေးချက် ထည့်ပါ။'
-              : 'Never checked yet — no tire pressure log exists. Tap "+ Log Tire Check" above to add your first check.'}
+            {pick('တာယာလေပေါင်ချိန် မစစ်ဆေးရသေးပါ — မှတ်တမ်း မရှိသေးပါ။ အထက်က "+ လေထိုး/လေချိန် မှတ်မည်" ကို နှိပ်၍ ပထမဆုံး စစ်ဆေးချက် ထည့်ပါ။', 'Never checked yet — no tire pressure log exists. Tap "+ Log Tire Check" above to add your first check.', lang)}
           </span>
         </div>
       )}
@@ -122,13 +118,13 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
           never shown anywhere. */}
       <div className="flex items-center gap-2 flex-wrap text-[11px] font-bold">
         <span className="px-2 py-0.5 rounded-full border text-emerald-700 bg-emerald-50 border-emerald-300">
-          {lang === 'my' ? 'ပုံမှန်' : 'Normal'} (±2 PSI)
+          {pick('ပုံမှန်', 'Normal', lang)} (±2 PSI)
         </span>
         <span className="px-2 py-0.5 rounded-full border text-amber-700 bg-amber-50 border-amber-300">
-          {lang === 'my' ? 'လေလျော့' : 'Low'} (&lt; −2 PSI)
+          {pick('လေလျော့', 'Low', lang)} (&lt; −2 PSI)
         </span>
         <span className="px-2 py-0.5 rounded-full border text-blue-700 bg-blue-50 border-blue-300">
-          {lang === 'my' ? 'လေပို' : 'High'} (&gt; +2 PSI)
+          {pick('လေပို', 'High', lang)} (&gt; +2 PSI)
         </span>
       </div>
 
@@ -144,7 +140,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-white border shadow-xs">
                   <div>
                     <span className="text-xs font-bold text-slate-700 block">
-                      {lang === 'my' ? 'ရှေ့ဘီး (Front)' : 'Front Wheel'}
+                      {pick('ရှေ့ဘီး (Front)', 'Front Wheel', lang)}
                     </span>
                     <span className="text-[10px] text-slate-400">Rec: {recFront} PSI</span>
                   </div>
@@ -171,7 +167,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-white border shadow-xs">
                   <div>
                     <span className="text-xs font-bold text-slate-700 block">
-                      {lang === 'my' ? 'နောက်ဘီး (Rear)' : 'Rear Wheel'}
+                      {pick('နောက်ဘီး (Rear)', 'Rear Wheel', lang)}
                     </span>
                     <span className="text-[10px] text-slate-400">Rec: {recRear} PSI</span>
                   </div>
@@ -195,7 +191,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {lang === 'my' ? 'ရှေ့ ဘယ် (FL)' : 'Front Left'}
+                    {pick('ရှေ့ ဘယ် (FL)', 'Front Left', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recFront} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>
@@ -213,7 +209,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {lang === 'my' ? 'ရှေ့ ညာ (FR)' : 'Front Right'}
+                    {pick('ရှေ့ ညာ (FR)', 'Front Right', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recFront} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>
@@ -239,7 +235,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {lang === 'my' ? 'နောက် ဘယ် (RL)' : 'Rear Left'}
+                    {pick('နောက် ဘယ် (RL)', 'Rear Left', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recRear} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>
@@ -257,7 +253,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {lang === 'my' ? 'နောက် ညာ (RR)' : 'Rear Right'}
+                    {pick('နောက် ညာ (RR)', 'Rear Right', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recRear} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>
@@ -277,9 +273,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
         <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-2xl flex items-center gap-2.5 text-xs text-amber-800">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
           <span>
-            {lang === 'my'
-              ? 'တာယာ လေပေါင်ချိန် မစစ်ဆေးရသေးသည်မှာ ၃ ပတ်ကျော်လွန်နေပါပြီ။ လေပေါင်ချိန် စစ်ဆေးရန် အကြံပြုအပ်ပါသည်။'
-              : 'Over 3 weeks since last tire check. Please check tire pressure soon.'}
+            {pick('တာယာ လေပေါင်ချိန် မစစ်ဆေးရသေးသည်မှာ ၃ ပတ်ကျော်လွန်နေပါပြီ။ လေပေါင်ချိန် စစ်ဆေးရန် အကြံပြုအပ်ပါသည်။', 'Over 3 weeks since last tire check. Please check tire pressure soon.', lang)}
           </span>
         </div>
       )}

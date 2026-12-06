@@ -23,12 +23,14 @@ import {
   INITIAL_CATEGORIES,
   INITIAL_BUDGETS,
 } from '../data/initialData';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface UseSyncOperationsParams {
   user: { uid: string } | null;
   activeWorkspaceId: string | null | undefined;
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   showToast: (msg: string) => void;
   setIsAuthModalOpen: (open: boolean) => void;
   setIsAccountModalOpen: (open: boolean) => void;
@@ -124,18 +126,14 @@ export function useSyncOperations({
       const failedItems = syncQueue.getFailedItems();
       if (failedItems.length > 0) {
         showToast(
-          lang === 'my'
-            ? `⚠️ Cloud သို့ ပို့ပြီး​သော်လည်း (${failedItems.length}) ခု မအောင်မြင်ပါ — Sync အခြေအနေတွင် ပြန်စစ်နိုင်ပါသည်။`
-            : `⚠️ Synced with ${failedItems.length} failed item(s) — retry from the sync status view.`
+          pickTpl('⚠️ Cloud သို့ ပို့ပြီး​သော်လည်း ({0}) ခု မအောင်မြင်ပါ — Sync အခြေအနေတွင် ပြန်စစ်နိုင်ပါသည်။', '⚠️ Synced with {0} failed item(s) — retry from the sync status view.', lang, failedItems.length)
         );
       } else if (pendingCount > 0) {
         showToast(
-          lang === 'my'
-            ? `Cloud ပေါ်သို့ ပို့ပြီးပါပြီ။ (${pendingCount}) ခု အတည်ပြုရန် ကျန်ရှိနေပါသည်။`
-            : `Uploaded to Cloud. ${pendingCount} item(s) awaiting confirmation.`
+          pickTpl('Cloud ပေါ်သို့ ပို့ပြီးပါပြီ။ ({0}) ခု အတည်ပြုရန် ကျန်ရှိနေပါသည်။', 'Uploaded to Cloud. {0} item(s) awaiting confirmation.', lang, pendingCount)
         );
       } else {
-        showToast(lang === 'my' ? 'Cloud ပေါ်သို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ ✓' : 'Synced to Cloud successfully ✓');
+        showToast(pick('Cloud ပေါ်သို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ ✓', 'Synced to Cloud successfully ✓', lang));
       }
     }
   };
@@ -145,7 +143,7 @@ export function useSyncOperations({
       setIsAccountModalOpen(true);
       return;
     }
-    showToast(lang === 'my' ? '🔄 Cloud နှင့် အချက်အလက်များ ချိတ်ဆက်နေပါသည်...' : '🔄 Syncing data with Cloud...');
+    showToast(pick('🔄 Cloud နှင့် အချက်အလက်များ ချိတ်ဆက်နေပါသည်...', '🔄 Syncing data with Cloud...', lang));
     const ownWallets = computedWallets.filter((w) => !w.isSharedFromOther);
     await syncDataToCloud(
       transactions,
@@ -171,15 +169,11 @@ export function useSyncOperations({
     const pendingCount = syncQueue.getPendingCount();
     if (failedItems.length > 0) {
       showToast(
-        lang === 'my'
-          ? `⚠️ (${failedItems.length}) ခု မအောင်မြင်ပါ — Sync အခြေအနေတွင် ပြန်စစ်နိုင်ပါသည်။`
-          : `⚠️ ${failedItems.length} item(s) failed — retry from the sync status view.`
+        pickTpl('⚠️ ({0}) ခု မအောင်မြင်ပါ — Sync အခြေအနေတွင် ပြန်စစ်နိုင်ပါသည်။', '⚠️ {0} item(s) failed — retry from the sync status view.', lang, failedItems.length)
       );
     } else if (pendingCount > 0) {
       showToast(
-        lang === 'my'
-          ? `(${pendingCount}) ခု အတည်ပြုရန် ကျန်ရှိနေပါသည်။`
-          : `${pendingCount} item(s) awaiting confirmation.`
+        pickTpl('({0}) ခု အတည်ပြုရန် ကျန်ရှိနေပါသည်။', '{0} item(s) awaiting confirmation.', lang, pendingCount)
       );
     }
   };
@@ -229,7 +223,7 @@ export function useSyncOperations({
         );
         return true;
       }
-      showToast(lang === 'my' ? 'Cloud နှင့် အချက်အလက်များ ကိုက်ညီပြီးဖြစ်သည် (အသစ်တင်ရန် မရှိပါ) ✓' : 'Already in sync with Cloud (no changes to upload) ✓');
+      showToast(pick('Cloud နှင့် အချက်အလက်များ ကိုက်ညီပြီးဖြစ်သည် (အသစ်တင်ရန် မရှိပါ) ✓', 'Already in sync with Cloud (no changes to upload) ✓', lang));
       return true;
     }
 
@@ -296,21 +290,15 @@ export function useSyncOperations({
 
       if (totalPushed === txsToPush.length) {
         showToast(
-          lang === 'my'
-            ? `Cloud Database သို့ စာရင်း (${totalPushed}) ခုလုံး အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ ✓`
-            : `Synced all ${totalPushed} records to Cloud ✓`
+          pickTpl('Cloud Database သို့ စာရင်း ({0}) ခုလုံး အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ ✓', 'Synced all {0} records to Cloud ✓', lang, totalPushed)
         );
       } else if (totalPushed > 0) {
         showToast(
-          lang === 'my'
-            ? `⚠️ စာရင်း (${totalPushed}) ခု ပို့ပြီးပါပြီ။ (${stillPendingCount}) ခု ပေးပို့ရန် ကျန်ရှိနေသေးပါသည်။`
-            : `⚠️ Synced ${totalPushed} records. ${stillPendingCount} pending retry.`
+          pickTpl('⚠️ စာရင်း ({0}) ခု ပို့ပြီးပါပြီ။ ({1}) ခု ပေးပို့ရန် ကျန်ရှိနေသေးပါသည်။', '⚠️ Synced {0} records. {1} pending retry.', lang, totalPushed, stillPendingCount)
         );
       } else {
         showToast(
-          lang === 'my'
-            ? `⚠️ စာရင်းများ ပေးပို့၍ မရသေးပါ။ (${stillPendingCount}) ခု ပေးပို့ရန် ကျန်ရှိနေပါသည်။`
-            : `⚠️ Could not send records to Cloud. ${stillPendingCount} remain pending.`
+          pickTpl('⚠️ စာရင်းများ ပေးပို့၍ မရသေးပါ။ ({0}) ခု ပေးပို့ရန် ကျန်ရှိနေပါသည်။', '⚠️ Could not send records to Cloud. {0} remain pending.', lang, stillPendingCount)
         );
       }
       
@@ -605,7 +593,7 @@ export function useSyncOperations({
           itemCount: totalReceived,
           details: cloudData ? `Pulled ${totalReceived} records from Cloud Firestore` : 'Failed to pull data',
         });
-        showToast(lang === 'my' ? 'Cloud မှ ဒေတာများကို ပေါင်းစပ်ရယူပြီးပါပြီ ✓' : 'Merged records from Cloud ✓');
+        showToast(pick('Cloud မှ ဒေတာများကို ပေါင်းစပ်ရယူပြီးပါပြီ ✓', 'Merged records from Cloud ✓', lang));
       } else {
         finishSyncOperation(opId, 'failed', {
           details: 'No response from Cloud Firestore',

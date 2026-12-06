@@ -17,10 +17,12 @@ import {
   percentOf,
 } from '../utils/statementData';
 import { formatMMK, formatLakhs, formatDateDisplay, formatShortDate } from '../utils/formatters';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface StatementPrintViewProps {
   data: StatementData;
-  lang: 'my' | 'en';
+  lang: Lang;
   /** Wallet-scope line, e.g. included-wallets count (AnalyticsView). */
   walletScopeLabel: string;
 }
@@ -40,7 +42,7 @@ function DetailRows({
   lang,
 }: {
   groups: StatementCategoryGroup[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }) {
   return (
     <>
@@ -67,7 +69,7 @@ function DetailRows({
                       {row.isSplit && (
                         <span className="stmt-split">
                           {' '}
-                          ({lang === 'my' ? `ခွဲရေး ${row.splitCount} မျိုး` : `Split ×${row.splitCount}`})
+                          ({pickTpl('ခွဲရေး {0} မျိုး', 'Split ×{0}', lang, row.splitCount)})
                         </span>
                       )}
                     </td>
@@ -157,12 +159,10 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
 }) => {
   const periodLabel =
     data.start === null && data.end === null
-      ? lang === 'my'
-        ? 'အချိန်အားလုံး'
-        : 'All time'
+      ? pick('အချိန်အားလုံး', 'All time', lang)
       : `${formatDateDisplay(data.start || '', lang)} — ${formatDateDisplay(data.end || '', lang)}`;
 
-  const generalLabel = lang === 'my' ? 'အထွေထွေ' : 'General';
+  const generalLabel = pick('အထွေထွေ', 'General', lang);
   // [v7.6.73] Reconcile rows foot separately: split the detail rows
   // into the main section (footing to income - expense = balance)
   // and the balance-adjustments section (footing only to its own
@@ -197,9 +197,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
   ];
   const chartOtherTail = data.categories.slice(CHART_MAX_COLUMNS);
   const chartOtherTotal = chartOtherTail.reduce((sum, c) => sum + c.total, 0);
-  const chartOtherName = lang === 'my'
-    ? `အခြား (${chartOtherTail.length} ကဏ္ဍ)`
-    : `Other (${chartOtherTail.length} categories)`;
+  const chartOtherName = pickTpl('အခြား ({0} ကဏ္ဍ)', 'Other ({0} categories)', lang, chartOtherTail.length);
   const chartSource: ChartSourceColumn[] = [];
   for (const c of data.categories.slice(0, CHART_MAX_COLUMNS)) {
     const positive = c.subs.filter((s) => s.total > 0);
@@ -250,7 +248,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
   return (
     <div className="stmt">
       <h1 className="stmt-title">
-        {lang === 'my' ? 'စာရင်းရှင်းတမ်း' : 'Statement'} — NgweSarYin
+        {pick('စာရင်းရှင်းတမ်း', 'Statement', lang)} — NgweSarYin
       </h1>
       <p className="stmt-meta">
         {periodLabel}
@@ -259,7 +257,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       </p>
 
       <h2 className="stmt-heading">
-        {lang === 'my' ? 'ဝင်ငွေ၊ ထွက်ငွေ၊ လက်ကျန်' : 'Income, expense & balance'}
+        {pick('ဝင်ငွေ၊ ထွက်ငွေ၊ လက်ကျန်', 'Income, expense & balance', lang)}
       </h2>
       <div className="stmt-donut-wrap">
         <svg
@@ -267,9 +265,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
           viewBox="0 0 120 120"
           role="img"
           aria-label={
-            lang === 'my'
-              ? `ဝင်ငွေ ${pct(incomePct)}၊ ထွက်ငွေ ${pct(expensePct)}`
-              : `Income ${pct(incomePct)}, expense ${pct(expensePct)}`
+            pickTpl('ဝင်ငွေ {0}၊ ထွက်ငွေ {1}', 'Income {0}, expense {1}', lang, pct(incomePct), pct(expensePct))
           }
         >
           <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" strokeWidth="18" />
@@ -303,25 +299,25 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
             {formatMMK(data.balance)}
           </text>
           <text x="60" y="72" textAnchor="middle" className="stmt-donut-label">
-            {lang === 'my' ? 'လက်ကျန်' : 'Balance'}
+            {pick('လက်ကျန်', 'Balance', lang)}
           </text>
         </svg>
         <div className="stmt-legend">
           <div className="stmt-legend-row">
             <span className="stmt-dot stmt-dot-income" />
-            <span className="stmt-legend-name">{lang === 'my' ? 'ဝင်ငွေ' : 'Income'}</span>
+            <span className="stmt-legend-name">{pick('ဝင်ငွေ', 'Income', lang)}</span>
             <span className="stmt-num stmt-income">+{formatMMK(data.income)}</span>
             <span className="stmt-num">{pct(incomePct)}</span>
           </div>
           <div className="stmt-legend-row">
             <span className="stmt-dot stmt-dot-expense" />
-            <span className="stmt-legend-name">{lang === 'my' ? 'ထွက်ငွေ' : 'Expense'}</span>
+            <span className="stmt-legend-name">{pick('ထွက်ငွေ', 'Expense', lang)}</span>
             <span className="stmt-num stmt-expense">−{formatMMK(data.expense)}</span>
             <span className="stmt-num">{pct(expensePct)}</span>
           </div>
           <div className="stmt-legend-row">
             <span className="stmt-dot stmt-dot-balance" />
-            <span className="stmt-legend-name">{lang === 'my' ? 'လက်ကျန်' : 'Balance'}</span>
+            <span className="stmt-legend-name">{pick('လက်ကျန်', 'Balance', lang)}</span>
             <span className="stmt-num">{formatMMK(data.balance)}</span>
             <span className="stmt-num">—</span>
           </div>
@@ -329,24 +325,22 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       </div>
 
       <h2 className="stmt-heading">
-        {lang === 'my' ? 'ကဏ္ဍအလိုက် သုံးငွေ' : 'Spending by category'}
+        {pick('ကဏ္ဍအလိုက် သုံးငွေ', 'Spending by category', lang)}
       </h2>
       {data.categories.length === 0 ? (
         <p className="stmt-empty">
-          {lang === 'my' ? 'ဤကာလအတွင်း သုံးငွေ မရှိပါ' : 'No spending in this period'}
+          {pick('ဤကာလအတွင်း သုံးငွေ မရှိပါ', 'No spending in this period', lang)}
         </p>
       ) : (
         <div className="stmt-chart">
           <p className="stmt-chart-note">
-            {lang === 'my'
-              ? 'ကဏ္ဍ % = စုစုပေါင်းထွက်ငွေထဲမှ ဝေစု · ကဏ္ဍခွဲ % = မိခင်ကဏ္ဍထဲမှ ဝေစု'
-              : 'Category % = share of total expense · Sub-category % = share of its parent category'}
+            {pick('ကဏ္ဍ % = စုစုပေါင်းထွက်ငွေထဲမှ ဝေစု · ကဏ္ဍခွဲ % = မိခင်ကဏ္ဍထဲမှ ဝေစု', 'Category % = share of total expense · Sub-category % = share of its parent category', lang)}
           </p>
           <svg
             className="stmt-chart-svg"
             viewBox={`0 0 ${CHART_W} ${CHART_H}`}
             role="img"
-            aria-label={lang === 'my' ? 'ကဏ္ဍအလိုက် သုံးငွေ ဂရပ်ဖ်' : 'Spending by category chart'}
+            aria-label={pick('ကဏ္ဍအလိုက် သုံးငွေ ဂရပ်ဖ်', 'Spending by category chart', lang)}
           >
             <line x1={0} y1={CHART_H} x2={CHART_W} y2={CHART_H} stroke="#cbd5e1" strokeWidth={1} />
             {chartColumns.map((col) => col.segments.map((seg) => (
@@ -400,23 +394,23 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       )}
 
       <h2 className="stmt-heading">
-        {lang === 'my' ? 'အသေးစိတ်စာရင်း' : 'Detailed records'}
+        {pick('အသေးစိတ်စာရင်း', 'Detailed records', lang)}
       </h2>
       <h3 className="stmt-heading">
-        {lang === 'my' ? 'ဝင်ငွေစာရင်း' : 'Income'}
+        {pick('ဝင်ငွေစာရင်း', 'Income', lang)}
       </h3>
       {incomeGroups.length === 0 ? (
         <p className="stmt-empty">
-          {lang === 'my' ? 'ဤကာလအတွင်း မှတ်တမ်းမရှိပါ' : 'No records in this period'}
+          {pick('ဤကာလအတွင်း မှတ်တမ်းမရှိပါ', 'No records in this period', lang)}
         </p>
       ) : (
         <table className="stmt-table">
           <thead>
             <tr>
-              <th scope="col">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</th>
-              <th scope="col">{lang === 'my' ? 'အကြောင်းအရာ' : 'Description'}</th>
+              <th scope="col">{pick('ရက်စွဲ', 'Date', lang)}</th>
+              <th scope="col">{pick('အကြောင်းအရာ', 'Description', lang)}</th>
               <th scope="col" className="stmt-num">
-                {lang === 'my' ? 'ပမာဏ' : 'Amount'}
+                {pick('ပမာဏ', 'Amount', lang)}
               </th>
             </tr>
           </thead>
@@ -424,7 +418,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
             <DetailRows groups={incomeGroups} lang={lang} />
             <tr className="stmt-group-row">
               <th scope="row" colSpan={2}>
-                {lang === 'my' ? 'ဝင်ငွေ စုစုပေါင်း' : 'Income total'}
+                {pick('ဝင်ငွေ စုစုပေါင်း', 'Income total', lang)}
               </th>
               <td className="stmt-num stmt-income">
                 +{formatMMK(data.income)}
@@ -434,20 +428,20 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
         </table>
       )}
       <h3 className="stmt-heading">
-        {lang === 'my' ? 'ထွက်ငွေစာရင်း' : 'Expense'}
+        {pick('ထွက်ငွေစာရင်း', 'Expense', lang)}
       </h3>
       {expenseGroups.length === 0 ? (
         <p className="stmt-empty">
-          {lang === 'my' ? 'ဤကာလအတွင်း မှတ်တမ်းမရှိပါ' : 'No records in this period'}
+          {pick('ဤကာလအတွင်း မှတ်တမ်းမရှိပါ', 'No records in this period', lang)}
         </p>
       ) : (
         <table className="stmt-table">
           <thead>
             <tr>
-              <th scope="col">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</th>
-              <th scope="col">{lang === 'my' ? 'အကြောင်းအရာ' : 'Description'}</th>
+              <th scope="col">{pick('ရက်စွဲ', 'Date', lang)}</th>
+              <th scope="col">{pick('အကြောင်းအရာ', 'Description', lang)}</th>
               <th scope="col" className="stmt-num">
-                {lang === 'my' ? 'ပမာဏ' : 'Amount'}
+                {pick('ပမာဏ', 'Amount', lang)}
               </th>
             </tr>
           </thead>
@@ -455,7 +449,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
             <DetailRows groups={expenseGroups} lang={lang} />
             <tr className="stmt-group-row">
               <th scope="row" colSpan={2}>
-                {lang === 'my' ? 'ထွက်ငွေ စုစုပေါင်း' : 'Expense total'}
+                {pick('ထွက်ငွေ စုစုပေါင်း', 'Expense total', lang)}
               </th>
               <td className="stmt-num stmt-expense">
                 −{formatMMK(data.expense)}
@@ -466,14 +460,14 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       )}
       {reconcileDetails.length > 0 && (
         <>
-          <h2 className="stmt-heading">{lang === 'my' ? 'လက်ကျန်ငွေ ညှိချက်များ' : 'Balance adjustments'}</h2>
+          <h2 className="stmt-heading">{pick('လက်ကျန်ငွေ ညှိချက်များ', 'Balance adjustments', lang)}</h2>
           <table className="stmt-table">
             <thead>
               <tr>
-                <th scope="col">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</th>
-                <th scope="col">{lang === 'my' ? 'အကြောင်းအရာ' : 'Description'}</th>
+                <th scope="col">{pick('ရက်စွဲ', 'Date', lang)}</th>
+                <th scope="col">{pick('အကြောင်းအရာ', 'Description', lang)}</th>
                 <th scope="col" className="stmt-num">
-                  {lang === 'my' ? 'ပမာဏ' : 'Amount'}
+                  {pick('ပမာဏ', 'Amount', lang)}
                 </th>
               </tr>
             </thead>
@@ -481,7 +475,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
               <DetailRows groups={reconcileGroups} lang={lang} />
               <tr className="stmt-group-row">
                 <th scope="row" colSpan={2}>
-                  {lang === 'my' ? 'စုစုပေါင်း ညှိချက် (အသား)' : 'Net balance adjustments'}
+                  {pick('စုစုပေါင်း ညှိချက် (အသား)', 'Net balance adjustments', lang)}
                 </th>
                 <td className={`stmt-num ${reconcileNet >= 0 ? 'stmt-income' : 'stmt-expense'}`}>
                   {reconcileNet >= 0 ? '+' : '−'}

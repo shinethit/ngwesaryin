@@ -31,9 +31,11 @@ import {
   readSavedLoginPreference,
   writeSavedLoginPreference,
 } from '../lib/savedLoginCookie';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface LoginScreenProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   onToggleLang?: () => void;
   allowClose?: boolean;
   onClose?: () => void;
@@ -213,7 +215,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     e.preventDefault();
     const effectiveEmail = (isForgotPinMode && lockedEmail ? lockedEmail : email).trim();
     if (!effectiveEmail || !password) {
-      setErrorMsg(lang === 'my' ? 'အီးမေးလ်နှင့် စကားဝှက် ဖြည့်စွက်ပေးပါ' : 'Please enter email and password');
+      setErrorMsg(pick('အီးမေးလ်နှင့် စကားဝှက် ဖြည့်စွက်ပေးပါ', 'Please enter email and password', lang));
       return;
     }
     const clientError = validateEmailAuthInput(email, password, isSignUp);
@@ -281,9 +283,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setResetMsg(null);
     if (!email.trim()) {
       setErrorMsg(
-        lang === 'my'
-          ? 'အရင် အထက်က Email အကွက်မှာ သင့်အီးမေးလ်ကို ရိုက်ထည့်ပါ၊ ပြီးမှ "စကားဝှက် မေ့သွားပြီ" ကို နှိပ်ပါ။'
-          : 'Enter your email in the field above first, then tap "Forgot password?".',
+        pick('အရင် အထက်က Email အကွက်မှာ သင့်အီးမေးလ်ကို ရိုက်ထည့်ပါ၊ ပြီးမှ "စကားဝှက် မေ့သွားပြီ" ကို နှိပ်ပါ။', 'Enter your email in the field above first, then tap "Forgot password?".', lang),
       );
       return;
     }
@@ -291,9 +291,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     try {
       await resetPassword(email.trim());
       setResetMsg(
-        lang === 'my'
-          ? `စကားဝှက် ပြန်လည်သတ်မှတ်ရန် Email ကို ${email.trim()} သို့ ပို့လိုက်ပါပြီ။ Email မရောက်လျှင် Spam / Junk Folder ကို စစ်ပါ၊ Email လိပ်စာ မှန်မမှန် ပြန်စစ်ပါ။`
-          : `A password-reset email was sent to ${email.trim()}. If it doesn't arrive, check your Spam / Junk folder and verify the email address.`,
+        pickTpl('စကားဝှက် ပြန်လည်သတ်မှတ်ရန် Email ကို {0} သို့ ပို့လိုက်ပါပြီ။ Email မရောက်လျှင် Spam / Junk Folder ကို စစ်ပါ၊ Email လိပ်စာ မှန်မမှန် ပြန်စစ်ပါ။', 'A password-reset email was sent to {0}. If it doesn\'t arrive, check your Spam / Junk folder and verify the email address.', lang, email.trim()),
       );
     } catch (err: any) {
       setErrorMsg(formatAuthError(err));
@@ -316,7 +314,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <div className="flex items-center gap-2.5">
           <FortuneLogo size="sm" style={logoStyle} />
           <span className="font-bold text-base text-slate-900">
-            {lang === 'my' ? 'ငွေစာရင်း' : 'NgweSarYin'}
+            {pick('ငွေစာရင်း', 'NgweSarYin', lang)}
           </span>
         </div>
 
@@ -327,7 +325,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               onClick={onToggleLang}
               className="px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 bg-white border border-slate-200 transition-colors cursor-pointer active:scale-95 shadow-2xs min-h-[36px]"
             >
-              {lang === 'my' ? 'ENG' : 'မြန်မာ'}
+              🌐 ဘာသာစကား / Language
             </button>
           )}
           {allowClose && onClose && (
@@ -351,17 +349,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <FortuneLogo size="md" style={logoStyle} />
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              {lang === 'my' ? 'ငွေစာရင်းသို့ ဝင်ရောက်ပါ' : 'Welcome to NgweSarYin'}
+              {pick('ငွေစာရင်းသို့ ဝင်ရောက်ပါ', 'Welcome to NgweSarYin', lang)}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal leading-relaxed">
-              {lang === 'my'
-                ? 'ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်းများကို စိတ်ချလုံခြုံစွာ စီမံခန့်ခွဲပါ'
-                : 'Manage your income, expenses, and debts securely'}
+              {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်းများကို စိတ်ချလုံခြုံစွာ စီမံခန့်ခွဲပါ', 'Manage your income, expenses, and debts securely', lang)}
             </p>
             <p className="mt-1.5 text-[11px] sm:text-xs font-semibold text-amber-700 leading-relaxed">
-              {lang === 'my'
-                ? '🎁 အကောင့်သစ်များ — Premium ၃ လ အခမဲ့ စမ်းသုံးနိုင်ပါသည်'
-                : '🎁 New accounts get 3 months of Premium free'}
+              {pick('🎁 အကောင့်သစ်များ — Premium ၃ လ အခမဲ့ စမ်းသုံးနိုင်ပါသည်', '🎁 New accounts get 3 months of Premium free', lang)}
             </p>
           </div>
 
@@ -483,9 +477,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-rose-600" />
                   <span>
-                    {lang === 'my'
-                      ? '🚀 Tab အသစ်တွင် သီးသန့်ဖွင့်၍ Google ဝင်ရောက်မည်'
-                      : 'Open App in New Tab for Google Sign In'}
+                    {pick('🚀 Tab အသစ်တွင် သီးသန့်ဖွင့်၍ Google ဝင်ရောက်မည်', 'Open App in New Tab for Google Sign In', lang)}
                   </span>
                 </button>
               )}
@@ -497,7 +489,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             {isSignUp && (
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {lang === 'my' ? 'သင့်အမည် (Full Name)' : 'Full Name'}
+                  {pick('သင့်အမည် (Full Name)', 'Full Name', lang)}
                 </label>
                 <div className="relative">
                   <UserIcon className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -508,7 +500,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       setDisplayName(e.target.value);
                         setErrorMsg(null);
                     }}
-                    placeholder={lang === 'my' ? 'ဥပမာ - မောင်မောင်' : 'e.g. John Doe'}
+                    placeholder={pick('ဥပမာ - မောင်မောင်', 'e.g. John Doe', lang)}
                     className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                   />
                 </div>
@@ -592,8 +584,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
                   >
                     {resetSending
-                      ? (lang === 'my' ? 'ပို့နေသည်...' : 'Sending...')
-                      : (lang === 'my' ? 'စကားဝှက် မေ့သွားပြီ?' : 'Forgot password?')}
+                      ? (pick('ပို့နေသည်...', 'Sending...', lang))
+                      : (pick('စကားဝှက် မေ့သွားပြီ?', 'Forgot password?', lang))}
                   </button>
                 )}
               </div>
@@ -617,9 +609,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               )}
               <span>
                 {isSignUp
-                  ? lang === 'my'
-                    ? 'အကောင့်သစ် စတင်ဖွင့်မည်'
-                    : 'Create Account Now'
+                  ? pick('အကောင့်သစ် စတင်ဖွင့်မည်', 'Create Account Now', lang)
                   : lang === 'my'
                   ? 'အီးမေးလ်ဖြင့် ဝင်မည်'
                   : 'Sign In with Email'}
@@ -634,7 +624,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </div>
             <div className="relative flex justify-center text-xs">
               <span className="bg-white px-3 text-slate-400 font-medium">
-                {lang === 'my' ? 'သို့မဟုတ်' : 'or'}
+                {pick('သို့မဟုတ်', 'or', lang)}
               </span>
             </div>
           </div>
@@ -683,9 +673,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               className="w-full py-2.5 px-4 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-98"
             >
               <span>
-                {lang === 'my'
-                  ? 'အကောင့်မဖွင့်ဘဲ ဧည့်သည်အဖြစ် စမ်းသုံးမည်'
-                  : 'Continue as Guest (Offline Mode)'}
+                {pick('အကောင့်မဖွင့်ဘဲ ဧည့်သည်အဖြစ် စမ်းသုံးမည်', 'Continue as Guest (Offline Mode)', lang)}
               </span>
               <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
             </button>
@@ -709,7 +697,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer shrink-0"
               >
                 {copiedLink ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                <span>{copiedLink ? (lang === 'my' ? 'ကူးပြီး' : 'Copied') : (lang === 'my' ? 'Copy' : 'Copy')}</span>
+                <span>{copiedLink ? (pick('ကူးပြီး', 'Copied', lang)) : (lang === 'my' ? 'Copy' : 'Copy')}</span>
               </button>
             </div>
           </div>
@@ -721,9 +709,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 font-normal">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
           <span>
-            {lang === 'my'
-              ? 'Google Cloud & Firebase နည်းပညာဖြင့် လုံခြုံစွာ ကာကွယ်ထားပါသည်'
-              : 'Encrypted and secured with Google Cloud Firebase'}
+            {pick('Google Cloud & Firebase နည်းပညာဖြင့် လုံခြုံစွာ ကာကွယ်ထားပါသည်', 'Encrypted and secured with Google Cloud Firebase', lang)}
           </span>
         </div>
 
@@ -734,7 +720,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               onClick={onOpenUserGuide}
               className="font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 transition-colors cursor-pointer"
             >
-              {lang === 'my' ? '📖 အသုံးပြုပုံ လမ်းညွှန်' : '📖 User Guide'}
+              {pick('📖 အသုံးပြုပုံ လမ်းညွှန်', '📖 User Guide', lang)}
             </button>
           )}
 
@@ -744,9 +730,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               onClick={onOpenPrivacy}
               className="font-semibold text-slate-500 hover:text-emerald-700 underline decoration-slate-300 underline-offset-2 transition-colors cursor-pointer"
             >
-              {lang === 'my'
-                ? 'ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒ'
-                : 'Privacy Policy & Disclaimer'}
+              {pick('ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒ', 'Privacy Policy & Disclaimer', lang)}
             </button>
           )}
         </div>

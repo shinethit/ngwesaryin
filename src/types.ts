@@ -167,6 +167,8 @@ export interface Wallet {
   id: string;
   name: string;
   nameEn: string;
+  nameTh?: string;
+  nameZh?: string;
   balance: number;
   initialBalance?: number; // Starting balance entered upon creation
   color: string;
@@ -215,6 +217,8 @@ export interface SubCategory {
   id: string;
   name: string;
   nameEn: string;
+  nameTh?: string;
+  nameZh?: string;
   isCustom?: boolean;
   // [v7.6.48] Optional icon: a Lucide name or `pic:<key>` — same value
   // domain as Category.icon. Unset = parent category icon fallback.
@@ -225,6 +229,8 @@ export interface Category {
   id: string;
   name: string;
   nameEn: string;
+  nameTh?: string;
+  nameZh?: string;
   type: TransactionType;
   icon: string;
   color: string;
@@ -418,6 +424,8 @@ export interface ShopContact {
   id: string;
   name: string;        // ဆိုင်အမည်
   nameEn?: string;     // Shop Name in English (optional)
+  nameTh?: string;
+  nameZh?: string;
   phone: string;       // ဖုန်းနံပါတ် (legacy)
   phones?: string[];   // ဖုန်းနံပါတ်များ (တိုးလို့ရသည်)
   address?: string;    // လိပ်စာ (legacy)

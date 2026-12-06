@@ -17,13 +17,15 @@ import {
   recomputeSharedWalletBalance,
 } from '../lib/sharedWalletService';
 import type { Debt, PlanLimits, PlanType, Transaction, Wallet } from '../types';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface UseDebtHandlersParams {
   user: { uid: string; email?: string | null; displayName?: string | null } | null;
   activeWorkspaceId: string | null | undefined;
   plan: PlanType;
   limits: PlanLimits;
-  lang: 'my' | 'en';
+  lang: Lang;
   showToast: (msg: string) => void;
   setIsAuthModalOpen: (open: boolean) => void;
   setIsPremiumModalOpen: (open: boolean) => void;
@@ -105,10 +107,10 @@ export function useDebtHandlers({
   const reportCloudWrite = (p: Promise<boolean>) => {
     p.then((ok) => {
       if (!ok) {
-        showToast(lang === 'my' ? 'Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : 'Could not save to cloud — check connection and retry');
+        showToast(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not save to cloud — check connection and retry', lang));
       }
     }).catch(() => {
-      showToast(lang === 'my' ? 'Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ' : 'Could not save to cloud — check connection and retry');
+      showToast(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not save to cloud — check connection and retry', lang));
     });
   };
 
@@ -144,13 +146,9 @@ export function useDebtHandlers({
     );
   };
   const sharedFailMsg =
-    lang === 'my'
-      ? '⚠️ မျှဝေထားသော ပိုက်ဆံအိတ်သို့ Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်'
-      : '⚠️ Could not save to the shared wallet cloud — it will retry automatically when you are back online';
+    pick('⚠️ မျှဝေထားသော ပိုက်ဆံအိတ်သို့ Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်', '⚠️ Could not save to the shared wallet cloud — it will retry automatically when you are back online', lang);
   const sharedDebtFailMsg =
-    lang === 'my'
-      ? '⚠️ မျှဝေထားသော အကြွေးကို အခြားအဖွဲ့ဝင်ထံ ပြသ၍ မရပါ — သင့်စာရင်းထဲတွင် သိမ်းထားပြီးဖြစ်ပါသည်'
-      : '⚠️ Could not share this debt with the other member — it is saved in your own records';
+    pick('⚠️ မျှဝေထားသော အကြွေးကို အခြားအဖွဲ့ဝင်ထံ ပြသ၍ မရပါ — သင့်စာရင်းထဲတွင် သိမ်းထားပြီးဖြစ်ပါသည်', '⚠️ Could not share this debt with the other member — it is saved in your own records', lang);
 
   // [v7.5.56 A9] Same shared-write retry as the transaction handlers,
   // via the queue worker's helpers (src/lib/syncQueue.ts):
@@ -264,16 +262,12 @@ export function useDebtHandlers({
     if (used + needed > limits.maxTransactions) {
       if (plan === 'guest') {
         showToast(
-          lang === 'my'
-            ? `Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း (${needed}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ`
-            : `Guest Mode allows up to ${limits.maxTransactions} transactions this month — this action needs ${needed} more. Please Sign in with Google.`
+          pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month — this action needs {1} more. Please Sign in with Google.', lang, limits.maxTransactions, needed)
         );
         setIsAuthModalOpen(true);
       } else {
         showToast(
-          lang === 'my'
-            ? `Free Plan တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း (${needed}) ခု လိုအပ်ပါသည်။ Premium သို့ အဆင့်မြှင့်ပါ`
-            : `Free Plan allows up to ${limits.maxTransactions} transactions this month — this action needs ${needed} more. Please upgrade to Premium.`
+          pickTpl('Free Plan တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Premium သို့ အဆင့်မြှင့်ပါ', 'Free Plan allows up to {0} transactions this month — this action needs {1} more. Please upgrade to Premium.', lang, limits.maxTransactions, needed)
         );
         if (plan === 'free') setShowPremiumTxLimitNotice(true);
         setIsPremiumModalOpen(true);
@@ -369,7 +363,7 @@ export function useDebtHandlers({
       }
     }
 
-    showToast(lang === 'my' ? 'အကြွေးစာရင်းနှင့် Wallet ဝင်ငွေ/ထွက်ငွေ စာရင်း ချိတ်ဆက်ပြီးပါပြီ ✓' : 'Debt record & wallet transaction synced ✓');
+    showToast(pick('အကြွေးစာရင်းနှင့် Wallet ဝင်ငွေ/ထွက်ငွေ စာရင်း ချိတ်ဆက်ပြီးပါပြီ ✓', 'Debt record & wallet transaction synced ✓', lang));
   };
 
   // [v7.5.56 B] Debt delete is cloud-first (like transaction delete):
@@ -384,9 +378,7 @@ export function useDebtHandlers({
     // created (owners may delete any debt on their wallet).
     if (!canDeleteSharedDebt(targetDebtForDel)) {
       showToast(
-        lang === 'my'
-          ? '⚠️ ဤအကြွေးကို ဖျက်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ဖျက်နိုင်ပါသည်'
-          : 'Permission denied: only the wallet owner (or the debt creator) can delete this shared debt'
+        pick('⚠️ ဤအကြွေးကို ဖျက်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ဖျက်နိုင်ပါသည်', 'Permission denied: only the wallet owner (or the debt creator) can delete this shared debt', lang)
       );
       return;
     }
@@ -491,12 +483,8 @@ export function useDebtHandlers({
     const anyCloudFailed = debtCloudFailed || failedTxIds.size > 0;
     showToast(
       anyCloudFailed
-        ? (lang === 'my'
-          ? '⚠️ အကြွေးစာရင်း ဖျက်လိုက်ပါပြီ — Cloud သို့ ဖျက်ရန် ပေးပို့ထားပြီး အတည်ပြုရန် ကျန်ရှိနေပါသည်။'
-          : 'Debt deleted — delete queued for Cloud, awaiting confirmation.')
-        : (lang === 'my'
-          ? `အကြွေးစာရင်းနှင့် တွဲဖက်ငွေစာရင်း (${removedTxIds.size}) ခု ဖျက်လိုက်ပါပြီ`
-          : `Debt record & ${removedTxIds.size} linked transactions deleted`)
+        ? (pick('⚠️ အကြွေးစာရင်း ဖျက်လိုက်ပါပြီ — Cloud သို့ ဖျက်ရန် ပေးပို့ထားပြီး အတည်ပြုရန် ကျန်ရှိနေပါသည်။', 'Debt deleted — delete queued for Cloud, awaiting confirmation.', lang))
+        : (pickTpl('အကြွေးစာရင်းနှင့် တွဲဖက်ငွေစာရင်း ({0}) ခု ဖျက်လိုက်ပါပြီ', 'Debt record & {0} linked transactions deleted', lang, removedTxIds.size))
     );
   };
 
@@ -507,15 +495,13 @@ export function useDebtHandlers({
     // [v7.5.56] Shared debts are read-only for collaborators (decision 17).
     if (!canMutateSharedDebt(targetDebt)) {
       showToast(
-        lang === 'my'
-          ? '⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်'
-          : 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt'
+        pick('⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်', 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt', lang)
       );
       return;
     }
     // [v7.5.55 D4] A debt whose total is 0 cannot be meaningfully reopened.
     if (targetDebt.status === 'settled' && targetDebt.totalAmount <= 0) {
-      showToast(lang === 'my' ? 'ဤအကြွေး၏ စုစုပေါင်းပမာဏမှာ ၀ ဖြစ်နေသဖြင့် ပြန်ဖွင့်၍ မရပါ' : 'Cannot reopen a debt with a total of 0');
+      showToast(pick('ဤအကြွေး၏ စုစုပေါင်းပမာဏမှာ ၀ ဖြစ်နေသဖြင့် ပြန်ဖွင့်၍ မရပါ', 'Cannot reopen a debt with a total of 0', lang));
       return;
     }
 
@@ -541,7 +527,7 @@ export function useDebtHandlers({
           amount: remaining,
           date: today,
           walletId: targetDebt.walletId,
-          note: lang === 'my' ? '[အကြွေးကျေဇယား အလိုအလျောက် ပေးဆပ်မှု]' : '[Auto settlement repayment]',
+          note: pick('[အကြွေးကျေဇယား အလိုအလျောက် ပေးဆပ်မှု]', '[Auto settlement repayment]', lang),
           transactionId: settlementTxId,
           createdAt: Date.now(),
         }, ...updatedRepayments];
@@ -738,9 +724,7 @@ export function useDebtHandlers({
     // [v7.5.56] Shared debts are read-only for collaborators (decision 17).
     if (!canMutateSharedDebt(prev)) {
       showToast(
-        lang === 'my'
-          ? '⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်'
-          : 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt'
+        pick('⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်', 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt', lang)
       );
       return;
     }
@@ -880,9 +864,7 @@ export function useDebtHandlers({
     // [v7.5.56] Shared debts are read-only for collaborators (decision 17).
     if (targetDebt && !canMutateSharedDebt(targetDebt)) {
       showToast(
-        lang === 'my'
-          ? '⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်'
-          : 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt'
+        pick('⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်', 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt', lang)
       );
       return;
     }
@@ -894,9 +876,7 @@ export function useDebtHandlers({
       finalAmount = amount; // [v6.9-phase2a-v2] default (capped below if needed)
       if (remaining <= 0) {
         showToast(
-          lang === 'my'
-            ? 'ဤအကြွေးကို အပြည့်အဝ ဆပ်ပြီးဖြစ်ပါသည်။ ထပ်မံ ဆပ်ရန် မလိုအပ်ပါ။'
-            : 'This debt is already fully paid. No repayment needed.'
+          pick('ဤအကြွေးကို အပြည့်အဝ ဆပ်ပြီးဖြစ်ပါသည်။ ထပ်မံ ဆပ်ရန် မလိုအပ်ပါ။', 'This debt is already fully paid. No repayment needed.', lang)
         );
         return;
       }
@@ -907,9 +887,7 @@ export function useDebtHandlers({
         // path is a second line of defence only. Cap to the remaining
         // amount and say so clearly in a toast instead of asking.
         showToast(
-          lang === 'my'
-            ? `ထည့်သွင်းမည့် ငွေပမာဏ (${amount.toLocaleString()} Ks) သည် ပေးရန်ကျန်ငွေ (${remaining.toLocaleString()} Ks) ထက် ${overAmount.toLocaleString()} Ks ပိုလွန်နေသဖြင့် ကျန်ငွေ ${remaining.toLocaleString()} Ks သာလျှင် သိမ်းဆည်းပါမည်`
-            : `Amount (${amount.toLocaleString()}) exceeds the remaining balance (${remaining.toLocaleString()}) — capped to ${remaining.toLocaleString()}`
+          pickTpl('ထည့်သွင်းမည့် ငွေပမာဏ ({0} Ks) သည် ပေးရန်ကျန်ငွေ ({1} Ks) ထက် {2} Ks ပိုလွန်နေသဖြင့် ကျန်ငွေ {3} Ks သာလျှင် သိမ်းဆည်းပါမည်', 'Amount ({0}) exceeds the remaining balance ({1}) — capped to {1}', lang, amount.toLocaleString(), remaining.toLocaleString(), overAmount.toLocaleString(), remaining.toLocaleString())
         );
         finalAmount = remaining; // [v6.9-phase2a-v2] cap to remaining
       }
@@ -1017,7 +995,7 @@ export function useDebtHandlers({
       return next;
     });
 
-    showToast(lang === 'my' ? 'ငွေဆပ်မှတ်တမ်းနှင့် Wallet ငွေစာရင်း ထည့်သွင်းပြီးပါပြီ ✓' : 'Repayment recorded & wallet synced ✓');
+    showToast(pick('ငွေဆပ်မှတ်တမ်းနှင့် Wallet ငွေစာရင်း ထည့်သွင်းပြီးပါပြီ ✓', 'Repayment recorded & wallet synced ✓', lang));
   };
 
   const handleEditRepayment = (
@@ -1033,9 +1011,7 @@ export function useDebtHandlers({
     // [v7.5.56] Shared debts are read-only for collaborators (decision 17).
     if (targetDebtForEdit && !canMutateSharedDebt(targetDebtForEdit)) {
       showToast(
-        lang === 'my'
-          ? '⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်'
-          : 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt'
+        pick('⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်', 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt', lang)
       );
       return;
     }
@@ -1135,7 +1111,7 @@ export function useDebtHandlers({
       return next;
     });
 
-    showToast(lang === 'my' ? 'ငွေဆပ်မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ ✓' : 'Repayment updated ✓');
+    showToast(pick('ငွေဆပ်မှတ်တမ်း ပြင်ဆင်ပြီးပါပြီ ✓', 'Repayment updated ✓', lang));
   };
 
   const handleDeleteRepayment = (debtId: string, repaymentId: string) => {
@@ -1144,9 +1120,7 @@ export function useDebtHandlers({
     // [v7.5.56] Shared debts are read-only for collaborators (decision 17).
     if (targetDebtForDel && !canMutateSharedDebt(targetDebtForDel)) {
       showToast(
-        lang === 'my'
-          ? '⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်'
-          : 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt'
+        pick('⚠️ ဤအကြွေးကို ပြင်၍ မရပါ — ပိုင်ရှင် (သို့မဟုတ် ဖန်တီးသူ) သာ ပြင်နိုင်ပါသည်', 'Permission denied: only the wallet owner (or the debt creator) can change this shared debt', lang)
       );
       return;
     }
@@ -1254,7 +1228,7 @@ export function useDebtHandlers({
       return next;
     });
 
-    showToast(lang === 'my' ? 'ငွေဆပ်မှတ်တမ်းနှင့် တွဲဖက်ငွေစာရင်း ဖျက်လိုက်ပါပြီ ✓' : 'Repayment & linked transaction deleted ✓');
+    showToast(pick('ငွေဆပ်မှတ်တမ်းနှင့် တွဲဖက်ငွေစာရင်း ဖျက်လိုက်ပါပြီ ✓', 'Repayment & linked transaction deleted ✓', lang));
   };
 
   return {

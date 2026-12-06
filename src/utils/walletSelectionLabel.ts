@@ -13,12 +13,14 @@
 // rendering is untouched.
 import type { Wallet } from '../types';
 import { isSharedWallet, isWalletMatch } from './walletBalance';
+import type { Lang } from './i18n';
+import { nameOf, pick, pickTpl } from './i18nText';
 
-function walletDisplayName(w: Wallet, lang: 'my' | 'en'): string {
-  return lang === 'my' ? w.name : w.nameEn || w.name;
+function walletDisplayName(w: Wallet, lang: Lang): string {
+  return nameOf(w, lang);
 }
 
-function walletLabel(w: Wallet, lang: 'my' | 'en'): string {
+function walletLabel(w: Wallet, lang: Lang): string {
   const name = walletDisplayName(w, lang);
   if (!isSharedWallet(w)) return name;
   const owner = w.ownerName || w.ownerEmail || '';
@@ -29,12 +31,10 @@ export function getWalletSelectionLabel(
   visibleWallets: Wallet[],
   selectedWalletIds: string[],
   selectedWallet: string,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   const allLabel =
-    lang === 'my'
-      ? `Wallet အားလုံးပေါင်း (${visibleWallets.length} ခု)`
-      : `All Wallets (${visibleWallets.length})`;
+    pickTpl('Wallet အားလုံးပေါင်း ({0} ခု)', 'All Wallets ({0})', lang, visibleWallets.length);
   // A single-wallet pick (the legacy selectedWallet state) wins when set.
   if (selectedWallet !== 'all') {
     const single = visibleWallets.find((w) => w.id === selectedWallet);

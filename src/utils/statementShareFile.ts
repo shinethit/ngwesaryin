@@ -25,6 +25,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server.browser';
 import { StatementPrintView } from '../components/StatementPrintView';
 import type { StatementData } from './statementData';
+import type { Lang } from './i18n';
+import { pick } from './i18nText';
 
 /**
  * Frozen copy of the .stmt rules from src/index.css (the block
@@ -44,7 +46,7 @@ body {
   padding: 24px;
   background: #fff;
   color: #000;
-  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', system-ui, sans-serif;
+  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
 }
 @page {
   size: A4;
@@ -310,14 +312,14 @@ body {
 }
 `;
 
-export function statementDocumentTitle(lang: 'my' | 'en'): string {
-  return lang === 'my' ? 'စာရင်းရှင်းတမ်း — NgweSarYin' : 'Statement — NgweSarYin';
+export function statementDocumentTitle(lang: Lang): string {
+  return pick('စာရင်းရှင်းတမ်း — NgweSarYin', 'Statement — NgweSarYin', lang);
 }
 
 /** Complete standalone HTML document for the statement. */
 export function buildStatementHtml(
   data: StatementData,
-  lang: 'my' | 'en',
+  lang: Lang,
   walletScopeLabel: string,
 ): string {
   const markup = renderToStaticMarkup(
@@ -325,7 +327,7 @@ export function buildStatementHtml(
   );
   return [
     '<!DOCTYPE html>',
-    `<html lang="${lang}">`,
+    `<html lang="${lang === 'zh' ? 'zh-CN' : lang}">`,
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -396,7 +398,7 @@ export interface StatementShareDeps {
  * short delay so the download is not cut off.
  */
 export async function shareOrDownloadStatementFile(
-  args: { data: StatementData; lang: 'my' | 'en'; walletScopeLabel: string },
+  args: { data: StatementData; lang: Lang; walletScopeLabel: string },
   deps: StatementShareDeps = {},
 ): Promise<'shared' | 'downloaded'> {
   const html = buildStatementHtml(args.data, args.lang, args.walletScopeLabel);

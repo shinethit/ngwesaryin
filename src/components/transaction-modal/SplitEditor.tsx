@@ -15,9 +15,11 @@ import {
 } from '../../utils/shopMenuUpdate';
 import { CategoryTile } from '../CategoryIcon';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../../utils/i18nText';
 
 export interface SplitEditorProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   categories: Category[];
   splitSectionVisible: boolean;
   splitEnabled: boolean;
@@ -93,7 +95,7 @@ export function SplitEditor(props: SplitEditorProps) {
                       onClick={() => toggleSplitSection(!splitEnabled)}
                       className="text-xs font-bold text-slate-700 text-left"
                     >
-                      {lang === 'my' ? 'အမျိုးအစားခွဲရေးခြင်း' : 'Split across categories'}
+                      {pick('အမျိုးအစားခွဲရေးခြင်း', 'Split across categories', lang)}
                     </button>
                     <HeadingInfoButton info={splitInfo} lang={lang} />
                   </div>
@@ -101,7 +103,7 @@ export function SplitEditor(props: SplitEditorProps) {
                     type="button"
                     onClick={() => toggleSplitSection(!splitEnabled)}
                     aria-pressed={splitEnabled}
-                    aria-label={lang === 'my' ? 'အမျိုးအစားခွဲရေးခြင်း' : 'Split across categories'}
+                    aria-label={pick('အမျိုးအစားခွဲရေးခြင်း', 'Split across categories', lang)}
                     className="shrink-0"
                   >
                     <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (splitEnabled ? 'bg-emerald-600' : 'bg-slate-300')}>
@@ -138,11 +140,11 @@ export function SplitEditor(props: SplitEditorProps) {
                                 <span className="min-w-0 flex-1">
                                   {row.categoryId ? (
                                     <>
-                                      <span className="block text-xs font-bold text-slate-900 truncate">{lang === 'my' ? rowCat?.name : rowCat?.nameEn || row.categoryId}</span>
-                                      {rowSub && <span className="block text-[11px] text-emerald-700 truncate">↳ {lang === 'my' ? rowSub.name : rowSub.nameEn}</span>}
+                                      <span className="block text-xs font-bold text-slate-900 truncate">{(rowCat ? (nameOf(rowCat, lang) || row.categoryId) : row.categoryId)}</span>
+                                      {rowSub && <span className="block text-[11px] text-emerald-700 truncate">↳ {nameOf(rowSub, lang)}</span>}
                                     </>
                                   ) : (
-                                    <span className="block text-xs font-bold text-slate-400">{lang === 'my' ? 'ကဏ္ဍ ရွေးရန်' : 'Select category'}</span>
+                                    <span className="block text-xs font-bold text-slate-400">{pick('ကဏ္ဍ ရွေးရန်', 'Select category', lang)}</span>
                                   )}
                                 </span>
                                 <span className="text-slate-300 shrink-0">›</span>
@@ -150,7 +152,7 @@ export function SplitEditor(props: SplitEditorProps) {
                               <button
                                 type="button"
                                 onClick={() => removeSplitRow(idx)}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ဖျက်မည်` : `Remove row ${idx + 1}`}
+                                aria-label={pickTpl('တန်း {0} ဖျက်မည်', 'Remove row {0}', lang, idx + 1)}
                                 className="shrink-0 p-2 text-slate-400 hover:text-rose-600"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -166,8 +168,8 @@ export function SplitEditor(props: SplitEditorProps) {
                               list="db-item-suggestions"
                               value={row.itemName}
                               onChange={(e) => updateSplitRowItemName(idx, e.target.value)}
-                              placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'}
-                              aria-label={lang === 'my' ? `တန်း ${idx + 1} ပစ္စည်းအမည်` : `Row ${idx + 1} item name`}
+                              placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)}
+                              aria-label={pickTpl('တန်း {0} ပစ္စည်းအမည်', 'Row {0} item name', lang, idx + 1)}
                               className="w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none"
                             />
                             {/* [v7.6.64 D1] Tiny numeric labels above
@@ -175,9 +177,9 @@ export function SplitEditor(props: SplitEditorProps) {
                                 (shopping rows carry no labels; the
                                 split rows keep these three). */}
                             <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold text-slate-500">
-                              <span>{lang === 'my' ? 'ဈေး' : 'Price'}</span>
-                              <span className="text-center">{lang === 'my' ? 'အရေအတွက်' : 'Quantity'}</span>
-                              <span className="text-right">{lang === 'my' ? 'စုစုပေါင်း' : 'Total'}</span>
+                              <span>{pick('ဈေး', 'Price', lang)}</span>
+                              <span className="text-center">{pick('အရေအတွက်', 'Quantity', lang)}</span>
+                              <span className="text-right">{pick('စုစုပေါင်း', 'Total', lang)}</span>
                             </div>
                             <div className="grid grid-cols-3 gap-1.5">
                               <input
@@ -185,8 +187,8 @@ export function SplitEditor(props: SplitEditorProps) {
                                 inputMode="decimal"
                                 value={row.price}
                                 onChange={(e) => updateSplitRowNumeric(idx, 'price', e.target.value)}
-                                placeholder={lang === 'my' ? 'ဈေး' : 'Price'}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ဈေး` : `Row ${idx + 1} price`}
+                                placeholder={pick('ဈေး', 'Price', lang)}
+                                aria-label={pickTpl('တန်း {0} ဈေး', 'Row {0} price', lang, idx + 1)}
                                 className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono"
                               />
                               <input
@@ -195,7 +197,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 value={row.quantity}
                                 onChange={(e) => updateSplitRowNumeric(idx, 'quantity', e.target.value)}
                                 placeholder="Qty"
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} အရေအတွက်` : `Row ${idx + 1} quantity`}
+                                aria-label={pickTpl('တန်း {0} အရေအတွက်', 'Row {0} quantity', lang, idx + 1)}
                                 className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center"
                               />
                               <input
@@ -204,7 +206,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 value={row.amount}
                                 onChange={(e) => updateSplitRowNumeric(idx, 'amount', e.target.value)}
                                 placeholder="Total"
-                                aria-label={lang === 'my' ? `ခွဲရေးပမာဏ ${idx + 1}` : `Split amount ${idx + 1}`}
+                                aria-label={pickTpl('ခွဲရေးပမာဏ {0}', 'Split amount {0}', lang, idx + 1)}
                                 className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right"
                               />
                             </div>
@@ -217,24 +219,24 @@ export function SplitEditor(props: SplitEditorProps) {
                                 row state and is stripped at save. */}
                             {!isIncomeForm && (
                             <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
+                              <span className="text-[11px] font-bold text-slate-500 shrink-0">{pick('ယူနစ်', 'Unit', lang)}</span>
                               <select
                                 value={resolveMenuUnitSelectValue(row.unit, knownUnits)}
                                 onChange={(e) => updateSplitRow(idx, { unit: e.target.value })}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ယူနစ်` : `Row ${idx + 1} unit`}
+                                aria-label={pickTpl('တန်း {0} ယူနစ်', 'Row {0} unit', lang, idx + 1)}
                                 className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none"
                               >
                                 {menuUnitSelectOptions(knownUnits).map((u) => (
-                                  <option key={u.value} value={u.value}>{lang === 'my' ? u.labelMy : u.labelEn}</option>
+                                  <option key={u.value} value={u.value}>{labelOf(u, lang)}</option>
                                 ))}
                               </select>
                               <button
                                 type="button"
                                 onClick={() => fillSplitRowRemainder(idx)}
-                                title={lang === 'my' ? 'ကျန်ငွေကို ဤတန်းတွင် ထည့်မည်' : 'Fill this row with the remaining amount'}
+                                title={pick('ကျန်ငွေကို ဤတန်းတွင် ထည့်မည်', 'Fill this row with the remaining amount', lang)}
                                 className="shrink-0 min-h-[44px] px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[11px] font-bold"
                               >
-                                {lang === 'my' ? 'ကျန်' : 'Rest'}
+                                {pick('ကျန်', 'Rest', lang)}
                               </button>
                             </div>
                             )}
@@ -243,7 +245,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 type="text"
                                 value={customMenuUnitText(row.unit)}
                                 onChange={(e) => updateSplitRow(idx, { unit: e.target.value })}
-                                placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
+                                placeholder={pick('ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)', 'Type a unit (e.g. per bottle)', lang)}
                                 className="w-full min-h-[44px] text-sm font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 focus:outline-none"
                               />
                             )}
@@ -251,7 +253,7 @@ export function SplitEditor(props: SplitEditorProps) {
                               type="text"
                               value={row.note}
                               onChange={(e) => updateSplitRow(idx, { note: e.target.value })}
-                              placeholder={lang === 'my' ? 'မှတ်ချက် (ရွေးချယ်နိုင်)' : 'Note (optional)'}
+                              placeholder={pick('မှတ်ချက် (ရွေးချယ်နိုင်)', 'Note (optional)', lang)}
                               className="w-full text-xs font-bold bg-white border border-slate-200 rounded-lg px-2 py-2 focus:outline-none"
                             />
                             {/* [v7.6.73] Income split rows show no
@@ -274,8 +276,8 @@ export function SplitEditor(props: SplitEditorProps) {
                                 autoComplete="off"
                                 value={row.shopName}
                                 onChange={(e) => updateSplitRow(idx, { shopName: e.target.value })}
-                                placeholder={lang === 'my' ? 'ဆိုင် (မထည့်ရင် အထက်က ဆိုင်အမည်)' : 'Shop (blank = entry shop above)'}
-                                aria-label={lang === 'my' ? `တန်း ${idx + 1} ဆိုင်` : `Row ${idx + 1} shop`}
+                                placeholder={pick('ဆိုင် (မထည့်ရင် အထက်က ဆိုင်အမည်)', 'Shop (blank = entry shop above)', lang)}
+                                aria-label={pickTpl('တန်း {0} ဆိုင်', 'Row {0} shop', lang, idx + 1)}
                                 className="w-full min-h-[40px] text-xs font-bold bg-transparent border-0 focus:outline-none"
                               />
                             </div>
@@ -292,15 +294,15 @@ export function SplitEditor(props: SplitEditorProps) {
                     </div>
                     <div className="flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
                       <span className="text-slate-500">
-                        {lang === 'my' ? 'ခွဲပြီး' : 'Split'}: {formatMMK(splitRowsTotal)} · {lang === 'my' ? 'ကျန်' : 'Remaining'}: <span className={splitRemaining === 0 ? 'text-emerald-700' : 'text-rose-600'}>{formatMMK(splitRemaining)}</span>
+                        {pick('ခွဲပြီး', 'Split', lang)}: {formatMMK(splitRowsTotal)} · {pick('ကျန်', 'Remaining', lang)}: <span className={splitRemaining === 0 ? 'text-emerald-700' : 'text-rose-600'}>{formatMMK(splitRemaining)}</span>
                       </span>
                       <button type="button" onClick={addSplitRow} className="px-2.5 py-1.5 rounded-lg border-2 border-dashed border-emerald-300 text-emerald-800 hover:bg-emerald-50">
-                        + {lang === 'my' ? 'တန်းထပ်ထည့်' : 'Add row'}
+                        + {pick('တန်းထပ်ထည့်', 'Add row', lang)}
                       </button>
                     </div>
                     {splitRemaining !== 0 && splitTotalAmount > 0 && (
                       <div className="text-[11px] font-bold text-rose-600">
-                        {lang === 'my' ? 'ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏနှင့် အတိအကျ တူရပါမည်' : 'Split amounts must add up exactly to the total amount.'}
+                        {pick('ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏနှင့် အတိအကျ တူရပါမည်', 'Split amounts must add up exactly to the total amount.', lang)}
                       </div>
                     )}
                   </>

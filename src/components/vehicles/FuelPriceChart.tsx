@@ -4,10 +4,12 @@ import { FuelLog } from '../../types';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { formatLakhs, formatShortDate } from '../../utils/formatters';
 import { DeferredChart } from '../DeferredChart';
+import type { Lang } from '../../utils/i18n';
+import { pick } from '../../utils/i18nText';
 
 interface FuelPriceChartProps {
   logs: FuelLog[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 // [v7.5.60 D-S8] One colour per fuel type — different fuels must never
@@ -30,7 +32,7 @@ const colorForType = (type: string, idx: number): string =>
 
 interface FuelPriceChartProps {
   logs: FuelLog[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) => {
@@ -91,9 +93,7 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
     return (
       <div className="px-4 py-4 text-center bg-slate-50 border border-slate-200/80 rounded-3xl">
         <p className="text-sm text-slate-500">
-          {lang === 'my'
-            ? 'ဆီဈေးနှုန်း အတက်အကျ ပြသရန် ဆီထည့်မှတ်တမ်းများ မရှိသေးပါ'
-            : 'No fuel price data available yet'}
+          {pick('ဆီဈေးနှုန်း အတက်အကျ ပြသရန် ဆီထည့်မှတ်တမ်းများ မရှိသေးပါ', 'No fuel price data available yet', lang)}
         </p>
       </div>
     );
@@ -113,7 +113,7 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
         <div>
           <div className="flex items-center gap-2">
             <h4 className="font-bold text-slate-800 text-sm">
-              {lang === 'my' ? 'ဆီဈေးနှုန်း အတက်အကျ မှတ်တမ်း' : 'Fuel Price Trend (MMK / Liter)'}
+              {pick('ဆီဈေးနှုန်း အတက်အကျ မှတ်တမ်း', 'Fuel Price Trend (MMK / Liter)', lang)}
             </h4>
             {priceDiff !== 0 && (
               <span
@@ -136,9 +136,7 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
             )}
           </div>
           <p className="text-xs text-slate-500">
-            {lang === 'my'
-              ? 'ဆီထည့်ခဲ့သည့် နေ့စွဲအလိုက် ၁ လီတာ ဈေးနှုန်း နှိုင်းယှဉ်ချက်'
-              : 'Historical price per liter comparison across fill-ups'}
+            {pick('ဆီထည့်ခဲ့သည့် နေ့စွဲအလိုက် ၁ လီတာ ဈေးနှုန်း နှိုင်းယှဉ်ချက်', 'Historical price per liter comparison across fill-ups', lang)}
           </p>
           {/* [v7.5.60 D-S8] Fuel-type filter — each type has its own line. */}
           {fuelTypes.length > 1 && (
@@ -152,7 +150,7 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
                     : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {lang === 'my' ? 'အားလုံး' : 'All types'}
+                {pick('အားလုံး', 'All types', lang)}
               </button>
               {fuelTypes.map((t) => (
                 <button
@@ -179,17 +177,17 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
         {/* Quick Min/Max Price Stats */}
         <div className="flex items-center gap-3 text-xs bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200/60 self-start sm:self-auto">
           <div>
-            <span className="text-slate-400 block text-[10px]">{lang === 'my' ? 'အနိမ့်ဆုံး' : 'Min Price'}</span>
+            <span className="text-slate-400 block text-[10px]">{pick('အနိမ့်ဆုံး', 'Min Price', lang)}</span>
             <span className="font-mono font-bold text-slate-700">{minPrice.toLocaleString()} Ks</span>
           </div>
           <div className="h-6 w-px bg-slate-200" />
           <div>
-            <span className="text-slate-400 block text-[10px]">{lang === 'my' ? 'လက်ရှိ/နောက်ဆုံး' : 'Latest'}</span>
+            <span className="text-slate-400 block text-[10px]">{pick('လက်ရှိ/နောက်ဆုံး', 'Latest', lang)}</span>
             <span className="font-mono font-bold text-amber-700">{latestPrice.toLocaleString()} Ks</span>
           </div>
           <div className="h-6 w-px bg-slate-200" />
           <div>
-            <span className="text-slate-400 block text-[10px]">{lang === 'my' ? 'အမြင့်ဆုံး' : 'Max Price'}</span>
+            <span className="text-slate-400 block text-[10px]">{pick('အမြင့်ဆုံး', 'Max Price', lang)}</span>
             <span className="font-mono font-bold text-slate-700">{maxPrice.toLocaleString()} Ks</span>
           </div>
         </div>
@@ -245,11 +243,11 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
                         </p>
                       ))}
                       <p className="flex justify-between gap-4">
-                        <span className="text-slate-400">{lang === 'my' ? 'ဆီပမာဏ:' : 'Liters:'}</span>
+                        <span className="text-slate-400">{pick('ဆီပမာဏ:', 'Liters:', lang)}</span>
                         <span className="font-mono">{data.liters} L</span>
                       </p>
                       <p className="flex justify-between gap-4 border-t border-slate-700 pt-1">
-                        <span className="text-slate-400">{lang === 'my' ? 'စုစုပေါင်း ကျသင့်ငွေ:' : 'Total:'}</span>
+                        <span className="text-slate-400">{pick('စုစုပေါင်း ကျသင့်ငွေ:', 'Total:', lang)}</span>
                         {/* [v7.5.60 D-S1] Display in lakhs, exact kyat in tooltip. */}
                         <span
                           className="font-mono font-bold text-emerald-400"

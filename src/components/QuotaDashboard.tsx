@@ -6,10 +6,12 @@ import {
   resumeNetworkFromQuota,
   isQuotaExhausted,
 } from '../lib/firebase';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 
 interface QuotaDashboardProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   usersCount?: number;
   transactionsCount?: number;
   walletsCount?: number;
@@ -137,15 +139,11 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
       const resumed = await resumeNetworkFromQuota();
       if (resumed) {
         setNetworkResumeMsg(
-          lang === 'my'
-            ? 'Firestore ကွန်ရက်ကို ပြန်လည်ဖွင့်ပြီးပါပြီ ✓'
-            : 'Firestore network unlocked successfully ✓'
+          pick('Firestore ကွန်ရက်ကို ပြန်လည်ဖွင့်ပြီးပါပြီ ✓', 'Firestore network unlocked successfully ✓', lang)
         );
       } else {
         setNetworkResumeMsg(
-          lang === 'my'
-            ? 'ကွန်ရက် ပြန်လည်ဖွင့်ရာတွင် အခက်အခဲရှိပါသည်'
-            : 'Failed to resume network'
+          pick('ကွန်ရက် ပြန်လည်ဖွင့်ရာတွင် အခက်အခဲရှိပါသည်', 'Failed to resume network', lang)
         );
       }
       setTimeout(() => setNetworkResumeMsg(null), 4000);
@@ -169,28 +167,28 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
         return (
           <span className="px-2.5 py-1 rounded-full text-xs font-black bg-rose-600 text-white flex items-center gap-1 shadow-xs shrink-0 whitespace-nowrap">
             <ShieldAlert className="w-3.5 h-3.5" />
-            {lang === 'my' ? 'Quota ပြည့်' : 'Exhausted'}
+            {pick('Quota ပြည့်', 'Exhausted', lang)}
           </span>
         );
       case 'critical':
         return (
           <span className="px-2.5 py-1 rounded-full text-xs font-black bg-orange-600 text-white flex items-center gap-1 shadow-xs animate-pulse shrink-0 whitespace-nowrap">
             <AlertTriangle className="w-3.5 h-3.5" />
-            {lang === 'my' ? '၉၀% ကျော်' : 'Critical (>90%)'}
+            {pick('၉၀% ကျော်', 'Critical (>90%)', lang)}
           </span>
         );
       case 'warning':
         return (
           <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950 flex items-center gap-1 shadow-xs shrink-0 whitespace-nowrap">
             <AlertTriangle className="w-3.5 h-3.5" />
-            {lang === 'my' ? '၇၅% ကျော်' : 'Warning (>75%)'}
+            {pick('၇၅% ကျော်', 'Warning (>75%)', lang)}
           </span>
         );
       case 'moderate':
         return (
           <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-300 flex items-center gap-1 shrink-0 whitespace-nowrap">
             <Activity className="w-3.5 h-3.5" />
-            {lang === 'my' ? 'အလယ်အလတ်' : 'Moderate'}
+            {pick('အလယ်အလတ်', 'Moderate', lang)}
           </span>
         );
       case 'normal':
@@ -198,7 +196,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
         return (
           <span className="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shrink-0 whitespace-nowrap">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            {lang === 'my' ? '🟢 ပုံမှန်' : '🟢 Normal & Healthy'}
+            {pick('🟢 ပုံမှန်', '🟢 Normal & Healthy', lang)}
           </span>
         );
     }
@@ -236,14 +234,12 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h3 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
-                  {lang === 'my' ? '🔥 Firestore Daily Quota Dashboard' : '🔥 Firestore Daily Quota Dashboard'}
+                  {pick('🔥 Firestore Daily Quota Dashboard', '🔥 Firestore Daily Quota Dashboard', lang)}
                 </h3>
                 {getStatusBadge(currentlyExhausted ? 'exhausted' : stats.overallStatus)}
               </div>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                {lang === 'my'
-                  ? '⚠️ ဤကိန်းဂဏန်းများသည် ဤဖုန်းတစ်လုံးတည်းတွင် ခန့်မှန်းတိုင်းတာထားသော ဒေသတွင်း ခန့်မှန်းခြေသာ ဖြစ်ပါသည် — Firebase အမှန်တကယ် သုံးစွဲမှုမဟုတ်ပါ။ အမှန်တကယ် သုံးစွဲမှုကို Firebase Console > Firestore > Usage တွင် ကြည့်ပါ။'
-                  : '⚠️ These numbers are estimates counted on this device only — not real Firebase usage. See real usage in Firebase Console > Firestore > Usage.'}
+                {pick('⚠️ ဤကိန်းဂဏန်းများသည် ဤဖုန်းတစ်လုံးတည်းတွင် ခန့်မှန်းတိုင်းတာထားသော ဒေသတွင်း ခန့်မှန်းခြေသာ ဖြစ်ပါသည် — Firebase အမှန်တကယ် သုံးစွဲမှုမဟုတ်ပါ။ အမှန်တကယ် သုံးစွဲမှုကို Firebase Console > Firestore > Usage တွင် ကြည့်ပါ။', '⚠️ These numbers are estimates counted on this device only — not real Firebase usage. See real usage in Firebase Console > Firestore > Usage.', lang)}
               </p>
             </div>
           </div>
@@ -258,8 +254,8 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             >
               <Zap className={`w-3.5 h-3.5 text-yellow-300 ${isTestingPing ? 'animate-spin' : ''}`} />
               {isTestingPing
-                ? lang === 'my' ? 'စစ်ဆေးနေသည်...' : 'Testing...'
-                : lang === 'my' ? '⚡ Connection စစ်ဆေးမည်' : '⚡ Ping Test'}
+                ? pick('စစ်ဆေးနေသည်...', 'Testing...', lang)
+                : pick('⚡ Connection စစ်ဆေးမည်', '⚡ Ping Test', lang)}
             </button>
 
             {currentlyExhausted && (
@@ -270,7 +266,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 className="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer animate-bounce"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isResumingNetwork ? 'animate-spin' : ''}`} />
-                {lang === 'my' ? 'သော့ ပြန်ဖွင့်မည် (Resume)' : 'Unlock Network'}
+                {pick('သော့ ပြန်ဖွင့်မည် (Resume)', 'Unlock Network', lang)}
               </button>
             )}
 
@@ -279,7 +275,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 type="button"
                 onClick={onRefreshData}
                 className="p-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl transition-colors cursor-pointer"
-                title={lang === 'my' ? 'အသစ်ပြန်ဆွဲမည်' : 'Refresh'}
+                title={pick('အသစ်ပြန်ဆွဲမည်', 'Refresh', lang)}
               >
                 <RefreshCw className="w-4 h-4" />
               </button>
@@ -320,9 +316,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           <div className="flex flex-wrap items-center gap-1.5 font-medium">
             <Clock className="w-3.5 h-3.5 text-indigo-400" />
             <span>
-              {lang === 'my'
-                ? 'နောက်တစ်ကြိမ် နေ့စဉ် Quota Reset ဖြစ်ရန် ကျန်ရှိချိန်:'
-                : 'Next Daily Quota Reset in:'}
+              {pick('နောက်တစ်ကြိမ် နေ့စဉ် Quota Reset ဖြစ်ရန် ကျန်ရှိချိန်:', 'Next Daily Quota Reset in:', lang)}
             </span>
             <span className="font-mono font-bold text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-500/30">
               {countdown.formatted}
@@ -333,9 +327,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           <div className="flex items-center gap-3">
             <span className="text-[11px] text-emerald-300 flex items-center gap-1">
               <Zap className="w-3 h-3 text-emerald-400" />
-              {lang === 'my'
-                ? `IndexedDB Cache ဖြင့် ကာကွယ်ထားသော Reads: ${stats.cachedReadsSaved.toLocaleString()} ကြိမ်`
-                : `Reads Saved via Offline Cache: ${stats.cachedReadsSaved.toLocaleString()}`}
+              {pickTpl('IndexedDB Cache ဖြင့် ကာကွယ်ထားသော Reads: {0} ကြိမ်', 'Reads Saved via Offline Cache: {0}', lang, stats.cachedReadsSaved.toLocaleString())}
             </span>
           </div>
         </div>
@@ -352,10 +344,10 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               </div>
               <div>
                 <h4 className="font-black text-sm text-slate-800">
-                  {lang === 'my' ? 'ဖတ်ရှုမှု (Reads)' : 'Document Reads'}
+                  {pick('ဖတ်ရှုမှု (Reads)', 'Document Reads', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  {lang === 'my' ? 'နေ့စဉ် ကန့်သတ်ချက်:' : 'Daily Limit:'} 50,000 / Day
+                  {pick('နေ့စဉ် ကန့်သတ်ချက်:', 'Daily Limit:', lang)} 50,000 / Day
                 </p>
               </div>
             </div>
@@ -386,7 +378,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             </div>
 
             <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-              <span>{lang === 'my' ? 'ကျန်ရှိနေသော Reads:' : 'Remaining Reads:'}</span>
+              <span>{pick('ကျန်ရှိနေသော Reads:', 'Remaining Reads:', lang)}</span>
               <span className="font-bold text-slate-800 font-mono">
                 {stats.readsRemaining.toLocaleString()}
               </span>
@@ -403,10 +395,10 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               </div>
               <div>
                 <h4 className="font-black text-sm text-slate-800">
-                  {lang === 'my' ? 'ရေးသွင်းမှု (Writes)' : 'Document Writes'}
+                  {pick('ရေးသွင်းမှု (Writes)', 'Document Writes', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  {lang === 'my' ? 'နေ့စဉ် ကန့်သတ်ချက်:' : 'Daily Limit:'} 20,000 / Day
+                  {pick('နေ့စဉ် ကန့်သတ်ချက်:', 'Daily Limit:', lang)} 20,000 / Day
                 </p>
               </div>
             </div>
@@ -437,7 +429,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             </div>
 
             <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-              <span>{lang === 'my' ? 'ကျန်ရှိနေသော Writes:' : 'Remaining Writes:'}</span>
+              <span>{pick('ကျန်ရှိနေသော Writes:', 'Remaining Writes:', lang)}</span>
               <span className="font-bold text-slate-800 font-mono">
                 {stats.writesRemaining.toLocaleString()}
               </span>
@@ -454,10 +446,10 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               </div>
               <div>
                 <h4 className="font-black text-sm text-slate-800">
-                  {lang === 'my' ? 'ဖျက်ပစ်မှု (Deletes)' : 'Document Deletes'}
+                  {pick('ဖျက်ပစ်မှု (Deletes)', 'Document Deletes', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  {lang === 'my' ? 'နေ့စဉ် ကန့်သတ်ချက်:' : 'Daily Limit:'} 20,000 / Day
+                  {pick('နေ့စဉ် ကန့်သတ်ချက်:', 'Daily Limit:', lang)} 20,000 / Day
                 </p>
               </div>
             </div>
@@ -488,7 +480,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             </div>
 
             <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-              <span>{lang === 'my' ? 'ကျန်ရှိနေသော Deletes:' : 'Remaining Deletes:'}</span>
+              <span>{pick('ကျန်ရှိနေသော Deletes:', 'Remaining Deletes:', lang)}</span>
               <span className="font-bold text-slate-800 font-mono">
                 {stats.deletesRemaining.toLocaleString()}
               </span>
@@ -506,19 +498,17 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             </div>
             <div>
               <h4 className="font-black text-sm text-slate-800">
-                {lang === 'my' ? '💾 Storage နေရာနှင့် စုစုပေါင်း မှတ်တမ်းများ' : '💾 Storage Capacity & Live Document Stats'}
+                {pick('💾 Storage နေရာနှင့် စုစုပေါင်း မှတ်တမ်းများ', '💾 Storage Capacity & Live Document Stats', lang)}
               </h4>
               <p className="text-xs text-slate-500">
-                {lang === 'my'
-                  ? 'Firestore 1 GB (1,024 MB) အခမဲ့ Storage ပေါ်ရှိ လက်ရှိ သိမ်းဆည်းထားမှု'
-                  : 'Total volume of stored records across 17 collections'}
+                {pick('Firestore 1 GB (1,024 MB) အခမဲ့ Storage ပေါ်ရှိ လက်ရှိ သိမ်းဆည်းထားမှု', 'Total volume of stored records across 17 collections', lang)}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-3 py-1 bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200">
-              {lang === 'my' ? 'စုစုပေါင်း မှတ်တမ်း:' : 'Total Docs:'}{' '}
+              {pick('စုစုပေါင်း မှတ်တမ်း:', 'Total Docs:', lang)}{' '}
               <strong className="text-indigo-600">{storageEstimates.documentCount.toLocaleString()}</strong>
             </span>
             <span className="px-3 py-1 bg-indigo-50 text-indigo-700 font-bold rounded-xl border border-indigo-200">
@@ -531,7 +521,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '👤 အသုံးပြုသူများ' : 'Users'}
+              {pick('👤 အသုံးပြုသူများ', 'Users', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {usersCount.toLocaleString()}
@@ -540,7 +530,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '💳 ငွေစာရင်းများ' : 'Transactions'}
+              {pick('💳 ငွေစာရင်းများ', 'Transactions', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {transactionsCount.toLocaleString()}
@@ -549,7 +539,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '👛 ပိုက်ဆံအိတ်များ' : 'Wallets'}
+              {pick('👛 ပိုက်ဆံအိတ်များ', 'Wallets', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {walletsCount.toLocaleString()}
@@ -558,7 +548,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🔑 ပရီမီယမ် ကုဒ်များ' : 'Codes'}
+              {pick('🔑 ပရီမီယမ် ကုဒ်များ', 'Codes', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {codesCount.toLocaleString()}
@@ -567,7 +557,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '📢 စာတန်းပြေးများ' : 'Broadcasts'}
+              {pick('📢 စာတန်းပြေးများ', 'Broadcasts', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {messagesCount.toLocaleString()}
@@ -576,7 +566,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🌐 ဧည့်သည် Logs' : 'Visitors'}
+              {pick('🌐 ဧည့်သည် Logs', 'Visitors', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {visitorsCount.toLocaleString()}
@@ -586,7 +576,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           {/* [v7.5.64 A-08] Extra storage collections */}
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '📂 ကဏ္ဍများ' : 'Categories'}
+              {pick('📂 ကဏ္ဍများ', 'Categories', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {categoriesCount.toLocaleString()}
@@ -595,7 +585,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '💸 အကြွေးများ' : 'Debts'}
+              {pick('💸 အကြွေးများ', 'Debts', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {debtsCount.toLocaleString()}
@@ -604,7 +594,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🚗 ယာဉ်များ' : 'Vehicles'}
+              {pick('🚗 ယာဉ်များ', 'Vehicles', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {vehiclesCount.toLocaleString()}
@@ -613,7 +603,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '⛽ ဆီမှတ်တမ်းများ' : 'Fuel Logs'}
+              {pick('⛽ ဆီမှတ်တမ်းများ', 'Fuel Logs', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {fuelLogsCount.toLocaleString()}
@@ -622,7 +612,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🔧 ပြုပြင်ထိန်းသိမ်းမှု' : 'Maintenance'}
+              {pick('🔧 ပြုပြင်ထိန်းသိမ်းမှု', 'Maintenance', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {vehicleMaintenanceCount.toLocaleString()}
@@ -631,7 +621,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🛞 တာယာဖိအား' : 'Tire Pressure'}
+              {pick('🛞 တာယာဖိအား', 'Tire Pressure', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {tirePressureLogsCount.toLocaleString()}
@@ -640,7 +630,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🎯 ဘတ်ဂျက်များ' : 'Budgets'}
+              {pick('🎯 ဘတ်ဂျက်များ', 'Budgets', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {budgetsCount.toLocaleString()}
@@ -649,7 +639,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '💰 စုငွေပန်းတိုင်များ' : 'Savings Targets'}
+              {pick('💰 စုငွေပန်းတိုင်များ', 'Savings Targets', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {savingsTargetsCount.toLocaleString()}
@@ -658,7 +648,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🏪 ဆိုင်များ' : 'Shops'}
+              {pick('🏪 ဆိုင်များ', 'Shops', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {shopsCount.toLocaleString()}
@@ -667,7 +657,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '💬 အကြံပြုချက်များ' : 'Feedback'}
+              {pick('💬 အကြံပြုချက်များ', 'Feedback', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {feedbacksCount.toLocaleString()}
@@ -676,7 +666,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
-              {lang === 'my' ? '🛡️ Admin များ' : 'Admins'}
+              {pick('🛡️ Admin များ', 'Admins', lang)}
             </span>
             <span className="text-lg font-black text-slate-800 font-mono mt-0.5 block">
               {adminsCount.toLocaleString()}
@@ -686,9 +676,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
 
         {/* [v7.5.64 A-08] sharedWallets cannot be counted: Firestore rules disable admin listing of /sharedWallets. */}
         <p className="text-[11px] text-slate-400 mt-3">
-          {lang === 'my'
-            ? 'Shared wallet များကို မရေတွက်ပါ — Firestore စည်းမျဉ်းအရ admin က shared wallet စာရင်း ဆွဲ၍ မရပါ။'
-            : 'Shared wallets are not counted — Firestore rules disable admin listing of shared wallets.'}
+          {pick('Shared wallet များကို မရေတွက်ပါ — Firestore စည်းမျဉ်းအရ admin က shared wallet စာရင်း ဆွဲ၍ မရပါ။', 'Shared wallets are not counted — Firestore rules disable admin listing of shared wallets.', lang)}
         </p>
       </div>
 
@@ -698,7 +686,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-indigo-600" />
             <h4 className="font-black text-sm text-slate-800">
-              {lang === 'my' ? 'ကဏ္ဍအလိုက် ယနေ့ လုပ်ဆောင်ချက်များ (Today Operations Breakdown)' : 'Operations Breakdown by Collection'}
+              {pick('ကဏ္ဍအလိုက် ယနေ့ လုပ်ဆောင်ချက်များ (Today Operations Breakdown)', 'Operations Breakdown by Collection', lang)}
             </h4>
           </div>
 
@@ -707,7 +695,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             onClick={() => setConfirmClearStats(true)}
             className="text-xs text-slate-400 hover:text-slate-700 underline cursor-pointer"
           >
-            {lang === 'my' ? 'သုညသို့ Reset လုပ်မည်' : 'Reset Daily Tracking'}
+            {pick('သုညသို့ Reset လုပ်မည်', 'Reset Daily Tracking', lang)}
           </button>
         </div>
 
@@ -715,10 +703,10 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-100 text-slate-400 font-bold bg-slate-50/60">
-                <th className="py-2.5 px-3">{lang === 'my' ? 'Collection အမည်' : 'Collection'}</th>
-                <th className="py-2.5 px-3 text-right">{lang === 'my' ? 'ဖတ်ရှုမှု (Reads)' : 'Reads'}</th>
-                <th className="py-2.5 px-3 text-right">{lang === 'my' ? 'ရေးသွင်းမှု (Writes)' : 'Writes'}</th>
-                <th className="py-2.5 px-3 text-right">{lang === 'my' ? 'ဖျက်ပစ်မှု (Deletes)' : 'Deletes'}</th>
+                <th className="py-2.5 px-3">{pick('Collection အမည်', 'Collection', lang)}</th>
+                <th className="py-2.5 px-3 text-right">{pick('ဖတ်ရှုမှု (Reads)', 'Reads', lang)}</th>
+                <th className="py-2.5 px-3 text-right">{pick('ရေးသွင်းမှု (Writes)', 'Writes', lang)}</th>
+                <th className="py-2.5 px-3 text-right">{pick('ဖျက်ပစ်မှု (Deletes)', 'Deletes', lang)}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -752,28 +740,20 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           </div>
           <div className="space-y-2 text-xs text-slate-700 leading-relaxed">
             <h5 className="font-bold text-sm text-indigo-950">
-              {lang === 'my'
-                ? '💡 Firestore Free Quota (50k/20k) ကို အထိရောက်ဆုံး သုံးစွဲနိုင်ရန် သိကောင်းစရာများ'
-                : '💡 Best Practices & Quota Optimization Guide'}
+              {pick('💡 Firestore Free Quota (50k/20k) ကို အထိရောက်ဆုံး သုံးစွဲနိုင်ရန် သိကောင်းစရာများ', '💡 Best Practices & Quota Optimization Guide', lang)}
             </h5>
             <ul className="list-disc list-inside space-y-1 text-slate-600 pl-1">
               <li>
                 <strong>IndexedDB Local Cache:</strong>{' '}
-                {lang === 'my'
-                  ? 'အပလီကေးရှင်းတွင် စက်ထဲသိမ်းဆည်းသော Persistent Local Cache စနစ် ပါရှိပြီးဖြစ်သောကြောင့် အသုံးပြုသူများ စာရင်းကြည့်တိုင်း Cloud သို့ အကြိမ်ကြိမ် မတောင်းဆိုဘဲ Reads ပေါင်း သောင်းချီ သက်သာစေပါသည်။'
-                  : 'Built-in IndexedDB persistent caching serves repeated queries locally, preserving your 50,000 daily read limit.'}
+                {pick('အပလီကေးရှင်းတွင် စက်ထဲသိမ်းဆည်းသော Persistent Local Cache စနစ် ပါရှိပြီးဖြစ်သောကြောင့် အသုံးပြုသူများ စာရင်းကြည့်တိုင်း Cloud သို့ အကြိမ်ကြိမ် မတောင်းဆိုဘဲ Reads ပေါင်း သောင်းချီ သက်သာစေပါသည်။', 'Built-in IndexedDB persistent caching serves repeated queries locally, preserving your 50,000 daily read limit.', lang)}
               </li>
               <li>
                 <strong>Daily Reset (00:00 Pacific):</strong>{' '}
-                {lang === 'my'
-                  ? 'နေ့စဉ် မြန်မာစံတော်ချိန် နေ့လယ် ၁:၃၀ နာရီ (00:00 Pacific) တွင် Google Firestore Quota အလိုအလျောက် သုညမှ ပြန်စတင်ပါသည်။'
-                  : 'Daily quota resets automatically at 00:00 Pacific (13:30 MMT) every 24 hours.'}
+                {pick('နေ့စဉ် မြန်မာစံတော်ချိန် နေ့လယ် ၁:၃၀ နာရီ (00:00 Pacific) တွင် Google Firestore Quota အလိုအလျောက် သုညမှ ပြန်စတင်ပါသည်။', 'Daily quota resets automatically at 00:00 Pacific (13:30 MMT) every 24 hours.', lang)}
               </li>
               <li>
                 <strong>User Capacity:</strong>{' '}
-                {lang === 'my'
-                  ? 'နေ့စဉ် Reads 50,000 နှင့် Writes 20,000 သည် ပုံမှန် အသုံးပြုသူ အယောက် ၁,၀၀၀ ကျော်အတွက် တစ်ရက်တာ အေးအေးဆေးဆေး လုံလောက်သော ပမာဏ ဖြစ်ပါသည်။'
-                  : 'With optimized batching and local caching, 50k reads and 20k writes comfortably handle hundreds of active daily users.'}
+                {pick('နေ့စဉ် Reads 50,000 နှင့် Writes 20,000 သည် ပုံမှန် အသုံးပြုသူ အယောက် ၁,၀၀၀ ကျော်အတွက် တစ်ရက်တာ အေးအေးဆေးဆေး လုံလောက်သော ပမာဏ ဖြစ်ပါသည်။', 'With optimized batching and local caching, 50k reads and 20k writes comfortably handle hundreds of active daily users.', lang)}
               </li>
             </ul>
           </div>
@@ -785,12 +765,10 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
             <h3 className="font-bold text-base text-slate-900">
-              {lang === 'my' ? 'ယနေ့ Quota မှတ်တမ်း Reset လုပ်မလား?' : 'Reset today’s quota tracking?'}
+              {pick('ယနေ့ Quota မှတ်တမ်း Reset လုပ်မလား?', 'Reset today’s quota tracking?', lang)}
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {lang === 'my'
-                ? 'ယနေ့ ဒေသတွင်း Quota မှတ်တမ်းကို သုညသို့ ပြန်လည်စတင်ပါမည်။ Cloud ဒေတာများ မထိခိုက်ပါ။'
-                : 'Local daily quota tracking counters will reset to 0. Cloud data is not affected.'}
+              {pick('ယနေ့ ဒေသတွင်း Quota မှတ်တမ်းကို သုညသို့ ပြန်လည်စတင်ပါမည်။ Cloud ဒေတာများ မထိခိုက်ပါ။', 'Local daily quota tracking counters will reset to 0. Cloud data is not affected.', lang)}
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
@@ -798,14 +776,14 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 onClick={() => setConfirmClearStats(false)}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
                 onClick={handleClearDailyStats}
                 className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
               >
-                {lang === 'my' ? 'Reset လုပ်မည်' : 'Reset'}
+                {pick('Reset လုပ်မည်', 'Reset', lang)}
               </button>
             </div>
           </div>

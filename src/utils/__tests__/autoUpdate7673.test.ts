@@ -12,10 +12,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const APP_SRC = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8');
-const MAIN_SRC = readFileSync(new URL('../../main.tsx', import.meta.url), 'utf8');
-const HELPER_SRC = readFileSync(new URL('../../lib/applyAppUpdate.ts', import.meta.url), 'utf8');
-const SW_SRC = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8');
+const APP_SRC = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const MAIN_SRC = readFileSync(new URL('../../main.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const HELPER_SRC = readFileSync(new URL('../../lib/applyAppUpdate.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const SW_SRC = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 function countOccurrences(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
@@ -46,7 +46,7 @@ describe('checkForUpdate triggers (v7.6.73)', () => {
 describe('snooze split: prompt vs background (v7.6.73)', () => {
   it('the prompt is guarded by snooze AND attempted, the auto-apply call is not inside that guard', () => {
     expect(APP_SRC).toContain('if (!snoozed && !attempted) {');
-    expect(APP_SRC).toContain('}\n      await attemptAutoUpdate(cloudVersion, cloudBuild, changesMy, changesEn, snoozed);');
+    expect(APP_SRC).toContain('}\n      await attemptAutoUpdate(cloudVersion, cloudBuild, changesMy, changesEn, changesTh, changesZh, snoozed);');
   });
 
   it('an attempted version still retries when a pending version waits', () => {
@@ -61,7 +61,7 @@ describe('attemptAutoUpdate editing deferral (v7.6.73)', () => {
       APP_SRC.indexOf('applyAppUpdate({ version, timeoutMs: 15000'),
     );
     expect(slice.indexOf('isEditingNow()')).toBeLessThan(slice.indexOf('setUpdatePhase'));
-    expect(APP_SRC).toContain('pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn };');
+    expect(APP_SRC).toContain('pendingAutoVersionRef.current = { version, buildNumber, changesMy, changesEn, changesTh, changesZh };');
     expect(APP_SRC).toContain('deferFallbackWhileEditing: () => isEditingNow()');
   });
 

@@ -23,6 +23,8 @@ import { auth } from '../../lib/firebase';
 import { publishSharedUnits } from '../../utils/sharedUnits';
 import { VehicleCostSummaryCard } from './VehicleCostSummaryCard';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, pick, pickTpl } from '../../utils/i18nText';
 
 interface VehiclesViewProps {
   vehicles: Vehicle[];
@@ -44,7 +46,7 @@ interface VehiclesViewProps {
   onDeleteTirePressure: (id: string) => void;
   plan?: PlanType;
   onOpenUpgradeModal?: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   // [v7.6.24] Shared custom units from the public_units collection
   // (App listener) — passed to AddMaintenanceModal for the row unit
   // selects. Optional: other call sites pass nothing.
@@ -126,9 +128,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
         onOpenUpgradeModal();
       } else {
         alert(
-          lang === 'my'
-            ? `Free Plan တွင် ယာဉ် ${maxVehicles} စီးသာ ထည့်သွင်းနိုင်ပါသည်။ ယာဉ် အကန့်အသတ်မဲ့ ထည့်သွင်းစီမံရန် VIP Premium သို့ အဆင့်မြှင့်တင်ပါ`
-            : `Free plan allows ${maxVehicles} vehicle(s). Please upgrade to VIP Premium for unlimited vehicles.`
+          pickTpl('Free Plan တွင် ယာဉ် {0} စီးသာ ထည့်သွင်းနိုင်ပါသည်။ ယာဉ် အကန့်အသတ်မဲ့ ထည့်သွင်းစီမံရန် VIP Premium သို့ အဆင့်မြှင့်တင်ပါ', 'Free plan allows {0} vehicle(s). Please upgrade to VIP Premium for unlimited vehicles.', lang, maxVehicles)
         );
       }
       return;
@@ -178,9 +178,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
   const handleDeactivateVehicle = (vehicle: Vehicle) => {
     if (
       !confirm(
-        lang === 'my'
-          ? `"${vehicle.name}" ကို ယာယီပိတ်ထားမည်။ မှတ်တမ်းများနှင့် ငွေစာရင်းများ အားလုံး ကျန်ရှိနေမည်ဖြစ်ပြီး နောက်မှ ပြန်ဖွင့်နိုင်ပါသည်။`
-          : `Deactivate "${vehicle.name}"? All logs and money records are kept and it can be reactivated later.`
+        pickTpl('"{0}" ကို ယာယီပိတ်ထားမည်။ မှတ်တမ်းများနှင့် ငွေစာရင်းများ အားလုံး ကျန်ရှိနေမည်ဖြစ်ပြီး နောက်မှ ပြန်ဖွင့်နိုင်ပါသည်။', 'Deactivate "{0}"? All logs and money records are kept and it can be reactivated later.', lang, vehicle.name)
       )
     ) {
       return;
@@ -363,9 +361,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
         className="w-full flex items-center justify-between text-xs font-bold text-slate-700 cursor-pointer"
       >
         <span>
-          {lang === 'my'
-            ? `⏸ ယာယီပိတ်ထားသော ယာဉ် (${deactivatedVehicles.length} စီး)`
-            : `⏸ Deactivated vehicles (${deactivatedVehicles.length})`}
+          {pickTpl('⏸ ယာယီပိတ်ထားသော ယာဉ် ({0} စီး)', '⏸ Deactivated vehicles ({0})', lang, deactivatedVehicles.length)}
         </span>
         {showDeactivated ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
       </button>
@@ -387,22 +383,20 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                   className="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>{lang === 'my' ? 'ပြန်ဖွင့်မည်' : 'Reactivate'}</span>
+                  <span>{pick('ပြန်ဖွင့်မည်', 'Reactivate', lang)}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteVehicleAndClean(v.id)}
                   className="px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
-                  {lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+                  {pick('ဖျက်မည်', 'Delete', lang)}
                 </button>
               </div>
             </div>
           ))}
           <p className="text-[11px] text-slate-400">
-            {lang === 'my'
-              ? 'ယာယီပိတ်ထားသော ယာဉ်၏ မှတ်တမ်းများနှင့် ငွေစာရင်းများ အားလုံး ကျန်ရှိနေပါသည်။'
-              : 'Logs and money records of deactivated vehicles are kept.'}
+            {pick('ယာယီပိတ်ထားသော ယာဉ်၏ မှတ်တမ်းများနှင့် ငွေစာရင်းများ အားလုံး ကျန်ရှိနေပါသည်။', 'Logs and money records of deactivated vehicles are kept.', lang)}
           </p>
         </div>
       )}
@@ -420,16 +414,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           <div className="max-w-md mx-auto space-y-2">
             <div className="flex items-center justify-center gap-1">
               <h2 className="text-xl font-bold min-w-0">
-                {lang === 'my' ? 'ယာဉ်စီမံခန့်ခွဲမှု (Vehicle Management)' : 'Vehicle & Fleet Management'}
+                {pick('ယာဉ်စီမံခန့်ခွဲမှု (Vehicle Management)', 'Vehicle & Fleet Management', lang)}
               </h2>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={vehicleHeroInfo} lang={lang} tone="dark" />
             </div>
             {vehicleHeroInfo.open && (
             <p className="text-xs text-slate-300 leading-relaxed">
-              {lang === 'my'
-                ? 'ဆီထည့်စာရင်း၊ ဆီစားနှုန်း (km/L)၊ ဆီဈေးနှုန်း အတက်အကျ၊ အပိုပစ္စည်းလဲလှယ်မှု သက်တမ်းနှင့် တာယာလေပေါင်ချိန်များကို တစ်နေရာတည်းတွင် အသေးစိတ် မှတ်တမ်းတင် တွက်ချက်နိုင်ပါပြီ။'
-                : 'Track fuel mileage, fuel price trends, spare part lifespans, and tire pressure effortlessly.'}
+              {pick('ဆီထည့်စာရင်း၊ ဆီစားနှုန်း (km/L)၊ ဆီဈေးနှုန်း အတက်အကျ၊ အပိုပစ္စည်းလဲလှယ်မှု သက်တမ်းနှင့် တာယာလေပေါင်ချိန်များကို တစ်နေရာတည်းတွင် အသေးစိတ် မှတ်တမ်းတင် တွက်ချက်နိုင်ပါပြီ။', 'Track fuel mileage, fuel price trends, spare part lifespans, and tire pressure effortlessly.', lang)}
             </p>
             )}
           </div>
@@ -442,7 +434,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/30 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
-              <span>{lang === 'my' ? 'ပထမဆုံး ယာဉ်/ကား ထည့်မည်' : 'Add First Vehicle'}</span>
+              <span>{pick('ပထမဆုံး ယာဉ်/ကား ထည့်မည်', 'Add First Vehicle', lang)}</span>
             </button>
           </div>
         </div>
@@ -455,16 +447,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             </div>
             <div className="flex items-center gap-1">
               <h3 className="font-bold text-slate-800 text-sm min-w-0 flex-1">
-                {lang === 'my' ? 'ဆီစားနှုန်းနှင့် ဆီဈေး' : 'Mileage & Fuel Trends'}
+                {pick('ဆီစားနှုန်းနှင့် ဆီဈေး', 'Mileage & Fuel Trends', lang)}
               </h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={mileageInfo} lang={lang} />
             </div>
             {mileageInfo.open && (
             <p className="text-xs text-slate-500">
-              {lang === 'my'
-                ? 'ဆီထည့်တိုင်း ၁ ကီလိုမီတာ ကုန်ကျငွေနှင့် ၁ လီတာ ဆီဈေးနှုန်း အတက်အကျ ဂရပ်များကို တွက်ချက်ပြသပေးသည်။'
-                : 'Instant km/L calculations and visual price per liter fluctuation charts.'}
+              {pick('ဆီထည့်တိုင်း ၁ ကီလိုမီတာ ကုန်ကျငွေနှင့် ၁ လီတာ ဆီဈေးနှုန်း အတက်အကျ ဂရပ်များကို တွက်ချက်ပြသပေးသည်။', 'Instant km/L calculations and visual price per liter fluctuation charts.', lang)}
             </p>
             )}
           </div>
@@ -475,16 +465,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             </div>
             <div className="flex items-center gap-1">
               <h3 className="font-bold text-slate-800 text-sm min-w-0 flex-1">
-                {lang === 'my' ? 'အပိုပစ္စည်း သက်တမ်းစောင့်ကြည့်ခြင်း' : 'Part Lifespan Alerts'}
+                {pick('အပိုပစ္စည်း သက်တမ်းစောင့်ကြည့်ခြင်း', 'Part Lifespan Alerts', lang)}
               </h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={lifespanInfo} lang={lang} />
             </div>
             {lifespanInfo.open && (
             <p className="text-xs text-slate-500">
-              {lang === 'my'
-                ? 'အင်ဂျင်ဝိုင်၊ ဝိုင်စစ်၊ ဘရိတ်ရှူး၊ ဘက်ထရီ စသည်တို့ မည်မျှကြာကြာ သုံးစွဲခဲ့ပြီး နောက်တစ်ကြိမ် လဲရမည့်အချိန်ကို သတိပေးသည်။'
-                : 'Tracks km and days used per spare part, sending proactive due reminders.'}
+              {pick('အင်ဂျင်ဝိုင်၊ ဝိုင်စစ်၊ ဘရိတ်ရှူး၊ ဘက်ထရီ စသည်တို့ မည်မျှကြာကြာ သုံးစွဲခဲ့ပြီး နောက်တစ်ကြိမ် လဲရမည့်အချိန်ကို သတိပေးသည်။', 'Tracks km and days used per spare part, sending proactive due reminders.', lang)}
             </p>
             )}
           </div>
@@ -495,16 +483,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             </div>
             <div className="flex items-center gap-1">
               <h3 className="font-bold text-slate-800 text-sm min-w-0 flex-1">
-                {lang === 'my' ? 'တာယာနှင့် လေပေါင်ချိန်' : 'Tire Pressure & Safety'}
+                {pick('တာယာနှင့် လေပေါင်ချိန်', 'Tire Pressure & Safety', lang)}
               </h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={tireFeatureInfo} lang={lang} />
             </div>
             {tireFeatureInfo.open && (
             <p className="text-xs text-slate-500">
-              {lang === 'my'
-                ? 'ကား ၄ ဘီး / ဆိုင်ကယ် ၂ ဘီး လေပေါင်ချိန် အခြေအနေနှင့် ရက်သတ္တပတ်အလိုက် စစ်ဆေးရန် သတိပေးချက်။'
-                : 'Monitor individual tire PSI readings and regular maintenance checks.'}
+              {pick('ကား ၄ ဘီး / ဆိုင်ကယ် ၂ ဘီး လေပေါင်ချိန် အခြေအနေနှင့် ရက်သတ္တပတ်အလိုက် စစ်ဆေးရန် သတိပေးချက်။', 'Monitor individual tire PSI readings and regular maintenance checks.', lang)}
             </p>
             )}
           </div>
@@ -543,12 +529,10 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             </div>
             <div className="min-w-0">
               <div className="font-bold text-amber-900">
-                {lang === 'my' ? `Free Tier: ယာဉ် ${vehicleLimit} စီးသာ ထည့်သွင်းစီမံနိုင်ပါသည်` : `Free Tier: ${vehicleLimit} Vehicle Included`}
+                {pickTpl('Free Tier: ယာဉ် {0} စီးသာ ထည့်သွင်းစီမံနိုင်ပါသည်', 'Free Tier: {0} Vehicle Included', lang, vehicleLimit)}
               </div>
               <div className="text-[11px] text-amber-800/80">
-                {lang === 'my'
-                  ? 'ယာဉ်များစွာ အကန့်အသတ်မဲ့ ထည့်သွင်းမှတ်တမ်းတင်ရန် VIP Premium သို့ အဆင့်မြှင့်ပါ'
-                  : 'Upgrade to VIP Premium for unlimited fleet tracking & zero restrictions'}
+                {pick('ယာဉ်များစွာ အကန့်အသတ်မဲ့ ထည့်သွင်းမှတ်တမ်းတင်ရန် VIP Premium သို့ အဆင့်မြှင့်ပါ', 'Upgrade to VIP Premium for unlimited fleet tracking & zero restrictions', lang)}
               </div>
             </div>
           </div>
@@ -558,7 +542,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             className="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95"
           >
             <Crown className="w-3.5 h-3.5 text-slate-950" />
-            <span>{lang === 'my' ? '👑 Premium သို့ မြှင့်မည်' : '👑 Upgrade to VIP'}</span>
+            <span>{pick('👑 Premium သို့ မြှင့်မည်', '👑 Upgrade to VIP', lang)}</span>
           </button>
         </div>
       )}
@@ -587,7 +571,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               </option>
             ))}
             <option value="__add_new__" className="text-emerald-700 font-bold">
-              ➕ {lang === 'my' ? 'ယာဉ်အသစ်...' : 'Add New...'}
+              ➕ {pick('ယာဉ်အသစ်...', 'Add New...', lang)}
             </option>
           </select>
           <button
@@ -597,7 +581,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               setIsVehicleModalOpen(true);
             }}
             className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer border border-slate-200/80 shrink-0"
-            title={lang === 'my' ? 'ပြင်ဆင်ရန်' : 'Edit'}
+            title={pick('ပြင်ဆင်ရန်', 'Edit', lang)}
           >
             <Edit className="w-3.5 h-3.5" />
           </button>
@@ -607,7 +591,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               type="button"
               onClick={() => handleDeactivateVehicle(currentVehicle)}
               className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer border border-slate-200/80 shrink-0"
-              title={lang === 'my' ? 'ယာယီပိတ်ထားမည် (မှတ်တမ်းများ ကျန်မည်)' : 'Deactivate (logs are kept)'}
+              title={pick('ယာယီပိတ်ထားမည် (မှတ်တမ်းများ ကျန်မည်)', 'Deactivate (logs are kept)', lang)}
             >
               <EyeOff className="w-3.5 h-3.5" />
             </button>
@@ -620,7 +604,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               type="button"
               onClick={() => handleDeleteVehicleAndClean(currentVehicle.id)}
               className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer border border-slate-200/80 shrink-0"
-              title={lang === 'my' ? 'ဖျက်ရန်' : 'Delete'}
+              title={pick('ဖျက်ရန်', 'Delete', lang)}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -649,12 +633,8 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                   <span>·</span>
                   <span className={`font-bold ${overdue ? 'text-rose-600' : 'text-amber-700'}`}>
                     {overdue
-                      ? lang === 'my'
-                        ? `အာမခံ သက်တမ်း ${-days} ရက် ကုန်ပြီး`
-                        : `Insurance expired ${-days} days ago`
-                      : lang === 'my'
-                        ? `အာမခံ ${days} ရက် ကျန်`
-                        : `${days} days insurance left`}
+                      ? pickTpl('အာမခံ သက်တမ်း {0} ရက် ကုန်ပြီး', 'Insurance expired {0} days ago', lang, -days)
+                      : pickTpl('အာမခံ {0} ရက် ကျန်', '{0} days insurance left', lang, days)}
                   </span>
                 </>
               );
@@ -675,7 +655,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
         {/* [v7.6.64] Insurance info, when the vehicle has any. */}
         {(currentVehicle?.insuranceCompany || currentVehicle?.insurancePolicyNumber || currentVehicle?.insuranceExpiryDate) && (
           <div className="text-[11px] text-slate-500 flex items-center gap-1 flex-wrap pt-1">
-            <span className="font-bold text-slate-700">{lang === 'my' ? 'အာမခံ' : 'Insurance'}:</span>
+            <span className="font-bold text-slate-700">{pick('အာမခံ', 'Insurance', lang)}:</span>
             {currentVehicle.insuranceCompany && <span>{currentVehicle.insuranceCompany}</span>}
             {currentVehicle.insurancePolicyNumber && (
               <>
@@ -686,7 +666,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             {currentVehicle.insuranceExpiryDate && (
               <>
                 <span>·</span>
-                <span>{lang === 'my' ? 'သက်တမ်းကုန်ဆုံးရက်' : 'Expires'} {currentVehicle.insuranceExpiryDate}</span>
+                <span>{pick('သက်တမ်းကုန်ဆုံးရက်', 'Expires', lang)} {currentVehicle.insuranceExpiryDate}</span>
               </>
             )}
           </div>
@@ -710,30 +690,30 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             className="px-1 py-3.5 bg-amber-500 hover:bg-amber-600 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Fuel className="w-3 h-3" />
-            <span>{lang === 'my' ? '+ ဆီထည့်မည်' : '+ Add Fuel'}</span>
+            <span>{pick('+ ဆီထည့်မည်', '+ Add Fuel', lang)}</span>
           </button>
           <button
             onClick={() => { setEditingMaintenance(null); setIsMaintenanceModalOpen(true); }}
             className="px-1 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Wrench className="w-3 h-3" />
-            <span>{lang === 'my' ? '+ ဝန်ဆောင်မှု' : '+ Add Service'}</span>
+            <span>{pick('+ ဝန်ဆောင်မှု', '+ Add Service', lang)}</span>
           </button>
           <button
             onClick={() => { setEditingTireLog(null); setIsTireModalOpen(true); }}
             className="px-1 py-3.5 bg-teal-600 hover:bg-teal-700 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Disc className="w-3 h-3" />
-            <span>{lang === 'my' ? '+ လေချိန်မည်' : '+ Log Pressure'}</span>
+            <span>{pick('+ လေချိန်မည်', '+ Log Pressure', lang)}</span>
           </button>
           <button
             type="button"
             onClick={() => setIsFuelGuideOpen(true)}
             className="px-1 py-3.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 text-[11px] [@media(max-width:361px)]:text-[10px] font-bold shrink-0 whitespace-nowrap"
-            title={lang === 'my' ? 'ဆီဖိုး ထည့်နည်း' : 'Fuel Guide'}
+            title={pick('ဆီဖိုး ထည့်နည်း', 'Fuel Guide', lang)}
           >
             <HelpCircle className="w-3 h-3 text-amber-600 [@media(max-width:361px)]:hidden" />
-            <span>{lang === 'my' ? 'လမ်းညွှန်' : 'Guide'}</span>
+            <span>{pick('လမ်းညွှန်', 'Guide', lang)}</span>
           </button>
 
         </div>
@@ -752,7 +732,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
-              {lang === 'my' ? 'ဆီစားနှုန်း' : 'Efficiency'}
+              {pick('ဆီစားနှုန်း', 'Efficiency', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
               <span className="text-base font-black font-mono text-slate-900 leading-none">
@@ -770,7 +750,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
-              {lang === 'my' ? 'ဆီဈေး' : 'Fuel Price'}
+              {pick('ဆီဈေး', 'Fuel Price', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
               <span className="text-base font-black font-mono text-slate-900 leading-none">
@@ -788,7 +768,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
-              {lang === 'my' ? 'ဆီဖိုး' : 'Fuel Cost'}
+              {pick('ဆီဖိုး', 'Fuel Cost', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
               {/* [v7.5.60 D-S1] Lakh display, exact kyat in tooltip.
@@ -812,13 +792,13 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
-              {lang === 'my' ? 'သတိပေးချက်' : 'Alerts'}
+              {pick('သတိပေးချက်', 'Alerts', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
               <span className={'text-base font-black font-mono leading-none ' + (alertCount > 0 ? 'text-rose-600' : 'text-slate-900')}>
                 {alertCount}
               </span>
-              <span className="text-[11px] font-bold text-slate-500">{lang === 'my' ? 'ခု' : 'items'}</span>
+              <span className="text-[11px] font-bold text-slate-500">{pick('ခု', 'items', lang)}</span>
             </div>
           </div>
         </div>
@@ -851,7 +831,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           }`}
         >
           <Fuel className="w-4 h-4 text-amber-500" />
-          <span>{lang === 'my' ? 'ဆီစားနှုန်းနှင့် ဆီမှတ်တမ်း' : 'Fuel & Mileage'}</span>
+          <span>{pick('ဆီစားနှုန်းနှင့် ဆီမှတ်တမ်း', 'Fuel & Mileage', lang)}</span>
           <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-full font-mono">
             {vehicleFuelLogs.length}
           </span>
@@ -866,7 +846,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           }`}
         >
           <Wrench className="w-4 h-4 text-blue-500" />
-          <span>{lang === 'my' ? 'အပိုပစ္စည်း သက်တမ်းစောင့်ကြည့်မှု' : 'Parts & Maintenance'}</span>
+          <span>{pick('အပိုပစ္စည်း သက်တမ်းစောင့်ကြည့်မှု', 'Parts & Maintenance', lang)}</span>
           {alertCount > 0 && (
             <span className="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.2 rounded-full font-mono font-bold animate-pulse">
               {alertCount}
@@ -883,7 +863,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           }`}
         >
           <Disc className="w-4 h-4 text-teal-500" />
-          <span>{lang === 'my' ? 'တာယာနှင့် လေပေါင်' : 'Tires & Pressure'}</span>
+          <span>{pick('တာယာနှင့် လေပေါင်', 'Tires & Pressure', lang)}</span>
           <span className="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded-full font-mono">
             {vehicleTireLogs.length}
           </span>
@@ -901,12 +881,10 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h4 className="font-bold text-slate-800 text-sm">
-                  {lang === 'my' ? 'ဆီထည့်စာရင်း မှတ်တမ်းများ' : 'Fuel Fill-up History'}
+                  {pick('ဆီထည့်စာရင်း မှတ်တမ်းများ', 'Fuel Fill-up History', lang)}
                 </h4>
                 <p className="text-xs text-slate-500">
-                  {lang === 'my'
-                    ? 'ဆီထည့်ခဲ့သည့် အကြိမ်တိုင်း၏ ဆီစားနှုန်းနှင့် ကုန်ကျစရိတ်များ'
-                    : 'Detailed record of every fuel stop'}
+                  {pick('ဆီထည့်ခဲ့သည့် အကြိမ်တိုင်း၏ ဆီစားနှုန်းနှင့် ကုန်ကျစရိတ်များ', 'Detailed record of every fuel stop', lang)}
                 </p>
               </div>
 
@@ -917,16 +895,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 }}
                 className="px-3.5 py-2.5 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all cursor-pointer shrink-0"
               >
-                {lang === 'my' ? '+ ဆီထည့်စာရင်း အသစ်' : '+ Add Record'}
+                {pick('+ ဆီထည့်စာရင်း အသစ်', '+ Add Record', lang)}
               </button>
             </div>
 
             {enrichedFuel.length === 0 ? (
               <div className="px-4 py-4 text-center bg-slate-50 rounded-2xl">
                 <p className="text-xs text-slate-500">
-                  {lang === 'my'
-                    ? 'ဆီထည့်မှတ်တမ်းများ မရှိသေးပါ။ "+ ဆီထည့်စာရင်း" ခလုတ်ကို နှိပ်၍ စတင်မှတ်နိုင်ပါသည်။'
-                    : 'No fuel records found. Click "+ Add Fuel" to record your first fill-up.'}
+                  {pick('ဆီထည့်မှတ်တမ်းများ မရှိသေးပါ။ "+ ဆီထည့်စာရင်း" ခလုတ်ကို နှိပ်၍ စတင်မှတ်နိုင်ပါသည်။', 'No fuel records found. Click "+ Add Fuel" to record your first fill-up.', lang)}
                 </p>
               </div>
             ) : (
@@ -1036,9 +1012,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           onClick={() => {
                             if (
                               confirm(
-                                lang === 'my'
-                                  ? 'ဤဆီထည့်စာရင်းကို ဖျက်ရန် သေချာပါသလား?'
-                                  : 'Are you sure you want to delete this log?'
+                                pick('ဤဆီထည့်စာရင်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this log?', lang)
                               )
                             ) {
                               onDeleteFuelLog(log.id);
@@ -1065,14 +1039,10 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
             <div>
               <h4 className="font-bold text-slate-800 text-sm">
-                {lang === 'my'
-                  ? 'အပိုပစ္စည်း သက်တမ်းနှင့် နောက်တစ်ကြိမ် လဲရမည့်အချိန်'
-                  : 'Component Health & Due Reminders'}
+                {pick('အပိုပစ္စည်း သက်တမ်းနှင့် နောက်တစ်ကြိမ် လဲရမည့်အချိန်', 'Component Health & Due Reminders', lang)}
               </h4>
               <p className="text-xs text-slate-500">
-                {lang === 'my'
-                  ? 'လက်ရှိ မောင်းနှင်ထားသော ကီလိုမီတာနှင့် ရက်စွဲပေါ်မူတည်၍ အလိုအလျောက် တွက်ချက်ထားသည်'
-                  : 'Estimated lifespan remaining based on current odometer and last service date'}
+                {pick('လက်ရှိ မောင်းနှင်ထားသော ကီလိုမီတာနှင့် ရက်စွဲပေါ်မူတည်၍ အလိုအလျောက် တွက်ချက်ထားသည်', 'Estimated lifespan remaining based on current odometer and last service date', lang)}
               </p>
             </div>
 
@@ -1101,11 +1071,11 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 const kmPart =
                   item.remainingKm > 0
                     ? `${item.remainingKm.toLocaleString()} km`
-                    : `${Math.abs(item.remainingKm).toLocaleString()} km ${lang === 'my' ? 'ကျော်' : 'overdue'}`;
+                    : `${Math.abs(item.remainingKm).toLocaleString()} km ${pick('ကျော်', 'overdue', lang)}`;
                 const daysPart =
                   item.remainingDays > 0
-                    ? `${item.remainingDays} ${lang === 'my' ? 'ရက်' : 'days'}`
-                    : `${Math.abs(item.remainingDays)} ${lang === 'my' ? 'ရက် ကျော်' : 'days overdue'}`;
+                    ? `${item.remainingDays} ${pick('ရက်', 'days', lang)}`
+                    : `${Math.abs(item.remainingDays)} ${pick('ရက် ကျော်', 'days overdue', lang)}`;
                 // Limiting value first, the other alongside it — the
                 // displayed "ကျန်ရှိ" can never contradict the status pill.
                 // [v7.6.44] Part H — time-only types (0 km lifespan) show
@@ -1127,14 +1097,12 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="min-w-0">
                         <span className="font-bold text-xs text-slate-800 block">
-                          {lang === 'my' ? item.labelMy : item.labelEn}
+                          {labelOf(item, lang)}
                         </span>
                         <span className="text-[10px] text-slate-400">
                           {item.lastServiceDate
                             ? `${formatShortDate(item.lastServiceDate)} (${item.lastServiceOdometer?.toLocaleString()} km)`
-                            : lang === 'my'
-                            ? 'မှတ်တမ်း မရှိသေးပါ'
-                            : 'No service recorded'}
+                            : pick('မှတ်တမ်း မရှိသေးပါ', 'No service recorded', lang)}
                         </span>
                       </div>
 
@@ -1151,20 +1119,12 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                         }`}
                       >
                         {isOverdue
-                          ? lang === 'my'
-                            ? 'လဲရန်ကျော်လွန်'
-                            : 'Overdue'
+                          ? pick('လဲရန်ကျော်လွန်', 'Overdue', lang)
                           : isDueSoon
-                          ? lang === 'my'
-                            ? 'မကြာမီလဲရမည်'
-                            : 'Due Soon'
+                          ? pick('မကြာမီလဲရမည်', 'Due Soon', lang)
                           : isNotRecorded
-                          ? lang === 'my'
-                            ? 'မမှတ်ရသေး'
-                            : 'Not Recorded'
-                          : lang === 'my'
-                          ? 'ကောင်းမွန်'
-                          : 'Good'}
+                          ? pick('မမှတ်ရသေး', 'Not Recorded', lang)
+                          : pick('ကောင်းမွန်', 'Good', lang)}
                       </span>
                     </div>
 
@@ -1190,12 +1150,8 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-slate-500">
                           {isOverdue
-                            ? lang === 'my'
-                              ? 'ကျော်လွန်:'
-                              : 'Overdue by:'
-                            : lang === 'my'
-                            ? 'ကျန်ရှိ:'
-                            : 'Remaining:'}
+                            ? pick('ကျော်လွန်:', 'Overdue by:', lang)
+                            : pick('ကျန်ရှိ:', 'Remaining:', lang)}
                         </span>
                         <span
                           className={`font-mono font-bold ${
@@ -1212,7 +1168,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                               a remaining-lifespan figure that looks healthy.
                               [v7.5.60 D-S3] Show the limiting value first. */}
                           {isNotRecorded ? (
-                            lang === 'my' ? 'မမှတ်ရသေး' : 'Not recorded yet'
+                            pick('မမှတ်ရသေး', 'Not recorded yet', lang)
                           ) : (
                             remainingText
                           )}
@@ -1235,18 +1191,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                   <>
                     <ChevronUp className="w-4 h-4" />
                     <span>
-                      {lang === 'my'
-                        ? 'မမှတ်ရသေးသော အမျိုးအစားများ ဝှက်မည်'
-                        : 'Hide unrecorded types'}
+                      {pick('မမှတ်ရသေးသော အမျိုးအစားများ ဝှက်မည်', 'Hide unrecorded types', lang)}
                     </span>
                   </>
                 ) : (
                   <>
                     <ChevronDown className="w-4 h-4" />
                     <span>
-                      {lang === 'my'
-                        ? `ကျန်အမျိုးအစားများ (${unrecordedHealthStatuses.length} ခု — မမှတ်ရသေး)`
-                        : `More types (${unrecordedHealthStatuses.length} not recorded yet)`}
+                      {pickTpl('ကျန်အမျိုးအစားများ ({0} ခု — မမှတ်ရသေး)', 'More types ({0} not recorded yet)', lang, unrecordedHealthStatuses.length)}
                     </span>
                   </>
                 )}
@@ -1259,14 +1211,10 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h4 className="font-bold text-slate-800 text-sm">
-                  {lang === 'my'
-                    ? 'အပိုပစ္စည်းလဲလှယ်မှုနှင့် ပြုပြင်မှတ်တမ်းများ'
-                    : 'Replacement & Maintenance Logs'}
+                  {pick('အပိုပစ္စည်းလဲလှယ်မှုနှင့် ပြုပြင်မှတ်တမ်းများ', 'Replacement & Maintenance Logs', lang)}
                 </h4>
                 <p className="text-xs text-slate-500">
-                  {lang === 'my'
-                    ? 'အပိုပစ္စည်းတစ်ခုစီ၏ သုံးစွဲခဲ့ရသော မိုင်/ကီလိုနှင့် ရက်ပေါင်း'
-                    : 'History of previous repairs and part durations'}
+                  {pick('အပိုပစ္စည်းတစ်ခုစီ၏ သုံးစွဲခဲ့ရသော မိုင်/ကီလိုနှင့် ရက်ပေါင်း', 'History of previous repairs and part durations', lang)}
                 </p>
               </div>
 
@@ -1277,16 +1225,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 }}
                 className="px-3.5 py-2.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-all cursor-pointer shrink-0"
               >
-                {lang === 'my' ? '+ အပိုပစ္စည်းလဲလှယ်မှု အသစ်' : '+ Add Service Log'}
+                {pick('+ အပိုပစ္စည်းလဲလှယ်မှု အသစ်', '+ Add Service Log', lang)}
               </button>
             </div>
 
             {maintenanceLifespans.length === 0 ? (
               <div className="px-4 py-4 text-center bg-slate-50 rounded-2xl">
                 <p className="text-xs text-slate-500">
-                  {lang === 'my'
-                    ? 'ပြုပြင်/အပိုပစ္စည်းလဲလှယ်မှု မှတ်တမ်းများ မရှိသေးပါ။'
-                    : 'No maintenance records found.'}
+                  {pick('ပြုပြင်/အပိုပစ္စည်းလဲလှယ်မှု မှတ်တမ်းများ မရှိသေးပါ။', 'No maintenance records found.', lang)}
                 </p>
               </div>
             ) : (
@@ -1318,9 +1264,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                             rows: item count + first item name. */}
                         {txItems && txItems.length > 0 && (
                           <div className="text-xs text-slate-500 mt-1">
-                            {lang === 'my'
-                              ? `${txItems.length} မျိုး · ${txItems[0].name}${txItems.length > 1 ? ' …' : ''}`
-                              : `${txItems.length} items · ${txItems[0].name}${txItems.length > 1 ? ' …' : ''}`}
+                            {pickTpl('{0} မျိုး · {1}{2}', '{0} items · {1}{2}', lang, txItems.length, txItems[0].name, txItems.length > 1 ? ' …' : '')}
                           </div>
                         )}
 
@@ -1344,7 +1288,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           <div className="mt-2 inline-flex items-center gap-2 bg-indigo-50/90 text-indigo-900 border border-indigo-200/70 px-2.5 py-1 rounded-xl text-xs">
                             <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                             <span>
-                              {lang === 'my' ? 'အသုံးပြုခဲ့ရသည့် သက်တမ်း:' : 'Duration used:'}{' '}
+                              {pick('အသုံးပြုခဲ့ရသည့် သက်တမ်း:', 'Duration used:', lang)}{' '}
                               <strong>{log.kmUsed ? `${log.kmUsed.toLocaleString()} km` : ''}</strong>
                               {log.kmUsed && log.daysUsed ? ' / ' : ''}
                               <strong>
@@ -1368,7 +1312,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           {formatLakhs(Number(log.cost) || 0, lang)}
                         </span>
                         <span className="text-[11px] text-slate-400">
-                          {lang === 'my' ? 'ကုန်ကျငွေ' : 'Total Cost'}
+                          {pick('ကုန်ကျငွေ', 'Total Cost', lang)}
                         </span>
                         {/* [v7.6.49] Parts + labor breakdown — only when
                             the record carries a service fee. Parts =
@@ -1377,9 +1321,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                             render exactly as before. */}
                         {(log.laborCost || 0) > 0 && (
                           <span className="text-[11px] font-bold text-indigo-700 block">
-                            {lang === 'my'
-                              ? `ပစ္စည်းဖိုး ${(Number(log.cost) - (log.laborCost || 0)).toLocaleString()} + ဝန်ဆောင်ခ ${(log.laborCost || 0).toLocaleString()}`
-                              : `Parts ${(Number(log.cost) - (log.laborCost || 0)).toLocaleString()} + labor ${(log.laborCost || 0).toLocaleString()}`}
+                            {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1}', 'Parts {0} + labor {1}', lang, (Number(log.cost) - (log.laborCost || 0)).toLocaleString(), (log.laborCost || 0).toLocaleString())}
                           </span>
                         )}
                       </div>
@@ -1404,9 +1346,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           onClick={() => {
                             if (
                               confirm(
-                                lang === 'my'
-                                  ? 'ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?'
-                                  : 'Are you sure you want to delete this record?'
+                                pick('ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this record?', lang)
                               )
                             ) {
                               onDeleteMaintenance(log.id);
@@ -1446,7 +1386,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h4 className="font-bold text-slate-800 text-sm">
-                  {lang === 'my' ? 'တာယာ လေပေါင်စစ်ဆေးမှု မှတ်တမ်းများ' : 'Tire Check History'}
+                  {pick('တာယာ လေပေါင်စစ်ဆေးမှု မှတ်တမ်းများ', 'Tire Check History', lang)}
                 </h4>
               </div>
 
@@ -1457,16 +1397,14 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 }}
                 className="px-3.5 py-2.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition-all cursor-pointer shrink-0"
               >
-                {lang === 'my' ? '+ မှတ်တမ်းအသစ်' : '+ Log Pressure'}
+                {pick('+ မှတ်တမ်းအသစ်', '+ Log Pressure', lang)}
               </button>
             </div>
 
             {vehicleTireLogs.length === 0 ? (
               <div className="px-4 py-4 text-center bg-slate-50 rounded-2xl">
                 <p className="text-xs text-slate-500">
-                  {lang === 'my'
-                    ? 'တာယာ လေပေါင်ချိန် မှတ်တမ်းများ မရှိသေးပါ။'
-                    : 'No tire pressure logs yet.'}
+                  {pick('တာယာ လေပေါင်ချိန် မှတ်တမ်းများ မရှိသေးပါ။', 'No tire pressure logs yet.', lang)}
                 </p>
               </div>
             ) : (
@@ -1499,16 +1437,10 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                               {/* [v7.5.60 D-S4] Never show the raw code value
                                   (good / fair / needs_check) — translate it. */}
                               {log.tireCondition === 'good'
-                                ? lang === 'my'
-                                  ? 'ကောင်းမွန်သည်'
-                                  : 'Good'
+                                ? pick('ကောင်းမွန်သည်', 'Good', lang)
                                 : log.tireCondition === 'fair'
-                                ? lang === 'my'
-                                  ? 'သင့်တင့်သည်'
-                                  : 'Fair'
-                                : lang === 'my'
-                                ? 'စစ်ဆေးရန် လိုအပ်သည်'
-                                : 'Needs Inspection'}
+                                ? pick('သင့်တင့်သည်', 'Fair', lang)
+                                : pick('စစ်ဆေးရန် လိုအပ်သည်', 'Needs Inspection', lang)}
                             </span>
                           )}
                           {log.servicePlace && (
@@ -1555,9 +1487,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                         onClick={() => {
                           if (
                             confirm(
-                              lang === 'my'
-                                ? 'ဤလေပေါင်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?'
-                                : 'Are you sure you want to delete this log?'
+                              pick('ဤလေပေါင်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this log?', lang)
                             )
                           ) {
                             onDeleteTirePressure(log.id);

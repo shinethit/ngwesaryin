@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { X, BookOpen, Search, Sparkles, CheckCircle2, Wallet, ArrowLeftRight, HandCoins, PieChart, Cloud, ShieldCheck, Lock, Smartphone, HelpCircle, Plus, RefreshCw, TrendingUp, FileSpreadsheet, Zap, Users, KeyRound, ShieldAlert, LogOut, UserPlus, Layers, Activity, Database, Crown, Tags, Car, Store, GraduationCap, MessageCircle } from 'lucide-react';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
 import { getOfficialAppUrl } from '../lib/appUrl';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface UserGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   logoStyle?: LogoStyle;
   // [v7.5.60 G-N5] Optional — when provided, each topic that maps to
   // a real tab shows an "အခု သွားလုပ်မည် →" button to jump there.
@@ -48,99 +50,99 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     {
       id: 'getting_started',
       icon: BookOpen,
-      title: lang === 'my' ? 'စတင်အသုံးပြုပုံ' : 'Getting Started',
-      desc: lang === 'my' ? 'Google Sign-In နှင့် Guest Mode သုံးစွဲပုံ' : 'Google Auth & Guest Mode',
+      title: pick('စတင်အသုံးပြုပုံ', 'Getting Started', lang),
+      desc: pick('Google Sign-In နှင့် Guest Mode သုံးစွဲပုံ', 'Google Auth & Guest Mode', lang),
     },
     {
       id: 'cashflow',
       icon: ArrowLeftRight,
-      title: lang === 'my' ? 'ဝင်ငွေ/ထွက်ငွေ ရေးသွင်းခြင်း' : 'Income & Expenses',
-      desc: lang === 'my' ? 'စာရင်းသစ် ထည့်ခြင်း၊ ပြင်ခြင်း၊ ဖျက်ခြင်း' : 'Adding & managing cash flow',
+      title: pick('ဝင်ငွေ/ထွက်ငွေ ရေးသွင်းခြင်း', 'Income & Expenses', lang),
+      desc: pick('စာရင်းသစ် ထည့်ခြင်း၊ ပြင်ခြင်း၊ ဖျက်ခြင်း', 'Adding & managing cash flow', lang),
     },
     {
       id: 'debts',
       icon: HandCoins,
-      title: lang === 'my' ? 'အကြွေးစာရင်း စီမံခန့်ခွဲမှု' : 'Debt Management',
-      desc: lang === 'my' ? 'ရရန်/ပေးရန် အကြွေးနှင့် ဆပ်ငွေမှတ်တမ်း' : 'Receivables, Payables & Repayments',
+      title: pick('အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Debt Management', lang),
+      desc: pick('ရရန်/ပေးရန် အကြွေးနှင့် ဆပ်ငွေမှတ်တမ်း', 'Receivables, Payables & Repayments', lang),
     },
     {
       id: 'wallets',
       icon: Wallet,
-      title: lang === 'my' ? 'ပိုက်ဆံအိတ်နှင့် ငွေလွှဲခြင်း' : 'Wallets & Transfers',
-      desc: lang === 'my' ? 'KPay, WavePay, Cash သီးသန့်ခွဲခြင်း' : 'Multi-wallets & internal transfers',
+      title: pick('ပိုက်ဆံအိတ်နှင့် ငွေလွှဲခြင်း', 'Wallets & Transfers', lang),
+      desc: pick('KPay, WavePay, Cash သီးသန့်ခွဲခြင်း', 'Multi-wallets & internal transfers', lang),
     },
     {
       id: 'shared_wallets',
       icon: Users,
-      title: lang === 'my' ? 'Shared Wallet & ခွင့်ပြုချက်များ' : 'Shared Wallets & Permissions',
-      desc: lang === 'my' ? 'ပိုက်ဆံအိတ် မျှဝေခြင်းနှင့် လုပ်ပိုင်ခွင့် သတ်မှတ်ခြင်း' : 'Sharing wallets & granular access control',
+      title: pick('Shared Wallet & ခွင့်ပြုချက်များ', 'Shared Wallets & Permissions', lang),
+      desc: pick('ပိုက်ဆံအိတ် မျှဝေခြင်းနှင့် လုပ်ပိုင်ခွင့် သတ်မှတ်ခြင်း', 'Sharing wallets & granular access control', lang),
     },
     {
       id: 'budgets',
       icon: PieChart,
-      title: lang === 'my' ? 'ဘတ်ဂျက်၊ အစီရင်ခံစာ နှင့် ဈေးနှုန်း' : 'Budget, Reports & Price Compare',
-      desc: lang === 'my' ? 'ဘတ်ဂျက် သတ်မှတ်ခြင်း၊ စာရင်းဇယားနှင့် ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း' : 'Budgets, monthly charts & price comparison',
+      title: pick('ဘတ်ဂျက်၊ အစီရင်ခံစာ နှင့် ဈေးနှုန်း', 'Budget, Reports & Price Compare', lang),
+      desc: pick('ဘတ်ဂျက် သတ်မှတ်ခြင်း၊ စာရင်းဇယားနှင့် ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', 'Budgets, monthly charts & price comparison', lang),
     },
     {
       id: 'plans',
       icon: Crown,
-      title: lang === 'my' ? 'အစီအစဉ် & Premium' : 'Plans & Premium',
-      desc: lang === 'my' ? 'Guest/Free ကန့်သတ်ချက်နှင့် Premium' : 'Plan limits & Premium',
+      title: pick('အစီအစဉ် & Premium', 'Plans & Premium', lang),
+      desc: pick('Guest/Free ကန့်သတ်ချက်နှင့် Premium', 'Plan limits & Premium', lang),
     },
     {
       id: 'categories',
       icon: Tags,
-      title: lang === 'my' ? 'ကဏ္ဍနှင့် ကဏ္ဍခွဲများ' : 'Categories',
-      desc: lang === 'my' ? 'ကဏ္ဍ ထည့်ခြင်း၊ ပြင်ခြင်း၊ ဖျက်ခြင်း' : 'Managing categories',
+      title: pick('ကဏ္ဍနှင့် ကဏ္ဍခွဲများ', 'Categories', lang),
+      desc: pick('ကဏ္ဍ ထည့်ခြင်း၊ ပြင်ခြင်း၊ ဖျက်ခြင်း', 'Managing categories', lang),
     },
     {
       id: 'vehicles',
       icon: Car,
-      title: lang === 'my' ? 'ယာဉ်စီမံခန့်ခွဲမှု' : 'Vehicles',
-      desc: lang === 'my' ? 'ဆီစာရင်း၊ ထိန်းသိမ်းမှုနှင့် တာယာ' : 'Fuel logs, maintenance & tyres',
+      title: pick('ယာဉ်စီမံခန့်ခွဲမှု', 'Vehicles', lang),
+      desc: pick('ဆီစာရင်း၊ ထိန်းသိမ်းမှုနှင့် တာယာ', 'Fuel logs, maintenance & tyres', lang),
     },
     {
       id: 'shops',
       icon: Store,
-      title: lang === 'my' ? 'ဆိုင်လိပ်စာ' : 'Shops',
-      desc: lang === 'my' ? 'ဆိုင်များ ရှာဖွေခြင်းနှင့် သိမ်းခြင်း' : 'Finding & saving shops',
+      title: pick('ဆိုင်လိပ်စာ', 'Shops', lang),
+      desc: pick('ဆိုင်များ ရှာဖွေခြင်းနှင့် သိမ်းခြင်း', 'Finding & saving shops', lang),
     },
     {
       id: 'education',
       icon: GraduationCap,
-      title: lang === 'my' ? 'ပညာပေး' : 'Learn',
-      desc: lang === 'my' ? 'ငွေကြေး ပညာပေး ဆောင်းပါးများ' : 'Financial literacy articles',
+      title: pick('ပညာပေး', 'Learn', lang),
+      desc: pick('ငွေကြေး ပညာပေး ဆောင်းပါးများ', 'Financial literacy articles', lang),
     },
     {
       id: 'feedback',
       icon: MessageCircle,
-      title: lang === 'my' ? 'အကြံပြုချက်' : 'Feedback',
-      desc: lang === 'my' ? 'အကြံပြုချက် ပေးပို့ခြင်းနှင့် အဆင့်သတ်မှတ်ခြင်း' : 'Sending feedback & ratings',
+      title: pick('အကြံပြုချက်', 'Feedback', lang),
+      desc: pick('အကြံပြုချက် ပေးပို့ခြင်းနှင့် အဆင့်သတ်မှတ်ခြင်း', 'Sending feedback & ratings', lang),
     },
     {
       id: 'cloud_security',
       icon: Cloud,
-      title: lang === 'my' ? 'Cloud Sync & PIN Lock' : 'Cloud Sync & Security',
-      desc: lang === 'my' ? 'အလိုအလျောက် သိမ်းခြင်းနှင့် PIN သော့' : 'Auto sync, Excel export & PIN lock',
+      title: pick('Cloud Sync & PIN Lock', 'Cloud Sync & Security', lang),
+      desc: pick('အလိုအလျောက် သိမ်းခြင်းနှင့် PIN သော့', 'Auto sync, Excel export & PIN lock', lang),
     },
     {
       id: 'data_management',
       icon: Database,
-      title: lang === 'my' ? 'ဒေတာ စီမံခန့်ခွဲမှု & သန့်ရှင်းရေး' : 'Data Management & Reset',
-      desc: lang === 'my' ? 'စာရင်းဖျက်ခြင်း၊ Cloud စစ်ဆေးခြင်းနှင့် Backup သိမ်းဆည်းခြင်း' : 'Cloud reconciliation, safe reset & backup restore',
+      title: pick('ဒေတာ စီမံခန့်ခွဲမှု & သန့်ရှင်းရေး', 'Data Management & Reset', lang),
+      desc: pick('စာရင်းဖျက်ခြင်း၊ Cloud စစ်ဆေးခြင်းနှင့် Backup သိမ်းဆည်းခြင်း', 'Cloud reconciliation, safe reset & backup restore', lang),
     },
     {
       id: 'troubleshooting',
       icon: ShieldAlert,
-      title: lang === 'my' ? 'ချိတ်ဆက်မှု ပြဿနာများ ဖြေရှင်းနည်း' : 'Troubleshooting & Network FAQs',
-      desc: lang === 'my' ? 'URL မှန်ကန်ရေးနှင့် Google Sign-in အမှားများ' : 'App URL & sign-in connection issues',
+      title: pick('ချိတ်ဆက်မှု ပြဿနာများ ဖြေရှင်းနည်း', 'Troubleshooting & Network FAQs', lang),
+      desc: pick('URL မှန်ကန်ရေးနှင့် Google Sign-in အမှားများ', 'App URL & sign-in connection issues', lang),
     },
   ];
 
   const guideTopics = [
     {
       categoryId: 'getting_started',
-      title: lang === 'my' ? '၁။ Google အကောင့် သို့မဟုတ် Guest Mode ရွေးချယ်ခြင်း' : '1. Choosing Google Sign-In or Guest Mode',
+      title: pick('၁။ Google အကောင့် သို့မဟုတ် Guest Mode ရွေးချယ်ခြင်း', '1. Choosing Google Sign-In or Guest Mode', lang),
       icon: Sparkles,
       steps: lang === 'my' ? [
         'အက်ပလီကေးရှင်း စတင်ဖွင့်ချိန်တွင် Google Sign-In သို့မဟုတ် Guest Mode ကို ရွေးချယ်နိုင်ပါသည်။',
@@ -154,7 +156,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'getting_started',
-      title: lang === 'my' ? '၂။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲ App အဖြစ် ထည့်သွင်းခြင်း (PWA Install)' : '2. Installing as App (PWA Installation)',
+      title: pick('၂။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲ App အဖြစ် ထည့်သွင်းခြင်း (PWA Install)', '2. Installing as App (PWA Installation)', lang),
       icon: Smartphone,
       steps: lang === 'my' ? [
         'Browser မလိုအပ်ဘဲ ဖုန်း HomeScreen သို့မဟုတ် Desktop တွင် သီးသန့် အက်ပလီကေးရှင်းအဖြစ် ထည့်သွင်း သုံးစွဲနိုင်ပါသည်။',
@@ -168,7 +170,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cashflow',
-      title: lang === 'my' ? '၁။ ဝင်ငွေ / ထွက်ငွေ စာရင်းသစ် ရေးသွင်းပုံ' : '1. Recording Incomes & Expenses',
+      title: pick('၁။ ဝင်ငွေ / ထွက်ငွေ စာရင်းသစ် ရေးသွင်းပုံ', '1. Recording Incomes & Expenses', lang),
       icon: Plus,
       steps: lang === 'my' ? [
         'အောက်ခြေ အလယ်က ရွှေဒင်္ဂါး (Coin) ခလုတ်၊ Dashboard ပေါ်က "ဝင်ငွေ" / "ထွက်ငွေ" ခလုတ်၊ သို့မဟုတ် ဝင်ငွေ/ထွက်ငွေ စာမျက်နှာက "ထည့်မည်" ခလုတ်ကို နှိပ်ပါ။',
@@ -184,7 +186,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cashflow',
-      title: lang === 'my' ? '၂။ စာရင်းများကို ရှာဖွေခြင်း၊ ပြင်ဆင်ခြင်းနှင့် ဖျက်ခြင်း' : '2. Searching, Editing & Deleting Records',
+      title: pick('၂။ စာရင်းများကို ရှာဖွေခြင်း၊ ပြင်ဆင်ခြင်းနှင့် ဖျက်ခြင်း', '2. Searching, Editing & Deleting Records', lang),
       icon: Search,
       steps: lang === 'my' ? [
         'အပေါ်ဘားရှိ "ရှာဖွေရန်" (⌘K) ခလုတ်ကို နှိပ်၍ အမည်၊ ပမာဏ၊ ရက်စွဲ သို့မဟုတ် မှတ်စုများဖြင့် စက္ကန့်ပိုင်းအတွင်း ရှာနိုင်ပါသည်။',
@@ -198,7 +200,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cashflow',
-      title: lang === 'my' ? '၃။ Shared Wallet အတွင်း သော့ခတ်ထားသော ခွင့်ပြုချက်များ (Permission Locks)' : '3. Permission Locks in Shared Wallets',
+      title: pick('၃။ Shared Wallet အတွင်း သော့ခတ်ထားသော ခွင့်ပြုချက်များ (Permission Locks)', '3. Permission Locks in Shared Wallets', lang),
       icon: Lock,
       steps: lang === 'my' ? [
         'အခြားသူတစ်ဦး၏ Shared Wallet တွင် ပိုင်ရှင်မှ သင့်အတွက် ဝင်ငွေ သို့မဟုတ် ထွက်ငွေ ဆိုင်ရာ လုပ်ပိုင်ခွင့်များ ကန့်သတ်ထားပါက သော့ခတ် (Lock 🔒) သင်္ကေတဖြင့် ပေါ်နေမည်ဖြစ်ပါသည်။',
@@ -212,7 +214,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'debts',
-      title: lang === 'my' ? '၁။ ရရန်ရှိ / ပေးရန်ရှိ အကြွေးစာရင်း ရေးသွင်းပုံ' : '1. Managing Receivables & Payables',
+      title: pick('၁။ ရရန်ရှိ / ပေးရန်ရှိ အကြွေးစာရင်း ရေးသွင်းပုံ', '1. Managing Receivables & Payables', lang),
       icon: HandCoins,
       steps: lang === 'my' ? [
         '"အကြွေးစာရင်း" Menu သို့ သွား၍ "ရရန်ရှိအကြွေး" (ငွေထုတ်ချေးထားခြင်း) သို့မဟုတ် "ပေးရန်ရှိအကြွေး" (ငွေချေးယူထားခြင်း) ထည့်သွင်းပါ။',
@@ -226,7 +228,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'debts',
-      title: lang === 'my' ? '၂။ အကြွေး အပိုင်းလိုက် ဆပ်ခြင်း (Partial Repayment)' : '2. Partial & Full Debt Repayments',
+      title: pick('၂။ အကြွေး အပိုင်းလိုက် ဆပ်ခြင်း (Partial Repayment)', '2. Partial & Full Debt Repayments', lang),
       icon: CheckCircle2,
       steps: lang === 'my' ? [
         'အကြွေးကဒ်ပေါ်ရှိ "+ ငွေဆပ်မည်" (ရရန်ရှိအကြွေးဆိုလျှင် "+ ငွေပြန်လက်ခံမည်") ခလုတ်ကို နှိပ်ပါ။',
@@ -240,7 +242,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'wallets',
-      title: lang === 'my' ? '၁။ KBZPay, WavePay, Cash ပိုက်ဆံအိတ်များ ခွဲခြားခြင်း' : '1. Managing Multiple Wallets & Accounts',
+      title: pick('၁။ KBZPay, WavePay, Cash ပိုက်ဆံအိတ်များ ခွဲခြားခြင်း', '1. Managing Multiple Wallets & Accounts', lang),
       icon: Wallet,
       steps: lang === 'my' ? [
         '"ပိုက်ဆံအိတ်များ" Tab တွင် KBZPay, WavePay, AYA Bank, လက်ငင်းငွေစသဖြင့် မိမိ သုံးစွဲသော Account များကို စီမံနိုင်ပါသည်။',
@@ -254,7 +256,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'wallets',
-      title: lang === 'my' ? '၂။ ပိုက်ဆံအိတ် အချင်းချင်း ငွေလွှဲခြင်းနှင့် Balance Reconciliation' : '2. Wallet Transfers & Balance Reconcile',
+      title: pick('၂။ ပိုက်ဆံအိတ် အချင်းချင်း ငွေလွှဲခြင်းနှင့် Balance Reconciliation', '2. Wallet Transfers & Balance Reconcile', lang),
       icon: RefreshCw,
       steps: lang === 'my' ? [
         'ပိုက်ဆံအိတ် အချင်းချင်း ငွေလွှဲပြောင်းပါက (ဥပမာ KBZPay မှ Cash ထုတ်ယူခြင်း) "ငွေလွှဲမည်" (Transfer) ကို သုံးပါ။',
@@ -266,7 +268,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'wallets',
-      title: lang === 'my' ? '၃။ မိသားစု/မိတ်ဆွေများနှင့် အတူသုံးရန် Shared Wallet အဖြစ် ပြောင်းလဲခြင်း' : '3. Transforming into Shared Wallets for Collaboration',
+      title: pick('၃။ မိသားစု/မိတ်ဆွေများနှင့် အတူသုံးရန် Shared Wallet အဖြစ် ပြောင်းလဲခြင်း', '3. Transforming into Shared Wallets for Collaboration', lang),
       icon: Users,
       steps: lang === 'my' ? [
         'မိမိ ပိုင်ဆိုင်သော မည်သည့် ပိုက်ဆံအိတ်မဆို ကတ်ပေါ်ရှိ "UserPlus (+လူပုံ)" ခလုတ်ကို နှိပ်၍ အခြားသူ၏ Google Gmail ထည့်သွင်းကာ မျှဝေသုံးစွဲနိုင်ပါသည်။',
@@ -278,7 +280,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'wallets',
-      title: lang === 'my' ? '၄။ စုစုပေါင်းထဲ ရောပြမည် / မရောပါ (သီးသန့်) သတ်မှတ်ခြင်း' : '4. Include in Net Totals vs Separate Isolated Wallets',
+      title: pick('၄။ စုစုပေါင်းထဲ ရောပြမည် / မရောပါ (သီးသန့်) သတ်မှတ်ခြင်း', '4. Include in Net Totals vs Separate Isolated Wallets', lang),
       icon: Layers,
       steps: lang === 'my' ? [
         'Wallet တစ်ခုချင်းစီတွင် "စုစုပေါင်းထဲ ရောပြမည် (In Totals)" သို့မဟုတ် "စုစုပေါင်းထဲ မရောပါ (သီးသန့် - Separate)" ကို လွတ်လပ်စွာ သတ်မှတ်နိုင်ပါသည်။',
@@ -294,7 +296,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shared_wallets',
-      title: lang === 'my' ? '၁။ Shared Wallet ဖန်တီးခြင်းနှင့် အဖွဲ့ဝင်များ ဖိတ်ခေါ်ခြင်း' : '1. Creating Shared Wallets & Inviting Members',
+      title: pick('၁။ Shared Wallet ဖန်တီးခြင်းနှင့် အဖွဲ့ဝင်များ ဖိတ်ခေါ်ခြင်း', '1. Creating Shared Wallets & Inviting Members', lang),
       icon: UserPlus,
       steps: lang === 'my' ? [
         'ပိုက်ဆံအိတ်များ (Wallets) စာမျက်နှာတွင် မိမိမျှဝေလိုသော Wallet ကတ်ပေါ်ရှိ "UserPlus (+လူပုံ)" ခလုတ်ကို နှိပ်ပါ။',
@@ -310,7 +312,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shared_wallets',
-      title: lang === 'my' ? '၂။ အဖွဲ့ဝင်တစ်ဦးချင်းစီအလိုက် ခွင့်ပြုချက်များ သတ်မှတ်ခြင်း (Granular Permissions)' : '2. Granular Permissions per Collaborator',
+      title: pick('၂။ အဖွဲ့ဝင်တစ်ဦးချင်းစီအလိုက် ခွင့်ပြုချက်များ သတ်မှတ်ခြင်း (Granular Permissions)', '2. Granular Permissions per Collaborator', lang),
       icon: KeyRound,
       steps: lang === 'my' ? [
         'Wallet ပိုင်ရှင် (Owner) သည် ဖိတ်ခေါ်ထားသော အီးမေးလ်တစ်ခုချင်းစီအတွက် လုပ်ပိုင်ခွင့် (၆) မျိုးကို စိတ်ကြိုက် On/Off သတ်မှတ်နိုင်ပါသည်:',
@@ -328,7 +330,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shared_wallets',
-      title: lang === 'my' ? '၃။ Shared Wallet ဖျက်ပိုင်ခွင့်နှင့် ထွက်ခွာခြင်း စည်းမျဉ်းများ (Deletion & Leaving Rules)' : '3. Owner Deletion & Collaborator Leaving Rules',
+      title: pick('၃။ Shared Wallet ဖျက်ပိုင်ခွင့်နှင့် ထွက်ခွာခြင်း စည်းမျဉ်းများ (Deletion & Leaving Rules)', '3. Owner Deletion & Collaborator Leaving Rules', lang),
       icon: LogOut,
       steps: lang === 'my' ? [
         'မူရင်းပိုင်ရှင် (Owner) သာ ဖျက်ပိုင်ခွင့်ရှိခြင်း: ပိုင်ရှင်သာလျှင် မိမိ၏ Wallet ကတ်ပေါ်ရှိ အမှိုက်ပုံးပုံ (Delete Wallet) ခလုတ်ဖြင့် ထို Wallet အား အပြီးတိုင် ဖျက်ပိုင်ခွင့် ရှိပါသည်။',
@@ -344,7 +346,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: lang === 'my' ? '၁။ လစဉ် ဘတ်ဂျက် ကန့်သတ်ချက်များ သတ်မှတ်ခြင်း' : '1. Setting Monthly Category Budgets',
+      title: pick('၁။ လစဉ် ဘတ်ဂျက် ကန့်သတ်ချက်များ သတ်မှတ်ခြင်း', '1. Setting Monthly Category Budgets', lang),
       icon: PieChart,
       steps: lang === 'my' ? [
         '"ဘတ်ဂျက်" Tab တွင် ဘတ်ဂျက်အသစ် ဖန်တီး၍ ကဏ္ဍ တစ်ခုထက်ပို၍ ရွေးနိုင်သည် — ရွေးထားသော ကဏ္ဍအားလုံး၏ သုံးစွဲမှုကို ပေါင်း၍ ဘတ်ဂျက်တစ်ခုတည်းဖြင့် ထိန်းချုပ်ပါမည်။ ကဏ္ဍတစ်ခုသည် ဘတ်ဂျက်တစ်ခုတွင်သာ ပါဝင်နိုင်သည်။',
@@ -358,7 +360,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: lang === 'my' ? '၂။ စုဆောင်းငွေ ပန်းတိုင်နှင့် စာရင်းဇယား သုံးသပ်ချက်များ' : '2. Monthly Charts & Savings Target',
+      title: pick('၂။ စုဆောင်းငွေ ပန်းတိုင်နှင့် စာရင်းဇယား သုံးသပ်ချက်များ', '2. Monthly Charts & Savings Target', lang),
       icon: TrendingUp,
       steps: lang === 'my' ? [
         'လစဉ် စုဆောင်းလိုသော ငွေပမာဏ (Monthly Savings Target) ကို သတ်မှတ်၍ ပြည့်မီမှု ရာခိုင်နှုန်းကို စောင့်ကြည့်နိုင်ပါသည်။',
@@ -370,7 +372,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: lang === 'my' ? '၃။ ငွေကြေးကျန်းမာမှု အဆင့် ၇ ဆင့် အရောင်စနစ် (Financial Health Index)' : '3. 7-Tier Financial Health Score & Color Indicators',
+      title: pick('၃။ ငွေကြေးကျန်းမာမှု အဆင့် ၇ ဆင့် အရောင်စနစ် (Financial Health Index)', '3. 7-Tier Financial Health Score & Color Indicators', lang),
       icon: Activity,
       steps: lang === 'my' ? [
         'လစဉ် ဘတ်ဂျက် စာမျက်နှာတွင် မိမိ၏ ဝင်ငွေ၊ ထွက်ငွေနှင့် စုဆောင်းငွေ အချိုးအစားအပေါ် အခြေခံ၍ ငွေကြေးကျန်းမာမှု ရမှတ် (Score) ကို အဆင့် ၇ ဆင့်ဖြင့် အလိုအလျောက် သုံးသပ်ပြသပေးပါသည်။',
@@ -396,7 +398,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: lang === 'my' ? '၄။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း (Compare Price)' : '4. Compare Price',
+      title: pick('၄။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း (Compare Price)', '4. Compare Price', lang),
       icon: TrendingUp,
       steps: lang === 'my' ? [
         '"ဈေးနှုန်း နှိုင်းယှဉ်" (Compare Price) Tab တွင် ပစ္စည်းတစ်ခုချင်းစီ၏ ဈေးအနိမ့်ဆုံး ဆိုင်နှင့် ဈေးနှုန်း သမိုင်းကို ကြည့်နိုင်သည်။',
@@ -410,7 +412,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'plans',
-      title: lang === 'my' ? '၁။ အစီအစဉ် ကန့်သတ်ချက်များ (Guest / Free / Premium)' : '1. Plan Limits (Guest / Free / Premium)',
+      title: pick('၁။ အစီအစဉ် ကန့်သတ်ချက်များ (Guest / Free / Premium)', '1. Plan Limits (Guest / Free / Premium)', lang),
       icon: ShieldCheck,
       steps: lang === 'my' ? [
         'Guest: တစ်လ စာရင်း ၁၅ ခု အထိသာ ရေးသွင်းနိုင်သည်။ အကြွေးစာရင်း၊ ဘတ်ဂျက်၊ စုဆောင်းငွေ၊ Export တို့ကို သုံးလို့ မရပါ။ ပိုက်ဆံအိတ် ၁ ခုသာ ထားနိုင်သည်။',
@@ -426,7 +428,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'plans',
-      title: lang === 'my' ? '၂။ Premium ဝယ်ယူနည်း (ဈေးနှုန်းနှင့် Activation Code)' : '2. Getting Premium (Prices & Activation Code)',
+      title: pick('၂။ Premium ဝယ်ယူနည်း (ဈေးနှုန်းနှင့် Activation Code)', '2. Getting Premium (Prices & Activation Code)', lang),
       icon: Crown,
       steps: lang === 'my' ? [
         '"Premium ဈေးနှုန်း" (Plans) စာမျက်နှာတွင် Premium ဈေးနှုန်းများကို ကြည့်နိုင်သည် — ၁ လ ၂,၀၀၀ ကျပ်၊ ၁၂ လ ၂၀,၀၀၀ ကျပ်။',
@@ -440,7 +442,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'categories',
-      title: lang === 'my' ? '၁။ ကဏ္ဍနှင့် ကဏ္ဍခွဲများ စီမံခန့်ခွဲခြင်း' : '1. Managing Categories & Subcategories',
+      title: pick('၁။ ကဏ္ဍနှင့် ကဏ္ဍခွဲများ စီမံခန့်ခွဲခြင်း', '1. Managing Categories & Subcategories', lang),
       icon: Tags,
       steps: lang === 'my' ? [
         'Sidebar ရှိ "ကဏ္ဍနှင့် ကဏ္ဍခွဲများ" တွင် ဝင်ငွေ/ထွက်ငွေ ကဏ္ဍများနှင့် ကဏ္ဍခွဲများကို ကြည့်ရှုနိုင်သည်။',
@@ -454,7 +456,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'vehicles',
-      title: lang === 'my' ? '၁။ ယာဉ်၊ ဆီစာရင်းနှင့် ထိန်းသိမ်းမှု' : '1. Vehicles, Fuel Logs & Maintenance',
+      title: pick('၁။ ယာဉ်၊ ဆီစာရင်းနှင့် ထိန်းသိမ်းမှု', '1. Vehicles, Fuel Logs & Maintenance', lang),
       icon: Car,
       steps: lang === 'my' ? [
         'Sidebar ရှိ "ယာဉ်စီမံခန့်ခွဲမှု" တွင် မိမိ၏ ယာဉ် (ကား/ဆိုင်ကယ်) များကို ထည့်သွင်းနိုင်သည် — Guest/Free အကောင့်တွင် ၁ စီးသာ ရသည်။',
@@ -468,7 +470,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shops',
-      title: lang === 'my' ? '၁။ ဆိုင်လိပ်စာ ရှာဖွေခြင်းနှင့် သိမ်းဆည်းခြင်း' : '1. Finding & Saving Shops',
+      title: pick('၁။ ဆိုင်လိပ်စာ ရှာဖွေခြင်းနှင့် သိမ်းဆည်းခြင်း', '1. Finding & Saving Shops', lang),
       icon: Store,
       steps: lang === 'my' ? [
         'အောက်ခြေ bar ရှိ "ဆိုင်လိပ်စာ" တွင် ဆိုင်အမည်၊ ဖုန်း၊ KPay၊ မြို့နယ် တို့ဖြင့် ဆိုင်များကို ရှာဖွေနိုင်သည်။',
@@ -482,7 +484,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'education',
-      title: lang === 'my' ? '၁။ ပညာပေး ဆောင်းပါးများ ဖတ်ရှုခြင်း' : '1. Reading Financial Literacy Articles',
+      title: pick('၁။ ပညာပေး ဆောင်းပါးများ ဖတ်ရှုခြင်း', '1. Reading Financial Literacy Articles', lang),
       icon: GraduationCap,
       steps: lang === 'my' ? [
         'Home က Quick Access က "ပညာပေး" ကို ဖွင့်လျှင် ငွေကြေး ပညာပေး ဆောင်းပါးများကို ဖတ်နိုင်သည်။',
@@ -496,7 +498,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'feedback',
-      title: lang === 'my' ? '၁။ အကြံပြုချက် ပေးပို့ခြင်း' : '1. Sending Feedback',
+      title: pick('၁။ အကြံပြုချက် ပေးပို့ခြင်း', '1. Sending Feedback', lang),
       icon: MessageCircle,
       steps: lang === 'my' ? [
         'Home က Quick Access က "အကြံပြုချက်" ကို ဖွင့်လျှင် အက်ပ်အပေါ် အကြံပြုချက် ပေးနိုင်သည်။',
@@ -510,7 +512,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cloud_security',
-      title: lang === 'my' ? '၁။ Google Cloud Auto Sync & Excel Export' : '1. Cloud Sync & Excel Data Export',
+      title: pick('၁။ Google Cloud Auto Sync & Excel Export', '1. Cloud Sync & Excel Data Export', lang),
       icon: FileSpreadsheet,
       steps: lang === 'my' ? [
         'Google Sign-In ဝင်ထားသူများ၏ စာရင်းများအားလုံးသည် Cloud မမ်မိုရီ ပေါ်သို့ အလိုအလျောက် အမြဲ သိမ်းဆည်းပေးပါသည်။',
@@ -524,7 +526,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cloud_security',
-      title: lang === 'my' ? '၂။ PIN Lock ခေတ်မီ ဂဏန်း ၄ လုံး လုံခြုံရေး သော့' : '2. App Launch 4-Digit PIN Lock',
+      title: pick('၂။ PIN Lock ခေတ်မီ ဂဏန်း ၄ လုံး လုံခြုံရေး သော့', '2. App Launch 4-Digit PIN Lock', lang),
       icon: Lock,
       steps: lang === 'my' ? [
         'အက်ပလီကေးရှင်း ဖွင့်ချိန်တိုင်း သူတစ်ပါး မမြင်ရစေရန် ၄-လုံးပါ PIN Code သော့ ခတ်ထားနိုင်ပါသည်။',
@@ -536,7 +538,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cloud_security',
-      title: lang === 'my' ? '၃။ VPN ဖွင့်ထားချိန် လိုင်းမငြိမ်ပါက အဆင်ပြေစွာ သုံးစွဲနည်း' : '3. Using App Smoothly with VPN Active',
+      title: pick('၃။ VPN ဖွင့်ထားချိန် လိုင်းမငြိမ်ပါက အဆင်ပြေစွာ သုံးစွဲနည်း', '3. Using App Smoothly with VPN Active', lang),
       icon: ShieldCheck,
       steps: lang === 'my' ? [
         'ငွေစာရင်း အက်ပ်သည် Local-First Offline-First စနစ်ဖြင့် တည်ဆောက်ထားသဖြင့် VPN ဖွင့်ထားချိန် သို့မဟုတ် အင်တာနက် လိုင်းကျနေချိန်တွင်လည်း ဒေတာများ လုံးဝ မပျောက်ပျက်ပါ။',
@@ -550,7 +552,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'data_management',
-      title: lang === 'my' ? '၁။ Cloud Reconciliation စနစ် (ဖျက်ထားသော စာရင်းများ ပြန်မပေါ်လာစေခြင်း)' : '1. Cloud Reconciliation & Permanent Deletion',
+      title: pick('၁။ Cloud Reconciliation စနစ် (ဖျက်ထားသော စာရင်းများ ပြန်မပေါ်လာစေခြင်း)', '1. Cloud Reconciliation & Permanent Deletion', lang),
       icon: RefreshCw,
       steps: lang === 'my' ? [
         'NgweSarYin ၏ Cloud Sync စနစ်သည် "Reconcile-and-Purge" နည်းပညာကို အသုံးပြုထားသဖြင့် ဖျက်ပစ်လိုက်သော စာရင်းများ၊ အကြွေးမှတ်တမ်းများနှင့် Wallet အဟောင်းများ Cloud မှ ပြန်လည် ပေါ်လာခြင်း မရှိစေရန် အလိုအလျောက် သန့်စင်ပေးပါသည်။',
@@ -564,7 +566,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'data_management',
-      title: lang === 'my' ? '၂။ ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းခြင်း (Danger Zone Reset)' : '2. Complete Data Reset (Danger Zone)',
+      title: pick('၂။ ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းခြင်း (Danger Zone Reset)', '2. Complete Data Reset (Danger Zone)', lang),
       icon: Database,
       steps: lang === 'my' ? [
         'စမ်းသပ်ထားသော စာရင်းမှတ်တမ်းအားလုံးကို ရှင်းလင်းပြီး စာရင်းအသစ် စတင်လိုပါက Sidebar ရှိ "ဒေတာ စီမံခန့်ခွဲမှု" (Data Management) သို့ သွားပါ။',
@@ -578,7 +580,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'data_management',
-      title: lang === 'my' ? '၃။ JSON Backup ဖိုင် ထုတ်ယူခြင်းနှင့် ပြန်လည်သွင်းခြင်း' : '3. JSON Backup Export & Restore',
+      title: pick('၃။ JSON Backup ဖိုင် ထုတ်ယူခြင်းနှင့် ပြန်လည်သွင်းခြင်း', '3. JSON Backup Export & Restore', lang),
       icon: FileSpreadsheet,
       steps: lang === 'my' ? [
         '"ဒေတာ စီမံခန့်ခွဲမှု" ကဏ္ဍတွင် "JSON Backup သိမ်းမည်" (Export Backup) ကို နှိပ်၍ မိမိ၏ စာရင်းဒေတာအားလုံးကို ဖိုင်အဖြစ် ကွန်ပျူတာ သို့မဟုတ် ဖုန်းထဲသို့ ဒေါင်းလုဒ်ဆွဲထားနိုင်ပါသည်။',
@@ -592,7 +594,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'troubleshooting',
-      title: lang === 'my' ? '၁။ "ngwesaryin.ai.studio" DNS / Hostname Error ဖြစ်နေပါက' : '1. "ngwesaryin.ai.studio" DNS / Hostname Error',
+      title: pick('၁။ "ngwesaryin.ai.studio" DNS / Hostname Error ဖြစ်နေပါက', '1. "ngwesaryin.ai.studio" DNS / Hostname Error', lang),
       icon: ShieldAlert,
       steps: lang === 'my' ? [
         'ngwesaryin.ai.studio ဟူသော Domain မှာ အမှန်တကယ် မရှိသော အမည်ဖြစ်သဖြင့် Browser တွင် ရိုက်ထည့်ပါက DNS_PROBE_FINISHED_NXDOMAIN ဟု ပြသပါမည်။',
@@ -606,7 +608,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'troubleshooting',
-      title: lang === 'my' ? '၂။ Google Sign-in Pop-up တွင် "Connection Refused" ဖြစ်နေပါက' : '2. Google Sign-in "Connection Refused" Error',
+      title: pick('၂။ Google Sign-in Pop-up တွင် "Connection Refused" ဖြစ်နေပါက', '2. Google Sign-in "Connection Refused" Error', lang),
       icon: RefreshCw,
       steps: lang === 'my' ? [
         'မြန်မာနိုင်ငံရှိ အင်တာနက် အော်ပရေတာတချို့ (MPT, Atom, Ooredoo, Wi-Fi) သည် Google Firebase Auth Domain (firebaseapp.com) အား ချိတ်ဆက်ခွင့် ပိတ်ပင်ထားတတ်ပါသည်။',
@@ -645,15 +647,11 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               <h2 className="text-base sm:text-xl font-extrabold flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-emerald-400" />
                 <span>
-                  {lang === 'my'
-                    ? 'ငွေစာရင်း အသုံးပြုပုံ လမ်းညွှန်နှင့် Features များ'
-                    : 'User Guide & App Features Walkthrough'}
+                  {pick('ငွေစာရင်း အသုံးပြုပုံ လမ်းညွှန်နှင့် Features များ', 'User Guide & App Features Walkthrough', lang)}
                 </span>
               </h2>
               <p className="text-xs text-slate-300 font-normal mt-0.5">
-                {lang === 'my'
-                  ? 'အက်ပလီကေးရှင်း၏ လုပ်ဆောင်ချက်များအား အပြည့်အဝ ထိရောက်စွာ အသုံးပြုနည်း'
-                  : 'Learn how to manage your finances effectively with NgweSarYin'}
+                {pick('အက်ပလီကေးရှင်း၏ လုပ်ဆောင်ချက်များအား အပြည့်အဝ ထိရောက်စွာ အသုံးပြုနည်း', 'Learn how to manage your finances effectively with NgweSarYin', lang)}
               </p>
             </div>
           </div>
@@ -666,7 +664,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={lang === 'my' ? 'လမ်းညွှန် ရှာရန်...' : 'Search guide...'}
+                placeholder={pick('လမ်းညွှန် ရှာရန်...', 'Search guide...', lang)}
                 className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/10 text-white placeholder-slate-400 text-xs border border-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
               {searchQuery && (
@@ -719,15 +717,13 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
           {searchQuery && (
             <div className="text-xs text-slate-500 font-semibold mb-2 flex items-center justify-between gap-2">
               <span className="min-w-0 truncate">
-                {lang === 'my'
-                  ? `"${searchQuery}" အတွက် ရှာဖွေတွေ့ရှိချက်များ (${filteredTopics.length})`
-                  : `Search results for "${searchQuery}" (${filteredTopics.length})`}
+                {pickTpl('"{0}" အတွက် ရှာဖွေတွေ့ရှိချက်များ ({1})', 'Search results for "{0}" ({1})', lang, searchQuery, filteredTopics.length)}
               </span>
               <button
                 onClick={() => setSearchQuery('')}
                 className="text-emerald-700 hover:underline cursor-pointer shrink-0"
               >
-                {lang === 'my' ? 'အားလုံး ပြန်ပြပါ' : 'Clear search'}
+                {pick('အားလုံး ပြန်ပြပါ', 'Clear search', lang)}
               </button>
             </div>
           )}
@@ -736,9 +732,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             <div className="text-center py-12 space-y-3">
               <HelpCircle className="w-12 h-12 text-slate-300 mx-auto" />
               <p className="text-sm font-semibold text-slate-600">
-                {lang === 'my'
-                  ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသော လမ်းညွှန် မတွေ့ရှိပါ။'
-                  : 'No matching user guide topics found.'}
+                {pick('ရှာဖွေမှုနှင့် ကိုက်ညီသော လမ်းညွှန် မတွေ့ရှိပါ။', 'No matching user guide topics found.', lang)}
               </p>
             </div>
           ) : (
@@ -775,7 +769,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                       onClick={() => onNavigateTab(goToTab)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
                     >
-                      <span>{lang === 'my' ? 'အခု သွားလုပ်မည်' : 'Go there now'}</span>
+                      <span>{pick('အခု သွားလုပ်မည်', 'Go there now', lang)}</span>
                       <span aria-hidden>→</span>
                     </button>
                   )}
@@ -789,12 +783,10 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             <Zap className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h4 className="font-bold text-emerald-950 text-xs sm:text-sm">
-                {lang === 'my' ? '💡 အကြံပြုချက် (Pro Tip)' : '💡 Pro Tip'}
+                {pick('💡 အကြံပြုချက် (Pro Tip)', '💡 Pro Tip', lang)}
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                {lang === 'my'
-                  ? 'အက်ပလီကေးရှင်းအတွင်း မည်သည့် နေရာတွင်မဆို ⌘K (သို့မဟုတ် Search ခလုတ်) ကို နှိပ်၍ စာရင်းများအား စက္ကန့်ပိုင်းအတွင်း တိုက်ရိုက် ရှာဖွေနိုင်ပါသည်။ ဒေတာများ မပျောက်ပျက်စေရန် Google Account ဖြင့် Sign-In ဝင်ထားရန် အကြံပြုပါသည်!'
-                  : 'Use ⌘K or top search button anywhere to query records instantly. Sign in with Google to ensure automatic cloud backups!'}
+                {pick('အက်ပလီကေးရှင်းအတွင်း မည်သည့် နေရာတွင်မဆို ⌘K (သို့မဟုတ် Search ခလုတ်) ကို နှိပ်၍ စာရင်းများအား စက္ကန့်ပိုင်းအတွင်း တိုက်ရိုက် ရှာဖွေနိုင်ပါသည်။ ဒေတာများ မပျောက်ပျက်စေရန် Google Account ဖြင့် Sign-In ဝင်ထားရန် အကြံပြုပါသည်!', 'Use ⌘K or top search button anywhere to query records instantly. Sign in with Google to ensure automatic cloud backups!', lang)}
               </p>
             </div>
           </div>
@@ -803,9 +795,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         {/* Modal Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
           <div className="text-[11px] text-slate-500 font-medium hidden sm:block">
-            {lang === 'my'
-              ? 'ငွေစာရင်း - သင့်လက်ထဲမှ စိတ်ချရသော ဘဏ္ဍာရေး မန်နေဂျာ'
-              : 'NgweSarYin - Your Secure Personal Financial Manager'}
+            {pick('ငွေစာရင်း - သင့်လက်ထဲမှ စိတ်ချရသော ဘဏ္ဍာရေး မန်နေဂျာ', 'NgweSarYin - Your Secure Personal Financial Manager', lang)}
           </div>
 
           <button
@@ -813,7 +803,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             onClick={onClose}
             className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-xs text-center"
           >
-            {lang === 'my' ? 'နားလည်ပါပြီ' : 'Got It'}
+            {pick('နားလည်ပါပြီ', 'Got It', lang)}
           </button>
         </div>
       </div>

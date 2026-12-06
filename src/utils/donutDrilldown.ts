@@ -13,6 +13,8 @@
 import type { Category, Transaction } from '../types';
 import { formatCalendarDetailItems } from './calendarDetailLabels';
 import { getSplitAttribution } from './transactionSplits';
+import type { Lang } from './i18n';
+import { nameOf, pick } from './i18nText';
 
 /** Displayed (rounded) percentage at or above which a slice gets a
  *  callout label beside the donut. The filter uses the SAME rounded
@@ -30,8 +32,8 @@ export const DONUT_LABEL_MIN_PERCENT = 5;
 // from overlapping each other.
 export const DONUT_LABEL_MIN_GAP_PCT = 24;
 
-function generalLabel(lang: 'my' | 'en'): string {
-  return lang === 'my' ? 'အထွေထွေ' : 'General';
+function generalLabel(lang: Lang): string {
+  return pick('အထွေထွေ', 'General', lang);
 }
 
 /**
@@ -43,12 +45,12 @@ function generalLabel(lang: 'my' | 'en'): string {
 export function resolveDonutSubName(
   category: Category | undefined,
   subCategoryId: string | undefined,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   if (!subCategoryId) return generalLabel(lang);
   const sub = category?.subCategories?.find((s) => s.id === subCategoryId);
   if (!sub) return generalLabel(lang);
-  return lang === 'my' ? sub.name : sub.nameEn || sub.name;
+  return nameOf(sub, lang);
 }
 
 export interface DonutSubRow {
@@ -72,7 +74,7 @@ export function buildDonutSubBreakdown(
   categoryId: string,
   category: Category | undefined,
   convert: (t: Transaction, amount?: number) => number,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): DonutSubRow[] {
   const map = new Map<string, number>();
   let total = 0;
@@ -140,7 +142,7 @@ export function buildDonutCategoryRecords(
 export function donutRecordLabel(
   tx: Transaction,
   category: Category | undefined,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   const items = formatCalendarDetailItems(tx.items, lang);
   if (items) return items;

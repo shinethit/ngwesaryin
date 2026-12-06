@@ -4,6 +4,8 @@ import { Category, PlanType, SubCategory, Transaction, TransactionType } from '.
 import { CategoryTile } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { sortCategoriesByFrequency, sortSubCategoriesByFrequency } from '../utils/categoryFrequency';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick } from '../utils/i18nText';
 
 interface Props {
   isOpen: boolean;
@@ -13,7 +15,7 @@ interface Props {
   selectedSubCategoryId?: string;
   onSelect: (categoryId: string, subCategoryId?: string) => void;
   currentType?: TransactionType;
-  lang: 'my' | 'en';
+  lang: Lang;
   plan: PlanType;
   onOpenUpgrade: () => void;
   onAddSubCategory?: (categoryId: string, subCategory: Omit<SubCategory, 'id'>) => void;
@@ -115,7 +117,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
 
         <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
           <h3 className="font-bold text-slate-900 text-base">
-            {lang === 'my' ? 'ကဏ္ဍ ရွေးချယ်ရန်' : 'Select category'}
+            {pick('ကဏ္ဍ ရွေးချယ်ရန်', 'Select category', lang)}
           </h3>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
             <X className="w-4 h-4" />
@@ -132,8 +134,8 @@ export const CategoryPickerModal: React.FC<Props> = ({
                   className={'flex-1 py-2 rounded-full text-xs font-bold transition-colors ' +
                     (isActive ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}>
                   {t === 'expense'
-                    ? (lang === 'my' ? 'ထွက်ငွေ' : 'Expense')
-                    : (lang === 'my' ? 'ဝင်ငွေ' : 'Income')}
+                    ? (pick('ထွက်ငွေ', 'Expense', lang))
+                    : (pick('ဝင်ငွေ', 'Income', lang))}
                 </button>
               );
             })}
@@ -143,7 +145,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input type="text"
-              placeholder={lang === 'my' ? 'ရှာဖွေရန်...' : 'Search'}
+              placeholder={pick('ရှာဖွေရန်...', 'Search', lang)}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-8 py-2.5 text-base bg-slate-100 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
@@ -162,7 +164,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
               onClick={() => { onClose(); onManageCategories(); }}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-dashed border-emerald-300 text-emerald-700 font-bold text-sm transition-colors">
               <Plus className="w-4 h-4" strokeWidth={2.5} />
-              {lang === 'my' ? 'ကဏ္ဍအသစ် ထည်မည်' : 'New category'}
+              {pick('ကဏ္ဍအသစ် ထည်မည်', 'New category', lang)}
             </button>
           )}
 
@@ -170,7 +172,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
             <div className="py-12 text-center text-slate-400">
               <Search className="w-10 h-10 mx-auto mb-3 opacity-40" />
               <p className="text-sm font-medium">
-                {lang === 'my' ? 'ရှာဖွေမှု ရလဒ် မတွေ့ပါ' : 'No matching categories'}
+                {pick('ရှာဖွေမှု ရလဒ် မတွေ့ပါ', 'No matching categories', lang)}
               </p>
             </div>
           )}
@@ -180,7 +182,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
             const isExpanded = isSearching || expandedIds.has(cat.id);
             const isCatSelected = selectedCategoryId === cat.id && !selectedSubCategoryId;
             const locked = isLocked(cat);
-            const catName = lang === 'my' ? cat.name : cat.nameEn;
+            const catName = nameOf(cat, lang);
 
             return (
               <div key={cat.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
@@ -209,7 +211,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
                     </div>
                     {hasSubs && !isExpanded && (
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        {cat.subCategories!.length} {lang === 'my' ? 'ကဏ္ဍခွဲ' : 'items'}
+                        {cat.subCategories!.length} {pick('ကဏ္ဍခွဲ', 'items', lang)}
                       </div>
                     )}
                   </div>
@@ -246,7 +248,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
                       />
                       <span className={'flex-1 text-xs font-semibold truncate ' +
                         (isCatSelected ? 'text-emerald-800' : 'text-slate-700')}>
-                        {lang === 'my' ? 'အထွေထွေ' : 'General'}
+                        {pick('အထွေထွေ', 'General', lang)}
                       </span>
                       {isCatSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                     </button>
@@ -261,7 +263,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
                       return sub.id === 'sub_tf_in';
                     }).map((sub) => {
                       const isSubSelected = selectedCategoryId === cat.id && selectedSubCategoryId === sub.id;
-                      const subName = lang === 'my' ? sub.name : sub.nameEn;
+                      const subName = nameOf(sub, lang);
 
                       return (
                         <button key={sub.id} type="button"
@@ -300,11 +302,11 @@ export const CategoryPickerModal: React.FC<Props> = ({
                           <input type="text" autoFocus value={newSubName}
                             onChange={(e) => setNewSubName(e.target.value)}
                             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateSub(cat.id); } }}
-                            placeholder={lang === 'my' ? 'ကဏ္ဍခွဲ အမည်...' : 'New sub...'}
+                            placeholder={pick('ကဏ္ဍခွဲ အမည်...', 'New sub...', lang)}
                             className="flex-1 min-w-0 px-2.5 py-1.5 text-sm bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500" />
                           <button type="button" onClick={() => handleCreateSub(cat.id)}
                             className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold shrink-0">
-                            {lang === 'my' ? 'ထည်' : 'Add'}
+                            {pick('ထည်', 'Add', lang)}
                           </button>
                           <button type="button"
                             onClick={() => { setAddingSubForCatId(null); setNewSubName(''); }}
@@ -314,7 +316,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
                         <button type="button" onClick={() => setAddingSubForCatId(cat.id)}
                           className="relative flex items-center gap-1.5 pl-3 py-1.5 text-[11px] font-bold text-emerald-700 hover:text-emerald-900">
                           <Plus className="w-3 h-3" />
-                          {lang === 'my' ? 'ကဏ္ဍခွဲ ထည်' : 'Add sub'}
+                          {pick('ကဏ္ဍခွဲ ထည်', 'Add sub', lang)}
                         </button>
                       )
                     )}

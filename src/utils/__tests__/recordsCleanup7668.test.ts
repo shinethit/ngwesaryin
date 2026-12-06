@@ -212,21 +212,21 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    expect(VERSION_JSON.version).toBe('v7.6.84');
-    expect(VERSION_JSON.buildNumber).toBe(398);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    expect(VERSION_JSON.version).toBe('v7.6.85');
+    expect(VERSION_JSON.buildNumber).toBe(399);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.84');
-    expect(entry.buildNumber).toBe(398);
+    expect(entry.version).toBe('v7.6.85');
+    expect(entry.buildNumber).toBe(399);
     expect(entry.releaseDate).toBe('2026-12-05');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("လက်ကျန်ပြောင်းတိုင်း ရက်စွဲပါတဲ့ ညှိချက်စာကြောင်း ကျန်အောင် ပြင်ဆင်ခြင်း");
-    expect(entry.titleEn).toBe("Balance changes now leave a visible, dated adjustment line");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("အက်ပ်ကို ထိုင်း နှင့် တရုတ် ဘာသာစကားဖြင့် သုံးနိုင်ပါပြီ");
+    expect(entry.titleEn).toBe("The app now works in Thai and Chinese");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(14);
+    expect(entry.changesEn).toHaveLength(14);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

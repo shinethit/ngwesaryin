@@ -2,6 +2,8 @@ import type { ShopPriceAlert } from '../../utils/shopPriceAlerts';
 import type { ShopReport } from '../../utils/shopReports';
 import type { VisitorDoc } from '../../types';
 import { parseExpiryTime } from '../../context/AuthContext';
+import type { Lang } from '../../utils/i18n';
+import { textOf } from '../../utils/i18nText';
 
 export interface ActivationCode {
   code: string;
@@ -94,9 +96,9 @@ const AUDIT_ACTION_LABELS: Record<string, [string, string]> = {
   save_contact_info: ['ဆက်သွယ်ရန် အချက်အလက် ပြင်ဆင်ခြင်း', 'Updated contact info'],
 };
 
-export const getAuditActionLabel = (action: string, lang: 'my' | 'en'): string => {
+export const getAuditActionLabel = (action: string, lang: Lang): string => {
   const pair = AUDIT_ACTION_LABELS[action];
-  return pair ? (lang === 'my' ? pair[0] : pair[1]) : action;
+  return pair ? textOf({ my: pair[0], en: pair[1] }, lang) : action;
 };
 
 export const findAssignedUserForCode = (

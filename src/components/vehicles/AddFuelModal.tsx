@@ -4,6 +4,8 @@ import { FuelLog, Vehicle, Wallet } from '../../types';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
+import type { Lang } from '../../utils/i18n';
+import { nameOf, pick, pickTpl } from '../../utils/i18nText';
 
 interface AddFuelModalProps {
   isOpen: boolean;
@@ -14,7 +16,7 @@ interface AddFuelModalProps {
   vehicles: Vehicle[];
   wallets: Wallet[];
   selectedVehicleId?: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   fuelLogs?: FuelLog[];
   // [v7.6.69] The global wallet pick (VehiclesView, from App):
   // when set, the form opens on the PICKED wallet (new and edit
@@ -85,9 +87,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
     // [v7.5.60 D-N7] Bilingual confirm, not English-only.
     if (
       !window.confirm(
-        lang === 'my'
-          ? `"${name}" ကို ဆီဆိုင်စာရင်းမှ ဖျက်မလား?`
-          : `Delete "${name}" from your stations?`
+        pickTpl('"{0}" ကို ဆီဆိုင်စာရင်းမှ ဖျက်မလား?', 'Delete "{0}" from your stations?', lang, name)
       )
     )
       return;
@@ -238,9 +238,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
       // odometer. Ask instead of blocking — the vehicle odometer itself stays
       // at the highest reading (recalculation uses max), so this cannot lower it.
       const okBackfill = window.confirm(
-        lang === 'my'
-          ? `မိုင်တာ (${Number(odometer).toLocaleString()}) သည် လက်ရှိ မိုင်တာ (${(currentVehicle.currentOdometer || 0).toLocaleString()}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?`
-          : `Odometer (${Number(odometer).toLocaleString()}) is lower than the current odometer (${(currentVehicle.currentOdometer || 0).toLocaleString()}). Is this a missed older entry?`
+        pickTpl('မိုင်တာ ({0}) သည် လက်ရှိ မိုင်တာ ({1}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Odometer ({0}) is lower than the current odometer ({1}). Is this a missed older entry?', lang, Number(odometer).toLocaleString(), (currentVehicle.currentOdometer || 0).toLocaleString())
       );
       if (!okBackfill) return;
     }
@@ -255,7 +253,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
         (lastLogForComparison.gasStation || '') === (station || '') &&
         Number(lastLogForComparison.totalCost) === Number(totalCost);
       if (isTrueDuplicate) {
-        alert(lang === 'my' ? 'ဤမှတ်တမ်းသည် ယခင်မှတ်တမ်းနှင့် အတိအကျ တူနေပါသည်။ (Double Entry ကာကြယ်ရန်)' : 'This entry is an exact duplicate of the last entry. (Prevent Double Entry)');
+        alert(pick('ဤမှတ်တမ်းသည် ယခင်မှတ်တမ်းနှင့် အတိအကျ တူနေပါသည်။ (Double Entry ကာကြယ်ရန်)', 'This entry is an exact duplicate of the last entry. (Prevent Double Entry)', lang));
         return;
       }
     }
@@ -302,14 +300,14 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-1">
                 <h3 className="font-bold text-base min-w-0">
-                  {editingLog ? (lang === 'my' ? 'ဆီထည့်စာရင်း ပြင်ဆင်ရန်' : 'Edit Fuel Entry') : (lang === 'my' ? 'ဆီထည့်စာရင်း အသစ်မှတ်ရန်' : 'Log Fuel Fill-up')}
+                  {editingLog ? (pick('ဆီထည့်စာရင်း ပြင်ဆင်ရန်', 'Edit Fuel Entry', lang)) : (pick('ဆီထည့်စာရင်း အသစ်မှတ်ရန်', 'Log Fuel Fill-up', lang))}
                 </h3>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
                 <HeadingInfoButton info={fuelInfo} lang={lang} tone="dark" />
               </div>
               {fuelInfo.open && (
               <p className="text-xs text-amber-100">
-                {lang === 'my' ? 'ဆီစားနှုန်းနှင့် ကုန်ကျစရိတ်များကို အလိုအလျောက် တွက်ချက်မည်' : 'Auto-calculates mileage & cost per km'}
+                {pick('ဆီစားနှုန်းနှင့် ကုန်ကျစရိတ်များကို အလိုအလျောက် တွက်ချက်မည်', 'Auto-calculates mileage & cost per km', lang)}
               </p>
               )}
             </div>
@@ -323,7 +321,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
           {/* Vehicle Selector */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {lang === 'my' ? 'ယာဉ် / ကား / ဆိုင်ကယ် ရွေးချယ်ရန် *' : 'Select Vehicle *'}
+              {pick('ယာဉ် / ကား / ဆိုင်ကယ် ရွေးချယ်ရန် *', 'Select Vehicle *', lang)}
             </label>
             <select
               value={vehicleId}
@@ -343,9 +341,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                     // refill from the new vehicle instead of leaving a
                     // stale value that only the "ယခင်:" hint contradicts.
                     const okRefill = window.confirm(
-                      lang === 'my'
-                        ? `ယာဉ် ပြောင်းလိုက်ပါသည်။ မိုင်တာကို ယာဉ်အသစ်၏ လက်ရှိမိုင်တာ (${(selected.currentOdometer ?? 0).toLocaleString()} ${selected.odometerUnit || 'km'}) ဖြင့် ပြန်ဖြည့်မလား?`
-                        : `Vehicle changed. Refill the odometer with the new vehicle's current reading (${(selected.currentOdometer ?? 0).toLocaleString()} ${selected.odometerUnit || 'km'})?`
+                      pickTpl('ယာဉ် ပြောင်းလိုက်ပါသည်။ မိုင်တာကို ယာဉ်အသစ်၏ လက်ရှိမိုင်တာ ({0} {1}) ဖြင့် ပြန်ဖြည့်မလား?', 'Vehicle changed. Refill the odometer with the new vehicle\'s current reading ({0} {1})?', lang, (selected.currentOdometer ?? 0).toLocaleString(), selected.odometerUnit || 'km')
                     );
                     if (okRefill) setOdometer(selected.currentOdometer ?? '');
                   }
@@ -365,18 +361,18 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ဆီထည့်သည့် ရက်စွဲ *' : 'Date *'}
+                {pick('ဆီထည့်သည့် ရက်စွဲ *', 'Date *', lang)}
               </label>
               <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-slate-700">
-                  {lang === 'my' ? 'လက်ရှိ မိုင်/ကီလို *' : 'Odometer (Current) *'}
+                  {pick('လက်ရှိ မိုင်/ကီလို *', 'Odometer (Current) *', lang)}
                 </label>
                 {currentVehicle && (
                   <span className="text-[10px] text-slate-500">
-                    {lang === 'my' ? 'ယခင်:' : 'Prev:'} {currentVehicle.currentOdometer?.toLocaleString()} {currentVehicle.odometerUnit || 'km'}
+                    {pick('ယခင်:', 'Prev:', lang)} {currentVehicle.currentOdometer?.toLocaleString()} {currentVehicle.odometerUnit || 'km'}
                   </span>
                 )}
               </div>
@@ -391,12 +387,12 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? '၁ လီတာ ဈေးနှုန်း (MMK) *' : 'Price per Liter (MMK) *'}
+                {pick('၁ လီတာ ဈေးနှုန်း (MMK) *', 'Price per Liter (MMK) *', lang)}
               </label>
               <input type="text" inputMode="decimal" required value={pricePerLiter} onChange={(e) => handlePriceChange(e.target.value)} placeholder="e.g. 3150" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono" />
               {lastLogForComparison && lastLogForComparison.pricePerLiter > 0 && pricePerLiter && (
                 <div className="text-[10px] mt-1 flex items-center gap-1">
-                  <span className="text-slate-500">{lang === 'my' ? 'ယခင်ဈေး:' : 'Prev:'} {lastLogForComparison.pricePerLiter.toLocaleString()} Ks</span>
+                  <span className="text-slate-500">{pick('ယခင်ဈေး:', 'Prev:', lang)} {lastLogForComparison.pricePerLiter.toLocaleString()} Ks</span>
                   {Number(pricePerLiter) > lastLogForComparison.pricePerLiter ? (
                     <span className="text-rose-600 font-bold flex items-center gap-0.5">
                       <TrendingUp className="w-3 h-3" /> +{Math.round(((Number(pricePerLiter) - lastLogForComparison.pricePerLiter) / lastLogForComparison.pricePerLiter) * 100)}%
@@ -413,7 +409,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ကျသင့်ငွေ စုစုပေါင်း (MMK) *' : 'Total Cost (MMK) *'}
+                {pick('ကျသင့်ငွေ စုစုပေါင်း (MMK) *', 'Total Cost (MMK) *', lang)}
               </label>
               <input type="text" inputMode="decimal" required value={totalCost} onChange={(e) => handleTotalCostChange(e.target.value)} placeholder="e.g. 100000" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold text-amber-900" />
             </div>
@@ -423,14 +419,12 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
           <div className="p-3.5 bg-amber-50/80 border border-amber-200/70 rounded-2xl flex items-center justify-between">
             <div>
               <span className="text-xs text-amber-800 font-medium block">
-                {lang === 'my' ? 'ဆီပမာဏ (လီတာ)' : 'Fuel Liters'}
+                {pick('ဆီပမာဏ (လီတာ)', 'Fuel Liters', lang)}
               </span>
               <span className="text-[11px] text-amber-600">
                 {totalCost && pricePerLiter
                   ? `${Number(totalCost).toLocaleString()} Ks ÷ ${Number(pricePerLiter).toLocaleString()} Ks/L`
-                  : lang === 'my'
-                  ? 'လီတာ (သို့) စုစုပေါင်းကျသင့်ငွေ တစ်ခုခု ရိုက်လျှင် ကျန်တစ်ခုကို အလိုအလျောက် တွက်ပေးသည်'
-                  : 'Enter liters or total cost — the other is calculated automatically'}
+                  : pick('လီတာ (သို့) စုစုပေါင်းကျသင့်ငွေ တစ်ခုခု ရိုက်လျှင် ကျန်တစ်ခုကို အလိုအလျောက် တွက်ပေးသည်', 'Enter liters or total cost — the other is calculated automatically', lang)}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -453,14 +447,14 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                 <input type="checkbox" checked={isFullTank} onChange={(e) => setIsFullTank(e.target.checked)} className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500 cursor-pointer" />
                 <div>
                   <span className="text-xs font-bold text-slate-800 block">
-                    {lang === 'my' ? 'ဆီအပြည့်ထည့်ခြင်း (Full Tank)' : 'Full Tank Fill-up'}
+                    {pick('ဆီအပြည့်ထည့်ခြင်း (Full Tank)', 'Full Tank Fill-up', lang)}
                   </span>
                 </div>
               </label>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ဆီအမျိုးအစား' : 'Fuel Grade'}
+                {pick('ဆီအမျိုးအစား', 'Fuel Grade', lang)}
               </label>
               <select value={fuelType} onChange={(e) => setFuelType(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
                 <option value="Octane 92">Octane 92</option>
@@ -481,10 +475,10 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs font-semibold text-slate-700">
-                    {lang === 'my' ? 'ဆီဆိုင် အမည်' : 'Gas Station'}
+                    {pick('ဆီဆိုင် အမည်', 'Gas Station', lang)}
                   </label>
                   <button type="button" onClick={() => setShowStationManager((v) => !v)} className="text-[10px] font-bold text-amber-700 hover:text-amber-900 hover:underline cursor-pointer">
-                    {showStationManager ? (lang === 'my' ? '✕ ပိတ်' : '✕ Close') : (lang === 'my' ? '⚙️ စီမံ' : '⚙️ Manage')}
+                    {showStationManager ? (pick('✕ ပိတ်', '✕ Close', lang)) : (pick('⚙️ စီမံ', '⚙️ Manage', lang))}
                   </button>
                 </div>
                 <div className="relative">
@@ -493,19 +487,19 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                     {allStations.map((gs) => (
                       <option key={gs} value={gs}>{gs}</option>
                     ))}
-                    <option value="Other">{lang === 'my' ? '➕ အခြား / အသစ်ရေးရန်' : '➕ Other / Custom'}</option>
+                    <option value="Other">{pick('➕ အခြား / အသစ်ရေးရန်', '➕ Other / Custom', lang)}</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'ငွေပေးချေသည့် ပိုက်ဆံအိတ် *' : 'Payment Wallet *'}
+                  {pick('ငွေပေးချေသည့် ပိုက်ဆံအိတ် *', 'Payment Wallet *', lang)}
                 </label>
                 <select value={walletId} onChange={(e) => setWalletId(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
                   {wallets.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {lang === 'my' ? w.name : w.nameEn || w.name} ({w.balance.toLocaleString()} MMK)
+                      {nameOf(w, lang)} ({w.balance.toLocaleString()} MMK)
                     </option>
                   ))}
                 </select>
@@ -515,7 +509,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
             {gasStation === 'Other' && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'ဆီဆိုင် အမည် ရေးရန်' : 'Enter Station Name'}
+                  {pick('ဆီဆိုင် အမည် ရေးရန်', 'Enter Station Name', lang)}
                 </label>
                 <input type="text" value={customGasStation} onChange={(e) => setCustomGasStation(e.target.value)} placeholder="Station name..." className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
               </div>
@@ -524,10 +518,10 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
             {showStationManager && (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-900">{lang === 'my' ? '⚙️ ဆီဆိုင် စီမံခန့်ခွဲမှု' : '⚙️ Manage Stations'}</span>
+                  <span className="text-xs font-bold text-amber-900">{pick('⚙️ ဆီဆိုင် စီမံခန့်ခွဲမှု', '⚙️ Manage Stations', lang)}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <input type="text" value={newStationName} onChange={(e) => setNewStationName(e.target.value)} placeholder={lang === 'my' ? 'ဆီဆိုင် အသစ် အမည်...' : 'New station name...'} className="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <input type="text" value={newStationName} onChange={(e) => setNewStationName(e.target.value)} placeholder={pick('ဆီဆိုင် အသစ် အမည်...', 'New station name...', lang)} className="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
                   <button type="button" onClick={handleAddStation} className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer">+ Add</button>
                 </div>
                 {customStations.length > 0 && (
@@ -549,28 +543,28 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer" />
               <div>
-                <span className="text-xs font-bold text-emerald-950 block">{lang === 'my' ? 'ငွေစာရင်း (Expense) ထဲသို့ အလိုအလျောက် ထည့်သွင်းမည်' : 'Auto-sync to Transactions as Expense'}</span>
+                <span className="text-xs font-bold text-emerald-950 block">{pick('ငွေစာရင်း (Expense) ထဲသို့ အလိုအလျောက် ထည့်သွင်းမည်', 'Auto-sync to Transactions as Expense', lang)}</span>
               </div>
             </label>
           </div>
 
           {/* Note */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'မှတ်စု' : 'Note'}</label>
-            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={lang === 'my' ? 'ဥပမာ - မန္တလေး ခရီးမထွက်မီ ဆီအပြည့်ဖြည့်ခြင်း' : 'e.g. Highway trip fill-up'} className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('မှတ်စု', 'Note', lang)}</label>
+            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={pick('ဥပမာ - မန္တလေး ခရီးမထွက်မီ ဆီအပြည့်ဖြည့်ခြင်း', 'e.g. Highway trip fill-up', lang)} className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
 
           {/* Actions */}
           <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
             {editingLog && onDelete ? (
-              <button type="button" onClick={() => { if (confirm(lang === 'my' ? 'ဤဆီထည့်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?' : 'Are you sure you want to delete this fuel record?')) { onDelete(editingLog.id); onClose(); } }} className="px-3.5 py-2.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
-                <Trash2 className="w-3.5 h-3.5" /><span>{lang === 'my' ? 'ဖျက်မည်' : 'Delete'}</span>
+              <button type="button" onClick={() => { if (confirm(pick('ဤဆီထည့်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this fuel record?', lang))) { onDelete(editingLog.id); onClose(); } }} className="px-3.5 py-2.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+                <Trash2 className="w-3.5 h-3.5" /><span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
               </button>
             ) : <div />}
             <div className="flex items-center gap-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer">{lang === 'my' ? 'ပယ်ဖျက်မည်' : 'Cancel'}</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer">{pick('ပယ်ဖျက်မည်', 'Cancel', lang)}</button>
               <button type="submit" className="px-5 py-2.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-md shadow-amber-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95">
-                <Save className="w-3.5 h-3.5" /><span>{lang === 'my' ? '✓ သိမ်းမည်' : '✓ Save'}</span>
+                <Save className="w-3.5 h-3.5" /><span>{pick('✓ သိမ်းမည်', '✓ Save', lang)}</span>
               </button>
             </div>
           </div>

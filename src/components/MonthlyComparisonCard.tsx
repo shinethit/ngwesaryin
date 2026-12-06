@@ -19,6 +19,9 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 import { useAuth } from '../context/AuthContext';
 import { CategoryTile } from './CategoryIcon';
 import { getSplitAttribution } from '../utils/transactionSplits';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 // [v7.6.75 4-F4] Split-aware month totals, extracted pure so the
 // attribution is unit-testable: each slice of a split record counts
@@ -86,7 +89,7 @@ interface MonthlyComparisonCardProps {
   transactions: Transaction[];
   categories?: Category[];
   wallets?: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
   onViewDetails?: () => void;
 }
 
@@ -154,13 +157,9 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
   const currentMonthKey = `${currentYear}-${String(currentMonthIdx + 1).padStart(2, '0')}`;
   const prevMonthKey = `${prevYear}-${String(prevMonthIdx + 1).padStart(2, '0')}`;
 
-  const currentMonthLabel = lang === 'my'
-    ? `${MONTH_NAMES_MY[currentMonthIdx]} ${currentYear}`
-    : `${MONTH_NAMES_EN[currentMonthIdx]} ${currentYear}`;
+  const currentMonthLabel = pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[currentMonthIdx], currentYear, MONTH_NAMES_EN[currentMonthIdx]);
 
-  const prevMonthLabel = lang === 'my'
-    ? `${MONTH_NAMES_MY[prevMonthIdx]} ${prevYear}`
-    : `${MONTH_NAMES_EN[prevMonthIdx]} ${prevYear}`;
+  const prevMonthLabel = pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[prevMonthIdx], prevYear, MONTH_NAMES_EN[prevMonthIdx]);
 
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const walletMap = useMemo(() => buildWalletMap(wallets), [wallets]);
@@ -255,14 +254,14 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
     return [
       {
         month: prevMonthLabel,
-        shortLabel: lang === 'my' ? 'ပြီးခဲ့သည့်လ' : 'Prev Month',
+        shortLabel: pick('ပြီးခဲ့သည့်လ', 'Prev Month', lang),
         spending: prevMonthTotal,
         color: '#94A3B8', // slate-400
         periodName: prevMonthLabel,
       },
       {
         month: currentMonthLabel,
-        shortLabel: lang === 'my' ? 'ယခုလ' : 'This Month',
+        shortLabel: pick('ယခုလ', 'This Month', lang),
         spending: thisMonthTotal,
         color: isSpendingIncreased ? '#F43F5E' : '#10B981', // rose-500 if increased, emerald-500 if decreased
         periodName: currentMonthLabel,
@@ -295,7 +294,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           <div className="text-[10px] text-slate-400">{formatMMK(data.spending)}</div>
           <div className="text-[10px] text-slate-400">
             {comparisonPeriod === 'full'
-              ? (lang === 'my' ? 'တစ်လလုံး စုစုပေါင်း' : 'Full Month Total')
+              ? (pick('တစ်လလုံး စုစုပေါင်း', 'Full Month Total', lang))
               : (lang === 'my' ? rangePhraseMy : rangePhraseEn)}
           </div>
         </div>
@@ -319,19 +318,19 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           <div className="flex items-center justify-between text-slate-300">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
-              <span>{lang === 'my' ? 'ပြီးခဲ့သည့်လ:' : 'Prev Month:'}</span>
+              <span>{pick('ပြီးခဲ့သည့်လ:', 'Prev Month:', lang)}</span>
             </span>
             <span className="font-semibold text-slate-200">{formatLakhs(prevVal, lang)}</span>
           </div>
           <div className="flex items-center justify-between text-slate-300">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span>
-              <span>{lang === 'my' ? 'ယခုလ:' : 'This Month:'}</span>
+              <span>{pick('ယခုလ:', 'This Month:', lang)}</span>
             </span>
             <span className="font-semibold text-indigo-300">{formatLakhs(thisVal, lang)}</span>
           </div>
           <div className="pt-1 border-t border-slate-800 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">{lang === 'my' ? 'ကွာခြားချက်:' : 'Difference:'}</span>
+            <span className="text-slate-400">{pick('ကွာခြားချက်:', 'Difference:', lang)}</span>
             <span className={`font-bold ${catDiff > 0 ? 'text-rose-400' : catDiff < 0 ? 'text-emerald-400' : 'text-slate-400'}`}>
               {catDiff > 0 ? `+${formatLakhs(catDiff, lang)}` : catDiff < 0 ? `-${formatLakhs(Math.abs(catDiff), lang)}` : '0'}
             </span>
@@ -353,7 +352,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
-                {lang === 'my' ? 'လအလိုက် အသုံးစရိတ် နှိုင်းယှဉ်ချက်' : 'Monthly Spending Comparison'}
+                {pick('လအလိုက် အသုံးစရိတ် နှိုင်းယှဉ်ချက်', 'Monthly Spending Comparison', lang)}
               </h3>
               <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
                 MoM
@@ -377,9 +376,9 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
-              title={lang === 'my' ? 'တစ်လလုံး စုစုပေါင်း နှိုင်းယှဉ်ချက်' : 'Compare entire months'}
+              title={pick('တစ်လလုံး စုစုပေါင်း နှိုင်းယှဉ်ချက်', 'Compare entire months', lang)}
             >
-              {lang === 'my' ? 'တစ်လလုံး' : 'Full Month'}
+              {pick('တစ်လလုံး', 'Full Month', lang)}
             </button>
             <button
               type="button"
@@ -389,9 +388,9 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
-              title={lang === 'my' ? `ရက်စွဲ 1 မှ ${currentDay} အထိသာ နှိုင်းယှဉ်ချက်` : `Compare Day 1-${currentDay} like-for-like`}
+              title={pickTpl('ရက်စွဲ 1 မှ {0} အထိသာ နှိုင်းယှဉ်ချက်', 'Compare Day 1-{0} like-for-like', lang, currentDay)}
             >
-              {lang === 'my' ? `1-${currentDay} ရက်ထိ` : `To Date (D1-${currentDay})`}
+              {pickTpl('1-{0} ရက်ထိ', 'To Date (D1-{0})', lang, currentDay)}
             </button>
             <button
               type="button"
@@ -401,9 +400,9 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
-              title={lang === 'my' ? 'ရက်စွဲ စိတ်ကြိုက် ရွေးချယ်နှိုင်းယှဉ်ချက်' : 'Compare a custom day range'}
+              title={pick('ရက်စွဲ စိတ်ကြိုက် ရွေးချယ်နှိုင်းယှဉ်ချက်', 'Compare a custom day range', lang)}
             >
-              {lang === 'my' ? 'စိတ်ကြိုက်' : 'Custom'}
+              {pick('စိတ်ကြိုက်', 'Custom', lang)}
             </button>
           </div>
 
@@ -418,13 +417,13 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   if (v > customEndDay) setCustomEndDay(v);
                 }}
                 className="px-1.5 py-1 rounded-lg bg-white font-semibold text-slate-900 cursor-pointer"
-                aria-label={lang === 'my' ? 'စရက်' : 'Start day'}
+                aria-label={pick('စရက်', 'Start day', lang)}
               >
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
               </select>
-              <span className="text-slate-500 font-semibold px-0.5">{lang === 'my' ? 'မှ' : 'to'}</span>
+              <span className="text-slate-500 font-semibold px-0.5">{pick('မှ', 'to', lang)}</span>
               <select
                 value={customEndDay}
                 onChange={(e) => {
@@ -433,13 +432,13 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   if (v < customStartDay) setCustomStartDay(v);
                 }}
                 className="px-1.5 py-1 rounded-lg bg-white font-semibold text-slate-900 cursor-pointer"
-                aria-label={lang === 'my' ? 'ဆုံးရက်' : 'End day'}
+                aria-label={pick('ဆုံးရက်', 'End day', lang)}
               >
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
               </select>
-              <span className="text-slate-500 font-semibold px-0.5">{lang === 'my' ? 'ရက်ထိ' : 'days'}</span>
+              <span className="text-slate-500 font-semibold px-0.5">{pick('ရက်ထိ', 'days', lang)}</span>
             </div>
           )}
 
@@ -454,7 +453,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              {lang === 'my' ? 'ခြုံငုံ' : 'Total'}
+              {pick('ခြုံငုံ', 'Total', lang)}
             </button>
             <button
               type="button"
@@ -465,7 +464,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              {lang === 'my' ? 'ကဏ္ဍများ' : 'Categories'}
+              {pick('ကဏ္ဍများ', 'Categories', lang)}
             </button>
           </div>
         </div>
@@ -478,7 +477,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           <div className="text-[11px] font-semibold text-slate-500 truncate flex items-center justify-between">
             <span>{prevMonthLabel}</span>
             <span className="text-[10px] px-1.5 py-0.2 bg-slate-200/70 text-slate-600 rounded font-medium">
-              {lang === 'my' ? 'ပြီးခဲ့သည့်လ' : 'Previous'}
+              {pick('ပြီးခဲ့သည့်လ', 'Previous', lang)}
             </span>
           </div>
           <div className="text-base sm:text-lg font-black text-slate-800 mt-1 font-mono truncate" title={formatMMK(prevMonthTotal)}>
@@ -486,7 +485,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">
             {comparisonPeriod === 'full'
-              ? (lang === 'my' ? 'တစ်လလုံး စုစုပေါင်း' : 'Full Month')
+              ? (pick('တစ်လလုံး စုစုပေါင်း', 'Full Month', lang))
               : (lang === 'my' ? rangePhraseMy : rangePhraseEn)}
           </div>
         </div>
@@ -496,7 +495,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           <div className="text-[11px] font-semibold text-slate-500 truncate flex items-center justify-between">
             <span>{currentMonthLabel}</span>
             <span className="text-[10px] px-1.5 py-0.2 bg-indigo-100 text-indigo-700 rounded font-medium">
-              {lang === 'my' ? 'ယခုလ' : 'Current'}
+              {pick('ယခုလ', 'Current', lang)}
             </span>
           </div>
           <div className="text-base sm:text-lg font-black text-slate-900 mt-1 font-mono truncate" title={formatMMK(thisMonthTotal)}>
@@ -504,7 +503,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">
             {comparisonPeriod === 'full'
-              ? (lang === 'my' ? 'လက်ရှိအချိန်အထိ' : 'Month to date')
+              ? (pick('လက်ရှိအချိန်အထိ', 'Month to date', lang))
               : (lang === 'my' ? rangePhraseMy : rangePhraseEn)}
           </div>
         </div>
@@ -519,7 +518,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
         }`}>
           <div className="text-[11px] font-semibold flex items-center justify-between">
             <span className={isSpendingDecreased ? 'text-emerald-800' : isSpendingIncreased ? 'text-rose-800' : 'text-slate-600'}>
-              {lang === 'my' ? 'ကွာခြားချက်' : 'Change'}
+              {pick('ကွာခြားချက်', 'Change', lang)}
             </span>
             <span className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${
               isSpendingDecreased
@@ -543,15 +542,15 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           <div className="text-[11px] mt-0.5">
             {isSpendingDecreased ? (
               <span className="text-emerald-700 font-medium">
-                🎉 {lang === 'my' ? 'အသုံးစရိတ် သက်သာခဲ့သည်' : 'Lower spending (Saved)'}
+                🎉 {pick('အသုံးစရိတ် သက်သာခဲ့သည်', 'Lower spending (Saved)', lang)}
               </span>
             ) : isSpendingIncreased ? (
               <span className="text-rose-700 font-medium">
-                ⚠️ {lang === 'my' ? 'ပိုမိုသုံးစွဲထားသည်' : 'Higher spending'}
+                ⚠️ {pick('ပိုမိုသုံးစွဲထားသည်', 'Higher spending', lang)}
               </span>
             ) : (
               <span className="text-slate-500 font-medium">
-                {lang === 'my' ? 'အတိအကျ တူညီပါသည်' : 'Identical spending'}
+                {pick('အတိအကျ တူညီပါသည်', 'Identical spending', lang)}
               </span>
             )}
           </div>
@@ -563,9 +562,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
         <div className="py-4 text-center rounded-xl bg-slate-50/60 border border-dashed border-slate-200 space-y-2">
           <Calendar className="w-8 h-8 text-slate-300 mx-auto" />
           <p className="text-xs text-slate-500 font-medium">
-            {lang === 'my'
-              ? 'ပြီးခဲ့သည့်လနှင့် ယခုလအတွက် ထွက်ငွေစာရင်း မှတ်တမ်း မရှိသေးပါ'
-              : 'No expense records found for this month or previous month.'}
+            {pick('ပြီးခဲ့သည့်လနှင့် ယခုလအတွက် ထွက်ငွေစာရင်း မှတ်တမ်း မရှိသေးပါ', 'No expense records found for this month or previous month.', lang)}
           </p>
         </div>
       ) : (
@@ -593,7 +590,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                     <Tooltip content={<CustomOverallTooltip />} cursor={{ fill: '#F8FAFC' }} />
                     <Bar
                       dataKey="spending"
-                      name={lang === 'my' ? 'အသုံးစရိတ်' : 'Spending'}
+                      name={pick('အသုံးစရိတ်', 'Spending', lang)}
                       radius={[8, 8, 0, 0]}
                       maxBarSize={64}
                     >
@@ -621,8 +618,8 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
 
                 <div className="text-[11px] text-slate-400">
                   {comparisonPeriod === 'full'
-                    ? (lang === 'my' ? '* တစ်လလုံး စုစုပေါင်း အသုံးစရိတ်' : '* Full calendar month totals')
-                    : (lang === 'my' ? `* နှိုင်းယှဉ်ရက်စွဲ: ${rangeStart} မှ ${rangeEnd} ရက်အထိသာ` : `* Comparison for days ${rangeStart} to ${rangeEnd}`)}
+                    ? (pick('* တစ်လလုံး စုစုပေါင်း အသုံးစရိတ်', '* Full calendar month totals', lang))
+                    : (pickTpl('* နှိုင်းယှဉ်ရက်စွဲ: {0} မှ {1} ရက်အထိသာ', '* Comparison for days {0} to {1}', lang, rangeStart, rangeEnd))}
                 </div>
               </div>
             </div>
@@ -770,7 +767,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
             onClick={onViewDetails}
             className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline shrink-0 cursor-pointer"
           >
-            <span>{lang === 'my' ? 'အသေးစိတ် စိစစ်ရန်' : 'Detailed Analysis'}</span>
+            <span>{pick('အသေးစိတ် စိစစ်ရန်', 'Detailed Analysis', lang)}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         )}

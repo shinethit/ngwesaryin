@@ -12,11 +12,13 @@ import { isTransferTransaction } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in today-spent.
 import { getLocalDateString } from '../utils/dateUtils';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface DailySpendingLimitCardProps {
   transactions: Transaction[];
   wallets?: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
@@ -114,7 +116,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
       setIsEditing(false);
     } else {
       // [v7.5.60 S8] Say what is wrong instead of silently doing nothing.
-      setInputError(lang === 'my' ? 'မှန်ကန်တဲ့ နံပါတ် ထည့်ပါ' : 'Please enter a valid number');
+      setInputError(pick('မှန်ကန်တဲ့ နံပါတ် ထည့်ပါ', 'Please enter a valid number', lang));
     }
   };
 
@@ -133,7 +135,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
           </div>
           <div>
             <h3 className="font-bold text-xs sm:text-sm text-slate-900">
-              {lang === 'my' ? 'ယနေ့အသုံးစရိတ် ကန့်သတ်ချက် (Daily Limit)' : 'Daily Spending Limit'}
+              {pick('ယနေ့အသုံးစရိတ် ကန့်သတ်ချက် (Daily Limit)', 'Daily Spending Limit', lang)}
             </h3>
           </div>
         </div>
@@ -147,12 +149,12 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
           {isOverBudget ? (
             <>
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-              <span>{lang === 'my' ? '🚨 ဘတ်ဂျက်ကျော်လွန်နေသည်' : '🚨 Over Budget'}</span>
+              <span>{pick('🚨 ဘတ်ဂျက်ကျော်လွန်နေသည်', '🚨 Over Budget', lang)}</span>
             </>
           ) : (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>{lang === 'my' ? '🟢 အခြေအနေကောင်း (Safe)' : '🟢 Safe & Within Limit'}</span>
+              <span>{pick('🟢 အခြေအနေကောင်း (Safe)', '🟢 Safe & Within Limit', lang)}</span>
             </>
           )}
         </div>
@@ -162,7 +164,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
       <div className="flex items-center justify-between gap-3 bg-white/80 p-3 rounded-2xl border border-slate-200/80">
         <div>
           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            {lang === 'my' ? 'ယနေ့ သုံးစွဲပြီး / ကန့်သတ်ချက်' : 'Today Spent / Limit'}
+            {pick('ယနေ့ သုံးစွဲပြီး / ကန့်သတ်ချက်', 'Today Spent / Limit', lang)}
           </div>
           <div className="flex items-baseline gap-1.5 font-mono">
             <span className={`text-base sm:text-lg font-black ${isOverBudget ? 'text-rose-700' : 'text-slate-900'}`} title={formatMMK(todaySpent)}>
@@ -184,31 +186,31 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
           className="min-h-11 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
         >
           <Settings className="w-3.5 h-3.5" />
-          <span>{lang === 'my' ? 'သတ်မှတ်ရန်' : 'Set Limit'}</span>
+          <span>{pick('သတ်မှတ်ရန်', 'Set Limit', lang)}</span>
         </button>
       </div>
 
       {/* [v7.5.60 S10] Where this limit lives. */}
       <div className="text-[10px] font-semibold text-slate-400">
         {cloudState === 'synced'
-          ? (lang === 'my' ? '☁️ Cloud Sync ပြုလုပ် — စက်တိုင်း တူညီမည်' : '☁️ Cloud synced — same on every device')
+          ? (pick('☁️ Cloud Sync ပြုလုပ် — စက်တိုင်း တူညီမည်', '☁️ Cloud synced — same on every device', lang))
           : cloudState === 'loading'
-          ? (lang === 'my' ? '☁️ Cloud နှင့် ချိတ်ဆက်နေသည်...' : '☁️ Syncing with cloud...')
+          ? (pick('☁️ Cloud နှင့် ချိတ်ဆက်နေသည်...', '☁️ Syncing with cloud...', lang))
           : cloudState === 'error'
-          ? (lang === 'my' ? '⚠️ Cloud နှင့် ချိတ်ဆက်၍ မရပါ — ဒီစက်မှာသာ သက်ရောက်သည်' : '⚠️ Cloud unreachable — applies on this device only')
-          : (lang === 'my' ? '📱 ဒီစက်မှာသာ သက်ရောက်သည်' : '📱 Applies on this device only')}
+          ? (pick('⚠️ Cloud နှင့် ချိတ်ဆက်၍ မရပါ — ဒီစက်မှာသာ သက်ရောက်သည်', '⚠️ Cloud unreachable — applies on this device only', lang))
+          : (pick('📱 ဒီစက်မှာသာ သက်ရောက်သည်', '📱 Applies on this device only', lang))}
       </div>
 
       {/* Progress Bar */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px] font-mono font-bold">
           <span className={isOverBudget ? 'text-rose-700' : 'text-emerald-700'}>
-            {percentage === null ? '—' : `${percentage}% ${lang === 'my' ? 'သုံးစွဲပြီး' : 'used'}`}
+            {percentage === null ? '—' : `${percentage}% ${pick('သုံးစွဲပြီး', 'used', lang)}`}
           </span>
           <span className="text-slate-500" title={isOverBudget ? formatMMK(todaySpent - dailyLimit) : formatMMK(dailyLimit - todaySpent)}>
             {isOverBudget
-              ? (lang === 'my' ? `ကျော်လွန်ငွေ: ${formatLakhs(todaySpent - dailyLimit, lang)}` : `Over by: ${formatLakhs(todaySpent - dailyLimit, lang)}`)
-              : (lang === 'my' ? `ကျန်ရှိငွေ: ${formatLakhs(dailyLimit - todaySpent, lang)}` : `Remaining: ${formatLakhs(dailyLimit - todaySpent, lang)}`)}
+              ? (pickTpl('ကျော်လွန်ငွေ: {0}', 'Over by: {0}', lang, formatLakhs(todaySpent - dailyLimit, lang)))
+              : (pickTpl('ကျန်ရှိငွေ: {0}', 'Remaining: {0}', lang, formatLakhs(dailyLimit - todaySpent, lang)))}
           </span>
         </div>
         <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
@@ -240,14 +242,14 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
               <div>
                 <div className="flex items-center gap-1">
                   <h4 className="font-bold text-sm sm:text-base text-slate-900 min-w-0">
-                    {lang === 'my' ? 'နေ့စဉ် သုံးစွဲငွေ ကန့်သတ်ချက် သတ်မှတ်ရန်' : 'Set Daily Spending Limit'}
+                    {pick('နေ့စဉ် သုံးစွဲငွေ ကန့်သတ်ချက် သတ်မှတ်ရန်', 'Set Daily Spending Limit', lang)}
                   </h4>
                   {/* [v7.6.64] Heading explanation behind an info icon. */}
                   <HeadingInfoButton info={dailyLimitInfo} lang={lang} />
                 </div>
                 {dailyLimitInfo.open && (
                 <p className="text-xs text-slate-500">
-                  {lang === 'my' ? 'တစ်ရက်လျှင် အများဆုံး သုံးစွဲလိုသည့် ပမာဏ (MMK)' : 'Maximum spending allowed per day (MMK)'}
+                  {pick('တစ်ရက်လျှင် အများဆုံး သုံးစွဲလိုသည့် ပမာဏ (MMK)', 'Maximum spending allowed per day (MMK)', lang)}
                 </p>
                 )}
               </div>
@@ -255,7 +257,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                {lang === 'my' ? 'ကန့်သတ်ငွေ (MMK)' : 'Daily Limit (MMK)'}
+                {pick('ကန့်သတ်ငွေ (MMK)', 'Daily Limit (MMK)', lang)}
               </label>
               <input
                 type="text"
@@ -277,14 +279,14 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
                 type="submit"
                 className="flex-1 min-h-11 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
               >
-                {lang === 'my' ? 'သိမ်းဆည်းမည်' : 'Save Limit'}
+                {pick('သိမ်းဆည်းမည်', 'Save Limit', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
                 className="min-h-11 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer"
               >
-                {lang === 'my' ? 'ပိတ်မည်' : 'Cancel'}
+                {pick('ပိတ်မည်', 'Cancel', lang)}
               </button>
             </div>
           </form>

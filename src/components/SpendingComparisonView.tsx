@@ -12,13 +12,16 @@ import { convertToMMK } from '../utils/currency';
 // counts under its own category (period totals stay whole-amount).
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 interface SpendingComparisonViewProps {
   transactions: Transaction[];
   categories: Category[];
   wallets: Wallet[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   onOpenUpgradeModal: () => void;
   // [v7.6.75 4-F6] The global wallet pick (App → AnalyticsView →
   // BudgetAnalyticsView), as the set of matching wallet ids, or
@@ -59,11 +62,11 @@ const MONTH_NAMES_EN = [
   'December',
 ];
 
-function formatMonthLabel(yearMonthStr: string, lang: 'my' | 'en'): string {
+function formatMonthLabel(yearMonthStr: string, lang: Lang): string {
   if (!yearMonthStr || !yearMonthStr.includes('-')) return yearMonthStr;
   const [y, m] = yearMonthStr.split('-');
   const monthIdx = parseInt(m, 10) - 1;
-  const monthName = lang === 'my' ? MONTH_NAMES_MY[monthIdx] : MONTH_NAMES_EN[monthIdx];
+  const monthName = getMonthNames(lang)[monthIdx];
   return `${monthName} ${y}`;
 }
 
@@ -501,10 +504,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         const cat = categoryMap.get(slice.categoryId);
         const subObj = cat?.subCategories?.find((s) => s.id === subId);
         const subName = subObj
-          ? (lang === 'my' ? subObj.name : subObj.nameEn || subObj.name)
+          ? (nameOf(subObj, lang))
           : slice.subCategoryId
           ? t.note || 'General'
-          : (lang === 'my' ? 'အထွေထွေ' : 'General');
+          : (pick('အထွေထွေ', 'General', lang));
 
         if (!subExpensesA[key]) {
           subExpensesA[key] = { catId: slice.categoryId, subId, name: subName, amount: 0 };
@@ -521,10 +524,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         const cat = categoryMap.get(slice.categoryId);
         const subObj = cat?.subCategories?.find((s) => s.id === subId);
         const subName = subObj
-          ? (lang === 'my' ? subObj.name : subObj.nameEn || subObj.name)
+          ? (nameOf(subObj, lang))
           : slice.subCategoryId
           ? t.note || 'General'
-          : (lang === 'my' ? 'အထွေထွေ' : 'General');
+          : (pick('အထွေထွေ', 'General', lang));
 
         if (!subExpensesB[key]) {
           subExpensesB[key] = { catId: slice.categoryId, subId, name: subName, amount: 0 };
@@ -550,7 +553,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           ? 100
           : 0;
 
-      const subName = itemA?.name || itemB?.name || (subId === 'general' ? (lang === 'my' ? 'အထွေထွေ' : 'General') : subId);
+      const subName = itemA?.name || itemB?.name || (subId === 'general' ? (pick('အထွေထွေ', 'General', lang)) : subId);
       const cat = categoryMap.get(catId);
 
       return {
@@ -764,21 +767,15 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
   const periodWarning = useMemo(() => {
     if (effectivePeriodType === 'monthly') {
       if (effectiveMonthA && effectiveMonthB && effectiveMonthA === effectiveMonthB) {
-        return lang === 'my'
-          ? 'ကာလ (က) နှင့် (ခ) သည် တူညီနေပါသည် — ကွာခြားချက် အားလုံး ၀ ဖြစ်ပါမည်'
-          : 'Period A and Period B are the same month — all differences will be zero';
+        return pick('ကာလ (က) နှင့် (ခ) သည် တူညီနေပါသည် — ကွာခြားချက် အားလုံး ၀ ဖြစ်ပါမည်', 'Period A and Period B are the same month — all differences will be zero', lang);
       }
       return null;
     }
     if (startA && endA && startA > endA) {
-      return lang === 'my'
-        ? 'ကာလ (က) ၏ စတင်ရက်သည် ပြီးဆုံးရက်ထက် နောက်ကျနေပါသည်'
-        : 'Period A start date is after its end date';
+      return pick('ကာလ (က) ၏ စတင်ရက်သည် ပြီးဆုံးရက်ထက် နောက်ကျနေပါသည်', 'Period A start date is after its end date', lang);
     }
     if (startB && endB && startB > endB) {
-      return lang === 'my'
-        ? 'ကာလ (ခ) ၏ စတင်ရက်သည် ပြီးဆုံးရက်ထက် နောက်ကျနေပါသည်'
-        : 'Period B start date is after its end date';
+      return pick('ကာလ (ခ) ၏ စတင်ရက်သည် ပြီးဆုံးရက်ထက် နောက်ကျနေပါသည်', 'Period B start date is after its end date', lang);
     }
     return null;
   }, [effectivePeriodType, effectiveMonthA, effectiveMonthB, startA, endA, startB, endB, lang]);
@@ -793,32 +790,32 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
       return;
     }
     const text = [
-      `📊 ${lang === 'my' ? 'ကာလအလိုက် သုံးစွဲမှု နှိုင်းယှဉ်ချက် အကျဉ်းချုပ်' : 'Spending Comparison Summary'}`,
+      `📊 ${pick('ကာလအလိုက် သုံးစွဲမှု နှိုင်းယှဉ်ချက် အကျဉ်းချုပ်', 'Spending Comparison Summary', lang)}`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `🔹 ${lang === 'my' ? 'ကာလ (က)' : 'Period A'}: ${labelA}`,
-      `   - ${lang === 'my' ? 'စုစုပေါင်း ထွက်ငွေ' : 'Total Expense'}: ${formatLakhs(stats.expenseA, lang)}`,
-      `   - ${lang === 'my' ? 'စုစုပေါင်း ဝင်ငွေ' : 'Total Income'}: ${formatLakhs(stats.incomeA, lang)}`,
-      `   - ${lang === 'my' ? 'လက်ကျန်ငွေ' : 'Net Savings'}: ${formatLakhs(stats.netA, lang)}`,
+      `🔹 ${pick('ကာလ (က)', 'Period A', lang)}: ${labelA}`,
+      `   - ${pick('စုစုပေါင်း ထွက်ငွေ', 'Total Expense', lang)}: ${formatLakhs(stats.expenseA, lang)}`,
+      `   - ${pick('စုစုပေါင်း ဝင်ငွေ', 'Total Income', lang)}: ${formatLakhs(stats.incomeA, lang)}`,
+      `   - ${pick('လက်ကျန်ငွေ', 'Net Savings', lang)}: ${formatLakhs(stats.netA, lang)}`,
       ``,
-      `🔸 ${lang === 'my' ? 'ကာလ (ခ)' : 'Period B'}: ${labelB}`,
-      `   - ${lang === 'my' ? 'စုစုပေါင်း ထွက်ငွေ' : 'Total Expense'}: ${formatLakhs(stats.expenseB, lang)}`,
-      `   - ${lang === 'my' ? 'စုစုပေါင်း ဝင်ငွေ' : 'Total Income'}: ${formatLakhs(stats.incomeB, lang)}`,
-      `   - ${lang === 'my' ? 'လက်ကျန်ငွေ' : 'Net Savings'}: ${formatLakhs(stats.netB, lang)}`,
+      `🔸 ${pick('ကာလ (ခ)', 'Period B', lang)}: ${labelB}`,
+      `   - ${pick('စုစုပေါင်း ထွက်ငွေ', 'Total Expense', lang)}: ${formatLakhs(stats.expenseB, lang)}`,
+      `   - ${pick('စုစုပေါင်း ဝင်ငွေ', 'Total Income', lang)}: ${formatLakhs(stats.incomeB, lang)}`,
+      `   - ${pick('လက်ကျန်ငွေ', 'Net Savings', lang)}: ${formatLakhs(stats.netB, lang)}`,
       ``,
-      `📈 ${lang === 'my' ? 'အသုံးစရိတ် ကွာခြားချက်' : 'Expense Difference'}: ${
+      `📈 ${pick('အသုံးစရိတ် ကွာခြားချက်', 'Expense Difference', lang)}: ${
         stats.diffExpense >= 0 ? '+' : ''
       }${formatLakhs(stats.diffExpense, lang)} (${stats.percentDiffExpense >= 0 ? '+' : ''}${
         stats.percentDiffExpense
       }%)`,
       activeHighlights.highestIncreaseCat
-        ? `⚠️ ${lang === 'my' ? 'အများဆုံး တိုးလာသော ကဏ္ဍ' : 'Highest Increase'}: ${
+        ? `⚠️ ${pick('အများဆုံး တိုးလာသော ကဏ္ဍ', 'Highest Increase', lang)}: ${
             // [v7.6.75 4-F8] Debt pseudo-categories have no Category
             // entry — the old name lookup rendered blank.
             getCategoryDisplayName(activeHighlights.highestIncreaseCat.categoryId, categories, lang)
           } (+${formatLakhs(activeHighlights.highestIncreaseCat.diff, lang)})`
         : '',
       activeHighlights.highestSavingsCat
-        ? `✅ ${lang === 'my' ? 'အများဆုံး လျော့ချနိုင်သော ကဏ္ဍ' : 'Highest Savings'}: ${
+        ? `✅ ${pick('အများဆုံး လျော့ချနိုင်သော ကဏ္ဍ', 'Highest Savings', lang)}: ${
             getCategoryDisplayName(activeHighlights.highestSavingsCat.categoryId, categories, lang)
           } (${formatLakhs(activeHighlights.highestSavingsCat.diff, lang)})`
         : '',
@@ -889,15 +886,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-2 font-bold text-amber-950">
-                  <span>{lang === 'my' ? (plan === 'guest' ? 'Guest ကန့်သတ်ချက်' : 'Free Plan ကန့်သတ်ချက်') : (plan === 'guest' ? 'Guest Constraints' : 'Free Plan Constraints')}</span>
+                  <span>{plan === 'guest' ? pick('Guest ကန့်သတ်ချက်', 'Guest Constraints', lang) : pick('Free Plan ကန့်သတ်ချက်', 'Free Plan Constraints', lang)}</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200/80 text-amber-900">
-                    {lang === 'my' ? '၁ လစာ + Random ၂ ခုသာ' : '1 Month + 2 Random Categories'}
+                    {pick('၁ လစာ + Random ၂ ခုသာ', '1 Month + 2 Random Categories', lang)}
                   </span>
                 </div>
                 <p className="text-amber-900/90 mt-0.5 text-[11px] sm:text-xs">
-                  {lang === 'my'
-                    ? 'Free အဆင့်တွင် လတ်တလော ၁ လစာ (ယခုလ vs ပြီးခဲ့သည့်လ) ကိုသာ ပုံသေ နှိုင်းယှဉ်နိုင်ပြီး Random ကဏ္ဍ ၂ ခုသာ ပြသပေးထားပါသည် (စိတ်ကြိုက် ရွေးချယ်ခွင့် မရှိပါ)'
-                    : 'Fixed to 1-month comparison (This month vs Last month) showing 2 random categories only (selection locked).'}
+                  {pick('Free အဆင့်တွင် လတ်တလော ၁ လစာ (ယခုလ vs ပြီးခဲ့သည့်လ) ကိုသာ ပုံသေ နှိုင်းယှဉ်နိုင်ပြီး Random ကဏ္ဍ ၂ ခုသာ ပြသပေးထားပါသည် (စိတ်ကြိုက် ရွေးချယ်ခွင့် မရှိပါ)', 'Fixed to 1-month comparison (This month vs Last month) showing 2 random categories only (selection locked).', lang)}
                 </p>
               </div>
             </div>
@@ -906,7 +901,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 shadow-2xs shrink-0 active:scale-95 transition-all"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? 'စိတ်ကြိုက်နှိုင်းယှဉ်ရန် Premium' : 'Upgrade to Premium'}</span>
+              <span>{pick('စိတ်ကြိုက်နှိုင်းယှဉ်ရန် Premium', 'Upgrade to Premium', lang)}</span>
             </button>
           </div>
         )}
@@ -918,18 +913,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 <ArrowUpDown className="w-4 h-4" />
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                {lang === 'my'
-                  ? 'လစဉ်/ကာလအလိုက် သုံးစွဲမှု နှိုင်းယှဉ်ချက်'
-                  : 'Spending Period Comparison'}
+                {pick('လစဉ်/ကာလအလိုက် သုံးစွဲမှု နှိုင်းယှဉ်ချက်', 'Spending Period Comparison', lang)}
               </h2>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={comparisonInfo} lang={lang} />
             </div>
             {comparisonInfo.open && (
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              {lang === 'my'
-                ? 'ပြီးခဲ့သည့်လနှင့် ယခုလ သို့မဟုတ် စိတ်ကြိုက် သတ်မှတ်ထားသော ကာလနှစ်ခုကြား ကဏ္ဍအလိုက် အသုံးစရိတ် ကွာခြားချက်များကို စိစစ်ပါ'
-                : 'Compare expenses across any two months or custom date ranges by category'}
+              {pick('ပြီးခဲ့သည့်လနှင့် ယခုလ သို့မဟုတ် စိတ်ကြိုက် သတ်မှတ်ထားသော ကာလနှစ်ခုကြား ကဏ္ဍအလိုက် အသုံးစရိတ် ကွာခြားချက်များကို စိစစ်ပါ', 'Compare expenses across any two months or custom date ranges by category', lang)}
             </p>
             )}
           </div>
@@ -937,7 +928,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           {/* Quick Preset Buttons */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
-              {lang === 'my' ? 'အမြန်ရွေးချယ်ရန်:' : 'Presets:'}
+              {pick('အမြန်ရွေးချယ်ရန်:', 'Presets:', lang)}
             </span>
             <button
               id="preset-this-last-month"
@@ -948,7 +939,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              {lang === 'my' ? 'ယခုလ vs ပြီးခဲ့သည့်လ' : 'This vs Last Month'}
+              {pick('ယခုလ vs ပြီးခဲ့သည့်လ', 'This vs Last Month', lang)}
             </button>
             <button
               id="preset-last-month-two-ago"
@@ -961,7 +952,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               title={plan !== 'premium' ? 'Premium required' : undefined}
             >
               {plan !== 'premium' && <Lock className="w-3 h-3 text-amber-500" />}
-              <span>{lang === 'my' ? 'လွန်ခဲ့သော ၂ လ vs ၃ လ' : '2 Mo vs 3 Mo Ago'}</span>
+              <span>{pick('လွန်ခဲ့သော ၂ လ vs ၃ လ', '2 Mo vs 3 Mo Ago', lang)}</span>
             </button>
             <button
               id="preset-last-30-days"
@@ -974,7 +965,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               title={plan !== 'premium' ? 'Premium required' : undefined}
             >
               {plan !== 'premium' && <Lock className="w-3 h-3 text-amber-500" />}
-              <span>{lang === 'my' ? 'ရက် ၃၀ vs ယခင် ရက် ၃၀' : 'Last 30 vs Prior 30d'}</span>
+              <span>{pick('ရက် ၃၀ vs ယခင် ရက် ၃၀', 'Last 30 vs Prior 30d', lang)}</span>
             </button>
           </div>
         </div>
@@ -984,7 +975,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           {/* Mode Switch: Month vs Custom Range */}
           <div className="md:col-span-3">
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-              {lang === 'my' ? 'နှိုင်းယှဉ်မှု ပုံစံ' : 'Comparison Type'}
+              {pick('နှိုင်းယှဉ်မှု ပုံစံ', 'Comparison Type', lang)}
             </label>
             <div className="flex rounded-xl bg-slate-100 p-1">
               <button
@@ -996,7 +987,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {lang === 'my' ? 'လအလိုက်' : 'Monthly'}
+                {pick('လအလိုက်', 'Monthly', lang)}
               </button>
               <button
                 type="button"
@@ -1013,7 +1004,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <span>{lang === 'my' ? 'စိတ်ကြိုက် ရက်စွဲ' : 'Custom Dates'}</span>
+                <span>{pick('စိတ်ကြိုက် ရက်စွဲ', 'Custom Dates', lang)}</span>
                 {plan !== 'premium' && <Lock className="w-3 h-3 text-amber-500" />}
               </button>
             </div>
@@ -1024,7 +1015,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                {lang === 'my' ? 'ကာလ (က) [ယခု အခြေအနေ]' : 'Period A [Current]'}
+                {pick('ကာလ (က) [ယခု အခြေအနေ]', 'Period A [Current]', lang)}
               </span>
               <span className="text-[10px] text-emerald-700 font-semibold truncate max-w-[150px] flex items-center gap-1">
                 {plan !== 'premium' && <Lock className="w-2.5 h-2.5 text-emerald-600 shrink-0" />}
@@ -1047,7 +1038,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   <button
                     type="button"
                     onClick={onOpenUpgradeModal}
-                    title={lang === 'my' ? 'ရက်စွဲရွေးချယ်ရန် Premium လိုအပ်ပါသည်' : 'Upgrade to change date'}
+                    title={pick('ရက်စွဲရွေးချယ်ရန် Premium လိုအပ်ပါသည်', 'Upgrade to change date', lang)}
                     className="absolute inset-0 w-full h-full cursor-pointer opacity-0"
                   />
                 )}
@@ -1080,8 +1071,8 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               onClick={handleSwapPeriods}
               title={
                 plan !== 'premium'
-                  ? (lang === 'my' ? 'ကာလလဲလှယ်ရန် Premium လိုအပ်ပါသည်' : 'Upgrade to swap periods')
-                  : (lang === 'my' ? 'ကာလ (က) နှင့် (ခ) အပြန်အလှန် လဲလှယ်ရန်' : 'Swap Period A & B')
+                  ? (pick('ကာလလဲလှယ်ရန် Premium လိုအပ်ပါသည်', 'Upgrade to swap periods', lang))
+                  : (pick('ကာလ (က) နှင့် (ခ) အပြန်အလှန် လဲလှယ်ရန်', 'Swap Period A & B', lang))
               }
               className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors active:scale-95 shadow-xs ${
                 plan !== 'premium'
@@ -1098,7 +1089,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-indigo-800 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block" />
-                {lang === 'my' ? 'ကာလ (ခ) [ယခင် အခြေအနေ]' : 'Period B [Comparison]'}
+                {pick('ကာလ (ခ) [ယခင် အခြေအနေ]', 'Period B [Comparison]', lang)}
               </span>
               <span className="text-[10px] text-indigo-700 font-semibold truncate max-w-[150px] flex items-center gap-1">
                 {plan !== 'premium' && <Lock className="w-2.5 h-2.5 text-indigo-600 shrink-0" />}
@@ -1121,7 +1112,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   <button
                     type="button"
                     onClick={onOpenUpgradeModal}
-                    title={lang === 'my' ? 'ရက်စွဲရွေးချယ်ရန် Premium လိုအပ်ပါသည်' : 'Upgrade to change date'}
+                    title={pick('ရက်စွဲရွေးချယ်ရန် Premium လိုအပ်ပါသည်', 'Upgrade to change date', lang)}
                     className="absolute inset-0 w-full h-full cursor-pointer opacity-0"
                   />
                 )}
@@ -1160,7 +1151,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <div className="flex items-center gap-2">
               <WalletIcon className="w-4 h-4 text-slate-400" />
               <span className="text-xs font-bold text-slate-600">
-                {lang === 'my' ? 'ပိုက်ဆံအိတ်:' : 'Wallet:'}
+                {pick('ပိုက်ဆံအိတ်:', 'Wallet:', lang)}
               </span>
               <select
                 value={walletFilter}
@@ -1171,12 +1162,12 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   {/* [v7.6.75 4-F6] With a global pick, "all" is the
                       picked scope, not every included wallet. */}
                   {globalWalletIds
-                    ? (lang === 'my' ? 'ရွေးထားသော ပိုက်ဆံအိတ်များ' : 'Picked wallets')
-                    : (lang === 'my' ? 'ပိုက်ဆံအိတ် အားလုံး (ရောထားသည်များသာ)' : 'All Wallets (included only)')}
+                    ? (pick('ရွေးထားသော ပိုက်ဆံအိတ်များ', 'Picked wallets', lang))
+                    : (pick('ပိုက်ဆံအိတ် အားလုံး (ရောထားသည်များသာ)', 'All Wallets (included only)', lang))}
                 </option>
                 {visibleWallets.map((w) => (
                   <option key={w.id} value={w.id}>
-                    {lang === 'my' ? w.name : w.nameEn}
+                    {nameOf(w, lang)}
                   </option>
                 ))}
               </select>
@@ -1189,10 +1180,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 id="shuffle-random-cats-btn"
                 onClick={handleShuffleRandomCats}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-100/90 hover:bg-amber-200 text-amber-900 transition-colors shadow-2xs border border-amber-200"
-                title={lang === 'my' ? 'အခြား နမူနာ ၂ ခုသို့ ပြောင်းလဲကြည့်ရှုရန်' : 'Shuffle 2 random categories'}
+                title={pick('အခြား နမူနာ ၂ ခုသို့ ပြောင်းလဲကြည့်ရှုရန်', 'Shuffle 2 random categories', lang)}
               >
                 <Shuffle className="w-3.5 h-3.5 text-amber-700" />
-                <span>{lang === 'my' ? '🎲 အခြား Random ၂ ခု ပြောင်းမည်' : '🎲 Shuffle 2 Random Cats'}</span>
+                <span>{pick('🎲 အခြား Random ၂ ခု ပြောင်းမည်', '🎲 Shuffle 2 Random Cats', lang)}</span>
               </button>
             )}
           </div>
@@ -1201,18 +1192,18 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <button
               onClick={handleCopySummary}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
-              title={plan !== 'premium' ? (lang === 'my' ? 'Premium သုံးစွဲသူများအတွက်သာ' : 'Premium only') : undefined}
+              title={plan !== 'premium' ? (pick('Premium သုံးစွဲသူများအတွက်သာ', 'Premium only', lang)) : undefined}
             >
               {isCopied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">{lang === 'my' ? 'ကူးယူပြီးပါပြီ' : 'Copied!'}</span>
+                  <span className="text-emerald-700">{pick('ကူးယူပြီးပါပြီ', 'Copied!', lang)}</span>
                 </>
               ) : (
                 <>
                   {plan !== 'premium' && <Lock className="w-3.5 h-3.5 text-amber-600" />}
                   <Copy className="w-3.5 h-3.5" />
-                  <span>{lang === 'my' ? 'အကျဉ်းချုပ် ကူးယူမည်' : 'Copy Summary'}</span>
+                  <span>{pick('အကျဉ်းချုပ် ကူးယူမည်', 'Copy Summary', lang)}</span>
                   {plan !== 'premium' && (
                     <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Premium</span>
                   )}
@@ -1228,7 +1219,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'Excel / CSV ထုတ်ယူမည်' : 'Export CSV'}</span>
+                <span>{pick('Excel / CSV ထုတ်ယူမည်', 'Export CSV', lang)}</span>
               </button>
             )}
           </div>
@@ -1242,7 +1233,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {lang === 'my' ? 'စုစုပေါင်း အသုံးစရိတ်' : 'Total Expense'}
+                {pick('စုစုပေါင်း အသုံးစရိတ်', 'Total Expense', lang)}
               </span>
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
@@ -1254,12 +1245,12 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 {stats.diffExpense <= 0 ? (
                   <>
                     <TrendingDown className="w-3 h-3" />
-                    <span>{Math.abs(stats.percentDiffExpense)}% {lang === 'my' ? 'လျော့' : 'less'}</span>
+                    <span>{Math.abs(stats.percentDiffExpense)}% {pick('လျော့', 'less', lang)}</span>
                   </>
                 ) : (
                   <>
                     <TrendingUp className="w-3 h-3" />
-                    <span>+{stats.percentDiffExpense}% {lang === 'my' ? 'တိုး' : 'more'}</span>
+                    <span>+{stats.percentDiffExpense}% {pick('တိုး', 'more', lang)}</span>
                   </>
                 )}
               </span>
@@ -1267,18 +1258,18 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
             <div className="mt-3">
               <div className="text-xs text-emerald-700 font-semibold flex items-center justify-between">
-                <span>{lang === 'my' ? 'ကာလ (က):' : 'Period A:'}</span>
+                <span>{pick('ကာလ (က):', 'Period A:', lang)}</span>
                 <span className="text-base font-black text-slate-900" title={formatMMK(stats.expenseA)}>{formatLakhs(stats.expenseA, lang)}</span>
               </div>
               <div className="text-xs text-indigo-700 font-semibold flex items-center justify-between mt-1">
-                <span>{lang === 'my' ? 'ကာလ (ခ):' : 'Period B:'}</span>
+                <span>{pick('ကာလ (ခ):', 'Period B:', lang)}</span>
                 <span className="text-xs font-bold text-slate-600" title={formatMMK(stats.expenseB)}>{formatLakhs(stats.expenseB, lang)}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-100 text-xs">
-            <span className="text-slate-500">{lang === 'my' ? 'ကွာခြားငွေ:' : 'Difference:'} </span>
+            <span className="text-slate-500">{pick('ကွာခြားငွေ:', 'Difference:', lang)} </span>
             <span
               className={`font-bold ${
                 stats.diffExpense <= 0 ? 'text-emerald-700' : 'text-rose-700'
@@ -1295,7 +1286,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {lang === 'my' ? 'စုစုပေါင်း ဝင်ငွေ' : 'Total Income'}
+                {pick('စုစုပေါင်း ဝင်ငွေ', 'Total Income', lang)}
               </span>
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
@@ -1320,18 +1311,18 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
             <div className="mt-3">
               <div className="text-xs text-emerald-700 font-semibold flex items-center justify-between">
-                <span>{lang === 'my' ? 'ကာလ (က):' : 'Period A:'}</span>
+                <span>{pick('ကာလ (က):', 'Period A:', lang)}</span>
                 <span className="text-base font-black text-slate-900" title={formatMMK(stats.incomeA)}>{formatLakhs(stats.incomeA, lang)}</span>
               </div>
               <div className="text-xs text-indigo-700 font-semibold flex items-center justify-between mt-1">
-                <span>{lang === 'my' ? 'ကာလ (ခ):' : 'Period B:'}</span>
+                <span>{pick('ကာလ (ခ):', 'Period B:', lang)}</span>
                 <span className="text-xs font-bold text-slate-600" title={formatMMK(stats.incomeB)}>{formatLakhs(stats.incomeB, lang)}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-100 text-xs">
-            <span className="text-slate-500">{lang === 'my' ? 'ကွာခြားငွေ:' : 'Difference:'} </span>
+            <span className="text-slate-500">{pick('ကွာခြားငွေ:', 'Difference:', lang)} </span>
             <span
               className={`font-bold ${
                 stats.diffIncome >= 0 ? 'text-emerald-700' : 'text-amber-700'
@@ -1348,7 +1339,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {lang === 'my' ? 'စုဆောင်းနိုင်ငွေ (လက်ကျန်)' : 'Net Savings'}
+                {pick('စုဆောင်းနိုင်ငွေ (လက်ကျန်)', 'Net Savings', lang)}
               </span>
               <span
                 className={`w-2.5 h-2.5 rounded-full ${
@@ -1359,7 +1350,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
             <div className="mt-3">
               <div className="text-xs text-emerald-700 font-semibold flex items-center justify-between">
-                <span>{lang === 'my' ? 'ကာလ (က):' : 'Period A:'}</span>
+                <span>{pick('ကာလ (က):', 'Period A:', lang)}</span>
                 <span
                   className={`text-base font-black ${
                     stats.netA >= 0 ? 'text-emerald-600' : 'text-rose-600'
@@ -1369,14 +1360,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 </span>
               </div>
               <div className="text-xs text-indigo-700 font-semibold flex items-center justify-between mt-1">
-                <span>{lang === 'my' ? 'ကာလ (ခ):' : 'Period B:'}</span>
+                <span>{pick('ကာလ (ခ):', 'Period B:', lang)}</span>
                 <span className="text-xs font-bold text-slate-600">{formatLakhs(stats.netB, lang)}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-100 text-xs">
-            <span className="text-slate-500">{lang === 'my' ? 'ငွေစုနိုင်မှု ကွာခြားချက်:' : 'Net Difference:'} </span>
+            <span className="text-slate-500">{pick('ငွေစုနိုင်မှု ကွာခြားချက်:', 'Net Difference:', lang)} </span>
             <span
               className={`font-bold ${
                 stats.netA - stats.netB >= 0 ? 'text-emerald-700' : 'text-rose-700'
@@ -1394,11 +1385,11 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-900">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span>{lang === 'my' ? 'အဓိက သုံးသပ်ချက်' : 'Key Highlights'}</span>
+                <span>{pick('အဓိက သုံးသပ်ချက်', 'Key Highlights', lang)}</span>
               </div>
               {plan !== 'premium' && (
                 <span className="text-[10px] font-bold text-amber-800 bg-amber-100/90 px-1.5 py-0.5 rounded">
-                  {lang === 'my' ? 'Random ၂ ခု' : '2 Random Cats'}
+                  {pick('Random ၂ ခု', '2 Random Cats', lang)}
                 </span>
               )}
             </div>
@@ -1414,7 +1405,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   </span>
                 </div>
               ) : (
-                <p className="text-slate-400 text-[11px]">{lang === 'my' ? 'သုံးစွဲငွေ တိုးလာသော ကဏ္ဍမရှိပါ' : 'No spending increase'}</p>
+                <p className="text-slate-400 text-[11px]">{pick('သုံးစွဲငွေ တိုးလာသော ကဏ္ဍမရှိပါ', 'No spending increase', lang)}</p>
               )}
 
               {activeHighlights.highestSavingsCat ? (
@@ -1427,19 +1418,15 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   </span>
                 </div>
               ) : (
-                <p className="text-slate-400 text-[11px]">{lang === 'my' ? 'သုံးစွဲငွေ လျော့ကျသော ကဏ္ဍမရှိပါ' : 'No spending decrease'}</p>
+                <p className="text-slate-400 text-[11px]">{pick('သုံးစွဲငွေ လျော့ကျသော ကဏ္ဍမရှိပါ', 'No spending decrease', lang)}</p>
               )}
             </div>
           </div>
 
           <div className="mt-3 pt-2.5 border-t border-indigo-200/50 text-[11px] text-indigo-900">
             {stats.diffExpense < 0
-              ? lang === 'my'
-                ? `ကာလ (က) တွင် သုံးစွဲငွေ ${formatLakhs(Math.abs(stats.diffExpense), lang)} ပိုမိုသက်သာခဲ့ပါသည်`
-                : `Saved ${formatLakhs(Math.abs(stats.diffExpense), lang)} in Period A`
-              : lang === 'my'
-              ? `ကာလ (က) တွင် သုံးစွဲငွေ ${formatLakhs(stats.diffExpense, lang)} ပိုမိုသုံးခဲ့ပါသည်`
-              : `Spent ${formatLakhs(stats.diffExpense, lang)} more in Period A`}
+              ? pickTpl('ကာလ (က) တွင် သုံးစွဲငွေ {0} ပိုမိုသက်သာခဲ့ပါသည်', 'Saved {0} in Period A', lang, formatLakhs(Math.abs(stats.diffExpense), lang))
+              : pickTpl('ကာလ (က) တွင် သုံးစွဲငွေ {0} ပိုမိုသုံးခဲ့ပါသည်', 'Spent {0} more in Period A', lang, formatLakhs(stats.diffExpense, lang))}
           </div>
         </div>
       </div>
@@ -1451,24 +1438,20 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <div className="flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-indigo-600" />
               <h3 className="text-base font-bold text-slate-900">
-                {lang === 'my' ? 'ကဏ္ဍအလိုက် နှိုင်းယှဉ် ဘားဇယား' : 'Visual Category Comparison Chart'}
+                {pick('ကဏ္ဍအလိုက် နှိုင်းယှဉ် ဘားဇယား', 'Visual Category Comparison Chart', lang)}
               </h3>
               {plan !== 'premium' && (
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                  {lang === 'my' ? 'Random ၂ ခုသာ' : '2 Random Cats'}
+                  {pick('Random ၂ ခုသာ', '2 Random Cats', lang)}
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {lang === 'my'
-                ? 'ကာလနှစ်ခုကြား ကဏ္ဍတစ်ခုချင်းစီ၏ သုံးစွဲငွေပမာဏကို မျက်မြင် နှိုင်းယှဉ်ချက်'
-                : 'Side-by-side spending comparison for each category'}
+              {pick('ကာလနှစ်ခုကြား ကဏ္ဍတစ်ခုချင်းစီ၏ သုံးစွဲငွေပမာဏကို မျက်မြင် နှိုင်းယှဉ်ချက်', 'Side-by-side spending comparison for each category', lang)}
             </p>
             {displayedCategoryComparisons.length > 8 && (
               <p className="text-[11px] font-semibold text-indigo-700 mt-1">
-                {lang === 'my'
-                  ? `ပမာဏ အများဆုံး ကဏ္ဍ ၈ ခုကို ပြသနေသည် (စုစုပေါင်း ${displayedCategoryComparisons.length} ခု)`
-                  : `Showing top 8 categories by amount (of ${displayedCategoryComparisons.length})`}
+                {pickTpl('ပမာဏ အများဆုံး ကဏ္ဍ ၈ ခုကို ပြသနေသည် (စုစုပေါင်း {0} ခု)', 'Showing top 8 categories by amount (of {0})', lang, displayedCategoryComparisons.length)}
               </p>
             )}
           </div>
@@ -1478,13 +1461,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-emerald-600" />
               <span className="font-semibold text-slate-700">
-                {lang === 'my' ? 'ကာလ (က):' : 'Period A:'} {labelA}
+                {pick('ကာလ (က):', 'Period A:', lang)} {labelA}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-indigo-500" />
               <span className="font-semibold text-slate-700">
-                {lang === 'my' ? 'ကာလ (ခ):' : 'Period B:'} {labelB}
+                {pick('ကာလ (ခ):', 'Period B:', lang)} {labelB}
               </span>
             </div>
           </div>
@@ -1494,9 +1477,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           <div className="py-5 text-center text-slate-400">
             <Info className="w-8 h-8 mx-auto mb-2 text-slate-300" />
             <p className="text-xs">
-              {lang === 'my'
-                ? 'ရွေးချယ်ထားသော ကာလအတွင်း ထွက်ငွေမှတ်တမ်း မရှိသေးပါ'
-                : 'No expense records found for the selected periods.'}
+              {pick('ရွေးချယ်ထားသော ကာလအတွင်း ထွက်ငွေမှတ်တမ်း မရှိသေးပါ', 'No expense records found for the selected periods.', lang)}
             </p>
           </div>
         ) : (
@@ -1535,7 +1516,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                             : 'bg-slate-200 text-slate-700'
                         }`}
                       >
-                        {c.isNew ? `+${formatLakhs(c.diff, lang)} (${lang === 'my' ? 'အသစ်' : 'New'})` : c.diff > 0 ? `+${formatLakhs(c.diff, lang)} (+${c.pctChange}%)` : c.diff < 0 ? `${formatLakhs(c.diff, lang)} (${c.pctChange}%)` : '0 (0%)'}
+                        {c.isNew ? `+${formatLakhs(c.diff, lang)} (${pick('အသစ်', 'New', lang)})` : c.diff > 0 ? `+${formatLakhs(c.diff, lang)} (+${c.pctChange}%)` : c.diff < 0 ? `${formatLakhs(c.diff, lang)} (${c.pctChange}%)` : '0 (0%)'}
                       </span>
                     </div>
                   </div>
@@ -1545,7 +1526,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                     {/* Period A Bar */}
                     <div className="flex items-center gap-2 text-[11px]">
                       <span className="w-12 text-slate-500 font-medium shrink-0">
-                        {lang === 'my' ? 'ကာလ (က)' : 'Period A'}
+                        {pick('ကာလ (က)', 'Period A', lang)}
                       </span>
                       <div className="flex-1 h-3 bg-slate-200/80 rounded-full overflow-hidden">
                         <div
@@ -1561,7 +1542,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                     {/* Period B Bar */}
                     <div className="flex items-center gap-2 text-[11px]">
                       <span className="w-12 text-slate-500 font-medium shrink-0">
-                        {lang === 'my' ? 'ကာလ (ခ)' : 'Period B'}
+                        {pick('ကာလ (ခ)', 'Period B', lang)}
                       </span>
                       <div className="flex-1 h-3 bg-slate-200/80 rounded-full overflow-hidden">
                         <div
@@ -1587,14 +1568,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   </div>
                   <div>
                     <span className="font-bold text-amber-950">
-                      {lang === 'my'
-                        ? `ကျန်ရှိသော ကဏ္ဍ (${hiddenCategoriesCount}) ခု၏ ဘားဇယားများကို ကြည့်ရန် Premium သို့မြှင့်ပါ`
-                        : `Unlock remaining ${hiddenCategoriesCount} categories in chart with Premium`}
+                      {pickTpl('ကျန်ရှိသော ကဏ္ဍ ({0}) ခု၏ ဘားဇယားများကို ကြည့်ရန် Premium သို့မြှင့်ပါ', 'Unlock remaining {0} categories in chart with Premium', lang, hiddenCategoriesCount)}
                     </span>
                     <p className="text-amber-800/80 text-[11px] mt-0.5">
-                      {lang === 'my'
-                        ? 'Free အဆင့်တွင် Random နမူနာ ၂ ခုသာ ပြသထားပါသည် (စိတ်ကြိုက်ရွေးခွင့်မရှိပါ)'
-                        : 'Free plan displays only 2 random categories (manual selection locked).'}
+                      {pick('Free အဆင့်တွင် Random နမူနာ ၂ ခုသာ ပြသထားပါသည် (စိတ်ကြိုက်ရွေးခွင့်မရှိပါ)', 'Free plan displays only 2 random categories (manual selection locked).', lang)}
                     </p>
                   </div>
                 </div>
@@ -1603,7 +1580,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   className="px-3.5 py-1.5 rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs shrink-0 active:scale-95 transition-all text-xs inline-flex items-center gap-1.5"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>{lang === 'my' ? 'ကဏ္ဍအားလုံး ဖွင့်မည်' : 'Unlock All Categories'}</span>
+                  <span>{pick('ကဏ္ဍအားလုံး ဖွင့်မည်', 'Unlock All Categories', lang)}</span>
                 </button>
               </div>
             )}
@@ -1618,23 +1595,19 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-slate-900">
                 {comparisonLevel === 'category'
-                  ? lang === 'my' ? 'ကဏ္ဍ အလိုက် အသေးစိတ် နှိုင်းယှဉ်ချက်' : 'Detailed Category Breakdown'
-                  : lang === 'my' ? 'ကဏ္ဍခွဲ အလိုက် အသေးစိတ် နှိုင်းယှဉ်ချက်' : 'Detailed Sub-Category Breakdown'}
+                  ? pick('ကဏ္ဍ အလိုက် အသေးစိတ် နှိုင်းယှဉ်ချက်', 'Detailed Category Breakdown', lang)
+                  : pick('ကဏ္ဍခွဲ အလိုက် အသေးစိတ် နှိုင်းယှဉ်ချက်', 'Detailed Sub-Category Breakdown', lang)}
               </h3>
               {plan !== 'premium' && (
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                  {lang === 'my' ? 'Free Plan ကန့်သတ်ချက်' : 'Free Limited'}
+                  {pick('Free Plan ကန့်သတ်ချက်', 'Free Limited', lang)}
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
               {comparisonLevel === 'category'
-                ? lang === 'my'
-                  ? `စုစုပေါင်း ကဏ္ဍ (${filteredCategoryList.length}) ခု၏ အသုံးစရိတ် ကွာခြားချက်များ (ကဏ္ဍတစ်ခုချင်းကိုနှိပ်၍ ကဏ္ဍခွဲများကို ကြည့်နိုင်သည်)`
-                  : `Showing ${filteredCategoryList.length} categories (click row to inspect sub-category breakdown)`
-                : lang === 'my'
-                ? `စုစုပေါင်း ကဏ္ဍခွဲ (${filteredSubCategoryList.length}) ခု၏ အသုံးစရိတ် နှိုင်းယှဉ်ချက်များ`
-                : `Showing ${filteredSubCategoryList.length} sub-categories`}
+                ? pickTpl('စုစုပေါင်း ကဏ္ဍ ({0}) ခု၏ အသုံးစရိတ် ကွာခြားချက်များ (ကဏ္ဍတစ်ခုချင်းကိုနှိပ်၍ ကဏ္ဍခွဲများကို ကြည့်နိုင်သည်)', 'Showing {0} categories (click row to inspect sub-category breakdown)', lang, filteredCategoryList.length)
+                : pickTpl('စုစုပေါင်း ကဏ္ဍခွဲ ({0}) ခု၏ အသုံးစရိတ် နှိုင်းယှဉ်ချက်များ', 'Showing {0} sub-categories', lang, filteredSubCategoryList.length)}
             </p>
           </div>
 
@@ -1651,7 +1624,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {lang === 'my' ? '📁 ကဏ္ဍ အလိုက်' : '📁 Category'}
+                {pick('📁 ကဏ္ဍ အလိုက်', '📁 Category', lang)}
               </button>
               <button
                 type="button"
@@ -1662,7 +1635,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {lang === 'my' ? '🏷️ ကဏ္ဍခွဲ အလိုက်' : '🏷️ Sub-Category'}
+                {pick('🏷️ ကဏ္ဍခွဲ အလိုက်', '🏷️ Sub-Category', lang)}
               </button>
             </div>
 
@@ -1675,16 +1648,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 onChange={(e) => setSearchCategory(e.target.value)}
                 placeholder={
                   plan !== 'premium'
-                    ? lang === 'my'
-                      ? '🔒 Free: Random ၂ ခုသာ (ရွေးခွင့်မရှိ)'
-                      : '🔒 Free: 2 Random categories'
+                    ? pick('🔒 Free: Random ၂ ခုသာ (ရွေးခွင့်မရှိ)', '🔒 Free: 2 Random categories', lang)
                     : comparisonLevel === 'category'
-                    ? lang === 'my'
-                      ? 'ကဏ္ဍ အမည်ဖြင့် ရှာရန်...'
-                      : 'Search category...'
-                    : lang === 'my'
-                    ? 'ကဏ္ဍခွဲ အမည်ဖြင့် ရှာရန်...'
-                    : 'Search sub-category...'
+                    ? pick('ကဏ္ဍ အမည်ဖြင့် ရှာရန်...', 'Search category...', lang)
+                    : pick('ကဏ္ဍခွဲ အမည်ဖြင့် ရှာရန်...', 'Search sub-category...', lang)
                 }
                 className={`text-xs pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
                   plan !== 'premium' ? 'cursor-not-allowed opacity-75' : ''
@@ -1694,7 +1661,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenUpgradeModal}
-                  title={lang === 'my' ? 'ရှာဖွေရန် Premium သို့မြှင့်ပါ' : 'Upgrade to search all'}
+                  title={pick('ရှာဖွေရန် Premium သို့မြှင့်ပါ', 'Upgrade to search all', lang)}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
               )}
@@ -1710,12 +1677,12 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   plan !== 'premium' ? 'opacity-75 cursor-not-allowed' : ''
                 }`}
               >
-                <option value="amountA">{lang === 'my' ? 'ကာလ (က) အသုံးစရိတ် အများဆုံး' : 'Period A (High to Low)'}</option>
-                <option value="amountB">{lang === 'my' ? 'ကာလ (ခ) အသုံးစရိတ် အများဆုံး' : 'Period B (High to Low)'}</option>
-                <option value="diff">{lang === 'my' ? 'ကွာခြားငွေ အများဆုံး' : 'Highest Absolute Difference'}</option>
-                <option value="percent_increase">{lang === 'my' ? 'တိုးလာမှု ရာခိုင်နှုန်း အများဆုံး' : 'Highest % Increase'}</option>
-                <option value="percent_decrease">{lang === 'my' ? 'လျော့ကျမှု ရာခိုင်နှုန်း အများဆုံး' : 'Highest % Decrease'}</option>
-                <option value="name">{lang === 'my' ? 'အက္ခရာစဉ် အလိုက်' : 'Name (A-Z)'}</option>
+                <option value="amountA">{pick('ကာလ (က) အသုံးစရိတ် အများဆုံး', 'Period A (High to Low)', lang)}</option>
+                <option value="amountB">{pick('ကာလ (ခ) အသုံးစရိတ် အများဆုံး', 'Period B (High to Low)', lang)}</option>
+                <option value="diff">{pick('ကွာခြားငွေ အများဆုံး', 'Highest Absolute Difference', lang)}</option>
+                <option value="percent_increase">{pick('တိုးလာမှု ရာခိုင်နှုန်း အများဆုံး', 'Highest % Increase', lang)}</option>
+                <option value="percent_decrease">{pick('လျော့ကျမှု ရာခိုင်နှုန်း အများဆုံး', 'Highest % Decrease', lang)}</option>
+                <option value="name">{pick('အက္ခရာစဉ် အလိုက်', 'Name (A-Z)', lang)}</option>
               </select>
             </div>
           </div>
@@ -1725,7 +1692,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         {comparisonLevel === 'category' ? (
           filteredCategoryList.length === 0 ? (
             <div className="py-4 text-center text-slate-400 text-xs">
-              {lang === 'my' ? 'ကိုက်ညီသော ကဏ္ဍ ရှာမတွေ့ပါ' : 'No matching categories found.'}
+              {pick('ကိုက်ညီသော ကဏ္ဍ ရှာမတွေ့ပါ', 'No matching categories found.', lang)}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -1741,18 +1708,18 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 </colgroup>
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
-                    <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{lang === 'my' ? 'ကဏ္ဍ' : 'Category'}</th>
+                    <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{pick('ကဏ္ဍ', 'Category', lang)}</th>
                     <th className="py-3 px-1 sm:px-3 text-right">
-                      <span className="text-emerald-700">{lang === 'my' ? 'ကာလ (က)' : 'Period A'}</span>
+                      <span className="text-emerald-700">{pick('ကာလ (က)', 'Period A', lang)}</span>
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelA}</span>
                     </th>
                     <th className="py-3 px-1 sm:px-3 text-right">
-                      <span className="text-indigo-700">{lang === 'my' ? 'ကာလ (ခ)' : 'Period B'}</span>
+                      <span className="text-indigo-700">{pick('ကာလ (ခ)', 'Period B', lang)}</span>
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelB}</span>
                     </th>
-                    <th className="py-3 px-1 sm:px-3 text-right">{lang === 'my' ? 'ကွာခြားငွေ' : 'Difference'}</th>
-                    <th className="py-3 px-1.5 sm:px-3 text-center">{lang === 'my' ? 'ပြောင်းလဲမှု %' : 'Change %'}</th>
-                    <th className="py-3 px-1.5 sm:px-3 text-center rounded-r-lg hidden sm:table-cell">{lang === 'my' ? 'အခြေအနေ' : 'Trend'}</th>
+                    <th className="py-3 px-1 sm:px-3 text-right">{pick('ကွာခြားငွေ', 'Difference', lang)}</th>
+                    <th className="py-3 px-1.5 sm:px-3 text-center">{pick('ပြောင်းလဲမှု %', 'Change %', lang)}</th>
+                    <th className="py-3 px-1.5 sm:px-3 text-center rounded-r-lg hidden sm:table-cell">{pick('အခြေအနေ', 'Trend', lang)}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1793,9 +1760,9 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                   {getCategoryDisplayName(item.categoryId, categories, lang)}
                                 </span>
                                 <span className="text-[10px] text-slate-400 flex flex-wrap items-center gap-1">
-                                  <span>{subList.length} {lang === 'my' ? 'ကဏ္ဍခွဲ' : 'sub-cats'}</span>
+                                  <span>{subList.length} {pick('ကဏ္ဍခွဲ', 'sub-cats', lang)}</span>
                                   <span>•</span>
-                                  <span>{lang === 'my' ? 'နှိပ်၍ အသေးစိတ်ကြည့်ရန်' : 'Click to inspect'}</span>
+                                  <span>{pick('နှိပ်၍ အသေးစိတ်ကြည့်ရန်', 'Click to inspect', lang)}</span>
                                 </span>
                               </div>
                             </div>
@@ -1805,7 +1772,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                           <td className="py-3 px-1 sm:py-3.5 sm:px-3 text-right font-bold text-slate-900 break-words text-[11px] sm:text-xs">
                             {formatLakhs(item.amountA, lang)}
                             <span className="block text-[10px] text-slate-400 font-normal">
-                              {item.pctOfTotalA}% {lang === 'my' ? 'အသုံး' : 'of total'}
+                              {item.pctOfTotalA}% {pick('အသုံး', 'of total', lang)}
                             </span>
                           </td>
 
@@ -1813,7 +1780,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                           <td className="py-3 px-1 sm:py-3.5 sm:px-3 text-right font-medium text-slate-600 break-words text-[11px] sm:text-xs">
                             {formatLakhs(item.amountB, lang)}
                             <span className="block text-[10px] text-slate-400 font-normal">
-                              {item.pctOfTotalB}% {lang === 'my' ? 'အသုံး' : 'of total'}
+                              {item.pctOfTotalB}% {pick('အသုံး', 'of total', lang)}
                             </span>
                           </td>
 
@@ -1844,7 +1811,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                   : 'bg-slate-100 text-slate-600'
                               }`}
                             >
-                              {item.isNew ? (lang === 'my' ? 'အသစ်' : 'New') : item.diff > 0 ? `+${item.pctChange}%` : item.diff < 0 ? `${item.pctChange}%` : '0%'}
+                              {item.isNew ? (pick('အသစ်', 'New', lang)) : item.diff > 0 ? `+${item.pctChange}%` : item.diff < 0 ? `${item.pctChange}%` : '0%'}
                             </span>
                           </td>
 
@@ -1853,17 +1820,17 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                             {item.diff > 0 ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700">
                                 <TrendingUp className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">{lang === 'my' ? 'သုံးစွဲငွေ တိုး' : 'Increased'}</span>
+                                <span className="hidden sm:inline">{pick('သုံးစွဲငွေ တိုး', 'Increased', lang)}</span>
                               </span>
                             ) : item.diff < 0 ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                                 <TrendingDown className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">{lang === 'my' ? 'သုံးစွဲငွေ လျော့' : 'Decreased'}</span>
+                                <span className="hidden sm:inline">{pick('သုံးစွဲငွေ လျော့', 'Decreased', lang)}</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
                                 <Minus className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">{lang === 'my' ? 'တူညီပါသည်' : 'No change'}</span>
+                                <span className="hidden sm:inline">{pick('တူညီပါသည်', 'No change', lang)}</span>
                               </span>
                             )}
                           </td>
@@ -1883,13 +1850,11 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                         {/* [v7.6.75 4-F8] Display name:
                                             debt pseudo-categories have
                                             no Category entry. */}
-                                        {lang === 'my'
-                                          ? `"${getCategoryDisplayName(item.categoryId, categories, lang)}" အတွင်း ကဏ္ဍခွဲများ နှိုင်းယှဉ်ချက်`
-                                          : `Sub-Category Breakdown for "${getCategoryDisplayName(item.categoryId, categories, lang)}"`}
+                                        {pickTpl('"{0}" အတွင်း ကဏ္ဍခွဲများ နှိုင်းယှဉ်ချက်', 'Sub-Category Breakdown for "{0}"', lang, getCategoryDisplayName(item.categoryId, categories, lang))}
                                       </span>
                                     </h4>
                                     <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md shrink-0">
-                                      {subList.length} {lang === 'my' ? 'မျိုး' : 'sub-items'}
+                                      {subList.length} {pick('မျိုး', 'sub-items', lang)}
                                     </span>
                                   </div>
 
@@ -1915,13 +1880,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                                 : 'bg-slate-200 text-slate-700'
                                             }`}
                                           >
-                                            {sub.isNew ? (lang === 'my' ? 'အသစ်' : 'New') : sub.diff > 0 ? `+${sub.pctChange}%` : sub.diff < 0 ? `${sub.pctChange}%` : '0%'}
+                                            {sub.isNew ? (pick('အသစ်', 'New', lang)) : sub.diff > 0 ? `+${sub.pctChange}%` : sub.diff < 0 ? `${sub.pctChange}%` : '0%'}
                                           </span>
                                         </div>
 
                                         <div className="flex items-center justify-between text-[11px] text-slate-500">
-                                          <span>{lang === 'my' ? 'ကာလ (က)' : 'A'}: <strong className="text-emerald-700 font-bold">{formatLakhs(sub.amountA, lang)}</strong></span>
-                                          <span>{lang === 'my' ? 'ကာလ (ခ)' : 'B'}: <strong className="text-indigo-700 font-bold">{formatLakhs(sub.amountB, lang)}</strong></span>
+                                          <span>{pick('ကာလ (က)', 'A', lang)}: <strong className="text-emerald-700 font-bold">{formatLakhs(sub.amountA, lang)}</strong></span>
+                                          <span>{pick('ကာလ (ခ)', 'B', lang)}: <strong className="text-indigo-700 font-bold">{formatLakhs(sub.amountB, lang)}</strong></span>
                                         </div>
                                       </div>
                                     ))}
@@ -1934,13 +1899,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                 {/* Period A transactions */}
                                 <div className="bg-white p-3 rounded-xl border border-emerald-200 shadow-2xs">
                                   <h4 className="font-bold text-emerald-900 mb-2 flex items-center justify-between">
-                                    <span>{lang === 'my' ? 'ကာလ (က) မှတ်တမ်းများ' : 'Period A Transactions'}</span>
+                                    <span>{pick('ကာလ (က) မှတ်တမ်းများ', 'Period A Transactions', lang)}</span>
                                     <span className="text-[10px] font-normal text-slate-500">
-                                      {matchingTxA.length} {lang === 'my' ? 'ခု' : 'records'}
+                                      {matchingTxA.length} {pick('ခု', 'records', lang)}
                                     </span>
                                   </h4>
                                   {matchingTxA.length === 0 ? (
-                                    <p className="text-[11px] text-slate-400 py-1">{lang === 'my' ? 'စာရင်းမရှိပါ' : 'No records'}</p>
+                                    <p className="text-[11px] text-slate-400 py-1">{pick('စာရင်းမရှိပါ', 'No records', lang)}</p>
                                   ) : (
                                     <div className="space-y-1.5 max-h-40 overflow-y-auto overflow-x-hidden pr-1">
                                       {matchingTxA.map(({ tx: t, amount }) => (
@@ -1959,13 +1924,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                 {/* Period B transactions */}
                                 <div className="bg-white p-3 rounded-xl border border-indigo-200 shadow-2xs">
                                   <h4 className="font-bold text-indigo-900 mb-2 flex items-center justify-between">
-                                    <span>{lang === 'my' ? 'ကာလ (ခ) မှတ်တမ်းများ' : 'Period B Transactions'}</span>
+                                    <span>{pick('ကာလ (ခ) မှတ်တမ်းများ', 'Period B Transactions', lang)}</span>
                                     <span className="text-[10px] font-normal text-slate-500">
-                                      {matchingTxB.length} {lang === 'my' ? 'ခု' : 'records'}
+                                      {matchingTxB.length} {pick('ခု', 'records', lang)}
                                     </span>
                                   </h4>
                                   {matchingTxB.length === 0 ? (
-                                    <p className="text-[11px] text-slate-400 py-1">{lang === 'my' ? 'စာရင်းမရှိပါ' : 'No records'}</p>
+                                    <p className="text-[11px] text-slate-400 py-1">{pick('စာရင်းမရှိပါ', 'No records', lang)}</p>
                                   ) : (
                                     <div className="space-y-1.5 max-h-40 overflow-y-auto overflow-x-hidden pr-1">
                                       {matchingTxB.map(({ tx: t, amount }) => (
@@ -1995,7 +1960,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           /* Sub-Category Full Table */
           filteredSubCategoryList.length === 0 ? (
             <div className="py-4 text-center text-slate-400 text-xs">
-              {lang === 'my' ? 'ကိုက်ညီသော ကဏ္ဍခွဲ ရှာမတွေ့ပါ' : 'No matching sub-categories found.'}
+              {pick('ကိုက်ညီသော ကဏ္ဍခွဲ ရှာမတွေ့ပါ', 'No matching sub-categories found.', lang)}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -2011,18 +1976,18 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 </colgroup>
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
-                    <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{lang === 'my' ? 'ကဏ္ဍခွဲ (Sub-Category)' : 'Sub-Category'}</th>
+                    <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{pick('ကဏ္ဍခွဲ (Sub-Category)', 'Sub-Category', lang)}</th>
                     <th className="py-3 px-1 sm:px-3 text-right">
-                      <span className="text-emerald-700">{lang === 'my' ? 'ကာလ (က)' : 'Period A'}</span>
+                      <span className="text-emerald-700">{pick('ကာလ (က)', 'Period A', lang)}</span>
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelA}</span>
                     </th>
                     <th className="py-3 px-1 sm:px-3 text-right">
-                      <span className="text-indigo-700">{lang === 'my' ? 'ကာလ (ခ)' : 'Period B'}</span>
+                      <span className="text-indigo-700">{pick('ကာလ (ခ)', 'Period B', lang)}</span>
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelB}</span>
                     </th>
-                    <th className="py-3 px-1 sm:px-3 text-right">{lang === 'my' ? 'ကွာခြားငွေ' : 'Difference'}</th>
-                    <th className="py-3 px-1.5 sm:px-3 text-center">{lang === 'my' ? 'ပြောင်းလဲမှု %' : 'Change %'}</th>
-                    <th className="py-3 px-1.5 sm:px-3 text-center rounded-r-lg hidden sm:table-cell">{lang === 'my' ? 'အခြေအနေ' : 'Trend'}</th>
+                    <th className="py-3 px-1 sm:px-3 text-right">{pick('ကွာခြားငွေ', 'Difference', lang)}</th>
+                    <th className="py-3 px-1.5 sm:px-3 text-center">{pick('ပြောင်းလဲမှု %', 'Change %', lang)}</th>
+                    <th className="py-3 px-1.5 sm:px-3 text-center rounded-r-lg hidden sm:table-cell">{pick('အခြေအနေ', 'Trend', lang)}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -2041,7 +2006,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                       <td className="py-3 px-1 sm:py-3.5 sm:px-3 text-right font-bold text-slate-900 break-words text-[11px] sm:text-xs">
                         {formatLakhs(item.amountA, lang)}
                         <span className="block text-[10px] text-slate-400 font-normal">
-                          {item.pctOfTotalA}% {lang === 'my' ? 'အသုံး' : 'of total'}
+                          {item.pctOfTotalA}% {pick('အသုံး', 'of total', lang)}
                         </span>
                       </td>
 
@@ -2049,7 +2014,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                       <td className="py-3 px-1 sm:py-3.5 sm:px-3 text-right font-medium text-slate-600 break-words text-[11px] sm:text-xs">
                         {formatLakhs(item.amountB, lang)}
                         <span className="block text-[10px] text-slate-400 font-normal">
-                          {item.pctOfTotalB}% {lang === 'my' ? 'အသုံး' : 'of total'}
+                          {item.pctOfTotalB}% {pick('အသုံး', 'of total', lang)}
                         </span>
                       </td>
 
@@ -2080,7 +2045,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                               : 'bg-slate-100 text-slate-600'
                           }`}
                         >
-                          {item.isNew ? (lang === 'my' ? 'အသစ်' : 'New') : item.diff > 0 ? `+${item.pctChange}%` : item.diff < 0 ? `${item.pctChange}%` : '0%'}
+                          {item.isNew ? (pick('အသစ်', 'New', lang)) : item.diff > 0 ? `+${item.pctChange}%` : item.diff < 0 ? `${item.pctChange}%` : '0%'}
                         </span>
                       </td>
 
@@ -2089,17 +2054,17 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                         {item.diff > 0 ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700">
                             <TrendingUp className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">{lang === 'my' ? 'သုံးစွဲငွေ တိုး' : 'Increased'}</span>
+                            <span className="hidden sm:inline">{pick('သုံးစွဲငွေ တိုး', 'Increased', lang)}</span>
                           </span>
                         ) : item.diff < 0 ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                             <TrendingDown className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">{lang === 'my' ? 'သုံးစွဲငွေ လျော့' : 'Decreased'}</span>
+                            <span className="hidden sm:inline">{pick('သုံးစွဲငွေ လျော့', 'Decreased', lang)}</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
                             <Minus className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">{lang === 'my' ? 'တူညီပါသည်' : 'No change'}</span>
+                            <span className="hidden sm:inline">{pick('တူညီပါသည်', 'No change', lang)}</span>
                           </span>
                         )}
                       </td>
@@ -2123,18 +2088,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="font-bold text-sm sm:text-base text-white">
-                      {lang === 'my'
-                        ? `ကျန်ရှိသော ကဏ္ဍ (${hiddenCategoriesCount}) ခုနှင့် စိတ်ကြိုက် ကာလများ ဖွင့်လှစ်ရန်`
-                        : `Unlock remaining ${hiddenCategoriesCount} categories & custom dates`}
+                      {pickTpl('ကျန်ရှိသော ကဏ္ဍ ({0}) ခုနှင့် စိတ်ကြိုက် ကာလများ ဖွင့်လှစ်ရန်', 'Unlock remaining {0} categories & custom dates', lang, hiddenCategoriesCount)}
                     </h4>
                     <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-400 text-slate-950 tracking-wider">
                       PREMIUM
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                    {lang === 'my'
-                      ? 'Free အဆင့်တွင် လတ်တလော ၁ လစာနှင့် ကဏ္ဍ ၂ ခုသာ Random နမူနာ ကြည့်ရှုခွင့်ရှိပြီး စိတ်ကြိုက်ရွေးချယ်ခွင့်မရှိပါ။ Premium ဖြင့် ကဏ္ဍအားလုံး အပြည့်အစုံ၊ စိတ်ကြိုက် ရက်စွဲ/လများနှင့် အကန့်အသတ်မရှိ နှိုင်းယှဉ်စိစစ်နိုင်ပါသည်'
-                      : 'Free plan is fixed to 1 month and shows 2 random categories with no manual selection. Upgrade to Premium to compare all categories across any custom date ranges.'}
+                    {pick('Free အဆင့်တွင် လတ်တလော ၁ လစာနှင့် ကဏ္ဍ ၂ ခုသာ Random နမူနာ ကြည့်ရှုခွင့်ရှိပြီး စိတ်ကြိုက်ရွေးချယ်ခွင့်မရှိပါ။ Premium ဖြင့် ကဏ္ဍအားလုံး အပြည့်အစုံ၊ စိတ်ကြိုက် ရက်စွဲ/လများနှင့် အကန့်အသတ်မရှိ နှိုင်းယှဉ်စိစစ်နိုင်ပါသည်', 'Free plan is fixed to 1 month and shows 2 random categories with no manual selection. Upgrade to Premium to compare all categories across any custom date ranges.', lang)}
                   </p>
                 </div>
               </div>
@@ -2145,7 +2106,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-md active:scale-95 transition-all shrink-0"
               >
                 <Sparkles className="w-4 h-4 text-slate-950" />
-                <span>{lang === 'my' ? 'Premium သို့ အဆင့်မြှင့်မည် (၂,၀၀၀ MMK / လ)' : 'Upgrade to Premium (2,000 Ks/mo)'}</span>
+                <span>{pick('Premium သို့ အဆင့်မြှင့်မည် (၂,၀၀၀ MMK / လ)', 'Upgrade to Premium (2,000 Ks/mo)', lang)}</span>
               </button>
             </div>
           </div>

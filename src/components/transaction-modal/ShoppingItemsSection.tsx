@@ -16,9 +16,11 @@ import {
   menuUnitSelectOptions,
   resolveMenuUnitSelectValue,
 } from '../../utils/shopMenuUpdate';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, pick } from '../../utils/i18nText';
 
 export interface ShoppingItemsSectionProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   entryModel: EntryModel;
   isTransferCategory: boolean;
   splitEnabled: boolean;
@@ -71,10 +73,10 @@ export function ShoppingItemsSection(props: ShoppingItemsSectionProps) {
             {entryModel === "general" && !isTransferCategory && !splitEnabled && (
               <div className="px-3 py-3 border-b border-slate-100">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5"><ShoppingCart className="w-3.5 h-3.5" />{lang === 'my' ? 'ဈေးဝယ်စာရင်း' : 'Shopping List'}</span>
+                  <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5"><ShoppingCart className="w-3.5 h-3.5" />{pick('ဈေးဝယ်စာရင်း', 'Shopping List', lang)}</span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setIsShoppingPriceHistoryOpen(true)} className="text-[10px] font-bold text-indigo-700 hover:underline">{lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'History'}</button>
-                    <button type="button" onClick={autoGenerateShoppingNote} className="text-[10px] font-bold text-amber-800 hover:underline">✨ {lang === 'my' ? 'မှတ်ချက်ရေး' : 'Note'}</button>
+                    <button type="button" onClick={() => setIsShoppingPriceHistoryOpen(true)} className="text-[10px] font-bold text-indigo-700 hover:underline">{pick('ဈေးနှိုင်းယှဉ်', 'History', lang)}</button>
+                    <button type="button" onClick={autoGenerateShoppingNote} className="text-[10px] font-bold text-amber-800 hover:underline">✨ {pick('မှတ်ချက်ရေး', 'Note', lang)}</button>
                   </div>
                 </div>
                 <div ref={shoppingListContainerRef} className="space-y-2 max-h-72 overflow-y-auto overflow-x-hidden pr-1">
@@ -87,7 +89,7 @@ export function ShoppingItemsSection(props: ShoppingItemsSectionProps) {
                     return (
                       <div key={item.id || idx} className="bg-slate-50 rounded-xl p-2.5 space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <input type="text" list="db-item-suggestions" value={item.name} onChange={(e) => updateShoppingItem(item.id || "", "name", e.target.value)} placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
+                          <input type="text" list="db-item-suggestions" value={item.name} onChange={(e) => updateShoppingItem(item.id || "", "name", e.target.value)} placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
                           <button type="button" onClick={() => removeShoppingItemRow(item.id || "")} className="p-1 text-slate-400 hover:text-rose-600 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
                         </div>
                         {similarName && (
@@ -98,7 +100,7 @@ export function ShoppingItemsSection(props: ShoppingItemsSectionProps) {
                           </button>
                         )}
                         <div className="grid grid-cols-3 gap-1.5">
-                          <input type="text" inputMode="decimal" value={item.price || ""} onChange={(e) => updateShoppingItem(item.id || "", "price", e.target.value)} placeholder={lang === 'my' ? 'ဈေး' : 'Price'} className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
+                          <input type="text" inputMode="decimal" value={item.price || ""} onChange={(e) => updateShoppingItem(item.id || "", "price", e.target.value)} placeholder={pick('ဈေး', 'Price', lang)} className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
                           <input type="text" inputMode="decimal" value={item.quantity || ""} onChange={(e) => updateShoppingItem(item.id || "", "quantity", e.target.value)} placeholder="Qty" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center" />
                           <input type="text" inputMode="decimal" value={item.amount || ""} onChange={(e) => updateShoppingItem(item.id || "", "amount", e.target.value)} placeholder="Total" className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right" />
                         </div>
@@ -107,14 +109,14 @@ export function ShoppingItemsSection(props: ShoppingItemsSectionProps) {
                             matches by name AND unit, so the same item at
                             a different unit becomes a separate menu line. */}
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
+                          <span className="text-[11px] font-bold text-slate-500 shrink-0">{pick('ယူနစ်', 'Unit', lang)}</span>
                           <select
                             value={resolveMenuUnitSelectValue(item.unit, knownUnits)}
                             onChange={(e) => updateShoppingItem(item.id || '', 'unit', e.target.value)}
                             className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none"
                           >
                             {menuUnitSelectOptions(knownUnits).map((u) => (
-                              <option key={u.value} value={u.value}>{lang === 'my' ? u.labelMy : u.labelEn}</option>
+                              <option key={u.value} value={u.value}>{labelOf(u, lang)}</option>
                             ))}
                           </select>
                         </div>
@@ -127,16 +129,16 @@ export function ShoppingItemsSection(props: ShoppingItemsSectionProps) {
                             type="text"
                             value={customMenuUnitText(item.unit)}
                             onChange={(e) => updateShoppingItem(item.id || '', 'unit', e.target.value)}
-                            placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
+                            placeholder={pick('ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)', 'Type a unit (e.g. per bottle)', lang)}
                             className="w-full min-h-[44px] text-sm font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 focus:outline-none"
                           />
                         )}
-                        {pastPurchase && item.price > 0 && (<div className="text-[10px] text-slate-500">{lang === 'my' ? 'ယခင်:' : 'Prev:'} {formatMMK(pastPurchase.price)} ({pastPurchase.date})</div>)}
+                        {pastPurchase && item.price > 0 && (<div className="text-[10px] text-slate-500">{pick('ယခင်:', 'Prev:', lang)} {formatMMK(pastPurchase.price)} ({pastPurchase.date})</div>)}
                       </div>
                     );
                   })}
                 </div>
-                <button type="button" onClick={() => addShoppingItemRow()} className="w-full mt-2 py-1.5 border-2 border-dashed border-amber-300 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-50">+ {lang === 'my' ? 'ပစ္စည်းထပ်ထည့်' : 'Add item'}</button>
+                <button type="button" onClick={() => addShoppingItemRow()} className="w-full mt-2 py-1.5 border-2 border-dashed border-amber-300 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-50">+ {pick('ပစ္စည်းထပ်ထည့်', 'Add item', lang)}</button>
               </div>
             )}
     </>

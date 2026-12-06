@@ -17,6 +17,9 @@ import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as
 import { calculateFinancialHealth, isReconcileTransaction, type FinancialHealthTier } from '../utils/financialHealth';
 import { FinancialHealthModal } from './FinancialHealthModal';
 import { TrialStrip } from './TrialStrip';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
+import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 
 interface DashboardProps {
   transactions: Transaction[];
@@ -28,7 +31,7 @@ interface DashboardProps {
   // absent keeps the pre-7.6.20 detail lines).
   fuelLogs?: FuelLog[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   onAddTransaction: (type: 'income' | 'expense') => void;
   onAddDebt: () => void;
   onSelectTab: (tab: string) => void;
@@ -108,11 +111,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const applyCustomRange = () => {
     if (!tempFrom || !tempTo) {
-      setToastMessage(lang === 'my' ? 'ရက်စွဲ နှစ်ခုလုံး ဖြည့်ပါ' : 'Please fill both dates');
+      setToastMessage(pick('ရက်စွဲ နှစ်ခုလုံး ဖြည့်ပါ', 'Please fill both dates', lang));
       return;
     }
     if (tempFrom > tempTo) {
-      setToastMessage(lang === 'my' ? 'စတင်ရက် သည် ဆုံးရက် ထက် မကြီးရပါ' : 'From cannot be after To');
+      setToastMessage(pick('စတင်ရက် သည် ဆုံးရက် ထက် မကြီးရပါ', 'From cannot be after To', lang));
       return;
     }
     setCustomRange({ from: tempFrom, to: tempTo });
@@ -140,7 +143,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     };
   }, [isPeriodDropdownOpen]);
 
-  const getTimeFilterLabel = (f: TimeFilterOption, r: { from: string; to: string } | null, l: 'my' | 'en') => {
+  const getTimeFilterLabel = (f: TimeFilterOption, r: { from: string; to: string } | null, l: Lang) => {
     switch (f) {
       case 'this_week': return l === 'my' ? 'ဒီအပတ်' : 'This Week';
       case 'last_30':   return l === 'my' ? '၃၀ ရက်' : 'Last 30';
@@ -148,13 +151,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
       case 'last_month': return l === 'my' ? 'ယခင်လ' : 'Last Month';
       case 'this_year': return l === 'my' ? 'ဒီနှစ်' : 'This Year';
       case 'custom': {
-        if (!r) return l === 'my' ? 'စိတ်ကြိုက်' : 'Custom';
+        if (!r) return pick('စိတ်ကြိုက်', 'Custom', l);
         // [v7.5.55] DD/MM, not MM-DD.
         const ddmm = (s: string) => s.slice(8, 10) + '/' + s.slice(5, 7);
         return ddmm(r.from) + ' – ' + ddmm(r.to);
       }
       case 'all':       return l === 'my' ? 'တစ်သက်တာ' : 'All Time';
-      default:          return l === 'my' ? 'ယခုလ' : 'This Month';
+      default:          return pick('ယခုလ', 'This Month', l);
     }
   };
 
@@ -326,7 +329,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         map[code].sharedTotalMMK += rowMMK;
         map[code].sharedCount += 1;
         const owner = getWalletOwnerName(w);
-        map[code].sharedNames.push(`🤝 ${lang === 'my' ? w.name : w.nameEn || w.name}${owner ? ` (${owner})` : ''}`);
+        map[code].sharedNames.push(`🤝 ${nameOf(w, lang)}${owner ? ` (${owner})` : ''}`);
       }
     });
     return Object.values(map).sort((a, b) => b.totalMMK - a.totalMMK);
@@ -386,17 +389,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const monthsMy = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
   const monthsEnShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const todayDate = new Date();
-  const todayStr = lang === 'my'
-    ? `${daysMy[todayDate.getDay()]}၊ ${monthsMy[todayDate.getMonth()]} ${todayDate.getDate()} ရက်`
-    : `${daysEn[todayDate.getDay()]}, ${todayDate.getDate()} ${monthsEnShort[todayDate.getMonth()]}`;
+  const todayStr = pickTpl('{0}၊ {1} {2} ရက်', '{3}, {2} {4}', lang, getWeekdayNames(lang)[todayDate.getDay()], getMonthNames(lang)[todayDate.getMonth()], todayDate.getDate(), daysEn[todayDate.getDay()], monthsEnShort[todayDate.getMonth()]);
 
   // [v7.5.60 S1] The hero income/expense/net row is for the SELECTED
   // period while the balance is all-time — label the period on the row
   // itself so the two numbers are never confused.
   const periodLabel = timeFilter === 'this_month'
-    ? (lang === 'my'
-      ? `ယခုလ (${monthsMy[todayDate.getMonth()]})`
-      : `This Month (${monthsEnShort[todayDate.getMonth()]})`)
+    ? (pickTpl('ယခုလ ({0})', 'This Month ({1})', lang, getMonthNames(lang)[todayDate.getMonth()], monthsEnShort[todayDate.getMonth()]))
     : getTimeFilterLabel(timeFilter, customRange, lang);
 
   // [v7.5.60 E-S68] A wallet balance alone (no income/expense/debt
@@ -414,7 +413,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     if (user && syncDataToCloud) {
       const ok = await syncDataToCloud(transactions, debts, wallets, categories, [], plan);
       if (!ok) {
-        setToastMessage(lang === 'my' ? 'Cloud သို့ သိမ်းဆည်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။' : 'Could not sync to cloud. Please try again.');
+        setToastMessage(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။', 'Could not sync to cloud. Please try again.', lang));
       }
     }
   };
@@ -455,20 +454,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {transactions.length === 0 && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2">
           <div className="font-bold text-sm text-emerald-900">
-            {lang === 'my' ? '👋 စတင်ရန် လွယ်ကူပါတယ်' : '👋 Easy to get started'}
+            {pick('👋 စတင်ရန် လွယ်ကူပါတယ်', '👋 Easy to get started', lang)}
           </div>
           <ol className="text-xs text-emerald-800 font-medium space-y-1 list-decimal list-inside">
-            <li>{lang === 'my' ? 'ပိုက်ဆံအိတ် တစ်ခု ထည့်ပါ' : 'Add a wallet'}</li>
-            <li>{lang === 'my' ? 'ပထမဆုံး ဝင်ငွေ / ထွက်ငွေ မှတ်တမ်း ထည့်ပါ' : 'Add your first income / expense record'}</li>
+            <li>{pick('ပိုက်ဆံအိတ် တစ်ခု ထည့်ပါ', 'Add a wallet', lang)}</li>
+            <li>{pick('ပထမဆုံး ဝင်ငွေ / ထွက်ငွေ မှတ်တမ်း ထည့်ပါ', 'Add your first income / expense record', lang)}</li>
           </ol>
           <div className="flex flex-wrap gap-2 pt-1">
             <button type="button" onClick={() => onSelectTab('wallets')}
               className="min-h-11 px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold cursor-pointer">
-              {lang === 'my' ? '💳 ပိုက်ဆံအိတ် ထည့်မည်' : '💳 Add a wallet'}
+              {pick('💳 ပိုက်ဆံအိတ် ထည့်မည်', '💳 Add a wallet', lang)}
             </button>
             <button type="button" onClick={() => onAddTransaction('expense')}
               className="min-h-11 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">
-              {lang === 'my' ? '✏️ ပထမဆုံး ထွက်ငွေ မှတ်မည်' : '✏️ Add first expense'}
+              {pick('✏️ ပထမဆုံး ထွက်ငွေ မှတ်မည်', '✏️ Add first expense', lang)}
             </button>
           </div>
         </div>
@@ -478,7 +477,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-3.5 text-white shadow-md">
         <div className="flex items-center gap-2">
           <div className="text-[11px] uppercase tracking-wider text-slate-300 font-bold shrink-0">
-            {lang === 'my' ? 'စုစုပေါင်း လက်ကျန်' : 'Total Balance'}
+            {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
           </div>
           <div className="ml-auto flex items-center gap-1.5 min-w-0">
             {/* [v7.6.50] Period + sync moved here from the header toolbar
@@ -511,7 +510,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <div className="border-t border-slate-100 my-1.5" />
                   <div className="px-2 pb-1">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      {lang === 'my' ? 'စိတ်ကြိုက်' : 'Custom'}
+                      {pick('စိတ်ကြိုက်', 'Custom', lang)}
                     </div>
                     <input type="date" value={tempFrom} onChange={(e) => setTempFrom(e.target.value)}
                       className="w-full mb-1.5 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-emerald-500 outline-none" />
@@ -519,7 +518,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       className="w-full mb-2 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-emerald-500 outline-none" />
                     <button type="button" onClick={applyCustomRange}
                       className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg cursor-pointer">
-                      {lang === 'my' ? 'အသုံးပြုမည်' : 'Apply'}
+                      {pick('အသုံးပြုမည်', 'Apply', lang)}
                     </button>
                   </div>
                 </div>
@@ -537,8 +536,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
             type="button"
             onClick={() => setHeroBalanceHidden(!heroBalanceHidden)}
             className="min-h-[44px] min-w-[44px] p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
-            aria-label={lang === 'my' ? (heroBalanceHidden ? 'လက်ကျန်ကို ပြမည်' : 'လက်ကျန်ကို ဝှက်မည်') : (heroBalanceHidden ? 'Show balance' : 'Hide balance')}
-            title={lang === 'my' ? (heroBalanceHidden ? 'လက်ကျန်ကို ပြမည်' : 'လက်ကျန်ကို ဝှက်မည်') : (heroBalanceHidden ? 'Show balance' : 'Hide balance')}
+            aria-label={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
+            title={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
           >
             {heroBalanceHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -547,7 +546,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           type="button"
           onClick={() => { if (!heroBalanceHidden) setShowCurrencyBreakdown(true); }}
           className={`text-3xl sm:text-4xl font-black mt-1 tracking-tight leading-[1.4] flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer group text-left ${heroHealthText[heroHealth.tier]}`}
-          title={heroBalanceHidden ? (lang === 'my' ? 'ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ' : 'Tap for currency breakdown') : (lang === 'my' ? 'ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ • ' : 'Tap for currency breakdown • ') + formatMMK(totalWalletBalance)}
+          title={heroBalanceHidden ? (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ', 'Tap for currency breakdown', lang)) : (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ • ', 'Tap for currency breakdown • ', lang)) + formatMMK(totalWalletBalance)}
         >
           <span>{heroBalanceHidden ? '••••' : formatLakhs(totalWalletBalance, lang)}</span>
           <ChevronRight className="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -557,36 +556,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
           type="button"
           onClick={() => setIsHealthModalOpen(true)}
           className="mt-1 flex flex-col items-start gap-1 text-left cursor-pointer group"
-          title={lang === 'my' ? 'ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ' : 'Tap to view financial health details'}
+          title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Tap to view financial health details', lang)}
         >
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${heroHasNoData ? 'bg-slate-500 text-white border border-slate-400' : heroHealth.theme.badgeBg}`}>
             {heroHasNoData
-              ? (lang === 'my' ? '📭 ဒေတာ မလုံလောက်သေးပါ' : '📭 Not enough data yet')
-              : (<>{heroHealth.emoji} {lang === 'my' ? heroHealth.shortTitle.my : heroHealth.shortTitle.en}
+              ? (pick('📭 ဒေတာ မလုံလောက်သေးပါ', '📭 Not enough data yet', lang))
+              : (<>{heroHealth.emoji} {textOf(heroHealth.shortTitle, lang)}
                 {heroHealth.scoreDisplay !== '—' ? ` • ${heroHealth.scoreDisplay}` : ''}</>)}
           </span>
           <span className="text-[11px] text-slate-300 font-medium leading-relaxed">
-            {lang === 'my' ? heroHealth.advice.my : heroHealth.advice.en}
+            {textOf(heroHealth.advice, lang)}
           </span>
         </button>
         {/* [v7.5.56] Hero shared split (finding 24). */}
         {sharedWalletsInScope.length > 0 && (
           <div className="text-[11px] text-indigo-200 mt-1 font-semibold">
-            {lang === 'my'
-              ? `🤝 မျှဝေထားသော အိတ် ${heroBalanceHidden ? '••••' : formatLakhs(sharedWalletBalance, lang)} ပါဝင်`
-              : `🤝 Includes ${heroBalanceHidden ? '••••' : formatLakhs(sharedWalletBalance, lang)} from shared wallets`}
+            {pickTpl('🤝 မျှဝေထားသော အိတ် {0} ပါဝင်', '🤝 Includes {0} from shared wallets', lang, heroBalanceHidden ? '••••' : formatLakhs(sharedWalletBalance, lang))}
           </div>
         )}
         {currencyBreakdownData.length > 1 && (
           <div className="text-[10px] text-slate-400 mt-1 font-medium leading-relaxed">
-            {lang === 'my'
-              ? `👆 နှိပ်၍ ငွေကြေး ${currencyBreakdownData.length} မျိုး ခွဲခြမ်းကြည့်ပါ`
-              : `Tap to view ${currencyBreakdownData.length} currency breakdown`}
+            {pickTpl('👆 နှိပ်၍ ငွေကြေး {0} မျိုး ခွဲခြမ်းကြည့်ပါ', 'Tap to view {0} currency breakdown', lang, currencyBreakdownData.length)}
           </div>
         )}
         {/* [v7.5.60 S1] Period label for the income/expense/net row. */}
         <div className="text-[11px] font-semibold text-slate-400 mt-1.5">
-          {periodLabel} · {lang === 'my' ? 'ဝင်ငွေ / ထွက်ငွေ' : 'Income / Expense'}
+          {periodLabel} · {pick('ဝင်ငွေ / ထွက်ငွေ', 'Income / Expense', lang)}
         </div>
         <div className="flex items-center gap-4 mt-1 text-xs flex-wrap">
           <span className="flex items-center gap-1 text-emerald-400 font-bold">
@@ -596,7 +591,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <ArrowUpRight className="w-3.5 h-3.5" /><span title={heroBalanceHidden ? undefined : formatMMK(totalExpense)}>{heroBalanceHidden ? '••••' : `-${formatLakhs(totalExpense, lang)}`}</span>
           </span>
           <span className={'font-bold ' + (netSavings >= 0 ? 'text-emerald-300' : 'text-rose-300')}>
-            {lang === 'my' ? 'အသားတင်' : 'Net'}: <span title={heroBalanceHidden ? undefined : formatMMK(netSavings)}>{heroBalanceHidden ? '••••' : `${netSavings >= 0 ? '+' : ''}${formatLakhs(netSavings, lang)}`}</span>
+            {pick('အသားတင်', 'Net', lang)}: <span title={heroBalanceHidden ? undefined : formatMMK(netSavings)}>{heroBalanceHidden ? '••••' : `${netSavings >= 0 ? '+' : ''}${formatLakhs(netSavings, lang)}`}</span>
           </span>
         </div>
       </div>
@@ -605,15 +600,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="grid grid-cols-3 gap-2">
         <button type="button" onClick={() => onAddTransaction('income')}
           className="min-h-10 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
-          <ArrowDownLeft className="w-4 h-4" />{lang === 'my' ? 'ဝင်ငွေ' : 'Income'}
+          <ArrowDownLeft className="w-4 h-4" />{pick('ဝင်ငွေ', 'Income', lang)}
         </button>
         <button type="button" onClick={() => onAddTransaction('expense')}
           className="min-h-10 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
-          <ArrowUpRight className="w-4 h-4" />{lang === 'my' ? 'ထွက်ငွေ' : 'Expense'}
+          <ArrowUpRight className="w-4 h-4" />{pick('ထွက်ငွေ', 'Expense', lang)}
         </button>
         <button type="button" onClick={onAddDebt}
           className="min-h-10 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
-          <HandCoins className="w-4 h-4" />{lang === 'my' ? 'အကြွေး' : 'Debt'}
+          <HandCoins className="w-4 h-4" />{pick('အကြွေး', 'Debt', lang)}
         </button>
       </div>
 
@@ -622,7 +617,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <div className="flex items-center justify-between mb-1 px-1">
           <h3 className="font-bold text-[12px] text-slate-900 flex items-center gap-1.5">
             <span className="text-[14px]">⚡</span>
-            {lang === 'my' ? 'အမြန် ဝင်ရောက်ရန်' : 'Quick Access'}
+            {pick('အမြန် ဝင်ရောက်ရန်', 'Quick Access', lang)}
           </h3>
         </div>
         {/* [v7.6.35] Quick-Access intro paragraph removed — the labelled tiles below say it. */}
@@ -637,7 +632,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <Wallet className="w-3 h-3" />
             </div>
             <span className="text-[10px] font-bold text-emerald-900 leading-relaxed text-center">
-              {lang === 'my' ? 'ဘတ်ဂျက်' : 'Budget'}
+              {pick('ဘတ်ဂျက်', 'Budget', lang)}
             </span>
           </button>
 
@@ -648,7 +643,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <BarChart3 className="w-3 h-3" />
             </div>
             <span className="text-[10px] font-bold text-cyan-900 leading-relaxed text-center">
-              {lang === 'my' ? 'အစီရင်ခံစာ' : 'Reports'}
+              {pick('အစီရင်ခံစာ', 'Reports', lang)}
             </span>
           </button>
 
@@ -659,7 +654,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <Scale className="w-3 h-3" />
             </div>
             <span className="text-[10px] font-bold text-orange-900 leading-relaxed text-center">
-              {lang === 'my' ? 'ဈေးနှုန်း နှိုင်းယှဉ်' : 'Price Compare'}
+              {pick('ဈေးနှုန်း နှိုင်းယှဉ်', 'Price Compare', lang)}
             </span>
           </button>
 
@@ -670,7 +665,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <GraduationCap className="w-3 h-3" />
             </div>
             <span className="text-[10px] font-bold text-indigo-900 leading-relaxed text-center">
-              {lang === 'my' ? 'ပညာပေး' : 'Learn'}
+              {pick('ပညာပေး', 'Learn', lang)}
             </span>
           </button>
 
@@ -681,7 +676,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <MessageCircle className="w-3 h-3" />
             </div>
             <span className="text-[10px] font-bold text-blue-900 leading-relaxed text-center">
-              {lang === 'my' ? 'အကြံပြုချက်' : 'Feedback'}
+              {pick('အကြံပြုချက်', 'Feedback', lang)}
             </span>
           </button>
 
@@ -692,7 +687,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <Crown className="w-3 h-3" />
             </div>
             <span className="text-[10px] font-bold text-amber-900 leading-relaxed text-center">
-              {lang === 'my' ? 'Premium ဈေးနှုန်း' : 'Premium Pricing'}
+              {pick('Premium ဈေးနှုန်း', 'Premium Pricing', lang)}
             </span>
           </button>
 
@@ -715,11 +710,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4 text-amber-600" />
-              {lang === 'my' ? 'အကြွေး သတိပေးချက်' : 'Debt Reminders'}
+              {pick('အကြွေး သတိပေးချက်', 'Debt Reminders', lang)}
             </h3>
             <button type="button" onClick={() => onSelectTab('debts')}
               className="text-xs font-semibold text-indigo-600 cursor-pointer">
-              {lang === 'my' ? 'အားလုံး' : 'All'}
+              {pick('အားလုံး', 'All', lang)}
             </button>
           </div>
           <div className="space-y-1.5">
@@ -734,7 +729,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-900 truncate">{debt.personName}</div>
                     <div className="text-[10px] text-slate-500 truncate">
-                      {isRec ? (lang === 'my' ? 'ရရန်' : 'Owed to you') : (lang === 'my' ? 'ပေးရန်' : 'You owe')}
+                      {isRec ? (pick('ရရန်', 'Owed to you', lang)) : (pick('ပေးရန်', 'You owe', lang))}
                       {debt.dueDate ? ' · ' + (overdue ? '⚠️ ' : '') + formatShortDate(debt.dueDate) : ''}
                     </div>
                   </div>
@@ -762,12 +757,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">💰</div>
                 <div>
                   <h3 className="font-bold text-base text-slate-900">
-                    {lang === 'my' ? 'ငွေကြေး အလိုက် ခွဲခြမ်းချက်' : 'Currency Breakdown'}
+                    {pick('ငွေကြေး အလိုက် ခွဲခြမ်းချက်', 'Currency Breakdown', lang)}
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    {lang === 'my'
-                      ? `ပိုက်ဆံအိတ် ${scopedWallets.length} ခု · ငွေကြေး ${currencyBreakdownData.length} မျိုး`
-                      : `${scopedWallets.length} wallets · ${currencyBreakdownData.length} currencies`}
+                    {pickTpl('ပိုက်ဆံအိတ် {0} ခု · ငွေကြေး {1} မျိုး', '{0} wallets · {1} currencies', lang, scopedWallets.length, currencyBreakdownData.length)}
                   </p>
                 </div>
               </div>
@@ -781,7 +774,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="space-y-2">
               {currencyBreakdownData.length === 0 ? (
                 <div className="py-6 text-center text-sm text-slate-500">
-                  {lang === 'my' ? 'ပိုက်ဆံအိတ် မရှိပါ' : 'No wallets'}
+                  {pick('ပိုက်ဆံအိတ် မရှိပါ', 'No wallets', lang)}
                 </div>
               ) : (
                 currencyBreakdownData.map((row) => (
@@ -794,7 +787,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <div className="min-w-0">
                         <div className="font-bold text-sm text-slate-900">{row.code}</div>
                         <div className="text-[10px] text-slate-500">
-                          {row.count} {lang === 'my' ? 'အကောင့်' : 'wallets'}
+                          {row.count} {pick('အကောင့်', 'wallets', lang)}
                         </div>
                         {/* [v7.5.56] Shared wallets in this currency, with owner (findings 24/25). */}
                         {row.sharedNames.length > 0 && (
@@ -810,7 +803,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
                       {row.sharedTotalMMK !== 0 && (
                         <div className="text-[10px] text-amber-700 font-bold" title={formatMMK(row.sharedTotalMMK)}>
-                          {lang === 'my' ? `🤝 မျှဝေထား ${formatLakhs(row.sharedTotalMMK, lang)}` : `🤝 Shared ${formatLakhs(row.sharedTotalMMK, lang)}`}
+                          {pickTpl('🤝 မျှဝေထား {0}', '🤝 Shared {0}', lang, formatLakhs(row.sharedTotalMMK, lang))}
                         </div>
                       )}
                       {row.code !== 'MMK' && (
@@ -830,7 +823,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {sharedWalletsInScope.length > 0 && (
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-700">
-                      {lang === 'my' ? '🤝 မျှဝေထား / 👤 ကိုယ်ပိုင်' : '🤝 Shared / 👤 Own'}
+                      {pick('🤝 မျှဝေထား / 👤 ကိုယ်ပိုင်', '🤝 Shared / 👤 Own', lang)}
                     </span>
                     <span className="font-mono font-bold text-slate-800" title={`${formatMMK(sharedWalletBalance)} / ${formatMMK(ownWalletBalance)}`}>
                       {formatLakhs(sharedWalletBalance, lang)} / {formatLakhs(ownWalletBalance, lang)}
@@ -839,7 +832,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 )}
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700">
-                    {lang === 'my' ? (getAmountDisplayMode() === 'kyat' ? 'စုစုပေါင်း (ကျပ်ဖြင့်)' : 'စုစုပေါင်း (သိန်းဖြင့်)') : (getAmountDisplayMode() === 'kyat' ? 'Total (kyat)' : 'Total (lakh)')}
+                    {getAmountDisplayMode() === 'kyat' ? pick('စုစုပေါင်း (ကျပ်ဖြင့်)', 'Total (kyat)', lang) : pick('စုစုပေါင်း (သိန်းဖြင့်)', 'Total (lakh)', lang)}
                   </span>
                   <span className="font-mono font-black text-base text-emerald-700" title={formatMMK(totalWalletBalance)}>
                     {formatLakhs(totalWalletBalance, lang)}

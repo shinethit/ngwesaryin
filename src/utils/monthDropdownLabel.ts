@@ -7,37 +7,19 @@
 // shows the plain words). The card TITLE contract is unchanged
 // (All -> "Balance · This month", past month -> month name) and
 // lives in TransactionsView.tsx, not here. Pure function.
-import { formatMonthPrefixLabel } from './monthLabels';
-
-const SCOPE_LABELS_MY: Record<string, string> = {
-  this_month: 'ယခုလ',
-  last_month: 'ပြီးခဲ့သောလ',
-  this_week: 'ဒီအပတ်',
-  today: 'ဒီနေ့',
-  yesterday: 'မနေ့က',
-  specific_date: 'သတ်မှတ်ရက်',
-  custom_range: 'ရက်အပိုင်းအခြား',
-};
-
-const SCOPE_LABELS_EN: Record<string, string> = {
-  this_month: 'This Month',
-  last_month: 'Last Month',
-  this_week: 'This Week',
-  today: 'Today',
-  yesterday: 'Yesterday',
-  specific_date: 'Specific Date',
-  custom_range: 'Custom Range',
-};
+import { getScopeLabels, SCOPE_LABELS_EN, SCOPE_LABELS_MY, formatMonthPrefixLabel } from './monthLabels';
+import type { Lang } from './i18n';
+import { pick } from './i18nText';
 
 export function getMonthDropdownLabel(
   timeFilter: string,
   selectedMonthPrefix: string,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
-  if (timeFilter === 'all') return lang === 'my' ? 'အားလုံး' : 'All';
+  if (timeFilter === 'all') return pick('အားလုံး', 'All', lang);
   if (timeFilter === 'specific_month') {
     return formatMonthPrefixLabel(selectedMonthPrefix, lang);
   }
-  const labels = lang === 'my' ? SCOPE_LABELS_MY : SCOPE_LABELS_EN;
+  const labels = getScopeLabels(lang);
   return labels[timeFilter] ?? formatMonthPrefixLabel(selectedMonthPrefix, lang);
 }

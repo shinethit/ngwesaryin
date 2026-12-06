@@ -74,29 +74,29 @@ import { useWalletHandlers } from '../../hooks/useWalletHandlers';
 const MODAL_SRC = readFileSync(
   new URL('../../components/ReconcileBalanceModal.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const WALLET_MODAL_SRC = readFileSync(
   new URL('../../components/WalletModal.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const HANDLER_SRC = readFileSync(
   new URL('../../hooks/useWalletHandlers.ts', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const VIEW_SRC = readFileSync(
   new URL('../../components/WalletsView.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const VERSION_JSON = JSON.parse(
-  readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n'),
 );
 const PKG = JSON.parse(
-  readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../../package.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n'),
 );
 const SW_SRC = readFileSync(
   new URL('../../../public/sw.js', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const RECONCILE_SLICE = HANDLER_SRC.slice(
   HANDLER_SRC.indexOf('const handleReconcileBalance'),
   HANDLER_SRC.indexOf('// [v7.5.56] Ownership transfer'),
@@ -504,7 +504,7 @@ describe('balance-date: modal + view threading (v7.6.84)', () => {
       'const handleSaveWallet = (walletData: Omit<Wallet, \'id\'> | Wallet, opts?: { adjustmentDate?: string; prevBalance?: number }) => {',
     );
     expect(VIEW_SRC).toContain('return onUpdateWallet(walletData as Wallet, opts);');
-    const appSrc = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8');
+    const appSrc = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(appSrc).toContain('onUpdateWallet={handleUpdateWallet}');
     expect(appSrc).toContain('onReconcile={handleReconcileBalance}');
   });
@@ -601,15 +601,15 @@ describe('balance-date: version pins (v7.6.84)', () => {
     const { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER } = await import(
       '../../data/versionHistory'
     );
-    expect(PKG.version).toBe('7.6.84');
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    expect(VERSION_JSON.version).toBe('v7.6.84');
-    expect(VERSION_JSON.buildNumber).toBe(398);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.84';");
+    expect(PKG.version).toBe('7.6.85');
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    expect(VERSION_JSON.version).toBe('v7.6.85');
+    expect(VERSION_JSON.buildNumber).toBe(399);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.85';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.84');
-    expect(top.buildNumber).toBe(398);
+    expect(top.version).toBe('v7.6.85');
+    expect(top.buildNumber).toBe(399);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
   });

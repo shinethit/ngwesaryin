@@ -8,6 +8,8 @@
 // own state writes local (including RepaymentModal clearing its
 // error on success — the other two do not). Pure function.
 import { parseMyanmarNumber } from './myanmarDigits';
+import type { Lang } from './i18n';
+import { pick } from './i18nText';
 
 export type LakhMultiplyOutcome =
   | { kind: 'noop' }
@@ -17,7 +19,7 @@ export type LakhMultiplyOutcome =
 export function lakhMultiplyGuard(
   rawInput: string,
   lakhConverted: boolean,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): LakhMultiplyOutcome {
   const val = parseMyanmarNumber(rawInput);
   if (!val || val <= 0) return { kind: 'noop' };
@@ -31,9 +33,7 @@ export function lakhMultiplyGuard(
     return {
       kind: 'refused',
       message:
-        lang === 'my'
-          ? 'ဒီပမာဏက ကျပ်နဲ့ ရိုက်ထားပြီးသား ဖြစ်ပါတယ် — သိန်းနဲ့ ထပ်မြှောက်စရာ မလိုပါဘူး'
-          : 'This amount is already in kyat — no need to multiply by 100,000',
+        pick('ဒီပမာဏက ကျပ်နဲ့ ရိုက်ထားပြီးသား ဖြစ်ပါတယ် — သိန်းနဲ့ ထပ်မြှောက်စရာ မလိုပါဘူး', 'This amount is already in kyat — no need to multiply by 100,000', lang),
     };
   }
   return { kind: 'ok', value: String(Math.round(val * 100000)) };

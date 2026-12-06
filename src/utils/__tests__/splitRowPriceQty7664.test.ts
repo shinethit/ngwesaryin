@@ -42,17 +42,17 @@ import { deriveShoppingItem, defaultShoppingEditOrder } from '../shoppingItemMat
 const TXMODAL_SRC = readFileSync(
   new URL('../../components/TransactionModal.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const SPLIT_SRC = readFileSync(
   new URL('../../components/transaction-modal/SplitEditor.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const SHOP_SRC = readFileSync(
   new URL('../../components/transaction-modal/ShoppingItemsSection.tsx', import.meta.url),
   'utf8',
-);
-const TYPES_SRC = readFileSync(new URL('../../types.ts', import.meta.url), 'utf8');
-const HELPER_SRC = readFileSync(new URL('../transactionSplits.ts', import.meta.url), 'utf8');
+).replace(/\r\n/g, '\n');
+const TYPES_SRC = readFileSync(new URL('../../types.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const HELPER_SRC = readFileSync(new URL('../transactionSplits.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 function row(patch: Partial<SplitFormRow>): SplitFormRow {
   return {
@@ -299,9 +299,9 @@ describe('split wiring in TransactionModal (source text)', () => {
     expect(SPLIT_SRC).toContain("updateSplitRowNumeric(idx, 'price', e.target.value)");
     expect(SPLIT_SRC).toContain("updateSplitRowNumeric(idx, 'quantity', e.target.value)");
     expect(SPLIT_SRC).toContain("updateSplitRowNumeric(idx, 'amount', e.target.value)");
-    expect(SPLIT_SRC).toContain("'ဈေး' : 'Price'");
-    expect(SPLIT_SRC).toContain("'အရေအတွက်' : 'Quantity'");
-    expect(SPLIT_SRC).toContain("'စုစုပေါင်း' : 'Total'");
+    expect(SPLIT_SRC).toContain("'ဈေး', 'Price'");
+    expect(SPLIT_SRC).toContain("'အရေအတွက်', 'Quantity'");
+    expect(SPLIT_SRC).toContain("'စုစုပေါင်း', 'Total'");
   });
 
   it('numeric split edits use the shared anchor rule and re-derive the top amount', () => {
@@ -321,7 +321,7 @@ describe('split wiring in TransactionModal (source text)', () => {
     );
     expect(fn).toContain('fillRemainderAmount(splitTotalAmount, splitRows, index)');
     expect(fn).toContain("price: filled, quantity: '1', amount: filled");
-    expect(SPLIT_SRC).toContain("'ကျန်' : 'Rest'");
+    expect(SPLIT_SRC).toContain("'ကျန်', 'Rest'");
   });
 
   it('toggling split on parks the shopping items — it never clears them', () => {
@@ -388,7 +388,7 @@ describe('split wiring in TransactionModal (source text)', () => {
   });
 
   it('the footer shows the split sum and the remainder', () => {
-    expect(SPLIT_SRC).toContain("'ခွဲပြီး' : 'Split'");
+    expect(SPLIT_SRC).toContain("'ခွဲပြီး', 'Split'");
     expect(SPLIT_SRC).toContain('splitRowsTotal');
     expect(SPLIT_SRC).toContain('splitRemaining');
   });

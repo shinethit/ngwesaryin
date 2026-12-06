@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    expect(VERSION_JSON.version).toBe('v7.6.84');
-    expect(VERSION_JSON.buildNumber).toBe(398);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    expect(VERSION_JSON.version).toBe('v7.6.85');
+    expect(VERSION_JSON.buildNumber).toBe(399);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.84');
-    expect(top.buildNumber).toBe(398);
+    expect(top.version).toBe('v7.6.85');
+    expect(top.buildNumber).toBe(399);
     expect(top.releaseDate).toBe('2026-12-05');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("လက်ကျန်ပြောင်းတိုင်း ရက်စွဲပါတဲ့ ညှိချက်စာကြောင်း ကျန်အောင် ပြင်ဆင်ခြင်း");
-    expect(top.titleEn).toBe("Balance changes now leave a visible, dated adjustment line");
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("အက်ပ်ကို ထိုင်း နှင့် တရုတ် ဘာသာစကားဖြင့် သုံးနိုင်ပါပြီ");
+    expect(top.titleEn).toBe("The app now works in Thai and Chinese");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

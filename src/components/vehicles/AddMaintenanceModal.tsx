@@ -10,6 +10,8 @@ import { DEFAULT_MENU_UNIT, collectNewCustomUnits, customMenuUnitText, menuUnitN
 import { mergeSharedUnits } from '../../utils/sharedUnits';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../../utils/i18nText';
 
 interface AddMaintenanceModalProps {
   isOpen: boolean;
@@ -25,7 +27,7 @@ interface AddMaintenanceModalProps {
   vehicles: Vehicle[];
   wallets: Wallet[];
   selectedVehicleId?: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   vehicleMaintenance?: VehicleMaintenance[];
   // [v7.6.24] Shared custom units from the public_units collection
   // (VehiclesView) — merged with the device-local list for the row
@@ -229,7 +231,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
     const config = SERVICE_TYPE_CONFIG[type];
     if (config) {
       if (!title || Object.values(SERVICE_TYPE_CONFIG).some((c) => c.labelMy === title || c.labelEn === title)) {
-        setTitle(lang === 'my' ? config.labelMy : config.labelEn);
+        setTitle(labelOf(config, lang));
       }
       setExpectedLifespanKm(config.defaultLifespanKm);
       setExpectedLifespanDays(config.defaultLifespanDays);
@@ -369,7 +371,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
       setDate(new Date().toISOString().split('T')[0]);
       setOdometer(v?.currentOdometer ?? 0);
       setServiceType('engine_oil');
-      setTitle(lang === 'my' ? 'အင်ဂျင်ဝိုင်နှင့် ဝိုင်စစ်လဲလှယ်ခြင်း' : 'Engine Oil & Filter Change');
+      setTitle(pick('အင်ဂျင်ဝိုင်နှင့် ဝိုင်စစ်လဲလှယ်ခြင်း', 'Engine Oil & Filter Change', lang));
       setCost('');
       setLaborCost('');
       setSparePartBrand('');
@@ -419,9 +421,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
       // odometer. Ask instead of blocking — the vehicle odometer itself stays
       // at the highest reading (recalculation uses max), so this cannot lower it.
       const okBackfill = window.confirm(
-        lang === 'my'
-          ? `မိုင်တာ (${Number(odometer).toLocaleString()}) သည် လက်ရှိ မိုင်တာ (${(currentVehicle.currentOdometer || 0).toLocaleString()}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?`
-          : `Odometer (${Number(odometer).toLocaleString()}) is lower than the current odometer (${(currentVehicle.currentOdometer || 0).toLocaleString()}). Is this a missed older entry?`
+        pickTpl('မိုင်တာ ({0}) သည် လက်ရှိ မိုင်တာ ({1}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Odometer ({0}) is lower than the current odometer ({1}). Is this a missed older entry?', lang, Number(odometer).toLocaleString(), (currentVehicle.currentOdometer || 0).toLocaleString())
       );
       if (!okBackfill) return;
     }
@@ -434,7 +434,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
         (lastMaintLogForComparison.workshopName || '') === workshopName.trim() &&
         lastMaintLogForComparison.serviceType === serviceType;
       if (isTrueDuplicate) {
-        alert(lang === 'my' ? 'ဤမှတ်တမ်းသည် ယခင်မှတ်တမ်းနှင့် အတိအကျ တူနေပါသည်။ (Double Entry ကာကြယ်ရန်)' : 'This entry is an exact duplicate of the last entry. (Prevent Double Entry)');
+        alert(pick('ဤမှတ်တမ်းသည် ယခင်မှတ်တမ်းနှင့် အတိအကျ တူနေပါသည်။ (Double Entry ကာကြယ်ရန်)', 'This entry is an exact duplicate of the last entry. (Prevent Double Entry)', lang));
         return;
       }
     }
@@ -454,7 +454,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
       date,
       odometer: isLicenseRenewal ? (currentVehicle?.currentOdometer || 0) : Number(odometer),
       serviceType,
-      title: title.trim() || (isLicenseRenewal ? (lang === 'my' ? '🪪 လိုင်စင် သက်တမ်းတိုး' : '🪪 License Renewal') : ''),
+      title: title.trim() || (isLicenseRenewal ? (pick('🪪 လိုင်စင် သက်တမ်းတိုး', '🪪 License Renewal', lang)) : ''),
       cost: rowsActive ? serviceRowsTotal + laborNum : Number(cost) + laborNum,
       // [v7.6.49] Labor is stored alongside the total for the
       // breakdown; empty labor stays unset (never 0). The handler
@@ -501,13 +501,13 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-1">
                 <h3 className="font-bold text-base min-w-0">
-                  {editingMaintenance ? (lang === 'my' ? 'အပိုပစ္စည်း/ဝန်ဆောင်မှု ပြင်ဆင်ရန်' : 'Edit Maintenance Record') : (lang === 'my' ? 'အပိုပစ္စည်းလဲလှယ်ခြင်း/ဝန်ဆောင်မှု မှတ်တမ်း' : 'Log Part Replacement & Service')}
+                  {editingMaintenance ? (pick('အပိုပစ္စည်း/ဝန်ဆောင်မှု ပြင်ဆင်ရန်', 'Edit Maintenance Record', lang)) : (pick('အပိုပစ္စည်းလဲလှယ်ခြင်း/ဝန်ဆောင်မှု မှတ်တမ်း', 'Log Part Replacement & Service', lang))}
                 </h3>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
                 <HeadingInfoButton info={maintenanceInfo} lang={lang} tone="dark" />
               </div>
               {maintenanceInfo.open && (
-              <p className="text-xs text-blue-100">{lang === 'my' ? 'သက်တမ်းသုံးစွဲနိုင်မှုနှင့် နောက်တစ်ကြိမ် လဲရမည့်အချိန် သိရှိရန်' : 'Track part lifespan & service due'}</p>
+              <p className="text-xs text-blue-100">{pick('သက်တမ်းသုံးစွဲနိုင်မှုနှင့် နောက်တစ်ကြိမ် လဲရမည့်အချိန် သိရှိရန်', 'Track part lifespan & service due', lang)}</p>
               )}
             </div>
           </div>
@@ -516,7 +516,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
 
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto overflow-x-hidden overscroll-contain space-y-4 flex-1">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'ယာဉ် / ကား / ဆိုင်ကယ် ရွေးချယ်ရန် *' : 'Select Vehicle *'}</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ယာဉ် / ကား / ဆိုင်ကယ် ရွေးချယ်ရန် *', 'Select Vehicle *', lang)}</label>
             <select value={vehicleId} onChange={(e) => {
               setVehicleId(e.target.value);
               // [v7.5.55 C11] Refresh odometer + wallet to the NEW vehicle.
@@ -535,17 +535,17 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'အပိုပစ္စည်း/ဝန်ဆောင်မှု အမျိုးအစား *' : 'Service Type *'}</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('အပိုပစ္စည်း/ဝန်ဆောင်မှု အမျိုးအစား *', 'Service Type *', lang)}</label>
             <select value={serviceType} onChange={(e) => handleServiceTypeChange(e.target.value as VehicleServiceType)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium cursor-pointer">
               {Object.entries(SERVICE_TYPE_CONFIG).map(([key, item]) => (
-                <option key={key} value={key}>{lang === 'my' ? item.labelMy : item.labelEn}</option>
+                <option key={key} value={key}>{labelOf(item, lang)}</option>
               ))}
             </select>
           </div>
 
           <div className={isLicenseRenewal ? 'hidden' : ''}>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'မှတ်တမ်း ခေါင်းစဉ် / အမည် *' : 'Title / Service Description *'}</label>
-            <input type="text" required={!isLicenseRenewal} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={lang === 'my' ? 'ဥပမာ - အင်ဂျင်ဝိုင် အသစ်လဲလှယ်ခြင်း' : 'e.g. Engine Oil Replacement'} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('မှတ်တမ်း ခေါင်းစဉ် / အမည် *', 'Title / Service Description *', lang)}</label>
+            <input type="text" required={!isLicenseRenewal} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={pick('ဥပမာ - အင်ဂျင်ဝိုင် အသစ်လဲလှယ်ခြင်း', 'e.g. Engine Oil Replacement', lang)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           {/* [v7.5.93] Multi-row service entries — same design as
@@ -559,9 +559,9 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                   <Wrench className="w-3.5 h-3.5 text-blue-600" />
-                  {lang === 'my' ? 'လဲလှယ်သည့် ပစ္စည်း / ဝန်ဆောင်မှု' : 'Parts / Services'}
+                  {pick('လဲလှယ်သည့် ပစ္စည်း / ဝန်ဆောင်မှု', 'Parts / Services', lang)}
                 </span>
-                <span className="text-[11px] text-slate-500">{lang === 'my' ? 'အမျိုးအစားတစ်ခုစီ သီးခြား မှတ်မည်' : 'Each type tracked separately'}</span>
+                <span className="text-[11px] text-slate-500">{pick('အမျိုးအစားတစ်ခုစီ သီးခြား မှတ်မည်', 'Each type tracked separately', lang)}</span>
               </div>
               <div ref={serviceRowsContainerRef} className="space-y-2 max-h-72 overflow-y-auto overflow-x-hidden pr-1">
                 {serviceRows.map((row, idx) => (
@@ -573,13 +573,13 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                         className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none cursor-pointer"
                       >
                         {ROW_SERVICE_TYPES.map((t) => (
-                          <option key={t} value={t}>{lang === 'my' ? SERVICE_TYPE_CONFIG[t].labelMy : SERVICE_TYPE_CONFIG[t].labelEn}</option>
+                          <option key={t} value={t}>{labelOf(SERVICE_TYPE_CONFIG[t], lang)}</option>
                         ))}
                       </select>
                       <button type="button" onClick={() => removeServiceRow(row.id || '')} className="p-1 text-slate-400 hover:text-rose-600 shrink-0 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                     <div className="flex items-center gap-2">
-                      <input type="text" id={`input-maint-row-name-${row.id}`} value={row.name} onChange={(e) => updateServiceRow(row.id || '', 'name', e.target.value)} placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
+                      <input type="text" id={`input-maint-row-name-${row.id}`} value={row.name} onChange={(e) => updateServiceRow(row.id || '', 'name', e.target.value)} placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
                     </div>
                     <div className="grid grid-cols-3 gap-1.5">
                       <input type="text" inputMode="decimal" value={row.price || ''} onChange={(e) => updateServiceRow(row.id || '', 'price', e.target.value)} placeholder="ဈေး" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
@@ -587,14 +587,14 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                       <input type="text" inputMode="decimal" value={row.amount || ''} readOnly placeholder="Total" className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right" />
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
+                      <span className="text-[11px] font-bold text-slate-500 shrink-0">{pick('ယူနစ်', 'Unit', lang)}</span>
                       <select
                         value={resolveMenuUnitSelectValue(row.unit, knownUnits)}
                         onChange={(e) => updateServiceRow(row.id || '', 'unit', e.target.value)}
                         className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none cursor-pointer"
                       >
                         {menuUnitSelectOptions(knownUnits).map((u) => (
-                          <option key={u.value} value={u.value}>{lang === 'my' ? u.labelMy : u.labelEn}</option>
+                          <option key={u.value} value={u.value}>{labelOf(u, lang)}</option>
                         ))}
                       </select>
                     </div>
@@ -606,28 +606,28 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                         type="text"
                         value={customMenuUnitText(row.unit)}
                         onChange={(e) => updateServiceRow(row.id || '', 'unit', e.target.value)}
-                        placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
+                        placeholder={pick('ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)', 'Type a unit (e.g. per bottle)', lang)}
                         className="w-full min-h-[44px] text-sm font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 focus:outline-none"
                       />
                     )}
                   </div>
                 ))}
               </div>
-              <button type="button" onClick={addServiceRow} className="w-full mt-2 py-1.5 border-2 border-dashed border-blue-300 rounded-xl text-xs font-bold text-blue-800 hover:bg-blue-50 cursor-pointer">+ {lang === 'my' ? 'ပစ္စည်း ထည့်မည်' : 'Add item'}</button>
+              <button type="button" onClick={addServiceRow} className="w-full mt-2 py-1.5 border-2 border-dashed border-blue-300 rounded-xl text-xs font-bold text-blue-800 hover:bg-blue-50 cursor-pointer">+ {pick('ပစ္စည်း ထည့်မည်', 'Add item', lang)}</button>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'လဲလှယ်သည့် ရက်စွဲ *' : 'Date *'}</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('လဲလှယ်သည့် ရက်စွဲ *', 'Date *', lang)}</label>
               <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" />
             </div>
             {!isLicenseRenewal && (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-slate-700">{lang === 'my' ? 'လဲလှယ်ချိန် မိုင်/ကီလို *' : 'Odometer at Service *'}</label>
+                  <label className="text-xs font-semibold text-slate-700">{pick('လဲလှယ်ချိန် မိုင်/ကီလို *', 'Odometer at Service *', lang)}</label>
                   {currentVehicle && (
-                    <span className="text-[10px] text-slate-500">{lang === 'my' ? 'လက်ရှိ:' : 'Curr:'} {currentVehicle.currentOdometer?.toLocaleString()} {currentVehicle.odometerUnit || 'km'}</span>
+                    <span className="text-[10px] text-slate-500">{pick('လက်ရှိ:', 'Curr:', lang)} {currentVehicle.currentOdometer?.toLocaleString()} {currentVehicle.odometerUnit || 'km'}</span>
                   )}
                 </div>
                 <div className="relative">
@@ -640,14 +640,14 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'ကုန်ကျစရိတ် (MMK) *' : 'Cost (MMK) *'}</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ကုန်ကျစရိတ် (MMK) *', 'Cost (MMK) *', lang)}</label>
               {/* [v7.5.93] While rows are shown the cost is read-only:
                   it IS the rows total (one source of truth). The
                   single editable field returns for licence / old
                   single-cost records. */}
               <input type="text" inputMode="decimal" required={!showServiceRows} readOnly={showServiceRows} value={showServiceRows ? (serviceRowsTotal > 0 ? serviceRowsTotal : '') : cost} onChange={(e) => setCost(handleNumberInput(e.target.value))} placeholder="e.g. 120000" className={`w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono font-bold text-blue-900 ${showServiceRows ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''}`} />
               {showServiceRows && (
-                <p className="text-[10px] text-slate-500 mt-1">{lang === 'my' ? '* အထက်ပါ ပစ္စည်းစာရင်းမှ အလိုအလျောက် စုစုပေါင်း တွက်ပါသည်' : '* Auto-totalled from the items list above'}</p>
+                <p className="text-[10px] text-slate-500 mt-1">{pick('* အထက်ပါ ပစ္စည်းစာရင်းမှ အလိုအလျောက် စုစုပေါင်း တွက်ပါသည်', '* Auto-totalled from the items list above', lang)}</p>
               )}
               {/* [v7.6.49] Service fee / labor, entered separately
                   from parts. The saved total is parts + labor; the
@@ -655,20 +655,18 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                   licence renewal (a single fee, no labor split). */}
               {!isLicenseRenewal && (
                 <div className="mt-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'ဝန်ဆောင်ခ (လက်ခ) (MMK)' : 'Service Fee (Labor) (MMK)'}</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ဝန်ဆောင်ခ (လက်ခ) (MMK)', 'Service Fee (Labor) (MMK)', lang)}</label>
                   <input type="text" inputMode="decimal" value={laborCost} onChange={(e) => setLaborCost(handleNumberInput(e.target.value))} placeholder="e.g. 20000" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono font-bold text-blue-900" />
                   {laborNum > 0 && (
                     <p className="text-[11px] font-bold text-indigo-700 mt-1">
-                      {lang === 'my'
-                        ? `ပစ္စည်းဖိုး ${displayCost.toLocaleString()} + ဝန်ဆောင်ခ ${laborNum.toLocaleString()} = စုစုပေါင်း ${visitTotal.toLocaleString()} MMK`
-                        : `Parts ${displayCost.toLocaleString()} + labor ${laborNum.toLocaleString()} = total ${visitTotal.toLocaleString()} MMK`}
+                      {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1} = စုစုပေါင်း {2} MMK', 'Parts {0} + labor {1} = total {2} MMK', lang, displayCost.toLocaleString(), laborNum.toLocaleString(), visitTotal.toLocaleString())}
                     </p>
                   )}
                 </div>
               )}
               {lastMaintLogForComparison && lastMaintLogForComparison.cost > 0 && visitTotal > 0 && (
                 <div className="text-[10px] mt-1 flex items-center gap-1">
-                  <span className="text-slate-500">{lang === 'my' ? 'ယခင်ကုန်ကျစရိတ်:' : 'Prev Cost:'} {lastMaintLogForComparison.cost.toLocaleString()} Ks</span>
+                  <span className="text-slate-500">{pick('ယခင်ကုန်ကျစရိတ်:', 'Prev Cost:', lang)} {lastMaintLogForComparison.cost.toLocaleString()} Ks</span>
                   {visitTotal > lastMaintLogForComparison.cost ? (
                     <span className="text-rose-600 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((visitTotal - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
                   ) : visitTotal < lastMaintLogForComparison.cost ? (
@@ -678,10 +676,10 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
               )}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'ငွေပေးချေသည့် ပိုက်ဆံအိတ် *' : 'Payment Wallet *'}</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ငွေပေးချေသည့် ပိုက်ဆံအိတ် *', 'Payment Wallet *', lang)}</label>
               <select value={walletId} onChange={(e) => setWalletId(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
                 {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>{lang === 'my' ? w.name : w.nameEn || w.name} ({w.balance.toLocaleString()} MMK)</option>
+                  <option key={w.id} value={w.id}>{nameOf(w, lang)} ({w.balance.toLocaleString()} MMK)</option>
                 ))}
               </select>
             </div>
@@ -689,35 +687,35 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
 
           <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${isLicenseRenewal ? 'hidden' : ''}`}>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'အပိုပစ္စည်း တံဆိပ်/အမျိုးအစား' : 'Brand / Part Details'}</label>
-              <input type="text" value={sparePartBrand} onChange={(e) => setSparePartBrand(e.target.value)} placeholder={lang === 'my' ? 'ဥပမာ - Castrol 5W-30 (4L) / Brembo' : 'e.g. Castrol 5W-30'} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('အပိုပစ္စည်း တံဆိပ်/အမျိုးအစား', 'Brand / Part Details', lang)}</label>
+              <input type="text" value={sparePartBrand} onChange={(e) => setSparePartBrand(e.target.value)} placeholder={pick('ဥပမာ - Castrol 5W-30 (4L) / Brembo', 'e.g. Castrol 5W-30', lang)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'ဝပ်ရှော့ / ဆိုင်အမည်' : 'Workshop / Service Center'}</label>
-              <input type="text" value={workshopName} onChange={(e) => setWorkshopName(e.target.value)} placeholder={lang === 'my' ? 'ဥပမာ - အောင် ကားဝပ်ရှော့' : 'e.g. Master Car Care'} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ဝပ်ရှော့ / ဆိုင်အမည်', 'Workshop / Service Center', lang)}</label>
+              <input type="text" value={workshopName} onChange={(e) => setWorkshopName(e.target.value)} placeholder={pick('ဥပမာ - အောင် ကားဝပ်ရှော့', 'e.g. Master Car Care', lang)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'ကုန်ဆုံးမည့် ရက်စွဲ (Expiry Date) - ရွေးချယ်ရန်' : 'Expiry Date (Optional)'}</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ကုန်ဆုံးမည့် ရက်စွဲ (Expiry Date) - ရွေးချယ်ရန်', 'Expiry Date (Optional)', lang)}</label>
             <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" />
-            <p className="text-[10px] text-slate-500 mt-1">{lang === 'my' ? '* ရက်စွဲ ရွေးပါက အောက်တွင် သက်တမ်းကို အလိုအလျောက် တွက်ပြပါမည်' : '* Days will auto-calculate based on the selected date.'}</p>
+            <p className="text-[10px] text-slate-500 mt-1">{pick('* ရက်စွဲ ရွေးပါက အောက်တွင် သက်တမ်းကို အလိုအလျောက် တွက်ပြပါမည်', '* Days will auto-calculate based on the selected date.', lang)}</p>
           </div>
 
           <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
               <Shield className="w-4 h-4 text-indigo-600" />
-              <span>{lang === 'my' ? 'ခန့်မှန်း သက်တမ်း သတ်မှတ်ချက် (Lifespan Estimate)' : 'Expected Lifespan'}</span>
+              <span>{pick('ခန့်မှန်း သက်တမ်း သတ်မှတ်ချက် (Lifespan Estimate)', 'Expected Lifespan', lang)}</span>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">
               {!isLicenseRenewal && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">{lang === 'my' ? 'မိုင်/ကီလို သက်တမ်း (km)' : 'Distance (km)'}</label>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">{pick('မိုင်/ကီလို သက်တမ်း (km)', 'Distance (km)', lang)}</label>
                   <input type="text" inputMode="decimal" value={expectedLifespanKm} onChange={(e) => setExpectedLifespanKm(handleNumberInput(e.target.value))} placeholder="5000" className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono" />
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">{lang === 'my' ? 'ရက်ပေါင်း သက်တမ်း (Days)' : 'Duration (Days)'}</label>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">{pick('ရက်ပေါင်း သက်တမ်း (Days)', 'Duration (Days)', lang)}</label>
                 <input type="text" inputMode="decimal" readOnly={isLicenseRenewal} value={expectedLifespanDays} onChange={(e) => handleLifespanDaysChange(e.target.value)} placeholder="180" className={`w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono ${isLicenseRenewal ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`} />
               </div>
             </div>
@@ -727,26 +725,26 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer" />
               <div>
-                <span className="text-xs font-bold text-emerald-950 block">{lang === 'my' ? 'ငွေစာရင်း (Expense) ထဲသို့ အလိုအလျောက် ထည့်သွင်းမည်' : 'Auto-sync to Transactions as Expense'}</span>
+                <span className="text-xs font-bold text-emerald-950 block">{pick('ငွေစာရင်း (Expense) ထဲသို့ အလိုအလျောက် ထည့်သွင်းမည်', 'Auto-sync to Transactions as Expense', lang)}</span>
               </div>
             </label>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">{lang === 'my' ? 'မှတ်စု' : 'Note'}</label>
-            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={lang === 'my' ? 'အပိုဆောင်း အာမခံမှတ်စုများ...' : 'Additional service notes...'} className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('မှတ်စု', 'Note', lang)}</label>
+            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={pick('အပိုဆောင်း အာမခံမှတ်စုများ...', 'Additional service notes...', lang)} className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
             {editingMaintenance && onDelete ? (
-              <button type="button" onClick={() => { if (confirm(lang === 'my' ? 'ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?' : 'Are you sure you want to delete this maintenance record?')) { onDelete(editingMaintenance.id); onClose(); } }} className="px-3.5 py-2 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
-                <Trash2 className="w-3.5 h-3.5" /><span>{lang === 'my' ? 'ဖျက်မည်' : 'Delete'}</span>
+              <button type="button" onClick={() => { if (confirm(pick('ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this maintenance record?', lang))) { onDelete(editingMaintenance.id); onClose(); } }} className="px-3.5 py-2 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+                <Trash2 className="w-3.5 h-3.5" /><span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
               </button>
             ) : <div />}
             <div className="flex items-center gap-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer">{lang === 'my' ? 'ပယ်ဖျက်မည်' : 'Cancel'}</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer">{pick('ပယ်ဖျက်မည်', 'Cancel', lang)}</button>
               <button type="submit" className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95">
-                <Save className="w-3.5 h-3.5" /><span>{lang === 'my' ? 'မှတ်တမ်းသိမ်းမည်' : 'Save Record'}</span>
+                <Save className="w-3.5 h-3.5" /><span>{pick('မှတ်တမ်းသိမ်းမည်', 'Save Record', lang)}</span>
               </button>
             </div>
           </div>

@@ -49,7 +49,7 @@ describe('Dashboard Hero eye (v7.6.46 Part G)', () => {
     expect(DASH_SRC).toContain('title={heroBalanceHidden ? undefined : formatMMK(netSavings)}');
     // The big-balance title carries no amount while hidden.
     expect(DASH_SRC).toContain(
-      "title={heroBalanceHidden ? (lang === 'my' ? 'ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ' : 'Tap for currency breakdown')",
+      "title={heroBalanceHidden ? (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ', 'Tap for currency breakdown', lang))",
     );
   });
 

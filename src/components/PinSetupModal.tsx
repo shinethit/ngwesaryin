@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, X } from 'lucide-react';
 import { hashPin, generateSalt } from '../utils/pinHash';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 interface PinSetupModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   /**
    * Called with the PBKDF2 hashed PIN and its salt.
    * Never pass plaintext.
@@ -76,9 +78,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
     } catch (err) {
       console.error('[PinSetupModal] Failed to hash PIN:', err);
       setErrorMsg(
-        lang === 'my'
-          ? 'လျှို့ဝှက်နံပါတ်ကို လုံခြုံစွာ သိမ်းဆည်းရာတွင် အမှားရှိပါသည်။ ပြန်လည်ကြိုးစားပါ။'
-          : 'Failed to securely save PIN. Please try again.'
+        pick('လျှို့ဝှက်နံပါတ်ကို လုံခြုံစွာ သိမ်းဆည်းရာတွင် အမှားရှိပါသည်။ ပြန်လည်ကြိုးစားပါ။', 'Failed to securely save PIN. Please try again.', lang)
       );
       setTimeout(() => {
         setConfirmPin('');
@@ -100,9 +100,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
         if (nextPin.length === 4) {
           if (isWeakPin(nextPin)) {
             setErrorMsg(
-              lang === 'my'
-                ? 'ဤ PIN သည် ခန့်မှန်းရလွယ်လွန်းပါသည် (ဥပမာ 0000, 1234)။ အခြား PIN တစ်ခု ရွေးပါ'
-                : 'This PIN is too easy to guess (e.g. 0000, 1234). Please choose another PIN.'
+              pick('ဤ PIN သည် ခန့်မှန်းရလွယ်လွန်းပါသည် (ဥပမာ 0000, 1234)။ အခြား PIN တစ်ခု ရွေးပါ', 'This PIN is too easy to guess (e.g. 0000, 1234). Please choose another PIN.', lang)
             );
             setTimeout(() => {
               setConfirmPin('');
@@ -125,9 +123,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
             handleFinalize(pin);
           } else {
             setErrorMsg(
-              lang === 'my'
-                ? 'လျှို့ဝှက်နံပါတ် မတူညီပါ။ ပြန်လည်ရိုက်ထည့်ပါ'
-                : 'PINs do not match. Please try again.'
+              pick('လျှို့ဝှက်နံပါတ် မတူညီပါ။ ပြန်လည်ရိုက်ထည့်ပါ', 'PINs do not match. Please try again.', lang)
             );
             setTimeout(() => {
               setConfirmPin('');
@@ -170,18 +166,12 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
 
         <h3 className="text-lg font-bold text-center">
           {step === 'create'
-            ? lang === 'my'
-              ? 'အက်ပ်လော့ခ်ချရန် PIN နံပါတ် အသစ် သတ်မှတ်ပါ'
-              : 'Set a 4-Digit Security PIN'
-            : lang === 'my'
-            ? 'PIN နံပါတ်ကို နောက်တစ်ကြိမ် ထပ်ရိုက်ပါ'
-            : 'Confirm Your 4-Digit PIN'}
+            ? pick('အက်ပ်လော့ခ်ချရန် PIN နံပါတ် အသစ် သတ်မှတ်ပါ', 'Set a 4-Digit Security PIN', lang)
+            : pick('PIN နံပါတ်ကို နောက်တစ်ကြိမ် ထပ်ရိုက်ပါ', 'Confirm Your 4-Digit PIN', lang)}
         </h3>
 
         <p className="text-xs text-slate-400 text-center mt-1">
-          {lang === 'my'
-            ? 'App ကို လော့ခ်ချပြီး ပြန်ဖွင့်တိုင်း ဤ PIN နံပါတ်ကို အသုံးပြုရမည်ဖြစ်သည်'
-            : 'Use this PIN to quickly unlock your financial dashboard'}
+          {pick('App ကို လော့ခ်ချပြီး ပြန်ဖွင့်တိုင်း ဤ PIN နံပါတ်ကို အသုံးပြုရမည်ဖြစ်သည်', 'Use this PIN to quickly unlock your financial dashboard', lang)}
         </p>
 
         {/* [v7.5.60 G-M2/M-25] Guest warning, right where the PIN is
@@ -189,9 +179,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
         {isGuest && (
           <div className="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2 w-full">
             <p className="text-[11px] text-amber-200 font-semibold leading-relaxed text-center">
-              {lang === 'my'
-                ? '⚠️ ဧည့်သည်အဖြစ် သုံးနေပါသည် — PIN မေ့သွားလျှင် Email ဖြင့် ပြန်ယူ၍ မရပါ။ PIN မဖွင့်မီ အကောင့် ချိတ်ဆက်ထားပါ။'
-                : '⚠️ Guest Mode — a forgotten PIN cannot be recovered by email. Link an account before setting a PIN.'}
+              {pick('⚠️ ဧည့်သည်အဖြစ် သုံးနေပါသည် — PIN မေ့သွားလျှင် Email ဖြင့် ပြန်ယူ၍ မရပါ။ PIN မဖွင့်မီ အကောင့် ချိတ်ဆက်ထားပါ။', '⚠️ Guest Mode — a forgotten PIN cannot be recovered by email. Link an account before setting a PIN.', lang)}
             </p>
             {onLinkAccount && (
               <button
@@ -199,16 +187,14 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
                 onClick={onLinkAccount}
                 className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
               >
-                {lang === 'my' ? 'အရင် Google / Email အကောင့် ချိတ်ဆက်မည်' : 'Link a Google / Email account first'}
+                {pick('အရင် Google / Email အကောင့် ချိတ်ဆက်မည်', 'Link a Google / Email account first', lang)}
               </button>
             )}
           </div>
         )}
 
         <p className="text-[10px] text-slate-500 text-center mt-1 bg-slate-800/60 px-3 py-1 rounded-lg border border-slate-700/50">
-          {lang === 'my'
-            ? '💡 လုံခြုံရေး - PIN ကို PBKDF2 ဖြင့် hash လုပ်ပြီး သိမ်းဆည်းပါသည် (plaintext မသိမ်းပါ)'
-            : '🔒 Security: PIN is hashed with PBKDF2 before storage (never stored as plaintext)'}
+          {pick('💡 လုံခြုံရေး - PIN ကို PBKDF2 ဖြင့် hash လုပ်ပြီး သိမ်းဆည်းပါသည် (plaintext မသိမ်းပါ)', '🔒 Security: PIN is hashed with PBKDF2 before storage (never stored as plaintext)', lang)}
         </p>
 
         {/* PIN Indicators */}
@@ -233,7 +219,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
 
         {isSaving && (
           <div className="text-xs text-emerald-400 font-medium mb-3 text-center">
-            {lang === 'my' ? 'လုံခြုံစွာ သိမ်းဆည်းနေသည်...' : 'Securing PIN...'}
+            {pick('လုံခြုံစွာ သိမ်းဆည်းနေသည်...', 'Securing PIN...', lang)}
           </div>
         )}
 

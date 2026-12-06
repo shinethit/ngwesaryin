@@ -9,6 +9,8 @@ import { parseCsvImport, type CsvImportResult, type CsvImportRow } from '../util
 import { syncQueue, type SyncQueueItem } from '../lib/syncQueue';
 import { getTransactionSyncSummary } from '../utils/transactionSyncSummary';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface DataManagementViewProps {
   transactions: Transaction[];
@@ -19,7 +21,7 @@ interface DataManagementViewProps {
   vehicles?: Vehicle[];
   shops?: ShopContact[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   cloudTxIds?: Set<string>;
   onClearAllData: () => void;
   onExportJson: () => void;
@@ -128,7 +130,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
         setCsvError('');
       } catch {
         setCsvPreview(null);
-        setCsvError(lang === 'my' ? 'CSV ဖိုင် ဖတ်၍ မရပါ' : 'Could not read the CSV file');
+        setCsvError(pick('CSV ဖိုင် ဖတ်၍ မရပါ', 'Could not read the CSV file', lang));
       }
     };
     reader.readAsText(file);
@@ -154,7 +156,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               <Database className="w-5 h-5 text-emerald-400" />
             </div>
             <h1 className="text-lg sm:text-xl font-black text-slate-900">
-              {lang === 'my' ? 'ဒေတာ စီမံခန့်ခွဲမှု (Data Management)' : 'Data Management & Reset'}
+              {pick('ဒေတာ စီမံခန့်ခွဲမှု (Data Management)', 'Data Management & Reset', lang)}
             </h1>
           </div>
 
@@ -167,7 +169,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               }`}
             >
               {plan === 'premium' ? <Crown className="w-3.5 h-3.5 text-amber-600" /> : null}
-              <span>{plan === 'premium' ? 'Premium Active' : isGuest ? (lang === 'my' ? 'Guest' : 'Guest') : 'Free Plan'}</span>
+              <span>{plan === 'premium' ? 'Premium Active' : isGuest ? (pick('Guest', 'Guest', lang)) : 'Free Plan'}</span>
             </span>
           </div>
         </div>
@@ -180,49 +182,49 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             labels and values are UNCHANGED; units stay English. */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 mt-3 pt-3 border-t border-slate-100 text-xs sm:text-sm">
           <span className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="text-slate-400 text-[11px] font-medium min-w-0">{lang === 'my' ? 'စာရင်းမှတ်တမ်း' : 'Transactions'}</span>
+            <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('စာရင်းမှတ်တမ်း', 'Transactions', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
               <span className="font-bold text-slate-900 text-base">{transactions.length}</span>
               <span className="text-[10px] text-slate-400">records</span>
             </span>
           </span>
           <span className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="text-slate-400 text-[11px] font-medium min-w-0">{lang === 'my' ? 'အကြွေးစာရင်း' : 'Debts'}</span>
+            <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('အကြွေးစာရင်း', 'Debts', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
               <span className="font-bold text-slate-900 text-base">{debts.length}</span>
               <span className="text-[10px] text-slate-400">entries</span>
             </span>
           </span>
           <span className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="text-slate-400 text-[11px] font-medium min-w-0">{lang === 'my' ? 'ပိုက်ဆံအိတ်များ' : 'Wallets'}</span>
+            <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('ပိုက်ဆံအိတ်များ', 'Wallets', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
               <span className="font-bold text-slate-900 text-base">{wallets.length}</span>
               <span className="text-[10px] text-slate-400">accounts</span>
             </span>
           </span>
           <span className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="text-slate-400 text-[11px] font-medium min-w-0">{lang === 'my' ? 'ကဏ္ဍများ' : 'Categories'}</span>
+            <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('ကဏ္ဍများ', 'Categories', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
               <span className="font-bold text-slate-900 text-base">{categories.length}</span>
               <span className="text-[10px] text-slate-400">categories</span>
             </span>
           </span>
           <span className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="text-slate-400 text-[11px] font-medium min-w-0">{lang === 'my' ? 'ဘတ်ဂျက်သတ်မှတ်ချက်' : 'Budgets'}</span>
+            <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('ဘတ်ဂျက်သတ်မှတ်ချက်', 'Budgets', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
               <span className="font-bold text-slate-900 text-base">{budgets.length}</span>
               <span className="text-[10px] text-slate-400">targets</span>
             </span>
           </span>
           <span className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="text-slate-400 text-[11px] font-medium min-w-0">{lang === 'my' ? 'ယာဉ်များ' : 'Vehicles'}</span>
+            <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('ယာဉ်များ', 'Vehicles', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
               <span className="font-bold text-slate-900 text-base">{vehicles.length}</span>
               <span className="text-[10px] text-slate-400">vehicles</span>
             </span>
           </span>
           <span className="flex items-baseline justify-between gap-2 min-w-0">
-            <span className="text-slate-400 text-[11px] font-medium min-w-0">{lang === 'my' ? 'ဆိုင်များ' : 'Shops'}</span>
+            <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('ဆိုင်များ', 'Shops', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
               <span className="font-bold text-slate-900 text-base">{shops.length}</span>
               <span className="text-[10px] text-slate-400">shops</span>
@@ -238,7 +240,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <Cloud className="w-4 h-4" />
           </div>
           <h2 className="text-base font-bold text-slate-900">
-            {lang === 'my' ? 'Cloud Sync အခြေအနေ' : 'Cloud Sync Status'}
+            {pick('Cloud Sync အခြေအနေ', 'Cloud Sync Status', lang)}
           </h2>
         </div>
 
@@ -278,22 +280,18 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                   )}
                   <div className="min-w-0">
                     <div className={`font-bold text-sm ${hasNoRecords ? 'text-slate-700' : allSynced ? 'text-emerald-900' : 'text-amber-900'}`}>
-                      {lang === 'my' ? 'စာရင်းမှတ်တမ်းများ (Transactions)' : 'Transactions'}
+                      {pick('စာရင်းမှတ်တမ်းများ (Transactions)', 'Transactions', lang)}
                     </div>
                     <div className={`text-[11px] mt-0.5 ${hasNoRecords ? 'text-slate-500' : allSynced ? 'text-emerald-700' : 'text-amber-700'}`}>
                       {hasNoRecords
-                        ? (lang === 'my' ? 'မှတ်တမ်း မရှိသေးပါ — စစ်ဆေးစရာ မရှိပါ' : 'No records yet — nothing to sync')
+                        ? (pick('မှတ်တမ်း မရှိသေးပါ — စစ်ဆေးစရာ မရှိပါ', 'No records yet — nothing to sync', lang))
                         : allSynced
-                        ? (lang === 'my' ? '✓ အားလုံး Cloud Database ပေါ် ရောက်ရှိပြီးဖြစ်သည်' : '✓ All records synced to Cloud')
+                        ? (pick('✓ အားလုံး Cloud Database ပေါ် ရောက်ရှိပြီးဖြစ်သည်', '✓ All records synced to Cloud', lang))
                         : failedItems.length > 0
-                        ? (lang === 'my'
-                          ? `⚠️ ${failedItems.length} ခု ပို့၍မရပါ — အသေးစိတ်ကြည့်ပြီး ပြန်ကြိုးစားပါ`
-                          : `⚠️ ${failedItems.length} failed to sync — view details and retry`)
+                        ? (pickTpl('⚠️ {0} ခု ပို့၍မရပါ — အသေးစိတ်ကြည့်ပြီး ပြန်ကြိုးစားပါ', '⚠️ {0} failed to sync — view details and retry', lang, failedItems.length))
                         : isWorking
-                        ? (lang === 'my' ? 'Cloud နှင့် ချိတ်ဆက်နေပါသည်…' : 'Syncing with Cloud…')
-                        : (lang === 'my'
-                          ? `⚠️ ${txPending} ခု စက်တွင်းတွင် ကျန်ရှိသည် (Cloud ရောက်ရန် စောင့်ဆိုင်းနေသည်)`
-                          : `⚠️ ${txPending} pending (waiting to sync)`)}
+                        ? (pick('Cloud နှင့် ချိတ်ဆက်နေပါသည်…', 'Syncing with Cloud…', lang))
+                        : (pickTpl('⚠️ {0} ခု စက်တွင်းတွင် ကျန်ရှိသည် (Cloud ရောက်ရန် စောင့်ဆိုင်းနေသည်)', '⚠️ {0} pending (waiting to sync)', lang, txPending))}
                     </div>
                   </div>
                 </div>
@@ -310,7 +308,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                       onClick={onOpenSyncStatus}
                       className="block ml-auto mt-1 px-2 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 text-[10px] font-bold active:scale-95 transition-all cursor-pointer"
                     >
-                      {lang === 'my' ? 'အသေးစိတ် ကြည့်မည်' : 'View details'}
+                      {pick('အသေးစိတ် ကြည့်မည်', 'View details', lang)}
                     </button>
                   )}
                 </div>
@@ -326,9 +324,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
 
               {/* [v7.6.35] The four counts above duplicate the strip at the top of this screen (same .length values) — tiles removed. The syncs-on-save fact is kept as one caption line. */}
               <p className="text-[10px] leading-relaxed text-slate-400">
-                {lang === 'my'
-                  ? 'အကြွေး၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍနှင့် ဘတ်ဂျက်များသည် သိမ်းတာနဲ့ Cloud ရောက် — အတိအကျ စစ်ဆေးပြတာ စာရင်းမှတ်တမ်းများအတွက်သာ ဖြစ်သည်။'
-                  : 'Debts, wallets, categories and budgets sync on save — precise confirmation is shown for transactions only.'}
+                {pick('အကြွေး၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍနှင့် ဘတ်ဂျက်များသည် သိမ်းတာနဲ့ Cloud ရောက် — အတိအကျ စစ်ဆေးပြတာ စာရင်းမှတ်တမ်းများအတွက်သာ ဖြစ်သည်။', 'Debts, wallets, categories and budgets sync on save — precise confirmation is shown for transactions only.', lang)}
               </p>
             </div>
           );
@@ -344,7 +340,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <Trash2 className="w-4 h-4" />
           </div>
           <h2 className="text-lg font-bold text-rose-950">
-            {lang === 'my' ? 'ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းမည် (Danger Zone)' : 'Clear All Data (Danger Zone)'}
+            {pick('ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းမည် (Danger Zone)', 'Clear All Data (Danger Zone)', lang)}
           </h2>
           {/* [v7.6.64] Heading explanation behind an info icon. */}
           <HeadingInfoButton info={dangerZoneInfo} lang={lang} className="ml-auto" />
@@ -352,9 +348,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
 
         {dangerZoneInfo.open && (
         <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed max-w-2xl">
-          {lang === 'my'
-            ? 'စာရင်းမှတ်တမ်းအားလုံး၊ အကြွေးစာရင်းများ၊ ဘတ်ဂျက်များ၊ စိတ်ကြိုက်ကဏ္ဍများ၊ ဆိုင်များ၊ ယာဉ်များနှင့် ယာဉ်မှတ်တမ်းများ (ဆီ၊ ပြုပြင်ထိန်းသိမ်းမှု၊ တာယာဖိအား) ကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။ မူလအခြေခံ Cash ပိုက်ဆံအိတ်တစ်ခုနှင့် မူလကဏ္ဍများသာ ကျန်ရှိစေမည် ဖြစ်ပါသည်။'
-            : 'Permanently deletes all transactions, debts, budgets, custom categories, shops, vehicles, and vehicle logs (fuel, maintenance, tire pressure). Only a clean default Cash wallet and the default categories remain.'}
+          {pick('စာရင်းမှတ်တမ်းအားလုံး၊ အကြွေးစာရင်းများ၊ ဘတ်ဂျက်များ၊ စိတ်ကြိုက်ကဏ္ဍများ၊ ဆိုင်များ၊ ယာဉ်များနှင့် ယာဉ်မှတ်တမ်းများ (ဆီ၊ ပြုပြင်ထိန်းသိမ်းမှု၊ တာယာဖိအား) ကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။ မူလအခြေခံ Cash ပိုက်ဆံအိတ်တစ်ခုနှင့် မူလကဏ္ဍများသာ ကျန်ရှိစေမည် ဖြစ်ပါသည်။', 'Permanently deletes all transactions, debts, budgets, custom categories, shops, vehicles, and vehicle logs (fuel, maintenance, tire pressure). Only a clean default Cash wallet and the default categories remain.', lang)}
         </p>
         )}
 
@@ -363,12 +357,10 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <div className="text-xs text-rose-900">
               <span className="font-bold block">
-                {lang === 'my' ? 'သတိပြုရန် - ပြန်လည်ရယူနိုင်မည် မဟုတ်ပါ' : 'Warning - Cannot be undone'}
+                {pick('သတိပြုရန် - ပြန်လည်ရယူနိုင်မည် မဟုတ်ပါ', 'Warning - Cannot be undone', lang)}
               </span>
               <span className="text-rose-800/90 text-[11px]">
-                {lang === 'my'
-                  ? 'မဖျက်မီ JSON Backup အား သိမ်းဆည်းထားရန် အကြံပြုအပ်ပါသည်။ ဖျက်လိုက်တာနဲ့ backup JSON ဖိုင် တစ်ခု အလိုအလျောက် download ဆွဲပေးပါမည် — ဖိုင်ကို သေချာသိမ်းထားပါ။'
-                  : 'Please download a JSON backup first if you might need this data later. A backup JSON file will also download automatically when you delete — keep that file safe.'}
+                {pick('မဖျက်မီ JSON Backup အား သိမ်းဆည်းထားရန် အကြံပြုအပ်ပါသည်။ ဖျက်လိုက်တာနဲ့ backup JSON ဖိုင် တစ်ခု အလိုအလျောက် download ဆွဲပေးပါမည် — ဖိုင်ကို သေချာသိမ်းထားပါ။', 'Please download a JSON backup first if you might need this data later. A backup JSON file will also download automatically when you delete — keep that file safe.', lang)}
               </span>
             </div>
           </div>
@@ -380,7 +372,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             className="w-full sm:w-auto px-5 py-3 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <Trash2 className="w-4 h-4" />
-            <span>{lang === 'my' ? 'ဒေတာအားလုံး ဖျက်မည်' : 'Clear All Data Now'}</span>
+            <span>{pick('ဒေတာအားလုံး ဖျက်မည်', 'Clear All Data Now', lang)}</span>
           </button>
         </div>
       </div>
@@ -392,7 +384,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <Download className="w-4 h-4" />
           </div>
           <h2 className="text-lg font-bold text-slate-900">
-            {lang === 'my' ? 'ဖိုင်အဖြစ် သိမ်းဆည်းခြင်းနှင့် ပြန်သွင်းခြင်း (Backup & Restore)' : 'Backup & Restore'}
+            {pick('ဖိုင်အဖြစ် သိမ်းဆည်းခြင်းနှင့် ပြန်သွင်းခြင်း (Backup & Restore)', 'Backup & Restore', lang)}
           </h2>
           {/* [v7.6.64] Heading explanation behind an info icon. */}
           <HeadingInfoButton info={backupInfo} lang={lang} className="ml-auto" />
@@ -400,9 +392,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
 
         {backupInfo.open && (
         <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
-          {lang === 'my'
-            ? 'သင့်ဒေတာများအား JSON ဖိုင်ဖြင့် သင့်ဖုန်း/ကွန်ပျူတာထဲတွင် အချိန်မရွေး သိမ်းဆည်းထားနိုင်ပြီး ပြန်လည်အသုံးပြုနိုင်ပါသည်'
-            : 'Safeguard your dataset by exporting to a JSON file, or restore data from a previous export file.'}
+          {pick('သင့်ဒေတာများအား JSON ဖိုင်ဖြင့် သင့်ဖုန်း/ကွန်ပျူတာထဲတွင် အချိန်မရွေး သိမ်းဆည်းထားနိုင်ပြီး ပြန်လည်အသုံးပြုနိုင်ပါသည်', 'Safeguard your dataset by exporting to a JSON file, or restore data from a previous export file.', lang)}
         </p>
         )}
 
@@ -419,10 +409,10 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             </div>
             <div>
               <span className="font-bold text-xs text-slate-900 block">
-                {lang === 'my' ? 'JSON Backup သိမ်းမည်' : 'Export Backup'}
+                {pick('JSON Backup သိမ်းမည်', 'Export Backup', lang)}
               </span>
               <span className="text-[11px] text-slate-500 block mt-0.5">
-                {lang === 'my' ? 'ဖိုင်အဖြစ် ကွန်ပျူတာ/ဖုန်းထဲဒေါင်းလုဒ်ဆွဲရန်' : 'Download JSON file'}
+                {pick('ဖိုင်အဖြစ် ကွန်ပျူတာ/ဖုန်းထဲဒေါင်းလုဒ်ဆွဲရန်', 'Download JSON file', lang)}
               </span>
             </div>
           </button>
@@ -443,10 +433,10 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             </div>
             <div>
               <span className="font-bold text-xs text-slate-900 block">
-                {lang === 'my' ? 'CSV ထုတ်ယူမည်' : 'Export CSV'}
+                {pick('CSV ထုတ်ယူမည်', 'Export CSV', lang)}
               </span>
               <span className="text-[11px] text-slate-500 block mt-0.5">
-                {lang === 'my' ? 'စာရင်းအားလုံး CSV ဖိုင်အဖြစ် ထုတ်ယူရန်' : 'Download all transactions as a CSV file'}
+                {pick('စာရင်းအားလုံး CSV ဖိုင်အဖြစ် ထုတ်ယူရန်', 'Download all transactions as a CSV file', lang)}
               </span>
             </div>
           </button>
@@ -467,10 +457,10 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             </div>
             <div>
               <span className="font-bold text-xs text-slate-900 block">
-                {lang === 'my' ? 'Excel (.xlsx) ထုတ်ယူမည်' : 'Export Excel (.xlsx)'}
+                {pick('Excel (.xlsx) ထုတ်ယူမည်', 'Export Excel (.xlsx)', lang)}
               </span>
               <span className="text-[11px] text-slate-500 block mt-0.5">
-                {lang === 'my' ? 'အစစ်အမှန် Excel ဖိုင်ပါ။ CSV နဲ့ ကော်လံ အတူတူပါ။' : 'A real Excel file, with the same columns as the CSV export.'}
+                {pick('အစစ်အမှန် Excel ဖိုင်ပါ။ CSV နဲ့ ကော်လံ အတူတူပါ။', 'A real Excel file, with the same columns as the CSV export.', lang)}
               </span>
             </div>
           </button>
@@ -485,10 +475,10 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             </div>
             <div>
               <span className="font-bold text-xs text-slate-900 block">
-                {lang === 'my' ? 'JSON Backup ထည့်မည်' : 'Import Backup'}
+                {pick('JSON Backup ထည့်မည်', 'Import Backup', lang)}
               </span>
               <span className="text-[11px] text-slate-500 block mt-0.5">
-                {lang === 'my' ? 'ယခင်သိမ်းထားသောဖိုင် ပြန်ထည့်ရန်' : 'Upload and restore file'}
+                {pick('ယခင်သိမ်းထားသောဖိုင် ပြန်ထည့်ရန်', 'Upload and restore file', lang)}
               </span>
             </div>
             <input
@@ -512,16 +502,14 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <Upload className="w-4 h-4" />
           </div>
           <h2 className="text-lg font-bold text-slate-900">
-            {lang === 'my' ? 'CSV ထည့်မည်' : 'Import CSV'}
+            {pick('CSV ထည့်မည်', 'Import CSV', lang)}
           </h2>
           {/* [v7.6.64] Heading explanation behind an info icon. */}
           <HeadingInfoButton info={csvImportInfo} lang={lang} className="ml-auto" />
         </div>
         {csvImportInfo.open && (
         <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
-          {lang === 'my'
-            ? 'ကော်လံ — ရက်စွဲ, အမျိုးအစား, ကဏ္ဍ, ကဏ္ဍခွဲ (မဖြစ်မနေ မဟုတ်), ပိုက်ဆံအိတ်, ပမာဏ, မှတ်ချက်။ မြန်မာဂဏန်း ရပါတယ်။'
-            : 'Columns — date, type, category, sub-category (optional), wallet, amount, note. Myanmar digits are accepted.'}
+          {pick('ကော်လံ — ရက်စွဲ, အမျိုးအစား, ကဏ္ဍ, ကဏ္ဍခွဲ (မဖြစ်မနေ မဟုတ်), ပိုက်ဆံအိတ်, ပမာဏ, မှတ်ချက်။ မြန်မာဂဏန်း ရပါတယ်။', 'Columns — date, type, category, sub-category (optional), wallet, amount, note. Myanmar digits are accepted.', lang)}
         </p>
         )}
 
@@ -531,10 +519,10 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
           </div>
           <div>
             <span className="font-bold text-xs text-slate-900 block">
-              {csvFileName || (lang === 'my' ? 'CSV ဖိုင် ရွေးမည်' : 'Choose a CSV file')}
+              {csvFileName || (pick('CSV ဖိုင် ရွေးမည်', 'Choose a CSV file', lang))}
             </span>
             <span className="text-[11px] text-slate-500 block mt-0.5">
-              {lang === 'my' ? 'ဖိုင် ရွေးပြီးရင် အရင် ပြပါမယ် — အတည်ပြုပြီးမှ ထည့်ပါမယ်' : 'The file is previewed first — nothing is imported until you confirm'}
+              {pick('ဖိုင် ရွေးပြီးရင် အရင် ပြပါမယ် — အတည်ပြုပြီးမှ ထည့်ပါမယ်', 'The file is previewed first — nothing is imported until you confirm', lang)}
             </span>
           </div>
           <input type="file" accept=".csv,text/csv" onChange={handleCsvFile} className="hidden" />
@@ -551,9 +539,9 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr className="text-left text-slate-500">
-                  <th className="py-1.5 pr-2 font-bold">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</th>
-                  <th className="py-1.5 pr-2 font-bold">{lang === 'my' ? 'ကဏ္ဍ' : 'Category'}</th>
-                  <th className="py-1.5 pr-2 font-bold text-right">{lang === 'my' ? 'ပမာဏ' : 'Amount'}</th>
+                  <th className="py-1.5 pr-2 font-bold">{pick('ရက်စွဲ', 'Date', lang)}</th>
+                  <th className="py-1.5 pr-2 font-bold">{pick('ကဏ္ဍ', 'Category', lang)}</th>
+                  <th className="py-1.5 pr-2 font-bold text-right">{pick('ပမာဏ', 'Amount', lang)}</th>
                   <th className="py-1.5 font-bold" />
                 </tr>
               </thead>
@@ -563,9 +551,9 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                   return (
                     <tr key={row.rowNumber} className="border-t border-slate-100">
                       <td className="py-1.5 pr-2">{row.date}</td>
-                      <td className="py-1.5 pr-2">{lang === 'my' ? cat?.name : cat?.nameEn || cat?.name}</td>
+                      <td className="py-1.5 pr-2">{(cat ? nameOf(cat, lang) : undefined)}</td>
                       <td className="py-1.5 pr-2 text-right font-bold">{row.amount.toLocaleString()}</td>
-                      <td className="py-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'ရမယ်' : 'OK'}</td>
+                      <td className="py-1.5 text-emerald-700 font-bold">✓ {pick('ရမယ်', 'OK', lang)}</td>
                     </tr>
                   );
                 })}
@@ -574,7 +562,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                   .map((p) => (
                     <tr key={`bad-${p.rowNumber}`} className="border-t border-rose-100 bg-rose-50/50">
                       <td className="py-1.5 pr-2" colSpan={3}>
-                        {lang === 'my' ? `အတန်း ${p.rowNumber}` : `Row ${p.rowNumber}`} — {p.reason}
+                        {pickTpl('အတန်း {0}', 'Row {0}', lang, p.rowNumber)} — {p.reason}
                       </td>
                       <td className="py-1.5 text-rose-700 font-bold">✗</td>
                     </tr>
@@ -592,7 +580,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                 onClick={() => { setCsvPreview(null); setCsvFileName(''); }}
                 className="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
@@ -604,9 +592,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer disabled:opacity-50"
               >
-                {lang === 'my'
-                  ? `${csvPreview.valid.length} ခု ထည့်မည်`
-                  : `Import ${csvPreview.valid.length}`}
+                {pickTpl('{0} ခု ထည့်မည်', 'Import {0}', lang, csvPreview.valid.length)}
               </button>
             </div>
           </div>
@@ -622,7 +608,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               <KeyRound className="w-4 h-4" />
             </div>
             <h3 className="font-bold text-sm sm:text-base text-slate-900">
-              {lang === 'my' ? 'Premium နှင့် Activation Code' : 'Premium & Activation Code'}
+              {pick('Premium နှင့် Activation Code', 'Premium & Activation Code', lang)}
             </h3>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
               PRO
@@ -633,9 +619,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
 
           {premiumCodeInfo.open && (
           <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
-            {lang === 'my'
-              ? 'Admin ထံမှ ရရှိသော Activation Code ဖြင့် Premium ဖွင့်ရန် (သို့မဟုတ်) အစီအစဉ် အသေးစိတ် ကြည့်ရှုရန်'
-              : 'Redeem your VIP activation code or explore Premium benefits.'}
+            {pick('Admin ထံမှ ရရှိသော Activation Code ဖြင့် Premium ဖွင့်ရန် (သို့မဟုတ်) အစီအစဉ် အသေးစိတ် ကြည့်ရှုရန်', 'Redeem your VIP activation code or explore Premium benefits.', lang)}
           </p>
           )}
         </div>
@@ -646,7 +630,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
           className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs sm:text-sm font-bold transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0"
         >
           <KeyRound className="w-4 h-4" />
-          <span>{lang === 'my' ? 'Activation Code ထည့်မည် / အဆင့်မြှင့်မည်' : 'Enter Code / Upgrade'}</span>
+          <span>{pick('Activation Code ထည့်မည် / အဆင့်မြှင့်မည်', 'Enter Code / Upgrade', lang)}</span>
         </button>
       </div>
     </div>

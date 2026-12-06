@@ -67,7 +67,7 @@ describe('Row 2 has no duplicated fleet list (v7.5.96 Fix 1)', () => {
     expect(row2).toContain("'+ ဝန်ဆောင်မှု'");
     expect(row2).toContain("'+ လေချိန်မည်'");
     expect(row2).toContain('setIsFuelGuideOpen(true)');
-    expect(row2).toContain("lang === 'my' ? 'လမ်းညွှန်' : 'Guide'");
+    expect(row2).toContain("pick('လမ်းညွှန်', 'Guide', lang)");
   });
 
   it('Row 1 select still offers add-new via __add_new__', () => {
@@ -75,24 +75,24 @@ describe('Row 2 has no duplicated fleet list (v7.5.96 Fix 1)', () => {
     expect(VEHICLES_SRC).toContain("e.target.value === '__add_new__'");
     expect(VEHICLES_SRC).toContain('handleOpenAddVehicle()');
     expect(VEHICLES_SRC).toContain('setSelectedVehicleId(e.target.value)');
-    expect(VEHICLES_SRC).toContain("➕ {lang === 'my' ? 'ယာဉ်အသစ်...'");
+    expect(VEHICLES_SRC).toContain("➕ {pick('ယာဉ်အသစ်...', 'Add New...', lang)}");
   });
 
   it('Row 1 Edit / Deactivate / Delete buttons are still present', () => {
     expect(VEHICLES_SRC).toContain('setEditingVehicle(currentVehicle)');
     expect(VEHICLES_SRC).toContain(
-      "lang === 'my' ? 'ပြင်ဆင်ရန်' : 'Edit'",
+      "pick('ပြင်ဆင်ရန်', 'Edit', lang)",
     );
     expect(VEHICLES_SRC).toContain(
       'handleDeactivateVehicle(currentVehicle)',
     );
     expect(VEHICLES_SRC).toContain(
-      "lang === 'my' ? 'ယာယီပိတ်ထားမည် (မှတ်တမ်းများ ကျန်မည်)'",
+      "pick('ယာယီပိတ်ထားမည် (မှတ်တမ်းများ ကျန်မည်)', 'Deactivate (logs are kept)', lang)",
     );
     expect(VEHICLES_SRC).toContain(
       'handleDeleteVehicleAndClean(currentVehicle.id)',
     );
-    expect(VEHICLES_SRC).toContain("lang === 'my' ? 'ဖျက်ရန်' : 'Delete'");
+    expect(VEHICLES_SRC).toContain("pick('ဖျက်ရန်', 'Delete', lang)");
   });
 });
 
@@ -127,7 +127,7 @@ describe('Records Add button removed, floating + kept (v7.5.96 Fix 3)', () => {
 
   it('the price-history button + filter row neighbours are intact', () => {
     expect(TX_SRC).toContain('setIsPriceHistoryOpen(true)');
-    expect(TX_SRC).toContain("lang === 'my' ? 'ဈေးနှိုင်းယှဉ်' : 'Price Compare'");
+    expect(TX_SRC).toContain("pick('ဈေးနှိုင်းယှဉ်', 'Price Compare', lang)");
   });
 
   it('the floating + still opens the add-transaction modal, now with the global pick (v7.6.69)', () => {
@@ -153,19 +153,19 @@ describe('Records Add button removed, floating + kept (v7.5.96 Fix 3)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    expect(VERSION_JSON.version).toBe('v7.6.84');
-    expect(VERSION_JSON.buildNumber).toBe(398);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    expect(VERSION_JSON.version).toBe('v7.6.85');
+    expect(VERSION_JSON.buildNumber).toBe(399);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.84');
-    expect(entry.buildNumber).toBe(398);
+    expect(entry.version).toBe('v7.6.85');
+    expect(entry.buildNumber).toBe(399);
     expect(entry.releaseDate).toBe('2026-12-05');
-    expect(entry.tag).toBe('fix');
+    expect(entry.tag).toBe('feature');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(14);
+    expect(entry.changesEn).toHaveLength(14);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

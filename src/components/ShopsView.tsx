@@ -41,10 +41,12 @@ import {
   type ShopMenuStore,
 } from '../utils/shopMenuUpdate';
 import { publishSharedUnits } from '../utils/sharedUnits';
+import type { Lang } from '../utils/i18n';
+import { labelOf, pick, pickTpl, textOf } from '../utils/i18nText';
 
 interface ShopsViewProps {
   shops: ShopContact[];
-  lang: 'my' | 'en';
+  lang: Lang;
   plan?: string;
   onOpenUpgradeModal?: () => void;
   // [v7.5.60 S-81] Opens the sign-in modal so a guest tapping "Add Shop"
@@ -335,9 +337,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     } catch (err) {
       console.error('Failed to vote shop', err);
       showNotice(
-        lang === 'my'
-          ? 'မဲပေး၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ မဲပေးနိုင်ပါသည်'
-          : 'Could not vote — only the shop adder and admins can vote'
+        pick('မဲပေး၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ မဲပေးနိုင်ပါသည်', 'Could not vote — only the shop adder and admins can vote', lang)
       );
     }
   };
@@ -366,9 +366,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     // [v7.5.55 C15] Stop guests at form open.
     if (!auth.currentUser) {
       showNotice(
-        lang === 'my'
-          ? 'ဆိုင်အချက်အလက် ပြင်ဆင်ရန် ဦးစွာ အကောင့်ဝင်ရန် လိုအပ်ပါသည်'
-          : 'Please sign in first to edit a shop'
+        pick('ဆိုင်အချက်အလက် ပြင်ဆင်ရန် ဦးစွာ အကောင့်ဝင်ရန် လိုအပ်ပါသည်', 'Please sign in first to edit a shop', lang)
       );
       return;
     }
@@ -380,9 +378,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       const isAdmin = auth.currentUser.email === 'khunthanshwe@gmail.com';
       if (!isOwner && !isAdmin) {
         showNotice(
-          lang === 'my'
-            ? 'ဤဆိုင်ကို ထည့်သူနှင့် admin သာ ပြင်ဆင်နိုင်ပါသည်'
-            : 'Only the shop adder and admins can edit this shop'
+          pick('ဤဆိုင်ကို ထည့်သူနှင့် admin သာ ပြင်ဆင်နိုင်ပါသည်', 'Only the shop adder and admins can edit this shop', lang)
         );
         return;
       }
@@ -408,9 +404,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     const isPublicRecord = target ? 'addedBy' in target : directoryType === 'public';
     if (isPublicRecord) {
       const confirmMsg =
-        lang === 'my'
-          ? `"${name}" ကို ပြည်သူ့လမ်းညွှန်ထဲမှ ဖျက်ရန် သေချာပါသလား။`
-          : `Are you sure you want to delete "${name}" from the Community Directory?`;
+        pickTpl('"{0}" ကို ပြည်သူ့လမ်းညွှန်ထဲမှ ဖျက်ရန် သေချာပါသလား။', 'Are you sure you want to delete "{0}" from the Community Directory?', lang, name);
       if (!(await askConfirm(confirmMsg))) return;
 
       // [v7.5.55] Check the safe* return — a permission-denied delete
@@ -418,9 +412,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       const ok = await safeDeleteDoc(doc(db, 'public_shops', id));
       if (!ok) {
         showNotice(
-          lang === 'my'
-            ? 'ဆိုင်ကို ဖျက်၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ဖျက်နိုင်ပါသည်'
-            : 'Could not delete this shop — only the shop adder and admins can delete it'
+          pick('ဆိုင်ကို ဖျက်၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ဖျက်နိုင်ပါသည်', 'Could not delete this shop — only the shop adder and admins can delete it', lang)
         );
       } else {
         // [v7.5.78 C] Deleted shop — drop any pending details reminder.
@@ -428,9 +420,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       }
     } else {
       const confirmMsg =
-        lang === 'my'
-          ? `"${name}" ဆိုင်လိပ်စာကို ကိုယ်ပိုင်လမ်းညွှန်ထဲမှ ဖျက်ရန် သေချာပါသလား။`
-          : `Are you sure you want to delete "${name}" from your private list?`;
+        pickTpl('"{0}" ဆိုင်လိပ်စာကို ကိုယ်ပိုင်လမ်းညွှန်ထဲမှ ဖျက်ရန် သေချာပါသလား။', 'Are you sure you want to delete "{0}" from your private list?', lang, name);
       if (await askConfirm(confirmMsg)) {
         // [v7.5.55 C5] Await the delete — the handler toasts on failure and
         // the shop stays in the list when the cloud write fails.
@@ -447,9 +437,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   const handleReportShop = (shop: ShopContact | PublicShop) => {
     if (!auth.currentUser) {
       showNotice(
-        lang === 'my'
-          ? 'အကောင့်ဝင်ပြီးမှ Report တင်နိုင်ပါမည်'
-          : 'Please sign in to report'
+        pick('အကောင့်ဝင်ပြီးမှ Report တင်နိုင်ပါမည်', 'Please sign in to report', lang)
       );
       return;
     }
@@ -463,21 +451,15 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     setReportShop(null);
     if (result === 'submitted') {
       showNotice(
-        lang === 'my'
-          ? 'Report တင်ပြီးပါပြီ — စစ်ဆေးပေးပါမယ်'
-          : 'Report submitted — it will be checked'
+        pick('Report တင်ပြီးပါပြီ — စစ်ဆေးပေးပါမယ်', 'Report submitted — it will be checked', lang)
       );
     } else if (result === 'already_reported') {
       showNotice(
-        lang === 'my'
-          ? 'ဒီဆိုင်ကို Report တင်ပြီးသားပါ — စစ်ဆေးနေပါတယ်'
-          : 'You already reported this shop — it is being checked'
+        pick('ဒီဆိုင်ကို Report တင်ပြီးသားပါ — စစ်ဆေးနေပါတယ်', 'You already reported this shop — it is being checked', lang)
       );
     } else {
       showNotice(
-        lang === 'my'
-          ? 'Report တင်၍ မရပါ — နောက်မှ ထပ်ကြိုးစားပေးပါ'
-          : 'Could not submit the report — please try again later'
+        pick('Report တင်၍ မရပါ — နောက်မှ ထပ်ကြိုးစားပေးပါ', 'Could not submit the report — please try again later', lang)
       );
     }
   };
@@ -494,18 +476,14 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
 
     if (isPublic && !currentUser) {
       showNotice(
-        lang === 'my'
-          ? 'အကောင့်ဝင်ပြီးမှသာ ပြည်သူ့ဈေးနှုန်းများ တည်းဖြတ်နိုင်ပါမည်'
-          : 'Please log in to contribute live prices'
+        pick('အကောင့်ဝင်ပြီးမှသာ ပြည်သူ့ဈေးနှုန်းများ တည်းဖြတ်နိုင်ပါမည်', 'Please log in to contribute live prices', lang)
       );
       return false;
     }
 
     const contributorName = currentUser
       ? currentUser.email || currentUser.displayName || 'အသုံးပြုသူ'
-      : lang === 'my'
-      ? 'ဧည့်သည်'
-      : 'Guest';
+      : pick('ဧည့်သည်', 'Guest', lang);
 
     // [v7.5.82] Match by name AND unit (shopMenuUpdate): the same item
     // at a different unit is a separate menu line, never an overwrite.
@@ -545,9 +523,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       // may update (rules), so a denied write must show an error instead
       // of fake success.
       showNotice(
-        lang === 'my'
-          ? 'ဈေးနှုန်း ထည့်၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည်'
-          : 'Could not add the price — only the shop adder and admins can edit prices'
+        pick('ဈေးနှုန်း ထည့်၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည်', 'Could not add the price — only the shop adder and admins can edit prices', lang)
       );
       return false;
     }
@@ -559,9 +535,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     indexToDelete: number
   ): Promise<boolean> => {
     const confirmMsg =
-      lang === 'my'
-        ? 'ဤပစ္စည်းကို ဈေးနှုန်းစာရင်းမှ ဖျက်ပစ်ရန် သေချာပါသလား။'
-        : 'Are you sure you want to delete this price entry?';
+      pick('ဤပစ္စည်းကို ဈေးနှုန်းစာရင်းမှ ဖျက်ပစ်ရန် သေချာပါသလား။', 'Are you sure you want to delete this price entry?', lang);
     if (!(await askConfirm(confirmMsg))) return false;
 
     const isPublic = 'addedBy' in shop;
@@ -571,9 +545,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     if (isPublic) {
       if (!auth.currentUser) {
         showNotice(
-          lang === 'my'
-            ? 'အကောင့်ဝင်ပြီးမှသာ ပြည်သူ့ဈေးနှုန်းများ ဖျက်နိုင်ပါမည်'
-            : 'Please log in to manage prices'
+          pick('အကောင့်ဝင်ပြီးမှသာ ပြည်သူ့ဈေးနှုန်းများ ဖျက်နိုင်ပါမည်', 'Please log in to manage prices', lang)
         );
         return false;
       }
@@ -583,9 +555,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       });
       if (!ok) {
         showNotice(
-          lang === 'my'
-            ? 'ပစ္စည်းကို ဖျက်၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည်'
-            : 'Could not delete the item — only the shop adder and admins can edit prices'
+          pick('ပစ္စည်းကို ဖျက်၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည်', 'Could not delete the item — only the shop adder and admins can edit prices', lang)
         );
         return false;
       }
@@ -660,17 +630,13 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       // Both requires sign-in (like Public) and Premium (like Private).
       if (!currentUser) {
         showNotice(
-          lang === 'my'
-            ? 'နှစ်နေရာလုံးမှာ သိမ်းဆည်းရန် ဦးစွာ အကောင့်ဝင်ရန် လိုအပ်ပါသည်'
-            : 'Please sign in first to save in both places'
+          pick('နှစ်နေရာလုံးမှာ သိမ်းဆည်းရန် ဦးစွာ အကောင့်ဝင်ရန် လိုအပ်ပါသည်', 'Please sign in first to save in both places', lang)
         );
         return false;
       }
       if (plan !== 'premium') {
         showNotice(
-          lang === 'my'
-            ? 'နှစ်နေရာလုံးမှာ သိမ်းဆည်းရန် Premium အသုံးပြုသူ ဖြစ်ရန် လိုအပ်ပါသည်'
-            : 'Premium plan required to save in both places'
+          pick('နှစ်နေရာလုံးမှာ သိမ်းဆည်းရန် Premium အသုံးပြုသူ ဖြစ်ရန် လိုအပ်ပါသည်', 'Premium plan required to save in both places', lang)
         );
         if (onOpenUpgradeModal) onOpenUpgradeModal();
         return false;
@@ -684,9 +650,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         // list, before writing anything.
         if (isDuplicateShopName(data.name, [publicShops, privateShops])) {
           showNotice(
-            lang === 'my'
-              ? `သတိပေးချက်: "${data.name}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ`
-              : `A shop named "${data.name}" already exists — a duplicate cannot be added`
+            pickTpl('သတိပေးချက်: "{0}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ', 'A shop named "{0}" already exists — a duplicate cannot be added', lang, data.name)
           );
           return false;
         }
@@ -698,9 +662,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         );
         if (!okPub) {
           showNotice(
-            lang === 'my'
-              ? 'ဆိုင်ကို သိမ်း၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ'
-              : 'Could not save the shop — please check your connection and permissions'
+            pick('ဆိုင်ကို သိမ်း၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ', 'Could not save the shop — please check your connection and permissions', lang)
           );
           return false;
         }
@@ -732,9 +694,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         );
         if (!okPub) {
           showNotice(
-            lang === 'my'
-              ? 'ဆိုင်ကို သိမ်း၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည် (သို့မဟုတ် အင်တာနက် စစ်ပေးပါ)'
-              : 'Could not save the shop — only the shop adder and admins can edit it (or check your connection)'
+            pick('ဆိုင်ကို သိမ်း၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည် (သို့မဟုတ် အင်တာနက် စစ်ပေးပါ)', 'Could not save the shop — only the shop adder and admins can edit it (or check your connection)', lang)
           );
           return false;
         }
@@ -765,9 +725,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           );
           if (!okPub) {
             showNotice(
-              lang === 'my'
-                ? 'ဆိုင်ကို သိမ်း၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည် (သို့မဟုတ် အင်တာနက် စစ်ပေးပါ)'
-                : 'Could not save the shop — only the shop adder and admins can edit it (or check your connection)'
+              pick('ဆိုင်ကို သိမ်း၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည် (သို့မဟုတ် အင်တာနက် စစ်ပေးပါ)', 'Could not save the shop — only the shop adder and admins can edit it (or check your connection)', lang)
             );
             return false;
           }
@@ -779,9 +737,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           );
           if (!okPub) {
             showNotice(
-              lang === 'my'
-                ? 'ဆိုင်ကို သိမ်း၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ'
-                : 'Could not save the shop — please check your connection and permissions'
+              pick('ဆိုင်ကို သိမ်း၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ', 'Could not save the shop — please check your connection and permissions', lang)
             );
             return false;
           }
@@ -798,9 +754,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     if (data.targetDirectory === 'public') {
       if (!currentUser) {
         showNotice(
-          lang === 'my'
-            ? 'ပြည်သူ့ဆိုင်လမ်းညွှန်တွင် အချက်အလက်များ မျှဝေရန်အတွက် ဦးစွာ အကောင့်ဝင်ရန် လိုအပ်ပါသည်'
-            : 'Please log in to contribute to the Community Directory'
+          pick('ပြည်သူ့ဆိုင်လမ်းညွှန်တွင် အချက်အလက်များ မျှဝေရန်အတွက် ဦးစွာ အကောင့်ဝင်ရန် လိုအပ်ပါသည်', 'Please log in to contribute to the Community Directory', lang)
         );
         return false;
       }
@@ -855,17 +809,13 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         );
         if (moved.blocked) {
           showNotice(
-            lang === 'my'
-              ? `သတိပေးချက်: "${data.name}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ`
-              : `A shop named "${data.name}" already exists — a duplicate cannot be added`
+            pickTpl('သတိပေးချက်: "{0}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ', 'A shop named "{0}" already exists — a duplicate cannot be added', lang, data.name)
           );
           return false;
         }
         if (!moved.moved) {
           showNotice(
-            lang === 'my'
-              ? 'ပြည်သူ့လမ်းညွှန်သို့ ရွှေ့၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ'
-              : 'Could not move the shop to the public directory — please check your connection and permissions'
+            pick('ပြည်သူ့လမ်းညွှန်သို့ ရွှေ့၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ', 'Could not move the shop to the public directory — please check your connection and permissions', lang)
           );
           return false;
         }
@@ -913,9 +863,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         });
         if (!ok) {
           showNotice(
-            lang === 'my'
-              ? 'ဆိုင်ကို သိမ်း၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည် (သို့မဟုတ် အင်တာနက် စစ်ပေးပါ)'
-              : 'Could not save the shop — only the shop adder and admins can edit it (or check your connection)'
+            pick('ဆိုင်ကို သိမ်း၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ ပြင်နိုင်ပါသည် (သို့မဟုတ် အင်တာနက် စစ်ပေးပါ)', 'Could not save the shop — only the shop adder and admins can edit it (or check your connection)', lang)
           );
           return false;
         }
@@ -926,9 +874,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         // existing shop instead.
         if (isDuplicateShopName(data.name, [publicShops, privateShops])) {
           showNotice(
-            lang === 'my'
-              ? `သတိပေးချက်: "${data.name}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ`
-              : `A shop named "${data.name}" already exists — a duplicate cannot be added`
+            pickTpl('သတိပေးချက်: "{0}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ', 'A shop named "{0}" already exists — a duplicate cannot be added', lang, data.name)
           );
           return false;
         }
@@ -960,9 +906,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         });
         if (!ok) {
           showNotice(
-            lang === 'my'
-              ? 'ဆိုင်ကို သိမ်း၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ'
-              : 'Could not save the shop — please check your connection and permissions'
+            pick('ဆိုင်ကို သိမ်း၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ', 'Could not save the shop — please check your connection and permissions', lang)
           );
           return false;
         }
@@ -979,9 +923,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       // Save Private Shop
       if (plan !== 'premium') {
         showNotice(
-          lang === 'my'
-            ? 'ကိုယ်ပိုင်ဆိုင်စာရင်း သုံးစွဲရန် Premium အသုံးပြုသူ ဖြစ်ရန် လိုအပ်ပါသည်'
-            : 'Premium plan required for private lists'
+          pick('ကိုယ်ပိုင်ဆိုင်စာရင်း သုံးစွဲရန် Premium အသုံးပြုသူ ဖြစ်ရန် လိုအပ်ပါသည်', 'Premium plan required for private lists', lang)
         );
         if (onOpenUpgradeModal) onOpenUpgradeModal();
         return false;
@@ -1016,25 +958,19 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         );
         if (moved.blocked) {
           showNotice(
-            lang === 'my'
-              ? `သတိပေးချက်: "${data.name}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ`
-              : `A shop named "${data.name}" already exists — a duplicate cannot be added`
+            pickTpl('သတိပေးချက်: "{0}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ', 'A shop named "{0}" already exists — a duplicate cannot be added', lang, data.name)
           );
           return false;
         }
         if (!moved.moved) {
           showNotice(
-            lang === 'my'
-              ? 'ကိုယ်ပိုင်စာရင်းသို့ ရွှေ့၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ'
-              : 'Could not move the shop to your private list — please check your connection and permissions'
+            pick('ကိုယ်ပိုင်စာရင်းသို့ ရွှေ့၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက် စစ်ပေးပါ', 'Could not move the shop to your private list — please check your connection and permissions', lang)
           );
           return false;
         }
         if (!moved.deleteOk) {
           showNotice(
-            lang === 'my'
-              ? 'ကိုယ်ပိုင်စာရင်းသို့ ရွှေ့ပြီးပါပြီ — ပြည်သူ့လမ်းညွှန်မှ မိတ္တူဟောင်းကို ဖျက်၍ မရပါ၊ ကိုယ်တိုင် ဖျက်ပေးပါ'
-              : 'Moved to your private list — the old public copy could not be removed, please delete it by hand'
+            pick('ကိုယ်ပိုင်စာရင်းသို့ ရွှေ့ပြီးပါပြီ — ပြည်သူ့လမ်းညွှန်မှ မိတ္တူဟောင်းကို ဖျက်၍ မရပါ၊ ကိုယ်တိုင် ဖျက်ပေးပါ', 'Moved to your private list — the old public copy could not be removed, please delete it by hand', lang)
           );
         }
         // [v7.5.78 C] Details filled via the private list — clear any
@@ -1083,9 +1019,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       // name or edit the existing shop instead.
       if (isDuplicateShopName(data.name, [publicShops, privateShops])) {
         showNotice(
-          lang === 'my'
-            ? `သတိပေးချက်: "${data.name}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ`
-            : `A shop named "${data.name}" already exists — a duplicate cannot be added`
+          pickTpl('သတိပေးချက်: "{0}" အမည်တူ ဆိုင် ရှိနေပါပြီ — အမည်တူ ဆိုင်အသစ် ထပ်ထည့်၍ မရပါ', 'A shop named "{0}" already exists — a duplicate cannot be added', lang, data.name)
         );
         return false;
       }
@@ -1332,7 +1266,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         groups: visibleSorted.length > 0
           ? [{
               key: 'needs-details',
-              label: lang === 'my' ? '⚠️ အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များ' : '⚠️ Shops missing details',
+              label: pick('⚠️ အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များ', '⚠️ Shops missing details', lang),
               shops: visibleSorted,
             }]
           : [],
@@ -1353,7 +1287,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       if (shops && shops.length > 0) {
         orderedGroups.push({
           key: catDef.id,
-          label: lang === 'my' ? catDef.labelMy : catDef.labelEn,
+          label: labelOf(catDef, lang),
           shops,
         });
         groupMap.delete(catDef.id);
@@ -1441,12 +1375,12 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             </div>
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
-                {lang === 'my' ? 'ပေါင်းစပ်ဆိုင်လမ်းညွှန်' : 'Shop Directory'}
+                {pick('ပေါင်းစပ်ဆိုင်လမ်းညွှန်', 'Shop Directory', lang)}
               </h1>
               <p className="text-[10px] font-semibold text-slate-500 truncate">
                 {directoryType === 'public'
-                  ? (lang === 'my' ? '👥 ပြည်သူ့လမ်းညွှန်' : '👥 Public')
-                  : (lang === 'my' ? '🔒 ကိုယ်ပိုင်' : '🔒 Private')}
+                  ? (pick('👥 ပြည်သူ့လမ်းညွှန်', '👥 Public', lang))
+                  : (pick('🔒 ကိုယ်ပိုင်', '🔒 Private', lang))}
               </p>
             </div>
           </div>
@@ -1459,13 +1393,13 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             type="button"
             onClick={handleOpenAdd}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer shrink-0"
-            title={!auth.currentUser ? (lang === 'my' ? 'အကောင့်ဝင်ပြီးမှ ဆိုင်ထည့်နိုင်ပါသည်' : 'Sign in to add a shop') : undefined}
+            title={!auth.currentUser ? (pick('အကောင့်ဝင်ပြီးမှ ဆိုင်ထည့်နိုင်ပါသည်', 'Sign in to add a shop', lang)) : undefined}
           >
             {!auth.currentUser ? <Lock className="w-3.5 h-3.5 shrink-0" /> : <Plus className="w-3.5 h-3.5 shrink-0" />}
             <span className="flex flex-col items-start">
-              <span>{lang === 'my' ? 'ဆိုင်အသစ်' : 'Add Shop'}</span>
+              <span>{pick('ဆိုင်အသစ်', 'Add Shop', lang)}</span>
               {!auth.currentUser && (
-                <span className="text-[10px] font-bold opacity-80">{lang === 'my' ? '(Sign in မှ ထည့်နိုင်မည်)' : '(Sign in to add)'}</span>
+                <span className="text-[10px] font-bold opacity-80">{pick('(Sign in မှ ထည့်နိုင်မည်)', '(Sign in to add)', lang)}</span>
               )}
             </span>
           </button>
@@ -1481,7 +1415,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${directoryType === 'public' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
             >
               <Globe className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{lang === 'my' ? 'ပြည်သူ့' : 'Public'}</span>
+              <span>{pick('ပြည်သူ့', 'Public', lang)}</span>
               <span className="px-1 py-0.2 rounded-full bg-slate-100 text-[9px] text-slate-600 font-extrabold border border-slate-200/60">
                 {publicShops.length}
               </span>
@@ -1492,7 +1426,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${directoryType === 'private' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
             >
               <Lock className="w-3.5 h-3.5 text-amber-500" />
-              <span>{lang === 'my' ? 'ကိုယ်ပိုင်' : 'Private'}</span>
+              <span>{pick('ကိုယ်ပိုင်', 'Private', lang)}</span>
               <span className="px-1 py-0.2 rounded-full bg-slate-100 text-[9px] text-slate-600 font-extrabold border border-slate-200/60">
                 {myShopsList.length}
               </span>
@@ -1505,7 +1439,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               type="button"
               onClick={() => setViewMode('grid')}
               className={`min-h-[44px] min-w-[44px] p-2.5 rounded-md transition-all cursor-pointer flex items-center justify-center ${viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
-              title={lang === 'my' ? 'ကတ်ပြကွက်' : 'Grid'}
+              title={pick('ကတ်ပြကွက်', 'Grid', lang)}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
             </button>
@@ -1513,7 +1447,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               type="button"
               onClick={() => setViewMode('compact')}
               className={`min-h-[44px] min-w-[44px] p-2.5 rounded-md transition-all cursor-pointer flex items-center justify-center ${viewMode === 'compact' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
-              title={lang === 'my' ? 'စာရင်း' : 'List'}
+              title={pick('စာရင်း', 'List', lang)}
             >
               <List className="w-3.5 h-3.5" />
             </button>
@@ -1532,12 +1466,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           </div>
           <div className="space-y-1.5">
             <h3 className="font-extrabold text-slate-900 text-base">
-              {lang === 'my' ? 'ကိုယ်ပိုင်ဆိုင်လမ်းညွှန်' : 'Private Shop Directory'}
+              {pick('ကိုယ်ပိုင်ဆိုင်လမ်းညွှန်', 'Private Shop Directory', lang)}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
-              {lang === 'my'
-                ? 'ကိုယ်ပိုင်ဆိုင်လိပ်စာနှင့် ဖုန်းနံပါတ်များကို သီးသန့်သိမ်းဆည်းနိုင်သည့် အင်္ဂါရပ်မှာ Premium အသုံးပြုသူများအတွက်သာ ဖြစ်ပါသည်။'
-                : 'Keeping a private list of shops and contacts is an exclusive VIP feature for Premium subscribers.'}
+              {pick('ကိုယ်ပိုင်ဆိုင်လိပ်စာနှင့် ဖုန်းနံပါတ်များကို သီးသန့်သိမ်းဆည်းနိုင်သည့် အင်္ဂါရပ်မှာ Premium အသုံးပြုသူများအတွက်သာ ဖြစ်ပါသည်။', 'Keeping a private list of shops and contacts is an exclusive VIP feature for Premium subscribers.', lang)}
             </p>
           </div>
           <button
@@ -1545,7 +1477,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             onClick={onOpenUpgradeModal}
             className="px-6 py-2.5 min-h-[44px] bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all cursor-pointer"
           >
-            {lang === 'my' ? 'Premium သို့ အဆင့်မြှင့်တင်မည်' : 'Upgrade to Premium'}
+            {pick('Premium သို့ အဆင့်မြှင့်တင်မည်', 'Upgrade to Premium', lang)}
           </button>
         </div>
       ) : (
@@ -1563,14 +1495,14 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 onClick={() => setSearchMode('shop')}
                 className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'shop' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
               >
-                {lang === 'my' ? '🏪 ဆိုင်နဲ့ ရှာ' : '🏪 By shop'}
+                {pick('🏪 ဆိုင်နဲ့ ရှာ', '🏪 By shop', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => { setSearchMode('item'); setDebouncedItemQuery(searchQuery); }}
                 className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'item' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
               >
-                {lang === 'my' ? '🛒 ပစ္စည်းနဲ့ ရှာ' : '🛒 By item'}
+                {pick('🛒 ပစ္စည်းနဲ့ ရှာ', '🛒 By item', lang)}
               </button>
             </div>
             {/* [v7.6.63 compact] Row A: Search + Menu. The toggles live
@@ -1594,10 +1526,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     // controls are hidden, so the input is full-width and
                     // the longer item placeholder fits.
                     searchMode === 'item'
-                      ? (lang === 'my' ? 'ပစ္စည်းအမည် ရှာရန်...' : 'Search items...')
-                      : lang === 'my'
-                      ? 'ဆိုင်ရှာရန်...'
-                      : 'Search...'
+                      ? (pick('ပစ္စည်းအမည် ရှာရန်...', 'Search items...', lang))
+                      : pick('ဆိုင်ရှာရန်...', 'Search...', lang)
                   }
                   className="w-full pl-9 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
                 />
@@ -1633,8 +1563,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   type="button"
                   onClick={onReapplyAllShopMenus}
                   disabled={menuUpToDate}
-                  aria-label={lang === 'my' ? 'Menu အားလုံး ပြန် Update' : 'Refresh All Menus'}
-                  title={lang === 'my' ? 'ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဆိုင်အားလုံးရဲ့ Menu ကို ပြန် Update လုပ်မည်' : 'Re-check all shop menus against my own purchase history'}
+                  aria-label={pick('Menu အားလုံး ပြန် Update', 'Refresh All Menus', lang)}
+                  title={pick('ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဆိုင်အားလုံးရဲ့ Menu ကို ပြန် Update လုပ်မည်', 'Re-check all shop menus against my own purchase history', lang)}
                   className={`h-11 min-h-[44px] px-2.5 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all shrink-0 ${menuUpToDate ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default' : 'bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700 cursor-pointer active:scale-[0.99] shadow-md'}`}
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" />
@@ -1662,16 +1592,16 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   value={sortMode}
                   onChange={(e) => setSortMode(e.target.value as any)}
                   className="appearance-none pl-1.5 pr-4 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer max-w-[132px]"
-                  title={lang === 'my' ? 'စီစဥ်ရန်' : 'Sort'}
+                  title={pick('စီစဥ်ရန်', 'Sort', lang)}
                 >
                   {/* [v7.5.80] Shortened: "📁 အုပ်စုခွဲ (အမျိုးအစား)" is 172px
                       wide but the select is 132px, so it truncated to
                       "အုပ်စု (...)". The short label fits with room to spare. */}
-                  <option value="group-category">{lang === 'my' ? '📁 အုပ်စုခွဲ' : '📁 Grouped'}</option>
-                  <option value="newest">{lang === 'my' ? '🆕 အသစ်ဆုံး' : '🆕 Newest'}</option>
-                  <option value="name-asc">{lang === 'my' ? '🔤 အမည် A→Z' : '🔤 Name A→Z'}</option>
-                  <option value="name-desc">{lang === 'my' ? '🔤 အမည် Z→A' : '🔤 Name Z→A'}</option>
-                  <option value="helpful">{lang === 'my' ? '👍 မဲအများဆုံး' : '👍 Most Helpful'}</option>
+                  <option value="group-category">{pick('📁 အုပ်စုခွဲ', '📁 Grouped', lang)}</option>
+                  <option value="newest">{pick('🆕 အသစ်ဆုံး', '🆕 Newest', lang)}</option>
+                  <option value="name-asc">{pick('🔤 အမည် A→Z', '🔤 Name A→Z', lang)}</option>
+                  <option value="name-desc">{pick('🔤 အမည် Z→A', '🔤 Name Z→A', lang)}</option>
+                  <option value="helpful">{pick('👍 မဲအများဆုံး', '👍 Most Helpful', lang)}</option>
                 </select>
                 <ChevronDown className="w-3 h-3 text-slate-500 absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -1683,7 +1613,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 type="button"
                 onClick={() => setIsLocationFilterExpanded(!isLocationFilterExpanded)}
                 className={`flex items-center gap-1 px-1.5 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold transition-all cursor-pointer shrink-0 ${selectedStateRegionFilter !== 'all' || isLocationFilterExpanded ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
-                title={lang === 'my' ? 'မြို့နယ်အလိုက် စစ်ထုတ်ရန်' : 'Filter by Location'}
+                title={pick('မြို့နယ်အလိုက် စစ်ထုတ်ရန်', 'Filter by Location', lang)}
               >
                 <MapPin className="w-3.5 h-3.5" />
                 {selectedStateRegionFilter !== 'all' && (
@@ -1700,10 +1630,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 type="button"
                 onClick={() => setShowUnknown(!showUnknown)}
                 className={`h-11 px-1 flex items-center justify-center gap-0.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shrink-0 ${showUnknown ? 'bg-slate-800 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
-                title={lang === 'my' ? 'အမည်မသိ ဆိုင်များ ပြ/မပြ' : 'Toggle Unknown Shops'}
+                title={pick('အမည်မသိ ဆိုင်များ ပြ/မပြ', 'Toggle Unknown Shops', lang)}
               >
                 <span>{showUnknown ? '👁️' : '🫣'}</span>
-                <span>{lang === 'my' ? 'အမည်မသိ' : 'Unknown'}</span>
+                <span>{pick('အမည်မသိ', 'Unknown', lang)}</span>
               </button>
               </>)}
 
@@ -1713,12 +1643,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               {searchMode === 'shop' && (
                 <span className="font-bold text-slate-800 text-[10px] whitespace-nowrap shrink-0">
                   {loadingPublic && directoryType === 'public'
-                    ? lang === 'my'
-                      ? 'ဆိုင်များ ရှာဖွေနေပါသည်…'
-                      : 'Loading shops…'
-                    : lang === 'my'
-                    ? `တွေ့ရှိ ${visibleShops.length} ဆိုင်`
-                    : `${visibleShops.length} shops`}
+                    ? pick('ဆိုင်များ ရှာဖွေနေပါသည်…', 'Loading shops…', lang)
+                    : pickTpl('တွေ့ရှိ {0} ဆိုင်', '{0} shops', lang, visibleShops.length)}
                 </span>
               )}
 
@@ -1755,12 +1681,12 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     setSelectedSubTypeFilter('all');
                   }}
                   className="w-full appearance-none pl-3 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer"
-                  title={lang === 'my' ? 'ဆိုင်အမျိုးအစား ရွေးရန်' : 'Choose a shop category'}
+                  title={pick('ဆိုင်အမျိုးအစား ရွေးရန်', 'Choose a shop category', lang)}
                 >
-                  <option value="all">{lang === 'my' ? 'အားလုံး' : 'All Types'}</option>
+                  <option value="all">{pick('အားလုံး', 'All Types', lang)}</option>
                   {SHOP_CATEGORIES.map((cat) => (
                     <option key={cat.id} value={cat.id}>
-                      {lang === 'my' ? cat.labelMy : cat.labelEn}
+                      {labelOf(cat, lang)}
                     </option>
                   ))}
                 </select>
@@ -1775,12 +1701,12 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 type="button"
                 onClick={() => setShowNeedsDetailsOnly((v) => !v)}
                 aria-pressed={showNeedsDetailsOnly}
-                aria-label={lang === 'my' ? 'အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်' : 'Show only shops missing details'}
-                title={lang === 'my' ? 'အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်' : 'Show only shops missing details'}
+                aria-label={pick('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်', 'Show only shops missing details', lang)}
+                title={pick('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်', 'Show only shops missing details', lang)}
                 className={`h-11 px-1.5 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all cursor-pointer shrink-0 ${showNeedsDetailsOnly ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
               >
                 <span>⚠️</span>
-                <span>{lang === 'my' ? 'အသေးစိတ်' : 'Details'}</span>
+                <span>{pick('အသေးစိတ်', 'Details', lang)}</span>
                 <span className="min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-amber-500 text-white text-[10px] font-black">
                   {needsDetailsCount}
                 </span>
@@ -1792,7 +1718,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   type="button"
                   onClick={handleResetFilters}
                   className="min-h-[44px] min-w-[44px] p-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl transition-colors cursor-pointer shrink-0 flex items-center justify-center"
-                  title={lang === 'my' ? 'စစ်ထုတ်မှုအားလုံး ပယ်ဖျက်မည်' : 'Reset all filters'}
+                  title={pick('စစ်ထုတ်မှုအားလုံး ပယ်ဖျက်မည်', 'Reset all filters', lang)}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -1811,14 +1737,14 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     value={selectedSubTypeFilter}
                     onChange={(e) => setSelectedSubTypeFilter(e.target.value)}
                     className="w-full appearance-none pl-3 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer"
-                    title={lang === 'my' ? 'အမျိုးအစားခွဲ ရွေးရန်' : 'Choose a shop sub-type'}
+                    title={pick('အမျိုးအစားခွဲ ရွေးရန်', 'Choose a shop sub-type', lang)}
                   >
-                    <option value="all">{lang === 'my' ? 'အားလုံး' : 'All'}</option>
+                    <option value="all">{pick('အားလုံး', 'All', lang)}</option>
                     {(SHOP_CATEGORIES.find((c) => c.id === selectedCategoryFilter) || SHOP_CATEGORIES[0]).subTypes.map((subValue) => {
                       const tag = PRESET_TAGS.find((t) => t.value === subValue);
                       return (
                         <option key={subValue} value={subValue}>
-                          {tag ? (lang === 'my' ? tag.labelMy : tag.labelEn) : subValue}
+                          {tag ? (labelOf(tag, lang)) : subValue}
                         </option>
                       );
                     })}
@@ -1838,7 +1764,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   {/* State */}
                   <div>
                     <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                      {lang === 'my' ? 'ပြည်နယ်/တိုင်း' : 'Region'}
+                      {pick('ပြည်နယ်/တိုင်း', 'Region', lang)}
                     </label>
                     <select
                       value={selectedStateRegionFilter}
@@ -1850,10 +1776,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       }}
                       className="w-full px-2 py-2.5 min-h-[44px] bg-white border border-slate-200 rounded-lg text-[11px] font-medium text-slate-800 outline-none cursor-pointer"
                     >
-                      <option value="all">{lang === 'my' ? 'အားလုံး' : 'All'}</option>
+                      <option value="all">{pick('အားလုံး', 'All', lang)}</option>
                       {MYANMAR_REGIONS.map((r) => (
                         <option key={r.id} value={r.nameMy}>
-                          {lang === 'my' ? r.nameMy : r.nameEn}
+                          {textOf({ my: r.nameMy, en: r.nameEn, th: r.nameTh, zh: r.nameZh }, lang)}
                         </option>
                       ))}
                     </select>
@@ -1862,7 +1788,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   {/* Township */}
                   <div>
                     <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                      {lang === 'my' ? 'မြို့နယ်' : 'Township'}
+                      {pick('မြို့နယ်', 'Township', lang)}
                     </label>
                     <select
                       value={selectedTownshipFilter}
@@ -1874,10 +1800,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       }}
                       className="w-full px-2 py-2.5 min-h-[44px] bg-white border border-slate-200 rounded-lg text-[11px] font-medium text-slate-800 outline-none disabled:opacity-50 cursor-pointer"
                     >
-                      <option value="all">{lang === 'my' ? 'အားလုံး' : 'All'}</option>
+                      <option value="all">{pick('အားလုံး', 'All', lang)}</option>
                       {selectedRegionObj?.townships.map((t) => (
                         <option key={t.id} value={t.nameMy}>
-                          {lang === 'my' ? t.nameMy : t.nameEn}
+                          {textOf({ my: t.nameMy, en: t.nameEn, th: t.nameTh, zh: t.nameZh }, lang)}
                         </option>
                       ))}
                     </select>
@@ -1886,7 +1812,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   {/* City */}
                   <div>
                     <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                      {lang === 'my' ? 'မြို့' : 'City'}
+                      {pick('မြို့', 'City', lang)}
                     </label>
                     <select
                       value={selectedCityFilter}
@@ -1894,7 +1820,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       onChange={(e) => setSelectedCityFilter(e.target.value)}
                       className="w-full px-2 py-2.5 min-h-[44px] bg-white border border-slate-200 rounded-lg text-[11px] font-medium text-slate-800 outline-none disabled:opacity-50 cursor-pointer"
                     >
-                      <option value="all">{lang === 'my' ? 'အားလုံး' : 'All'}</option>
+                      <option value="all">{pick('အားလုံး', 'All', lang)}</option>
                       {Array.from(
                         new Set(
                           activeShopsList
@@ -1910,7 +1836,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   {/* Ward */}
                   <div>
                     <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                      {lang === 'my' ? 'ရပ်ကွက်' : 'Ward'}
+                      {pick('ရပ်ကွက်', 'Ward', lang)}
                     </label>
                     <select
                       value={selectedWardFilter}
@@ -1918,7 +1844,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       onChange={(e) => setSelectedWardFilter(e.target.value)}
                       className="w-full px-2 py-2.5 min-h-[44px] bg-white border border-slate-200 rounded-lg text-[11px] font-medium text-slate-800 outline-none disabled:opacity-50 cursor-pointer"
                     >
-                      <option value="all">{lang === 'my' ? 'အားလုံး' : 'All'}</option>
+                      <option value="all">{pick('အားလုံး', 'All', lang)}</option>
                       {Array.from(
                         new Set(
                           activeShopsList
@@ -1962,10 +1888,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-800 rounded text-[10px] font-bold border border-slate-200">
                     🏷️ {(() => {
                       const cat = SHOP_CATEGORIES.find((c) => c.id === selectedCategoryFilter);
-                      const catLabel = cat ? (lang === 'my' ? cat.labelMy : cat.labelEn) : selectedCategoryFilter;
+                      const catLabel = cat ? (labelOf(cat, lang)) : selectedCategoryFilter;
                       if (selectedSubTypeFilter === 'all') return catLabel;
                       const tag = PRESET_TAGS.find((t) => t.value === selectedSubTypeFilter);
-                      const subLabel = tag ? (lang === 'my' ? tag.labelMy : tag.labelEn) : selectedSubTypeFilter;
+                      const subLabel = tag ? (labelOf(tag, lang)) : selectedSubTypeFilter;
                       return `${catLabel} › ${subLabel}`;
                     })()}
                     <button type="button" onClick={() => { setSelectedCategoryFilter('all'); setSelectedSubTypeFilter('all'); }} className="hover:text-black ml-0.5 min-h-[28px] min-w-[28px] p-1 flex items-center justify-center">✕</button>
@@ -1973,7 +1899,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 )}
                 {showNeedsDetailsOnly && (
                   <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-amber-50 text-amber-800 rounded text-[10px] font-bold border border-amber-200">
-                    ⚠️ {lang === 'my' ? 'အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များ' : 'Shops missing details'}
+                    ⚠️ {pick('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များ', 'Shops missing details', lang)}
                     <button type="button" onClick={() => setShowNeedsDetailsOnly(false)} className="hover:text-amber-950 ml-0.5 min-h-[28px] min-w-[28px] p-1 flex items-center justify-center">✕</button>
                   </span>
                 )}
@@ -1990,14 +1916,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           {showNeedsDetailsOnly && searchMode === 'shop' && pendingDetailReminders.length > 0 && (
             <div data-testid="shop-detail-reminders" className="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
               <p className="text-xs font-bold text-amber-900">
-                {lang === 'my'
-                  ? `အသေးစိတ် ဖြည့်ရန် ကျန်နေသော ဆိုင် ${pendingDetailReminders.length} ဆိုင်`
-                  : `${pendingDetailReminders.length} shop(s) still need details`}
+                {pickTpl('အသေးစိတ် ဖြည့်ရန် ကျန်နေသော ဆိုင် {0} ဆိုင်', '{0} shop(s) still need details', lang, pendingDetailReminders.length)}
               </p>
               <p className="text-[11px] text-amber-800 leading-relaxed">
-                {lang === 'my'
-                  ? 'မှတ်တမ်းထဲက ဆိုင်အမည်များဖြစ်ပြီး ဆိုင်မှတ်တမ်း မရှိသေးပါ (သို့မဟုတ်) ဖုန်း/လိပ်စာ မရှိသေးပါ။'
-                  : 'Names from your records with no shop record yet, or no phone/address on record.'}
+                {pick('မှတ်တမ်းထဲက ဆိုင်အမည်များဖြစ်ပြီး ဆိုင်မှတ်တမ်း မရှိသေးပါ (သို့မဟုတ်) ဖုန်း/လိပ်စာ မရှိသေးပါ။', 'Names from your records with no shop record yet, or no phone/address on record.', lang)}
               </p>
               <ul className="space-y-1.5">
                 {pendingDetailReminders.map((r) => (
@@ -2009,7 +1931,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       onClick={() => dispatchOpenShopForm(r.shopName)}
                       className="shrink-0 px-3 py-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
                     >
-                      {lang === 'my' ? 'အခုဖြည့်မည်' : 'Fill now'}
+                      {pick('အခုဖြည့်မည်', 'Fill now', lang)}
                     </button>
                   </li>
                 ))}
@@ -2030,16 +1952,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             <div className="space-y-2">
               <p className="text-[11px] font-bold text-slate-800 px-1">
                 {loadingPublic && directoryType === 'public'
-                  ? lang === 'my'
-                    ? 'ဆိုင်များ ရှာဖွေနေပါသည်…'
-                    : 'Loading shops…'
+                  ? pick('ဆိုင်များ ရှာဖွေနေပါသည်…', 'Loading shops…', lang)
                   : !debouncedItemQuery.trim()
-                  ? lang === 'my'
-                    ? 'ပစ္စည်းအမည် ရိုက်ပြီး ရှာပါ — ဆိုင်တိုင်းရဲ့ ဈေးတွေ ယှဉ်ပြပေးမယ်။'
-                    : 'Type an item name — prices from every shop, cheapest first.'
-                  : lang === 'my'
-                  ? `တွေ့ရှိ ${itemResults.length} ခု`
-                  : `${itemResults.length} results`}
+                  ? pick('ပစ္စည်းအမည် ရိုက်ပြီး ရှာပါ — ဆိုင်တိုင်းရဲ့ ဈေးတွေ ယှဉ်ပြပေးမယ်။', 'Type an item name — prices from every shop, cheapest first.', lang)
+                  : pickTpl('တွေ့ရှိ {0} ခု', '{0} results', lang, itemResults.length)}
               </p>
               {loadingPublic && directoryType === 'public' ? (
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 text-center space-y-2">
@@ -2047,12 +1963,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     <Store className="w-6 h-6" />
                   </div>
                   <h3 className="font-bold text-slate-800 text-sm">
-                    {lang === 'my' ? 'ဆိုင်များ ရှာဖွေနေပါသည်…' : 'Loading shops…'}
+                    {pick('ဆိုင်များ ရှာဖွေနေပါသည်…', 'Loading shops…', lang)}
                   </h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    {lang === 'my'
-                      ? 'ပြည်သူ့လမ်းညွှန်မှ ဆိုင်စာရင်းများ ရယူနေပါသည်။ ခဏစောင့်ပေးပါ။'
-                      : 'Fetching the community directory. Please wait a moment.'}
+                    {pick('ပြည်သူ့လမ်းညွှန်မှ ဆိုင်စာရင်းများ ရယူနေပါသည်။ ခဏစောင့်ပေးပါ။', 'Fetching the community directory. Please wait a moment.', lang)}
                   </p>
                 </div>
               ) : !debouncedItemQuery.trim() ? (
@@ -2061,12 +1975,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     <Search className="w-6 h-6" />
                   </div>
                   <h3 className="font-bold text-slate-800 text-sm">
-                    {lang === 'my' ? 'ပစ္စည်းအမည်နဲ့ ရှာမယ်' : 'Search by item name'}
+                    {pick('ပစ္စည်းအမည်နဲ့ ရှာမယ်', 'Search by item name', lang)}
                   </h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    {lang === 'my'
-                      ? 'ဆိုင်တိုင်းရဲ့ Menu ထဲက ပစ္စည်းဈေးတွေ ရှာပေးမယ် — စျေးအသက်သာဆုံးက အရင် ပြမယ်။ ဆိုင်ကို နှိပ်ရင် အဲဒီဆိုင်ကို ဖွင့်ပြမယ်။'
-                      : 'Searches every shop’s menu — cheapest first. Tap a row to open that shop.'}
+                    {pick('ဆိုင်တိုင်းရဲ့ Menu ထဲက ပစ္စည်းဈေးတွေ ရှာပေးမယ် — စျေးအသက်သာဆုံးက အရင် ပြမယ်။ ဆိုင်ကို နှိပ်ရင် အဲဒီဆိုင်ကို ဖွင့်ပြမယ်။', 'Searches every shop’s menu — cheapest first. Tap a row to open that shop.', lang)}
                   </p>
                 </div>
               ) : itemResults.length === 0 ? (
@@ -2075,12 +1987,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     <Search className="w-6 h-6" />
                   </div>
                   <h3 className="font-bold text-slate-800 text-sm">
-                    {lang === 'my' ? 'ဒီပစ္စည်း ဘယ်ဆိုင်မှာမှ မရှိသေးပါ' : 'No shop has this item yet'}
+                    {pick('ဒီပစ္စည်း ဘယ်ဆိုင်မှာမှ မရှိသေးပါ', 'No shop has this item yet', lang)}
                   </h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    {lang === 'my'
-                      ? 'စာလုံးပေါင်း စစ်ကြည့်ပါ၊ သို့မဟုတ် ဆိုင်မှာ ဈေးနှုန်း ထည့်သွင်းပေးနိုင်ပါသည်။'
-                      : 'Check the spelling, or add the price at a shop.'}
+                    {pick('စာလုံးပေါင်း စစ်ကြည့်ပါ၊ သို့မဟုတ် ဆိုင်မှာ ဈေးနှုန်း ထည့်သွင်းပေးနိုင်ပါသည်။', 'Check the spelling, or add the price at a shop.', lang)}
                   </p>
                 </div>
               ) : (
@@ -2099,7 +2009,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                         </span>
                         <span className="block text-[11px] text-slate-500 truncate">
                           {row.shopName}
-                          {row.isPublic ? '' : lang === 'my' ? ' • ကိုယ်ပိုင်' : ' • Private'}
+                          {row.isPublic ? '' : pick(' • ကိုယ်ပိုင်', ' • Private', lang)}
                         </span>
                       </span>
                       <span className="shrink-0 flex flex-col items-end gap-0.5">
@@ -2108,7 +2018,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                         </span>
                         {i === 0 && (
                           <span className="text-[10px] font-bold text-emerald-700">
-                            {lang === 'my' ? '💰 အသက်သာဆုံး' : '💰 Cheapest'}
+                            {pick('💰 အသက်သာဆုံး', '💰 Cheapest', lang)}
                           </span>
                         )}
                       </span>
@@ -2120,11 +2030,11 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       onClick={() => setItemVisibleCount((c) => c + 20)}
                       className="w-full min-h-[48px] py-3 px-4 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-xs active:scale-[0.99] transition-all cursor-pointer"
                     >
-                      {lang === 'my' ? 'ပိုပြမည် (နောက် 20 ခု)' : 'Load more (next 20)'}
+                      {pick('ပိုပြမည် (နောက် 20 ခု)', 'Load more (next 20)', lang)}
                     </button>
                   ) : itemResults.length > 20 ? (
                     <p className="text-center text-[11px] font-bold text-slate-500 py-2">
-                      {lang === 'my' ? `✓ အားလုံး ပြပြီးပါပြီ — ${itemResults.length} ခု` : `✓ All shown — ${itemResults.length} results`}
+                      {pickTpl('✓ အားလုံး ပြပြီးပါပြီ — {0} ခု', '✓ All shown — {0} results', lang, itemResults.length)}
                     </p>
                   ) : null}
                 </>
@@ -2136,12 +2046,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 <Store className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-slate-800 text-sm">
-                {lang === 'my' ? 'ဆိုင်များ ရှာဖွေနေပါသည်…' : 'Loading shops…'}
+                {pick('ဆိုင်များ ရှာဖွေနေပါသည်…', 'Loading shops…', lang)}
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                {lang === 'my'
-                  ? 'ပြည်သူ့လမ်းညွှန်မှ ဆိုင်စာရင်းများ ရယူနေပါသည်။ ခဏစောင့်ပေးပါ။'
-                  : 'Fetching the community directory. Please wait a moment.'}
+                {pick('ပြည်သူ့လမ်းညွှန်မှ ဆိုင်စာရင်းများ ရယူနေပါသည်။ ခဏစောင့်ပေးပါ။', 'Fetching the community directory. Please wait a moment.', lang)}
               </p>
             </div>
           ) : visibleShops.length === 0 ? (
@@ -2151,21 +2059,15 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               </div>
               <h3 className="font-bold text-slate-800 text-sm">
                 {showNeedsDetailsOnly
-                  ? (lang === 'my' ? 'အသေးစိတ် ပြည့်စုံပြီးသော ဆိုင်များသာ ရှိပါတယ်' : 'All shops here have their details filled')
-                  : (lang === 'my' ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသော ဆိုင်မတွေ့ပါ' : 'No matching shops found')}
+                  ? (pick('အသေးစိတ် ပြည့်စုံပြီးသော ဆိုင်များသာ ရှိပါတယ်', 'All shops here have their details filled', lang))
+                  : (pick('ရှာဖွေမှုနှင့် ကိုက်ညီသော ဆိုင်မတွေ့ပါ', 'No matching shops found', lang))}
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 {showNeedsDetailsOnly
                   ? pendingDetailReminders.length > 0
-                    ? (lang === 'my'
-                      ? 'အထက်တွင် ပြထားသော ဆိုင်အမည်များအတွက် အသေးစိတ် ဖြည့်နိုင်ပါသည် — ဆိုင်မှတ်တမ်း မရှိသေးပါ။'
-                      : 'Fill in details for the shop names listed above — no shop record exists for them yet.')
-                    : (lang === 'my'
-                      ? 'ဒီစာရင်းထဲက ဆိုင်တိုင်းမှာ ဖုန်း သို့မဟုတ် လိပ်စာ ရှိနေပါပြီ။'
-                      : 'Every shop in this list already has a phone or an address.')
-                  : (lang === 'my'
-                  ? 'အခြားမြို့နယ် သို့မဟုတ် ဆိုင်အမျိုးအစား ပြောင်းလဲရှာဖွေပါ၊ သို့မဟုတ် ဆိုင်အချက်အလက် အသစ် ထည့်သွင်းပေးနိုင်ပါသည်။'
-                  : 'Try adjusting your search criteria or contribute this shop to the directory.')}
+                    ? (pick('အထက်တွင် ပြထားသော ဆိုင်အမည်များအတွက် အသေးစိတ် ဖြည့်နိုင်ပါသည် — ဆိုင်မှတ်တမ်း မရှိသေးပါ။', 'Fill in details for the shop names listed above — no shop record exists for them yet.', lang))
+                    : (pick('ဒီစာရင်းထဲက ဆိုင်တိုင်းမှာ ဖုန်း သို့မဟုတ် လိပ်စာ ရှိနေပါပြီ။', 'Every shop in this list already has a phone or an address.', lang))
+                  : (pick('အခြားမြို့နယ် သို့မဟုတ် ဆိုင်အမျိုးအစား ပြောင်းလဲရှာဖွေပါ၊ သို့မဟုတ် ဆိုင်အချက်အလက် အသစ် ထည့်သွင်းပေးနိုင်ပါသည်။', 'Try adjusting your search criteria or contribute this shop to the directory.', lang))}
               </p>
               <div className="flex items-center justify-center gap-2 pt-2">
                 {hasActiveFilters && (
@@ -2174,7 +2076,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     onClick={handleResetFilters}
                     className="px-4 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
                   >
-                    {lang === 'my' ? 'စစ်ထုတ်မှု အားလုံးရှင်းမည်' : 'Clear Filters'}
+                    {pick('စစ်ထုတ်မှု အားလုံးရှင်းမည်', 'Clear Filters', lang)}
                   </button>
                 )}
                 <button
@@ -2182,7 +2084,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   onClick={handleOpenAdd}
                   className="px-4 py-2.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
-                  {lang === 'my' ? '+ ဆိုင်အသစ် ထည့်သွင်းမည်' : '+ Add Shop'}
+                  {pick('+ ဆိုင်အသစ် ထည့်သွင်းမည်', '+ Add Shop', lang)}
                 </button>
               </div>
             </div>
@@ -2321,15 +2223,11 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   onClick={() => setVisibleCount((c) => c + SHOPS_BATCH_SIZE)}
                   className="w-full min-h-[48px] py-3 px-4 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-xs active:scale-[0.99] transition-all cursor-pointer"
                 >
-                  {lang === 'my'
-                    ? `ပိုပြမည် (နောက် ${SHOPS_BATCH_SIZE} ဆိုင်)`
-                    : `Load more (next ${SHOPS_BATCH_SIZE})`}
+                  {pickTpl('ပိုပြမည် (နောက် {0} ဆိုင်)', 'Load more (next {0})', lang, SHOPS_BATCH_SIZE)}
                 </button>
               ) : (
                 <p className="text-center text-[11px] font-bold text-slate-500 py-2">
-                  {lang === 'my'
-                    ? `✓ အားလုံး ပြပြီးပါပြီ — ${visibleShops.length} ဆိုင်`
-                    : `✓ All shown — ${visibleShops.length} shops`}
+                  {pickTpl('✓ အားလုံး ပြပြီးပါပြီ — {0} ဆိုင်', '✓ All shown — {0} shops', lang, visibleShops.length)}
                 </p>
               )}
             </div>
@@ -2352,26 +2250,22 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             </span>
             <div className="min-w-0">
               <span className="text-xs font-bold text-slate-800">
-                {lang === 'my'
-                  ? 'ပြည်သူ့လမ်းညွှန်၏ မူဝါဒနှင့် လမ်းညွှန်ချက်များ (Usage Policy & Guidelines)'
-                  : 'Community Directory Policy & Guidelines'}
+                {pick('ပြည်သူ့လမ်းညွှန်၏ မူဝါဒနှင့် လမ်းညွှန်ချက်များ (Usage Policy & Guidelines)', 'Community Directory Policy & Guidelines', lang)}
               </span>
               <p className="text-[10px] text-slate-500 font-medium mt-0.5">
-                {lang === 'my'
-                  ? 'လုံခြုံစိတ်ချစွာ အတူတကွ အသုံးပြုနိုင်ရန် စည်းကမ်းချက်များနှင့် တာဝန်ယူမှု ရှင်းလင်းချက်'
-                  : 'Read community rules and disclaimers'}
+                {pick('လုံခြုံစိတ်ချစွာ အတူတကွ အသုံးပြုနိုင်ရန် စည်းကမ်းချက်များနှင့် တာဝန်ယူမှု ရှင်းလင်းချက်', 'Read community rules and disclaimers', lang)}
               </p>
             </div>
           </div>
           <span className="text-xs font-bold text-indigo-600 flex items-center gap-1 shrink-0">
             {isPolicyOpen ? (
               <>
-                <span>{lang === 'my' ? 'ပိတ်မည်' : 'Collapse'}</span>
+                <span>{pick('ပိတ်မည်', 'Collapse', lang)}</span>
                 <ChevronUp className="w-3.5 h-3.5" />
               </>
             ) : (
               <>
-                <span>{lang === 'my' ? 'ဖတ်ရှုရန်' : 'Expand'}</span>
+                <span>{pick('ဖတ်ရှုရန်', 'Expand', lang)}</span>
                 <ChevronDown className="w-3.5 h-3.5" />
               </>
             )}
@@ -2481,7 +2375,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             <p className="text-sm text-slate-800 leading-relaxed">{noticeMsg}</p>
             <div className="flex justify-end">
               <button type="button" onClick={() => setNoticeMsg(null)} className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl cursor-pointer">
-                {lang === 'my' ? 'နားလည်ပါပြီ' : 'OK'}
+                {pick('နားလည်ပါပြီ', 'OK', lang)}
               </button>
             </div>
           </div>
@@ -2495,24 +2389,22 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             <div className="flex items-center gap-2">
               <span className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200 text-xl shrink-0">🔒</span>
               <p className="text-sm text-slate-800 leading-relaxed font-bold">
-                {lang === 'my' ? 'အကောင့် ဝင်ပြီးမှ ဆိုင်ထည့်နိုင်ပါတယ်' : 'Sign in to add a shop'}
+                {pick('အကောင့် ဝင်ပြီးမှ ဆိုင်ထည့်နိုင်ပါတယ်', 'Sign in to add a shop', lang)}
               </p>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              {lang === 'my'
-                ? 'ဆိုင်အချက်အလက် ထည့်သွင်းရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ။'
-                : 'Please sign in with Google for free to add a shop.'}
+              {pick('ဆိုင်အချက်အလက် ထည့်သွင်းရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ။', 'Please sign in with Google for free to add a shop.', lang)}
             </p>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setShowGuestPrompt(false)} className="px-4 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">
-                {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+                {pick('ပိတ်မည်', 'Close', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => { setShowGuestPrompt(false); if (onOpenSignIn) onOpenSignIn(); }}
                 className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl cursor-pointer"
               >
-                {lang === 'my' ? 'အကောင့် ဝင်မည်' : 'Sign In'}
+                {pick('အကောင့် ဝင်မည်', 'Sign In', lang)}
               </button>
             </div>
           </div>
@@ -2530,14 +2422,14 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 onClick={() => { confirmState.resolve(false); setConfirmState(null); }}
                 className="px-4 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်ပါ' : 'Cancel'}
+                {pick('မလုပ်ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => { confirmState.resolve(true); setConfirmState(null); }}
                 className="px-4 py-2.5 min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl cursor-pointer"
               >
-                {lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+                {pick('ဖျက်မည်', 'Delete', lang)}
               </button>
             </div>
           </div>

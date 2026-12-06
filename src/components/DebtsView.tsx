@@ -7,13 +7,15 @@ import { getPickedWallets, getSingleSelectedWalletId } from '../utils/walletSele
 import { convertToMMK, formatCurrency } from '../utils/currency';
 import { useAuth } from '../context/AuthContext';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface DebtsViewProps {
   debts: Debt[];
   wallets: Wallet[];
   plan: PlanType;
   maxFreeDebts: number;
-  lang: 'my' | 'en';
+  lang: Lang;
   onAddDebt: () => void;
   onRecordRepayment: (debt: Debt) => void;
   onDeleteDebt: (id: string) => void;
@@ -89,7 +91,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
     if (owner && owner.toLowerCase() !== 'partner') return owner;
     const email = (w?.ownerEmail || '').trim();
     if (email) return email.split('@')[0];
-    return lang === 'my' ? 'ပိုင်ရှင်' : 'the owner';
+    return pick('ပိုင်ရှင်', 'the owner', lang);
   };
 
   const walletMap = buildWalletMap(wallets);
@@ -199,14 +201,14 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
         return;
       }
       const direction = debt.type === 'receivable'
-        ? (lang === 'my' ? 'ငွေပြန်ဝင်လာမည် (ဝင်ငွေ)' : 'money will come IN (income)')
-        : (lang === 'my' ? 'ငွေထွက်သွားမည် (ထွက်ငွေ)' : 'money will go OUT (expense)');
+        ? (pick('ငွေပြန်ဝင်လာမည် (ဝင်ငွေ)', 'money will come IN (income)', lang))
+        : (pick('ငွေထွက်သွားမည် (ထွက်ငွေ)', 'money will go OUT (expense)', lang));
       setConfirmState({
-        title: lang === 'my' ? 'အကြွေးကြေပြီဟု သတ်မှတ်မလား?' : 'Mark debt as settled?',
+        title: pick('အကြွေးကြေပြီဟု သတ်မှတ်မလား?', 'Mark debt as settled?', lang),
         message: lang === 'my'
           ? `“${debt.personName}” ၏ အကြွေးကို ကြေပြီဟု သတ်မှတ်မလား?\n\nကျန်ငွေ: ${formatCurrency(remaining, cur)}\nဤလုပ်ဆောင်ချက်သည် ကျန်ငွေ ${formatCurrency(remaining, cur)} အတွက် ငွေဆပ်မှတ်တမ်း တစ်ခု အလိုအလျောက် ဖန်တီးပြီး ပိုက်ဆံအိတ်တွင် ${direction} အဖြစ် တကယ့် ငွေစာရင်း (transaction) တစ်ခု ထည့်သွင်းပါမည်။`
           : `Mark "${debt.personName}"'s debt as settled?\n\nRemaining: ${formatCurrency(remaining, cur)}\nThis will create a repayment record for ${formatCurrency(remaining, cur)} and book a REAL wallet transaction (${direction}).`,
-        confirmLabel: lang === 'my' ? 'ကြေပြီဟု သတ်မှတ်မည်' : 'Mark Settled',
+        confirmLabel: pick('ကြေပြီဟု သတ်မှတ်မည်', 'Mark Settled', lang),
         onConfirm: () => onToggleStatus(debt.id),
       });
       return;
@@ -215,11 +217,11 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
     const settlementReps = (debt.repayments || []).filter((r) => r.id.startsWith('rep_settle_'));
     if (settlementReps.length > 0) {
       setConfirmState({
-        title: lang === 'my' ? 'အကြွေးကို ပြန်ဖွင့်မလား?' : 'Reopen this debt?',
+        title: pick('အကြွေးကို ပြန်ဖွင့်မလား?', 'Reopen this debt?', lang),
         message: lang === 'my'
           ? `“${debt.personName}” ၏ အကြွေးကို ပြန်ဖွင့်မလား?\n\nအလိုအလျောက် ကျေဇယား ငွေဆပ်မှတ်တမ်း (${settlementReps.length} ခု) နှင့် ၎င်း၏ တွဲဖက် ငွေစာရင်းများကို ဖျက်ပါမည်။`
           : `Reopen "${debt.personName}"'s debt?\n\nThe auto-settlement repayment (${settlementReps.length} record(s)) and its linked wallet transaction(s) will be deleted.`,
-        confirmLabel: lang === 'my' ? 'ပြန်ဖွင့်မည်' : 'Reopen',
+        confirmLabel: pick('ပြန်ဖွင့်မည်', 'Reopen', lang),
         onConfirm: () => onToggleStatus(debt.id),
       });
       return;
@@ -244,11 +246,11 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
       .map((r) => `${formatCurrency(r.amount, cur)} (${formatShortDate(r.date)})`)
       .join(', ');
     setConfirmState({
-      title: lang === 'my' ? 'အကြွေးကို ပြန်ဖွင့်မလား?' : 'Reopen this debt?',
+      title: pick('အကြွေးကို ပြန်ဖွင့်မလား?', 'Reopen this debt?', lang),
       message: lang === 'my'
         ? `“${debt.personName}” ၏ အကြွေးကို ပြန်ဖွင့်မလား?\n\nဤအကြွေးသည် ပုံမှန် ငွေဆပ်မှုများဖြင့် ကြေခဲ့ခြင်း ဖြစ်ပါသည်။ ပြန်ဖွင့်ရန် နောက်ဆုံး ငွေဆပ်မှတ်တမ်း(များ) ကို ဖျက်ရပါမည်:\n${desc}\n\nထို မှတ်တမ်းများနှင့် ၎င်းတို့၏ တွဲဖက် ငွေစာရင်း (wallet transaction) များကို ဖျက်ပါမည်။`
         : `Reopen "${debt.personName}"'s debt?\n\nThis debt was settled by ordinary repayments. To reopen it the most recent repayment(s) must be removed:\n${desc}\n\nThose records and their linked wallet transactions will be deleted.`,
-      confirmLabel: lang === 'my' ? 'ပြန်ဖွင့်မည်' : 'Reopen',
+      confirmLabel: pick('ပြန်ဖွင့်မည်', 'Reopen', lang),
       onConfirm: () => onToggleStatus(debt.id),
     });
   };
@@ -261,26 +263,24 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              {lang === 'my' ? 'အကြွေး စာရင်းများ (ပေးရန် / ရရန်)' : 'Debt & Loan Manager'}
+              {pick('အကြွေး စာရင်းများ (ပေးရန် / ရရန်)', 'Debt & Loan Manager', lang)}
             </h1>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-              {activeDebts.length} {lang === 'my' ? 'ခု လက်ကျန်' : 'active'}
+              {activeDebts.length} {pick('ခု လက်ကျန်', 'active', lang)}
             </span>
             {/* [v7.5.60 S-43] Usage is ALWAYS visible, not only at the
                 limit — "အကြွေး ၃/၅ ခု" like the budget quota chip. */}
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200" title={lang === 'my' ? 'အကြွေး ကန့်သတ်ချက် အသုံးပြုမှု' : 'Debt limit usage'}>
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200" title={pick('အကြွေး ကန့်သတ်ချက် အသုံးပြုမှု', 'Debt limit usage', lang)}>
               {plan === 'premium' || maxFreeDebts <= 0
-                ? (lang === 'my' ? `အကြွေး ${activeDebts.length} ခု` : `${activeDebts.length} debts`)
-                : (lang === 'my' ? `အကြွေး ${activeDebts.length}/${maxFreeDebts} ခု` : `Debts ${activeDebts.length}/${maxFreeDebts}`)}
+                ? (pickTpl('အကြွေး {0} ခု', '{0} debts', lang, activeDebts.length))
+                : (pickTpl('အကြွေး {0}/{1} ခု', 'Debts {0}/{1}', lang, activeDebts.length, maxFreeDebts))}
             </span>
             {/* [v7.6.64] Heading explanation behind an info icon. */}
             <HeadingInfoButton info={debtsHeaderInfo} lang={lang} />
           </div>
           {debtsHeaderInfo.open && (
           <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal">
-            {lang === 'my'
-              ? 'သူများဆီက ရရန်ရှိငွေနှင့် သူများကို ပြန်ပေးရန်ရှိငွေများကို အကြေဆပ်သည်အထိ မှတ်တမ်းတင်ပါ'
-              : 'Track loans, customer credits, and personal debts with installment tracking'}
+            {pick('သူများဆီက ရရန်ရှိငွေနှင့် သူများကို ပြန်ပေးရန်ရှိငွေများကို အကြေဆပ်သည်အထိ မှတ်တမ်းတင်ပါ', 'Track loans, customer credits, and personal debts with installment tracking', lang)}
           </p>
           )}
         </div>
@@ -297,7 +297,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-xs active:scale-95 transition-all cursor-pointer self-start md:self-auto"
         >
           <Plus className="w-4 h-4 text-white stroke-[2.5]" />
-          <span>{lang === 'my' ? '+ အကြွေးသစ်မှတ်မည်' : '+ Add Debt / Loan'}</span>
+          <span>{pick('+ အကြွေးသစ်မှတ်မည်', '+ Add Debt / Loan', lang)}</span>
         </button>
       </div>
 
@@ -307,16 +307,14 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           <div className="flex items-center gap-2 text-xs sm:text-sm text-amber-900 font-medium min-w-0">
             <Lock className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
-              {lang === 'my'
-                ? `Free Plan တွင် အကြွေးစာရင်း အများဆုံး ${maxFreeDebts} ခုသာ မှတ်တမ်းတင်နိုင်ပါသည်။ အကန့်အသတ်မဲ့ သုံးရန် Premium သို့ အဆင့်မြှင့်ပါ။`
-                : `You reached the Free Plan limit of ${maxFreeDebts} active debt records. Upgrade to Premium for unlimited tracking.`}
+              {pickTpl('Free Plan တွင် အကြွေးစာရင်း အများဆုံး {0} ခုသာ မှတ်တမ်းတင်နိုင်ပါသည်။ အကန့်အသတ်မဲ့ သုံးရန် Premium သို့ အဆင့်မြှင့်ပါ။', 'You reached the Free Plan limit of {0} active debt records. Upgrade to Premium for unlimited tracking.', lang, maxFreeDebts)}
             </span>
           </div>
           <button
             onClick={onOpenUpgradeModal}
             className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 whitespace-nowrap"
           >
-            {lang === 'my' ? 'အဆင့်မြှင့်မည်' : 'Upgrade'}
+            {pick('အဆင့်မြှင့်မည်', 'Upgrade', lang)}
           </button>
         </div>
       )}
@@ -326,7 +324,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <CreditCard className="w-4 h-4 text-amber-600" />
-            <span>{lang === 'my' ? 'အကောင့်အလိုက် အကြွေးကြည့်ရန် (Filter Debts by Wallet):' : 'Filter Debts by Wallet:'}</span>
+            <span>{pick('အကောင့်အလိုက် အကြွေးကြည့်ရန် (Filter Debts by Wallet):', 'Filter Debts by Wallet:', lang)}</span>
           </label>
           {selectedWalletFilter !== 'all' && (
             <button
@@ -334,7 +332,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               onClick={() => onPickSingleWallet(null)}
               className="text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
             >
-              {lang === 'my' ? 'အကောင့် အားလုံးပြပါ' : 'Show All Wallets'}
+              {pick('အကောင့် အားလုံးပြပါ', 'Show All Wallets', lang)}
             </button>
           )}
         </div>
@@ -349,7 +347,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200'
             }`}
           >
-            🌐 {lang === 'my' ? 'အကောင့် အားလုံး (All Wallets)' : 'All Wallets'}
+            🌐 {pick('အကောင့် အားလုံး (All Wallets)', 'All Wallets', lang)}
           </button>
 
           {wallets.map((w) => {
@@ -370,7 +368,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                   className="w-2 h-2 rounded-full"
                   style={{ backgroundColor: w.color || '#F59E0B' }}
                 />
-                <span>{lang === 'my' ? w.name : w.nameEn}</span>
+                <span>{nameOf(w, lang)}</span>
                 {walletDebts.length > 0 && (
                   <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                     isSelected ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-900'
@@ -395,11 +393,11 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               </div>
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                  {lang === 'my' ? 'သူများဆီက ရရန်ရှိငွေ (Receivable)' : 'Money Owed to You'}
+                  {pick('သူများဆီက ရရန်ရှိငွေ (Receivable)', 'Money Owed to You', lang)}
                 </h3>
                 {receivableInfo.open && (
                 <p className="text-[11px] text-slate-400 font-normal">
-                  {lang === 'my' ? 'ငွေချေးထားခြင်း၊ ပစ္စည်းအကြွေးရရန်' : 'Loans you gave / sales credits'}
+                  {pick('ငွေချေးထားခြင်း၊ ပစ္စည်းအကြွေးရရန်', 'Loans you gave / sales credits', lang)}
                 </p>
                 )}
               </div>
@@ -415,7 +413,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">
               {activeDebts.filter((d) => d.type === 'receivable').length}{' '}
-              {lang === 'my' ? 'ဦး ဆီမှ ပြန်ရရန်ရှိသည်' : 'active receivables'}
+              {pick('ဦး ဆီမှ ပြန်ရရန်ရှိသည်', 'active receivables', lang)}
             </div>
           </div>
         </div>
@@ -429,11 +427,11 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               </div>
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-rose-800">
-                  {lang === 'my' ? 'သူများကို ပေးရန်ရှိငွေ (Payable)' : 'Debts You Owe'}
+                  {pick('သူများကို ပေးရန်ရှိငွေ (Payable)', 'Debts You Owe', lang)}
                 </h3>
                 {payableInfo.open && (
                 <p className="text-[11px] text-slate-400 font-normal">
-                  {lang === 'my' ? 'ချေးငှားထားငွေ၊ ဝယ်ယူထားသည့်အကြွေး' : 'Money you borrowed / bills owed'}
+                  {pick('ချေးငှားထားငွေ၊ ဝယ်ယူထားသည့်အကြွေး', 'Money you borrowed / bills owed', lang)}
                 </p>
                 )}
               </div>
@@ -449,7 +447,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">
               {activeDebts.filter((d) => d.type === 'payable').length}{' '}
-              {lang === 'my' ? 'ဦး အား ပြန်ဆပ်ရန်ရှိသည်' : 'active payables'}
+              {pick('ဦး အား ပြန်ဆပ်ရန်ရှိသည်', 'active payables', lang)}
             </div>
           </div>
         </div>
@@ -494,7 +492,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <span>{lang === 'my' ? tab.labelMy : tab.labelEn}</span>
+              <span>{labelOf(tab, lang)}</span>
               <span
                 className={`px-1.5 py-0.2 rounded-full text-[10px] ${
                   isActive ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700'
@@ -513,10 +511,10 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           <div className="bg-white p-4 text-center rounded-2xl border border-slate-200 text-slate-400 space-y-2">
             <HandCoins className="w-12 h-12 mx-auto text-slate-300" />
             <p className="text-sm font-medium text-slate-600">
-              {lang === 'my' ? 'ဤကဏ္ဍတွင် အကြွေးမှတ်တမ်း မရှိသေးပါ' : 'No debt records in this category.'}
+              {pick('ဤကဏ္ဍတွင် အကြွေးမှတ်တမ်း မရှိသေးပါ', 'No debt records in this category.', lang)}
             </p>
             <p className="text-xs text-slate-400">
-              {lang === 'my' ? 'အကြွေးသစ်မှတ်တမ်းတင်ရန် "+ အကြွေးသစ်မှတ်မည်" ကို နှိပ်ပါ' : 'Click "+ Add Debt / Loan" to create one.'}
+              {pick('အကြွေးသစ်မှတ်တမ်းတင်ရန် "+ အကြွေးသစ်မှတ်မည်" ကို နှိပ်ပါ', 'Click "+ Add Debt / Loan" to create one.', lang)}
             </p>
           </div>
         ) : (
@@ -527,10 +525,10 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               {group.debts.length > 1 && (
                 <div className="flex items-center justify-between gap-2 px-1 pt-1">
                   <span className="text-xs font-bold text-slate-700 min-w-0 truncate">
-                    👤 {group.personName} · {group.debts.length} {lang === 'my' ? 'ခု' : 'debts'}
+                    👤 {group.personName} · {group.debts.length} {pick('ခု', 'debts', lang)}
                   </span>
                   <span className="text-xs font-bold text-slate-500 shrink-0" title={formatMMK(group.totalRemainingMMK)}>
-                    {lang === 'my' ? 'စုစုပေါင်း ကျန်ငွေ:' : 'Total remaining:'} {formatLakhs(group.totalRemainingMMK, lang)}
+                    {pick('စုစုပေါင်း ကျန်ငွေ:', 'Total remaining:', lang)} {formatLakhs(group.totalRemainingMMK, lang)}
                   </span>
                 </div>
               )}
@@ -589,15 +587,15 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                               }`}
                             >
                               {debt.status === 'settled'
-                                ? (lang === 'my' ? '✓ အကြွေးကြေပြီ' : '✓ Settled')
+                                ? (pick('✓ အကြွေးကြေပြီ', '✓ Settled', lang))
                                 : isReceivable
-                                ? (lang === 'my' ? 'ရရန်ရှိ' : 'Receivable')
-                                : (lang === 'my' ? 'ပေးရန်ရှိ' : 'Payable')}
+                                ? (pick('ရရန်ရှိ', 'Receivable', lang))
+                                : (pick('ပေးရန်ရှိ', 'Payable', lang))}
                             </span>
                             {overdue && (
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500 text-white animate-pulse flex items-center gap-0.5 shrink-0">
                                 <AlertTriangle className="w-3 h-3" />
-                                {lang === 'my' ? 'ရက်လွန်' : 'Overdue'}
+                                {pick('ရက်လွန်', 'Overdue', lang)}
                               </span>
                             )}
                           </div>
@@ -631,14 +629,14 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                             <span className="text-slate-300">•</span>
                             <span
                               className="text-slate-600 text-[11px] font-mono shrink-0 whitespace-nowrap flex items-center gap-0.5"
-                              title={lang === 'my' ? 'အကြွေးစတင်သည့်ရက်စွဲ' : 'Start date'}
+                              title={pick('အကြွေးစတင်သည့်ရက်စွဲ', 'Start date', lang)}
                             >
-                              📅 {lang === 'my' ? 'စတင်:' : 'Since:'} {formatShortDate(debt.startDate)}
+                              📅 {pick('စတင်:', 'Since:', lang)} {formatShortDate(debt.startDate)}
                             </span>
                           </div>
 
                           <div className="text-[11px] text-slate-400 font-mono shrink-0" title={formatMMK(convertDebtAmountToMMK(debt, debt.totalAmount))}>
-                            {lang === 'my' ? 'မူလ:' : 'Total:'} {formatLakhs(convertDebtAmountToMMK(debt, debt.totalAmount), lang)}
+                            {pick('မူလ:', 'Total:', lang)} {formatLakhs(convertDebtAmountToMMK(debt, debt.totalAmount), lang)}
                           </div>
                         </div>
 
@@ -656,7 +654,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                         {readOnlyShared && (
                           <div className="mt-1.5">
                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
-                              🤝 {sharedDebtBadgeName(debt)} {lang === 'my' ? 'မှ မျှဝေထားသည် — ဖတ်ရန်သာ' : 'shared this — read-only'}
+                              🤝 {sharedDebtBadgeName(debt)} {pick('မှ မျှဝေထားသည် — ဖတ်ရန်သာ', 'shared this — read-only', lang)}
                             </span>
                           </div>
                         )}
@@ -675,10 +673,10 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                   <div className="mt-3 space-y-1">
                     <div className="flex items-center justify-between text-xs text-slate-500">
                       <span title={formatMMK(convertDebtAmountToMMK(debt, debt.paidAmount))}>
-                        {lang === 'my' ? 'ဆပ်ပြီးငွေ:' : 'Paid:'} {formatLakhs(convertDebtAmountToMMK(debt, debt.paidAmount), lang)} ({percentPaid}%)
+                        {pick('ဆပ်ပြီးငွေ:', 'Paid:', lang)} {formatLakhs(convertDebtAmountToMMK(debt, debt.paidAmount), lang)} ({percentPaid}%)
                       </span>
                       <span title={formatMMK(convertDebtAmountToMMK(debt, remaining))}>
-                        {lang === 'my' ? 'ကျန်ငွေ:' : 'Left:'} {formatLakhs(convertDebtAmountToMMK(debt, remaining), lang)}
+                        {pick('ကျန်ငွေ:', 'Left:', lang)} {formatLakhs(convertDebtAmountToMMK(debt, remaining), lang)}
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
@@ -703,9 +701,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                       className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 py-1"
                     >
                       <span>
-                        {lang === 'my'
-                          ? `ငွေဆပ်မှတ်တမ်း (${debt.repayments.length})`
-                          : `Repayment History (${debt.repayments.length})`}
+                        {pickTpl('ငွေဆပ်မှတ်တမ်း ({0})', 'Repayment History ({0})', lang, debt.repayments.length)}
                       </span>
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
@@ -721,8 +717,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                           <CreditCard className="w-3.5 h-3.5" />
                           <span>
                             {isReceivable
-                              ? (lang === 'my' ? '+ ငွေပြန်လက်ခံမည်' : '+ Receive Payment')
-                              : (lang === 'my' ? '+ ငွေဆပ်မည်' : '+ Make Payment')}
+                              ? (pick('+ ငွေပြန်လက်ခံမည်', '+ Receive Payment', lang))
+                              : (pick('+ ငွေဆပ်မည်', '+ Make Payment', lang))}
                           </span>
                         </button>
                       )}
@@ -733,7 +729,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                         <button
                           onClick={() => onEditDebt(debt)}
                           className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors flex items-center justify-center"
-                          title={lang === 'my' ? 'အကြွေး ပြင်ဆင်မည်' : 'Edit debt'}
+                          title={pick('အကြွေး ပြင်ဆင်မည်', 'Edit debt', lang)}
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -751,8 +747,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                         title="Toggle Settled Status"
                       >
                         {debt.status === 'settled'
-                          ? (lang === 'my' ? 'မဆပ်ရသေးအဖြစ်ပြောင်း' : 'Reopen')
-                          : (lang === 'my' ? 'အကြွေးကြေပြီ' : 'Mark Settled')}
+                          ? (pick('မဆပ်ရသေးအဖြစ်ပြောင်း', 'Reopen', lang))
+                          : (pick('အကြွေးကြေပြီ', 'Mark Settled', lang))}
                       </button>
                       )}
 
@@ -761,11 +757,9 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                       <button
                         onClick={() => {
                           setConfirmState({
-                            title: lang === 'my' ? 'အကြွေးမှတ်တမ်း ဖျက်မလား?' : 'Delete this debt record?',
-                            message: lang === 'my'
-                              ? `“${debt.personName}” ၏ အကြွေးမှတ်တမ်းနှင့် ၎င်း၏ တွဲဖက် ငွေစာရင်း (${debt.repayments.length} ခု ငွေဆပ်မှတ်တမ်း အပါအဝင်) ကို ဖျက်ရန် သေချာပါသလား?`
-                              : `Delete "${debt.personName}"'s debt record and its linked wallet transactions (including ${debt.repayments.length} repayment record(s))?`,
-                            confirmLabel: lang === 'my' ? 'ဖျက်မည်' : 'Delete',
+                            title: pick('အကြွေးမှတ်တမ်း ဖျက်မလား?', 'Delete this debt record?', lang),
+                            message: pickTpl('“{0}” ၏ အကြွေးမှတ်တမ်းနှင့် ၎င်း၏ တွဲဖက် ငွေစာရင်း ({1} ခု ငွေဆပ်မှတ်တမ်း အပါအဝင်) ကို ဖျက်ရန် သေချာပါသလား?', 'Delete "{0}"\'s debt record and its linked wallet transactions (including {1} repayment record(s))?', lang, debt.personName, debt.repayments.length),
+                            confirmLabel: pick('ဖျက်မည်', 'Delete', lang),
                             onConfirm: () => onDeleteDebt(debt.id),
                           });
                         }}
@@ -783,14 +777,12 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 {isExpanded && (
                   <div className="bg-slate-50/90 border-t border-slate-200/80 p-3.5 space-y-2">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      {lang === 'my' ? 'အရစ်ကျ ပြန်ဆပ်ထားသော မှတ်တမ်းများ' : 'Installment Repayment History'}
+                      {pick('အရစ်ကျ ပြန်ဆပ်ထားသော မှတ်တမ်းများ', 'Installment Repayment History', lang)}
                     </h4>
 
                     {debt.repayments.length === 0 ? (
                       <p className="text-xs text-slate-400 py-2">
-                        {lang === 'my'
-                          ? 'ငွေဆပ်မှတ်တမ်း မရှိသေးပါ။ "+ ငွေဆပ်မှတ်မည်" ဖြင့် ထည့်သွင်းနိုင်ပါသည်။'
-                          : 'No repayments recorded yet. Click "+ Record Payment".'}
+                        {pick('ငွေဆပ်မှတ်တမ်း မရှိသေးပါ။ "+ ငွေဆပ်မှတ်မည်" ဖြင့် ထည့်သွင်းနိုင်ပါသည်။', 'No repayments recorded yet. Click "+ Record Payment".', lang)}
                       </p>
                     ) : (
                       <div className="space-y-2">
@@ -821,8 +813,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                               <div className="flex items-center gap-3 shrink-0 ml-auto">
                                 <span className="text-slate-500 truncate min-w-0 max-w-[90px]">
                                   {repWallet
-                                    ? (lang === 'my' ? repWallet.name : repWallet.nameEn)
-                                    : (lang === 'my' ? 'ဖျက်လိုက်သော ပိုက်ဆံအိတ်' : 'Deleted wallet')}
+                                    ? (nameOf(repWallet, lang))
+                                    : (pick('ဖျက်လိုက်သော ပိုက်ဆံအိတ်', 'Deleted wallet', lang))}
                                 </span>
                                 <span
                                   className={`font-bold whitespace-nowrap shrink-0 ${isReceivable ? 'text-emerald-700' : 'text-rose-700'}`}
@@ -834,7 +826,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                   {rep.transactionId && (
                                     <span
                                       className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200 shrink-0"
-                                      title={lang === 'my' ? `တွဲဖက်ငွေစာရင်း ID: ${rep.transactionId}` : `Linked transaction ID: ${rep.transactionId}`}
+                                      title={pickTpl('တွဲဖက်ငွေစာရင်း ID: {0}', 'Linked transaction ID: {0}', lang, rep.transactionId)}
                                     >
                                       🔗 #{rep.transactionId.slice(-6)}
                                     </span>
@@ -844,7 +836,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                       type="button"
                                       onClick={() => onEditRepayment(debt, rep)}
                                       className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-emerald-600 rounded hover:bg-slate-100 transition-colors cursor-pointer flex items-center justify-center"
-                                      title={lang === 'my' ? 'ငွေဆပ်မှတ်တမ်း ပြင်ဆင်မည်' : 'Edit repayment'}
+                                      title={pick('ငွေဆပ်မှတ်တမ်း ပြင်ဆင်မည်', 'Edit repayment', lang)}
                                     >
                                       <Pencil className="w-3.5 h-3.5" />
                                     </button>
@@ -854,16 +846,14 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                       type="button"
                                       onClick={() => {
                                         setConfirmState({
-                                          title: lang === 'my' ? 'ငွေဆပ်မှတ်တမ်း ဖျက်မလား?' : 'Delete this repayment record?',
-                                          message: lang === 'my'
-                                            ? `“${debt.personName}” ၏ ${formatShortDate(rep.date)} ရက်စွဲ ငွေဆပ်မှတ်တမ်း (${formatCurrency(rep.amount, debtCurrency(debt))}) နှင့် ၎င်း၏ တွဲဖက် ငွေစာရင်းကို ဖျက်ရန် သေချာပါသလား။`
-                                            : `Delete the repayment of ${formatCurrency(rep.amount, debtCurrency(debt))} on ${formatShortDate(rep.date)} for "${debt.personName}" and its linked wallet transaction?`,
-                                          confirmLabel: lang === 'my' ? 'ဖျက်မည်' : 'Delete',
+                                          title: pick('ငွေဆပ်မှတ်တမ်း ဖျက်မလား?', 'Delete this repayment record?', lang),
+                                          message: pickTpl('“{0}” ၏ {1} ရက်စွဲ ငွေဆပ်မှတ်တမ်း ({2}) နှင့် ၎င်း၏ တွဲဖက် ငွေစာရင်းကို ဖျက်ရန် သေချာပါသလား။', 'Delete the repayment of {2} on {1} for "{0}" and its linked wallet transaction?', lang, debt.personName, formatShortDate(rep.date), formatCurrency(rep.amount, debtCurrency(debt))),
+                                          confirmLabel: pick('ဖျက်မည်', 'Delete', lang),
                                           onConfirm: () => onDeleteRepayment(debt.id, rep.id),
                                         });
                                       }}
                                       className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100 transition-colors cursor-pointer flex items-center justify-center"
-                                      title={lang === 'my' ? 'ငွေဆပ်မှတ်တမ်းဖျက်မည်' : 'Delete repayment'}
+                                      title={pick('ငွေဆပ်မှတ်တမ်းဖျက်မည်', 'Delete repayment', lang)}
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
                                     </button>
@@ -897,7 +887,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 onClick={() => setConfirmState(null)}
                 className="px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"

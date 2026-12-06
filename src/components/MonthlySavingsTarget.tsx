@@ -7,11 +7,14 @@ import { Target, TrendingUp, AlertTriangle, CheckCircle2, Edit3, Calendar, X, Po
 import { formatMMK, formatLakhs, getAmountDisplayMode } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { PlanType } from '../types';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 interface MonthlySavingsTargetProps {
   income: number;
   expense: number;
-  lang: 'my' | 'en';
+  lang: Lang;
   plan?: PlanType;
   onOpenUpgrade?: () => void;
 }
@@ -36,12 +39,10 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           </div>
           <div>
             <h4 className="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-1.5">
-              <span>{lang === 'my' ? 'လစဉ် စုဆောင်းငွေ ပန်းတိုင် (Guest Mode တွင် မရရှိပါ)' : 'Savings Target (Locked in Guest Mode)'}</span>
+              <span>{pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် (Guest Mode တွင် မရရှိပါ)', 'Savings Target (Locked in Guest Mode)', lang)}</span>
             </h4>
             <p className="text-[11px] text-amber-800 mt-0.5">
-              {lang === 'my'
-                ? 'စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ် စောင့်ကြည့်နိုင်ရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ (သို့မဟုတ်) Premium သို့ တိုးမြှင့်ပါ'
-                : 'Sign in with Google or upgrade to Premium to enable monthly savings goal tracking.'}
+              {pick('စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ် စောင့်ကြည့်နိုင်ရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ (သို့မဟုတ်) Premium သို့ တိုးမြှင့်ပါ', 'Sign in with Google or upgrade to Premium to enable monthly savings goal tracking.', lang)}
             </p>
           </div>
         </div>
@@ -51,7 +52,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             onClick={onOpenUpgrade}
             className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs shrink-0 self-start sm:self-auto cursor-pointer"
           >
-            {lang === 'my' ? 'Sign In / Upgrade' : 'Sign In / Upgrade'}
+            {pick('Sign In / Upgrade', 'Sign In / Upgrade', lang)}
           </button>
         )}
       </div>
@@ -204,12 +205,10 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           </div>
           <div>
             <h4 className="text-xs sm:text-sm font-bold text-slate-800">
-              {lang === 'my' ? 'လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်လိုပါသလား?' : 'Want to set a Monthly Savings Goal?'}
+              {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်လိုပါသလား?', 'Want to set a Monthly Savings Goal?', lang)}
             </h4>
             <p className="text-[11px] text-slate-500">
-              {lang === 'my'
-                ? 'မိမိ လစဉ် စုဆောင်းလိုသော ပမာဏကို သတ်မှတ်ပြီး တိုးတက်မှုကို အနီးကပ် တွက်ချက်စောင့်ကြည့်နိုင်ပါသည်'
-                : 'Set a target savings amount to monitor your monthly financial pace'}
+              {pick('မိမိ လစဉ် စုဆောင်းလိုသော ပမာဏကို သတ်မှတ်ပြီး တိုးတက်မှုကို အနီးကပ် တွက်ချက်စောင့်ကြည့်နိုင်ပါသည်', 'Set a target savings amount to monitor your monthly financial pace', lang)}
             </p>
           </div>
         </div>
@@ -225,7 +224,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           className="shrink-0 min-h-11 px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
         >
           <Target className="w-3.5 h-3.5" />
-          <span>{lang === 'my' ? 'ငွေစုပန်းတိုင် ဖွင့်မည်' : 'Enable Savings Goal'}</span>
+          <span>{pick('ငွေစုပန်းတိုင် ဖွင့်မည်', 'Enable Savings Goal', lang)}</span>
         </button>
       </div>
     );
@@ -250,7 +249,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-black text-lg sm:text-xl text-white tracking-tight">
-                  {lang === 'my' ? 'လစဉ် စုဆောင်းငွေ ပန်းတိုင်' : 'Monthly Savings Goal'}
+                  {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင်', 'Monthly Savings Goal', lang)}
                 </h3>
                 <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-purple-100 shadow-2xs">
                   {(() => {
@@ -259,14 +258,12 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
                     const d = new Date();
                     const monthsMy = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
                     const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                    return lang === 'my' ? `${monthsMy[d.getMonth()]} ${d.getFullYear()}` : `${monthsEn[d.getMonth()]} ${d.getFullYear()}`;
+                    return pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[d.getMonth()], d.getFullYear(), monthsEn[d.getMonth()]);
                   })()}
                 </span>
               </div>
               <p className="text-xs text-purple-200/90 font-medium mt-0.5">
-                {lang === 'my'
-                  ? 'ဝင်ငွေနှင့် ထွက်ငွေ အချိုးအရ စုဆောင်းနိုင်မှု တိုးတက်မှုကို တွက်ချက်ထားပါသည်'
-                  : 'Tracked automatically based on your actual income vs. expenses'}
+                {pick('ဝင်ငွေနှင့် ထွက်ငွေ အချိုးအရ စုဆောင်းနိုင်မှု တိုးတက်မှုကို တွက်ချက်ထားပါသည်', 'Tracked automatically based on your actual income vs. expenses', lang)}
               </p>
             </div>
           </div>
@@ -282,17 +279,17 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
               className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold text-purple-950 bg-gradient-to-r from-amber-200 to-amber-300 hover:from-amber-300 hover:to-amber-400 shadow-[3px_4px_10px_rgba(245,158,11,0.3),inset_1px_1px_2px_rgba(255,255,255,0.8)] transition-all active:scale-95 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5 text-purple-950" />
-              <span>{lang === 'my' ? 'ပန်းတိုင် ပြင်မည်' : 'Set Target'}</span>
+              <span>{pick('ပန်းတိုင် ပြင်မည်', 'Set Target', lang)}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleToggleEnabled(false)}
               className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-purple-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all cursor-pointer"
-              title={lang === 'my' ? 'ငွေစုပန်းတိုင် ကတ်ပြားကို ပိတ်ထားမည်' : 'Disable and hide savings target card'}
+              title={pick('ငွေစုပန်းတိုင် ကတ်ပြားကို ပိတ်ထားမည်', 'Disable and hide savings target card', lang)}
             >
               <Power className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{lang === 'my' ? 'ပိတ်ထားမည်' : 'Disable'}</span>
+              <span className="hidden sm:inline">{pick('ပိတ်ထားမည်', 'Disable', lang)}</span>
             </button>
           </div>
         </div>
@@ -302,14 +299,14 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           {/* Target Amount */}
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-purple-200 block mb-1">
-              {lang === 'my' ? 'သတ်မှတ်ပန်းတိုင် (Target)' : 'Target Amount'}
+              {pick('သတ်မှတ်ပန်းတိုင် (Target)', 'Target Amount', lang)}
             </span>
             <div className="text-base sm:text-lg font-black text-white tracking-tight" title={targetAmount > 0 ? formatMMK(targetAmount) : undefined}>
               {targetAmount > 0 ? (
                 formatLakhs(targetAmount, lang)
               ) : (
                 <span className="text-purple-200 text-sm font-semibold">
-                  {lang === 'my' ? '၀ ကျပ် (သတ်မှတ်မထားပါ)' : '0 MMK (None)'}
+                  {pick('၀ ကျပ် (သတ်မှတ်မထားပါ)', '0 MMK (None)', lang)}
                 </span>
               )}
             </div>
@@ -318,7 +315,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           {/* Actual Net Saved */}
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-purple-200 block mb-1">
-              {lang === 'my' ? 'လက်တွေ့စုဆောင်းရငွေ' : 'Actual Net Saved'}
+              {pick('လက်တွေ့စုဆောင်းရငွေ', 'Actual Net Saved', lang)}
             </span>
             <div
               className={`text-base sm:text-lg font-black tracking-tight ${
@@ -334,10 +331,10 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-purple-200 block mb-1">
               {targetAmount === 0
-                ? lang === 'my' ? 'အခြေအနေ' : 'Status'
+                ? pick('အခြေအနေ', 'Status', lang)
                 : isTargetAchieved
-                ? lang === 'my' ? 'ပန်းတိုင်ထက် ပိုလျှံငွေ' : 'Surplus Saved'
-                : lang === 'my' ? 'ပန်းတိုင်ရောက်ရန် လိုငွေ' : 'Needed to Reach Goal'}
+                ? pick('ပန်းတိုင်ထက် ပိုလျှံငွေ', 'Surplus Saved', lang)
+                : pick('ပန်းတိုင်ရောက်ရန် လိုငွေ', 'Needed to Reach Goal', lang)}
             </span>
             <div className="text-base sm:text-lg font-black text-white tracking-tight" title={targetAmount === 0 ? undefined : formatMMK(isTargetAchieved ? actualSavings - targetAmount : remainingToGoal)}>
               {targetAmount === 0
@@ -351,14 +348,14 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           {/* Savings Rate % */}
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-purple-200 block mb-1">
-              {lang === 'my' ? 'စုဆောင်းမှုနှုန်း (Savings Rate)' : 'Savings Rate'}
+              {pick('စုဆောင်းမှုနှုန်း (Savings Rate)', 'Savings Rate', lang)}
             </span>
             <div className="flex items-center gap-1.5 text-base sm:text-lg font-black text-white tracking-tight">
               <span className={savingsRate >= 20 ? 'text-teal-300' : savingsRate > 0 ? 'text-amber-300' : 'text-purple-300'}>
                 {savingsRate}%
               </span>
               <span className="text-[11px] font-medium text-purple-200/80">
-                {lang === 'my' ? 'ဝင်ငွေ၏' : 'of income'}
+                {pick('ဝင်ငွေ၏', 'of income', lang)}
               </span>
             </div>
           </div>
@@ -370,22 +367,22 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             <div className="flex items-center gap-2">
               {targetAmount === 0 ? (
                 <span className="inline-flex items-center gap-1 text-purple-200 font-medium">
-                  {lang === 'my' ? 'ပန်းတိုင် ပမာဏ သတ်မှတ်ရန် အပေါ်ရှိ "ပန်းတိုင် ပြင်မည်" ကို နှိပ်ပါ' : 'Click "Set Target" above to configure your monthly savings goal'}
+                  {pick('ပန်းတိုင် ပမာဏ သတ်မှတ်ရန် အပေါ်ရှိ "ပန်းတိုင် ပြင်မည်" ကို နှိပ်ပါ', 'Click "Set Target" above to configure your monthly savings goal', lang)}
                 </span>
               ) : isTargetAchieved ? (
                 <span className="inline-flex items-center gap-1 text-emerald-400 font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  {lang === 'my' ? 'ပန်းတိုင် အောင်မြင်စွာ ပြည့်မီပါပြီ! 🎉' : 'Monthly Target Achieved! 🎉'}
+                  {pick('ပန်းတိုင် အောင်မြင်စွာ ပြည့်မီပါပြီ! 🎉', 'Monthly Target Achieved! 🎉', lang)}
                 </span>
               ) : isDeficit ? (
                 <span className="inline-flex items-center gap-1 text-rose-400 font-bold">
                   <AlertTriangle className="w-4 h-4" />
-                  {lang === 'my' ? 'ထွက်ငွေ ပိုနေပါသည် (အနုတ်ပြနေသည်)' : 'Budget Deficit: Expenses exceed income'}
+                  {pick('ထွက်ငွေ ပိုနေပါသည် (အနုတ်ပြနေသည်)', 'Budget Deficit: Expenses exceed income', lang)}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-slate-300 font-medium">
                   <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                  {lang === 'my' ? 'ပန်းတိုင်ဆီသို့ ဆက်လက်စုဆောင်းနေသည်' : 'On track toward monthly goal'}
+                  {pick('ပန်းတိုင်ဆီသို့ ဆက်လက်စုဆောင်းနေသည်', 'On track toward monthly goal', lang)}
                 </span>
               )}
             </div>
@@ -440,12 +437,12 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
         {/* [v7.5.60 S10] Where this goal lives. */}
         <div className="text-[10px] font-semibold text-purple-200/80 pt-0.5">
           {cloudState === 'synced'
-            ? (lang === 'my' ? '☁️ Cloud Sync ပြုလုပ် — စက်တိုင်း တူညီမည်' : '☁️ Cloud synced — same on every device')
+            ? (pick('☁️ Cloud Sync ပြုလုပ် — စက်တိုင်း တူညီမည်', '☁️ Cloud synced — same on every device', lang))
             : cloudState === 'loading'
-            ? (lang === 'my' ? '☁️ Cloud နှင့် ချိတ်ဆက်နေသည်...' : '☁️ Syncing with cloud...')
+            ? (pick('☁️ Cloud နှင့် ချိတ်ဆက်နေသည်...', '☁️ Syncing with cloud...', lang))
             : cloudState === 'error'
-            ? (lang === 'my' ? '⚠️ Cloud နှင့် ချိတ်ဆက်၍ မရပါ — ဒီစက်မှာသာ သက်ရောက်သည်' : '⚠️ Cloud unreachable — applies on this device only')
-            : (lang === 'my' ? '📱 ဒီစက်မှာသာ သက်ရောက်သည်' : '📱 Applies on this device only')}
+            ? (pick('⚠️ Cloud နှင့် ချိတ်ဆက်၍ မရပါ — ဒီစက်မှာသာ သက်ရောက်သည်', '⚠️ Cloud unreachable — applies on this device only', lang))
+            : (pick('📱 ဒီစက်မှာသာ သက်ရောက်သည်', '📱 Applies on this device only', lang))}
         </div>
 
         {/* Daily Pacing & Smart Financial Advice */}
@@ -454,9 +451,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             <div className="flex items-center gap-2">
               <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <span>
-                {lang === 'my'
-                  ? `ဒီလ ကုန်ဆုံးရန် ${daysLeft} ရက် ကျန်ရှိပါသေးသည်`
-                  : `${daysLeft} days remaining in this month`}
+                {pickTpl('ဒီလ ကုန်ဆုံးရန် {0} ရက် ကျန်ရှိပါသေးသည်', '{0} days remaining in this month', lang, daysLeft)}
               </span>
             </div>
 
@@ -477,9 +472,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
                 </span>
               ) : isTargetAchieved ? (
                 <span className="text-emerald-400 font-semibold">
-                  {lang === 'my'
-                    ? 'ဂုဏ်ယူပါသည်! ဒီလ စုဆောင်းငွေ ပန်းတိုင် ပြည့်မီပြီးပါပြီ'
-                    : 'Fantastic work! You have hit your savings milestone for this month.'}
+                  {pick('ဂုဏ်ယူပါသည်! ဒီလ စုဆောင်းငွေ ပန်းတိုင် ပြည့်မီပြီးပါပြီ', 'Fantastic work! You have hit your savings milestone for this month.', lang)}
                 </span>
               ) : null}
             </div>
@@ -495,7 +488,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
               <div className="flex items-center gap-2">
                 <Target className="w-5 h-5 text-emerald-400" />
                 <h4 className="font-bold text-base text-white">
-                  {lang === 'my' ? 'လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်ရန်' : 'Set Monthly Savings Target'}
+                  {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်ရန်', 'Set Monthly Savings Target', lang)}
                 </h4>
               </div>
               <button
@@ -507,15 +500,13 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             </div>
 
             <p className="text-xs text-slate-400">
-              {lang === 'my'
-                ? 'မိမိ လစဉ် စုဆောင်းလိုသော ပမာဏ (MMK) ကို ရိုက်ထည့်ပါ (၀ ဟု ထည့်ပါက ပန်းတိုင်ကို ဖျက်သိမ်းထားပါမည်)'
-                : 'Enter your monthly savings target (enter 0 to clear target)'}
+              {pick('မိမိ လစဉ် စုဆောင်းလိုသော ပမာဏ (MMK) ကို ရိုက်ထည့်ပါ (၀ ဟု ထည့်ပါက ပန်းတိုင်ကို ဖျက်သိမ်းထားပါမည်)', 'Enter your monthly savings target (enter 0 to clear target)', lang)}
             </p>
 
             {/* Input field - cleanly supports 0 */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-300">
-                {lang === 'my' ? 'ပန်းတိုင် ပမာဏ (MMK)' : 'Target Amount (MMK)'}
+                {pick('ပန်းတိုင် ပမာဏ (MMK)', 'Target Amount (MMK)', lang)}
               </label>
               <div className="relative">
                 <input
@@ -542,7 +533,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             {/* Quick Presets */}
             <div className="space-y-2">
               <span className="text-[11px] font-medium text-slate-400">
-                {lang === 'my' ? 'အမြန် သတ်မှတ်ချက်များ (Presets):' : 'Quick Presets:'}
+                {pick('အမြန် သတ်မှတ်ချက်များ (Presets):', 'Quick Presets:', lang)}
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <button
@@ -554,7 +545,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
                       : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-800'
                   }`}
                 >
-                  {lang === 'my' ? '၀ (ဖျက်မည်)' : '0 (Clear)'}
+                  {pick('၀ (ဖျက်မည်)', '0 (Clear)', lang)}
                 </button>
                 {[100000, 300000, 500000, 1000000].map((amt) => (
                   <button
@@ -575,7 +566,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
 
               {income > 0 && (
                 <div className="flex items-center gap-2 pt-1">
-                  <span className="text-[11px] text-slate-400">{lang === 'my' ? 'ဝင်ငွေ၏ % :' : 'Income % :'}</span>
+                  <span className="text-[11px] text-slate-400">{pick('ဝင်ငွေ၏ % :', 'Income % :', lang)}</span>
                   {[10, 20, 30, 50].map((pct) => (
                     <button
                       key={pct}
@@ -597,14 +588,14 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
                 onClick={() => setIsEditing(false)}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800 border border-slate-700 transition-colors cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => handleSaveTarget(parseMyanmarNumber(inputVal))}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-300 shadow-md shadow-emerald-500/20 transition-all active:scale-95 cursor-pointer"
               >
-                {lang === 'my' ? 'သိမ်းဆည်းမည်' : 'Save Target'}
+                {pick('သိမ်းဆည်းမည်', 'Save Target', lang)}
               </button>
             </div>
           </div>

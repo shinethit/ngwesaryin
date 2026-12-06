@@ -2,12 +2,16 @@ export interface RegionTownship {
   id: string;
   nameMy: string;
   nameEn: string;
+  nameTh?: string;
+  nameZh?: string;
 }
 
 export interface RegionData {
   id: string;
   nameMy: string;
   nameEn: string;
+  nameTh?: string;
+  nameZh?: string;
   townships: RegionTownship[];
 }
 
@@ -15,6 +19,8 @@ export interface PresetTag {
   value: string;
   labelMy: string;
   labelEn: string;
+  labelTh?: string;
+  labelZh?: string;
   iconName: 'all' | 'grocery' | 'pharmacy' | 'restaurant' | 'workshop' | 'wholesale' | 'other';
   color: string;
   bgColor: string;
@@ -26,7 +32,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'all', 
     labelMy: 'အားလုံး', 
-    labelEn: 'All Types', 
+    labelEn: 'All Types', labelTh: 'ทุกประเภท', labelZh: '所有类型', 
     iconName: 'all',
     color: 'emerald',
     bgColor: 'bg-slate-100',
@@ -36,7 +42,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'grocery', 
     labelMy: 'ကုန်စုံဆိုင် / Store', 
-    labelEn: 'Grocery / Store', 
+    labelEn: 'Grocery / Store', labelTh: 'ร้านของชำ / ร้านค้า', labelZh: '杂货店 / 商店', 
     iconName: 'grocery',
     color: 'amber',
     bgColor: 'bg-amber-50',
@@ -46,7 +52,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'pharmacy', 
     labelMy: 'ဆေးဆိုင်', 
-    labelEn: 'Pharmacy', 
+    labelEn: 'Pharmacy', labelTh: 'ร้านขายยา', labelZh: '药店', 
     iconName: 'pharmacy',
     color: 'emerald',
     bgColor: 'bg-emerald-50',
@@ -58,7 +64,7 @@ export const PRESET_TAGS: PresetTag[] = [
   {
     value: 'clinic',
     labelMy: 'ဆေးခန်း',
-    labelEn: 'Clinic',
+    labelEn: 'Clinic', labelTh: 'คลินิก', labelZh: '诊所',
     iconName: 'pharmacy',
     color: 'teal',
     bgColor: 'bg-teal-50',
@@ -68,7 +74,7 @@ export const PRESET_TAGS: PresetTag[] = [
   {
     value: 'hospital',
     labelMy: 'ဆေးရုံ',
-    labelEn: 'Hospital',
+    labelEn: 'Hospital', labelTh: 'โรงพยาบาล', labelZh: '医院',
     iconName: 'pharmacy',
     color: 'rose',
     bgColor: 'bg-rose-50',
@@ -78,7 +84,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'restaurant', 
     labelMy: 'စားသောက်ဆိုင် / Cafe', 
-    labelEn: 'Restaurant / Cafe', 
+    labelEn: 'Restaurant / Cafe', labelTh: 'ร้านอาหาร / คาเฟ่', labelZh: '餐馆 / 咖啡馆', 
     iconName: 'restaurant',
     color: 'orange',
     bgColor: 'bg-orange-50',
@@ -88,7 +94,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'workshop', 
     labelMy: 'ဝပ်ရှော့ / ပြင်ဆင်ရေး', 
-    labelEn: 'Workshop / Repairs', 
+    labelEn: 'Workshop / Repairs', labelTh: 'อู่ซ่อม / ซ่อมแซม', labelZh: '修理厂 / 维修', 
     iconName: 'workshop',
     color: 'sky',
     bgColor: 'bg-sky-50',
@@ -98,7 +104,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'wholesale', 
     labelMy: 'လက်ကားဆိုင် / ဖြန့်ချိရေး', 
-    labelEn: 'Wholesale / Distribution', 
+    labelEn: 'Wholesale / Distribution', labelTh: 'ร้านขายส่ง / จำหน่าย', labelZh: '批发 / 经销', 
     iconName: 'wholesale',
     color: 'indigo',
     bgColor: 'bg-indigo-50',
@@ -110,7 +116,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'car-rental', 
     labelMy: 'ကားငှားခြင်း', 
-    labelEn: 'Car Rental', 
+    labelEn: 'Car Rental', labelTh: 'เช่ารถ', labelZh: '租车', 
     iconName: 'other',
     color: 'rose',
     bgColor: 'bg-rose-50',
@@ -120,7 +126,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'real-estate', 
     labelMy: 'အိမ်ခြံမြေ', 
-    labelEn: 'Real Estate', 
+    labelEn: 'Real Estate', labelTh: 'อสังหาริมทรัพย์', labelZh: '房地产', 
     iconName: 'other',
     color: 'teal',
     bgColor: 'bg-teal-50',
@@ -130,7 +136,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'advertising', 
     labelMy: 'ကြော်ငြာ', 
-    labelEn: 'Advertising', 
+    labelEn: 'Advertising', labelTh: 'โฆษณา', labelZh: '广告', 
     iconName: 'other',
     color: 'blue',
     bgColor: 'bg-blue-50',
@@ -140,7 +146,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'oversea-employment', 
     labelMy: 'နိုင်ငံခြား အလုပ်အကိုင်', 
-    labelEn: 'Oversea Employment', 
+    labelEn: 'Oversea Employment', labelTh: 'งานต่างประเทศ', labelZh: '海外就业', 
     iconName: 'other',
     color: 'lime',
     bgColor: 'bg-lime-50',
@@ -150,7 +156,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'insurance', 
     labelMy: 'အာမခံ', 
-    labelEn: 'Insurance', 
+    labelEn: 'Insurance', labelTh: 'ประกันภัย', labelZh: '保险', 
     iconName: 'other',
     color: 'amber',
     bgColor: 'bg-amber-50',
@@ -160,7 +166,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'local-employment', 
     labelMy: 'ပြည်တွင်း အလုပ်အကိုင်', 
-    labelEn: 'Local Employment', 
+    labelEn: 'Local Employment', labelTh: 'งานในประเทศ', labelZh: '国内就业', 
     iconName: 'other',
     color: 'emerald',
     bgColor: 'bg-emerald-50',
@@ -170,7 +176,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'seaman-shipping', 
     labelMy: 'သင်္ဘောသား & သင်္ဘော', 
-    labelEn: 'Seaman & Shipping', 
+    labelEn: 'Seaman & Shipping', labelTh: 'ลูกเรือและเดินเรือ', labelZh: '海员与航运', 
     iconName: 'other',
     color: 'sky',
     bgColor: 'bg-sky-50',
@@ -180,7 +186,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'general-services', 
     labelMy: 'အထွေထွေ ဝန်ဆောင်မှု', 
-    labelEn: 'General Services', 
+    labelEn: 'General Services', labelTh: 'บริการทั่วไป', labelZh: '一般服务', 
     iconName: 'other',
     color: 'indigo',
     bgColor: 'bg-indigo-50',
@@ -190,7 +196,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'custom-clearance', 
     labelMy: 'အကောက်ခွန် ရှင်းလင်းရေး', 
-    labelEn: 'Custom Clearance', 
+    labelEn: 'Custom Clearance', labelTh: 'พิธีการศุลกากร', labelZh: '海关清关', 
     iconName: 'other',
     color: 'orange',
     bgColor: 'bg-orange-50',
@@ -200,7 +206,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'other', 
     labelMy: 'အခြားဆိုင်များ', 
-    labelEn: 'Other Stores', 
+    labelEn: 'Other Stores', labelTh: 'ร้านค้าอื่น ๆ', labelZh: '其他商店', 
     iconName: 'other',
     color: 'purple',
     bgColor: 'bg-purple-50',
@@ -210,7 +216,7 @@ export const PRESET_TAGS: PresetTag[] = [
   { 
     value: 'unknown', 
     labelMy: 'အမည်မသိ / Import လုပ်ထားသော', 
-    labelEn: 'Unknown / Imported', 
+    labelEn: 'Unknown / Imported', labelTh: 'ไม่ทราบชื่อ / นำเข้าแล้ว', labelZh: '未知 / 已导入', 
     iconName: 'other',
     color: 'slate',
     bgColor: 'bg-slate-200',
@@ -232,16 +238,18 @@ export interface ShopCategoryDef {
   id: string;
   labelMy: string;
   labelEn: string;
+  labelTh?: string;
+  labelZh?: string;
   subTypes: string[];
 }
 
 export const SHOP_CATEGORIES: ShopCategoryDef[] = [
-  { id: 'food', labelMy: 'စားသောက်ကုန်', labelEn: 'Food & Grocery', subTypes: ['grocery', 'restaurant', 'wholesale'] },
-  { id: 'health', labelMy: 'ကျန်းမာရေး', labelEn: 'Health', subTypes: ['pharmacy', 'clinic', 'hospital'] },
-  { id: 'vehicle', labelMy: 'ယာဉ်', labelEn: 'Vehicles', subTypes: ['workshop', 'car-rental'] },
-  { id: 'jobs', labelMy: 'အလုပ်အကိုင်', labelEn: 'Jobs', subTypes: ['oversea-employment', 'local-employment', 'seaman-shipping'] },
-  { id: 'services', labelMy: 'ဝန်ဆောင်မှု', labelEn: 'Services', subTypes: ['general-services', 'insurance', 'real-estate', 'advertising', 'custom-clearance'] },
-  { id: 'other', labelMy: 'အခြား', labelEn: 'Other', subTypes: ['other', 'unknown'] },
+  { id: 'food', labelMy: 'စားသောက်ကုန်', labelEn: 'Food & Grocery', labelTh: 'อาหารและของชำ', labelZh: '餐饮与日用品', subTypes: ['grocery', 'restaurant', 'wholesale'] },
+  { id: 'health', labelMy: 'ကျန်းမာရေး', labelEn: 'Health', labelTh: 'สุขภาพ', labelZh: '健康', subTypes: ['pharmacy', 'clinic', 'hospital'] },
+  { id: 'vehicle', labelMy: 'ယာဉ်', labelEn: 'Vehicles', labelTh: 'ยานพาหนะ', labelZh: '车辆', subTypes: ['workshop', 'car-rental'] },
+  { id: 'jobs', labelMy: 'အလုပ်အကိုင်', labelEn: 'Jobs', labelTh: 'งาน', labelZh: '工作', subTypes: ['oversea-employment', 'local-employment', 'seaman-shipping'] },
+  { id: 'services', labelMy: 'ဝန်ဆောင်မှု', labelEn: 'Services', labelTh: 'บริการ', labelZh: '服务', subTypes: ['general-services', 'insurance', 'real-estate', 'advertising', 'custom-clearance'] },
+  { id: 'other', labelMy: 'အခြား', labelEn: 'Other', labelTh: 'อื่น ๆ', labelZh: '其他', subTypes: ['other', 'unknown'] },
 ];
 
 export const SHOP_CATEGORY_IDS: string[] = SHOP_CATEGORIES.map((c) => c.id);
@@ -335,179 +343,179 @@ export const MYANMAR_REGIONS: RegionData[] = [
   {
     id: 'yangon',
     nameMy: 'ရန်ကုန်တိုင်းဒေသကြီး',
-    nameEn: 'Yangon Region',
+    nameEn: 'Yangon Region', nameTh: 'Yangon Region', nameZh: 'Yangon Region',
     townships: [
-      { id: 'latha', nameMy: 'လသာ', nameEn: 'Latha' },
-      { id: 'lanmadaw', nameMy: 'လမ်းမတော်', nameEn: 'Lanmadaw' },
-      { id: 'pabedan', nameMy: 'ပန်းဘဲတန်း', nameEn: 'Pabedan' },
-      { id: 'kyauktada', nameMy: 'ကျောက်တံတား', nameEn: 'Kyauktada' },
-      { id: 'kamayut', nameMy: 'ကမာရွတ်', nameEn: 'Kamayut' },
-      { id: 'bahan', nameMy: 'ဗဟန်း', nameEn: 'Bahan' },
-      { id: 'sanchaung', nameMy: 'စမ်းချောင်း', nameEn: 'Sanchaung' },
-      { id: 'hlaing', nameMy: 'လှိုင်', nameEn: 'Hlaing' },
-      { id: 'mayangone', nameMy: 'မရမ်းကုန်း', nameEn: 'Mayangone' },
-      { id: 'yankin', nameMy: 'ရန်ကင်း', nameEn: 'Yankin' },
-      { id: 'insein', nameMy: 'အင်းစိန်', nameEn: 'Insein' },
-      { id: 'north_okalapa', nameMy: 'မြောက်ဥက္ကလာပ', nameEn: 'North Okkalapa' },
-      { id: 'south_okalapa', nameMy: 'တောင်ဥက္ကလာပ', nameEn: 'South Okkalapa' },
-      { id: 'thingangyun', nameMy: 'သင်္ဃန်းကျွန်း', nameEn: 'Thingangyun' },
-      { id: 'thaketa', nameMy: 'သာကေတ', nameEn: 'Thaketa' },
-      { id: 'dawbon', nameMy: 'ဒေါပုံ', nameEn: 'Dawbon' },
-      { id: 'tamwe', nameMy: 'တာမွေ', nameEn: 'Tamwe' },
-      { id: 'mingalartaungnyunt', nameMy: 'မင်္ဂလာတောင်ညွန့်', nameEn: 'Mingalar Taung Nyunt' },
-      { id: 'mingaladon', nameMy: 'မင်္ဂလာဒုံ', nameEn: 'Mingaladon' },
-      { id: 'shwepyitha', nameMy: 'ရွှေပြည်သာ', nameEn: 'Shwepyitha' },
-      { id: 'hlaingtharya', nameMy: 'လှိုင်သာယာ', nameEn: 'Hlaingtharya' },
-      { id: 'dagon_north', nameMy: 'ဒဂုံမြို့သစ်မြောက်ပိုင်း', nameEn: 'North Dagon' },
-      { id: 'dagon_south', nameMy: 'ဒဂုံမြို့သစ်တောင်ပိုင်း', nameEn: 'South Dagon' },
-      { id: 'dagon_east', nameMy: 'ဒဂုံမြို့သစ်အရှေ့ပိုင်း', nameEn: 'East Dagon' },
-      { id: 'dagon_seikkan', nameMy: 'ဒဂုံမြို့သစ်ဆိပ်ကမ်း', nameEn: 'Dagon Seikkan' },
+      { id: 'latha', nameMy: 'လသာ', nameEn: 'Latha', nameTh: 'Latha', nameZh: 'Latha' },
+      { id: 'lanmadaw', nameMy: 'လမ်းမတော်', nameEn: 'Lanmadaw', nameTh: 'Lanmadaw', nameZh: 'Lanmadaw' },
+      { id: 'pabedan', nameMy: 'ပန်းဘဲတန်း', nameEn: 'Pabedan', nameTh: 'Pabedan', nameZh: 'Pabedan' },
+      { id: 'kyauktada', nameMy: 'ကျောက်တံတား', nameEn: 'Kyauktada', nameTh: 'Kyauktada', nameZh: 'Kyauktada' },
+      { id: 'kamayut', nameMy: 'ကမာရွတ်', nameEn: 'Kamayut', nameTh: 'Kamayut', nameZh: 'Kamayut' },
+      { id: 'bahan', nameMy: 'ဗဟန်း', nameEn: 'Bahan', nameTh: 'Bahan', nameZh: 'Bahan' },
+      { id: 'sanchaung', nameMy: 'စမ်းချောင်း', nameEn: 'Sanchaung', nameTh: 'Sanchaung', nameZh: 'Sanchaung' },
+      { id: 'hlaing', nameMy: 'လှိုင်', nameEn: 'Hlaing', nameTh: 'Hlaing', nameZh: 'Hlaing' },
+      { id: 'mayangone', nameMy: 'မရမ်းကုန်း', nameEn: 'Mayangone', nameTh: 'Mayangone', nameZh: 'Mayangone' },
+      { id: 'yankin', nameMy: 'ရန်ကင်း', nameEn: 'Yankin', nameTh: 'Yankin', nameZh: 'Yankin' },
+      { id: 'insein', nameMy: 'အင်းစိန်', nameEn: 'Insein', nameTh: 'Insein', nameZh: 'Insein' },
+      { id: 'north_okalapa', nameMy: 'မြောက်ဥက္ကလာပ', nameEn: 'North Okkalapa', nameTh: 'North Okkalapa', nameZh: 'North Okkalapa' },
+      { id: 'south_okalapa', nameMy: 'တောင်ဥက္ကလာပ', nameEn: 'South Okkalapa', nameTh: 'South Okkalapa', nameZh: 'South Okkalapa' },
+      { id: 'thingangyun', nameMy: 'သင်္ဃန်းကျွန်း', nameEn: 'Thingangyun', nameTh: 'Thingangyun', nameZh: 'Thingangyun' },
+      { id: 'thaketa', nameMy: 'သာကေတ', nameEn: 'Thaketa', nameTh: 'Thaketa', nameZh: 'Thaketa' },
+      { id: 'dawbon', nameMy: 'ဒေါပုံ', nameEn: 'Dawbon', nameTh: 'Dawbon', nameZh: 'Dawbon' },
+      { id: 'tamwe', nameMy: 'တာမွေ', nameEn: 'Tamwe', nameTh: 'Tamwe', nameZh: 'Tamwe' },
+      { id: 'mingalartaungnyunt', nameMy: 'မင်္ဂလာတောင်ညွန့်', nameEn: 'Mingalar Taung Nyunt', nameTh: 'Mingalar Taung Nyunt', nameZh: 'Mingalar Taung Nyunt' },
+      { id: 'mingaladon', nameMy: 'မင်္ဂလာဒုံ', nameEn: 'Mingaladon', nameTh: 'Mingaladon', nameZh: 'Mingaladon' },
+      { id: 'shwepyitha', nameMy: 'ရွှေပြည်သာ', nameEn: 'Shwepyitha', nameTh: 'Shwepyitha', nameZh: 'Shwepyitha' },
+      { id: 'hlaingtharya', nameMy: 'လှိုင်သာယာ', nameEn: 'Hlaingtharya', nameTh: 'Hlaingtharya', nameZh: 'Hlaingtharya' },
+      { id: 'dagon_north', nameMy: 'ဒဂုံမြို့သစ်မြောက်ပိုင်း', nameEn: 'North Dagon', nameTh: 'North Dagon', nameZh: 'North Dagon' },
+      { id: 'dagon_south', nameMy: 'ဒဂုံမြို့သစ်တောင်ပိုင်း', nameEn: 'South Dagon', nameTh: 'South Dagon', nameZh: 'South Dagon' },
+      { id: 'dagon_east', nameMy: 'ဒဂုံမြို့သစ်အရှေ့ပိုင်း', nameEn: 'East Dagon', nameTh: 'East Dagon', nameZh: 'East Dagon' },
+      { id: 'dagon_seikkan', nameMy: 'ဒဂုံမြို့သစ်ဆိပ်ကမ်း', nameEn: 'Dagon Seikkan', nameTh: 'Dagon Seikkan', nameZh: 'Dagon Seikkan' },
     ]
   },
   {
     id: 'mandalay',
     nameMy: 'မန္တလေးတိုင်းဒေသကြီး',
-    nameEn: 'Mandalay Region',
+    nameEn: 'Mandalay Region', nameTh: 'Mandalay Region', nameZh: 'Mandalay Region',
     townships: [
-      { id: 'chanayethazan', nameMy: 'ချမ်းအေးသာစံ', nameEn: 'Chanayethazan' },
-      { id: 'mahaoatmyay', nameMy: 'မဟာအောင်မြေ', nameEn: 'Maha Aung Mye' },
-      { id: 'pyigyidagun', nameMy: 'ပြည်ကြီးတံခွန်', nameEn: 'Pyigyidagun' },
-      { id: 'chanmyathazi', nameMy: 'ချမ်းမြသာစည်', nameEn: 'Chanmyathazi' },
-      { id: 'aungmyethazan', nameMy: 'အောင်မြေသာစံ', nameEn: 'Aungmyethazan' },
-      { id: 'patheingyi', nameMy: 'ပုသိမ်ကြီး', nameEn: 'Patheingyi' },
-      { id: 'pyinoolwin', nameMy: 'ပြင်ဦးလွင်', nameEn: 'Pyin Oo Lwin' },
-      { id: 'nyaungu', nameMy: 'ညောင်ဦး', nameEn: 'Nyaung-U' },
-      { id: 'myingyan', nameMy: 'မြင်းခြံ', nameEn: 'Myingyan' },
+      { id: 'chanayethazan', nameMy: 'ချမ်းအေးသာစံ', nameEn: 'Chanayethazan', nameTh: 'Chanayethazan', nameZh: 'Chanayethazan' },
+      { id: 'mahaoatmyay', nameMy: 'မဟာအောင်မြေ', nameEn: 'Maha Aung Mye', nameTh: 'Maha Aung Mye', nameZh: 'Maha Aung Mye' },
+      { id: 'pyigyidagun', nameMy: 'ပြည်ကြီးတံခွန်', nameEn: 'Pyigyidagun', nameTh: 'Pyigyidagun', nameZh: 'Pyigyidagun' },
+      { id: 'chanmyathazi', nameMy: 'ချမ်းမြသာစည်', nameEn: 'Chanmyathazi', nameTh: 'Chanmyathazi', nameZh: 'Chanmyathazi' },
+      { id: 'aungmyethazan', nameMy: 'အောင်မြေသာစံ', nameEn: 'Aungmyethazan', nameTh: 'Aungmyethazan', nameZh: 'Aungmyethazan' },
+      { id: 'patheingyi', nameMy: 'ပုသိမ်ကြီး', nameEn: 'Patheingyi', nameTh: 'Patheingyi', nameZh: 'Patheingyi' },
+      { id: 'pyinoolwin', nameMy: 'ပြင်ဦးလွင်', nameEn: 'Pyin Oo Lwin', nameTh: 'Pyin Oo Lwin', nameZh: 'Pyin Oo Lwin' },
+      { id: 'nyaungu', nameMy: 'ညောင်ဦး', nameEn: 'Nyaung-U', nameTh: 'Nyaung-U', nameZh: 'Nyaung-U' },
+      { id: 'myingyan', nameMy: 'မြင်းခြံ', nameEn: 'Myingyan', nameTh: 'Myingyan', nameZh: 'Myingyan' },
     ]
   },
   {
     id: 'naypyitaw',
     nameMy: 'နေပြည်တော် ပြည်ထောင်စုနယ်မြေ',
-    nameEn: 'Naypyitaw Union Territory',
+    nameEn: 'Naypyitaw Union Territory', nameTh: 'Naypyitaw Union Territory', nameZh: 'Naypyitaw Union Territory',
     townships: [
-      { id: 'zayarthiri', nameMy: 'ဇေယျာသီရိ', nameEn: 'Zayarthiri' },
-      { id: 'zabuthiri', nameMy: 'ဇမ္ဗူသီရိ', nameEn: 'Zabuthiri' },
-      { id: 'dekkhinathiri', nameMy: 'ဒက္ခိဏသီရိ', nameEn: 'Dekkhinathiri' },
-      { id: 'pyinmana', nameMy: 'ပျဉ်းမနား', nameEn: 'Pyinmana' },
-      { id: 'leweway', nameMy: 'လယ်ဝေး', nameEn: 'Lewe' },
-      { id: 'tatkon', nameMy: 'တပ်ကုန်း', nameEn: 'Tatkon' },
+      { id: 'zayarthiri', nameMy: 'ဇေယျာသီရိ', nameEn: 'Zayarthiri', nameTh: 'Zayarthiri', nameZh: 'Zayarthiri' },
+      { id: 'zabuthiri', nameMy: 'ဇမ္ဗူသီရိ', nameEn: 'Zabuthiri', nameTh: 'Zabuthiri', nameZh: 'Zabuthiri' },
+      { id: 'dekkhinathiri', nameMy: 'ဒက္ခိဏသီရိ', nameEn: 'Dekkhinathiri', nameTh: 'Dekkhinathiri', nameZh: 'Dekkhinathiri' },
+      { id: 'pyinmana', nameMy: 'ပျဉ်းမနား', nameEn: 'Pyinmana', nameTh: 'Pyinmana', nameZh: 'Pyinmana' },
+      { id: 'leweway', nameMy: 'လယ်ဝေး', nameEn: 'Lewe', nameTh: 'Lewe', nameZh: 'Lewe' },
+      { id: 'tatkon', nameMy: 'တပ်ကုန်း', nameEn: 'Tatkon', nameTh: 'Tatkon', nameZh: 'Tatkon' },
     ]
   },
   {
     id: 'shan',
     nameMy: 'ရှမ်းပြည်နယ်',
-    nameEn: 'Shan State',
+    nameEn: 'Shan State', nameTh: 'Shan State', nameZh: 'Shan State',
     townships: [
-      { id: 'taunggyi', nameMy: 'တောင်ကြီး', nameEn: 'Taunggyi' },
-      { id: 'lashio', nameMy: 'လားရှိုး', nameEn: 'Lashio' },
-      { id: 'kengtung', nameMy: 'ကျိုင်းတုံ', nameEn: 'Kengtung' },
-      { id: 'kalaw', nameMy: 'ကလော', nameEn: 'Kalaw' },
-      { id: 'nyaundshwe', nameMy: 'ညောင်ရွှေ', nameEn: 'Nyaungshwe' },
-      { id: 'muse', nameMy: 'မူဆယ်', nameEn: 'Muse' },
-      { id: 'tachileik', nameMy: 'တာချီလိတ်', nameEn: 'Tachileik' },
+      { id: 'taunggyi', nameMy: 'တောင်ကြီး', nameEn: 'Taunggyi', nameTh: 'Taunggyi', nameZh: '东枝' },
+      { id: 'lashio', nameMy: 'လားရှိုး', nameEn: 'Lashio', nameTh: 'Lashio', nameZh: '腊戍' },
+      { id: 'kengtung', nameMy: 'ကျိုင်းတုံ', nameEn: 'Kengtung', nameTh: 'Kengtung', nameZh: 'Kengtung' },
+      { id: 'kalaw', nameMy: 'ကလော', nameEn: 'Kalaw', nameTh: 'Kalaw', nameZh: 'Kalaw' },
+      { id: 'nyaundshwe', nameMy: 'ညောင်ရွှေ', nameEn: 'Nyaungshwe', nameTh: 'Nyaungshwe', nameZh: 'Nyaungshwe' },
+      { id: 'muse', nameMy: 'မူဆယ်', nameEn: 'Muse', nameTh: 'Muse', nameZh: '木姐' },
+      { id: 'tachileik', nameMy: 'တာချီလိတ်', nameEn: 'Tachileik', nameTh: 'Tachileik', nameZh: '大其力' },
     ]
   },
   {
     id: 'mon',
     nameMy: 'မွန်ပြည်နယ်',
-    nameEn: 'Mon State',
+    nameEn: 'Mon State', nameTh: 'Mon State', nameZh: 'Mon State',
     townships: [
-      { id: 'mawlamyine', nameMy: 'မော်လမြိုင်', nameEn: 'Mawlamyine' },
-      { id: 'thaton', nameMy: 'သထုံ', nameEn: 'Thaton' },
-      { id: 'mudon', nameMy: 'မုဒုံ', nameEn: 'Mudon' },
-      { id: 'ye', nameMy: 'ရေး', nameEn: 'Ye' },
+      { id: 'mawlamyine', nameMy: 'မော်လမြိုင်', nameEn: 'Mawlamyine', nameTh: 'Mawlamyine', nameZh: '毛淡棉' },
+      { id: 'thaton', nameMy: 'သထုံ', nameEn: 'Thaton', nameTh: 'Thaton', nameZh: 'Thaton' },
+      { id: 'mudon', nameMy: 'မုဒုံ', nameEn: 'Mudon', nameTh: 'Mudon', nameZh: 'Mudon' },
+      { id: 'ye', nameMy: 'ရေး', nameEn: 'Ye', nameTh: 'Ye', nameZh: 'Ye' },
     ]
   },
   {
     id: 'kayin',
     nameMy: 'ကရင်ပြည်နယ်',
-    nameEn: 'Kayin State',
+    nameEn: 'Kayin State', nameTh: 'Kayin State', nameZh: 'Kayin State',
     townships: [
-      { id: 'hpaan', nameMy: 'ဘားအံ', nameEn: 'Hpa-An' },
-      { id: 'myawaddy', nameMy: 'မြဝတီ', nameEn: 'Myawaddy' },
-      { id: 'kawkareik', nameMy: 'ကော့ကရိတ်', nameEn: 'Kawkareik' },
+      { id: 'hpaan', nameMy: 'ဘားအံ', nameEn: 'Hpa-An', nameTh: 'Hpa-An', nameZh: 'Hpa-An' },
+      { id: 'myawaddy', nameMy: 'မြဝတီ', nameEn: 'Myawaddy', nameTh: 'Myawaddy', nameZh: 'Myawaddy' },
+      { id: 'kawkareik', nameMy: 'ကော့ကရိတ်', nameEn: 'Kawkareik', nameTh: 'Kawkareik', nameZh: 'Kawkareik' },
     ]
   },
   {
     id: 'bago',
     nameMy: 'ပဲခူးတိုင်းဒေသကြီး',
-    nameEn: 'Bago Region',
+    nameEn: 'Bago Region', nameTh: 'Bago Region', nameZh: 'Bago Region',
     townships: [
-      { id: 'bago_ts', nameMy: 'ပဲခူး', nameEn: 'Bago' },
-      { id: 'taungoo', nameMy: 'တောင်ငူ', nameEn: 'Taungoo' },
-      { id: 'pyay_ts', nameMy: 'ပြည်', nameEn: 'Pyay' },
+      { id: 'bago_ts', nameMy: 'ပဲခူး', nameEn: 'Bago', nameTh: 'Bago', nameZh: 'Bago' },
+      { id: 'taungoo', nameMy: 'တောင်ငူ', nameEn: 'Taungoo', nameTh: 'Taungoo', nameZh: 'Taungoo' },
+      { id: 'pyay_ts', nameMy: 'ပြည်', nameEn: 'Pyay', nameTh: 'Pyay', nameZh: 'Pyay' },
     ]
   },
   {
     id: 'sagaing',
     nameMy: 'စစ်ကိုင်းတိုင်းဒေသကြီး',
-    nameEn: 'Sagaing Region',
+    nameEn: 'Sagaing Region', nameTh: 'Sagaing Region', nameZh: 'Sagaing Region',
     townships: [
-      { id: 'monywa_ts', nameMy: 'မုံရွာ', nameEn: 'Monywa' },
-      { id: 'sagaing_ts', nameMy: 'စစ်ကိုင်း', nameEn: 'Sagaing' },
-      { id: 'shwebo', nameMy: 'ရွှေဘို', nameEn: 'Shwebo' },
+      { id: 'monywa_ts', nameMy: 'မုံရွာ', nameEn: 'Monywa', nameTh: 'Monywa', nameZh: 'Monywa' },
+      { id: 'sagaing_ts', nameMy: 'စစ်ကိုင်း', nameEn: 'Sagaing', nameTh: 'Sagaing', nameZh: 'Sagaing' },
+      { id: 'shwebo', nameMy: 'ရွှေဘို', nameEn: 'Shwebo', nameTh: 'Shwebo', nameZh: 'Shwebo' },
     ]
   },
   {
     id: 'ayeyarwady',
     nameMy: 'ဧရာဝတီတိုင်းဒေသကြီး',
-    nameEn: 'Ayeyarwady Region',
+    nameEn: 'Ayeyarwady Region', nameTh: 'Ayeyarwady Region', nameZh: 'Ayeyarwady Region',
     townships: [
-      { id: 'pathein_ts', nameMy: 'ပုသိမ်', nameEn: 'Pathein' },
-      { id: 'hinthada', nameMy: 'ဟင်္သာတ', nameEn: 'Hinthada' },
-      { id: 'myaungmya', nameMy: 'မြောင်းမြ', nameEn: 'Myaungmya' },
+      { id: 'pathein_ts', nameMy: 'ပုသိမ်', nameEn: 'Pathein', nameTh: 'Pathein', nameZh: 'Pathein' },
+      { id: 'hinthada', nameMy: 'ဟင်္သာတ', nameEn: 'Hinthada', nameTh: 'Hinthada', nameZh: 'Hinthada' },
+      { id: 'myaungmya', nameMy: 'မြောင်းမြ', nameEn: 'Myaungmya', nameTh: 'Myaungmya', nameZh: 'Myaungmya' },
     ]
   },
   {
     id: 'magway',
     nameMy: 'မကွေးတိုင်းဒေသကြီး',
-    nameEn: 'Magway Region',
+    nameEn: 'Magway Region', nameTh: 'Magway Region', nameZh: 'Magway Region',
     townships: [
-      { id: 'magway_ts', nameMy: 'မကွေး', nameEn: 'Magway' },
-      { id: 'pakokku', nameMy: 'ပခုက္ကူ', nameEn: 'Pakokku' },
+      { id: 'magway_ts', nameMy: 'မကွေး', nameEn: 'Magway', nameTh: 'Magway', nameZh: 'Magway' },
+      { id: 'pakokku', nameMy: 'ပခုက္ကူ', nameEn: 'Pakokku', nameTh: 'Pakokku', nameZh: 'Pakokku' },
     ]
   },
   {
     id: 'rakhine',
     nameMy: 'ရခိုင်ပြည်နယ်',
-    nameEn: 'Rakhine State',
+    nameEn: 'Rakhine State', nameTh: 'Rakhine State', nameZh: 'Rakhine State',
     townships: [
-      { id: 'sittwe', nameMy: 'စစ်တွေ', nameEn: 'Sittwe' },
-      { id: 'thandwe', nameMy: 'သံတွဲ', nameEn: 'Thandwe' },
+      { id: 'sittwe', nameMy: 'စစ်တွေ', nameEn: 'Sittwe', nameTh: 'Sittwe', nameZh: 'Sittwe' },
+      { id: 'thandwe', nameMy: 'သံတွဲ', nameEn: 'Thandwe', nameTh: 'Thandwe', nameZh: 'Thandwe' },
     ]
   },
   {
     id: 'kachin',
     nameMy: 'ကချင်ပြည်နယ်',
-    nameEn: 'Kachin State',
+    nameEn: 'Kachin State', nameTh: 'Kachin State', nameZh: 'Kachin State',
     townships: [
-      { id: 'myitkyina', nameMy: 'မြစ်ကြီးနား', nameEn: 'Myitkyina' },
-      { id: 'bhamo', nameMy: 'ဗန်းမော်', nameEn: 'Bhamo' },
+      { id: 'myitkyina', nameMy: 'မြစ်ကြီးနား', nameEn: 'Myitkyina', nameTh: 'Myitkyina', nameZh: '密支那' },
+      { id: 'bhamo', nameMy: 'ဗန်းမော်', nameEn: 'Bhamo', nameTh: 'Bhamo', nameZh: 'Bhamo' },
     ]
   },
   {
     id: 'chin',
     nameMy: 'ချင်းပြည်နယ်',
-    nameEn: 'Chin State',
+    nameEn: 'Chin State', nameTh: 'Chin State', nameZh: 'Chin State',
     townships: [
-      { id: 'hakha', nameMy: 'ဟားခါး', nameEn: 'Hakha' },
+      { id: 'hakha', nameMy: 'ဟားခါး', nameEn: 'Hakha', nameTh: 'Hakha', nameZh: 'Hakha' },
     ]
   },
   {
     id: 'kayah',
     nameMy: 'ကယားပြည်နယ်',
-    nameEn: 'Kayah State',
+    nameEn: 'Kayah State', nameTh: 'Kayah State', nameZh: 'Kayah State',
     townships: [
-      { id: 'loikaw', nameMy: 'လွိုင်ကော်', nameEn: 'Loikaw' },
+      { id: 'loikaw', nameMy: 'လွိုင်ကော်', nameEn: 'Loikaw', nameTh: 'Loikaw', nameZh: 'Loikaw' },
     ]
   },
   {
     id: 'tanintharyi',
     nameMy: 'တနင်္သာရီတိုင်းဒေသကြီး',
-    nameEn: 'Tanintharyi Region',
+    nameEn: 'Tanintharyi Region', nameTh: 'Tanintharyi Region', nameZh: 'Tanintharyi Region',
     townships: [
-      { id: 'dawei', nameMy: 'ထားဝယ်', nameEn: 'Dawei' },
-      { id: 'myeik', nameMy: 'မြိတ်', nameEn: 'Myeik' },
+      { id: 'dawei', nameMy: 'ထားဝယ်', nameEn: 'Dawei', nameTh: 'Dawei', nameZh: 'Dawei' },
+      { id: 'myeik', nameMy: 'မြိတ်', nameEn: 'Myeik', nameTh: 'Myeik', nameZh: 'Myeik' },
     ]
   }
 ];

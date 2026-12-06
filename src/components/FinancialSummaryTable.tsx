@@ -5,6 +5,8 @@ import { convertToMMK } from '../utils/currency';
 
 import { buildWalletMap, isWalletMatch, isTransferTransaction } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted; the opening-from-balance identity holds only because S-02 agrees.
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 interface FinancialSummaryTableProps {
   income: number;
@@ -13,7 +15,7 @@ interface FinancialSummaryTableProps {
   expenseCount: number;
   selectedWallets: Wallet[];
   transactions: Transaction[];
-  lang: 'my' | 'en';
+  lang: Lang;
   financialSystem?: 'inflow_outflow' | 'opening_closing';
   onChangeFinancialSystem?: (s: 'inflow_outflow' | 'opening_closing') => void;
   // [v7.5.73] slim: ONE no-wrap scrollable line (3 amounts + record
@@ -113,14 +115,14 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 whitespace-nowrap text-xs leading-[1.7] py-1">
             {(financialSystem === 'opening_closing'
               ? [
-                  { label: lang === 'my' ? 'အစလက်ကျန်' : 'Opening', value: displayAmount(totals.opening), tip: displayTip(totals.opening), toneCls: 'text-slate-800' },
-                  { label: lang === 'my' ? 'လှုပ်ရှားမှု' : 'Movement', value: displayAmount(totals.net, true), tip: displayTip(totals.net), toneCls: totals.net >= 0 ? 'text-emerald-800' : 'text-rose-800' },
-                  { label: lang === 'my' ? 'အဆုံးလက်ကျန်' : 'Closing', value: displayAmount(totals.closing), tip: displayTip(totals.closing), toneCls: totals.closing >= 0 ? 'text-slate-800' : 'text-rose-800' },
+                  { label: pick('အစလက်ကျန်', 'Opening', lang), value: displayAmount(totals.opening), tip: displayTip(totals.opening), toneCls: 'text-slate-800' },
+                  { label: pick('လှုပ်ရှားမှု', 'Movement', lang), value: displayAmount(totals.net, true), tip: displayTip(totals.net), toneCls: totals.net >= 0 ? 'text-emerald-800' : 'text-rose-800' },
+                  { label: pick('အဆုံးလက်ကျန်', 'Closing', lang), value: displayAmount(totals.closing), tip: displayTip(totals.closing), toneCls: totals.closing >= 0 ? 'text-slate-800' : 'text-rose-800' },
                 ]
               : [
-                  { label: lang === 'my' ? 'ဝင်ငွေ' : 'Inflow', value: displayAmount(totals.inflow, true), tip: displayTip(totals.inflow), toneCls: 'text-emerald-700' },
-                  { label: lang === 'my' ? 'ထွက်ငွေ' : 'Outflow', value: showExact ? formatMMK(-totals.outflow) : '-' + formatLakhs(totals.outflow, lang), tip: displayTip(totals.outflow), toneCls: 'text-rose-700' },
-                  { label: lang === 'my' ? 'အသားတင်' : 'Net', value: displayAmount(totals.net, true), tip: displayTip(totals.net), toneCls: totals.net >= 0 ? 'text-emerald-800' : 'text-rose-800' },
+                  { label: pick('ဝင်ငွေ', 'Inflow', lang), value: displayAmount(totals.inflow, true), tip: displayTip(totals.inflow), toneCls: 'text-emerald-700' },
+                  { label: pick('ထွက်ငွေ', 'Outflow', lang), value: showExact ? formatMMK(-totals.outflow) : '-' + formatLakhs(totals.outflow, lang), tip: displayTip(totals.outflow), toneCls: 'text-rose-700' },
+                  { label: pick('အသားတင်', 'Net', lang), value: displayAmount(totals.net, true), tip: displayTip(totals.net), toneCls: totals.net >= 0 ? 'text-emerald-800' : 'text-rose-800' },
                 ]
             ).map((it, i) => (
               <span key={it.label} className="flex items-center gap-2 shrink-0">
@@ -139,7 +141,7 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
             <span className="flex items-center gap-2 shrink-0">
               <span className="text-slate-300">•</span>
               <span className="text-[10px] font-semibold text-slate-500">
-                {transactions.length} {lang === 'my' ? 'ခု' : 'records'}
+                {transactions.length} {pick('ခု', 'records', lang)}
               </span>
             </span>
           </div>
@@ -148,19 +150,19 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
       {!slim && financialSystem === 'opening_closing' && (
         <div className="grid grid-cols-3 gap-1.5">
           <Card
-            label={lang === 'my' ? 'အစလက်ကျန်' : 'Opening'}
+            label={pick('အစလက်ကျန်', 'Opening', lang)}
             value={displayAmount(totals.opening)}
             tip={displayTip(totals.opening)}
             tone="neutral"
           />
           <Card
-            label={lang === 'my' ? 'လှုပ်ရှားမှု' : 'Movement'}
+            label={pick('လှုပ်ရှားမှု', 'Movement', lang)}
             value={displayAmount(totals.net, true)}
             tip={displayTip(totals.net)}
             tone={totals.net >= 0 ? 'pos' : 'neg'}
           />
           <Card
-            label={lang === 'my' ? 'အဆုံးလက်ကျန်' : 'Closing'}
+            label={pick('အဆုံးလက်ကျန်', 'Closing', lang)}
             value={displayAmount(totals.closing)}
             tip={displayTip(totals.closing)}
             tone={totals.closing >= 0 ? 'neutral' : 'down'}
@@ -171,19 +173,19 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
       {!slim && financialSystem === 'inflow_outflow' && (
         <div className="grid grid-cols-3 gap-1.5">
           <Card
-            label={`${lang === 'my' ? 'ဝင်ငွေ' : 'Inflow'} · ${incomeCount}`}
+            label={`${pick('ဝင်ငွေ', 'Inflow', lang)} · ${incomeCount}`}
             value={displayAmount(totals.inflow, true)}
             tip={displayTip(totals.inflow)}
             tone="up"
           />
           <Card
-            label={`${lang === 'my' ? 'ထွက်ငွေ' : 'Outflow'} · ${expenseCount}`}
+            label={`${pick('ထွက်ငွေ', 'Outflow', lang)} · ${expenseCount}`}
             value={showExact ? formatMMK(-totals.outflow) : '-' + formatLakhs(totals.outflow, lang)}
             tip={displayTip(totals.outflow)}
             tone="down"
           />
           <Card
-            label={lang === 'my' ? 'အသားတင်' : 'Net'}
+            label={pick('အသားတင်', 'Net', lang)}
             value={displayAmount(totals.net, true)}
             tip={displayTip(totals.net)}
             tone={totals.net >= 0 ? 'pos' : 'neg'}

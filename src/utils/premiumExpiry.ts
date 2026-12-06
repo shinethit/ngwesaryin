@@ -30,6 +30,8 @@
 // the ' ' -> 'T' rewrite keeps Safari/iOS parsing the ISO string.
 
 /** Above this many remaining days, the plan reads as Lifetime. */
+import type { Lang } from './i18n';
+import { pick, pickTpl } from './i18nText';
 export const LIFETIME_THRESHOLD_DAYS = 3650;
 
 const DAY_MS = 1000 * 60 * 60 * 24;
@@ -72,11 +74,11 @@ export function getPremiumDaysLeft(
  */
 export function formatPremiumRemaining(
   daysLeft: number | null,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string | null {
   if (daysLeft === null) return null;
   if (daysLeft > LIFETIME_THRESHOLD_DAYS) {
-    return lang === 'my' ? 'တစ်သက်တာ' : 'Lifetime';
+    return pick('တစ်သက်တာ', 'Lifetime', lang);
   }
-  return lang === 'my' ? `${daysLeft} ရက်ကျန်` : `${daysLeft} days left`;
+  return pickTpl('{0} ရက်ကျန်', '{0} days left', lang, daysLeft);
 }

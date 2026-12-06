@@ -1,5 +1,7 @@
 import React from 'react';
 import { TrendingUp, PiggyBank, HandCoins, ReceiptText, Plus } from 'lucide-react';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 /**
  * Clean, eye-friendly financial insight cards
@@ -76,7 +78,7 @@ export const ClayCategoryCard = FinancialInsightCard;
  */
 export const FloatingAddButton: React.FC<{
   onClick: () => void;
-  lang?: 'my' | 'en';
+  lang?: Lang;
 }> = ({ onClick, lang = 'my' }) => {
   // [v7.5.55] Icon-only 48px circle (the label prop was dead and rendering
   // it as a pill would make this the big labelled add button the user
@@ -86,7 +88,7 @@ export const FloatingAddButton: React.FC<{
       id="floating-quick-add-btn"
       onClick={onClick}
       className="relative -mt-6 group cursor-pointer active:scale-95 transition-all duration-200 flex items-center justify-center w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg border-2 border-white"
-      title={lang === 'my' ? 'စာရင်း အမြန်ထည့်မည်' : 'Quick Add'}
+      title={pick('စာရင်း အမြန်ထည့်မည်', 'Quick Add', lang)}
     >
       <Plus className="w-5 h-5 stroke-[2.5]" />
     </button>

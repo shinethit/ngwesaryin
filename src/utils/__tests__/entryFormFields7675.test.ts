@@ -42,16 +42,16 @@ describe('Shop Name field hidden on the transfer form (v7.6.75 2-F3)', () => {
 
 describe('shopping-list Price placeholder is lang-aware (v7.6.75 2-F4)', () => {
   it('the general shopping rows use the lang-conditional placeholder', () => {
-    expect(SHOPPING_SRC).toContain("placeholder={lang === 'my' ? 'ဈေး' : 'Price'}");
+    expect(SHOPPING_SRC).toContain("placeholder={pick('ဈေး', 'Price', lang)}");
     expect(SHOPPING_SRC).not.toContain('placeholder="ဈေး"');
   });
 
   it('the vehicle-service rows use the same lang-conditional placeholder', () => {
-    expect(MODAL_SRC).toContain("placeholder={lang === 'my' ? 'ဈေး' : 'Price'}");
+    expect(MODAL_SRC).toContain("placeholder={pick('ဈေး', 'Price', lang)}");
     expect(MODAL_SRC).not.toContain('placeholder="ဈေး"');
   });
 
   it('the split-row placeholder (the reference pattern) is unchanged', () => {
-    expect(SPLIT_SRC).toContain("placeholder={lang === 'my' ? 'ဈေး' : 'Price'}");
+    expect(SPLIT_SRC).toContain("placeholder={pick('ဈေး', 'Price', lang)}");
   });
 });

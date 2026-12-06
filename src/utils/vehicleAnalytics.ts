@@ -1,4 +1,6 @@
 import { Vehicle, FuelLog, VehicleMaintenance, TirePressureLog, VehicleServiceType } from '../types';
+import type { Lang } from './i18n';
+import { pick, pickTpl } from './i18nText';
 
 export interface EnrichedFuelLog extends FuelLog {
   calculatedDistance?: number;
@@ -60,79 +62,79 @@ export interface ServiceHealthStatus {
 
 export const SERVICE_TYPE_CONFIG: Record<
   VehicleServiceType,
-  { labelMy: string; labelEn: string; defaultLifespanKm: number; defaultLifespanDays: number }
+  { labelMy: string; labelEn: string; labelTh?: string; labelZh?: string; defaultLifespanKm: number; defaultLifespanDays: number }
 > = {
   license_renewal: {
     labelMy: '🪪 လိုင်စင် သက်တမ်းတိုးခြင်း',
-    labelEn: '🪪 License Renewal',
+    labelEn: '🪪 License Renewal', labelTh: '🪪 ต่ออายุใบอนุญาต', labelZh: '🪪 牌照续期',
     defaultLifespanKm: 0,
     defaultLifespanDays: 365,
   },
   engine_oil: {
     labelMy: 'အင်ဂျင်ဝိုင် (Engine Oil)',
-    labelEn: 'Engine Oil',
+    labelEn: 'Engine Oil', labelTh: 'น้ำมันเครื่อง (Engine Oil)', labelZh: '发动机机油',
     defaultLifespanKm: 5000,
     defaultLifespanDays: 180, // 6 months
   },
   oil_filter: {
     labelMy: 'ဝိုင်စစ် (Oil Filter)',
-    labelEn: 'Oil Filter',
+    labelEn: 'Oil Filter', labelTh: 'กรองน้ำมันเครื่อง (Oil Filter)', labelZh: '机油滤清器',
     defaultLifespanKm: 10000,
     defaultLifespanDays: 360,
   },
   air_filter: {
     labelMy: 'လေစစ် (Air Filter)',
-    labelEn: 'Air Filter',
+    labelEn: 'Air Filter', labelTh: 'กรองอากาศ (Air Filter)', labelZh: '空气滤清器',
     defaultLifespanKm: 15000,
     defaultLifespanDays: 360,
   },
   // [v7.6.44] Part H — Fuel Filter: distinct from the oil filter.
   fuel_filter: {
     labelMy: 'ဆီစစ် (Fuel Filter)',
-    labelEn: 'Fuel Filter',
+    labelEn: 'Fuel Filter', labelTh: 'กรองน้ำมันเชื้อเพลิง (Fuel Filter)', labelZh: '燃油滤清器',
     defaultLifespanKm: 30000,
     defaultLifespanDays: 720,
   },
   brake_pads: {
     labelMy: 'ဘရိတ်ရှူး/ပြား (Brake Pads)',
-    labelEn: 'Brake Pads',
+    labelEn: 'Brake Pads', labelTh: 'ผ้าเบรก (Brake Pads)', labelZh: '刹车片',
     defaultLifespanKm: 25000,
     defaultLifespanDays: 720,
   },
   // [v7.6.44] Part H — Brake Fluid: distinct from brake pads.
   brake_fluid: {
     labelMy: 'ဘရိတ်ဆီ (Brake Fluid)',
-    labelEn: 'Brake Fluid',
+    labelEn: 'Brake Fluid', labelTh: 'น้ำมันเบรก (Brake Fluid)', labelZh: '刹车油',
     defaultLifespanKm: 40000,
     defaultLifespanDays: 720,
   },
   tires: {
     labelMy: 'တာယာအသစ်လဲလှယ်ခြင်း (Tires)',
-    labelEn: 'Tire Replacement',
+    labelEn: 'Tire Replacement', labelTh: 'เปลี่ยนยางใหม่ (Tires)', labelZh: '更换轮胎',
     defaultLifespanKm: 45000,
     defaultLifespanDays: 1080, // 3 years
   },
   battery: {
     labelMy: 'ဘက်ထရီအသစ် (Battery)',
-    labelEn: 'Battery',
+    labelEn: 'Battery', labelTh: 'แบตเตอรี่ใหม่ (Battery)', labelZh: '新电瓶',
     defaultLifespanKm: 50000,
     defaultLifespanDays: 720, // 2 years
   },
   spark_plugs: {
     labelMy: 'ပလပ် (Spark Plugs)',
-    labelEn: 'Spark Plugs',
+    labelEn: 'Spark Plugs', labelTh: 'หัวเทียน (Spark Plugs)', labelZh: '火花塞',
     defaultLifespanKm: 30000,
     defaultLifespanDays: 720,
   },
   transmission_fluid: {
     labelMy: 'ဂီယာဝိုင် (Gear/ATF Fluid)',
-    labelEn: 'Transmission Fluid',
+    labelEn: 'Transmission Fluid', labelTh: 'น้ำมันเกียร์ (Gear/ATF Fluid)', labelZh: '变速箱油',
     defaultLifespanKm: 40000,
     defaultLifespanDays: 720,
   },
   coolant: {
     labelMy: 'ရေတိုင်ကီ အအေးခံရည် (Coolant)',
-    labelEn: 'Radiator Coolant',
+    labelEn: 'Radiator Coolant', labelTh: 'น้ำหล่อเย็นหม้อน้ำ (Coolant)', labelZh: '散热器冷却液',
     defaultLifespanKm: 40000,
     defaultLifespanDays: 720,
   },
@@ -140,7 +142,7 @@ export const SERVICE_TYPE_CONFIG: Record<
   // alternator / AC / power steering. 60,000 km or 4 years.
   fan_belt: {
     labelMy: 'ပန်ကာကြိုး (Fan Belt)',
-    labelEn: 'Fan Belt',
+    labelEn: 'Fan Belt', labelTh: 'สายพานพัดลม (Fan Belt)', labelZh: '风扇皮带',
     defaultLifespanKm: 60000,
     defaultLifespanDays: 1460, // 4 years
   },
@@ -149,19 +151,19 @@ export const SERVICE_TYPE_CONFIG: Record<
   // engine). 90,000 km or 5 years.
   timing_belt: {
     labelMy: 'တိုင်မင်ကြိုး (Timing Belt)',
-    labelEn: 'Timing Belt',
+    labelEn: 'Timing Belt', labelTh: 'สายพานไทม์มิ่ง (Timing Belt)', labelZh: '正时皮带',
     defaultLifespanKm: 90000,
     defaultLifespanDays: 1825, // 5 years
   },
   wheel_alignment: {
     labelMy: 'ဘီးချိန်ခြင်း (Wheel Alignment)',
-    labelEn: 'Wheel Alignment',
+    labelEn: 'Wheel Alignment', labelTh: 'ตั้งศูนย์ล้อ (Wheel Alignment)', labelZh: '四轮定位',
     defaultLifespanKm: 10000,
     defaultLifespanDays: 180,
   },
   suspension: {
     labelMy: 'ရှော့ဘား/အောက်ပိုင်း (Suspension)',
-    labelEn: 'Suspension & Shocks',
+    labelEn: 'Suspension & Shocks', labelTh: 'ช่วงล่าง/โช้ก (Suspension)', labelZh: '悬挂与减震',
     defaultLifespanKm: 60000,
     defaultLifespanDays: 1080,
   },
@@ -169,19 +171,19 @@ export const SERVICE_TYPE_CONFIG: Record<
   // pattern as license_renewal). Rubber ages by time, not distance.
   wiper_blades: {
     labelMy: 'ဝိုင်ပါ (Wiper Blades)',
-    labelEn: 'Wiper Blades',
+    labelEn: 'Wiper Blades', labelTh: 'ใบปัดน้ำฝน (Wiper Blades)', labelZh: '雨刮片',
     defaultLifespanKm: 0,
     defaultLifespanDays: 365,
   },
   general_repair: {
     labelMy: 'အထွေထွေ ပြုပြင်ထိန်းသိမ်းမှု',
-    labelEn: 'General Repair',
+    labelEn: 'General Repair', labelTh: 'ซ่อมบำรุงทั่วไป', labelZh: '一般维修',
     defaultLifespanKm: 10000,
     defaultLifespanDays: 180,
   },
   other: {
     labelMy: 'အခြား အပိုပစ္စည်းလဲလှယ်မှု',
-    labelEn: 'Other Spare Parts',
+    labelEn: 'Other Spare Parts', labelTh: 'เปลี่ยนอะไหล่อื่น ๆ', labelZh: '其他零部件更换',
     defaultLifespanKm: 10000,
     defaultLifespanDays: 180,
   },
@@ -548,18 +550,18 @@ export function calculateServiceHealthStatuses(
 /**
  * Format duration helper (e.g. "၅ လ ၁၂ ရက်" / "5 mos 12 days")
  */
-export function formatDurationDays(days: number, lang: 'my' | 'en'): string {
-  if (days <= 0) return lang === 'my' ? '၀ ရက်' : '0 days';
+export function formatDurationDays(days: number, lang: Lang): string {
+  if (days <= 0) return pick('၀ ရက်', '0 days', lang);
   const months = Math.floor(days / 30);
   const remDays = days % 30;
 
   if (months === 0) {
-    return lang === 'my' ? `${remDays} ရက်` : `${remDays} days`;
+    return pickTpl('{0} ရက်', '{0} days', lang, remDays);
   }
   if (remDays === 0) {
-    return lang === 'my' ? `${months} လ` : `${months} mos`;
+    return pickTpl('{0} လ', '{0} mos', lang, months);
   }
-  return lang === 'my' ? `${months} လ ${remDays} ရက်` : `${months} mos ${remDays} days`;
+  return pickTpl('{0} လ {1} ရက်', '{0} mos {1} days', lang, months, remDays);
 }
 
 /**
@@ -581,7 +583,7 @@ export interface MaintenanceAlert {
 export function getMaintenanceAlerts(
   vehicle: Vehicle,
   logs: VehicleMaintenance[],
-  lang: 'my' | 'en'
+  lang: Lang
 ): MaintenanceAlert[] {
   const out: MaintenanceAlert[] = [];
   const todayStr = new Date().toISOString().split('T')[0];

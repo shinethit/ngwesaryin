@@ -28,13 +28,13 @@ import type { UnifiedItemInfo } from './itemIntelligence';
 /** Default unit — one piece. Stored value is the Myanmar string. */
 export const DEFAULT_MENU_UNIT = 'ခု';
 
-export const SHOP_MENU_UNITS: { value: string; labelMy: string; labelEn: string }[] = [
-  { value: 'ခု', labelMy: 'ခု', labelEn: 'per piece' },
-  { value: 'ပါကင်', labelMy: 'ပါကင်', labelEn: 'per pack' },
-  { value: 'ကီလို', labelMy: 'ကီလို', labelEn: 'per kg' },
-  { value: 'လီတာ', labelMy: 'လီတာ', labelEn: 'per litre' },
-  { value: 'ထုပ်', labelMy: 'ထုပ်', labelEn: 'per bag' },
-  { value: 'အခြား', labelMy: 'အခြား', labelEn: 'other' },
+export const SHOP_MENU_UNITS: { value: string; labelMy: string; labelEn: string; labelTh?: string; labelZh?: string }[] = [
+  { value: 'ခု', labelMy: 'ခု', labelEn: 'per piece', labelTh: 'ต่อชิ้น', labelZh: '每个' },
+  { value: 'ပါကင်', labelMy: 'ပါကင်', labelEn: 'per pack', labelTh: 'ต่อแพ็ก', labelZh: '每包' },
+  { value: 'ကီလို', labelMy: 'ကီလို', labelEn: 'per kg', labelTh: 'ต่อกิโลกรัม', labelZh: '每公斤' },
+  { value: 'လီတာ', labelMy: 'လီတာ', labelEn: 'per litre', labelTh: 'ต่อลิตร', labelZh: '每升' },
+  { value: 'ထုပ်', labelMy: 'ထုပ်', labelEn: 'per bag', labelTh: 'ต่อถุง', labelZh: '每袋' },
+  { value: 'အခြား', labelMy: 'အခြား', labelEn: 'other', labelTh: 'อื่น ๆ', labelZh: '其他' },
 ];
 
 /** [v7.6.10] Myanmar cardinal number words (1–10), stripped from
@@ -117,9 +117,9 @@ export function isCustomMenuUnit(unit: unknown): boolean {
  * is known for a typed unit). */
 export function menuUnitSelectOptions(
   customUnits: string[],
-): { value: string; labelMy: string; labelEn: string }[] {
+): { value: string; labelMy: string; labelEn: string; labelTh?: string; labelZh?: string }[] {
   const seen = new Set<string>();
-  const customs: { value: string; labelMy: string; labelEn: string }[] = [];
+  const customs: { value: string; labelMy: string; labelEn: string; labelTh?: string; labelZh?: string }[] = [];
   for (const raw of customUnits || []) {
     const rawTrimmed = typeof raw === 'string' ? raw.trim() : '';
     if (!rawTrimmed) continue;
@@ -129,7 +129,7 @@ export function menuUnitSelectOptions(
     if (seen.has(trimmed)) continue;
     seen.add(trimmed);
     if (SHOP_MENU_UNITS.some((u) => u.value === trimmed)) continue;
-    customs.push({ value: trimmed, labelMy: trimmed, labelEn: trimmed });
+    customs.push({ value: trimmed, labelMy: trimmed, labelEn: trimmed, labelTh: trimmed, labelZh: trimmed });
   }
   const standard = SHOP_MENU_UNITS.filter((u) => u.value !== OTHER_MENU_UNIT);
   const other = SHOP_MENU_UNITS.find((u) => u.value === OTHER_MENU_UNIT)!;

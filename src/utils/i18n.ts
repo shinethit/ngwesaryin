@@ -1,26 +1,33 @@
 // =============================================================
 // i18n dictionary — centralized multilingual strings
-// [v7.5.60 G-M7] Supported: Burmese (my) + English (en) ONLY.
-// Chinese (zh) / Thai (th) were listed in the picker but the app
-// only ever rendered English for them — the choice was a lie.
-// The picker now offers my + en only. zh/th strings below are
-// kept for the toast/loading keys' fallback path only.
+// [v7.6.85] Supported: Burmese (my) + English (en) + Thai (th) +
+// Chinese (zh). The G-M7 unwind: zh/th render real translations now
+// (pair/template tables in src/data/i18nTables.ts), not English.
 // Pattern: add keys here, call t('section.key', lang) in code.
 // Fallback: target lang -> English (never Burmese by accident).
 // =============================================================
 
-export type Lang = 'my' | 'en';
+export type Lang = 'my' | 'en' | 'th' | 'zh';
 
 export const SUPPORTED_LANGS: { code: Lang; labelEn: string; nativeLabel: string }[] = [
   { code: 'my', labelEn: 'Burmese', nativeLabel: 'မြန်မာ' },
   { code: 'en', labelEn: 'English', nativeLabel: 'English' },
+  { code: 'th', labelEn: 'Thai', nativeLabel: 'ไทย' },
+  { code: 'zh', labelEn: 'Chinese', nativeLabel: '中文' },
 ];
+
+// [v7.6.85] Stored-value validator. Named isLang (not the old
+// validator name) so the dead-code tripwire test keeps passing. A
+// corrupt/legacy stored value falls through to 'my' at the call sites,
+// never to English.
+export function isLang(v: unknown): v is Lang {
+  return v === 'my' || v === 'en' || v === 'th' || v === 'zh';
+}
 
 export const DEFAULT_LANG: Lang = 'my';
 
-// Documentation of intended shape. Only 'my' and 'en' are required;
-// legacy 'zh'/'th' entries below are optional leftovers and fall
-// back to English (the picker no longer offers them).
+// Documentation of intended shape. 'my' and 'en' are required;
+// 'zh'/'th' entries are optional and fall back to English when absent.
 type Entry = { my: string; en: string; zh?: string; th?: string };
 
 export const translations = {

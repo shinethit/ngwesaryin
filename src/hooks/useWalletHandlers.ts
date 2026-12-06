@@ -30,13 +30,15 @@ import type {
   Wallet,
   WalletPermissions,
 } from '../types';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface UseWalletHandlersParams {
   user: { uid: string; email?: string | null; displayName?: string | null } | null;
   activeWorkspaceId: string | null | undefined;
   plan: PlanType;
   limits: PlanLimits;
-  lang: 'my' | 'en';
+  lang: Lang;
   showToast: (msg: string) => void;
   setIsAuthModalOpen: (open: boolean) => void;
   setIsPremiumModalOpen: (open: boolean) => void;
@@ -77,9 +79,7 @@ export function useWalletHandlers({
   // enqueues a retry in the sync queue, so local data is safe). Surface
   // that as a "cloud save pending" notice instead of a silent false success.
   const cloudPendingMsg =
-    lang === 'my'
-      ? '☁️ Cloud သို့ သိမ်းဆည်းခြင်း ခေတ္တမရသေးပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်'
-      : '☁️ Cloud save is pending — it will retry automatically when you are back online';
+    pick('☁️ Cloud သို့ သိမ်းဆည်းခြင်း ခေတ္တမရသေးပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်', '☁️ Cloud save is pending — it will retry automatically when you are back online', lang);
   const persistDoc = (ref: any, data: any, options?: any) => {
     safeSetDoc(ref, data, options).then((ok) => {
       if (ok === false) showToast(cloudPendingMsg);
@@ -128,16 +128,12 @@ export function useWalletHandlers({
     if (used + needed > limits.maxTransactions) {
       if (plan === 'guest') {
         showToast(
-          lang === 'my'
-            ? `Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း (${needed}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ`
-            : `Guest Mode allows up to ${limits.maxTransactions} transactions this month — this action needs ${needed} more. Please Sign in with Google.`
+          pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month — this action needs {1} more. Please Sign in with Google.', lang, limits.maxTransactions, needed)
         );
         setIsAuthModalOpen(true);
       } else {
         showToast(
-          lang === 'my'
-            ? `Free Plan တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း (${needed}) ခု လိုအပ်ပါသည်။ Premium သို့ အဆင့်မြှင့်ပါ`
-            : `Free Plan allows up to ${limits.maxTransactions} transactions this month — this action needs ${needed} more. Please upgrade to Premium.`
+          pickTpl('Free Plan တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Premium သို့ အဆင့်မြှင့်ပါ', 'Free Plan allows up to {0} transactions this month — this action needs {1} more. Please upgrade to Premium.', lang, limits.maxTransactions, needed)
         );
         if (plan === 'free') setShowPremiumTxLimitNotice(true);
         setIsPremiumModalOpen(true);
@@ -171,9 +167,7 @@ export function useWalletHandlers({
       if (plan === 'guest') {
         // [v7.5.60 S-47] No native confirm — the sign-in prompt opens
         // directly (the user can dismiss it); the reason is toasted.
-        showToast(lang === 'my'
-          ? 'Guest Mode တွင် Wallet (၁) ခုသာ အသုံးပြုနိုင်ပါသည် — အကောင့်သစ် ထပ်တိုးရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ'
-          : 'Guest Mode allows 1 wallet only. Please Sign in with Google to add more wallets.');
+        showToast(pick('Guest Mode တွင် Wallet (၁) ခုသာ အသုံးပြုနိုင်ပါသည် — အကောင့်သစ် ထပ်တိုးရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows 1 wallet only. Please Sign in with Google to add more wallets.', lang));
         setIsAuthModalOpen(true);
         return;
       }
@@ -191,7 +185,7 @@ export function useWalletHandlers({
         userId: targetUid,
       }, { merge: true });
     }
-    showToast(lang === 'my' ? 'အကောင့်သစ် ထည့်သွင်းပြီးပါပြီ' : 'Wallet added successfully');
+    showToast(pick('အကောင့်သစ် ထည့်သွင်းပြီးပါပြီ', 'Wallet added successfully', lang));
   };
 
   const handleUpdateWallet = (updatedWallet: Wallet, opts?: { adjustmentDate?: string; prevBalance?: number }): boolean => {
@@ -245,7 +239,7 @@ export function useWalletHandlers({
       if (user && sharedWalletFlag && !updatedWallet.isSharedFromOther) {
         syncSharedWalletToCloud(updatedWallet, user);
       }
-      showToast(lang === 'my' ? 'အကောင့် အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓' : 'Wallet updated successfully ✓');
+      showToast(pick('အကောင့် အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓', 'Wallet updated successfully ✓', lang));
       return true;
     }
     // [v7.6.84] Dated balance change: the visible cat_reconcile line
@@ -269,9 +263,7 @@ export function useWalletHandlers({
     // the line, so that window is exactly the queue-retry window.
     // The line carries a source-identifying auto note (no note
     // input on the wallet form): the list shows WHY it exists.
-    const walletName = lang === 'my'
-      ? updatedWallet.name
-      : updatedWallet.nameEn || updatedWallet.name;
+    const walletName = nameOf(updatedWallet, lang);
     const isIncome = delta > 0;
     const newTx: Transaction = {
       id: `reconcile_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -315,7 +307,7 @@ export function useWalletHandlers({
     if (user && sharedWalletFlag && !updatedWallet.isSharedFromOther) {
       syncSharedWalletToCloud(updatedWallet, user);
     }
-    showToast(lang === 'my' ? 'အကောင့် အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓' : 'Wallet updated successfully ✓');
+    showToast(pick('အကောင့် အချက်အလက် ပြင်ဆင်ပြီးပါပြီ ✓', 'Wallet updated successfully ✓', lang));
     return true;
   };
 
@@ -336,7 +328,7 @@ export function useWalletHandlers({
       // wallet can resurrect on the next sync; say so instead of
       // claiming success.
       if (left) {
-        showToast(lang === 'my' ? 'Shared Wallet မှ ထွက်ခွာပြီးပါပြီ' : 'Left shared wallet');
+        showToast(pick('Shared Wallet မှ ထွက်ခွာပြီးပါပြီ', 'Left shared wallet', lang));
       } else {
         showToast(cloudPendingMsg);
       }
@@ -347,9 +339,7 @@ export function useWalletHandlers({
     const ownWallets = wallets.filter((w) => !w.isSharedFromOther);
     if (ownWallets.length <= 1) {
       showToast(
-        lang === 'my'
-          ? 'အနည်းဆုံး Wallet တစ်ခု ရှိရပါမည်။ ဤ Wallet ကို မဖျက်မီ အခြား Wallet တစ်ခု အရင်ထည့်သွင်းပါ'
-          : 'At least one wallet is required. Please add another wallet before deleting this one.'
+        pick('အနည်းဆုံး Wallet တစ်ခု ရှိရပါမည်။ ဤ Wallet ကို မဖျက်မီ အခြား Wallet တစ်ခု အရင်ထည့်သွင်းပါ', 'At least one wallet is required. Please add another wallet before deleting this one.', lang)
       );
       return;
     }
@@ -359,7 +349,7 @@ export function useWalletHandlers({
       ownWallets.find((w) => w.id !== walletId);
 
     if (!fallbackWallet) {
-      showToast(lang === 'my' ? 'အနည်းဆုံး အကောင့်တစ်ခု ရှိရပါမည်။' : 'At least one wallet is required.');
+      showToast(pick('အနည်းဆုံး အကောင့်တစ်ခု ရှိရပါမည်။', 'At least one wallet is required.', lang));
       return;
     }
 
@@ -370,9 +360,7 @@ export function useWalletHandlers({
     const linkedDebtCount = countLinkedDebts(walletId);
     if (linkedDebtCount > 0) {
       showToast(
-        lang === 'my'
-          ? `ဤအကောင့်နှင့် ချိတ်ထားသော အကြွေး ${linkedDebtCount} ခု ရှိပါသည် — အကြွေးများကို အခြားအကောင့်သို့ ဦးစွာ ပြောင်းရွှေ့ပြီးမှ ဤအကောင့်ကို ဖျက်နိုင်ပါသည်`
-          : `This wallet has ${linkedDebtCount} linked debt(s) — move them to another wallet first, then delete this wallet`
+        pickTpl('ဤအကောင့်နှင့် ချိတ်ထားသော အကြွေး {0} ခု ရှိပါသည် — အကြွေးများကို အခြားအကောင့်သို့ ဦးစွာ ပြောင်းရွှေ့ပြီးမှ ဤအကောင့်ကို ဖျက်နိုင်ပါသည်', 'This wallet has {0} linked debt(s) — move them to another wallet first, then delete this wallet', lang, linkedDebtCount)
       );
       return;
     }
@@ -474,7 +462,7 @@ export function useWalletHandlers({
       }
       return next;
     });
-    showToast(lang === 'my' ? 'လက်ကျန်ငွေ ပြင်ဆင်ပြီးပါပြီ' : 'Balance updated');
+    showToast(pick('လက်ကျန်ငွေ ပြင်ဆင်ပြီးပါပြီ', 'Balance updated', lang));
   };
 
   const handleTransferFunds = async (
@@ -488,8 +476,8 @@ export function useWalletHandlers({
 
     const fromWallet = computedWallets.find((w) => isWalletMatch(w, fromWalletId)) || wallets.find((w) => isWalletMatch(w, fromWalletId));
     const toWallet = computedWallets.find((w) => isWalletMatch(w, toWalletId)) || wallets.find((w) => isWalletMatch(w, toWalletId));
-    const fromName = fromWallet ? (lang === 'my' ? fromWallet.name : (fromWallet.nameEn || fromWallet.name)) : 'Wallet';
-    const toName = toWallet ? (lang === 'my' ? toWallet.name : (toWallet.nameEn || toWallet.name)) : 'Wallet';
+    const fromName = fromWallet ? (nameOf(fromWallet, lang)) : 'Wallet';
+    const toName = toWallet ? (nameOf(toWallet, lang)) : 'Wallet';
 
     // [v7.5.56] Permission check on BOTH legs BEFORE any write. The
     // transfer-out is an expense add on the source wallet, the
@@ -498,18 +486,14 @@ export function useWalletHandlers({
     if (user && fromWallet) {
       const fromPerms = getCollaboratorPermissions(fromWallet, user.email, user.uid);
       if (!fromPerms.canAddExpense) {
-        showToast(lang === 'my'
-          ? `${fromName} မှ ငွေလွှဲထွက်ခွင့် သင့်တွင် မရှိပါ`
-          : `You don't have permission to transfer out of ${fromName}`);
+        showToast(pickTpl('{0} မှ ငွေလွှဲထွက်ခွင့် သင့်တွင် မရှိပါ', 'You don\'t have permission to transfer out of {0}', lang, fromName));
         return false;
       }
     }
     if (user && toWallet) {
       const toPerms = getCollaboratorPermissions(toWallet, user.email, user.uid);
       if (!toPerms.canAddIncome) {
-        showToast(lang === 'my'
-          ? `${toName} သို့ ငွေလွှဲဝင်ခွင့် သင့်တွင် မရှိပါ`
-          : `You don't have permission to transfer into ${toName}`);
+        showToast(pickTpl('{0} သို့ ငွေလွှဲဝင်ခွင့် သင့်တွင် မရှိပါ', 'You don\'t have permission to transfer into {0}', lang, toName));
         return false;
       }
     }
@@ -522,9 +506,7 @@ export function useWalletHandlers({
       const balanceText = (fromWallet?.currency || 'MMK') === 'MMK'
         ? formatLakhs(fromBalance, lang)
         : formatCurrency(fromBalance, fromWallet?.currency || 'MMK');
-      showToast(lang === 'my'
-        ? `လက်ကျန်ငွေ မလောက်ပါ — ${fromName} တွင် လက်ကျန် ${balanceText} သာ ရှိပါသည်`
-        : `Insufficient balance — ${fromName} holds only ${balanceText}`);
+      showToast(pickTpl('လက်ကျန်ငွေ မလောက်ပါ — {0} တွင် လက်ကျန် {1} သာ ရှိပါသည်', 'Insufficient balance — {0} holds only {1}', lang, fromName, balanceText));
       return false;
     }
 
@@ -621,7 +603,7 @@ export function useWalletHandlers({
       }
     }
 
-    showToast(lang === 'my' ? 'ငွေလွှဲပြောင်းပြီးပါပြီ ✓' : 'Transfer successful ✓');
+    showToast(pick('ငွေလွှဲပြောင်းပြီးပါပြီ ✓', 'Transfer successful ✓', lang));
     return true;
   };
 
@@ -634,9 +616,7 @@ export function useWalletHandlers({
     // [v7.5.60 S-47] No native confirm — the sign-in prompt opens
     // directly (dismissible); the reason is toasted.
     if (plan === 'guest' || !user?.uid || !limits.hasWalletSharing) {
-      showToast(lang === 'my'
-        ? 'Guest Mode တွင် Wallet မျှဝေခြင်း မရရှိနိုင်ပါ — Google Account ဖြင့် Sign in ပြုလုပ်ပါ'
-        : 'Wallet sharing is not available in Guest mode. Please Sign in with Google.');
+      showToast(pick('Guest Mode တွင် Wallet မျှဝေခြင်း မရရှိနိုင်ပါ — Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Wallet sharing is not available in Guest mode. Please Sign in with Google.', lang));
       setIsAuthModalOpen(true);
       return false;
     }
@@ -647,20 +627,20 @@ export function useWalletHandlers({
 
     // Only the owner can invite collaborators.
     if (target.isSharedFromOther) {
-      showToast(lang === 'my' ? 'မျှဝေထားသော Wallet ကို သင်က ထပ်မျှဝေ၍ မရပါ — ပိုင်ရှင်သာ ဖိတ်ခေါ်နိုင်ပါသည်' : 'Only the wallet owner can invite collaborators');
+      showToast(pick('မျှဝေထားသော Wallet ကို သင်က ထပ်မျှဝေ၍ မရပါ — ပိုင်ရှင်သာ ဖိတ်ခေါ်နိုင်ပါသည်', 'Only the wallet owner can invite collaborators', lang));
       return false;
     }
 
     // Self-invite is blocked (compare against the current user's email).
     if (user.email && cleanEmail === user.email.trim().toLowerCase()) {
-      showToast(lang === 'my' ? 'ကိုယ့်ကိုယ်ကို ဖိတ်ခေါ်၍ မရပါ' : 'You cannot invite yourself');
+      showToast(pick('ကိုယ့်ကိုယ်ကို ဖိတ်ခေါ်၍ မရပါ', 'You cannot invite yourself', lang));
       return false;
     }
 
     const currentShared = target.sharedWith || [];
     // [v7.5.56] Duplicate check is case-insensitive.
     if (currentShared.some((e) => e.trim().toLowerCase() === cleanEmail)) {
-      showToast(lang === 'my' ? 'ဤ Email သည် ထည့်သွင်းပြီးသား ဖြစ်ပါသည်' : 'This email is already added');
+      showToast(pick('ဤ Email သည် ထည့်သွင်းပြီးသား ဖြစ်ပါသည်', 'This email is already added', lang));
       return false;
     }
 
@@ -668,9 +648,7 @@ export function useWalletHandlers({
     // source of truth) — Free maxCollaborators = 10, never a hardcoded 2.
     const uniqueSharedCount = new Set(currentShared.map((e) => e.trim().toLowerCase())).size;
     if (uniqueSharedCount >= limits.maxCollaborators) {
-      showToast(lang === 'my'
-        ? `Collaborator အရေအတွက် ကန့်သတ်ချက် (${limits.maxCollaborators} ဦး) ပြည့်သွားပါပြီ`
-        : `Collaborator limit reached (${limits.maxCollaborators})`);
+      showToast(pickTpl('Collaborator အရေအတွက် ကန့်သတ်ချက် ({0} ဦး) ပြည့်သွားပါပြီ', 'Collaborator limit reached ({0})', lang, limits.maxCollaborators));
       if (plan === 'free') setIsPremiumModalOpen(true);
       return false;
     }
@@ -681,14 +659,14 @@ export function useWalletHandlers({
     if (!collabResult.success) {
       const msg =
         collabResult.error === 'CANNOT_ADD_SELF'
-          ? (lang === 'my' ? 'ကိုယ့်ကိုယ်ကို ဖိတ်ခေါ်၍ မရပါ' : 'You cannot invite yourself')
+          ? (pick('ကိုယ့်ကိုယ်ကို ဖိတ်ခေါ်၍ မရပါ', 'You cannot invite yourself', lang))
           : collabResult.error === 'ALREADY_EXISTS'
-          ? (lang === 'my' ? 'ဤ Email သည် ထည့်သွင်းပြီးသား ဖြစ်ပါသည်' : 'This email is already added')
+          ? (pick('ဤ Email သည် ထည့်သွင်းပြီးသား ဖြစ်ပါသည်', 'This email is already added', lang))
           : collabResult.error === 'FREE_LIMIT_REACHED'
-          ? (lang === 'my' ? 'Free Plan collaborator ကန့်သတ်ချက် ပြည့်သွားပါပြီ' : 'Free plan collaborator limit reached')
+          ? (pick('Free Plan collaborator ကန့်သတ်ချက် ပြည့်သွားပါပြီ', 'Free plan collaborator limit reached', lang))
           : collabResult.error === 'NOT_LOGGED_IN'
-          ? (lang === 'my' ? 'Sign in ဝင်ပြီးမှ မျှဝေနိုင်ပါသည်' : 'Please sign in to share')
-          : (lang === 'my' ? 'ဖိတ်ခေါ်မှု မအောင်မြင်ပါ — ထပ်ကြိုးစားကြည့်ပါ' : 'Invite failed — please try again');
+          ? (pick('Sign in ဝင်ပြီးမှ မျှဝေနိုင်ပါသည်', 'Please sign in to share', lang))
+          : (pick('ဖိတ်ခေါ်မှု မအောင်မြင်ပါ — ထပ်ကြိုးစားကြည့်ပါ', 'Invite failed — please try again', lang));
       showToast(msg);
       return false;
     }
@@ -732,7 +710,7 @@ export function useWalletHandlers({
       showToast(cloudPendingMsg);
       return false;
     }
-    showToast(lang === 'my' ? `${cleanEmail} သို့ Wallet မျှဝေလိုက်ပါပြီ ✓` : `Wallet shared with ${cleanEmail} ✓`);
+    showToast(pickTpl('{0} သို့ Wallet မျှဝေလိုက်ပါပြီ ✓', 'Wallet shared with {0} ✓', lang, cleanEmail));
     return true;
   };
 
@@ -744,7 +722,7 @@ export function useWalletHandlers({
 
     // Only the owner can remove a collaborator.
     if (target.isSharedFromOther) {
-      showToast(lang === 'my' ? 'မျှဝေမှု ဖယ်ရှားခွင့် ပိုင်ရှင်တွင်သာ ရှိပါသည်' : 'Only the wallet owner can remove sharing');
+      showToast(pick('မျှဝေမှု ဖယ်ရှားခွင့် ပိုင်ရှင်တွင်သာ ရှိပါသည်', 'Only the wallet owner can remove sharing', lang));
       return false;
     }
 
@@ -803,13 +781,11 @@ export function useWalletHandlers({
       if (otherWalletsWithCollab.length === 0) {
         const removed = await removeCollaborator(cleanEmail).catch(() => false);
         if (!removed) {
-          showToast(lang === 'my'
-            ? 'မျှဝေမှု ဖယ်ရှားပြီးပါပြီ — သို့သော် အကောင့်အဆင့် ခွင့်ပြုချက် ဖျက်ခြင်း မအောင်မြင်ပါ၊ ထပ်ကြိုးစားပါ'
-            : 'Sharing removed, but the account-level permission could not be revoked — please retry');
+          showToast(pick('မျှဝေမှု ဖယ်ရှားပြီးပါပြီ — သို့သော် အကောင့်အဆင့် ခွင့်ပြုချက် ဖျက်ခြင်း မအောင်မြင်ပါ၊ ထပ်ကြိုးစားပါ', 'Sharing removed, but the account-level permission could not be revoked — please retry', lang));
         }
       }
     }
-    showToast(lang === 'my' ? 'မျှဝေမှု ဖယ်ရှားလိုက်ပါပြီ' : 'Sharing removed');
+    showToast(pick('မျှဝေမှု ဖယ်ရှားလိုက်ပါပြီ', 'Sharing removed', lang));
     return true;
   };
 
@@ -845,7 +821,7 @@ export function useWalletHandlers({
         return;
       }
     }
-    showToast(lang === 'my' ? 'ခွင့်ပြုချက်များကို သိမ်းဆည်းလိုက်ပါပြီ ✓' : 'Permissions saved successfully ✓');
+    showToast(pick('ခွင့်ပြုချက်များကို သိမ်းဆည်းလိုက်ပါပြီ ✓', 'Permissions saved successfully ✓', lang));
   };
 
   const handleReconcileBalance = async (
@@ -902,9 +878,7 @@ export function useWalletHandlers({
       const adjPerms = getCollaboratorPermissions(targetWallet, user.email, user.uid);
       const mayWriteShared = isIncome ? adjPerms.canAddIncome : adjPerms.canAddExpense;
       if (!mayWriteShared) {
-        showToast(lang === 'my'
-          ? 'စာရင်းညှိ မှတ်တမ်း ထည့်သွင်းခွင့် သင့်တွင် မရှိပါ'
-          : "You don't have permission to record this adjustment on the shared wallet");
+        showToast(pick('စာရင်းညှိ မှတ်တမ်း ထည့်သွင်းခွင့် သင့်တွင် မရှိပါ', 'You don\'t have permission to record this adjustment on the shared wallet', lang));
         return false;
       }
     }
@@ -949,9 +923,7 @@ export function useWalletHandlers({
       version: (storedWallet.version || 0) + 1,
       lastEditedBy: user?.uid || 'guest',
     };
-    const walletName = lang === 'my'
-      ? targetWallet.name
-      : targetWallet.nameEn || targetWallet.name;
+    const walletName = nameOf(targetWallet, lang);
     const absDiff = Math.abs(difference);
     // [v7.5.60 M-09] Reconcile adjustments ALWAYS use the dedicated
     // cat_reconcile category — never the first income/expense
@@ -1035,9 +1007,7 @@ export function useWalletHandlers({
     }
 
     showToast(
-      lang === 'my'
-        ? 'ငွေစာရင်း လက်ကျန်ငွေကို အောင်မြင်စွာ ညှိပြီးပါပြီ ✓'
-        : 'Wallet balance reconciled successfully ✓'
+      pick('ငွေစာရင်း လက်ကျန်ငွေကို အောင်မြင်စွာ ညှိပြီးပါပြီ ✓', 'Wallet balance reconciled successfully ✓', lang)
     );
     return true;
   };
@@ -1049,26 +1019,24 @@ export function useWalletHandlers({
   const handleTransferOwnership = async (wallet: Wallet, newOwnerEmail: string): Promise<boolean> => {
     const cleanEmail = newOwnerEmail.trim().toLowerCase();
     if (!user?.uid) {
-      showToast(lang === 'my' ? 'Sign in ဝင်ပြီးမှ ပိုင်ဆိုင်မှု လွှဲပြောင်းနိုင်ပါသည်' : 'Please sign in to transfer ownership');
+      showToast(pick('Sign in ဝင်ပြီးမှ ပိုင်ဆိုင်မှု လွှဲပြောင်းနိုင်ပါသည်', 'Please sign in to transfer ownership', lang));
       return false;
     }
     if (wallet.isSharedFromOther || (wallet.ownerUid && wallet.ownerUid !== user.uid)) {
-      showToast(lang === 'my' ? 'ပိုင်ရှင်သာ ပိုင်ဆိုင်မှု လွှဲပြောင်းနိုင်ပါသည်' : 'Only the wallet owner can transfer ownership');
+      showToast(pick('ပိုင်ရှင်သာ ပိုင်ဆိုင်မှု လွှဲပြောင်းနိုင်ပါသည်', 'Only the wallet owner can transfer ownership', lang));
       return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
-      showToast(lang === 'my' ? 'မှန်ကန်သော Email လိပ်စာ ဖြစ်ရပါမည်' : 'Please enter a valid email address');
+      showToast(pick('မှန်ကန်သော Email လိပ်စာ ဖြစ်ရပါမည်', 'Please enter a valid email address', lang));
       return false;
     }
     const members = (wallet.sharedWith || []).map((e) => e.trim().toLowerCase());
     if (!members.includes(cleanEmail)) {
-      showToast(lang === 'my'
-        ? 'ပိုင်ဆိုင်မှု လွှဲပြောင်းမည့်သူသည် ဤ Wallet ၏ လက်ရှိ အဖွဲ့ဝင် ဖြစ်ရပါမည်'
-        : 'The new owner must be a current member of this wallet');
+      showToast(pick('ပိုင်ဆိုင်မှု လွှဲပြောင်းမည့်သူသည် ဤ Wallet ၏ လက်ရှိ အဖွဲ့ဝင် ဖြစ်ရပါမည်', 'The new owner must be a current member of this wallet', lang));
       return false;
     }
     if (user.email && cleanEmail === user.email.trim().toLowerCase()) {
-      showToast(lang === 'my' ? 'ကိုယ့်ကိုယ်ကို ပိုင်ဆိုင်မှု လွှဲပြောင်း၍ မရပါ' : 'You cannot transfer ownership to yourself');
+      showToast(pick('ကိုယ့်ကိုယ်ကို ပိုင်ဆိုင်မှု လွှဲပြောင်း၍ မရပါ', 'You cannot transfer ownership to yourself', lang));
       return false;
     }
 
@@ -1105,9 +1073,7 @@ export function useWalletHandlers({
       }
     }
     if (!newOwnerUid) {
-      showToast(lang === 'my'
-        ? 'ပိုင်ရှင်အသစ်၏ အကောင့်ကို ရှာမတွေ့ပါ — သူတို့ အက်ပ်ကို တစ်ခါ ဖွင့်ပြီး Sign in ဝင်ထားကြောင်း စစ်ဆေးပါ'
-        : 'Could not find the new owner\'s account — ask them to open the app and sign in first');
+      showToast(pick('ပိုင်ရှင်အသစ်၏ အကောင့်ကို ရှာမတွေ့ပါ — သူတို့ အက်ပ်ကို တစ်ခါ ဖွင့်ပြီး Sign in ဝင်ထားကြောင်း စစ်ဆေးပါ', 'Could not find the new owner\'s account — ask them to open the app and sign in first', lang));
       return false;
     }
 
@@ -1151,7 +1117,7 @@ export function useWalletHandlers({
       userId: user.uid,
     }, { merge: true });
 
-    showToast(lang === 'my' ? `ပိုင်ဆိုင်မှုကို ${cleanEmail} သို့ လွှဲပြောင်းပြီးပါပြီ ✓` : `Ownership transferred to ${cleanEmail} ✓`);
+    showToast(pickTpl('ပိုင်ဆိုင်မှုကို {0} သို့ လွှဲပြောင်းပြီးပါပြီ ✓', 'Ownership transferred to {0} ✓', lang, cleanEmail));
     return true;
   };
 

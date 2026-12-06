@@ -24,6 +24,8 @@ export interface PictorialIconGroup {
   key: string;
   labelMy: string;
   labelEn: string;
+  labelTh?: string;
+  labelZh?: string;
   icons: { key: string; tier: PictorialTier }[];
 }
 
@@ -625,7 +627,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'home',
     labelMy: 'အိမ်',
-    labelEn: 'Home',
+    labelEn: 'Home', labelTh: 'บ้าน', labelZh: '家居',
     icons: [
       { key: 'utilities', tier: 'basic' },
       { key: 'sofa', tier: 'basic' },
@@ -677,7 +679,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'repairing',
     labelMy: 'ပြုပြင်ရေး',
-    labelEn: 'Repairing & Tools',
+    labelEn: 'Repairing & Tools', labelTh: 'ซ่อมแซมและเครื่องมือ', labelZh: '维修与工具',
     icons: [
       { key: 'hammer', tier: 'basic' },
       { key: 'saw', tier: 'basic' },
@@ -704,7 +706,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'food',
     labelMy: 'အစားအသောက်',
-    labelEn: 'Food & Groceries',
+    labelEn: 'Food & Groceries', labelTh: 'อาหารและของชำ', labelZh: '餐饮与日用品',
     icons: [
       { key: 'food', tier: 'basic' },
       { key: 'shopping', tier: 'basic' },
@@ -771,7 +773,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'kitchen',
     labelMy: 'မီးဖိုချောင်',
-    labelEn: 'Kitchen',
+    labelEn: 'Kitchen', labelTh: 'ห้องครัว', labelZh: '厨房',
     icons: [
       { key: 'kettle', tier: 'basic' },
       { key: 'chef-hat', tier: 'basic' },
@@ -800,7 +802,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'daily-care',
     labelMy: 'နေ့စဉ်သုံး',
-    labelEn: 'Daily Care',
+    labelEn: 'Daily Care', labelTh: 'ของใช้ประจำวัน', labelZh: '日常护理',
     icons: [
       { key: 'tissue-box', tier: 'basic' },
       { key: 'eye-drops', tier: 'basic' },
@@ -844,7 +846,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'beauty',
     labelMy: 'အလှအပ',
-    labelEn: 'Beauty',
+    labelEn: 'Beauty', labelTh: 'ความงาม', labelZh: '美容',
     icons: [
       { key: 'cream-jar', tier: 'basic' },
       { key: 'lips', tier: 'basic' },
@@ -869,7 +871,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'pets',
     labelMy: 'အိမ်မွေးတိရစ္ဆာန်',
-    labelEn: 'Pets',
+    labelEn: 'Pets', labelTh: 'สัตว์เลี้ยง', labelZh: '宠物',
     icons: [
       { key: 'cat', tier: 'basic' },
       { key: 'dog', tier: 'basic' },
@@ -895,7 +897,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'health-charity',
     labelMy: 'ကျန်းမာရေး / အလှူ',
-    labelEn: 'Health & Charity',
+    labelEn: 'Health & Charity', labelTh: 'สุขภาพ / การบริจาค', labelZh: '健康与慈善',
     icons: [
       { key: 'health', tier: 'basic' },
       { key: 'charity', tier: 'basic' },
@@ -921,7 +923,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'love',
     labelMy: 'အချစ်',
-    labelEn: 'Love',
+    labelEn: 'Love', labelTh: 'ความรัก', labelZh: '爱情',
     icons: [
       { key: 'love-letter', tier: 'basic' },
       { key: 'wedding-rings', tier: 'basic' },
@@ -948,7 +950,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'vehicle-travel',
     labelMy: 'ယာဉ် / ခရီး',
-    labelEn: 'Vehicle & Travel',
+    labelEn: 'Vehicle & Travel', labelTh: 'ยานพาหนะ / การเดินทาง', labelZh: '车辆与旅行',
     icons: [
       { key: 'transport', tier: 'basic' },
       { key: 'vehicle', tier: 'basic' },
@@ -1009,7 +1011,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'money',
     labelMy: 'ငွေ / ဝင်ငွေ',
-    labelEn: 'Money & Income',
+    labelEn: 'Money & Income', labelTh: 'เงิน / รายรับ', labelZh: '金钱与收入',
     icons: [
       { key: 'salary', tier: 'basic' },
       { key: 'business', tier: 'basic' },
@@ -1035,7 +1037,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'entertainment-other',
     labelMy: 'ဖျော်ဖြေရေး / အခြား',
-    labelEn: 'Entertainment & Other',
+    labelEn: 'Entertainment & Other', labelTh: 'บันเทิง / อื่น ๆ', labelZh: '娱乐与其他',
     icons: [
       { key: 'entertainment', tier: 'basic' },
       { key: 'expense-other', tier: 'basic' },
@@ -1073,7 +1075,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'seasonal',
     labelMy: 'ရာသီပွဲများ',
-    labelEn: 'Seasonal',
+    labelEn: 'Seasonal', labelTh: 'ตามฤดูกาล', labelZh: '季节性',
     icons: [
       { key: 'christmas-tree', tier: 'basic' },
       { key: 'santa', tier: 'basic' },
@@ -1134,7 +1136,7 @@ export const PICTORIAL_ICON_GROUPS: PictorialIconGroup[] = [
   {
     key: 'other',
     labelMy: 'အခြား',
-    labelEn: 'Other',
+    labelEn: 'Other', labelTh: 'อื่น ๆ', labelZh: '其他',
     icons: [
       { key: 'magnifier', tier: 'basic' },
       { key: 'school-bag', tier: 'basic' },

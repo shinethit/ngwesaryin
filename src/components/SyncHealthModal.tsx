@@ -6,11 +6,13 @@ import { getTransactionSyncSummary, isTransactionConfirmed } from '../utils/tran
 import { testFirestoreQuotaPing } from '../lib/firebase';
 import { SyncErrorEntry, subscribeToSyncErrors, clearSyncErrorHistory } from '../lib/syncErrorHistory';
 import { Transaction, Debt, Wallet } from '../types';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface SyncHealthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   transactions: Transaction[];
   cloudTxIds: Set<string>;
   activeWorkspaceId?: string;
@@ -58,9 +60,7 @@ export const SyncHealthModal: React.FC<SyncHealthModalProps> = ({
   const handleClearErrorHistory = () => {
     clearSyncErrorHistory();
     setActionMessage(
-      lang === 'my'
-        ? '🧹 Sync Error History မှတ်တမ်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။'
-        : '🧹 Sync Error History cleared.'
+      pick('🧹 Sync Error History မှတ်တမ်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။', '🧹 Sync Error History cleared.', lang)
     );
   };
 
@@ -115,11 +115,9 @@ Code: ${err.errorCode || 'N/A'}`;
     if (score === 100) {
       return {
         level: 'perfect',
-        badge: lang === 'my' ? '၁၀၀% ပြည့်စုံ (Perfect)' : '100% Perfect',
-        title: lang === 'my' ? 'Cloud နှင့် Local အပြည့်အဝ တူညီနေပါသည်' : 'Fully Consistent & Synchronized',
-        desc: lang === 'my'
-          ? 'စက်တွင်းရှိ စာရင်းအားလုံး Cloud Database ပေါ်သို့ အောင်မြင်စွာ ရောက်ရှိပြီး အခြားစက်များတွင်ပါ တပြိုင်နက် ရရှိနိုင်ပါပြီ။'
-          : 'All local records are confirmed in Firestore. Your data is 100% consistent across all devices.',
+        badge: pick('၁၀၀% ပြည့်စုံ (Perfect)', '100% Perfect', lang),
+        title: pick('Cloud နှင့် Local အပြည့်အဝ တူညီနေပါသည်', 'Fully Consistent & Synchronized', lang),
+        desc: pick('စက်တွင်းရှိ စာရင်းအားလုံး Cloud Database ပေါ်သို့ အောင်မြင်စွာ ရောက်ရှိပြီး အခြားစက်များတွင်ပါ တပြိုင်နက် ရရှိနိုင်ပါပြီ။', 'All local records are confirmed in Firestore. Your data is 100% consistent across all devices.', lang),
         bgColor: 'bg-emerald-600',
         textColor: 'text-emerald-700',
         borderColor: 'border-emerald-200',
@@ -130,11 +128,9 @@ Code: ${err.errorCode || 'N/A'}`;
     if (score >= 85) {
       return {
         level: 'good',
-        badge: lang === 'my' ? 'ကောင်းမွန် (Optimal Sync)' : 'Optimal Sync',
-        title: lang === 'my' ? 'စာရင်း အနည်းငယ် နောက်ခံမှ ပို့ဆောင်နေပါသည်' : 'Minor Pending Changes in Queue',
-        desc: lang === 'my'
-          ? `စာရင်း (${syncedTxsCount}/${totalLocalTxs}) ခု ရောက်ရှိပြီးဖြစ်ပြီး ကျန် (${pendingTxsCount}) ခုအား Background Queue မှ ဆက်လက် ပို့ဆောင်ပေးနေပါသည်။`
-          : `${syncedTxsCount} of ${totalLocalTxs} records confirmed. Remaining ${pendingTxsCount} are processing smoothly in the retry queue.`,
+        badge: pick('ကောင်းမွန် (Optimal Sync)', 'Optimal Sync', lang),
+        title: pick('စာရင်း အနည်းငယ် နောက်ခံမှ ပို့ဆောင်နေပါသည်', 'Minor Pending Changes in Queue', lang),
+        desc: pickTpl('စာရင်း ({0}/{1}) ခု ရောက်ရှိပြီးဖြစ်ပြီး ကျန် ({2}) ခုအား Background Queue မှ ဆက်လက် ပို့ဆောင်ပေးနေပါသည်။', '{0} of {1} records confirmed. Remaining {2} are processing smoothly in the retry queue.', lang, syncedTxsCount, totalLocalTxs, pendingTxsCount),
         bgColor: 'bg-teal-600',
         textColor: 'text-teal-700',
         borderColor: 'border-teal-200',
@@ -145,11 +141,9 @@ Code: ${err.errorCode || 'N/A'}`;
     if (score >= 60) {
       return {
         level: 'moderate',
-        badge: lang === 'my' ? 'စောင့်ဆိုင်းဆဲ (Retrying Queue)' : 'Active Retrying',
-        title: lang === 'my' ? 'စာရင်းအချို့ Retry ပြုလုပ်နေဆဲ ဖြစ်ပါသည်' : 'Some Records Retrying With Backoff',
-        desc: lang === 'my'
-          ? 'အင်တာနက် လိုင်းမငြိမ်မှုကြောင့် အချို့စာရင်းများကို Exponential Backoff စနစ်ဖြင့် ထပ်ခါတလဲလဲ ပို့ဆောင်နေပါသည်။'
-          : 'Some records encountered transient network blips and are actively retrying with exponential backoff.',
+        badge: pick('စောင့်ဆိုင်းဆဲ (Retrying Queue)', 'Active Retrying', lang),
+        title: pick('စာရင်းအချို့ Retry ပြုလုပ်နေဆဲ ဖြစ်ပါသည်', 'Some Records Retrying With Backoff', lang),
+        desc: pick('အင်တာနက် လိုင်းမငြိမ်မှုကြောင့် အချို့စာရင်းများကို Exponential Backoff စနစ်ဖြင့် ထပ်ခါတလဲလဲ ပို့ဆောင်နေပါသည်။', 'Some records encountered transient network blips and are actively retrying with exponential backoff.', lang),
         bgColor: 'bg-amber-600',
         textColor: 'text-amber-700',
         borderColor: 'border-amber-200',
@@ -159,11 +153,9 @@ Code: ${err.errorCode || 'N/A'}`;
     }
     return {
       level: 'attention',
-      badge: lang === 'my' ? 'စစ်ဆေးရန် လိုအပ် (Action Needed)' : 'Action Needed',
-      title: lang === 'my' ? 'အင်တာနက် သို့မဟုတ် အကောင့်ဝင်ရန် လိုအပ်ပါသည်' : 'Sync Paused or Offline',
-      desc: lang === 'my'
-        ? 'စက်တွင်း ဒေတာများ လုံခြုံစွာ ရှိနေသော်လည်း Cloud သို့ ပို့ဆောင်နိုင်ရန် အင်တာနက်လိုင်း ချိတ်ဆက်ရန် လိုအပ်နေပါသည်။'
-        : 'Local data is safe on your device. Please check your internet connection or login to resume syncing.',
+      badge: pick('စစ်ဆေးရန် လိုအပ် (Action Needed)', 'Action Needed', lang),
+      title: pick('အင်တာနက် သို့မဟုတ် အကောင့်ဝင်ရန် လိုအပ်ပါသည်', 'Sync Paused or Offline', lang),
+      desc: pick('စက်တွင်း ဒေတာများ လုံခြုံစွာ ရှိနေသော်လည်း Cloud သို့ ပို့ဆောင်နိုင်ရန် အင်တာနက်လိုင်း ချိတ်ဆက်ရန် လိုအပ်နေပါသည်။', 'Local data is safe on your device. Please check your internet connection or login to resume syncing.', lang),
       bgColor: 'bg-rose-600',
       textColor: 'text-rose-700',
       borderColor: 'border-rose-200',
@@ -181,12 +173,10 @@ Code: ${err.errorCode || 'N/A'}`;
     ? tier
     : {
         level: 'empty',
-        badge: lang === 'my' ? 'မှတ်တမ်း မရှိသေးပါ' : 'No records yet',
-        title: lang === 'my' ? 'မှတ်တမ်း မရှိသေးပါ — စစ်ဆေးစရာ မရှိပါ' : 'No records yet — nothing to check',
+        badge: pick('မှတ်တမ်း မရှိသေးပါ', 'No records yet', lang),
+        title: pick('မှတ်တမ်း မရှိသေးပါ — စစ်ဆေးစရာ မရှိပါ', 'No records yet — nothing to check', lang),
         desc:
-          lang === 'my'
-            ? 'စာရင်း တစ်စောင်မှ မရှိသေးပါ။ စာရင်း ထည့်ပြီးမှ Sync အခြေအနေကို စစ်ဆေးနိုင်ပါမည်။'
-            : 'You have no records yet. Sync status can be checked once you add a record.',
+          pick('စာရင်း တစ်စောင်မှ မရှိသေးပါ။ စာရင်း ထည့်ပြီးမှ Sync အခြေအနေကို စစ်ဆေးနိုင်ပါမည်။', 'You have no records yet. Sync status can be checked once you add a record.', lang),
         bgColor: 'bg-slate-500',
         textColor: 'text-slate-600',
         borderColor: 'border-slate-200',
@@ -217,22 +207,16 @@ Code: ${err.errorCode || 'N/A'}`;
       if (res.newlyConfirmedTxIds && res.newlyConfirmedTxIds.length > 0) {
         onUpdateCloudTxIds?.(res.newlyConfirmedTxIds);
         setActionMessage(
-          lang === 'my'
-            ? `⚡ Forced writeBatch Reconciliation ဖြင့် မရောက်သေးသော စာရင်း (${res.newlyConfirmedTxIds.length}) ခုအား တိုက်ရိုက် Atomic Sync ပြုလုပ်ပြီးပါပြီ!`
-            : `⚡ Forced writeBatch reconciliation synced ${res.newlyConfirmedTxIds.length} missing items directly to Firestore!`
+          pickTpl('⚡ Forced writeBatch Reconciliation ဖြင့် မရောက်သေးသော စာရင်း ({0}) ခုအား တိုက်ရိုက် Atomic Sync ပြုလုပ်ပြီးပါပြီ!', '⚡ Forced writeBatch reconciliation synced {0} missing items directly to Firestore!', lang, res.newlyConfirmedTxIds.length)
         );
       } else {
         setActionMessage(
-          lang === 'my'
-            ? 'ℹ️ Cloud နှင့် တိုက်ဆိုင်စစ်ဆေးပြီးပါပြီ။ မရောက်သေးသော စာရင်း မရှိပါ။'
-            : 'ℹ️ Reconciliation complete. All local transactions are confirmed in Firestore.'
+          pick('ℹ️ Cloud နှင့် တိုက်ဆိုင်စစ်ဆေးပြီးပါပြီ။ မရောက်သေးသော စာရင်း မရှိပါ။', 'ℹ️ Reconciliation complete. All local transactions are confirmed in Firestore.', lang)
         );
       }
     } catch (err: any) {
       setActionMessage(
-        lang === 'my'
-          ? '❌ Reconciliation ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။'
-          : `❌ Reconciliation error: ${err?.message || 'Write batch issue'}`
+        pickTpl('❌ Reconciliation ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။', '❌ Reconciliation error: {0}', lang, err?.message || 'Write batch issue')
       );
     } finally {
       setIsRetrying(false);
@@ -256,34 +240,24 @@ Code: ${err.errorCode || 'N/A'}`;
       if (res.newlyConfirmedTxIds && res.newlyConfirmedTxIds.length > 0) {
         onUpdateCloudTxIds?.(res.newlyConfirmedTxIds);
         setActionMessage(
-          lang === 'my'
-            ? `✅ ကျန်ရှိနေသော စာရင်း (${res.newlyConfirmedTxIds.length}) ခု အား Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ဆောင်ပြီးပါပြီ!`
-            : `✅ Successfully retried and confirmed ${res.newlyConfirmedTxIds.length} stuck documents in Cloud!`
+          pickTpl('✅ ကျန်ရှိနေသော စာရင်း ({0}) ခု အား Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully retried and confirmed {0} stuck documents in Cloud!', lang, res.newlyConfirmedTxIds.length)
         );
       } else if (res.succeeded > 0) {
         setActionMessage(
-          lang === 'my'
-            ? `✅ စာရင်း (${res.succeeded}) ခု အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ!`
-            : `✅ Successfully synced ${res.succeeded} items!`
+          pickTpl('✅ စာရင်း ({0}) ခု အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully synced {0} items!', lang, res.succeeded)
         );
       } else if (res.failed > 0) {
         setActionMessage(
-          lang === 'my'
-            ? `⚠️ အင်တာနက် အခြေအနေကြောင့် (${res.failed}) ခု ကျန်ရှိနေသေးပါသည်။ အလိုအလျောက် ဆက်လက် ကြိုးစားပါမည်။`
-            : `⚠️ ${res.failed} items still pending. Retrying in background.`
+          pickTpl('⚠️ အင်တာနက် အခြေအနေကြောင့် ({0}) ခု ကျန်ရှိနေသေးပါသည်။ အလိုအလျောက် ဆက်လက် ကြိုးစားပါမည်။', '⚠️ {0} items still pending. Retrying in background.', lang, res.failed)
         );
       } else {
         setActionMessage(
-          lang === 'my'
-            ? 'ℹ️ ပို့ဆောင်ရန် ကျန်ရှိသော စာရင်း မရှိပါ။ အားလုံး အတည်ပြုပြီး ဖြစ်ပါသည်။'
-            : 'ℹ️ All documents are already confirmed in Cloud.'
+          pick('ℹ️ ပို့ဆောင်ရန် ကျန်ရှိသော စာရင်း မရှိပါ။ အားလုံး အတည်ပြုပြီး ဖြစ်ပါသည်။', 'ℹ️ All documents are already confirmed in Cloud.', lang)
         );
       }
     } catch (err: any) {
       setActionMessage(
-        lang === 'my'
-          ? '❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။'
-          : `❌ Retry error: ${err?.message || 'Network issue'}`
+        pickTpl('❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။', '❌ Retry error: {0}', lang, err?.message || 'Network issue')
       );
     } finally {
       setIsRetrying(false);
@@ -294,9 +268,7 @@ Code: ${err.errorCode || 'N/A'}`;
     const targetUid = activeWorkspaceId || user?.uid;
     syncQueue.clearQueue(targetUid);
     setActionMessage(
-      lang === 'my'
-        ? '🧹 မလိုလားအပ်သော Sync Queue စာရင်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။'
-        : '🧹 Sync Queue cleared successfully.'
+      pick('🧹 မလိုလားအပ်သော Sync Queue စာရင်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။', '🧹 Sync Queue cleared successfully.', lang)
     );
   };
 
@@ -339,19 +311,19 @@ Code: ${err.errorCode || 'N/A'}`;
                   {isOnline ? (
                     <>
                       <Wifi className="w-3.5 h-3.5 text-emerald-300" />
-                      <span>{lang === 'my' ? 'အွန်လိုင်း' : 'Online'}</span>
+                      <span>{pick('အွန်လိုင်း', 'Online', lang)}</span>
                     </>
                   ) : (
                     <>
                       <WifiOff className="w-3.5 h-3.5 text-rose-300" />
-                      <span>{lang === 'my' ? 'အော့ဖ်လိုင်း' : 'Offline'}</span>
+                      <span>{pick('အော့ဖ်လိုင်း', 'Offline', lang)}</span>
                     </>
                   )}
                 </span>
               </div>
 
               <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                {lang === 'my' ? 'Database Sync Health စစ်ဆေးချက်' : 'Database Sync Health Monitor'}
+                {pick('Database Sync Health စစ်ဆေးချက်', 'Database Sync Health Monitor', lang)}
               </h2>
               <p className="text-xs sm:text-sm text-white/90 font-medium leading-relaxed">
                 {displayTier.title}
@@ -374,7 +346,7 @@ Code: ${err.errorCode || 'N/A'}`;
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  {lang === 'my' ? 'စင့်ခ်ကျန်းမာရေး ရမှတ်' : 'Overall Sync Health Score'}
+                  {pick('စင့်ခ်ကျန်းမာရေး ရမှတ်', 'Overall Sync Health Score', lang)}
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl sm:text-4xl font-black text-slate-900 font-mono">
@@ -421,7 +393,7 @@ Code: ${err.errorCode || 'N/A'}`;
             <div className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-1">
               <div className="flex items-center justify-between text-slate-500">
                 <span className="text-[11px] font-bold uppercase tracking-wider">
-                  {lang === 'my' ? 'စက်တွင်း (Local)' : 'Local Memory'}
+                  {pick('စက်တွင်း (Local)', 'Local Memory', lang)}
                 </span>
                 <Smartphone className="w-4 h-4 text-slate-600" />
               </div>
@@ -429,7 +401,7 @@ Code: ${err.errorCode || 'N/A'}`;
                 {totalLocalTxs}
               </div>
               <p className="text-[11px] text-slate-500">
-                {lang === 'my' ? 'ဖုန်း/စက်ထဲရှိ စာရင်းပေါင်း' : 'Total local records'}
+                {pick('ဖုန်း/စက်ထဲရှိ စာရင်းပေါင်း', 'Total local records', lang)}
               </p>
             </div>
 
@@ -437,7 +409,7 @@ Code: ${err.errorCode || 'N/A'}`;
             <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-2xl shadow-2xs space-y-1">
               <div className="flex items-center justify-between text-emerald-800">
                 <span className="text-[11px] font-bold uppercase tracking-wider">
-                  {lang === 'my' ? 'Cloud ရောက်ပြီး (In DB)' : 'Confirmed in DB'}
+                  {pick('Cloud ရောက်ပြီး (In DB)', 'Confirmed in DB', lang)}
                 </span>
                 <Cloud className="w-4 h-4 text-emerald-600" />
               </div>
@@ -445,7 +417,7 @@ Code: ${err.errorCode || 'N/A'}`;
                 {syncedTxsCount}
               </div>
               <p className="text-[11px] text-emerald-700">
-                {lang === 'my' ? 'Firestore တွင် အတည်ပြုပြီး' : 'Server confirmed'}
+                {pick('Firestore တွင် အတည်ပြုပြီး', 'Server confirmed', lang)}
               </p>
             </div>
 
@@ -457,7 +429,7 @@ Code: ${err.errorCode || 'N/A'}`;
             }`}>
               <div className="flex items-center justify-between text-amber-800">
                 <span className="text-[11px] font-bold uppercase tracking-wider">
-                  {lang === 'my' ? 'ပို့ရန်ကျန် (Pending)' : 'In Sync Queue'}
+                  {pick('ပို့ရန်ကျန် (Pending)', 'In Sync Queue', lang)}
                 </span>
                 <RotateCcw className={`w-4 h-4 text-amber-600 ${isQueueProcessing ? 'animate-spin' : ''}`} />
               </div>
@@ -466,10 +438,10 @@ Code: ${err.errorCode || 'N/A'}`;
               </div>
               <p className="text-[11px] text-amber-700">
                 {pendingTxsCount > 0
-                  ? (lang === 'my' ? 'Cloud သို့ ပို့ရန်ကျန် မှတ်တမ်း' : 'Transactions awaiting upload')
+                  ? (pick('Cloud သို့ ပို့ရန်ကျန် မှတ်တမ်း', 'Transactions awaiting upload', lang))
                   : queueItems.length > 0
-                  ? (lang === 'my' ? 'နောက်ခံ Queue မှ ပို့ဆောင်နေဆဲ' : 'Active retry tasks')
-                  : (lang === 'my' ? 'အားလုံးပြီးစီး ✓' : 'All synced ✓')}
+                  ? (pick('နောက်ခံ Queue မှ ပို့ဆောင်နေဆဲ', 'Active retry tasks', lang))
+                  : (pick('အားလုံးပြီးစီး ✓', 'All synced ✓', lang))}
               </p>
             </div>
           </div>
@@ -479,9 +451,7 @@ Code: ${err.errorCode || 'N/A'}`;
             <div className="flex items-center gap-2 font-bold text-xs text-slate-900">
               <HelpCircle className="w-4 h-4 text-indigo-600" />
               <span>
-                {lang === 'my'
-                  ? 'ဘာကြောင့် Local နှင့် Cloud စာရင်း အရေအတွက် ကွာခြားနိုင်သလဲ?'
-                  : 'Why do Local and Cloud counts sometimes differ?'}
+                {pick('ဘာကြောင့် Local နှင့် Cloud စာရင်း အရေအတွက် ကွာခြားနိုင်သလဲ?', 'Why do Local and Cloud counts sometimes differ?', lang)}
               </span>
             </div>
 
@@ -489,36 +459,30 @@ Code: ${err.errorCode || 'N/A'}`;
               <div className="p-2.5 bg-white border border-slate-200 rounded-xl space-y-1">
                 <div className="font-bold text-slate-800 flex items-center gap-1.5">
                   <Zap className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{lang === 'my' ? 'Optimistic Local Caching' : 'Instant Local UI'}</span>
+                  <span>{pick('Optimistic Local Caching', 'Instant Local UI', lang)}</span>
                 </div>
                 <p>
-                  {lang === 'my'
-                    ? 'စာရင်းအသစ် ထည့်သွင်းချိန်တွင် လိုင်းစောင့်စရာမလိုဘဲ ချက်ချင်း ပေါ်လာစေရန် ဖုန်းထဲတွင် ဦးစွာ မှတ်သားထားပါသည်။'
-                    : 'Writes appear instantly on your device without waiting for network latency.'}
+                  {pick('စာရင်းအသစ် ထည့်သွင်းချိန်တွင် လိုင်းစောင့်စရာမလိုဘဲ ချက်ချင်း ပေါ်လာစေရန် ဖုန်းထဲတွင် ဦးစွာ မှတ်သားထားပါသည်။', 'Writes appear instantly on your device without waiting for network latency.', lang)}
                 </p>
               </div>
 
               <div className="p-2.5 bg-white border border-slate-200 rounded-xl space-y-1">
                 <div className="font-bold text-slate-800 flex items-center gap-1.5">
                   <RotateCcw className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>{lang === 'my' ? 'Per-Document Retry Queue' : 'Per-Document Retrying'}</span>
+                  <span>{pick('Per-Document Retry Queue', 'Per-Document Retrying', lang)}</span>
                 </div>
                 <p>
-                  {lang === 'my'
-                    ? 'စာရင်းတစ်ခုချင်းစီအတွက် ချို့ယွင်းချက်ရှိပါက အခြားစာရင်းများကို မထိခိုက်စေဘဲ အဆိုပါတစ်ခုတည်းကိုသာ Background မှ ထပ်ခါတလဲလဲ ပို့ပေးပါသည်။'
-                    : 'Failed individual documents retry with exponential backoff without resetting overall state.'}
+                  {pick('စာရင်းတစ်ခုချင်းစီအတွက် ချို့ယွင်းချက်ရှိပါက အခြားစာရင်းများကို မထိခိုက်စေဘဲ အဆိုပါတစ်ခုတည်းကိုသာ Background မှ ထပ်ခါတလဲလဲ ပို့ပေးပါသည်။', 'Failed individual documents retry with exponential backoff without resetting overall state.', lang)}
                 </p>
               </div>
 
               <div className="p-2.5 bg-white border border-slate-200 rounded-xl space-y-1">
                 <div className="font-bold text-slate-800 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-teal-600" />
-                  <span>{lang === 'my' ? 'Mobile Sleep & Battery Saver' : 'Mobile Background Sleep'}</span>
+                  <span>{pick('Mobile Sleep & Battery Saver', 'Mobile Background Sleep', lang)}</span>
                 </div>
                 <p>
-                  {lang === 'my'
-                    ? 'iPhone Safari သို့မဟုတ် Android အိပ်စက်ချိန်တွင် Network ခေတ္တ ရပ်နားထားပြီး App ပြန်ဖွင့်ချိန်တွင် ချက်ချင်း Auto-Sync လုပ်ပေးပါသည်။'
-                    : 'Mobile browsers suspend background tasks; sync automatically resumes when app is reopened.'}
+                  {pick('iPhone Safari သို့မဟုတ် Android အိပ်စက်ချိန်တွင် Network ခေတ္တ ရပ်နားထားပြီး App ပြန်ဖွင့်ချိန်တွင် ချက်ချင်း Auto-Sync လုပ်ပေးပါသည်။', 'Mobile browsers suspend background tasks; sync automatically resumes when app is reopened.', lang)}
                 </p>
               </div>
 
@@ -528,12 +492,10 @@ Code: ${err.errorCode || 'N/A'}`;
                   {/* [v7.5.60] Honest wording (F-N3): "Zero Data Loss Guarantee"
                       over-promises — clearing browser data CAN remove local
                       records. Say what is actually true. */}
-                  <span>{lang === 'my' ? 'စက်တွင်းမှာ လုံခြုံစွာ သိမ်းထားသည်' : 'Stored Safely On This Device'}</span>
+                  <span>{pick('စက်တွင်းမှာ လုံခြုံစွာ သိမ်းထားသည်', 'Stored Safely On This Device', lang)}</span>
                 </div>
                 <p>
-                  {lang === 'my'
-                    ? 'စက်တွင်း ဒေတာများကို လုံခြုံစွာ သိမ်းထားပြီး Cloud ရောက်သည်အထိ ထိန်းသိမ်းထားပါသည်။ Browser data ကို ရှင်းလိုက်ရင်တော့ စက်တွင်း ဒေတာပါ ပျောက်နိုင်ပါသည်။'
-                    : 'Your data is stored safely on this device until it reaches the Cloud. Clearing browser data can still remove local records.'}
+                  {pick('စက်တွင်း ဒေတာများကို လုံခြုံစွာ သိမ်းထားပြီး Cloud ရောက်သည်အထိ ထိန်းသိမ်းထားပါသည်။ Browser data ကို ရှင်းလိုက်ရင်တော့ စက်တွင်း ဒေတာပါ ပျောက်နိုင်ပါသည်။', 'Your data is stored safely on this device until it reaches the Cloud. Clearing browser data can still remove local records.', lang)}
                 </p>
               </div>
             </div>
@@ -558,9 +520,9 @@ Code: ${err.errorCode || 'N/A'}`;
                     onClick={handleClearQueue}
                     disabled={isRetrying || isQueueProcessing}
                     className="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50"
-                    title={lang === 'my' ? 'Queue ထဲတွင် တန့်နေသော စာရင်းများကို ရှင်းလင်းမည်' : 'Clear stuck queue'}
+                    title={pick('Queue ထဲတွင် တန့်နေသော စာရင်းများကို ရှင်းလင်းမည်', 'Clear stuck queue', lang)}
                   >
-                    {lang === 'my' ? 'ရှင်းလင်းမည်' : 'Clear'}
+                    {pick('ရှင်းလင်းမည်', 'Clear', lang)}
                   </button>
                   <button
                     type="button"
@@ -569,7 +531,7 @@ Code: ${err.errorCode || 'N/A'}`;
                     className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                   >
                     <RotateCcw className={`w-3 h-3 ${isRetrying ? 'animate-spin' : ''}`} />
-                    <span>{isRetrying ? (lang === 'my' ? 'ပို့ဆောင်နေသည်...' : 'Retrying...') : (lang === 'my' ? 'ကျန်စာရင်းများ ပြန်ပို့မည်' : 'Retry Failed Syncs')}</span>
+                    <span>{isRetrying ? (pick('ပို့ဆောင်နေသည်...', 'Retrying...', lang)) : (pick('ကျန်စာရင်းများ ပြန်ပို့မည်', 'Retry Failed Syncs', lang))}</span>
                   </button>
                 </div>
               </div>
@@ -601,10 +563,10 @@ Code: ${err.errorCode || 'N/A'}`;
                         }`}
                       >
                         {item.status === 'in_progress'
-                          ? (lang === 'my' ? 'ပို့နေဆဲ' : 'Processing')
+                          ? (pick('ပို့နေဆဲ', 'Processing', lang))
                           : item.status === 'failed'
-                          ? `${lang === 'my' ? 'ကျရှုံး' : 'Failed'} (${item.retryCount}x)`
-                          : (lang === 'my' ? 'စောင့်ဆိုင်းဆဲ' : 'Pending')}
+                          ? `${pick('ကျရှုံး', 'Failed', lang)} (${item.retryCount}x)`
+                          : (pick('စောင့်ဆိုင်းဆဲ', 'Pending', lang))}
                       </span>
                     </div>
                   </div>
@@ -623,22 +585,20 @@ Code: ${err.errorCode || 'N/A'}`;
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">
-                      {lang === 'my' ? 'Sync Error History (ချို့ယွင်းချက် မှတ်တမ်း)' : 'Sync Error History'}
+                      {pick('Sync Error History (ချို့ယွင်းချက် မှတ်တမ်း)', 'Sync Error History', lang)}
                     </h3>
                     {errorHistory.length > 0 ? (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-2xs">
-                        {errorHistory.length} {lang === 'my' ? 'ခု' : 'failed'}
+                        {errorHistory.length} {pick('ခု', 'failed', lang)}
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                        {lang === 'my' ? 'အမှားမရှိ ✓' : 'Clean ✓'}
+                        {pick('အမှားမရှိ ✓', 'Clean ✓', lang)}
                       </span>
                     )}
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    {lang === 'my'
-                      ? 'Cloud သို့ ပို့ဆောင်စဉ် တန့်နေရသည့် အကြောင်းရင်း (Error Message & Time) နောက်ဆုံး ၁၀ ခု'
-                      : 'Last 10 failed operations with specific error messages, entity IDs, and timestamps'}
+                    {pick('Cloud သို့ ပို့ဆောင်စဉ် တန့်နေရသည့် အကြောင်းရင်း (Error Message & Time) နောက်ဆုံး ၁၀ ခု', 'Last 10 failed operations with specific error messages, entity IDs, and timestamps', lang)}
                   </p>
                 </div>
               </div>
@@ -648,10 +608,10 @@ Code: ${err.errorCode || 'N/A'}`;
                   type="button"
                   onClick={handleClearErrorHistory}
                   className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-                  title={lang === 'my' ? 'Error မှတ်တမ်းများ ရှင်းလင်းမည်' : 'Clear Error History'}
+                  title={pick('Error မှတ်တမ်းများ ရှင်းလင်းမည်', 'Clear Error History', lang)}
                 >
                   <Trash2 className="w-3 h-3 text-slate-400" />
-                  <span className="hidden sm:inline">{lang === 'my' ? 'ရှင်းမည်' : 'Clear'}</span>
+                  <span className="hidden sm:inline">{pick('ရှင်းမည်', 'Clear', lang)}</span>
                 </button>
               )}
             </div>
@@ -720,12 +680,10 @@ Code: ${err.errorCode || 'N/A'}`;
               <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-center space-y-1">
                 <div className="text-xs font-bold text-emerald-900 flex items-center justify-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{lang === 'my' ? 'လတ်တလော Sync ချို့ယွင်းချက် မရှိပါ' : 'No Recent Sync Errors'}</span>
+                  <span>{pick('လတ်တလော Sync ချို့ယွင်းချက် မရှိပါ', 'No Recent Sync Errors', lang)}</span>
                 </div>
                 <p className="text-[11px] text-emerald-700">
-                  {lang === 'my'
-                    ? 'Cloud Firestore သို့ ပို့ဆောင်မှုများအားလုံး အောင်မြင်လျက်ရှိပါသည်။'
-                    : 'All background sync operations are executing smoothly without errors.'}
+                  {pick('Cloud Firestore သို့ ပို့ဆောင်မှုများအားလုံး အောင်မြင်လျက်ရှိပါသည်။', 'All background sync operations are executing smoothly without errors.', lang)}
                 </p>
               </div>
             )}
@@ -760,11 +718,11 @@ Code: ${err.errorCode || 'N/A'}`;
                 onClick={handleForcedReconciliation}
                 disabled={isRetrying || isQueueProcessing || localMissingFromCloud.length === 0}
                 className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                title={lang === 'my' ? 'WriteBatch အသုံးပြု၍ မရောက်သေးသော စာရင်းများအား Atomic Sync ပြုလုပ်မည်' : 'Forced writeBatch reconciliation for missing items'}
+                title={pick('WriteBatch အသုံးပြု၍ မရောက်သေးသော စာရင်းများအား Atomic Sync ပြုလုပ်မည်', 'Forced writeBatch reconciliation for missing items', lang)}
               >
                 <Zap className={`w-3.5 h-3.5 text-yellow-300 ${isRetrying ? 'animate-spin' : ''}`} />
                 <span>
-                  {lang === 'my' ? 'Forced Reconciliation (Batch Sync)' : 'Forced Batch Reconciliation'}
+                  {pick('Forced Reconciliation (Batch Sync)', 'Forced Batch Reconciliation', lang)}
                 </span>
                 {localMissingFromCloud.length > 0 && (
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-white/25 text-white">
@@ -778,13 +736,13 @@ Code: ${err.errorCode || 'N/A'}`;
                 onClick={handleRetryFailedSyncs}
                 disabled={isRetrying || isQueueProcessing || totalStuckOrMissingCount === 0}
                 className="py-2.5 px-4 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 hover:from-amber-700 hover:to-orange-700 text-white rounded-2xl font-black text-xs shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                title={lang === 'my' ? 'ကျန်ရှိနေသော/မရောက်သေးသော စာရင်းများအား တိုက်ရိုက် ပြန်လည်ပို့မည်' : 'Retry Failed Syncs directly'}
+                title={pick('ကျန်ရှိနေသော/မရောက်သေးသော စာရင်းများအား တိုက်ရိုက် ပြန်လည်ပို့မည်', 'Retry Failed Syncs directly', lang)}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
                 <span>
                   {isRetrying
-                    ? (lang === 'my' ? 'ပို့နေပါသည်...' : 'Retrying...')
-                    : (lang === 'my' ? 'ကျန်စာရင်းများ ပြန်ပို့မည် (Retry Failed Syncs)' : 'Retry Failed Syncs')}
+                    ? (pick('ပို့နေပါသည်...', 'Retrying...', lang))
+                    : (pick('ကျန်စာရင်းများ ပြန်ပို့မည် (Retry Failed Syncs)', 'Retry Failed Syncs', lang))}
                 </span>
                 {totalStuckOrMissingCount > 0 && (
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-white/25 text-white">
@@ -800,7 +758,7 @@ Code: ${err.errorCode || 'N/A'}`;
                 className="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl font-bold text-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Zap className={`w-3.5 h-3.5 text-amber-600 ${isTestingPing ? 'animate-pulse' : ''}`} />
-                <span>{isTestingPing ? 'Pinging...' : (lang === 'my' ? 'Ping စမ်းမည်' : 'Ping Test')}</span>
+                <span>{isTestingPing ? 'Pinging...' : (pick('Ping စမ်းမည်', 'Ping Test', lang))}</span>
               </button>
 
             </div>
@@ -810,7 +768,7 @@ Code: ${err.errorCode || 'N/A'}`;
               onClick={onClose}
               className="py-2.5 px-5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-md"
             >
-              {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+              {pick('ပိတ်မည်', 'Close', lang)}
             </button>
           </div>
         </div>

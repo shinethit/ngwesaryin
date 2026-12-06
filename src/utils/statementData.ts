@@ -15,6 +15,8 @@ import { getCategoryDisplayName, formatMMK } from './formatters';
 // cleanup for names saved before the empty-plate guard.
 import { SERVICE_TYPE_CONFIG } from './vehicleAnalytics';
 import { cleanStoredVehicleName } from './vehicleNames';
+import type { Lang } from './i18n';
+import { labelOf, nameOf, pick } from './i18nText';
 
 export interface StatementSubRow {
   /** Empty/undefined sub-category groups under the General label. */
@@ -192,14 +194,14 @@ export function groupStatementDetails(
   return groups;
 }
 
-function generalLabel(lang: 'my' | 'en'): string {
-  return lang === 'my' ? 'အထွေထွေ' : 'General';
+function generalLabel(lang: Lang): string {
+  return pick('အထွေထွေ', 'General', lang);
 }
 
 function resolveCategoryName(
   categoryId: string,
   categories: Category[],
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   // getSplitAttribution normalises an empty category to 'other' —
   // that is the General bucket, not a real category id.
@@ -211,19 +213,19 @@ function resolveSubName(
   categoryId: string,
   subCategoryId: string | undefined,
   categories: Category[],
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   if (!subCategoryId) return generalLabel(lang);
   const cat = categories.find((c) => c.id === categoryId);
   const sub = cat?.subCategories?.find((s) => s.id === subCategoryId);
   if (!sub) return generalLabel(lang);
-  return lang === 'my' ? sub.name : sub.nameEn || sub.name;
+  return nameOf(sub, lang);
 }
 
 function detailLabel(
   tx: Transaction,
   categories: Category[],
-  lang: 'my' | 'en',
+  lang: Lang,
   fuelLogs?: FuelLog[],
   maintenanceLogs?: VehicleMaintenance[],
 ): string {
@@ -284,7 +286,7 @@ function vehicleDetailLabel(
   tx: Transaction,
   fuelLogs: FuelLog[] | undefined,
   maintenanceLogs: VehicleMaintenance[] | undefined,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   const fuel = findFuelLogForTx(fuelLogs, tx.id);
   if (fuel) {
@@ -307,9 +309,7 @@ function vehicleDetailLabel(
     const name = cleanStoredVehicleName(maint.vehicleName);
     const config = SERVICE_TYPE_CONFIG[maint.serviceType];
     const serviceLabel = config
-      ? lang === 'my'
-        ? config.labelMy
-        : config.labelEn
+      ? labelOf(config, lang)
       : maint.serviceType;
     const title = (maint.title || '').trim();
     const workshop = (maint.workshopName || '').trim();
@@ -356,7 +356,7 @@ function priceQtyDetail(
 function buildItemLines(
   tx: Transaction,
   categories: Category[],
-  lang: 'my' | 'en',
+  lang: Lang,
   convertAmount: (tx: Transaction, amount: number) => number,
 ): StatementItemLine[] {
   if (hasSplits(tx)) {
@@ -400,7 +400,7 @@ export function buildStatementData(args: {
   convertAmount: (tx: Transaction, amount: number) => number;
   start: string | null;
   end: string | null;
-  lang: 'my' | 'en';
+  lang: Lang;
   /** [v7.6.45] Vehicle logs for the display-time detail fallback
       (note-less fuel/maintenance rows). Optional — callers without
       the logs keep the previous category-name fallback. */

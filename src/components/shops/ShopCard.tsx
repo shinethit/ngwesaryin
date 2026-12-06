@@ -11,11 +11,13 @@ import { usePersistedState } from '../../hooks/usePersistedState';
 import { normalizeMyanmarPhone } from './ShopModal';
 import { shopHasDetails } from '../../utils/shopDetailsReminders';
 import { buildShopMapUrl, hasShopCoordinates } from '../../utils/shopMap';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, pick, pickTpl } from '../../utils/i18nText';
 
 interface ShopCardProps {
   shop: ShopContact | PublicShop;
   isPublic: boolean;
-  lang: 'my' | 'en';
+  lang: Lang;
   viewMode?: 'grid' | 'compact';
   hasVoted: boolean;
   onToggleVote: (shop: PublicShop) => void;
@@ -87,23 +89,15 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         }
         title={
           done
-            ? lang === 'my'
-              ? 'ဒီဆိုင်ရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ'
-              : 'This shop menu is already up to date'
-            : lang === 'my'
-              ? 'ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဒီဆိုင်ရဲ့ Menu ကို ပြန် Update လုပ်မည်'
-              : 'Re-check this shop menu against my own purchase history'
+            ? pick('ဒီဆိုင်ရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ', 'This shop menu is already up to date', lang)
+            : pick('ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဒီဆိုင်ရဲ့ Menu ကို ပြန် Update လုပ်မည်', 'Re-check this shop menu against my own purchase history', lang)
         }
       >
         {done ? <Check className="w-3.5 h-3.5 shrink-0" /> : <RefreshCw className="w-3.5 h-3.5 shrink-0" />}
         <span>
           {done
-            ? lang === 'my'
-              ? 'Menu ကိုက်ညီနေပါပြီ'
-              : 'Menu Up to Date'
-            : lang === 'my'
-              ? 'Menu ပြန် Update'
-              : 'Refresh Menu'}
+            ? pick('Menu ကိုက်ညီနေပါပြီ', 'Menu Up to Date', lang)
+            : pick('Menu ပြန် Update', 'Refresh Menu', lang)}
         </span>
       </button>
     );
@@ -142,7 +136,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
     const normalized = normalizeMenuUnit(unit);
     const found = SHOP_MENU_UNITS.find((u) => u.value === normalized);
     if (!found) return normalized;
-    return lang === 'my' ? found.labelMy : found.labelEn;
+    return labelOf(found, lang);
   };
 
   const pub = isPublic ? (shop as PublicShop) : null;
@@ -159,9 +153,9 @@ export const ShopCard: React.FC<ShopCardProps> = ({
       type="button"
       onClick={() => onOpenEdit(shop)}
       className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 whitespace-nowrap cursor-pointer shrink-0"
-      title={lang === 'my' ? 'အသေးစိတ် ဖြည့်ရန် နှိပ်ပါ' : 'Tap to fill in details'}
+      title={pick('အသေးစိတ် ဖြည့်ရန် နှိပ်ပါ', 'Tap to fill in details', lang)}
     >
-      {lang === 'my' ? 'အသေးစိတ် မပြည့်သေးပါ' : 'Details incomplete'}
+      {pick('အသေးစိတ် မပြည့်သေးပါ', 'Details incomplete', lang)}
     </button>
   ) : null;
 
@@ -176,12 +170,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   const customParentLabel = customCategoryLabel(shop);
   const genericNote = !shop.note || shop.note === 'other' || shop.note === 'unknown';
   const tagLabel = isUnknown
-    ? (lang === 'my' ? 'အမည်မသိ' : 'Unknown')
+    ? (pick('အမည်မသိ', 'Unknown', lang))
     : customParentLabel && genericNote
     ? customParentLabel
     : tagMeta
-    ? (lang === 'my' ? tagMeta.labelMy : tagMeta.labelEn)
-    : shop.note || (lang === 'my' ? 'ဆိုင်' : 'Store');
+    ? (labelOf(tagMeta, lang))
+    : shop.note || (pick('ဆိုင်', 'Store', lang));
 
   const phonesList = shop.phones && shop.phones.length > 0 ? shop.phones : (shop.phone ? [shop.phone] : []);
   const addressesList =
@@ -239,7 +233,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
       } catch {
         // fall through to the inline notice below
       }
-      setCopyError(lang === 'my' ? 'ကူးယူ၍ မရပါ — ဘရောက်ဆာ ခွင့်ပြုချက် စစ်ပေးပါ' : 'Could not copy — please check browser permissions');
+      setCopyError(pick('ကူးယူ၍ မရပါ — ဘရောက်ဆာ ခွင့်ပြုချက် စစ်ပေးပါ', 'Could not copy — please check browser permissions', lang));
       setTimeout(() => setCopyError(null), 4000);
     }
   };
@@ -376,7 +370,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <a
                 href={`tel:${primaryPhone}`}
                 className="flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2.5 min-h-[44px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition-all border border-emerald-200/60"
-                title={lang === 'my' ? 'ဖုန်းခေါ်မည်' : 'Call'}
+                title={pick('ဖုန်းခေါ်မည်', 'Call', lang)}
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>{primaryPhone}</span>
@@ -394,7 +388,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
-                title={lang === 'my' ? 'အသုံးဝင်ကြောင်း မဲပေးမည်' : 'Helpful Vote'}
+                title={pick('အသုံးဝင်ကြောင်း မဲပေးမည်', 'Helpful Vote', lang)}
               >
                 <ThumbsUp className="w-3 h-3" />
                 <span>{votesCount}</span>
@@ -405,7 +399,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               type="button"
               onClick={() => setIsItemsExpanded(!isItemsExpanded)}
               className="px-2.5 py-2.5 min-h-[44px] bg-white hover:bg-slate-50 text-slate-600 rounded-xl border border-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
-              title={lang === 'my' ? 'ပစ္စည်းစာရင်း ကြည့်မည်' : 'View Items'}
+              title={pick('ပစ္စည်းစာရင်း ကြည့်မည်', 'View Items', lang)}
             >
               <Sparkles className="w-3 h-3 text-amber-500" />
               <span>{(shop.items || []).length}</span>
@@ -416,7 +410,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               type="button"
               onClick={() => onOpenEdit(shop)}
               className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
-              title={lang === 'my' ? 'ပြင်ဆင်မည်' : 'Edit'}
+              title={pick('ပြင်ဆင်မည်', 'Edit', lang)}
             >
               <Edit2 className="w-3.5 h-3.5" />
             </button>
@@ -426,7 +420,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 type="button"
                 onClick={() => onDelete(shop.id, shop.name)}
                 className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-xl transition-all cursor-pointer flex items-center justify-center"
-                title={lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+                title={pick('ဖျက်မည်', 'Delete', lang)}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -439,10 +433,10 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1"
-              title={lang === 'my' ? 'Google Maps တွင်ကြည့်ရန်' : 'View on Maps'}
+              title={pick('Google Maps တွင်ကြည့်ရန်', 'View on Maps', lang)}
             >
               <MapPin className="w-3 h-3 text-slate-400" />
-              <span className="text-[10px] font-semibold hidden sm:inline">{lang === 'my' ? 'မြေပုံ' : 'Map'}</span>
+              <span className="text-[10px] font-semibold hidden sm:inline">{pick('မြေပုံ', 'Map', lang)}</span>
               <ExternalLink className="w-2.5 h-2.5 opacity-60" />
             </a>
             <button
@@ -458,17 +452,17 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 )
               }
               className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1 cursor-pointer"
-              title={lang === 'my' ? 'အပြည့်အစုံ ကူးယူမည်' : 'Copy all info'}
+              title={pick('အပြည့်အစုံ ကူးယူမည်', 'Copy all info', lang)}
             >
               {copiedId === `full-${shop.id}` ? (
                 <>
                   <Check className="w-3 h-3 text-emerald-600" />
-                  <span className="text-[10px] font-bold text-emerald-700">{lang === 'my' ? 'ကူးပြီး' : 'Copied'}</span>
+                  <span className="text-[10px] font-bold text-emerald-700">{pick('ကူးပြီး', 'Copied', lang)}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3 h-3 text-slate-400" />
-                  <span className="text-[10px] font-semibold hidden sm:inline">{lang === 'my' ? 'ကူးမည်' : 'Copy'}</span>
+                  <span className="text-[10px] font-semibold hidden sm:inline">{pick('ကူးမည်', 'Copy', lang)}</span>
                 </>
               )}
             </button>
@@ -485,9 +479,9 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 type="button"
                 onClick={() => onReport?.(shop)}
                 className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-amber-50 text-xs font-bold whitespace-nowrap cursor-pointer"
-                title={lang === 'my' ? 'ဆိုင်အချက်အလက် မှားနေကြောင်း အကြောင်းကြားမည်' : 'Report incorrect shop info'}
+                title={pick('ဆိုင်အချက်အလက် မှားနေကြောင်း အကြောင်းကြားမည်', 'Report incorrect shop info', lang)}
               >
-                <span>⚠️ {lang === 'my' ? 'အကြောင်းကြား' : 'Report'}</span>
+                <span>⚠️ {pick('အကြောင်းကြား', 'Report', lang)}</span>
               </button>
             )}
           </div>
@@ -517,7 +511,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <div className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
                 <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                 <span className="line-clamp-2 min-w-0 break-words">
-                  {lang === 'my' ? 'တည်နေရာ မရှိသေးပါ' : 'No location saved yet'}
+                  {pick('တည်နေရာ မရှိသေးပါ', 'No location saved yet', lang)}
                 </span>
               </div>
             )}
@@ -529,12 +523,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   className="text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer min-h-[44px] px-1 py-2 inline-flex items-center"
                 >
                   {showAllPhones
-                    ? lang === 'my'
-                      ? 'အခြားဖုန်းများ ဝှက်မည် ▲'
-                      : 'Hide extra phones ▲'
-                    : lang === 'my'
-                    ? `+ အခြားဖုန်း (${secondaryPhones.length}) ခု ကြည့်မည် ▼`
-                    : `+${secondaryPhones.length} more phones ▼`}
+                    ? pick('အခြားဖုန်းများ ဝှက်မည် ▲', 'Hide extra phones ▲', lang)
+                    : pickTpl('+ အခြားဖုန်း ({0}) ခု ကြည့်မည် ▼', '+{0} more phones ▼', lang, secondaryPhones.length)}
                 </button>
                 {showAllPhones &&
                   secondaryPhones.map((ph, idx) => (
@@ -565,7 +555,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   type="button"
                   onClick={() => handleCopyText(`kpay-${shop.id}`, normalizedKpay || shop.kpayNumber || '')}
                   className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-indigo-100 text-indigo-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
-                  title={lang === 'my' ? 'KPay နံပါတ်ကူးမည်' : 'Copy KPay'}
+                  title={pick('KPay နံပါတ်ကူးမည်', 'Copy KPay', lang)}
                 >
                   {copiedId === `kpay-${shop.id}` ? (
                     <Check className="w-3.5 h-3.5 text-indigo-600" />
@@ -584,10 +574,10 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             <div className="flex items-center justify-between text-xs text-slate-600">
               <span className="font-bold flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>{lang === 'my' ? '🛒 ဈေးနှုန်း နှိုင်းယှဉ်' : '🛒 Compare Price'}</span>
+                <span>{pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}</span>
               </span>
               <span className="text-[11px] text-slate-400 italic">
-                {lang === 'my' ? 'ထည့်သွင်းသူ၏ တာဝန်သာ ဖြစ်ပါသည်' : 'User-contributed'}
+                {pick('ထည့်သွင်းသူ၏ တာဝန်သာ ဖြစ်ပါသည်', 'User-contributed', lang)}
               </span>
             </div>
 
@@ -600,7 +590,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
             {(shop.items || []).length === 0 ? (
               <div className="text-xs text-slate-400 italic py-2">
-                {lang === 'my' ? 'ပစ္စည်းစာရင်း မရှိသေးပါ။' : 'No items added yet.'}
+                {pick('ပစ္စည်းစာရင်း မရှိသေးပါ။', 'No items added yet.', lang)}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5">
@@ -626,7 +616,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                           type="button"
                           onClick={() => onDeletePricingItem(shop, idx)}
                           className="min-h-[44px] min-w-[44px] p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer flex items-center justify-center"
-                          title={lang === 'my' ? 'ပစ္စည်းဖျက်မည်' : 'Delete item'}
+                          title={pick('ပစ္စည်းဖျက်မည်', 'Delete item', lang)}
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -641,12 +631,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             {canManage ? (
               <form onSubmit={handleAddItem} className="bg-white p-2 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  {lang === 'my' ? '+ ပစ္စည်းနှင့် ဈေးနှုန်း ဖြည့်စွက်ရန်' : '+ Add Item & Price'}
+                  {pick('+ ပစ္စည်းနှင့် ဈေးနှုန်း ဖြည့်စွက်ရန်', '+ Add Item & Price', lang)}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'}
+                    placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)}
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
                     // [v7.5.86] Suggest item names already in the database.
@@ -657,7 +647,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   <input
                     type="text"
                     inputMode="decimal"
-                    placeholder={lang === 'my' ? 'ဈေးနှုန်း (Ks)' : 'Price (Ks)'}
+                    placeholder={pick('ဈေးနှုန်း (Ks)', 'Price (Ks)', lang)}
                     value={newItemPrice}
                     onChange={(e) => setNewItemPrice(e.target.value)}
                     className="w-full px-2.5 py-2.5 min-h-[44px] bg-slate-50 text-base border border-slate-200 rounded-lg outline-none text-slate-800 focus:bg-white"
@@ -675,12 +665,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     setNewItemUnit(e.target.value);
                     if (e.target.value !== OTHER_MENU_UNIT) setNewItemCustomUnit('');
                   }}
-                  aria-label={lang === 'my' ? 'ယူနစ်' : 'Unit'}
+                  aria-label={pick('ယူနစ်', 'Unit', lang)}
                   className="w-full px-2.5 py-2.5 min-h-[44px] bg-slate-50 text-base border border-slate-200 rounded-lg outline-none text-slate-800 focus:bg-white"
                 >
                   {menuUnitSelectOptions(knownUnits).map((u) => (
                     <option key={u.value} value={u.value}>
-                      {lang === 'my' ? u.labelMy : u.labelEn}
+                      {labelOf(u, lang)}
                     </option>
                   ))}
                 </select>
@@ -691,7 +681,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     type="text"
                     value={newItemCustomUnit}
                     onChange={(e) => setNewItemCustomUnit(e.target.value)}
-                    placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
+                    placeholder={pick('ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)', 'Type a unit (e.g. per bottle)', lang)}
                     className="w-full px-2.5 py-2.5 min-h-[44px] bg-amber-50 text-base border border-amber-200 rounded-lg outline-none text-slate-800 focus:bg-white"
                   />
                 )}
@@ -701,12 +691,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   className="w-full py-2.5 min-h-[44px] bg-slate-900 hover:bg-black disabled:opacity-50 text-white text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
-                  <span>{lang === 'my' ? 'ဈေးနှုန်းအသစ် ထည့်သွင်းမည်' : 'Save Price'}</span>
+                  <span>{pick('ဈေးနှုန်းအသစ် ထည့်သွင်းမည်', 'Save Price', lang)}</span>
                 </button>
               </form>
             ) : (
               <p className="text-[11px] text-slate-400 italic">
-                {lang === 'my' ? 'ဈေးနှုန်း ထည့်သွင်းရန် ဆိုင်ထည့်သူ သို့မဟုတ် admin ဖြစ်ရပါမည်။' : 'Only the shop adder or an admin can add prices.'}
+                {pick('ဈေးနှုန်း ထည့်သွင်းရန် ဆိုင်ထည့်သူ သို့မဟုတ် admin ဖြစ်ရပါမည်။', 'Only the shop adder or an admin can add prices.', lang)}
               </p>
             )}
           </div>
@@ -758,11 +748,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             {/* Public vs Private indicator badge */}
             {isPublic ? (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                🌐 {lang === 'my' ? 'ပြည်သူ့' : 'Public'}
+                🌐 {pick('ပြည်သူ့', 'Public', lang)}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                🔒 {lang === 'my' ? 'သီးသန့်' : 'Private'}
+                🔒 {pick('သီးသန့်', 'Private', lang)}
               </span>
             )}
             {/* [v7.5.91 D2] Needs-details chip — same as compact view. */}
@@ -780,7 +770,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
-                title={lang === 'my' ? 'အသုံးဝင်ကြောင်း မဲပေးမည်' : 'Helpful Vote'}
+                title={pick('အသုံးဝင်ကြောင်း မဲပေးမည်', 'Helpful Vote', lang)}
               >
                 <ThumbsUp className={`w-3 h-3 ${hasVoted ? 'fill-white' : ''}`} />
                 <span>{votesCount > 0 ? votesCount : ''}</span>
@@ -815,13 +805,13 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 href={`tel:${primaryPhone}`}
                 className="min-h-[44px] px-3 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-bold rounded-lg transition-all flex items-center"
               >
-                {lang === 'my' ? 'ခေါ်မည်' : 'Call'}
+                {pick('ခေါ်မည်', 'Call', lang)}
               </a>
               <button
                 type="button"
                 onClick={() => handleCopyText(`ph-${shop.id}-0`, primaryPhone)}
                 className="min-h-[44px] min-w-[44px] p-2.5 text-emerald-700 hover:text-emerald-950 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
-                title={lang === 'my' ? 'ဖုန်းကူးမည်' : 'Copy'}
+                title={pick('ဖုန်းကူးမည်', 'Copy', lang)}
               >
                 {copiedId === `ph-${shop.id}-0` ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
@@ -839,12 +829,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             >
               <span>
                 {showAllPhones
-                  ? lang === 'my'
-                    ? 'အခြားဖုန်းများ ဝှက်မည် ▲'
-                    : 'Hide extra phones ▲'
-                  : lang === 'my'
-                  ? `+ အခြားဖုန်း (${secondaryPhones.length}) ခု ကြည့်မည် ▼`
-                  : `+${secondaryPhones.length} more phones ▼`}
+                  ? pick('အခြားဖုန်းများ ဝှက်မည် ▲', 'Hide extra phones ▲', lang)
+                  : pickTpl('+ အခြားဖုန်း ({0}) ခု ကြည့်မည် ▼', '+{0} more phones ▼', lang, secondaryPhones.length)}
               </span>
             </button>
             {showAllPhones && (
@@ -891,7 +877,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   type="button"
                   onClick={() => handleCopyText(`kpay-${shop.id}`, normalizedKpay || shop.kpayNumber || '')}
                   className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-indigo-100 text-indigo-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
-                  title={lang === 'my' ? 'KPay နံပါတ်ကူးမည်' : 'Copy KPay'}
+                  title={pick('KPay နံပါတ်ကူးမည်', 'Copy KPay', lang)}
                 >
                   {copiedId === `kpay-${shop.id}` ? (
                     <Check className="w-3.5 h-3.5 text-indigo-600" />
@@ -911,7 +897,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <div className="text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
                 <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                 <span className="line-clamp-2 min-w-0 break-words">
-                  {lang === 'my' ? 'တည်နေရာ မရှိသေးပါ' : 'No location saved yet'}
+                  {pick('တည်နေရာ မရှိသေးပါ', 'No location saved yet', lang)}
                 </span>
               </div>
             )}
@@ -933,7 +919,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         >
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>{lang === 'my' ? '🛒 ဈေးနှုန်း နှိုင်းယှဉ်' : '🛒 Compare Price'}</span>
+            <span>{pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}</span>
             <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-black">
               {(shop.items || []).length}
             </span>
@@ -941,12 +927,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           <span className="text-slate-400 text-[11px] flex items-center gap-0.5">
             {isItemsExpanded ? (
               <>
-                <span>{lang === 'my' ? 'ပိတ်မည်' : 'Hide'}</span>
+                <span>{pick('ပိတ်မည်', 'Hide', lang)}</span>
                 <ChevronUp className="w-3.5 h-3.5" />
               </>
             ) : (
               <>
-                <span>{lang === 'my' ? 'ကြည့်မည်' : 'View'}</span>
+                <span>{pick('ကြည့်မည်', 'View', lang)}</span>
                 <ChevronDown className="w-3.5 h-3.5" />
               </>
             )}
@@ -959,9 +945,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             <div className="p-1 bg-rose-50 border border-rose-100 rounded-xl text-[10px] text-rose-800 flex items-start gap-1.5 leading-relaxed">
               <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0 mt-0.5" />
               <span>
-                {lang === 'my'
-                  ? 'အသုံးပြုသူများ ဖြည့်စွက်ချက်ဖြစ်ပြီး ဆော့ဖ်ဝဲလ်မှ တာဝန်မယူပါ။ ထည့်သွင်းသူ၏ တာဝန်သာ ဖြစ်ပါသည်။'
-                  : 'Contributed voluntarily by users. App assumes no responsibility for accuracy.'}
+                {pick('အသုံးပြုသူများ ဖြည့်စွက်ချက်ဖြစ်ပြီး ဆော့ဖ်ဝဲလ်မှ တာဝန်မယူပါ။ ထည့်သွင်းသူ၏ တာဝန်သာ ဖြစ်ပါသည်။', 'Contributed voluntarily by users. App assumes no responsibility for accuracy.', lang)}
               </span>
             </div>
 
@@ -975,7 +959,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             {/* List of items */}
             {(shop.items || []).length === 0 ? (
               <div className="text-center py-3 text-slate-400 text-xs italic">
-                {lang === 'my' ? 'ပစ္စည်းစာရင်း မထည့်ရသေးပါ။ အောက်တွင် ထည့်သွင်းနိုင်ပါသည်။' : 'No items listed yet. Add one below.'}
+                {pick('ပစ္စည်းစာရင်း မထည့်ရသေးပါ။ အောက်တွင် ထည့်သွင်းနိုင်ပါသည်။', 'No items listed yet. Add one below.', lang)}
               </div>
             ) : (
               <div className="space-y-1 max-h-44 overflow-y-auto overflow-x-hidden pr-1">
@@ -1006,7 +990,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                           type="button"
                           onClick={() => onDeletePricingItem(shop, idx)}
                           className="min-h-[44px] min-w-[44px] p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer flex items-center justify-center"
-                          title={lang === 'my' ? 'ပစ္စည်းဖျက်မည်' : 'Delete item'}
+                          title={pick('ပစ္စည်းဖျက်မည်', 'Delete item', lang)}
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -1021,12 +1005,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             {canManage ? (
               <form onSubmit={handleAddItem} className="bg-white p-2 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  {lang === 'my' ? '+ ပစ္စည်းနှင့် ဈေးနှုန်း ဖြည့်စွက်ရန်' : '+ Add Item & Price'}
+                  {pick('+ ပစ္စည်းနှင့် ဈေးနှုန်း ဖြည့်စွက်ရန်', '+ Add Item & Price', lang)}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'}
+                    placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)}
                     value={newItemName}
                     onChange={(e) => setNewItemName(e.target.value)}
                     // [v7.5.86] Suggest item names already in the database.
@@ -1037,7 +1021,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   <input
                     type="text"
                     inputMode="decimal"
-                    placeholder={lang === 'my' ? 'ဈေးနှုန်း (Ks)' : 'Price (Ks)'}
+                    placeholder={pick('ဈေးနှုန်း (Ks)', 'Price (Ks)', lang)}
                     value={newItemPrice}
                     onChange={(e) => setNewItemPrice(e.target.value)}
                     className="w-full px-2.5 py-2.5 min-h-[44px] bg-slate-50 text-base border border-slate-200 rounded-lg outline-none text-slate-800 focus:bg-white"
@@ -1055,12 +1039,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     setNewItemUnit(e.target.value);
                     if (e.target.value !== OTHER_MENU_UNIT) setNewItemCustomUnit('');
                   }}
-                  aria-label={lang === 'my' ? 'ယူနစ်' : 'Unit'}
+                  aria-label={pick('ယူနစ်', 'Unit', lang)}
                   className="w-full px-2.5 py-2.5 min-h-[44px] bg-slate-50 text-base border border-slate-200 rounded-lg outline-none text-slate-800 focus:bg-white"
                 >
                   {menuUnitSelectOptions(knownUnits).map((u) => (
                     <option key={u.value} value={u.value}>
-                      {lang === 'my' ? u.labelMy : u.labelEn}
+                      {labelOf(u, lang)}
                     </option>
                   ))}
                 </select>
@@ -1071,7 +1055,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                     type="text"
                     value={newItemCustomUnit}
                     onChange={(e) => setNewItemCustomUnit(e.target.value)}
-                    placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
+                    placeholder={pick('ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)', 'Type a unit (e.g. per bottle)', lang)}
                     className="w-full px-2.5 py-2.5 min-h-[44px] bg-amber-50 text-base border border-amber-200 rounded-lg outline-none text-slate-800 focus:bg-white"
                   />
                 )}
@@ -1081,12 +1065,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   className="w-full py-2.5 min-h-[44px] bg-slate-900 hover:bg-black disabled:opacity-50 text-white text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
-                  <span>{lang === 'my' ? 'ဈေးနှုန်းအသစ် ထည့်သွင်းမည်' : 'Save Price'}</span>
+                  <span>{pick('ဈေးနှုန်းအသစ် ထည့်သွင်းမည်', 'Save Price', lang)}</span>
                 </button>
               </form>
             ) : (
               <p className="text-[11px] text-slate-400 italic">
-                {lang === 'my' ? 'ဈေးနှုန်း ထည့်သွင်းရန် ဆိုင်ထည့်သူ သို့မဟုတ် admin ဖြစ်ရပါမည်။' : 'Only the shop adder or an admin can add prices.'}
+                {pick('ဈေးနှုန်း ထည့်သွင်းရန် ဆိုင်ထည့်သူ သို့မဟုတ် admin ဖြစ်ရပါမည်။', 'Only the shop adder or an admin can add prices.', lang)}
               </p>
             )}
           </div>
@@ -1102,7 +1086,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
       <div className="p-2 bg-slate-50/50 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
         {!isPublic && (
           <div className="text-[11px] text-amber-700 font-medium truncate min-w-0">
-            ⭐️ {lang === 'my' ? 'ကိုယ်ပိုင်မှတ်တမ်း' : 'Private'}
+            ⭐️ {pick('ကိုယ်ပိုင်မှတ်တမ်း', 'Private', lang)}
           </div>
         )}
 
@@ -1113,10 +1097,10 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1"
-            title={lang === 'my' ? 'Google Maps တွင်ကြည့်ရန်' : 'View on Maps'}
+            title={pick('Google Maps တွင်ကြည့်ရန်', 'View on Maps', lang)}
           >
             <MapPin className="w-3 h-3 text-slate-400" />
-            <span className="text-[10px] font-semibold hidden sm:inline">{lang === 'my' ? 'မြေပုံ' : 'Map'}</span>
+            <span className="text-[10px] font-semibold hidden sm:inline">{pick('မြေပုံ', 'Map', lang)}</span>
             <ExternalLink className="w-2.5 h-2.5 opacity-60" />
           </a>
 
@@ -1134,17 +1118,17 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               )
             }
             className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1 cursor-pointer"
-            title={lang === 'my' ? 'အပြည့်အစုံ ကူးယူမည်' : 'Copy all info'}
+            title={pick('အပြည့်အစုံ ကူးယူမည်', 'Copy all info', lang)}
           >
             {copiedId === `full-${shop.id}` ? (
               <>
                 <Check className="w-3 h-3 text-emerald-600" />
-                <span className="text-[10px] font-bold text-emerald-700">{lang === 'my' ? 'ကူးပြီး' : 'Copied'}</span>
+                <span className="text-[10px] font-bold text-emerald-700">{pick('ကူးပြီး', 'Copied', lang)}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3 h-3 text-slate-400" />
-                <span className="text-[10px] font-semibold hidden sm:inline">{lang === 'my' ? 'ကူးမည်' : 'Copy'}</span>
+                <span className="text-[10px] font-semibold hidden sm:inline">{pick('ကူးမည်', 'Copy', lang)}</span>
               </>
             )}
           </button>
@@ -1156,7 +1140,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             type="button"
             onClick={() => onOpenEdit(shop)}
             className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center cursor-pointer"
-            title={lang === 'my' ? 'ပြင်ဆင်မည်' : 'Edit'}
+            title={pick('ပြင်ဆင်မည်', 'Edit', lang)}
           >
             <Edit2 className="w-3.5 h-3.5" />
           </button>
@@ -1166,7 +1150,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               type="button"
               onClick={() => onDelete(shop.id, shop.name)}
               className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors border border-slate-200 flex items-center justify-center cursor-pointer"
-              title={lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+              title={pick('ဖျက်မည်', 'Delete', lang)}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -1180,9 +1164,9 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               type="button"
               onClick={() => onReport?.(shop)}
               className="min-h-[44px] px-2.5 py-2.5 text-slate-500 hover:text-slate-800 hover:bg-amber-50 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
-              title={lang === 'my' ? 'ဆိုင်အချက်အလက် မှားနေကြောင်း အကြောင်းကြားမည်' : 'Report incorrect shop info'}
+              title={pick('ဆိုင်အချက်အလက် မှားနေကြောင်း အကြောင်းကြားမည်', 'Report incorrect shop info', lang)}
             >
-              <span className="text-[11px] font-bold">⚠️ {lang === 'my' ? 'အကြောင်းကြား' : 'Report'}</span>
+              <span className="text-[11px] font-bold">⚠️ {pick('အကြောင်းကြား', 'Report', lang)}</span>
             </button>
           )}
         </div>

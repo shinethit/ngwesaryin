@@ -3,6 +3,8 @@ import { Lock, Delete } from 'lucide-react';
 import { FortuneLogo } from './FortuneLogo';
 import { verifyPin, isHashedPinFormat } from '../utils/pinHash';
 import { safeGetItem, safeSetItem, safeRemoveItem } from '../utils/storage';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface PinLockScreenProps {
   /**
@@ -14,7 +16,7 @@ interface PinLockScreenProps {
    * PBKDF2 salt (hex). Empty for legacy plaintext format.
    */
   pinSalt: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   onUnlock: () => void;
   // [v6.7g] Called when a legacy plaintext PIN successfully unlocks.
   //         Parent hashes + persists it. Optional — safe to omit.
@@ -208,12 +210,10 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
         </div>
 
         <h2 className="mt-5 text-xl sm:text-2xl font-bold text-white tracking-tight">
-          {lang === 'my' ? 'လျှို့ဝှက်နံပါတ် ရိုက်ထည့်ပါ' : 'Enter Security PIN'}
+          {pick('လျှို့ဝှက်နံပါတ် ရိုက်ထည့်ပါ', 'Enter Security PIN', lang)}
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-slate-400 text-center">
-          {lang === 'my'
-            ? 'ငွေစာရင်း လုံခြုံရေးအတွက် App ကို လော့ခ်ချထားပါသည်'
-            : 'App is locked to protect your personal financial privacy'}
+          {pick('ငွေစာရင်း လုံခြုံရေးအတွက် App ကို လော့ခ်ချထားပါသည်', 'App is locked to protect your personal financial privacy', lang)}
         </p>
 
         {/* PIN Dots */}
@@ -232,12 +232,10 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
 
         {error && !isLockedOut && (
           <div className="text-xs text-rose-400 font-semibold mb-4 animate-shake">
-            {lang === 'my' ? '❌ PIN နံပါတ် မှားယွင်းနေပါသည်' : '❌ Incorrect PIN code'}
+            {pick('❌ PIN နံပါတ် မှားယွင်းနေပါသည်', '❌ Incorrect PIN code', lang)}
             {failedAttempts > 0 && (
               <span className="block text-slate-400 font-normal mt-1">
-                {lang === 'my'
-                  ? `မှားယွင်းမှု ${failedAttempts}/${MAX_ATTEMPTS} ကြိမ် — ${MAX_ATTEMPTS} ကြိမ်မှားပါက စက္ကန့် ၃၀ လော့ခ်ကျပါမည်`
-                  : `Attempt ${failedAttempts}/${MAX_ATTEMPTS} — ${MAX_ATTEMPTS} failures lock for 30s`}
+                {pickTpl('မှားယွင်းမှု {0}/{1} ကြိမ် — {2} ကြိမ်မှားပါက စက္ကန့် ၃၀ လော့ခ်ကျပါမည်', 'Attempt {0}/{1} — {1} failures lock for 30s', lang, failedAttempts, MAX_ATTEMPTS, MAX_ATTEMPTS)}
               </span>
             )}
           </div>
@@ -245,15 +243,13 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
 
         {isLockedOut && (
           <div className="text-xs text-amber-400 font-semibold mb-4 text-center">
-            {lang === 'my'
-              ? `⏳ PIN ၅ ကြိမ် မှားသဖြင့် ${lockoutLeft} စက္ကန့် လော့ခ်ကျထားပါသည်`
-              : `⏳ Locked for ${lockoutLeft}s after 5 wrong attempts`}
+            {pickTpl('⏳ PIN ၅ ကြိမ် မှားသဖြင့် {0} စက္ကန့် လော့ခ်ကျထားပါသည်', '⏳ Locked for {0}s after 5 wrong attempts', lang, lockoutLeft)}
           </div>
         )}
 
         {isVerifying && !error && !isLockedOut && (
           <div className="text-xs text-slate-500 font-medium mb-4">
-            {lang === 'my' ? 'စစ်ဆေးနေသည်...' : 'Verifying...'}
+            {pick('စစ်ဆေးနေသည်...', 'Verifying...', lang)}
           </div>
         )}
 
@@ -280,7 +276,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
                 className="text-sm text-slate-300 hover:text-white text-center underline font-medium px-3 py-2 min-h-11"
                 title="Forgot PIN"
               >
-                {lang === 'my' ? 'မေ့သွားပြီ' : 'Forgot?'}
+                {pick('မေ့သွားပြီ', 'Forgot?', lang)}
               </button>
             )}
           </div>

@@ -17,6 +17,8 @@ import {
 } from '../utils/conflictResolver';
 import { syncQueue, type SyncEntityType } from '../lib/syncQueue';
 import { useAuth } from '../context/AuthContext';
+import type { Lang } from '../utils/i18n';
+import { textOf, pick, pickTpl } from '../utils/i18nText';
 
 // [v7.5.60] Human-readable diff (F-S13): raw JSON is unreadable for a
 // non-programmer. Compare the two snapshots field by field and show only
@@ -25,22 +27,22 @@ const META_KEYS = new Set([
   'id', 'userId', 'version', 'updatedAt', 'createdAt', 'lastEditedBy',
   'lastEditedAt', 'syncedAt', 'deletedAt', 'deviceId', 'sharedWith',
 ]);
-const FIELD_LABELS: Record<string, { my: string; en: string }> = {
-  amount: { my: 'ပမာဏ', en: 'Amount' },
-  date: { my: 'ရက်စွဲ', en: 'Date' },
-  note: { my: 'မှတ်ချက်', en: 'Note' },
-  category: { my: 'ကဏ္ဍ', en: 'Category' },
-  categoryId: { my: 'ကဏ္ဍ', en: 'Category' },
+const FIELD_LABELS: Record<string, { my: string; en: string; th?: string; zh?: string }> = {
+  amount: { my: 'ပမာဏ', en: 'Amount', th: 'จำนวนเงิน', zh: '金额' },
+  date: { my: 'ရက်စွဲ', en: 'Date', th: 'วันที่', zh: '日期' },
+  note: { my: 'မှတ်ချက်', en: 'Note', th: 'หมายเหตุ', zh: '备注' },
+  category: { my: 'ကဏ္ဍ', en: 'Category', th: 'หมวดหมู่', zh: '分类' },
+  categoryId: { my: 'ကဏ္ဍ', en: 'Category', th: 'หมวดหมู่', zh: '分类' },
   subCategoryId: { my: 'ကဏ္ဍခွဲ', en: 'Sub-category' },
   type: { my: 'အမျိုးအစား', en: 'Type' },
-  walletId: { my: 'ပိုက်ဆံအိတ်', en: 'Wallet' },
+  walletId: { my: 'ပိုက်ဆံအိတ်', en: 'Wallet', th: 'กระเป๋าเงิน', zh: '钱包' },
   name: { my: 'အမည်', en: 'Name' },
-  balance: { my: 'လက်ကျန်', en: 'Balance' },
+  balance: { my: 'လက်ကျန်', en: 'Balance', th: 'ยอดคงเหลือ', zh: '余额' },
   initialBalance: { my: 'အစ လက်ကျန်', en: 'Opening balance' },
   title: { my: 'ခေါင်းစဉ်', en: 'Title' },
   content: { my: 'အကြောင်းအရာ', en: 'Content' },
-  totalAmount: { my: 'စုစုပေါင်း', en: 'Total' },
-  remainingAmount: { my: 'ကျန်ငွေ', en: 'Remaining' },
+  totalAmount: { my: 'စုစုပေါင်း', en: 'Total', th: 'รวมทั้งหมด', zh: '合计' },
+  remainingAmount: { my: 'ကျန်ငွေ', en: 'Remaining', th: 'ยอดคงเหลือ', zh: '剩余金额' },
   dueDate: { my: 'ပေးရမည့်ရက်', en: 'Due date' },
   isSettled: { my: 'ဆပ်ပြီး', en: 'Settled' },
   currency: { my: 'ငွေကြေး', en: 'Currency' },
@@ -79,7 +81,7 @@ const RESTORABLE_TYPES = new Set<string>([
 ]);
 
 interface ConflictBannerProps {
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
@@ -156,17 +158,13 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
         setNotice({
           kind: 'ok',
           text:
-            lang === 'my'
-              ? '✅ သင့်အပြောင်းအလဲကို Cloud သို့ ပြန်ပို့ပြီးပါပြီ'
-              : '✅ Your change was sent back to the Cloud',
+            pick('✅ သင့်အပြောင်းအလဲကို Cloud သို့ ပြန်ပို့ပြီးပါပြီ', '✅ Your change was sent back to the Cloud', lang),
         });
       } else {
         setNotice({
           kind: 'err',
           text:
-            lang === 'my'
-              ? '❌ ပြန်ပို့၍ မရသေးပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ'
-              : '❌ Could not send it back yet — check your connection and try again',
+            pick('❌ ပြန်ပို့၍ မရသေးပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ', '❌ Could not send it back yet — check your connection and try again', lang),
         });
       }
     } catch (err) {
@@ -174,9 +172,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
       setNotice({
         kind: 'err',
         text:
-          lang === 'my'
-            ? '❌ ပြန်ပို့၍ မရသေးပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ'
-            : '❌ Could not send it back yet — check your connection and try again',
+          pick('❌ ပြန်ပို့၍ မရသေးပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ', '❌ Could not send it back yet — check your connection and try again', lang),
       });
     } finally {
       setBusyId(null);
@@ -195,12 +191,10 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
           <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
           <div className="flex-1 min-w-0">
             <div className="text-[11px] font-black text-amber-900 leading-tight">
-              {lang === 'my'
-                ? `တခြားစက်မှ ပြင်ဆင်ထားတာ ${unresolved.length} ခု`
-                : `${unresolved.length} conflict(s) auto-resolved`}
+              {pickTpl('တခြားစက်မှ ပြင်ဆင်ထားတာ {0} ခု', '{0} conflict(s) auto-resolved', lang, unresolved.length)}
             </div>
             <div className="text-[10px] text-amber-700 truncate">
-              {lang === 'my' ? 'စစ်ဆေးရန် နှိပ်ပါ' : 'Tap to review'}
+              {pick('စစ်ဆေးရန် နှိပ်ပါ', 'Tap to review', lang)}
             </div>
           </div>
         </button>
@@ -215,7 +209,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
               <div className="flex items-center gap-2 min-w-0">
                 <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
                 <h3 className="text-sm font-bold text-slate-900 truncate">
-                  {lang === 'my' ? 'Conflict Resolution' : 'Conflict Resolution'}
+                  {pick('Conflict Resolution', 'Conflict Resolution', lang)}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900">
                   {unresolved.length}
@@ -233,9 +227,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
             {/* Intro */}
             <div className="px-4 pt-4 pb-2 space-y-2">
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                {lang === 'my'
-                  ? 'အောက်ပါတို့သည် device နှစ်လုံးတစ်ချိန်တည်း ပြင်ဆင်မိသည့် အရာများဖြစ်ပြီး Cloud မှာရှိသည့် (အသစ်ဆုံး) version ကို အလိုအလျောက် ရွေးချယ်ပြီးဖြစ်ပါသည်။ ကွာခြားချက်ကို အောက်မှာ ကြည့်နိုင်ပြီး သင့်အပြောင်းအလဲကို ပြန်ယူချင်ရင် "ကျွန်တော့်ဟာကို ယူမည်" ကို နှိပ်ပါ။'
-                  : 'These records were edited on two devices at the same time. The newer cloud version was auto-applied. See what changed below — or tap "Keep my change" to send your version back to the Cloud.'}
+                {pick('အောက်ပါတို့သည် device နှစ်လုံးတစ်ချိန်တည်း ပြင်ဆင်မိသည့် အရာများဖြစ်ပြီး Cloud မှာရှိသည့် (အသစ်ဆုံး) version ကို အလိုအလျောက် ရွေးချယ်ပြီးဖြစ်ပါသည်။ ကွာခြားချက်ကို အောက်မှာ ကြည့်နိုင်ပြီး သင့်အပြောင်းအလဲကို ပြန်ယူချင်ရင် "ကျွန်တော့်ဟာကို ယူမည်" ကို နှိပ်ပါ။', 'These records were edited on two devices at the same time. The newer cloud version was auto-applied. See what changed below — or tap "Keep my change" to send your version back to the Cloud.', lang)}
               </p>
               {notice && (
                 <p
@@ -274,7 +266,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                     <div className="rounded-lg bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden">
                       {rows.slice(0, 6).map((r) => {
                         const label =
-                          FIELD_LABELS[r.key]?.[lang] || r.key;
+                          FIELD_LABELS[r.key] ? textOf(FIELD_LABELS[r.key], lang) : r.key;
                         return (
                           <div key={r.key} className="px-2.5 py-1.5 text-[11px] leading-snug">
                             <span className="font-bold text-slate-700">{label}: </span>
@@ -290,22 +282,18 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                       })}
                       {rows.length > 6 && (
                         <div className="px-2.5 py-1 text-[10px] text-slate-400">
-                          {lang === 'my'
-                            ? `နောက်ထပ် ${rows.length - 6} ခု ကွာခြားသည်`
-                            : `${rows.length - 6} more difference(s)`}
+                          {pickTpl('နောက်ထပ် {0} ခု ကွာခြားသည်', '{0} more difference(s)', lang, rows.length - 6)}
                         </div>
                       )}
                     </div>
                   ) : (
                     <p className="text-[11px] text-slate-500">
-                      {lang === 'my'
-                        ? 'အကြောင်းအရာ အတူတူပဲ — ဗားရှင်းသာ ကွဲသည်။'
-                        : 'Contents are identical — only the version differs.'}
+                      {pick('အကြောင်းအရာ အတူတူပဲ — ဗားရှင်းသာ ကွဲသည်။', 'Contents are identical — only the version differs.', lang)}
                     </p>
                   )}
                   <div className="flex items-center justify-between text-[9px] text-slate-400">
                     <span>
-                      {lang === 'my' ? 'သင့်' : 'Yours'} v{c.localVersion} · {fmtTime(c.localUpdatedAt)}
+                      {pick('သင့်', 'Yours', lang)} v{c.localVersion} · {fmtTime(c.localUpdatedAt)}
                     </span>
                     <span>
                       Cloud v{c.cloudVersion} · {fmtTime(c.cloudUpdatedAt)}
@@ -322,8 +310,8 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                       >
                         <Undo2 className="w-3.5 h-3.5" />
                         {busyId === c.id
-                          ? (lang === 'my' ? 'ပို့နေသည်…' : 'Sending…')
-                          : (lang === 'my' ? 'ကျွန်တော့်ဟာကို ယူမည်' : 'Keep my change')}
+                          ? (pick('ပို့နေသည်…', 'Sending…', lang))
+                          : (pick('ကျွန်တော့်ဟာကို ယူမည်', 'Keep my change', lang))}
                       </button>
                     )}
                     <button
@@ -332,7 +320,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                       className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      {lang === 'my' ? 'အတည်ပြုပြီး' : 'Acknowledge'}
+                      {pick('အတည်ပြုပြီး', 'Acknowledge', lang)}
                     </button>
                     <button
                       type="button"
@@ -353,8 +341,8 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       {confirmDeleteId === c.id
-                        ? (lang === 'my' ? 'သေချာလား? ဖျက်မည်' : 'Sure? Delete')
-                        : (lang === 'my' ? 'မှတ်တမ်းဖျက်မည်' : 'Delete record')}
+                        ? (pick('သေချာလား? ဖျက်မည်', 'Sure? Delete', lang))
+                        : (pick('မှတ်တမ်းဖျက်မည်', 'Delete record', lang))}
                     </button>
                   </div>
                 </div>
@@ -384,8 +372,8 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {clearAllArmed
-                  ? (lang === 'my' ? 'သေချာလား? ရှင်းမည်' : 'Sure? Clear all')
-                  : (lang === 'my' ? 'အားလုံး ရှင်းမည်' : 'Clear All')}
+                  ? (pick('သေချာလား? ရှင်းမည်', 'Sure? Clear all', lang))
+                  : (pick('အားလုံး ရှင်းမည်', 'Clear All', lang))}
               </button>
               <button
                 type="button"
@@ -393,7 +381,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                {lang === 'my' ? 'ပြန်စစ်' : 'Refresh'}
+                {pick('ပြန်စစ်', 'Refresh', lang)}
               </button>
             </div>
           </div>

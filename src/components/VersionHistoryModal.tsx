@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { X, Sparkles, History, Calendar, Clock, CheckCircle2, ShieldCheck, RefreshCw, Zap, Award } from 'lucide-react';
 import { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, VersionItem } from '../data/versionHistory';
 import { applyAppUpdate, applyUpdateFallback } from '../lib/applyAppUpdate';
+import type { Lang } from '../utils/i18n';
+import { versionText } from '../utils/versionText';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface VersionHistoryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
@@ -112,9 +115,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
     setForcingUpdate(true);
     setUpdateError(false);
     setUpdateMsg(
-      lang === 'my'
-        ? 'အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။'
-        : 'Fetching the new version… Please wait a moment.'
+      pick('အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။', 'Fetching the new version… Please wait a moment.', lang)
     );
     try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
     const result = await applyAppUpdate({
@@ -124,9 +125,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
       // clearing-old-files line instead of going silent.
       onFallback: () => {
         setUpdateMsg(
-          lang === 'my'
-            ? 'အသစ်ယူတာ ကြာနေလို့ အဟောင်းဖိုင်တွေ ရှင်းပြီး ပြန်ဖွင့်နေပါသည်…'
-            : 'The update is taking a while — clearing the old files and reloading…'
+          pick('အသစ်ယူတာ ကြာနေလို့ အဟောင်းဖိုင်တွေ ရှင်းပြီး ပြန်ဖွင့်နေပါသည်…', 'The update is taking a while — clearing the old files and reloading…', lang)
         );
       },
     });
@@ -135,9 +134,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
     setForceFailed(true);
     setUpdateError(true);
     setUpdateMsg(
-      lang === 'my'
-        ? 'အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။'
-        : 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.'
+      pick('အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။', 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.', lang)
     );
   };
 
@@ -149,34 +146,34 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-emerald-600 text-white shadow-xs animate-pulse">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{lang === 'my' ? item.tagLabelMy : item.tagLabelEn}</span>
+            <span>{versionText(item, 'tagLabel', lang)}</span>
           </span>
         );
       case 'major':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200">
             <Award className="w-3 h-3 text-purple-600" />
-            <span>{lang === 'my' ? item.tagLabelMy : item.tagLabelEn}</span>
+            <span>{versionText(item, 'tagLabel', lang)}</span>
           </span>
         );
       case 'security':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
             <ShieldCheck className="w-3 h-3 text-amber-700" />
-            <span>{lang === 'my' ? item.tagLabelMy : item.tagLabelEn}</span>
+            <span>{versionText(item, 'tagLabel', lang)}</span>
           </span>
         );
       case 'feature':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200">
             <Zap className="w-3 h-3 text-sky-600" />
-            <span>{lang === 'my' ? item.tagLabelMy : item.tagLabelEn}</span>
+            <span>{versionText(item, 'tagLabel', lang)}</span>
           </span>
         );
       default:
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
-            <span>{lang === 'my' ? item.tagLabelMy : item.tagLabelEn}</span>
+            <span>{versionText(item, 'tagLabel', lang)}</span>
           </span>
         );
     }
@@ -199,12 +196,10 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-black tracking-tight truncate flex items-center gap-2">
-                <span>{lang === 'my' ? 'ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ' : 'Version History & Changelog'}</span>
+                <span>{pick('ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ', 'Version History & Changelog', lang)}</span>
               </h2>
               <p className="text-xs text-emerald-100/90 font-medium">
-                {lang === 'my'
-                  ? `စတင်တည်ဆောက်ချိန်မှစ၍ လက်ရှိ ${CURRENT_APP_VERSION} အထိ မှတ်တမ်း`
-                  : `Full timeline of updates from Genesis to ${CURRENT_APP_VERSION}`}
+                {pickTpl('စတင်တည်ဆောက်ချိန်မှစ၍ လက်ရှိ {0} အထိ မှတ်တမ်း', 'Full timeline of updates from Genesis to {0}', lang, CURRENT_APP_VERSION)}
               </p>
             </div>
           </div>
@@ -227,12 +222,10 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
             </div>
             <div>
               <div className="text-xs font-bold text-emerald-950">
-                {lang === 'my' ? 'နောက်ဆုံးပေါ် ဗားရှင်း' : 'Latest Release'}
+                {pick('နောက်ဆုံးပေါ် ဗားရှင်း', 'Latest Release', lang)}
               </div>
               <div className="text-[11px] text-emerald-800">
-                {lang === 'my'
-                  ? `စတင်ချိန်မှ စုစုပေါင်း Update ${VERSION_HISTORY.length} ကြိမ်`
-                  : `${VERSION_HISTORY.length} releases from launch to current`}
+                {pickTpl('စတင်ချိန်မှ စုစုပေါင်း Update {0} ကြိမ်', '{0} releases from launch to current', lang, VERSION_HISTORY.length)}
               </div>
             </div>
           </div>
@@ -244,7 +237,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
             className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900 bg-white hover:bg-emerald-100 border border-emerald-300 shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-emerald-700 ${checkingUpdate ? 'animate-spin' : ''}`} />
-            <span>{checkingUpdate ? (lang === 'my' ? 'စစ်ဆေးနေသည်...' : 'Checking...') : (lang === 'my' ? 'Update စစ်ဆေးမည်' : 'Check Updates')}</span>
+            <span>{checkingUpdate ? (pick('စစ်ဆေးနေသည်...', 'Checking...', lang)) : (pick('Update စစ်ဆေးမည်', 'Check Updates', lang))}</span>
           </button>
         </div>
 
@@ -266,10 +259,10 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                   className={`px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs active:scale-95 cursor-pointer ${forcingUpdate ? 'opacity-70' : ''}`}
                 >
                   {forcingUpdate
-                    ? (lang === 'my' ? 'အသစ်ယူနေပါသည်…' : 'Updating…')
+                    ? (pick('အသစ်ယူနေပါသည်…', 'Updating…', lang))
                     : forceFailed
-                    ? (lang === 'my' ? 'ပြန်ဖွင့်မည်' : 'Reload')
-                    : (lang === 'my' ? '✨ Update လုပ်မည်' : '✨ Update Now')}
+                    ? (pick('ပြန်ဖွင့်မည်', 'Reload', lang))
+                    : (pick('✨ Update လုပ်မည်', '✨ Update Now', lang))}
                 </button>
               )}
             </div>
@@ -287,7 +280,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                 : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'
             }`}
           >
-            {lang === 'my' ? 'အားလုံး' : 'All Releases'} ({VERSION_HISTORY.length})
+            {pick('အားလုံး', 'All Releases', lang)} ({VERSION_HISTORY.length})
           </button>
           <button
             type="button"
@@ -298,7 +291,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                 : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'
             }`}
           >
-            {lang === 'my' ? 'အဓိက အဆင့်မြှင့်တင်မှုများ' : 'Major Milestones'}
+            {pick('အဓိက အဆင့်မြှင့်တင်မှုများ', 'Major Milestones', lang)}
           </button>
           <button
             type="button"
@@ -309,7 +302,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                 : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'
             }`}
           >
-            {lang === 'my' ? 'လုံခြုံရေးနှင့် စနစ်များ' : 'Security & Core'}
+            {pick('လုံခြုံရေးနှင့် စနစ်များ', 'Security & Core', lang)}
           </button>
           <button
             type="button"
@@ -320,7 +313,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                 : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'
             }`}
           >
-            {lang === 'my' ? 'အသစ်ထည့်သွင်းမှုများ' : 'Features'}
+            {pick('အသစ်ထည့်သွင်းမှုများ', 'Features', lang)}
           </button>
         </div>
 
@@ -374,7 +367,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                         {isCurrent && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white shadow-xs">
                             <Sparkles className="w-3 h-3" />
-                            <span>{lang === 'my' ? 'လက်ရှိ' : 'Current'}</span>
+                            <span>{pick('လက်ရှိ', 'Current', lang)}</span>
                           </span>
                         )}
                         {getTagBadge(item)}
@@ -394,15 +387,15 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
 
                     {/* Title & Short Description */}
                     <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1 break-words">
-                      {lang === 'my' ? item.titleMy : item.titleEn}
+                      {versionText(item, 'title', lang)}
                     </h3>
                     <p className="text-xs text-slate-600 mb-3 leading-relaxed break-words">
-                      {lang === 'my' ? item.descriptionMy : item.descriptionEn}
+                      {versionText(item, 'description', lang)}
                     </p>
 
                     {/* Change list bullet points */}
                     <div className="space-y-1.5 bg-slate-50/80 rounded-xl p-3 border border-slate-100">
-                      {(lang === 'my' ? item.changesMy : item.changesEn).map((change, cIdx) => (
+                      {versionText(item, 'changes', lang).map((change, cIdx) => (
                         <div key={cIdx} className="flex items-start gap-2 text-xs text-slate-700">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
                           <span className="leading-snug min-w-0 break-words">{change}</span>
@@ -426,7 +419,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl font-bold text-slate-700 hover:bg-slate-200/80 bg-white border border-slate-200 transition-colors cursor-pointer shadow-2xs"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
       </div>

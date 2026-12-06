@@ -9,9 +9,11 @@
 // order mislabelled it "No internet". Null/empty input maps to null
 // so nothing renders, exactly as before. The sync/retry logic itself
 // is untouched.
+import type { Lang } from './i18n';
+import { pick } from './i18nText';
 export function friendlySyncErrorMessage(
   raw: string | null | undefined,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string | null {
   if (!raw || !raw.trim()) return null;
   const s = raw.toLowerCase();
@@ -25,9 +27,7 @@ export function friendlySyncErrorMessage(
     s.includes('auth/network-request-failed') ||
     s.includes('token-expired');
   if (isToken) {
-    return lang === 'my'
-      ? 'Cloud အကောင့် တိုကင် ပြန်လည်ရယူ၍ မရပါ။ ပြောင်းလဲမှုကို စက်ထဲတွင် သိမ်းထားပြီး ချိတ်ဆက်မှု ပြန်ရလျှင် အလိုအလျောက် ပို့ပေးပါမည်။'
-      : 'Could not refresh the Cloud sign-in token. Your change is saved on this device and will sync automatically when the connection recovers.';
+    return pick('Cloud အကောင့် တိုကင် ပြန်လည်ရယူ၍ မရပါ။ ပြောင်းလဲမှုကို စက်ထဲတွင် သိမ်းထားပြီး ချိတ်ဆက်မှု ပြန်ရလျှင် အလိုအလျောက် ပို့ပေးပါမည်။', 'Could not refresh the Cloud sign-in token. Your change is saved on this device and will sync automatically when the connection recovers.', lang);
   }
   const isNetwork =
     s.includes('network') ||
@@ -38,9 +38,7 @@ export function friendlySyncErrorMessage(
     s.includes('unreachable') ||
     s.includes('unavailable');
   if (isNetwork) {
-    return lang === 'my'
-      ? 'အင်တာနက်ချိတ်ဆက်မှု မရပါ။ ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။'
-      : 'No internet connection. Check your connection and try again.';
+    return pick('အင်တာနက်ချိတ်ဆက်မှု မရပါ။ ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။', 'No internet connection. Check your connection and try again.', lang);
   }
   const isPermission =
     s.includes('permission') ||
@@ -48,11 +46,7 @@ export function friendlySyncErrorMessage(
     s.includes('not authorized') ||
     s.includes('insufficient');
   if (isPermission) {
-    return lang === 'my'
-      ? 'ဒေတာသိမ်းခွင့် မရှိပါ။ ပြန်ဝင်ပြီး ပြန်ကြိုးစားပါ။'
-      : 'You do not have permission to save. Sign in again and retry.';
+    return pick('ဒေတာသိမ်းခွင့် မရှိပါ။ ပြန်ဝင်ပြီး ပြန်ကြိုးစားပါ။', 'You do not have permission to save. Sign in again and retry.', lang);
   }
-  return lang === 'my'
-    ? 'Sync မအောင်မြင်ပါ။ ခဏနေပြီး ပြန်ကြိုးစားပါ။'
-    : 'Sync failed. Please try again shortly.';
+  return pick('Sync မအောင်မြင်ပါ။ ခဏနေပြီး ပြန်ကြိုးစားပါ။', 'Sync failed. Please try again shortly.', lang);
 }

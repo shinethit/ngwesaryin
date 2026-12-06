@@ -1,10 +1,12 @@
 import React from 'react';
 import { CloudUpload, FolderGit2, ShieldAlert } from 'lucide-react';
 import type { GuestMigrationSummary } from '../utils/guestMigration';
+import type { Lang } from '../utils/i18n';
+import { labelOf } from '../utils/i18nText';
 
 interface GuestMigrationModalProps {
   summary: GuestMigrationSummary | null;
-  lang: 'my' | 'en';
+  lang: Lang;
   isMigrating?: boolean;
   onMergeAndUpload: () => void;
   onKeepSeparate: () => void;
@@ -62,7 +64,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
                   className="bg-white rounded-xl border border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2"
                 >
                   <span className="text-xs text-slate-600 truncate">
-                    {lang === 'my' ? r.labelMy : r.labelEn}
+                    {labelOf(r, lang)}
                   </span>
                   <span className="text-xs font-extrabold text-emerald-700 shrink-0">
                     {r.count}

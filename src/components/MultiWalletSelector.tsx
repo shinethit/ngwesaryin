@@ -4,6 +4,8 @@ import { Wallet } from '../types';
 import { formatCurrency } from '../utils/currency';
 import { effectiveIncludeInTotals, isSharedWallet } from '../utils/walletBalance';
 import { useAuth } from '../context/AuthContext';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 
 interface MultiWalletSelectorProps {
@@ -14,7 +16,7 @@ interface MultiWalletSelectorProps {
   // toggle) so the parent can mark the selection explicit — distinct
   // from the untouched default (empty = included-only on Dashboard).
   onExplicitSelection?: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   compact?: boolean;
   // [v7.6.72] Controlled mode for the Records card dropdown: the
   // parent owns the open state and renders its own trigger button
@@ -81,7 +83,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
   // [v7.5.56] Shared-wallet display helpers (finding 25).
   const getOwnerName = (w: Wallet): string => w.ownerName || w.ownerEmail || '';
   const getWalletDisplayName = (w: Wallet): string =>
-    lang === 'my' ? w.name : w.nameEn || w.name;
+    nameOf(w, lang);
   // "🤝 Name (Owner)" for shared wallets, plain name otherwise.
   const getWalletLabelWithOwner = (w: Wallet): string => {
     const name = getWalletDisplayName(w);
@@ -136,7 +138,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     // [v7.5.55] Empty set: leave the selection unchanged and say so
     // (was: silently selecting ALL wallets).
     if (personalIds.length === 0) {
-      setPresetNotice(lang === 'my' ? 'ကိုယ်ပိုင် Wallet မရှိပါ' : 'No personal wallets');
+      setPresetNotice(pick('ကိုယ်ပိုင် Wallet မရှိပါ', 'No personal wallets', lang));
       return;
     }
     setPresetNotice(null);
@@ -151,7 +153,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     // [v7.5.55] Empty set: leave the selection unchanged and say so
     // (was: silently selecting ALL wallets).
     if (sharedIds.length === 0) {
-      setPresetNotice(lang === 'my' ? 'Shared Wallet မရှိပါ' : 'No shared wallets');
+      setPresetNotice(pick('Shared Wallet မရှိပါ', 'No shared wallets', lang));
       return;
     }
     setPresetNotice(null);
@@ -164,7 +166,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     // [v7.5.55] Empty set: leave the selection unchanged and say so
     // (was: silently selecting ALL wallets).
     if (includedIds.length === 0) {
-      setPresetNotice(lang === 'my' ? 'ပါဝင်သည့် Wallet မရှိပါ' : 'No included wallets');
+      setPresetNotice(pick('ပါဝင်သည့် Wallet မရှိပါ', 'No included wallets', lang));
       return;
     }
     setPresetNotice(null);
@@ -179,18 +181,12 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     // out. Only an explicit Select All (full id list) may say "all".
     if (selectedWalletIds.length === 0) {
       if (separateCount > 0) {
-        return lang === 'my'
-          ? `🌟 ပါဝင်သည့် အိတ် ${includedCount} ခု (ခွဲထား ${separateCount} ခု မပါ)`
-          : `🌟 ${includedCount} included wallets (${separateCount} separate excluded)`;
+        return pickTpl('🌟 ပါဝင်သည့် အိတ် {0} ခု (ခွဲထား {1} ခု မပါ)', '🌟 {0} included wallets ({1} separate excluded)', lang, includedCount, separateCount);
       }
-      return lang === 'my'
-        ? `🌟 Wallet အားလုံးပေါင်း (${wallets.length} ခု)`
-        : `🌟 All Wallets (${wallets.length})`;
+      return pickTpl('🌟 Wallet အားလုံးပေါင်း ({0} ခု)', '🌟 All Wallets ({0})', lang, wallets.length);
     }
     if (isExplicitAllSelected) {
-      return lang === 'my'
-        ? `🌟 Wallet အားလုံးပေါင်း (${wallets.length} ခု)`
-        : `🌟 All Wallets (${wallets.length})`;
+      return pickTpl('🌟 Wallet အားလုံးပေါင်း ({0} ခု)', '🌟 All Wallets ({0})', lang, wallets.length);
     }
 
     const selectedWallets = wallets.filter((w) => selectedWalletIds.includes(w.id));
@@ -212,7 +208,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
         : `${sharedMark}${names}${remaining > 0 ? ` +${remaining}` : ''} (${selectedWallets.length} selected)`;
     }
 
-    return lang === 'my' ? 'Wallet ရွေးချယ်ရန်' : 'Select Wallets';
+    return pick('Wallet ရွေးချယ်ရန်', 'Select Wallets', lang);
   };
 
   const filteredWallets = wallets.filter((w) => {
@@ -277,7 +273,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 min-w-0">
               <WalletIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="truncate">{lang === 'my' ? 'Wallet များ စိတ်ကြိုက် တွဲဖက် ရွေးရန်' : 'Multi-Wallet Selector'}</span>
+              <span className="truncate">{pick('Wallet များ စိတ်ကြိုက် တွဲဖက် ရွေးရန်', 'Multi-Wallet Selector', lang)}</span>
             </div>
             <button
               type="button"
@@ -299,7 +295,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
-              🌟 {lang === 'my' ? 'အားလုံးပေါင်း' : 'Select All'}
+              🌟 {pick('အားလုံးပေါင်း', 'Select All', lang)}
             </button>
             {/* [v7.5.60 M3] The "included only" preset existed as dead code
                 (handleSelectIncludedOnly was never wired to a button) — now
@@ -315,21 +311,21 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
-              ✅ {lang === 'my' ? 'ပါဝင်သည့် အိတ် သာ' : 'Included only'}
+              ✅ {pick('ပါဝင်သည့် အိတ် သာ', 'Included only', lang)}
             </button>
             <button
               type="button"
               onClick={handleSelectPersonalOnly}
               className="min-h-11 px-2.5 py-2 rounded-lg font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-all cursor-pointer"
             >
-              👤 {lang === 'my' ? 'ကိုယ်ပိုင်သာ' : 'Personal'}
+              👤 {pick('ကိုယ်ပိုင်သာ', 'Personal', lang)}
             </button>
             <button
               type="button"
               onClick={handleSelectSharedOnly}
               className="min-h-11 px-2.5 py-2 rounded-lg font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-all cursor-pointer"
             >
-              🤝 {lang === 'my' ? 'Shared သာ' : 'Shared'}
+              🤝 {pick('Shared သာ', 'Shared', lang)}
             </button>
           </div>
 
@@ -346,7 +342,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder={lang === 'my' ? 'Wallet အမည်ဖြင့် ရှာရန်...' : 'Search wallet...'}
+                placeholder={pick('Wallet အမည်ဖြင့် ရှာရန်...', 'Search wallet...', lang)}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-8 pr-2.5 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -386,16 +382,16 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                     <div className="min-w-0">
                       <span className="truncate block">
                         {isShared ? '🤝 ' : '💳 '}
-                        {lang === 'my' ? w.name : w.nameEn}
+                        {nameOf(w, lang)}
                       </span>
                       {isShared && owner && (
                         <span className="block truncate text-[10px] font-semibold text-amber-700">
-                          {lang === 'my' ? `ပိုင်ရှင်: ${owner}` : `Owner: ${owner}`}
+                          {pickTpl('ပိုင်ရှင်: {0}', 'Owner: {0}', lang, owner)}
                         </span>
                       )}
                       {isShared && !owner && (
                         <span className="block truncate text-[10px] font-semibold text-amber-700">
-                          {lang === 'my' ? 'မျှဝေထားသော အိတ်' : 'Shared wallet'}
+                          {pick('မျှဝေထားသော အိတ်', 'Shared wallet', lang)}
                         </span>
                       )}
                     </div>
@@ -417,9 +413,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                   included wallets only, Select All combines ALL wallets
                   including Separate ones (finding 15). */}
               {isExplicitAllSelected
-                ? lang === 'my'
-                  ? 'အကောင့်အားလုံး စုပေါင်းပြထားသည် (ခွဲထားသည့် အကောင့်များပါ ပါဝင်သည်)'
-                  : 'All wallets combined (separate wallets included)'
+                ? pick('အကောင့်အားလုံး စုပေါင်းပြထားသည် (ခွဲထားသည့် အကောင့်များပါ ပါဝင်သည်)', 'All wallets combined (separate wallets included)', lang)
                 : isAllSelected
                 ? lang === 'my'
                   ? (separateCount > 0
@@ -428,9 +422,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                   : (separateCount > 0
                       ? `${includedCount} included wallets combined (${separateCount} separate not included)`
                       : 'All wallets selected')
-                : lang === 'my'
-                ? `${selectedWalletIds.length} ခု ရွေးချယ်ထားပါသည်`
-                : `${selectedWalletIds.length} wallets selected`}
+                : pickTpl('{0} ခု ရွေးချယ်ထားပါသည်', '{0} wallets selected', lang, selectedWalletIds.length)}
             </span>
             <button
               type="button"
@@ -439,7 +431,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
             >
               {/* [v7.5.55] Selection applies live on toggle; this button only
                   closes the popover, so it is labelled Close, not Apply. */}
-              {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+              {pick('ပိတ်မည်', 'Close', lang)}
             </button>
           </div>
         </div>

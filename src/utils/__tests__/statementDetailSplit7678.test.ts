@@ -319,10 +319,10 @@ describe('statement HTML carries the item lines (v7.6.78)', () => {
   it('the print view splits details by type, shares row rendering, and adds only the item classes', () => {
     expect(PRINT_SRC).toContain('const incomeGroups = groupStatementDetails({ ...data, details: mainDetails.filter((r) => r.type === \'income\') }, generalLabel);');
     expect(PRINT_SRC).toContain('const expenseGroups = groupStatementDetails({ ...data, details: mainDetails.filter((r) => r.type === \'expense\') }, generalLabel);');
-    expect(PRINT_SRC).toContain("lang === 'my' ? 'ဝင်ငွေစာရင်း' : 'Income'");
-    expect(PRINT_SRC).toContain("lang === 'my' ? 'ထွက်ငွေစာရင်း' : 'Expense'");
-    expect(PRINT_SRC).toContain("lang === 'my' ? 'ဝင်ငွေ စုစုပေါင်း' : 'Income total'");
-    expect(PRINT_SRC).toContain("lang === 'my' ? 'ထွက်ငွေ စုစုပေါင်း' : 'Expense total'");
+    expect(PRINT_SRC).toContain("pick('ဝင်ငွေစာရင်း', 'Income', lang)");
+    expect(PRINT_SRC).toContain("pick('ထွက်ငွေစာရင်း', 'Expense', lang)");
+    expect(PRINT_SRC).toContain("pick('ဝင်ငွေ စုစုပေါင်း', 'Income total', lang)");
+    expect(PRINT_SRC).toContain("pick('ထွက်ငွေ စုစုပေါင်း', 'Expense total', lang)");
     expect(PRINT_SRC).toContain('<DetailRows groups={incomeGroups} lang={lang} />');
     expect(PRINT_SRC).toContain('<DetailRows groups={expenseGroups} lang={lang} />');
     expect(PRINT_SRC).toContain('<DetailRows groups={reconcileGroups} lang={lang} />');

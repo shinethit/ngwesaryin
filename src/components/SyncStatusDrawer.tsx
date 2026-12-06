@@ -8,11 +8,13 @@ import { friendlySyncErrorMessage } from '../utils/syncErrorMessage';
 import { formatMMK, formatLakhAmount as formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { useAuth } from '../context/AuthContext';
 import { Transaction, Category } from '../types';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface SyncStatusDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   transactions: Transaction[];
   cloudTxIds: Set<string>;
   categories?: Category[];
@@ -102,22 +104,16 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
       loadQueue();
       if (isStillQueued(item.entityType, item.entityId)) {
         setActionNotice(
-          lang === 'my'
-            ? `⚠️ မအောင်မြင်သေးပါ — မှတ်တမ်း ${item.entityId} သည် Queue ထဲတွင် ကျန်နေသေးသည်။ နောက်တစ်ကြိမ် ကြိုးစားပါ`
-            : `⚠️ Not synced yet — item ${item.entityId} is still in the queue. Please try again.`
+          pickTpl('⚠️ မအောင်မြင်သေးပါ — မှတ်တမ်း {0} သည် Queue ထဲတွင် ကျန်နေသေးသည်။ နောက်တစ်ကြိမ် ကြိုးစားပါ', '⚠️ Not synced yet — item {0} is still in the queue. Please try again.', lang, item.entityId)
         );
       } else {
         setActionNotice(
-          lang === 'my'
-            ? `✅ အမှတ် ${item.entityId} ကို DB သို့ ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!`
-            : `✅ Successfully retried syncing item ${item.entityId}!`
+          pickTpl('✅ အမှတ် {0} ကို DB သို့ ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully retried syncing item {0}!', lang, item.entityId)
         );
       }
     } catch (err: any) {
       setActionNotice(
-        lang === 'my'
-          ? `❌ ထပ်မံပို့ဆောင်မှု မအောင်မြင်ပါ: ${err?.message || 'Error'}`
-          : `❌ Retry failed: ${err?.message || 'Error'}`
+        pickTpl('❌ ထပ်မံပို့ဆောင်မှု မအောင်မြင်ပါ: {0}', '❌ Retry failed: {0}', lang, err?.message || 'Error')
       );
     } finally {
       setIsProcessing(false);
@@ -129,7 +125,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
   const handleRetryTransaction = async (tx: Transaction) => {
     if (!user?.uid) {
       setActionNotice(
-        lang === 'my' ? '❌ ထပ်ကြိုးစားရန် အကောင့်ဝင်ရန် လိုအပ်ပါသည်' : '❌ Sign in to retry sync'
+        pick('❌ ထပ်ကြိုးစားရန် အကောင့်ဝင်ရန် လိုအပ်ပါသည်', '❌ Sign in to retry sync', lang)
       );
       return;
     }
@@ -141,20 +137,16 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
       loadQueue();
       if (isStillQueued('transactions', tx.id)) {
         setActionNotice(
-          lang === 'my'
-            ? `⚠️ မအောင်မြင်သေးပါ — မှတ်တမ်း ${tx.id} သည် Queue ထဲတွင် ကျန်နေသေးသည်။ နောက်တစ်ကြိမ် ကြိုးစားပါ`
-            : `⚠️ Not synced yet — record ${tx.id} is still in the queue. Please try again.`
+          pickTpl('⚠️ မအောင်မြင်သေးပါ — မှတ်တမ်း {0} သည် Queue ထဲတွင် ကျန်နေသေးသည်။ နောက်တစ်ကြိမ် ကြိုးစားပါ', '⚠️ Not synced yet — record {0} is still in the queue. Please try again.', lang, tx.id)
         );
       } else {
         setActionNotice(
-          lang === 'my' ? '✅ မှတ်တမ်းကို Cloud သို့ ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!' : '✅ Record synced to Cloud!'
+          pick('✅ မှတ်တမ်းကို Cloud သို့ ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!', '✅ Record synced to Cloud!', lang)
         );
       }
     } catch (err: any) {
       setActionNotice(
-        lang === 'my'
-          ? `❌ ထပ်မံပို့ဆောင်မှု မအောင်မြင်ပါ: ${err?.message || 'Error'}`
-          : `❌ Retry failed: ${err?.message || 'Error'}`
+        pickTpl('❌ ထပ်မံပို့ဆောင်မှု မအောင်မြင်ပါ: {0}', '❌ Retry failed: {0}', lang, err?.message || 'Error')
       );
     } finally {
       setIsProcessing(false);
@@ -167,9 +159,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
     // and only copy when the record has not reached Cloud yet — say so.
     if (
       window.confirm(
-        lang === 'my'
-          ? '⚠️ သတိပေးချက်: ဤမှတ်တမ်းသည် Cloud ကို မရောက်သေးပါ — ဖျက်လိုက်ရင် ပြန်ရမည် မဟုတ်ပါ။ မှတ်တမ်း အပြီးဖျက်ရန် သေချာပါသလား?'
-          : '⚠️ Warning: this record has NOT reached Cloud yet — deleting it removes the only copy forever. Delete the record permanently?'
+        pick('⚠️ သတိပေးချက်: ဤမှတ်တမ်းသည် Cloud ကို မရောက်သေးပါ — ဖျက်လိုက်ရင် ပြန်ရမည် မဟုတ်ပါ။ မှတ်တမ်း အပြီးဖျက်ရန် သေချာပါသလား?', '⚠️ Warning: this record has NOT reached Cloud yet — deleting it removes the only copy forever. Delete the record permanently?', lang)
       )
     ) {
       syncQueue.remove(entityType as any, entityId);
@@ -178,7 +168,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
       }
       loadQueue();
       setActionNotice(
-        lang === 'my' ? '🗑️ မှတ်တမ်းကို အပြီးဖျက်ပြီးပါပြီ' : '🗑️ Record permanently deleted'
+        pick('🗑️ မှတ်တမ်းကို အပြီးဖျက်ပြီးပါပြီ', '🗑️ Record permanently deleted', lang)
       );
     }
   };
@@ -194,18 +184,16 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
       // [v7.5.60 S-93] Report the real outcome, not a blanket success.
       if (remaining > 0) {
         setActionNotice(
-          lang === 'my'
-            ? `⚠️ ${beforeCount} ခုထဲမှ ${remaining} ခု မအောင်မြင်သေးပါ — Queue ထဲတွင် ကျန်နေသည်။ နောက်တစ်ကြိမ် ကြိုးစားပါ`
-            : `⚠️ ${remaining} of ${beforeCount} items are still in the queue — not all synced. Please try again.`
+          pickTpl('⚠️ {0} ခုထဲမှ {1} ခု မအောင်မြင်သေးပါ — Queue ထဲတွင် ကျန်နေသည်။ နောက်တစ်ကြိမ် ကြိုးစားပါ', '⚠️ {1} of {0} items are still in the queue — not all synced. Please try again.', lang, beforeCount, remaining)
         );
       } else {
         setActionNotice(
-          lang === 'my' ? '✅ အားလုံးကို DB သို့ ပြန်လည် ပို့ဆောင်ပြီးပါပြီ!' : '✅ Processed all pending sync items!'
+          pick('✅ အားလုံးကို DB သို့ ပြန်လည် ပို့ဆောင်ပြီးပါပြီ!', '✅ Processed all pending sync items!', lang)
         );
       }
     } catch (err: any) {
       setActionNotice(
-        lang === 'my' ? `❌ အားလုံးပို့ဆောင်မှုတွင် အမှားရှိသည်: ${err?.message}` : `❌ Error processing queue: ${err?.message}`
+        pickTpl('❌ အားလုံးပို့ဆောင်မှုတွင် အမှားရှိသည်: {0}', '❌ Error processing queue: {0}', lang, err?.message)
       );
     } finally {
       setIsProcessing(false);
@@ -225,22 +213,16 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
       const stillQueued = isStillQueued(item.entityType, item.entityId);
       if (!stillFailed && !stillQueued) {
         setActionNotice(
-          lang === 'my'
-            ? `✅ အမှတ် ${item.entityId} ကို DB သို့ ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!`
-            : `✅ Successfully retried syncing item ${item.entityId}!`
+          pickTpl('✅ အမှတ် {0} ကို DB သို့ ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully retried syncing item {0}!', lang, item.entityId)
         );
       } else {
         setActionNotice(
-          lang === 'my'
-            ? `⚠️ မအောင်မြင်သေးပါ — အမှတ် ${item.entityId} သည် ထပ်မံကြိုးစားရန် ကျန်နေသေးသည်။`
-            : `⚠️ Not synced yet — item ${item.entityId} still needs retry.`
+          pickTpl('⚠️ မအောင်မြင်သေးပါ — အမှတ် {0} သည် ထပ်မံကြိုးစားရန် ကျန်နေသေးသည်။', '⚠️ Not synced yet — item {0} still needs retry.', lang, item.entityId)
         );
       }
     } catch (err: any) {
       setActionNotice(
-        lang === 'my'
-          ? `❌ ထပ်မံပို့ဆောင်မှု မအောင်မြင်ပါ: ${err?.message || 'Error'}`
-          : `❌ Retry failed: ${err?.message || 'Error'}`
+        pickTpl('❌ ထပ်မံပို့ဆောင်မှု မအောင်မြင်ပါ: {0}', '❌ Retry failed: {0}', lang, err?.message || 'Error')
       );
     } finally {
       setIsProcessing(false);
@@ -258,18 +240,16 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
       const remaining = syncQueue.getFailedItems().length + syncQueue.getQueue().length;
       if (remaining > 0) {
         setActionNotice(
-          lang === 'my'
-            ? `⚠️ ${beforeCount} ခုထဲမှ ${remaining} ခု မအောင်မြင်သေးပါ — နောက်တစ်ကြိမ် ကြိုးစားပါ`
-            : `⚠️ ${remaining} item(s) still pending — please try again.`
+          pickTpl('⚠️ {0} ခုထဲမှ {1} ခု မအောင်မြင်သေးပါ — နောက်တစ်ကြိမ် ကြိုးစားပါ', '⚠️ {1} item(s) still pending — please try again.', lang, beforeCount, remaining)
         );
       } else {
         setActionNotice(
-          lang === 'my' ? '✅ မအောင်မြင်သော အရာအားလုံးကို ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!' : '✅ All failed items retried successfully!'
+          pick('✅ မအောင်မြင်သော အရာအားလုံးကို ထပ်မံ ပို့ဆောင်ပြီးပါပြီ!', '✅ All failed items retried successfully!', lang)
         );
       }
     } catch (err: any) {
       setActionNotice(
-        lang === 'my' ? `❌ အားလုံးပို့ဆောင်မှုတွင် အမှားရှိသည်: ${err?.message}` : `❌ Error processing queue: ${err?.message}`
+        pickTpl('❌ အားလုံးပို့ဆောင်မှုတွင် အမှားရှိသည်: {0}', '❌ Error processing queue: {0}', lang, err?.message)
       );
     } finally {
       setIsProcessing(false);
@@ -289,12 +269,10 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="font-bold text-sm sm:text-base text-slate-900">
-                {lang === 'my' ? 'Database Sync Status & Error Tracker' : 'Sync Status & Error Tracker'}
+                {pick('Database Sync Status & Error Tracker', 'Sync Status & Error Tracker', lang)}
               </h2>
               <p className="text-[11px] text-slate-500 font-medium">
-                {lang === 'my'
-                  ? `မအောင်မြင်သေးသော / စောင့်ဆိုင်းနေသော မှတ်တမ်းများ (${headerPendingCount} ခု)`
-                  : `${headerPendingCount} items pending or failed sync`}
+                {pickTpl('မအောင်မြင်သေးသော / စောင့်ဆိုင်းနေသော မှတ်တမ်းများ ({0} ခု)', '{0} items pending or failed sync', lang, headerPendingCount)}
               </p>
             </div>
           </div>
@@ -321,12 +299,10 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
             <div className="py-20 text-center text-slate-400 space-y-3">
               <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-500" />
               <p className="text-sm font-bold text-slate-800">
-                {lang === 'my' ? 'ချိတ်ဆက်မှု အားလုံး ပြီးပြည့်စုံပါသည် (All Synced)' : 'All items successfully synced to Cloud DB!'}
+                {pick('ချိတ်ဆက်မှု အားလုံး ပြီးပြည့်စုံပါသည် (All Synced)', 'All items successfully synced to Cloud DB!', lang)}
               </p>
               <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                {lang === 'my'
-                  ? 'စက်တွင်းရှိ မှတ်တမ်းအားလုံးသည် Google Cloud Firestore Database သို့ အပြည့်အဝ ရောက်ရှိပြီး ဖြစ်ပါသည်။'
-                  : 'All local records are fully confirmed and stored in the remote cloud database.'}
+                {pick('စက်တွင်းရှိ မှတ်တမ်းအားလုံးသည် Google Cloud Firestore Database သို့ အပြည့်အဝ ရောက်ရှိပြီး ဖြစ်ပါသည်။', 'All local records are fully confirmed and stored in the remote cloud database.', lang)}
               </p>
             </div>
           ) : (
@@ -335,7 +311,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700">
-                    {lang === 'my' ? 'Sync Queue & Failed Operations' : 'Sync Queue & Failed Operations'}
+                    {pick('Sync Queue & Failed Operations', 'Sync Queue & Failed Operations', lang)}
                   </span>
                   <button
                     type="button"
@@ -344,7 +320,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                     className="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-                    <span>{lang === 'my' ? 'အားလုံး ထပ်မံကြိုးစားမည် (Retry All)' : 'Retry All'}</span>
+                    <span>{pick('အားလုံး ထပ်မံကြိုးစားမည် (Retry All)', 'Retry All', lang)}</span>
                   </button>
                 </div>
 
@@ -370,7 +346,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           </span>
                         </div>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/80 border text-slate-600 font-semibold shrink-0">
-                          {isFailed ? (lang === 'my' ? '❌ မအောင်မြင် (Failed)' : 'Failed') : (lang === 'my' ? '⏳ စောင့်ဆိုင်းဆဲ' : 'Pending')}
+                          {isFailed ? (pick('❌ မအောင်မြင် (Failed)', 'Failed', lang)) : (pick('⏳ စောင့်ဆိုင်းဆဲ', 'Pending', lang))}
                         </span>
                       </div>
 
@@ -390,7 +366,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                         <div className="p-2.5 rounded-xl bg-rose-100/80 border border-rose-300 text-xs text-rose-950 space-y-1">
                           <div className="font-bold flex items-center gap-1 text-rose-900">
                             <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                            <span>{lang === 'my' ? 'Firestore Operation Error:' : 'Firestore Error Message:'}</span>
+                            <span>{pick('Firestore Operation Error:', 'Firestore Error Message:', lang)}</span>
                           </div>
                           <p className="font-mono text-[11px] bg-white p-2 rounded-lg border border-rose-200 text-rose-900 break-all">
                             {friendlySyncErrorMessage(item.lastError, lang) || item.lastError}
@@ -407,17 +383,17 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           className="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                         >
                           <RefreshCw className="w-3 h-3" />
-                          <span>{lang === 'my' ? '🔄 Retry (ထပ်ကြိုးစားမည်)' : 'Retry'}</span>
+                          <span>{pick('🔄 Retry (ထပ်ကြိုးစားမည်)', 'Retry', lang)}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteLocalCopy(item.entityType, item.entityId)}
                           disabled={isProcessing}
                           className="py-2 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
-                          title={lang === 'my' ? 'ဤမှတ်တမ်းသည် Cloud ကို မရောက်သေးပါ — ဖျက်လိုက်ရင် ပြန်ရမည် မဟုတ်ပါ' : 'This record has not reached Cloud yet — deleting removes it forever'}
+                          title={pick('ဤမှတ်တမ်းသည် Cloud ကို မရောက်သေးပါ — ဖျက်လိုက်ရင် ပြန်ရမည် မဟုတ်ပါ', 'This record has not reached Cloud yet — deleting removes it forever', lang)}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>{lang === 'my' ? 'မှတ်တမ်း အပြီးဖျက်မည်' : 'Delete Record Permanently'}</span>
+                          <span>{pick('မှတ်တမ်း အပြီးဖျက်မည်', 'Delete Record Permanently', lang)}</span>
                         </button>
                       </div>
                     </div>
@@ -433,9 +409,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-rose-800">
-                      {lang === 'my'
-                        ? `မအောင်မြင်သော အရာများ — အလိုအလျောက် ထပ်မကြိုးစားပါ (${failedItems.length} ခု)`
-                        : `Failed items — will NOT auto-retry (${failedItems.length})`}
+                      {pickTpl('မအောင်မြင်သော အရာများ — အလိုအလျောက် ထပ်မကြိုးစားပါ ({0} ခု)', 'Failed items — will NOT auto-retry ({0})', lang, failedItems.length)}
                     </span>
                     <button
                       type="button"
@@ -444,7 +418,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                       className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-                      <span>{lang === 'my' ? 'အားလုံး ထပ်မံကြိုးစားမည် (Retry All)' : 'Retry All Failed'}</span>
+                      <span>{pick('အားလုံး ထပ်မံကြိုးစားမည် (Retry All)', 'Retry All Failed', lang)}</span>
                     </button>
                   </div>
                   {failedItems.map((item) => {
@@ -461,7 +435,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                             </span>
                           </div>
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/80 border text-rose-700 font-semibold shrink-0">
-                            {lang === 'my' ? '❌ မအောင်မြင် (Failed)' : 'Failed'}
+                            {pick('❌ မအောင်မြင် (Failed)', 'Failed', lang)}
                           </span>
                         </div>
                         {txData && (
@@ -477,7 +451,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           <div className="p-2.5 rounded-xl bg-rose-100/80 border border-rose-300 text-xs text-rose-950 space-y-1">
                             <div className="font-bold flex items-center gap-1 text-rose-900">
                               <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                              <span>{lang === 'my' ? 'Firestore Operation Error:' : 'Firestore Error Message:'}</span>
+                              <span>{pick('Firestore Operation Error:', 'Firestore Error Message:', lang)}</span>
                             </div>
                             <p className="font-mono text-[11px] bg-white p-2 rounded-lg border border-rose-200 text-rose-900 break-all">
                               {friendlySyncErrorMessage(item.lastError, lang) || item.lastError}
@@ -492,7 +466,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                             className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                           >
                             <RefreshCw className="w-3 h-3" />
-                            <span>{lang === 'my' ? '🔄 Retry (ထပ်ကြိုးစားမည်)' : 'Retry'}</span>
+                            <span>{pick('🔄 Retry (ထပ်ကြိုးစားမည်)', 'Retry', lang)}</span>
                           </button>
                         </div>
                       </div>
@@ -507,9 +481,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
               {pendingNotInQueue.length > 0 && (
                 <div className="space-y-3 pt-1">
                   <span className="text-xs font-bold text-slate-700">
-                    {lang === 'my'
-                      ? `Queue ထဲ မဝင်သေးတဲ့ ပို့ရန်ကျန် စာရင်းများ (${pendingNotInQueue.length} ခု)`
-                      : `Pending records not in queue (${pendingNotInQueue.length})`}
+                    {pickTpl('Queue ထဲ မဝင်သေးတဲ့ ပို့ရန်ကျန် စာရင်းများ ({0} ခု)', 'Pending records not in queue ({0})', lang, pendingNotInQueue.length)}
                   </span>
                   {pendingNotInQueue.map((tx) => (
                     <div
@@ -529,7 +501,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                         <div className="flex items-center justify-between text-slate-500">
                           <span className="font-mono text-[11px]">{tx.date}</span>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                            {lang === 'my' ? '⏳ Cloud မရောက်သေးပါ' : 'Not synced yet'}
+                            {pick('⏳ Cloud မရောက်သေးပါ', 'Not synced yet', lang)}
                           </span>
                         </div>
                         {tx.note && <p className="text-slate-600 italic text-[11px]">"{tx.note}"</p>}
@@ -542,7 +514,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           className="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                         >
                           <RefreshCw className="w-3 h-3" />
-                          <span>{lang === 'my' ? '🔄 Retry (ထပ်ကြိုးစားမည်)' : 'Retry'}</span>
+                          <span>{pick('🔄 Retry (ထပ်ကြိုးစားမည်)', 'Retry', lang)}</span>
                         </button>
                       </div>
                     </div>
@@ -556,7 +528,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
         {/* Drawer Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0 text-xs gap-2">
           <span className="text-slate-500 font-medium min-w-0 truncate">
-            {lang === 'my' ? 'စက်တွင်း ဒေတာများ လုံခြုံစွာ ရှိနေပါသည်' : 'Local data is safely stored on device'}
+            {pick('စက်တွင်း ဒေတာများ လုံခြုံစွာ ရှိနေပါသည်', 'Local data is safely stored on device', lang)}
           </span>
           <div className="flex items-center gap-2 shrink-0">
             {/* [v7.6.60 F7] The single opener for the database sync
@@ -574,7 +546,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                 }}
                 className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all cursor-pointer"
               >
-                {lang === 'my' ? 'Sync အသေးစိတ် အပြည့်အစုံ ကြည့်မည်' : 'View full sync details'}
+                {pick('Sync အသေးစိတ် အပြည့်အစုံ ကြည့်မည်', 'View full sync details', lang)}
               </button>
             )}
             <button
@@ -582,7 +554,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold transition-all cursor-pointer shrink-0"
             >
-              {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+              {pick('ပိတ်မည်', 'Close', lang)}
             </button>
           </div>
         </div>

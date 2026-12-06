@@ -35,6 +35,9 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 import { getLocalDateString } from '../utils/dateUtils';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile } from './CategoryIcon';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames, getWeekdayNames, getWeekdayShortNames } from '../utils/monthLabels';
 
 export type RecordsCalendarMode = 'both' | 'net';
 
@@ -57,7 +60,7 @@ function readStoredMode(): RecordsCalendarMode {
 // calendar cells. Only the known formatLakhs suffixes are stripped
 // (lakh ' သိန်း'/' L', kyat ' ကျပ်'/' MMK'); the header note states
 // the unit, and tooltips keep the full formatMMK strings.
-function formatCellAmount(amount: number, lang: 'my' | 'en'): string {
+function formatCellAmount(amount: number, lang: Lang): string {
   return formatLakhs(amount, lang)
     .replace(/ သိန်း$/, '')
     .replace(/ L$/, '')
@@ -82,7 +85,7 @@ const MONTHS_EN = [
 interface RecordsCalendarProps {
   transactions: Transaction[];
   wallets: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
   /** YYYY-MM-DD of the day the list is filtered to, or null. */
   selectedDay: string | null;
   onSelectDay: (date: string | null) => void;
@@ -168,8 +171,8 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const months = lang === 'my' ? MONTHS_MY : MONTHS_EN;
-  const days = lang === 'my' ? DAYS_MY : DAYS_EN;
+  const months = getMonthNames(lang);
+  const days = getWeekdayShortNames(lang);
   // [v7.6.64] The header note states the unit so cells can stay bare
   // numbers. Read at render time, the same way formatLakhs reads it.
   const isKyatMode = getAmountDisplayMode() === 'kyat';
@@ -182,7 +185,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
           type="button"
           onClick={() => shiftMonth(-1)}
           className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
-          aria-label={lang === 'my' ? 'ပြီးခဲ့တဲ့လ' : 'Previous month'}
+          aria-label={pick('ပြီးခဲ့တဲ့လ', 'Previous month', lang)}
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -193,7 +196,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
           type="button"
           onClick={() => shiftMonth(1)}
           className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
-          aria-label={lang === 'my' ? 'နောက်လ' : 'Next month'}
+          aria-label={pick('နောက်လ', 'Next month', lang)}
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -202,29 +205,25 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
       {/* [v7.6.64] Unit note — cells show bare numbers only. */}
       <div className="text-center text-[11px] text-slate-400 -mt-1">
         {isKyatMode
-          ? lang === 'my'
-            ? 'ကျပ် ဂဏန်းဖြင့် ပြမည်'
-            : 'Shown in exact kyats'
-          : lang === 'my'
-            ? 'သိန်း ဂဏန်းဖြင့် ပြမည်'
-            : 'Shown in lakh numbers'}
+          ? pick('ကျပ် ဂဏန်းဖြင့် ပြမည်', 'Shown in exact kyats', lang)
+          : pick('သိန်း ဂဏန်းဖြင့် ပြမည်', 'Shown in lakh numbers', lang)}
       </div>
 
       {/* Display-mode toggle (persisted) */}
-      <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg" role="group" aria-label={lang === 'my' ? 'ပြသမှု' : 'Display mode'}>
+      <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg" role="group" aria-label={pick('ပြသမှု', 'Display mode', lang)}>
         <button
           type="button"
           onClick={() => setModePersist('both')}
           className={`flex-1 px-2 py-1.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${mode === 'both' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
         >
-          {lang === 'my' ? 'ဝင် + ထွက် နှစ်ခုလုံး' : 'In + Out'}
+          {pick('ဝင် + ထွက် နှစ်ခုလုံး', 'In + Out', lang)}
         </button>
         <button
           type="button"
           onClick={() => setModePersist('net')}
           className={`flex-1 px-2 py-1.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${mode === 'net' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
         >
-          {lang === 'my' ? 'အသားတင်သာ' : 'Net only'}
+          {pick('အသားတင်သာ', 'Net only', lang)}
         </button>
       </div>
 
@@ -264,9 +263,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
               }`}
               title={
                 totals
-                  ? lang === 'my'
-                    ? `ဝင် ${formatMMK(totals.in)} · ထွက် ${formatMMK(totals.out)} · ကျန် ${net >= 0 ? '+' : ''}${formatMMK(net)}`
-                    : `In ${formatMMK(totals.in)} · Out ${formatMMK(totals.out)} · Net ${net >= 0 ? '+' : ''}${formatMMK(net)}`
+                  ? pickTpl('ဝင် {0} · ထွက် {1} · ကျန် {2}{3}', 'In {0} · Out {1} · Net {2}{3}', lang, formatMMK(totals.in), formatMMK(totals.out), net >= 0 ? '+' : '', formatMMK(net))
                   : undefined
               }
             >
@@ -327,8 +324,8 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
         const parts = selectedDay.split('-').map(Number);
         const dayDate = new Date(parts[0], parts[1] - 1, parts[2]);
         const dayNum = parts[2];
-        const weekday = (lang === 'my' ? WEEKDAYS_MY : WEEKDAYS_EN)[dayDate.getDay()];
-        const monthName = (lang === 'my' ? MONTHS_MY : MONTHS_EN)[parts[1] - 1];
+        const weekday = (getWeekdayNames(lang))[dayDate.getDay()];
+        const monthName = (getMonthNames(lang))[parts[1] - 1];
         const dayNet = selectedDayRows
           .filter((r) => !isReconcileTransaction(r.tx)) // [v7.6.73] Reconcile lines are visible in the rows but never counted in the day net.
           .reduce(
@@ -347,7 +344,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                 </div>
                 {selectedDay === todayStr && (
                   <div className="text-[11px] text-slate-400">
-                    {lang === 'my' ? 'ယနေ့' : 'Today'}
+                    {pick('ယနေ့', 'Today', lang)}
                   </div>
                 )}
               </div>
@@ -357,13 +354,13 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                   {formatCellAmount(dayNet, lang)}
                 </div>
                 <span className="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">
-                  {selectedDayRows.length} {lang === 'my' ? 'ခု' : 'items'}
+                  {selectedDayRows.length} {pick('ခု', 'items', lang)}
                 </span>
               </div>
             </div>
             {selectedDayRows.length === 0 ? (
               <p className="pt-2.5 text-xs text-slate-400">
-                {lang === 'my' ? 'ဒီနေ့မှာ မှတ်တမ်း မရှိပါ' : 'No records on this day'}
+                {pick('ဒီနေ့မှာ မှတ်တမ်း မရှိပါ', 'No records on this day', lang)}
               </p>
             ) : (
               <div className="divide-y divide-slate-100">
@@ -386,7 +383,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                           {getCategoryDisplayName(tx.category, categories, lang)}
                           {subCat && (
                             <span className="ml-1.5 text-[11px] font-semibold text-slate-500">
-                              {lang === 'my' ? subCat.name : subCat.nameEn}
+                              {nameOf(subCat, lang)}
                             </span>
                           )}
                         </div>
@@ -395,10 +392,10 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                         )}
                         <div className="text-[11px] text-slate-400 truncate">
                           {tx.shopName ? `${tx.shopName} · ` : ''}
-                          {(lang === 'my' ? wallet?.name : wallet?.nameEn || wallet?.name) || ''}
+                          {((wallet ? nameOf(wallet, lang) : undefined)) || ''}
                           {tx.splits && tx.splits.length > 0 && (
                             <span className="ml-1.5 font-bold text-violet-700">
-                              {lang === 'my' ? `${tx.splits.length} မျိုး ခွဲ` : `Split ×${tx.splits.length}`}
+                              {pickTpl('{0} မျိုး ခွဲ', 'Split ×{0}', lang, tx.splits.length)}
                             </span>
                           )}
                         </div>

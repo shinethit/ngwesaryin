@@ -9,15 +9,17 @@
 // ((lang === 'my' ? name : nameEn) || name). An empty name falls
 // back to the count display rather than rendering blank.
 import type { Wallet } from '../types';
+import type { Lang } from './i18n';
+import { nameOf } from './i18nText';
 
 export function getWalletHeaderLabel(
   wallets: Pick<Wallet, 'name' | 'nameEn'>[],
   scopeCount: number,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   if (wallets.length === 1) {
     const only = wallets[0];
-    const name = lang === 'my' ? only.name : only.nameEn || only.name;
+    const name = nameOf(only, lang);
     if (name) return name;
   }
   return lang === 'my'

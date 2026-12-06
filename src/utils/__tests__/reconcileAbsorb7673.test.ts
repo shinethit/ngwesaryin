@@ -55,7 +55,7 @@ import { recomputeSharedWalletBalance } from '../../lib/sharedWalletService';
 const HANDLER_SRC = readFileSync(
   new URL('../../hooks/useWalletHandlers.ts', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 // The reconcile handler alone: the file holds many handlers, so
 // absence pins (no updater writes, no writeBatch) must be scoped
 // here — the words appear in other handlers and in this handler's
@@ -67,7 +67,7 @@ const HANDLER_SLICE = HANDLER_SRC.slice(
 const SERVICE_SRC = readFileSync(
   new URL('../../lib/sharedWalletService.ts', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 
 function tx(over: Partial<Transaction> & { id: string }): Transaction {
   return {
@@ -147,7 +147,7 @@ describe('handleReconcileBalance contract (v7.6.73)', () => {
     const permIdx = HANDLER_SRC.indexOf('mayWriteShared');
     expect(permIdx).toBeGreaterThan(-1);
     expect(permIdx).toBeLessThan(HANDLER_SRC.indexOf('checkRollingLimitForAutoTx(1, targetWallet)'));
-    expect(HANDLER_SRC).toContain("You don't have permission to record this adjustment on the shared wallet");
+    expect(HANDLER_SRC).toContain("pick('စာရင်းညှိ မှတ်တမ်း ထည့်သွင်းခွင့် သင့်တွင် မရှိပါ', 'You don\\'t have permission to record this adjustment on the shared wallet', lang)");
     expect(HANDLER_SRC).toContain('စာရင်းညှိ မှတ်တမ်း ထည့်သွင်းခွင့် သင့်တွင် မရှိပါ');
   });
 

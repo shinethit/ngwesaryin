@@ -11,12 +11,15 @@ import { isWalletMatch } from '../utils/walletBalance';
 // [v7.6.15] Same one-line fuel summary as the Records row, from the
 // linked FuelLog (joined by transactionId by the caller).
 import { formatFuelRowLine } from '../utils/fuelRowLine';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 
 interface TransactionDetailModalProps {
   transaction: Transaction | null;
   categories: Category[];
   wallets: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
   /** [v7.6.15] The FuelLog linked to this record (transactionId
       join, resolved by the caller). Optional: without it the view
       renders exactly as before, including the bare litres row. */
@@ -37,7 +40,7 @@ interface TransactionDetailModalProps {
 // [v7.6.11] Localised date for the detail view (same weekday/month
 // names as TransactionsView's formatLocalizedDate, which is local
 // to that file and cannot be imported).
-const formatDetailDate = (dateStr: string, lang: 'my' | 'en'): string => {
+const formatDetailDate = (dateStr: string, lang: Lang): string => {
   if (!dateStr) return '';
   const parts = dateStr.split('-');
   if (parts.length !== 3) return dateStr;
@@ -53,8 +56,10 @@ const formatDetailDate = (dateStr: string, lang: 'my' | 'en'): string => {
     'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ',
   ];
   const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const days = lang === 'my' ? daysMy : daysEn;
-  const months = lang === 'my' ? monthsMy : monthsEn;
+  const days = getWeekdayNames(lang);
+  const months = lang === 'th' || lang === 'zh' ? getMonthNames(lang) : lang === 'my' ? monthsMy : monthsEn;
+  if (lang === 'th') return `${days[d.getDay()]}ที่ ${day} ${months[monthIdx]} ${year}`;
+  if (lang === 'zh') return `${year}年${months[monthIdx]}${day}日 ${days[d.getDay()]}`;
   return `${days[d.getDay()]}, ${months[monthIdx]} ${day}, ${year}`;
 };
 
@@ -123,7 +128,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'my' ? 'မှတ်တမ်း အသေးစိတ်' : 'Record details'}
+      aria-label={pick('မှတ်တမ်း အသေးစိတ်', 'Record details', lang)}
     >
       <div
         className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden p-5 sm:p-6 relative max-h-[calc(100vh-2rem)] overflow-y-auto"
@@ -133,7 +138,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
           type="button"
           onClick={onClose}
           className="absolute right-4 top-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
-          aria-label={lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+          aria-label={pick('ပိတ်မည်', 'Close', lang)}
         >
           <X className="w-4 h-4" />
         </button>
@@ -153,24 +158,24 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               {getCategoryDisplayName(tx.category, categories, lang)}
             </h3>
             <p className="text-xs text-slate-500">
-              {lang === 'my' ? 'မှတ်တမ်း အသေးစိတ် (ကြည့်ရှုခြင်းသာ)' : 'Record details (view only)'}
+              {pick('မှတ်တမ်း အသေးစိတ် (ကြည့်ရှုခြင်းသာ)', 'Record details (view only)', lang)}
             </p>
           </div>
         </div>
 
         <div className="mt-4 space-y-2.5 text-sm">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-slate-500 text-xs">{lang === 'my' ? 'အမျိုးအစား:' : 'Type:'}</span>
+            <span className="text-slate-500 text-xs">{pick('အမျိုးအစား:', 'Type:', lang)}</span>
             <span className={`font-bold ${isIncome ? 'text-emerald-700' : 'text-rose-600'}`}>
-              {isIncome ? (lang === 'my' ? 'ဝင်ငွေ' : 'Income') : (lang === 'my' ? 'ထွက်ငွေ' : 'Expense')}
-              {tx.isTransfer ? (lang === 'my' ? ' (လွှဲပြောင်းမှု)' : ' (transfer)') : ''}
-              {tx.isFuelLog ? (lang === 'my' ? ' (ဆီထည့်မှတ်တမ်း)' : ' (fuel log)') : ''}
-              {tx.isMaintenanceLog ? (lang === 'my' ? ' (ပြုပြင်ထိန်းသိမ်းမှု)' : ' (maintenance)') : ''}
+              {isIncome ? (pick('ဝင်ငွေ', 'Income', lang)) : (pick('ထွက်ငွေ', 'Expense', lang))}
+              {tx.isTransfer ? (pick(' (လွှဲပြောင်းမှု)', ' (transfer)', lang)) : ''}
+              {tx.isFuelLog ? (pick(' (ဆီထည့်မှတ်တမ်း)', ' (fuel log)', lang)) : ''}
+              {tx.isMaintenanceLog ? (pick(' (ပြုပြင်ထိန်းသိမ်းမှု)', ' (maintenance)', lang)) : ''}
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-slate-500 text-xs">{lang === 'my' ? 'ပမာဏ:' : 'Amount:'}</span>
+            <span className="text-slate-500 text-xs">{pick('ပမာဏ:', 'Amount:', lang)}</span>
             <span className={`font-mono font-bold ${isIncome ? 'text-emerald-700' : 'text-rose-600'}`} title={formatMMK(amountMMK)}>
               {isIncome ? '+' : '-'}
               {isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(tx.amount, wallet?.currency)}
@@ -178,34 +183,34 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
           </div>
           {!isMMK && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ကျပ်ငွေ အတိအကျ:' : 'Exact kyat:'}</span>
+              <span className="text-slate-500 text-xs">{pick('ကျပ်ငွေ အတိအကျ:', 'Exact kyat:', lang)}</span>
               <span className="font-mono font-bold text-slate-800">≈ {formatMMK(amountMMK)}</span>
             </div>
           )}
 
           {subCat && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ကဏ္ဍခွဲ:' : 'Sub-category:'}</span>
+              <span className="text-slate-500 text-xs">{pick('ကဏ္ဍခွဲ:', 'Sub-category:', lang)}</span>
               <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 text-right break-words">
                 {/* [v7.6.48] Sub-category's own resolved icon; no categoryId. */}
                 <CategoryIcon name={resolveSubCategoryIconValue(subCat, cat)} className="w-4 h-4 shrink-0" />
-                <span>{lang === 'my' ? subCat.name : subCat.nameEn}</span>
+                <span>{nameOf(subCat, lang)}</span>
               </span>
             </div>
           )}
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-slate-500 text-xs">{lang === 'my' ? 'ရက်စွဲ:' : 'Date:'}</span>
+            <span className="text-slate-500 text-xs">{pick('ရက်စွဲ:', 'Date:', lang)}</span>
             <span className="font-medium text-slate-900">{formatDetailDate(tx.date, lang)}</span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-slate-500 text-xs">{lang === 'my' ? 'ပိုက်ဆံအိတ်:' : 'Wallet:'}</span>
+            <span className="text-slate-500 text-xs">{pick('ပိုက်ဆံအိတ်:', 'Wallet:', lang)}</span>
             <span className="font-semibold text-slate-900 text-right break-words">
-              {wallet ? (lang === 'my' ? wallet.name : wallet.nameEn) || wallet.name : (lang === 'my' ? 'ပိုက်ဆံအိတ်' : 'Wallet')}
+              {wallet ? (nameOf(wallet, lang)) || wallet.name : (pick('ပိုက်ဆံအိတ်', 'Wallet', lang))}
               {isShared && (
                 <span className="ml-1.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1 py-0.5 whitespace-nowrap">
-                  🤝 {ownerName || (lang === 'my' ? 'မျှဝေထား' : 'Shared')}
+                  🤝 {ownerName || (pick('မျှဝေထား', 'Shared', lang))}
                 </span>
               )}
             </span>
@@ -213,30 +218,30 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
 
           {destWallet && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'လွှဲပြောင်းသည့် ပိုက်ဆံအိတ်:' : 'Transfer to:'}</span>
+              <span className="text-slate-500 text-xs">{pick('လွှဲပြောင်းသည့် ပိုက်ဆံအိတ်:', 'Transfer to:', lang)}</span>
               <span className="font-semibold text-slate-900 text-right break-words">
-                {(lang === 'my' ? destWallet.name : destWallet.nameEn) || destWallet.name}
+                {(nameOf(destWallet, lang)) || destWallet.name}
               </span>
             </div>
           )}
 
           {tx.note && (
             <div className="flex items-start justify-between gap-3">
-              <span className="text-slate-500 text-xs shrink-0">{lang === 'my' ? 'မှတ်ချက်:' : 'Note:'}</span>
+              <span className="text-slate-500 text-xs shrink-0">{pick('မှတ်ချက်:', 'Note:', lang)}</span>
               <span className="font-medium text-slate-800 text-right italic break-words">“{tx.note}”</span>
             </div>
           )}
 
           {tx.shopName && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ဆိုင်:' : 'Shop:'}</span>
+              <span className="text-slate-500 text-xs">{pick('ဆိုင်:', 'Shop:', lang)}</span>
               <span className="font-semibold text-slate-900 text-right break-words">{tx.shopName}</span>
             </div>
           )}
 
           {tx.unitPrice != null && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ဈေး × အရေအတွက်:' : 'Price × quantity:'}</span>
+              <span className="text-slate-500 text-xs">{pick('ဈေး × အရေအတွက်:', 'Price × quantity:', lang)}</span>
               <span className="font-mono font-semibold text-slate-900">
                 {formatMMK(tx.unitPrice)} × {tx.quantity || 1}
                 {tx.items?.[0]?.unit && tx.items[0].unit.trim() ? ` ${displayMenuUnit(tx.items[0].unit)}` : ''}
@@ -250,14 +255,14 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               records with no linked log keep the bare row as before. */}
           {fuelLine && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ဆီ:' : 'Fuel:'}</span>
+              <span className="text-slate-500 text-xs">{pick('ဆီ:', 'Fuel:', lang)}</span>
               <span className="font-semibold text-slate-900 text-right break-words">{fuelLine}</span>
             </div>
           )}
 
           {!fuelLine && tx.fuelLiters != null && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ဆီ (လီတာ):' : 'Fuel (litres):'}</span>
+              <span className="text-slate-500 text-xs">{pick('ဆီ (လီတာ):', 'Fuel (litres):', lang)}</span>
               <span className="font-mono font-semibold text-slate-900">{tx.fuelLiters}</span>
             </div>
           )}
@@ -268,22 +273,22 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               unchanged. */}
           {odometerKm > 0 && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'မိုင်တာ:' : 'Odometer:'}</span>
+              <span className="text-slate-500 text-xs">{pick('မိုင်တာ:', 'Odometer:', lang)}</span>
               <span className="font-mono font-semibold text-slate-900">{odometerKm.toLocaleString('en-US')} km</span>
             </div>
           )}
 
           {isShared && tx.createdByName && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ထည့်သွင်းသူ:' : 'Added by:'}</span>
+              <span className="text-slate-500 text-xs">{pick('ထည့်သွင်းသူ:', 'Added by:', lang)}</span>
               <span className="font-semibold text-slate-900 text-right break-words">{tx.createdByName}</span>
             </div>
           )}
 
           {tx.receiptUrl && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{lang === 'my' ? 'ပြေစာ:' : 'Receipt:'}</span>
-              <span className="font-semibold text-slate-900">{lang === 'my' ? 'ပြေစာ တွဲထားသည်' : 'Receipt attached'}</span>
+              <span className="text-slate-500 text-xs">{pick('ပြေစာ:', 'Receipt:', lang)}</span>
+              <span className="font-semibold text-slate-900">{pick('ပြေစာ တွဲထားသည်', 'Receipt attached', lang)}</span>
             </div>
           )}
         </div>
@@ -291,7 +296,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
         {splitRows.length > 0 && (
           <div className="mt-4 p-3 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-1.5">
             <div className="text-[11px] font-bold text-violet-950 pb-1 border-b border-violet-200/80">
-              {lang === 'my' ? `ခွဲထားသော ကဏ္ဍများ (${splitRows.length} မျိုး)` : `Split across ${splitRows.length} categories`}
+              {pickTpl('ခွဲထားသော ကဏ္ဍများ ({0} မျိုး)', 'Split across {0} categories', lang, splitRows.length)}
             </div>
             {splitRows.map((slice, idx) => {
               const sliceCat = categories.find((c) => c.id === slice.categoryId);
@@ -302,7 +307,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
                 <div key={idx} className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-800">
                   <span className="min-w-0 break-words">
                     {getCategoryDisplayName(slice.categoryId, categories, lang)}
-                    {sliceSub && <span className="text-slate-500"> · <CategoryIcon name={resolveSubCategoryIconValue(sliceSub, sliceCat)} className="w-3 h-3 shrink-0 inline-block align-[-2px]" /> {lang === 'my' ? sliceSub.name : sliceSub.nameEn}</span>}
+                    {sliceSub && <span className="text-slate-500"> · <CategoryIcon name={resolveSubCategoryIconValue(sliceSub, sliceCat)} className="w-3 h-3 shrink-0 inline-block align-[-2px]" /> {nameOf(sliceSub, lang)}</span>}
                     {/* [v7.6.41] A row bought at a different shop than
                         the entry shop names that shop here; rows on
                         the entry shop show nothing extra (the shop is
@@ -324,7 +329,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
         {tx.items && tx.items.length > 0 && (
           <div className="mt-4 p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
             <div className="text-[11px] font-bold text-amber-950 pb-1 border-b border-amber-200/80 flex items-center justify-between">
-              <span>🛒 {lang === 'my' ? 'ဝယ်ယူခဲ့သည့် ပစ္စည်းအသေးစိတ်:' : 'Itemized Purchases:'}</span>
+              <span>🛒 {pick('ဝယ်ယူခဲ့သည့် ပစ္စည်းအသေးစိတ်:', 'Itemized Purchases:', lang)}</span>
               <span className="font-mono text-amber-900">{tx.items.length} items</span>
             </div>
             {tx.items.map((item, idx) => (
@@ -354,7 +359,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
             onClick={onClose}
             className="flex-1 min-h-11 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors cursor-pointer"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
           {canEdit ? (
             <button
@@ -363,12 +368,12 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               className="flex-1 min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Edit2 className="w-4 h-4" />
-              {lang === 'my' ? 'ပြင်ဆင်မည်' : 'Edit'}
+              {pick('ပြင်ဆင်မည်', 'Edit', lang)}
             </button>
           ) : (
             <span className="flex-1 min-h-11 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 font-semibold text-xs flex items-center justify-center gap-1.5">
               <Lock className="w-3.5 h-3.5" />
-              {lang === 'my' ? 'Wallet ပိုင်ရှင်မှ ပြင်ဆင်ခွင့် ပိတ်ထားပါသည်' : 'Edit disabled by the wallet owner'}
+              {pick('Wallet ပိုင်ရှင်မှ ပြင်ဆင်ခွင့် ပိတ်ထားပါသည်', 'Edit disabled by the wallet owner', lang)}
             </span>
           )}
         </div>

@@ -50,7 +50,7 @@
   font-display: swap;
 }
 .balance-card-font {
-  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', system-ui, sans-serif;
+  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
   font-synthesis: none;
 }
 
@@ -568,7 +568,7 @@ label,
    Tailwind font utilities inside the area; emoji/SVG icons are
    unaffected. Colours and leading untouched. */
 .records-area-font, .records-area-font * {
-  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', system-ui, sans-serif;
+  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
   font-synthesis: none;
 }
 
@@ -589,6 +589,6 @@ label,
    the Records area keeps Pyidaungsu (user choice 2026-11-27);
    card ground, tone colour, size and leading are unchanged. */
 .records-area-font .records-balance-figure {
-  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Noto Sans Thai", "Thonburi", "Noto Sans SC", "PingFang SC", "Heiti SC", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
   font-synthesis: weight style;
 }

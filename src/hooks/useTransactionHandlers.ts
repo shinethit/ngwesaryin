@@ -45,13 +45,15 @@ import type {
   VehicleMaintenance,
   Wallet,
 } from '../types';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface UseTransactionHandlersParams {
   user: { uid: string; email?: string | null; displayName?: string | null } | null;
   activeWorkspaceId: string | null | undefined;
   plan: PlanType;
   limits: PlanLimits;
-  lang: 'my' | 'en';
+  lang: Lang;
   showToast: (msg: string) => void;
   setIsTxModalOpen: (open: boolean) => void;
   setIsAuthModalOpen: (open: boolean) => void;
@@ -128,9 +130,7 @@ export function useTransactionHandlers({
   // Surface that as a "cloud save pending" notice instead of a silent
   // false success.
   const cloudPendingMsg =
-    lang === 'my'
-      ? '☁️ Cloud သို့ သိမ်းဆည်းခြင်း ခေတ္တမရသေးပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်'
-      : '☁️ Cloud save is pending — it will retry automatically when you are back online';
+    pick('☁️ Cloud သို့ သိမ်းဆည်းခြင်း ခေတ္တမရသေးပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်', '☁️ Cloud save is pending — it will retry automatically when you are back online', lang);
   const persistDoc = (ref: any, data: any, options?: any) => {
     safeSetDoc(ref, data, options).then((ok) => {
       if (ok === false) showToast(cloudPendingMsg);
@@ -149,9 +149,7 @@ export function useTransactionHandlers({
   const isWalletOwner = (w?: Wallet | null): boolean =>
     !w || !w.isSharedFromOther || !w.ownerUid || w.ownerUid === user?.uid;
   const sharedFailMsg =
-    lang === 'my'
-      ? '⚠️ မျှဝေထားသော ပိုက်ဆံအိတ်သို့ Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်'
-      : '⚠️ Could not save to the shared wallet cloud — it will retry automatically when you are back online';
+    pick('⚠️ မျှဝေထားသော ပိုက်ဆံအိတ်သို့ Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်ရလျှင် အလိုအလျောက် ထပ်တင်ပါမည်', '⚠️ Could not save to the shared wallet cloud — it will retry automatically when you are back online', lang);
   const randomSuffix = () => Math.random().toString(36).slice(2, 8);
 
   // [v7.5.56 A2] Creator-or-owner gate. Owners always pass. A collaborator
@@ -297,9 +295,7 @@ export function useTransactionHandlers({
     const monthTxCount = countCalendarMonthTransactions(transactions);
 
     if (plan === 'guest' && monthTxCount >= limits.maxTransactions) {
-      const msg = lang === 'my'
-        ? `Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ သို့မဟုတ် Premium သို့ တိုးမြှင့်ပါ`
-        : `Guest Mode allows up to ${limits.maxTransactions} transactions this month. Please Sign In with Google or Upgrade.`;
+      const msg = pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ သို့မဟုတ် Premium သို့ တိုးမြှင့်ပါ', 'Guest Mode allows up to {0} transactions this month. Please Sign In with Google or Upgrade.', lang, limits.maxTransactions);
       if (onPromptGuestSignIn) {
         onPromptGuestSignIn(msg);
       } else {
@@ -340,9 +336,7 @@ export function useTransactionHandlers({
 
   const handleOpenAddDebt = () => {
     if (!limits.hasDebts || plan === 'guest') {
-      const msg = lang === 'my'
-        ? 'Guest Mode တွင် အကြွေးစာရင်း သုံးစွဲ၍ မရပါခင်ဗျာ။ စာရင်းမှတ်တမ်းတင်ရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ'
-        : 'Debts feature is not available in Guest mode. Please Sign In with Google.';
+      const msg = pick('Guest Mode တွင် အကြွေးစာရင်း သုံးစွဲ၍ မရပါခင်ဗျာ။ စာရင်းမှတ်တမ်းတင်ရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Debts feature is not available in Guest mode. Please Sign In with Google.', lang);
       if (onPromptGuestSignIn) {
         onPromptGuestSignIn(msg);
       } else {
@@ -418,9 +412,7 @@ export function useTransactionHandlers({
       if (!canEditOld || !canEditNew) {
         showToast(
           editingTransaction.type !== sanitizedTx.type
-            ? (lang === 'my'
-              ? '⚠️ ဝင်ငွေ ↔ ထွက်ငွေ ပြောင်းလဲရန် ခွင့်ပြုချက်မရှိပါ — အမျိုးအစားဟောင်း/အသစ် နှစ်မျိုးလုံးအတွက် ပြင်ဆင်ခွင့် လိုအပ်ပါသည်'
-              : 'Permission denied: changing income ↔ expense needs edit permission for both the old and the new type')
+            ? (pick('⚠️ ဝင်ငွေ ↔ ထွက်ငွေ ပြောင်းလဲရန် ခွင့်ပြုချက်မရှိပါ — အမျိုးအစားဟောင်း/အသစ် နှစ်မျိုးလုံးအတွက် ပြင်ဆင်ခွင့် လိုအပ်ပါသည်', 'Permission denied: changing income ↔ expense needs edit permission for both the old and the new type', lang))
             : denyEditMsg(editingTransaction.type)
         );
         return false;
@@ -746,7 +738,7 @@ export function useTransactionHandlers({
       }
 
       setEditingTransaction(null);
-      showToast(lang === 'my' ? 'ပြင်ဆင်ပြီးပါပြီ ✓' : 'Updated successfully ✓');
+      showToast(pick('ပြင်ဆင်ပြီးပါပြီ ✓', 'Updated successfully ✓', lang));
       // [v7.5.60 S2] Close only now that the edit has landed.
       setIsTxModalOpen(false);
       return true;
@@ -767,9 +759,7 @@ export function useTransactionHandlers({
     if (plan === 'guest') {
       // [v7.5.55] Calendar-month re-check (same rule as handleOpenAddTx).
       if (countCalendarMonthTransactions(transactions) >= limits.maxTransactions) {
-        const msg = lang === 'my'
-          ? `Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း (${limits.maxTransactions}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ`
-          : `Guest Mode allows up to ${limits.maxTransactions} transactions this month. Please Sign In with Google.`;
+        const msg = pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month. Please Sign In with Google.', lang, limits.maxTransactions);
         if (onPromptGuestSignIn) {
           onPromptGuestSignIn(msg);
         } else {
@@ -825,8 +815,8 @@ export function useTransactionHandlers({
       const fromW = computedWallets.find((w) => isWalletMatch(w, fromWalletId)) || wallets.find((w) => isWalletMatch(w, fromWalletId));
       const toW = computedWallets.find((w) => isWalletMatch(w, toWalletId)) || wallets.find((w) => isWalletMatch(w, toWalletId));
 
-      const fromName = fromW ? (lang === 'my' ? fromW.name : fromW.nameEn || fromW.name) : 'Wallet';
-      const toName = toW ? (lang === 'my' ? toW.name : toW.nameEn || toW.name) : 'Wallet';
+      const fromName = fromW ? (nameOf(fromW, lang)) : 'Wallet';
+      const toName = toW ? (nameOf(toW, lang)) : 'Wallet';
 
       // [phase5] Cryptographic UUID v4 IDs prevent transfer-leg collisions.
       const outId = generateEntityId('tx_tf_out');
@@ -908,7 +898,7 @@ export function useTransactionHandlers({
         }
       }
 
-      showToast(lang === 'my' ? 'ငွေလွှဲပြောင်းမှု ထည့်သွင်းပြီးပါပြီ ✓' : 'Transfer recorded successfully ✓');
+      showToast(pick('ငွေလွှဲပြောင်းမှု ထည့်သွင်းပြီးပါပြီ ✓', 'Transfer recorded successfully ✓', lang));
       // [v7.5.60 S2] Close only now that the transfer has landed.
       setIsTxModalOpen(false);
       return true;
@@ -953,7 +943,7 @@ export function useTransactionHandlers({
       if (odo > 0 && targetVehicle && odo > (targetVehicle.currentOdometer || 0)) {
         handleSaveVehicle({ ...targetVehicle, currentOdometer: odo });
       }
-      showToast(lang === 'my' ? 'လေချိန် စစ်ဆေးမှု မှတ်တမ်းတင်ပြီးပါပြီ ✓ (အခမဲ့ — ငွေစာရင်း မထည့်ပါ)' : 'Tire pressure check recorded ✓ (free — no expense recorded)');
+      showToast(pick('လေချိန် စစ်ဆေးမှု မှတ်တမ်းတင်ပြီးပါပြီ ✓ (အခမဲ့ — ငွေစာရင်း မထည့်ပါ)', 'Tire pressure check recorded ✓ (free — no expense recorded)', lang));
       // [v7.5.60 S2] Close only now that the check has landed.
       setIsTxModalOpen(false);
       return true;
@@ -1140,7 +1130,7 @@ export function useTransactionHandlers({
           date: sanitizedTx.date,
           odometer: odo,
           serviceType: vehicleLinkData.serviceType || 'general_repair',
-          title: vehicleLinkData.title || sanitizedTx.note || (lang === 'my' ? 'ယာဉ်ပြုပြင်ထိန်းသိမ်းမှု' : 'Vehicle Maintenance'),
+          title: vehicleLinkData.title || sanitizedTx.note || (pick('ယာဉ်ပြုပြင်ထိန်းသိမ်းမှု', 'Vehicle Maintenance', lang)),
           cost: cleanAmount,
           // [v7.6.49] cleanAmount already includes labor (the modal
           // adds it to the visit total); store the split alongside.
@@ -1218,16 +1208,14 @@ export function useTransactionHandlers({
       }
 
       showToast(
-        lang === 'my'
-          ? 'ငွေစာရင်းနှင့် ယာဉ်မှတ်တမ်း (Vehicle Log) သို့ တစ်ပြိုင်တည်း ထည့်သွင်းပြီးပါပြီ ✓'
-          : 'Transaction & Vehicle record synced successfully ✓'
+        pick('ငွေစာရင်းနှင့် ယာဉ်မှတ်တမ်း (Vehicle Log) သို့ တစ်ပြိုင်တည်း ထည့်သွင်းပြီးပါပြီ ✓', 'Transaction & Vehicle record synced successfully ✓', lang)
       );
       // [v7.5.60 S2] Close only now that the record has landed.
       setIsTxModalOpen(false);
       return true;
     }
 
-    showToast(lang === 'my' ? 'မှတ်တမ်း အသစ်ထည့်သွင်းပြီးပါပြီ' : 'Transaction added');
+    showToast(pick('မှတ်တမ်း အသစ်ထည့်သွင်းပြီးပါပြီ', 'Transaction added', lang));
     // [v7.5.60 S2] Close only now that the record has landed.
     setIsTxModalOpen(false);
     return true;
@@ -1313,9 +1301,7 @@ export function useTransactionHandlers({
       // instead of claiming the delete landed.
       if (!opts.suppressToast) {
         showToast(
-          lang === 'my'
-            ? '⚠️ Cloud သို့ ဖျက်ရန် ပေးပို့ထားပါသည် — အတည်ပြုရန် ကျန်ရှိနေပါသည်။'
-            : '⚠️ Delete queued for Cloud — awaiting confirmation.'
+          pick('⚠️ Cloud သို့ ဖျက်ရန် ပေးပို့ထားပါသည် — အတည်ပြုရန် ကျန်ရှိနေပါသည်။', '⚠️ Delete queued for Cloud — awaiting confirmation.', lang)
         );
       }
     }
@@ -1389,7 +1375,7 @@ export function useTransactionHandlers({
     }
 
     if (!opts.suppressToast) {
-      showToast(lang === 'my' ? 'မှတ်တမ်းကို ဖျက်လိုက်ပါပြီ' : 'Transaction deleted');
+      showToast(pick('မှတ်တမ်းကို ဖျက်လိုက်ပါပြီ', 'Transaction deleted', lang));
     }
     return {
       transactions: nextTransactions,
@@ -1439,9 +1425,7 @@ export function useTransactionHandlers({
     setTirePressureLogs(tires);
     if (deleted > 0) {
       showToast(
-        lang === 'my'
-          ? `မှတ်တမ်း (${deleted}) ခု ဖျက်လိုက်ပါပြီ`
-          : `Deleted (${deleted}) transactions`
+        pickTpl('မှတ်တမ်း ({0}) ခု ဖျက်လိုက်ပါပြီ', 'Deleted ({0}) transactions', lang, deleted)
       );
     }
   };

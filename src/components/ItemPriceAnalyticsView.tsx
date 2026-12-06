@@ -38,13 +38,15 @@ import { findSplitRowForItem } from './ItemPriceHistoryModal';
 import { hasSplits, resolveSplitShopName } from '../utils/transactionSplits';
 import { useAuth } from '../context/AuthContext';
 import { convertToMMK } from '../utils/currency';
+import type { Lang } from '../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface ItemPriceAnalyticsViewProps {
   transactions: Transaction[];
   categories: Category[];
   wallets: Wallet[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   onOpenUpgradeModal?: () => void;
   // [v7.5.87] Other-shop menus for Price Compare (App threads the
   // full-docs public_shops subscription + its own private shops).
@@ -129,27 +131,23 @@ const ITEM_COLORS = [
 // [v7.5.97] Normalize first: an old stored 'တစ်ခု' renders as 'ခု'
 // (labelEn 'per piece' in EN mode); [v7.6.10] a custom unit renders
 // stripped of a mistaken leading number word ('တစ်ဗူး' → 'ဗူး').
-const menuUnitDisplay = (unit: string, lang: 'my' | 'en'): string => {
+const menuUnitDisplay = (unit: string, lang: Lang): string => {
   const normalized = normalizeMenuUnit(unit);
   const found = SHOP_MENU_UNITS.find((u) => u.value === normalized);
   if (!found) return normalized;
-  return lang === 'my' ? found.labelMy : found.labelEn;
+  return labelOf(found, lang);
 };
 
 // [v7.5.87] Human diff line for the shop section — own latest price
 // vs the cheapest other-shop price.
-const shopDiffLine = (item: ItemSummary, lang: 'my' | 'en'): string => {
+const shopDiffLine = (item: ItemSummary, lang: Lang): string => {
   if (!item.menuCheapest) return '';
   const { diff, verdict } = describeOwnVsShopDiff(item.latestPrice, item.menuCheapest.price);
   if (verdict === 'paid-more')
-    return lang === 'my'
-      ? `ကိုယ်ဝယ်တာ ${formatLakhs(diff, lang)} ပိုပေးခဲ့တယ်`
-      : `You paid ${formatLakhs(diff, lang)} more`;
+    return pickTpl('ကိုယ်ဝယ်တာ {0} ပိုပေးခဲ့တယ်', 'You paid {0} more', lang, formatLakhs(diff, lang));
   if (verdict === 'paid-less')
-    return lang === 'my'
-      ? `ကိုယ်ဝယ်တာ ${formatLakhs(diff, lang)} သက်သာတယ်`
-      : `You paid ${formatLakhs(diff, lang)} less`;
-  return lang === 'my' ? 'အတန်ဆုံးဈေးနဲ့ ဝယ်ခဲ့တာပဲ' : 'You bought at the cheapest price';
+    return pickTpl('ကိုယ်ဝယ်တာ {0} သက်သာတယ်', 'You paid {0} less', lang, formatLakhs(diff, lang));
+  return pick('အတန်ဆုံးဈေးနဲ့ ဝယ်ခဲ့တာပဲ', 'You bought at the cheapest price', lang);
 };
 
 export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
@@ -433,7 +431,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
         } else {
           const sub = subCategoryMap.get(tx.subCategoryId);
           if (sub) {
-            const norm = normalizeItemName(lang === 'my' ? sub.name : sub.nameEn || sub.name);
+            const norm = normalizeItemName(nameOf(sub, lang));
             const cleanName = norm.display;
             const normalized = norm.key;
             const mapKey = normalized + '|' + norm.unit;
@@ -800,36 +798,24 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
   // [v7.5.55 C13d] The cheapest shop is computed over the selected range.
   const timeRangeLabel =
     timeRange === 'all'
-      ? lang === 'my'
-        ? 'အချိန်အားလုံး'
-        : 'all time'
+      ? pick('အချိန်အားလုံး', 'all time', lang)
       : timeRange === '30d'
-      ? lang === 'my'
-        ? 'နောက်ဆုံး ၃၀ ရက်'
-        : 'last 30 days'
+      ? pick('နောက်ဆုံး ၃၀ ရက်', 'last 30 days', lang)
       : timeRange === '90d'
-      ? lang === 'my'
-        ? 'နောက်ဆုံး ၃ လ'
-        : 'last 3 months'
+      ? pick('နောက်ဆုံး ၃ လ', 'last 3 months', lang)
       : timeRange === '180d'
-      ? lang === 'my'
-        ? 'နောက်ဆုံး ၆ လ'
-        : 'last 6 months'
-      : lang === 'my'
-      ? 'နောက်ဆုံး ၁ နှစ်'
-      : 'past year';
+      ? pick('နောက်ဆုံး ၆ လ', 'last 6 months', lang)
+      : pick('နောက်ဆုံး ၁ နှစ်', 'past year', lang);
 
   return (
     <div className="space-y-4 animate-fadeIn">
       {limitNotice && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start justify-between gap-3">
           <p className="text-sm text-amber-900 leading-relaxed">
-            {lang === 'my'
-              ? 'ပစ္စည်း ၅ မျိုးထိသာ တစ်ပြိုင်နက် နှိုင်းယှဉ်နိုင်ပါသည် — တစ်ခုခု ဖယ်ထုတ်ပြီးမှ အသစ်ထည့်ပါ'
-              : 'You can compare up to 5 items at once — remove one first to add another'}
+            {pick('ပစ္စည်း ၅ မျိုးထိသာ တစ်ပြိုင်နက် နှိုင်းယှဉ်နိုင်ပါသည် — တစ်ခုခု ဖယ်ထုတ်ပြီးမှ အသစ်ထည့်ပါ', 'You can compare up to 5 items at once — remove one first to add another', lang)}
           </p>
           <button type="button" onClick={() => setLimitNotice(false)} className="px-4 py-2 min-h-[44px] bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl cursor-pointer shrink-0">
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
       )}
@@ -843,28 +829,22 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                  {lang === 'my'
-                    ? '🛒 ဈေးနှုန်း နှိုင်းယှဉ်'
-                    : '🛒 Compare Price'}
+                  {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}
                 </h1>
                 <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100/70 text-indigo-800 border border-indigo-200 whitespace-nowrap shrink-0">
-                  {lang === 'my' ? 'စိတ်ကြိုက် နှိုင်းယှဉ်ချက်' : 'Custom Comparison'}
+                  {pick('စိတ်ကြိုက် နှိုင်းယှဉ်ချက်', 'Custom Comparison', lang)}
                 </span>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
                 <HeadingInfoButton info={priceCompareInfo} lang={lang} />
               </div>
               {priceCompareInfo.open && (
               <p className="text-xs text-slate-500 mt-0.5">
-                {lang === 'my'
-                  ? 'ပစ္စည်းတစ်ခုကို နှိပ်ရင် ကိုယ်ဝယ်ခဲ့တဲ့ဈေးနဲ့ တခြားဆိုင်တွေရဲ့ဈေး ယှဉ်ပြမယ်'
-                  : 'Tap an item to compare your price with other shops’ prices'}
+                {pick('ပစ္စည်းတစ်ခုကို နှိပ်ရင် ကိုယ်ဝယ်ခဲ့တဲ့ဈေးနဲ့ တခြားဆိုင်တွေရဲ့ဈေး ယှဉ်ပြမယ်', 'Tap an item to compare your price with other shops’ prices', lang)}
               </p>
               )}
               {mixedCurrencies.size > 1 && (
                 <p className="text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 mt-2">
-                  {lang === 'my'
-                    ? '💱 ငွေကြေး မတူသော ဝယ်ယူမှုများ ပါဝင်သည် — ဈေးနှုန်းအားလုံးကို ကျပ်သို့ ပြောင်းပြီး နှိုင်းယှဉ်ထားပါသည်'
-                    : '💱 Purchases in different currencies are included — all prices were converted to MMK before comparing'}
+                  {pick('💱 ငွေကြေး မတူသော ဝယ်ယူမှုများ ပါဝင်သည် — ဈေးနှုန်းအားလုံးကို ကျပ်သို့ ပြောင်းပြီး နှိုင်းယှဉ်ထားပါသည်', '💱 Purchases in different currencies are included — all prices were converted to MMK before comparing', lang)}
                 </p>
               )}
             </div>
@@ -885,7 +865,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               }`}
             >
               <LineChartIcon className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? 'ဈေးနှုန်း Trend' : 'Price Trend'}</span>
+              <span>{pick('ဈေးနှုန်း Trend', 'Price Trend', lang)}</span>
             </button>
             <button
               type="button"
@@ -897,7 +877,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? 'ဝယ်ယူမှု အကြိမ်ရေ' : 'Purchase Count'}</span>
+              <span>{pick('ဝယ်ယူမှု အကြိမ်ရေ', 'Purchase Count', lang)}</span>
             </button>
           </div>
 
@@ -909,11 +889,11 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               onChange={(e) => setTimeRange(e.target.value as any)}
               className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none pr-2 py-1 cursor-pointer"
             >
-              <option value="all">{lang === 'my' ? 'အချိန်ကာလ အားလုံး' : 'All Time'}</option>
-              <option value="30d">{lang === 'my' ? 'လွန်ခဲ့သော ၃၀ ရက်' : 'Last 30 Days'}</option>
-              <option value="90d">{lang === 'my' ? 'လွန်ခဲ့သော ၃ လ' : 'Last 3 Months'}</option>
-              <option value="180d">{lang === 'my' ? 'လွန်ခဲ့သော ၆ လ' : 'Last 6 Months'}</option>
-              <option value="365d">{lang === 'my' ? 'လွန်ခဲ့သော ၁ နှစ်' : 'Past Year'}</option>
+              <option value="all">{pick('အချိန်ကာလ အားလုံး', 'All Time', lang)}</option>
+              <option value="30d">{pick('လွန်ခဲ့သော ၃၀ ရက်', 'Last 30 Days', lang)}</option>
+              <option value="90d">{pick('လွန်ခဲ့သော ၃ လ', 'Last 3 Months', lang)}</option>
+              <option value="180d">{pick('လွန်ခဲ့သော ၆ လ', 'Last 6 Months', lang)}</option>
+              <option value="365d">{pick('လွန်ခဲ့သော ၁ နှစ်', 'Past Year', lang)}</option>
             </select>
           </div>
         </div>
@@ -931,11 +911,11 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
             <div className="flex items-center gap-1.5">
               <Package className="w-4 h-4 text-indigo-600" />
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                {lang === 'my' ? 'ပစ္စည်း ရွေးချယ်ရန်' : 'Select Items to Compare'}
+                {pick('ပစ္စည်း ရွေးချယ်ရန်', 'Select Items to Compare', lang)}
               </span>
             </div>
             <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100">
-              {lang === 'my' ? `${activeSelectedItems.length} / 5 မျိုး` : `${activeSelectedItems.length} / 5 items`}
+              {pickTpl('{0} / 5 မျိုး', '{0} / 5 items', lang, activeSelectedItems.length)}
             </span>
           </div>
 
@@ -946,7 +926,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               onClick={handleSelectAllTop}
               className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
             >
-              {lang === 'my' ? '⚡ အဝယ်များဆုံး ၃ မျိုး ရွေးမည်' : '⚡ Top 3 most-bought'}
+              {pick('⚡ အဝယ်များဆုံး ၃ မျိုး ရွေးမည်', '⚡ Top 3 most-bought', lang)}
             </button>
             {selectedItemNames !== null && (
               <button
@@ -955,7 +935,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 className="text-[11px] font-bold text-slate-400 hover:text-slate-600 flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
-                <span>{lang === 'my' ? 'ပြန်လည် သတ်မှတ်' : 'Reset'}</span>
+                <span>{pick('ပြန်လည် သတ်မှတ်', 'Reset', lang)}</span>
               </button>
             )}
           </div>
@@ -969,9 +949,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={
-                  lang === 'my'
-                    ? 'ပစ္စည်း အမည်ဖြင့် ရှာရန်...'
-                    : 'Search item name...'
+                  pick('ပစ္စည်း အမည်ဖြင့် ရှာရန်...', 'Search item name...', lang)
                 }
                 className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-indigo-400 focus:outline-none transition-colors"
               />
@@ -980,9 +958,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
             {/* [v7.5.88] Name-consistency tip, shortened and moved here
                 from the header — it belongs with the item list. */}
             <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-              {lang === 'my'
-                ? '💡 ပစ္စည်းအမည်ကို တစ်သမတ်တည်း ရေးမှ နှိုင်းယှဉ်နိုင်ပါတယ်'
-                : '💡 Prices compare only when the item name is always written the same way'}
+              {pick('💡 ပစ္စည်းအမည်ကို တစ်သမတ်တည်း ရေးမှ နှိုင်းယှဉ်နိုင်ပါတယ်', '💡 Prices compare only when the item name is always written the same way', lang)}
             </p>
 
             <select
@@ -990,12 +966,12 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:outline-none"
             >
-              <option value="all">{lang === 'my' ? 'ကဏ္ဍ အားလုံး' : 'All Categories'}</option>
+              <option value="all">{pick('ကဏ္ဍ အားလုံး', 'All Categories', lang)}</option>
               {categories
                 .filter((c) => c.type === 'expense')
                 .map((cat) => (
                   <option key={cat.id} value={cat.id}>
-                    {lang === 'my' ? cat.name : cat.nameEn}
+                    {nameOf(cat, lang)}
                   </option>
                 ))}
             </select>
@@ -1004,14 +980,12 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
           {/* Currently Selected Active Badges */}
           <div className="space-y-1.5 pt-1">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              {lang === 'my' ? 'လက်ရှိ Chart တွင် ပြသနေသည့် ပစ္စည်းများ:' : 'Active on Chart:'}
+              {pick('လက်ရှိ Chart တွင် ပြသနေသည့် ပစ္စည်းများ:', 'Active on Chart:', lang)}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {activeSelectedItems.length === 0 && (
                 <span className="text-[11px] text-slate-400 italic">
-                  {lang === 'my'
-                    ? 'ပစ္စည်း မရွေးထားပါ — အောက်ပါစာရင်းမှ ရွေးချယ်ပါ'
-                    : 'No items selected — pick from the list below'}
+                  {pick('ပစ္စည်း မရွေးထားပါ — အောက်ပါစာရင်းမှ ရွေးချယ်ပါ', 'No items selected — pick from the list below', lang)}
                 </span>
               )}
               {activeSelectedItems.map((it, idx) => {
@@ -1023,7 +997,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                     onClick={() => handleToggleItem(it.chartKey)}
                     style={{ borderColor: colorObj.stroke, color: colorObj.stroke }}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-white border shadow-2xs hover:opacity-80 transition-all cursor-pointer"
-                    title={lang === 'my' ? 'Chart မှ ဖယ်ထုတ်ရန် နှိပ်ပါ' : 'Click to remove from chart'}
+                    title={pick('Chart မှ ဖယ်ထုတ်ရန် နှိပ်ပါ', 'Click to remove from chart', lang)}
                   >
                     <span
                       className="w-2 h-2 rounded-full"
@@ -1042,7 +1016,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
           <div className="space-y-1.5 max-h-[380px] overflow-y-auto overflow-x-hidden pr-1 divide-y divide-slate-100">
             {displayedItems.length === 0 ? (
               <div className="p-6 text-center text-slate-400 text-xs">
-                {lang === 'my' ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသော ပစ္စည်း မရှိပါ' : 'No items found'}
+                {pick('ရှာဖွေမှုနှင့် ကိုက်ညီသော ပစ္စည်း မရှိပါ', 'No items found', lang)}
               </div>
             ) : (
               displayedItems.map((item) => {
@@ -1178,7 +1152,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                       )}
                     </span>
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700">
-                      {item.totalPurchases} {lang === 'my' ? 'ကြိမ်' : 'times'}
+                      {item.totalPurchases} {pick('ကြိမ်', 'times', lang)}
                     </span>
                   </div>
 
@@ -1186,26 +1160,22 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                     <div>
                       <span className="text-[10px] text-slate-400 block">
                         {item.hasUnitPrices
-                          ? lang === 'my'
-                            ? 'နောက်ဆုံးဝယ်ဈေး'
-                            : 'Latest Price'
-                          : lang === 'my'
-                          ? 'နောက်ဆုံးစုစုပေါင်း'
-                          : 'Latest Trip Total'}
+                          ? pick('နောက်ဆုံးဝယ်ဈေး', 'Latest Price', lang)
+                          : pick('နောက်ဆုံးစုစုပေါင်း', 'Latest Trip Total', lang)}
                       </span>
                       <span className="font-mono font-bold text-slate-900 text-xs" title={formatMMK(item.hasUnitPrices ? item.latestPrice : item.latestTotal)}>
                         {formatLakhs(item.hasUnitPrices ? item.latestPrice : item.latestTotal, lang)}
                       </span>
                       {!item.hasUnitPrices && (
                         <span className="ml-1 px-1 py-px rounded bg-amber-50 text-amber-800 text-[9px] font-bold border border-amber-200">
-                          {lang === 'my' ? 'စုစုပေါင်း' : 'Total'}
+                          {pick('စုစုပေါင်း', 'Total', lang)}
                         </span>
                       )}
                     </div>
 
                     <div>
                       <span className="text-[10px] text-slate-400 block">
-                        {lang === 'my' ? 'ပျမ်းမျှဈေး' : 'Average Price'}
+                        {pick('ပျမ်းမျှဈေး', 'Average Price', lang)}
                       </span>
                       <span className="font-mono font-bold text-slate-700 text-xs" title={item.hasUnitPrices ? formatMMK(item.avgPrice) : ''}>
                         {item.hasUnitPrices ? formatLakhs(item.avgPrice, lang) : '—'}
@@ -1214,7 +1184,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
                     <div>
                       <span className="text-[10px] text-slate-400 block">
-                        {lang === 'my' ? 'အနိမ့် ~ အမြင့်' : 'Min ~ Max'}
+                        {pick('အနိမ့် ~ အမြင့်', 'Min ~ Max', lang)}
                       </span>
                       <span className="font-mono text-[11px] text-slate-600 block truncate">
                         {item.hasUnitPrices
@@ -1225,7 +1195,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
                     <div>
                       <span className="text-[10px] text-slate-400 block">
-                        {lang === 'my' ? 'စုစုပေါင်းကုန်ကျ' : 'Total Spent'}
+                        {pick('စုစုပေါင်းကုန်ကျ', 'Total Spent', lang)}
                       </span>
                       <span className="font-mono font-bold text-indigo-700 text-xs" title={formatMMK(item.totalSpent)}>
                         {formatLakhs(item.totalSpent, lang)}
@@ -1236,17 +1206,17 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                       both were computed but never rendered. */}
                   <div className="pt-1 text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">
                     <span>
-                      🗓️ {lang === 'my' ? 'နောက်ဆုံးဝယ်:' : 'Last bought:'}{' '}
+                      🗓️ {pick('နောက်ဆုံးဝယ်:', 'Last bought:', lang)}{' '}
                       <span className="font-mono font-bold text-slate-700">{item.lastDate || '—'}</span>
                     </span>
                     <span>
-                      · {lang === 'my' ? 'စုစုပေါင်း' : 'Qty:'} {item.totalQuantity}
+                      · {pick('စုစုပေါင်း', 'Qty:', lang)} {item.totalQuantity}
                     </span>
                   </div>
                   {item.cheapestShop && (
                     <div className="pt-2 border-t border-slate-100 text-xs">
                       <span className="text-[10px] text-slate-400 block">
-                        {lang === 'my' ? 'အတန်ဆုံးဆိုင်' : 'Cheapest Shop'}
+                        {pick('အတန်ဆုံးဆိုင်', 'Cheapest Shop', lang)}
                       </span>
                       <span className="font-bold text-emerald-700">
                         {(item.cheapestShops || [item.cheapestShop]).join(', ')}
@@ -1254,19 +1224,17 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                       <span className="font-mono text-slate-600"> · {formatLakhs(item.cheapestPrice || 0, lang)}</span>
                       {(item.cheapestShops || []).length > 1 && (
                         <span className="ml-1 text-[10px] text-slate-400">
-                          {lang === 'my' ? '(ဈေးတူ)' : '(tied)'}
+                          {pick('(ဈေးတူ)', '(tied)', lang)}
                         </span>
                       )}
                       {item.cheapestNoShopPrice !== undefined && (
                         <span className="block text-[11px] text-amber-700 mt-0.5">
                           ⚠️{' '}
-                          {lang === 'my'
-                            ? `အတန်ဆုံး ဝယ်ယူမှု (${formatLakhs(item.cheapestNoShopPrice, lang)}) တွင် ဆိုင်အမည် မပါဝင်ပါ`
-                            : `The cheapest purchase (${formatLakhs(item.cheapestNoShopPrice, lang)}) has no shop recorded`}
+                          {pickTpl('အတန်ဆုံး ဝယ်ယူမှု ({0}) တွင် ဆိုင်အမည် မပါဝင်ပါ', 'The cheapest purchase ({0}) has no shop recorded', lang, formatLakhs(item.cheapestNoShopPrice, lang))}
                         </span>
                       )}
                       <span className="block text-[10px] text-slate-400 mt-0.5">
-                        {lang === 'my' ? `(${timeRangeLabel} အတွင်း တွက်ချက်ထားသည်)` : `(computed over ${timeRangeLabel})`}
+                        {pickTpl('({0} အတွင်း တွက်ချက်ထားသည်)', '(computed over {0})', lang, timeRangeLabel)}
                       </span>
                     </div>
                   )}
@@ -1287,7 +1255,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                       className="block w-full text-left pt-2 border-t border-slate-100 text-xs cursor-pointer"
                     >
                       <span className="text-[10px] text-slate-400 block">
-                        {lang === 'my' ? 'တခြားဆိုင်တွေရဲ့ဈေး' : "Other shops' prices"}
+                        {pick('တခြားဆိုင်တွေရဲ့ဈေး', 'Other shops\' prices', lang)}
                       </span>
                       <span className="font-bold text-emerald-700">
                         {item.menuCheapest.shopName}
@@ -1297,13 +1265,13 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                         {menuUnitDisplay(item.menuCheapest.unit, lang)})
                       </span>
                       <span className="ml-1 px-1 py-px rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
-                        💰 {lang === 'my' ? 'အသက်သာဆုံး' : 'Cheapest'}
+                        💰 {pick('အသက်သာဆုံး', 'Cheapest', lang)}
                       </span>
                       <span className="block text-[11px] text-slate-600 mt-0.5">
                         {shopDiffLine(item, lang)}
                       </span>
                       <span className="block text-[11px] font-bold text-indigo-600 mt-0.5">
-                        {lang === 'my' ? 'ဆိုင်တိုင်းရဲ့ဈေး ကြည့်မည် ›' : "See all shops' prices ›"}
+                        {pick('ဆိုင်တိုင်းရဲ့ဈေး ကြည့်မည် ›', 'See all shops\' prices ›', lang)}
                       </span>
                     </button>
                   )}
@@ -1330,21 +1298,13 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 <div>
                   <h3 className="font-bold text-sm text-slate-900">
                     {chartMode === 'price'
-                      ? lang === 'my'
-                        ? 'ရက်စွဲအလိုက် ဈေးနှုန်းအတက်အကျ Trend မျဉ်းကွေး'
-                        : 'Price Change Trend over Time'
-                      : lang === 'my'
-                      ? 'ပစ္စည်းအလိုက် စုစုပေါင်း ဝယ်ယူခဲ့သည့် အကြိမ်ရေ'
-                      : 'Purchase Frequency Breakdown'}
+                      ? pick('ရက်စွဲအလိုက် ဈေးနှုန်းအတက်အကျ Trend မျဉ်းကွေး', 'Price Change Trend over Time', lang)
+                      : pick('ပစ္စည်းအလိုက် စုစုပေါင်း ဝယ်ယူခဲ့သည့် အကြိမ်ရေ', 'Purchase Frequency Breakdown', lang)}
                   </h3>
                   <p className="text-[11px] text-slate-400">
                     {chartMode === 'price'
-                      ? lang === 'my'
-                        ? 'ဝယ်ယူခဲ့သည့် ရက်စွဲအလိုက် ဈေးနှုန်းပြောင်းလဲမှု — X ဝင်ရိုးသည် ရက်အကွာအဝေး အမှန်အတိုင်း ပြထားသည်'
-                        : 'Price changes by purchase date — the X axis shows real time gaps between purchases'
-                      : lang === 'my'
-                      ? 'မည်သည့်ပစ္စည်းကို အကြိမ်ရေ မည်မျှအထိ အသုံးများဆုံးလဲ'
-                      : 'Compares total purchase occurrences'}
+                      ? pick('ဝယ်ယူခဲ့သည့် ရက်စွဲအလိုက် ဈေးနှုန်းပြောင်းလဲမှု — X ဝင်ရိုးသည် ရက်အကွာအဝေး အမှန်အတိုင်း ပြထားသည်', 'Price changes by purchase date — the X axis shows real time gaps between purchases', lang)
+                      : pick('မည်သည့်ပစ္စည်းကို အကြိမ်ရေ မည်မျှအထိ အသုံးများဆုံးလဲ', 'Compares total purchase occurrences', lang)}
                   </p>
                 </div>
               </div>
@@ -1371,9 +1331,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               {chartMode === 'price' ? (
                 priceChartData.length === 0 ? (
                   <div className="h-full flex items-center justify-center text-slate-400 text-xs">
-                    {lang === 'my'
-                      ? 'ရွေးချယ်ထားသော ပစ္စည်းများအတွက် ဈေးနှုန်းဒေတာ မရှိသေးပါ'
-                      : 'No purchase data available for selected items'}
+                    {pick('ရွေးချယ်ထားသော ပစ္စည်းများအတွက် ဈေးနှုန်းဒေတာ မရှိသေးပါ', 'No purchase data available for selected items', lang)}
                   </div>
                 ) : (
                   <DeferredChart>
@@ -1469,9 +1427,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 /* Bar Chart for Frequency / Purchase Count */
                 frequencyChartData.length === 0 ? (
                   <div className="h-full flex items-center justify-center text-slate-400 text-xs">
-                    {lang === 'my'
-                      ? 'ပစ္စည်း မရွေးထားပါ — အပေါ်က စာရင်းမှ ရွေးချယ်ပါ'
-                      : 'No items selected — pick items from the catalog'}
+                    {pick('ပစ္စည်း မရွေးထားပါ — အပေါ်က စာရင်းမှ ရွေးချယ်ပါ', 'No items selected — pick items from the catalog', lang)}
                   </div>
                 ) : (
                 <DeferredChart>
@@ -1524,7 +1480,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                     />
                     <Bar
                       dataKey="purchases"
-                      name={lang === 'my' ? 'ဝယ်ယူခဲ့သည့် အကြိမ်ရေ' : 'Purchases'}
+                      name={pick('ဝယ်ယူခဲ့သည့် အကြိမ်ရေ', 'Purchases', lang)}
                       radius={[8, 8, 0, 0]}
                       barSize={36}
                     >
@@ -1548,21 +1504,17 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase tracking-wider">
-                  {lang === 'my'
-                    ? 'ရွေးချယ်ထားသော ပစ္စည်းများ၏ ဝယ်ယူမှုမှတ်တမ်း အသေးစိတ်'
-                    : 'Detailed Purchase Log for Selected Items'}
+                  {pick('ရွေးချယ်ထားသော ပစ္စည်းများ၏ ဝယ်ယူမှုမှတ်တမ်း အသေးစိတ်', 'Detailed Purchase Log for Selected Items', lang)}
                 </h3>
               </div>
               <span className="text-xs text-slate-400 font-medium">
-                {selectedItemsPurchaseLogs.length} {lang === 'my' ? 'မှတ်တမ်း' : 'records'}
+                {selectedItemsPurchaseLogs.length} {pick('မှတ်တမ်း', 'records', lang)}
               </span>
             </div>
 
             {selectedItemsPurchaseLogs.length === 0 ? (
               <div className="py-4 text-center text-slate-400 text-xs">
-                {lang === 'my'
-                  ? 'ပစ္စည်းများကို အပေါ်က စာရင်းမှ ရွေးချယ်ပြီး မှတ်တမ်းအသေးစိတ်ကို ကြည့်ရှုနိုင်ပါသည်'
-                  : 'Select items from the catalog to inspect their purchase history'}
+                {pick('ပစ္စည်းများကို အပေါ်က စာရင်းမှ ရွေးချယ်ပြီး မှတ်တမ်းအသေးစိတ်ကို ကြည့်ရှုနိုင်ပါသည်', 'Select items from the catalog to inspect their purchase history', lang)}
               </div>
             ) : (
               <div className="max-h-72 overflow-y-auto overflow-x-hidden rounded-2xl border border-slate-100 divide-y divide-slate-100">
@@ -1608,7 +1560,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                                 the badge repeats on every row. */}
                             {log.isTripTotal && hasMixedTypes && (
                               <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 font-bold border border-amber-200">
-                                {lang === 'my' ? 'စုစုပေါင်း' : 'Trip Total'}
+                                {pick('စုစုပေါင်း', 'Trip Total', lang)}
                               </span>
                             )}
                           </div>
@@ -1618,7 +1570,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                               <>
                                 <span className="shrink-0">•</span>
                                 <span className="text-slate-600 truncate min-w-0">
-                                  {lang === 'my' ? wallet.name : wallet.nameEn || wallet.name}
+                                  {nameOf(wallet, lang)}
                                 </span>
                               </>
                             )}

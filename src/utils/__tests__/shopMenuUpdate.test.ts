@@ -71,7 +71,7 @@ describe('constants', () => {
       'ထုပ်',
       'အခြား',
     ]);
-    expect(SHOP_MENU_UNITS[0]).toEqual({ value: 'ခု', labelMy: 'ခု', labelEn: 'per piece' });
+    expect(SHOP_MENU_UNITS[0]).toEqual({ value: 'ခု', labelMy: 'ခု', labelEn: 'per piece', labelTh: 'ต่อชิ้น', labelZh: '每个' });
     expect(SHOP_MENU_UNITS[2].labelEn).toBe('per kg');
     expect(SHOP_MENU_UNITS[3].labelEn).toBe('per litre');
   });
@@ -118,6 +118,8 @@ describe('custom menu units (v7.5.95 U1/U2)', () => {
       value: 'ဗူး',
       labelMy: 'ဗူး',
       labelEn: 'ဗူး',
+      labelTh: 'ဗူး',
+      labelZh: 'ဗူး',
     });
   });
 

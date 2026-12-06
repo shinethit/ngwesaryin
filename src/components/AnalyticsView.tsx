@@ -42,6 +42,8 @@ import { calculateFinancialHealth, isReconcileTransaction } from '../utils/finan
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';
 import { MultiWalletSelector } from './MultiWalletSelector';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface AnalyticsViewProps {
   transactions: Transaction[];
@@ -50,7 +52,7 @@ interface AnalyticsViewProps {
   debts: Debt[];
   budgets: BudgetConfig[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   maxBudgetCategories: number;
   onAddBudget: (b: any) => void;
   onUpdateBudget: (b: any) => void;
@@ -141,7 +143,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // full-screen when window.print() cannot open a print sheet.
   const [printPreview, setPrintPreview] = useState<{
     data: StatementData;
-    lang: 'my' | 'en';
+    lang: Lang;
     walletScopeLabel: string;
   } | null>(null);
 
@@ -238,9 +240,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // names the scope it was built from.
   const statementScopeLabel = useMemo(() => {
     if (!hasGlobalWalletPick) {
-      return lang === 'my'
-        ? `ပါဝင်သည့် ပိုက်ဆံအိတ် ${defaultScopedWallets.length} ခု`
-        : `Included wallets: ${defaultScopedWallets.length}`;
+      return pickTpl('ပါဝင်သည့် ပိုက်ဆံအိတ် {0} ခု', 'Included wallets: {0}', lang, defaultScopedWallets.length);
     }
     return getWalletSelectionLabel(wallets, selectedWalletIds, selectedWallet, lang);
   }, [hasGlobalWalletPick, defaultScopedWallets.length, wallets, selectedWalletIds, selectedWallet, lang]);
@@ -391,7 +391,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               ? 'bg-indigo-600 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-50')}>
           <BarChart3 className="w-4 h-4" />
-          {lang === 'my' ? '📊 အစီရင်ခံစာ' : '📊 Reports'}
+          {pick('📊 အစီရင်ခံစာ', '📊 Reports', lang)}
         </button>
         <button type="button" onClick={() => goToSubTab('budget')}
           className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
@@ -399,7 +399,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               ? 'bg-emerald-600 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-50')}>
           <Wallet className="w-4 h-4" />
-          {lang === 'my' ? '💰 ဘတ်ဂျက်' : '💰 Budget'}
+          {pick('💰 ဘတ်ဂျက်', '💰 Budget', lang)}
         </button>
         {/* [v7.5.60 M-04] Compare Price is its own tab now — it is not a
             budget, so it no longer hides under the Budget tab. */}
@@ -409,7 +409,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               ? 'bg-amber-600 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-50')}>
           <ShoppingBag className="w-4 h-4" />
-          {lang === 'my' ? '🛒 ဈေးနှုန်း နှိုင်းယှဉ်' : '🛒 Compare Price'}
+          {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}
         </button>
       </div>
 
@@ -419,9 +419,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           the picker trigger below names the pick instead. */}
       {excludedWalletCount > 0 && !hasGlobalWalletPick && (
         <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-          {lang === 'my'
-            ? `ပါဝင်သည့် ပိုက်ဆံအိတ် ${defaultScopedWallets.length} ခု (သီးသန့် ${excludedWalletCount} ခု မပါ) — စုစုပေါင်း အားလုံးမှာ ပါဝင်သည့် အိတ်များသာ တွက်ထားပါသည်`
-            : `Included wallets: ${defaultScopedWallets.length} (Separate: ${excludedWalletCount} excluded) — all totals on this screen count included wallets only`}
+          {pickTpl('ပါဝင်သည့် ပိုက်ဆံအိတ် {0} ခု (သီးသန့် {1} ခု မပါ) — စုစုပေါင်း အားလုံးမှာ ပါဝင်သည့် အိတ်များသာ တွက်ထားပါသည်', 'Included wallets: {0} (Separate: {1} excluded) — all totals on this screen count included wallets only', lang, defaultScopedWallets.length, excludedWalletCount)}
         </p>
       )}
 
@@ -459,19 +457,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               ([v7.6.81]). */}
           <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
             <div className="text-xs font-bold text-slate-700">
-              {lang === 'my' ? 'စာရင်းရှင်းတမ်း ကာလ' : 'Statement period'}
+              {pick('စာရင်းရှင်းတမ်း ကာလ', 'Statement period', lang)}
             </div>
             <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold flex-wrap">
               {(
                 [
-                  ['thisMonth', lang === 'my' ? 'ဒီလ' : 'This month'],
-                  ['lastMonth', lang === 'my' ? 'ပြီးခဲ့တဲ့လ' : 'Last month'],
-                  ['day', lang === 'my' ? 'ဒီနေ့' : 'Today'],
-                  ['week', lang === 'my' ? 'ဒီအပတ်' : 'This week'],
-                  ['quarter', lang === 'my' ? 'ဒီသုံးလပတ်' : 'This quarter'],
-                  ['year', lang === 'my' ? 'ဒီနှစ်' : 'This year'],
-                  ['all', lang === 'my' ? 'အချိန်အားလုံး' : 'All time'],
-                  ['custom', lang === 'my' ? 'စိတ်ကြိုက်' : 'Custom'],
+                  ['thisMonth', pick('ဒီလ', 'This month', lang)],
+                  ['lastMonth', pick('ပြီးခဲ့တဲ့လ', 'Last month', lang)],
+                  ['day', pick('ဒီနေ့', 'Today', lang)],
+                  ['week', pick('ဒီအပတ်', 'This week', lang)],
+                  ['quarter', pick('ဒီသုံးလပတ်', 'This quarter', lang)],
+                  ['year', pick('ဒီနှစ်', 'This year', lang)],
+                  ['all', pick('အချိန်အားလုံး', 'All time', lang)],
+                  ['custom', pick('စိတ်ကြိုက်', 'Custom', lang)],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -514,7 +512,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               onClick={handlePrintStatement}
               className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-xs transition-all active:scale-[0.99] cursor-pointer"
             >
-              {lang === 'my' ? '🖨️ PDF ထုတ်ယူမည်' : '🖨️ Export PDF'}
+              {pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)}
             </button>
           </div>
 
@@ -533,7 +531,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             {showSavingsCard && (
             <ClayCategoryCard
               type="alpha"
-              title={lang === 'my' ? 'စုငွေ' : 'Savings'}
+              title={pick('စုငွေ', 'Savings', lang)}
               // [v7.5.60 E2] Lakhs, not full kyat — a 13-char full-kyat
               // value overflows the ~106px card on a 390px phone. The
               // exact kyat value is the card's title tooltip.
@@ -550,16 +548,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             )}
             <ClayCategoryCard
               type="avatar"
-              title={lang === 'my' ? 'အကြွေး' : 'Debts'}
+              title={pick('အကြွေး', 'Debts', lang)}
               // [v7.5.55 D27] Count ACTIVE debts only, not settled ones.
-              subtitle={activeDebts.length + ' ' + (lang === 'my' ? 'ခု' : 'items')}
+              subtitle={activeDebts.length + ' ' + (pick('ခု', 'items', lang))}
               badge="Debts"
               onClick={() => onSelectTab && onSelectTab('debts')}
             />
             <ClayCategoryCard
               type="clipboard"
-              title={lang === 'my' ? 'မှတ်တမ်း' : 'Records'}
-              subtitle={scopedTransactions.length + ' ' + (lang === 'my' ? 'ခု' : 'entries')}
+              title={pick('မှတ်တမ်း', 'Records', lang)}
+              subtitle={scopedTransactions.length + ' ' + (pick('ခု', 'entries', lang))}
               badge="Total"
               onClick={() => onSelectTab && onSelectTab('transactions')}
             />
@@ -573,14 +571,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               onClick={() => setFinancialSystem('opening_closing')}
               className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${financialSystem === 'opening_closing' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
             >
-              {lang === 'my' ? 'အစ / အဆုံး လက်ကျန်' : 'Opening / Closing'}
+              {pick('အစ / အဆုံး လက်ကျန်', 'Opening / Closing', lang)}
             </button>
             <button
               type="button"
               onClick={() => setFinancialSystem('inflow_outflow')}
               className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${financialSystem === 'inflow_outflow' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
             >
-              {lang === 'my' ? 'ဝင်ငွေ / ထွက်ငွေ' : 'Inflow / Outflow'}
+              {pick('ဝင်ငွေ / ထွက်ငွေ', 'Inflow / Outflow', lang)}
             </button>
           </div>
 
@@ -600,7 +598,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           {/* Income vs Expense Ratio */}
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
             <h3 className="font-bold text-sm text-slate-900 mb-2.5">
-              {lang === 'my' ? 'ဝင်ငွေနှင့် ထွက်ငွေ အချိုး' : 'Income vs Expense Ratio'}
+              {pick('ဝင်ငွေနှင့် ထွက်ငွေ အချိုး', 'Income vs Expense Ratio', lang)}
             </h3>
             {totalIncome + totalExpense > 0 ? (
               <div className="space-y-3">
@@ -620,7 +618,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-400 py-3 text-center">{lang === 'my' ? 'မှတ်တမ်းမရှိသေး' : 'No records yet'}</p>
+              <p className="text-xs text-slate-400 py-3 text-center">{pick('မှတ်တမ်းမရှိသေး', 'No records yet', lang)}</p>
             )}
           </div>
 

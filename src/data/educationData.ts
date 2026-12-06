@@ -3,6 +3,8 @@ export interface Article {
   categoryId: 'financial_basics' | 'debt_management' | 'babylon_wisdom' | 'power_48' | 'wealth_mindset';
   categoryTitleMy: string;
   categoryTitleEn: string;
+  categoryTitleTh?: string;
+  categoryTitleZh?: string;
   titleMy: string;
   titleEn: string;
   subtitleMy: string;
@@ -31,12 +33,12 @@ export interface Article {
 }
 
 export const EDUCATION_CATEGORIES = [
-  { id: 'all', titleMy: 'အားလုံး', titleEn: 'All Topics' },
-  { id: 'financial_basics', titleMy: 'ငွေကြေးစီမံမှု', titleEn: 'Financial Basics' },
-  { id: 'debt_management', titleMy: 'အကြွေးပညာပေး', titleEn: 'Debt Management' },
-  { id: 'babylon_wisdom', titleMy: 'ဘေဘီလုံနည်းလမ်းများ', titleEn: 'Babylon Wisdom' },
-  { id: 'power_48', titleMy: 'Power 48 ဘဝတက်လမ်း', titleEn: '48 Laws of Power' },
-  { id: 'wealth_mindset', titleMy: 'စည်းစိမ်ဥစ္စာ လမ်းကြောင်း', titleEn: 'Wealth Mindset' },
+  { id: 'all', titleMy: 'အားလုံး', titleEn: 'All Topics', titleTh: 'ทุกหัวข้อ', titleZh: '所有主题' },
+  { id: 'financial_basics', titleMy: 'ငွေကြေးစီမံမှု', titleEn: 'Financial Basics', titleTh: 'พื้นฐานการเงิน', titleZh: '金融基础' },
+  { id: 'debt_management', titleMy: 'အကြွေးပညာပေး', titleEn: 'Debt Management', titleTh: 'การจัดการหนี้สิน', titleZh: '债务管理' },
+  { id: 'babylon_wisdom', titleMy: 'ဘေဘီလုံနည်းလမ်းများ', titleEn: 'Babylon Wisdom', titleTh: 'ภูมิปัญญาบาบิโลน', titleZh: '巴比伦智慧' },
+  { id: 'power_48', titleMy: 'Power 48 ဘဝတက်လမ်း', titleEn: '48 Laws of Power', titleTh: '48 กฎแห่งอำนาจ', titleZh: '权力的48条法则' },
+  { id: 'wealth_mindset', titleMy: 'စည်းစိမ်ဥစ္စာ လမ်းကြောင်း', titleEn: 'Wealth Mindset', titleTh: 'แนวคิดความมั่งคั่ง', titleZh: '财富思维' },
 ];
 
 export const ARTICLES: Article[] = [
@@ -45,7 +47,7 @@ export const ARTICLES: Article[] = [
     id: 'art_50_30_20_rule',
     categoryId: 'financial_basics',
     categoryTitleMy: 'ငွေကြေးစီမံမှု',
-    categoryTitleEn: 'Financial Basics',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
     titleMy: '၅၀/၃၀/၂၀ စည်းမျဉ်းဖြင့် ဝင်ငွေကို စနစ်တကျ ခွဲဝေသုံးစွဲနည်း',
     titleEn: 'Mastering Money with the 50/30/20 Budgeting Rule',
     subtitleMy: 'ဝင်ငွေ ဘယ်လောက်ရရ လစဉ် မလိုလားအပ်သော ယိုစိမ့်မှုများကို ထိန်းချုပ်သည့် ရွှေရောင် စည်းမျဉ်း',
@@ -130,7 +132,7 @@ export const ARTICLES: Article[] = [
     id: 'art_emergency_fund',
     categoryId: 'financial_basics',
     categoryTitleMy: 'ငွေကြေးစီမံမှု',
-    categoryTitleEn: 'Financial Basics',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
     titleMy: 'အရေးပေါ် ရန်ပုံငွေ (Emergency Fund) တည်ဆောက်နည်း',
     titleEn: 'How to Build an Unshakable Emergency Fund',
     subtitleMy: 'မမျှော်လင့်သော ကျန်းမာရေး၊ အလုပ်ပြောင်းလဲမှုနှင့် အခက်အခဲများအတွက် အကာအကွယ် ဒိုင်းလွှား',
@@ -183,7 +185,7 @@ export const ARTICLES: Article[] = [
     id: 'art_assets_vs_liabilities',
     categoryId: 'financial_basics',
     categoryTitleMy: 'ငွေကြေးစီမံမှု',
-    categoryTitleEn: 'Financial Basics',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
     titleMy: 'Asset (ပိုင်ဆိုင်မှု) နှင့် Liability (တာဝန်/အသုံးစရိတ်) ခွဲခြားသိမြင်ခြင်း',
     titleEn: 'Understanding Assets vs Liabilities (Rich Dad Lesson)',
     subtitleMy: 'သင့်အိတ်ကပ်ထဲ ငွေထည့်ပေးသောအရာနှင့် သင့်အိတ်ကပ်ထဲမှ ငွေကို နှုတ်ယူနေသောအရာများ',
@@ -227,7 +229,7 @@ export const ARTICLES: Article[] = [
     id: 'art_compound_interest',
     categoryId: 'financial_basics',
     categoryTitleMy: 'ငွေကြေးစီမံမှု',
-    categoryTitleEn: 'Financial Basics',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
     titleMy: 'Compound Interest (ထပ်မျှတိုး) ၏ အံ့မခန်း စွမ်းအား',
     titleEn: 'The Miraculous Power of Compound Interest',
     subtitleMy: 'ကမ္ဘာ့ ၈ ခုမြောက် အံ့ဖွယ် - သင့်ငွေကို ငွေချင်း တိုးပွားအောင် ခိုင်းစေနည်း',
@@ -270,7 +272,7 @@ export const ARTICLES: Article[] = [
     id: 'art_good_vs_bad_debt',
     categoryId: 'debt_management',
     categoryTitleMy: 'အကြွေးပညာပေး',
-    categoryTitleEn: 'Debt Management',
+    categoryTitleEn: 'Debt Management', categoryTitleTh: 'การจัดการหนี้สิน', categoryTitleZh: '债务管理',
     titleMy: 'ကောင်းသော အကြွေး (Good Debt) နှင့် မကောင်းသော အကြွေး (Bad Debt)',
     titleEn: 'Good Debt vs Bad Debt: What You Must Know',
     subtitleMy: 'သင့်ကို ချမ်းသာစေသော အကြွေးနှင့် သင့်ကို မွဲတေစေသော အကြွေးများ၏ ခြားနားချက်',
@@ -326,7 +328,7 @@ export const ARTICLES: Article[] = [
     id: 'art_snowball_vs_avalanche',
     categoryId: 'debt_management',
     categoryTitleMy: 'အကြွေးပညာပေး',
-    categoryTitleEn: 'Debt Management',
+    categoryTitleEn: 'Debt Management', categoryTitleTh: 'การจัดการหนี้สิน', categoryTitleZh: '债务管理',
     titleMy: 'အကြွေးနွံထဲမှ ရုန်းထွက်ရန် နည်းလမ်း ၂ မျိုး (Snowball vs Avalanche)',
     titleEn: 'Two Proven Debt Payoff Strategies: Snowball vs Avalanche',
     subtitleMy: 'မိမိနှလုံးသားနှင့် ကိုက်ညီသော အကြွေးဆပ်နည်းလမ်းဖြင့် အမြန်ဆုံး လွတ်မြောက်အောင် ပြုလုပ်ပါ',
@@ -375,7 +377,7 @@ export const ARTICLES: Article[] = [
     id: 'art_babylon_7_cures',
     categoryId: 'babylon_wisdom',
     categoryTitleMy: 'ဘေဘီလုံနည်းလမ်းများ',
-    categoryTitleEn: 'Babylon Wisdom',
+    categoryTitleEn: 'Babylon Wisdom', categoryTitleTh: 'ภูมิปัญญาบาบิโลน', categoryTitleZh: '巴比伦智慧',
     titleMy: 'ဘေဘီလုံမှ ပိန်ကြုံသော အိတ်ကပ်ကို ကုသရန် နည်းလမ်း ၇ သွယ်',
     titleEn: 'The 7 Cures for a Lean Purse (The Richest Man in Babylon)',
     subtitleMy: 'နှစ်ပေါင်း ထောင်ပေါင်းများစွာ ကတည်းက သက်သေထူခဲ့သော စည်းစိမ်ဥစ္စာ တည်ဆောက်ရေး နိယာမများ',
@@ -452,7 +454,7 @@ export const ARTICLES: Article[] = [
     id: 'art_babylon_5_laws_of_gold',
     categoryId: 'babylon_wisdom',
     categoryTitleMy: 'ဘေဘီလုံနည်းလမ်းများ',
-    categoryTitleEn: 'Babylon Wisdom',
+    categoryTitleEn: 'Babylon Wisdom', categoryTitleTh: 'ภูมิปัญญาบาบิโลน', categoryTitleZh: '巴比伦智慧',
     titleMy: 'ဘေဘီလုံမှ ရွှေ၏ ဥပဒေ ၅ ချက် (The 5 Laws of Gold)',
     titleEn: 'The 5 Laws of Gold: Ancient Rules of Wealth Retention',
     subtitleMy: 'ရွှေ (ငွေကြေး) သည် မည်သူ့ထံသို့ လာရောက်၍ မည်သူ့ထံမှ ထွက်ပြေးသွားသနည်း',
@@ -499,7 +501,7 @@ export const ARTICLES: Article[] = [
     id: 'art_power_48_career_laws',
     categoryId: 'power_48',
     categoryTitleMy: 'Power 48 ဘဝတက်လမ်း',
-    categoryTitleEn: '48 Laws of Power',
+    categoryTitleEn: '48 Laws of Power', categoryTitleTh: '48 กฎแห่งอำนาจ', categoryTitleZh: '权力的48条法则',
     titleMy: 'Power 48: လုပ်ငန်းခွင်နှင့် ဘဝတက်လမ်းအတွက် အရေးကြီး နိယာမများ (Law 1, 3, 9, 28)',
     titleEn: '48 Laws of Power: Career Advancement & Personal Mastery',
     subtitleMy: 'Robert Greene ၏ Power 48 စာအုပ်မှ ဘဝတက်လမ်းနှင့် လူမှုဆက်ဆံရေး ရွှေရောင် သင်ခန်းစာများ',
@@ -559,7 +561,7 @@ export const ARTICLES: Article[] = [
     id: 'art_power_48_influence',
     categoryId: 'power_48',
     categoryTitleMy: 'Power 48 ဘဝတက်လမ်း',
-    categoryTitleEn: '48 Laws of Power',
+    categoryTitleEn: '48 Laws of Power', categoryTitleTh: '48 กฎแห่งอำนาจ', categoryTitleZh: '权力的48条法则',
     titleMy: 'Power 48: သြဇာနှင့် ယုံကြည်မှု တည်ဆောက်ခြင်း (Law 10, 13, 29, 48)',
     titleEn: 'Power 48: Building Long-term Influence and Adaptability',
     subtitleMy: 'အဆိုးမြင်သူများကို ရှောင်ကြဉ်ခြင်း၊ အခြားသူ၏ အကျိုးစီးပွားကို အဓိကထား၍ အကူအညီတောင်းခြင်း',
@@ -614,7 +616,7 @@ export const ARTICLES: Article[] = [
     id: 'art_poverty_vs_wealth_mindset',
     categoryId: 'wealth_mindset',
     categoryTitleMy: 'စည်းစိမ်ဥစ္စာ လမ်းကြောင်း',
-    categoryTitleEn: 'Wealth Mindset',
+    categoryTitleEn: 'Wealth Mindset', categoryTitleTh: 'แนวคิดความมั่งคั่ง', categoryTitleZh: '财富思维',
     titleMy: 'ဆင်းရဲသော စိတ်ဓာတ် (Poverty Mindset) နှင့် ချမ်းသာသော စိတ်ဓာတ် (Wealth Mindset)',
     titleEn: 'Poverty Mindset vs Wealth Mindset: Transforming Your Financial Vision',
     subtitleMy: 'အတွေးအခေါ် ပြောင်းလဲခြင်းသည် စည်းစိမ်ဥစ္စာ ပြောင်းလဲခြင်း၏ ပထမဆုံး အစဖြစ်သည်',
@@ -654,7 +656,7 @@ export const ARTICLES: Article[] = [
     id: 'art_multiple_income_streams',
     categoryId: 'wealth_mindset',
     categoryTitleMy: 'စည်းစိမ်ဥစ္စာ လမ်းကြောင်း',
-    categoryTitleEn: 'Wealth Mindset',
+    categoryTitleEn: 'Wealth Mindset', categoryTitleTh: 'แนวคิดความมั่งคั่ง', categoryTitleZh: '财富思维',
     titleMy: 'ဝင်ငွေ လမ်းကြောင်းမျိုးစုံ တည်ဆောက်နည်း (Multiple Income Streams)',
     titleEn: 'How to Build Multiple Streams of Income',
     subtitleMy: 'လစာ ဝင်ငွေ ၁ ခုတည်းအပေါ် လုံးဝ မမှီခိုဘဲ ဘေးကင်းသော ငွေကြေးစနစ် တည်ဆောက်နည်း',
@@ -696,7 +698,7 @@ export const ARTICLES: Article[] = [
     id: 'art_financial_freedom_roadmap',
     categoryId: 'wealth_mindset',
     categoryTitleMy: 'စည်းစိမ်ဥစ္စာ လမ်းကြောင်း',
-    categoryTitleEn: 'Wealth Mindset',
+    categoryTitleEn: 'Wealth Mindset', categoryTitleTh: 'แนวคิดความมั่งคั่ง', categoryTitleZh: '财富思维',
     titleMy: 'ငွေကြေး လွတ်လပ်ခွင့် (Financial Freedom) သို့ ရောက်ရှိရန် အဆင့် ၅ ဆင့်',
     titleEn: 'The 5-Step Roadmap to Absolute Financial Freedom',
     subtitleMy: 'ငွေအတွက် အလုပ်လုပ်နေရသော ဘဝမှ ငွေက သင့်အတွက် အလုပ်လုပ်ပေးသော ဘဝသို့',

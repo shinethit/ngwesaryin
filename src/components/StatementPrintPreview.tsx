@@ -26,10 +26,12 @@ import {
   readPrintEnvironment,
 } from '../utils/printFallback';
 import { shareOrDownloadStatementFile } from '../utils/statementShareFile';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 interface StatementPrintPreviewProps {
   data: StatementData;
-  lang: 'my' | 'en';
+  lang: Lang;
   walletScopeLabel: string;
   onPrint: () => void;
   onClose: () => void;
@@ -72,22 +74,18 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
       className="fixed inset-0 z-50 overflow-y-auto bg-white text-slate-900"
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'my' ? 'စာရင်းရှင်းတမ်း အစမ်းကြည့်ခြင်း' : 'Statement preview'}
+      aria-label={pick('စာရင်းရှင်းတမ်း အစမ်းကြည့်ခြင်း', 'Statement preview', lang)}
     >
       <div className="stmt-no-print sticky top-0 z-10 border-b border-slate-200 bg-white/95 px-3 py-2.5 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
           <div className="w-full">
             <div className="text-sm font-bold">
-              {lang === 'my' ? 'စာရင်းရှင်းတမ်း' : 'Statement'}
+              {pick('စာရင်းရှင်းတမ်း', 'Statement', lang)}
             </div>
             <div className="text-[11px] leading-snug text-slate-500">
               {printBlocked
-                ? lang === 'my'
-                  ? 'iPhone မှာ Home Screen က ဖွင့်ထားရင် Print မရပါ — “မျှဝေမည် / သိမ်းမည်” နဲ့ ဖိုင်အဖြစ် သိမ်းနိုင်သလို၊ “Browser မှာ ဖွင့်မည်” ကို နှိပ်ပြီး Safari မှာ Share → Print လည်း လုပ်နိုင်ပါတယ်။'
-                  : 'Printing is unavailable from the installed app on iPhone — save the statement as a file with Share / Save, or open it in the browser and use Share → Print.'
-                : lang === 'my'
-                  ? 'iPhone မှာ Home Screen က ဖွင့်ထားရင် Print မရပါ — “Browser မှာ ဖွင့်မည်” ကို နှိပ်ပြီး Safari မှာ Share → Print လုပ်ပါ။'
-                  : 'Printing is unavailable from the installed app on iPhone — open this statement in the browser, then use Share → Print.'}
+                ? pick('iPhone မှာ Home Screen က ဖွင့်ထားရင် Print မရပါ — “မျှဝေမည် / သိမ်းမည်” နဲ့ ဖိုင်အဖြစ် သိမ်းနိုင်သလို၊ “Browser မှာ ဖွင့်မည်” ကို နှိပ်ပြီး Safari မှာ Share → Print လည်း လုပ်နိုင်ပါတယ်။', 'Printing is unavailable from the installed app on iPhone — save the statement as a file with Share / Save, or open it in the browser and use Share → Print.', lang)
+                : pick('iPhone မှာ Home Screen က ဖွင့်ထားရင် Print မရပါ — “Browser မှာ ဖွင့်မည်” ကို နှိပ်ပြီး Safari မှာ Share → Print လုပ်ပါ။', 'Printing is unavailable from the installed app on iPhone — open this statement in the browser, then use Share → Print.', lang)}
             </div>
           </div>
           {printBlocked ? (
@@ -98,7 +96,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
               disabled={shareBusy}
               className="min-h-[44px] rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60"
             >
-              {lang === 'my' ? '📤 မျှဝေမည် / သိမ်းမည်' : '📤 Share / Save file'}
+              {pick('📤 မျှဝေမည် / သိမ်းမည်', '📤 Share / Save file', lang)}
             </button>
           ) : (
             <button
@@ -107,7 +105,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
               onClick={onPrint}
               className="min-h-[44px] rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] cursor-pointer"
             >
-              {lang === 'my' ? '🖨️ Print လုပ်မည်' : '🖨️ Print'}
+              {pick('🖨️ Print လုပ်မည်', '🖨️ Print', lang)}
             </button>
           )}
           <a
@@ -116,20 +114,18 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
             rel="noreferrer"
             className="flex min-h-[44px] items-center rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 cursor-pointer"
           >
-            {lang === 'my' ? 'Browser မှာ ဖွင့်မည်' : 'Open in browser'}
+            {pick('Browser မှာ ဖွင့်မည်', 'Open in browser', lang)}
           </a>
           <button
             type="button"
             onClick={onClose}
             className="min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 cursor-pointer"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
           {shareError && (
             <div role="alert" className="w-full text-xs font-semibold text-rose-600">
-              {lang === 'my'
-                ? 'ဖိုင်ကို မျှဝေ/သိမ်း၍ မရပါ — ထပ်ကြိုးစားကြည့်ပါ။'
-                : 'Could not share or save the file — please try again.'}
+              {pick('ဖိုင်ကို မျှဝေ/သိမ်း၍ မရပါ — ထပ်ကြိုးစားကြည့်ပါ။', 'Could not share or save the file — please try again.', lang)}
             </div>
           )}
         </div>

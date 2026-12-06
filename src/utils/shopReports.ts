@@ -2,6 +2,8 @@
 // (ShopCard / ShopsView) and the Admin Panel Shop Reports section.
 // Collection: `shop_reports`. One pending report per user per shop (dedupe).
 
+import type { Lang } from './i18n';
+import { labelOf } from './i18nText';
 export type ShopReportReason = 'closed' | 'wrong_address' | 'wrong_phone' | 'other';
 export type ShopReportStatus = 'pending' | 'resolved' | 'dismissed';
 
@@ -29,20 +31,22 @@ export const SHOP_REPORT_REASONS: {
   code: ShopReportReason;
   labelMy: string;
   labelEn: string;
+  labelTh?: string;
+  labelZh?: string;
 }[] = [
-  { code: 'closed', labelMy: 'ဆိုင်ပိတ်သွားပြီ', labelEn: 'Shop closed' },
-  { code: 'wrong_address', labelMy: 'လိပ်စာမှားနေတယ်', labelEn: 'Wrong address' },
-  { code: 'wrong_phone', labelMy: 'ဖုန်းနံပါတ်မှားနေတယ်', labelEn: 'Wrong phone' },
-  { code: 'other', labelMy: 'အခြား', labelEn: 'Other' },
+  { code: 'closed', labelMy: 'ဆိုင်ပိတ်သွားပြီ', labelEn: 'Shop closed', labelTh: 'ร้านปิดแล้ว', labelZh: '商店已关闭' },
+  { code: 'wrong_address', labelMy: 'လိပ်စာမှားနေတယ်', labelEn: 'Wrong address', labelTh: 'ที่อยู่ไม่ถูกต้อง', labelZh: '地址错误' },
+  { code: 'wrong_phone', labelMy: 'ဖုန်းနံပါတ်မှားနေတယ်', labelEn: 'Wrong phone', labelTh: 'เบอร์โทรศัพท์ไม่ถูกต้อง', labelZh: '电话号码错误' },
+  { code: 'other', labelMy: 'အခြား', labelEn: 'Other', labelTh: 'อื่น ๆ', labelZh: '其他' },
 ];
 
 export function shopReportReasonLabel(
   reason: ShopReportReason,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   const found = SHOP_REPORT_REASONS.find((r) => r.code === reason);
   if (!found) return reason;
-  return lang === 'my' ? found.labelMy : found.labelEn;
+  return labelOf(found, lang);
 }
 
 // ---------------------------------------------------------------------------

@@ -20,6 +20,9 @@ import { getSplitAttribution } from '../utils/transactionSplits';
 import { statementPeriodBounds, type StatementPeriodId } from '../utils/statementPeriod';
 import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 type ReportPeriod = 'today' | 'week' | 'month' | 'quarter' | 'year' | 'all' | 'custom';
 
@@ -38,7 +41,7 @@ interface MlReportBlockProps {
   transactions: Transaction[];
   categories: Category[];
   wallets: WalletType[];
-  lang: 'my' | 'en';
+  lang: Lang;
   /** Closing balance across included wallets (the caller's totalWalletBalance). */
   totalWalletBalance: number;
   /** MMK value of a record, or of one slice amount of it (per-slice
@@ -138,14 +141,10 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
 
   const periodLabel =
     reportPeriod === 'month'
-      ? lang === 'my'
-        ? `${['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'][new Date().getMonth()]} ${new Date().getFullYear()}`
-        : `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][new Date().getMonth()]} ${new Date().getFullYear()}`
+      ? pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[new Date().getMonth()], new Date().getFullYear(), ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][new Date().getMonth()])
       : bounds.start && bounds.end
         ? `${bounds.start} – ${bounds.end}`
-        : lang === 'my'
-          ? 'အချိန်အားလုံး'
-          : 'All time';
+        : pick('အချိန်အားလုံး', 'All time', lang);
 
   // Category aggregates (split-aware per record, MMK).
   const categoryTotals = useMemo(() => {
@@ -222,7 +221,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
   const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const detailMonthLabel = (() => {
     const [y, m] = netDetailMonth.split('-').map(Number);
-    return lang === 'my' ? `${monthsMy[m - 1]} ${y}` : `${monthsEn[m - 1]} ${y}`;
+    return pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[m - 1], y, monthsEn[m - 1]);
   })();
   const shiftDetailMonth = (delta: number) => {
     const [y, m] = netDetailMonth.split('-').map(Number);
@@ -251,13 +250,13 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       <div className="flex flex-wrap gap-1.5">
         {(
           [
-            ['today', lang === 'my' ? 'ဒီနေ့' : 'Today'],
-            ['week', lang === 'my' ? 'ဒီအပတ်' : 'This week'],
-            ['month', lang === 'my' ? 'ဒီလ' : 'This month'],
-            ['quarter', lang === 'my' ? 'သုံးလပတ်' : 'Quarter'],
-            ['year', lang === 'my' ? 'ဒီနှစ်' : 'This year'],
-            ['all', lang === 'my' ? 'အားလုံး' : 'All'],
-            ['custom', lang === 'my' ? 'စိတ်ကြိုက်' : 'Custom'],
+            ['today', pick('ဒီနေ့', 'Today', lang)],
+            ['week', pick('ဒီအပတ်', 'This week', lang)],
+            ['month', pick('ဒီလ', 'This month', lang)],
+            ['quarter', pick('သုံးလပတ်', 'Quarter', lang)],
+            ['year', pick('ဒီနှစ်', 'This year', lang)],
+            ['all', pick('အားလုံး', 'All', lang)],
+            ['custom', pick('စိတ်ကြိုက်', 'Custom', lang)],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -303,7 +302,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       {/* Balance / opening / ending */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-500">{lang === 'my' ? 'လက်ကျန်' : 'Balance'}</span>
+          <span className="text-xs text-slate-500">{pick('လက်ကျန်', 'Balance', lang)}</span>
           <span className="text-xs text-slate-500">{periodLabel}</span>
         </div>
         <div className="text-xl font-extrabold text-slate-900" title={formatMMK(totalWalletBalance)}>
@@ -312,24 +311,16 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
         <div className="flex items-center justify-between text-[13px] pt-1">
           <span className="text-slate-500">
             {reportPeriod === 'month'
-              ? lang === 'my'
-                ? 'လအစလက်ကျန်'
-                : 'Opening balance'
-              : lang === 'my'
-                ? 'ကာလအစလက်ကျန်'
-                : 'Opening balance'}
+              ? pick('လအစလက်ကျန်', 'Opening balance', lang)
+              : pick('ကာလအစလက်ကျန်', 'Opening balance', lang)}
           </span>
           <span className="font-bold" title={formatMMK(openingBalance)}>{formatLakhs(openingBalance, lang)}</span>
         </div>
         <div className="flex items-center justify-between text-[13px]">
           <span className="text-slate-500">
             {reportPeriod === 'month'
-              ? lang === 'my'
-                ? 'လအဆုံးလက်ကျန်'
-                : 'Closing balance'
-              : lang === 'my'
-                ? 'ကာလအဆုံးလက်ကျန်'
-                : 'Closing balance'}
+              ? pick('လအဆုံးလက်ကျန်', 'Closing balance', lang)
+              : pick('ကာလအဆုံးလက်ကျန်', 'Closing balance', lang)}
           </span>
           <span className="font-bold" title={formatMMK(totalWalletBalance)}>{formatLakhs(totalWalletBalance, lang)}</span>
         </div>
@@ -339,14 +330,14 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-sm text-slate-900">
-            {lang === 'my' ? 'အသားတင် ဝင်ငွေ' : 'Net Income'}
+            {pick('အသားတင် ဝင်ငွေ', 'Net Income', lang)}
           </h2>
           <button
             type="button"
             onClick={() => setShowNetDetails((v) => !v)}
             className="text-emerald-600 font-bold text-[13px] cursor-pointer"
           >
-            {lang === 'my' ? 'အသေးစိတ် ကြည့်မည် ›' : 'View details ›'}
+            {pick('အသေးစိတ် ကြည့်မည် ›', 'View details ›', lang)}
           </button>
         </div>
         <div
@@ -356,14 +347,14 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
           {formatLakhs(periodNet, lang)}
         </div>
         <div className="flex items-center justify-between text-[13px] pt-1">
-          <span className="text-slate-500">{lang === 'my' ? 'ဝင်ငွေ' : 'Income'}</span>
+          <span className="text-slate-500">{pick('ဝင်ငွေ', 'Income', lang)}</span>
           <span className="font-bold text-blue-700" title={formatMMK(periodIncome)}>{formatLakhs(periodIncome, lang)}</span>
         </div>
         <div className="h-2 rounded-full overflow-hidden bg-rose-100 my-2">
           <div className="h-full bg-blue-600" style={{ width: `${incomeShare}%` }} />
         </div>
         <div className="flex items-center justify-between text-[13px]">
-          <span className="text-slate-500">{lang === 'my' ? 'ထွက်ငွေ' : 'Expense'}</span>
+          <span className="text-slate-500">{pick('ထွက်ငွေ', 'Expense', lang)}</span>
           <span className="font-bold text-rose-600" title={formatMMK(periodExpense)}>{formatLakhs(periodExpense, lang)}</span>
         </div>
       </div>
@@ -377,7 +368,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
               onClick={() => setShowNetDetails(false)}
               className="text-base font-extrabold text-slate-900 cursor-pointer"
             >
-              ‹ {lang === 'my' ? 'အသားတင် အသေးစိတ်' : 'Net Details'}
+              ‹ {pick('အသားတင် အသေးစိတ်', 'Net Details', lang)}
             </button>
             <span className="text-xs text-slate-500">{detailMonthLabel}</span>
           </div>
@@ -406,18 +397,18 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
               onClick={() => shiftDetailMonth(-1)}
               className="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-500 cursor-pointer"
             >
-              {lang === 'my' ? 'ပြီးခဲ့တဲ့လ' : 'Last month'}
+              {pick('ပြီးခဲ့တဲ့လ', 'Last month', lang)}
             </button>
             <button
               type="button"
               onClick={() => setNetDetailMonth(currentMonthKey)}
               className="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-500 cursor-pointer"
             >
-              {lang === 'my' ? 'ဒီလ' : 'This month'}
+              {pick('ဒီလ', 'This month', lang)}
             </button>
           </div>
           <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
-            <div className="text-xs text-slate-500">{lang === 'my' ? 'စုစုပေါင်း' : 'Total'}</div>
+            <div className="text-xs text-slate-500">{pick('စုစုပေါင်း', 'Total', lang)}</div>
             <div
               className={`text-lg font-extrabold ${detailTotalNet >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}
               title={formatMMK(detailTotalNet)}
@@ -463,11 +454,11 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       {/* Category report donuts */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
         <h2 className="font-bold text-sm text-slate-900">
-          {lang === 'my' ? 'အမျိုးအစား အစီရင်ခံစာ' : 'Category Report'}
+          {pick('အမျိုးအစား အစီရင်ခံစာ', 'Category Report', lang)}
         </h2>
         <div className="grid grid-cols-2 gap-2.5 mt-2.5">
           <div className="rounded-2xl border border-slate-200 p-3 text-left">
-            <div className="text-[11px] text-slate-500">{lang === 'my' ? 'ဝင်ငွေ' : 'Income'}</div>
+            <div className="text-[11px] text-slate-500">{pick('ဝင်ငွေ', 'Income', lang)}</div>
             <div className="font-extrabold text-slate-900" title={formatMMK(periodIncome)}>
               {formatLakhs(periodIncome, lang)}
             </div>
@@ -479,7 +470,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
             </div>
           </div>
           <div className="rounded-2xl border border-slate-200 p-3 text-left">
-            <div className="text-[11px] text-slate-500">{lang === 'my' ? 'ထွက်ငွေ' : 'Expense'}</div>
+            <div className="text-[11px] text-slate-500">{pick('ထွက်ငွေ', 'Expense', lang)}</div>
             <div className="font-extrabold text-rose-600" title={formatMMK(periodExpense)}>
               {formatLakhs(periodExpense, lang)}
             </div>
@@ -496,11 +487,11 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       {/* Most-used categories */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
         <h2 className="font-bold text-sm text-slate-900">
-          {lang === 'my' ? 'အသုံးအများဆုံး အမျိုးအစားများ' : 'Most-Used Categories'}
+          {pick('အသုံးအများဆုံး အမျိုးအစားများ', 'Most-Used Categories', lang)}
         </h2>
         {categoryTotals.expense.length === 0 ? (
           <p className="text-xs text-slate-400 py-3 text-center">
-            {lang === 'my' ? 'မှတ်တမ်းမရှိသေး' : 'No records yet'}
+            {pick('မှတ်တမ်းမရှိသေး', 'No records yet', lang)}
           </p>
         ) : (
           <div className="divide-y divide-slate-100">

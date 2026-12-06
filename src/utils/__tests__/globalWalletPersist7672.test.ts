@@ -112,11 +112,11 @@ describe('the scope effect resets only on a genuine change (v7.6.72)', () => {
 describe('version history for v7.6.72', () => {
   // [v7.6.84] The wallet-persistence entry is now thirteenth ([12]): the
   // 84 entry is the current top entry. Constants roll; the entry
-  // lookup moves to [12]; the entry's own pins are unchanged.
+  // lookup moves to [13]; the entry's own pins are unchanged.
   it('is the current version with the wallet-persistence entry', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    const entry = VERSION_HISTORY[12];
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    const entry = VERSION_HISTORY[13];
     expect(entry.version).toBe('v7.6.72');
     expect(entry.buildNumber).toBe(386);
     expect(entry.changesMy.join(' ')).toContain('ပိုက်ဆံအိတ်');
@@ -139,7 +139,7 @@ describe('version history for v7.6.72', () => {
 
   it('covers all seven changes, including the card search button, the reconcile-health exclusion, and the iPhone print fix', () => {
     // [v7.6.84] The 72 entry moved to [12]; its seven changes are unchanged.
-    const entry = VERSION_HISTORY[12];
+    const entry = VERSION_HISTORY[13];
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[4]).toContain('ရှာရန်');
@@ -158,7 +158,7 @@ describe('filter sheet items 2, 3, 4 + card search button (v7.6.72)', () => {
     expect(TX_VIEW_SRC).toContain('hideTrigger');
     expect(TX_VIEW_SRC).toContain('open={walletDropdownOpen}');
     expect(TX_VIEW_SRC).toContain('onOpenChange={setWalletDropdownOpen}');
-    expect(TX_VIEW_SRC).toContain("title={lang === 'my' ? 'ပိုက်ဆံအိတ် ရွေးချယ်ရန်' : 'Choose wallets'}");
+    expect(TX_VIEW_SRC).toContain("title={pick('ပိုက်ဆံအိတ် ရွေးချယ်ရန်', 'Choose wallets', lang)}");
     // Mutual exclusion: opening the sheet closes the dropdown and vice versa.
     expect(TX_VIEW_SRC).toContain('if (next) setWalletDropdownOpen(false);');
     expect(TX_VIEW_SRC).toContain('if (next) setFiltersExpandedPersist(false);');
@@ -220,7 +220,7 @@ describe('filter sheet items 2, 3, 4 + card search button (v7.6.72)', () => {
     expect(TX_VIEW_SRC.indexOf('data-filter-button')).toBeLessThan(
       TX_VIEW_SRC.indexOf('data-search-button'),
     );
-    expect(TX_VIEW_SRC).toContain("{lang === 'my' ? 'ရှာရန်' : 'Search'}");
+    expect(TX_VIEW_SRC).toContain("{pick('ရှာရန်', 'Search', lang)}");
     expect(TX_VIEW_SRC).toContain('<Search className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />');
     expect(TX_VIEW_SRC).toContain('focusSearchOnOpenRef');
     expect(TX_VIEW_SRC).toContain('inputRef={searchInputRef}');

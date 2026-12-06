@@ -1,10 +1,12 @@
 import React from 'react';
 import { X, Fuel, Sparkles, Layers, ShieldCheck, Zap } from 'lucide-react';
+import type { Lang } from '../../utils/i18n';
+import { pick } from '../../utils/i18nText';
 
 interface FuelExpenseGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
@@ -33,15 +35,13 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="font-bold text-base flex items-center gap-1.5">
-                <span>{lang === 'my' ? 'ဆီဖိုး ဘယ်နေရာမှာ ထည့်ရမလဲ?' : 'Where Should You Log Fuel?'}</span>
+                <span>{pick('ဆီဖိုး ဘယ်နေရာမှာ ထည့်ရမလဲ?', 'Where Should You Log Fuel?', lang)}</span>
                 <span className="px-2 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-bold">
-                  {lang === 'my' ? 'လမ်းညွှန်' : 'Guide'}
+                  {pick('လမ်းညွှန်', 'Guide', lang)}
                 </span>
               </h3>
               <p className="text-xs text-amber-100">
-                {lang === 'my'
-                  ? 'အလွန်ရိုးရှင်းပါသည် - မိမိကြိုက်နှစ်သက်ရာ (၁) နေရာတည်းတွင်သာ ထည့်သွင်းနိုင်ပါသည်'
-                  : 'Very simple - choose either place, you never need to enter twice'}
+                {pick('အလွန်ရိုးရှင်းပါသည် - မိမိကြိုက်နှစ်သက်ရာ (၁) နေရာတည်းတွင်သာ ထည့်သွင်းနိုင်ပါသည်', 'Very simple - choose either place, you never need to enter twice', lang)}
               </p>
             </div>
           </div>
@@ -59,12 +59,10 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
           <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl shadow-2xs space-y-1.5">
             <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-              <span>{lang === 'my' ? 'အဓိက အရေးကြီးဆုံး စိတ်ချရချက် (Golden Rule):' : 'Golden Rule:'}</span>
+              <span>{pick('အဓိက အရေးကြီးဆုံး စိတ်ချရချက် (Golden Rule):', 'Golden Rule:', lang)}</span>
             </div>
             <p className="text-emerald-950 font-medium leading-relaxed pl-7">
-              {lang === 'my'
-                ? 'နေရာ (၂) ခုစလုံးသည် နောက်ကွယ်တွင် တစ်ခုတည်း ချိတ်ဆက်ထားသဖြင့် မိမိအဆင်ပြေရာ (၁) နေရာတည်းတွင်သာ ထည့်ရပါမည်။ ဘယ်နေရာက ထည့်ထည့် ပိုက်ဆံအိတ်ထဲမှ ငွေနုတ်ယူပေးပြီး ပင်မထွက်ငွေစာရင်းထဲ ရောက်ရှိမည်ဖြစ်၍ ၂ ခါ လုံးဝ ထပ်ထည့်ရန် မလိုပါ!'
-                : 'Both places are synchronized to the exact same database. Enter in ONE place only. It automatically records to your expenses and deducts from your wallet!'}
+              {pick('နေရာ (၂) ခုစလုံးသည် နောက်ကွယ်တွင် တစ်ခုတည်း ချိတ်ဆက်ထားသဖြင့် မိမိအဆင်ပြေရာ (၁) နေရာတည်းတွင်သာ ထည့်ရပါမည်။ ဘယ်နေရာက ထည့်ထည့် ပိုက်ဆံအိတ်ထဲမှ ငွေနုတ်ယူပေးပြီး ပင်မထွက်ငွေစာရင်းထဲ ရောက်ရှိမည်ဖြစ်၍ ၂ ခါ လုံးဝ ထပ်ထည့်ရန် မလိုပါ!', 'Both places are synchronized to the exact same database. Enter in ONE place only. It automatically records to your expenses and deducts from your wallet!', lang)}
             </p>
           </div>
 
@@ -72,7 +70,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-slate-500" />
-              <span>{lang === 'my' ? 'ထည့်သွင်းနိုင်သော နည်းလမ်း (၂) ခု:' : 'Two Easy Ways to Enter:'}</span>
+              <span>{pick('ထည့်သွင်းနိုင်သော နည်းလမ်း (၂) ခု:', 'Two Easy Ways to Enter:', lang)}</span>
             </h4>
 
             {/* Option 1: Quick Expense */}
@@ -83,12 +81,12 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                     ၁
                   </span>
                   <strong className="text-slate-900 font-bold text-sm">
-                    {lang === 'my' ? 'နည်းလမ်း (၁) - အလွယ်ဆုံး & အမြန်ဆုံးနည်း' : 'Method 1 - Quickest & Easiest'}
+                    {pick('နည်းလမ်း (၁) - အလွယ်ဆုံး & အမြန်ဆုံးနည်း', 'Method 1 - Quickest & Easiest', lang)}
                   </strong>
                 </div>
                 <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold flex items-center gap-1 shrink-0">
                   <Zap className="w-3 h-3 text-indigo-600" />
-                  <span>{lang === 'my' ? '၁၀ စက္ကန့်' : '10 Seconds'}</span>
+                  <span>{pick('၁၀ စက္ကန့်', '10 Seconds', lang)}</span>
                 </span>
               </div>
 
@@ -105,9 +103,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
                   <span className="text-emerald-600 font-bold shrink-0">✓</span>
                   <span>
-                    {lang === 'my'
-                      ? 'ဆီစားနှုန်း (km/L) တွက်ရန်မလိုဘဲ ငွေစာရင်းသာ အမြန်ထည့်လိုသူများအတွက် အကောင်းဆုံး ဖြစ်ပါသည်။'
-                      : 'Best for quickly recording fuel expenses without needing odometer/mileage.'}
+                    {pick('ဆီစားနှုန်း (km/L) တွက်ရန်မလိုဘဲ ငွေစာရင်းသာ အမြန်ထည့်လိုသူများအတွက် အကောင်းဆုံး ဖြစ်ပါသည်။', 'Best for quickly recording fuel expenses without needing odometer/mileage.', lang)}
                   </span>
                 </div>
               </div>
@@ -121,12 +117,12 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                     ၂
                   </span>
                   <strong className="text-slate-900 font-bold text-sm">
-                    {lang === 'my' ? 'နည်းလမ်း (၂) - ဆီစားနှုန်း (km/L) ပါ တွက်လိုသောနည်း' : 'Method 2 - Full Mileage (km/L) Calculation'}
+                    {pick('နည်းလမ်း (၂) - ဆီစားနှုန်း (km/L) ပါ တွက်လိုသောနည်း', 'Method 2 - Full Mileage (km/L) Calculation', lang)}
                   </strong>
                 </div>
                 <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold flex items-center gap-1 shrink-0">
                   <Sparkles className="w-3 h-3 text-amber-600" />
-                  <span>{lang === 'my' ? 'ဆီစားနှုန်း အပြည့်အစုံ' : 'Full Analytics'}</span>
+                  <span>{pick('ဆီစားနှုန်း အပြည့်အစုံ', 'Full Analytics', lang)}</span>
                 </span>
               </div>
 
@@ -143,9 +139,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                 <div className="p-2.5 bg-white rounded-xl border border-amber-200 text-xs text-slate-600 flex items-center gap-2">
                   <span className="text-amber-600 font-bold shrink-0">✓</span>
                   <span>
-                    {lang === 'my'
-                      ? '၁ လီတာ မည်မျှ ကီလိုမီတာ မောင်းနိုင်သလဲ (km/L) နှင့် ၁ ကီလိုမီတာ ကုန်ကျငွေကိုပါ အလိုအလျောက် တွက်ချက်ပေးပါသည်။ ပင်မ ထွက်ငွေစာရင်းထဲလည်း တပြိုင်နက် ရောက်ရှိပါမည်။'
-                      : 'Calculates km per liter and cost per km. Automatically syncs to main expenses as well.'}
+                    {pick('၁ လီတာ မည်မျှ ကီလိုမီတာ မောင်းနိုင်သလဲ (km/L) နှင့် ၁ ကီလိုမီတာ ကုန်ကျငွေကိုပါ အလိုအလျောက် တွက်ချက်ပေးပါသည်။ ပင်မ ထွက်ငွေစာရင်းထဲလည်း တပြိုင်နက် ရောက်ရှိပါမည်။', 'Calculates km per liter and cost per km. Automatically syncs to main expenses as well.', lang)}
                   </span>
                 </div>
               </div>
@@ -155,28 +149,24 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
           {/* Quick FAQ / Summary Table */}
           <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
             <div className="bg-slate-100/90 px-3.5 py-2 font-bold text-xs text-slate-700">
-              {lang === 'my' ? 'အမေးများသော မေးခွန်းများ (FAQ):' : 'Frequently Asked Questions:'}
+              {pick('အမေးများသော မေးခွန်းများ (FAQ):', 'Frequently Asked Questions:', lang)}
             </div>
             <div className="divide-y divide-slate-100 text-xs">
               <div className="p-3 bg-white space-y-1">
                 <p className="font-bold text-slate-900">
-                  {lang === 'my' ? 'မေး - နဂိုနေရာရော ယာဉ်စီမံမှုထဲရော ၂ ခုစလုံး ထည့်ရမှာလား?' : 'Q: Do I need to enter into both places?'}
+                  {pick('မေး - နဂိုနေရာရော ယာဉ်စီမံမှုထဲရော ၂ ခုစလုံး ထည့်ရမှာလား?', 'Q: Do I need to enter into both places?', lang)}
                 </p>
                 <p className="text-emerald-700 font-semibold">
-                  {lang === 'my'
-                    ? 'ဖြေ - လုံးဝ မလိုပါ။ မိမိအဆင်ပြေရာ ၁ နေရာတည်းတွင်သာ ထည့်ရပါမည် (တစ်ခုတည်းသော စာရင်းထဲသို့သာ အလိုအလျောက် ပေါင်းထည့်ပေးပါသည်)။'
-                    : 'A: Absolutely NO. Choose ONE place only. They are fully synchronized.'}
+                  {pick('ဖြေ - လုံးဝ မလိုပါ။ မိမိအဆင်ပြေရာ ၁ နေရာတည်းတွင်သာ ထည့်ရပါမည် (တစ်ခုတည်းသော စာရင်းထဲသို့သာ အလိုအလျောက် ပေါင်းထည့်ပေးပါသည်)။', 'A: Absolutely NO. Choose ONE place only. They are fully synchronized.', lang)}
                 </p>
               </div>
 
               <div className="p-3 bg-white space-y-1">
                 <p className="font-bold text-slate-900">
-                  {lang === 'my' ? 'မေး - ယာဉ်စီမံမှုထဲက ထည့်ရင် ပိုက်ဆံအိတ်ထဲက ငွေလျော့သွားမလား?' : 'Q: Does fuel logged in Vehicle Management deduct from wallet?'}
+                  {pick('မေး - ယာဉ်စီမံမှုထဲက ထည့်ရင် ပိုက်ဆံအိတ်ထဲက ငွေလျော့သွားမလား?', 'Q: Does fuel logged in Vehicle Management deduct from wallet?', lang)}
                 </p>
                 <p className="text-slate-600">
-                  {lang === 'my'
-                    ? 'ဖြေ - ဟုတ်ကဲ့၊ ရွေးချယ်ထားသော ပိုက်ဆံအိတ်ထဲမှ ငွေအလိုအလျောက် နုတ်ယူပေးပြီး ပင်မထွက်ငွေစာရင်းထဲ ရောက်ရှိပါမည်။'
-                    : 'A: Yes, it deducts from your chosen wallet and appears in your main expense transactions.'}
+                  {pick('ဖြေ - ဟုတ်ကဲ့၊ ရွေးချယ်ထားသော ပိုက်ဆံအိတ်ထဲမှ ငွေအလိုအလျောက် နုတ်ယူပေးပြီး ပင်မထွက်ငွေစာရင်းထဲ ရောက်ရှိပါမည်။', 'A: Yes, it deducts from your chosen wallet and appears in your main expense transactions.', lang)}
                 </p>
               </div>
             </div>
@@ -190,7 +180,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
             onClick={onClose}
             className="w-full sm:w-auto px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer active:scale-95"
           >
-            {lang === 'my' ? 'နားလည်ပါပြီ ✓' : 'Got it, thanks! ✓'}
+            {pick('နားလည်ပါပြီ ✓', 'Got it, thanks! ✓', lang)}
           </button>
         </div>
       </div>

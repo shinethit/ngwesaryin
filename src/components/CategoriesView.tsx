@@ -7,11 +7,13 @@ import { PICTORIAL_ICON_GROUPS, isPictorialLocked, pictorialIconUrl, resolveSubC
 import { useSearchSeed } from '../hooks/useSearchSeed';
 import { safeGetItem } from '../utils/storage';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface CategoriesViewProps {
   categories: Category[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   onOpenUpgradeModal: () => void;
   onAddCategory: (category: Omit<Category, 'id'>) => void;
   onUpdateCategory: (category: Category) => void;
@@ -55,7 +57,7 @@ function IconPickerGrid({
   onChange: (value: string) => void;
   plan: PlanType;
   onOpenUpgradeModal: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
 }) {
   return (
                 <div className="max-h-72 overflow-y-auto overflow-x-hidden p-2 space-y-3 bg-slate-50 rounded-xl border border-slate-200">
@@ -69,7 +71,7 @@ function IconPickerGrid({
                   {PICTORIAL_ICON_GROUPS.map((group) => (
                     <div key={group.key}>
                       <div className="px-1 pb-1.5 text-xs font-bold text-slate-500">
-                        {lang === 'my' ? group.labelMy : group.labelEn}
+                        {labelOf(group, lang)}
                       </div>
                       <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
                         {group.icons.map((entry) => {
@@ -112,7 +114,7 @@ function IconPickerGrid({
                   {CATEGORY_ICON_GROUPS.map((group) => (
                     <div key={group.key}>
                       <div className="px-1 pb-1.5 text-xs font-bold text-slate-500">
-                        {lang === 'my' ? group.labelMy : group.labelEn}
+                        {labelOf(group, lang)}
                       </div>
                       <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
                         {group.icons.map((iconName) => {
@@ -221,10 +223,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   const getDeleteFallbackName = (cat: Category): string => {
     const otherId = cat.type === 'income' ? 'cat_income_other' : 'cat_expense_other';
     const other = categories.find((c) => c.id === otherId);
-    if (other) return lang === 'my' ? other.name : other.nameEn;
+    if (other) return nameOf(other, lang);
     const unbudgeted = categories.find((c) => c.id === UNBUDGETED_CATEGORY_ID);
-    if (unbudgeted) return lang === 'my' ? unbudgeted.name : unbudgeted.nameEn;
-    return lang === 'my' ? 'အခြား' : 'Other';
+    if (unbudgeted) return nameOf(unbudgeted, lang);
+    return pick('အခြား', 'Other', lang);
   };
   const askDeleteCategory = (category: Category) => {
     const txCount = readStoredTransactions().filter((t) => t.category === category.id).length;
@@ -298,7 +300,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   const handleSaveCategory = (e: React.FormEvent) => {
     e.preventDefault();
     if (!catNameMy.trim()) {
-      setCatFormError(lang === 'my' ? 'ကဏ္ဍ အမည် ထည့်ပေးပါ' : 'Please enter a category name');
+      setCatFormError(pick('ကဏ္ဍ အမည် ထည့်ပေးပါ', 'Please enter a category name', lang));
       return;
     }
     setCatFormError('');
@@ -343,7 +345,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
     }
     setEditingSubModal({
       categoryId: category.id,
-      categoryName: lang === 'my' ? category.name : category.nameEn,
+      categoryName: nameOf(category, lang),
       categoryIcon: category.icon,
       categoryColor: category.color,
       subCategory: sub,
@@ -418,7 +420,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             <Layers className="w-5 h-5" />
           </div>
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 flex flex-wrap items-center gap-2">
-            <span>{lang === 'my' ? 'ကဏ္ဍများနှင့် ကဏ္ဍခွဲများ' : 'Categories & Sub-Categories'}</span>
+            <span>{pick('ကဏ္ဍများနှင့် ကဏ္ဍခွဲများ', 'Categories & Sub-Categories', lang)}</span>
             {isPremium ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-xs">
                 <Crown className="w-3 h-3 fill-white" />
@@ -440,10 +442,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               type="button"
               onClick={onMergeCategories}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 shadow-2xs transition-all active:scale-95 cursor-pointer"
-              title={lang === 'my' ? 'ထပ်နေသော သို့မဟုတ် ပေါင်းစပ်နိုင်သော ကဏ္ဍများကို ရှင်းလင်းပေါင်းစပ်မည်' : 'Merge and clean duplicate/redundant categories'}
+              title={pick('ထပ်နေသော သို့မဟုတ် ပေါင်းစပ်နိုင်သော ကဏ္ဍများကို ရှင်းလင်းပေါင်းစပ်မည်', 'Merge and clean duplicate/redundant categories', lang)}
             >
               <Layers className="w-4 h-4 text-indigo-600" />
-              <span>{lang === 'my' ? 'ကဏ္ဍများ ပေါင်းစပ်ရှင်းလင်းရန်' : 'Merge Duplicates'}</span>
+              <span>{pick('ကဏ္ဍများ ပေါင်းစပ်ရှင်းလင်းရန်', 'Merge Duplicates', lang)}</span>
             </button>
           )}
 
@@ -458,12 +460,12 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             {isPremium ? (
               <>
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>{lang === 'my' ? 'ကဏ္ဍအသစ် ထည့်မည်' : 'New Category'}</span>
+                <span>{pick('ကဏ္ဍအသစ် ထည့်မည်', 'New Category', lang)}</span>
               </>
             ) : (
               <>
                 <Lock className="w-4 h-4 text-amber-600" />
-                <span>{lang === 'my' ? 'ကဏ္ဍသစ် ထပ်တိုးရန် (Premium)' : 'Add Custom (Premium)'}</span>
+                <span>{pick('ကဏ္ဍသစ် ထပ်တိုးရန် (Premium)', 'Add Custom (Premium)', lang)}</span>
               </>
             )}
           </button>
@@ -479,14 +481,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             </div>
             <div>
               <h4 className="font-bold text-sm text-amber-950">
-                {lang === 'my'
-                  ? 'Custom ကဏ္ဍများနှင့် ပတ်သက်၍ အသိပေးချက် (Data Lossless Guarantee)'
-                  : 'Custom Categories Notice (Lossless Data Guarantee)'}
+                {pick('Custom ကဏ္ဍများနှင့် ပတ်သက်၍ အသိပေးချက် (Data Lossless Guarantee)', 'Custom Categories Notice (Lossless Data Guarantee)', lang)}
               </h4>
               <p className="text-xs text-amber-800 mt-1 leading-relaxed max-w-2xl">
-                {lang === 'my'
-                  ? 'Free Plan တွင် စနစ်မှ ပေးထားသော အခြေခံ ကဏ္ဍ ၁၆ ခုနှင့် ၎င်းတို့၏ ကဏ္ဍခွဲများကို အခမဲ့ သုံးစွဲနိုင်ပါသည်။ ယခင် Premium ဝယ်ယူစဉ်က ဖန်တီးခဲ့သော Custom ကဏ္ဍနှင့် ကဏ္ဍခွဲများကို စာရင်းဟောင်းများ မပျက်စေရန် အပြည့်အဝ ထိန်းသိမ်းထားရှိပါသည်။ Custom ကဏ္ဍများ စာရင်းသစ်တွင် ပြန်လည်အသုံးပြုရန် သို့မဟုတ် အသစ်ထပ်တိုး/ပြင်ဆင်ရန် Premium (၂,၀၀၀ Ks / လ) သို့ အဆင့်မြှင့်တင်နိုင်ပါသည်။'
-                  : 'Free plan includes all 16 standard categories. Any custom categories created during a past Premium subscription are 100% preserved safely without data loss. Upgrade/Renew Premium (2,000 Ks/mo) to unlock, edit, and use them in new records.'}
+                {pick('Free Plan တွင် စနစ်မှ ပေးထားသော အခြေခံ ကဏ္ဍ ၁၆ ခုနှင့် ၎င်းတို့၏ ကဏ္ဍခွဲများကို အခမဲ့ သုံးစွဲနိုင်ပါသည်။ ယခင် Premium ဝယ်ယူစဉ်က ဖန်တီးခဲ့သော Custom ကဏ္ဍနှင့် ကဏ္ဍခွဲများကို စာရင်းဟောင်းများ မပျက်စေရန် အပြည့်အဝ ထိန်းသိမ်းထားရှိပါသည်။ Custom ကဏ္ဍများ စာရင်းသစ်တွင် ပြန်လည်အသုံးပြုရန် သို့မဟုတ် အသစ်ထပ်တိုး/ပြင်ဆင်ရန် Premium (၂,၀၀၀ Ks / လ) သို့ အဆင့်မြှင့်တင်နိုင်ပါသည်။', 'Free plan includes all 16 standard categories. Any custom categories created during a past Premium subscription are 100% preserved safely without data loss. Upgrade/Renew Premium (2,000 Ks/mo) to unlock, edit, and use them in new records.', lang)}
               </p>
             </div>
           </div>
@@ -494,7 +492,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             onClick={onOpenUpgradeModal}
             className="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
           >
-            {lang === 'my' ? 'Premium သို့ အဆင့်မြှင့်မည်' : 'Upgrade to Premium'}
+            {pick('Premium သို့ အဆင့်မြှင့်မည်', 'Upgrade to Premium', lang)}
           </button>
         </div>
       )}
@@ -503,22 +501,22 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       <div className="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
         <span className="inline-flex items-baseline gap-1">
           <span className="font-extrabold text-slate-900">{categories.length}</span>
-          <span className="font-medium text-slate-500">{lang === 'my' ? 'ကဏ္ဍ စုစုပေါင်း' : 'Total Categories'}</span>
+          <span className="font-medium text-slate-500">{pick('ကဏ္ဍ စုစုပေါင်း', 'Total Categories', lang)}</span>
         </span>
         <span aria-hidden="true" className="text-slate-300">·</span>
         <span className="inline-flex items-baseline gap-1">
           <span className="font-extrabold text-emerald-700">{totalSubCategoriesCount}</span>
-          <span className="font-medium text-slate-500">{lang === 'my' ? 'ကဏ္ဍခွဲ စုစုပေါင်း' : 'Total Sub-Categories'}</span>
+          <span className="font-medium text-slate-500">{pick('ကဏ္ဍခွဲ စုစုပေါင်း', 'Total Sub-Categories', lang)}</span>
         </span>
         <span aria-hidden="true" className="text-slate-300">·</span>
         <span className="inline-flex items-baseline gap-1">
           <span className="font-extrabold text-rose-600">{categories.filter((c) => c.type === 'expense').length}</span>
-          <span className="font-medium text-slate-500">{lang === 'my' ? 'ထွက်ငွေ ကဏ္ဍများ' : 'Expense Categories'}</span>
+          <span className="font-medium text-slate-500">{pick('ထွက်ငွေ ကဏ္ဍများ', 'Expense Categories', lang)}</span>
         </span>
         <span aria-hidden="true" className="text-slate-300">·</span>
         <span className="inline-flex items-baseline gap-1">
           <span className="font-extrabold text-emerald-600">{categories.filter((c) => c.type === 'income').length}</span>
-          <span className="font-medium text-slate-500">{lang === 'my' ? 'ဝင်ငွေ ကဏ္ဍများ' : 'Income Categories'}</span>
+          <span className="font-medium text-slate-500">{pick('ဝင်ငွေ ကဏ္ဍများ', 'Income Categories', lang)}</span>
         </span>
       </div>
 
@@ -535,7 +533,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             }`}
           >
             <ArrowUpRight className="w-3.5 h-3.5 text-rose-600" />
-            <span>{lang === 'my' ? 'ထွက်ငွေ ကဏ္ဍများ' : 'Expenses'}</span>
+            <span>{pick('ထွက်ငွေ ကဏ္ဍများ', 'Expenses', lang)}</span>
           </button>
           <button
             onClick={() => setActiveTypeTab('income')}
@@ -546,7 +544,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             }`}
           >
             <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600" />
-            <span>{lang === 'my' ? 'ဝင်ငွေ ကဏ္ဍများ' : 'Income'}</span>
+            <span>{pick('ဝင်ငွေ ကဏ္ဍများ', 'Income', lang)}</span>
           </button>
           <button
             onClick={() => setActiveTypeTab('all')}
@@ -556,7 +554,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <span>{lang === 'my' ? 'အားလုံး' : 'All'}</span>
+            <span>{pick('အားလုံး', 'All', lang)}</span>
           </button>
         </div>
 
@@ -566,9 +564,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           <input
             type="text"
             placeholder={
-              lang === 'my'
-                ? 'ကဏ္ဍ သို့မဟုတ် ကဏ္ဍခွဲ ရှာဖွေရန်...'
-                : 'Search category or sub-category...'
+              pick('ကဏ္ဍ သို့မဟုတ် ကဏ္ဍခွဲ ရှာဖွေရန်...', 'Search category or sub-category...', lang)
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -594,10 +590,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             <Search className="w-10 h-10 mx-auto text-slate-300" />
             <p className="text-sm font-medium text-slate-600">
               {searchQuery.trim()
-                ? (lang === 'my'
-                  ? `“${searchQuery.trim()}” နှင့် ကိုက်ညီသော ကဏ္ဍ မတွေ့ပါ`
-                  : `No categories match "${searchQuery.trim()}"`)
-                : (lang === 'my' ? 'ကဏ္ဍ မရှိသေးပါ' : 'No categories yet.')}
+                ? (pickTpl('“{0}” နှင့် ကိုက်ညီသော ကဏ္ဍ မတွေ့ပါ', 'No categories match "{0}"', lang, searchQuery.trim()))
+                : (pick('ကဏ္ဍ မရှိသေးပါ', 'No categories yet.', lang))}
             </p>
             {searchQuery.trim() && (
               <button
@@ -605,7 +599,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 onClick={() => setSearchQuery('')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
               >
-                {lang === 'my' ? '🔍 ရှာဖွေမှု ရှင်းပြီး အားလုံးကြည့်မည်' : '🔍 Clear Search & Show All'}
+                {pick('🔍 ရှာဖွေမှု ရှင်းပြီး အားလုံးကြည့်မည်', '🔍 Clear Search & Show All', lang)}
               </button>
             )}
           </div>
@@ -640,7 +634,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate">
-                          {lang === 'my' ? category.name : category.nameEn}
+                          {nameOf(category, lang)}
                         </h3>
                         {category.isCustom && (
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
@@ -649,7 +643,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                               : 'bg-amber-100/90 text-amber-900 border border-amber-300'
                           }`}>
                             {!isPremium && <Lock className="w-2.5 h-2.5 text-amber-700" />}
-                            <span>{category.isCustom && !isPremium ? (lang === 'my' ? 'Custom (Lock ခတ်ထားသည်)' : 'Custom (Locked)') : 'Custom'}</span>
+                            <span>{category.isCustom && !isPremium ? (pick('Custom (Lock ခတ်ထားသည်)', 'Custom (Locked)', lang)) : 'Custom'}</span>
                           </span>
                         )}
                         <span
@@ -660,12 +654,12 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                           }`}
                         >
                           {isIncome
-                            ? (lang === 'my' ? 'ဝင်ငွေ' : 'Income')
-                            : (lang === 'my' ? 'ထွက်ငွေ' : 'Expense')}
+                            ? (pick('ဝင်ငွေ', 'Income', lang))
+                            : (pick('ထွက်ငွေ', 'Expense', lang))}
                         </span>
                       </div>
                       <p className="text-xs text-slate-400 mt-0.5 break-words">
-                        {lang === 'my' ? category.nameEn : category.name}
+                        {nameOf(category, lang)}
                       </p>
                     </div>
                   </div>
@@ -678,7 +672,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                           type="button"
                           onClick={() => openEditCategory(category)}
                           className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                          title={lang === 'my' ? 'ကဏ္ဍ အချက်အလက် ပြင်ဆင်ရန်' : 'Edit Category'}
+                          title={pick('ကဏ္ဍ အချက်အလက် ပြင်ဆင်ရန်', 'Edit Category', lang)}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -687,7 +681,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                             type="button"
                             onClick={() => askDeleteCategory(category)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                            title={lang === 'my' ? 'ကဏ္ဍ ဖျက်ရန်' : 'Delete Category'}
+                            title={pick('ကဏ္ဍ ဖျက်ရန်', 'Delete Category', lang)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -698,10 +692,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                         type="button"
                         onClick={onOpenUpgradeModal}
                         className="text-[11px] font-bold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 py-1 rounded-lg flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
-                        title={lang === 'my' ? 'ပြန်လည်အသုံးပြုရန် Premium သို့ အဆင့်မြှင့်ပါ' : 'Renew Premium to unlock'}
+                        title={pick('ပြန်လည်အသုံးပြုရန် Premium သို့ အဆင့်မြှင့်ပါ', 'Renew Premium to unlock', lang)}
                       >
                         <Lock className="w-3 h-3 text-amber-600" />
-                        <span>{lang === 'my' ? 'Unlock ရန်' : 'Unlock'}</span>
+                        <span>{pick('Unlock ရန်', 'Unlock', lang)}</span>
                       </button>
                     ) : (
                       <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-md">
@@ -717,9 +711,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   <div className="mt-2.5 p-2 bg-amber-50/70 border border-amber-200/80 rounded-xl text-[11px] text-amber-800 flex items-start gap-1.5 leading-relaxed">
                     <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                     <span>
-                      {lang === 'my'
-                        ? 'ယခင် Premium ဖြင့် ဖန်တီးခဲ့သော Custom ကဏ္ဍဖြစ်ပြီး စာရင်းဟောင်းများ မပျက်စီးစေရန် သိမ်းဆည်းထားပါသည်။ ပြန်လည်ပြင်ဆင်/သုံးစွဲရန် Premium သို့ အဆင့်မြှင့်ပါ။'
-                        : 'Custom category preserved from past Premium subscription. Renew Premium to edit or use in new entries.'}
+                      {pick('ယခင် Premium ဖြင့် ဖန်တီးခဲ့သော Custom ကဏ္ဍဖြစ်ပြီး စာရင်းဟောင်းများ မပျက်စီးစေရန် သိမ်းဆည်းထားပါသည်။ ပြန်လည်ပြင်ဆင်/သုံးစွဲရန် Premium သို့ အဆင့်မြှင့်ပါ။', 'Custom category preserved from past Premium subscription. Renew Premium to edit or use in new entries.', lang)}
                     </span>
                   </div>
                 )}
@@ -729,7 +721,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
                     <span className="flex items-center gap-1.5">
                       <Tag className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{lang === 'my' ? 'ကဏ္ဍခွဲများ (Sub-Categories)' : 'Sub-Categories'}</span>
+                      <span>{pick('ကဏ္ဍခွဲများ (Sub-Categories)', 'Sub-Categories', lang)}</span>
                       <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-1.5 rounded-full">
                         {subCats.length}
                       </span>
@@ -739,9 +731,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   {/* Sub-categories chips */}
                   {subCats.length === 0 ? (
                     <p className="text-xs text-slate-400 italic py-1">
-                      {lang === 'my'
-                        ? 'ကဏ္ဍခွဲ ထည့်သွင်းထားခြင်း မရှိသေးပါ'
-                        : 'No sub-categories added yet.'}
+                      {pick('ကဏ္ဍခွဲ ထည့်သွင်းထားခြင်း မရှိသေးပါ', 'No sub-categories added yet.', lang)}
                     </p>
                   ) : (
                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -786,13 +776,13 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                           <div
                             key={sub.id}
                             className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-800 transition-all"
-                            title={lang === 'my' ? sub.name : (sub.nameEn || sub.name)}
+                            title={nameOf(sub, lang)}
                           >
                             <CategoryIcon
                               name={resolveSubCategoryIconValue(sub, category)}
                               className="w-3.5 h-3.5 shrink-0"
                             />
-                            <span className="max-w-[180px] truncate">{lang === 'my' ? sub.name : (sub.nameEn || sub.name)}</span>
+                            <span className="max-w-[180px] truncate">{nameOf(sub, lang)}</span>
 
                             {/* Sub category actions: Edit & Delete */}
                             <div className="flex items-center gap-0.5 ml-0.5">
@@ -800,7 +790,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                                 type="button"
                                 onClick={() => openEditSubModal(category, sub)}
                                 className="p-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-100 rounded transition-colors"
-                                title={lang === 'my' ? 'ပြင်ဆင်မည်' : 'Edit Sub-Category'}
+                                title={pick('ပြင်ဆင်မည်', 'Edit Sub-Category', lang)}
                               >
                                 <Edit2 className="w-4 h-4" />
                               </button>
@@ -814,7 +804,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                                   askDeleteSubCategory(category.id, sub);
                                 }}
                                 className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded transition-colors"
-                                title={lang === 'my' ? 'ဖျက်မည်' : 'Delete Sub-Category'}
+                                title={pick('ဖျက်မည်', 'Delete Sub-Category', lang)}
                               >
                                 <X className="w-4 h-4" />
                               </button>
@@ -834,8 +824,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     type="text"
                     placeholder={
                       !isPremium
-                        ? (lang === 'my' ? '+ ကဏ္ဍခွဲသစ် ထည့်မည်' : '+ Add sub-category')
-                        : (lang === 'my' ? '+ ကဏ္ဍခွဲအသစ် ထည့်မည်' : '+ Add new sub-category')
+                        ? (pick('+ ကဏ္ဍခွဲသစ် ထည့်မည်', '+ Add sub-category', lang))
+                        : (pick('+ ကဏ္ဍခွဲအသစ် ထည့်မည်', '+ Add new sub-category', lang))
                     }
                     value={inlineInputVal}
                     onChange={(e) =>
@@ -865,10 +855,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     {!isPremium ? (
                       <span className="flex items-center gap-1">
                         <Lock className="w-3 h-3" />
-                        <span>{lang === 'my' ? 'ထည့်မည်' : 'Add'}</span>
+                        <span>{pick('ထည့်မည်', 'Add', lang)}</span>
                       </span>
                     ) : (
-                      lang === 'my' ? 'ထည့်မည်' : 'Add'
+                      pick('ထည့်မည်', 'Add', lang)
                     )}
                   </button>
                 </div>
@@ -892,17 +882,15 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   <div className="flex items-center gap-1">
                     <h2 className="font-bold text-base sm:text-lg text-slate-900 min-w-0">
                       {editingCategory
-                        ? (lang === 'my' ? 'ကဏ္ဍ ပြင်ဆင်ခြင်း' : 'Edit Category')
-                        : (lang === 'my' ? 'ကဏ္ဍအသစ် ထည့်သွင်းခြင်း' : 'Create New Category')}
+                        ? (pick('ကဏ္ဍ ပြင်ဆင်ခြင်း', 'Edit Category', lang))
+                        : (pick('ကဏ္ဍအသစ် ထည့်သွင်းခြင်း', 'Create New Category', lang))}
                     </h2>
                     {/* [v7.6.64] Heading explanation behind an info icon. */}
                     <HeadingInfoButton info={categoryFormInfo} lang={lang} />
                   </div>
                   {categoryFormInfo.open && (
                   <p className="text-xs text-slate-500">
-                    {lang === 'my'
-                      ? 'ဝင်ငွေ သို့မဟုတ် ထွက်ငွေအတွက် စိတ်ကြိုက်ကဏ္ဍ ဖန်တီးပါ'
-                      : 'Set category name, icon, color and sub-categories'}
+                    {pick('ဝင်ငွေ သို့မဟုတ် ထွက်ငွေအတွက် စိတ်ကြိုက်ကဏ္ဍ ဖန်တီးပါ', 'Set category name, icon, color and sub-categories', lang)}
                   </p>
                   )}
                 </div>
@@ -922,7 +910,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {!editingCategory && (
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">
-                    {lang === 'my' ? 'ကဏ္ဍ အမျိုးအစား:' : 'Category Type:'}
+                    {pick('ကဏ္ဍ အမျိုးအစား:', 'Category Type:', lang)}
                   </label>
                   <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
                     <button
@@ -938,7 +926,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       }`}
                     >
                       <ArrowUpRight className="w-4 h-4" />
-                      <span>{lang === 'my' ? 'ထွက်ငွေ (Expense)' : 'Expense'}</span>
+                      <span>{pick('ထွက်ငွေ (Expense)', 'Expense', lang)}</span>
                     </button>
                     <button
                       type="button"
@@ -953,7 +941,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       }`}
                     >
                       <ArrowDownLeft className="w-4 h-4" />
-                      <span>{lang === 'my' ? 'ဝင်ငွေ (Income)' : 'Income'}</span>
+                      <span>{pick('ဝင်ငွေ (Income)', 'Income', lang)}</span>
                     </button>
                   </div>
                 </div>
@@ -962,12 +950,12 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {/* Category Name (Myanmar) */}
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {lang === 'my' ? 'ကဏ္ဍ အမည် (မြန်မာ):' : 'Category Name (Myanmar):'}
+                  {pick('ကဏ္ဍ အမည် (မြန်မာ):', 'Category Name (Myanmar):', lang)}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder={lang === 'my' ? 'ဥပမာ - အိမ်မွေးတိရစ္ဆာန် သို့မဟုတ် သင်တန်းကြေး' : 'e.g. Pets or Education'}
+                  placeholder={pick('ဥပမာ - အိမ်မွေးတိရစ္ဆာန် သို့မဟုတ် သင်တန်းကြေး', 'e.g. Pets or Education', lang)}
                   value={catNameMy}
                   onChange={(e) => { setCatNameMy(e.target.value); if (catFormError) setCatFormError(''); }}
                   className="w-full p-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
@@ -980,7 +968,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {/* Category Name (English) */}
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {lang === 'my' ? 'ကဏ္ဍ အမည် (အင်္ဂလိပ် - Optional):' : 'Category Name (English):'}
+                  {pick('ကဏ္ဍ အမည် (အင်္ဂလိပ် - Optional):', 'Category Name (English):', lang)}
                 </label>
                 <input
                   type="text"
@@ -994,7 +982,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {/* Icon Selector */}
               <div>
                 <label className="block text-slate-700 font-semibold mb-1.5">
-                  {lang === 'my' ? 'အိုင်ကွန် ရွေးချယ်ရန်:' : 'Select Icon:'}
+                  {pick('အိုင်ကွန် ရွေးချယ်ရန်:', 'Select Icon:', lang)}
                 </label>
                 <IconPickerGrid
                   selectedValue={catIcon}
@@ -1008,7 +996,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {/* Color Selector */}
               <div>
                 <label className="block text-slate-700 font-semibold mb-1.5">
-                  {lang === 'my' ? 'အရောင် ရွေးချယ်ရန်:' : 'Select Color:'}
+                  {pick('အရောင် ရွေးချယ်ရန်:', 'Select Color:', lang)}
                 </label>
                 <div className="flex flex-wrap gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200">
                   {COLOR_PALETTE.map((color) => {
@@ -1034,14 +1022,12 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {!editingCategory && (
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">
-                    {lang === 'my'
-                      ? 'ကဏ္ဍခွဲများ ကြိုတင်ထည့်သွင်းရန် (Optional):'
-                      : 'Initial Sub-Categories (Optional):'}
+                    {pick('ကဏ္ဍခွဲများ ကြိုတင်ထည့်သွင်းရန် (Optional):', 'Initial Sub-Categories (Optional):', lang)}
                   </label>
                   <div className="flex items-center gap-1.5 mb-2">
                     <input
                       type="text"
-                      placeholder={lang === 'my' ? 'ကဏ္ဍခွဲအမည် ရိုက်ထည့်ပါ...' : 'Sub-category name...'}
+                      placeholder={pick('ကဏ္ဍခွဲအမည် ရိုက်ထည့်ပါ...', 'Sub-category name...', lang)}
                       value={newSubInput}
                       onChange={(e) => setNewSubInput(e.target.value)}
                       onKeyDown={(e) => {
@@ -1065,7 +1051,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       }}
                       className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold shrink-0"
                     >
-                      {lang === 'my' ? 'ထည့်မည်' : 'Add'}
+                      {pick('ထည့်မည်', 'Add', lang)}
                     </button>
                   </div>
 
@@ -1100,8 +1086,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 active:scale-98 transition-all cursor-pointer"
                 >
                   {editingCategory
-                    ? (lang === 'my' ? 'ပြင်ဆင်မှု သိမ်းဆည်းမည်' : 'Save Changes')
-                    : (lang === 'my' ? 'ကဏ္ဍအသစ် တည်ဆောက်မည်' : 'Create Category')}
+                    ? (pick('ပြင်ဆင်မှု သိမ်းဆည်းမည်', 'Save Changes', lang))
+                    : (pick('ကဏ္ဍအသစ် တည်ဆောက်မည်', 'Create Category', lang))}
                 </button>
               </div>
             </form>
@@ -1127,10 +1113,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 />
                 <div>
                   <h3 className="font-bold text-base text-slate-900">
-                    {lang === 'my' ? 'ကဏ္ဍခွဲ ပြင်ဆင်ခြင်း' : 'Edit Sub-Category'}
+                    {pick('ကဏ္ဍခွဲ ပြင်ဆင်ခြင်း', 'Edit Sub-Category', lang)}
                   </h3>
                   <p className="text-xs text-slate-500 flex items-center gap-1">
-                    <span>{lang === 'my' ? 'အဓိကကဏ္ဍ:' : 'Parent:'}</span>
+                    <span>{pick('အဓိကကဏ္ဍ:', 'Parent:', lang)}</span>
                     <span className="font-semibold text-slate-700">{editingSubModal.categoryName}</span>
                   </p>
                 </div>
@@ -1148,7 +1134,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             <div className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {lang === 'my' ? 'ကဏ္ဍခွဲ အမည် (မြန်မာ)' : 'Sub-Category Name (Myanmar)'}
+                  {pick('ကဏ္ဍခွဲ အမည် (မြန်မာ)', 'Sub-Category Name (Myanmar)', lang)}
                   <span className="text-rose-500 ml-1">*</span>
                 </label>
                 <input
@@ -1157,7 +1143,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   onChange={(e) =>
                     setEditingSubModal({ ...editingSubModal, name: e.target.value })
                   }
-                  placeholder={lang === 'my' ? 'ဥပမာ - မနက်စာ၊ ကော်ဖီ၊ ဆန်/ဆီ' : 'e.g. Breakfast, Coffee'}
+                  placeholder={pick('ဥပမာ - မနက်စာ၊ ကော်ဖီ၊ ဆန်/ဆီ', 'e.g. Breakfast, Coffee', lang)}
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && editingSubModal.name.trim()) {
@@ -1172,9 +1158,9 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {lang === 'my' ? 'ကဏ္ဍခွဲ အမည် (အင်္ဂလိပ်)' : 'Sub-Category Name (English)'}
+                  {pick('ကဏ္ဍခွဲ အမည် (အင်္ဂလိပ်)', 'Sub-Category Name (English)', lang)}
                   <span className="text-slate-400 font-normal ml-1">
-                    ({lang === 'my' ? 'ရွေးချယ်ရန်' : 'optional'})
+                    ({pick('ရွေးချယ်ရန်', 'optional', lang)})
                   </span>
                 </label>
                 <input
@@ -1199,7 +1185,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   same Free/Premium gating). Empty = parent icon. */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {lang === 'my' ? 'အိုင်ကွန် ရွေးချယ်ရန်:' : 'Select Icon:'}
+                  {pick('အိုင်ကွန် ရွေးချယ်ရန်:', 'Select Icon:', lang)}
                 </label>
                 <div className="flex items-center gap-2 mb-2 px-1">
                   <CategoryIcon
@@ -1211,8 +1197,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   />
                   <span className="text-xs text-slate-500">
                     {editingSubModal.icon
-                      ? (lang === 'my' ? 'ရွေးထားသော အိုင်ကွန်' : 'Selected icon')
-                      : (lang === 'my' ? 'အဓိက ကဏ္ဍအိုင်ကွန် သုံးနေပါတယ်' : 'Using the parent category icon')}
+                      ? (pick('ရွေးထားသော အိုင်ကွန်', 'Selected icon', lang))
+                      : (pick('အဓိက ကဏ္ဍအိုင်ကွန် သုံးနေပါတယ်', 'Using the parent category icon', lang))}
                   </span>
                   {editingSubModal.icon && (
                     <button
@@ -1220,7 +1206,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       onClick={() => setEditingSubModal({ ...editingSubModal, icon: '' })}
                       className="ml-auto px-2 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
                     >
-                      {lang === 'my' ? 'အဓိကအိုင်ကွန်သို့ ပြန်ထားမည်' : 'Use parent icon'}
+                      {pick('အဓိကအိုင်ကွန်သို့ ပြန်ထားမည်', 'Use parent icon', lang)}
                     </button>
                   )}
                 </div>
@@ -1242,7 +1228,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 className="px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'ဖျက်မည်' : 'Delete'}</span>
+                <span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
               </button>
 
               <div className="flex items-center gap-2">
@@ -1251,7 +1237,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   onClick={() => setEditingSubModal(null)}
                   className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
                 >
-                  {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                  {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
                 </button>
                 <button
                   type="button"
@@ -1263,7 +1249,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   }}
                   className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
                 >
-                  {lang === 'my' ? 'ပြင်ဆင်မှု သိမ်းမည်' : 'Save Changes'}
+                  {pick('ပြင်ဆင်မှု သိမ်းမည်', 'Save Changes', lang)}
                 </button>
               </div>
             </div>
@@ -1279,25 +1265,17 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold text-base text-slate-900">
               {deleteConfirm.kind === 'category'
-                ? (lang === 'my' ? 'ဤကဏ္ဍကို ဖျက်ရန် သေချာပါသလား?' : 'Delete this category?')
-                : (lang === 'my' ? 'ဤကဏ္ဍခွဲကို ဖျက်ရန် သေချာပါသလား?' : 'Delete this sub-category?')}
+                ? (pick('ဤကဏ္ဍကို ဖျက်ရန် သေချာပါသလား?', 'Delete this category?', lang))
+                : (pick('ဤကဏ္ဍခွဲကို ဖျက်ရန် သေချာပါသလား?', 'Delete this sub-category?', lang))}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               {deleteConfirm.kind === 'category'
                 ? (deleteConfirm.txCount > 0
-                  ? (lang === 'my'
-                    ? `“${deleteConfirm.category.name}” တွင် မှတ်တမ်း ${deleteConfirm.txCount} ခု ရှိပါသည်။ ဖျက်လိုက်ပါက ထိုမှတ်တမ်းများကို “${deleteConfirm.fallbackName}” ကဏ္ဍသို့ ပြောင်းရွှေ့မည်။`
-                    : `“${deleteConfirm.category.nameEn}” has ${deleteConfirm.txCount} transaction(s). They will be moved to “${deleteConfirm.fallbackName}”.`)
-                  : (lang === 'my'
-                    ? `“${deleteConfirm.category.name}” တွင် မှတ်တမ်း မရှိပါ။ ဖျက်လိုက်လျှင် ကဏ္ဍသာ ပျောက်သွားမည်။`
-                    : `“${deleteConfirm.category.nameEn}” has no transactions. Only the category will be removed.`))
+                  ? (pickTpl('“{0}” တွင် မှတ်တမ်း {1} ခု ရှိပါသည်။ ဖျက်လိုက်ပါက ထိုမှတ်တမ်းများကို “{2}” ကဏ္ဍသို့ ပြောင်းရွှေ့မည်။', '“{3}” has {1} transaction(s). They will be moved to “{2}”.', lang, deleteConfirm.category.name, deleteConfirm.txCount, deleteConfirm.fallbackName, deleteConfirm.category.nameEn))
+                  : (pickTpl('“{0}” တွင် မှတ်တမ်း မရှိပါ။ ဖျက်လိုက်လျှင် ကဏ္ဍသာ ပျောက်သွားမည်။', '“{1}” has no transactions. Only the category will be removed.', lang, deleteConfirm.category.name, deleteConfirm.category.nameEn)))
                 : (deleteConfirm.txCount > 0
-                  ? (lang === 'my'
-                    ? `“${deleteConfirm.sub.name}” ကို မှတ်တမ်း ${deleteConfirm.txCount} ခုတွင် သုံးထားပါသည်။ ဖျက်လိုက်ပါက ထိုမှတ်တမ်းများမှ ကဏ္ဍခွဲကို ဖယ်ရှားမည် (အဓိက ကဏ္ဍထဲမှာပဲ ကျန်ပါမည်)။`
-                    : `“${deleteConfirm.sub.nameEn || deleteConfirm.sub.name}” is used by ${deleteConfirm.txCount} transaction(s). They will keep their main category, without a sub-category.`)
-                  : (lang === 'my'
-                    ? `“${deleteConfirm.sub.name}” ကို မှတ်တမ်းတစ်ခုမှ သုံးထားခြင်း မရှိပါ။`
-                    : `“${deleteConfirm.sub.nameEn || deleteConfirm.sub.name}” is not used by any transaction.`))}
+                  ? (pickTpl('“{0}” ကို မှတ်တမ်း {1} ခုတွင် သုံးထားပါသည်။ ဖျက်လိုက်ပါက ထိုမှတ်တမ်းများမှ ကဏ္ဍခွဲကို ဖယ်ရှားမည် (အဓိက ကဏ္ဍထဲမှာပဲ ကျန်ပါမည်)။', '“{2}” is used by {1} transaction(s). They will keep their main category, without a sub-category.', lang, deleteConfirm.sub.name, deleteConfirm.txCount, deleteConfirm.sub.nameEn || deleteConfirm.sub.name))
+                  : (pickTpl('“{0}” ကို မှတ်တမ်းတစ်ခုမှ သုံးထားခြင်း မရှိပါ။', '“{1}” is not used by any transaction.', lang, deleteConfirm.sub.name, deleteConfirm.sub.nameEn || deleteConfirm.sub.name)))}
             </p>
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
@@ -1305,14 +1283,14 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 onClick={() => setDeleteConfirm(null)}
                 className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
                 className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
               >
-                {lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+                {pick('ဖျက်မည်', 'Delete', lang)}
               </button>
             </div>
           </div>

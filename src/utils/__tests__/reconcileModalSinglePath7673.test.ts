@@ -17,12 +17,12 @@ import type { Transaction, Wallet } from '../../types';
 const MODAL_SRC = readFileSync(
   new URL('../../components/ReconcileBalanceModal.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 const HANDLER_SRC = readFileSync(
   new URL('../../hooks/useWalletHandlers.ts', import.meta.url),
   'utf8',
-);
-const APP_SRC = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8');
+).replace(/\r\n/g, '\n');
+const APP_SRC = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 describe('single reconcile path (v7.6.73)', () => {
   it('has no mode state, no mode options, and no recordTransaction parameter', () => {

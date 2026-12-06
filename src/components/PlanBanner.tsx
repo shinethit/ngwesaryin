@@ -3,6 +3,8 @@ import { Crown, Sparkles, ArrowRight, Clock, Gift } from 'lucide-react';
 import { PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { safeGetItem } from '../utils/storage';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface PlanBannerProps {
   plan: PlanType;
@@ -11,7 +13,7 @@ interface PlanBannerProps {
   debtsCount: number;
   maxDebts: number;
   onOpenUpgrade: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const PlanBanner: React.FC<PlanBannerProps> = ({
@@ -51,9 +53,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
               GUEST MODE
             </span>
             <span className="text-slate-600 text-xs">
-              {lang === 'my'
-                ? `၁ လ မှတ်တမ်း: ${transactionsCount}/30 ခု | Wallet ၁ ခု | စုငွေ၊ ဘတ်ဂျက်၊ အကြွေး (မရပါ)`
-                : `Monthly: ${transactionsCount}/30 tx | 1 Wallet | Debts/Budgets locked`}
+              {pickTpl('၁ လ မှတ်တမ်း: {0}/30 ခု | Wallet ၁ ခု | စုငွေ၊ ဘတ်ဂျက်၊ အကြွေး (မရပါ)', 'Monthly: {0}/30 tx | 1 Wallet | Debts/Budgets locked', lang, transactionsCount)}
             </span>
           </div>
 
@@ -63,7 +63,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-amber-900 bg-amber-300 hover:bg-amber-400 transition-colors shadow-2xs cursor-pointer shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? 'Free ဝင်မည် / Premium ရယူမည်' : 'Sign In / Upgrade'}</span>
+              <span>{pick('Free ဝင်မည် / Premium ရယူမည်', 'Sign In / Upgrade', lang)}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -80,9 +80,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
             <div className="flex items-center gap-1 text-amber-900 font-bold shrink-0">
               <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 fill-amber-500 shrink-0" />
               <span className="text-xs sm:text-sm">
-                {lang === 'my'
-                  ? 'Premium အကောင့်'
-                  : 'Premium Plan'}
+                {pick('Premium အကောင့်', 'Premium Plan', lang)}
               </span>
             </div>
 
@@ -92,8 +90,8 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
                 <Clock className="w-3 h-3 text-emerald-700 shrink-0" />
                 <span>
                   {daysLeft > 3650
-                    ? (lang === 'my' ? 'တစ်သက်တာ (Lifetime)' : 'Lifetime Access')
-                    : (lang === 'my' ? `လက်ကျန် ${daysLeft} ရက်` : `${daysLeft} Days Remaining`)}
+                    ? (pick('တစ်သက်တာ (Lifetime)', 'Lifetime Access', lang))
+                    : (pickTpl('လက်ကျန် {0} ရက်', '{0} Days Remaining', lang, daysLeft))}
                 </span>
               </span>
             )}
@@ -103,7 +101,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
             onClick={onOpenUpgrade}
             className="text-[11px] sm:text-xs font-bold text-amber-800 hover:text-amber-950 underline decoration-amber-400/80 cursor-pointer shrink-0 whitespace-nowrap ml-2"
           >
-            {lang === 'my' ? 'အသေးစိတ်ကြည့်ရန်' : 'View Details'}
+            {pick('အသေးစိတ်ကြည့်ရန်', 'View Details', lang)}
           </button>
         </div>
       </div>
@@ -126,9 +124,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
             FREE PLAN
           </span>
           <span className="text-slate-600 text-xs">
-            {lang === 'my'
-              ? `လစဉ်မှတ်တမ်း: ${transactionsCount}/${maxTransactions} ခု | အကြွေး: ${debtsCount}/${maxDebts} ခု`
-              : `Monthly: ${transactionsCount}/${maxTransactions} | Debts: ${debtsCount}/${maxDebts}`}
+            {pickTpl('လစဉ်မှတ်တမ်း: {0}/{1} ခု | အကြွေး: {2}/{3} ခု', 'Monthly: {0}/{1} | Debts: {2}/{3}', lang, transactionsCount, maxTransactions, debtsCount, maxDebts)}
           </span>
         </div>
 
@@ -145,12 +141,12 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
             {isEligibleForTrial ? (
               <>
                 <Gift className="w-3.5 h-3.5 text-amber-950 fill-amber-950/20" />
-                <span>{lang === 'my' ? '🎁 ၃ လ အခမဲ့ Premium ရယူမည်' : '🎁 Get 3 Months Free Trial'}</span>
+                <span>{pick('🎁 ၃ လ အခမဲ့ Premium ရယူမည်', '🎁 Get 3 Months Free Trial', lang)}</span>
               </>
             ) : (
               <>
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'Premium သို့ အဆင့်မြှင့်မည်' : 'Upgrade to Premium'}</span>
+                <span>{pick('Premium သို့ အဆင့်မြှင့်မည်', 'Upgrade to Premium', lang)}</span>
               </>
             )}
             <ArrowRight className="w-3 h-3" />

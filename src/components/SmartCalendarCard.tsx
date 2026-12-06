@@ -16,12 +16,15 @@ import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames, getWeekdayMediumNames, getWeekdayNames, getWeekdayShortNamesAlt } from '../utils/monthLabels';
 
 interface SmartCalendarCardProps {
   transactions: Transaction[];
   categories?: Category[];
   wallets?: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
   // [v7.6.20] Fuel logs for the day-detail fuel line (with rate).
   // Optional: absent/empty keeps the pre-7.6.20 detail lines.
   fuelLogs?: FuelLog[];
@@ -110,9 +113,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  const currentMonthTitle = lang === 'my'
-    ? `${year} ခုနှစ်၊ ${monthNameMy[month]}`
-    : `${monthNameEn[month]} ${year}`;
+  const currentMonthTitle = pickTpl('{0} ခုနှစ်၊ {1}', '{2} {0}', lang, year, getMonthNames(lang)[month], monthNameEn[month]);
 
   // [v7.5.60 S19] Phones have no hover for the title tooltips: tapping
   // a lakh amount toggles it to the exact kyat value, and back.
@@ -258,15 +259,11 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     return { income, expense, net: income - expense };
   }, [selectedDayTxs, wallets]);
 
-  const weekDays = lang === 'my'
-    ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
-    : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weekDays = getWeekdayMediumNames(lang);
 
   // [v7.5.60 S18] Full names ("ကြာသပတေး") wrap to 2 lines in a ~49px
   // phone cell — one-syllable short names on small screens.
-  const weekDaysShort = lang === 'my'
-    ? ['နွေ', 'လာ', 'ဂါ', 'ဟူး', 'ကြာ', 'သော', 'စနေ']
-    : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const weekDaysShort = getWeekdayShortNamesAlt(lang);
 
   // [v7.5.55] Localized selected-day label with hardcoded Myanmar names
   // (some phone browsers lack the Intl 'my-MM' locale) — was raw ISO.
@@ -278,6 +275,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     const d = parseInt(parts[2], 10);
     const dt = new Date(y, m, d);
     if (isNaN(dt.getTime())) return dateStr;
+    if (lang === 'th') return `${getWeekdayNames('th')[dt.getDay()]}ที่ ${d} ${getMonthNames('th')[m]} ${y}`;
+    if (lang === 'zh') return `${y}年${getMonthNames('zh')[m]}${d}日 ${getWeekdayNames('zh')[dt.getDay()]}`;
     if (lang === 'my') return `${weekDays[dt.getDay()]}၊ ${d} ${monthNameMy[m]} ${y} ခုနှစ်`;
     const daysEnFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     return `${daysEnFull[dt.getDay()]}, ${d} ${monthNameEn[m]} ${y}`;
@@ -296,7 +295,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           <div>
             <div className="flex items-center gap-1">
               <h3 className="font-bold text-xs sm:text-sm text-slate-900 min-w-0">
-                {lang === 'my' ? 'စမတ်ပြက္ခဒိန် ဝင်/ထွက်/ကျန် (Smart Calendar Summary)' : 'Smart Calendar Daily Summary'}
+                {pick('စမတ်ပြက္ခဒိန် ဝင်/ထွက်/ကျန် (Smart Calendar Summary)', 'Smart Calendar Daily Summary', lang)}
               </h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={smartCalendarInfo} lang={lang} />
@@ -304,16 +303,14 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             {smartCalendarInfo.open && (
             <p className="text-[11px] text-slate-500 font-medium">
               {isKyatMode
-                ? (lang === 'my' ? 'ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — ကျပ်ဂဏန်း အပြည့်အစုံ · ပမာဏကို နှိပ်ရင် ကျပ်အတိအကျ ကြည့်နိုင်ပါသည်' : 'Daily In, Out, Net — full kyat numbers · tap an amount to see the exact kyat value')
-                : (lang === 'my' ? 'ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — သိန်းဂဏန်းဖြင့် (×100,000) · ပမာဏကို နှိပ်ရင် ကျပ်အတိအကျ ကြည့်နိုင်ပါသည်' : 'Daily In, Out, Net — in lakhs (×100,000) · tap an amount to see the exact kyat value')}
+                ? (pick('ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — ကျပ်ဂဏန်း အပြည့်အစုံ · ပမာဏကို နှိပ်ရင် ကျပ်အတိအကျ ကြည့်နိုင်ပါသည်', 'Daily In, Out, Net — full kyat numbers · tap an amount to see the exact kyat value', lang))
+                : (pick('ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — သိန်းဂဏန်းဖြင့် (×100,000) · ပမာဏကို နှိပ်ရင် ကျပ်အတိအကျ ကြည့်နိုင်ပါသည်', 'Daily In, Out, Net — in lakhs (×100,000) · tap an amount to see the exact kyat value', lang))}
             </p>
             )}
             {/* [v7.5.56] Month shared split (finding 24). */}
             {(monthSharedSummary.income > 0 || monthSharedSummary.expense > 0) && (
               <p className="text-[11px] text-amber-700 font-semibold" title={`🤝 Shared in: ${formatMMK(monthSharedSummary.income)} · out: ${formatMMK(monthSharedSummary.expense)}`}>
-                {lang === 'my'
-                  ? `🤝 ဒီလ မျှဝေထား — ဝင် +${fmtCell(monthSharedSummary.income)} · ထွက် -${fmtCell(monthSharedSummary.expense)} · ကျန် ${monthSharedSummary.net < 0 ? '-' : '+'}${fmtCell(monthSharedSummary.net)}`
-                  : `🤝 Shared this month — in +${fmtCell(monthSharedSummary.income)} · out -${fmtCell(monthSharedSummary.expense)} · net ${monthSharedSummary.net < 0 ? '-' : '+'}${fmtCell(monthSharedSummary.net)}`}
+                {pickTpl('🤝 ဒီလ မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared this month — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(monthSharedSummary.income), fmtCell(monthSharedSummary.expense), monthSharedSummary.net < 0 ? '-' : '+', fmtCell(monthSharedSummary.net))}
               </p>
             )}
           </div>
@@ -325,7 +322,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             type="button"
             onClick={() => shiftMonth(-1)}
             className="min-w-11 min-h-11 p-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-all cursor-pointer flex items-center justify-center"
-            aria-label={lang === 'my' ? 'ပြီးခဲ့သည့်လ' : 'Previous month'}
+            aria-label={pick('ပြီးခဲ့သည့်လ', 'Previous month', lang)}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -336,7 +333,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             type="button"
             onClick={() => shiftMonth(1)}
             className="min-w-11 min-h-11 p-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-all cursor-pointer flex items-center justify-center"
-            aria-label={lang === 'my' ? 'နောက်လ' : 'Next month'}
+            aria-label={pick('နောက်လ', 'Next month', lang)}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -450,7 +447,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 📅 {formatSelectedDay(selectedDayStr)}
               </span>
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 shrink-0">
-                {selectedDayTxs.length} {lang === 'my' ? 'မှတ်တမ်း' : 'records'}
+                {selectedDayTxs.length} {pick('မှတ်တမ်း', 'records', lang)}
               </span>
             </div>
             <button
@@ -458,22 +455,22 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               onClick={() => setSelectedDayStr(null)}
               className="text-slate-400 hover:text-slate-700 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
             >
-              ✕ {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+              ✕ {pick('ပိတ်မည်', 'Close', lang)}
             </button>
           </div>
 
           {/* Summary for selected day — tap an amount to toggle lakh ↔ exact kyat (S19) */}
           <div className="grid grid-cols-3 gap-2.5 text-xs font-mono font-bold">
             <div className="p-2.5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-center shadow-2xs">
-              <div className="text-[10px] font-sans font-semibold text-emerald-700">{lang === 'my' ? 'ဝင်ငွေ' : 'Income'}</div>
+              <div className="text-[10px] font-sans font-semibold text-emerald-700">{pick('ဝင်ငွေ', 'Income', lang)}</div>
               <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`+${formatMMK(selectedDaySummary.income)}`}>+{fmtCell(selectedDaySummary.income)}</button>
             </div>
             <div className="p-2.5 rounded-2xl bg-rose-50 text-rose-900 border border-rose-200 text-center shadow-2xs">
-              <div className="text-[10px] font-sans font-semibold text-rose-700">{lang === 'my' ? 'ထွက်ငွေ' : 'Expense'}</div>
+              <div className="text-[10px] font-sans font-semibold text-rose-700">{pick('ထွက်ငွေ', 'Expense', lang)}</div>
               <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`-${formatMMK(selectedDaySummary.expense)}`}>-{fmtCell(selectedDaySummary.expense)}</button>
             </div>
             <div className={`p-2.5 rounded-2xl border text-center shadow-2xs ${selectedDaySummary.net >= 0 ? 'bg-indigo-50 text-indigo-950 border-indigo-200' : 'bg-rose-50 text-rose-950 border-rose-200'}`}>
-              <div className="text-[10px] font-sans font-semibold opacity-85">{lang === 'my' ? 'အသားတင်' : 'Net'}</div>
+              <div className="text-[10px] font-sans font-semibold opacity-85">{pick('အသားတင်', 'Net', lang)}</div>
               <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`${selectedDaySummary.net >= 0 ? '+' : ''}${formatMMK(selectedDaySummary.net)}`}>{selectedDaySummary.net < 0 ? '-' : '+'}{fmtCell(selectedDaySummary.net)}</button>
             </div>
           </div>
@@ -481,9 +478,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           {/* [v7.5.56] Selected-day shared split (finding 24). */}
           {(selectedDaySharedSummary.income > 0 || selectedDaySharedSummary.expense > 0) && (
             <div className="text-[11px] text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5" title={`🤝 Shared in: ${formatMMK(selectedDaySharedSummary.income)} · out: ${formatMMK(selectedDaySharedSummary.expense)}`}>
-              {lang === 'my'
-                ? `🤝 မျှဝေထား — ဝင် +${fmtCell(selectedDaySharedSummary.income)} · ထွက် -${fmtCell(selectedDaySharedSummary.expense)} · ကျန် ${selectedDaySharedSummary.net < 0 ? '-' : '+'}${fmtCell(selectedDaySharedSummary.net)}`
-                : `🤝 Shared — in +${fmtCell(selectedDaySharedSummary.income)} · out -${fmtCell(selectedDaySharedSummary.expense)} · net ${selectedDaySharedSummary.net < 0 ? '-' : '+'}${fmtCell(selectedDaySharedSummary.net)}`}
+              {pickTpl('🤝 မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(selectedDaySharedSummary.income), fmtCell(selectedDaySharedSummary.expense), selectedDaySharedSummary.net < 0 ? '-' : '+', fmtCell(selectedDaySharedSummary.net))}
             </div>
           )}
 
@@ -491,18 +486,16 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           {selectedDayTxs.length === 0 ? (
             <div className="py-6 text-center text-slate-400 text-xs">
               {selectedDayTransferCount > 0
-                ? (lang === 'my'
-                  ? `လွှဲပြောင်းမှု ${selectedDayTransferCount} ခု ရှိသည် (ဝင်ငွေ/ထွက်ငွေ အဖြစ် မရေတွက်ပါ)`
-                  : `${selectedDayTransferCount} transfer(s) on this day (not counted as income/expense)`)
-                : (lang === 'my' ? 'ဤနေ့တွင် မှတ်တမ်း မရှိပါ။' : 'No transactions recorded on this date.')}
+                ? (pickTpl('လွှဲပြောင်းမှု {0} ခု ရှိသည် (ဝင်ငွေ/ထွက်ငွေ အဖြစ် မရေတွက်ပါ)', '{0} transfer(s) on this day (not counted as income/expense)', lang, selectedDayTransferCount))
+                : (pick('ဤနေ့တွင် မှတ်တမ်း မရှိပါ။', 'No transactions recorded on this date.', lang))}
             </div>
           ) : (
             <div className="bg-white rounded-2xl border border-slate-200/90 overflow-x-auto shadow-2xs">
               <table className="w-full table-fixed text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold text-[11px]">
-                    <th className="py-2.5 px-3">{lang === 'my' ? 'အမျိုးအစားခွဲ / အသေးစိတ်' : 'Sub-category / Details'}</th>
-                    <th className="py-2.5 px-3 text-right w-24">{lang === 'my' ? (isKyatMode ? 'ပမာဏ (ကျပ်)' : 'ပမာဏ (သိန်း)') : (isKyatMode ? 'Amount (kyat)' : 'Amount (lakh)')}</th>
+                    <th className="py-2.5 px-3">{pick('အမျိုးအစားခွဲ / အသေးစိတ်', 'Sub-category / Details', lang)}</th>
+                    <th className="py-2.5 px-3 text-right w-24">{isKyatMode ? pick('ပမာဏ (ကျပ်)', 'Amount (kyat)', lang) : pick('ပမာဏ (သိန်း)', 'Amount (lakh)', lang)}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -555,8 +548,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                               <div className="font-bold text-slate-900 break-words leading-snug">
                                 {detailMainLabel}
                                 {txShared && (
-                                  <span className="ml-1.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1 py-0.5 whitespace-nowrap" title={txOwner ? `${lang === 'my' ? 'ပိုင်ရှင်' : 'Owner'}: ${txOwner}` : undefined}>
-                                    🤝 {txOwner || (lang === 'my' ? 'မျှဝေထား' : 'Shared')}
+                                  <span className="ml-1.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1 py-0.5 whitespace-nowrap" title={txOwner ? `${pick('ပိုင်ရှင်', 'Owner', lang)}: ${txOwner}` : undefined}>
+                                    🤝 {txOwner || (pick('မျှဝေထား', 'Shared', lang))}
                                   </span>
                                 )}
                               </div>

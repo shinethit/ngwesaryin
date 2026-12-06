@@ -1,5 +1,7 @@
 import React from 'react';
 import { Store } from 'lucide-react';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 // [v7.5.78 C] "Fill in this shop's details now?" prompt.
 //
@@ -23,7 +25,7 @@ import { Store } from 'lucide-react';
 interface ShopDetailsPromptModalProps {
   isOpen: boolean;
   shopName: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   onFillNow: (shopName: string) => void;
   onLater: (shopName: string) => void;
   onNotNow?: (shopName: string) => void;
@@ -48,17 +50,13 @@ export const ShopDetailsPromptModal: React.FC<ShopDetailsPromptModalProps> = ({
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-base text-slate-900 leading-snug">
-              {lang === 'my' ? 'ဒီဆိုင်ရဲ့ အသေးစိတ်ကို အခု ဖြည့်မလား?' : 'Fill in this shop’s details now?'}
+              {pick('ဒီဆိုင်ရဲ့ အသေးစိတ်ကို အခု ဖြည့်မလား?', 'Fill in this shop’s details now?', lang)}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed mt-1">
-              {lang === 'my'
-                ? `“${shopName}” ဆိုင်အတွက် ဖုန်း၊ လိပ်စာ အစရှိတဲ့ အသေးစိတ် မရှိသေးပါဘူး။`
-                : `“${shopName}” has no phone, address or other details saved yet.`}
+              {pickTpl('“{0}” ဆိုင်အတွက် ဖုန်း၊ လိပ်စာ အစရှိတဲ့ အသေးစိတ် မရှိသေးပါဘူး။', '“{0}” has no phone, address or other details saved yet.', lang, shopName)}
             </p>
             <p className="text-[11px] text-slate-400 leading-relaxed mt-1">
-              {lang === 'my'
-                ? 'နောက်မှ ဖြည့်မည် ဆိုရင် သတိပေးချက် (Notifications) မှာ ပြန်ပေါ်လာပါမယ်။'
-                : 'If you choose Later, a reminder will appear in Notifications.'}
+              {pick('နောက်မှ ဖြည့်မည် ဆိုရင် သတိပေးချက် (Notifications) မှာ ပြန်ပေါ်လာပါမယ်။', 'If you choose Later, a reminder will appear in Notifications.', lang)}
             </p>
           </div>
         </div>
@@ -68,14 +66,14 @@ export const ShopDetailsPromptModal: React.FC<ShopDetailsPromptModalProps> = ({
             onClick={() => onFillNow(shopName)}
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
           >
-            {lang === 'my' ? 'အခု ဖြည့်မည်' : 'Fill now'}
+            {pick('အခု ဖြည့်မည်', 'Fill now', lang)}
           </button>
           <button
             type="button"
             onClick={() => onLater(shopName)}
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer active:scale-[0.98] transition-all"
           >
-            {lang === 'my' ? 'နောက်မှ ဖြည့်မည်' : 'Later'}
+            {pick('နောက်မှ ဖြည့်မည်', 'Later', lang)}
           </button>
           {onNotNow && (
             <button
@@ -83,7 +81,7 @@ export const ShopDetailsPromptModal: React.FC<ShopDetailsPromptModalProps> = ({
               onClick={() => onNotNow(shopName)}
               className="w-full px-4 py-2 min-h-[44px] rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-50 font-bold text-xs cursor-pointer active:scale-[0.98] transition-all"
             >
-              {lang === 'my' ? 'လောလောဆယ် မဖြည့်သေးပါ' : 'Not now'}
+              {pick('လောလောဆယ် မဖြည့်သေးပါ', 'Not now', lang)}
             </button>
           )}
         </div>

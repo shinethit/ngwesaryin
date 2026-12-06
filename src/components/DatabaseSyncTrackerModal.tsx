@@ -14,6 +14,8 @@ import {
   SyncOperationLog,
 } from '../lib/syncOperationLogger';
 import firebaseConfig from '@/firebase-applet-config.json';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 // [v7.5.55] Hardcoded Myanmar month names (no 'my-MM' Intl reliance).
 const monthsMy = ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','သြဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
@@ -21,7 +23,7 @@ const monthsMy = ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','�
 interface DatabaseSyncTrackerModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   transactions: Transaction[];
   cloudTxIds: Set<string>;
   onForcePushAll: () => Promise<boolean>;
@@ -143,9 +145,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           details: `Retried and confirmed ${res.newlyConfirmedTxIds.length} stuck documents in Cloud`,
         });
         setActionNotice(
-          lang === 'my'
-            ? `✅ ကျန်ရှိနေသော စာရင်း (${res.newlyConfirmedTxIds.length}) ခု အား Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ဆောင်ပြီးပါပြီ!`
-            : `✅ Successfully retried and confirmed ${res.newlyConfirmedTxIds.length} stuck documents in Cloud!`
+          pickTpl('✅ ကျန်ရှိနေသော စာရင်း ({0}) ခု အား Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully retried and confirmed {0} stuck documents in Cloud!', lang, res.newlyConfirmedTxIds.length)
         );
         return;
       }
@@ -167,9 +167,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
               details: `Direct HTTPS REST retry confirmed ${httpRes.pushedCount} records in Cloud`,
             });
             setActionNotice(
-              lang === 'my'
-                ? `✅ ကျန်ရှိနေသော စာရင်း (${httpRes.pushedCount}) ခု အား Direct HTTPS ဖြင့် Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ပြီးပါပြီ!`
-                : `✅ Directly pushed and confirmed ${httpRes.pushedCount} records in Cloud!`
+              pickTpl('✅ ကျန်ရှိနေသော စာရင်း ({0}) ခု အား Direct HTTPS ဖြင့် Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ပြီးပါပြီ!', '✅ Directly pushed and confirmed {0} records in Cloud!', lang, httpRes.pushedCount)
             );
             return;
           }
@@ -184,9 +182,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           details: `Successfully synced ${res.succeeded} items`,
         });
         setActionNotice(
-          lang === 'my'
-            ? `✅ စာရင်း (${res.succeeded}) ခု အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ!`
-            : `✅ Successfully synced ${res.succeeded} items!`
+          pickTpl('✅ စာရင်း ({0}) ခု အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully synced {0} items!', lang, res.succeeded)
         );
       } else if (res.failed > 0) {
         finishSyncOperation(opId, 'failed', {
@@ -195,9 +191,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           errorMessage: 'Some items failed to sync to Cloud',
         });
         setActionNotice(
-          lang === 'my'
-            ? `⚠️ အင်တာနက် အခြေအနေကြောင့် (${res.failed}) ခု ကျန်ရှိနေသေးပါသည်။ အလိုအလျောက် ဆက်လက် ကြိုးစားပါမည်။`
-            : `⚠️ ${res.failed} items still pending. Retrying in background.`
+          pickTpl('⚠️ အင်တာနက် အခြေအနေကြောင့် ({0}) ခု ကျန်ရှိနေသေးပါသည်။ အလိုအလျောက် ဆက်လက် ကြိုးစားပါမည်။', '⚠️ {0} items still pending. Retrying in background.', lang, res.failed)
         );
       } else {
         finishSyncOperation(opId, 'success', {
@@ -205,9 +199,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           details: 'All documents are already confirmed in Cloud',
         });
         setActionNotice(
-          lang === 'my'
-            ? 'ℹ️ ပို့ဆောင်ရန် ကျန်ရှိသော စာရင်း မရှိပါ။ အားလုံး အတည်ပြုပြီး ဖြစ်ပါသည်။'
-            : 'ℹ️ All documents are already confirmed in Cloud.'
+          pick('ℹ️ ပို့ဆောင်ရန် ကျန်ရှိသော စာရင်း မရှိပါ။ အားလုံး အတည်ပြုပြီး ဖြစ်ပါသည်။', 'ℹ️ All documents are already confirmed in Cloud.', lang)
         );
       }
     } catch (retryErr: any) {
@@ -215,7 +207,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         details: 'Retry operation error',
         errorMessage: retryErr?.message || String(retryErr),
       });
-      setActionNotice(lang === 'my' ? '❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။' : '❌ Network error during retry.');
+      setActionNotice(pick('❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။', '❌ Network error during retry.', lang));
     } finally {
       setIsRetryingSyncs(false);
     }
@@ -225,9 +217,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
     const targetUid = activeWorkspaceId || user?.uid;
     syncQueue.clearQueue(targetUid);
     setActionNotice(
-      lang === 'my'
-        ? '🧹 မလိုလားအပ်သော Sync Queue စာရင်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။'
-        : '🧹 Sync Queue cleared successfully.'
+      pick('🧹 မလိုလားအပ်သော Sync Queue စာရင်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။', '🧹 Sync Queue cleared successfully.', lang)
     );
   };
 
@@ -328,15 +318,11 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
 
       if (isSuccess) {
         setActionNotice(
-          lang === 'my'
-            ? `✅ စာရင်း (${totalLocalTxs}) ခုလုံး Cloud Database ထဲသို့ ၁၀၀% အောင်မြင်စွာ ရောက်ရှိပြီးပါပြီ!`
-            : `✅ All ${totalLocalTxs} records successfully pushed to Cloud Database!`
+          pickTpl('✅ စာရင်း ({0}) ခုလုံး Cloud Database ထဲသို့ ၁၀၀% အောင်မြင်စွာ ရောက်ရှိပြီးပါပြီ!', '✅ All {0} records successfully pushed to Cloud Database!', lang, totalLocalTxs)
         );
       } else {
         setActionNotice(
-          lang === 'my'
-            ? '⚠️ အချို့မှတ်တမ်းများ ပို့ဆောင်ရာတွင် နှောင့်နှေးနေပါသည်။ ပြန်လည်ကြိုးစားပေးပါ။'
-            : '⚠️ Some records could not be pushed. Please retry.'
+          pick('⚠️ အချို့မှတ်တမ်းများ ပို့ဆောင်ရာတွင် နှောင့်နှေးနေပါသည်။ ပြန်လည်ကြိုးစားပေးပါ။', '⚠️ Some records could not be pushed. Please retry.', lang)
         );
       }
     } catch (pushErr: any) {
@@ -344,7 +330,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         details: 'Push failed due to error',
         errorMessage: pushErr?.message || String(pushErr),
       });
-      setActionNotice(lang === 'my' ? '❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။' : '❌ Network or sync error occurred.');
+      setActionNotice(pick('❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။', '❌ Network or sync error occurred.', lang));
     } finally {
       setIsPushing(false);
     }
@@ -371,9 +357,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         details: `Record ${tx.id} has a pending delete — push refused`,
       });
       setActionNotice(
-        lang === 'my'
-          ? `⚠️ မှတ်တမ်း (${tx.note || tx.id}) ဖျက်ရန် ပေးပို့ထားပါသည် — ပြန်တင်၍ မရပါ။`
-          : `⚠️ Record ${tx.id} has a pending delete — push refused.`
+        pickTpl('⚠️ မှတ်တမ်း ({0}) ဖျက်ရန် ပေးပို့ထားပါသည် — ပြန်တင်၍ မရပါ။', '⚠️ Record {1} has a pending delete — push refused.', lang, tx.note || tx.id, tx.id)
       );
       return;
     }
@@ -394,9 +378,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           details: `Record ${tx.id} confirmed via the sync queue`,
         });
         setActionNotice(
-          lang === 'my'
-            ? `✅ မှတ်တမ်း (${tx.note || tx.id}) အား Cloud Database သို့ ပို့ပြီးပါပြီ!`
-            : `✅ Record ${tx.id} pushed to Database!`
+          pickTpl('✅ မှတ်တမ်း ({0}) အား Cloud Database သို့ ပို့ပြီးပါပြီ!', '✅ Record {1} pushed to Database!', lang, tx.note || tx.id, tx.id)
         );
       } else {
         finishSyncOperation(opId, 'failed', {
@@ -404,9 +386,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           details: `Record ${tx.id} ${failed ? 'failed and is visible in sync status' : 'still pending confirmation'}`,
         });
         setActionNotice(
-          lang === 'my'
-            ? `🔄 မှတ်တမ်း (${tx.note || tx.id}) အား ပို့ဆောင်နေပါသည် — အတည်ပြုရန် ကျန်ရှိနေပါသည်။`
-            : `🔄 Record ${tx.id} still pending confirmation...`
+          pickTpl('🔄 မှတ်တမ်း ({0}) အား ပို့ဆောင်နေပါသည် — အတည်ပြုရန် ကျန်ရှိနေပါသည်။', '🔄 Record {1} still pending confirmation...', lang, tx.note || tx.id, tx.id)
         );
       }
     } catch (pushErr: any) {
@@ -414,7 +394,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         details: 'Push failed due to error',
         errorMessage: pushErr?.message || String(pushErr),
       });
-      setActionNotice(lang === 'my' ? '❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။' : '❌ Network or sync error occurred.');
+      setActionNotice(pick('❌ ချိတ်ဆက်မှု ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။', '❌ Network or sync error occurred.', lang));
     }
   };
 
@@ -427,9 +407,9 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
     setActionNotice(null);
     try {
       await onForcePullAll();
-      setActionNotice(lang === 'my' ? '✅ Cloud Database မှ နောက်ဆုံးရ ဒေတာများကို အပြည့်အစုံ ရယူပြီးပါပြီ!' : '✅ Fresh data pulled from Cloud Database!');
+      setActionNotice(pick('✅ Cloud Database မှ နောက်ဆုံးရ ဒေတာများကို အပြည့်အစုံ ရယူပြီးပါပြီ!', '✅ Fresh data pulled from Cloud Database!', lang));
     } catch {
-      setActionNotice(lang === 'my' ? '❌ Database မှ ဆွဲယူရာတွင် ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။' : '❌ Failed to pull fresh data.');
+      setActionNotice(pick('❌ Database မှ ဆွဲယူရာတွင် ချို့ယွင်းချက် ဖြစ်ပေါ်ခဲ့ပါသည်။', '❌ Failed to pull fresh data.', lang));
     } finally {
       setIsPulling(false);
     }
@@ -461,16 +441,14 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="font-extrabold text-base sm:text-lg tracking-tight truncate min-w-0">
-                  {lang === 'my' ? 'Database ရောက်/မရောက် စောင့်ကြည့် Tracker' : 'Cloud Database Delivery Tracker'}
+                  {pick('Database ရောက်/မရောက် စောင့်ကြည့် Tracker', 'Cloud Database Delivery Tracker', lang)}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">
                   Live
                 </span>
               </div>
               <p className="text-xs text-indigo-200/80">
-                {lang === 'my'
-                  ? 'iPhone, Android နှင့် Windows စက်များအကြား ဒေတာဘေ့စ် စာရင်းဝင်မှု စစ်ဆေးခြင်း'
-                  : 'Real-time synchronization inspector across all devices'}
+                {pick('iPhone, Android နှင့် Windows စက်များအကြား ဒေတာဘေ့စ် စာရင်းဝင်မှု စစ်ဆေးခြင်း', 'Real-time synchronization inspector across all devices', lang)}
               </p>
             </div>
           </div>
@@ -495,14 +473,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 {/* [v7.5.60 M-18] The old text hardcoded "58 / 59th record"
                     from one past incident — every other user saw a lie.
                     Show the real live counts instead. */}
-                {lang === 'my'
-                  ? `Google Firebase free tier ၏ နေ့စဉ် အခမဲ့ ရေးသားခွင့် (Daily write limit - 20,000 writes/day) ပြည့်သွားသဖြင့် Cloud server က မှတ်တမ်းအသစ်များအား ခေတ္တ ငြင်းပယ်ထားပါသည်။ စာရင်း ${syncedTxsCount} ခုသည် Cloud DB တွင် အန္တရာယ်ကင်းစွာ ရောက်ရှိပြီးဖြစ်ပြီး၊ ${pendingTxsCount} ခုသည် စက်ထဲတွင် လုံခြုံစွာ ရှိနေပါသည်။`
-                  : `Google Firebase free tier limit (20,000 writes/day) has been exceeded for today. Cloud Firestore is temporarily rejecting new writes. ${syncedTxsCount} record(s) are completely safe in Cloud DB, and ${pendingTxsCount} record(s) are secured locally on this device.`}
+                {pickTpl('Google Firebase free tier ၏ နေ့စဉ် အခမဲ့ ရေးသားခွင့် (Daily write limit - 20,000 writes/day) ပြည့်သွားသဖြင့် Cloud server က မှတ်တမ်းအသစ်များအား ခေတ္တ ငြင်းပယ်ထားပါသည်။ စာရင်း {0} ခုသည် Cloud DB တွင် အန္တရာယ်ကင်းစွာ ရောက်ရှိပြီးဖြစ်ပြီး၊ {1} ခုသည် စက်ထဲတွင် လုံခြုံစွာ ရှိနေပါသည်။', 'Google Firebase free tier limit (20,000 writes/day) has been exceeded for today. Cloud Firestore is temporarily rejecting new writes. {0} record(s) are completely safe in Cloud DB, and {1} record(s) are secured locally on this device.', lang, syncedTxsCount, pendingTxsCount)}
               </p>
               <div className="text-[11px] text-rose-700 bg-rose-100/50 p-2 rounded-xl font-medium border border-rose-200">
-                {lang === 'my'
-                  ? '💡 ဤပြဿနာသည် အသုံးပြုသူကြောင့် မဟုတ်ဘဲ Google standard reset (နေ့လယ် ၁:၃၀ MMT) ရောက်ရှိပါက အလိုအလျောက် ပုံမှန်အတိုင်း ပြန်လည်ကောင်းမွန်ပြီး အလိုအလျောက် push ဆွဲသွားမည် ဖြစ်ပါသည်။'
-                  : '💡 This will automatically resolve and resume sync as soon as the daily Google quota resets at midnight Pacific Time (1:30 PM Myanmar Time).'}
+                {pick('💡 ဤပြဿနာသည် အသုံးပြုသူကြောင့် မဟုတ်ဘဲ Google standard reset (နေ့လယ် ၁:၃၀ MMT) ရောက်ရှိပါက အလိုအလျောက် ပုံမှန်အတိုင်း ပြန်လည်ကောင်းမွန်ပြီး အလိုအလျောက် push ဆွဲသွားမည် ဖြစ်ပါသည်။', '💡 This will automatically resolve and resume sync as soon as the daily Google quota resets at midnight Pacific Time (1:30 PM Myanmar Time).', lang)}
               </div>
             </div>
           )}
@@ -536,7 +510,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             {/* Account & Workspace Info */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/60 text-xs">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-700">{lang === 'my' ? 'အကောင့်:' : 'Account:'}</span>
+                <span className="font-semibold text-slate-700">{pick('အကောင့်:', 'Account:', lang)}</span>
                 {user ? (
                   <span className="font-bold text-slate-900 flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-slate-200 min-w-0">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -545,7 +519,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 ) : (
                   <span className="text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded border border-amber-300 flex items-center gap-1">
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
-                    <span>{lang === 'my' ? 'Guest (အကောင့်မဝင်ရသေးပါ)' : 'Guest Mode (Not Logged In)'}</span>
+                    <span>{pick('Guest (အကောင့်မဝင်ရသေးပါ)', 'Guest Mode (Not Logged In)', lang)}</span>
                   </span>
                 )}
               </div>
@@ -558,7 +532,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                   }}
                   className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
                 >
-                  {lang === 'my' ? 'Google ဖြင့် ဝင်မည်' : 'Sign in with Google'}
+                  {pick('Google ဖြင့် ဝင်မည်', 'Sign in with Google', lang)}
                 </button>
               )}
             </div>
@@ -567,17 +541,13 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             <div className="p-3 bg-amber-50/90 border border-amber-200/80 rounded-xl text-[11px] text-amber-950 space-y-1">
               <div className="font-bold flex items-center gap-1.5 text-amber-900">
                 <HelpCircle className="w-3.5 h-3.5 text-amber-700" />
-                <span>{lang === 'my' ? '💡 Device များကြား ဒေတာ ချက်ချင်း တူညီစေရန်:' : '💡 How to sync data across devices:'}</span>
+                <span>{pick('💡 Device များကြား ဒေတာ ချက်ချင်း တူညီစေရန်:', '💡 How to sync data across devices:', lang)}</span>
               </div>
               <p className="leading-relaxed">
-                {lang === 'my'
-                  ? '၁။ စာရင်းများရှိနေသော Device (ဥပမာ- iPhone) တွင် "🚀 Database သို့ အားလုံးချက်ချင်း ပို့မည်" ခလုတ်ကို နှိပ်ပါ။'
-                  : '1. On the device with transactions (e.g. iPhone), click "🚀 Force Push All to Database".'}
+                {pick('၁။ စာရင်းများရှိနေသော Device (ဥပမာ- iPhone) တွင် "🚀 Database သို့ အားလုံးချက်ချင်း ပို့မည်" ခလုတ်ကို နှိပ်ပါ။', '1. On the device with transactions (e.g. iPhone), click "🚀 Force Push All to Database".', lang)}
               </p>
               <p className="leading-relaxed">
-                {lang === 'my'
-                  ? '၂။ အခြား Device (Laptop သို့မဟုတ် Android) တွင် "DB မှ ပြန်ဆွဲမည်" ကို နှိပ်ပါက စာရင်းများအားလုံး တပြေးညီ ရောက်ရှိလာပါမည်။'
-                  : '2. On your other device (Laptop/Android), click "Pull from DB" to receive all records immediately.'}
+                {pick('၂။ အခြား Device (Laptop သို့မဟုတ် Android) တွင် "DB မှ ပြန်ဆွဲမည်" ကို နှိပ်ပါက စာရင်းများအားလုံး တပြေးညီ ရောက်ရှိလာပါမည်။', '2. On your other device (Laptop/Android), click "Pull from DB" to receive all records immediately.', lang)}
               </p>
             </div>
           </div>
@@ -588,13 +558,13 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200 text-center space-y-0.5">
               <div className="text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1">
                 <Smartphone className="w-3.5 h-3.5 text-slate-500" />
-                <span>{lang === 'my' ? 'စက်တွင်းမှတ်တမ်း' : 'Local Device'}</span>
+                <span>{pick('စက်တွင်းမှတ်တမ်း', 'Local Device', lang)}</span>
               </div>
               <div className="text-xl sm:text-2xl font-black font-mono text-slate-900">
                 {totalLocalTxs}
               </div>
               <div className="text-[10px] text-slate-400 font-medium">
-                {lang === 'my' ? 'ဤစက်ရှိ စာရင်း' : 'Records on device'}
+                {pick('ဤစက်ရှိ စာရင်း', 'Records on device', lang)}
               </div>
             </div>
 
@@ -606,7 +576,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             }`}>
               <div className="text-[11px] font-bold text-emerald-800 flex items-center justify-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{lang === 'my' ? 'Cloud DB ရောက်ရှိပြီး' : 'Confirmed in DB'}</span>
+                <span>{pick('Cloud DB ရောက်ရှိပြီး', 'Confirmed in DB', lang)}</span>
               </div>
               <div className="text-xl sm:text-2xl font-black font-mono text-emerald-700">
                 {syncedTxsCount}
@@ -615,12 +585,12 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 {/* [v7.5.60 S-92] 0 records is NOT "100% In-Sync" — there is
                     nothing to sync yet. Show that honestly. */}
                 {totalLocalTxs === 0
-                  ? (lang === 'my' ? 'မှတ်တမ်း မရှိသေးပါ' : 'No records yet')
+                  ? (pick('မှတ်တမ်း မရှိသေးပါ', 'No records yet', lang))
                   : syncSummary.isFullySynced
-                  ? (lang === 'my' ? '၁၀၀% တပြေးညီ ✓' : '100% In-Sync ✓')
+                  ? (pick('၁၀၀% တပြေးညီ ✓', '100% In-Sync ✓', lang))
                   : pendingTxsCount === 0
-                  ? (lang === 'my' ? `${syncedTxsCount}/${totalLocalTxs} (Queue တွင် ကျန်)` : `${syncedTxsCount}/${totalLocalTxs} (Queue Pending)`)
-                  : (lang === 'my' ? `${syncedTxsCount}/${totalLocalTxs} စာရင်းဝင်ပြီး` : `${syncedTxsCount}/${totalLocalTxs} Synced`)}
+                  ? (pickTpl('{0}/{1} (Queue တွင် ကျန်)', '{0}/{1} (Queue Pending)', lang, syncedTxsCount, totalLocalTxs))
+                  : (pickTpl('{0}/{1} စာရင်းဝင်ပြီး', '{0}/{1} Synced', lang, syncedTxsCount, totalLocalTxs))}
               </div>
             </div>
 
@@ -632,17 +602,17 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             }`}>
               <div className="text-[11px] font-semibold flex items-center justify-center gap-1">
                 <AlertTriangle className={`w-3.5 h-3.5 ${totalUnsyncedCount > 0 ? 'text-amber-600' : 'text-slate-400'}`} />
-                <span>{lang === 'my' ? 'ပို့ရန်ကျန်' : 'Pending Push'}</span>
+                <span>{pick('ပို့ရန်ကျန်', 'Pending Push', lang)}</span>
               </div>
               <div className={`text-xl sm:text-2xl font-black font-mono ${totalUnsyncedCount > 0 ? 'text-amber-700' : 'text-slate-500'}`}>
                 {totalUnsyncedCount}
               </div>
               <div className="text-[10px] text-slate-400 font-medium">
                 {pendingTxsCount > 0
-                  ? (lang === 'my' ? 'Cloud သို့ ပို့ရန်' : 'Needs Push')
+                  ? (pick('Cloud သို့ ပို့ရန်', 'Needs Push', lang))
                   : syncSummary.outstandingCount > 0
-                  ? (lang === 'my' ? 'Queue တန်းစီဆဲ' : 'Queue pending')
-                  : (lang === 'my' ? 'အားလုံးပြီးစီး' : 'All pushed')}
+                  ? (pick('Queue တန်းစီဆဲ', 'Queue pending', lang))
+                  : (pick('အားလုံးပြီးစီး', 'All pushed', lang))}
               </div>
             </div>
           </div>
@@ -670,8 +640,8 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
               <RefreshCw className={`w-4 h-4 ${isPushing ? 'animate-spin' : ''}`} />
               <span>
                 {isPushing
-                  ? (lang === 'my' ? 'Database သို့ ပို့နေသည်...' : 'Pushing to Database...')
-                  : (lang === 'my' ? '🚀 Database သို့ အားလုံးချက်ချင်း ပို့မည်' : '🚀 Force Push All to Database')}
+                  ? (pick('Database သို့ ပို့နေသည်...', 'Pushing to Database...', lang))
+                  : (pick('🚀 Database သို့ အားလုံးချက်ချင်း ပို့မည်', '🚀 Force Push All to Database', lang))}
               </span>
             </button>
 
@@ -679,10 +649,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
               <button
                 onClick={onOpenSyncHealth}
                 className="py-2.5 px-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-2xl font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
-                title={lang === 'my' ? 'Sync Health ရမှတ် စစ်ဆေးမည်' : 'Check Sync Health Score'}
+                title={pick('Sync Health ရမှတ် စစ်ဆေးမည်', 'Check Sync Health Score', lang)}
               >
                 <Activity className="w-3.5 h-3.5 text-white" />
-                <span>{lang === 'my' ? 'Sync Health စစ်ဆေးမည်' : 'Sync Health'}</span>
+                <span>{pick('Sync Health စစ်ဆေးမည်', 'Sync Health', lang)}</span>
               </button>
             )}
 
@@ -691,10 +661,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 onClick={handleRetryFailedSyncs}
                 disabled={isRetryingSyncs || isQueueProcessing}
                 className="py-2.5 px-3.5 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 hover:from-amber-700 hover:to-orange-700 text-white rounded-2xl font-black text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                title={lang === 'my' ? 'ကျန်ရှိနေသော/မရောက်သေးသော စာရင်းများအား တိုက်ရိုက် ပြန်လည်ပို့မည်' : 'Retry Failed Syncs directly'}
+                title={pick('ကျန်ရှိနေသော/မရောက်သေးသော စာရင်းများအား တိုက်ရိုက် ပြန်လည်ပို့မည်', 'Retry Failed Syncs directly', lang)}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isRetryingSyncs ? 'animate-spin' : ''}`} />
-                <span>{isRetryingSyncs ? (lang === 'my' ? 'ပို့နေပါသည်...' : 'Retrying...') : (lang === 'my' ? 'ကျန်စာရင်းများ ပြန်ပို့မည် (Retry Failed Syncs)' : 'Retry Failed Syncs')}</span>
+                <span>{isRetryingSyncs ? (pick('ပို့နေပါသည်...', 'Retrying...', lang)) : (pick('ကျန်စာရင်းများ ပြန်ပို့မည် (Retry Failed Syncs)', 'Retry Failed Syncs', lang))}</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-white/25 text-white">
                   {totalStuckOrMissingCount}
                 </span>
@@ -705,20 +675,20 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
               onClick={handlePull}
               disabled={isPulling || !user}
               className="py-2.5 px-3.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-2xl font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
-              title={lang === 'my' ? 'Database မှ အသစ်ပြန်ဆွဲယူမည်' : 'Pull fresh data from Database'}
+              title={pick('Database မှ အသစ်ပြန်ဆွဲယူမည်', 'Pull fresh data from Database', lang)}
             >
               <RefreshCw className={`w-3.5 h-3.5 text-indigo-700 ${isPulling ? 'animate-spin' : ''}`} />
-              <span>{lang === 'my' ? 'DB မှ ပြန်ဆွဲမည်' : 'Pull from DB'}</span>
+              <span>{pick('DB မှ ပြန်ဆွဲမည်', 'Pull from DB', lang)}</span>
             </button>
 
             <button
               onClick={handleTestPing}
               disabled={isTestingPing}
               className="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
-              title={lang === 'my' ? 'Database ချိတ်ဆက်မှု အမြန်နှုန်း စမ်းသပ်မည်' : 'Test Latency Ping'}
+              title={pick('Database ချိတ်ဆက်မှု အမြန်နှုန်း စမ်းသပ်မည်', 'Test Latency Ping', lang)}
             >
               <Zap className={`w-3.5 h-3.5 text-amber-600 ${isTestingPing ? 'animate-pulse' : ''}`} />
-              <span>{isTestingPing ? 'Pinging...' : (lang === 'my' ? 'Ping စမ်းမည်' : 'Ping Test')}</span>
+              <span>{isTestingPing ? 'Pinging...' : (pick('Ping စမ်းမည်', 'Ping Test', lang))}</span>
             </button>
           </div>
 
@@ -729,9 +699,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 <div className="flex items-center gap-2 font-bold text-amber-950 min-w-0">
                   <ListRestart className={`w-4 h-4 text-amber-600 ${isQueueProcessing ? 'animate-spin' : ''}`} />
                   <span>
-                    {lang === 'my'
-                      ? `🔄 Transactional Sync Queue: ကျန်ရှိသော စာရင်း (${queueItems.length}) ခု အလိုအလျောက် ပို့ဆောင်နေပါသည်`
-                      : `🔄 Transactional Sync Queue: ${queueItems.length} pending operations`}
+                    {pickTpl('🔄 Transactional Sync Queue: ကျန်ရှိသော စာရင်း ({0}) ခု အလိုအလျောက် ပို့ဆောင်နေပါသည်', '🔄 Transactional Sync Queue: {0} pending operations', lang, queueItems.length)}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -740,9 +708,9 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     onClick={handleClearQueue}
                     disabled={isRetryingSyncs || isQueueProcessing}
                     className="px-2.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-[11px] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
-                    title={lang === 'my' ? 'Queue ထဲတွင် တန့်နေသော စာရင်းများကို ရှင်းလင်းမည်' : 'Clear stuck queue'}
+                    title={pick('Queue ထဲတွင် တန့်နေသော စာရင်းများကို ရှင်းလင်းမည်', 'Clear stuck queue', lang)}
                   >
-                    {lang === 'my' ? 'ရှင်းလင်းမည်' : 'Clear'}
+                    {pick('ရှင်းလင်းမည်', 'Clear', lang)}
                   </button>
                   <button
                     type="button"
@@ -751,14 +719,12 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     className="px-2.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] rounded-xl transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
                   >
                     <RotateCcw className={`w-3 h-3 ${isRetryingSyncs ? 'animate-spin' : ''}`} />
-                    <span>{isRetryingSyncs ? (lang === 'my' ? 'ပို့နေသည်...' : 'Retrying...') : (lang === 'my' ? 'ကျန်စာရင်းများ ပြန်ပို့မည်' : 'Retry Failed Syncs')}</span>
+                    <span>{isRetryingSyncs ? (pick('ပို့နေသည်...', 'Retrying...', lang)) : (pick('ကျန်စာရင်းများ ပြန်ပို့မည်', 'Retry Failed Syncs', lang))}</span>
                   </button>
                 </div>
               </div>
               <p className="text-[11px] text-amber-800 leading-relaxed">
-                {lang === 'my'
-                  ? 'လိုင်းမကောင်းခြင်း သို့မဟုတ် ခေတ္တ ပြတ်တောက်သွားပါက အဆိုပါ စာရင်းများကို Cloud သို့ ရောက်သည်အထိ အလိုအလျောက် အဆင့်ဆင့် ထပ်ခါတလဲလဲ ပို့ဆောင်ပေးနေပါသည်။'
-                  : 'Individual documents will automatically retry with exponential backoff until confirmed in Firestore.'}
+                {pick('လိုင်းမကောင်းခြင်း သို့မဟုတ် ခေတ္တ ပြတ်တောက်သွားပါက အဆိုပါ စာရင်းများကို Cloud သို့ ရောက်သည်အထိ အလိုအလျောက် အဆင့်ဆင့် ထပ်ခါတလဲလဲ ပို့ဆောင်ပေးနေပါသည်။', 'Individual documents will automatically retry with exponential backoff until confirmed in Firestore.', lang)}
               </p>
 
               {/* Expandable list of stuck queue items */}
@@ -800,7 +766,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                             syncQueue.remove(item.entityType, item.entityId);
                           }}
                           className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-200 shrink-0 cursor-pointer"
-                          title={lang === 'my' ? 'ဤတစ်ခုတည်းကို တန်းစီဇယားမှ ဖယ်ထုတ်မည်' : 'Remove from Queue'}
+                          title={pick('ဤတစ်ခုတည်းကို တန်းစီဇယားမှ ဖယ်ထုတ်မည်', 'Remove from Queue', lang)}
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -827,7 +793,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>{lang === 'my' ? 'မှတ်တမ်းများ အခြေအနေ' : 'Records Status'}</span>
+                  <span>{pick('မှတ်တမ်းများ အခြေအနေ', 'Records Status', lang)}</span>
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-indigo-50 text-indigo-700">
                     {totalLocalTxs}
                   </span>
@@ -843,7 +809,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                   }`}
                 >
                   <History className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>{lang === 'my' ? 'Sync ဆောင်ရွက်မှု မှတ်တမ်း' : 'Sync History'}</span>
+                  <span>{pick('Sync ဆောင်ရွက်မှု မှတ်တမ်း', 'Sync History', lang)}</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
                     failedLogsCount > 0 ? 'bg-rose-100 text-rose-700 font-bold' : 'bg-slate-200 text-slate-700'
                   }`}>
@@ -860,10 +826,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                   type="button"
                   onClick={() => clearSyncOperationLogs()}
                   className="px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center gap-1"
-                  title={lang === 'my' ? 'Sync မှတ်တမ်းများ ရှင်းလင်းမည်' : 'Clear Sync History'}
+                  title={pick('Sync မှတ်တမ်းများ ရှင်းလင်းမည်', 'Clear Sync History', lang)}
                 >
                   <Trash2 className="w-3 h-3" />
-                  <span>{lang === 'my' ? 'မှတ်တမ်းရှင်းမည်' : 'Clear Logs'}</span>
+                  <span>{pick('မှတ်တမ်းရှင်းမည်', 'Clear Logs', lang)}</span>
                 </button>
               )}
             </div>
@@ -874,7 +840,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="font-bold text-xs text-slate-900 flex items-center gap-2">
                     <Layers className="w-4 h-4 text-indigo-600" />
-                    <span>{lang === 'my' ? 'မှတ်တမ်းတစ်ခုချင်းစီ၏ Database အခြေအနေ' : 'Individual Record Delivery Status'}</span>
+                    <span>{pick('မှတ်တမ်းတစ်ခုချင်းစီ၏ Database အခြေအနေ', 'Individual Record Delivery Status', lang)}</span>
                     <span className="text-[11px] font-mono text-slate-500 font-normal">
                       ({filteredList.length} / {totalLocalTxs})
                     </span>
@@ -889,7 +855,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                         statusFilter === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
                       }`}
                     >
-                      {lang === 'my' ? 'အားလုံး' : 'All'} ({totalLocalTxs})
+                      {pick('အားလုံး', 'All', lang)} ({totalLocalTxs})
                     </button>
                     <button
                       type="button"
@@ -898,7 +864,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                         statusFilter === 'synced' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
-                      🟢 {lang === 'my' ? 'ရောက်ပြီး' : 'In DB'} ({syncedTxsCount})
+                      🟢 {pick('ရောက်ပြီး', 'In DB', lang)} ({syncedTxsCount})
                     </button>
                     <button
                       type="button"
@@ -907,7 +873,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                         statusFilter === 'pending' ? 'bg-amber-500 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
-                      🟡 {lang === 'my' ? 'ကျန်' : 'Pending'} ({pendingTxsCount})
+                      🟡 {pick('ကျန်', 'Pending', lang)} ({pendingTxsCount})
                     </button>
                   </div>
                 </div>
@@ -919,7 +885,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder={lang === 'my' ? 'မှတ်တမ်း ID၊ ရက်စွဲ၊ မှတ်ချက် သို့မဟုတ် ပမာဏ ရှာရန်...' : 'Search by ID, note, amount, date...'}
+                    placeholder={pick('မှတ်တမ်း ID၊ ရက်စွဲ၊ မှတ်ချက် သို့မဟုတ် ပမာဏ ရှာရန်...', 'Search by ID, note, amount, date...', lang)}
                     className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
                   />
                 </div>
@@ -928,7 +894,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 <div className="max-h-56 overflow-y-auto overflow-x-hidden divide-y divide-slate-100 border border-slate-200 rounded-2xl bg-white text-xs">
                   {filteredList.length === 0 ? (
                     <div className="p-6 text-center text-slate-400 font-medium">
-                      {lang === 'my' ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသည့် မှတ်တမ်း မရှိပါ' : 'No matching records found'}
+                      {pick('ရှာဖွေမှုနှင့် ကိုက်ညီသည့် မှတ်တမ်း မရှိပါ', 'No matching records found', lang)}
                     </div>
                   ) : (
                     filteredList.map((t) => {
@@ -974,9 +940,9 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                                   type="button"
                                   onClick={() => handlePushSingleTx(t)}
                                   className="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold shadow-2xs transition-transform active:scale-95 cursor-pointer"
-                                  title={lang === 'my' ? 'ဤမှတ်တမ်းအား DB သို့ တိုက်ရိုက် ပို့မည်' : 'Push this record to DB'}
+                                  title={pick('ဤမှတ်တမ်းအား DB သို့ တိုက်ရိုက် ပို့မည်', 'Push this record to DB', lang)}
                                 >
-                                  📤 {lang === 'my' ? 'ပို့မည်' : 'Push'}
+                                  📤 {pick('ပို့မည်', 'Push', lang)}
                                 </button>
                               </div>
                             )}
@@ -995,7 +961,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>{lang === 'my' ? 'နောက်ဆုံး Sync ဆောင်ရွက်မှု ၅၀ ခု (Push / Pull)' : 'Last 50 Sync Operations (Push / Pull)'}</span>
+                    <span>{pick('နောက်ဆုံး Sync ဆောင်ရွက်မှု ၅၀ ခု (Push / Pull)', 'Last 50 Sync Operations (Push / Pull)', lang)}</span>
                     <span className="text-[11px] font-mono text-slate-500 font-normal">
                       ({filteredLogs.length} / {syncLogs.length})
                     </span>
@@ -1010,7 +976,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                         logFilter === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
                       }`}
                     >
-                      {lang === 'my' ? 'အားလုံး' : 'All'} ({syncLogs.length})
+                      {pick('အားလုံး', 'All', lang)} ({syncLogs.length})
                     </button>
                     <button
                       type="button"
@@ -1019,7 +985,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                         logFilter === 'push' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
-                      ⬆️ {lang === 'my' ? 'Push' : 'Push'} ({pushLogsCount})
+                      ⬆️ {pick('Push', 'Push', lang)} ({pushLogsCount})
                     </button>
                     <button
                       type="button"
@@ -1028,7 +994,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                         logFilter === 'pull' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
-                      ⬇️ {lang === 'my' ? 'Pull' : 'Pull'} ({pullLogsCount})
+                      ⬇️ {pick('Pull', 'Pull', lang)} ({pullLogsCount})
                     </button>
                     <button
                       type="button"
@@ -1037,7 +1003,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                         logFilter === 'failed' ? 'bg-rose-600 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
-                      🔴 {lang === 'my' ? 'မအောင်မြင်' : 'Failed'} ({failedLogsCount})
+                      🔴 {pick('မအောင်မြင်', 'Failed', lang)} ({failedLogsCount})
                     </button>
                   </div>
                 </div>
@@ -1048,14 +1014,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     <div className="p-8 text-center space-y-2">
                       <History className="w-8 h-8 text-slate-300 mx-auto" />
                       <p className="font-semibold text-slate-500">
-                        {lang === 'my'
-                          ? 'Sync ဆောင်ရွက်မှု မှတ်တမ်း မရှိသေးပါ'
-                          : 'No sync operation logs recorded yet'}
+                        {pick('Sync ဆောင်ရွက်မှု မှတ်တမ်း မရှိသေးပါ', 'No sync operation logs recorded yet', lang)}
                       </p>
                       <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                        {lang === 'my'
-                          ? 'Push သို့မဟုတ် Pull ခလုတ်များကို အသုံးပြုပြီးပါက အောင်မြင်မှု/ကျရှုံးမှုနှင့် Error မှတ်တမ်းများကို ဤနေရာတွင် စစ်ဆေးနိုင်ပါသည်။'
-                          : 'Perform a push or pull operation to inspect live status, latency, and error diagnostics.'}
+                        {pick('Push သို့မဟုတ် Pull ခလုတ်များကို အသုံးပြုပြီးပါက အောင်မြင်မှု/ကျရှုံးမှုနှင့် Error မှတ်တမ်းများကို ဤနေရာတွင် စစ်ဆေးနိုင်ပါသည်။', 'Perform a push or pull operation to inspect live status, latency, and error diagnostics.', lang)}
                       </p>
                     </div>
                   ) : (
@@ -1102,10 +1064,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                                 {isInProgress && <RefreshCw className="w-2.5 h-2.5 text-amber-600 animate-spin" />}
                                 <span>
                                   {isSuccess
-                                    ? (lang === 'my' ? 'အောင်မြင်' : 'Success')
+                                    ? (pick('အောင်မြင်', 'Success', lang))
                                     : isFailed
-                                    ? (lang === 'my' ? 'မအောင်မြင်' : 'Failed')
-                                    : (lang === 'my' ? 'ဆောင်ရွက်ဆဲ' : 'In Progress')}
+                                    ? (pick('မအောင်မြင်', 'Failed', lang))
+                                    : (pick('ဆောင်ရွက်ဆဲ', 'In Progress', lang))}
                                 </span>
                               </span>
 
@@ -1129,7 +1091,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                             <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-mono font-bold text-slate-600">
                               {log.itemCount !== undefined && log.itemCount > 0 && (
                                 <span className="px-1.5 py-0.2 rounded bg-slate-100 border border-slate-200 text-slate-700">
-                                  {log.itemCount} {lang === 'my' ? 'ခု' : 'items'}
+                                  {log.itemCount} {pick('ခု', 'items', lang)}
                                 </span>
                               )}
                               {log.durationMs !== undefined && (
@@ -1146,7 +1108,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                               <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
                               <div className="flex-1">
                                 <span className="font-bold text-rose-950">
-                                  {lang === 'my' ? 'ချို့ယွင်းချက် (Error): ' : 'Error: '}
+                                  {pick('ချို့ယွင်းချက် (Error): ', 'Error: ', lang)}
                                 </span>
                                 <span>{log.errorMessage}</span>
                               </div>
@@ -1165,23 +1127,17 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           <div className="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 space-y-1.5 text-xs text-indigo-950">
             <div className="font-bold flex items-center gap-1.5 text-indigo-900">
               <HelpCircle className="w-4 h-4 text-indigo-700 shrink-0" />
-              <span>{lang === 'my' ? '💡 iPhone, Android နှင့် Windows စက်များ အဆင်ပြေစွာ သုံးနိုင်ရန်:' : '💡 Cross-Device Sync Guide:'}</span>
+              <span>{pick('💡 iPhone, Android နှင့် Windows စက်များ အဆင်ပြေစွာ သုံးနိုင်ရန်:', '💡 Cross-Device Sync Guide:', lang)}</span>
             </div>
             <ul className="list-disc list-inside space-y-1 text-slate-700 pl-1 text-[11.5px]">
               <li>
-                {lang === 'my'
-                  ? 'စက်အားလုံး (iPhone, Android, Windows) တွင် Google အကောင့်တစ်ခုတည်းဖြင့် ဝင်ထားရပါမည်။'
-                  : 'Ensure you are signed in with the same Google account on all devices.'}
+                {pick('စက်အားလုံး (iPhone, Android, Windows) တွင် Google အကောင့်တစ်ခုတည်းဖြင့် ဝင်ထားရပါမည်။', 'Ensure you are signed in with the same Google account on all devices.', lang)}
               </li>
               <li>
-                {lang === 'my'
-                  ? 'iPhone တွင် စာရင်းထည့်သွင်းပြီးပါက ဤနေရာရှိ "🚀 Database သို့ အားလုံးချက်ချင်း ပို့မည်" ကို နှိပ်၍ သို့မဟုတ် ထိပ်ရှိ "🔄 Sync" ခလုတ်ကို နှိပ်၍ Database သို့ တန်းရောက်စေနိုင်ပါသည်။'
-                  : 'Tap "🚀 Force Push All to Database" or the top "🔄 Sync" button anytime to verify instant delivery.'}
+                {pick('iPhone တွင် စာရင်းထည့်သွင်းပြီးပါက ဤနေရာရှိ "🚀 Database သို့ အားလုံးချက်ချင်း ပို့မည်" ကို နှိပ်၍ သို့မဟုတ် ထိပ်ရှိ "🔄 Sync" ခလုတ်ကို နှိပ်၍ Database သို့ တန်းရောက်စေနိုင်ပါသည်။', 'Tap "🚀 Force Push All to Database" or the top "🔄 Sync" button anytime to verify instant delivery.', lang)}
               </li>
               <li>
-                {lang === 'my'
-                  ? 'Database ထဲ ရောက်ရှိသွားသော စာရင်းများသည် အခြား မည်သည့်စက် (Windows/Android) တွင်မဆို ချက်ချင်း အလိုအလျောက် ပေါ်လာပါမည်။'
-                  : 'Once confirmed "In DB", all other devices will automatically load the latest records.'}
+                {pick('Database ထဲ ရောက်ရှိသွားသော စာရင်းများသည် အခြား မည်သည့်စက် (Windows/Android) တွင်မဆို ချက်ချင်း အလိုအလျောက် ပေါ်လာပါမည်။', 'Once confirmed "In DB", all other devices will automatically load the latest records.', lang)}
               </li>
             </ul>
           </div>
@@ -1191,7 +1147,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
           <div className="text-[11px] text-slate-500 font-mono min-w-0 truncate">
             {lastSyncedAt ? (
-              <span>{lang === 'my' ? 'နောက်ဆုံး Sync ချိန်:' : 'Last Sync:'} {lastSyncedAt.toLocaleTimeString()}</span>
+              <span>{pick('နောက်ဆုံး Sync ချိန်:', 'Last Sync:', lang)} {lastSyncedAt.toLocaleTimeString()}</span>
             ) : (
               <span>Live Database Monitor</span>
             )}
@@ -1200,7 +1156,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             onClick={onClose}
             className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
       </div>

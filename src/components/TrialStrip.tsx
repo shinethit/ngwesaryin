@@ -11,10 +11,12 @@ import { Gift } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getTrialEligibility } from '../utils/premiumActivation';
 import type { PlanType } from '../types';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface TrialStripProps {
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   onOpenUpgrade: () => void;
 }
 
@@ -36,9 +38,7 @@ export const TrialStrip: React.FC<TrialStripProps> = ({
       >
         <Gift className="w-4 h-4 shrink-0" />
         <span className="min-w-0 text-xs sm:text-sm font-bold leading-snug text-center">
-          {lang === 'my'
-            ? '🎁 အကောင့်သစ်များ Premium ၃ လ အခမဲ့ — အကောင့်ဖွင့်ပြီး ရယူပါ ›'
-            : '🎁 New accounts get 3 months of Premium FREE — sign in to claim ›'}
+          {pick('🎁 အကောင့်သစ်များ Premium ၃ လ အခမဲ့ — အကောင့်ဖွင့်ပြီး ရယူပါ ›', '🎁 New accounts get 3 months of Premium FREE — sign in to claim ›', lang)}
         </span>
       </button>
     );
@@ -60,9 +60,7 @@ export const TrialStrip: React.FC<TrialStripProps> = ({
     >
       <Gift className="w-4 h-4 shrink-0" />
       <span className="min-w-0 text-xs sm:text-sm font-bold leading-snug text-center">
-        {lang === 'my'
-          ? `🎁 ၃ လ အခမဲ့ Premium ရယူမည် — ${trialDaysLeft} ရက် လက်ကျန် ›`
-          : `🎁 Claim 3 months of Premium FREE — ${trialDaysLeft} days left ›`}
+        {pickTpl('🎁 ၃ လ အခမဲ့ Premium ရယူမည် — {0} ရက် လက်ကျန် ›', '🎁 Claim 3 months of Premium FREE — {0} days left ›', lang, trialDaysLeft)}
       </span>
     </button>
   );

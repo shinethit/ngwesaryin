@@ -3,9 +3,12 @@ import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { AdminSystemMessage, AdminMessageType } from '../types';
 import { Megaphone, AlertTriangle, FileText, X, ChevronRight, ChevronLeft, Info, Clock, Sparkles } from 'lucide-react';
+import type { Lang } from '../utils/i18n';
+import { labelOf, pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 interface AdminBroadcastBannerProps {
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 // [v7.5.55] Hardcoded Myanmar names — phones without the 'my-MM'
@@ -100,6 +103,8 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
           border: 'border-amber-500/40',
           labelMy: 'သတိပေးချက်',
           labelEn: 'Notice',
+          labelTh: 'ประกาศแจ้งเตือน',
+          labelZh: '通知',
           icon: <AlertTriangle className="w-4 h-4 text-amber-200 shrink-0" />,
         };
       case 'note':
@@ -109,6 +114,8 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
           border: 'border-purple-500/40',
           labelMy: 'အထူးမှတ်ချက်',
           labelEn: 'Admin Note',
+          labelTh: 'หมายเหตุผู้ดูแล',
+          labelZh: '管理员备注',
           icon: <FileText className="w-4 h-4 text-purple-200 shrink-0" />,
         };
       case 'announcement':
@@ -119,6 +126,8 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
           border: 'border-emerald-500/40',
           labelMy: 'အထူးကြေညာချက်',
           labelEn: 'Announcement',
+          labelTh: 'ประกาศพิเศษ',
+          labelZh: '特别公告',
           icon: <Megaphone className="w-4 h-4 text-emerald-200 shrink-0" />,
         };
     }
@@ -140,7 +149,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border backdrop-blur-xs ${theme.badgeBg}`}
             >
               {theme.icon}
-              <span>{lang === 'my' ? theme.labelMy : theme.labelEn}</span>
+              <span>{labelOf(theme, lang)}</span>
             </span>
           </div>
 
@@ -148,7 +157,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
           <div
             onClick={() => setSelectedMessage(currentMsg)}
             className="flex-1 overflow-hidden cursor-pointer group flex items-center"
-            title={lang === 'my' ? 'အသေးစိတ် ဖတ်ရန် နှိပ်ပါ' : 'Click to view full message'}
+            title={pick('အသေးစိတ် ဖတ်ရန် နှိပ်ပါ', 'Click to view full message', lang)}
           >
             {currentMsg.isMarquee ? (
               <div className="w-full overflow-hidden flex items-center">
@@ -157,7 +166,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                   <span>{currentMsg.content}</span>
                   <span className="text-[11px] opacity-75 inline-flex items-center gap-1 ml-4 text-amber-200">
                     <Sparkles className="w-3 h-3" />
-                    {lang === 'my' ? '(အသေးစိတ် ဖတ်ရန် နှိပ်ပါ)' : '(Click to read more)'}
+                    {pick('(အသေးစိတ် ဖတ်ရန် နှိပ်ပါ)', '(Click to read more)', lang)}
                   </span>
                 </div>
               </div>
@@ -166,7 +175,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                 <span className="font-bold truncate">{currentMsg.title}:</span>
                 <span className="opacity-90 truncate">{currentMsg.content}</span>
                 <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-bold text-amber-200 shrink-0 ml-1">
-                  {lang === 'my' ? 'အသေးစိတ်' : 'Details'}
+                  {pick('အသေးစိတ်', 'Details', lang)}
                   <ChevronRight className="w-3 h-3" />
                 </span>
               </div>
@@ -183,13 +192,13 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                   type="button"
                   onClick={() => setBannerIndex((i) => (i - 1 + visibleMessages.length) % visibleMessages.length)}
                   className="p-2.5 rounded-lg text-white/70 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-                  title={lang === 'my' ? 'ရှေ့ ကြေညာချက်' : 'Previous broadcast'}
+                  title={pick('ရှေ့ ကြေညာချက်', 'Previous broadcast', lang)}
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <span
                   className="text-[11px] font-bold px-1 whitespace-nowrap"
-                  title={lang === 'my' ? `နောက်ထပ် ${visibleMessages.length - 1} စောင် ရှိသည်` : `${visibleMessages.length - 1} more broadcast(s)`}
+                  title={pickTpl('နောက်ထပ် {0} စောင် ရှိသည်', '{0} more broadcast(s)', lang, visibleMessages.length - 1)}
                 >
                   {safeIndex + 1}/{visibleMessages.length}
                 </span>
@@ -197,7 +206,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                   type="button"
                   onClick={() => setBannerIndex((i) => (i + 1) % visibleMessages.length)}
                   className="p-2.5 rounded-lg text-white/70 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-                  title={lang === 'my' ? 'နောက် ကြေညာချက်' : 'Next broadcast'}
+                  title={pick('နောက် ကြေညာချက်', 'Next broadcast', lang)}
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -209,14 +218,14 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
               className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/20 transition-all cursor-pointer hidden sm:inline-flex items-center gap-1"
             >
               <Info className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? 'ဖတ်မည်' : 'View'}</span>
+              <span>{pick('ဖတ်မည်', 'View', lang)}</span>
             </button>
 
             <button
               type="button"
               onClick={(e) => handleDismiss(currentMsg.id, e)}
               className="p-2.5 rounded-lg text-white/70 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-              title={lang === 'my' ? 'ပိတ်မည်' : 'Dismiss'}
+              title={pick('ပိတ်မည်', 'Dismiss', lang)}
             >
               <X className="w-4 h-4" />
             </button>
@@ -242,9 +251,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                     }`}
                   >
                     {getTypeTheme(selectedMessage.type).icon}
-                    {lang === 'my'
-                      ? getTypeTheme(selectedMessage.type).labelMy
-                      : getTypeTheme(selectedMessage.type).labelEn}
+                    {labelOf(getTypeTheme(selectedMessage.type), lang)}
                   </span>
                   {selectedMessage.isMarquee && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white/20 text-white">
@@ -277,6 +284,8 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                   <Clock className="w-3.5 h-3.5 text-slate-400" />
                   {(() => {
                     const dt = new Date(selectedMessage.createdAt);
+                    if (lang === 'th') return `${dt.getDate()} ${getMonthNames('th')[dt.getMonth()]} ${dt.getFullYear()}, ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+                    if (lang === 'zh') return `${dt.getFullYear()}年${getMonthNames('zh')[dt.getMonth()]}${dt.getDate()}日 ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
                     if (lang !== 'my') return dt.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
                     const hh = String(dt.getHours()).padStart(2, '0');
                     const mm = String(dt.getMinutes()).padStart(2, '0');
@@ -301,14 +310,14 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                 }}
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
               >
-                {lang === 'my' ? 'သတိပေးချက် ဖျောက်ထားမည်' : 'Dismiss Banner'}
+                {pick('သတိပေးချက် ဖျောက်ထားမည်', 'Dismiss Banner', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedMessage(null)}
                 className="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs cursor-pointer"
               >
-                {lang === 'my' ? 'နားလည်ပါပြီ' : 'Got it'}
+                {pick('နားလည်ပါပြီ', 'Got it', lang)}
               </button>
             </div>
           </div>

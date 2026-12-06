@@ -23,13 +23,13 @@ const TX_VIEW_SRC = read('../../components/TransactionsView.tsx');
 describe('month picker quick-range rows (v7.6.72 top-up)', () => {
   it('carries all seven presets in the old select order with verbatim labels', () => {
     const entries = [
-      "{ value: 'this_month', emoji: '📅', labelMy: 'ယခုလ', labelEn: 'This Month' }",
-      "{ value: 'last_month', emoji: '🗓️', labelMy: 'ပြီးခဲ့သောလ', labelEn: 'Last Month' }",
-      "{ value: 'this_week', emoji: '📊', labelMy: 'ဒီအပတ်', labelEn: 'This Week' }",
-      "{ value: 'today', emoji: '☀️', labelMy: 'ဒီနေ့', labelEn: 'Today' }",
-      "{ value: 'yesterday', emoji: '🌙', labelMy: 'မနေ့က', labelEn: 'Yesterday' }",
-      "{ value: 'specific_date', emoji: '🎯', labelMy: 'သတ်မှတ်ရက်', labelEn: 'Specific Date' }",
-      "{ value: 'custom_range', emoji: '📆', labelMy: 'ရက်အပိုင်းအခြား', labelEn: 'Custom Range' }",
+      "{ value: 'this_month', emoji: '📅' }",
+      "{ value: 'last_month', emoji: '🗓️' }",
+      "{ value: 'this_week', emoji: '📊' }",
+      "{ value: 'today', emoji: '☀️' }",
+      "{ value: 'yesterday', emoji: '🌙' }",
+      "{ value: 'specific_date', emoji: '🎯' }",
+      "{ value: 'custom_range', emoji: '📆' }",
     ];
     let prev = -1;
     for (const entry of entries) {
@@ -56,7 +56,7 @@ describe('month picker quick-range rows (v7.6.72 top-up)', () => {
     expect(PICKER_SRC).toContain('onClick={() => onSelectRange(range.value)}');
     expect(PICKER_SRC).toContain('const isSelected = timeFilter === range.value;');
     expect(PICKER_SRC).toContain('min-h-12');
-    expect(PICKER_SRC).toContain('{range.emoji} {lang === \'my\' ? range.labelMy : range.labelEn}');
+    expect(PICKER_SRC).toContain('{range.emoji} {getScopeLabels(lang)[range.value]}');
   });
 
   it('wires onSelectRange through the card picker: set filter + close', () => {
@@ -83,8 +83,8 @@ describe('specific-date / custom-range pickers in the sheet (v7.6.72 top-up)', (
     expect(TX_VIEW_SRC).toContain('value={specificDate}');
     expect(TX_VIEW_SRC).toContain('value={startDate}');
     expect(TX_VIEW_SRC).toContain('value={endDate}');
-    expect(TX_VIEW_SRC).toContain("title={lang === 'my' ? 'တစ်ရက် နောက်' : 'Previous day'}");
-    expect(TX_VIEW_SRC).toContain("title={lang === 'my' ? 'တစ်ရက် ရှေ့' : 'Next day'}");
+    expect(TX_VIEW_SRC).toContain("title={pick('တစ်ရက် နောက်', 'Previous day', lang)}");
+    expect(TX_VIEW_SRC).toContain("title={pick('တစ်ရက် ရှေ့', 'Next day', lang)}");
     // The pickers sit before the footer row (after the chips).
     expect(TX_VIEW_SRC.indexOf("{timeFilter === 'specific_date' && (")).toBeLessThan(
       TX_VIEW_SRC.indexOf('Sheet footer: reset + bulk-select entry'),

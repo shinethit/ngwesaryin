@@ -119,7 +119,7 @@ describe('edit-form note restore (v7.6.80) — source pins', () => {
 
   it('the note UI is untouched: fed only by extraNote', () => {
     expect(MODAL_SRC).toContain(
-      "{extraNote || (lang === 'my' ? 'ထည့်ရန် နှိပ်ပါ' : 'Tap to add')}",
+      "{extraNote || (pick('ထည့်ရန် နှိပ်ပါ', 'Tap to add', lang))}",
     );
     expect(MODAL_SRC).toContain('value={extraNote}');
   });
@@ -181,12 +181,12 @@ describe('edit-form note restore (v7.6.80) — branch mirror', () => {
   });
 
   it('version pins agree: v7.6.84 / build 398', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    expect(VERSION_JSON.version).toBe('v7.6.84');
-    expect(VERSION_JSON.buildNumber).toBe(398);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.84');
-    expect(VERSION_HISTORY[0].changesMy).toHaveLength(1);
-    expect(VERSION_HISTORY[0].changesEn).toHaveLength(1);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    expect(VERSION_JSON.version).toBe('v7.6.85');
+    expect(VERSION_JSON.buildNumber).toBe(399);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.85');
+    expect(VERSION_HISTORY[0].changesMy).toHaveLength(14);
+    expect(VERSION_HISTORY[0].changesEn).toHaveLength(14);
   });
 });

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { X, Share2, Copy, Check, Download, Globe, ShieldAlert, QrCode, FileText, AlertTriangle } from 'lucide-react';
 import { getOfficialAppUrl } from '../lib/appUrl';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 interface ShareAppModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const ShareAppModal: React.FC<ShareAppModalProps> = ({
@@ -41,9 +43,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
       setTimeout(() => setCopiedLink(false), 2000);
     } catch (e) {
       setShareMsg(
-        lang === 'my'
-          ? 'ကူးယူ၍ မရပါ — လင့်ခ်ကို ကိုယ်တိုင် ရွေးပြီး ကူးယူပေးပါ။'
-          : 'Copy failed — please select the link and copy it manually.'
+        pick('ကူးယူ၍ မရပါ — လင့်ခ်ကို ကိုယ်တိုင် ရွေးပြီး ကူးယူပေးပါ။', 'Copy failed — please select the link and copy it manually.', lang)
       );
     }
   };
@@ -55,9 +55,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
       setTimeout(() => setCopiedText(false), 2000);
     } catch (e) {
       setShareMsg(
-        lang === 'my'
-          ? 'ကူးယူ၍ မရပါ — စာသားကို ကိုယ်တိုင် ရွေးပြီး ကူးယူပေးပါ။'
-          : 'Copy failed — please select the text and copy it manually.'
+        pick('ကူးယူ၍ မရပါ — စာသားကို ကိုယ်တိုင် ရွေးပြီး ကူးယူပေးပါ။', 'Copy failed — please select the text and copy it manually.', lang)
       );
     }
   };
@@ -77,9 +75,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
       // User closing the sheet is not an error.
       if (e?.name !== 'AbortError') {
         setShareMsg(
-          lang === 'my'
-            ? 'မျှဝေ၍ မရပါ — လင့်ခ်ကို ကူးပြီး ပေးပို့ပေးပါ။'
-            : 'Share failed — please copy the link and send it manually.'
+          pick('မျှဝေ၍ မရပါ — လင့်ခ်ကို ကူးပြီး ပေးပို့ပေးပါ။', 'Share failed — please copy the link and send it manually.', lang)
         );
       }
     }
@@ -101,7 +97,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
               <Share2 className="w-4 h-4" />
             </div>
             <h3 className="font-bold text-base text-slate-900 truncate">
-              {lang === 'my' ? 'အက်ပ်လင့်ခ်နှင့် မျှဝေရန်' : 'Share App'}
+              {pick('အက်ပ်လင့်ခ်နှင့် မျှဝေရန်', 'Share App', lang)}
             </h3>
           </div>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer shrink-0">
@@ -119,9 +115,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
                 <div className="text-center px-2">
                   <QrCode className="w-8 h-8 text-slate-300 mx-auto mb-1.5" />
                   <p className="text-[11px] text-slate-500 font-medium leading-snug">
-                    {lang === 'my'
-                      ? 'QR တင်လို့ မရပါ — လင့်ခ်ကို ကူးပြီး ပေးပို့ပါ'
-                      : 'QR could not load — copy the link and send it instead'}
+                    {pick('QR တင်လို့ မရပါ — လင့်ခ်ကို ကူးပြီး ပေးပို့ပါ', 'QR could not load — copy the link and send it instead', lang)}
                   </p>
                 </div>
               ) : (
@@ -136,7 +130,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
             </div>
             <div className="text-center">
               <p className="text-[11px] text-slate-500 mb-2">
-                {lang === 'my' ? 'ဖုန်းကင်မရာဖြင့် စကန်ဖတ်ပါ' : 'Scan with phone camera'}
+                {pick('ဖုန်းကင်မရာဖြင့် စကန်ဖတ်ပါ', 'Scan with phone camera', lang)}
               </p>
               <div className="flex items-center justify-between gap-2 p-1.5 bg-white border border-slate-300 rounded-xl w-full max-w-[280px]">
                 <span className="text-xs font-mono text-slate-600 truncate pl-2 select-all min-w-0">
@@ -150,7 +144,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
                   }`}
                 >
                   {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedLink ? (lang === 'my' ? 'ကူးပြီး' : 'Copied') : (lang === 'my' ? 'ကူးမည်' : 'Copy')}</span>
+                  <span>{copiedLink ? (pick('ကူးပြီး', 'Copied', lang)) : (pick('ကူးမည်', 'Copy', lang))}</span>
                 </button>
               </div>
             </div>
@@ -164,7 +158,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
               className="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-98 cursor-pointer shadow-sm"
             >
               <Share2 className="w-4 h-4" />
-              <span>{lang === 'my' ? 'Share ဖြင့် မျှဝေမည် (Messenger / Viber …)' : 'Share via Messenger / Viber …'}</span>
+              <span>{pick('Share ဖြင့် မျှဝေမည် (Messenger / Viber …)', 'Share via Messenger / Viber …', lang)}</span>
             </button>
           )}
           {shareMsg && (
@@ -179,7 +173,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 min-w-0">
                 <FileText className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                <span className="truncate">{lang === 'my' ? 'App အကြောင်း အတိုချုပ်' : 'App Summary'}</span>
+                <span className="truncate">{pick('App အကြောင်း အတိုချုပ်', 'App Summary', lang)}</span>
               </label>
               <button
                 type="button"
@@ -189,7 +183,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
                 }`}
               >
                 {copiedText ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                <span>{copiedText ? (lang === 'my' ? 'ကူးပြီး' : 'Copied') : (lang === 'my' ? 'အားလုံးကူးမည်' : 'Copy All')}</span>
+                <span>{copiedText ? (pick('ကူးပြီး', 'Copied', lang)) : (pick('အားလုံးကူးမည်', 'Copy All', lang))}</span>
               </button>
             </div>
             <div className="p-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-600 whitespace-pre-wrap break-words select-all leading-relaxed">
@@ -201,7 +195,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
           <div className="p-4 bg-emerald-50/50 border border-emerald-200 rounded-2xl space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-emerald-900">
               <Download className="w-4 h-4 text-emerald-600" />
-              {lang === 'my' ? 'ဖုန်းတွင် App အဖြစ် သွင်းယူရန်' : 'Install as App'}
+              {pick('ဖုန်းတွင် App အဖြစ် သွင်းယူရန်', 'Install as App', lang)}
             </div>
             
             <div className="space-y-3">
@@ -210,7 +204,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
                 <div>
                   <div className="text-xs font-bold text-slate-800 mb-0.5">Android (Chrome / Edge)</div>
                   <div className="text-[11px] text-slate-600 leading-relaxed">
-                    {lang === 'my' ? 'Browser ရဲ့ ညာဘက်အပေါ်ထောင့်က (⋮) ကို နှိပ်ပြီး "Install App" သို့မဟုတ် "Add to Home screen" ကို ရွေးပါ။' : 'Tap the (⋮) menu and select "Install App" or "Add to Home screen".'}
+                    {pick('Browser ရဲ့ ညာဘက်အပေါ်ထောင့်က (⋮) ကို နှိပ်ပြီး "Install App" သို့မဟုတ် "Add to Home screen" ကို ရွေးပါ။', 'Tap the (⋮) menu and select "Install App" or "Add to Home screen".', lang)}
                   </div>
                 </div>
               </div>
@@ -220,7 +214,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
                 <div>
                   <div className="text-xs font-bold text-slate-800 mb-0.5">iPhone (Safari)</div>
                   <div className="text-[11px] text-slate-600 leading-relaxed">
-                    {lang === 'my' ? 'အောက်ခြေက Share ခလုတ် (□↑) ကို နှိပ်ပြီး "Add to Home Screen" ကို ရွေးပါ။' : 'Tap the Share button (□↑) and select "Add to Home Screen".'}
+                    {pick('အောက်ခြေက Share ခလုတ် (□↑) ကို နှိပ်ပြီး "Add to Home Screen" ကို ရွေးပါ။', 'Tap the Share button (□↑) and select "Add to Home Screen".', lang)}
                   </div>
                 </div>
               </div>

@@ -93,8 +93,8 @@ describe('print view reconcile section (v7.6.73)', () => {
 
   it('renders the section only when reconcile rows exist, with verbatim headings', () => {
     expect(PRINT_SRC).toContain('{reconcileDetails.length > 0 && (');
-    expect(PRINT_SRC).toContain("lang === 'my' ? 'လက်ကျန်ငွေ ညှိချက်များ' : 'Balance adjustments'");
-    expect(PRINT_SRC).toContain("lang === 'my' ? 'စုစုပေါင်း ညှိချက် (အသား)' : 'Net balance adjustments'");
+    expect(PRINT_SRC).toContain("pick('လက်ကျန်ငွေ ညှိချက်များ', 'Balance adjustments', lang)");
+    expect(PRINT_SRC).toContain("pick('စုစုပေါင်း ညှိချက် (အသား)', 'Net balance adjustments', lang)");
   });
 
   it('the subtotal row reuses existing classes and tones by sign', () => {

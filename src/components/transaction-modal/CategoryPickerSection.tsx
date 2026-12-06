@@ -6,9 +6,11 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { Category, SubCategory } from '../../types';
 import { CategoryTile, CategoryIcon } from '../CategoryIcon';
 import { resolveSubCategoryIconValue } from '../../utils/categoryPictures';
+import type { Lang } from '../../utils/i18n';
+import { nameOf, pick } from '../../utils/i18nText';
 
 export interface CategoryPickerSectionProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   splitSectionVisible: boolean;
   splitEnabled: boolean;
   categoryId: string;
@@ -60,10 +62,10 @@ export function CategoryPickerSection(props: CategoryPickerSectionProps) {
               <div className="flex-1 min-w-0">
                 {categoryId ? (
                   <>
-                    <div className="text-sm font-bold text-slate-900 truncate">{selectedCatObj ? (lang === 'my' ? selectedCatObj.name : selectedCatObj.nameEn) : ''}</div>
-                    {(() => { const sub = availableSubCats.find((s) => s.id === subCategoryId); if (!sub) return null; return (<div className="text-xs text-emerald-700 truncate mt-0.5 flex items-center gap-1">{/* [v7.6.48] Sub-category's own resolved icon; no categoryId. */}<CategoryIcon name={resolveSubCategoryIconValue(sub, selectedCatObj)} className="w-3 h-3 shrink-0" /><span className="truncate">↳ {lang === 'my' ? sub.name : sub.nameEn}</span></div>); })()}
+                    <div className="text-sm font-bold text-slate-900 truncate">{selectedCatObj ? (nameOf(selectedCatObj, lang)) : ''}</div>
+                    {(() => { const sub = availableSubCats.find((s) => s.id === subCategoryId); if (!sub) return null; return (<div className="text-xs text-emerald-700 truncate mt-0.5 flex items-center gap-1">{/* [v7.6.48] Sub-category's own resolved icon; no categoryId. */}<CategoryIcon name={resolveSubCategoryIconValue(sub, selectedCatObj)} className="w-3 h-3 shrink-0" /><span className="truncate">↳ {nameOf(sub, lang)}</span></div>); })()}
                   </>
-                ) : <div className="text-sm font-bold text-slate-400">{lang === 'my' ? 'ကဏ္ဍ ရွေးရန်' : 'Select category'}</div>}
+                ) : <div className="text-sm font-bold text-slate-400">{pick('ကဏ္ဍ ရွေးရန်', 'Select category', lang)}</div>}
               </div>
               <span className="text-slate-300 text-xl shrink-0">›</span>
             </button>

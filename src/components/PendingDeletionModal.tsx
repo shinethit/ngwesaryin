@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { AlertTriangle, RotateCcw, LogOut, Clock, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getDeletionHoldRemainingDays } from '../data/accountDeletionPolicy';
+import type { Lang } from '../utils/i18n';
 
 interface PendingDeletionModalProps {
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const PendingDeletionModal: React.FC<PendingDeletionModalProps> = ({ lang }) => {

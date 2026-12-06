@@ -7,6 +7,8 @@ import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import { isWalletMatch } from '../utils/walletBalance';
 import { getLocalDateString } from '../utils/dateUtils'; // [v7.6.84] The adjustment date defaults to the LOCAL calendar date (never UTC).
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] The "From Records" autofill excludes reconcile lines: the absorb lives in initialBalance, so counting a line would double-count it.
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface ReconcileBalanceModalProps {
   isOpen: boolean;
@@ -14,7 +16,7 @@ interface ReconcileBalanceModalProps {
   wallets: Wallet[];
   transactions?: Transaction[];
   initialWalletId?: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   // [v7.6.73] One path only: every reconcile writes one visible
   // cat_reconcile line AND absorbs via initialBalance. The
   // zero-record option is removed.
@@ -85,7 +87,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
       setLakhConverted(false);
       setError('');
       setAdjustmentDate(getLocalDateString());
-      setNote(lang === 'my' ? 'လက်ကျန်ငွေ စာရင်းညှိခြင်း' : 'Balance reconciliation');
+      setNote(pick('လက်ကျန်ငွေ စာရင်းညှိခြင်း', 'Balance reconciliation', lang));
     }
   }, [currentWallet?.id, isOpen, lang]);
 
@@ -154,12 +156,10 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight">
-                {lang === 'my' ? 'လက်ကျန်ငွေ စာရင်းညှိခြင်း (Reconcile)' : 'Balance Reconciliation'}
+                {pick('လက်ကျန်ငွေ စာရင်းညှိခြင်း (Reconcile)', 'Balance Reconciliation', lang)}
               </h2>
               <p className="text-xs text-indigo-200 mt-0.5">
-                {lang === 'my'
-                  ? 'လက်ထဲရှိ အမှန်တကယ်ငွေနှင့် စာရင်းရှိငွေ ကွာဟချက်ကို ညှိယူပါ'
-                  : 'Align your actual real-world money with recorded balances'}
+                {pick('လက်ထဲရှိ အမှန်တကယ်ငွေနှင့် စာရင်းရှိငွေ ကွာဟချက်ကို ညှိယူပါ', 'Align your actual real-world money with recorded balances', lang)}
               </p>
             </div>
           </div>
@@ -179,7 +179,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
               <WalletIcon className="w-3.5 h-3.5 text-indigo-600" />
-              <span>{lang === 'my' ? 'ညှိယူမည့် ပိုက်ဆံအိတ် / အကောင့်:' : 'Select Target Wallet:'}</span>
+              <span>{pick('ညှိယူမည့် ပိုက်ဆံအိတ် / အကောင့်:', 'Select Target Wallet:', lang)}</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {wallets.map((w) => {
@@ -206,7 +206,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                         style={{ backgroundColor: w.color || '#6366F1' }}
                       />
                       <span className="text-xs font-bold text-slate-900 truncate min-w-0">
-                        {lang === 'my' ? w.name : w.nameEn}
+                        {nameOf(w, lang)}
                       </span>
                     </div>
                     <div className="text-[11px] font-semibold text-slate-500 mt-1 font-mono break-words">
@@ -222,7 +222,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
               <span className="text-xs text-slate-500 font-medium min-w-0">
-                {lang === 'my' ? 'စာရင်းတွင် မှတ်ထားသော လက်ကျန်ငွေ:' : 'Currently Recorded Balance:'}
+                {pick('စာရင်းတွင် မှတ်ထားသော လက်ကျန်ငွေ:', 'Currently Recorded Balance:', lang)}
               </span>
               <span className="text-sm font-bold text-slate-800 font-mono shrink-0">
                 {formatMMK(currentBalance)}
@@ -233,19 +233,17 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             <div>
               <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-1 mb-1">
                 <label className="block text-xs font-bold text-slate-800 min-w-0">
-                  {lang === 'my'
-                    ? 'လက်ထဲရှိ အမှန်တကယ် လက်ကျန်ငွေ (Actual Amount):'
-                    : 'Actual Real-World Cash / Bank Amount:'}
+                  {pick('လက်ထဲရှိ အမှန်တကယ် လက်ကျန်ငွေ (Actual Amount):', 'Actual Real-World Cash / Bank Amount:', lang)}
                 </label>
                 <button
                   type="button"
                   onClick={() => { setActualBalanceInput(calculatedBalanceFromTxs.toString()); setLakhConverted(false); setError(''); }}
                   className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md transition-colors min-w-0"
-                  title={lang === 'my' ? 'မှတ်တမ်းများအရ တွက်ချက်ထားသော လက်ကျန်ငွေဖြင့် အစားထိုးထည့်မည်' : 'Autofill calculated sum of transactions'}
+                  title={pick('မှတ်တမ်းများအရ တွက်ချက်ထားသော လက်ကျန်ငွေဖြင့် အစားထိုးထည့်မည်', 'Autofill calculated sum of transactions', lang)}
                 >
                   <Calculator className="w-3 h-3 shrink-0" />
                   <span>
-                    {lang === 'my' ? 'မှတ်တမ်းများအရ:' : 'From Records:'} {formatMMK(calculatedBalanceFromTxs)}
+                    {pick('မှတ်တမ်းများအရ:', 'From Records:', lang)} {formatMMK(calculatedBalanceFromTxs)}
                   </span>
                 </button>
               </div>
@@ -271,41 +269,41 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                   onClick={handleMultiplyLakh}
                   disabled={lakhConverted}
                   className={`px-2.5 py-1 text-xs font-bold border rounded-lg transition-all active:scale-95 shadow-2xs ${lakhConverted ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 cursor-pointer'}`}
-                  title={lang === 'my' ? 'ရိုက်ထည့်ထားသော ဂဏန်းအား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်' : 'Multiply by 1 Lakh (x100,000) — works once per edit'}
+                  title={pick('ရိုက်ထည့်ထားသော ဂဏန်းအား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်', 'Multiply by 1 Lakh (x100,000) — works once per edit', lang)}
                 >
-                  ✨ {lang === 'my' ? 'သိန်း (x100,000)' : 'Lakhs (x100k)'}
+                  ✨ {pick('သိန်း (x100,000)', 'Lakhs (x100k)', lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActualBalanceInput('0')}
                   className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
                 >
-                  {lang === 'my' ? '၀ ကျပ်' : '0 MMK'}
+                  {pick('၀ ကျပ်', '0 MMK', lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActualBalanceInput('100000')}
                   className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
                 >
-                  {lang === 'my' ? '၁ သိန်း' : '1 Lakh'}
+                  {pick('၁ သိန်း', '1 Lakh', lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActualBalanceInput('500000')}
                   className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
                 >
-                  {lang === 'my' ? '၅ သိန်း' : '5 Lakhs'}
+                  {pick('၅ သိန်း', '5 Lakhs', lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActualBalanceInput('1000000')}
                   className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
                 >
-                  {lang === 'my' ? '၁၀ သိန်း' : '10 Lakhs'}
+                  {pick('၁၀ သိန်း', '10 Lakhs', lang)}
                 </button>
                 {actualBalance > 0 && getAmountDisplayMode() === 'lakh' && (
                   <span className="text-[11px] font-bold text-emerald-700 font-mono ml-auto">
-                    ≈ {(actualBalance / 100000).toLocaleString(undefined, { maximumFractionDigits: 4 })} {lang === 'my' ? 'သိန်း' : 'Lakhs'}
+                    ≈ {(actualBalance / 100000).toLocaleString(undefined, { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
                   </span>
                 )}
               </div>
@@ -332,29 +330,17 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                 <div className="min-w-0">
                   <div className="font-bold">
                     {isExact
-                      ? lang === 'my'
-                        ? 'ကွာဟချက် မရှိပါ (အတိအကျ ကိုက်ညီသည်)'
-                        : 'No difference (Exact match)'
+                      ? pick('ကွာဟချက် မရှိပါ (အတိအကျ ကိုက်ညီသည်)', 'No difference (Exact match)', lang)
                       : isSurplus
-                      ? lang === 'my'
-                        ? 'စာရင်းထဲ ပိုနေသောငွေ (Surplus / +ဝင်ငွေညှိမည်)'
-                        : 'Positive difference (Surplus / +Income)'
-                      : lang === 'my'
-                      ? 'စာရင်းထဲ လိုနေသောငွေ (Deficit / -ထွက်ငွေညှိမည်)'
-                      : 'Negative difference (Deficit / -Expense)'}
+                      ? pick('စာရင်းထဲ ပိုနေသောငွေ (Surplus / +ဝင်ငွေညှိမည်)', 'Positive difference (Surplus / +Income)', lang)
+                      : pick('စာရင်းထဲ လိုနေသောငွေ (Deficit / -ထွက်ငွေညှိမည်)', 'Negative difference (Deficit / -Expense)', lang)}
                   </div>
                   <div className="text-[11px] opacity-80 mt-0.5">
                     {isExact
-                      ? lang === 'my'
-                        ? 'လက်ကျန်ငွေ ပြောင်းလဲရန် မလိုပါ'
-                        : 'Balances are already equal'
+                      ? pick('လက်ကျန်ငွေ ပြောင်းလဲရန် မလိုပါ', 'Balances are already equal', lang)
                       : isSurplus
-                      ? lang === 'my'
-                        ? `စာရင်းထက် ${formatMMK(difference)} ပိုများနေပါသည်`
-                        : `Actual is higher by ${formatMMK(difference)}`
-                      : lang === 'my'
-                      ? `စာရင်းထက် ${formatMMK(Math.abs(difference))} လျော့နည်းနေပါသည်`
-                      : `Actual is lower by ${formatMMK(Math.abs(difference))}`}
+                      ? pickTpl('စာရင်းထက် {0} ပိုများနေပါသည်', 'Actual is higher by {0}', lang, formatMMK(difference))
+                      : pickTpl('စာရင်းထက် {0} လျော့နည်းနေပါသည်', 'Actual is lower by {0}', lang, formatMMK(Math.abs(difference)))}
                   </div>
                 </div>
               </div>
@@ -398,13 +384,13 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
               classes, label and placeholder as before. */}
           <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2 animate-fadeIn">
             <label className="block text-[11px] font-semibold text-slate-700">
-              {lang === 'my' ? 'မှတ်ချက် (Adjustment Note):' : 'Adjustment Note:'}
+              {pick('မှတ်ချက် (Adjustment Note):', 'Adjustment Note:', lang)}
             </label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder={lang === 'my' ? 'ဥပမာ - မေ့ကျန်ခဲ့သော ကော်ဖီဖိုး ညှိခြင်း' : 'e.g. Cash count reconcile'}
+              placeholder={pick('ဥပမာ - မေ့ကျန်ခဲ့သော ကော်ဖီဖိုး ညှိခြင်း', 'e.g. Cash count reconcile', lang)}
               className="w-full px-3 py-2 text-base rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 focus:outline-none shadow-2xs"
             />
           </div>
@@ -423,7 +409,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+              {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
             <button
               type="submit"
@@ -431,7 +417,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
               className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Check className="w-4 h-4 stroke-[2.5] shrink-0" />
-              <span>{lang === 'my' ? 'အတည်ပြုမည်' : 'Confirm Reconciliation'}</span>
+              <span>{pick('အတည်ပြုမည်', 'Confirm Reconciliation', lang)}</span>
             </button>
           </div>
         </form>

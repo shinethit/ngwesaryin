@@ -6,11 +6,13 @@ import { formatLakhs, getAmountDisplayMode } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { getLocalDateString } from '../utils/dateUtils';
 import { lakhMultiplyGuard } from '../utils/lakhMultiply';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface DebtModalProps {
   isOpen: boolean;
   wallets: WalletType[];
-  lang: 'my' | 'en';
+  lang: Lang;
   onClose: () => void;
   onSubmit: (debt: Omit<Debt, 'id' | 'paidAmount' | 'repayments' | 'status' | 'createdAt'>) => void;
   // [v7.5.55 D28] Edit mode. App wiring (coordinator): pass editingDebt +
@@ -141,15 +143,15 @@ export const DebtModal: React.FC<DebtModalProps> = ({
     // silent return. Myanmar digits (၀-၉) accepted.
     const amount = parseMyanmarNumber(totalAmount);
     if (!amount || amount <= 0) {
-      setError(lang === 'my' ? 'စုစုပေါင်း အကြွေးပမာဏ မှန်ကန်စွာ ထည့်ပါ (0 ထက် ကြီးရမည်)' : 'Please enter a valid total amount greater than 0');
+      setError(pick('စုစုပေါင်း အကြွေးပမာဏ မှန်ကန်စွာ ထည့်ပါ (0 ထက် ကြီးရမည်)', 'Please enter a valid total amount greater than 0', lang));
       return;
     }
     if (!personName.trim()) {
-      setError(lang === 'my' ? 'လူအမည် / ဆိုင်အမည် ထည့်သွင်းပါ' : 'Please enter the person / business name');
+      setError(pick('လူအမည် / ဆိုင်အမည် ထည့်သွင်းပါ', 'Please enter the person / business name', lang));
       return;
     }
     if (!startDate) {
-      setError(lang === 'my' ? 'စတင်သည့်ရက်စွဲ ရွေးချယ်ပါ' : 'Please choose a start date');
+      setError(pick('စတင်သည့်ရက်စွဲ ရွေးချယ်ပါ', 'Please choose a start date', lang));
       return;
     }
     setError('');
@@ -197,8 +199,8 @@ export const DebtModal: React.FC<DebtModalProps> = ({
             <HandCoins className="w-5 h-5 text-indigo-600 shrink-0" />
             <h2 className="font-bold text-lg text-slate-900 min-w-0">
               {isEditing
-                ? (lang === 'my' ? 'အကြွေး ပြင်ဆင်ခြင်း' : 'Edit Debt / Loan')
-                : (lang === 'my' ? 'အကြွေး စာရင်းသစ် မှတ်တမ်းတင်ခြင်း' : 'Record New Debt / Loan')}
+                ? (pick('အကြွေး ပြင်ဆင်ခြင်း', 'Edit Debt / Loan', lang))
+                : (pick('အကြွေး စာရင်းသစ် မှတ်တမ်းတင်ခြင်း', 'Record New Debt / Loan', lang))}
             </h2>
           </div>
           <button
@@ -223,7 +225,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               }`}
             >
               <ArrowDownLeft className="w-4 h-4 shrink-0" />
-              <span>{lang === 'my' ? 'သူများဆီက ရရန်ရှိ (Lent)' : 'Receivable (Lent)'}</span>
+              <span>{pick('သူများဆီက ရရန်ရှိ (Lent)', 'Receivable (Lent)', lang)}</span>
             </button>
             <button
               type="button"
@@ -235,14 +237,14 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               }`}
             >
               <ArrowUpRight className="w-4 h-4 shrink-0" />
-              <span>{lang === 'my' ? 'သူများကို ပေးရန်ရှိ (Debt)' : 'Payable (Borrowed)'}</span>
+              <span>{pick('သူများကို ပေးရန်ရှိ (Debt)', 'Payable (Borrowed)', lang)}</span>
             </button>
           </div>
 
           {/* Amount Input */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">
-              {lang === 'my' ? `စုစုပေါင်း အကြွေးပမာဏ (${currencyCode}):` : `Total Amount (${currencyCode}):`}
+              {pickTpl('စုစုပေါင်း အကြွေးပမာဏ ({0}):', 'Total Amount ({0}):', lang, currencyCode)}
             </label>
             <input
               type="text"
@@ -255,9 +257,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               className="w-full text-xl sm:text-2xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <p className="text-[11px] text-slate-500 mt-1">
-              {lang === 'my'
-                ? `ဤပမာဏကို ${currencyCode} ဖြင့် မှတ်တမ်းတင်ပါမည်${selectedWallet ? ` (${lang === 'my' ? selectedWallet.name : selectedWallet.nameEn} ၏ ငွေကြေး)` : ''}`
-                : `This amount is recorded in ${currencyCode}${selectedWallet ? ` (currency of ${selectedWallet.nameEn})` : ''}`}
+              {pickTpl('ဤပမာဏကို {0} ဖြင့် မှတ်တမ်းတင်ပါမည်{1}', 'This amount is recorded in {0}{2}', lang, currencyCode, selectedWallet ? ` (${nameOf(selectedWallet, lang)} ၏ ငွေကြေး)` : '', selectedWallet ? ` (currency of ${selectedWallet.nameEn})` : '')}
             </p>
             {/* [v7.5.60 S-41] Live lakh preview — what the typed kyat
                 amount is in lakhs (display-only; input stays full kyat).
@@ -273,7 +273,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
 
             {/* Quick Lakhs Converter Helper */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-              <span className="text-[11px] font-semibold text-slate-500">{lang === 'my' ? 'မြန်ဆန် သက်သာ:' : 'Quick:'}</span>
+              <span className="text-[11px] font-semibold text-slate-500">{pick('မြန်ဆန် သက်သာ:', 'Quick:', lang)}</span>
               <button
                 type="button"
                 onClick={handleMultiplyLakh}
@@ -283,7 +283,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                     ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
                     : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 cursor-pointer'
                 }`}
-                title={lang === 'my' ? 'ရိုက်ထည့်ထားသော ဂဏန်း (သိန်း) အား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်' : 'Multiply the typed number (in lakhs) by 100,000 — works once per edit'}
+                title={pick('ရိုက်ထည့်ထားသော ဂဏန်း (သိန်း) အား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်', 'Multiply the typed number (in lakhs) by 100,000 — works once per edit', lang)}
               >
                 ✨ သိန်း (x100,000)
               </button>
@@ -301,7 +301,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="min-w-0">
               <label className="block text-slate-700 font-semibold mb-1">
-                {lang === 'my' ? 'လူအမည် / ဆိုင်အမည်:' : 'Person / Business Name:'}
+                {pick('လူအမည် / ဆိုင်အမည်:', 'Person / Business Name:', lang)}
               </label>
               <input
                 type="text"
@@ -315,7 +315,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
 
             <div className="min-w-0">
               <label className="block text-slate-700 font-semibold mb-1">
-                {lang === 'my' ? 'ဖုန်းနံပါတ် (ရွေးချယ်ရန်):' : 'Phone Number (Optional):'}
+                {pick('ဖုန်းနံပါတ် (ရွေးချယ်ရန်):', 'Phone Number (Optional):', lang)}
               </label>
               <input
                 type="tel"
@@ -331,7 +331,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="min-w-0">
               <label className="block text-slate-700 font-semibold mb-1">
-                {lang === 'my' ? 'စတင်သည့်ရက်စွဲ:' : 'Start Date:'}
+                {pick('စတင်သည့်ရက်စွဲ:', 'Start Date:', lang)}
               </label>
               <input
                 type="date"
@@ -343,7 +343,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
 
             <div className="min-w-0">
               <label className="block text-slate-700 font-semibold mb-1">
-                {lang === 'my' ? 'ပြန်ဆပ်ရမည့်ရက် (Due Date):' : 'Due Date (Optional):'}
+                {pick('ပြန်ဆပ်ရမည့်ရက် (Due Date):', 'Due Date (Optional):', lang)}
               </label>
               <input
                 type="date"
@@ -357,7 +357,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
           {/* Wallet / Source */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">
-              {lang === 'my' ? 'သက်ဆိုင်ရာ ပိုက်ဆံအိတ် / အကောင့်:' : 'Wallet Account:'}
+              {pick('သက်ဆိုင်ရာ ပိုက်ဆံအိတ် / အကောင့်:', 'Wallet Account:', lang)}
             </label>
             <select
               value={walletId}
@@ -366,16 +366,14 @@ export const DebtModal: React.FC<DebtModalProps> = ({
             >
               {wallets.map((w) => (
                 <option key={w.id} value={w.id}>
-                  {lang === 'my' ? w.name : w.nameEn} ({formatCurrency(w.balance, w.currency || 'MMK')})
+                  {nameOf(w, lang)} ({formatCurrency(w.balance, w.currency || 'MMK')})
                 </option>
               ))}
             </select>
             {/* [v7.5.56 B] Shared wallet: the other member sees this debt read-only. */}
             {isSharedSelectedWallet && (
               <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2">
-                {lang === 'my'
-                  ? '⚠️ ဤပိုက်ဆံအိတ်ကို မျှဝေထားပါသည် — အခြားအဖွဲ့ဝင်က ဤအကြွေးကို မြင်ရပါမည် (ဖတ်ရန်သာ၊ ပြင်/ဖျက်၍ မရပါ)'
-                  : '⚠️ This wallet is shared — the other member will see this debt (read-only)'}
+                {pick('⚠️ ဤပိုက်ဆံအိတ်ကို မျှဝေထားပါသည် — အခြားအဖွဲ့ဝင်က ဤအကြွေးကို မြင်ရပါမည် (ဖတ်ရန်သာ၊ ပြင်/ဖျက်၍ မရပါ)', '⚠️ This wallet is shared — the other member will see this debt (read-only)', lang)}
               </p>
             )}
           </div>
@@ -383,11 +381,11 @@ export const DebtModal: React.FC<DebtModalProps> = ({
           {/* Note Input */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">
-              {lang === 'my' ? 'အကြောင်းအရာ / မှတ်ချက်:' : 'Reason / Note:'}
+              {pick('အကြောင်းအရာ / မှတ်ချက်:', 'Reason / Note:', lang)}
             </label>
             <input
               type="text"
-              placeholder={lang === 'my' ? 'ဥပမာ - ဆိုင်ဖွင့်ရန် အရေးပေါ် ချေးထားငွေ' : 'e.g. Emergency loan for business'}
+              placeholder={pick('ဥပမာ - ဆိုင်ဖွင့်ရန် အရေးပေါ် ချေးထားငွေ', 'e.g. Emergency loan for business', lang)}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
@@ -408,7 +406,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               disabled={isSubmitting}
               className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium shrink-0 whitespace-nowrap"
             >
-              {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+              {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
             <button
               id="debt-submit-btn"
@@ -423,13 +421,13 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               {isSubmitting ? (
                 <>
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>{lang === 'my' ? 'သိမ်းဆည်းနေပါသည်...' : 'Saving...'}</span>
+                  <span>{pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)}</span>
                 </>
               ) : (
                 <span>
                   {isEditing
-                    ? (lang === 'my' ? 'ပြင်ဆင်ချက် သိမ်းမည်' : 'Save Changes')
-                    : (lang === 'my' ? 'အကြွေးမှတ်မည်' : 'Save Debt Record')}
+                    ? (pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang))
+                    : (pick('အကြွေးမှတ်မည်', 'Save Debt Record', lang))}
                 </span>
               )}
             </button>

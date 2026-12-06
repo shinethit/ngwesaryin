@@ -166,15 +166,15 @@ describe('health call-site pins (v7.6.72)', () => {
   const dashboardSrc = readFileSync(
     new URL('../../components/Dashboard.tsx', import.meta.url),
     'utf8',
-  );
+  ).replace(/\r\n/g, '\n');
   const analyticsSrc = readFileSync(
     new URL('../../components/AnalyticsView.tsx', import.meta.url),
     'utf8',
-  );
+  ).replace(/\r\n/g, '\n');
   const budgetSrc = readFileSync(
     new URL('../../components/BudgetAnalyticsView.tsx', import.meta.url),
     'utf8',
-  );
+  ).replace(/\r\n/g, '\n');
 
   // [v7.6.73] Still ONE shared predicate everywhere; the call-site
   // counts grew by the new sum-site gates (Dashboard S-03/S-04,
@@ -242,7 +242,7 @@ describe('hero health follows the selected period (v7.6.75 Option 1)', () => {
   const dashboardSrc = readFileSync(
     new URL('../../components/Dashboard.tsx', import.meta.url),
     'utf8',
-  );
+  ).replace(/\r\n/g, '\n');
 
   function heroHealthBlock(): string {
     const start = dashboardSrc.indexOf('const heroHealth = useMemo');

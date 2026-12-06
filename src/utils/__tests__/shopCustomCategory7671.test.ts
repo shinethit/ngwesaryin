@@ -172,7 +172,7 @@ describe('save shapes carry customCategory (v7.6.71)', () => {
 describe('custom parent form + display wiring (v7.6.71)', () => {
   it('ShopModal has a custom chip + required input at the parent level, mirroring Step 2', () => {
     expect(MODAL_SRC).toContain("data-testid=\"shop-custom-category\"");
-    expect(MODAL_SRC).toContain("placeholder={lang === 'my' ? 'ဥပမာ - ရွှေဆိုင်' : 'e.g. Gold shop'}");
+    expect(MODAL_SRC).toContain("placeholder={pick('ဥပမာ - ရွှေဆိုင်', 'e.g. Gold shop', lang)}");
     expect(MODAL_SRC).toContain('collectCustomCategoryLabels(existingShops');
     expect(MODAL_SRC).toContain('formCategory === \'custom\'');
     expect(MODAL_SRC).toContain('formCustomCategory');

@@ -25,9 +25,11 @@ import { formatMMK, formatLakhs } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { PiggyBank, Plus, Pencil, Trash2, Archive, ChevronDown, ChevronUp, X, CheckCircle2 } from 'lucide-react';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface SavingsPotsProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   // [v7.6.13] Wallet-transfer wiring (ALL optional): when the
   // caller passes the same wallet list the record-entry form uses plus
   // the creation callback, an entry form gains a wallet picker —
@@ -104,7 +106,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
   const walletNameFor = (walletId: string): string | undefined => {
     const w = wallets?.find((x) => x.id === walletId);
     if (!w) return undefined;
-    return lang === 'my' ? w.name : w.nameEn || w.name;
+    return nameOf(w, lang);
   };
 
   const [expandedHistory, setExpandedHistory] = useState<Record<string, boolean>>({});
@@ -117,11 +119,11 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
   } | null>(null);
 
   const errorText = (code: SavingsPotValidationError): string => {
-    if (code === 'name-required') return lang === 'my' ? 'အိုးအမည်ကို ရိုက်ထည့်ပါ' : 'Enter a pot name';
-    if (code === 'target-invalid') return lang === 'my' ? 'ပန်းတိုင်ပမာဏသည် ၀ ထက် ကြီးရပါမည်' : 'Target must be greater than 0';
-    if (code === 'amount-invalid') return lang === 'my' ? 'ပမာဏသည် ၀ ထက် ကြီးရပါမည်' : 'Amount must be greater than 0';
-    if (code === 'transfer-failed') return lang === 'my' ? 'ပိုက်ဆံအိတ်မှတ်တမ်း ထည့်သွင်း၍ မရပါ — ထပ်ကြိုးစားပါ' : 'Could not record the wallet transaction — please try again';
-    return lang === 'my' ? 'စုပြီးသားထက် ပိုထုတ်၍ မရပါ' : 'Cannot withdraw more than the saved amount';
+    if (code === 'name-required') return pick('အိုးအမည်ကို ရိုက်ထည့်ပါ', 'Enter a pot name', lang);
+    if (code === 'target-invalid') return pick('ပန်းတိုင်ပမာဏသည် ၀ ထက် ကြီးရပါမည်', 'Target must be greater than 0', lang);
+    if (code === 'amount-invalid') return pick('ပမာဏသည် ၀ ထက် ကြီးရပါမည်', 'Amount must be greater than 0', lang);
+    if (code === 'transfer-failed') return pick('ပိုက်ဆံအိတ်မှတ်တမ်း ထည့်သွင်း၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not record the wallet transaction — please try again', lang);
+    return pick('စုပြီးသားထက် ပိုထုတ်၍ မရပါ', 'Cannot withdraw more than the saved amount', lang);
   };
 
   const persist = (next: SavingsPot[]) => {
@@ -298,12 +300,10 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
 
   const handleDelete = (pot: SavingsPot) => {
     setConfirmState({
-      title: lang === 'my' ? 'စုငွေအိုးကို ဖျက်မည်လား။' : 'Delete this savings pot?',
+      title: pick('စုငွေအိုးကို ဖျက်မည်လား။', 'Delete this savings pot?', lang),
       message:
-        lang === 'my'
-          ? `"${pot.name}" အိုးနှင့် ၎င်း၏ ထည့်သွင်း/ထုတ်ယူမှတ်တမ်းများ အားလုံးကို ဖျက်ပစ်မည် — ပိုက်ဆံအိတ်လက်ကျန်ကို မထိပါ။`
-          : `The "${pot.name}" pot and all of its contribution history will be deleted — wallet balances are untouched.`,
-      confirmLabel: lang === 'my' ? 'ဖျက်မည်' : 'Delete',
+        pickTpl('"{0}" အိုးနှင့် ၎င်း၏ ထည့်သွင်း/ထုတ်ယူမှတ်တမ်းများ အားလုံးကို ဖျက်ပစ်မည် — ပိုက်ဆံအိတ်လက်ကျန်ကို မထိပါ။', 'The "{0}" pot and all of its contribution history will be deleted — wallet balances are untouched.', lang, pot.name),
+      confirmLabel: pick('ဖျက်မည်', 'Delete', lang),
       onConfirm: () => persist(pots.filter((p) => p.id !== pot.id)),
     });
   };
@@ -323,15 +323,15 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
           <div className="min-w-0">
             <h4 className="font-bold text-sm text-slate-900 truncate">{pot.name}</h4>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              {lang === 'my' ? 'ပန်းတိုင်' : 'Target'}: <span title={formatMMK(pot.targetAmount)}>{formatLakhs(pot.targetAmount, lang)}</span>
+              {pick('ပန်းတိုင်', 'Target', lang)}: <span title={formatMMK(pot.targetAmount)}>{formatLakhs(pot.targetAmount, lang)}</span>
               {' · '}
-              {lang === 'my' ? 'စုပြီးသား' : 'Saved'}: <span title={formatMMK(progress.saved)}>{formatLakhs(progress.saved, lang)}</span>
+              {pick('စုပြီးသား', 'Saved', lang)}: <span title={formatMMK(progress.saved)}>{formatLakhs(progress.saved, lang)}</span>
             </p>
           </div>
           {progress.complete && (
             <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {lang === 'my' ? 'ပြည့်စုံပြီ' : 'Complete'}
+              {pick('ပြည့်စုံပြီ', 'Complete', lang)}
             </span>
           )}
         </div>
@@ -339,7 +339,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-500">
-              {lang === 'my' ? 'လိုသေးသည်' : 'Remaining'}: <span className="font-bold text-slate-800" title={formatMMK(progress.remaining)}>{formatLakhs(progress.remaining, lang)}</span>
+              {pick('လိုသေးသည်', 'Remaining', lang)}: <span className="font-bold text-slate-800" title={formatMMK(progress.remaining)}>{formatLakhs(progress.remaining, lang)}</span>
             </span>
             <span className="font-bold text-slate-900">
               {progress.clampedPercent}%{' '}
@@ -359,7 +359,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
         {isEditing ? (
           <div className="space-y-2 rounded-xl bg-slate-50 border border-slate-200 p-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'အိုးအမည်' : 'Pot name'}</label>
+              <label className="text-xs font-semibold text-slate-600">{pick('အိုးအမည်', 'Pot name', lang)}</label>
               <input
                 type="text"
                 value={editName}
@@ -368,7 +368,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'ပန်းတိုင်ပမာဏ (MMK)' : 'Target amount (MMK)'}</label>
+              <label className="text-xs font-semibold text-slate-600">{pick('ပန်းတိုင်ပမာဏ (MMK)', 'Target amount (MMK)', lang)}</label>
               <input
                 type="text"
                 inputMode="decimal"
@@ -384,14 +384,14 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 onClick={() => setEditingPotId(null)}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-300 cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => handleSaveEdit(pot)}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
               >
-                {lang === 'my' ? 'သိမ်းမည်' : 'Save'}
+                {pick('သိမ်းမည်', 'Save', lang)}
               </button>
             </div>
           </div>
@@ -403,7 +403,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               onClick={() => openEntry(pot, 'in')}
               className="min-h-11 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
             >
-              {lang === 'my' ? 'ထည့်မည်' : 'Add'}
+              {pick('ထည့်မည်', 'Add', lang)}
             </button>
             <button
               type="button"
@@ -411,7 +411,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               onClick={() => openEntry(pot, 'out')}
               className="min-h-11 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 cursor-pointer"
             >
-              {lang === 'my' ? 'ထုတ်မည်' : 'Withdraw'}
+              {pick('ထုတ်မည်', 'Withdraw', lang)}
             </button>
             <button
               type="button"
@@ -420,7 +420,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              {lang === 'my' ? 'ပြင်မည်' : 'Edit'}
+              {pick('ပြင်မည်', 'Edit', lang)}
             </button>
             <button
               type="button"
@@ -429,7 +429,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer"
             >
               <Archive className="w-3.5 h-3.5" />
-              {pot.archived === true ? (lang === 'my' ? 'ပြန်ဖော်မည်' : 'Restore') : (lang === 'my' ? 'သိမ်းထားမည်' : 'Archive')}
+              {pot.archived === true ? (pick('ပြန်ဖော်မည်', 'Restore', lang)) : (pick('သိမ်းထားမည်', 'Archive', lang))}
             </button>
             <button
               type="button"
@@ -438,7 +438,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              {lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+              {pick('ဖျက်မည်', 'Delete', lang)}
             </button>
           </div>
         )}
@@ -451,19 +451,19 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 onClick={() => setEntryType('in')}
                 className={`px-3 py-1.5 rounded-lg cursor-pointer ${entryType === 'in' ? 'bg-emerald-600 text-white' : 'text-slate-500'}`}
               >
-                {lang === 'my' ? 'ထည့်မည်' : 'Add'}
+                {pick('ထည့်မည်', 'Add', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => setEntryType('out')}
                 className={`px-3 py-1.5 rounded-lg cursor-pointer ${entryType === 'out' ? 'bg-slate-800 text-white' : 'text-slate-500'}`}
               >
-                {lang === 'my' ? 'ထုတ်မည်' : 'Withdraw'}
+                {pick('ထုတ်မည်', 'Withdraw', lang)}
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1.5 min-w-0">
-                <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'ပမာဏ (MMK)' : 'Amount (MMK)'}</label>
+                <label className="text-xs font-semibold text-slate-600">{pick('ပမာဏ (MMK)', 'Amount (MMK)', lang)}</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -474,7 +474,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 />
               </div>
               <div className="space-y-1.5 min-w-0">
-                <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'ရက်စွဲ' : 'Date'}</label>
+                <label className="text-xs font-semibold text-slate-600">{pick('ရက်စွဲ', 'Date', lang)}</label>
                 <input
                   type="date"
                   value={entryDate}
@@ -484,7 +484,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'မှတ်ချက် (မဖြစ်မနေ မဟုတ်)' : 'Note (optional)'}</label>
+              <label className="text-xs font-semibold text-slate-600">{pick('မှတ်ချက် (မဖြစ်မနေ မဟုတ်)', 'Note (optional)', lang)}</label>
               <input
                 type="text"
                 value={entryNote}
@@ -494,7 +494,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             </div>
             {canTransfer && (
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'ပိုက်ဆံအိတ်' : 'Wallet'}</label>
+                <label className="text-xs font-semibold text-slate-600">{pick('ပိုက်ဆံအိတ်', 'Wallet', lang)}</label>
                 <select
                   data-pot-wallet-select
                   value={entryWalletId}
@@ -502,19 +502,19 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                   className="w-full min-h-11 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
                 >
                   <option value="">
-                    {lang === 'my' ? 'ပိုက်ဆံအိတ် မရွေး (ခြေရာခံခြင်းသာ)' : 'No wallet (tracking only)'}
+                    {pick('ပိုက်ဆံအိတ် မရွေး (ခြေရာခံခြင်းသာ)', 'No wallet (tracking only)', lang)}
                   </option>
                   {wallets?.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {lang === 'my' ? w.name : w.nameEn || w.name}
+                      {nameOf(w, lang)}
                     </option>
                   ))}
                 </select>
                 {entryWalletId !== '' && (
                   <p data-pot-transfer-notice className="text-xs font-semibold text-amber-700">
                     {entryType === 'in'
-                      ? (lang === 'my' ? 'ပိုက်ဆံအိတ်ထဲက တကယ် လျော့မည်' : 'The wallet balance will really decrease.')
-                      : (lang === 'my' ? 'ပိုက်ဆံအိတ်ထဲ တကယ် တိုးမည်' : 'The wallet balance will really increase.')}
+                      ? (pick('ပိုက်ဆံအိတ်ထဲက တကယ် လျော့မည်', 'The wallet balance will really decrease.', lang))
+                      : (pick('ပိုက်ဆံအိတ်ထဲ တကယ် တိုးမည်', 'The wallet balance will really increase.', lang))}
                   </p>
                 )}
               </div>
@@ -526,14 +526,14 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 onClick={() => setEntryPotId(null)}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-300 cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => handleSaveEntry(pot)}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
               >
-                {lang === 'my' ? 'သိမ်းမည်' : 'Save'}
+                {pick('သိမ်းမည်', 'Save', lang)}
               </button>
             </div>
           </div>
@@ -547,12 +547,12 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-11 px-1"
           >
             {historyOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            {lang === 'my' ? `မှတ်တမ်း (${pot.contributions.length})` : `History (${pot.contributions.length})`}
+            {pickTpl('မှတ်တမ်း ({0})', 'History ({0})', lang, pot.contributions.length)}
           </button>
           {historyOpen && (
             <div className="mt-1 space-y-1.5">
               {pot.contributions.length === 0 ? (
-                <p className="text-xs text-slate-400 py-1">{lang === 'my' ? 'မှတ်တမ်း မရှိသေးပါ' : 'No entries yet'}</p>
+                <p className="text-xs text-slate-400 py-1">{pick('မှတ်တမ်း မရှိသေးပါ', 'No entries yet', lang)}</p>
               ) : (
                 [...pot.contributions].reverse().map((c) => (
                   <div key={c.id} className="flex items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-100 rounded-lg px-3 py-2">
@@ -589,15 +589,13 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1">
-              <h3 className="font-bold text-sm text-slate-900">{lang === 'my' ? 'စုငွေအိုး' : 'Savings Pots'}</h3>
+              <h3 className="font-bold text-sm text-slate-900">{pick('စုငွေအိုး', 'Savings Pots', lang)}</h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={savingsPotsInfo} lang={lang} />
             </div>
             {savingsPotsInfo.open && (
             <p className="text-[11px] text-slate-500 leading-snug">
-              {lang === 'my'
-                ? 'စုငွေအိုးက တိုးတက်မှုကို ခြေရာခံခြင်းသာ — ပိုက်ဆံအိတ်လက်ကျန်ကို မထိပါ'
-                : 'Savings pots track progress only — wallet balances are untouched.'}
+              {pick('စုငွေအိုးက တိုးတက်မှုကို ခြေရာခံခြင်းသာ — ပိုက်ဆံအိတ်လက်ကျန်ကို မထိပါ', 'Savings pots track progress only — wallet balances are untouched.', lang)}
             </p>
             )}
           </div>
@@ -612,33 +610,31 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
           className="shrink-0 min-h-11 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
-          {lang === 'my' ? 'အိုးအသစ် ဖန်တီးမည်' : 'New pot'}
+          {pick('အိုးအသစ် ဖန်တီးမည်', 'New pot', lang)}
         </button>
       </div>
 
       {pots.length > 0 && (
         <p className="text-xs text-slate-600">
-          {lang === 'my'
-            ? `အိုး ${summary.potCount} ခု · စုပြီးသား ${formatLakhs(summary.totalSaved, lang)} / ပန်းတိုင် ${formatLakhs(summary.totalTarget, lang)}`
-            : `${summary.potCount} pot${summary.potCount === 1 ? '' : 's'} · saved ${formatLakhs(summary.totalSaved, lang)} / target ${formatLakhs(summary.totalTarget, lang)}`}
+          {pickTpl('အိုး {0} ခု · စုပြီးသား {1} / ပန်းတိုင် {2}', '{0} pot{3} · saved {1} / target {2}', lang, summary.potCount, formatLakhs(summary.totalSaved, lang), formatLakhs(summary.totalTarget, lang), summary.potCount === 1 ? '' : 's')}
         </p>
       )}
 
       {showCreate && (
         <div className="space-y-1.5 rounded-2xl border border-slate-200 bg-white p-3.5">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'အိုးအမည်' : 'Pot name'}</label>
+            <label className="text-xs font-semibold text-slate-600">{pick('အိုးအမည်', 'Pot name', lang)}</label>
             <input
               type="text"
               id="savings-pot-name-input"
               value={createName}
               onChange={(e) => setCreateName(e.target.value)}
-              placeholder={lang === 'my' ? 'ဥပမာ — ဆိုင်ကယ် အသစ်' : 'e.g. New motorbike'}
+              placeholder={pick('ဥပမာ — ဆိုင်ကယ် အသစ်', 'e.g. New motorbike', lang)}
               className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-600">{lang === 'my' ? 'ပန်းတိုင်ပမာဏ (MMK)' : 'Target amount (MMK)'}</label>
+            <label className="text-xs font-semibold text-slate-600">{pick('ပန်းတိုင်ပမာဏ (MMK)', 'Target amount (MMK)', lang)}</label>
             <input
               type="text"
               id="savings-pot-target-input"
@@ -656,7 +652,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               onClick={() => setShowCreate(false)}
               className="min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-300 cursor-pointer"
             >
-              {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+              {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
             <button
               type="button"
@@ -664,7 +660,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               onClick={handleCreate}
               className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
             >
-              {lang === 'my' ? 'ဖန်တီးမည်' : 'Create pot'}
+              {pick('ဖန်တီးမည်', 'Create pot', lang)}
             </button>
           </div>
         </div>
@@ -672,7 +668,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
 
       {activePots.length === 0 && archivedPots.length === 0 ? (
         <p className="text-xs text-slate-500 py-2 text-center">
-          {lang === 'my' ? 'စုငွေအိုး မရှိသေးပါ — အိုးအသစ် ဖန်တီးပြီး ပန်းတိုင်ထားစုပါ' : 'No savings pots yet — create a pot and start saving toward a goal.'}
+          {pick('စုငွေအိုး မရှိသေးပါ — အိုးအသစ် ဖန်တီးပြီး ပန်းတိုင်ထားစုပါ', 'No savings pots yet — create a pot and start saving toward a goal.', lang)}
         </p>
       ) : (
         <div className="space-y-3">{activePots.map(renderPotCard)}</div>
@@ -686,7 +682,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-11 px-1"
           >
             {showArchived ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            {lang === 'my' ? `သိမ်းထားသော အိုးများ (${archivedPots.length})` : `Archived pots (${archivedPots.length})`}
+            {pickTpl('သိမ်းထားသော အိုးများ ({0})', 'Archived pots ({0})', lang, archivedPots.length)}
           </button>
           {showArchived && <div className="space-y-3 opacity-90">{archivedPots.map(renderPotCard)}</div>}
         </div>
@@ -694,12 +690,12 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
 
       <div className="text-[10px] font-semibold text-slate-400 pt-0.5">
         {cloudState === 'synced'
-          ? (lang === 'my' ? '☁️ Cloud Sync ပြုလုပ် — စက်တိုင်း တူညီမည်' : '☁️ Cloud synced — same on every device')
+          ? (pick('☁️ Cloud Sync ပြုလုပ် — စက်တိုင်း တူညီမည်', '☁️ Cloud synced — same on every device', lang))
           : cloudState === 'loading'
-          ? (lang === 'my' ? '☁️ Cloud နှင့် ချိတ်ဆက်နေသည်...' : '☁️ Syncing with cloud...')
+          ? (pick('☁️ Cloud နှင့် ချိတ်ဆက်နေသည်...', '☁️ Syncing with cloud...', lang))
           : cloudState === 'error'
-          ? (lang === 'my' ? '⚠️ Cloud နှင့် ချိတ်ဆက်၍ မရပါ — ဒီစက်မှာသာ သက်ရောက်သည်' : '⚠️ Cloud unreachable — applies on this device only')
-          : (lang === 'my' ? '📱 ဒီစက်မှာသာ သက်ရောက်သည်' : '📱 Applies on this device only')}
+          ? (pick('⚠️ Cloud နှင့် ချိတ်ဆက်၍ မရပါ — ဒီစက်မှာသာ သက်ရောက်သည်', '⚠️ Cloud unreachable — applies on this device only', lang))
+          : (pick('📱 ဒီစက်မှာသာ သက်ရောက်သည်', '📱 Applies on this device only', lang))}
       </div>
 
       {/* App-styled delete confirm (same pattern as DebtsView). */}
@@ -714,7 +710,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 onClick={() => setConfirmState(null)}
                 className="px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm cursor-pointer"
               >
-                {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="button"

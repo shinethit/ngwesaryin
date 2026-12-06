@@ -3,6 +3,8 @@ import { X, Car, Bike, Truck, Bus, Save, Trash2 } from 'lucide-react';
 import { Vehicle, Wallet } from '../../types';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../../utils/i18nText';
 
 interface AddVehicleModalProps {
   isOpen: boolean;
@@ -14,7 +16,7 @@ interface AddVehicleModalProps {
   canDeleteVehicle?: boolean;
   editingVehicle?: Vehicle | null;
   wallets: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 const FUEL_TYPES = [
@@ -109,9 +111,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
     // work — warn once instead of silently saving a useless 0.
     if (Number(currentOdometer) === 0) {
       const okZero = confirm(
-        lang === 'my'
-          ? 'မိုင်တာ မထည့်ထားပါ — ဆီစားနှုန်း (km/L) တွက်ချက်မှုနှင့် အပိုပစ္စည်း လဲရမည့်အချိန် သတိပေးချက်များ အလုပ်မလုပ်ပါ။ 0 အတိုင်း သိမ်းမလား?'
-          : 'No odometer entered — km/L calculation and part-due reminders will not work. Save with 0 anyway?'
+        pick('မိုင်တာ မထည့်ထားပါ — ဆီစားနှုန်း (km/L) တွက်ချက်မှုနှင့် အပိုပစ္စည်း လဲရမည့်အချိန် သတိပေးချက်များ အလုပ်မလုပ်ပါ။ 0 အတိုင်း သိမ်းမလား?', 'No odometer entered — km/L calculation and part-due reminders will not work. Save with 0 anyway?', lang)
       );
       if (!okZero) return;
     }
@@ -149,9 +149,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
     if (!editingVehicle) return;
     if (
       confirm(
-        lang === 'my'
-          ? `"${editingVehicle.name}" ကို ယာယီပိတ်ထားမည်။ မှတ်တမ်းများနှင့် ငွေစာရင်းများ အားလုံး ကျန်ရှိနေမည်ဖြစ်ပြီး နောက်မှ ပြန်ဖွင့်နိုင်ပါသည်။`
-          : `Deactivate "${editingVehicle.name}"? All logs and money records are kept and it can be reactivated later.`
+        pickTpl('"{0}" ကို ယာယီပိတ်ထားမည်။ မှတ်တမ်းများနှင့် ငွေစာရင်းများ အားလုံး ကျန်ရှိနေမည်ဖြစ်ပြီး နောက်မှ ပြန်ဖွင့်နိုင်ပါသည်။', 'Deactivate "{0}"? All logs and money records are kept and it can be reactivated later.', lang, editingVehicle.name)
       )
     ) {
       onSave({ ...editingVehicle, isActive: false });
@@ -175,19 +173,15 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               <div className="flex items-center gap-1">
                 <h3 className="font-bold text-base min-w-0">
                   {editingVehicle
-                    ? lang === 'my'
-                      ? 'ယာဉ်အချက်အလက် ပြင်ဆင်ရန်'
-                      : 'Edit Vehicle Details'
-                    : lang === 'my'
-                    ? 'ယာဉ်/ကား/ဆိုင်ကယ် အသစ်ထည့်ရန်'
-                    : 'Add New Vehicle'}
+                    ? pick('ယာဉ်အချက်အလက် ပြင်ဆင်ရန်', 'Edit Vehicle Details', lang)
+                    : pick('ယာဉ်/ကား/ဆိုင်ကယ် အသစ်ထည့်ရန်', 'Add New Vehicle', lang)}
                 </h3>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
                 <HeadingInfoButton info={addVehicleInfo} lang={lang} tone="dark" />
               </div>
               {addVehicleInfo.open && (
               <p className="text-xs text-slate-300">
-                {lang === 'my' ? 'ဆီစားနှုန်းနှင့် ထိန်းသိမ်းမှု မှတ်တမ်းများအတွက်' : 'For mileage, fuel & service tracking'}
+                {pick('ဆီစားနှုန်းနှင့် ထိန်းသိမ်းမှု မှတ်တမ်းများအတွက်', 'For mileage, fuel & service tracking', lang)}
               </p>
               )}
             </div>
@@ -205,7 +199,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Vehicle Type Selector */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {lang === 'my' ? 'ယာဉ်အမျိုးအစား' : 'Vehicle Type'}
+              {pick('ယာဉ်အမျိုးအစား', 'Vehicle Type', lang)}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
@@ -244,7 +238,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                     }`}
                   >
                     <IconComponent className="w-5 h-5 mb-1" />
-                    <span className="text-xs">{lang === 'my' ? item.labelMy : item.labelEn}</span>
+                    <span className="text-xs">{labelOf(item, lang)}</span>
                   </button>
                 );
               })}
@@ -255,26 +249,26 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ယာဉ်အမည် / မော်ဒယ် *' : 'Vehicle Name / Model *'}
+                {pick('ယာဉ်အမည် / မော်ဒယ် *', 'Vehicle Name / Model *', lang)}
               </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={lang === 'my' ? 'ဥပမာ - Toyota Crown / Click 125i' : 'e.g. Toyota Crown'}
+                placeholder={pick('ဥပမာ - Toyota Crown / Click 125i', 'e.g. Toyota Crown', lang)}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ယာဉ်နံပါတ် (လိုင်စင်)' : 'Plate Number'}
+                {pick('ယာဉ်နံပါတ် (လိုင်စင်)', 'Plate Number', lang)}
               </label>
               <input
                 type="text"
                 value={plateNumber}
                 onChange={(e) => setPlateNumber(e.target.value)}
-                placeholder={lang === 'my' ? 'ဥပမာ - 7K/1234' : 'e.g. 7K/1234'}
+                placeholder={pick('ဥပမာ - 7K/1234', 'e.g. 7K/1234', lang)}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
@@ -284,7 +278,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'အသုံးပြုသော စက်သုံးဆီ' : 'Fuel Type'}
+                {pick('အသုံးပြုသော စက်သုံးဆီ', 'Fuel Type', lang)}
               </label>
               <select
                 value={fuelType}
@@ -302,7 +296,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-slate-700">
-                  {lang === 'my' ? 'လက်ရှိ မိုင်/ကီလို (Odometer)' : 'Current Odometer'}
+                  {pick('လက်ရှိ မိုင်/ကီလို (Odometer)', 'Current Odometer', lang)}
                 </label>
                 <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
                   <button
@@ -334,9 +328,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               />
               {/* [v7.5.60 D-S12] Say what the odometer is for. */}
               <p className="text-[11px] text-slate-500 mt-1">
-                {lang === 'my'
-                  ? 'လက်ရှိ ဒိုင်ခွက်မိုင်ကို ထည့်ပါ — ဆီစားနှုန်း (km/L) နှင့် အပိုပစ္စည်း လဲရမည့်အချိန်ကို တွက်ရန် သုံးပါတယ်'
-                  : 'Enter the current odometer reading — it is used to calculate km/L and part-due reminders'}
+                {pick('လက်ရှိ ဒိုင်ခွက်မိုင်ကို ထည့်ပါ — ဆီစားနှုန်း (km/L) နှင့် အပိုပစ္စည်း လဲရမည့်အချိန်ကို တွက်ရန် သုံးပါတယ်', 'Enter the current odometer reading — it is used to calculate km/L and part-due reminders', lang)}
               </p>
             </div>
           </div>
@@ -345,7 +337,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ဆီတိုင်ကီ ဆံ့ပမာဏ (L)' : 'Tank Capacity (L)'}
+                {pick('ဆီတိုင်ကီ ဆံ့ပမာဏ (L)', 'Tank Capacity (L)', lang)}
               </label>
               <input
                 type="text" inputMode="decimal"
@@ -358,7 +350,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ရှေ့ဘီး လေပေါင် (PSI)' : 'Front PSI'}
+                {pick('ရှေ့ဘီး လေပေါင် (PSI)', 'Front PSI', lang)}
               </label>
               <input
                 type="text" inputMode="decimal"
@@ -371,7 +363,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'နောက်ဘီး လေပေါင် (PSI)' : 'Rear PSI'}
+                {pick('နောက်ဘီး လေပေါင် (PSI)', 'Rear PSI', lang)}
               </label>
               <input
                 type="text" inputMode="decimal"
@@ -386,17 +378,17 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Default Payment Wallet */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {lang === 'my' ? 'မူလ ပေးချေမည့် ပိုက်ဆံအိတ် (Default Wallet)' : 'Default Payment Wallet'}
+              {pick('မူလ ပေးချေမည့် ပိုက်ဆံအိတ် (Default Wallet)', 'Default Payment Wallet', lang)}
             </label>
             <select
               value={walletId}
               onChange={(e) => setWalletId(e.target.value)}
               className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
-              <option value="">{lang === 'my' ? '-- ပိုက်ဆံအိတ် ရွေးချယ်ရန် --' : '-- Select Wallet --'}</option>
+              <option value="">{pick('-- ပိုက်ဆံအိတ် ရွေးချယ်ရန် --', '-- Select Wallet --', lang)}</option>
               {wallets.map((w) => (
                 <option key={w.id} value={w.id}>
-                  {lang === 'my' ? w.name : w.nameEn || w.name} ({w.balance.toLocaleString()} MMK)
+                  {nameOf(w, lang)} ({w.balance.toLocaleString()} MMK)
                 </option>
               ))}
             </select>
@@ -408,37 +400,37 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               30 days before it. */}
           <div className="border border-slate-200 rounded-2xl p-3 space-y-3">
             <h3 className="text-xs font-bold text-slate-700">
-              {lang === 'my' ? 'အာမခံ (မဖြစ်မနေ မဟုတ်)' : 'Insurance (optional)'}
+              {pick('အာမခံ (မဖြစ်မနေ မဟုတ်)', 'Insurance (optional)', lang)}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'အာမခံကုမ္ပဏီ' : 'Insurance company'}
+                  {pick('အာမခံကုမ္ပဏီ', 'Insurance company', lang)}
                 </label>
                 <input
                   type="text"
                   value={insuranceCompany}
                   onChange={(e) => setInsuranceCompany(e.target.value)}
-                  placeholder={lang === 'my' ? 'ဥပမာ - Myanma Insurance' : 'e.g. Myanma Insurance'}
+                  placeholder={pick('ဥပမာ - Myanma Insurance', 'e.g. Myanma Insurance', lang)}
                   className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'ပေါ်လစီ နံပါတ်' : 'Policy number'}
+                  {pick('ပေါ်လစီ နံပါတ်', 'Policy number', lang)}
                 </label>
                 <input
                   type="text"
                   value={insurancePolicyNumber}
                   onChange={(e) => setInsurancePolicyNumber(e.target.value)}
-                  placeholder={lang === 'my' ? 'ဥပမာ - MI/2026/12345' : 'e.g. MI/2026/12345'}
+                  placeholder={pick('ဥပမာ - MI/2026/12345', 'e.g. MI/2026/12345', lang)}
                   className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'သက်တမ်းကုန်ဆုံးရက်' : 'Expiry date'}
+                {pick('သက်တမ်းကုန်ဆုံးရက်', 'Expiry date', lang)}
               </label>
               <input
                 type="date"
@@ -447,9 +439,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
               <p className="text-[11px] text-slate-500 mt-1">
-                {lang === 'my'
-                  ? 'သက်တမ်း ကုန်ဆုံးရက် ၃၀ ရက် အလိုမှာ သတိပေးချက် ပေါ်ပါမယ်'
-                  : 'A warning appears 30 days before the expiry date'}
+                {pick('သက်တမ်း ကုန်ဆုံးရက် ၃၀ ရက် အလိုမှာ သတိပေးချက် ပေါ်ပါမယ်', 'A warning appears 30 days before the expiry date', lang)}
               </p>
             </div>
           </div>
@@ -457,13 +447,13 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Notes */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {lang === 'my' ? 'မှတ်စု / အခြားအချက်အလက်' : 'Notes'}
+              {pick('မှတ်စု / အခြားအချက်အလက်', 'Notes', lang)}
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder={lang === 'my' ? 'ဥပမာ - ကားဝယ်သည့်ရက်စွဲ၊ အာမခံစသည့် မှတ်စုများ' : 'Additional notes...'}
+              placeholder={pick('ဥပမာ - ကားဝယ်သည့်ရက်စွဲ၊ အာမခံစသည့် မှတ်စုများ', 'Additional notes...', lang)}
               className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
@@ -476,9 +466,9 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                   type="button"
                   onClick={handleDeactivate}
                   className="px-3.5 py-2 text-xs text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-xl font-medium transition-colors cursor-pointer"
-                  title={lang === 'my' ? 'ယာယီပိတ်ထားမည် (မှတ်တမ်းများ ကျန်မည်)' : 'Deactivate (logs are kept)'}
+                  title={pick('ယာယီပိတ်ထားမည် (မှတ်တမ်းများ ကျန်မည်)', 'Deactivate (logs are kept)', lang)}
                 >
-                  {lang === 'my' ? '⏸ ယာယီပိတ်မည်' : '⏸ Deactivate'}
+                  {pick('⏸ ယာယီပိတ်မည်', '⏸ Deactivate', lang)}
                 </button>
               )}
               {editingVehicle && onDelete && canDeleteVehicle && (
@@ -494,7 +484,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                   className="px-3.5 py-2.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>{lang === 'my' ? 'ဖျက်မည်' : 'Delete'}</span>
+                  <span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
                 </button>
               )}
             </div>
@@ -505,14 +495,14 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 onClick={onClose}
                 className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer"
               >
-                {lang === 'my' ? 'ပယ်ဖျက်မည်' : 'Cancel'}
+                {pick('ပယ်ဖျက်မည်', 'Cancel', lang)}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'သိမ်းဆည်းမည်' : 'Save Vehicle'}</span>
+                <span>{pick('သိမ်းဆည်းမည်', 'Save Vehicle', lang)}</span>
               </button>
             </div>
           </div>

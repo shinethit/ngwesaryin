@@ -8,13 +8,16 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
 import { getLocalDateString } from '../utils/dateUtils';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 interface CurrentMonthBudgetSummaryCardProps {
   budgets: Budget[];
   categories: Category[];
   transactions: Transaction[];
   wallets?: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCardProps> = ({
@@ -151,9 +154,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
   // month name. Hardcoded Myanmar names (some phones lack 'my-MM').
   const monthsMy = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
   const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const currentMonthLabel = lang === 'my'
-    ? `${monthsMy[now.getMonth()]} ${currentYear}`
-    : `${monthsEn[now.getMonth()]} ${currentYear}`;
+  const currentMonthLabel = pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[now.getMonth()], currentYear, monthsEn[now.getMonth()]);
 
   if (budgets.length === 0) {
     return (
@@ -161,11 +162,11 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-xs text-slate-900">
             <PieChart className="w-4 h-4 text-indigo-600 shrink-0" />
-            <span>{lang === 'my' ? 'ယခုလ ဘတ်ဂျက် နှင့် သုံးစွဲမှု' : 'Current Month Budget vs Actual'}</span>
+            <span>{pick('ယခုလ ဘတ်ဂျက် နှင့် သုံးစွဲမှု', 'Current Month Budget vs Actual', lang)}</span>
           </div>
         </div>
         <div className="text-center py-6 text-slate-400 text-xs space-y-3">
-          <p>{lang === 'my' ? 'ယခုလအတွက် သတ်မှတ်ထားသော ဘတ်ဂျက် မရှိသေးပါ။' : 'No budget configured for this month.'}</p>
+          <p>{pick('ယခုလအတွက် သတ်မှတ်ထားသော ဘတ်ဂျက် မရှိသေးပါ။', 'No budget configured for this month.', lang)}</p>
           {/* [v7.5.60 S11] Point at the budget editor below (the Budget
               tab's own section) instead of leaving a dead end. */}
           <button
@@ -173,7 +174,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
             onClick={() => document.getElementById('subtab-budgets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             className="min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer"
           >
-            {lang === 'my' ? '💰 ဘတ်ဂျက် သတ်မှတ်မည်' : '💰 Set a Budget'}
+            {pick('💰 ဘတ်ဂျက် သတ်မှတ်မည်', '💰 Set a Budget', lang)}
           </button>
         </div>
       </div>
@@ -189,9 +190,9 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
             <PieChart className="w-4 h-4" />
           </div>
           <div>
-            <span>{lang === 'my' ? 'ယခုလ ဘတ်ဂျက် vs အမှန်တကယ်သုံးစွဲမှု' : 'Monthly Budget vs Actual'}</span>
+            <span>{pick('ယခုလ ဘတ်ဂျက် vs အမှန်တကယ်သုံးစွဲမှု', 'Monthly Budget vs Actual', lang)}</span>
             <div className="text-[10px] text-slate-400 font-normal">
-              {currentMonthLabel} • {budgets.length} {lang === 'my' ? 'ခု သတ်မှတ်ထားသည်' : 'categories budgeted'}
+              {currentMonthLabel} • {budgets.length} {pick('ခု သတ်မှတ်ထားသည်', 'categories budgeted', lang)}
             </div>
           </div>
         </div>
@@ -205,8 +206,8 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
               : 'bg-emerald-100 text-emerald-800'
           }`}>
             {overallNoIncomeBase
-              ? (lang === 'my' ? 'ဝင်ငွေမရှိ' : 'No income base')
-              : `${overallPercent}% ${lang === 'my' ? 'သုံးပြီး' : 'used'}`}
+              ? (pick('ဝင်ငွေမရှိ', 'No income base', lang))
+              : `${overallPercent}% ${pick('သုံးပြီး', 'used', lang)}`}
           </span>
         </div>
       </div>
@@ -214,7 +215,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
       {/* Overall Progress Bar */}
       <div className="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
         <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-          <span>{lang === 'my' ? 'စုစုပေါင်း ဘတ်ဂျက် အသုံးပြုမှု' : 'Total Budget Usage'}</span>
+          <span>{pick('စုစုပေါင်း ဘတ်ဂျက် အသုံးပြုမှု', 'Total Budget Usage', lang)}</span>
           <span className="font-mono" title={`${formatMMK(totalActual)} / ${formatMMK(totalBudget)}`}>
             {formatLakhs(totalActual, lang)} / {formatLakhs(totalBudget, lang)}
           </span>
@@ -240,13 +241,13 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
           // [v7.5.74] Multi-category budget: show the grouped category
           // names joined, so the row reads as one grouped budget.
           const displayName = isGeneral
-            ? (lang === 'my' ? 'အထွေထွေ (အခြား အသုံးစရိတ်များ)' : 'General & Others')
+            ? (pick('အထွေထွေ (အခြား အသုံးစရိတ်များ)', 'General & Others', lang))
             : isMulti
             ? budgetCatIds.map((id) => {
                 const c = catMap.get(id);
-                return lang === 'my' ? c?.name || id : c?.nameEn || id;
+                return (c ? (nameOf(c, lang) || id) : id);
               }).join(' + ')
-            : (lang === 'my' ? cat?.name : cat?.nameEn || b.categoryId);
+            : ((cat ? (nameOf(cat, lang) || b.categoryId) : b.categoryId));
 
           return (
             <div key={b.categoryId} className="space-y-1.5">
@@ -266,7 +267,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
                   </span>
                   {noIncomeBase && (
                     <span className="text-[10px] font-bold text-rose-600 shrink-0 mr-1.5">
-                      {lang === 'my' ? 'ဝင်ငွေမရှိ' : 'No income'}
+                      {pick('ဝင်ငွေမရှိ', 'No income', lang)}
                     </span>
                   )}
                 </div>

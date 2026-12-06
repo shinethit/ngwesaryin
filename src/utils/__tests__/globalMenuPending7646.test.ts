@@ -170,7 +170,7 @@ describe('deriveGlobalMenuPending (v7.6.46 Part E)', () => {
     expect(shopsSrc).toContain('menuUpToDate');
     expect(shopsSrc).toContain('disabled={menuUpToDate}');
     expect(shopsSrc).toContain('[v7.6.46] Compact "refresh all menus" button');
-    expect(shopsSrc).toContain("aria-label={lang === 'my' ? 'Menu အားလုံး ပြန် Update' : 'Refresh All Menus'}");
+    expect(shopsSrc).toContain("aria-label={pick('Menu အားလုံး ပြန် Update', 'Refresh All Menus', lang)}");
     // The old full-width row is gone (its marker comment + w-full class).
     expect(shopsSrc).not.toContain('[v7.6.44] Global Menu re-apply');
     expect(shopsSrc).not.toContain('w-full flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px]');

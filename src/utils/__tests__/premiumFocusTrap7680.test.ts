@@ -73,7 +73,7 @@ describe('Premium dialog focus trap (v7.6.80) — dialog semantics', () => {
     expect(line).toContain('role="dialog"');
     expect(line).toContain('aria-modal="true"');
     expect(line).toContain(
-      "aria-label={lang === 'my' ? 'ငွေစာရင်း Premium ဝန်ဆောင်မှု' : 'NgweSarYin Premium Membership'}",
+      "aria-label={pick('ငွေစာရင်း Premium ဝန်ဆောင်မှု', 'NgweSarYin Premium Membership', lang)}",
     );
     // Byte-identical class list: zero visual change.
     expect(line).toContain(
@@ -85,7 +85,7 @@ describe('Premium dialog focus trap (v7.6.80) — dialog semantics', () => {
 
   it('the aria-label reuses the already-rendered heading text, no new copy', () => {
     expect(MODAL_SRC).toContain(
-      "{lang === 'my' ? 'ငွေစာရင်း Premium ဝန်ဆောင်မှု' : 'NgweSarYin Premium Membership'}",
+      "{pick('ငွေစာရင်း Premium ဝန်ဆောင်မှု', 'NgweSarYin Premium Membership', lang)}",
     );
   });
 });
@@ -160,12 +160,12 @@ describe('Premium dialog focus trap (v7.6.80) — explicitly excluded', () => {
   });
 
   it('version pins agree: v7.6.84 / build 398', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    expect(VERSION_JSON.version).toBe('v7.6.84');
-    expect(VERSION_JSON.buildNumber).toBe(398);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.84');
-    expect(VERSION_HISTORY[0].changesMy).toHaveLength(1);
-    expect(VERSION_HISTORY[0].changesEn).toHaveLength(1);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    expect(VERSION_JSON.version).toBe('v7.6.85');
+    expect(VERSION_JSON.buildNumber).toBe(399);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.85');
+    expect(VERSION_HISTORY[0].changesMy).toHaveLength(14);
+    expect(VERSION_HISTORY[0].changesEn).toHaveLength(14);
   });
 });

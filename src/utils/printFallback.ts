@@ -10,6 +10,7 @@
 // No new dependencies; pure functions take an explicit
 // environment object so tests can pin the detection rules.
 import type { StatementData } from './statementData';
+import type { Lang } from './i18n';
 
 export interface PrintEnvironment {
   userAgent: string;
@@ -67,7 +68,7 @@ export function readPrintEnvironment(): PrintEnvironment {
 
 export interface SavedStatementPreview {
   data: StatementData;
-  lang: 'my' | 'en';
+  lang: Lang;
   walletScopeLabel: string;
   savedAt: number;
 }

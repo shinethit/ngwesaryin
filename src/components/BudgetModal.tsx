@@ -12,6 +12,8 @@ import { formatMMK } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { CategoryTile } from './CategoryIcon';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface BudgetModalProps {
   isOpen: boolean;
@@ -20,7 +22,7 @@ interface BudgetModalProps {
   categories: Category[];
   wallets: Wallet[];
   monthlyIncome: number;
-  lang: 'my' | 'en';
+  lang: Lang;
   onClose: () => void;
   onSubmit: (config: BudgetConfig) => void;
 }
@@ -171,19 +173,19 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
     e.preventDefault();
     // [v7.5.55] Validation failures show a message — never silently return.
     if (!isGeneral && selectedCategoryIds.length === 0) {
-      setError(lang === 'my' ? 'ဘတ်ဂျက်သတ်မှတ်မည့် ကဏ္ဍကို ရွေးချယ်ပါ' : 'Please choose a category');
+      setError(pick('ဘတ်ဂျက်သတ်မှတ်မည့် ကဏ္ဍကို ရွေးချယ်ပါ', 'Please choose a category', lang));
       return;
     }
     if (noCategoryLeft) {
-      setError(lang === 'my' ? 'ဘတ်ဂျက်သတ်မှတ်ရန် ကဏ္ဍ မရှိတော့ပါ — ကဏ္ဍအားလုံး + အထွေထွေ ဘတ်ဂျက် ရှိပြီးသားပါ။ ရှိပြီးသား ဘတ်ဂျက်ကို ပြင်ဆင်ပါ' : 'No category left to budget — every category including General already has a budget. Edit an existing budget instead.');
+      setError(pick('ဘတ်ဂျက်သတ်မှတ်ရန် ကဏ္ဍ မရှိတော့ပါ — ကဏ္ဍအားလုံး + အထွေထွေ ဘတ်ဂျက် ရှိပြီးသားပါ။ ရှိပြီးသား ဘတ်ဂျက်ကို ပြင်ဆင်ပါ', 'No category left to budget — every category including General already has a budget. Edit an existing budget instead.', lang));
       return;
     }
     if (calcType === 'percentage' && (numValue <= 0 || numValue > 100)) {
-      setError(lang === 'my' ? 'ရာခိုင်နှုန်းသည် ၁ မှ ၁၀၀ ကြား ဖြစ်ရပါမည်' : 'Percentage must be between 1 and 100');
+      setError(pick('ရာခိုင်နှုန်းသည် ၁ မှ ၁၀၀ ကြား ဖြစ်ရပါမည်', 'Percentage must be between 1 and 100', lang));
       return;
     }
     if (calcType === 'fixed' && numValue <= 0) {
-      setError(lang === 'my' ? 'သတ်မှတ် ဘတ်ဂျက်ငွေပမာဏ မှန်ကန်စွာ ထည့်ပါ' : 'Please enter a valid fixed amount');
+      setError(pick('သတ်မှတ် ဘတ်ဂျက်ငွေပမာဏ မှန်ကန်စွာ ထည့်ပါ', 'Please enter a valid fixed amount', lang));
       return;
     }
     setError('');
@@ -249,17 +251,15 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               <div className="flex items-center gap-1">
                 <h2 className="font-bold text-base sm:text-lg text-slate-900 min-w-0">
                   {isEditing
-                    ? (lang === 'my' ? 'ဘတ်ဂျက် ကန့်သတ်ချက် ပြင်ဆင်ခြင်း' : 'Edit Budget Limit')
-                    : (lang === 'my' ? 'ဘတ်ဂျက် ကဏ္ဍသစ် သတ်မှတ်ခြင်း' : 'Add Budget Category')}
+                    ? (pick('ဘတ်ဂျက် ကန့်သတ်ချက် ပြင်ဆင်ခြင်း', 'Edit Budget Limit', lang))
+                    : (pick('ဘတ်ဂျက် ကဏ္ဍသစ် သတ်မှတ်ခြင်း', 'Add Budget Category', lang))}
                 </h2>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
                 <HeadingInfoButton info={budgetFormInfo} lang={lang} />
               </div>
               {budgetFormInfo.open && (
               <p className="text-xs text-slate-500">
-                {lang === 'my'
-                  ? 'ဝင်ငွေရာခိုင်နှုန်း သို့မဟုတ် သတ်မှတ်ငွေပမာဏဖြင့် ကန့်သတ်ပါ'
-                  : 'Set limit by % of income or fixed amount with wallet linking'}
+                {pick('ဝင်ငွေရာခိုင်နှုန်း သို့မဟုတ် သတ်မှတ်ငွေပမာဏဖြင့် ကန့်သတ်ပါ', 'Set limit by % of income or fixed amount with wallet linking', lang)}
               </p>
               )}
             </div>
@@ -277,7 +277,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           {/* Category Selector */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1.5">
-              {lang === 'my' ? 'ဘတ်ဂျက် သတ်မှတ်မည့် ကဏ္ဍ(များ):' : 'Target Expense Category/Categories:'}
+              {pick('ဘတ်ဂျက် သတ်မှတ်မည့် ကဏ္ဍ(များ):', 'Target Expense Category/Categories:', lang)}
             </label>
             {/* [v7.5.74] Multi-category picker: checkboxes instead of a
                 single dropdown. In edit mode the General budget keeps its
@@ -290,10 +290,10 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-slate-900 break-words">
-                    {lang === 'my' ? 'အထွေထွေ (အခြား သီးသန့်မရှိသော ကဏ္ဍများ)' : 'General & Others (Unbudgeted)'}
+                    {pick('အထွေထွေ (အခြား သီးသန့်မရှိသော ကဏ္ဍများ)', 'General & Others (Unbudgeted)', lang)}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {lang === 'my' ? 'သီးသန့်ဘတ်ဂျက် မထားရှိသော ကဏ္ဍအားလုံး ပါဝင်သည်' : 'Aggregates all unbudgeted expenses'}
+                    {pick('သီးသန့်ဘတ်ဂျက် မထားရှိသော ကဏ္ဍအားလုံး ပါဝင်သည်', 'Aggregates all unbudgeted expenses', lang)}
                   </div>
                 </div>
               </div>
@@ -311,7 +311,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                       <Layers className="w-4 h-4" />
                     </div>
                     <span className="font-bold text-slate-900 text-sm">
-                      ★ {lang === 'my' ? 'အထွေထွေ (ဘတ်ဂျက်သီးသန့်မရှိသော အခြားကဏ္ဍများ အားလုံး)' : 'General & Others (All Unbudgeted Categories)'}
+                      ★ {pick('အထွေထွေ (ဘတ်ဂျက်သီးသန့်မရှိသော အခြားကဏ္ဍများ အားလုံး)', 'General & Others (All Unbudgeted Categories)', lang)}
                     </span>
                   </label>
                 )}
@@ -343,11 +343,11 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                           extraClassName="text-white"
                         />
                         <span className="font-medium text-slate-800 text-sm min-w-0">
-                          {lang === 'my' ? c.name : c.nameEn}
+                          {nameOf(c, lang)}
                         </span>
                         {isPrimary && (
                           <span className="ml-auto shrink-0 text-[10px] font-bold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">
-                            {lang === 'my' ? 'အဓိက' : 'Primary'}
+                            {pick('အဓိက', 'Primary', lang)}
                           </span>
                         )}
                       </label>
@@ -355,17 +355,13 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                   })}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  {lang === 'my'
-                    ? '💡 ကဏ္ဍ အမျိုးမျိုး ရွေးချယ်နိုင်သည် — ရွေးထားသော ကဏ္ဍအားလုံး၏ သုံးစွဲမှုကို ပေါင်းပြီး ဘတ်ဂျက်တစ်ခုတည်းဖြင့် ထိန်းချုပ်ပါမည်။ ကဏ္ဍတစ်ခုသည် ဘတ်ဂျက်တစ်ခုတွင်သာ ပါဝင်နိုင်သည်။'
-                    : '💡 You can select multiple categories — spending across all selected categories is controlled by this one budget. Each category can belong to only one budget.'}
+                  {pick('💡 ကဏ္ဍ အမျိုးမျိုး ရွေးချယ်နိုင်သည် — ရွေးထားသော ကဏ္ဍအားလုံး၏ သုံးစွဲမှုကို ပေါင်းပြီး ဘတ်ဂျက်တစ်ခုတည်းဖြင့် ထိန်းချုပ်ပါမည်။ ကဏ္ဍတစ်ခုသည် ဘတ်ဂျက်တစ်ခုတွင်သာ ပါဝင်နိုင်သည်။', '💡 You can select multiple categories — spending across all selected categories is controlled by this one budget. Each category can belong to only one budget.', lang)}
                 </p>
               </div>
             )}
             {isGeneral && (
               <p className="text-[11px] text-indigo-700 bg-indigo-50/80 p-2 rounded-lg mt-2 border border-indigo-100">
-                💡 {lang === 'my'
-                  ? 'မှတ်ချက် - ဤ "အထွေထွေ" ဘတ်ဂျက်သည် သီးသန့် ဘတ်ဂျက်သတ်မှတ်မထားသော အခြား အသုံးစရိတ်များအားလုံး၏ စုစုပေါင်းကို အလိုအလျောက် ထိန်းချုပ်ပေးပါမည်။'
-                  : 'Note: This General budget automatically controls expenses from all categories that do not have their own dedicated budget.'}
+                💡 {pick('မှတ်ချက် - ဤ "အထွေထွေ" ဘတ်ဂျက်သည် သီးသန့် ဘတ်ဂျက်သတ်မှတ်မထားသော အခြား အသုံးစရိတ်များအားလုံး၏ စုစုပေါင်းကို အလိုအလျောက် ထိန်းချုပ်ပေးပါမည်။', 'Note: This General budget automatically controls expenses from all categories that do not have their own dedicated budget.', lang)}
               </p>
             )}
           </div>
@@ -374,16 +370,14 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               overwriting the existing General budget on save. */}
           {noCategoryLeft && (
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold leading-relaxed">
-              ⚠️ {lang === 'my'
-                ? 'ဘတ်ဂျက်သတ်မှတ်ရန် ကဏ္ဍ မရှိတော့ပါ — ကဏ္ဍအားလုံးနှင့် အထွေထွေ ဘတ်ဂျက် ရှိပြီးသားပါ။ ရှိပြီးသား ဘတ်ဂျက်တစ်ခုကို ပြင်ဆင်ပါ။'
-                : 'No category left to budget — every category including General already has a budget. Please edit an existing budget instead.'}
+              ⚠️ {pick('ဘတ်ဂျက်သတ်မှတ်ရန် ကဏ္ဍ မရှိတော့ပါ — ကဏ္ဍအားလုံးနှင့် အထွေထွေ ဘတ်ဂျက် ရှိပြီးသားပါ။ ရှိပြီးသား ဘတ်ဂျက်တစ်ခုကို ပြင်ဆင်ပါ။', 'No category left to budget — every category including General already has a budget. Please edit an existing budget instead.', lang)}
             </div>
           )}
 
           {/* Budget Limit Calculation Mode: Percentage vs Fixed */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1.5">
-              {lang === 'my' ? 'ဘတ်ဂျက် ကန့်သတ်မည့် ပုံစံ:' : 'Budget Calculation Method:'}
+              {pick('ဘတ်ဂျက် ကန့်သတ်မည့် ပုံစံ:', 'Budget Calculation Method:', lang)}
             </label>
             <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
               <button
@@ -396,7 +390,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 }`}
               >
                 <Percent className="w-4 h-4 shrink-0" />
-                <span>{lang === 'my' ? 'ဝင်ငွေ၏ ရာခိုင်နှုန်း (%)' : '% of Monthly Income'}</span>
+                <span>{pick('ဝင်ငွေ၏ ရာခိုင်နှုန်း (%)', '% of Monthly Income', lang)}</span>
               </button>
               <button
                 type="button"
@@ -408,7 +402,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 }`}
               >
                 <Banknote className="w-4 h-4 shrink-0" />
-                <span>{lang === 'my' ? 'သတ်မှတ်ပမာဏ (MMK)' : 'Fixed Amount (MMK)'}</span>
+                <span>{pick('သတ်မှတ်ပမာဏ (MMK)', 'Fixed Amount (MMK)', lang)}</span>
               </button>
             </div>
           </div>
@@ -417,7 +411,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           {calcType === 'percentage' ? (
             <div className="space-y-2">
               <label className="block text-slate-700 font-semibold mb-1">
-                {lang === 'my' ? 'လစဉ်ဝင်ငွေ၏ ရာခိုင်နှုန်း (%):' : 'Percentage of Monthly Income (%):'}
+                {pick('လစဉ်ဝင်ငွေ၏ ရာခိုင်နှုန်း (%):', 'Percentage of Monthly Income (%):', lang)}
               </label>
               <div className="relative">
                 <input
@@ -436,7 +430,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
 
               {/* Quick Percentage Presets */}
               <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                <span className="text-[11px] text-slate-400">{lang === 'my' ? 'ရွေးချယ်ရန်:' : 'Quick select:'}</span>
+                <span className="text-[11px] text-slate-400">{pick('ရွေးချယ်ရန်:', 'Quick select:', lang)}</span>
                 {[5, 10, 15, 20, 25, 30].map((pct) => (
                   <button
                     key={pct}
@@ -456,14 +450,12 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               {/* Dynamic Calculation Helper */}
               <div className="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200 text-xs text-emerald-900 space-y-1">
                 <div className="flex items-center justify-between font-semibold">
-                  <span className="min-w-0">{lang === 'my' ? 'ယခုလ ဝင်ငွေ (ပိုက်ဆံအိတ်အားလုံး):' : 'Current Month Income (All Wallets):'}</span>
+                  <span className="min-w-0">{pick('ယခုလ ဝင်ငွေ (ပိုက်ဆံအိတ်အားလုံး):', 'Current Month Income (All Wallets):', lang)}</span>
                   <span className="font-bold min-w-0 text-right break-words">{formatMMK(monthlyIncome)}</span>
                 </div>
                 <div className="flex items-center justify-between border-t border-emerald-200/60 pt-1">
                   <span className="min-w-0">
-                    {lang === 'my'
-                      ? `တွက်ချက်ရရှိသော ဘတ်ဂျက် (${numValue}%):`
-                      : `Calculated Limit (${numValue}%):`}
+                    {pickTpl('တွက်ချက်ရရှိသော ဘတ်ဂျက် ({0}%):', 'Calculated Limit ({0}%):', lang, numValue)}
                   </span>
                   <span className="text-sm font-black text-emerald-700 min-w-0 text-right break-words">
                     {formatMMK(calculatedMMK)}
@@ -471,9 +463,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 </div>
                 {monthlyIncome === 0 && (
                   <p className="text-[10px] text-amber-700 pt-0.5">
-                    * {lang === 'my'
-                      ? 'ယခုလအတွက် ဝင်ငွေမှတ်တမ်း မရှိသေးပါ။ ဝင်ငွေစာရင်းသွင်းသည့်အခါ အလိုအလျောက် ပမာဏပေါ်ထွက်လာပါမည်။'
-                      : 'No income recorded yet for this month. The MMK amount will scale dynamically when income is added.'}
+                    * {pick('ယခုလအတွက် ဝင်ငွေမှတ်တမ်း မရှိသေးပါ။ ဝင်ငွေစာရင်းသွင်းသည့်အခါ အလိုအလျောက် ပမာဏပေါ်ထွက်လာပါမည်။', 'No income recorded yet for this month. The MMK amount will scale dynamically when income is added.', lang)}
                   </p>
                 )}
               </div>
@@ -481,7 +471,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           ) : (
             <div className="space-y-2">
               <label className="block text-slate-700 font-semibold mb-1">
-                {lang === 'my' ? 'သတ်မှတ် ဘတ်ဂျက်ငွေပမာဏ (MMK):' : 'Fixed Budget Amount (MMK):'}
+                {pick('သတ်မှတ် ဘတ်ဂျက်ငွေပမာဏ (MMK):', 'Fixed Budget Amount (MMK):', lang)}
               </label>
               <div className="relative">
                 <input
@@ -500,7 +490,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
 
               {/* Quick MMK Presets */}
               <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                <span className="text-[11px] text-slate-400">{lang === 'my' ? 'ဖြည့်စွက်:' : 'Quick add:'}</span>
+                <span className="text-[11px] text-slate-400">{pick('ဖြည့်စွက်:', 'Quick add:', lang)}</span>
                 {[50000, 100000, 200000, 500000].map((val) => (
                   <button
                     key={val}
@@ -521,14 +511,14 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               Overspend is never deducted. */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1.5">
-              {lang === 'my' ? 'ကာလ' : 'Period'}
+              {pick('ကာလ', 'Period', lang)}
             </label>
             <div className="space-y-1.5">
               {(
                 [
-                  ['monthly', lang === 'my' ? 'လစဉ်' : 'Monthly'],
-                  ['weekly', lang === 'my' ? 'အပတ်စဉ် (တနင်္လာ–တနင်္ဂနွေ)' : 'Weekly (Mon–Sun)'],
-                  ['yearly', lang === 'my' ? 'နှစ်စဉ် (ဇန်န–ဒီဇင်ဘာ)' : 'Yearly (Jan–Dec)'],
+                  ['monthly', pick('လစဉ်', 'Monthly', lang)],
+                  ['weekly', pick('အပတ်စဉ် (တနင်္လာ–တနင်္ဂနွေ)', 'Weekly (Mon–Sun)', lang)],
+                  ['yearly', pick('နှစ်စဉ် (ဇန်န–ဒီဇင်ဘာ)', 'Yearly (Jan–Dec)', lang)],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -550,12 +540,10 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           <div className="flex items-center justify-between gap-3 py-2 border-t border-slate-100">
             <div className="min-w-0">
               <div className="font-semibold text-slate-800 text-sm">
-                {lang === 'my' ? 'ကျန်ငွေ နောက်ကာလကို သယ်မည်' : 'Carry unused amount to the next period'}
+                {pick('ကျန်ငွေ နောက်ကာလကို သယ်မည်', 'Carry unused amount to the next period', lang)}
               </div>
               <div className="text-[11px] text-slate-500">
-                {lang === 'my'
-                  ? 'မသုံးတဲ့ ကျန်ငွေပဲ သယ်မယ်။ ပိုသုံးတာ နောက်ကာလကနေ မနှုတ်ပါ။'
-                  : 'Only the unused remainder carries over. Overspend is never deducted.'}
+                {pick('မသုံးတဲ့ ကျန်ငွေပဲ သယ်မယ်။ ပိုသုံးတာ နောက်ကာလကနေ မနှုတ်ပါ။', 'Only the unused remainder carries over. Overspend is never deducted.', lang)}
               </div>
             </div>
             <button
@@ -572,16 +560,14 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           </div>
           {carryOver && (
             <p className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-[13px] leading-relaxed text-slate-700">
-              {lang === 'my'
-                ? `ဥပမာ — ပြီးခဲ့တဲ့ ကာလ ကျန် ၂၀,၀၀၀ ရှိရင် ဒီကာလ ကန့်သတ် = ${formatMMK(calculatedMMK)} + ၂၀,၀၀၀`
-                : `Example — with 20,000 left from the last period, this period's limit = ${formatMMK(calculatedMMK)} + 20,000`}
+              {pickTpl('ဥပမာ — ပြီးခဲ့တဲ့ ကာလ ကျန် ၂၀,၀၀၀ ရှိရင် ဒီကာလ ကန့်သတ် = {0} + ၂၀,၀၀၀', 'Example — with 20,000 left from the last period, this period\'s limit = {0} + 20,000', lang, formatMMK(calculatedMMK))}
             </p>
           )}
 
           {/* Linked Wallet Selector */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">
-              {lang === 'my' ? 'ချိတ်ဆက်မည့် ပိုက်ဆံအိတ် / အကောင့်:' : 'Link to Specific Wallet / Account:'}
+              {pick('ချိတ်ဆက်မည့် ပိုက်ဆံအိတ် / အကောင့်:', 'Link to Specific Wallet / Account:', lang)}
             </label>
             <select
               value={walletId}
@@ -589,22 +575,18 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 text-base sm:text-sm focus:ring-2 focus:ring-indigo-500"
             >
               <option value="all">
-                🌐 {lang === 'my' ? 'ပိုက်ဆံအိတ် အားလုံး (All Wallets)' : 'All Wallets (Global)'}
+                🌐 {pick('ပိုက်ဆံအိတ် အားလုံး (All Wallets)', 'All Wallets (Global)', lang)}
               </option>
               {wallets.map((w) => (
                 <option key={w.id} value={w.id}>
-                  💳 {lang === 'my' ? w.name : w.nameEn} ({formatMMK(w.balance)})
+                  💳 {nameOf(w, lang)} ({formatMMK(w.balance)})
                 </option>
               ))}
             </select>
             <p className="text-[11px] text-slate-500 mt-1">
               {walletId === 'all'
-                ? (lang === 'my'
-                    ? 'ပိုက်ဆံအိတ်အားလုံးမှ ဤကဏ္ဍတွင် သုံးစွဲသမျှ အသုံးစရိတ်များကို စုပေါင်းတွက်ချက်ပါမည်။'
-                    : 'Calculates spending from all wallets for this category.')
-                : (lang === 'my'
-                    ? `ဤဘတ်ဂျက်သည် ရွေးချယ်ထားသော အကောင့်မှ သုံးစွဲငွေကိုသာ စစ်ဆေးတွက်ချက်ပါမည်။`
-                    : `This budget will only count expenses paid using this selected wallet.`)}
+                ? (pick('ပိုက်ဆံအိတ်အားလုံးမှ ဤကဏ္ဍတွင် သုံးစွဲသမျှ အသုံးစရိတ်များကို စုပေါင်းတွက်ချက်ပါမည်။', 'Calculates spending from all wallets for this category.', lang))
+                : (pick('ဤဘတ်ဂျက်သည် ရွေးချယ်ထားသော အကောင့်မှ သုံးစွဲငွေကိုသာ စစ်ဆေးတွက်ချက်ပါမည်။', 'This budget will only count expenses paid using this selected wallet.', lang))}
             </p>
           </div>
 
@@ -621,7 +603,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium"
             >
-              {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+              {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
             <button
               id="budget-save-btn"
@@ -630,8 +612,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isEditing
-                ? (lang === 'my' ? 'ပြင်ဆင်ချက် သိမ်းမည်' : 'Save Changes')
-                : (lang === 'my' ? 'ဘတ်ဂျက် သတ်မှတ်မည်' : 'Create Budget')}
+                ? (pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang))
+                : (pick('ဘတ်ဂျက် သတ်မှတ်မည်', 'Create Budget', lang))}
             </button>
           </div>
         </form>

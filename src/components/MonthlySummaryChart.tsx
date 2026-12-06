@@ -22,21 +22,24 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 // the whole amount, as before).
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { useAuth } from '../context/AuthContext';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { getMonthShortNames } from '../utils/monthLabels';
 
 
 interface MonthlySummaryChartProps {
   transactions: Transaction[];
   categories?: Category[];
   wallets?: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 // [v7.5.55] Hardcoded month names — 'my-MM' falls back to English on phones
 // whose browser does not ship the Myanmar locale.
 const MONTHS_MY_SHORT = ['ဇန်', 'ဖေဖော်', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်', 'အောက်', 'နို', 'ဒီဇင်'];
 const MONTHS_EN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const formatMonthLabelLocal = (d: Date, lang: 'my' | 'en', withYear: boolean): string => {
-  const m = lang === 'my' ? MONTHS_MY_SHORT[d.getMonth()] : MONTHS_EN_SHORT[d.getMonth()];
+const formatMonthLabelLocal = (d: Date, lang: Lang, withYear: boolean): string => {
+  const m = getMonthShortNames(lang)[d.getMonth()];
   return withYear ? `${m} ${String(d.getFullYear()).slice(2)}` : m;
 };
 
@@ -267,19 +270,19 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             <div className="flex items-center justify-between gap-3 text-emerald-700">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                {lang === 'my' ? 'ဝင်ငွေ:' : 'Income:'}
+                {pick('ဝင်ငွေ:', 'Income:', lang)}
               </span>
               <span className="font-bold font-mono" title={formatMMK(data?.income || 0)}>+{formatLakhs(data?.income || 0, lang)}</span>
             </div>
             <div className="flex items-center justify-between gap-3 text-rose-700">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" />
-                {lang === 'my' ? 'ထွက်ငွေ:' : 'Expense:'}
+                {pick('ထွက်ငွေ:', 'Expense:', lang)}
               </span>
               <span className="font-bold font-mono" title={formatMMK(data?.expense || 0)}>-{formatLakhs(data?.expense || 0, lang)}</span>
             </div>
             <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-3 font-semibold">
-              <span className="text-slate-600">{lang === 'my' ? 'အသားတင်:' : 'Net:'}</span>
+              <span className="text-slate-600">{pick('အသားတင်:', 'Net:', lang)}</span>
               <span className={`font-mono ${data?.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
                 {data?.net >= 0 ? '+' : ''}
                 {formatLakhs(data?.net || 0, lang)}
@@ -306,16 +309,16 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             <div className="flex items-center justify-between gap-3 text-indigo-700">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block" />
-                {lang === 'my' ? 'ပျမ်းမျှ ကုန်ကျစရိတ်:' : 'Avg Cost / Item:'}
+                {pick('ပျမ်းမျှ ကုန်ကျစရိတ်:', 'Avg Cost / Item:', lang)}
               </span>
               <span className="font-bold font-mono" title={formatMMK(data?.avgCost || 0)}>{formatLakhs(data?.avgCost || 0, lang)}</span>
             </div>
             <div className="flex items-center justify-between gap-3 text-slate-600">
-              <span>{lang === 'my' ? 'စုစုပေါင်း သုံးစွဲငွေ:' : 'Total Spent:'}</span>
+              <span>{pick('စုစုပေါင်း သုံးစွဲငွေ:', 'Total Spent:', lang)}</span>
               <span className="font-bold font-mono text-slate-900" title={formatMMK(data?.totalSpent || 0)}>{formatLakhs(data?.totalSpent || 0, lang)}</span>
             </div>
             <div className="flex items-center justify-between gap-3 text-slate-500 text-[11px] pt-1 border-t border-slate-100">
-              <span>{lang === 'my' ? 'ဝယ်ယူမှု အကြိမ်/ပစ္စည်း:' : 'Entries / Items:'}</span>
+              <span>{pick('ဝယ်ယူမှု အကြိမ်/ပစ္စည်း:', 'Entries / Items:', lang)}</span>
               <span className="font-mono font-bold text-slate-700">{data?.itemCount || data?.txCount || 0}</span>
             </div>
           </div>
@@ -347,22 +350,14 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             <h3 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
               <span>
                 {viewMode === 'cashflow'
-                  ? lang === 'my'
-                    ? 'လစဉ် ဝင်ငွေ/ထွက်ငွေ ဇယား (Monthly Cashflow)'
-                    : 'Monthly Income & Expense Chart'
-                  : lang === 'my'
-                  ? '၆ လတာ ကဏ္ဍအလိုက် ပျမ်းမျှ ကုန်ကျစရိတ် & ဈေးနှုန်းအတက်အကျ (Category Cost Fluctuation)'
-                  : '6-Month Average Cost & Price Fluctuation per Category'}
+                  ? pick('လစဉ် ဝင်ငွေ/ထွက်ငွေ ဇယား (Monthly Cashflow)', 'Monthly Income & Expense Chart', lang)
+                  : pick('၆ လတာ ကဏ္ဍအလိုက် ပျမ်းမျှ ကုန်ကျစရိတ် & ဈေးနှုန်းအတက်အကျ (Category Cost Fluctuation)', '6-Month Average Cost & Price Fluctuation per Category', lang)}
               </span>
             </h3>
             <p className="text-xs text-slate-500">
               {viewMode === 'cashflow'
-                ? lang === 'my'
-                  ? `လအလိုက် ဝင်ငွေ၊ ထွက်ငွေနှင့် အသားတင် ပိုငွေများကို စိစစ်ခြင်း (${monthRange} လတာ)`
-                  : `Compare inflow vs outflow trends and net savings over ${monthRange} months`
-                : lang === 'my'
-                ? `ကုန်ဈေးနှုန်း အတက်အကျနှင့် ပျမ်းမျှ ကုန်ကျစရိတ် အခြေအနေများကို စိစစ်ခြင်း (${monthRange} လတာ)`
-                : `Identify price fluctuations and average cost trends across categories over ${monthRange} months`}
+                ? pickTpl('လအလိုက် ဝင်ငွေ၊ ထွက်ငွေနှင့် အသားတင် ပိုငွေများကို စိစစ်ခြင်း ({0} လတာ)', 'Compare inflow vs outflow trends and net savings over {0} months', lang, monthRange)
+                : pickTpl('ကုန်ဈေးနှုန်း အတက်အကျနှင့် ပျမ်းမျှ ကုန်ကျစရိတ် အခြေအနေများကို စိစစ်ခြင်း ({0} လတာ)', 'Identify price fluctuations and average cost trends across categories over {0} months', lang, monthRange)}
             </p>
           </div>
         </div>
@@ -378,7 +373,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {lang === 'my' ? '💵 ဝင်ငွေ/ထွက်ငွေ' : '💵 Cashflow'}
+            {pick('💵 ဝင်ငွေ/ထွက်ငွေ', '💵 Cashflow', lang)}
           </button>
           <button
             type="button"
@@ -389,7 +384,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {lang === 'my' ? '📈 ကဏ္ဍ ပျမ်းမျှစရိတ် (၆ လ)' : '📈 Category Cost (6 Mo)'}
+            {pick('📈 ကဏ္ဍ ပျမ်းမျှစရိတ် (၆ လ)', '📈 Category Cost (6 Mo)', lang)}
           </button>
         </div>
       </div>
@@ -400,7 +395,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-indigo-600" />
-              <span>{lang === 'my' ? 'ကဏ္ဍ ရွေးချယ်ပါ:' : 'Filter Category:'}</span>
+              <span>{pick('ကဏ္ဍ ရွေးချယ်ပါ:', 'Filter Category:', lang)}</span>
             </label>
             <select
               id="select-category-cost-filter"
@@ -409,11 +404,11 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
               className="text-xs font-bold px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs cursor-pointer max-w-[200px] truncate"
             >
               <option value="all">
-                {lang === 'my' ? '📁 ကဏ္ဍ အားလုံး (All Categories)' : '📁 All Categories'}
+                {pick('📁 ကဏ္ဍ အားလုံး (All Categories)', '📁 All Categories', lang)}
               </option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
-                  {lang === 'my' ? cat.name : cat.nameEn}
+                  {nameOf(cat, lang)}
                 </option>
               ))}
             </select>
@@ -435,7 +430,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {lang === 'my' ? '၆ လ' : '6 Mo'}
+              {pick('၆ လ', '6 Mo', lang)}
             </button>
             <button
               type="button"
@@ -446,7 +441,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {lang === 'my' ? '၁၂ လ' : '12 Mo'}
+              {pick('၁၂ လ', '12 Mo', lang)}
             </button>
           </div>
 
@@ -460,9 +455,9 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title={lang === 'my' ? 'ဒေါင်လိုက် ဇယား' : 'Bar Chart'}
+              title={pick('ဒေါင်လိုက် ဇယား', 'Bar Chart', lang)}
             >
-              {lang === 'my' ? 'တိုင်ဇယား' : 'Bar'}
+              {pick('တိုင်ဇယား', 'Bar', lang)}
             </button>
             <button
               type="button"
@@ -472,9 +467,9 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title={lang === 'my' ? 'မျဉ်းကွေး ဇယား' : 'Line Trend'}
+              title={pick('မျဉ်းကွေး ဇယား', 'Line Trend', lang)}
             >
-              {lang === 'my' ? 'မျဉ်းဇယား' : 'Trend'}
+              {pick('မျဉ်းဇယား', 'Trend', lang)}
             </button>
           </div>
         </div>
@@ -486,7 +481,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
           <div className="grid grid-cols-3 gap-3 pt-1">
             <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-left">
               <span className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider block">
-                {lang === 'my' ? 'ကာလတွင်း ဝင်ငွေစုစုပေါင်း' : 'Total Inflow'}
+                {pick('ကာလတွင်း ဝင်ငွေစုစုပေါင်း', 'Total Inflow', lang)}
               </span>
               <span className="text-xs sm:text-sm font-bold text-emerald-900 font-mono mt-0.5 block truncate" title={formatMMK(totalPeriodIncome)}>
                 +{formatLakhs(totalPeriodIncome, lang)}
@@ -495,7 +490,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
 
             <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-100 text-left">
               <span className="text-[10px] font-semibold text-rose-800 uppercase tracking-wider block">
-                {lang === 'my' ? 'ကာလတွင်း ထွက်ငွေစုစုပေါင်း' : 'Total Outflow'}
+                {pick('ကာလတွင်း ထွက်ငွေစုစုပေါင်း', 'Total Outflow', lang)}
               </span>
               <span className="text-xs sm:text-sm font-bold text-rose-900 font-mono mt-0.5 block truncate" title={formatMMK(totalPeriodExpense)}>
                 -{formatLakhs(totalPeriodExpense, lang)}
@@ -504,7 +499,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left">
               <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider block">
-                {lang === 'my' ? 'အသားတင် ပိုငွေ/လိုငွေ' : 'Net Surplus'}
+                {pick('အသားတင် ပိုငွေ/လိုငွေ', 'Net Surplus', lang)}
               </span>
               <span
                 className={`text-xs sm:text-sm font-bold font-mono mt-0.5 block truncate ${
@@ -546,8 +541,8 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                     align="right"
                     wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }}
                     formatter={(val) => {
-                      if (val === 'income') return lang === 'my' ? 'ဝင်ငွေ (Income)' : 'Income';
-                      if (val === 'expense') return lang === 'my' ? 'ထွက်ငွေ (Expense)' : 'Expense';
+                      if (val === 'income') return pick('ဝင်ငွေ (Income)', 'Income', lang);
+                      if (val === 'expense') return pick('ထွက်ငွေ (Expense)', 'Expense', lang);
                       return val;
                     }}
                   />
@@ -588,9 +583,9 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                     align="right"
                     wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }}
                     formatter={(val) => {
-                      if (val === 'income') return lang === 'my' ? 'ဝင်ငွေ' : 'Income';
-                      if (val === 'expense') return lang === 'my' ? 'ထွက်ငွေ' : 'Expense';
-                      if (val === 'net') return lang === 'my' ? 'အသားတင်' : 'Net';
+                      if (val === 'income') return pick('ဝင်ငွေ', 'Income', lang);
+                      if (val === 'expense') return pick('ထွက်ငွေ', 'Expense', lang);
+                      if (val === 'net') return pick('အသားတင်', 'Net', lang);
                       return val;
                     }}
                   />
@@ -631,7 +626,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-left">
               <span className="text-[10px] font-semibold text-indigo-800 uppercase tracking-wider block">
-                {lang === 'my' ? `${monthRange} လတာ ပျမ်းမျှ ကုန်ကျစရိတ်` : `${monthRange}-Month Average Cost`}
+                {pickTpl('{0} လတာ ပျမ်းမျှ ကုန်ကျစရိတ်', '{0}-Month Average Cost', lang, monthRange)}
               </span>
               <span className="text-xs sm:text-sm font-bold text-indigo-950 font-mono mt-0.5 block truncate" title={formatMMK(categoryCostStats.overallAvgCost)}>
                 {formatLakhs(categoryCostStats.overallAvgCost, lang)}
@@ -641,7 +636,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider">
-                  {lang === 'my' ? 'ယခုလ ပျမ်းမျှစရိတ်' : 'Current Month Avg'}
+                  {pick('ယခုလ ပျမ်းမျှစရိတ်', 'Current Month Avg', lang)}
                 </span>
                 {categoryCostStats.deltaPercent !== 0 && (
                   <span
@@ -663,23 +658,23 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
 
             <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-left">
               <span className="text-[10px] font-semibold text-amber-800 uppercase tracking-wider block">
-                {lang === 'my' ? 'ဈေးနှုန်း အတက်အကျ အခြေအနေ' : 'Price Trend Indication'}
+                {pick('ဈေးနှုန်း အတက်အကျ အခြေအနေ', 'Price Trend Indication', lang)}
               </span>
               <span className="text-xs font-bold text-amber-950 mt-0.5 block">
                 {categoryCostStats.deltaPercent > 5 ? (
                   <span className="text-rose-700 flex items-center gap-1">
                     <TrendingUp className="w-3.5 h-3.5" />
-                    <span>{lang === 'my' ? 'ဈေးနှုန်း မြင့်တက်နေသည်' : 'Price Rise Alert (+)'}</span>
+                    <span>{pick('ဈေးနှုန်း မြင့်တက်နေသည်', 'Price Rise Alert (+)', lang)}</span>
                   </span>
                 ) : categoryCostStats.deltaPercent < -5 ? (
                   <span className="text-emerald-700 flex items-center gap-1">
                     <TrendingDown className="w-3.5 h-3.5" />
-                    <span>{lang === 'my' ? 'ဈေးနှုန်း ကျဆင်း/သက်သာသည်' : 'Price Decreased (-)'}</span>
+                    <span>{pick('ဈေးနှုန်း ကျဆင်း/သက်သာသည်', 'Price Decreased (-)', lang)}</span>
                   </span>
                 ) : (
                   <span className="text-slate-700 flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>{lang === 'my' ? 'ဈေးနှုန်း တည်ငြိမ်နေသည်' : 'Stable Price Range'}</span>
+                    <span>{pick('ဈေးနှုန်း တည်ငြိမ်နေသည်', 'Stable Price Range', lang)}</span>
                   </span>
                 )}
               </span>
@@ -714,9 +709,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                     align="right"
                     wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }}
                     formatter={() =>
-                      lang === 'my'
-                        ? 'လစဉ် ပျမ်းမျှ ကုန်ကျစရိတ် (Avg Cost / Item)'
-                        : 'Avg Cost / Item'
+                      pick('လစဉ် ပျမ်းမျှ ကုန်ကျစရိတ် (Avg Cost / Item)', 'Avg Cost / Item', lang)
                     }
                   />
                   <Bar
@@ -750,9 +743,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                     align="right"
                     wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }}
                     formatter={() =>
-                      lang === 'my'
-                        ? 'လစဉ် ပျမ်းမျှ ကုန်ကျစရိတ် Trend'
-                        : 'Avg Cost Trend Line'
+                      pick('လစဉ် ပျမ်းမျှ ကုန်ကျစရိတ် Trend', 'Avg Cost Trend Line', lang)
                     }
                   />
                   <Line

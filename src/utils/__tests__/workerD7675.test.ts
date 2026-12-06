@@ -78,7 +78,7 @@ describe('3-F3 needs-details badge landing', () => {
 
 describe('6-F1 guest labelled Guest, not Free', () => {
   it('Sidebar shows a Guest badge for guests, Free only for signed-in free', () => {
-    expect(SIDEBAR_SRC).toContain("{lang === 'my' ? 'ဧည့်သည်' : 'Guest'}");
+    expect(SIDEBAR_SRC).toContain("{pick('ဧည့်သည်', 'Guest', lang)}");
     expect(SIDEBAR_SRC.indexOf('isGuest ?')).toBeLessThan(SIDEBAR_SRC.indexOf('VIP'));
     expect(SIDEBAR_SRC).toContain('Free');
   });

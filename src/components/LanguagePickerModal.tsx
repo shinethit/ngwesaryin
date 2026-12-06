@@ -12,6 +12,8 @@ interface LanguagePickerModalProps {
 const FLAGS: Record<Lang, string> = {
   my: '🇲🇲',
   en: '🇬🇧',
+  th: '🇹🇭',
+  zh: '🇨🇳',
 };
 
 export const LanguagePickerModal: React.FC<LanguagePickerModalProps> = ({

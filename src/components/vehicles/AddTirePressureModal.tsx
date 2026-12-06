@@ -3,6 +3,8 @@ import { X, Disc, Gauge, Save, Trash2 } from 'lucide-react';
 import { TirePressureLog, Vehicle, Wallet } from '../../types';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
+import type { Lang } from '../../utils/i18n';
+import { nameOf, pick } from '../../utils/i18nText';
 
 interface AddTirePressureModalProps {
   isOpen: boolean;
@@ -13,7 +15,7 @@ interface AddTirePressureModalProps {
   vehicles: Vehicle[];
   wallets: Wallet[];
   selectedVehicleId?: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   // [v7.6.69] The global wallet pick (VehiclesView, from App):
   // when set, the form opens on the PICKED wallet (new and edit
   // alike). Without it today's vehicle-wallet default stands.
@@ -159,19 +161,15 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               <div className="flex items-center gap-1">
                 <h3 className="font-bold text-base min-w-0">
                   {editingLog
-                    ? lang === 'my'
-                      ? 'တာယာ လေပေါင်ချိန် မှတ်တမ်း ပြင်ဆင်ရန်'
-                      : 'Edit Tire Pressure Record'
-                    : lang === 'my'
-                    ? 'တာယာ လေထိုး/လေပေါင်ချိန် မှတ်တမ်း'
-                    : 'Log Tire Pressure Check'}
+                    ? pick('တာယာ လေပေါင်ချိန် မှတ်တမ်း ပြင်ဆင်ရန်', 'Edit Tire Pressure Record', lang)
+                    : pick('တာယာ လေထိုး/လေပေါင်ချိန် မှတ်တမ်း', 'Log Tire Pressure Check', lang)}
                 </h3>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
                 <HeadingInfoButton info={tirePressureInfo} lang={lang} tone="dark" />
               </div>
               {tirePressureInfo.open && (
               <p className="text-xs text-teal-100">
-                {lang === 'my' ? 'တာယာသက်တမ်းနှင့် လေပေါင်ချိန် အခြေအနေ' : 'Tire condition & PSI tracking'}
+                {pick('တာယာသက်တမ်းနှင့် လေပေါင်ချိန် အခြေအနေ', 'Tire condition & PSI tracking', lang)}
               </p>
               )}
             </div>
@@ -189,7 +187,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
           {/* Vehicle Selector */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {lang === 'my' ? 'ယာဉ် / ကား / ဆိုင်ကယ် ရွေးချယ်ရန် *' : 'Select Vehicle *'}
+              {pick('ယာဉ် / ကား / ဆိုင်ကယ် ရွေးချယ်ရန် *', 'Select Vehicle *', lang)}
             </label>
             <select
               value={vehicleId}
@@ -222,7 +220,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'လေချိန်သည့် ရက်စွဲ *' : 'Check Date *'}
+                {pick('လေချိန်သည့် ရက်စွဲ *', 'Check Date *', lang)}
               </label>
               <input
                 type="date"
@@ -235,7 +233,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'လက်ရှိ မိုင်/ကီလို' : 'Odometer (Optional)'}
+                {pick('လက်ရှိ မိုင်/ကီလို', 'Odometer (Optional)', lang)}
               </label>
               <div className="relative">
                 <Gauge className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -254,10 +252,10 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-800">
-                {lang === 'my' ? 'တာယာ လေပေါင်ချိန် (PSI)' : 'Tire Pressure (PSI)'}
+                {pick('တာယာ လေပေါင်ချိန် (PSI)', 'Tire Pressure (PSI)', lang)}
               </span>
               <span className="text-[11px] text-teal-700 font-medium">
-                {lang === 'my' ? 'အကြံပြုချက်:' : 'Rec:'} ရှေ့ ({currentVehicle?.recommendedTirePressureFront || 32} PSI), နောက် ({currentVehicle?.recommendedTirePressureRear || 34} PSI)
+                {pick('အကြံပြုချက်:', 'Rec:', lang)} ရှေ့ ({currentVehicle?.recommendedTirePressureFront || 32} PSI), နောက် ({currentVehicle?.recommendedTirePressureRear || 34} PSI)
               </span>
             </div>
 
@@ -266,7 +264,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               <div className="grid grid-cols-2 gap-4 max-w-xs mx-auto">
                 <div className="bg-white p-3 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[11px] text-slate-500 font-medium block mb-1">
-                    {lang === 'my' ? 'ရှေ့ဘီး (Front)' : 'Front Tire'}
+                    {pick('ရှေ့ဘီး (Front)', 'Front Tire', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -279,7 +277,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-3 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[11px] text-slate-500 font-medium block mb-1">
-                    {lang === 'my' ? 'နောက်ဘီး (Rear)' : 'Rear Tire'}
+                    {pick('နောက်ဘီး (Rear)', 'Rear Tire', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -295,7 +293,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {lang === 'my' ? 'ရှေ့ ဘယ် (FL)' : 'Front Left'}
+                    {pick('ရှေ့ ဘယ် (FL)', 'Front Left', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -308,7 +306,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {lang === 'my' ? 'ရှေ့ ညာ (FR)' : 'Front Right'}
+                    {pick('ရှေ့ ညာ (FR)', 'Front Right', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -321,7 +319,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {lang === 'my' ? 'နောက် ဘယ် (RL)' : 'Rear Left'}
+                    {pick('နောက် ဘယ် (RL)', 'Rear Left', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -334,7 +332,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {lang === 'my' ? 'နောက် ညာ (RR)' : 'Rear Right'}
+                    {pick('နောက် ညာ (RR)', 'Rear Right', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -352,28 +350,28 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'တာယာ အခြေအနေ' : 'Tire Condition'}
+                {pick('တာယာ အခြေအနေ', 'Tire Condition', lang)}
               </label>
               <select
                 value={tireCondition}
                 onChange={(e) => setTireCondition(e.target.value as any)}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
               >
-                <option value="good">{lang === 'my' ? 'ကောင်းမွန်သည် (Good)' : 'Good Condition'}</option>
-                <option value="fair">{lang === 'my' ? 'သင့်တင့်သည် (Fair)' : 'Fair Condition'}</option>
-                <option value="needs_check">{lang === 'my' ? 'စစ်ဆေး/ဖာရန် လိုအပ်သည် (Check / Repair)' : 'Needs Inspection'}</option>
+                <option value="good">{pick('ကောင်းမွန်သည် (Good)', 'Good Condition', lang)}</option>
+                <option value="fair">{pick('သင့်တင့်သည် (Fair)', 'Fair Condition', lang)}</option>
+                <option value="needs_check">{pick('စစ်ဆေး/ဖာရန် လိုအပ်သည် (Check / Repair)', 'Needs Inspection', lang)}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'လေထိုးသည့် ဆိုင်/နေရာ' : 'Service Station / Shop'}
+                {pick('လေထိုးသည့် ဆိုင်/နေရာ', 'Service Station / Shop', lang)}
               </label>
               <input
                 type="text"
                 value={servicePlace}
                 onChange={(e) => setServicePlace(e.target.value)}
-                placeholder={lang === 'my' ? 'ဥပမာ - Denko / လမ်းဘေးလေထိုးကျင်း' : 'e.g. Denko Gas Station'}
+                placeholder={pick('ဥပမာ - Denko / လမ်းဘေးလေထိုးကျင်း', 'e.g. Denko Gas Station', lang)}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
@@ -383,7 +381,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {lang === 'my' ? 'ကုန်ကျငွေ (ရှိလျှင်)' : 'Cost (Optional MMK)'}
+                {pick('ကုန်ကျငွေ (ရှိလျှင်)', 'Cost (Optional MMK)', lang)}
               </label>
               <input
                 type="text" inputMode="decimal"
@@ -401,7 +399,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
             {cost !== '' && Number(cost) > 0 && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {lang === 'my' ? 'ပေးချေမည့် ပိုက်ဆံအိတ်' : 'Payment Wallet'}
+                  {pick('ပေးချေမည့် ပိုက်ဆံအိတ်', 'Payment Wallet', lang)}
                 </label>
                 <select
                   value={walletId}
@@ -410,7 +408,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 >
                   {wallets.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {lang === 'my' ? w.name : w.nameEn || w.name} ({w.balance.toLocaleString()} MMK)
+                      {nameOf(w, lang)} ({w.balance.toLocaleString()} MMK)
                     </option>
                   ))}
                 </select>
@@ -421,13 +419,13 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
           {/* Note */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {lang === 'my' ? 'မှတ်စု (ရွေးချယ်ရန်)' : 'Note (Optional)'}
+              {pick('မှတ်စု (ရွေးချယ်ရန်)', 'Note (Optional)', lang)}
             </label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder={lang === 'my' ? 'ဥပမာ - နောက်ညာဘီး သံစူးဖာခဲ့သည်' : 'e.g. Repaired puncture'}
+              placeholder={pick('ဥပမာ - နောက်ညာဘီး သံစူးဖာခဲ့သည်', 'e.g. Repaired puncture', lang)}
               className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
           </div>
@@ -440,9 +438,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 onClick={() => {
                   if (
                     confirm(
-                      lang === 'my'
-                        ? 'ဤလေပေါင်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?'
-                        : 'Are you sure you want to delete this tire pressure log?'
+                      pick('ဤလေပေါင်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this tire pressure log?', lang)
                     )
                   ) {
                     onDelete(editingLog.id);
@@ -452,7 +448,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 className="px-3.5 py-2 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'ဖျက်မည်' : 'Delete'}</span>
+                <span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
               </button>
             ) : (
               <div />
@@ -464,14 +460,14 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 onClick={onClose}
                 className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer"
               >
-                {lang === 'my' ? 'ပယ်ဖျက်မည်' : 'Cancel'}
+                {pick('ပယ်ဖျက်မည်', 'Cancel', lang)}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-md shadow-teal-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{lang === 'my' ? 'မှတ်တမ်းသိမ်းမည်' : 'Save Log'}</span>
+                <span>{pick('မှတ်တမ်းသိမ်းမည်', 'Save Log', lang)}</span>
               </button>
             </div>
           </div>

@@ -3,10 +3,12 @@ import { Crown, X } from 'lucide-react';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 
 import { PlanType } from '../types';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 interface AdBannerProps {
   plan: PlanType;
-  lang?: 'my' | 'en';
+  lang?: Lang;
   slot?: 'dashboard-bottom' | 'inline-compact' | 'footer-banner';
   onOpenUpgradeModal?: () => void;
   className?: string;
@@ -64,12 +66,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           </div>
           <div className="min-w-0">
             <h4 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
-              {lang === 'my' ? 'ကြော်ငြာကင်းစင်စွာ သုံးမည်' : 'Go ad-free with Premium'}
+              {pick('ကြော်ငြာကင်းစင်စွာ သုံးမည်', 'Go ad-free with Premium', lang)}
             </h4>
             <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-              {lang === 'my'
-                ? 'Premium သို့ မြှင့်ပါ — ကြော်ငြာများ ဖယ်ရှားပြီး လုပ်ဆောင်ချက် အပြည့်အစုံ ရယူပါ'
-                : 'Upgrade to Premium to remove ads and unlock every feature'}
+              {pick('Premium သို့ မြှင့်ပါ — ကြော်ငြာများ ဖယ်ရှားပြီး လုပ်ဆောင်ချက် အပြည့်အစုံ ရယူပါ', 'Upgrade to Premium to remove ads and unlock every feature', lang)}
             </p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           >
             <Crown className="w-3.5 h-3.5 shrink-0 text-amber-400" />
             <span>
-              {lang === 'my' ? 'ကြော်ငြာဖယ်ရှားရန် (၂,၀၀၀ Ks/လ)' : 'Remove Ads (2,000 Ks/mo)'}
+              {pick('ကြော်ငြာဖယ်ရှားရန် (၂,၀၀၀ Ks/လ)', 'Remove Ads (2,000 Ks/mo)', lang)}
             </span>
           </button>
 
@@ -92,7 +92,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
             type="button"
             onClick={handleDismiss}
             className="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
-            title={lang === 'my' ? 'ခေတ္တပိတ်မည်' : 'Dismiss'}
+            title={pick('ခေတ္တပိတ်မည်', 'Dismiss', lang)}
           >
             <X className="w-4 h-4" />
           </button>

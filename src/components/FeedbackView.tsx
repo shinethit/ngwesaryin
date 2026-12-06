@@ -6,9 +6,11 @@ import { subscribeFeedbacks, readFeedbacksCache, replyToFeedback, deleteFeedback
 import { FeedbackModal } from './FeedbackModal';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { ConfirmDialog } from './ConfirmDialog';
+import type { Lang } from '../utils/i18n';
+import { labelOf, pick, pickTpl } from '../utils/i18nText';
 
 interface FeedbackViewProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   currentPlan: PlanType;
   onOpenUpgradeModal: () => void;
 }
@@ -122,9 +124,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
     } catch (e) {
       console.error('Error deleting feedback:', e);
       setDeleteError(
-        lang === 'my'
-          ? 'ဖျက်၍မရပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ'
-          : 'Could not delete — check your connection and try again'
+        pick('ဖျက်၍မရပါ — အင်တာနက်ကို စစ်ပြီး ပြန်ကြိုးစားပါ', 'Could not delete — check your connection and try again', lang)
       );
     }
   };
@@ -134,25 +134,25 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       case 'app_review':
         return {
           icon: Star,
-          label: lang === 'my' ? '⭐ App Review' : 'App Review',
+          label: pick('⭐ App Review', 'App Review', lang),
           className: 'bg-amber-100 text-amber-800 border-amber-300',
         };
       case 'feature_request':
         return {
           icon: Lightbulb,
-          label: lang === 'my' ? '💡 Feature Request' : 'Feature Request',
+          label: pick('💡 Feature Request', 'Feature Request', lang),
           className: 'bg-indigo-100 text-indigo-800 border-indigo-300',
         };
       case 'bug_report':
         return {
           icon: Bug,
-          label: lang === 'my' ? '🐛 Bug Report' : 'Bug Report',
+          label: pick('🐛 Bug Report', 'Bug Report', lang),
           className: 'bg-rose-100 text-rose-800 border-rose-300',
         };
       default:
         return {
           icon: Smile,
-          label: lang === 'my' ? '💬 General' : 'General',
+          label: pick('💬 General', 'General', lang),
           className: 'bg-emerald-100 text-emerald-800 border-emerald-300',
         };
     }
@@ -168,22 +168,18 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold text-amber-200 border border-white/20">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{lang === 'my' ? 'ပြည်သူ့ အသံနှင့် သုံးသပ်ချက်များ' : 'User Reviews & Feedback'}</span>
+              <span>{pick('ပြည်သူ့ အသံနှင့် သုံးသပ်ချက်များ', 'User Reviews & Feedback', lang)}</span>
             </div>
             <div className="flex items-center gap-1">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight min-w-0">
-                {lang === 'my'
-                  ? 'သုံးသပ်ချက်နှင့် အကြံပြုချက် ကဏ္ဍ'
-                  : 'Reviews, Feedback & Comments'}
+                {pick('သုံးသပ်ချက်နှင့် အကြံပြုချက် ကဏ္ဍ', 'Reviews, Feedback & Comments', lang)}
               </h1>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={feedbackInfo} lang={lang} tone="dark" />
             </div>
             {feedbackInfo.open && (
             <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-              {lang === 'my'
-                ? 'Ngwe Manager ကို အသုံးပြုသူများ၏ အကြံပြုချက်များ ၊ စွမ်းဆောင်ရည်သစ် တောင်းဆိုချက်များနှင့် သုံးသပ်ချက်များကို လွတ်လပ်စွာ ဖတ်ရှု ရေးသားနိုင်ပါသည်။'
-                : 'Share your feedback, request new features, report issues, and read community reviews.'}
+              {pick('Ngwe Manager ကို အသုံးပြုသူများ၏ အကြံပြုချက်များ ၊ စွမ်းဆောင်ရည်သစ် တောင်းဆိုချက်များနှင့် သုံးသပ်ချက်များကို လွတ်လပ်စွာ ဖတ်ရှု ရေးသားနိုင်ပါသည်။', 'Share your feedback, request new features, report issues, and read community reviews.', lang)}
             </p>
             )}
           </div>
@@ -194,7 +190,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             className="w-full md:w-auto px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
-            <span>{lang === 'my' ? 'အကြံပြုချက် ပေးပို့မည်' : 'Write Review / Feedback'}</span>
+            <span>{pick('အကြံပြုချက် ပေးပို့မည်', 'Write Review / Feedback', lang)}</span>
           </button>
         </div>
       </div>
@@ -212,7 +208,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         {/* Rating Score Card */}
         <div className="md:col-span-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col items-center justify-center text-center space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {lang === 'my' ? 'ပျမ်းမျှ အမှတ်ပေး အဆင့်' : 'Average User Rating'}
+            {pick('ပျမ်းမျှ အမှတ်ပေး အဆင့်', 'Average User Rating', lang)}
           </span>
           <div className="flex items-baseline gap-2">
             <span className="text-4xl sm:text-5xl font-extrabold font-mono text-slate-900">
@@ -237,19 +233,15 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
 
           <span className="text-xs font-semibold text-slate-500">
             {stats.count === 0
-              ? (lang === 'my'
-                  ? 'သုံးသပ်ချက် မရှိသေးပါ — ပထမဆုံး ပေးပို့သူ ဖြစ်လာပါ'
-                  : 'No reviews yet — be the first to share yours')
-              : (lang === 'my'
-                ? `စုစုပေါင်း သုံးသပ်ချက် (${stats.count}) ခု`
-                : `Based on ${stats.count} user reviews`)}
+              ? (pick('သုံးသပ်ချက် မရှိသေးပါ — ပထမဆုံး ပေးပို့သူ ဖြစ်လာပါ', 'No reviews yet — be the first to share yours', lang))
+              : (pickTpl('စုစုပေါင်း သုံးသပ်ချက် ({0}) ခု', 'Based on {0} user reviews', lang, stats.count))}
           </span>
         </div>
 
         {/* Rating Distribution Progress Bars */}
         <div className="md:col-span-8 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col justify-center space-y-2">
           <span className="text-xs font-bold text-slate-700 mb-1">
-            {lang === 'my' ? 'ကြယ်ပွင့် ခွဲဝေမှု (Star Distribution):' : 'Rating Breakdown:'}
+            {pick('ကြယ်ပွင့် ခွဲဝေမှု (Star Distribution):', 'Rating Breakdown:', lang)}
           </span>
           {[5, 4, 3, 2, 1].map((starIndex) => {
             const countForStar = stats.starsCount[starIndex - 1] || 0;
@@ -289,7 +281,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {lang === 'my' ? '🌐 ပြည်သူ့ အကြံပြုချက်များ' : 'All Reviews'}
+              {pick('🌐 ပြည်သူ့ အကြံပြုချက်များ', 'All Reviews', lang)}
             </button>
             {/* [v7.5.60 S-89] Guests have no uid, so the old "mine" filter
                 silently showed EVERYONE's feedback. Hide the tab for guests
@@ -304,7 +296,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {lang === 'my' ? '👤 ကျွန်ုပ် ပေးပို့ထားသည်များ' : 'My Feedbacks'}
+                {pick('👤 ကျွန်ုပ် ပေးပို့ထားသည်များ', 'My Feedbacks', lang)}
               </button>
             )}
           </div>
@@ -315,9 +307,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <input
               type="text"
               placeholder={
-                lang === 'my'
-                  ? 'အကြောင်းအရာ၊ နာမည် ရှာရန်...'
-                  : 'Search reviews or comments...'
+                pick('အကြောင်းအရာ၊ နာမည် ရှာရန်...', 'Search reviews or comments...', lang)
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -330,7 +320,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 pb-1 pt-1 text-xs">
           <span className="text-slate-400 font-bold shrink-0 mr-1 flex items-center gap-1">
             <Filter className="w-3.5 h-3.5" />
-            <span>{lang === 'my' ? 'စစ်ထုတ်ရန်:' : 'Filter:'}</span>
+            <span>{pick('စစ်ထုတ်ရန်:', 'Filter:', lang)}</span>
           </span>
 
           {[
@@ -352,7 +342,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                {lang === 'my' ? cat.labelMy : cat.labelEn}
+                {labelOf(cat, lang)}
               </button>
             );
           })}
@@ -376,24 +366,20 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
           <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-3">
             <MessageSquareHeart className="w-12 h-12 text-slate-300 mx-auto" />
             <h4 className="font-bold text-slate-800 text-base">
-              {lang === 'my' ? 'မိမိပေးပို့ထားတာတွေ ကြည့်ဖို့ အကောင့်ဝင်ပါ' : 'Sign in to see your feedback'}
+              {pick('မိမိပေးပို့ထားတာတွေ ကြည့်ဖို့ အကောင့်ဝင်ပါ', 'Sign in to see your feedback', lang)}
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {lang === 'my'
-                ? 'Guest အနေဖြင့် မိမိပေးပို့ထားသော အကြံပြုချက်များကိုသာ ကြည့်ရှုနိုင်ရန် အကောင့်ဝင်ရန် လိုအပ်ပါသည်။'
-                : 'Please sign in to view only the feedback you submitted.'}
+              {pick('Guest အနေဖြင့် မိမိပေးပို့ထားသော အကြံပြုချက်များကိုသာ ကြည့်ရှုနိုင်ရန် အကောင့်ဝင်ရန် လိုအပ်ပါသည်။', 'Please sign in to view only the feedback you submitted.', lang)}
             </p>
           </div>
         ) : filteredFeedbacks.length === 0 ? (
           <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-3">
             <MessageSquareHeart className="w-12 h-12 text-slate-300 mx-auto" />
             <h4 className="font-bold text-slate-800 text-base">
-              {lang === 'my' ? 'မည်သည့် သုံးသပ်ချက်မှ မရှိသေးပါ' : 'No Feedback Found'}
+              {pick('မည်သည့် သုံးသပ်ချက်မှ မရှိသေးပါ', 'No Feedback Found', lang)}
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {lang === 'my'
-                ? 'ပထမဆုံး သုံးသပ်ချက် နှင့် အကြံပြုချက် ပေးပို့သူ ဖြစ်လာပါ!'
-                : 'Be the first to share your thoughts and review Ngwe Manager!'}
+              {pick('ပထမဆုံး သုံးသပ်ချက် နှင့် အကြံပြုချက် ပေးပို့သူ ဖြစ်လာပါ!', 'Be the first to share your thoughts and review Ngwe Manager!', lang)}
             </p>
             <button
               type="button"
@@ -401,7 +387,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              <span>{lang === 'my' ? 'အကြံပြုချက် ပေးပို့မည်' : 'Write Review'}</span>
+              <span>{pick('အကြံပြုချက် ပေးပို့မည်', 'Write Review', lang)}</span>
             </button>
           </div>
         ) : (
@@ -479,7 +465,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
                         <Crown className="w-4 h-4 text-amber-500 fill-amber-400" />
-                        <span>{lang === 'my' ? '👑 Admin တုံ့ပြန်ချက် (Admin Reply):' : '👑 Admin Reply:'}</span>
+                        <span>{pick('👑 Admin တုံ့ပြန်ချက် (Admin Reply):', '👑 Admin Reply:', lang)}</span>
                       </span>
                       <span className="flex items-center gap-1.5">
                         {/* [v7.5.60 S-90] Show whether this reply is resolved. */}
@@ -489,8 +475,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                             : 'bg-slate-100 text-slate-600 border-slate-300'
                         }`}>
                           {item.status === 'resolved'
-                            ? (lang === 'my' ? '✅ ဖြေရှင်းပြီး' : 'Resolved')
-                            : (lang === 'my' ? '👁️ စစ်ဆေးပြီး' : 'Reviewed')}
+                            ? (pick('✅ ဖြေရှင်းပြီး', 'Resolved', lang))
+                            : (pick('👁️ စစ်ဆေးပြီး', 'Reviewed', lang))}
                         </span>
                       {item.adminRepliedAt && (
                         <span className="text-[10px] text-indigo-400 font-mono">
@@ -519,7 +505,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                         className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <Reply className="w-3.5 h-3.5" />
-                        <span>{lang === 'my' ? 'Admin ပြန်ကြားမည်' : 'Admin Reply'}</span>
+                        <span>{pick('Admin ပြန်ကြားမည်', 'Admin Reply', lang)}</span>
                       </button>
                     )}
 
@@ -538,7 +524,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 {replyingFeedbackId === item.id && (
                   <div className="p-3 bg-slate-900 text-white rounded-2xl space-y-2 animate-fadeIn mt-2">
                     <div className="flex items-center justify-between text-xs font-bold text-amber-300">
-                      <span>{lang === 'my' ? '👑 Admin တုံ့ပြန်ချက် ရေးသားရန်:' : '👑 Write Admin Reply:'}</span>
+                      <span>{pick('👑 Admin တုံ့ပြန်ချက် ရေးသားရန်:', '👑 Write Admin Reply:', lang)}</span>
                       <button
                         type="button"
                         onClick={() => setReplyingFeedbackId(null)}
@@ -561,7 +547,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                         marked resolved. */}
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-bold text-slate-400">
-                        {lang === 'my' ? 'အခြေအနေ:' : 'Status:'}
+                        {pick('အခြေအနေ:', 'Status:', lang)}
                       </span>
                       <div className="flex items-center p-0.5 bg-slate-800 border border-slate-700 rounded-xl">
                         <button
@@ -573,7 +559,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                               : 'text-slate-400 hover:text-white'
                           }`}
                         >
-                          {lang === 'my' ? '👁️ စစ်ဆေးပြီး' : 'Reviewed'}
+                          {pick('👁️ စစ်ဆေးပြီး', 'Reviewed', lang)}
                         </button>
                         <button
                           type="button"
@@ -584,7 +570,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                               : 'text-slate-400 hover:text-white'
                           }`}
                         >
-                          {lang === 'my' ? '✅ ဖြေရှင်းပြီး' : 'Resolved'}
+                          {pick('✅ ဖြေရှင်းပြီး', 'Resolved', lang)}
                         </button>
                       </div>
                     </div>
@@ -595,7 +581,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                         onClick={() => handleAdminReplySubmit(item.id)}
                         className="px-4 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-xs cursor-pointer"
                       >
-                        {lang === 'my' ? 'ပြန်ကြားချက် သိမ်းဆည်းမည်' : 'Save Reply'}
+                        {pick('ပြန်ကြားချက် သိမ်းဆည်းမည်', 'Save Reply', lang)}
                       </button>
                     </div>
                   </div>
@@ -618,8 +604,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         isOpen={!!pendingDeleteId}
         variant="danger"
         title={lang === 'my' ? 'Feedback ဖျက်မည်' : 'Delete Feedback'}
-        message={lang === 'my' ? 'ဤ Feedback ကို ဖျက်ရန် သေချာပါသလား။' : 'Delete this feedback?'}
-        confirmLabel={lang === 'my' ? 'ဖျက်မည်' : 'Delete'}
+        message={pick('ဤ Feedback ကို ဖျက်ရန် သေချာပါသလား။', 'Delete this feedback?', lang)}
+        confirmLabel={pick('ဖျက်မည်', 'Delete', lang)}
         cancelLabel={lang === 'my' ? 'မဖျက်တော့ပါ' : 'Cancel'}
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setPendingDeleteId(null)}

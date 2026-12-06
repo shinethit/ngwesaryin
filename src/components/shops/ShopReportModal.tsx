@@ -8,6 +8,8 @@ import {
   shopReportReasonLabel,
   submitShopReport,
 } from '../../utils/shopReports';
+import type { Lang } from '../../utils/i18n';
+import { pick } from '../../utils/i18nText';
 
 // [v7.5.81] "Report this shop" modal.
 //
@@ -25,7 +27,7 @@ import {
 interface ShopReportModalProps {
   isOpen: boolean;
   shop: (ShopContact | PublicShop) | null;
-  lang: 'my' | 'en';
+  lang: Lang;
   onClose: () => void;
   onDone: (result: SubmitShopReportResult) => void;
 }
@@ -74,15 +76,13 @@ export const ShopReportModal: React.FC<ShopReportModalProps> = ({
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-base text-slate-900 leading-snug">
-              {lang === 'my' ? 'ဆိုင်ကို အကြောင်းကြားမည်' : 'Report this shop'}
+              {pick('ဆိုင်ကို အကြောင်းကြားမည်', 'Report this shop', lang)}
             </h3>
             <p className="text-sm text-slate-700 leading-relaxed mt-1 break-words">
               “{shop.name}”
             </p>
             <p className="text-xs text-slate-500 leading-relaxed mt-1">
-              {lang === 'my'
-                ? 'ဆိုင်အချက်အလက် မှားနေရင် အကြောင်းကြားပေးပါ — စစ်ဆေးပေးပါမယ်။'
-                : 'Let us know if this shop’s details are wrong — it will be checked.'}
+              {pick('ဆိုင်အချက်အလက် မှားနေရင် အကြောင်းကြားပေးပါ — စစ်ဆေးပေးပါမယ်။', 'Let us know if this shop’s details are wrong — it will be checked.', lang)}
             </p>
           </div>
         </div>
@@ -111,7 +111,7 @@ export const ShopReportModal: React.FC<ShopReportModalProps> = ({
           </div>
           {!reason && (
             <p className="text-[11px] text-slate-400 mt-2">
-              {lang === 'my' ? 'အကြောင်းရင်း တစ်ခုရွေးပါ' : 'Please choose a reason'}
+              {pick('အကြောင်းရင်း တစ်ခုရွေးပါ', 'Please choose a reason', lang)}
             </p>
           )}
         </div>
@@ -122,7 +122,7 @@ export const ShopReportModal: React.FC<ShopReportModalProps> = ({
           value={note}
           maxLength={200}
           onChange={(e) => setNote(e.target.value)}
-          placeholder={lang === 'my' ? 'အသေးစိတ် (မဖြစ်မနေ မဟုတ်)' : 'Details (optional)'}
+          placeholder={pick('အသေးစိတ် (မဖြစ်မနေ မဟုတ်)', 'Details (optional)', lang)}
           className="w-full px-3 py-2.5 min-h-[44px] bg-slate-50 text-sm border border-slate-200 rounded-xl outline-none text-slate-800 focus:bg-white"
         />
 
@@ -134,12 +134,8 @@ export const ShopReportModal: React.FC<ShopReportModalProps> = ({
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
           >
             {isSubmitting
-              ? lang === 'my'
-                ? 'တင်နေသည်…'
-                : 'Submitting…'
-              : lang === 'my'
-              ? 'Report တင်မည်'
-              : 'Submit report'}
+              ? pick('တင်နေသည်…', 'Submitting…', lang)
+              : pick('Report တင်မည်', 'Submit report', lang)}
           </button>
           <button
             type="button"
@@ -147,7 +143,7 @@ export const ShopReportModal: React.FC<ShopReportModalProps> = ({
             disabled={isSubmitting}
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-800 font-bold text-sm cursor-pointer active:scale-[0.98] transition-all"
           >
-            {lang === 'my' ? 'မလုပ်ပါ' : 'Cancel'}
+            {pick('မလုပ်ပါ', 'Cancel', lang)}
           </button>
         </div>
       </div>

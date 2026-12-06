@@ -9,6 +9,8 @@ import { normalizeItemName, parseNoteAsItem } from '../utils/itemIntelligence';
 import { CategoryTile } from './CategoryIcon';
 import { buildWalletMap } from '../utils/walletBalance';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface PriceRecord {
   id: string;
@@ -32,7 +34,7 @@ interface ItemPriceHistoryModalProps {
   transactions: Transaction[];
   categories: Category[];
   wallets: WalletType[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 /**
@@ -204,7 +206,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
         if (sub) {
           // [v7.5.55 C18] Same key as Analytics: normalized sub-category
           // name + unit (no sub_ prefix).
-          const norm = normalizeItemName(lang === 'my' ? sub.name : sub.nameEn || sub.name);
+          const norm = normalizeItemName(nameOf(sub, lang));
           if (!norm.key) return;
           const key = `${norm.key}|${norm.unit}`;
           if (!grouped.has(key)) {
@@ -350,19 +352,17 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="font-bold text-base sm:text-lg text-white">
-                  {lang === 'my' ? 'ပစ္စည်းများ၏ ယခင်ဝယ်ဈေးနှင့် ဈေးနှုန်းပြောင်းလဲမှု' : 'Item Price History & Trends'}
+                  {pick('ပစ္စည်းများ၏ ယခင်ဝယ်ဈေးနှင့် ဈေးနှုန်းပြောင်းလဲမှု', 'Item Price History & Trends', lang)}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-                  {lang === 'my' ? 'ဈေးနှုန်း စိစစ်ချက်' : 'Price Tracker'}
+                  {pick('ဈေးနှုန်း စိစစ်ချက်', 'Price Tracker', lang)}
                 </span>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
                 <HeadingInfoButton info={priceHistoryInfo} lang={lang} tone="dark" />
               </div>
               {priceHistoryInfo.open && (
               <p className="text-xs text-slate-300 mt-0.5">
-                {lang === 'my'
-                  ? 'အရင်ဝယ်ခဲ့သည့် ရက်စွဲ၊ ဈေးနှုန်းများနှင့် ဈေးတက်/ကျ နှိုင်းယှဉ်ချက်များကို ကြည့်ရှုပါ'
-                  : 'Compare past purchase dates, rates, and see if items are getting more or less expensive'}
+                {pick('အရင်ဝယ်ခဲ့သည့် ရက်စွဲ၊ ဈေးနှုန်းများနှင့် ဈေးတက်/ကျ နှိုင်းယှဉ်ချက်များကို ကြည့်ရှုပါ', 'Compare past purchase dates, rates, and see if items are getting more or less expensive', lang)}
               </p>
               )}
             </div>
@@ -382,9 +382,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
             <input
               type="text"
               placeholder={
-                lang === 'my'
-                  ? 'ပစ္စည်း သို့မဟုတ် ကဏ္ဍခွဲ အမည်ဖြင့် ရှာရန်...'
-                  : 'Search by item name or category...'
+                pick('ပစ္စည်း သို့မဟုတ် ကဏ္ဍခွဲ အမည်ဖြင့် ရှာရန်...', 'Search by item name or category...', lang)
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -399,13 +397,13 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
               className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs w-full sm:w-auto"
             >
               <option value="all">
-                {lang === 'my' ? 'ကဏ္ဍ အားလုံး' : 'All Categories'}
+                {pick('ကဏ္ဍ အားလုံး', 'All Categories', lang)}
               </option>
               {categories
                 .filter((c) => c.type === 'expense')
                 .map((c) => (
                   <option key={c.id} value={c.id}>
-                    {lang === 'my' ? c.name : c.nameEn}
+                    {nameOf(c, lang)}
                   </option>
                 ))}
             </select>
@@ -418,12 +416,10 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
             <div className="py-12 text-center text-slate-400 space-y-2">
               <History className="w-10 h-10 mx-auto text-slate-300 opacity-60" />
               <p className="text-sm font-semibold text-slate-600">
-                {lang === 'my' ? 'ပစ္စည်းဝယ်ယူမှု မှတ်တမ်း မတွေ့ပါ' : 'No item purchase histories found.'}
+                {pick('ပစ္စည်းဝယ်ယူမှု မှတ်တမ်း မတွေ့ပါ', 'No item purchase histories found.', lang)}
               </p>
               <p className="text-xs text-slate-400 max-w-md mx-auto">
-                {lang === 'my'
-                  ? 'ငွေထွက်စာရင်း သွင်းသည့်အခါ ကဏ္ဍခွဲ (Sub-Category) သို့မဟုတ် မှတ်ချက် (Note) တွင် ပစ္စည်းအမည် ထည့်သွင်းထားပါက ဈေးနှုန်းပြောင်းလဲမှုများကို ဤနေရာတွင် စနစ်တကျ တွေ့မြင်ရမည်ဖြစ်ပါသည်။'
-                  : 'Record expenses with Sub-Categories or item notes to automatically track price changes over time.'}
+                {pick('ငွေထွက်စာရင်း သွင်းသည့်အခါ ကဏ္ဍခွဲ (Sub-Category) သို့မဟုတ် မှတ်ချက် (Note) တွင် ပစ္စည်းအမည် ထည့်သွင်းထားပါက ဈေးနှုန်းပြောင်းလဲမှုများကို ဤနေရာတွင် စနစ်တကျ တွေ့မြင်ရမည်ဖြစ်ပါသည်။', 'Record expenses with Sub-Categories or item notes to automatically track price changes over time.', lang)}
               </p>
             </div>
           ) : (
@@ -453,18 +449,16 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                               {lang === 'my' ? item.displayName : item.displayNameEn}
                             </span>
                             <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold border border-slate-200">
-                              {lang === 'my' ? cat?.name : cat?.nameEn}
+                              {(cat ? nameOf(cat, lang) : undefined)}
                             </span>
                             {item.isShoppingItem && (
                               <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-bold border border-amber-200">
-                                🛒 {lang === 'my' ? 'Shopping List' : 'Shopping List'}
+                                🛒 {pick('Shopping List', 'Shopping List', lang)}
                               </span>
                             )}
                           </div>
                           <span className="text-xs text-slate-400">
-                            {lang === 'my'
-                              ? `ဝယ်ယူမှု စုစုပေါင်း: ${item.totalPurchases} ကြိမ်`
-                              : `${item.totalPurchases} purchase(s) recorded`}
+                            {pickTpl('ဝယ်ယူမှု စုစုပေါင်း: {0} ကြိမ်', '{0} purchase(s) recorded', lang, item.totalPurchases)}
                           </span>
                         </div>
                       </div>
@@ -475,7 +469,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                             pill, never a price trend. */}
                         {item.isTripTotalOnly ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                            <span>{lang === 'my' ? 'စုစုပေါင်း' : 'Trip Totals'}</span>
+                            <span>{pick('စုစုပေါင်း', 'Trip Totals', lang)}</span>
                           </span>
                         ) : (
                           <>
@@ -483,7 +477,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             <TrendingUp className="w-3.5 h-3.5 text-rose-600" />
                             <span>
-                              {lang === 'my' ? 'ဈေးတက် +' : 'Price Up +'}
+                              {pick('ဈေးတက် +', 'Price Up +', lang)}
                               {formatMMK(Math.abs(item.priceChange))} (
                               {Math.abs(Math.round(item.priceChangePercent))}%)
                             </span>
@@ -493,7 +487,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <TrendingDown className="w-3.5 h-3.5 text-emerald-600" />
                             <span>
-                              {lang === 'my' ? 'ဈေးကျ -' : 'Price Down -'}
+                              {pick('ဈေးကျ -', 'Price Down -', lang)}
                               {formatMMK(Math.abs(item.priceChange))} (
                               {Math.abs(Math.round(item.priceChangePercent))}%)
                             </span>
@@ -502,12 +496,12 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                         {item.trend === 'same' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                             <Minus className="w-3.5 h-3.5 text-slate-500" />
-                            <span>{lang === 'my' ? 'ဈေးနှုန်း တူညီ' : 'Same Price'}</span>
+                            <span>{pick('ဈေးနှုန်း တူညီ', 'Same Price', lang)}</span>
                           </span>
                         )}
                         {item.trend === 'initial' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                            <span>{lang === 'my' ? 'ပထမအကြိမ်' : 'First record'}</span>
+                            <span>{pick('ပထမအကြိမ်', 'First record', lang)}</span>
                           </span>
                         )}
                           </>
@@ -523,12 +517,8 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                           <span className="font-semibold text-slate-700 flex items-center gap-1">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                             {item.latest.isTripTotal
-                              ? lang === 'my'
-                                ? 'နောက်ဆုံး စုစုပေါင်း:'
-                                : 'Latest Trip Total:'
-                              : lang === 'my'
-                              ? 'နောက်ဆုံး ဝယ်ယူသည့်ဈေး:'
-                              : 'Latest Purchase:'}
+                              ? pick('နောက်ဆုံး စုစုပေါင်း:', 'Latest Trip Total:', lang)
+                              : pick('နောက်ဆုံး ဝယ်ယူသည့်ဈေး:', 'Latest Purchase:', lang)}
                           </span>
                           <span className="font-mono text-slate-500 flex items-center gap-1 shrink-0">
                             <Calendar className="w-3 h-3" />
@@ -540,7 +530,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                             {formatMMK(item.latest.amount)}
                           </span>
                           <span className="text-[11px] text-slate-500 min-w-0 truncate">
-                            {lang === 'my' ? latestWallet?.name : latestWallet?.nameEn}
+                            {(latestWallet ? nameOf(latestWallet, lang) : undefined)}
                           </span>
                         </div>
                         {item.latest.note && (
@@ -560,12 +550,8 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                             <span className="font-semibold text-slate-600 flex items-center gap-1">
                               <span className="w-2 h-2 rounded-full bg-slate-400 inline-block" />
                               {item.previous.isTripTotal
-                                ? lang === 'my'
-                                  ? 'အရင်တစ်ကြိမ် စုစုပေါင်း:'
-                                  : 'Previous Trip Total:'
-                                : lang === 'my'
-                                ? 'အရင်တစ်ကြိမ် ဝယ်ဈေး:'
-                                : 'Previous Purchase:'}
+                                ? pick('အရင်တစ်ကြိမ် စုစုပေါင်း:', 'Previous Trip Total:', lang)
+                                : pick('အရင်တစ်ကြိမ် ဝယ်ဈေး:', 'Previous Purchase:', lang)}
                             </span>
                             <span className="font-mono text-slate-500 flex items-center gap-1 shrink-0">
                               <Calendar className="w-3 h-3" />
@@ -577,7 +563,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                               {formatMMK(item.previous.amount)}
                             </span>
                             <span className="text-[11px] text-slate-500 min-w-0 truncate">
-                              {lang === 'my' ? prevWallet?.name : prevWallet?.nameEn}
+                              {(prevWallet ? nameOf(prevWallet, lang) : undefined)}
                             </span>
                           </div>
                           {item.previous.note && (
@@ -592,9 +578,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                       ) : (
                         <div className="p-3 rounded-xl bg-slate-50/50 border border-dashed border-slate-200 text-xs flex items-center justify-center text-slate-400">
                           <span>
-                            {lang === 'my'
-                              ? 'အရင်တစ်ကြိမ် မှတ်တမ်း မရှိသေးပါ (၁ ကြိမ်သာ ဝယ်ဖူးပါသည်)'
-                              : 'No earlier purchases found to compare'}
+                            {pick('အရင်တစ်ကြိမ် မှတ်တမ်း မရှိသေးပါ (၁ ကြိမ်သာ ဝယ်ဖူးပါသည်)', 'No earlier purchases found to compare', lang)}
                           </span>
                         </div>
                       )}
@@ -611,9 +595,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
           <div className="flex items-center gap-1.5 min-w-0">
             <Info className="w-4 h-4 text-indigo-600 shrink-0" />
             <span className="truncate">
-              {lang === 'my'
-                ? 'တူညီသော ပစ္စည်းများကို အလိုအလျောက် တွက်ချက်စိစစ်ပေးထားခြင်းဖြစ်ပါသည်'
-                : 'Automatically grouped by sub-categories and item descriptions'}
+              {pick('တူညီသော ပစ္စည်းများကို အလိုအလျောက် တွက်ချက်စိစစ်ပေးထားခြင်းဖြစ်ပါသည်', 'Automatically grouped by sub-categories and item descriptions', lang)}
             </span>
           </div>
           <button
@@ -621,7 +603,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold transition-colors cursor-pointer shrink-0"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
       </div>

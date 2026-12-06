@@ -14,12 +14,15 @@ import {
   buildDonutLabelPlacements,
   donutRecordLabel,
 } from '../utils/donutDrilldown';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
+import { getMonthNames } from '../utils/monthLabels';
 
 interface CurrentMonthExpenseDonutChartProps {
   transactions: Transaction[];
   categories: Category[];
   wallets?: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
   // [v7.6.32] Donut drill-down: tapping a record in the expanded
   // category panel opens the read-only detail view (App threads
   // setViewingTransaction). Optional; when absent the record rows
@@ -173,7 +176,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'
     ];
-    return lang === 'my' ? monthsMy[d.getMonth()] : monthsEn[d.getMonth()];
+    return getMonthNames(lang)[d.getMonth()];
   }, [lang]);
 
   return (
@@ -185,7 +188,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
           </div>
           <div>
             <h3 className="font-bold text-xs sm:text-sm text-slate-900">
-              {lang === 'my' ? `ယခုလ (${currentMonthName}) ထွက်ငွေ အမျိုးအစားခွဲ Donut ဇယား` : `Current Month (${currentMonthName}) Expense Donut Chart`}
+              {pickTpl('ယခုလ ({0}) ထွက်ငွေ အမျိုးအစားခွဲ Donut ဇယား', 'Current Month ({0}) Expense Donut Chart', lang, currentMonthName)}
             </h3>
           </div>
         </div>
@@ -202,7 +205,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
       {categoryBreakdown.length === 0 ? (
         <div className="py-4 text-center text-slate-400 text-xs space-y-2">
           <Tag className="w-8 h-8 mx-auto text-slate-300" />
-          <p>{lang === 'my' ? 'ယခုလအတွက် ထွက်ငွေ မှတ်တမ်း မရှိသေးပါ။' : 'No expense records for the current month yet.'}</p>
+          <p>{pick('ယခုလအတွက် ထွက်ငွေ မှတ်တမ်း မရှိသေးပါ။', 'No expense records for the current month yet.', lang)}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
@@ -281,7 +284,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
               </div>
               {/* Center Total Info */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{lang === 'my' ? 'စုစုပေါင်း' : 'Total'}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{pick('စုစုပေါင်း', 'Total', lang)}</span>
                 <button
                   type="button"
                   onClick={() => setShowExact((v) => !v)}
@@ -290,7 +293,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
                 >
                   {displayAmount(totalExpense)}
                 </button>
-                <span className="text-[9px] text-rose-600 font-bold mt-0.5">{categoryBreakdown.length} {lang === 'my' ? 'ကဏ္ဍ' : 'categories'}</span>
+                <span className="text-[9px] text-rose-600 font-bold mt-0.5">{categoryBreakdown.length} {pick('ကဏ္ဍ', 'categories', lang)}</span>
               </div>
             </div>
           </div>
@@ -327,7 +330,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
                     />
                     <div className="min-w-0 flex-1">
                       <div className="font-bold text-xs text-slate-900 truncate">{item.name}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">{item.count} {lang === 'my' ? 'မှတ်တမ်း' : 'txs'}</div>
+                      <div className="text-[10px] text-slate-400 font-mono">{item.count} {pick('မှတ်တမ်း', 'txs', lang)}</div>
                     </div>
                     <ChevronDown className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   </button>
@@ -367,7 +370,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
                     </div>
                     <div className="space-y-1">
                       <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                        {detail.records.length} {lang === 'my' ? 'မှတ်တမ်း' : 'records'}
+                        {detail.records.length} {pick('မှတ်တမ်း', 'records', lang)}
                       </div>
                       {detail.records.map(({ tx, amount }) => {
                         const label = donutRecordLabel(tx, catMap.get(item.categoryId), lang);

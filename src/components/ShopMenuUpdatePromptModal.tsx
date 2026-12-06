@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Store } from 'lucide-react';
 import { formatMMK } from '../utils/formatters';
 import type { MenuUpdateRow } from '../utils/shopMenuUpdate';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 // [v7.5.82] "Update this shop's menu with the new prices?" prompt.
 //
@@ -23,7 +25,7 @@ import type { MenuUpdateRow } from '../utils/shopMenuUpdate';
 interface ShopMenuUpdatePromptModalProps {
   isOpen: boolean;
   shopName: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   rows: MenuUpdateRow[];
   onApply: (selectedRows: MenuUpdateRow[]) => void;
   onSkip: () => void;
@@ -72,12 +74,10 @@ export const ShopMenuUpdatePromptModal: React.FC<ShopMenuUpdatePromptModalProps>
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-base text-slate-900 leading-snug">
-              {lang === 'my' ? 'ဒီဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးမလား?' : 'Update this shop’s menu with the new prices?'}
+              {pick('ဒီဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးမလား?', 'Update this shop’s menu with the new prices?', lang)}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed mt-1 break-words">
-              {lang === 'my'
-                ? `“${shopName}” ဆိုင်ရဲ့ Menu မှာ အောက်က ဈေးနှုန်းတွေ ပြောင်းပါမယ်။ မလိုတဲ့ အတန်းကို အမှန်ခြစ် ဖြုတ်ထားလို့ ရပါတယ်။`
-                : `The prices below will change on “${shopName}”’s menu. Untick any line you don’t want to apply.`}
+              {pickTpl('“{0}” ဆိုင်ရဲ့ Menu မှာ အောက်က ဈေးနှုန်းတွေ ပြောင်းပါမယ်။ မလိုတဲ့ အတန်းကို အမှန်ခြစ် ဖြုတ်ထားလို့ ရပါတယ်။', 'The prices below will change on “{0}”’s menu. Untick any line you don’t want to apply.', lang, shopName)}
             </p>
           </div>
         </div>
@@ -106,9 +106,7 @@ export const ShopMenuUpdatePromptModal: React.FC<ShopMenuUpdatePromptModalProps>
                 </span>
                 {row.isLargeDiff && (
                   <span className="block text-[11px] font-bold text-amber-700 leading-relaxed mt-1">
-                    {lang === 'my'
-                      ? '⚠️ ဈေးက အရမ်းကွာနေတယ် — Unit မှန်လား စစ်ပါ'
-                      : '⚠️ Price differs a lot — please check the unit'}
+                    {pick('⚠️ ဈေးက အရမ်းကွာနေတယ် — Unit မှန်လား စစ်ပါ', '⚠️ Price differs a lot — please check the unit', lang)}
                   </span>
                 )}
               </span>
@@ -130,12 +128,8 @@ export const ShopMenuUpdatePromptModal: React.FC<ShopMenuUpdatePromptModalProps>
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
           >
             {isApplying
-              ? lang === 'my'
-                ? 'တင်ပေးနေပါတယ်…'
-                : 'Updating…'
-              : lang === 'my'
-                ? 'တင်ပေးမည်'
-                : 'Update'}
+              ? pick('တင်ပေးနေပါတယ်…', 'Updating…', lang)
+              : pick('တင်ပေးမည်', 'Update', lang)}
           </button>
           <button
             type="button"
@@ -143,7 +137,7 @@ export const ShopMenuUpdatePromptModal: React.FC<ShopMenuUpdatePromptModalProps>
             disabled={isApplying}
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 disabled:bg-slate-100 disabled:text-slate-400 text-slate-800 font-bold text-sm cursor-pointer active:scale-[0.98] transition-all"
           >
-            {lang === 'my' ? 'မလုပ်တော့' : 'Skip'}
+            {pick('မလုပ်တော့', 'Skip', lang)}
           </button>
         </div>
       </div>

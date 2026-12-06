@@ -37,6 +37,8 @@ import { dispatchOpenShopForm, dismissShopDetailReminder, useShopDetailReminders
 // and App's bell badge read the SAME helper, so OFF hides the list
 // here AND zeroes the badge.
 import { readInAppAlertsEnabled, writeInAppAlertsEnabled } from '../utils/inAppAlerts';
+import type { Lang } from '../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 
 export interface NotificationItem {
   id: string;
@@ -65,7 +67,7 @@ export interface NotificationItem {
 interface NotificationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lang: 'my' | 'en';
+  lang: Lang;
   debts: Debt[];
   budgets: BudgetConfig[];
   transactions: Transaction[];
@@ -168,12 +170,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         if (isOverdue || isDueToday || (diffDays >= 0 && diffDays <= 3)) {
           const typeLabel =
             debt.type === 'payable'
-              ? lang === 'my'
-                ? 'ပေးရန်အကြွေး'
-                : 'Payable Debt'
-              : lang === 'my'
-              ? 'ရရန်အကြွေး'
-              : 'Receivable Debt';
+              ? pick('ပေးရန်အကြွေး', 'Payable Debt', lang)
+              : pick('ရရန်အကြွေး', 'Receivable Debt', lang);
 
           let severity: 'danger' | 'warning' | 'info' = 'warning';
           let title = '';
@@ -181,21 +179,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           if (isOverdue) {
             severity = 'danger';
             title =
-              lang === 'my'
-                ? `⚠️ ${debt.personName} သို့ ${typeLabel} ရက်လွန်နေပါသည်`
-                : `⚠️ ${typeLabel} for ${debt.personName} is OVERDUE`;
+              pickTpl('⚠️ {0} သို့ {1} ရက်လွန်နေပါသည်', '⚠️ {1} for {0} is OVERDUE', lang, debt.personName, typeLabel);
           } else if (isDueToday) {
             severity = 'danger';
             title =
-              lang === 'my'
-                ? `⏰ ${debt.personName} သို့ ${typeLabel} ဒီနေ့ရက်ပြည့်ပါပြီ`
-                : `⏰ ${typeLabel} for ${debt.personName} is DUE TODAY`;
+              pickTpl('⏰ {0} သို့ {1} ဒီနေ့ရက်ပြည့်ပါပြီ', '⏰ {1} for {0} is DUE TODAY', lang, debt.personName, typeLabel);
           } else {
             severity = 'warning';
             title =
-              lang === 'my'
-                ? `📅 ${debt.personName} သို့ ${typeLabel} (${diffDays}) ရက်အတွင်း ရက်ပြည့်ပါမည်`
-                : `📅 ${typeLabel} for ${debt.personName} is due in ${diffDays} days`;
+              pickTpl('📅 {0} သို့ {1} ({2}) ရက်အတွင်း ရက်ပြည့်ပါမည်', '📅 {1} for {0} is due in {2} days', lang, debt.personName, typeLabel, diffDays);
           }
 
           generatedNotifications.push({
@@ -204,15 +196,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             title,
             // [v7.5.60 G-M5] DISPLAY in lakh (app-wide rule); exact
             // kyat kept in exactAmount for the tooltip.
-            message: `${lang === 'my' ? 'ကျန်ရှိငွေ' : 'Remaining'}: ${formatLakhs(
+            message: `${pick('ကျန်ရှိငွေ', 'Remaining', lang)}: ${formatLakhs(
               remainingAmount,
               lang
-            )} | ${lang === 'my' ? 'ရက်စွဲ' : 'Due'}: ${debt.dueDate}`,
+            )} | ${pick('ရက်စွဲ', 'Due', lang)}: ${debt.dueDate}`,
             exactAmount: formatMMK(remainingAmount),
             date: debt.dueDate,
             severity,
             actionTab: 'debts',
-            actionText: lang === 'my' ? 'အကြွေးကြည့်မည်' : 'View Debt',
+            actionText: pick('အကြွေးကြည့်မည်', 'View Debt', lang),
             createdAt: new Date(debt.dueDate).getTime() || Date.now(),
           });
         }
@@ -259,13 +251,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     const category = categories.find((c) => c.id === budget.categoryId);
     const categoryName =
       budget.categoryId === 'cat_general_unbudgeted'
-        ? lang === 'my'
-          ? 'အထွေထွေ အသုံးစရိတ်'
-          : 'General Budget'
+        ? pick('အထွေထွေ အသုံးစရိတ်', 'General Budget', lang)
         : category
-        ? lang === 'my'
-          ? category.name
-          : category.nameEn
+        ? nameOf(category, lang)
         : 'Budget';
 
     const isGeneralBudget = budget.categoryId === 'cat_general_unbudgeted';
@@ -288,10 +276,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           id: `notif_budget_exceeded_${budget.categoryId}_${currentMonthStr}`,
           type: 'budget',
           title:
-            lang === 'my'
-              ? `🚨 ${categoryName} ဘတ်ဂျက် ၁၀၀% သုံးစွဲမိသွားပါပြီ`
-              : `🚨 ${categoryName} budget 100% EXCEEDED`,
-          message: `${lang === 'my' ? 'သုံးပြီး' : 'Spent'}: ${formatLakhs(spent, lang)} / ${formatLakhs(
+            pickTpl('🚨 {0} ဘတ်ဂျက် ၁၀၀% သုံးစွဲမိသွားပါပြီ', '🚨 {0} budget 100% EXCEEDED', lang, categoryName),
+          message: `${pick('သုံးပြီး', 'Spent', lang)}: ${formatLakhs(spent, lang)} / ${formatLakhs(
             limit,
             lang
           )} (${Math.round(percentage)}%)`,
@@ -300,7 +286,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           // [v7.5.75] Budget alerts land on the Budget top-level tab
           // now (was 'analytics' → Reports via the alias).
           actionTab: 'budget',
-          actionText: lang === 'my' ? 'ဘတ်ဂျက် စစ်ဆေးမည်' : 'Check Budget',
+          actionText: pick('ဘတ်ဂျက် စစ်ဆေးမည်', 'Check Budget', lang),
           createdAt: Date.now(),
         });
       } else if (percentage >= 80) {
@@ -308,10 +294,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           id: `notif_budget_warning_${budget.categoryId}_${currentMonthStr}`,
           type: 'budget',
           title:
-            lang === 'my'
-              ? `⚠️ ${categoryName} ဘတ်ဂျက် ၈၀% ကျော်လွန်နေပါပြီ`
-              : `⚠️ ${categoryName} budget reached 80%`,
-          message: `${lang === 'my' ? 'သုံးပြီး' : 'Spent'}: ${formatLakhs(spent, lang)} / ${formatLakhs(
+            pickTpl('⚠️ {0} ဘတ်ဂျက် ၈၀% ကျော်လွန်နေပါပြီ', '⚠️ {0} budget reached 80%', lang, categoryName),
+          message: `${pick('သုံးပြီး', 'Spent', lang)}: ${formatLakhs(spent, lang)} / ${formatLakhs(
             limit,
             lang
           )} (${Math.round(percentage)}%)`,
@@ -320,7 +304,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           // [v7.5.75] Budget alerts land on the Budget top-level tab
           // now (was 'analytics' → Reports via the alias).
           actionTab: 'budget',
-          actionText: lang === 'my' ? 'ဘတ်ဂျက် စစ်ဆေးမည်' : 'Check Budget',
+          actionText: pick('ဘတ်ဂျက် စစ်ဆေးမည်', 'Check Budget', lang),
           createdAt: Date.now(),
         });
       }
@@ -331,20 +315,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   tireLogs.forEach((log) => {
     if (log.nextCheckDate && log.nextCheckDate <= todayStr) {
       const vehicle = vehicles.find((v) => v.id === log.vehicleId);
-      const vehicleName = vehicle ? vehicle.name : lang === 'my' ? 'ယာဉ်' : 'Vehicle';
+      const vehicleName = vehicle ? vehicle.name : pick('ယာဉ်', 'Vehicle', lang);
 
       generatedNotifications.push({
         id: `notif_tire_${log.id}_${log.nextCheckDate}`,
         type: 'vehicle',
         title:
-          lang === 'my'
-            ? `🚗 ${vehicleName} လေဖိအား စစ်ဆေးရန် ရက်ရောက်နေပါပြီ`
-            : `🚗 ${vehicleName} Tire Pressure Check Due`,
-        message: `${lang === 'my' ? 'သတ်မှတ်ရက်' : 'Scheduled'}: ${log.nextCheckDate}`,
+          pickTpl('🚗 {0} လေဖိအား စစ်ဆေးရန် ရက်ရောက်နေပါပြီ', '🚗 {0} Tire Pressure Check Due', lang, vehicleName),
+        message: `${pick('သတ်မှတ်ရက်', 'Scheduled', lang)}: ${log.nextCheckDate}`,
         date: log.nextCheckDate,
         severity: 'warning',
         actionTab: 'vehicles',
-        actionText: lang === 'my' ? 'ယာဉ်စာရင်း ကြည့်မည်' : 'View Vehicle',
+        actionText: pick('ယာဉ်စာရင်း ကြည့်မည်', 'View Vehicle', lang),
         createdAt: new Date(log.nextCheckDate).getTime() || Date.now(),
       });
     }
@@ -363,7 +345,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         message: a.message,
         severity: a.severity,
         actionTab: 'vehicles',
-        actionText: lang === 'my' ? 'ယာဉ်စာရင်း ကြည့်မည်' : 'View Vehicle',
+        actionText: pick('ယာဉ်စာရင်း ကြည့်မည်', 'View Vehicle', lang),
         createdAt: a.createdAt,
       });
     });
@@ -382,16 +364,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       type: 'shop',
       shopName: r.shopName,
       title:
-        lang === 'my'
-          ? `🏬 “${r.shopName}” ဆိုင်ရဲ့ အသေးစိတ် မဖြည့်ရသေးပါ`
-          : `🏬 “${r.shopName}” — shop details not filled yet`,
+        pickTpl('🏬 “{0}” ဆိုင်ရဲ့ အသေးစိတ် မဖြည့်ရသေးပါ', '🏬 “{0}” — shop details not filled yet', lang, r.shopName),
       message:
-        lang === 'my'
-          ? 'ဖုန်း၊ လိပ်စာ အစရှိတဲ့ အသေးစိတ် ဖြည့်ရန် နှိပ်ပါ — ဖြည့်ပြီးမှ ဤသတိပေးချက် ပျောက်ပါမယ်။'
-          : 'Tap to fill in the phone, address and other details — this reminder clears once they are filled.',
+        pick('ဖုန်း၊ လိပ်စာ အစရှိတဲ့ အသေးစိတ် ဖြည့်ရန် နှိပ်ပါ — ဖြည့်ပြီးမှ ဤသတိပေးချက် ပျောက်ပါမယ်။', 'Tap to fill in the phone, address and other details — this reminder clears once they are filled.', lang),
       severity: 'info',
       actionTab: 'shops',
-      actionText: lang === 'my' ? 'အသေးစိတ် ဖြည့်မည်' : 'Fill in details',
+      actionText: pick('အသေးစိတ် ဖြည့်မည်', 'Fill in details', lang),
       createdAt: r.createdAt,
     });
   });
@@ -412,68 +390,50 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     let title = '';
     let message = '';
     let actionTab = 'vehicles';
-    let actionText = lang === 'my' ? 'ယာဉ်စာရင်း ကြည့်မည်' : 'View Vehicle';
+    let actionText = pick('ယာဉ်စာရင်း ကြည့်မည်', 'View Vehicle', lang);
     if (r.kind === 'maintenance') {
       const vehicle = vehicles.find((v) => v.id === r.vehicleId);
       const vehicleName =
-        vehicle?.name || r.vehicleName || (lang === 'my' ? 'ယာဉ်' : 'Vehicle');
+        vehicle?.name || r.vehicleName || (pick('ယာဉ်', 'Vehicle', lang));
       const label = r.serviceType
-        ? lang === 'my'
-          ? SERVICE_TYPE_CONFIG[r.serviceType]?.labelMy
-          : SERVICE_TYPE_CONFIG[r.serviceType]?.labelEn
+        ? (SERVICE_TYPE_CONFIG[r.serviceType] ? labelOf(SERVICE_TYPE_CONFIG[r.serviceType], lang) : undefined)
         : undefined;
       const serviceLabel =
-        label || r.title || (lang === 'my' ? 'ပြုပြင်ထိန်းသိမ်းမှု' : 'Maintenance');
+        label || r.title || (pick('ပြုပြင်ထိန်းသိမ်းမှု', 'Maintenance', lang));
       if (isOverdue) {
         title =
-          lang === 'my'
-            ? `${vehicleName} — ${serviceLabel} သက်တမ်းလွန်ပြီး ${daysOverdue} ရက် ရှိပါပြီ`
-            : `${vehicleName} — ${serviceLabel} expired ${daysOverdue} days ago`;
+          pickTpl('{0} — {1} သက်တမ်းလွန်ပြီး {2} ရက် ရှိပါပြီ', '{0} — {1} expired {2} days ago', lang, vehicleName, serviceLabel, daysOverdue);
       } else if (r.daysUntilExpiry === 0) {
         title =
-          lang === 'my'
-            ? `${vehicleName} — ${serviceLabel} သက်တမ်းကုန်ဆုံးရက် ဒီနေ့ဖြစ်ပါသည်`
-            : `${vehicleName} — ${serviceLabel} expires today`;
+          pickTpl('{0} — {1} သက်တမ်းကုန်ဆုံးရက် ဒီနေ့ဖြစ်ပါသည်', '{0} — {1} expires today', lang, vehicleName, serviceLabel);
       } else {
         title =
-          lang === 'my'
-            ? `${vehicleName} — ${serviceLabel} သက်တမ်းကုန်ရန် ${r.daysUntilExpiry} ရက် ကျန်ပါသည်`
-            : `${vehicleName} — ${serviceLabel} expires in ${r.daysUntilExpiry} days`;
+          pickTpl('{0} — {1} သက်တမ်းကုန်ရန် {2} ရက် ကျန်ပါသည်', '{0} — {1} expires in {2} days', lang, vehicleName, serviceLabel, r.daysUntilExpiry);
       }
       message =
         (r.title ? `${r.title} · ` : '') +
-        (lang === 'my' ? `ကုန်ဆုံးမည့်ရက်: ${r.expiryDate}` : `Expiry date: ${r.expiryDate}`);
+        (pickTpl('ကုန်ဆုံးမည့်ရက်: {0}', 'Expiry date: {0}', lang, r.expiryDate));
     } else {
       const typeLabel =
         r.debtType === 'payable'
-          ? lang === 'my'
-            ? 'ပေးရန်အကြွေး'
-            : 'Payable Debt'
-          : lang === 'my'
-          ? 'ရရန်အကြွေး'
-          : 'Receivable Debt';
+          ? pick('ပေးရန်အကြွေး', 'Payable Debt', lang)
+          : pick('ရရန်အကြွေး', 'Receivable Debt', lang);
       if (isOverdue) {
         title =
-          lang === 'my'
-            ? `${r.personName} သို့ ${typeLabel} ရက်လွန်ပြီး ${daysOverdue} ရက် ရှိပါပြီ`
-            : `${typeLabel} for ${r.personName} is ${daysOverdue} days OVERDUE`;
+          pickTpl('{0} သို့ {1} ရက်လွန်ပြီး {2} ရက် ရှိပါပြီ', '{1} for {0} is {2} days OVERDUE', lang, r.personName, typeLabel, daysOverdue);
       } else if (r.daysUntilExpiry === 0) {
         title =
-          lang === 'my'
-            ? `${r.personName} သို့ ${typeLabel} ဒီနေ့ ပေးရမည့်ရက် ဖြစ်ပါသည်`
-            : `${typeLabel} for ${r.personName} is DUE TODAY`;
+          pickTpl('{0} သို့ {1} ဒီနေ့ ပေးရမည့်ရက် ဖြစ်ပါသည်', '{1} for {0} is DUE TODAY', lang, r.personName, typeLabel);
       } else {
         title =
-          lang === 'my'
-            ? `${r.personName} သို့ ${typeLabel} ${r.daysUntilExpiry} ရက် အတွင်း ပေးရပါမည်`
-            : `${typeLabel} for ${r.personName} is due in ${r.daysUntilExpiry} days`;
+          pickTpl('{0} သို့ {1} {2} ရက် အတွင်း ပေးရပါမည်', '{1} for {0} is due in {2} days', lang, r.personName, typeLabel, r.daysUntilExpiry);
       }
-      message = `${lang === 'my' ? 'ကျန်ရှိငွေ' : 'Remaining'}: ${formatLakhs(
+      message = `${pick('ကျန်ရှိငွေ', 'Remaining', lang)}: ${formatLakhs(
         r.remainingAmount ?? 0,
         lang
-      )} | ${lang === 'my' ? 'ပေးရမည့်ရက်' : 'Due'}: ${r.expiryDate}`;
+      )} | ${pick('ပေးရမည့်ရက်', 'Due', lang)}: ${r.expiryDate}`;
       actionTab = 'debts';
-      actionText = lang === 'my' ? 'အကြွေးကြည့်မည်' : 'View Debt';
+      actionText = pick('အကြွေးကြည့်မည်', 'View Debt', lang);
     }
     generatedNotifications.push({
       id: r.id,
@@ -497,27 +457,23 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   // alerts; the expiry grouped section is untouched.
   getInsuranceReminders(vehicles, todayStr).forEach((r) => {
     const vehicle = vehicles.find((v) => v.id === r.vehicleId);
-    const vehicleName = vehicle?.name || (lang === 'my' ? 'ယာဉ်' : 'Vehicle');
+    const vehicleName = vehicle?.name || (pick('ယာဉ်', 'Vehicle', lang));
     const detail = [r.insuranceCompany, r.insurancePolicyNumber].filter(Boolean).join(' · ');
     const title =
       r.band === 'overdue'
-        ? lang === 'my'
-          ? `${vehicleName} — အာမခံ သက်တမ်း ${-r.daysUntilExpiry} ရက် လွန်ပါပြီ`
-          : `${vehicleName} — insurance expired ${-r.daysUntilExpiry} days ago`
-        : lang === 'my'
-          ? `${vehicleName} — အာမခံ သက်တမ်း ကုန်ရန် ${r.daysUntilExpiry} ရက် ကျန်ပါသည်`
-          : `${vehicleName} — insurance expires in ${r.daysUntilExpiry} days`;
+        ? pickTpl('{0} — အာမခံ သက်တမ်း {1} ရက် လွန်ပါပြီ', '{0} — insurance expired {1} days ago', lang, vehicleName, -r.daysUntilExpiry)
+        : pickTpl('{0} — အာမခံ သက်တမ်း ကုန်ရန် {1} ရက် ကျန်ပါသည်', '{0} — insurance expires in {1} days', lang, vehicleName, r.daysUntilExpiry);
     generatedNotifications.push({
       id: r.id,
       type: 'vehicle',
       title,
       message:
         (detail ? `${detail} · ` : '') +
-        (lang === 'my' ? `ကုန်ဆုံးမည့်ရက်: ${r.expiryDate}` : `Expiry date: ${r.expiryDate}`),
+        (pickTpl('ကုန်ဆုံးမည့်ရက်: {0}', 'Expiry date: {0}', lang, r.expiryDate)),
       date: r.expiryDate,
       severity: r.band === 'overdue' ? 'danger' : 'warning',
       actionTab: 'vehicles',
-      actionText: lang === 'my' ? 'ယာဉ်စာရင်း ကြည့်မည်' : 'View Vehicle',
+      actionText: pick('ယာဉ်စာရင်း ကြည့်မည်', 'View Vehicle', lang),
       createdAt: new Date(r.expiryDate).getTime() || Date.now(),
     });
   });
@@ -550,26 +506,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       const multipleText = (a.multiple ?? 0).toFixed(1);
       const baselineFormatted = formatLakhs(a.baselineWeeklyAverage, lang);
       title =
-        lang === 'my'
-          ? `⚠️ ${categoryName} အသုံးများနေသည်`
-          : `⚠️ Unusually high spending on ${categoryName}`;
+        pickTpl('⚠️ {0} အသုံးများနေသည်', '⚠️ Unusually high spending on {0}', lang, categoryName);
       // Honest wording only: the multiple is rounded to 1 decimal,
       // with no percentage or score attached.
       message =
-        lang === 'my'
-          ? `ဒီအပတ် ${categoryName} ${currentFormatted} — ပုံမှန်အပတ်စဉ် ပျမ်းမျှ ${baselineFormatted} ထက် ${multipleText} ဆ`
-          : `This week ${categoryName} ${currentFormatted} — ${multipleText}× the usual weekly average of ${baselineFormatted}`;
+        pickTpl('ဒီအပတ် {0} {1} — ပုံမှန်အပတ်စဉ် ပျမ်းမျှ {2} ထက် {3} ဆ', 'This week {0} {1} — {3}× the usual weekly average of {2}', lang, categoryName, currentFormatted, baselineFormatted, multipleText);
     } else {
       title =
-        lang === 'my'
-          ? `⚠️ ${categoryName} အသုံးများနေသည်`
-          : `⚠️ Unusually high spending on ${categoryName}`;
+        pickTpl('⚠️ {0} အသုံးများနေသည်', '⚠️ Unusually high spending on {0}', lang, categoryName);
       // Baseline-zero: honest "new/unusual" wording, NO multiplier
       // (there is no baseline to multiply).
       message =
-        lang === 'my'
-          ? `ပြီးခဲ့တဲ့ ၄ ပတ်မှာ ${categoryName} မသုံးခဲ့ဘဲ ဒီအပတ် ${currentFormatted} သုံးခဲ့သည်`
-          : `No ${categoryName} spending in the past 4 weeks, but ${currentFormatted} spent this week`;
+        pickTpl('ပြီးခဲ့တဲ့ ၄ ပတ်မှာ {0} မသုံးခဲ့ဘဲ ဒီအပတ် {1} သုံးခဲ့သည်', 'No {0} spending in the past 4 weeks, but {1} spent this week', lang, categoryName, currentFormatted);
     }
     generatedNotifications.push({
       id: a.id,
@@ -580,7 +528,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       exactAmount: formatMMK(a.currentWeekSpend),
       severity: 'warning',
       actionTab: 'analytics',
-      actionText: lang === 'my' ? 'အစီရင်ခံစာ ကြည့်မည်' : 'View Reports',
+      actionText: pick('အစီရင်ခံစာ ကြည့်မည်', 'View Reports', lang),
       createdAt: Date.now(),
     });
   });
@@ -631,9 +579,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   const handleRequestPermission = async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
       alert(
-        lang === 'my'
-          ? 'သင့် Browser တွင် Notification API မပါဝင်ပါ သို့မဟုတ် ကန့်သတ်ထားပါသည်။'
-          : 'Notification API is not supported in this browser environment.'
+        pick('သင့် Browser တွင် Notification API မပါဝင်ပါ သို့မဟုတ် ကန့်သတ်ထားပါသည်။', 'Notification API is not supported in this browser environment.', lang)
       );
       return;
     }
@@ -643,11 +589,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       setBrowserPermission(perm);
 
       if (perm === 'granted') {
-        new Notification(lang === 'my' ? 'ငွေစာရင်း (NgweSarYin)' : 'NgweSarYin Notification', {
+        new Notification(pick('ငွေစာရင်း (NgweSarYin)', 'NgweSarYin Notification', lang), {
           body:
-            lang === 'my'
-              ? 'Browser Notification စနစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ။'
-              : 'Browser Notification system successfully enabled.',
+            pick('Browser Notification စနစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ။', 'Browser Notification system successfully enabled.', lang),
           icon: '/pwa-192x192.png',
         });
       }
@@ -661,7 +605,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     // alert too: with alerts off, no test notification is sent.
     if (!inAppAlertsOn) return;
     if (typeof window === 'undefined' || !('Notification' in window)) {
-      alert(lang === 'my' ? 'Browser Notification API မရရှိနိုင်ပါ။' : 'Notification API unavailable.');
+      alert(pick('Browser Notification API မရရှိနိုင်ပါ။', 'Notification API unavailable.', lang));
       return;
     }
 
@@ -673,15 +617,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     setIsTestSending(true);
     setTimeout(() => {
       try {
-        new Notification(lang === 'my' ? 'ငွေစာရင်း - စမ်းသပ်သတိပေးချက်' : 'NgweSarYin - Test Alert', {
+        new Notification(pick('ငွေစာရင်း - စမ်းသပ်သတိပေးချက်', 'NgweSarYin - Test Alert', lang), {
           body:
             unreadCount > 0
-              ? lang === 'my'
-                ? `သင့်ထံတွင် သတိပေးချက် (${unreadCount}) ခု ရှိနေပါသည်။`
-                : `You have (${unreadCount}) pending alerts in your account.`
-              : lang === 'my'
-              ? 'သင့်ထံတွင် ယခုအချိန်၌ စာရင်း သတိပေးချက် မရှိသေးပါ။'
-              : 'You have no pending alerts right now.',
+              ? pickTpl('သင့်ထံတွင် သတိပေးချက် ({0}) ခု ရှိနေပါသည်။', 'You have ({0}) pending alerts in your account.', lang, unreadCount)
+              : pick('သင့်ထံတွင် ယခုအချိန်၌ စာရင်း သတိပေးချက် မရှိသေးပါ။', 'You have no pending alerts right now.', lang),
           icon: '/pwa-192x192.png',
         });
       } catch (e) {
@@ -738,7 +678,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               className="text-xs text-slate-600 mt-0.5 leading-relaxed break-words"
               title={
                 notif.exactAmount
-                  ? (lang === 'my' ? 'အတိအကျ: ' : 'Exact: ') + notif.exactAmount
+                  ? (pick('အတိအကျ: ', 'Exact: ', lang)) + notif.exactAmount
                   : undefined
               }
             >
@@ -757,7 +697,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               }}
               className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
             >
-              <span>{notif.actionText || (lang === 'my' ? 'ကြည့်မည်' : 'View')}</span>
+              <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
               <ChevronRight className="w-3.5 h-3.5 text-white" />
             </button>
           )}
@@ -769,7 +709,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 ? 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200'
                 : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
             }`}
-            title={isRead ? (lang === 'my' ? 'ဖတ်ပြီးပါပြီ' : 'Read') : (lang === 'my' ? 'ဖတ်ပြီးကြောင်း မှတ်မည်' : 'Mark as read')}
+            title={isRead ? (pick('ဖတ်ပြီးပါပြီ', 'Read', lang)) : (pick('ဖတ်ပြီးကြောင်း မှတ်မည်', 'Mark as read', lang))}
           >
             <CheckCircle2 className={`w-4 h-4 ${isRead ? 'text-emerald-500' : 'text-slate-400'}`} />
           </button>
@@ -817,7 +757,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               className="text-xs text-slate-600 mt-0.5 leading-relaxed break-words"
               title={
                 notif.exactAmount
-                  ? (lang === 'my' ? 'အတိအကျ: ' : 'Exact: ') + notif.exactAmount
+                  ? (pick('အတိအကျ: ', 'Exact: ', lang)) + notif.exactAmount
                   : undefined
               }
             >
@@ -836,7 +776,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               }}
               className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
             >
-              <span>{notif.actionText || (lang === 'my' ? 'ကြည့်မည်' : 'View')}</span>
+              <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
               <ChevronRight className="w-3.5 h-3.5 text-white" />
             </button>
           )}
@@ -848,7 +788,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 ? 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200'
                 : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
             }`}
-            title={isRead ? (lang === 'my' ? 'ဖတ်ပြီးပါပြီ' : 'Read') : (lang === 'my' ? 'ဖတ်ပြီးကြောင်း မှတ်မည်' : 'Mark as read')}
+            title={isRead ? (pick('ဖတ်ပြီးပါပြီ', 'Read', lang)) : (pick('ဖတ်ပြီးကြောင်း မှတ်မည်', 'Mark as read', lang))}
           >
             <CheckCircle2 className={`w-4 h-4 ${isRead ? 'text-emerald-500' : 'text-slate-400'}`} />
           </button>
@@ -877,10 +817,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                     title below sm) — no text changed, the pill
                     still conveys the unread count. */}
                 <h3 className="text-[15px] sm:text-lg font-bold flex items-center gap-1 min-w-0">
-                  <span>{lang === 'my' ? 'အသိပေးချက်များ' : 'Notifications & Alerts'}</span>
+                  <span>{pick('အသိပေးချက်များ', 'Notifications & Alerts', lang)}</span>
                   {unreadCount > 0 && (
                     <span className="px-1.5 py-0.5 text-xs font-black bg-rose-500 text-white rounded-full shadow-xs shrink-0">
-                      {unreadCount} {lang === 'my' ? 'ခု မဖတ်ရသေး' : 'Unread'}
+                      {unreadCount} {pick('ခု မဖတ်ရသေး', 'Unread', lang)}
                     </span>
                   )}
                 </h3>
@@ -889,9 +829,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               </div>
               {notificationsInfo.open && (
               <p className="text-xs text-emerald-100/90 font-medium">
-                {lang === 'my'
-                  ? 'အကြွေး ရက်လွန်၊ ဘတ်ဂျက် လွန်နှင့် ယာဉ်ထိန်းသိမ်းမှု သတိပေးချက်များ'
-                  : 'Debts, Budget Limits, and Maintenance Alerts'}
+                {pick('အကြွေး ရက်လွန်၊ ဘတ်ဂျက် လွန်နှင့် ယာဉ်ထိန်းသိမ်းမှု သတိပေးချက်များ', 'Debts, Budget Limits, and Maintenance Alerts', lang)}
               </p>
               )}
             </div>
@@ -912,12 +850,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <Volume2 className="w-4 h-4 text-amber-600 shrink-0" />
             <span className="truncate">
               {browserPermission === 'granted'
-                ? lang === 'my'
-                  ? 'Browser Push Notification စနစ် ဖွင့်ထားပါသည်'
-                  : 'Browser Notifications Enabled'
-                : lang === 'my'
-                ? 'စက်တွင်း Push Notification သတိပေးချက်များ ရယူလိုပါက ဖွင့်ပါ'
-                : 'Enable Browser Notifications for timely alerts'}
+                ? pick('Browser Push Notification စနစ် ဖွင့်ထားပါသည်', 'Browser Notifications Enabled', lang)
+                : pick('စက်တွင်း Push Notification သတိပေးချက်များ ရယူလိုပါက ဖွင့်ပါ', 'Enable Browser Notifications for timely alerts', lang)}
             </span>
           </div>
 
@@ -928,7 +862,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onClick={handleRequestPermission}
                 className="px-2.5 py-1 text-xs font-bold text-amber-900 bg-amber-200 hover:bg-amber-300 rounded-lg transition-colors cursor-pointer shadow-2xs"
               >
-                {lang === 'my' ? 'ဖွင့်မည်' : 'Enable'}
+                {pick('ဖွင့်မည်', 'Enable', lang)}
               </button>
             ) : (
               <button
@@ -938,7 +872,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 className="px-2.5 py-1 text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition-colors cursor-pointer flex items-center gap-1 disabled:opacity-50"
               >
                 <Sparkles className="w-3 h-3 text-emerald-600" />
-                <span>{lang === 'my' ? 'စမ်းသပ်မည်' : 'Test Alert'}</span>
+                <span>{pick('စမ်းသပ်မည်', 'Test Alert', lang)}</span>
               </button>
             )}
           </div>
@@ -951,7 +885,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         <div className="px-4 py-3 bg-white border-b border-slate-200 space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-900">
-              {lang === 'my' ? 'App အတွင်း သတိပေးချက်များ' : 'In-app alerts'}
+              {pick('App အတွင်း သတိပေးချက်များ', 'In-app alerts', lang)}
             </span>
             <button
               type="button"
@@ -964,9 +898,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             </button>
           </div>
           <p className="text-[11px] text-slate-500 leading-relaxed">
-            {lang === 'my'
-              ? 'App ပိတ်ထားချိန်မှာ push သတိပေးချက် မရသေးပါ — အဲဒါက server နဲ့ VAPID key လိုအပ်လို့ ဖြစ်ပြီး၊ ဒီ version မှာ မပါသေးပါ။ App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။'
-              : 'Push alerts while the app is closed are not in this version — they need a server and a VAPID key. Alerts work only while the app is open.'}
+            {pick('App ပိတ်ထားချိန်မှာ push သတိပေးချက် မရသေးပါ — အဲဒါက server နဲ့ VAPID key လိုအပ်လို့ ဖြစ်ပြီး၊ ဒီ version မှာ မပါသေးပါ။ App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။', 'Push alerts while the app is closed are not in this version — they need a server and a VAPID key. Alerts work only while the app is open.', lang)}
           </p>
           <button
             type="button"
@@ -974,13 +906,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             disabled={isTestSending || !inAppAlertsOn}
             className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer disabled:opacity-50"
           >
-            {lang === 'my' ? 'စမ်းသပ်မည် (Browser Notification)' : 'Send a test alert (browser notification)'}
+            {pick('စမ်းသပ်မည် (Browser Notification)', 'Send a test alert (browser notification)', lang)}
           </button>
           {!inAppAlertsOn && (
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              {lang === 'my'
-                ? 'App အတွင်း သတိပေးချက်များ ပိတ်ထားပါသည် — ဖွင့်မှ စမ်းသပ်သတိပေးချက် ပေးပို့နိုင်ပါသည်။'
-                : 'In-app alerts are off — turn them on to send a test alert.'}
+              {pick('App အတွင်း သတိပေးချက်များ ပိတ်ထားပါသည် — ဖွင့်မှ စမ်းသပ်သတိပေးချက် ပေးပို့နိုင်ပါသည်။', 'In-app alerts are off — turn them on to send a test alert.', lang)}
             </p>
           )}
         </div>
@@ -998,7 +928,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
-              {lang === 'my' ? 'အားလုံး' : 'All'} ({shownNotifications.length})
+              {pick('အားလုံး', 'All', lang)} ({shownNotifications.length})
             </button>
 
             <button
@@ -1010,7 +940,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
-              💸 {lang === 'my' ? 'အကြွေးများ' : 'Debts'}
+              💸 {pick('အကြွေးများ', 'Debts', lang)}
             </button>
 
             <button
@@ -1022,7 +952,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
-              📊 {lang === 'my' ? 'ဘတ်ဂျက်' : 'Budgets'}
+              📊 {pick('ဘတ်ဂျက်', 'Budgets', lang)}
             </button>
 
             <button
@@ -1034,7 +964,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
-              🚗 {lang === 'my' ? 'ယာဉ်စနစ်' : 'Vehicles'}
+              🚗 {pick('ယာဉ်စနစ်', 'Vehicles', lang)}
             </button>
 
 
@@ -1048,7 +978,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                🏬 {lang === 'my' ? 'ဆိုင်များ' : 'Shops'}
+                🏬 {pick('ဆိုင်များ', 'Shops', lang)}
               </button>
             )}
 
@@ -1062,7 +992,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                ⏰ {lang === 'my' ? 'သက်တမ်းကုန်' : 'Expiring'} ({expiryTotalCount})
+                ⏰ {pick('သက်တမ်းကုန်', 'Expiring', lang)} ({expiryTotalCount})
               </button>
             )}
 
@@ -1076,7 +1006,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                ⚠️ {lang === 'my' ? 'အသုံးများခြင်း' : 'High Spending'} ({anomalyTotalCount})
+                ⚠️ {pick('အသုံးများခြင်း', 'High Spending', lang)} ({anomalyTotalCount})
               </button>
             )}
           </div>
@@ -1086,10 +1016,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               type="button"
               onClick={onMarkAllAsRead}
               className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 shrink-0"
-              title={lang === 'my' ? 'အားလုံး ဖတ်ပြီးကြောင်း မှတ်သားမည်' : 'Mark all as read'}
+              title={pick('အားလုံး ဖတ်ပြီးကြောင်း မှတ်သားမည်', 'Mark all as read', lang)}
             >
               <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="hidden sm:inline">{lang === 'my' ? 'အားလုံးဖတ်ပြီး' : 'Mark All Read'}</span>
+              <span className="hidden sm:inline">{pick('အားလုံးဖတ်ပြီး', 'Mark All Read', lang)}</span>
             </button>
           )}
         </div>
@@ -1107,9 +1037,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 min-w-0">
                   <span className="shrink-0">⏰</span>
                   <span className="truncate">
-                    {lang === 'my'
-                      ? 'သက်တမ်းကုန်ရက် / အကြွေးပေးရမည့်ရက် အသိပေးချက်များ'
-                      : 'Expiry & Due-Date Reminders'}
+                    {pick('သက်တမ်းကုန်ရက် / အကြွေးပေးရမည့်ရက် အသိပေးချက်များ', 'Expiry & Due-Date Reminders', lang)}
                   </span>
                 </h4>
                 <span className="px-2 py-0.5 text-xs font-black bg-rose-500 text-white rounded-full shadow-xs shrink-0">
@@ -1121,7 +1049,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   <div>
                     <p className="text-xs font-black text-rose-700 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
-                      {lang === 'my' ? 'သက်တမ်းလွန်ပြီး' : 'Overdue'} ({expiryOverdueItems.length})
+                      {pick('သက်တမ်းလွန်ပြီး', 'Overdue', lang)} ({expiryOverdueItems.length})
                     </p>
                     <div className="space-y-3 mt-2">{expiryOverdueItems.map(renderExpiryRow)}</div>
                   </div>
@@ -1130,7 +1058,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   <div>
                     <p className="text-xs font-black text-amber-800 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-                      {lang === 'my' ? 'မကြာမီ ကုန်ဆုံးမည်' : 'Expiring soon'} ({expirySoonItems.length})
+                      {pick('မကြာမီ ကုန်ဆုံးမည်', 'Expiring soon', lang)} ({expirySoonItems.length})
                     </p>
                     <div className="space-y-3 mt-2">{expirySoonItems.map(renderExpiryRow)}</div>
                   </div>
@@ -1150,9 +1078,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 min-w-0">
                   <span className="shrink-0">⚠️</span>
                   <span className="truncate">
-                    {lang === 'my'
-                      ? 'ပုံမှန်ထက် အသုံးများခြင်း သတိပေးချက်များ'
-                      : 'Unusually High Spending Alerts'}
+                    {pick('ပုံမှန်ထက် အသုံးများခြင်း သတိပေးချက်များ', 'Unusually High Spending Alerts', lang)}
                   </span>
                 </h4>
                 <span className="px-2 py-0.5 text-xs font-black bg-amber-500 text-white rounded-full shadow-xs shrink-0">
@@ -1164,9 +1090,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   above it — the heading alone read as if only 2x
                   alerts. The threshold itself is unchanged. */}
               <p className="px-4 pt-3 pb-1 text-xs text-slate-500 leading-relaxed">
-                {lang === 'my'
-                  ? '၂ ဆ တိတိကနေ စပြီး သတိပေးသည် — ပုံမှန်အပတ်စဉ် ပျမ်းမျှထက် ၂ ဆ၊ ၃ ဆ၊ ၄ ဆ ဖြစ်လျှင်လည်း သတိပေးသည်။'
-                  : 'Alerts start at exactly twice the usual weekly average and continue above it — 2×, 3×, 4× all alert.'}
+                {pick('၂ ဆ တိတိကနေ စပြီး သတိပေးသည် — ပုံမှန်အပတ်စဉ် ပျမ်းမျှထက် ၂ ဆ၊ ၃ ဆ၊ ၄ ဆ ဖြစ်လျှင်လည်း သတိပေးသည်။', 'Alerts start at exactly twice the usual weekly average and continue above it — 2×, 3×, 4× all alert.', lang)}
               </p>
               <div className="p-3 space-y-3">{anomalyItems.map(renderAnomalyRow)}</div>
             </div>
@@ -1177,12 +1101,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <CheckCircle2 className="w-8 h-8 text-emerald-500" />
               </div>
               <p className="text-sm font-bold text-slate-700">
-                {lang === 'my' ? 'သတိပေးချက် မရှိသေးပါ' : 'No notifications right now'}
+                {pick('သတိပေးချက် မရှိသေးပါ', 'No notifications right now', lang)}
               </p>
               <p className="text-xs text-slate-500 max-w-xs mt-1">
-                {lang === 'my'
-                  ? 'အကြွေး ရက်လွန်ခြင်း၊ ဘတ်ဂျက် ကန့်သတ်ချက် ပြည့်ခြင်းများ ရှိပါက ဤနေရာတွင် ပေါ်လာမည်ဖြစ်ပါသည်။'
-                  : 'Overdue debts, budget threshold warnings, and vehicle maintenance alerts will appear here.'}
+                {pick('အကြွေး ရက်လွန်ခြင်း၊ ဘတ်ဂျက် ကန့်သတ်ချက် ပြည့်ခြင်းများ ရှိပါက ဤနေရာတွင် ပေါ်လာမည်ဖြစ်ပါသည်။', 'Overdue debts, budget threshold warnings, and vehicle maintenance alerts will appear here.', lang)}
               </p>
             </div>
           ) : (
@@ -1257,7 +1179,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                         className="text-xs text-slate-600 mt-0.5 leading-relaxed break-words"
                         title={
                           notif.exactAmount
-                            ? (lang === 'my' ? 'အတိအကျ: ' : 'Exact: ') + notif.exactAmount
+                            ? (pick('အတိအကျ: ', 'Exact: ', lang)) + notif.exactAmount
                             : undefined
                         }
                       >
@@ -1292,7 +1214,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                         }}
                         className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
                       >
-                        <span>{notif.actionText || (lang === 'my' ? 'ကြည့်မည်' : 'View')}</span>
+                        <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
                         <ChevronRight className="w-3.5 h-3.5 text-white" />
                       </button>
                     )}
@@ -1305,7 +1227,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                           ? 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200'
                           : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
                       }`}
-                      title={isRead ? (lang === 'my' ? 'ဖတ်ပြီးပါပြီ' : 'Read') : (lang === 'my' ? 'ဖတ်ပြီးကြောင်း မှတ်မည်' : 'Mark as read')}
+                      title={isRead ? (pick('ဖတ်ပြီးပါပြီ', 'Read', lang)) : (pick('ဖတ်ပြီးကြောင်း မှတ်မည်', 'Mark as read', lang))}
                     >
                       <CheckCircle2 className={`w-4 h-4 ${isRead ? 'text-emerald-500' : 'text-slate-400'}`} />
                     </button>
@@ -1321,10 +1243,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                         type="button"
                         onClick={() => dismissShopDetailReminder(notif.shopName!)}
                         className="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center gap-1"
-                        title={lang === 'my' ? 'လောလောဆယ် မဖြည့်သေးပါ — ထပ်မမေးတော့ပါ' : 'Not now — do not ask again'}
+                        title={pick('လောလောဆယ် မဖြည့်သေးပါ — ထပ်မမေးတော့ပါ', 'Not now — do not ask again', lang)}
                       >
                         <X className="w-4 h-4" />
-                        <span className="hidden sm:inline">{lang === 'my' ? 'မဖြည့်သေးပါ' : 'Not now'}</span>
+                        <span className="hidden sm:inline">{pick('မဖြည့်သေးပါ', 'Not now', lang)}</span>
                       </button>
                     )}
                   </div>
@@ -1337,7 +1259,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         {/* Modal Footer */}
         <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <span>
-            {lang === 'my' ? 'စုစုပေါင်း သတိပေးချက်:' : 'Total Notifications:'}{' '}
+            {pick('စုစုပေါင်း သတိပေးချက်:', 'Total Notifications:', lang)}{' '}
             <strong className="text-slate-800">{shownNotifications.length}</strong>
           </span>
 
@@ -1346,7 +1268,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             onClick={onClose}
             className="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-colors cursor-pointer"
           >
-            {lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
       </div>

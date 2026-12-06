@@ -74,6 +74,8 @@ import {
 import { usePersistedState } from '../hooks/usePersistedState';
 import { db, safeSetDoc } from '../lib/firebase';
 import { doc } from 'firebase/firestore';
+import type { Lang } from '../utils/i18n';
+import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 
 const GAS_STATIONS = ['Denko', 'BOC', 'Other'];
 
@@ -105,7 +107,7 @@ interface TransactionModalProps {
   sharedUnits?: string[];
   vehicles?: Vehicle[];
   plan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   onClose: () => void;
   // [v7.5.55] Returns false when the save handler blocks the save —
   // the modal then stays open instead of discarding the entry.
@@ -966,7 +968,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       const countA = countMap.get(a.id) || 0;
       const countB = countMap.get(b.id) || 0;
       if (countB !== countA) return countB - countA;
-      return (lang === 'my' ? a.name : a.nameEn).localeCompare(lang === 'my' ? b.name : b.nameEn);
+      return (nameOf(a, lang)).localeCompare(nameOf(b, lang));
     });
   }, [visibleCategories, type, allTransactions, lang]);
 
@@ -1064,7 +1066,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       const countA = subCountMap.get(a.id) || 0;
       const countB = subCountMap.get(b.id) || 0;
       if (countB !== countA) return countB - countA;
-      return (lang === 'my' ? a.name : a.nameEn).localeCompare(lang === 'my' ? b.name : b.nameEn);
+      return (nameOf(a, lang)).localeCompare(nameOf(b, lang));
     });
   }, [selectedCatObj, allTransactions, effectiveCategoryId, lang]);
 
@@ -1556,9 +1558,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const askBackfill = (odoNum: number, currentOdo: number): Promise<boolean> =>
     new Promise((resolve) => {
       setBackfillPrompt({
-        message: lang === 'my'
-          ? `မိုင်တာ (${odoNum.toLocaleString()}) သည် လက်ရှိ မိုင်တာ (${currentOdo.toLocaleString()}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?`
-          : `Odometer (${odoNum.toLocaleString()}) is lower than the current odometer (${currentOdo.toLocaleString()}). Is this a missed older entry?`,
+        message: pickTpl('မိုင်တာ ({0}) သည် လက်ရှိ မိုင်တာ ({1}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Odometer ({0}) is lower than the current odometer ({1}). Is this a missed older entry?', lang, odoNum.toLocaleString(), currentOdo.toLocaleString()),
         resolve,
       });
     });
@@ -1809,7 +1809,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     // of silently doing nothing.
     const isFreeTireCheck = entryModel === 'tire_pressure';
     if ((!numAmount || numAmount <= 0) && !isFreeTireCheck) {
-      setFormError(lang === 'my' ? 'ပမာဏ ထည့်ပေးပါ (၀ ထက် ကြီးရပါမည်)' : 'Please enter an amount greater than 0');
+      setFormError(pick('ပမာဏ ထည့်ပေးပါ (၀ ထက် ကြီးရပါမည်)', 'Please enter an amount greater than 0', lang));
       return;
     }
 
@@ -1925,7 +1925,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           }
         }
         if (!editingOwnOdometer && !editingUnlinkedLog && lastFuelLogForComparison && odoNum === lastFuelLogForComparison.odometer) {
-          setFormError(lang === 'my' ? 'Odometer သည် ယခင်မှတ်တမ်းနှင့် တူနေပါသည်။ (Double Entry ကာကွယ်ရန်)' : 'Odometer is the same as the last entry.');
+          setFormError(pick('Odometer သည် ယခင်မှတ်တမ်းနှင့် တူနေပါသည်။ (Double Entry ကာကွယ်ရန်)', 'Odometer is the same as the last entry.', lang));
           setIsSubmitting(false);
           return;
         }
@@ -1963,7 +1963,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           }
         }
         if (!editingOwnOdometer && !editingUnlinkedLog && lastMaintLogForComparison && odoNum === lastMaintLogForComparison.odometer) {
-          setFormError(lang === 'my' ? 'Odometer သည် ယခင်မှတ်တမ်းနှင့် တူနေပါသည်။ (Double Entry ကာကွယ်ရန်)' : 'Odometer is the same as the last entry.');
+          setFormError(pick('Odometer သည် ယခင်မှတ်တမ်းနှင့် တူနေပါသည်။ (Double Entry ကာကွယ်ရန်)', 'Odometer is the same as the last entry.', lang));
           setIsSubmitting(false);
           return;
         }
@@ -1971,7 +1971,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           vehicleId: targetVehicleId,
           logType: 'maintenance',
           serviceType: maintServiceType,
-          title: maintTitle.trim() || extraNote.trim() || (lang === 'my' ? 'ယာဉ်ပြုပြင်ထိန်းသိမ်းမှု' : 'Vehicle Service'),
+          title: maintTitle.trim() || extraNote.trim() || (pick('ယာဉ်ပြုပြင်ထိန်းသိမ်းမှု', 'Vehicle Service', lang)),
           // [v7.5.93] Raw typed title for the per-type record titles.
           maintTitle: maintTitle.trim() || undefined,
           sparePartBrand: maintSparePartBrand.trim() || undefined,
@@ -1986,7 +1986,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       } else if (entryModel === 'vehicle_service' && maintServiceType === 'license_renewal') {
         // [v7.5.55] Expiry date is required — no silent 365-day fallback.
         if (!maintExpiryDate) {
-          setFormError(lang === 'my' ? 'လိုင်စင် ကုန်ဆုံးမည့်ရက်စွဲ ထည့်ပေးပါ' : 'Please enter the license expiry date');
+          setFormError(pick('လိုင်စင် ကုန်ဆုံးမည့်ရက်စွဲ ထည့်ပေးပါ', 'Please enter the license expiry date', lang));
           setIsSubmitting(false);
           return;
         }
@@ -1994,7 +1994,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           vehicleId: targetVehicleId,
           logType: 'maintenance',
           serviceType: maintServiceType,
-          title: lang === 'my' ? '🪪 လိုင်စင် သက်တမ်းတိုး' : '🪪 License Renewal',
+          title: pick('🪪 လိုင်စင် သက်တမ်းတိုး', '🪪 License Renewal', lang),
           expectedLifespanKm: 0,
           expectedLifespanDays: parseMyanmarNumber(maintLifespanDays) || 365,
           odometer: currentVehicle?.currentOdometer || 0,
@@ -2025,7 +2025,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             vehicleId: targetVehicleId,
             logType: 'maintenance',
             serviceType: maintServiceType,
-            title: maintTitle.trim() || itemName.trim() || extraNote.trim() || (lang === 'my' ? 'ယာဉ်ပြုပြင်ထိန်းသိမ်းမှု' : 'Vehicle Maintenance'),
+            title: maintTitle.trim() || itemName.trim() || extraNote.trim() || (pick('ယာဉ်ပြုပြင်ထိန်းသိမ်းမှု', 'Vehicle Maintenance', lang)),
             sparePartBrand: maintSparePartBrand.trim() || undefined,
             workshopName: maintWorkshopName.trim() || undefined,
             expectedLifespanKm: parseMyanmarNumber(maintLifespanKm) || undefined,
@@ -2039,7 +2039,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             ? [parseMyanmarNumber(tireFL), parseMyanmarNumber(tireRL)]
             : [parseMyanmarNumber(tireFL), parseMyanmarNumber(tireFR), parseMyanmarNumber(tireRL), parseMyanmarNumber(tireRR)];
           if (psiValues.some((v) => Number.isNaN(v) || v < 10 || v > 80)) {
-            setFormError(lang === 'my' ? 'လေပေါင်ချိန် (PSI) ကို 10 မှ 80 အတွင်း ထည့်ပေးပါ' : 'Please enter PSI values between 10 and 80');
+            setFormError(pick('လေပေါင်ချိန် (PSI) ကို 10 မှ 80 အတွင်း ထည့်ပေးပါ', 'Please enter PSI values between 10 and 80', lang));
             setIsSubmitting(false);
             return;
           }
@@ -2068,7 +2068,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         if (vehicleCategory) targetCategory = vehicleCategory.id;
       }
       if (!targetCategory) {
-        setFormError(lang === 'my' ? 'ကဏ္ဍ ရွေးချယ်ပေးပါ' : 'Please select a category');
+        setFormError(pick('ကဏ္ဍ ရွေးချယ်ပေးပါ', 'Please select a category', lang));
         setIsSubmitting(false);
         return;
       }
@@ -2160,10 +2160,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         if (splitError) {
           setFormError(
             splitError === 'missing-category'
-              ? (lang === 'my' ? 'ခွဲရေးတန်းတိုင်းတွင် ကဏ္ဍ ရွေးချယ်ပေးပါ (မခွဲလိုလျှင် အမျိုးအစားခွဲရေးခြင်းကို ပိတ်ပါ)' : 'Please select a category for every split row (or switch splits off to save unsplit)')
+              ? (pick('ခွဲရေးတန်းတိုင်းတွင် ကဏ္ဍ ရွေးချယ်ပေးပါ (မခွဲလိုလျှင် အမျိုးအစားခွဲရေးခြင်းကို ပိတ်ပါ)', 'Please select a category for every split row (or switch splits off to save unsplit)', lang))
               : splitError === 'non-positive-amount'
-              ? (lang === 'my' ? 'ခွဲရေးပမာဏတိုင်းသည် ၀ ထက် ကြီးရပါမည်' : 'Every split amount must be greater than 0')
-              : (lang === 'my' ? `ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏ (${formatMMK(numAmount)}) နှင့် အတိအကျ တူရပါမည်` : `Split amounts must add up exactly to the total (${formatMMK(numAmount)})`)
+              ? (pick('ခွဲရေးပမာဏတိုင်းသည် ၀ ထက် ကြီးရပါမည်', 'Every split amount must be greater than 0', lang))
+              : (pickTpl('ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏ ({0}) နှင့် အတိအကျ တူရပါမည်', 'Split amounts must add up exactly to the total ({0})', lang, formatMMK(numAmount)))
           );
           setIsSubmitting(false);
           return;
@@ -2181,7 +2181,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // [v7.5.55] A transfer with no destination wallet would leave a
       // one-legged transfer_out and the money would vanish from totals.
       if (isTransferTx && (!transferToWalletId || transferToWalletId === walletId)) {
-        setFormError(lang === 'my' ? 'ငွေလွှဲရန် အခြား Wallet ရွေးပေးပါ (Wallet တစ်ခုတည်းသာ ရှိသေးလျှင် Wallet အသစ် အရင်ထည့်ပါ)' : 'Please select a destination wallet for the transfer (add another wallet first if you only have one)');
+        setFormError(pick('ငွေလွှဲရန် အခြား Wallet ရွေးပေးပါ (Wallet တစ်ခုတည်းသာ ရှိသေးလျှင် Wallet အသစ် အရင်ထည့်ပါ)', 'Please select a destination wallet for the transfer (add another wallet first if you only have one)', lang));
         setIsSubmitting(false);
         return;
       }
@@ -2259,7 +2259,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               // [v7.5.55] safeSetDoc returns false when the write did not
               // land (not queued for public_shops) — surface it.
               if (ok === false) {
-                alert(lang === 'my' ? 'ဆိုင်အမည်ကို အများပြင်လမ်းညွှန်သို့ တင်ခြင်း မအောင်မြင်ပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပေးပါ' : 'Could not publish the shop to the public directory — please check your connection and try again');
+                alert(pick('ဆိုင်အမည်ကို အများပြင်လမ်းညွှန်သို့ တင်ခြင်း မအောင်မြင်ပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပေးပါ', 'Could not publish the shop to the public directory — please check your connection and try again', lang));
               }
             }).catch((err) => {
               console.warn('[auto-add-public-shop] failed:', err);
@@ -2428,7 +2428,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       }
     } catch (err) {
       console.error('[TransactionModal] save failed:', err);
-      setFormError(lang === 'my' ? 'သိမ်းဆည်းခြင်း မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ' : 'Save failed — please try again');
+      setFormError(pick('သိမ်းဆည်းခြင်း မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ', 'Save failed — please try again', lang));
     } finally {
       setIsSubmitting(false);
     }
@@ -2440,13 +2440,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col h-full min-h-0">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
             <button type="button" onClick={onClose} className="text-sm font-semibold text-slate-600 hover:text-slate-900 px-2 py-1 -ml-2 shrink-0">
-              {lang === 'my' ? 'မလုပ်တော့' : 'Cancel'}
+              {pick('မလုပ်တော့', 'Cancel', lang)}
             </button>
             <h2 className="font-bold text-slate-900 text-sm sm:text-base truncate min-w-0">
-              {isEditing ? (lang === 'my' ? 'စာရင်းပြင်ဆင်ခြင်း' : 'Edit Transaction') : (lang === 'my' ? 'စာရင်းအသစ်' : 'New Transaction')}
+              {isEditing ? (pick('စာရင်းပြင်ဆင်ခြင်း', 'Edit Transaction', lang)) : (pick('စာရင်းအသစ်', 'New Transaction', lang))}
             </h2>
             <button type="submit" disabled={isSubmitting || !isActionAllowed} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0">
-              {isSubmitting ? (lang === 'my' ? 'သိမ်းနေသည်...' : 'Saving...') : (<><Check className="w-4 h-4 shrink-0" strokeWidth={3} /><span>{lang === 'my' ? 'သိမ်းမည်' : 'Save'}</span></>)}
+              {isSubmitting ? (pick('သိမ်းနေသည်...', 'Saving...', lang)) : (<><Check className="w-4 h-4 shrink-0" strokeWidth={3} /><span>{lang === 'my' ? 'သိမ်းမည်' : 'Save'}</span></>)}
             </button>
           </div>
 
@@ -2464,14 +2464,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                   <span className="truncate">
                     {entryModel === 'general'
-                      ? (lang === 'my' ? '🚗 ယာဉ် မှတ်တမ်း' : '🚗 Vehicle entry')
-                      : entryModel === 'tire_pressure' ? (lang === 'my' ? '🛞 လေချိန်' : '🛞 Tire Pressure') : entryModel === 'fuel' ? (lang === 'my' ? '⛽ ဆီဖိုး' : '⛽ Fuel') : entryModel === 'vehicle_service' && maintServiceType === 'tires' ? (lang === 'my' ? '🛞 တာယာ လဲလှယ်' : '🛞 Tire Replacement') : entryModel === 'vehicle_service' ? (lang === 'my' ? '🔧 ဝန်ဆောင်မှု' : '🔧 Service') : (lang === 'my' ? '🚗 ယာဉ် မှတ်တမ်း' : '🚗 Vehicle entry')}
+                      ? (pick('🚗 ယာဉ် မှတ်တမ်း', '🚗 Vehicle entry', lang))
+                      : entryModel === 'tire_pressure' ? (pick('🛞 လေချိန်', '🛞 Tire Pressure', lang)) : entryModel === 'fuel' ? (pick('⛽ ဆီဖိုး', '⛽ Fuel', lang)) : entryModel === 'vehicle_service' && maintServiceType === 'tires' ? (pick('🛞 တာယာ လဲလှယ်', '🛞 Tire Replacement', lang)) : entryModel === 'vehicle_service' ? (pick('🔧 ဝန်ဆောင်မှု', '🔧 Service', lang)) : (pick('🚗 ယာဉ် မှတ်တမ်း', '🚗 Vehicle entry', lang))}
                   </span>
                 </span>
                 {moreOpen ? <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
               </button>
               {isVehicleRelatedCategory && (
-                <button type="button" onClick={() => setShowFuelGuideModal(true)} className="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 shrink-0" title={lang === "my" ? "ဆီဖိုး လမ်းညွှန်" : "Fuel Guide"}>
+                <button type="button" onClick={() => setShowFuelGuideModal(true)} className="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 shrink-0" title={pick('ဆီဖိုး လမ်းညွှန်', 'Fuel Guide', lang)}>
                   <HelpCircle className="w-4 h-4" />
                 </button>
               )}
@@ -2482,16 +2482,16 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 {(isVehicleRelatedCategory || showModelSelector) && (
                   <>
                     <button type="button" onClick={() => { handleSwitchModel("fuel"); setMoreOpen(false); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"w-full flex items-center gap-2 px-3 py-2 text-xs font-bold transition-colors " + (entryModel === "fuel" ? "bg-emerald-50 text-emerald-800" : "text-slate-700 hover:bg-slate-50")}>
-                      <Fuel className="w-4 h-4" /><span>{lang === 'my' ? 'ဆီဖိုး' : 'Fuel'}</span>{entryModel === "fuel" && <Check className="w-3.5 h-3.5 ml-auto text-emerald-600" strokeWidth={3} />}
+                      <Fuel className="w-4 h-4" /><span>{pick('ဆီဖိုး', 'Fuel', lang)}</span>{entryModel === "fuel" && <Check className="w-3.5 h-3.5 ml-auto text-emerald-600" strokeWidth={3} />}
                     </button>
                     <button type="button" onClick={() => { handleSwitchModel("vehicle_service"); setMoreOpen(false); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"w-full flex items-center gap-2 px-3 py-2 text-xs font-bold transition-colors " + (entryModel === "vehicle_service" && maintServiceType !== "tires" ? "bg-blue-50 text-blue-800" : "text-slate-700 hover:bg-slate-50")}>
-                      <Wrench className="w-4 h-4" /><span>{lang === 'my' ? 'ဝန်ဆောင်မှု / ပြုပြင်' : 'Service / Repair'}</span>{entryModel === "vehicle_service" && maintServiceType !== "tires" && <Check className="w-3.5 h-3.5 ml-auto text-blue-600" strokeWidth={3} />}
+                      <Wrench className="w-4 h-4" /><span>{pick('ဝန်ဆောင်မှု / ပြုပြင်', 'Service / Repair', lang)}</span>{entryModel === "vehicle_service" && maintServiceType !== "tires" && <Check className="w-3.5 h-3.5 ml-auto text-blue-600" strokeWidth={3} />}
                     </button>
                     <button type="button" onClick={() => { handleSwitchModel("vehicle_service"); setMaintServiceType("tires"); setMoreOpen(false); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"w-full flex items-center gap-2 px-3 py-2 text-xs font-bold transition-colors " + (entryModel === "vehicle_service" && maintServiceType === "tires" ? "bg-amber-50 text-amber-800" : "text-slate-700 hover:bg-slate-50")}>
-                      <Car className="w-4 h-4" /><span>{lang === 'my' ? 'တာယာ လဲလှယ်' : 'Tire Replacement'}</span>{entryModel === "vehicle_service" && maintServiceType === "tires" && <Check className="w-3.5 h-3.5 ml-auto text-amber-600" strokeWidth={3} />}
+                      <Car className="w-4 h-4" /><span>{pick('တာယာ လဲလှယ်', 'Tire Replacement', lang)}</span>{entryModel === "vehicle_service" && maintServiceType === "tires" && <Check className="w-3.5 h-3.5 ml-auto text-amber-600" strokeWidth={3} />}
                     </button>
                     <button type="button" onClick={() => { handleSwitchModel("tire_pressure"); setMoreOpen(false); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"w-full flex items-center gap-2 px-3 py-2 text-xs font-bold transition-colors " + (entryModel === "tire_pressure" ? "bg-teal-50 text-teal-800" : "text-slate-700 hover:bg-slate-50")}>
-                      <Gauge className="w-4 h-4" /><span>{lang === 'my' ? 'လေချိန် (PSI)' : 'Tire Pressure (PSI)'}</span>{entryModel === "tire_pressure" && <Check className="w-3.5 h-3.5 ml-auto text-teal-600" strokeWidth={3} />}
+                      <Gauge className="w-4 h-4" /><span>{pick('လေချိန် (PSI)', 'Tire Pressure (PSI)', lang)}</span>{entryModel === "tire_pressure" && <Check className="w-3.5 h-3.5 ml-auto text-teal-600" strokeWidth={3} />}
                     </button>
                   </>
                 )}
@@ -2509,13 +2509,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {pendingTypeChange && (
               <div className="mx-3 mt-3 p-3 bg-amber-50 border border-amber-300 rounded-xl space-y-2">
                 <p className="text-amber-900 text-xs font-bold leading-relaxed">
-                  {lang === 'my'
-                    ? `မှတ်တမ်း အမျိုးအစား "${pendingTypeChange.newType === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'}" သို့ ပြောင်းမည်။${pendingTypeChange.clearCategoryOnConfirm ? ' လက်ရှိ ကဏ္ဍက အမျိုးအစားအသစ်နှင့် မကိုက်လို့ ဖျက်ပြီး ပြန်ရွေးရပါမည်။' : ''} သေချာပါသလား?`
-                    : `Change the record type to "${pendingTypeChange.newType === 'income' ? 'Income' : 'Expense'}"?${pendingTypeChange.clearCategoryOnConfirm ? ' The current category does not match the new type and will be cleared.' : ''}`}
+                  {pickTpl('မှတ်တမ်း အမျိုးအစား "{0}" သို့ ပြောင်းမည်။{1} သေချာပါသလား?', 'Change the record type to "{2}"?{3}', lang, pendingTypeChange.newType === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ', pendingTypeChange.clearCategoryOnConfirm ? ' လက်ရှိ ကဏ္ဍက အမျိုးအစားအသစ်နှင့် မကိုက်လို့ ဖျက်ပြီး ပြန်ရွေးရပါမည်။' : '', pendingTypeChange.newType === 'income' ? 'Income' : 'Expense', pendingTypeChange.clearCategoryOnConfirm ? ' The current category does not match the new type and will be cleared.' : '')}
                 </p>
                 <div className="flex items-center justify-end gap-2">
-                  <button type="button" onClick={cancelTypeChange} className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-bold text-xs cursor-pointer">{lang === 'my' ? 'မပြောင်းပါ' : 'Keep as is'}</button>
-                  <button type="button" onClick={confirmTypeChange} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer">{lang === 'my' ? 'ပြောင်းမည်' : 'Change'}</button>
+                  <button type="button" onClick={cancelTypeChange} className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-bold text-xs cursor-pointer">{pick('မပြောင်းပါ', 'Keep as is', lang)}</button>
+                  <button type="button" onClick={confirmTypeChange} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer">{pick('ပြောင်းမည်', 'Change', lang)}</button>
                 </div>
               </div>
             )}
@@ -2527,12 +2525,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <div className="px-3 pt-3">
                 <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-200">
                   <span className="text-xs font-bold text-emerald-800 min-w-0">
-                    {entryModel === 'fuel' && (lang === 'my' ? '⛽ ဆီဖိုး Mode' : '⛽ Fuel Mode')}
-                    {entryModel === 'tire_pressure' && (lang === 'my' ? '🛞 လေချိန် Mode' : '🛞 Tire Pressure Mode')}
-                    {entryModel === 'vehicle_service' && maintServiceType === 'tires' && (lang === 'my' ? '🛞 တာယာ Mode' : '🛞 Tire Mode')}
-                    {entryModel === 'vehicle_service' && maintServiceType !== 'tires' && (lang === 'my' ? '🔧 ဝန်ဆောင်မှု Mode' : '🔧 Service Mode')}
+                    {entryModel === 'fuel' && (pick('⛽ ဆီဖိုး Mode', '⛽ Fuel Mode', lang))}
+                    {entryModel === 'tire_pressure' && (pick('🛞 လေချိန် Mode', '🛞 Tire Pressure Mode', lang))}
+                    {entryModel === 'vehicle_service' && maintServiceType === 'tires' && (pick('🛞 တာယာ Mode', '🛞 Tire Mode', lang))}
+                    {entryModel === 'vehicle_service' && maintServiceType !== 'tires' && (pick('🔧 ဝန်ဆောင်မှု Mode', '🔧 Service Mode', lang))}
                   </span>
-                  <button type="button" onClick={() => { setEntryModel("general"); setIsVehicleLinkEnabled(false); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className="text-[10px] font-bold text-slate-500 hover:text-slate-800 shrink-0">✕ {lang === 'my' ? 'ပိတ်' : 'Close'}</button>
+                  <button type="button" onClick={() => { setEntryModel("general"); setIsVehicleLinkEnabled(false); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className="text-[10px] font-bold text-slate-500 hover:text-slate-800 shrink-0">✕ {pick('ပိတ်', 'Close', lang)}</button>
                 </div>
               </div>
             )}
@@ -2542,7 +2540,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 switch it here. Disabled for vehicle models (expense is
                 forced there). On an edit, switching asks first (S15). */}
             <div className="px-4 pt-3 pb-1">
-              <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label={lang === 'my' ? 'ဝင်ငွေ / ထွက်ငွေ' : 'Income / Expense'}>
+              <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label={pick('ဝင်ငွေ / ထွက်ငွေ', 'Income / Expense', lang)}>
                 <button
                   type="button"
                   onClick={() => handleTypeChange('expense')}
@@ -2550,7 +2548,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${type === 'expense' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
                 >
                   <ArrowUpRight className="w-4 h-4" />
-                  <span>{lang === 'my' ? 'ထွက်ငွေ' : 'Expense'}</span>
+                  <span>{pick('ထွက်ငွေ', 'Expense', lang)}</span>
                 </button>
                 <button
                   type="button"
@@ -2559,7 +2557,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${type === 'income' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
                 >
                   <ArrowDownLeft className="w-4 h-4" />
-                  <span>{lang === 'my' ? 'ဝင်ငွေ' : 'Income'}</span>
+                  <span>{pick('ဝင်ငွေ', 'Income', lang)}</span>
                 </button>
               </div>
             </div>
@@ -2573,8 +2571,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   type="button"
                   onClick={() => setKeypadOpen(!keypadOpen)}
                   aria-expanded={keypadOpen}
-                  aria-label={lang === 'my' ? 'ဂဏန်းခလုတ် ဖွင့်/ပိတ်' : 'Toggle keypad'}
-                  title={lang === 'my' ? 'ဂဏန်းခလုတ်' : 'Keypad'}
+                  aria-label={pick('ဂဏန်းခလုတ် ဖွင့်/ပိတ်', 'Toggle keypad', lang)}
+                  title={pick('ဂဏန်းခလုတ်', 'Keypad', lang)}
                   className={`shrink-0 p-2.5 rounded-xl border transition-colors cursor-pointer ${keypadOpen ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`}
                 >
                   <Calculator className="w-5 h-5" />
@@ -2602,9 +2600,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               {keypadOpen && (
                 <div className="mt-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-2">
                   <div className="flex items-center justify-between px-1 pb-1.5">
-                    <span className="text-[11px] font-bold text-slate-500">{lang === 'my' ? 'ဂဏန်းခလုတ်' : 'Keypad'}</span>
+                    <span className="text-[11px] font-bold text-slate-500">{pick('ဂဏန်းခလုတ်', 'Keypad', lang)}</span>
                     <button type="button" onClick={() => applyAmountText('')} className="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-0.5 cursor-pointer">
-                      {lang === 'my' ? 'ရှင်းမည်' : 'Clear'}
+                      {pick('ရှင်းမည်', 'Clear', lang)}
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -2613,7 +2611,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         key={k}
                         type="button"
                         onClick={() => applyAmountText(keypadPress(amount, k))}
-                        aria-label={k === 'back' ? (lang === 'my' ? 'ဖျက်မည်' : 'Backspace') : k === '.' ? (lang === 'my' ? 'ဒဿမ' : 'Decimal point') : k}
+                        aria-label={k === 'back' ? (pick('ဖျက်မည်', 'Backspace', lang)) : k === '.' ? (pick('ဒဿမ', 'Decimal point', lang)) : k}
                         className="py-2.5 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:bg-slate-200 transition-colors cursor-pointer flex items-center justify-center"
                       >
                         {k === 'back' ? <Delete className="w-5 h-5" /> : k}
@@ -2624,7 +2622,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               )}
               {entryModel === 'vehicle_service' && lastMaintLogForComparison && lastMaintLogForComparison.cost > 0 && amount && (
                 <div className="text-[10px] text-center mt-1 flex items-center justify-center gap-1">
-                  <span className="text-slate-500">{lang === 'my' ? 'ယခင်ကုန်ကျစရိတ်:' : 'Prev Cost:'} {lastMaintLogForComparison.cost.toLocaleString()} Ks</span>
+                  <span className="text-slate-500">{pick('ယခင်ကုန်ကျစရိတ်:', 'Prev Cost:', lang)} {lastMaintLogForComparison.cost.toLocaleString()} Ks</span>
                   {Number(amount) > lastMaintLogForComparison.cost ? (
                     <span className="text-rose-600 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(amount) - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
                   ) : Number(amount) < lastMaintLogForComparison.cost ? (
@@ -2707,35 +2705,35 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <div className="px-4 py-3 border-b border-slate-100">
                 <div className="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1.5">
                   <Car className="w-3.5 h-3.5 text-blue-600" />
-                  <span>{lang === 'my' ? 'ယာဉ် မှတ်တမ်း အမျိုးအစား ရွေးပါ:' : 'Select vehicle entry type:'}</span>
+                  <span>{pick('ယာဉ် မှတ်တမ်း အမျိုးအစား ရွေးပါ:', 'Select vehicle entry type:', lang)}</span>
                   {/* [v7.6.14] Fuel guide, relocated from the top Bar
                       (hidden in fresh-open vehicle mode). */}
-                  <button type="button" onClick={() => setShowFuelGuideModal(true)} className="ml-auto p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 shrink-0" title={lang === "my" ? "ဆီဖိုး လမ်းညွှန်" : "Fuel Guide"}>
+                  <button type="button" onClick={() => setShowFuelGuideModal(true)} className="ml-auto p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 shrink-0" title={pick('ဆီဖိုး လမ်းညွှန်', 'Fuel Guide', lang)}>
                     <HelpCircle className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
-                  <button type="button" onClick={() => { if (entryModel === "fuel") toggleOffVehicleMode(); else handleSwitchModel("fuel"); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "fuel" ? " ring-2 ring-emerald-500 bg-emerald-100" : "")}><Fuel className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{lang === 'my' ? 'ဆီဖိုး' : 'Fuel'}</span></button>
-                  <button type="button" onClick={() => { if (entryModel === "vehicle_service" && maintServiceType !== "tires") toggleOffVehicleMode(); else handleSwitchModel("vehicle_service"); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "vehicle_service" && maintServiceType !== "tires" ? " ring-2 ring-blue-500 bg-blue-100" : "")}><Wrench className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{lang === 'my' ? 'ဝန်ဆောင်မှု' : 'Service'}</span></button>
-                  <button type="button" onClick={() => { if (entryModel === "vehicle_service" && maintServiceType === "tires") toggleOffVehicleMode(); else { handleSwitchModel("vehicle_service"); setMaintServiceType("tires"); } autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "vehicle_service" && maintServiceType === "tires" ? " ring-2 ring-amber-500 bg-amber-100" : "")}><Car className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{lang === 'my' ? 'တာယာလဲလှယ်' : 'Tire Replace'}</span></button>
-                  <button type="button" onClick={() => { if (entryModel === "tire_pressure") toggleOffVehicleMode(); else handleSwitchModel("tire_pressure"); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "tire_pressure" ? " ring-2 ring-teal-500 bg-teal-100" : "")}><Gauge className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{lang === 'my' ? 'လေချိန်' : 'Pressure'}</span></button>
+                  <button type="button" onClick={() => { if (entryModel === "fuel") toggleOffVehicleMode(); else handleSwitchModel("fuel"); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "fuel" ? " ring-2 ring-emerald-500 bg-emerald-100" : "")}><Fuel className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{pick('ဆီဖိုး', 'Fuel', lang)}</span></button>
+                  <button type="button" onClick={() => { if (entryModel === "vehicle_service" && maintServiceType !== "tires") toggleOffVehicleMode(); else handleSwitchModel("vehicle_service"); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "vehicle_service" && maintServiceType !== "tires" ? " ring-2 ring-blue-500 bg-blue-100" : "")}><Wrench className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{pick('ဝန်ဆောင်မှု', 'Service', lang)}</span></button>
+                  <button type="button" onClick={() => { if (entryModel === "vehicle_service" && maintServiceType === "tires") toggleOffVehicleMode(); else { handleSwitchModel("vehicle_service"); setMaintServiceType("tires"); } autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "vehicle_service" && maintServiceType === "tires" ? " ring-2 ring-amber-500 bg-amber-100" : "")}><Car className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{pick('တာယာလဲလှယ်', 'Tire Replace', lang)}</span></button>
+                  <button type="button" onClick={() => { if (entryModel === "tire_pressure") toggleOffVehicleMode(); else handleSwitchModel("tire_pressure"); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"min-h-11 py-2 px-1 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 font-bold text-xs flex flex-col items-center justify-center gap-1 transition-colors" + (entryModel === "tire_pressure" ? " ring-2 ring-teal-500 bg-teal-100" : "")}><Gauge className="w-4 h-4 shrink-0" /><span className="leading-tight text-center">{pick('လေချိန်', 'Pressure', lang)}</span></button>
                 </div>
               </div>
             )}
 
             {isTransferCategory && (
               <div className="px-4 py-3 border-b border-slate-100 space-y-2">
-                <div className="text-xs font-bold text-indigo-900">{lang === 'my' ? 'ငွေလွှဲပြောင်းမှု' : 'Transfer'}</div>
+                <div className="text-xs font-bold text-indigo-900">{pick('ငွေလွှဲပြောင်းမှု', 'Transfer', lang)}</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="min-w-0">
-                    <div className="text-[10px] font-bold text-rose-700 mb-0.5">{lang === 'my' ? 'မှ' : 'From'}</div>
-                    <select value={walletId} onChange={(e) => setWalletId(e.target.value)} className="w-full text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">{wallets.map((w) => (<option key={w.id} value={w.id}>{lang === 'my' ? w.name : w.nameEn}</option>))}</select>
+                    <div className="text-[10px] font-bold text-rose-700 mb-0.5">{pick('မှ', 'From', lang)}</div>
+                    <select value={walletId} onChange={(e) => setWalletId(e.target.value)} className="w-full text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">{wallets.map((w) => (<option key={w.id} value={w.id}>{nameOf(w, lang)}</option>))}</select>
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] font-bold text-emerald-700 mb-0.5">{lang === 'my' ? 'သို့' : 'To'}</div>
-                    <select value={transferToWalletId} onChange={(e) => setTransferToWalletId(e.target.value)} className="w-full text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">{wallets.filter((w) => w.id !== walletId).map((w) => (<option key={w.id} value={w.id}>{lang === 'my' ? w.name : w.nameEn}</option>))}</select>
+                    <div className="text-[10px] font-bold text-emerald-700 mb-0.5">{pick('သို့', 'To', lang)}</div>
+                    <select value={transferToWalletId} onChange={(e) => setTransferToWalletId(e.target.value)} className="w-full text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">{wallets.filter((w) => w.id !== walletId).map((w) => (<option key={w.id} value={w.id}>{nameOf(w, lang)}</option>))}</select>
                     {wallets.filter((w) => w.id !== walletId).length === 0 && (
-                      <div className="text-[10px] font-bold text-rose-600 mt-1">{lang === 'my' ? 'ငွေလွှဲရန် အခြား Wallet မရှိသေးပါ — Wallet အသစ် အရင်ထည့်ပေးပါ' : 'No other wallet to transfer to — add another wallet first'}</div>
+                      <div className="text-[10px] font-bold text-rose-600 mt-1">{pick('ငွေလွှဲရန် အခြား Wallet မရှိသေးပါ — Wallet အသစ် အရင်ထည့်ပေးပါ', 'No other wallet to transfer to — add another wallet first', lang)}</div>
                     )}
                   </div>
                 </div>
@@ -2745,7 +2743,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {entryModel === "fuel" && (
               <>
                 <div className="px-4 py-3 border-b border-slate-100">
-                  <div className="text-xs font-bold text-slate-500 mb-1">{lang === 'my' ? 'ယာဉ်' : 'Vehicle'}</div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{pick('ယာဉ်', 'Vehicle', lang)}</div>
                   <select value={vehicleId} onChange={(e) => {
                     setVehicleId(e.target.value);
                     const v = vehicles.find((x) => x.id === e.target.value);
@@ -2753,13 +2751,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     if (v?.fuelType) setFuelType(v.fuelType);
                     if (v?.walletId && wallets.some((w) => w.id === v.walletId)) setWalletId(v.walletId);
                   }} className="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                    {vehicleSelectOptions.length === 0 ? <option value="">{lang === 'my' ? '-- ယာဉ် မရှိသေး --' : '-- No vehicles --'}</option> : vehicleSelectOptions.map((v) => (<option key={v.id} value={v.id}>{v.name} {v.plateNumber ? "(" + v.plateNumber + ")" : ""}</option>))}
+                    {vehicleSelectOptions.length === 0 ? <option value="">{pick('-- ယာဉ် မရှိသေး --', '-- No vehicles --', lang)}</option> : vehicleSelectOptions.map((v) => (<option key={v.id} value={v.id}>{v.name} {v.plateNumber ? "(" + v.plateNumber + ")" : ""}</option>))}
                   </select>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0"><Fuel className="w-5 h-5 text-emerald-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ဆီပမာဏ (L)' : 'Liters (L)'}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('ဆီပမာဏ (L)', 'Liters (L)', lang)}</div>
                     <input type="text" inputMode="decimal" value={fuelLiters} onChange={(e) => {
                       const v = e.target.value;
                       setFuelLiters(v);
@@ -2772,7 +2770,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0"><span className="text-amber-600 font-black text-lg">K</span></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? '၁ လီတာ ဈေး (Ks)' : 'Price per Liter (Ks)'}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('၁ လီတာ ဈေး (Ks)', 'Price per Liter (Ks)', lang)}</div>
                     <input type="text" inputMode="decimal" value={fuelPricePerLiter} onChange={(e) => {
                       setFuelPricePerLiter(e.target.value);
                       const numPpl = parseMyanmarNumber(e.target.value) || 0;
@@ -2781,7 +2779,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     }} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                     {lastFuelLogForComparison && lastFuelLogForComparison.pricePerLiter > 0 && fuelPricePerLiter && (
                       <div className="text-[10px] mt-1 flex items-center gap-1">
-                        <span className="text-slate-500">{lang === 'my' ? 'ယခင်ဈေး:' : 'Prev:'} {lastFuelLogForComparison.pricePerLiter.toLocaleString()} Ks</span>
+                        <span className="text-slate-500">{pick('ယခင်ဈေး:', 'Prev:', lang)} {lastFuelLogForComparison.pricePerLiter.toLocaleString()} Ks</span>
                         {Number(fuelPricePerLiter) > lastFuelLogForComparison.pricePerLiter ? (
                           <span className="text-rose-600 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(fuelPricePerLiter) - lastFuelLogForComparison.pricePerLiter) / lastFuelLogForComparison.pricePerLiter) * 100)}%</span>
                         ) : Number(fuelPricePerLiter) < lastFuelLogForComparison.pricePerLiter ? (
@@ -2794,7 +2792,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5 text-blue-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ဆီအမျိုးအစား' : 'Fuel Type'}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('ဆီအမျိုးအစား', 'Fuel Type', lang)}</div>
                     <select value={fuelType} onChange={(e) => setFuelType(e.target.value)} className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5">
                       <option value="Octane 92">Octane 92</option>
                       <option value="Octane 95">Octane 95</option>
@@ -2808,29 +2806,29 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0"><History className="w-5 h-5 text-indigo-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ဆီဆိုင်' : 'Gas Station'}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('ဆီဆိုင်', 'Gas Station', lang)}</div>
                     <select value={fuelGasStation} onChange={(e) => setFuelGasStation(e.target.value)} className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5">
-                      <option value="">{lang === 'my' ? '-- ရွေးပါ --' : '-- Select --'}</option>
+                      <option value="">{pick('-- ရွေးပါ --', '-- Select --', lang)}</option>
                       {Array.from(new Set([...GAS_STATIONS.filter(s => s !== 'Other'), ...customStations])).map((s) => (<option key={s} value={s}>{s}</option>))}
-                      <option value="Other">{lang === 'my' ? '➕ အခြား / အသစ်ရေးရန်' : '➕ Other'}</option>
+                      <option value="Other">{pick('➕ အခြား / အသစ်ရေးရန်', '➕ Other', lang)}</option>
                     </select>
                     {fuelGasStation === 'Other' && (
-                      <input type="text" value={customGasStation} onChange={(e) => setCustomGasStation(e.target.value)} placeholder={lang === 'my' ? 'ဆီဆိုင် အမည် ရိုက်ထည့်ပါ' : 'Type station name'} className="w-full mt-1.5 text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-400" autoFocus />
+                      <input type="text" value={customGasStation} onChange={(e) => setCustomGasStation(e.target.value)} placeholder={pick('ဆီဆိုင် အမည် ရိုက်ထည့်ပါ', 'Type station name', lang)} className="w-full mt-1.5 text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-400" autoFocus />
                     )}
                   </div>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-slate-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'မိုင်တာ (km)' : 'Odometer (km)'}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ (km)', 'Odometer (km)', lang)}</div>
                     <input type="text" inputMode="decimal" value={vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                   </div>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">{fuelIsFullTank ? <Check className="w-5 h-5 text-emerald-600" /> : <X className="w-5 h-5 text-slate-400" />}</div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'တိုင်ကီအပြည့်' : 'Full Tank'}</div>
-                    <div className="text-sm font-bold text-slate-900 mt-0.5">{fuelIsFullTank ? (lang === 'my' ? 'အပြည့်' : 'Yes') : (lang === 'my' ? 'တစ်စိတ်တပိုင်း' : 'Partial')}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('တိုင်ကီအပြည့်', 'Full Tank', lang)}</div>
+                    <div className="text-sm font-bold text-slate-900 mt-0.5">{fuelIsFullTank ? (pick('အပြည့်', 'Yes', lang)) : (pick('တစ်စိတ်တပိုင်း', 'Partial', lang))}</div>
                   </div>
                   <button type="button" onClick={() => setFuelIsFullTank(!fuelIsFullTank)} className={"w-10 h-6 rounded-full transition-colors relative shrink-0 " + (fuelIsFullTank ? "bg-emerald-600" : "bg-slate-300")}><span className={"absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all " + (fuelIsFullTank ? "left-[18px]" : "left-0.5")} /></button>
                 </div>
@@ -2840,45 +2838,45 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {entryModel === "tire_pressure" && (
               <>
                 <div className="px-4 py-3 border-b border-slate-100">
-                  <div className="text-xs font-bold text-slate-500 mb-1">{lang === 'my' ? 'ယာဉ်' : 'Vehicle'}</div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{pick('ယာဉ်', 'Vehicle', lang)}</div>
                   <select value={vehicleId} onChange={(e) => {
                     setVehicleId(e.target.value);
                     const v = vehicles.find((x) => x.id === e.target.value);
                     if (v?.currentOdometer) setVehicleOdometer(String(v.currentOdometer));
                     if (v?.walletId && wallets.some((w) => w.id === v.walletId)) setWalletId(v.walletId);
                   }} className="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                    {vehicleSelectOptions.length === 0 ? <option value="">{lang === 'my' ? '-- ယာဉ် မရှိသေး --' : '-- No vehicles --'}</option> : vehicleSelectOptions.map((v) => (<option key={v.id} value={v.id}>{v.name} {v.plateNumber ? "(" + v.plateNumber + ")" : ""}</option>))}
+                    {vehicleSelectOptions.length === 0 ? <option value="">{pick('-- ယာဉ် မရှိသေး --', '-- No vehicles --', lang)}</option> : vehicleSelectOptions.map((v) => (<option key={v.id} value={v.id}>{v.name} {v.plateNumber ? "(" + v.plateNumber + ")" : ""}</option>))}
                   </select>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100">
-                  <div className="text-xs font-bold text-slate-500 mb-1">{lang === 'my' ? 'တာယာ လေပေါင်ချိန် (PSI)' : 'Tire Pressure (PSI)'}</div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{pick('တာယာ လေပေါင်ချိန် (PSI)', 'Tire Pressure (PSI)', lang)}</div>
                   {currentVehicle?.type === 'motorcycle' ? (
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{lang === 'my' ? 'ရှေ့ ဘီး' : 'Front'}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('ရှေ့ ဘီး', 'Front', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireFL} onChange={(e) => setTireFL(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{lang === 'my' ? 'နောက် ဘီး' : 'Rear'}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('နောက် ဘီး', 'Rear', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireRL} onChange={(e) => setTireRL(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{lang === 'my' ? 'ရှေ့ ဘယ် (FL)' : 'Front Left (FL)'}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('ရှေ့ ဘယ် (FL)', 'Front Left (FL)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireFL} onChange={(e) => setTireFL(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{lang === 'my' ? 'ရှေ့ ညာ (FR)' : 'Front Right (FR)'}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('ရှေ့ ညာ (FR)', 'Front Right (FR)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireFR} onChange={(e) => setTireFR(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{lang === 'my' ? 'နောက် ဘယ် (RL)' : 'Rear Left (RL)'}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('နောက် ဘယ် (RL)', 'Rear Left (RL)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireRL} onChange={(e) => setTireRL(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{lang === 'my' ? 'နောက် ညာ (RR)' : 'Rear Right (RR)'}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('နောက် ညာ (RR)', 'Rear Right (RR)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireRR} onChange={(e) => setTireRR(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                     </div>
@@ -2887,7 +2885,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-slate-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'မိုင်တာ (km)' : 'Odometer (km)'}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ (km)', 'Odometer (km)', lang)}</div>
                     <input type="text" inputMode="decimal" value={vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                   </div>
                 </div>
@@ -2897,33 +2895,33 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {entryModel === "vehicle_service" && (
               <>
                 <div className="px-4 py-3 border-b border-slate-100">
-                  <div className="text-xs font-bold text-slate-500 mb-1">{lang === 'my' ? 'ယာဉ်' : 'Vehicle'}</div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{pick('ယာဉ်', 'Vehicle', lang)}</div>
                   <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                    {vehicleSelectOptions.length === 0 ? <option value="">{lang === 'my' ? '-- ယာဉ် မရှိသေး --' : '-- No vehicles --'}</option> : vehicleSelectOptions.map((v) => (<option key={v.id} value={v.id}>{v.name}</option>))}
+                    {vehicleSelectOptions.length === 0 ? <option value="">{pick('-- ယာဉ် မရှိသေး --', '-- No vehicles --', lang)}</option> : vehicleSelectOptions.map((v) => (<option key={v.id} value={v.id}>{v.name}</option>))}
                   </select>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100">
-                  <div className="text-xs font-bold text-slate-500 mb-1">{lang === 'my' ? 'ဝန်ဆောင်မှု အမျိုးအစား' : 'Service Type'}</div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{pick('ဝန်ဆောင်မှု အမျိုးအစား', 'Service Type', lang)}</div>
                   <select value={maintServiceType} onChange={(e) => setMaintServiceType(e.target.value as VehicleServiceType)} className="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                    <option value="engine_oil">{lang === "my" ? "🛢️ အင်ဂျင်ဝိုင်" : "🛢️ Engine Oil"}</option>
-                    <option value="oil_filter">{lang === "my" ? "🔧 ဝိုင်စစ်" : "🔧 Oil Filter"}</option>
-                    <option value="air_filter">{lang === "my" ? "💨 လေစစ်" : "💨 Air Filter"}</option>
-                    <option value="fuel_filter">{lang === "my" ? "⛽ ဆီစစ်" : "⛽ Fuel Filter"}</option>
-                    <option value="brake_pads">{lang === "my" ? "🛑 ဘရိတ်ရှူး" : "🛑 Brake Pads"}</option>
-                    <option value="brake_fluid">{lang === "my" ? "🧪 ဘရိတ်ဆီ" : "🧪 Brake Fluid"}</option>
-                    <option value="tires">{lang === "my" ? "🛞 တာယာ လဲလှယ်" : "🛞 Tire Replacement"}</option>
-                    <option value="battery">{lang === "my" ? "🔋 ဘက်ထရီ" : "🔋 Battery"}</option>
-                    <option value="spark_plugs">{lang === "my" ? "⚡ ပလပ်" : "⚡ Spark Plugs"}</option>
-                    <option value="transmission_fluid">{lang === "my" ? "⚙️ ဂီယာဝိုင်" : "⚙️ Transmission Fluid"}</option>
-                    <option value="coolant">{lang === "my" ? "💧 ရေတိုင်ကီ" : "💧 Coolant"}</option>
-                    <option value="fan_belt">{lang === "my" ? "🔗 ပန်ကာကြိုး" : "🔗 Fan Belt"}</option>
-                    <option value="timing_belt">{lang === "my" ? "⏱️ တိုင်မင်ကြိုး" : "⏱️ Timing Belt"}</option>
-                    <option value="wheel_alignment">{lang === "my" ? "🎯 ဘီးချိန်" : "🎯 Wheel Alignment"}</option>
-                    <option value="suspension">{lang === "my" ? "🪑 ရှော့ဘား" : "🪑 Suspension"}</option>
-                    <option value="wiper_blades">{lang === "my" ? "🌧️ ဝိုင်ပါ" : "🌧️ Wiper Blades"}</option>
-                    <option value="general_repair">{lang === "my" ? "🔨 အထွေထွေ ပြုပြင်" : "🔨 General Repair"}</option>
-                    <option value="license_renewal">{lang === "my" ? "🪪 လိုင်စင် သက်တမ်းတိုး" : "🪪 License Renewal"}</option>
-                    <option value="other">{lang === "my" ? "📦 အခြား" : "📦 Other"}</option>
+                    <option value="engine_oil">{pick('🛢️ အင်ဂျင်ဝိုင်', '🛢️ Engine Oil', lang)}</option>
+                    <option value="oil_filter">{pick('🔧 ဝိုင်စစ်', '🔧 Oil Filter', lang)}</option>
+                    <option value="air_filter">{pick('💨 လေစစ်', '💨 Air Filter', lang)}</option>
+                    <option value="fuel_filter">{pick('⛽ ဆီစစ်', '⛽ Fuel Filter', lang)}</option>
+                    <option value="brake_pads">{pick('🛑 ဘရိတ်ရှူး', '🛑 Brake Pads', lang)}</option>
+                    <option value="brake_fluid">{pick('🧪 ဘရိတ်ဆီ', '🧪 Brake Fluid', lang)}</option>
+                    <option value="tires">{pick('🛞 တာယာ လဲလှယ်', '🛞 Tire Replacement', lang)}</option>
+                    <option value="battery">{pick('🔋 ဘက်ထရီ', '🔋 Battery', lang)}</option>
+                    <option value="spark_plugs">{pick('⚡ ပလပ်', '⚡ Spark Plugs', lang)}</option>
+                    <option value="transmission_fluid">{pick('⚙️ ဂီယာဝိုင်', '⚙️ Transmission Fluid', lang)}</option>
+                    <option value="coolant">{pick('💧 ရေတိုင်ကီ', '💧 Coolant', lang)}</option>
+                    <option value="fan_belt">{pick('🔗 ပန်ကာကြိုး', '🔗 Fan Belt', lang)}</option>
+                    <option value="timing_belt">{pick('⏱️ တိုင်မင်ကြိုး', '⏱️ Timing Belt', lang)}</option>
+                    <option value="wheel_alignment">{pick('🎯 ဘီးချိန်', '🎯 Wheel Alignment', lang)}</option>
+                    <option value="suspension">{pick('🪑 ရှော့ဘား', '🪑 Suspension', lang)}</option>
+                    <option value="wiper_blades">{pick('🌧️ ဝိုင်ပါ', '🌧️ Wiper Blades', lang)}</option>
+                    <option value="general_repair">{pick('🔨 အထွေထွေ ပြုပြင်', '🔨 General Repair', lang)}</option>
+                    <option value="license_renewal">{pick('🪪 လိုင်စင် သက်တမ်းတိုး', '🪪 License Renewal', lang)}</option>
+                    <option value="other">{pick('📦 အခြား', '📦 Other', lang)}</option>
                   </select>
                 </div>
 
@@ -2931,7 +2929,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0"><Calendar className="w-5 h-5 text-indigo-600" /></div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ကုန်ဆုံးမည့်ရက်စွဲ (Expiry Date) *' : 'Expiry Date *'}</div>
+                      <div className="text-xs font-bold text-slate-500">{pick('ကုန်ဆုံးမည့်ရက်စွဲ (Expiry Date) *', 'Expiry Date *', lang)}</div>
                       <input type="date" value={maintExpiryDate} onChange={(e) => {
                         setMaintExpiryDate(e.target.value);
                         if (e.target.value && date) {
@@ -2949,7 +2947,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   <>
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                       <FileText className="w-4 h-4 text-slate-400 shrink-0" />
-                      <input type="text" value={maintTitle} onChange={(e) => setMaintTitle(e.target.value)} placeholder={lang === 'my' ? 'ခေါင်းစဉ် / အသေးစိတ်' : 'Title / Details'} className="flex-1 min-w-0 text-sm font-bold bg-transparent border-0 focus:outline-none" />
+                      <input type="text" value={maintTitle} onChange={(e) => setMaintTitle(e.target.value)} placeholder={pick('ခေါင်းစဉ် / အသေးစိတ်', 'Title / Details', lang)} className="flex-1 min-w-0 text-sm font-bold bg-transparent border-0 focus:outline-none" />
                     </div>
                     {/* [v7.5.93] Multi-row service entries — one row per
                         part / service, EACH with its own service type, so
@@ -2961,7 +2959,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         updateShoppingItem. Hidden for license renewal. */}
                     <div className="px-3 py-3 border-b border-slate-100">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5"><Wrench className="w-3.5 h-3.5" />{lang === 'my' ? 'လဲလှယ်သည့် ပစ္စည်း / ဝန်ဆောင်မှု' : 'Parts / Services'}</span>
+                        <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5"><Wrench className="w-3.5 h-3.5" />{pick('လဲလှယ်သည့် ပစ္စည်း / ဝန်ဆောင်မှု', 'Parts / Services', lang)}</span>
                       </div>
                       <div ref={shoppingListContainerRef} className="space-y-2 max-h-72 overflow-y-auto overflow-x-hidden pr-1">
                         {shoppingItems.map((item, idx) => {
@@ -2976,13 +2974,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                                   className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none"
                                 >
                                   {ROW_SERVICE_TYPES.map((t) => (
-                                    <option key={t} value={t}>{lang === 'my' ? SERVICE_TYPE_CONFIG[t].labelMy : SERVICE_TYPE_CONFIG[t].labelEn}</option>
+                                    <option key={t} value={t}>{labelOf(SERVICE_TYPE_CONFIG[t], lang)}</option>
                                   ))}
                                 </select>
                                 <button type="button" onClick={() => removeShoppingItemRow(item.id || '')} className="p-1 text-slate-400 hover:text-rose-600 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
                               </div>
                               <div className="flex items-center gap-2">
-                                <input type="text" id={`input-name-${item.id || idx}`} list="db-item-suggestions" value={item.name} onChange={(e) => updateShoppingItem(item.id || '', 'name', e.target.value)} placeholder={lang === 'my' ? 'ပစ္စည်းအမည်' : 'Item name'} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
+                                <input type="text" id={`input-name-${item.id || idx}`} list="db-item-suggestions" value={item.name} onChange={(e) => updateShoppingItem(item.id || '', 'name', e.target.value)} placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
                               </div>
                               {similarName && (
                                 <button type="button" onClick={() => updateShoppingItem(item.id || '', 'name', similarName.name)} className="w-full text-left text-[11px] font-semibold text-amber-800 bg-amber-100/80 hover:bg-amber-100 border border-amber-200 rounded-lg px-2 py-1">
@@ -2992,19 +2990,19 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                                 </button>
                               )}
                               <div className="grid grid-cols-3 gap-1.5">
-                                <input type="text" inputMode="decimal" value={item.price || ''} onChange={(e) => updateShoppingItem(item.id || '', 'price', e.target.value)} placeholder={lang === 'my' ? 'ဈေး' : 'Price'} className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
+                                <input type="text" inputMode="decimal" value={item.price || ''} onChange={(e) => updateShoppingItem(item.id || '', 'price', e.target.value)} placeholder={pick('ဈေး', 'Price', lang)} className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
                                 <input type="text" inputMode="decimal" value={item.quantity || ''} onChange={(e) => updateShoppingItem(item.id || '', 'quantity', e.target.value)} placeholder="Qty" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center" />
                                 <input type="text" inputMode="decimal" value={item.amount || ''} onChange={(e) => updateShoppingItem(item.id || '', 'amount', e.target.value)} placeholder="Total" className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right" />
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="text-[11px] font-bold text-slate-500 shrink-0">{lang === 'my' ? 'ယူနစ်' : 'Unit'}</span>
+                                <span className="text-[11px] font-bold text-slate-500 shrink-0">{pick('ယူနစ်', 'Unit', lang)}</span>
                                 <select
                                   value={resolveMenuUnitSelectValue(item.unit, knownUnits)}
                                   onChange={(e) => updateShoppingItem(item.id || '', 'unit', e.target.value)}
                                   className="flex-1 min-w-0 min-h-[44px] text-sm font-bold bg-white border border-slate-200 rounded-lg px-2 focus:outline-none"
                                 >
                                   {menuUnitSelectOptions(knownUnits).map((u) => (
-                                    <option key={u.value} value={u.value}>{lang === 'my' ? u.labelMy : u.labelEn}</option>
+                                    <option key={u.value} value={u.value}>{labelOf(u, lang)}</option>
                                   ))}
                                 </select>
                               </div>
@@ -3017,20 +3015,20 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                                   type="text"
                                   value={customMenuUnitText(item.unit)}
                                   onChange={(e) => updateShoppingItem(item.id || '', 'unit', e.target.value)}
-                                  placeholder={lang === 'my' ? 'ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)' : 'Type a unit (e.g. per bottle)'}
+                                  placeholder={pick('ယူနစ် ရိုက်ထည့်ပါ (ဥပမာ - ဗူး)', 'Type a unit (e.g. per bottle)', lang)}
                                   className="w-full min-h-[44px] text-sm font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 focus:outline-none"
                                 />
                               )}
-                              {pastPurchase && item.price > 0 && (<div className="text-[10px] text-slate-500">{lang === 'my' ? 'ယခင်:' : 'Prev:'} {formatMMK(pastPurchase.price)} ({pastPurchase.date})</div>)}
+                              {pastPurchase && item.price > 0 && (<div className="text-[10px] text-slate-500">{pick('ယခင်:', 'Prev:', lang)} {formatMMK(pastPurchase.price)} ({pastPurchase.date})</div>)}
                             </div>
                           );
                         })}
                       </div>
-                      <button type="button" onClick={() => addShoppingItemRow(maintServiceType)} className="w-full mt-2 py-1.5 border-2 border-dashed border-amber-300 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-50">+ {lang === 'my' ? 'ပစ္စည်း ထည့်မည်' : 'Add item'}</button>
+                      <button type="button" onClick={() => addShoppingItemRow(maintServiceType)} className="w-full mt-2 py-1.5 border-2 border-dashed border-amber-300 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-50">+ {pick('ပစ္စည်း ထည့်မည်', 'Add item', lang)}</button>
                     </div>
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                       <Wrench className="w-4 h-4 text-slate-400 shrink-0" />
-                      <input type="text" value={maintWorkshopName} onChange={(e) => setMaintWorkshopName(e.target.value)} placeholder={lang === 'my' ? 'ဝပ်ရှော့ အမည်' : 'Workshop name'} className="flex-1 min-w-0 text-sm font-bold bg-transparent border-0 focus:outline-none" />
+                      <input type="text" value={maintWorkshopName} onChange={(e) => setMaintWorkshopName(e.target.value)} placeholder={pick('ဝပ်ရှော့ အမည်', 'Workshop name', lang)} className="flex-1 min-w-0 text-sm font-bold bg-transparent border-0 focus:outline-none" />
                     </div>
                     {/* [v7.6.49] Service fee / labor, entered
                         separately from parts rows. The saved total
@@ -3039,22 +3037,20 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       <div className="flex items-center gap-3">
                         <Wrench className="w-4 h-4 text-slate-400 shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ဝန်ဆောင်ခ (လက်ခ)' : 'Service Fee (Labor)'}</div>
+                          <div className="text-xs font-bold text-slate-500">{pick('ဝန်ဆောင်ခ (လက်ခ)', 'Service Fee (Labor)', lang)}</div>
                           <input type="text" inputMode="decimal" value={maintLaborCost} onChange={(e) => handleMaintLaborChange(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                         </div>
                       </div>
                       {maintLaborNum > 0 && (
                         <p className="text-[11px] font-bold text-indigo-700 mt-1">
-                          {lang === 'my'
-                            ? `ပစ္စည်းဖိုး ${maintPartsTotal.toLocaleString()} + ဝန်ဆောင်ခ ${maintLaborNum.toLocaleString()} = စုစုပေါင်း ${(maintPartsTotal + maintLaborNum).toLocaleString()} MMK`
-                            : `Parts ${maintPartsTotal.toLocaleString()} + labor ${maintLaborNum.toLocaleString()} = total ${(maintPartsTotal + maintLaborNum).toLocaleString()} MMK`}
+                          {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1} = စုစုပေါင်း {2} MMK', 'Parts {0} + labor {1} = total {2} MMK', lang, maintPartsTotal.toLocaleString(), maintLaborNum.toLocaleString(), (maintPartsTotal + maintLaborNum).toLocaleString())}
                         </p>
                       )}
                     </div>
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-slate-600" /></div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'မိုင်တာ (km)' : 'Odometer (km)'}</div>
+                        <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ (km)', 'Odometer (km)', lang)}</div>
                         <input type="text" inputMode="decimal" value={vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                     </div>
@@ -3090,11 +3086,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <div className="px-4 py-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-xs flex-wrap">
                   <History className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span className="text-slate-500">{lang === 'my' ? 'ယခင်ဈေး' : 'Prev'}:</span>
+                  <span className="text-slate-500">{pick('ယခင်ဈေး', 'Prev', lang)}:</span>
                   <button type="button" onClick={handleApplyPreviousPrice} className="font-bold text-indigo-700 underline font-mono">{formatMMK(latestPreviousPurchase.amount)}</button>
                   {priceComparison.isHigher && (<span className="text-rose-600 font-bold flex items-center gap-0.5 ml-auto"><TrendingUp className="w-3 h-3" /> +{Math.round(priceComparison.percent)}%</span>)}
                   {priceComparison.isLower && (<span className="text-emerald-600 font-bold flex items-center gap-0.5 ml-auto"><TrendingDown className="w-3 h-3" /> {Math.round(priceComparison.percent)}%</span>)}
-                  {priceComparison.isEqual && (<span className="text-slate-500 font-bold ml-auto flex items-center gap-0.5"><Minus className="w-3 h-3" /> {lang === 'my' ? 'တူညီ' : 'Same'}</span>)}
+                  {priceComparison.isEqual && (<span className="text-slate-500 font-bold ml-auto flex items-center gap-0.5"><Minus className="w-3 h-3" /> {pick('တူညီ', 'Same', lang)}</span>)}
                 </div>
               </div>
             )}
@@ -3102,7 +3098,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             <button type="button" onClick={() => setWalletExpanded(!walletExpanded)} className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 hover:bg-slate-50 transition-colors text-left">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style={{ backgroundColor: selectedWallet?.color || "#6366F1" }}><Wallet className="w-5 h-5" /></div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold text-slate-900 truncate">{selectedWallet ? (lang === 'my' ? selectedWallet.name : selectedWallet.nameEn) : (lang === 'my' ? 'ပိုက်ဆံအိတ်' : 'Wallet')}</div>
+                <div className="text-sm font-bold text-slate-900 truncate">{selectedWallet ? (nameOf(selectedWallet, lang)) : (pick('ပိုက်ဆံအိတ်', 'Wallet', lang))}</div>
                 <div className="text-xs text-slate-500 truncate mt-0.5 font-mono">{formatCurrency(selectedWallet?.balance || 0, selectedWallet?.currency || 'MMK')}</div>
               </div>
               <span className="text-slate-300 text-xl shrink-0">›</span>
@@ -3120,7 +3116,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0"><Calendar className="w-5 h-5 text-blue-600" /></div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'နေ့ရက်' : 'Date'}</div>
+                <div className="text-xs font-bold text-slate-500">{pick('နေ့ရက်', 'Date', lang)}</div>
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5" />
               </div>
               {/* [v7.6.57] Date stepper — move the entry date by exactly
@@ -3129,8 +3125,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDateShift(-1)}
-                  aria-label={lang === 'my' ? 'ယခင်နေ့' : 'Previous day'}
-                  title={lang === 'my' ? 'ယခင်နေ့' : 'Previous day'}
+                  aria-label={pick('ယခင်နေ့', 'Previous day', lang)}
+                  title={pick('ယခင်နေ့', 'Previous day', lang)}
                   className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -3138,8 +3134,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDateShift(1)}
-                  aria-label={lang === 'my' ? 'နောက်နေ့' : 'Next day'}
-                  title={lang === 'my' ? 'နောက်နေ့' : 'Next day'}
+                  aria-label={pick('နောက်နေ့', 'Next day', lang)}
+                  title={pick('နောက်နေ့', 'Next day', lang)}
                   className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -3167,20 +3163,20 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   <Store className="w-5 h-5 text-emerald-600" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ဆိုင်အမည် (Shop Name)' : 'Shop Name'}</div>
+                  <div className="text-xs font-bold text-slate-500">{pick('ဆိုင်အမည် (Shop Name)', 'Shop Name', lang)}</div>
                   <input
                     type="text"
                     list="shop-suggestions"
                     autoComplete="off"
                     value={shopName}
                     onChange={(e) => { setShopName(e.target.value); setShopInput(e.target.value); }}
-                    placeholder={lang === 'my' ? 'ဆိုင်အမည် ရိုက်ထည့်ပါ သို့မဟုတ် ရွေးပါ' : 'Type or select shop name'}
+                    placeholder={pick('ဆိုင်အမည် ရိုက်ထည့်ပါ သို့မဟုတ် ရွေးပါ', 'Type or select shop name', lang)}
                     className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5"
                   />
                   {isNewShopName && (
                     <label className="flex items-start gap-2 mt-2 cursor-pointer select-none">
                       <input type="checkbox" checked={publishShopOptIn} onChange={(e) => setPublishShopOptIn(e.target.checked)} className="w-4 h-4 accent-emerald-600 mt-0.5 shrink-0" />
-                      <span className="text-[11px] font-semibold text-slate-600">{lang === 'my' ? 'ဤဆိုင်အမည်ကို အများပြင် ဆိုင်လမ်းညွှန် (public directory) တွင် ထည့်သွင်းမည်' : 'Add this shop to the public shop directory'}</span>
+                      <span className="text-[11px] font-semibold text-slate-600">{pick('ဤဆိုင်အမည်ကို အများပြင် ဆိုင်လမ်းညွှန် (public directory) တွင် ထည့်သွင်းမည်', 'Add this shop to the public shop directory', lang)}</span>
                     </label>
                   )}
                 </div>
@@ -3191,11 +3187,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <button type="button" onClick={() => setNoteExpanded(!noteExpanded)} className="w-full flex items-center gap-3 text-left">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><FileText className="w-5 h-5 text-slate-600" /></div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'မှတ်ချက်' : 'Note'}</div>
-                  <div className="text-sm font-bold text-slate-900 truncate mt-0.5">{extraNote || (lang === 'my' ? 'ထည့်ရန် နှိပ်ပါ' : 'Tap to add')}</div>
+                  <div className="text-xs font-bold text-slate-500">{pick('မှတ်ချက်', 'Note', lang)}</div>
+                  <div className="text-sm font-bold text-slate-900 truncate mt-0.5">{extraNote || (pick('ထည့်ရန် နှိပ်ပါ', 'Tap to add', lang))}</div>
                 </div>
               </button>
-              {noteExpanded && (<input type="text" value={extraNote} onChange={(e) => setExtraNote(e.target.value)} autoFocus placeholder={lang === 'my' ? 'မှတ်ချက် ထည့်ပါ...' : 'Note...'} className="w-full mt-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none" />)}
+              {noteExpanded && (<input type="text" value={extraNote} onChange={(e) => setExtraNote(e.target.value)} autoFocus placeholder={pick('မှတ်ချက် ထည့်ပါ...', 'Note...', lang)} className="w-full mt-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none" />)}
             </div>
 
             {/* [v7.6.73] Income "Received from" (ဘယ်ကရလဲ): the
@@ -3208,14 +3204,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><User className="w-5 h-5 text-slate-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{lang === 'my' ? 'ဘယ်ကရလဲ' : 'Received from'}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('ဘယ်ကရလဲ', 'Received from', lang)}</div>
                   </div>
                 </div>
                 <input
                   type="text"
                   value={sourceInput}
                   onChange={(e) => setSourceInput(e.target.value)}
-                  placeholder={lang === 'my' ? 'ဘယ်ကရလဲ ရိုက်ထည့်ပါ...' : 'Where did it come from?...'}
+                  placeholder={pick('ဘယ်ကရလဲ ရိုက်ထည့်ပါ...', 'Where did it come from?...', lang)}
                   className="w-full mt-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none"
                 />
               </div>
@@ -3223,7 +3219,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             {!isActionAllowed && (
               <div className="mx-3 my-3 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2 text-amber-800 text-xs font-bold">
-                <Lock className="w-4 h-4 text-amber-600 shrink-0" /><span className="min-w-0">{lang === 'my' ? 'ဤ Wallet ပိုင်ရှင်မှ ခွင့်မပြုထားပါ' : 'Permission denied by wallet owner'}</span>
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" /><span className="min-w-0">{pick('ဤ Wallet ပိုင်ရှင်မှ ခွင့်မပြုထားပါ', 'Permission denied by wallet owner', lang)}</span>
               </div>
             )}
 
@@ -3249,15 +3245,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <div className="absolute inset-0 z-10 bg-slate-900/50 flex items-center justify-center p-4">
             <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
               <h3 className="font-bold text-base text-slate-900">
-                {lang === 'my' ? 'အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?' : 'Backfill an older record?'}
+                {pick('အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Backfill an older record?', lang)}
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">{backfillPrompt.message}</p>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button type="button" onClick={() => { backfillPrompt.resolve(false); setBackfillPrompt(null); }} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer">
-                  {lang === 'my' ? 'မလုပ်တော့ပါ' : 'Cancel'}
+                  {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
                 </button>
                 <button type="button" onClick={() => { backfillPrompt.resolve(true); setBackfillPrompt(null); }} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
-                  {lang === 'my' ? 'ဟုတ်ကဲ့၊ ပြန်ဖြည့်တာပါ' : 'Yes, backfill'}
+                  {pick('ဟုတ်ကဲ့၊ ပြန်ဖြည့်တာပါ', 'Yes, backfill', lang)}
                 </button>
               </div>
             </div>
@@ -3274,15 +3270,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <div className="absolute inset-0 z-10 bg-slate-900/50 flex items-center justify-center p-4">
             <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
               <h3 className="font-bold text-base text-slate-900">
-                {lang === 'my' ? 'ခွဲရေးခြင်းကို ပိတ်ပြီး သိမ်းမလား?' : 'Save with splits switched off?'}
+                {pick('ခွဲရေးခြင်းကို ပိတ်ပြီး သိမ်းမလား?', 'Save with splits switched off?', lang)}
               </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">{lang === 'my' ? `အမည်မပါသော တန်း၏ ငွေ ${formatMMK(splitOffPrompt.unnamed)} မှာ သိမ်းဆည်းခြင်း မခံရဘဲ ပျောက်သွားပါမည်။ အမည်ပါသော တန်းများ၏ ငွေ (${formatMMK(splitOffPrompt.named)}) သာ ကျန်ပါမည်။` : `The ${formatMMK(splitOffPrompt.unnamed)} of the unnamed row will not be saved and will be lost. Only the named rows' amounts (${formatMMK(splitOffPrompt.named)}) will remain.`}</p>
+              <p className="text-xs text-slate-500 leading-relaxed">{pickTpl('အမည်မပါသော တန်း၏ ငွေ {0} မှာ သိမ်းဆည်းခြင်း မခံရဘဲ ပျောက်သွားပါမည်။ အမည်ပါသော တန်းများ၏ ငွေ ({1}) သာ ကျန်ပါမည်။', 'The {0} of the unnamed row will not be saved and will be lost. Only the named rows\' amounts ({1}) will remain.', lang, formatMMK(splitOffPrompt.unnamed), formatMMK(splitOffPrompt.named))}</p>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button type="button" onClick={() => { splitOffPrompt.resolve(false); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer">
-                  {lang === 'my' ? 'မသိမ်းသေးပါ' : "Don't save yet"}
+                  {pick('မသိမ်းသေးပါ', 'Don\'t save yet', lang)}
                 </button>
                 <button type="button" onClick={() => { splitOffPrompt.resolve(true); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
-                  {lang === 'my' ? 'သိမ်းဆည်းမည်' : 'Save anyway'}
+                  {pick('သိမ်းဆည်းမည်', 'Save anyway', lang)}
                 </button>
               </div>
             </div>

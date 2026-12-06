@@ -18,7 +18,7 @@ const WALLETS_SRC = readFileSync(
 describe('Add Wallet button shows a single plus (3-F2)', () => {
   it('label branches contain no leading plus prefix', () => {
     expect(WALLETS_SRC).toContain(
-      "{lang === 'my' ? 'အကောင့်သစ်' : 'Add Wallet'}",
+      "{pick('အကောင့်သစ်', 'Add Wallet', lang)}",
     );
     expect(WALLETS_SRC).not.toContain("'+ အကောင့်သစ်'");
     expect(WALLETS_SRC).not.toContain("'+ Add Wallet'");
@@ -37,7 +37,7 @@ describe('Notifications header title shows in full (1-F4)', () => {
     expect(titleLine).toBeDefined();
     expect(titleLine).not.toContain('truncate');
     expect(titleLine).toContain('<span>');
-    expect(titleLine).toContain("{lang === 'my' ? 'အသိပေးချက်များ' : 'Notifications & Alerts'}");
+    expect(titleLine).toContain("{pick('အသိပေးချက်များ', 'Notifications & Alerts', lang)}");
   });
 
   it('both language title strings are unchanged', () => {

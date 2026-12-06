@@ -6,6 +6,8 @@ import { syncQueue } from '../lib/syncQueue';
 import { FortuneLogo } from './FortuneLogo';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { CURRENT_APP_VERSION } from '../data/versionMeta';
+import type { Lang } from '../utils/i18n';
+import { labelOf, pick } from '../utils/i18nText';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -13,7 +15,7 @@ interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   currentPlan: PlanType;
-  lang: 'my' | 'en';
+  lang: Lang;
   onToggleLang: () => void;
   onOpenAccountModal: () => void;
   onOpenSearch: () => void;
@@ -210,9 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={handleLogoTap}
                   className="group relative flex items-center cursor-pointer transition-transform active:scale-95 focus:outline-none"
                   title={
-                    lang === 'my'
-                      ? 'ပင်မ စာမျက်နှာ ပြန်ရန် နှိပ်ပါ'
-                      : 'Tap to go home'
+                    pick('ပင်မ စာမျက်နှာ ပြန်ရန် နှိပ်ပါ', 'Tap to go home', lang)
                   }
                 >
                   <FortuneLogo size="md" animate />
@@ -226,13 +226,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-base text-slate-900">
-                    {lang === 'my' ? 'ငွေစာရင်း' : 'NgweSarYin'}
+                    {pick('ငွေစာရင်း', 'NgweSarYin', lang)}
                   </span>
                   {/* [v7.6.75 6-F1] Guest sessions are labelled Guest
                       (as the Navbar does), never Free. */}
                   {isGuest ? (
                     <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-300">
-                      {lang === 'my' ? 'ဧည့်သည်' : 'Guest'}
+                      {pick('ဧည့်သည်', 'Guest', lang)}
                     </span>
                   ) : currentPlan === 'premium' ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300">
@@ -246,7 +246,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  {lang === 'my' ? 'ဝင်ငွေ/ထွက်ငွေ စီမံခန့်ခွဲမှု' : 'Finance Manager'}
+                  {pick('ဝင်ငွေ/ထွက်ငွေ စီမံခန့်ခွဲမှု', 'Finance Manager', lang)}
                 </p>
               </div>
             </div>
@@ -289,7 +289,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:text-emerald-800 bg-white border border-emerald-300 px-2 py-0.5 rounded-md shadow-2xs cursor-pointer active:scale-95"
                 >
                   <Download className="w-2.5 h-2.5 text-emerald-600" />
-                  <span>{lang === 'my' ? 'App သွင်းမည်' : 'Install'}</span>
+                  <span>{pick('App သွင်းမည်', 'Install', lang)}</span>
                 </button>
               )}
             </div>
@@ -324,7 +324,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold text-slate-900 truncate group-hover:text-emerald-700 transition-colors">
-                    {user ? user.displayName || user.email?.split('@')[0] : lang === 'my' ? 'ဧည့်သည်စနစ်' : 'Guest User'}
+                    {user ? user.displayName || user.email?.split('@')[0] : pick('ဧည့်သည်စနစ်', 'Guest User', lang)}
                   </div>
                   <div className="text-[10px] text-slate-500 flex items-center gap-1 truncate">
                     {user ? (
@@ -336,10 +336,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         ) : (
                           <Cloud className="w-2.5 h-2.5 text-emerald-600" />
                         )}
-                        <span>{isSyncing ? 'Syncing...' : hasOutstandingSync ? (lang === 'my' ? 'ပို့ရန်ကျန်ရှိသည်' : 'Sync pending') : lang === 'my' ? 'Cloud ချိတ်ဆက်ပြီး' : 'Cloud Synced'}</span>
+                        <span>{isSyncing ? 'Syncing...' : hasOutstandingSync ? (pick('ပို့ရန်ကျန်ရှိသည်', 'Sync pending', lang)) : pick('Cloud ချိတ်ဆက်ပြီး', 'Cloud Synced', lang)}</span>
                       </>
                     ) : (
-                      <span>{lang === 'my' ? 'စက်တွင်း၌ သိမ်းထားသည်' : 'Local Storage Only'}</span>
+                      <span>{pick('စက်တွင်း၌ သိမ်းထားသည်', 'Local Storage Only', lang)}</span>
                     )}
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClose();
                   }}
                   className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
-                  title={lang === 'my' ? 'အက်ပ်ကို လော့ခ်ချမည်' : 'Lock App'}
+                  title={pick('အက်ပ်ကို လော့ခ်ချမည်', 'Lock App', lang)}
                 >
                   <Lock className="w-4 h-4 text-slate-600" />
                 </button>
@@ -380,7 +380,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1"
                   >
                     <LogIn className="w-3 h-3" />
-                    <span>{lang === 'my' ? 'ဝင်မည်' : 'Sign In'}</span>
+                    <span>{pick('ဝင်မည်', 'Sign In', lang)}</span>
                   </button>
                 )}
               </div>
@@ -400,8 +400,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <RefreshCw className={`w-3.5 h-3.5 text-white ${isSyncing ? 'animate-spin' : ''}`} />
                 <span>
                   {isSyncing
-                    ? (lang === 'my' ? 'Cloud သို့ ချိတ်ဆက်နေပါသည်...' : 'Syncing with Cloud...')
-                    : (lang === 'my' ? '🔄 ကိုယ်တိုင် Cloud Sync ပြုလုပ်မည်' : '🔄 Force Manual Cloud Sync')}
+                    ? (pick('Cloud သို့ ချိတ်ဆက်နေပါသည်...', 'Syncing with Cloud...', lang))
+                    : (pick('🔄 ကိုယ်တိုင် Cloud Sync ပြုလုပ်မည်', '🔄 Force Manual Cloud Sync', lang))}
                 </span>
               </button>
             )}
@@ -411,7 +411,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation Items (Strictly Ordered 1 to 6) */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-2">
           <div className="px-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            {lang === 'my' ? 'စာရင်း စီမံခန့်ခွဲမှု ကဏ္ဍများ' : 'Navigation Menu'}
+            {pick('စာရင်း စီမံခန့်ခွဲမှု ကဏ္ဍများ', 'Navigation Menu', lang)}
           </div>
 
           {navItems.map((item) => {
@@ -444,7 +444,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   >
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className="leading-snug">{lang === 'my' ? item.labelMy : item.labelEn}</span>
+                  <span className="leading-snug">{labelOf(item, lang)}</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -491,7 +491,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <div className="flex items-center gap-2">
               <Search className="w-3.5 h-3.5 text-slate-500" />
-              <span>{lang === 'my' ? 'မှတ်တမ်းများ ရှာဖွေရန်' : 'Search records'}</span>
+              <span>{pick('မှတ်တမ်းများ ရှာဖွေရန်', 'Search records', lang)}</span>
             </div>
             <kbd className="hidden sm:inline-block px-1.5 py-0.2 text-[9px] font-mono text-slate-500 bg-slate-100 border border-slate-200 rounded">
               ⌘K
@@ -505,7 +505,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onToggleLang}
               className="flex-1 py-2 px-3 text-xs font-bold rounded-xl text-slate-700 hover:bg-white bg-slate-200/70 border border-slate-300/60 transition-colors text-center cursor-pointer active:scale-95"
             >
-              {lang === 'my' ? '🌐 Switch to English' : '🌐 မြန်မာဘာသာသို့ ပြောင်းမည်'}
+              🌐 ဘာသာစကား / Language
             </button>
 
             {isAdmin && onOpenAdminPanel && (
@@ -517,7 +517,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClose();
                 }}
                 className="flex-1 min-h-11 px-3 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 bg-purple-600 hover:bg-purple-700 text-white border border-purple-700"
-                title={lang === 'my' ? 'Admin Control Center (စီမံခန့်ခွဲမှု)' : 'Admin Control Center'}
+                title={pick('Admin Control Center (စီမံခန့်ခွဲမှု)', 'Admin Control Center', lang)}
               >
                 <ShieldCheck className="w-5 h-5 text-white" />
                 <span className="text-sm font-bold">Admin</span>
@@ -538,9 +538,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <Share2 className="w-4 h-4 text-emerald-600" />
                 <span>
-                  {lang === 'my'
-                    ? '🔗 အက်ပ်လင့်ခ်နှင့် မျှဝေရန် လမ်းညွှန်'
-                    : '🔗 App Link & Share Guide'}
+                  {pick('🔗 အက်ပ်လင့်ခ်နှင့် မျှဝေရန် လမ်းညွှန်', '🔗 App Link & Share Guide', lang)}
                 </span>
               </button>
             )}
@@ -556,9 +554,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <BookOpen className="w-4 h-4 text-emerald-600" />
                 <span>
-                  {lang === 'my'
-                    ? '📖 အသုံးပြုပုံ လမ်းညွှန်'
-                    : '📖 User Guide & Features'}
+                  {pick('📖 အသုံးပြုပုံ လမ်းညွှန်', '📖 User Guide & Features', lang)}
                 </span>
               </button>
             )}
@@ -575,9 +571,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="flex items-center gap-2">
                   <History className="w-4 h-4 text-purple-700 shrink-0" />
                   <span>
-                    {lang === 'my'
-                      ? 'ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ'
-                      : 'Version History & Changelog'}
+                    {pick('ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ', 'Version History & Changelog', lang)}
                   </span>
                 </div>
                 <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-purple-200 text-purple-900">
@@ -597,9 +591,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 <span>
-                  {lang === 'my'
-                    ? 'ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒ'
-                    : 'Privacy Policy & Disclaimer'}
+                  {pick('ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒ', 'Privacy Policy & Disclaimer', lang)}
                 </span>
               </button>
             )}

@@ -23,11 +23,13 @@ import {
 // [v7.6.45] Single vehicle-name rule (no "Starex ()" when the plate
 // is empty) + the shared fuel auto-note builder.
 import { buildFuelAutoNote, formatVehicleDisplayName } from '../utils/vehicleNames';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 interface UseVehicleHandlersParams {
   user: { uid: string } | null;
   activeWorkspaceId: string | null;
-  lang: 'my' | 'en';
+  lang: Lang;
   showToast: (msg: string) => void;
   computedWallets: Wallet[];
   categories: Category[];
@@ -102,7 +104,7 @@ export function useVehicleHandlers({
       }, { merge: true });
     }
 
-    showToast(lang === 'my' ? 'ယာဉ်အချက်အလက် သိမ်းဆည်းပြီးပါပြီ ✓' : 'Vehicle saved successfully ✓');
+    showToast(pick('ယာဉ်အချက်အလက် သိမ်းဆည်းပြီးပါပြီ ✓', 'Vehicle saved successfully ✓', lang));
   };
 
   const recalculateVehicleOdometer = (vehicleId: string, fLogs: FuelLog[], mLogs: VehicleMaintenance[], tLogs: TirePressureLog[]) => {
@@ -138,9 +140,7 @@ export function useVehicleHandlers({
     // be deleted from any path (VehiclesView + AddVehicleModal also guard it).
     if (target && target.isActive !== false && activeCount <= 1) {
       showToast(
-        lang === 'my'
-          ? 'နောက်ဆုံးကျန်သော ယာဉ်ကို ဖျက်၍ မရပါ — အနည်းဆုံး ယာဉ် ၁ စီး ရှိရပါမည်'
-          : 'Cannot delete the last vehicle — at least one vehicle is required'
+        pick('နောက်ဆုံးကျန်သော ယာဉ်ကို ဖျက်၍ မရပါ — အနည်းဆုံး ယာဉ် ၁ စီး ရှိရပါမည်', 'Cannot delete the last vehicle — at least one vehicle is required', lang)
       );
       return;
     }
@@ -198,18 +198,14 @@ export function useVehicleHandlers({
       ]);
       if (results.includes(false)) {
         showToast(
-          lang === 'my'
-            ? 'ယာဉ်ကို ဖျက်ပြီးသော်လည်း cloud မှ အချို့မှတ်တမ်းများ ဖျက်မရခဲ့ပါ — အင်တာနက်ရချိန် ပြန်စစ်ပေးပါ'
-            : 'Vehicle deleted locally, but some cloud records could not be deleted — please check when back online'
+          pick('ယာဉ်ကို ဖျက်ပြီးသော်လည်း cloud မှ အချို့မှတ်တမ်းများ ဖျက်မရခဲ့ပါ — အင်တာနက်ရချိန် ပြန်စစ်ပေးပါ', 'Vehicle deleted locally, but some cloud records could not be deleted — please check when back online', lang)
         );
         return;
       }
     }
 
     showToast(
-      lang === 'my'
-        ? `ယာဉ်ကို ဖျက်လိုက်ပါပြီ ✓ (ဆီ ${fLogs.length} • ပြုပြင် ${mLogs.length} • တာယာ ${tLogs.length} • ငွေစာရင်း ${linkedTxCount})`
-        : `Vehicle removed ✓ (fuel ${fLogs.length} • maintenance ${mLogs.length} • tire ${tLogs.length} • expenses ${linkedTxCount})`
+      pickTpl('ယာဉ်ကို ဖျက်လိုက်ပါပြီ ✓ (ဆီ {0} • ပြုပြင် {1} • တာယာ {2} • ငွေစာရင်း {3})', 'Vehicle removed ✓ (fuel {0} • maintenance {1} • tire {2} • expenses {3})', lang, fLogs.length, mLogs.length, tLogs.length, linkedTxCount)
     );
   };
 
@@ -312,12 +308,8 @@ export function useVehicleHandlers({
 
     showToast(
       fuelExpenseWritten
-        ? lang === 'my'
-          ? 'ဆီထည့်မှတ်တမ်းနှင့် ထွက်ငွေစာရင်း သိမ်းဆည်းပြီးပါပြီ ✓'
-          : 'Fuel log & expense recorded ✓'
-        : lang === 'my'
-        ? 'ဆီထည့်မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ ✓ (ထွက်ငွေစာရင်း မသွင်းထားပါ)'
-        : 'Fuel log saved ✓ (no expense recorded)'
+        ? pick('ဆီထည့်မှတ်တမ်းနှင့် ထွက်ငွေစာရင်း သိမ်းဆည်းပြီးပါပြီ ✓', 'Fuel log & expense recorded ✓', lang)
+        : pick('ဆီထည့်မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ ✓ (ထွက်ငွေစာရင်း မသွင်းထားပါ)', 'Fuel log saved ✓ (no expense recorded)', lang)
     );
   };
 
@@ -352,7 +344,7 @@ export function useVehicleHandlers({
       safeDeleteDoc(doc(db, 'users', targetUid, 'fuelLogs', logId));
     }
 
-    showToast(lang === 'my' ? 'ဆီထည့်မှတ်တမ်း ဖျက်ပြီးပါပြီ ✓' : 'Fuel log deleted ✓');
+    showToast(pick('ဆီထည့်မှတ်တမ်း ဖျက်ပြီးပါပြီ ✓', 'Fuel log deleted ✓', lang));
   };
 
   // [v7.5.93] `items` travels on the save payload from
@@ -567,7 +559,7 @@ export function useVehicleHandlers({
       }).catch(() => {});
     }
 
-    showToast(lang === 'my' ? 'ပြုပြင်ထိန်းသိမ်းမှု မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ ✓' : 'Maintenance record saved ✓');
+    showToast(pick('ပြုပြင်ထိန်းသိမ်းမှု မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ ✓', 'Maintenance record saved ✓', lang));
   };
 
   const handleDeleteMaintenance = (maintId: string) => {
@@ -633,7 +625,7 @@ export function useVehicleHandlers({
       safeDeleteDoc(doc(db, 'users', targetUid, 'vehicleMaintenance', maintId));
     }
 
-    showToast(lang === 'my' ? 'ပြုပြင်ထိန်းသိမ်းမှု မှတ်တမ်း ဖျက်ပြီးပါပြီ ✓' : 'Maintenance record deleted ✓');
+    showToast(pick('ပြုပြင်ထိန်းသိမ်းမှု မှတ်တမ်း ဖျက်ပြီးပါပြီ ✓', 'Maintenance record deleted ✓', lang));
   };
 
   const handleSaveTirePressure = (logData: TirePressureLog) => {
@@ -710,7 +702,7 @@ export function useVehicleHandlers({
     // [v7.5.60 D-N8] Once only — the second identical call was a stray duplicate.
     recalculateVehicleOdometer(log.vehicleId, fuelLogs, vehicleMaintenance, nextTire);
 
-    showToast(lang === 'my' ? 'တာယာလေဖိအား မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ ✓' : 'Tire pressure log saved ✓');
+    showToast(pick('တာယာလေဖိအား မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ ✓', 'Tire pressure log saved ✓', lang));
   };
 
   const handleDeleteTirePressure = (logId: string) => {
@@ -743,7 +735,7 @@ export function useVehicleHandlers({
       safeDeleteDoc(doc(db, 'users', targetUid, 'tirePressureLogs', logId));
     }
 
-    showToast(lang === 'my' ? 'တာယာလေဖိအား မှတ်တမ်း ဖျက်ပြီးပါပြီ ✓' : 'Tire pressure log deleted ✓');
+    showToast(pick('တာယာလေဖိအား မှတ်တမ်း ဖျက်ပြီးပါပြီ ✓', 'Tire pressure log deleted ✓', lang));
   };
 
 

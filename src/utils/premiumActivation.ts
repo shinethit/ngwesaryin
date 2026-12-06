@@ -16,6 +16,7 @@
 //   order (profile first, burn after) could therefore never pass Path B.
 //   redeemPromoCodeInOrder() burns the code FIRST, then writes the profile.
 import type { PlanType } from '../types';
+import type { Lang } from './i18n';
 
 // ---------------------------------------------------------------------------
 // F1 — free-trial payload
@@ -184,7 +185,7 @@ export type PromoRedeemOutcome =
 
 export function promoRedeemErrorMessage(
   outcome: PromoRedeemOutcome,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string | null {
   if (outcome.status === 'burnFailed') {
     return lang === 'my' ? PROMO_BURN_FAILED_MY : PROMO_BURN_FAILED_EN;

@@ -20,27 +20,27 @@ import { readFileSync, existsSync } from 'node:fs';
 const TX_SRC = readFileSync(
   new URL('../../components/TransactionsView.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 
 const CSS_SRC = readFileSync(
   new URL('../../index.css', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 
 const SW_SRC = readFileSync(
   new URL('../../../public/sw.js', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 
 const BT_SRC = readFileSync(
   new URL('../balanceTone.ts', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 
 const FST_SRC = readFileSync(
   new URL('../../components/FinancialSummaryTable.tsx', import.meta.url),
   'utf8',
-);
+).replace(/\r\n/g, '\n');
 
 describe('balance card typography fix (v7.6.63)', () => {
   it('the card ground is the untouched v62 two-stop deep-indigo gradient', () => {

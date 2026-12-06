@@ -187,38 +187,38 @@ describe('Tire-pressure tiles stay visible (v7.5.94 Fix E)', () => {
 
   it('tile handlers and labels are otherwise unchanged', () => {
     expect(MODAL_SRC).toContain('setMaintServiceType("tires")');
-    expect(MODAL_SRC).toContain("lang === 'my' ? 'တာယာလဲလှယ်' : 'Tire Replace'");
-    expect(MODAL_SRC).toContain("lang === 'my' ? 'လေချိန်' : 'Pressure'");
+    expect(MODAL_SRC).toContain("pick('တာယာလဲလှယ်', 'Tire Replace', lang)");
+    expect(MODAL_SRC).toContain("pick('လေချိန်', 'Pressure', lang)");
   });
 
   it('switcher label matches the dropdown tire wording; banner untouched', () => {
-    expect(MODAL_SRC).toContain("'🛞 တာယာ လဲလှယ်' : '🛞 Tire Replacement'");
-    expect(MODAL_SRC).toContain("'🛞 တာယာ Mode' : '🛞 Tire Mode'");
+    expect(MODAL_SRC).toContain("'🛞 တာယာ လဲလှယ်', '🛞 Tire Replacement'");
+    expect(MODAL_SRC).toContain("'🛞 တာယာ Mode', '🛞 Tire Mode'");
   });
 
   it('handleSwitchModel and the dropdown fallback are unchanged', () => {
     expect(MODAL_SRC).toContain(
       'const handleSwitchModel = (newModel: EntryModel) => {',
     );
-    expect(MODAL_SRC).toContain("lang === 'my' ? 'လေချိန် (PSI)' : 'Tire Pressure (PSI)'");
+    expect(MODAL_SRC).toContain("pick('လေချိန် (PSI)', 'Tire Pressure (PSI)', lang)");
   });
 });
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.84');
-    expect(CURRENT_BUILD_NUMBER).toBe(398);
-    expect(VERSION_JSON.version).toBe('v7.6.84');
-    expect(VERSION_JSON.buildNumber).toBe(398);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
+    expect(CURRENT_BUILD_NUMBER).toBe(399);
+    expect(VERSION_JSON.version).toBe('v7.6.85');
+    expect(VERSION_JSON.buildNumber).toBe(399);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.84');
-    expect(entry.buildNumber).toBe(398);
+    expect(entry.version).toBe('v7.6.85');
+    expect(entry.buildNumber).toBe(399);
     expect(entry.releaseDate).toBe('2026-12-05');
-    expect(entry.tag).toBe('fix');
+    expect(entry.tag).toBe('feature');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(14);
+    expect(entry.changesEn).toHaveLength(14);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

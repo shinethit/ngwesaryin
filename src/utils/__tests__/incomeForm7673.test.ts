@@ -53,11 +53,11 @@ describe('income form identity (v7.6.73)', () => {
   });
 
   it('renders the source row directly under the note row, income only', () => {
-    const rowIdx = MODAL_SRC.indexOf("lang === 'my' ? 'ဘယ်ကရလဲ' : 'Received from'");
+    const rowIdx = MODAL_SRC.indexOf("pick('ဘယ်ကရလဲ', 'Received from', lang)");
     expect(rowIdx).toBeGreaterThan(-1);
-    expect(MODAL_SRC).toContain("placeholder={lang === 'my' ? 'ဘယ်ကရလဲ ရိုက်ထည့်ပါ...' : 'Where did it come from?...'}");
+    expect(MODAL_SRC).toContain("placeholder={pick('ဘယ်ကရလဲ ရိုက်ထည့်ပါ...', 'Where did it come from?...', lang)}");
     expect(MODAL_SRC).toContain('value={sourceInput}');
-    const noteIdx = MODAL_SRC.indexOf("lang === 'my' ? 'မှတ်ချက်' : 'Note'");
+    const noteIdx = MODAL_SRC.indexOf("pick('မှတ်ချက်', 'Note', lang)");
     expect(rowIdx).toBeGreaterThan(noteIdx);
     expect(MODAL_SRC.slice(noteIdx, rowIdx)).not.toContain('{!isActionAllowed');
     const gateIdx = MODAL_SRC.lastIndexOf('{isIncomeForm && (', rowIdx);

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Mail, RefreshCw, Send, X, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 interface EmailVerificationBannerProps {
-  lang: 'my' | 'en';
+  lang: Lang;
   variant?: 'banner' | 'card';
 }
 
@@ -97,7 +99,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
           >
             <Send className="w-3 h-3" />
-            <span>{sending ? (lang === 'my' ? 'ပို့နေသည်...' : 'Sending...') : lang === 'my' ? 'အတည်ပြုလင့်ခ် ပို့မည်' : 'Resend Email'}</span>
+            <span>{sending ? (pick('ပို့နေသည်...', 'Sending...', lang)) : lang === 'my' ? 'အတည်ပြုလင့်ခ် ပို့မည်' : 'Resend Email'}</span>
           </button>
           <button
             type="button"
@@ -145,7 +147,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
             disabled={sending}
             className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] disabled:opacity-60 cursor-pointer"
           >
-            {sending ? (lang === 'my' ? 'ပို့နေသည်...' : 'Sending...') : lang === 'my' ? 'လင့်ခ်ထပ်ပို့မည်' : 'Resend'}
+            {sending ? (pick('ပို့နေသည်...', 'Sending...', lang)) : lang === 'my' ? 'လင့်ခ်ထပ်ပို့မည်' : 'Resend'}
           </button>
           <button
             type="button"
@@ -159,7 +161,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            aria-label={lang === 'my' ? 'ပိတ်မည်' : 'Dismiss'}
+            aria-label={pick('ပိတ်မည်', 'Dismiss', lang)}
             className="p-1 text-amber-700 hover:text-amber-950 rounded cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />

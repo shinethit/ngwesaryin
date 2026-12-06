@@ -1,5 +1,7 @@
 import React from 'react';
-import { formatMonthPrefixLabel } from '../utils/monthLabels';
+import { getScopeLabels, formatMonthPrefixLabel } from '../utils/monthLabels';
+import type { Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 
 // [v7.6.68] Month picker sheet for the Records card's month drop
 // down (the month strip is gone — no horizontal scroll anywhere
@@ -27,7 +29,7 @@ interface MonthPickerSheetProps {
   selectedMonthPrefix: string;
   currentMonthPrefix: string;
   timeFilter: string;
-  lang: 'my' | 'en';
+  lang: Lang;
   onSelectAll: () => void;
   onSelectMonth: (prefix: string) => void;
   onSelectRange: (filter: string) => void;
@@ -37,14 +39,14 @@ interface MonthPickerSheetProps {
 // [v7.6.72] Quick-range rows: verbatim option labels from the
 // pre-72 sheet time-filter select (all / specific_month are
 // covered by the All row + month rows and are NOT repeated).
-const QUICK_RANGES: { value: string; emoji: string; labelMy: string; labelEn: string }[] = [
-  { value: 'this_month', emoji: '📅', labelMy: 'ယခုလ', labelEn: 'This Month' },
-  { value: 'last_month', emoji: '🗓️', labelMy: 'ပြီးခဲ့သောလ', labelEn: 'Last Month' },
-  { value: 'this_week', emoji: '📊', labelMy: 'ဒီအပတ်', labelEn: 'This Week' },
-  { value: 'today', emoji: '☀️', labelMy: 'ဒီနေ့', labelEn: 'Today' },
-  { value: 'yesterday', emoji: '🌙', labelMy: 'မနေ့က', labelEn: 'Yesterday' },
-  { value: 'specific_date', emoji: '🎯', labelMy: 'သတ်မှတ်ရက်', labelEn: 'Specific Date' },
-  { value: 'custom_range', emoji: '📆', labelMy: 'ရက်အပိုင်းအခြား', labelEn: 'Custom Range' },
+const QUICK_RANGES: { value: string; emoji: string }[] = [
+  { value: 'this_month', emoji: '📅' },
+  { value: 'last_month', emoji: '🗓️' },
+  { value: 'this_week', emoji: '📊' },
+  { value: 'today', emoji: '☀️' },
+  { value: 'yesterday', emoji: '🌙' },
+  { value: 'specific_date', emoji: '🎯' },
+  { value: 'custom_range', emoji: '📆' },
 ];
 
 export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
@@ -71,7 +73,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'my' ? 'လ ရွေးပါ' : 'Choose month'}
+      aria-label={pick('လ ရွေးပါ', 'Choose month', lang)}
     >
       <div
         data-month-picker-sheet
@@ -80,14 +82,14 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
           <h3 className="font-bold text-base text-slate-900">
-            {lang === 'my' ? 'လ ရွေးပါ' : 'Choose month'}
+            {pick('လ ရွေးပါ', 'Choose month', lang)}
           </h3>
           <button
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer shrink-0"
-            aria-label={lang === 'my' ? 'ပိတ်မည်' : 'Close'}
-            title={lang === 'my' ? 'ပိတ်မည်' : 'Close'}
+            aria-label={pick('ပိတ်မည်', 'Close', lang)}
+            title={pick('ပိတ်မည်', 'Close', lang)}
           >
             <span className="text-base leading-none">✕</span>
           </button>
@@ -99,7 +101,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
             data-month-picker-row="all"
             className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${timeFilter === 'all' ? 'bg-indigo-50 text-indigo-900' : 'text-slate-800 hover:bg-slate-50'}`}
           >
-            <span className="min-w-0 flex-1">{lang === 'my' ? 'အားလုံး' : 'All'}</span>
+            <span className="min-w-0 flex-1">{pick('အားလုံး', 'All', lang)}</span>
             {timeFilter === 'all' && <span className="text-indigo-600 shrink-0">✓</span>}
           </button>
           {QUICK_RANGES.map((range) => {
@@ -112,7 +114,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
                 data-month-picker-row={range.value}
                 className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${isSelected ? 'bg-indigo-50 text-indigo-900' : 'text-slate-800 hover:bg-slate-50'}`}
               >
-                <span className="min-w-0 flex-1">{range.emoji} {lang === 'my' ? range.labelMy : range.labelEn}</span>
+                <span className="min-w-0 flex-1">{range.emoji} {getScopeLabels(lang)[range.value]}</span>
                 {isSelected && <span className="text-indigo-600 shrink-0">✓</span>}
               </button>
             );
@@ -139,7 +141,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
                   <span className="min-w-0 flex-1">{formatMonthPrefixLabel(prefix, lang)}</span>
                   {isCurrent && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 shrink-0">
-                      {lang === 'my' ? 'လက်ရှိ' : 'Current'}
+                      {pick('လက်ရှိ', 'Current', lang)}
                     </span>
                   )}
                   {isSelected && <span className="text-indigo-600 shrink-0">✓</span>}

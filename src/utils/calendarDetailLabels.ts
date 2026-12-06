@@ -14,17 +14,19 @@
 import type { SubCategory, TransactionItem } from '../types';
 import { formatMMK } from './formatters';
 import { displayMenuUnit } from './shopMenuUpdate';
+import type { Lang } from './i18n';
+import { nameOf, pick } from './i18nText';
 
 export function resolveCalendarDetailMainLabel(
   subCategoryId: string | undefined,
   category: { subCategories?: SubCategory[] } | undefined,
   categoryName: string,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string {
   if (subCategoryId && category?.subCategories) {
     const sub = category.subCategories.find((s) => s.id === subCategoryId);
     if (sub) {
-      const subName = lang === 'my' ? sub.name : sub.nameEn || sub.name;
+      const subName = nameOf(sub, lang);
       return `${categoryName} · ${subName}`;
     }
   }
@@ -33,7 +35,7 @@ export function resolveCalendarDetailMainLabel(
 
 export function formatCalendarDetailItems(
   items: TransactionItem[] | undefined,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string | null {
   if (!items) return null;
   const names = items
@@ -43,7 +45,7 @@ export function formatCalendarDetailItems(
   const shown = names.slice(0, 2).join(' · ');
   if (names.length <= 2) return shown;
   const extra = names.length - 2;
-  return `${shown} · +${extra} ${lang === 'my' ? 'မျိုး' : 'more'}`;
+  return `${shown} · +${extra} ${pick('မျိုး', 'more', lang)}`;
 }
 
 /**
@@ -57,7 +59,7 @@ export function formatCalendarDetailItems(
  */
 export function formatCalendarDetailItemsDetailed(
   items: TransactionItem[] | undefined,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string | null {
   if (!items) return null;
   const named = items.filter(
@@ -71,7 +73,7 @@ export function formatCalendarDetailItemsDetailed(
   const shown = named.slice(0, 2).map(render).join(' · ');
   if (named.length <= 2) return shown;
   const extra = named.length - 2;
-  return `${shown} · +${extra} ${lang === 'my' ? 'မျိုး' : 'more'}`;
+  return `${shown} · +${extra} ${pick('မျိုး', 'more', lang)}`;
 }
 
 /**
@@ -84,7 +86,7 @@ export function formatCalendarDetailItemsDetailed(
 export function resolveCalendarDetailLine(
   fuelLine: string,
   items: TransactionItem[] | undefined,
-  lang: 'my' | 'en',
+  lang: Lang,
 ): string | null {
   if (fuelLine) return fuelLine;
   return formatCalendarDetailItemsDetailed(items, lang);

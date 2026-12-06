@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Store } from 'lucide-react';
 import { formatMMK } from '../utils/formatters';
 import type { GlobalMenuSection, MenuUpdateRow } from '../utils/shopMenuUpdate';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
 
 // [v7.6.44] ONE combined "refresh all menus" prompt.
 //
@@ -23,7 +25,7 @@ export interface GlobalMenuApplySelection {
 
 interface GlobalMenuUpdatePromptModalProps {
   isOpen: boolean;
-  lang: 'my' | 'en';
+  lang: Lang;
   sections: GlobalMenuSection[];
   checkedCount: number;
   upToDateCount: number;
@@ -92,27 +94,19 @@ export const GlobalMenuUpdatePromptModal: React.FC<GlobalMenuUpdatePromptModalPr
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-base text-slate-900 leading-snug">
-              {lang === 'my'
-                ? 'ဆိုင်အားလုံးရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးမလား?'
-                : 'Update all shop menus with the new prices?'}
+              {pick('ဆိုင်အားလုံးရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးမလား?', 'Update all shop menus with the new prices?', lang)}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed mt-1 break-words">
-              {lang === 'my'
-                ? `ဝယ်ခဲ့သည့် ဆိုင် ${checkedCount} ဆိုင် စစ်ပြီး — ${sections.length} ဆိုင်မှာ ဈေးပြောင်းစရာ ရှိပါတယ်။ မလိုတဲ့ အတန်းကို အမှန်ခြစ် ဖြုတ်ထားလို့ ရပါတယ်။`
-                : `Checked ${checkedCount} shops with purchase history — ${sections.length} have price changes. Untick any line you don’t want to apply.`}
+              {pickTpl('ဝယ်ခဲ့သည့် ဆိုင် {0} ဆိုင် စစ်ပြီး — {1} ဆိုင်မှာ ဈေးပြောင်းစရာ ရှိပါတယ်။ မလိုတဲ့ အတန်းကို အမှန်ခြစ် ဖြုတ်ထားလို့ ရပါတယ်။', 'Checked {0} shops with purchase history — {1} have price changes. Untick any line you don’t want to apply.', lang, checkedCount, sections.length)}
             </p>
             {upToDateCount > 0 && (
               <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                {lang === 'my'
-                  ? `${upToDateCount} ဆိုင်က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ။`
-                  : `${upToDateCount} ${upToDateCount === 1 ? 'shop is' : 'shops are'} already up to date.`}
+                {pickTpl('{0} ဆိုင်က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ။', '{0} {1} already up to date.', lang, upToDateCount, upToDateCount === 1 ? 'shop is' : 'shops are')}
               </p>
             )}
             {skippedPublicCount > 0 && (
               <p className="text-xs font-bold text-amber-700 leading-relaxed mt-1">
-                {lang === 'my'
-                  ? `အများပြင်ဆိုင် ${skippedPublicCount} ဆိုင်ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။`
-                  : `${skippedPublicCount} public ${skippedPublicCount === 1 ? 'shop was' : 'shops were'} skipped — sign in to update public shop menus.`}
+                {pickTpl('အများပြင်ဆိုင် {0} ဆိုင်ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။', '{0} public {1} skipped — sign in to update public shop menus.', lang, skippedPublicCount, skippedPublicCount === 1 ? 'shop was' : 'shops were')}
               </p>
             )}
           </div>
@@ -136,17 +130,11 @@ export const GlobalMenuUpdatePromptModal: React.FC<GlobalMenuUpdatePromptModalPr
                     }`}
                   >
                     {section.isPublic
-                      ? lang === 'my'
-                        ? 'အများပြင်'
-                        : 'Public'
-                      : lang === 'my'
-                        ? 'ကိုယ်ပိုင်'
-                        : 'Private'}
+                      ? pick('အများပြင်', 'Public', lang)
+                      : pick('ကိုယ်ပိုင်', 'Private', lang)}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500">
-                    {lang === 'my'
-                      ? `အသစ် ${newCount} · ဈေးပြောင်း ${updatedCount}`
-                      : `${newCount} new · ${updatedCount} updated`}
+                    {pickTpl('အသစ် {0} · ဈေးပြောင်း {1}', '{0} new · {1} updated', lang, newCount, updatedCount)}
                   </span>
                 </div>
                 {section.rows.map((row, idx) => (
@@ -172,9 +160,7 @@ export const GlobalMenuUpdatePromptModal: React.FC<GlobalMenuUpdatePromptModalPr
                       </span>
                       {row.isLargeDiff && (
                         <span className="block text-[11px] font-bold text-amber-700 leading-relaxed mt-1">
-                          {lang === 'my'
-                            ? '⚠️ ဈေးက အရမ်းကွာနေတယ် — Unit မှန်လား စစ်ပါ'
-                            : '⚠️ Price differs a lot — please check the unit'}
+                          {pick('⚠️ ဈေးက အရမ်းကွာနေတယ် — Unit မှန်လား စစ်ပါ', '⚠️ Price differs a lot — please check the unit', lang)}
                         </span>
                       )}
                     </span>
@@ -199,12 +185,8 @@ export const GlobalMenuUpdatePromptModal: React.FC<GlobalMenuUpdatePromptModalPr
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
           >
             {isApplying
-              ? lang === 'my'
-                ? 'တင်ပေးနေပါတယ်…'
-                : 'Updating…'
-              : lang === 'my'
-                ? `တင်ပေးမည် (${selectedRowCount})`
-                : `Update (${selectedRowCount})`}
+              ? pick('တင်ပေးနေပါတယ်…', 'Updating…', lang)
+              : pickTpl('တင်ပေးမည် ({0})', 'Update ({0})', lang, selectedRowCount)}
           </button>
           <button
             type="button"
@@ -212,7 +194,7 @@ export const GlobalMenuUpdatePromptModal: React.FC<GlobalMenuUpdatePromptModalPr
             disabled={isApplying}
             className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 disabled:bg-slate-100 disabled:text-slate-400 text-slate-800 font-bold text-sm cursor-pointer active:scale-[0.98] transition-all"
           >
-            {lang === 'my' ? 'မလုပ်တော့' : 'Skip'}
+            {pick('မလုပ်တော့', 'Skip', lang)}
           </button>
         </div>
       </div>

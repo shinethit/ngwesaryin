@@ -16,12 +16,15 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 import { DeferredChart } from './DeferredChart';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { useAuth } from '../context/AuthContext';
+import type { Lang } from '../utils/i18n';
+import { pick, pickTpl } from '../utils/i18nText';
+import { getMonthShortNamesAlt } from '../utils/monthLabels';
 
 interface CategorySpendingTrendLineChartProps {
   transactions: Transaction[];
   categories: Category[];
   wallets?: Wallet[];
-  lang: 'my' | 'en';
+  lang: Lang;
 }
 
 export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineChartProps> = ({
@@ -69,7 +72,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const monthsMy = ['ဇန်', 'ဖေဖော်', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်', 'အောက်', 'နို', 'ဒီဇ'];
       const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const label = lang === 'my' ? monthsMy[d.getMonth()] : monthsEn[d.getMonth()];
+      const label = getMonthShortNamesAlt(lang)[d.getMonth()];
       months.push({ key, label });
     }
     return months;
@@ -128,7 +131,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
         .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && isScopedTx(t) && t.date?.startsWith(m.key))
         .reduce((acc, t) => acc + convertTxToMMK(t), 0);
 
-      row[lang === 'my' ? 'စုစုပေါင်းထွက်ငွေ' : 'Total Expense'] = totalMonthExpense;
+      row[pick('စုစုပေါင်းထွက်ငွေ', 'Total Expense', lang)] = totalMonthExpense;
       return row;
     });
   }, [lastSixMonths, topCategories, transactions, lang, walletMap, wallets, sharedWalletScopeOverrides]);
@@ -137,7 +140,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
 
   // [v7.5.60 E4/S-66] Empty state instead of a blank chart.
   const totalSixMonthExpense = useMemo(
-    () => chartData.reduce((s, r) => s + (r[lang === 'my' ? 'စုစုပေါင်းထွက်ငွေ' : 'Total Expense'] as number || 0), 0),
+    () => chartData.reduce((s, r) => s + (r[pick('စုစုပေါင်းထွက်ငွေ', 'Total Expense', lang)] as number || 0), 0),
     [chartData, lang]
   );
 
@@ -150,7 +153,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
           </div>
           <div>
             <h3 className="font-bold text-xs sm:text-sm text-slate-900">
-              {lang === 'my' ? 'လွန်ခဲ့သော ၆ လအတွင်း အမျိုးအစားအလိုက် ထွက်ငွေ Trends' : '6-Month Spending Trends Across Categories'}
+              {pick('လွန်ခဲ့သော ၆ လအတွင်း အမျိုးအစားအလိုက် ထွက်ငွေ Trends', '6-Month Spending Trends Across Categories', lang)}
             </h3>
           </div>
         </div>
@@ -168,7 +171,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {count} {lang === 'my' ? 'ကဏ္ဍ' : 'Top Categories'}
+              {count} {pick('ကဏ္ဍ', 'Top Categories', lang)}
             </button>
           ))}
         </div>
@@ -178,9 +181,9 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
       {totalSixMonthExpense === 0 ? (
         <div className="py-4 text-center text-slate-500 text-xs space-y-2 rounded-xl bg-slate-50 border border-dashed border-slate-200">
           <p className="font-bold text-slate-700">
-            {lang === 'my' ? 'လွန်ခဲ့သော ၆ လအတွင်း ထွက်ငွေ မှတ်တမ်း မရှိသေးပါ' : 'No expense records in the last 6 months yet'}
+            {pick('လွန်ခဲ့သော ၆ လအတွင်း ထွက်ငွေ မှတ်တမ်း မရှိသေးပါ', 'No expense records in the last 6 months yet', lang)}
           </p>
-          <p>{lang === 'my' ? 'မှတ်တမ်းတစ်ခု ထည့်လိုက်ပါက ဒီမှာ trend ပေါ်လာပါမည်' : 'Add a record and the trend will appear here'}</p>
+          <p>{pick('မှတ်တမ်းတစ်ခု ထည့်လိုက်ပါက ဒီမှာ trend ပေါ်လာပါမည်', 'Add a record and the trend will appear here', lang)}</p>
         </div>
       ) : (
       <div className="w-full h-64 sm:h-72">
@@ -211,7 +214,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
             {/* Total Expense Line */}
             <Line
               type="monotone"
-              dataKey={lang === 'my' ? 'စုစုပေါင်းထွက်ငွေ' : 'Total Expense'}
+              dataKey={pick('စုစုပေါင်းထွက်ငွေ', 'Total Expense', lang)}
               stroke="#EF4444"
               strokeWidth={3}
               dot={{ r: 4 }}
@@ -251,10 +254,10 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
               type="button"
               onClick={() => toggleLine('total')}
               className={`flex items-center gap-1.5 cursor-pointer transition-opacity ${hiddenKeys.has('total') ? 'opacity-40' : ''}`}
-              title={lang === 'my' ? 'စုစုပေါင်းထွက်ငွေ လိုင်း ဖွက်/ပြ' : 'Hide/show the Total Expense line'}
+              title={pick('စုစုပေါင်းထွက်ငွေ လိုင်း ဖွက်/ပြ', 'Hide/show the Total Expense line', lang)}
             >
               <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#EF4444' }} />
-              <span className="text-slate-700 font-medium">{lang === 'my' ? 'စုစုပေါင်းထွက်ငွေ' : 'Total Expense'}</span>
+              <span className="text-slate-700 font-medium">{pick('စုစုပေါင်းထွက်ငွေ', 'Total Expense', lang)}</span>
             </button>
             {topCategories.map((catId, idx) => {
               const catName = getCategoryDisplayName(catId, categories, lang);
@@ -267,8 +270,8 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
                   onClick={() => toggleLine(catId)}
                   className={`flex items-center gap-1.5 cursor-pointer transition-opacity ${hidden ? 'opacity-40' : ''}`}
                   title={hidden
-                    ? (lang === 'my' ? `${catName} ကို ပြန်ပြမည်` : `Show ${catName}`)
-                    : (lang === 'my' ? `${catName} ကို ဖွက်မည်` : `Hide ${catName}`)}
+                    ? (pickTpl('{0} ကို ပြန်ပြမည်', 'Show {0}', lang, catName))
+                    : (pickTpl('{0} ကို ဖွက်မည်', 'Hide {0}', lang, catName))}
                 >
                   <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: color }} />
                   <span className="text-slate-700 font-medium">{catName}</span>
@@ -277,7 +280,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
             })}
           </div>
           <p className="text-[11px] text-slate-400">
-            {lang === 'my' ? '💡 ကဏ္ဍအမည်ကို နှိပ်ပြီး လိုင်း ဖွက်/ပြ လုပ်နိုင်သည်' : '💡 Tap a legend item to hide/show its line'}
+            {pick('💡 ကဏ္ဍအမည်ကို နှိပ်ပြီး လိုင်း ဖွက်/ပြ လုပ်နိုင်သည်', '💡 Tap a legend item to hide/show its line', lang)}
           </p>
         </div>
       )}

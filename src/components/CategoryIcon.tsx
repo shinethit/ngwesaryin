@@ -159,6 +159,8 @@ export interface CategoryIconGroup {
   key: string;
   labelMy: string;
   labelEn: string;
+  labelTh?: string;
+  labelZh?: string;
   icons: string[];
 }
 
@@ -166,7 +168,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'food',
     labelMy: 'အစားအသောက်',
-    labelEn: 'Food & Drink',
+    labelEn: 'Food & Drink', labelTh: 'อาหารและเครื่องดื่ม', labelZh: '餐饮',
     icons: [
       'Utensils',
       'Coffee',
@@ -199,7 +201,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'shopping-home',
     labelMy: 'ဈေးဝယ် / အိမ်',
-    labelEn: 'Shopping & Home',
+    labelEn: 'Shopping & Home', labelTh: 'ช้อปปิ้ง / บ้าน', labelZh: '购物与家居',
     icons: [
       'ShoppingBag',
       'ShoppingCart',
@@ -226,7 +228,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'vehicle-travel',
     labelMy: 'ယာဉ် / ခရီး',
-    labelEn: 'Vehicle & Travel',
+    labelEn: 'Vehicle & Travel', labelTh: 'ยานพาหนะ / การเดินทาง', labelZh: '车辆与旅行',
     icons: [
       'Car',
       'Bus',
@@ -250,7 +252,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'health',
     labelMy: 'ကျန်းမာရေး',
-    labelEn: 'Health',
+    labelEn: 'Health', labelTh: 'สุขภาพ', labelZh: '健康',
     icons: [
       'HeartPulse',
       'HeartHandshake',
@@ -273,7 +275,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'money-work',
     labelMy: 'ငွေ / အလုပ်',
-    labelEn: 'Money & Work',
+    labelEn: 'Money & Work', labelTh: 'เงิน / งาน', labelZh: '金钱与工作',
     icons: [
       'Briefcase',
       'Laptop',
@@ -300,7 +302,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'entertainment',
     labelMy: 'ဖျော်ဖြေရေး / အားကစား',
-    labelEn: 'Entertainment & Sport',
+    labelEn: 'Entertainment & Sport', labelTh: 'บันเทิง / กีฬา', labelZh: '娱乐与运动',
     icons: [
       'Film',
       'Music',
@@ -324,7 +326,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'learning-people',
     labelMy: 'ပညာ / လူမှု',
-    labelEn: 'Learning & People',
+    labelEn: 'Learning & People', labelTh: 'การเรียนรู้ / ผู้คน', labelZh: '学习与社交',
     icons: [
       'GraduationCap',
       'BookOpen',
@@ -343,7 +345,7 @@ export const CATEGORY_ICON_GROUPS: CategoryIconGroup[] = [
   {
     key: 'other',
     labelMy: 'အခြား',
-    labelEn: 'Other',
+    labelEn: 'Other', labelTh: 'อื่น ๆ', labelZh: '其他',
     icons: [
       'Tag',
       'Shield',

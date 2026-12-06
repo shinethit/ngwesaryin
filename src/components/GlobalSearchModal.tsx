@@ -9,6 +9,8 @@ import { toLatinDigits } from '../utils/myanmarDigits';
 // [v7.6.44] Shared debounced search input: typing re-renders only the
 // input; the results memo runs once per pause, not per keystroke.
 import { DebouncedSearchInput } from './DebouncedSearchInput';
+import type { Lang } from '../utils/i18n';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -19,7 +21,7 @@ interface GlobalSearchModalProps {
   categories: Category[];
   shops?: ShopContact[];
   vehicles?: Vehicle[];
-  lang: 'my' | 'en';
+  lang: Lang;
   onNavigateToTab: (tab: string) => void;
   onSelectDebtForRepayment?: (debt: Debt) => void;
   onSelectTransaction?: (t: Transaction) => void;
@@ -291,9 +293,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         onClick={() => setExpanded((e) => ({ ...e, [key]: true }))}
         className="w-full py-2 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/60 rounded-b-xl cursor-pointer"
       >
-        {lang === 'my'
-          ? `နောက်ထပ် ${total - shown} ခု ပြမည် (စုစုပေါင်း ${total} ခု)`
-          : `Show ${total - shown} more (${total} total)`}
+        {pickTpl('နောက်ထပ် {0} ခု ပြမည် (စုစုပေါင်း {1} ခု)', 'Show {0} more ({1} total)', lang, total - shown, total)}
       </button>
     ) : null;
 
@@ -345,9 +345,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             value={query}
             onDebouncedChange={setQuery}
             placeholder={
-              lang === 'my'
-                ? 'ရှာဖွေပါ — မှတ်တမ်း၊ အကြွေး...'
-                : 'Search records, debts...'
+              pick('ရှာဖွေပါ — မှတ်တမ်း၊ အကြွေး...', 'Search records, debts...', lang)
             }
             className="w-full min-w-0 bg-transparent text-slate-900 placeholder:text-slate-400 text-sm sm:text-base font-medium leading-relaxed focus:outline-none"
           />
@@ -369,20 +367,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
         {/* Filter Tabs - Responsive Wrap (No horizontal scroll) */}
         <div className="px-3 sm:px-4 py-2 border-b border-slate-100 flex flex-wrap items-center gap-1 sm:gap-1.5 text-xs font-medium bg-white">
-          {filterBtn('all', lang === 'my' ? 'အားလုံး' : 'All')}
-          {filterBtn('transactions', lang === 'my' ? 'ငွေစာရင်းများ' : 'Transactions', results.totals.transactions)}
-          {filterBtn('debts', lang === 'my' ? 'အကြွေးစာရင်း' : 'Debts', results.totals.debts)}
-          {filterBtn('wallets', lang === 'my' ? 'ပိုက်ဆံအိတ်များ' : 'Wallets', results.totals.wallets)}
-          {filterBtn('categories', lang === 'my' ? 'ကဏ္ဍများ' : 'Categories', results.totals.categories)}
-          {filterBtn('shops', lang === 'my' ? 'ဆိုင်များ' : 'Shops', results.totals.shops)}
-          {filterBtn('vehicles', lang === 'my' ? 'ယာဉ်များ' : 'Vehicles', results.totals.vehicles)}
+          {filterBtn('all', pick('အားလုံး', 'All', lang))}
+          {filterBtn('transactions', pick('ငွေစာရင်းများ', 'Transactions', lang), results.totals.transactions)}
+          {filterBtn('debts', pick('အကြွေးစာရင်း', 'Debts', lang), results.totals.debts)}
+          {filterBtn('wallets', pick('ပိုက်ဆံအိတ်များ', 'Wallets', lang), results.totals.wallets)}
+          {filterBtn('categories', pick('ကဏ္ဍများ', 'Categories', lang), results.totals.categories)}
+          {filterBtn('shops', pick('ဆိုင်များ', 'Shops', lang), results.totals.shops)}
+          {filterBtn('vehicles', pick('ယာဉ်များ', 'Vehicles', lang), results.totals.vehicles)}
         </div>
 
         {/* Popular searches suggestions (shown when query is empty) */}
         {!query && (
           <div className="p-4 bg-slate-50/50 border-b border-slate-100">
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
-              {lang === 'my' ? 'အမြန်ရှာဖွေရန် အကြံပြုချက်များ' : 'Quick Suggestions'}
+              {pick('အမြန်ရှာဖွေရန် အကြံပြုချက်များ', 'Quick Suggestions', lang)}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {popularSearches.map((item) => (
@@ -405,12 +403,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             <div className="text-center py-10 text-slate-500 space-y-2">
               <Search className="w-8 h-8 mx-auto text-slate-300" />
               <p className="text-sm font-semibold text-slate-700 break-words">
-                {lang === 'my' ? `"${query}" နှင့် ပတ်သက်သော စာရင်း ရှာမတွေ့ပါ` : `No matches found for "${query}"`}
+                {pickTpl('"{0}" နှင့် ပတ်သက်သော စာရင်း ရှာမတွေ့ပါ', 'No matches found for "{0}"', lang, query)}
               </p>
               <p className="text-xs text-slate-400">
-                {lang === 'my'
-                  ? 'အခြား စကားလုံး၊ ပမာဏ (သို့) လူအမည်ဖြင့် ပြန်လည်ရှာဖွေကြည့်ပါ'
-                  : 'Try searching with a different keyword, category, or amount'}
+                {pick('အခြား စကားလုံး၊ ပမာဏ (သို့) လူအမည်ဖြင့် ပြန်လည်ရှာဖွေကြည့်ပါ', 'Try searching with a different keyword, category, or amount', lang)}
               </p>
             </div>
           )}
@@ -424,14 +420,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   {/* [v7.5.60 N4] With no query yet these 5 are the most
                       recent records, not search results — label them so. */}
                   {!query.trim()
-                    ? (lang === 'my' ? 'မကြာသေးမီ မှတ်တမ်းများ' : 'Recent Transactions')
-                    : (lang === 'my' ? 'ဝင်ငွေ/ထွက်ငွေ စာရင်းများ' : 'Transactions')} ({results.totals.transactions})
+                    ? (pick('မကြာသေးမီ မှတ်တမ်းများ', 'Recent Transactions', lang))
+                    : (pick('ဝင်ငွေ/ထွက်ငွေ စာရင်းများ', 'Transactions', lang))} ({results.totals.transactions})
                 </span>
                 <button
                   onClick={() => goToTab('transactions')}
                   className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-0.5 shrink-0"
                 >
-                  {lang === 'my' ? 'စာရင်း အားလုံးကြည့်မည်' : 'View All'}
+                  {pick('စာရင်း အားလုံးကြည့်မည်', 'View All', lang)}
                   <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
@@ -467,17 +463,17 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-semibold text-xs sm:text-sm text-slate-900 truncate">
-                              {lang === 'my' ? cat?.name : cat?.nameEn || t.category}
+                              {(cat ? (nameOf(cat, lang) || t.category) : t.category)}
                             </span>
                             <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200/80">
                               <Wallet className="w-2.5 h-2.5 text-indigo-600" />
-                              <span>{lang === 'my' ? wallet?.name : wallet?.nameEn}</span>
+                              <span>{(wallet ? nameOf(wallet, lang) : undefined)}</span>
                             </span>
                             {subCat && (
                               <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
                                 {/* [v7.6.48] Sub-category's own resolved icon; no categoryId. */}
                                 <CategoryIcon name={resolveSubCategoryIconValue(subCat, cat)} className="w-3 h-3 shrink-0" />
-                                <span>{lang === 'my' ? subCat.name : subCat.nameEn}</span>
+                                <span>{nameOf(subCat, lang)}</span>
                               </span>
                             )}
                           </div>
@@ -513,13 +509,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <HandCoins className="w-3.5 h-3.5 text-amber-600" />
-                  {lang === 'my' ? 'အကြွေးစာရင်းများ (ရရန်/ပေးရန်)' : 'Debts & Loans'} ({results.totals.debts})
+                  {pick('အကြွေးစာရင်းများ (ရရန်/ပေးရန်)', 'Debts & Loans', lang)} ({results.totals.debts})
                 </span>
                 <button
                   onClick={() => goToTab('debts')}
                   className="text-xs font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-0.5 shrink-0"
                 >
-                  {lang === 'my' ? 'အကြွေး အားလုံးကြည့်မည်' : 'View All'}
+                  {pick('အကြွေး အားလုံးကြည့်မည်', 'View All', lang)}
                   <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
@@ -562,12 +558,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                               }`}
                             >
                               {isReceivable
-                                ? lang === 'my'
-                                  ? 'ရရန်ရှိ'
-                                  : 'Receivable'
-                                : lang === 'my'
-                                ? 'ပေးရန်ရှိ'
-                                : 'Payable'}
+                                ? pick('ရရန်ရှိ', 'Receivable', lang)
+                                : pick('ပေးရန်ရှိ', 'Payable', lang)}
                             </span>
                           </div>
                           <div className="text-xs text-slate-500 truncate flex items-center gap-2 mt-0.5">
@@ -582,7 +574,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           {formatMMK(remaining)}
                         </div>
                         <span className="text-[10px] text-slate-400 block">
-                          {lang === 'my' ? 'ကျန်ငွေ' : 'Remaining'}
+                          {pick('ကျန်ငွေ', 'Remaining', lang)}
                         </span>
                       </div>
                     </div>
@@ -598,7 +590,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             <div className="space-y-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Wallet className="w-3.5 h-3.5 text-blue-600" />
-                {lang === 'my' ? 'ပိုက်ဆံအိတ်များ' : 'Wallets'} ({results.totals.wallets})
+                {pick('ပိုက်ဆံအိတ်များ', 'Wallets', lang)} ({results.totals.wallets})
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -624,10 +616,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         </div>
                         <div className="min-w-0">
                           <span className="font-bold text-xs sm:text-sm text-slate-900 block truncate">
-                            {lang === 'my' ? w.name : w.nameEn}
+                            {nameOf(w, lang)}
                           </span>
                           <span className="text-[10px] text-slate-400">
-                            {w.isDefault ? (lang === 'my' ? 'မူလပိုက်ဆံအိတ်' : 'Default') : ''}
+                            {w.isDefault ? (pick('မူလပိုက်ဆံအိတ်', 'Default', lang)) : ''}
                           </span>
                         </div>
                       </div>
@@ -646,7 +638,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             <div className="space-y-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                {lang === 'my' ? 'ကဏ္ဍများနှင့် ကဏ္ဍခွဲများ' : 'Categories & Sub-Categories'} ({results.totals.categories})
+                {pick('ကဏ္ဍများနှင့် ကဏ္ဍခွဲများ', 'Categories & Sub-Categories', lang)} ({results.totals.categories})
               </span>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -674,12 +666,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           extraClassName="text-white"
                         />
                         <span className="font-semibold text-xs text-slate-800 truncate">
-                          {lang === 'my' ? c.name : c.nameEn}
+                          {nameOf(c, lang)}
                         </span>
                       </div>
                       {c.subCategories && c.subCategories.length > 0 && (
                         <div className="text-[10px] text-slate-500 mt-1 truncate">
-                          {c.subCategories.length} {lang === 'my' ? 'ကဏ္ဍခွဲ' : 'sub-categories'}
+                          {c.subCategories.length} {pick('ကဏ္ဍခွဲ', 'sub-categories', lang)}
                         </div>
                       )}
                     </div>
@@ -696,13 +688,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <Store className="w-3.5 h-3.5 text-teal-600" />
-                  {lang === 'my' ? 'ဆိုင်များ' : 'Shops'} ({results.totals.shops})
+                  {pick('ဆိုင်များ', 'Shops', lang)} ({results.totals.shops})
                 </span>
                 <button
                   onClick={() => goToTab('shops')}
                   className="text-xs font-semibold text-teal-600 hover:text-teal-700 flex items-center gap-0.5 shrink-0"
                 >
-                  {lang === 'my' ? 'ဆိုင်အားလုံးကြည့်မည်' : 'View All'}
+                  {pick('ဆိုင်အားလုံးကြည့်မည်', 'View All', lang)}
                   <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
@@ -746,13 +738,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <Car className="w-3.5 h-3.5 text-sky-600" />
-                  {lang === 'my' ? 'ယာဉ်များ' : 'Vehicles'} ({results.totals.vehicles})
+                  {pick('ယာဉ်များ', 'Vehicles', lang)} ({results.totals.vehicles})
                 </span>
                 <button
                   onClick={() => goToTab('vehicles')}
                   className="text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-0.5 shrink-0"
                 >
-                  {lang === 'my' ? 'ယာဉ်အားလုံးကြည့်မည်' : 'View All'}
+                  {pick('ယာဉ်အားလုံးကြည့်မည်', 'View All', lang)}
                   <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
@@ -796,12 +788,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         {/* Footer info */}
         <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-500">
           <span className="shrink-0">
-            {lang === 'my'
-              ? `ရှာဖွေမှုရလဒ် စုစုပေါင်း ${results.totalMatches} ခု`
-              : `${results.totalMatches} matches found`}
+            {pickTpl('ရှာဖွေမှုရလဒ် စုစုပေါင်း {0} ခု', '{0} matches found', lang, results.totalMatches)}
           </span>
           <span className="text-[11px] text-slate-400 min-w-0 truncate">
-            {lang === 'my' ? '↑↓ ရွေးမည် • Enter ဖွင့်မည် • ESC ပိတ်မည်' : '↑↓ to move • Enter to open • ESC to close'}
+            {pick('↑↓ ရွေးမည် • Enter ဖွင့်မည် • ESC ပိတ်မည်', '↑↓ to move • Enter to open • ESC to close', lang)}
           </span>
         </div>
       </div>

@@ -112,6 +112,10 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.met
   navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdate);
 
   window.addEventListener('load', () => {
+    const gfLink = document.getElementById('ngwe-google-fonts') as HTMLLinkElement | null;
+    if (gfLink) gfLink.media = 'all';
+
+    setTimeout(() => {
     navigator.serviceWorker
       .register('/sw.js')
       .then((reg) => {
@@ -165,6 +169,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.met
       });
       if (updatePending) reloadForUpdate();
     });
+    }, 2500);
   });
 }   // ← ⭐ FIX: SW if ကို ဒီမှာ ပိတ်လိုက်ပြီ (အရင် ဖိုင်အဆုံးမှာ ရောက်နေခဲ့တယ်)
 

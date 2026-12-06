@@ -18,6 +18,7 @@
 // [phase6] Service Worker byte bump & /api/ passkey passthrough for WebAuthn login + save-login persistence.
 // [phase6.1] Service Worker byte bump so passive Conditional UI keeps Passkey/Google buttons enabled.
 // [phase6.2] Service Worker byte bump so iOS Safari ignores cross-origin/extension Script error.
+// [phase6.3] Service Worker byte bump: batched precache & non-blocking Google Fonts for iOS Standalone PWA.
 const APP_VERSION = 'v7.6.84';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
@@ -565,7 +566,15 @@ self.addEventListener('install', (event) => {
       });
       // addAll is all-or-nothing: one failed asset fails the whole
       // install, so a half-cached generation can never activate.
-      await cache.addAll([...urls]);
+      const allUrls = [...urls];
+      const priorityUrls = allUrls.filter((u) => !u.startsWith('/icons/'));
+      const iconUrls = allUrls.filter((u) => u.startsWith('/icons/'));
+      const BATCH_SIZE = 16;
+      for (const list of [priorityUrls, iconUrls]) {
+        for (let i = 0; i < list.length; i += BATCH_SIZE) {
+          await cache.addAll(list.slice(i, i + BATCH_SIZE));
+        }
+      }
       await self.skipWaiting();
     })().catch(async (err) => {
       console.warn('Precache failed — keeping the previous build:', err);

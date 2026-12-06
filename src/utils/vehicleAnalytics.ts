@@ -1,6 +1,7 @@
 import { Vehicle, FuelLog, VehicleMaintenance, TirePressureLog, VehicleServiceType } from '../types';
 import type { Lang } from './i18n';
 import { pick, pickTpl } from './i18nText';
+import { getLocalDateString } from './dateUtils';
 
 export interface EnrichedFuelLog extends FuelLog {
   calculatedDistance?: number;
@@ -586,15 +587,23 @@ export function getMaintenanceAlerts(
   lang: Lang
 ): MaintenanceAlert[] {
   const out: MaintenanceAlert[] = [];
-  const todayStr = new Date().toISOString().split('T')[0];
-  const todayMs = new Date(todayStr).getTime();
+  const parseLocalMidnightMs = (dateStr: string): number => {
+    const localStr = getLocalDateString(dateStr);
+    const [y, m, d] = localStr.split('-').map(Number);
+    return new Date(y, m - 1, d).getTime();
+  };
+  const todayStr = getLocalDateString();
+  const todayMs = parseLocalMidnightMs(todayStr);
 
   logs.forEach((log) => {
-    // License renewal — day-based
+    // License renewal — day-based (local time, never UTC shift; overdue alerts never silently drop)
     if (log.serviceType === 'license_renewal') {
-      const days = log.expectedLifespanDays || 0;
-      const expiresAtMs = new Date(log.date).getTime() + days * 86400000;
-      const expiresInDays = Math.ceil((expiresAtMs - todayMs) / 86400000);
+      const days = Number(log.expectedLifespanDays) || 0;
+      const baseStr = getLocalDateString(log.date);
+      const [by, bm, bd] = baseStr.split('-').map(Number);
+      const expiryDateObj = new Date(by, bm - 1, bd + days);
+      const expiresAtMs = expiryDateObj.getTime();
+      const expiresInDays = Math.round((expiresAtMs - todayMs) / 86400000);
 
       const milestones = [
         { d: 90, tag: '90d', sev: 'info' as const },
@@ -605,17 +614,26 @@ export function getMaintenanceAlerts(
         { d: 0,  tag: '0d',  sev: 'danger' as const },
       ];
 
-      const hit = milestones.find((m) => expiresInDays <= m.d && expiresInDays > m.d - 3);
+      const hit = milestones.find((m) => (m.d === 0 ? expiresInDays <= 0 : expiresInDays <= m.d && expiresInDays > m.d - 3));
       if (hit) {
-        const expiryStr = new Date(expiresAtMs).toISOString().split('T')[0];
+        const expiryStr = getLocalDateString(expiryDateObj);
+        const title =
+          expiresInDays < 0
+            ? lang === 'my'
+              ? '🪪 ' + vehicle.name + ' — လိုင်စင် သက်တမ်းလွန်ပြီး ' + Math.abs(expiresInDays) + ' ရက် ရှိပါပြီ'
+              : '🪪 ' + vehicle.name + ' — License EXPIRED ' + Math.abs(expiresInDays) + ' day(s) ago'
+            : expiresInDays === 0
+            ? lang === 'my'
+              ? '🪪 ' + vehicle.name + ' — လိုင်စင် သက်တမ်း ဒီနေ့ ကုန်ဆုံးမည်'
+              : '🪪 ' + vehicle.name + ' — License expires TODAY'
+            : lang === 'my'
+              ? '🪪 ' + vehicle.name + ' — လိုင်စင် သက်တမ်း ' + expiresInDays + ' ရက် ကျန်ရှိ'
+              : '🪪 ' + vehicle.name + ' — License expires in ' + expiresInDays + ' day(s)';
         out.push({
           id: 'notif_license_' + log.id + '_' + hit.tag + '_' + log.date,
           vehicleId: vehicle.id,
           vehicleName: vehicle.name,
-          title:
-            lang === 'my'
-              ? '🪪 ' + vehicle.name + ' — လိုင်စင် သက်တမ်း ' + expiresInDays + ' ရက် ကျန်ရှိ'
-              : '🪪 ' + vehicle.name + ' — License expires in ' + expiresInDays + ' day(s)',
+          title,
           message:
             lang === 'my'
               ? 'သက်တမ်းကုန်ဆုံးရက်: ' + expiryStr + ' — သက်တမ်းတိုးရန် အချိန်ရောက်ပါပြီ'

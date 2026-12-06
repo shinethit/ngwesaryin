@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, where, onSnapshot } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { AdminSystemMessage, AdminMessageType } from '../types';
+import {
+  useActiveSystemMessages,
+  readDismissedBroadcastIds,
+  writeDismissBroadcastId,
+  DISMISSED_BROADCASTS_UPDATED_EVENT,
+} from '../lib/adminBroadcastService';
 import { Megaphone, AlertTriangle, FileText, X, ChevronRight, ChevronLeft, Info, Clock, Sparkles } from 'lucide-react';
 import type { Lang } from '../utils/i18n';
 import { labelOf, pick, pickTpl } from '../utils/i18nText';
@@ -16,66 +20,23 @@ interface AdminBroadcastBannerProps {
 const monthsMy = ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','သြဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
 
 export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang }) => {
-  const [activeMessages, setActiveMessages] = useState<AdminSystemMessage[]>([]);
+  const activeMessages = useActiveSystemMessages();
   const [selectedMessage, setSelectedMessage] = useState<AdminSystemMessage | null>(null);
-  const [dismissedIds, setDismissedIds] = useState<string[]>(() => {
-    try {
-      const stored = sessionStorage.getItem('ngwe_dismissed_broadcasts');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [dismissedIds, setDismissedIds] = useState<string[]>(() => readDismissedBroadcastIds());
 
   useEffect(() => {
-    try {
-      const q = query(
-        collection(db, 'systemMessages'),
-        where('isActive', '==', true)
-      );
-
-      const unsubscribe = onSnapshot(
-        q,
-        (snapshot) => {
-          const msgs: AdminSystemMessage[] = [];
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            msgs.push({
-              id: docSnap.id,
-              title: data.title || '',
-              content: data.content || '',
-              type: (data.type || 'announcement') as AdminMessageType,
-              isMarquee: !!data.isMarquee,
-              isActive: !!data.isActive,
-              createdAt: data.createdAt || new Date().toISOString(),
-              updatedAt: data.updatedAt,
-              authorEmail: data.authorEmail,
-            });
-          });
-          // Sort newest first
-          msgs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-          setActiveMessages(msgs);
-        },
-        (err) => {
-          handleFirestoreError(err, OperationType.LIST, 'systemMessages');
-        }
-      );
-
-      return () => unsubscribe();
-    } catch (err) {
-      console.error('System messages listener init error:', err);
-    }
+    const refresh = () => setDismissedIds(readDismissedBroadcastIds());
+    window.addEventListener(DISMISSED_BROADCASTS_UPDATED_EVENT, refresh);
+    window.addEventListener('ngwe:storage-scope-changed', refresh);
+    return () => {
+      window.removeEventListener(DISMISSED_BROADCASTS_UPDATED_EVENT, refresh);
+      window.removeEventListener('ngwe:storage-scope-changed', refresh);
+    };
   }, []);
 
   const handleDismiss = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const updated = [...dismissedIds, id];
-    setDismissedIds(updated);
-    try {
-      sessionStorage.setItem('ngwe_dismissed_broadcasts', JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
+    setDismissedIds(writeDismissBroadcastId(id));
   };
 
   // [v7.5.60] Cycle through ALL active broadcasts with prev/next (F-S4) —

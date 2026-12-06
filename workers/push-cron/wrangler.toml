@@ -1,0 +1,17 @@
+name = "ngwesaryin-push-cron"
+main = "src/index.ts"
+compatibility_date = "2026-12-06"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+PUSH_CRON_ENDPOINT = "https://www.ngwesaryin.cc.cd/api/push/cron"

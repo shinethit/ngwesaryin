@@ -19,6 +19,7 @@
 // [phase6.1] Service Worker byte bump so passive Conditional UI keeps Passkey/Google buttons enabled.
 // [phase6.2] Service Worker byte bump so iOS Safari ignores cross-origin/extension Script error.
 // [phase6.3] Service Worker byte bump: batched precache & non-blocking Google Fonts for iOS Standalone PWA.
+// [phase7] Service Worker Web Push (push, notificationclick, pushsubscriptionchange) & badge support.
 const APP_VERSION = 'v7.6.85';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
@@ -733,4 +734,102 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+// [phase7] Web Push Notification handlers (closed-app & background delivery)
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    if (event.data) {
+      payload = event.data.json();
+    }
+  } catch {
+    try {
+      payload = { body: event.data ? event.data.text() : '' };
+    } catch {
+      payload = {};
+    }
+  }
+
+  const title = payload.title || 'NgweSarYin';
+  const body = payload.body || '';
+  const tag = payload.tag || undefined;
+  const actionTab = payload.actionTab || undefined;
+  const openNotifications = Boolean(payload.openNotifications);
+  const url = payload.url || (openNotifications ? '/?open=notifications' : actionTab ? `/?tab=${encodeURIComponent(actionTab)}` : '/');
+  const badgeCount = typeof payload.badgeCount === 'number' ? payload.badgeCount : undefined;
+
+  const showPromise = self.registration.showNotification(title, {
+    body,
+    icon: '/pwa-192x192.png',
+    badge: '/pwa-192x192.png',
+    tag,
+    renotify: Boolean(tag),
+    requireInteraction: Boolean(payload.requireInteraction),
+    data: { url, actionTab, openNotifications },
+  });
+
+  const badgePromise =
+    badgeCount !== undefined && self.navigator && typeof self.navigator.setAppBadge === 'function'
+      ? self.navigator.setAppBadge(badgeCount).catch(() => {})
+      : Promise.resolve();
+
+  const notifyClientsPromise = self.clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((clientList) => {
+      for (const client of clientList) {
+        client.postMessage({
+          type: 'NGWE_PUSH_RECEIVED',
+          payload: { title, body, actionTab, openNotifications, badgeCount },
+        });
+      }
+    })
+    .catch(() => {});
+
+  event.waitUntil(Promise.all([showPromise, badgePromise, notifyClientsPromise]));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = (event.notification && event.notification.data) || {};
+  const targetPath = data.url || '/';
+
+  const clearBadgePromise =
+    self.navigator && typeof self.navigator.clearAppBadge === 'function'
+      ? self.navigator.clearAppBadge().catch(() => {})
+      : Promise.resolve();
+
+  const openPromise = self.clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((clientList) => {
+      for (const client of clientList) {
+        if (client.url && new URL(client.url).origin === self.location.origin) {
+          client.postMessage({
+            type: 'NGWE_PUSH_OPEN',
+            actionTab: data.actionTab || null,
+            openNotifications: Boolean(data.openNotifications),
+          });
+          if (typeof client.focus === 'function') return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetPath);
+      }
+      return undefined;
+    })
+    .catch(() => {});
+
+  event.waitUntil(Promise.all([clearBadgePromise, openPromise]));
+});
+
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const msgPromise = self.clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((clientList) => {
+      for (const client of clientList) {
+        client.postMessage({ type: 'NGWE_PUSH_SUBSCRIPTION_CHANGED' });
+      }
+    })
+    .catch(() => {});
+  event.waitUntil(msgPromise);
 });

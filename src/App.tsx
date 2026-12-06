@@ -110,7 +110,19 @@ import type { CsvImportRow } from './utils/csvImport';
 import { getAnomalyAlerts } from './utils/anomalyAlerts';
 // [v7.6.64 repair] The bell badge reads the same in-app-alerts
 // preference as NotificationModal's toggle (shared helper).
-import { readInAppAlertsEnabled } from './utils/inAppAlerts';
+import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled } from './utils/inAppAlerts';
+import { pruneReadNotificationIds } from './utils/notificationReadState';
+import { getPremiumDaysLeft, resolvePremiumExpiryIso } from './utils/premiumExpiry';
+import {
+  DAILY_REMINDER_CHANGED_EVENT,
+  evaluateDailyReminderSchedule,
+  readDailyReminderConfig,
+  readLastDailyReminderDate,
+  writeLastDailyReminderDate,
+} from './utils/dailyReminderConfig';
+import { getNotificationPermissionSafe, isNotificationApiSupported, showWebNotification } from './utils/webNotifications';
+import { syncExistingPushScheduleIfSubscribed } from './lib/pushSubscriptionService';
+import { useActiveSystemMessages } from './lib/adminBroadcastService';
 // [v7.6.07] Split-aware budget badge math (same as NotificationModal).
 import { getSplitAttribution, splitAmountMatching } from './utils/transactionSplits';
 import { getAllItemSuggestions } from './utils/itemIntelligence';
@@ -620,6 +632,72 @@ export default function App() {
   }, [handleUpdateConfirmedCloudTxIds]);
 
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
+  const activeBroadcasts = useActiveSystemMessages();
+  const [alertsRevision, setAlertsRevision] = useState(0);
+  const [localTodayKey, setLocalTodayKey] = useState(() => getTodayLocalStr());
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const bumpAlerts = () => setAlertsRevision((n) => n + 1);
+    const checkDay = () => {
+      const today = getTodayLocalStr();
+      setLocalTodayKey((prev) => (prev === today ? prev : today));
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') checkDay();
+    };
+    window.addEventListener(IN_APP_ALERTS_CHANGED_EVENT, bumpAlerts);
+    window.addEventListener(STORAGE_SCOPE_CHANGED_EVENT, bumpAlerts);
+    document.addEventListener('visibilitychange', onVisibility);
+    const dayTimer = window.setInterval(checkDay, 60_000);
+    return () => {
+      window.removeEventListener(IN_APP_ALERTS_CHANGED_EVENT, bumpAlerts);
+      window.removeEventListener(STORAGE_SCOPE_CHANGED_EVENT, bumpAlerts);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(dayTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const openTarget = params.get('open');
+      const tabTarget = params.get('tab');
+      let cleaned = false;
+      if (openTarget === 'notifications') {
+        setIsNotificationModalOpen(true);
+        params.delete('open');
+        cleaned = true;
+      }
+      if (tabTarget && ['dashboard', 'transactions', 'debts', 'budget', 'analytics', 'wallets', 'categories', 'shops', 'vehicles', 'data_management'].includes(tabTarget)) {
+        setActiveTab(tabTarget);
+        params.delete('tab');
+        cleaned = true;
+      }
+      if (cleaned) {
+        const nextSearch = params.toString();
+        window.history.replaceState(null, '', window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash);
+      }
+    } catch { /* ignore */ }
+
+    if ('serviceWorker' in navigator) {
+      const onSwMessage = (event: MessageEvent) => {
+        const data = event.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'NGWE_PUSH_OPEN') {
+          if (data.openNotifications) setIsNotificationModalOpen(true);
+          if (typeof data.actionTab === 'string' && data.actionTab) {
+            setActiveTab(data.actionTab);
+          }
+        } else if (data.type === 'NGWE_PUSH_SUBSCRIPTION_CHANGED') {
+          syncExistingPushScheduleIfSubscribed(langRef.current).catch(() => {});
+        }
+      };
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+      return () => navigator.serviceWorker.removeEventListener('message', onSwMessage);
+    }
+  }, []);
   // [v7.5.78 C] Shop-details reminders (TransactionModal "Later" choice).
   const shopDetailReminders = useShopDetailReminders();
   const [shopDetailsPromptName, setShopDetailsPromptName] = useState<string | null>(null);
@@ -1047,7 +1125,7 @@ export default function App() {
   const handleMarkNotificationAsRead = (id: string) => {
     setReadNotificationIds((prev) => {
       if (prev.includes(id)) return prev;
-      const updated = [...prev, id];
+      const updated = pruneReadNotificationIds([...prev, id]);
       safeSetItem('ngwe_read_notifications', JSON.stringify(updated));
       return updated;
     });
@@ -1058,13 +1136,57 @@ export default function App() {
     const currentMonthStr = todayStr.substring(0, 7);
     const ids: string[] = [];
 
+    // [v7.6.06] Expiry reminders too — same ids the modal renders,
+    // so "mark all read" clears the bell badge for them as well.
+    const expiryReminders = getExpiryReminders(vehicleMaintenance, debts, todayStr);
+    const expiryDebtIds = new Set(expiryReminders.filter((r) => r.kind === 'debt').map((r) => r.recordId));
+    const expiryMaintIds = new Set(expiryReminders.filter((r) => r.kind === 'maintenance').map((r) => r.recordId));
+    expiryReminders.forEach((r) => ids.push(r.id));
+
     debts.forEach((d) => {
-      if (d.status === 'active' && d.dueDate) ids.push(`notif_debt_${d.id}_${d.dueDate}`);
+      if (d.status === 'active' && d.dueDate && !expiryDebtIds.has(d.id)) {
+        ids.push(`notif_debt_${d.id}_${d.dueDate}`);
+      }
     });
-    budgets.forEach((b) => {
-      ids.push(`notif_budget_exceeded_${b.categoryId}_${currentMonthStr}`);
-      ids.push(`notif_budget_warning_${b.categoryId}_${currentMonthStr}`);
+
+    // Only mark currently triggered budget alerts (never pre-mark future 100% exceeded when only at 80%)
+    const markWalletMap = buildWalletMap(computedWallets as any);
+    const markConvertTx = (t: (typeof transactions)[number], amount: number = t.amount) => {
+      const w = markWalletMap.get(t.walletId);
+      return convertToMMK(amount, (w as any)?.currency, (w as any)?.exchangeRate);
+    };
+    const markMonthTx = transactions.filter(
+      (t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t) && t.date && t.date.startsWith(currentMonthStr)
+    );
+    const markExplicitBudgetedCatIds = new Set(
+      budgets.flatMap((b) => getBudgetCategoryIds(b)).filter((id) => id !== 'cat_general_unbudgeted')
+    );
+    const markSpendingByCategory: Record<string, number> = {};
+    markMonthTx.forEach((t) => {
+      getSplitAttribution(t).forEach((slice) => {
+        markSpendingByCategory[slice.categoryId] = (markSpendingByCategory[slice.categoryId] || 0) + markConvertTx(t, slice.amount);
+      });
     });
+    const markGeneralPoolSpent = markMonthTx
+      .reduce((sum, t) => sum + markConvertTx(t, splitAmountMatching(t, (a) => !markExplicitBudgetedCatIds.has(a.categoryId))), 0);
+    const markMonthlyIncome = transactions
+      .filter((t) => t.type === 'income' && t.date && t.date.startsWith(currentMonthStr) && !isTransferTransaction(t) && !isReconcileTransaction(t))
+      .reduce((sum, t) => sum + markConvertTx(t), 0);
+    budgets.forEach((budget) => {
+      const isGeneralBudget = budget.categoryId === 'cat_general_unbudgeted';
+      const spent = isGeneralBudget
+        ? markGeneralPoolSpent
+        : getBudgetCategoryIds(budget).reduce((sum, id) => sum + (markSpendingByCategory[id] || 0), 0);
+      const limit = budget.calcType === 'percentage'
+        ? Math.round((markMonthlyIncome * budget.value) / 100)
+        : budget.value;
+      if (limit > 0) {
+        const percentage = (spent / limit) * 100;
+        if (percentage >= 100) ids.push(`notif_budget_exceeded_${budget.categoryId}_${currentMonthStr}`);
+        else if (percentage >= 80) ids.push(`notif_budget_warning_${budget.categoryId}_${currentMonthStr}`);
+      }
+    });
+
     tirePressureLogs.forEach((l) => {
       if (l.nextCheckDate) ids.push(`notif_tire_${l.id}_${l.nextCheckDate}`);
     });
@@ -1078,12 +1200,14 @@ export default function App() {
     // the badge never reaches zero.
     vehicles.forEach((vehicle) => {
       const vLogs = vehicleMaintenance.filter((m) => m.vehicleId === vehicle.id);
-      getMaintenanceAlerts(vehicle, vLogs, lang).forEach((a) => ids.push(a.id));
+      getMaintenanceAlerts(vehicle, vLogs, lang).forEach((a) => {
+        const coveredByExpiry =
+          a.milestone !== '90d' &&
+          a.id.startsWith('notif_license_') &&
+          Array.from(expiryMaintIds).some((rid) => a.id.startsWith(`notif_license_${rid}_`));
+        if (!coveredByExpiry) ids.push(a.id);
+      });
     });
-
-    // [v7.6.06] Expiry reminders too — same ids the modal renders,
-    // so "mark all read" clears the bell badge for them as well.
-    getExpiryReminders(vehicleMaintenance, debts, todayStr).forEach((r) => ids.push(r.id));
 
     // [v7.6.64] Insurance reminders too — same helper and ids the
     // modal renders, so "mark all read" clears them as well.
@@ -1091,9 +1215,7 @@ export default function App() {
 
     // [v7.6.08] Anomaly alerts too — same helper, same ids AND the
     // same per-wallet MMK converter the badge count uses, so "mark
-    // all read" clears exactly the alerts the badge counted (a
-    // raw-amount call here could name a different set for foreign-
-    // currency wallets).
+    // all read" clears exactly the alerts the badge counted.
     const markAllWalletMap = buildWalletMap(wallets as any);
     const markAllConvertTx = (t: (typeof transactions)[number], amount: number = t.amount) => {
       const w = markAllWalletMap.get(t.walletId);
@@ -1101,8 +1223,12 @@ export default function App() {
     };
     getAnomalyAlerts(transactions, todayStr, markAllConvertTx).forEach((a) => ids.push(a.id));
 
-    setReadNotificationIds(ids);
-    safeSetItem('ngwe_read_notifications', JSON.stringify(ids));
+    // [phase7] Broadcasts
+    activeBroadcasts.forEach((m) => ids.push(`notif_system_${m.id}`));
+
+    const cleanedIds = pruneReadNotificationIds(ids);
+    setReadNotificationIds(cleanedIds);
+    safeSetItem('ngwe_read_notifications', JSON.stringify(cleanedIds));
   };
 
   const unreadNotificationCount = useMemo(() => {
@@ -1114,13 +1240,24 @@ export default function App() {
     // stored value after a flip (localStorage alone does not
     // re-render App).
     if (!readInAppAlertsEnabled()) return 0;
-    const todayStr = getTodayLocalStr();
+    const todayStr = localTodayKey || getTodayLocalStr();
     const currentMonthStr = todayStr.substring(0, 7);
     let count = 0;
 
-    // Active debts due/overdue
+    // [v7.6.06] Expiry reminders — the same helper and ids the
+    // NotificationModal renders, so the bell badge and the modal
+    // agree (existing counting mechanism, extended — no second
+    // badge system). Computed from local data: guests included.
+    const expiryReminders = getExpiryReminders(vehicleMaintenance, debts, todayStr);
+    const expiryDebtIds = new Set(expiryReminders.filter((r) => r.kind === 'debt').map((r) => r.recordId));
+    const expiryMaintIds = new Set(expiryReminders.filter((r) => r.kind === 'maintenance').map((r) => r.recordId));
+    expiryReminders.forEach((r) => {
+      if (!readNotificationIds.includes(r.id)) count++;
+    });
+
+    // Active debts due/overdue (fallback only when not already covered by Expiry Reminders)
     debts.forEach((debt) => {
-      if (debt.status === 'active' && debt.dueDate && debt.totalAmount - debt.paidAmount > 0) {
+      if (debt.status === 'active' && !expiryDebtIds.has(debt.id) && debt.dueDate && debt.totalAmount - debt.paidAmount > 0) {
         const isOverdue = debt.dueDate < todayStr;
         const isDueToday = debt.dueDate === todayStr;
         const dueTimestamp = new Date(debt.dueDate).getTime();
@@ -1205,12 +1342,15 @@ export default function App() {
       }
     });
 
-    // [v7.5.60 G-S5] Maintenance / license alerts — the modal counts
-    // them, so the badge must too (same helper, same ids).
+    // [v7.5.60 G-S5] Maintenance / license alerts — deduplicate <=30d licenses covered by expiryReminders
     vehicles.forEach((vehicle) => {
       const vLogs = vehicleMaintenance.filter((m) => m.vehicleId === vehicle.id);
       getMaintenanceAlerts(vehicle, vLogs, lang).forEach((a) => {
-        if (!readNotificationIds.includes(a.id)) count++;
+        const coveredByExpiry =
+          a.milestone !== '90d' &&
+          a.id.startsWith('notif_license_') &&
+          Array.from(expiryMaintIds).some((rid) => a.id.startsWith(`notif_license_${rid}_`));
+        if (!coveredByExpiry && !readNotificationIds.includes(a.id)) count++;
       });
     });
 
@@ -1218,14 +1358,6 @@ export default function App() {
     // that still needs its details filled.
     shopDetailReminders.forEach((r) => {
       if (!readNotificationIds.includes(shopReminderId(r.key))) count++;
-    });
-
-    // [v7.6.06] Expiry reminders — the same helper and ids the
-    // NotificationModal renders, so the bell badge and the modal
-    // agree (existing counting mechanism, extended — no second
-    // badge system). Computed from local data: guests included.
-    getExpiryReminders(vehicleMaintenance, debts, todayStr).forEach((r) => {
-      if (!readNotificationIds.includes(r.id)) count++;
     });
 
     // [v7.6.64] Insurance reminders — same helper and ids the
@@ -1244,8 +1376,14 @@ export default function App() {
       if (!readNotificationIds.includes(a.id)) count++;
     });
 
+    // [phase7] Live broadcasts
+    activeBroadcasts.forEach((m) => {
+      const id = `notif_system_${m.id}`;
+      if (!readNotificationIds.includes(id)) count++;
+    });
+
     return count;
-  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, shopDetailReminders, isNotificationModalOpen]);
+  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, activeBroadcasts, alertsRevision, localTodayKey, shopDetailReminders, isNotificationModalOpen]);
 
     const [pinSettings, setPinSettings] = useState<PinLockSettings>(readPinSettingsFromStorage);
     const pinScopeRef = useRef<string | null>(readActiveScope());
@@ -3160,87 +3298,124 @@ export default function App() {
     }
   };
 
-  // [v6.7f] Refs for notification timers (cleanup on unmount)
-  const reminderTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const reminderIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  // [v6.7f + phase7] Refs for notification timers (zero-leak cleanup & catch-up)
+  const reminderTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const langRef = useRef(lang);
   langRef.current = lang;
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
 
   // [v6.7h] Version check moved to hasCheckedVersion useEffect (was duplicated)
-  // Initialize app: daily reminder
+  // Initialize app: configurable daily reminder with Android SW fallback + visibility catch-up
   useEffect(() => {
-    // 9 PM Daily Reminder — with cleanup
-    const scheduleReminder = () => {
-      const now = new Date();
-      const ninePM = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 21, 0, 0);
-      let delay = ninePM.getTime() - now.getTime();
-      if (delay < 0) delay += 24 * 60 * 60 * 1000;
+    const clearReminderTimers = () => {
+      if (reminderTimeoutRef.current) {
+        clearTimeout(reminderTimeoutRef.current);
+        reminderTimeoutRef.current = null;
+      }
+    };
+
+    const runCheckAndSchedule = async (triggerIfDue: boolean) => {
+      clearReminderTimers();
+      const cfg = readDailyReminderConfig();
+      const perm = getNotificationPermissionSafe();
+      if (!cfg.enabled || perm !== 'granted') return;
+
+      const todayStr = getTodayLocalStr();
+      const txTodayCount = transactionsRef.current.filter((t) => String(t.date || '').startsWith(todayStr)).length;
+      const evalRes = evaluateDailyReminderSchedule({
+        config: cfg,
+        now: new Date(),
+        lastSentDateStr: readLastDailyReminderDate(),
+        transactionsTodayCount: txTodayCount,
+        permission: perm,
+      });
+
+      if (triggerIfDue && evalRes.due) {
+        writeLastDailyReminderDate(evalRes.todayStr);
+        const l = langRef.current;
+        await showWebNotification(
+          l === 'my' ? 'ငွေစာရင်းသွင်းရန် အချိန်ကျပါပြီ' : 'Time to record transactions!',
+          {
+            body: l === 'my' ? 'ဒီနေ့ရဲ့ ဝင်ငွေ/ထွက်ငွေတွေကို မှတ်တမ်းတင်လိုက်ပါ။' : 'Record your income/expense for today.',
+            tag: `ngwe-daily-${evalRes.todayStr}`,
+            data: { url: '/?tab=dashboard', actionTab: 'dashboard' },
+          },
+        );
+      }
 
       reminderTimeoutRef.current = setTimeout(() => {
-        const l = langRef.current;
-        if (Notification.permission === 'granted') {
-          new Notification(l === 'my' ? 'ငွေစာရင်းသွင်းရန် အချိန်ကျပါပြီ' : 'Time to record transactions!', {
-            body: l === 'my' ? 'ဒီနေ့ရဲ့ ဝင်ငွေ/ထွက်ငွေတွေကို မှတ်တမ်းတင်လိုက်ပါ။' : 'Record your income/expense for today.',
-          });
-        }
-        reminderIntervalRef.current = setInterval(() => {
-          const ll = langRef.current;
-          if (Notification.permission === 'granted') {
-            new Notification(ll === 'my' ? 'ငွေစာရင်းသွင်းရန် အချိန်ကျပါပြီ' : 'Time to record transactions!', {
-              body: ll === 'my' ? 'ဒီနေ့ရဲ့ ဝင်ငွေ/ထွက်ငွေတွေကို မှတ်တမ်းတင်လိုက်ပါ။' : 'Record your income/expense for today.',
-            });
-          }
-        }, 24 * 60 * 60 * 1000);
-      }, delay);
+        runCheckAndSchedule(true).catch(() => {});
+      }, evalRes.delayMsToNext);
     };
 
-    // [v6.23.6] Only schedule if permission ALREADY granted.
-    // We no longer auto-request at app start — that pops a dialog
-    // before the user has seen the app and makes recovery hard
-    // if they accidentally deny. Permission is requested manually
-    // via Settings (AccountModal) which dispatches 'ngwe:request-notification'.
-    if ('Notification' in window && Notification.permission === 'granted') {
-      scheduleReminder();
-    }
+    runCheckAndSchedule(false).catch(() => {});
 
-    // [v6.23.6] Manual permission request handler.
-    // Settings UI fires: window.dispatchEvent(new Event('ngwe:request-notification'))
-    const handleRequestNotification = () => {
-      if (!('Notification' in window)) {
-        alert(langRef.current === 'my'
-          ? 'ဤ Browser တွင် Notification မထောက်ပံ့ပါ။'
-          : 'This browser does not support notifications.');
-        return;
+    const onWakeCheck = () => {
+      if (document.visibilityState === 'visible') {
+        runCheckAndSchedule(true).catch(() => {});
       }
-      if (Notification.permission === 'granted') {
-        scheduleReminder();
-        alert(langRef.current === 'my'
-          ? '✅ Reminder များ ဖွင့်ပြီးဖြစ်ပါသည်။'
-          : '✅ Reminders are already enabled.');
-        return;
-      }
-      if (Notification.permission === 'denied') {
-        alert(langRef.current === 'my'
-          ? '⚠️ Notification ကို Browser မှာ ပိတ်ထားပါသည်။ Browser Settings မှာ ပြန်ဖွင့်ပါ။'
-          : '⚠️ Notifications are blocked. Please re-enable in your browser settings.');
-        return;
-      }
-      // permission === 'default' — safe to prompt now (user clicked)
-      Notification.requestPermission().then((permission) => {
-        if (permission === 'granted') {
-          scheduleReminder();
-          alert(langRef.current === 'my'
-            ? '✅ သတိပေးချက်များ ဖွင့်ပြီးပါပြီ။'
-            : '✅ Reminders enabled successfully.');
-        }
-      });
     };
+    const onConfigOrScopeChanged = () => {
+      runCheckAndSchedule(false).catch(() => {});
+    };
+
+    // [v6.23.6 + phase7] Manual permission request handler (Toast feedback, never blocking alert())
+    const handleRequestNotification = async () => {
+      if (!isNotificationApiSupported()) {
+        showToastRef.current(
+          langRef.current === 'my'
+            ? 'ဤ Browser တွင် Notification မထောက်ပံ့ပါ — iOS Safari ဖြစ်ပါက Share → Add to Home Screen ပြုလုပ်ပါ။'
+            : 'Notifications unsupported here — on iOS Safari, Share → Add to Home Screen first.',
+          'warning',
+        );
+        return;
+      }
+      const perm = getNotificationPermissionSafe();
+      if (perm === 'granted') {
+        runCheckAndSchedule(false).catch(() => {});
+        syncExistingPushScheduleIfSubscribed(langRef.current).catch(() => {});
+        showToastRef.current(
+          langRef.current === 'my' ? '✅ Reminder များ ဖွင့်ပြီးဖြစ်ပါသည်။' : '✅ Reminders are enabled.',
+          'success',
+        );
+        return;
+      }
+      if (perm === 'denied') {
+        showToastRef.current(
+          langRef.current === 'my'
+            ? '⚠️ Notification ကို Browser မှာ ပိတ်ထားပါသည်။ Browser Settings မှာ ပြန်ဖွင့်ပါ။'
+            : '⚠️ Notifications are blocked. Please re-enable in your browser settings.',
+          'warning',
+        );
+        return;
+      }
+      try {
+        const nextPerm = await Notification.requestPermission();
+        if (nextPerm === 'granted') {
+          runCheckAndSchedule(false).catch(() => {});
+          syncExistingPushScheduleIfSubscribed(langRef.current).catch(() => {});
+          showToastRef.current(
+            langRef.current === 'my' ? '✅ သတိပေးချက်များ ဖွင့်ပြီးပါပြီ။' : '✅ Reminders enabled successfully.',
+            'success',
+          );
+        }
+      } catch {
+        // ignore
+      }
+    };
+
     window.addEventListener('ngwe:request-notification', handleRequestNotification);
+    window.addEventListener(DAILY_REMINDER_CHANGED_EVENT, onConfigOrScopeChanged);
+    window.addEventListener(STORAGE_SCOPE_CHANGED_EVENT, onConfigOrScopeChanged);
+    document.addEventListener('visibilitychange', onWakeCheck);
 
     return () => {
-      if (reminderTimeoutRef.current) clearTimeout(reminderTimeoutRef.current);
-      if (reminderIntervalRef.current) clearInterval(reminderIntervalRef.current);
+      clearReminderTimers();
       window.removeEventListener('ngwe:request-notification', handleRequestNotification);
+      window.removeEventListener(DAILY_REMINDER_CHANGED_EVENT, onConfigOrScopeChanged);
+      window.removeEventListener(STORAGE_SCOPE_CHANGED_EVENT, onConfigOrScopeChanged);
+      document.removeEventListener('visibilitychange', onWakeCheck);
     };
   }, []);
 
@@ -3989,8 +4164,8 @@ export default function App() {
         );
       })}
       {plan === 'premium' && userProfile?.premiumExpiresAt && (() => {
-        const daysLeft = Math.ceil((new Date(userProfile.premiumExpiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-        if (daysLeft > 3 || daysLeft < 0) return null;
+        const daysLeft = getPremiumDaysLeft(resolvePremiumExpiryIso(userProfile.premiumExpiresAt, null));
+        if (daysLeft === null || daysLeft > 3 || daysLeft < 0) return null;
         return (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
             <div className="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-amber-900 flex items-center justify-between gap-3">

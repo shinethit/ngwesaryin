@@ -22,3 +22,6 @@
 
 /api/passkey/*
   Cache-Control: no-store
+
+/api/push/*
+  Cache-Control: no-store

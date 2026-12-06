@@ -914,6 +914,20 @@ service cloud.firestore {
         allow delete: if canWriteOwnerOnly(userId) || isAdmin();
       }
 
+      // ----- Push Subscriptions (Web Push devices) — [phase7] -----
+      match /pushSubscriptions/{subId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create, update: if isOwner(userId)
+          && request.resource.data.userId == userId
+          && request.resource.data.id == subId
+          && request.resource.data.endpoint is string
+          && request.resource.data.endpoint.size() >= 10
+          && request.resource.data.endpoint.size() <= 2048
+          && request.resource.data.p256dh is string
+          && request.resource.data.auth is string;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
       // ----- Passkeys (WebAuthn credentials) — [phase6] -----
       // Created & updated on login only by verified Cloudflare Pages
       // Functions (Service Account REST). Owner may read, rename label,
@@ -977,6 +991,15 @@ service cloud.firestore {
     //     credential lookup index (accessed via Cloudflare Function
     //     Service Account REST only; never exposed to client SDKs).
     // =========================================================
+    // =========================================================
+    // 12b. /pushIndex/{subId} — [phase7] Cron dispatcher push index
+    //      Strictly inaccessible to clients; read/written only by
+    //      Cloudflare Pages Functions / Cron via Service Account REST.
+    // =========================================================
+    match /pushIndex/{subId} {
+      allow read, write: if false;
+    }
+
     match /passkeyIndex/{credIdHash} {
       allow read, write: if false;
     }

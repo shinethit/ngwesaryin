@@ -1,4 +1,5 @@
 import { ErrorBoundary } from './ErrorBoundary.tsx';
+import { shouldIgnoreGlobalScriptError } from './utils/startupErrorGuard';
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
@@ -36,6 +37,17 @@ if (typeof window !== 'undefined') {
           pauseNetworkDueToQuota();
         })
         .catch(() => {});
+      return;
+    }
+    if (
+      shouldIgnoreGlobalScriptError({
+        message: event.message,
+        filename: event.filename,
+        error: event.error,
+        appMounted: Boolean((window as any).__ngweAppMounted),
+        pageOrigin: window.location?.origin,
+      })
+    ) {
       return;
     }
     console.error('Global window error:', event.error || event.message);
@@ -203,6 +215,10 @@ if (rootElement) {
         </ErrorBoundary>
       </StrictMode>,
     );
+    (window as any).__ngweAppMounted = true;
+    if ((window as any).__ngweStartupErrorHandler) {
+      window.removeEventListener('error', (window as any).__ngweStartupErrorHandler);
+    }
   } catch (err: any) {
     console.error('Failed to createRoot:', err);
     if (rootElement) {

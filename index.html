@@ -32,12 +32,37 @@
       </div>
     </div>
     <script>
-      window.addEventListener('error', function(e) {
-        var root = document.getElementById('root');
-        if (root) {
-          root.innerHTML = '<div style="padding: 24px; font-family: sans-serif; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; max-width: 600px; margin: 40px auto; text-align: center;"><h3 style="margin-top:0; font-size: 18px; font-weight: bold;">Application Error</h3><p style="font-size: 14px; color: #475569;">' + (e.message || 'Unknown startup error') + '</p><button onclick="window.location.reload()" style="margin-top: 12px; padding: 8px 16px; background: #059669; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Reload Application</button></div>';
-        }
-      });
+      window.__ngweAppMounted = false;
+      window.__ngweStartupErrorHandler = function(e) {
+        try {
+          if (window.__ngweAppMounted) return;
+          var msg = (e && e.message) ? String(e.message).trim() : '';
+          if (!msg || msg === 'Script error.' || msg === 'Script error') return;
+          if (msg.indexOf('ResizeObserver loop') !== -1) return;
+          var fn = (e && e.filename) ? String(e.filename) : '';
+          if (fn && fn.indexOf(window.location.origin) !== 0) return;
+          var root = document.getElementById('root');
+          if (!root) return;
+          var box = document.createElement('div');
+          box.style.cssText = 'padding: 24px; font-family: sans-serif; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; max-width: 600px; margin: 40px auto; text-align: center;';
+          var h3 = document.createElement('h3');
+          h3.style.cssText = 'margin-top:0; font-size: 18px; font-weight: bold;';
+          h3.textContent = 'Application Error';
+          var p = document.createElement('p');
+          p.style.cssText = 'font-size: 14px; color: #475569;';
+          p.textContent = msg;
+          var btn = document.createElement('button');
+          btn.style.cssText = 'margin-top: 12px; padding: 8px 16px; background: #059669; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;';
+          btn.textContent = 'Reload Application';
+          btn.onclick = function() { window.location.reload(); };
+          box.appendChild(h3);
+          box.appendChild(p);
+          box.appendChild(btn);
+          root.innerHTML = '';
+          root.appendChild(box);
+        } catch (_) {}
+      };
+      window.addEventListener('error', window.__ngweStartupErrorHandler);
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

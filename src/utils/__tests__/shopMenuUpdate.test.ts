@@ -19,6 +19,7 @@ import {
   isLargePriceDifference,
   menuUnitNeedsCustomInput,
   menuUnitSelectOptions,
+  nameOnlyMenuResolution,
   normalizeMenuItemName,
   normalizeMenuUnit,
   resolveMenuUnitSelectValue,
@@ -739,6 +740,58 @@ describe('buildMenuPromptRows (v7.5.85 FIX 2 — retry gating)', () => {
     };
     expect(buildMenuPromptRows(txItems, resolved, false)).toBeNull();
     expect(buildMenuPromptRows(txItems, resolved, true)).toHaveLength(1);
+  });
+});
+
+describe('nameOnlyMenuResolution (v7.6.86 — a name alone opens the menu prompt)', () => {
+  const txItems = [{ name: 'Rice', price: 1200, quantity: 1, amount: 1200, unit: 'ကီလို' }];
+
+  it('blank / folded-empty names → null', () => {
+    expect(nameOnlyMenuResolution('')).toBeNull();
+    expect(nameOnlyMenuResolution('   ')).toBeNull();
+  });
+
+  it('a name → a synthetic private resolution with an empty id and an empty menu', () => {
+    expect(nameOnlyMenuResolution('  New Shop  ')).toEqual({
+      shop: { id: '', name: 'New Shop', items: [] },
+      isPublic: false,
+    });
+  });
+
+  it('the synthetic shop diffs all-new, and a guest is offered the prompt (private gate)', () => {
+    const synthetic = nameOnlyMenuResolution('New Shop')!;
+    expect(computeMenuDiff(synthetic.shop.items || [], txItems)).toEqual([
+      { itemName: 'Rice', unit: 'ကီလို', oldPrice: null, newPrice: 1200, isNew: true, isLargeDiff: false },
+    ]);
+    const rows = buildMenuPromptRows(txItems, synthetic, false);
+    expect(rows).toHaveLength(1);
+    expect(rows![0].isNew).toBe(true);
+    expect(rows![0].oldPrice).toBeNull();
+  });
+
+  it('buildUpdatedMenuItems from the empty menu carries addedBy on the new lines', () => {
+    const synthetic = nameOnlyMenuResolution('New Shop')!;
+    const rows = buildMenuPromptRows(txItems, synthetic, false)!;
+    const items = buildUpdatedMenuItems([], rows, 'tester@example.com');
+    expect(items).toHaveLength(1);
+    expect(items[0].name).toBe('Rice');
+    expect(items[0].price).toBe(1200);
+    expect(items[0].unit).toBe('ကီလို');
+    expect(items[0].addedBy).toBe('tester@example.com');
+    expect(typeof items[0].updatedAt).toBe('number');
+  });
+
+  it('resolveMenuShop finds a private hit whose record has NO items field at all', async () => {
+    // The __prefill_ sentinel / silent name-only record shape: the
+    // record exists with a name and no `items` key — it must still
+    // resolve on the next lookup, diffing against an empty menu.
+    const privateShops = [{ id: 'priv-1', name: 'New Shop' }];
+    const resolved = await resolveMenuShop('New Shop', [], privateShops, async () => null);
+    expect(resolved).toEqual({ shop: privateShops[0], isPublic: false });
+    expect(resolved!.shop.items).toBeUndefined();
+    const rows = buildMenuPromptRows(txItems, resolved, false);
+    expect(rows).toHaveLength(1);
+    expect(rows![0].isNew).toBe(true);
   });
 });
 

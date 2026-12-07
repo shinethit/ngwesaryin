@@ -110,6 +110,55 @@ export function useDataHandlers({
     return true;
   };
 
+  // [v7.6.86] SILENT name-only shop creator for the menu-update
+  // confirm path: confirming a menu prompt for a name with no shop
+  // record creates a new PRIVATE record carrying ONLY the name
+  // (phone '' and NO `items` field — the menu is written by the
+  // caller's apply step, on top of the empty menu). Construction and
+  // the cloud write imitate handleAddShop exactly (same id shape,
+  // same local-first list update, same conditional safeSetDoc merge
+  // to users/{activeWorkspaceId||uid}/shops/{id}, same cloud-failure
+  // toast) — with three deliberate differences: NO success toast
+  // (the caller's single 'Menu updated' toast is the only notice),
+  // NO resolveShopDetailReminder and NO clearShopDetailDismissal
+  // (a dismissed name must STAY dismissed and a pending reminder
+  // must STAY pending — the fill-details system is untouched), and
+  // the created record is RETURNED: the caller applies the menu to
+  // this exact id, because the closure `shops` list cannot see the
+  // just-prepended record until the next render. A cloud failure
+  // still returns the record — the local shop EXISTS (same semantics
+  // as handleAddShop's false), so the caller still proceeds to apply
+  // the menu locally; only the cloud copy waits for the sync retry.
+  // No plan gating: handleAddShop has none, and neither does this.
+  const handleCreateNameOnlyShop = async (shopName: string): Promise<ShopContact> => {
+    const name = (shopName || '').trim();
+    const id = `shop_${Date.now()}`;
+    const newShop: ShopContact = {
+      name,
+      phone: '',
+      id,
+      userId: user?.uid || 'guest',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      version: 1,
+      lastEditedBy: user?.uid || 'guest',
+    };
+    setShops((prev) => [newShop, ...prev]);
+
+    if (user?.uid) {
+      const targetUid = activeWorkspaceId || user.uid;
+      const ok = await safeSetDoc(doc(db, 'users', targetUid, 'shops', id), {
+        ...newShop,
+        userId: targetUid,
+      }, { merge: true });
+      if (!ok) {
+        showToast(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', 'Could not save to cloud — check connection and retry', lang));
+      }
+    }
+
+    return newShop;
+  };
+
   const handleUpdateShop = async (updatedShop: ShopContact): Promise<boolean> => {
     // [v7.5.89 A4] Rename — the reminder is keyed by NAME, so look up
     // the OLD name before overwriting: resolving only the new name
@@ -509,6 +558,7 @@ export function useDataHandlers({
 
   return {
     handleAddShop,
+    handleCreateNameOnlyShop,
     handleUpdateShop,
     handleDeleteShop,
     handleAddBudget,

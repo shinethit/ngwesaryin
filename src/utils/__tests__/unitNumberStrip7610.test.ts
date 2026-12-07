@@ -179,26 +179,26 @@ describe('select resolution for a stored တစ်- custom (v7.6.10)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
-    expect(CURRENT_BUILD_NUMBER).toBe(399);
-    expect(VERSION_JSON.version).toBe('v7.6.85');
-    expect(VERSION_JSON.buildNumber).toBe(399);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.86');
+    expect(CURRENT_BUILD_NUMBER).toBe(400);
+    expect(VERSION_JSON.version).toBe('v7.6.86');
+    expect(VERSION_JSON.buildNumber).toBe(400);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.85');
-    expect(entry.buildNumber).toBe(399);
-    expect(entry.releaseDate).toBe('2026-12-05');
+    expect(entry.version).toBe('v7.6.86');
+    expect(entry.buildNumber).toBe(400);
+    expect(entry.releaseDate).toBe('2026-12-06');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အက်ပ်ကို ထိုင်း နှင့် တရုတ် ဘာသာစကားဖြင့် သုံးနိုင်ပါပြီ");
-    expect(entry.titleEn).toBe("The app now works in Thai and Chinese");
+    expect(entry.titleMy).toBe("နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ");
+    expect(entry.titleEn).toBe("Menu updates now work with just a shop name");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(14);
-    expect(entry.changesEn).toHaveLength(14);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
     expect(entry.changesMy[0]).toBe(
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — ထိုင်း နှင့် တရုတ် ရွေးချယ်စရာ ပါခဲ့ပေမယ့် အက်ပ်က အင်္ဂလိပ်လိုပဲ ပြနေခဲ့ပါတယ် — ဘာသာစကား ရွေးချယ်မှုက အလုပ်မဖြစ်ခဲ့ပါဘူး။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — မြန်မာ၊ အင်္ဂလိပ်၊ ထိုင်း၊ တရုတ် လေးမျိုးလုံးအတွက် ဘာသာပြန်ထားတဲ့ စာသားတွေကို ထည့်သွင်းပြီး ဘာသာစကား ရွေးချယ်မှုက အမှန်တကယ် အလုပ်ဖြစ်အောင် ပြင်ပေးထားပါတယ် — ရက်စွဲတွေ၊ ငွေပမာဏတွေ (သိန်း/แสน/万) နဲ့ ဖောင်အညွှန်းတွေလည်း ရွေးထားတဲ့ ဘာသာစကားနဲ့ ပြပါတယ် — ဘာသာပြန်ချက် မရသေးတဲ့ အကူအညီစာသားတွေကိုတော့ အင်္ဂလိပ်လိုပဲ ဆက်ပြထားပါတယ်။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဘာသာစကား လေးမျိုးလုံး၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စခရင်တိုင်းကို စစ်ဆေးအတည်ပြုထားပါတယ် — ထိုင်း/တရုတ် စာလုံးပုံစံနဲ့ ပြသမှုကိုတော့ ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — ဆိုင်နာမည်သက်သက် ရိုက်ထည့်ထားတဲ့ စာရင်းမှာ Menu Update လုပ်ဖို့ ဆိုင်အသေးစိတ် (ဖုန်း/လိပ်စာ) ဖြည့်ပြီးမှ ရခဲ့တာမို့၊ အသေးစိတ်မဖြည့်သေးတဲ့ ဆိုင်တွေရဲ့ Menu က အပ်ဒိတ်မဖြစ်ခဲ့ပါဘူး။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ — အတည်ပြုလိုက်ရင် နာမည်သက်သက် ကိုယ်ပိုင်ဆိုင်မှတ်တမ်း အသစ် အလိုအလျောက် ဖန်တီးပြီး Menu ရေးပေးပါတယ် — အသေးစိတ်ဖြည့်ဖို့ သတိပေးချက် (အဝါရောင် အမှတ်အသား) ကတော့ အရင်အတိုင်း ကျန်ပါတယ်။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဆိုင်အသစ်၊ ဆိုင်ဟောင်း၊ သတိပေးချက် ငြင်းထားတဲ့ ဆိုင်နဲ့ အများပြင်ဆိုင်တို့ကို မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စစ်ဆေးအတည်ပြုထားပါတယ်။",
     );
     expect(entry.changesEn[0]).toBe(
-      "Root cause — Thai and Chinese were offered in the picker, but the app only ever rendered English for them, so the choice did nothing. How it was fixed — filed Thai and Chinese strings are now wired in and the language choice actually applies: dates, amounts (lakh/แสน/万) and form labels all follow the picked language, while helper texts with no filed translation still show in English. Verification — every screen was checked in all four languages at two phone widths; Thai/Chinese font rendering still needs a direct check on a phone.",
+      "Root cause — a menu update for a typed shop name needed the shop details (phone/address) filled first, so shops without details never got their menu updated. How it was fixed — a name alone is now enough: confirming creates a new name-only private shop record and writes the menu — the fill-in-details reminder (amber badge) stays exactly as before. Verification — a brand-new shop, an existing shop, a dismissed shop and a public shop were checked in Myanmar and English at two phone widths.",
     );
   });
 

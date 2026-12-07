@@ -647,6 +647,25 @@ export interface ResolvedMenuShop {
   isPublic: boolean;
 }
 
+/**
+ * [v7.6.86] Name-only menu resolution: a typed shop name alone is
+ * enough for a menu update — no shop record, no phone/address, is
+ * needed to OPEN the prompt. Returns a synthetic PRIVATE resolution
+ * (empty id, empty menu) for any non-blank folded name, or null for
+ * a blank / folded-empty name. The caller opens the prompt against
+ * the synthetic shop and, at Apply time, creates the real private
+ * record (see App's handleMenuPromptApply) — the synthetic id is
+ * NEVER written to. Callers must NOT use this when a shop id is
+ * known: an id-carrying candidate whose shop vanished stays
+ * 'unresolved' (stash + retry), so a deleted shop is never
+ * resurrected by minting a namesake.
+ */
+export function nameOnlyMenuResolution(shopName: string): ResolvedMenuShop | null {
+  const name = (shopName || '').trim();
+  if (!name || !normalizeShopName(name)) return null;
+  return { shop: { id: '', name, items: [] }, isPublic: false };
+}
+
 /** Fetches the FULL public doc (menu included) for a public id+name hit. */
 export type FetchPublicMenuShop = (shopId: string) => Promise<MenuShopListEntry | null>;
 

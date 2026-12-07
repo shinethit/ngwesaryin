@@ -80,39 +80,51 @@ describe('stashedMenuWaitNames (v7.6.70)', () => {
   });
 });
 
-describe('stashed-candidate notice wiring (v7.6.70 source)', () => {
-  it('App imports the pure helper', () => {
-    expect(APP_SRC).toContain('stashedMenuWaitNames,');
+// [v7.6.86] The v7.6.70 wait toast is REMOVED: a name alone now
+// opens the menu prompt directly, so no wait remains to name, and
+// the pure helper above is kept only as the documented stash rule
+// in shopMenuUpdate.ts (its unit tests above are unchanged). The
+// wiring assertions below pin the removal: no toast call anywhere
+// in App, the stash + retry + gating untouched, and the name-only
+// fallback present only for id-less candidates.
+describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6.86)', () => {
+  it('App no longer imports or calls the wait-toast helper', () => {
+    expect(APP_SRC).not.toContain('stashedMenuWaitNames');
+    expect(APP_SRC).not.toContain('showStashedMenuWaitToast');
   });
 
-  it('the drain names an already-dismissed shop right after stashing', () => {
+  it('the drain stashes without naming any wait', () => {
     const stashIdx = APP_SRC.indexOf('stashMenuCandidate(candidate);');
     expect(stashIdx).toBeGreaterThan(-1);
     const window = APP_SRC.slice(stashIdx, stashIdx + 600);
-    expect(window).toContain('stashedMenuWaitNames(');
-    expect(window).toContain('loadShopDetailDismissedKeys()');
-    expect(window).toContain('showStashedMenuWaitToast(');
+    expect(window).not.toContain('showStashedMenuWaitToast(');
+    expect(window).not.toContain('stashedMenuWaitNames(');
   });
 
-  it('both details-prompt dismiss handlers name the wait for the dismissed name', () => {
-    expect(APP_SRC.split('showStashedMenuWaitToast(').length - 1).toBe(3);
+  it('both details-prompt dismiss handlers flush without naming any wait', () => {
     const laterIdx = APP_SRC.indexOf('onLater={(name) => {');
     const laterWindow = APP_SRC.slice(laterIdx, laterIdx + 800);
-    expect(laterWindow).toContain('stashedMenuWaitNames(');
-    expect(laterWindow).toContain('name,');
+    expect(laterWindow).toContain('flushPendingShopDetails();');
+    expect(laterWindow).not.toContain('showStashedMenuWaitToast(');
     const notNowIdx = APP_SRC.indexOf('onNotNow={(name) => {');
     const notNowWindow = APP_SRC.slice(notNowIdx, notNowIdx + 800);
-    expect(notNowWindow).toContain('stashedMenuWaitNames(');
-    expect(notNowWindow).toContain('name,');
+    expect(notNowWindow).toContain('flushPendingShopDetails();');
+    expect(notNowWindow).not.toContain('showStashedMenuWaitToast(');
   });
 
-  it('the toast wording names the shop, in both languages', () => {
-    expect(APP_SRC).toContain(
+  it('the wait-toast wording is gone from App', () => {
+    expect(APP_SRC).not.toContain(
       'ဆိုင်ရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။',
     );
-    expect(APP_SRC).toContain(
+    expect(APP_SRC).not.toContain(
       'Menu update for {0} is waiting — fill in the shop details to update it.',
     );
+  });
+
+  it('the name-only fallback opens id-less candidates; id-carrying misses still stash', () => {
+    expect(APP_SRC).toContain('nameOnlyMenuResolution(candidate.shopName)');
+    expect(APP_SRC).toContain('!candidate.shopId');
+    expect(APP_SRC).toContain('resolveMenuShop(candidate.shopName,');
   });
 
   it('resolution, gating and stash semantics are untouched', () => {
@@ -126,21 +138,21 @@ describe('stashed-candidate notice wiring (v7.6.70 source)', () => {
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
-    expect(CURRENT_BUILD_NUMBER).toBe(399);
-    expect(VERSION_JSON.version).toBe('v7.6.85');
-    expect(VERSION_JSON.buildNumber).toBe(399);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.86');
+    expect(CURRENT_BUILD_NUMBER).toBe(400);
+    expect(VERSION_JSON.version).toBe('v7.6.86');
+    expect(VERSION_JSON.buildNumber).toBe(400);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.85');
-    expect(entry.buildNumber).toBe(399);
-    expect(entry.releaseDate).toBe('2026-12-05');
+    expect(entry.version).toBe('v7.6.86');
+    expect(entry.buildNumber).toBe(400);
+    expect(entry.releaseDate).toBe('2026-12-06');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အက်ပ်ကို ထိုင်း နှင့် တရုတ် ဘာသာစကားဖြင့် သုံးနိုင်ပါပြီ");
-    expect(entry.titleEn).toBe("The app now works in Thai and Chinese");
+    expect(entry.titleMy).toBe("နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ");
+    expect(entry.titleEn).toBe("Menu updates now work with just a shop name");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(14);
-    expect(entry.changesEn).toHaveLength(14);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -152,6 +164,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.85';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.86';");
   });
 });

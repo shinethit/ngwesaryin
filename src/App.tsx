@@ -68,10 +68,10 @@ import {
   collectLatestItemsByShop,
   computeMenuDiff,
   deriveGlobalMenuPending,
+  nameOnlyMenuResolution,
   resolveMenuShop,
   resolveMenuShopById,
   shouldOfferMenuUpdate,
-  stashedMenuWaitNames,
   updateStashedCandidateForSavedShop,
   type MenuUpdateRow,
   type GlobalMenuSection,
@@ -1558,24 +1558,12 @@ export default function App() {
     setToastMessage(msg);
   };
 
-  // [v7.6.70] Name the shops whose menu update is WAITING on shop
-  // details: a stashed candidate is invisible by itself, so a
-  // two-shop save reads as "only one shop updated". One shop uses
-  // the singular wording; several are joined with a Myanmar comma.
-  const showStashedMenuWaitToast = (names: string[]) => {
-    if (names.length === 0) return;
-    if (names.length === 1) {
-      showToast(
-        pickTpl('{0} ဆိုင်ရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။', 'Menu update for {0} is waiting — fill in the shop details to update it.', lang, names[0]),
-        'warning',
-      );
-    } else {
-      showToast(
-        pickTpl('{0} ဆိုင်တွေရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။', 'Menu updates for {1} are waiting — fill in the shop details to update them.', lang, names.join('၊ '), names.join(', ')),
-        'warning',
-      );
-    }
-  };
+  // [v7.6.86] The v7.6.70 "menu update is waiting — fill in the
+  // shop details first" toast is REMOVED: a name alone now opens
+  // the menu prompt directly, so there is no wait left to name, and
+  // for an id-carrying candidate whose shop vanished "fill details
+  // first" would be false advice. The stash + retry system itself
+  // is unchanged (see stashMenuCandidate / the stash retry effect).
 
   // [v7.5.82] DETAILS-PROMPT SEQUENCING — the details prompt must NOT
   // stack on top of the menu prompt. A details name that arrives while
@@ -1647,6 +1635,19 @@ export default function App() {
     if (!resolved) {
       resolved = await resolveMenuShop(candidate.shopName, publicShops, shops, fetchPublicMenuShop);
     }
+    // [v7.6.86] NAME-ONLY FALLBACK — only when the candidate carries
+    // NO shop id (the pure name-only save path:
+    // handleShopMenuUpdateCandidates enqueues WITHOUT shopId). A
+    // name alone opens the prompt against a synthetic private shop
+    // (empty id, empty menu); the real record is created only at
+    // Apply time, so Skip / cancel leaves no orphan. When the
+    // candidate DOES carry an id (Part B enqueue, or a stash-rename
+    // rewrite) and nothing resolves anywhere, the outcome stays
+    // 'unresolved' (stash + retry): the shop may have been deleted
+    // or moved, and minting a namesake would resurrect it.
+    if (!resolved && !candidate.shopId) {
+      resolved = nameOnlyMenuResolution(candidate.shopName);
+    }
     if (!resolved) return 'unresolved';
     const rows = buildMenuPromptRows(candidate.items, resolved, !!user);
     if (!rows) return 'nodiff';
@@ -1703,17 +1704,11 @@ export default function App() {
           const outcome = await openMenuPrompt(candidate);
           if (outcome === 'opened') return;
           if (outcome === 'unresolved') {
-            stashMenuCandidate(candidate);
-            // [v7.6.70] Stash-time notice: when this shop was already
-            // dismissed, no details prompt will ever open for it —
-            // name it now, or the wait stays invisible forever.
+            // [v7.6.86] Stash stays; the v7.6.70 wait toast is gone
+            // (a name-only candidate no longer waits at all, and an
+            // id-carrying miss must not be told to fill details).
             // Resolution, gating and stash semantics are unchanged.
-            showStashedMenuWaitToast(
-              stashedMenuWaitNames(
-                stashedMenuCandidatesRef.current.map((c) => c.shopName),
-                loadShopDetailDismissedKeys(),
-              ),
-            );
+            stashMenuCandidate(candidate);
           }
           // 'nodiff': nothing differs or the gate refused — dropped.
         }
@@ -1885,9 +1880,43 @@ export default function App() {
       // calling handleUpdateShop on a deleted private shop would
       // RESURRECT it in Firestore (safeSetDoc merge) behind a false
       // success toast, and the public copy would never get the prices.
-      const fresh =
+      let fresh =
         (await resolveMenuShopById(menuPrompt.shopId, menuPrompt.isPublic, shops, fetchPublicMenuShop)) ??
         (await resolveMenuShop(menuPrompt.shopName, publicShops, shops, fetchPublicMenuShop));
+      // [v7.6.86] NAME-ONLY PROMPTS (shopId === '') ONLY: nothing
+      // resolved, so the prompt was opened against the synthetic
+      // shop. First, a DUPLICATE RE-CHECK against the closure lists
+      // (folded name, private + public): a shop that appeared
+      // between open and Apply must win — re-resolve and continue
+      // the NORMAL path, never mint a duplicate. A duplicate that
+      // re-resolves to nothing (e.g. a public fetch failure) falls
+      // through to the existing not-found error below: nothing is
+      // written and no namesake is minted. Only when NO duplicate
+      // exists anywhere is the real name-only private record
+      // created (silently — no toast, no reminder/dismissal touch)
+      // and the menu applied to it. The created record itself is
+      // the fresh resolution: the closure `shops` list cannot see
+      // a record prepended in this same tick until the next
+      // render, so re-scanning it would miss the new shop. A cloud
+      // failure inside the creator still returns the local record,
+      // so Apply proceeds locally (same semantics as handleAddShop).
+      if (!fresh && menuPrompt.shopId === '') {
+        const dupKey = normalizeShopName(menuPrompt.shopName);
+        const privateDup = shops.find((s) => normalizeShopName(s.name) === dupKey);
+        const publicDup = publicShops.find((s) => normalizeShopName(s.name) === dupKey);
+        if (privateDup || publicDup) {
+          fresh =
+            (await resolveMenuShopById(
+              publicDup ? publicDup.id : privateDup!.id,
+              !!publicDup,
+              shops,
+              fetchPublicMenuShop,
+            )) ?? (await resolveMenuShop(menuPrompt.shopName, publicShops, shops, fetchPublicMenuShop));
+        } else {
+          const created = await handleCreateNameOnlyShop(menuPrompt.shopName);
+          fresh = { shop: created, isPublic: false };
+        }
+      }
       if (!fresh) {
         setMenuPromptError(
           pick('ဆိုင်ကို ရှာမတွေ့တော့ပါ — ရွှેષလိုက်ပြီ ဒါမှမဟုတ် ဖျက်လိုက်ပြီ ဖြစ်နိုင်ပါတယ်။', 'Shop not found anymore — it may have been moved or deleted.', lang)
@@ -3874,6 +3903,7 @@ export default function App() {
 
   const {
     handleAddShop,
+    handleCreateNameOnlyShop,
     handleUpdateShop,
     handleDeleteShop,
     handleAddBudget,
@@ -5026,30 +5056,18 @@ export default function App() {
           addShopDetailReminder(name);
           detailsPromptOpenRef.current = false;
           setShopDetailsPromptName(null);
-          // [v7.6.70] The prompt was dismissed: if a menu candidate
-          // for this shop is stashed, name the wait.
-          showStashedMenuWaitToast(
-            stashedMenuWaitNames(
-              stashedMenuCandidatesRef.current.map((c) => c.shopName),
-              loadShopDetailDismissedKeys(),
-              name,
-            ),
-          );
+          // [v7.6.86] The v7.6.70 wait toast is removed: the menu
+          // prompt now opens on the name alone, so dismissing the
+          // details prompt waits for nothing. Reminder + flush
+          // behaviour is unchanged.
           flushPendingShopDetails();
         }}
         onNotNow={(name) => {
           dismissShopDetailReminder(name);
           detailsPromptOpenRef.current = false;
           setShopDetailsPromptName(null);
-          // [v7.6.70] Same as Later: a dismissed prompt with a
-          // stashed candidate names the wait.
-          showStashedMenuWaitToast(
-            stashedMenuWaitNames(
-              stashedMenuCandidatesRef.current.map((c) => c.shopName),
-              loadShopDetailDismissedKeys(),
-              name,
-            ),
-          );
+          // [v7.6.86] Same as Later: wait toast removed, dismissal
+          // + flush behaviour unchanged.
           flushPendingShopDetails();
         }}
       />

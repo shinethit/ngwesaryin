@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
-    expect(CURRENT_BUILD_NUMBER).toBe(399);
-    expect(VERSION_JSON.version).toBe('v7.6.85');
-    expect(VERSION_JSON.buildNumber).toBe(399);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.86');
+    expect(CURRENT_BUILD_NUMBER).toBe(400);
+    expect(VERSION_JSON.version).toBe('v7.6.86');
+    expect(VERSION_JSON.buildNumber).toBe(400);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.85');
-    expect(entry.buildNumber).toBe(399);
-    expect(entry.releaseDate).toBe('2026-12-05');
+    expect(entry.version).toBe('v7.6.86');
+    expect(entry.buildNumber).toBe(400);
+    expect(entry.releaseDate).toBe('2026-12-06');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အက်ပ်ကို ထိုင်း နှင့် တရုတ် ဘာသာစကားဖြင့် သုံးနိုင်ပါပြီ");
-    expect(entry.titleEn).toBe("The app now works in Thai and Chinese");
+    expect(entry.titleMy).toBe("နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ");
+    expect(entry.titleEn).toBe("Menu updates now work with just a shop name");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

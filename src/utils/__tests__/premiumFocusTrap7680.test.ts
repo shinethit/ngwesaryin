@@ -160,12 +160,12 @@ describe('Premium dialog focus trap (v7.6.80) — explicitly excluded', () => {
   });
 
   it('version pins agree: v7.6.84 / build 398', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
-    expect(CURRENT_BUILD_NUMBER).toBe(399);
-    expect(VERSION_JSON.version).toBe('v7.6.85');
-    expect(VERSION_JSON.buildNumber).toBe(399);
-    expect(VERSION_HISTORY[0].version).toBe('v7.6.85');
-    expect(VERSION_HISTORY[0].changesMy).toHaveLength(14);
-    expect(VERSION_HISTORY[0].changesEn).toHaveLength(14);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.86');
+    expect(CURRENT_BUILD_NUMBER).toBe(400);
+    expect(VERSION_JSON.version).toBe('v7.6.86');
+    expect(VERSION_JSON.buildNumber).toBe(400);
+    expect(VERSION_HISTORY[0].version).toBe('v7.6.86');
+    expect(VERSION_HISTORY[0].changesMy).toHaveLength(1);
+    expect(VERSION_HISTORY[0].changesEn).toHaveLength(1);
   });
 });

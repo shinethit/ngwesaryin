@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.85');
-    expect(CURRENT_BUILD_NUMBER).toBe(399);
-    expect(VERSION_JSON.version).toBe('v7.6.85');
-    expect(VERSION_JSON.buildNumber).toBe(399);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.86');
+    expect(CURRENT_BUILD_NUMBER).toBe(400);
+    expect(VERSION_JSON.version).toBe('v7.6.86');
+    expect(VERSION_JSON.buildNumber).toBe(400);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.85');
-    expect(entry.buildNumber).toBe(399);
-    expect(entry.releaseDate).toBe('2026-12-05');
+    expect(entry.version).toBe('v7.6.86');
+    expect(entry.buildNumber).toBe(400);
+    expect(entry.releaseDate).toBe('2026-12-06');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အက်ပ်ကို ထိုင်း နှင့် တရုတ် ဘာသာစကားဖြင့် သုံးနိုင်ပါပြီ");
-    expect(entry.titleEn).toBe("The app now works in Thai and Chinese");
+    expect(entry.titleMy).toBe("နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ");
+    expect(entry.titleEn).toBe("Menu updates now work with just a shop name");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

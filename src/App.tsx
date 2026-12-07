@@ -4891,9 +4891,9 @@ export default function App() {
         </div>
       </footer>
 
-      {/* [v7.5.68 R5] Bottom bar: safe-area-aware offset; Guest LOCK badge moved clear of the icon; labels get roomier leading. */}
+      {/* [v7.5.68 R5] Bottom bar: safe-area-aware offset; Guest LOCK badge moved clear of the icon; labels get roomier leading. [v7.6.87] Solid opaque surface, no backdrop-blur: the blur broke fixed pinning on iOS Safari/PWA. Position/size/z-index unchanged. */}
       <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md">
-        <div className="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl px-3 sm:px-4 py-2.5 shadow-lg shadow-slate-900/5 flex items-center justify-between">
+        <div className="bg-white border border-slate-200/80 rounded-2xl px-3 sm:px-4 py-2.5 shadow-lg shadow-slate-900/5 flex items-center justify-between">
           <button
             onClick={() => handleBottomTabSelect('dashboard')}
             className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${

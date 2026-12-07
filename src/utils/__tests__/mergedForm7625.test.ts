@@ -165,21 +165,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.86');
-    expect(CURRENT_BUILD_NUMBER).toBe(400);
-    expect(VERSION_JSON.version).toBe('v7.6.86');
-    expect(VERSION_JSON.buildNumber).toBe(400);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.87');
+    expect(CURRENT_BUILD_NUMBER).toBe(401);
+    expect(VERSION_JSON.version).toBe('v7.6.87');
+    expect(VERSION_JSON.buildNumber).toBe(401);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.86');
-    expect(top.buildNumber).toBe(400);
+    expect(top.version).toBe('v7.6.87');
+    expect(top.buildNumber).toBe(401);
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ");
-    expect(top.titleEn).toBe("Menu updates now work with just a shop name");
+    expect(top.titleMy).toBe("အစီရင်ခံစာမှာ ကာလတစ်ခုတည်း ရွေးပြီး အပေါ်/အောက် ဘားတွေ ငြိမ်နေပါပြီ");
+    expect(top.titleEn).toBe("One shared period for Reports, and the top and bottom bars stay pinned");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

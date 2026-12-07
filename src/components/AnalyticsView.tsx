@@ -7,7 +7,7 @@ import { convertToMMK } from '../utils/currency';
 import { getLocalDateString } from '../utils/dateUtils';
 import { buildStatementData, type StatementData } from '../utils/statementData';
 // [v7.6.45] Statement-period bounds (Day/Week/Quarter/Year presets).
-import { statementPeriodBounds, type StatementPeriodId } from '../utils/statementPeriod';
+import { statementPeriodBounds, statementPeriodReadout, type StatementPeriodId } from '../utils/statementPeriod';
 // [v7.6.81] Savings-card gate: the same stored pots list SavingsPots
 // reads (see loadLocalSavingsPots in utils/savingsPots).
 import { hasOpenSavingsPot, loadLocalSavingsPots } from '../utils/savingsPots';
@@ -125,14 +125,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // both, the Transactions tab already toggles it, Analytics did not.
   const [financialSystem, setFinancialSystem] = useState<'inflow_outflow' | 'opening_closing'>('opening_closing');
 
-  // [v7.6.27] Statement period + print state. The Reports tab itself
-  // has NO date filter (its cards are all-time) — the period below
-  // belongs ONLY to the printed statement, so the other cards keep
-  // their all-time totals untouched. Default: the current month, the
-  // usual "၁ လတာ စာရင်းရှင်းတမ်း".
-  // [v7.6.81] One exception: the Savings ("စုငွေ") Insight Card below
-  // shows the SELECTED period's net (statementBounds), not all-time.
-  // Every other card keeps its all-time total.
+  // [v7.6.27] Statement period + print state.
+  // [v7.6.87] ONE period for the whole Reports tab: this state
+  // scopes the Money Lover report block (MlReportBlock, controlled
+  // via props), the printed statement, and the Savings Insight
+  // Card's period net ([v7.6.81]). Every other card keeps its
+  // all-time total. The period card below is the only period
+  // control; there is no second, independent period state.
+  // Default: the current month, the usual "၁ လတာ စာရင်းရှင်းတမ်း".
   const [statementPeriod, setStatementPeriod] = useState<StatementPeriodId>('thisMonth');
   const [statementStart, setStatementStart] = useState(() =>
     getLocalDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
@@ -153,6 +153,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     const now = new Date();
     return statementPeriodBounds(statementPeriod, now, { start: statementStart, end: statementEnd });
   }, [statementPeriod, statementStart, statementEnd]);
+
+  // [v7.6.87] Period-card readout: month name + year for the month
+  // presets, the ISO range for the rest, All time for 'all'. The
+  // custom preset shows its date row instead of this readout.
+  const periodReadout = statementPeriodReadout(statementPeriod, statementBounds, lang);
 
   // [v7.6.36] Print-preview restore: a statement link opened in a
   // real browser tab restores the saved preview and attempts to
@@ -438,34 +443,27 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             onExplicitSelection={onExplicitSelection}
             lang={lang}
           />
-          {/* [v7.6.64] Money Lover report (period chips → balance →
-              net + bar → donuts → category rows). The statement,
-              health and chart sections below keep their all-time
-              totals unchanged. */}
-          <MlReportBlock
-            transactions={scopedTransactions}
-            categories={categories}
-            wallets={wallets}
-            lang={lang}
-            totalWalletBalance={totalWalletBalance}
-            convertTxToMMK={convertTxToMMK}
-          />
-
-          {/* [v7.6.27] Statement period + Print/PDF. Statement-scoped
-              only — the cards below keep their all-time totals, except
-              the Savings card, whose figure follows this period
-              ([v7.6.81]). */}
+          {/* [v7.6.87] ONE period card for the Reports tab: label +
+              readout, 8 chips (selected = dark navy pill), and the
+              custom date row inside this same card, replacing the
+              readout. This single state drives the report block
+              below, the statement PDF, and the Savings card's
+              period net. Compact by design: chips wrap, one-row
+              date row, no second period control anywhere. */}
           <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
-            <div className="text-xs font-bold text-slate-700">
-              {pick('စာရင်းရှင်းတမ်း ကာလ', 'Statement period', lang)}
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700">{pick('ကာလ', 'Period', lang)}</span>
+              {statementPeriod !== 'custom' && (
+                <span className="text-xs font-bold text-slate-700">{periodReadout}</span>
+              )}
             </div>
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold flex-wrap">
+            <div className="flex flex-wrap gap-1.5">
               {(
                 [
-                  ['thisMonth', pick('ဒီလ', 'This month', lang)],
-                  ['lastMonth', pick('ပြီးခဲ့တဲ့လ', 'Last month', lang)],
                   ['day', pick('ဒီနေ့', 'Today', lang)],
                   ['week', pick('ဒီအပတ်', 'This week', lang)],
+                  ['thisMonth', pick('ဒီလ', 'This month', lang)],
+                  ['lastMonth', pick('ပြီးခဲ့တဲ့လ', 'Last month', lang)],
                   ['quarter', pick('ဒီသုံးလပတ်', 'This quarter', lang)],
                   ['year', pick('ဒီနှစ်', 'This year', lang)],
                   ['all', pick('အချိန်အားလုံး', 'All time', lang)],
@@ -476,7 +474,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   key={value}
                   type="button"
                   onClick={() => setStatementPeriod(value)}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${statementPeriod === value ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
+                  className={`px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
+                    statementPeriod === value
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-500 border-slate-200 hover:text-slate-800'
+                  }`}
                 >
                   {label}
                 </button>
@@ -492,7 +494,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     setStatementStart(v);
                     if (v && statementEnd && v > statementEnd) setStatementEnd(v);
                   }}
-                  className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none"
+                  className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
                 />
                 <span aria-hidden="true">→</span>
                 <input
@@ -503,10 +505,37 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     setStatementEnd(v);
                     if (v && statementStart && v < statementStart) setStatementStart(v);
                   }}
-                  className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none"
+                  className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
                 />
               </div>
             )}
+          </div>
+          {/* [v7.6.64] Money Lover report (balance → net + bar →
+              donuts → category rows), period-controlled by the
+              period card above. The statement, health and chart
+              sections below keep their all-time totals unchanged. */}
+          <MlReportBlock
+            transactions={scopedTransactions}
+            categories={categories}
+            wallets={wallets}
+            lang={lang}
+            totalWalletBalance={totalWalletBalance}
+            convertTxToMMK={convertTxToMMK}
+            period={statementPeriod}
+            periodStart={statementStart}
+            periodEnd={statementEnd}
+          />
+
+          {/* [v7.6.27] Statement print/PDF. Statement-scoped
+              only — heading + PDF button only: the period chips
+              and date inputs moved to the ONE period card above
+              ([v7.6.87]). The cards below keep their all-time
+              totals, except the Savings card, whose figure follows
+              this period ([v7.6.81]). */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
+            <div className="text-xs font-bold text-slate-700">
+              {pick('စာရင်းရှင်းတမ်း', 'Statement', lang)}
+            </div>
             <button
               type="button"
               onClick={handlePrintStatement}

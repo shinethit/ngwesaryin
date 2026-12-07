@@ -1,10 +1,15 @@
 // [v7.6.64] Money Lover report — the Reports tab's top section,
 // following ml-designs/report.html + net-details.html exactly in
-// order and wording: period chips → balance / opening / ending →
-// Net Income + bar → category-report donuts → category rows.
-// The sections below it in AnalyticsView (statement print,
-// Financial Health, summary table, charts) are unchanged and
-// keep their all-time totals; this block is the period report.
+// order and wording: balance / opening / ending → Net Income +
+// bar → category-report donuts → category rows.
+// [v7.6.87] CONTROLLED: the period is owned by AnalyticsView's ONE
+// period card (statementPeriod + start/end, passed in as props).
+// This block keeps NO period state of its own — no chip row, no
+// date inputs, no period label (the period text lives only in
+// the period card). The sections below it in AnalyticsView
+// (statement print, Financial Health, summary table, charts) are
+// unchanged and keep their all-time totals; this block is the
+// period report.
 // Data: the caller passes the included-wallet scoped transactions
 // and its MMK converter — no new data source is invented here.
 // Amounts use the app's formatLakhs/formatMMK helpers throughout.
@@ -18,23 +23,10 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 // as CurrentMonthExpenseDonutChart — never a new split model.
 import { getSplitAttribution } from '../utils/transactionSplits';
 import { statementPeriodBounds, type StatementPeriodId } from '../utils/statementPeriod';
-import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
 import { getMonthNames } from '../utils/monthLabels';
-
-type ReportPeriod = 'today' | 'week' | 'month' | 'quarter' | 'year' | 'all' | 'custom';
-
-const PERIOD_TO_STATEMENT: Record<ReportPeriod, StatementPeriodId> = {
-  today: 'day',
-  week: 'week',
-  month: 'thisMonth',
-  quarter: 'quarter',
-  year: 'year',
-  all: 'all',
-  custom: 'custom',
-};
 
 interface MlReportBlockProps {
   /** Included-wallet scoped transactions (all time); this block filters by period. */
@@ -47,6 +39,12 @@ interface MlReportBlockProps {
   /** MMK value of a record, or of one slice amount of it (per-slice
    *  conversion, so foreign-currency splits convert correctly). */
   convertTxToMMK: (t: Transaction, amount?: number) => number;
+  // [v7.6.87] The ONE Analytics period, owned by AnalyticsView's
+  // period card. This block reads it only — it never changes it,
+  // so no setters are threaded through.
+  period: StatementPeriodId;
+  periodStart: string;
+  periodEnd: string;
 }
 
 /**
@@ -97,12 +95,10 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
   lang,
   totalWalletBalance,
   convertTxToMMK,
+  period,
+  periodStart,
+  periodEnd,
 }) => {
-  const [reportPeriod, setReportPeriod] = useState<ReportPeriod>('month');
-  const [reportStart, setReportStart] = useState(() =>
-    getLocalDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
-  );
-  const [reportEnd, setReportEnd] = useState(() => getLocalDateString(new Date()));
   const [showNetDetails, setShowNetDetails] = useState(false);
   const [netDetailMonth, setNetDetailMonth] = useState(() => {
     const n = new Date();
@@ -111,11 +107,11 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
 
   const bounds = useMemo(() => {
     const now = new Date();
-    return statementPeriodBounds(PERIOD_TO_STATEMENT[reportPeriod], now, {
-      start: reportStart,
-      end: reportEnd,
+    return statementPeriodBounds(period, now, {
+      start: periodStart,
+      end: periodEnd,
     });
-  }, [reportPeriod, reportStart, reportEnd]);
+  }, [period, periodStart, periodEnd]);
 
   const periodTransactions = useMemo(() => {
     if (!bounds.start && !bounds.end) return transactions;
@@ -138,13 +134,6 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
   const periodNet = periodIncome - periodExpense;
   // Opening = closing − net: the balance before this period's flow.
   const openingBalance = totalWalletBalance - periodNet;
-
-  const periodLabel =
-    reportPeriod === 'month'
-      ? pickTpl('{0} {1}', '{2} {1}', lang, getMonthNames(lang)[new Date().getMonth()], new Date().getFullYear(), ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][new Date().getMonth()])
-      : bounds.start && bounds.end
-        ? `${bounds.start} – ${bounds.end}`
-        : pick('အချိန်အားလုံး', 'All time', lang);
 
   // Category aggregates (split-aware per record, MMK).
   const categoryTotals = useMemo(() => {
@@ -246,71 +235,17 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Period chips */}
-      <div className="flex flex-wrap gap-1.5">
-        {(
-          [
-            ['today', pick('ဒီနေ့', 'Today', lang)],
-            ['week', pick('ဒီအပတ်', 'This week', lang)],
-            ['month', pick('ဒီလ', 'This month', lang)],
-            ['quarter', pick('သုံးလပတ်', 'Quarter', lang)],
-            ['year', pick('ဒီနှစ်', 'This year', lang)],
-            ['all', pick('အားလုံး', 'All', lang)],
-            ['custom', pick('စိတ်ကြိုက်', 'Custom', lang)],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setReportPeriod(value)}
-            className={`px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
-              reportPeriod === value
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white text-slate-500 border-slate-200 hover:text-slate-800'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {reportPeriod === 'custom' && (
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
-          <input
-            type="date"
-            value={reportStart}
-            onChange={(e) => {
-              const v = e.target.value;
-              setReportStart(v);
-              if (v && reportEnd && v > reportEnd) setReportEnd(v);
-            }}
-            className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
-          />
-          <span aria-hidden="true">→</span>
-          <input
-            type="date"
-            value={reportEnd}
-            onChange={(e) => {
-              const v = e.target.value;
-              setReportEnd(v);
-              if (v && reportStart && v < reportStart) setReportStart(v);
-            }}
-            className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
-          />
-        </div>
-      )}
-
       {/* Balance / opening / ending */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
         <div className="flex items-center justify-between">
           <span className="text-xs text-slate-500">{pick('လက်ကျန်', 'Balance', lang)}</span>
-          <span className="text-xs text-slate-500">{periodLabel}</span>
         </div>
         <div className="text-xl font-extrabold text-slate-900" title={formatMMK(totalWalletBalance)}>
           {formatLakhs(totalWalletBalance, lang)}
         </div>
         <div className="flex items-center justify-between text-[13px] pt-1">
           <span className="text-slate-500">
-            {reportPeriod === 'month'
+            {period === 'thisMonth'
               ? pick('လအစလက်ကျန်', 'Opening balance', lang)
               : pick('ကာလအစလက်ကျန်', 'Opening balance', lang)}
           </span>
@@ -318,7 +253,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
         </div>
         <div className="flex items-center justify-between text-[13px]">
           <span className="text-slate-500">
-            {reportPeriod === 'month'
+            {period === 'thisMonth'
               ? pick('လအဆုံးလက်ကျန်', 'Closing balance', lang)
               : pick('ကာလအဆုံးလက်ကျန်', 'Closing balance', lang)}
           </span>

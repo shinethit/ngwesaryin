@@ -11,6 +11,9 @@
 //   record is dated in the future, so the result is unchanged.
 // - 'all' is unbounded (null/null); 'custom' uses the caller's dates.
 import { getLocalDateString } from './dateUtils';
+import type { Lang } from './i18n';
+import { pick } from './i18nText';
+import { formatMonthPrefixLabel } from './monthLabels';
 
 export type StatementPeriodId =
   | 'thisMonth'
@@ -25,6 +28,27 @@ export type StatementPeriodId =
 export interface StatementBounds {
   start: string | null;
   end: string | null;
+}
+
+// [v7.6.87] Readout for the ONE Analytics period card: the month
+// preset (this/last month) reads "Month Year" in the active
+// language (filed month names, via formatMonthPrefixLabel); 'all'
+// reads All time; every other bounded preset reads the ISO
+// start – end range; a single-day range reads the one date.
+// Pure (bounds in, string out) so it is unit-testable like the
+// bounds function below. The custom preset never shows this
+// readout — its date row replaces it in the period card.
+export function statementPeriodReadout(
+  period: StatementPeriodId,
+  bounds: StatementBounds,
+  lang: Lang,
+): string {
+  if (period === 'all' || !bounds.start) return pick('အချိန်အားလုံး', 'All time', lang);
+  if (period === 'thisMonth' || period === 'lastMonth') {
+    return formatMonthPrefixLabel(bounds.start.slice(0, 7), lang);
+  }
+  if (!bounds.end || bounds.start === bounds.end) return bounds.start;
+  return `${bounds.start} – ${bounds.end}`;
 }
 
 export function statementPeriodBounds(

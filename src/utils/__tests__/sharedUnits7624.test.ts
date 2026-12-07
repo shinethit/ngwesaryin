@@ -326,26 +326,26 @@ describe('shared-units wiring (v7.6.24)', () => {
 
 describe('Version bump to v7.6.72 (build 386)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.86');
-    expect(CURRENT_BUILD_NUMBER).toBe(400);
-    expect(VERSION_JSON.version).toBe('v7.6.86');
-    expect(VERSION_JSON.buildNumber).toBe(400);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.87');
+    expect(CURRENT_BUILD_NUMBER).toBe(401);
+    expect(VERSION_JSON.version).toBe('v7.6.87');
+    expect(VERSION_JSON.buildNumber).toBe(401);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.86');
-    expect(entry.buildNumber).toBe(400);
-    expect(entry.releaseDate).toBe('2026-12-06');
+    expect(entry.version).toBe('v7.6.87');
+    expect(entry.buildNumber).toBe(401);
+    expect(entry.releaseDate).toBe('2026-12-07');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ");
-    expect(entry.titleEn).toBe("Menu updates now work with just a shop name");
+    expect(entry.titleMy).toBe("အစီရင်ခံစာမှာ ကာလတစ်ခုတည်း ရွေးပြီး အပေါ်/အောက် ဘားတွေ ငြိမ်နေပါပြီ");
+    expect(entry.titleEn).toBe("One shared period for Reports, and the top and bottom bars stay pinned");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(2);
+    expect(entry.changesEn).toHaveLength(2);
     expect(entry.changesMy[0]).toBe(
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — ဆိုင်နာမည်သက်သက် ရိုက်ထည့်ထားတဲ့ စာရင်းမှာ Menu Update လုပ်ဖို့ ဆိုင်အသေးစိတ် (ဖုန်း/လိပ်စာ) ဖြည့်ပြီးမှ ရခဲ့တာမို့၊ အသေးစိတ်မဖြည့်သေးတဲ့ ဆိုင်တွေရဲ့ Menu က အပ်ဒိတ်မဖြစ်ခဲ့ပါဘူး။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — နာမည်ရှိရင် Menu Update လုပ်လို့ရပါပြီ — အတည်ပြုလိုက်ရင် နာမည်သက်သက် ကိုယ်ပိုင်ဆိုင်မှတ်တမ်း အသစ် အလိုအလျောက် ဖန်တီးပြီး Menu ရေးပေးပါတယ် — အသေးစိတ်ဖြည့်ဖို့ သတိပေးချက် (အဝါရောင် အမှတ်အသား) ကတော့ အရင်အတိုင်း ကျန်ပါတယ်။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဆိုင်အသစ်၊ ဆိုင်ဟောင်း၊ သတိပေးချက် ငြင်းထားတဲ့ ဆိုင်နဲ့ အများပြင်ဆိုင်တို့ကို မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စစ်ဆေးအတည်ပြုထားပါတယ်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာ စာမျက်နှာမှာ ကာလရွေးချယ်မှု နှစ်ခု သီးခြားစီ ရှိနေခဲ့ပါတယ် — အပေါ်က အစီရင်ခံစာက တစ်ကာလ၊ အောက်က စာရင်းရှင်းတမ်းက နောက်တစ်ကာလ ဖြစ်နေနိုင်ပါတယ်။ ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ကာလကတ် တစ်ခုတည်း အပေါ်မှာ ထားလိုက်ပါပြီ — ချစ်ပ်ရှစ်ခု (ဒီနေ့၊ ဒီအပတ်၊ ဒီလ၊ ပြီးခဲ့တဲ့လ၊ ဒီသုံးလပတ်၊ ဒီနှစ်၊ အချိန်အားလုံး၊ စိတ်ကြိုက်) နဲ့ စိတ်ကြိုက် ရက်စွဲရွေးချယ်မှုက အဲဒီကတ်ထဲမှာပဲ ရှိပါတယ် — ရွေးလိုက်တဲ့ ကာလက အစီရင်ခံစာ၊ စာရင်းရှင်းတမ်း PDF နဲ့ စုငွေကတ်တို့ကို တစ်ပြိုင်နက် သက်ရောက်ပါတယ် — ကျန်တဲ့ ကတ်တွေရဲ့ စုစုပေါင်းကတော့ အရင်အတိုင်း အချိန်အားလုံးအတိုင်း ကျန်ပါတယ်။ စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ကာလ ရှစ်မျိုးလုံးရဲ့ ရက်အပိုင်းအခြားနဲ့ ဘာသာစကား လေးမျိုးလုံးရဲ့ ဖတ်စာကို အလိုအလျောက် စမ်းသပ်မှုများနဲ့ အတည်ပြုထားပါတယ် — ကတ်ရဲ့ အမြင့်နဲ့ ချစ်ပ်အစီအစဉ်ကိုတော့ ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
     );
     expect(entry.changesEn[0]).toBe(
-      "Root cause — a menu update for a typed shop name needed the shop details (phone/address) filled first, so shops without details never got their menu updated. How it was fixed — a name alone is now enough: confirming creates a new name-only private shop record and writes the menu — the fill-in-details reminder (amber badge) stays exactly as before. Verification — a brand-new shop, an existing shop, a dismissed shop and a public shop were checked in Myanmar and English at two phone widths.",
+      "Root cause — the Reports screen had two independent period pickers: the report at the top could show one period while the statement below showed another. How it was fixed — there is now one period card at the top with eight chips (Today, This week, This month, Last month, This quarter, This year, All time, Custom) and the custom date range inside the same card — the chosen period drives the report, the statement PDF and the Savings card together, while every other card keeps its all-time totals. Verification — all eight periods and all four languages are covered by automated tests; the card height and chip wrapping still need a direct check on a phone.",
     );
   });
 

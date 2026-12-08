@@ -1,0 +1,366 @@
+// [v7.6.88] Duplicate public-shop merge — Admin Panel section.
+//
+// Placement: the Admin Panel overview tab, directly after the Shops
+// Import card and before the Shop Reports card — the shop-management
+// cluster where bulk public-directory work already lives. The panel
+// itself renders only for admins (AdminPanel returns null otherwise),
+// which is the strictest reading of the rules gate: only the adder
+// or an admin may delete a public doc, and an admin may update any
+// of them. No other Admin Panel part is touched, and the Public tab
+// gets NO display-dedupe layer — this fixes the data, it does not
+// hide duplicates.
+//
+// Flow: Scan (on demand, one getDocs — the same read the import flow
+// already makes) → candidate pairs → per-pair Preview (merged fields
+// + menu union + the record to be deleted) → confirm →
+// update-survivor-then-delete. A pair with no shared phone and no
+// matching township is REFUSED with the reason shown, never merged.
+// All strings are filed in four languages in shopMergeStrings.ts (the
+// BROADCAST_TYPE_LABELS pattern in AdminPanel) so th/zh never fall
+// back to English.
+import React, { useState } from 'react';
+import { collection, doc, getDocs } from 'firebase/firestore';
+import { db, safeDeleteDoc, safeUpdateDoc } from '../../lib/firebase';
+import type { Lang } from '../../utils/i18n';
+import { labelOf, textOf } from '../../utils/i18nText';
+import { resolveShopTaxonomy, SHOP_CATEGORIES } from './shopConstants';
+import {
+  buildMergePreview,
+  executeShopMerge,
+  findDuplicateGroups,
+  shopPhones,
+  type DuplicateGroup,
+  type MergeableShop,
+  type MergePreview,
+} from '../../utils/shopMerge';
+import { AlertTriangle, Check, Search, Store, X } from 'lucide-react';
+
+import { SHOP_MERGE_STRINGS as STR } from './shopMergeStrings';
+
+function locationLine(shop: MergeableShop): string {
+  return [shop.stateRegion, shop.township, shop.city, shop.ward]
+    .map((s) => (s || '').trim())
+    .filter(Boolean)
+    .join(' • ');
+}
+
+export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const t = (key: string): string => textOf(STR[key], lang);
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState(false);
+  const [scannedTotal, setScannedTotal] = useState<number | null>(null);
+  const [groups, setGroups] = useState<DuplicateGroup[]>([]);
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
+  const [preview, setPreview] = useState<MergePreview | null>(null);
+  const [merging, setMerging] = useState(false);
+  const [resultKind, setResultKind] = useState<'ok' | 'update-failed' | 'delete-failed' | null>(null);
+  const [mergedCount, setMergedCount] = useState(0);
+
+  const runScan = async (): Promise<void> => {
+    setScanning(true);
+    setScanError(false);
+    setResultKind(null);
+    setPreview(null);
+    setPreviewKey(null);
+    try {
+      const snap = await getDocs(collection(db, 'public_shops'));
+      const shops = snap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Partial<MergeableShop>),
+      })) as MergeableShop[];
+      setScannedTotal(shops.length);
+      setGroups(findDuplicateGroups(shops));
+    } catch {
+      setScanError(true);
+      setScannedTotal(null);
+      setGroups([]);
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const openPreview = (groupKey: string, a: MergeableShop, b: MergeableShop): void => {
+    setResultKind(null);
+    setPreviewKey(`${groupKey}|${a.id}|${b.id}`);
+    setPreview(buildMergePreview(a, b));
+  };
+
+  const confirmMerge = async (): Promise<void> => {
+    if (!preview || !preview.assessment.allowed || merging) return;
+    if (
+      !window.confirm(
+        `${t('confirmPrefix')}\n\n${t('kept')}: ${preview.survivor.name}\n${t('deleted')}: ${preview.dropped.name}`,
+      )
+    ) {
+      return;
+    }
+    setMerging(true);
+    setResultKind(null);
+    const res = await executeShopMerge(
+      preview.survivor.id,
+      preview.dropped.id,
+      preview.update.fields,
+      async (id, fields) => safeUpdateDoc(doc(db, 'public_shops', id), fields),
+      async (id) => safeDeleteDoc(doc(db, 'public_shops', id)),
+    );
+    setMerging(false);
+    if (res.ok) {
+      setMergedCount((c) => c + 1);
+      setResultKind('ok');
+      setPreview(null);
+      setPreviewKey(null);
+      await runScan();
+      return;
+    }
+    if (res.stage === 'delete-failed') {
+      setResultKind('delete-failed');
+      await runScan();
+      return;
+    }
+    setResultKind('update-failed');
+  };
+
+  const categoryLabel = (shop: MergeableShop): string => {
+    const categoryId = resolveShopTaxonomy(shop).categoryId;
+    const cat = SHOP_CATEGORIES.find((c) => c.id === categoryId);
+    const base = cat ? labelOf(cat, lang) : '';
+    const custom = (shop.customCategory || '').trim();
+    return custom || base;
+  };
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex items-center gap-2">
+        <Store className="w-4 h-4 text-amber-600" />
+        <h3 className="font-bold text-sm text-slate-800">{t('title')}</h3>
+      </div>
+      <p className="text-xs text-slate-500 mt-1">{t('desc')}</p>
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        <button
+          type="button"
+          onClick={runScan}
+          disabled={scanning || merging}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 disabled:opacity-50"
+        >
+          <Search className="w-3.5 h-3.5" />
+          {scanning ? t('scanning') : t('scan')}
+        </button>
+        {scannedTotal !== null && (
+          <span className="text-xs text-slate-600">
+            {t('totalShops')} {scannedTotal} · {t('groups')} {groups.length}
+            {mergedCount > 0 ? ` · ${t('merged')} (${mergedCount})` : ''}
+          </span>
+        )}
+      </div>
+      {scanError && (
+        <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+          {t('loadError')}
+        </div>
+      )}
+      {resultKind === 'ok' && (
+        <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
+          {t('merged')}
+        </div>
+      )}
+      {resultKind === 'update-failed' && (
+        <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+          {t('updateFailed')}
+        </div>
+      )}
+      {resultKind === 'delete-failed' && (
+        <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+          {t('deleteFailed')}
+        </div>
+      )}
+      {scannedTotal !== null && groups.length === 0 && !scanError && (
+        <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
+          {t('none')}
+        </div>
+      )}
+      {groups.map((group) => (
+        <div key={group.key} className="mt-3 rounded-xl border border-slate-200 p-3 space-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-sm font-bold text-slate-900">{group.shops[0].name}</span>
+            <span className="text-[11px] text-slate-500">{categoryLabel(group.shops[0])}</span>
+            <span className="text-[11px] font-bold text-amber-700">
+              {group.shops.length} ×
+            </span>
+          </div>
+          {group.shops.flatMap((a, i) =>
+            group.shops.slice(i + 1).map((b) => {
+              const pairKey = `${group.key}|${a.id}|${b.id}`;
+              const pv = buildMergePreview(a, b);
+              const phonesA = shopPhones(a);
+              const phonesB = shopPhones(b);
+              return (
+                <div key={pairKey} className="rounded-lg bg-slate-50 border border-slate-100 p-2.5 space-y-1.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-600">
+                    <div>
+                      <div className="font-semibold text-slate-800 truncate">{a.name}</div>
+                      <div>{phonesA.length > 0 ? phonesA.join(', ') : t('noPhone')}</div>
+                      <div>{locationLine(a) || t('noLocation')}</div>
+                      <div>
+                        {t('menu')} {(a.items || []).length} · {t('votes')}{' '}
+                        {(a as MergeableShop).helpfulCount || 0} · {t('addedBy')} {a.addedBy || '—'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-slate-800 truncate">{b.name}</div>
+                      <div>{phonesB.length > 0 ? phonesB.join(', ') : t('noPhone')}</div>
+                      <div>{locationLine(b) || t('noLocation')}</div>
+                      <div>
+                        {t('menu')} {(b.items || []).length} · {t('votes')}{' '}
+                        {(b as MergeableShop).helpfulCount || 0} · {t('addedBy')} {b.addedBy || '—'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {pv.assessment.allowed ? (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+                        {pv.assessment.basis === 'phone' ? t('phoneOk') : t('townshipOk')}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-semibold">
+                        <AlertTriangle className="w-3 h-3" />
+                        {t('refused')}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => openPreview(group.key, a, b)}
+                      disabled={!pv.assessment.allowed || merging}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-semibold hover:bg-slate-900 disabled:opacity-50"
+                    >
+                      {t('previewBtn')}
+                    </button>
+                  </div>
+                  {previewKey === pairKey && preview && (
+                    <div className="rounded-lg bg-white border border-amber-200 p-3 space-y-2 text-xs text-slate-700">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                          <div className="font-bold text-emerald-800">{t('kept')}</div>
+                          <div className="font-semibold text-slate-900">{preview.survivor.name}</div>
+                          <div className="font-mono text-[10px] break-all text-slate-400">
+                            {preview.survivor.id}
+                          </div>
+                          <div>
+                            {t('addedBy')} {preview.survivor.addedBy || '—'}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-bold text-rose-700">{t('deleted')}</div>
+                          <div className="font-semibold text-slate-900">{preview.dropped.name}</div>
+                          <div className="font-mono text-[10px] break-all text-slate-400">
+                            {preview.dropped.id}
+                          </div>
+                          <div>
+                            {t('addedBy')} {preview.dropped.addedBy || '—'}
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="font-semibold">{t('phones')}: </span>
+                        {((preview.update.fields.phones as string[]) || []).join(', ') || t('noPhone')}
+                      </div>
+                      <div>
+                        <span className="font-semibold">{t('addresses')}: </span>
+                        {((preview.update.fields.addresses as string[]) || []).join(' · ') || '—'}
+                      </div>
+                      <div>
+                        <span className="font-semibold">{t('location')}: </span>
+                        {locationLine({
+                          ...preview.survivor,
+                          stateRegion: preview.update.fields.stateRegion as string,
+                          township: preview.update.fields.township as string,
+                          city: preview.update.fields.city as string,
+                          ward: preview.update.fields.ward as string,
+                        }) || t('noLocation')}
+                      </div>
+                      <div>
+                        <span className="font-semibold">{t('subcategory')}: </span>
+                        {(preview.update.fields.subCategory as string) || '—'}
+                      </div>
+                      <div>
+                        <span className="font-semibold">KPay: </span>
+                        {(preview.update.fields.kpayNumber as string) || '—'}
+                      </div>
+                      <div>
+                        <span className="font-semibold">{t('votes')}: </span>
+                        {String(preview.update.fields.helpfulCount)}
+                      </div>
+                      {preview.update.notesAppended.map((n) => (
+                        <div key={n}>
+                          <span className="font-semibold">{t('noteAdded')}: </span>
+                          {n}
+                        </div>
+                      ))}
+                      {preview.update.locationConflicts.map((c) => (
+                        <div key={c.field}>
+                          <span className="font-semibold">{t('movedAddress')}: </span>
+                          {c.field} — {c.movedToAddresses}
+                        </div>
+                      ))}
+                      <div>
+                        <div className="font-semibold">
+                          {t('menu')} (
+                          {(preview.update.fields.items as { name: string }[]).length})
+                        </div>
+                        <ul className="mt-1 space-y-0.5">
+                          {(preview.update.fields.items as { name: string; price: number; unit?: string }[]).map(
+                            (item, idx) => {
+                              const src = preview.update.menu.sources[idx];
+                              return (
+                                <li key={`${item.name}|${item.unit || ''}|${idx}`} className="flex flex-wrap gap-x-2">
+                                  <span>{item.name}</span>
+                                  <span className="font-mono">{item.price}</span>
+                                  {item.unit ? <span>({item.unit})</span> : null}
+                                  {src === 'dropped' && (
+                                    <span className="px-1.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">
+                                      {t('addedItem')}
+                                    </span>
+                                  )}
+                                  {src === 'dropped-newer-price' && (
+                                    <span className="px-1.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                      {t('newestPrice')}
+                                    </span>
+                                  )}
+                                </li>
+                              );
+                            },
+                          )}
+                        </ul>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={confirmMerge}
+                          disabled={merging}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 disabled:opacity-50"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          {merging ? t('merging') : t('mergeBtn')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreview(null);
+                            setPreviewKey(null);
+                          }}
+                          disabled={merging}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 disabled:opacity-50"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          {t('cancel')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }),
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};

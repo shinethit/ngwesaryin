@@ -127,10 +127,10 @@ describe('Price Compare v7.5.88 — Plans tile rename', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.87');
-    expect(CURRENT_BUILD_NUMBER).toBe(401);
-    expect(VERSION_JSON.version).toBe('v7.6.87');
-    expect(VERSION_JSON.buildNumber).toBe(401);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.88');
+    expect(CURRENT_BUILD_NUMBER).toBe(402);
+    expect(VERSION_JSON.version).toBe('v7.6.88');
+    expect(VERSION_JSON.buildNumber).toBe(402);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -141,20 +141,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.87');
-    expect(entry.buildNumber).toBe(401);
+    expect(entry.version).toBe('v7.6.88');
+    expect(entry.buildNumber).toBe(402);
     expect(entry.releaseDate).toBe('2026-12-07');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('Feature အသစ်');
     expect(entry.tagLabelEn).toBe('New Feature');
-    expect(entry.titleMy).toBe("အစီရင်ခံစာမှာ ကာလတစ်ခုတည်း ရွေးပြီး အပေါ်/အောက် ဘားတွေ ငြိမ်နေပါပြီ");
-    expect(entry.titleEn).toBe("One shared period for Reports, and the top and bottom bars stay pinned");
+    expect(entry.titleMy).toBe("နာမည်တူ ပြည်သူ့ဆိုင်တွေ ပေါင်းပြီး တစ်ဆိုင်တည်း ဖြစ်အောင် လုပ်လို့ရပါပြီ");
+    expect(entry.titleEn).toBe("Duplicate public shops can now be merged into one");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(2);
-    expect(entry.changesEn).toHaveLength(2);
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
   });
 });
 

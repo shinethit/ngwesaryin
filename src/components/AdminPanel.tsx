@@ -40,6 +40,7 @@ import { sendAdminBroadcastWebPush } from '../lib/pushSubscriptionService';
 import { parseShopImportFile, previewShopImport, mapShopRow, shopDedupeKey, firstPhoneOf } from '../lib/shopImport';
 import type { ShopImportPreview } from '../lib/shopImport';
 import { QuotaDashboard } from './QuotaDashboard';
+import { ShopDuplicateMerge } from './shops/ShopDuplicateMerge';
 import {
   type ActivationCode,
   type UserDoc,
@@ -3554,6 +3555,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               )}
             </div>
+
+            {/* [v7.6.88] DUPLICATE SHOP MERGE — manual per-pair preview +
+                confirm merge of duplicate public shops. Sits directly
+                after the Shops Import card: the shop-management
+                cluster. The panel renders only for admins, matching
+                the rules gate (adder or admin may delete). No other
+                Admin Panel part is touched. */}
+            <ShopDuplicateMerge lang={lang} />
 
             {/* [v7.5.81] SHOP REPORTS — pending reports about public shops.
                 Buttons stack vertically on phones (flex-col) and are

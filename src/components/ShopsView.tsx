@@ -73,6 +73,11 @@ interface ShopsViewProps {
   // always-coloured behaviour) — the button never claims
   // up-to-date on doubt.
   globalMenuPending?: GlobalMenuPendingState;
+  // [v7.6.89] State-carried Fill-now deep-link from App: the shop
+  // name to open THAT shop's form for. Optional: other call sites
+  // pass nothing and the window-event path below still works.
+  pendingShopFormName?: string | null;
+  onConsumePendingShopFormName?: () => void;
 }
 
 export const ShopsView: React.FC<ShopsViewProps> = ({
@@ -88,6 +93,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   onReapplyShopMenu,
   onReapplyAllShopMenus,
   globalMenuPending,
+  pendingShopFormName,
+  onConsumePendingShopFormName,
 }) => {
   // [v7.6.46] State-aware menu button: dimmed + disabled ONLY when
   // the sync derivation verified zero pending shops with no doubt;
@@ -169,28 +176,42 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   // anywhere is a prefill minted (so the sentinel still routes to
   // CREATE at save time). When a record IS found, the directory type
   // follows the RECORD (public → 'public', private → 'private'), not
-  // the plan.
+  // the plan. [v7.6.89] Extracted as a callback so the window-event
+  // listener AND the state-carried deep-link share one landing.
+  const openShopFormForName = useCallback((shopName: string) => {
+    const existing =
+      findShopByName(myShopsList, shopName) ?? findShopByName(publicShops, shopName);
+    if (existing) {
+      const isPublic = 'addedBy' in existing;
+      setDirectoryType(isPublic ? 'public' : 'private');
+      setEditingShop(existing);
+      setIsEditingPublic(isPublic);
+    } else {
+      setDirectoryType(plan === 'premium' ? 'private' : 'public');
+      setIsEditingPublic(false);
+      setEditingShop({ id: `__prefill_${Date.now()}`, name: shopName, phone: '', userId: '', createdAt: Date.now() } as ShopContact);
+    }
+    setIsModalOpen(true);
+  }, [myShopsList, publicShops, plan]);
   useEffect(() => {
     const onOpenForm = (e: Event) => {
       const shopName = (e as CustomEvent<{ shopName?: string }>).detail?.shopName?.trim();
       if (!shopName) return;
-      const existing =
-        findShopByName(myShopsList, shopName) ?? findShopByName(publicShops, shopName);
-      if (existing) {
-        const isPublic = 'addedBy' in existing;
-        setDirectoryType(isPublic ? 'public' : 'private');
-        setEditingShop(existing);
-        setIsEditingPublic(isPublic);
-      } else {
-        setDirectoryType(plan === 'premium' ? 'private' : 'public');
-        setIsEditingPublic(false);
-        setEditingShop({ id: `__prefill_${Date.now()}`, name: shopName, phone: '', userId: '', createdAt: Date.now() } as ShopContact);
-      }
-      setIsModalOpen(true);
+      openShopFormForName(shopName);
     };
     window.addEventListener('ngwe:open-shop-form', onOpenForm);
     return () => window.removeEventListener('ngwe:open-shop-form', onOpenForm);
-  }, [myShopsList, publicShops, plan]);
+  }, [openShopFormForName]);
+  // [v7.6.89] State-carried deep-link (pendingShopFormName): App
+  // sets it together with the tab switch, so it is still present
+  // when this lazy view mounts — the window event fired in the
+  // same tick as the tab switch was lost on a first visit. The
+  // name is consumed at once, so a later mount never re-opens it.
+  useEffect(() => {
+    if (!pendingShopFormName) return;
+    openShopFormForName(pendingShopFormName);
+    onConsumePendingShopFormName?.();
+  }, [pendingShopFormName, openShopFormForName, onConsumePendingShopFormName]);
   // [v7.5.91 D4] "Shops missing details" filter — narrows the current
   // tab's list to shops where !shopHasDetails (phone OR address only;
   // menu alone does NOT count). No localStorage persistence, like the

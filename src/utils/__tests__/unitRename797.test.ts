@@ -358,17 +358,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.88');
-    expect(CURRENT_BUILD_NUMBER).toBe(402);
-    expect(VERSION_JSON.version).toBe('v7.6.88');
-    expect(VERSION_JSON.buildNumber).toBe(402);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.89');
+    expect(CURRENT_BUILD_NUMBER).toBe(403);
+    expect(VERSION_JSON.version).toBe('v7.6.89');
+    expect(VERSION_JSON.buildNumber).toBe(403);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.88');
-    expect(entry.buildNumber).toBe(402);
-    expect(entry.releaseDate).toBe('2026-12-07');
+    expect(entry.version).toBe('v7.6.89');
+    expect(entry.buildNumber).toBe(403);
+    expect(entry.releaseDate).toBe('2026-12-08');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("နာမည်တူ ပြည်သူ့ဆိုင်တွေ ပေါင်းပြီး တစ်ဆိုင်တည်း ဖြစ်အောင် လုပ်လို့ရပါပြီ");
-    expect(entry.titleEn).toBe("Duplicate public shops can now be merged into one");
+    expect(entry.titleMy).toBe("စုငွေအိုးထဲ ပိုက်ဆံအိတ်ကနေ တိုက်ရိုက် ပို့နိုင်ပြီ၊ ကဏ္ဍခွဲ ပျောက်တာ ပြင်ပြီး၊ ဆိုင်စုံ အားလုံး တစ်ခါတည်း ပေါင်းနိုင်ပြီ");
+    expect(entry.titleEn).toBe("Send to a savings pot straight from a wallet, lost sub-categories fixed, and merge all duplicate shops at once");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(1);

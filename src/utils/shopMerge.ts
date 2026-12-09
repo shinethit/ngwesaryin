@@ -465,6 +465,95 @@ export function buildMergePreview(
   };
 }
 
+// ---------------------------------------------------------------------
+// [v7.6.89] Merge-all planning — pure rules for the "merge every
+// duplicate pair at once" action. The Q3 safeguard gates EVERY pair
+// without exception: a refused pair is listed with its reason and
+// never executed. Groups of 3+ merge PAIRWISE IN ORDER: the first
+// pair's merged update becomes the working record the next pair is
+// previewed against (chained through the exact fields the write
+// lands, so no menu item from an earlier pair is ever lost to a
+// preview built from a stale original). A refused pair inside a
+// group is SKIPPED and the shop it named stays a separate record;
+// later shops in the group still pair against the working record.
+// The caller re-scans between GROUPS (see ShopDuplicateMerge) and
+// re-plans each group from the fresh docs before executing it, so
+// a plan built from an older scan can never merge a group that
+// already changed.
+// ---------------------------------------------------------------------
+
+/** One pair inside a merge-all plan: either mergeable (preview) or
+ *  refused (Q3 reason). `groupName` is the first shop's display
+ *  name, for the summary list. */
+export interface MergeAllPairPlan {
+  groupKey: string;
+  groupName: string;
+  /** Pair index inside its group (0-based), in merge order. */
+  pairIndex: number;
+  preview: MergePreview;
+  /** Present only when the pair is refused: why Q3 blocked it. */
+  refusedReason?: 'no-phone-no-township';
+}
+
+export interface MergeAllPlan {
+  /** Mergeable pairs, in execution order (group order, then pair
+   *  order within the group). */
+  mergeable: MergeAllPairPlan[];
+  /** Refused pairs, in the same order, with their Q3 reasons. */
+  refused: MergeAllPairPlan[];
+}
+
+/** Plan every pair of every duplicate group. Pure: no I/O. */
+export function planMergeAllGroups(
+  groups: readonly DuplicateGroup[],
+): MergeAllPlan {
+  const mergeable: MergeAllPairPlan[] = [];
+  const refused: MergeAllPairPlan[] = [];
+  for (const group of groups || []) {
+    const shops = group.shops || [];
+    if (shops.length < 2) continue;
+    // The working record starts as the oldest doc; each executed
+    // pair replaces it with the merged record (survivor + the
+    // exact update fields), so the next preview sees the union.
+    let working: MergeableShop = shops[0];
+    for (let i = 1; i < shops.length; i++) {
+      const next = shops[i];
+      const preview = buildMergePreview(working, next);
+      const plan: MergeAllPairPlan = {
+        groupKey: group.key,
+        groupName: shops[0].name,
+        pairIndex: i - 1,
+        preview,
+      };
+      if (preview.assessment.allowed) {
+        mergeable.push(plan);
+        working = {
+          ...preview.survivor,
+          ...(preview.update.fields as Partial<MergeableShop>),
+          id: preview.survivor.id,
+        } as MergeableShop;
+      } else {
+        refused.push({ ...plan, refusedReason: 'no-phone-no-township' });
+        // The refused shop stays separate; the working record is
+        // unchanged, so later pairs are judged against it alone.
+      }
+    }
+  }
+  return { mergeable, refused };
+}
+
+/** The record a chained pair preview was built from: the survivor
+ *  with the previous pair's merged fields applied. Exported for the
+ *  caller, which executes pairs in order and must know which doc id
+ *  the next update targets (always the survivor's id). */
+export function mergeAllWorkingRecord(preview: MergePreview): MergeableShop {
+  return {
+    ...preview.survivor,
+    ...(preview.update.fields as Partial<MergeableShop>),
+    id: preview.survivor.id,
+  } as MergeableShop;
+}
+
 const FORBIDDEN_UPDATE_KEYS = ['id', 'addedBy', 'addedByUid', 'createdAt'];
 
 /** The update payload must never carry ownership fields — the rules

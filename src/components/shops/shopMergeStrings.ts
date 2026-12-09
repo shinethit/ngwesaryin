@@ -171,4 +171,84 @@ export const SHOP_MERGE_STRINGS: Record<string, MergeDict> = {
     th: 'ยังไม่มีเบอร์โทรศัพท์',
     zh: '暂无电话',
   },
+  // [v7.6.89] Merge-all strings (builder-authored TH/ZH — no
+  // native-speaker check, same disclosure as the v7.6.88 strings).
+  mergeAllBtn: {
+    my: 'အားလုံး ပေါင်းမည်',
+    en: 'Merge all',
+    th: 'รวมทั้งหมด',
+    zh: '全部合并',
+  },
+  mergeAllSummaryTitle: {
+    my: 'အားလုံး ပေါင်းမည့် အစီအစဉ် — အတည်ပြုမှ ပေါင်းပါမည်',
+    en: 'Merge-all plan — nothing merges until you confirm',
+    th: 'แผนรวมทั้งหมด — จะไม่รวมจนกว่าคุณจะยืนยัน',
+    zh: '全部合并计划 — 确认后才会合并',
+  },
+  mergeAllToMerge: {
+    my: 'ပေါင်းမည့် စုံ',
+    en: 'Pairs to merge',
+    th: 'คู่ที่จะรวม',
+    zh: '要合并的对',
+  },
+  mergeAllRefused: {
+    my: 'ပေါင်း၍ မရသော စုံ (ကျော်သွားမည်)',
+    en: 'Refused pairs (will be skipped)',
+    th: 'คู่ที่ปฏิเสธ (จะข้ามไป)',
+    zh: '被拒绝的对（将跳过）',
+  },
+  mergeAllConfirmBtn: {
+    my: 'အတည်ပြုပြီး ပေါင်းမည်',
+    en: 'Confirm and merge all',
+    th: 'ยืนยันและรวมทั้งหมด',
+    zh: '确认并全部合并',
+  },
+  mergeAllConfirmPrefix: {
+    my: 'စုံအားလုံးကို ပေါင်းမည် — ဖျက်မည့် မှတ်တမ်းများကို ပြန်ယူ၍ မရပါ။ ဆက်လုပ်မည်။',
+    en: 'Merge all listed pairs — the deleted records cannot be recovered. Continue?',
+    th: 'รวมทุกคู่ที่ระบุไว้ — ระเบียนที่ลบแล้วจะกู้คืนไม่ได้ ดำเนินการต่อ?',
+    zh: '合并所有列出的对 — 删除的记录无法恢复。继续吗？',
+  },
+  mergeAllWorking: {
+    my: 'ပေါင်းနေသည်...',
+    en: 'Merging all...',
+    th: 'กำลังรวมทั้งหมด...',
+    zh: '正在全部合并...',
+  },
+  mergeAllDone: {
+    my: 'အားလုံး ပေါင်းပြီးပါပြီ',
+    en: 'Merge-all finished',
+    th: 'รวมทั้งหมดเสร็จแล้ว',
+    zh: '全部合并完成',
+  },
+  mergeAllFailed: {
+    my: 'ပေါင်း၍ မရခဲ့သော စုံ ရှိပါသည် — ဘာမှ ထပ်မပြောင်းလဲပါ။ ခွင့်ပြုချက် သို့မဟုတ် အင်တာနက်ကို စစ်ဆေးပါ။',
+    en: 'Some pairs could not be merged — nothing further was changed. Check permissions or connection.',
+    th: 'บางคู่ไม่สามารถรวมได้ — ไม่มีการเปลี่ยนแปลงเพิ่มเติม ตรวจสอบสิทธิ์หรือการเชื่อมต่อ',
+    zh: '有些对无法合并 — 未作进一步更改。请检查权限或连接。',
+  },
+  mergeAllRefusedReason: {
+    my: 'ဖုန်း တူတာ မရှိသလို မြို့နယ်လည်း မတူပါ',
+    en: 'No shared phone and no matching township',
+    th: 'ไม่มีเบอร์โทรศัพท์ร่วมกันและตำบลไม่ตรงกัน',
+    zh: '没有相同电话且乡镇不相同',
+  },
+  mergedCountLabel: {
+    my: 'ပေါင်းပြီး',
+    en: 'Merged',
+    th: 'รวมแล้ว',
+    zh: '已合并',
+  },
+  failedCountLabel: {
+    my: 'မအောင်မြင်ပါ',
+    en: 'Failed',
+    th: 'ไม่สำเร็จ',
+    zh: '失败',
+  },
+  refusedCountLabel: {
+    my: 'ပေါင်း၍ မရပါ',
+    en: 'Refused',
+    th: 'ปฏิเสธ',
+    zh: '已拒绝',
+  },
 };

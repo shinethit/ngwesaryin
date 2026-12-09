@@ -365,9 +365,11 @@ describe('placement and UI wiring (v7.6.09)', () => {
     expect(HELPER_SRC).not.toContain('getDoc');
   });
 
-  it('component shows the tracking-only line and the required controls', () => {
-    expect(COMPONENT_SRC).toContain('စုငွေအိုးက တိုးတက်မှုကို ခြေရာခံခြင်းသာ — ပိုက်ဆံအိတ်လက်ကျန်ကို မထိပါ');
-    expect(COMPONENT_SRC).toContain('Savings pots track progress only — wallet balances are untouched.');
+  // [v7.6.89] The heading line was corrected: picking a wallet
+  // really moves money out of it into the pot.
+  it('component shows the corrected heading line and the required controls', () => {
+    expect(COMPONENT_SRC).toContain('ပိုက်ဆံအိတ် မရွေးလျှင် တိုးတက်မှုကို ခြေရာခံခြင်းသာ ဖြစ်ပြီး ပိုက်ဆံအိတ် လက်ကျန် မပြောင်းပါ — ပိုက်ဆံအိတ် ရွေးလျှင် ထိုပိုက်ဆံအိတ်ထဲက ငွေ တကယ် အိုးထဲ ရောက်သွားသည်');
+    expect(COMPONENT_SRC).toContain('With no wallet picked, pots only track progress and wallet balances do not change — pick a wallet and the money really moves out of that wallet into the pot.');
     expect(COMPONENT_SRC).toContain('ထည့်မည်');
     expect(COMPONENT_SRC).toContain('ထုတ်မည်');
     expect(COMPONENT_SRC).toContain('ပြည့်စုံပြီ');
@@ -390,16 +392,16 @@ describe('placement and UI wiring (v7.6.09)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.88');
-    expect(CURRENT_BUILD_NUMBER).toBe(402);
-    expect(VERSION_JSON.version).toBe('v7.6.88');
-    expect(VERSION_JSON.buildNumber).toBe(402);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.89');
+    expect(CURRENT_BUILD_NUMBER).toBe(403);
+    expect(VERSION_JSON.version).toBe('v7.6.89');
+    expect(VERSION_JSON.buildNumber).toBe(403);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.88');
-    expect(entry.buildNumber).toBe(402);
-    expect(entry.releaseDate).toBe('2026-12-07');
+    expect(entry.version).toBe('v7.6.89');
+    expect(entry.buildNumber).toBe(403);
+    expect(entry.releaseDate).toBe('2026-12-08');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("နာမည်တူ ပြည်သူ့ဆိုင်တွေ ပေါင်းပြီး တစ်ဆိုင်တည်း ဖြစ်အောင် လုပ်လို့ရပါပြီ");
+    expect(entry.titleMy).toBe("စုငွေအိုးထဲ ပိုက်ဆံအိတ်ကနေ တိုက်ရိုက် ပို့နိုင်ပြီ၊ ကဏ္ဍခွဲ ပျောက်တာ ပြင်ပြီး၊ ဆိုင်စုံ အားလုံး တစ်ခါတည်း ပေါင်းနိုင်ပြီ");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(VERSION_JSON.changesMy).toEqual(entry.changesMy);

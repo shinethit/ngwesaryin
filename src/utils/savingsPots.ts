@@ -30,6 +30,12 @@ import { safeGetItem } from './storage';
 
 export const SAVINGS_POTS_STORAGE_KEY = 'ngwe_savings_pots';
 export const SAVINGS_POTS_CLOUD_FIELD = 'savingsPots';
+// [v7.6.89] Same-tab event fired after a pots write made OUTSIDE the
+// SavingsPots component (the wallet-side send-to-pot path in App):
+// the component re-reads the one stored list so its shown balances
+// stay current without a reload. The component's own persist()
+// does not fire it (its state is already current), so no loop.
+export const SAVINGS_POTS_CHANGED_EVENT = 'ngwe:savings-pots-changed';
 
 export interface SavingsPotContribution {
   id: string;
@@ -258,6 +264,27 @@ export function loadLocalSavingsPots(): SavingsPot[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * [v7.6.89] Append one contribution to one pot, returning the new
+ * list. Pure: the caller owns persistence (local key + cloud field,
+ * exactly as SavingsPots.persist does). Archived pots never accept
+ * a contribution — the caller must have checked; this returns the
+ * list unchanged for an archived or missing pot. The derived
+ * saved amount follows automatically: it is computed from
+ * contributions, never stored.
+ */
+export function withPotContribution(
+  pots: SavingsPot[],
+  potId: string,
+  contribution: SavingsPotContribution,
+): SavingsPot[] {
+  return pots.map((p) =>
+    p.id === potId && p.archived !== true
+      ? { ...p, contributions: [...p.contributions, contribution] }
+      : p,
+  );
 }
 
 /**

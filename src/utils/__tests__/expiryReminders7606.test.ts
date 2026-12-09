@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.88');
-    expect(CURRENT_BUILD_NUMBER).toBe(402);
-    expect(VERSION_JSON.version).toBe('v7.6.88');
-    expect(VERSION_JSON.buildNumber).toBe(402);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.89');
+    expect(CURRENT_BUILD_NUMBER).toBe(403);
+    expect(VERSION_JSON.version).toBe('v7.6.89');
+    expect(VERSION_JSON.buildNumber).toBe(403);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.88');
-    expect(top.buildNumber).toBe(402);
-    expect(top.releaseDate).toBe('2026-12-07');
+    expect(top.version).toBe('v7.6.89');
+    expect(top.buildNumber).toBe(403);
+    expect(top.releaseDate).toBe('2026-12-08');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("နာမည်တူ ပြည်သူ့ဆိုင်တွေ ပေါင်းပြီး တစ်ဆိုင်တည်း ဖြစ်အောင် လုပ်လို့ရပါပြီ");
-    expect(top.titleEn).toBe("Duplicate public shops can now be merged into one");
+    expect(top.titleMy).toBe("စုငွေအိုးထဲ ပိုက်ဆံအိတ်ကနေ တိုက်ရိုက် ပို့နိုင်ပြီ၊ ကဏ္ဍခွဲ ပျောက်တာ ပြင်ပြီး၊ ဆိုင်စုံ အားလုံး တစ်ခါတည်း ပေါင်းနိုင်ပြီ");
+    expect(top.titleEn).toBe("Send to a savings pot straight from a wallet, lost sub-categories fixed, and merge all duplicate shops at once");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

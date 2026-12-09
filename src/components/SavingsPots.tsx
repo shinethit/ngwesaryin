@@ -6,6 +6,7 @@ import { safeGetItem, safeSetItem } from '../utils/storage';
 import {
   SAVINGS_POTS_STORAGE_KEY,
   SAVINGS_POTS_CLOUD_FIELD,
+  SAVINGS_POTS_CHANGED_EVENT,
   SavingsPot,
   SavingsPotContribution,
   SavingsPotValidationError,
@@ -176,6 +177,16 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  // [v7.6.89] A wallet-side send-to-pot (App) writes the same stored
+  // list outside this component — re-read it so the shown balances
+  // follow without a reload. persist() itself never fires the
+  // event, so this cannot loop.
+  useEffect(() => {
+    const reload = () => setPots(loadLocalPots());
+    window.addEventListener(SAVINGS_POTS_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(SAVINGS_POTS_CHANGED_EVENT, reload);
+  }, []);
 
   const handleCreate = () => {
     const target = parseMyanmarNumber(createTarget);
@@ -493,29 +504,52 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               />
             </div>
             {canTransfer && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-600">{pick('ပိုက်ဆံအိတ်', 'Wallet', lang)}</label>
-                <select
-                  data-pot-wallet-select
-                  value={entryWalletId}
-                  onChange={(e) => setEntryWalletId(e.target.value)}
-                  className="w-full min-h-11 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
-                >
-                  <option value="">
-                    {pick('ပိုက်ဆံအိတ် မရွေး (ခြေရာခံခြင်းသာ)', 'No wallet (tracking only)', lang)}
-                  </option>
-                  {wallets?.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {nameOf(w, lang)}
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-1.5" data-pot-entry-mode={entryWalletId !== '' ? 'transfer' : 'tracking'}>
+                {/* [v7.6.89] The choice is explicit BEFORE save: the
+                    DEFAULT stays tracking-only (no wallet, ''), and
+                    picking the transfer mode selects the first wallet
+                    at once — a transfer choice can never silently
+                    fall back to tracking-only at save time. */}
+                <label className="text-xs font-semibold text-slate-600">{pick('ငွေအရင်းအမြစ်', 'Money source', lang)}</label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    data-pot-mode="tracking"
+                    onClick={() => setEntryWalletId('')}
+                    className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold border cursor-pointer ${entryWalletId === '' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}`}
+                  >
+                    {pick('ခြေရာခံခြင်းသာ (ပိုက်ဆံအိတ် မထိပါ)', 'Tracking only (no wallet)', lang)}
+                  </button>
+                  <button
+                    type="button"
+                    data-pot-mode="transfer"
+                    onClick={() => setEntryWalletId(wallets?.[0]?.id || '')}
+                    className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold border cursor-pointer ${entryWalletId !== '' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}`}
+                  >
+                    {pick('ပိုက်ဆံအိတ်မှ လွှဲမည်', 'Send from a wallet', lang)}
+                  </button>
+                </div>
                 {entryWalletId !== '' && (
-                  <p data-pot-transfer-notice className="text-xs font-semibold text-amber-700">
-                    {entryType === 'in'
-                      ? (pick('ပိုက်ဆံအိတ်ထဲက တကယ် လျော့မည်', 'The wallet balance will really decrease.', lang))
-                      : (pick('ပိုက်ဆံအိတ်ထဲ တကယ် တိုးမည်', 'The wallet balance will really increase.', lang))}
-                  </p>
+                  <>
+                    <label className="text-xs font-semibold text-slate-600">{pick('ပိုက်ဆံအိတ်', 'Wallet', lang)}</label>
+                    <select
+                      data-pot-wallet-select
+                      value={entryWalletId}
+                      onChange={(e) => setEntryWalletId(e.target.value)}
+                      className="w-full min-h-11 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+                    >
+                      {wallets?.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {nameOf(w, lang)}
+                        </option>
+                      ))}
+                    </select>
+                    <p data-pot-transfer-notice className="text-xs font-semibold text-amber-700">
+                      {entryType === 'in'
+                        ? (pick('ပိုက်ဆံအိတ်ထဲက တကယ် လျော့မည်', 'The wallet balance will really decrease.', lang))
+                        : (pick('ပိုက်ဆံအိတ်ထဲ တကယ် တိုးမည်', 'The wallet balance will really increase.', lang))}
+                    </p>
+                  </>
                 )}
               </div>
             )}
@@ -595,7 +629,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             </div>
             {savingsPotsInfo.open && (
             <p className="text-[11px] text-slate-500 leading-snug">
-              {pick('စုငွေအိုးက တိုးတက်မှုကို ခြေရာခံခြင်းသာ — ပိုက်ဆံအိတ်လက်ကျန်ကို မထိပါ', 'Savings pots track progress only — wallet balances are untouched.', lang)}
+              {pick('ပိုက်ဆံအိတ် မရွေးလျှင် တိုးတက်မှုကို ခြေရာခံခြင်းသာ ဖြစ်ပြီး ပိုက်ဆံအိတ် လက်ကျန် မပြောင်းပါ — ပိုက်ဆံအိတ် ရွေးလျှင် ထိုပိုက်ဆံအိတ်ထဲက ငွေ တကယ် အိုးထဲ ရောက်သွားသည်', 'With no wallet picked, pots only track progress and wallet balances do not change — pick a wallet and the money really moves out of that wallet into the pot.', lang)}
             </p>
             )}
           </div>

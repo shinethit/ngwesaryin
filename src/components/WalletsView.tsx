@@ -23,6 +23,14 @@ import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { ShareWalletModal } from './ShareWalletModal';
 import { WalletModal } from './WalletModal';
+// [v7.6.89] Wallet-side send-to-pot reads the one stored pots list
+// (the same key SavingsPots reads) — no second copy, no new field.
+import {
+  loadLocalSavingsPots,
+  todayLocalDateString,
+  validateSavingsPotEntry,
+  type SavingsPot,
+} from '../utils/savingsPots';
 import { useAuth } from '../context/AuthContext';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
@@ -47,6 +55,12 @@ interface WalletsViewProps {
   // button opens with the PICKED wallet as the from-wallet. A
   // per-wallet transfer button passes its own wallet and wins.
   defaultTransferFromWalletId?: string;
+  // [v7.6.89] Wallet-side send-to-pot: App runs the payload through
+  // the SAME buildPotTransferTransaction / handleCreatePotTransfer
+  // machinery SavingsPots uses, then appends the pot contribution.
+  // Returns false when the creation was blocked — the modal stays
+  // open with the error instead of claiming a send happened.
+  onSendToPot?: (input: WalletToPotInput) => boolean;
   onOpenUpgradeModal: () => void;
   onOpenReconcileModal: (walletId?: string) => void;
   onAddTransaction?: (type?: 'income' | 'expense', walletId?: string) => void;
@@ -62,6 +76,18 @@ interface WalletsViewProps {
   onTransferOwnership?: (wallet: Wallet, newOwnerEmail: string) => void;
   maxCollaborators?: number;
   onOpenSignIn?: () => void;
+}
+
+/** Payload for the wallet-side send-to-pot (always 'in': money
+ *  leaves the wallet for the pot). The date is today; the note is
+ *  the user's own text, appended after the pot marker by the
+ *  shared builder in App. */
+export interface WalletToPotInput {
+  walletId: string;
+  potId: string;
+  amount: number;
+  date: string;
+  note?: string;
 }
 
 const WALLET_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -98,6 +124,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   onTransferOwnership,
   maxCollaborators,
   onOpenSignIn,
+  onSendToPot,
 }) => {
   // [v7.5.56] Cross-worker contract: updateSharedWalletScopeOverride is
   // exposed from AuthContext by another worker — the per-viewer Separate
@@ -133,6 +160,56 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   const [transferAmount, setTransferAmount] = useState('');
   const [transferNote, setTransferNote] = useState('');
   const [transferError, setTransferError] = useState('');
+
+  // [v7.6.89] Send-to-pot form state. The pots list is read fresh
+  // from the one stored list on every render (the AnalyticsView
+  // pattern), so a pot created in the Budget tab is visible here
+  // without a reload.
+  const openPots: SavingsPot[] = loadLocalSavingsPots().filter((p) => p.archived !== true);
+  const [potSendWallet, setPotSendWallet] = useState<Wallet | null>(null);
+  const [potSendPotId, setPotSendPotId] = useState('');
+  const [potSendAmount, setPotSendAmount] = useState('');
+  const [potSendNote, setPotSendNote] = useState('');
+  const [potSendError, setPotSendError] = useState('');
+
+  const handleOpenPotSend = (wallet: Wallet): void => {
+    const fresh = loadLocalSavingsPots().filter((p) => p.archived !== true);
+    if (fresh.length === 0 || !onSendToPot) return;
+    setPotSendWallet(wallet);
+    setPotSendPotId(fresh[0].id);
+    setPotSendAmount('');
+    setPotSendNote('');
+    setPotSendError('');
+  };
+
+  const handlePotSendSubmit = (e: React.FormEvent): void => {
+    e.preventDefault();
+    if (!potSendWallet || !onSendToPot) return;
+    const amount = parseMyanmarNumber(potSendAmount);
+    const err = validateSavingsPotEntry(amount, 'in', 0);
+    if (err) {
+      setPotSendError('amount-invalid');
+      return;
+    }
+    const ok = onSendToPot({
+      walletId: potSendWallet.id,
+      potId: potSendPotId,
+      amount,
+      date: todayLocalDateString(),
+      note: potSendNote,
+    });
+    if (!ok) {
+      setPotSendError('transfer-failed');
+      return;
+    }
+    setPotSendWallet(null);
+    setPotSendError('');
+  };
+
+  const potSendErrorText = (code: string): string => {
+    if (code === 'transfer-failed') return pick('ပိုက်ဆံအိတ်မှတ်တမ်း ထည့်သွင်း၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not record the wallet transaction — please try again', lang);
+    return pick('ပမာဏသည် ၀ ထက် ကြီးရပါမည်', 'Amount must be greater than 0', lang);
+  };
   // [v7.5.60 S-47] App-styled confirm modal for wallet delete / leave
   // (replaces the handler's window.confirm). `blocked` = the wallet
   // cannot be deleted at all (linked debts) — info only, no confirm.
@@ -1233,6 +1310,23 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                           </button>
                         </div>
                       )}
+                      {/* [v7.6.89] Wallet-side send-to-pot — a second
+                          row, so the Record/Transfer grid is untouched.
+                          Same expense-right gate as Transfer; hidden
+                          when no open pot exists or App did not wire
+                          the shared pot-transfer machinery. */}
+                      {canTransferFrom && onSendToPot && openPots.length > 0 && (
+                        <button
+                          type="button"
+                          data-pot-send-open={wallet.id}
+                          onClick={() => handleOpenPotSend(wallet)}
+                          className="mt-1.5 w-full py-2 px-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 truncate"
+                          title={pick('ဤပိုက်ဆံအိတ်မှ စုငွေအိုးထဲ ငွေပို့မည်', 'Send money from this wallet to a savings pot', lang)}
+                        >
+                          <PiggyBank className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{pick('အိုးထဲ ပို့မည်', 'Send to pot', lang)}</span>
+                        </button>
+                      )}
                     </div>
                   );
                 })()}
@@ -1364,6 +1458,107 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
                 >
                   {pick('ငွေလွှဲမည်', 'Confirm Transfer', lang)}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* [v7.6.89] Send-to-pot modal — wallet-side entry to the SAME
+          pot-transfer machinery SavingsPots uses (App owns the
+          creation + contribution append). The wallet is fixed (the
+          card the button sat on); the pot and amount are chosen
+          here. A blocked creation keeps the modal open with the
+          error, exactly like the transfer modal. */}
+      {potSendWallet && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-xl border border-slate-200 p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-bold text-lg text-slate-900">
+                {pick('အိုးထဲ ပို့မည်', 'Send to pot', lang)}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPotSendWallet(null)}
+                className="text-slate-400 hover:text-slate-700 font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handlePotSendSubmit} className="space-y-3 text-base sm:text-sm">
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">
+                  {pick('ပိုက်ဆံအိတ်:', 'Wallet:', lang)}
+                </label>
+                <p className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900">
+                  {nameOf(potSendWallet, lang)}
+                </p>
+              </div>
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">
+                  {pick('စုငွေအိုး:', 'Savings pot:', lang)}
+                </label>
+                <select
+                  data-pot-send-select
+                  value={potSendPotId}
+                  onChange={(e) => setPotSendPotId(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900"
+                >
+                  {openPots.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">
+                  {pick('ပမာဏ (MMK):', 'Amount (MMK):', lang)}
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  data-pot-send-amount
+                  value={potSendAmount}
+                  onChange={(e) => setPotSendAmount(e.target.value)}
+                  placeholder="0"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">
+                  {pick('မှတ်ချက် (မဖြစ်မနေ မဟုတ်):', 'Note (optional):', lang)}
+                </label>
+                <input
+                  type="text"
+                  value={potSendNote}
+                  onChange={(e) => setPotSendNote(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <p className="text-xs font-semibold text-amber-700">
+                {pick('ပိုက်ဆံအိတ်ထဲက ငွေ တကယ် လျော့ပြီး အိုးထဲ ရောက်သွားမည်', 'The money will really leave this wallet and go into the pot.', lang)}
+              </p>
+              {potSendError && (
+                <p className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                  ⚠️ {potSendErrorText(potSendError)}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setPotSendWallet(null)}
+                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium cursor-pointer"
+                >
+                  {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
+                </button>
+                <button
+                  type="submit"
+                  data-pot-send-confirm
+                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                >
+                  {pick('ပို့မည်', 'Send', lang)}
                 </button>
               </div>
             </form>

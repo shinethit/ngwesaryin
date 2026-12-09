@@ -13,7 +13,7 @@ import { safeGetItem, safeSetItem } from '../utils/storage';
 import { syncQueue } from '../lib/syncQueue';
 import { areArraysEqual } from '../utils/syncGuards';
 import { detectConflicts } from '../utils/conflictResolver';
-import { mergeById, mergeByKey, pruneConfirmedMissing } from '../utils/mergeById';
+import { mergeById, mergeByKey, mergeCategoriesById, pruneConfirmedMissing } from '../utils/mergeById';
 import {
   markTxDeleted,
   unmarkTxDeleted,
@@ -554,7 +554,12 @@ export function useCloudListeners({
             // [v7.6.56] Prune categories deleted elsewhere (reload
             // hole) BEFORE the merge.
             const prunedPrev = pruneConfirmedMissing(prevLocal, categorySnapshotIds, confirmedIdsRef.current.categories, (c) => c.id, (c) => syncQueue.isEntityPending('categories', c.id) || syncQueue.isEntityInDeadLetter('categories', c.id), snap.metadata.fromCache);
-            const merged = mergeById(prunedPrev, cloudCats);
+            // [v7.6.89] Categories merge by UNION, not replacement:
+            // mergeById's `{...existing, ...item}` let a stale cloud
+            // doc erase a locally added sub-category in every queue
+            // state. mergeCategoriesById unions subCategories by id
+            // and lets the newer (updatedAt, version) doc win scalars.
+            const merged = mergeCategoriesById(prunedPrev, cloudCats);
             if (areArraysEqual(prevLocal, merged)) return prevLocal;
             safeSetItem('ngwe_categories', JSON.stringify(merged));
             return merged;

@@ -49,12 +49,12 @@ import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
 import { TransactionsView } from './components/TransactionsView';
 import { DebtsView } from './components/DebtsView';
-import { WalletsView } from './components/WalletsView';
+import { WalletsView, type WalletToPotInput } from './components/WalletsView';
 import { CategoriesView } from './components/CategoriesView';
 import { TransactionDetailModal } from './components/TransactionDetailModal';
 import { AdBanner } from './components/AdBanner';
 import { HeadingInfoButton, useHeadingInfo } from './components/HeadingInfo';
-import { dispatchOpenShopForm, loadShopDetailReminders, shopReminderId, useShopDetailReminders, addShopDetailReminder, dismissShopDetailReminder, loadShopDetailDismissedKeys, pruneShopDetailReminders, dispatchOpenShopsNeedsDetails, normalizeShopName, isShopNameNeedingDetails, SHOP_DETAILS_SAVED_EVENT, type ShopDetailsSavedDetail } from './utils/shopDetailsReminders';
+import { loadShopDetailReminders, shopReminderId, useShopDetailReminders, addShopDetailReminder, dismissShopDetailReminder, loadShopDetailDismissedKeys, pruneShopDetailReminders, dispatchOpenShopsNeedsDetails, normalizeShopName, isShopNameNeedingDetails, SHOP_DETAILS_SAVED_EVENT, type ShopDetailsSavedDetail } from './utils/shopDetailsReminders';
 import { ShopDetailsPromptModal } from './components/ShopDetailsPromptModal';
 // [v7.5.82] Shop menu auto-update prompt (shopping-list entries).
 import { ShopMenuUpdatePromptModal } from './components/ShopMenuUpdatePromptModal';
@@ -108,6 +108,18 @@ import { getInsuranceReminders } from './utils/vehicleInsurance';
 import type { CsvImportRow } from './utils/csvImport';
 // [v7.6.08] Anomaly alerts — same helper and ids as NotificationModal.
 import { getAnomalyAlerts } from './utils/anomalyAlerts';
+// [v7.6.89] Wallet-side send-to-pot: the shared pot-transfer
+// builder + the one stored pots list, so the wallet path writes
+// exactly what SavingsPots writes (same key, same cloud field).
+import {
+  SAVINGS_POTS_CHANGED_EVENT,
+  SAVINGS_POTS_CLOUD_FIELD,
+  SAVINGS_POTS_STORAGE_KEY,
+  buildPotTransferTransaction,
+  loadLocalSavingsPots,
+  newSavingsPotContributionId,
+  withPotContribution,
+} from './utils/savingsPots';
 // [v7.6.64 repair] The bell badge reads the same in-app-alerts
 // preference as NotificationModal's toggle (shared helper).
 import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled } from './utils/inAppAlerts';
@@ -701,6 +713,18 @@ export default function App() {
   // [v7.5.78 C] Shop-details reminders (TransactionModal "Later" choice).
   const shopDetailReminders = useShopDetailReminders();
   const [shopDetailsPromptName, setShopDetailsPromptName] = useState<string | null>(null);
+  // [v7.6.89] Pending shop-form deep-link: the shop name a Fill-now
+  // tap must land on. Carried in STATE (not a fire-and-forget
+  // window event) because ShopsView mounts lazily on first visit:
+  // an event dispatched in the same tick as setActiveTab('shops')
+  // fired before any listener existed, so Fill-now landed on the
+  // all-shops list. ShopsView consumes this (opens THAT shop's
+  // form, then clears it) the moment it is mounted.
+  const [pendingShopFormName, setPendingShopFormName] = useState<string | null>(null);
+  const openShopFormForName = (name: string): void => {
+    setPendingShopFormName(name);
+    setActiveTab('shops');
+  };
   // [v7.5.91 D1] Re-validation sweep — a reminder for a shop that NOW
   // has details (phone or address) disappears without the user opening
   // it. Runs whenever either shop list changes; prune only writes when
@@ -3843,6 +3867,54 @@ export default function App() {
     return ok ? createdId : null;
   };
 
+  // [v7.6.89] Wallet-side send-to-pot (WalletsView): NO second
+  // transfer implementation. The real transaction goes through
+  // handleCreatePotTransfer (the SavingsPots machinery: plan
+  // limits, validation, sync and shared-wallet rules all apply);
+  // only when it is created is the pot contribution appended to
+  // the one stored pots list (local key + cloud field, exactly as
+  // SavingsPots.persist writes it), and SavingsPots is told to
+  // re-read. A blocked creation returns false and appends nothing,
+  // so the pot can never claim money that never moved.
+  const handleSendWalletToPot = (input: WalletToPotInput): boolean => {
+    if (editingTransaction) return false;
+    const pots = loadLocalSavingsPots();
+    const pot = pots.find((p) => p.id === input.potId);
+    if (!pot || pot.archived === true) return false;
+    const createdId = handleCreatePotTransfer(
+      buildPotTransferTransaction({
+        potId: pot.id,
+        potName: pot.name,
+        entryType: 'in',
+        amount: input.amount,
+        walletId: input.walletId,
+        date: input.date,
+        note: input.note,
+        categories: categories ?? [],
+      }),
+    );
+    if (!createdId) return false;
+    const next = withPotContribution(pots, pot.id, {
+      id: newSavingsPotContributionId(),
+      amount: input.amount,
+      type: 'in',
+      ...(input.note && input.note.trim() !== '' ? { note: input.note.trim() } : {}),
+      date: input.date,
+      walletId: input.walletId,
+      transactionId: createdId,
+    });
+    safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(next));
+    if (user) {
+      safeSetDoc(doc(db, 'users', user.uid), { [SAVINGS_POTS_CLOUD_FIELD]: next }, { merge: true }).catch(() => {});
+    }
+    try {
+      window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT));
+    } catch {
+      /* ignore */
+    }
+    return true;
+  };
+
   const {
     handleAddDebt,
     handleUpdateDebt,
@@ -4438,6 +4510,7 @@ export default function App() {
               onTransferOwnership={handleTransferOwnership}
               maxCollaborators={limits.maxCollaborators}
               onOpenSignIn={() => setIsAuthModalOpen(true)}
+              onSendToPot={handleSendWalletToPot}
             />
             <AdBanner
               plan={plan}
@@ -4837,6 +4910,8 @@ export default function App() {
               onReapplyShopMenu={handleReapplyShopMenu}
               onReapplyAllShopMenus={handleReapplyAllShopMenus}
               globalMenuPending={globalMenuPendingState}
+              pendingShopFormName={pendingShopFormName}
+              onConsumePendingShopFormName={() => setPendingShopFormName(null)}
             />
           )}
         </div>
@@ -5045,8 +5120,10 @@ export default function App() {
         onFillNow={(name) => {
           detailsPromptOpenRef.current = false;
           setShopDetailsPromptName(null);
-          setActiveTab('shops');
-          dispatchOpenShopForm(name);
+          // [v7.6.89] Carried in state, not dispatched: see
+          // pendingShopFormName — the event raced ShopsView's
+          // first mount and Fill-now landed on the list.
+          openShopFormForName(name);
           // [v7.6.41] No flush here: the shop form opens on top, so a
           // queued name waits until the form save re-runs the stash
           // retry effect (which flushes) or the next trigger — a
@@ -5197,8 +5274,9 @@ export default function App() {
             onMarkAllAsRead={handleMarkAllNotificationsAsRead}
             onOpenShopReminder={(shopName) => {
               setIsNotificationModalOpen(false);
-              setActiveTab('shops');
-              dispatchOpenShopForm(shopName);
+              // [v7.6.89] Same state-carried deep-link as the
+              // details prompt's Fill-now (see pendingShopFormName).
+              openShopFormForName(shopName);
             }}
             wallets={computedWallets}
           />

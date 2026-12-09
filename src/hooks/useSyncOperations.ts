@@ -4,6 +4,7 @@ import { syncQueue } from '../lib/syncQueue';
 import { recordSyncOperationStart, finishSyncOperation } from '../lib/syncOperationLogger';
 import { isTxDeleted, unmarkTxDeleted, isWalletDeleted, isVehicleLogDeleted, getTombstonedTxIds, setTombstonedTxIds } from '../utils/deletedMarkers';
 import { safeSetItem } from '../utils/storage';
+import { unionSubCategories } from '../utils/mergeById';
 import type {
   BudgetConfig,
   Category,
@@ -477,7 +478,12 @@ export function useSyncOperations({
                 map.set(c.id, {
                   ...(existing as any),
                   ...(c as any),
-                  subCategories: (c.subCategories && c.subCategories.length > 0) ? c.subCategories : existing?.subCategories,
+                  // [v7.6.89] UNION subCategories (see mergeById.ts):
+                  // a non-empty stale cloud list must never replace
+                  // the local list wholesale. Incoming wins shared
+                  // ids here, matching the incoming-wins scalars of
+                  // this pull merge.
+                  subCategories: unionSubCategories(existing?.subCategories, c.subCategories, true),
                 } as Category);
               }
             });
@@ -487,7 +493,7 @@ export function useSyncOperations({
                 map.set(c.id, {
                   ...(existing as any),
                   ...(c as any),
-                  subCategories: (c.subCategories && c.subCategories.length > 0) ? c.subCategories : existing?.subCategories,
+                  subCategories: unionSubCategories(existing?.subCategories, c.subCategories, true),
                 } as Category);
               }
             });

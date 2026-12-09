@@ -320,6 +320,22 @@ export const CategoryPickerModal: React.FC<Props> = ({
                         </button>
                       )
                     )}
+                    {/* [v7.6.89] Gate clarity (gate itself UNCHANGED):
+                        non-Premium users see a LOCKED add-sub row
+                        instead of no affordance at all — the amber
+                        lock pattern from CategoriesView. Tapping it
+                        opens the upsell modal; nothing is saved. */}
+                    {plan !== 'premium' && onAddSubCategory && (
+                      <button
+                        type="button"
+                        data-picker-locked-add-sub
+                        onClick={() => onOpenUpgrade()}
+                        className="relative flex items-center gap-1.5 pl-3 py-1.5 text-[11px] font-bold text-amber-700 hover:text-amber-900"
+                      >
+                        <Lock className="w-3 h-3" />
+                        {pick('ကဏ္ဍခွဲ ထည် (Premium)', 'Add sub (Premium)', lang)}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

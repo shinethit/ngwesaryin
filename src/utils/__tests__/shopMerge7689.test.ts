@@ -161,7 +161,7 @@ describe('merge-all component pins (v7.6.89)', () => {
     ).replace(/\r\n/g, '\n');
     const runAll = src.slice(src.indexOf('const runMergeAll'));
     const scanAt = runAll.indexOf('await runScan();');
-    const resultAt = runAll.indexOf('setMergeAllResult({ merged, refused, failed });');
+    const resultAt = runAll.indexOf('setMergeAllResult({ merged, refused, failed, mergedPairs, refusedPairs });');
     expect(scanAt).toBeGreaterThan(0);
     expect(resultAt).toBeGreaterThan(scanAt);
   });

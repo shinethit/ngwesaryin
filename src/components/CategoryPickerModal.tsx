@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Plus, Lock, Check, ChevronRight } from 'lucide-react';
 import { Category, PlanType, SubCategory, Transaction, TransactionType } from '../types';
 import { CategoryTile } from './CategoryIcon';
+import { IconPickerGrid } from './CategoriesView';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { sortCategoriesByFrequency, sortSubCategoriesByFrequency } from '../utils/categoryFrequency';
 import type { Lang } from '../utils/i18n';
@@ -39,6 +40,10 @@ export const CategoryPickerModal: React.FC<Props> = ({
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [addingSubForCatId, setAddingSubForCatId] = useState<string | null>(null);
   const [newSubName, setNewSubName] = useState('');
+  // [v7.6.90] Inline add-row icon: '' = the parent category icon
+  // (the edit modal's convention). Reset on add / cancel / row
+  // open; the icon is sent only when one is chosen.
+  const [newSubIcon, setNewSubIcon] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -106,8 +111,9 @@ export const CategoryPickerModal: React.FC<Props> = ({
     if (onAddSubCategory) {
       onAddSubCategory(categoryId, {
         name: newSubName.trim(), nameEn: newSubName.trim(), isCustom: true,
+        ...(newSubIcon ? { icon: newSubIcon } : {}),
       });
-      setNewSubName(''); setAddingSubForCatId(null);
+      setNewSubName(''); setNewSubIcon(''); setAddingSubForCatId(null);
     }
   };
 
@@ -298,22 +304,65 @@ export const CategoryPickerModal: React.FC<Props> = ({
 
                     {plan === 'premium' && onAddSubCategory && (
                       addingSubForCatId === cat.id ? (
-                        <div className="relative flex gap-1.5 pt-1 pl-3">
-                          <input type="text" autoFocus value={newSubName}
-                            onChange={(e) => setNewSubName(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateSub(cat.id); } }}
-                            placeholder={pick('ကဏ္ဍခွဲ အမည်...', 'New sub...', lang)}
-                            className="flex-1 min-w-0 px-2.5 py-1.5 text-sm bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500" />
-                          <button type="button" onClick={() => handleCreateSub(cat.id)}
-                            className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold shrink-0">
-                            {pick('ထည်', 'Add', lang)}
-                          </button>
-                          <button type="button"
-                            onClick={() => { setAddingSubForCatId(null); setNewSubName(''); }}
-                            className="px-2 py-1.5 text-slate-500 text-xs shrink-0">{'✕'}</button>
+                        <div data-testid="picker-add-icon-picker" className="relative pt-1 pl-3 space-y-2">
+                          <div className="flex gap-1.5">
+                            <input type="text" autoFocus value={newSubName}
+                              onChange={(e) => setNewSubName(e.target.value)}
+                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateSub(cat.id); } }}
+                              placeholder={pick('ကဏ္ဍခွဲ အမည်...', 'New sub...', lang)}
+                              className="flex-1 min-w-0 px-2.5 py-1.5 text-sm bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                            <button type="button" onClick={() => handleCreateSub(cat.id)}
+                              className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold shrink-0">
+                              {pick('ထည်', 'Add', lang)}
+                            </button>
+                            <button type="button"
+                              onClick={() => { setAddingSubForCatId(null); setNewSubName(''); setNewSubIcon(''); }}
+                              className="px-2 py-1.5 text-slate-500 text-xs shrink-0">{'✕'}</button>
+                          </div>
+                          {/* [v7.6.90] Inline icon picker — the same
+                              picker and gating as the edit modal.
+                              '' = parent category icon. */}
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                              {pick('အိုင်ကွန် ရွေးချယ်ရန်:', 'Select Icon:', lang)}
+                            </label>
+                            <div className="flex items-center gap-2 mb-2 px-1">
+                              <CategoryTile
+                                categoryId={cat.id}
+                                icon={resolveSubCategoryIconValue(
+                                  { icon: newSubIcon || undefined } as SubCategory,
+                                  cat,
+                                )}
+                                color={cat.color}
+                                sizeClassName="w-6 h-6"
+                                iconClassName="w-4 h-4"
+                              />
+                              <span className="text-xs text-slate-500">
+                                {newSubIcon
+                                  ? (pick('ရွေးထားသော အိုင်ကွန်', 'Selected icon', lang))
+                                  : (pick('အဓိက ကဏ္ဍအိုင်ကွန် သုံးနေပါတယ်', 'Using the parent category icon', lang))}
+                              </span>
+                              {newSubIcon && (
+                                <button
+                                  type="button"
+                                  onClick={() => setNewSubIcon('')}
+                                  className="ml-auto px-2 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+                                >
+                                  {pick('အဓိကအိုင်ကွန်သို့ ပြန်ထားမည်', 'Use parent icon', lang)}
+                                </button>
+                              )}
+                            </div>
+                            <IconPickerGrid
+                              selectedValue={newSubIcon}
+                              onChange={setNewSubIcon}
+                              plan={plan}
+                              onOpenUpgradeModal={onOpenUpgrade}
+                              lang={lang}
+                            />
+                          </div>
                         </div>
                       ) : (
-                        <button type="button" onClick={() => setAddingSubForCatId(cat.id)}
+                        <button type="button" onClick={() => { setAddingSubForCatId(cat.id); setNewSubIcon(''); }}
                           className="relative flex items-center gap-1.5 pl-3 py-1.5 text-[11px] font-bold text-emerald-700 hover:text-emerald-900">
                           <Plus className="w-3 h-3" />
                           {pick('ကဏ္ဍခွဲ ထည်', 'Add sub', lang)}

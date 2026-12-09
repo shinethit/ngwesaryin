@@ -227,6 +227,15 @@ export const SHOP_MERGE_STRINGS: Record<string, MergeDict> = {
     th: 'บางคู่ไม่สามารถรวมได้ — ไม่มีการเปลี่ยนแปลงเพิ่มเติม ตรวจสอบสิทธิ์หรือการเชื่อมต่อ',
     zh: '有些对无法合并 — 未作进一步更改。请检查权限或连接。',
   },
+  // [v7.6.90] Reason under the disabled Merge All button when
+  // a scan found pairs but none are mergeable. {0} = refused
+  // pair count, replaced at render time.
+  mergeAllNoMergeable: {
+    my: 'ပေါင်း၍ ရသော စုံ မရှိပါ — ကျန်သော စုံ {0} ခုမှာ ဖုန်း တူတာ မရှိသလို မြို့နယ်လည်း မတူပါ (အောက်တွင် အသေးစိတ် ကြည့်ပါ)',
+    en: 'No mergeable pairs — the remaining {0} pairs share no phone and no township (details below)',
+    th: 'ไม่มีคู่ที่สามารถรวมได้ — คู่ที่เหลืออีก {0} คู่ไม่มีเบอร์โทรศัพท์ที่ตรงกันและไม่มีตำบลที่ตรงกัน (ดูรายละเอียดด้านล่าง)',
+    zh: '没有可合并的配对 — 其余 {0} 对既没有相同的电话，也没有相同的乡镇（详情见下文）',
+  },
   mergeAllRefusedReason: {
     my: 'ဖုန်း တူတာ မရှိသလို မြို့နယ်လည်း မတူပါ',
     en: 'No shared phone and no matching township',

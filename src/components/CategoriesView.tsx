@@ -46,7 +46,7 @@ const COLOR_PALETTE = [
 // same 14 pictorial packs, same Free/Premium gating at selection time
 // (a locked tap opens the upgrade modal; stored icons are never
 // rewritten, so a Premium-chosen icon keeps rendering after lapse).
-function IconPickerGrid({
+export function IconPickerGrid({
   selectedValue,
   onChange,
   plan,
@@ -195,6 +195,11 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
   // Inline subcategory add state: categoryId -> string
   const [inlineSubInputs, setInlineSubInputs] = useState<Record<string, string>>({});
+  // [v7.6.90] Inline add-row icon values, per category: '' = the
+  // parent category icon (the edit modal's convention). Cleared
+  // on add; the grid shows only while text is being typed, so
+  // the cards stay compact by default.
+  const [inlineSubIcons, setInlineSubIcons] = useState<Record<string, string>>({});
   // Editing subcategory inline state
   const [editingSub, setEditingSub] = useState<{
     categoryId: string;
@@ -385,9 +390,11 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       name: val,
       nameEn: val,
       isCustom: true,
+      ...(inlineSubIcons[categoryId] ? { icon: inlineSubIcons[categoryId] } : {}),
     });
 
     setInlineSubInputs((prev) => ({ ...prev, [categoryId]: '' }));
+    setInlineSubIcons((prev) => ({ ...prev, [categoryId]: '' }));
   };
 
   const handleSaveSubEdit = () => {
@@ -862,6 +869,46 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     )}
                   </button>
                 </div>
+                {/* [v7.6.90] Inline icon picker — same picker and
+                    gating as the edit modal; shown only while an
+                    add is being typed. '' = parent icon. */}
+                {isPremium && inlineInputVal.trim() && (
+                  <div data-testid="inline-sub-icon-picker" className="pt-2 space-y-2">
+                    <label className="block text-xs font-bold text-slate-700">
+                      {pick('အိုင်ကွန် ရွေးချယ်ရန်:', 'Select Icon:', lang)}
+                    </label>
+                    <div className="flex items-center gap-2 px-1">
+                      <CategoryIcon
+                        name={resolveSubCategoryIconValue(
+                          { icon: inlineSubIcons[category.id] || undefined } as SubCategory,
+                          category,
+                        )}
+                        className="w-6 h-6 shrink-0"
+                      />
+                      <span className="text-xs text-slate-500">
+                        {inlineSubIcons[category.id]
+                          ? (pick('ရွေးထားသော အိုင်ကွန်', 'Selected icon', lang))
+                          : (pick('အဓိက ကဏ္ဍအိုင်ကွန် သုံးနေပါတယ်', 'Using the parent category icon', lang))}
+                      </span>
+                      {inlineSubIcons[category.id] && (
+                        <button
+                          type="button"
+                          onClick={() => setInlineSubIcons((prev) => ({ ...prev, [category.id]: '' }))}
+                          className="ml-auto px-2 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+                        >
+                          {pick('အဓိကအိုင်ကွန်သို့ ပြန်ထားမည်', 'Use parent icon', lang)}
+                        </button>
+                      )}
+                    </div>
+                    <IconPickerGrid
+                      selectedValue={inlineSubIcons[category.id] || ''}
+                      onChange={(v) => setInlineSubIcons((prev) => ({ ...prev, [category.id]: v }))}
+                      plan={plan}
+                      onOpenUpgradeModal={onOpenUpgradeModal}
+                      lang={lang}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           );

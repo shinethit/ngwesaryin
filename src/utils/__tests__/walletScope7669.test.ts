@@ -308,21 +308,21 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.89');
-    expect(CURRENT_BUILD_NUMBER).toBe(403);
-    expect(VERSION_JSON.version).toBe('v7.6.89');
-    expect(VERSION_JSON.buildNumber).toBe(403);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.90");
+    expect(CURRENT_BUILD_NUMBER).toBe(404);
+    expect(VERSION_JSON.version).toBe("v7.6.90");
+    expect(VERSION_JSON.buildNumber).toBe(404);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.89');
-    expect(entry.buildNumber).toBe(403);
-    expect(entry.releaseDate).toBe('2026-12-08');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("စုငွေအိုးထဲ ပိုက်ဆံအိတ်ကနေ တိုက်ရိုက် ပို့နိုင်ပြီ၊ ကဏ္ဍခွဲ ပျောက်တာ ပြင်ပြီး၊ ဆိုင်စုံ အားလုံး တစ်ခါတည်း ပေါင်းနိုင်ပြီ");
-    expect(entry.titleEn).toBe("Send to a savings pot straight from a wallet, lost sub-categories fixed, and merge all duplicate shops at once");
+    expect(entry.version).toBe("v7.6.90");
+    expect(entry.buildNumber).toBe(404);
+    expect(entry.releaseDate).toBe('2026-12-09');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("အပေါ်/အောက် ဘားတွေ ငြိမ်အောင်၊ ရှိနေတဲ့ဆိုင်ကို ရှာတွေ့အောင်နဲ့ ဆိုင်စုံ ပေါင်းပြီးတဲ့ အဖြေ မြင်ရအောင် ပြင်ပြီး၊ Version History ကို bullet နဲ့ ပြင်ခြင်း");
+    expect(entry.titleEn).toBe("Bars stay pinned, existing shops surface in search, merge results stay visible, and Version History uses bullets");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy).toHaveLength(13);
+    expect(entry.changesEn).toHaveLength(13);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.89';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.90';");
   });
 });

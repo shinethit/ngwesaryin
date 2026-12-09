@@ -2745,8 +2745,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         )}
 
         {/* TAB 0: SYSTEM & FINANCIAL OVERVIEW (PRIVACY-PRESERVED AGGREGATES) */}
-        {activeTab === 'overview' && (
-          <div className="flex-1 overflow-y-auto overflow-x-hidden pt-3 space-y-4 pr-1">
+        {/* [v7.6.90] Overview stays MOUNTED (hidden) when
+            another tab is active: unmounting it destroyed the
+            merge panel's scan state, so every tab switch made
+            Merge All look dead again. No auto-scan — state
+            preservation only. */}
+        {(
+          <div className={activeTab === 'overview' ? 'flex-1 overflow-y-auto overflow-x-hidden pt-3 space-y-4 pr-1' : 'hidden'}>
             {/* [v7.6.46] Tab header: title + purpose + primary action,
                 the same pattern on every tab so each tab reads as its
                 own section at first glance. */}

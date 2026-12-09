@@ -147,7 +147,7 @@ describe('sub-category icon wiring in components', () => {
   it('CategoriesView uses ONE shared IconPickerGrid for the category form and the sub modal', () => {
     const src = SRC('../../components/CategoriesView.tsx');
     expect(src).toContain('function IconPickerGrid({');
-    expect(src.match(/<IconPickerGrid/g)?.length).toBe(2);
+    expect(src.match(/<IconPickerGrid/g)?.length).toBe(3);
     expect(src).toContain('selectedValue={catIcon}');
     expect(src).toContain('selectedValue={editingSubModal.icon}');
     expect(src).toContain('resolveSubCategoryIconValue(sub, category)');

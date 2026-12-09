@@ -25,7 +25,9 @@ import {
   buildPublicShopFields,
   buildPrivateShopFields,
   buildCounterpartUpdateFields,
+  rankShopMatches,
 } from '../utils/shopSave';
+import { SHOP_PICKER_STRINGS } from './shops/shopPickerStrings';
 import {
   searchShopMenus,
   getMenuItemNameSuggestions,
@@ -207,11 +209,15 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   // when this lazy view mounts — the window event fired in the
   // same tick as the tab switch was lost on a first visit. The
   // name is consumed at once, so a later mount never re-opens it.
+  // [v7.6.90] Wait for the public snapshot before opening the
+  // form: opening on the first run could show CREATE for a shop
+  // that is about to arrive in publicShops.
   useEffect(() => {
     if (!pendingShopFormName) return;
+    if (loadingPublic) return;
     openShopFormForName(pendingShopFormName);
     onConsumePendingShopFormName?.();
-  }, [pendingShopFormName, openShopFormForName, onConsumePendingShopFormName]);
+  }, [pendingShopFormName, openShopFormForName, onConsumePendingShopFormName, loadingPublic]);
   // [v7.5.91 D4] "Shops missing details" filter — narrows the current
   // tab's list to shops where !shopHasDetails (phone OR address only;
   // menu alone does NOT count). No localStorage persistence, like the
@@ -270,6 +276,19 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingShop, setEditingShop] = useState<ShopContact | PublicShop | null>(null);
   const [isEditingPublic, setIsEditingPublic] = useState(false);
+
+  // [v7.6.90] Prefill -> EDIT conversion: the form may already be
+  // open on a __prefill_ sentinel (CREATE) when the public snapshot
+  // arrives carrying a folded match. Convert it to EDIT for the
+  // existing record instead of leaving CREATE to die at save time.
+  useEffect(() => {
+    if (!isModalOpen || !editingShop) return;
+    if (typeof editingShop.id !== 'string' || !editingShop.id.startsWith('__prefill_')) return;
+    const existing = findShopByName([...myShopsList, ...publicShops], editingShop.name);
+    if (!existing) return;
+    setEditingShop(existing);
+    setIsEditingPublic('addedBy' in existing);
+  }, [isModalOpen, editingShop, myShopsList, publicShops]);
 
   // [v7.5.81] Report modal state — lives HERE, not in ShopCard, so the
   // modal survives list re-renders (same reason the details prompt is
@@ -361,6 +380,16 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         pick('မဲပေး၍ မရပါ — ဆိုင်ထည့်သူနှင့် admin သာ မဲပေးနိုင်ပါသည်', 'Could not vote — only the shop adder and admins can vote', lang)
       );
     }
+  };
+
+  // [v7.6.90] Add-form "open existing shop": swap the open
+  // form to EDIT the existing record directly — the modal
+  // stays open and re-initialises from the new editingShop.
+  const handleOpenExistingShop = (shop: ShopContact | PublicShop) => {
+    const isPublic = 'addedBy' in shop;
+    setDirectoryType(isPublic ? 'public' : 'private');
+    setEditingShop(shop);
+    setIsEditingPublic(isPublic);
   };
 
   // Open Add Modal
@@ -1163,8 +1192,13 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       // 3. Search query filter
       if (!searchQuery.trim()) return true;
       const queryStr = searchQuery.toLowerCase().trim();
+      const foldedQuery = normalizeShopName(searchQuery);
 
-      const nameMatch = shop.name.toLowerCase().includes(queryStr);
+      // [v7.6.90] Folded-substring name matching (same folding as
+      // the duplicate rule): Myanmar-digit / spacing / case
+      // variants of a name now match. Phone/address/location/tag/
+      // item matches below keep the raw queryStr.
+      const nameMatch = normalizeShopName(shop.name).includes(foldedQuery);
       const phonesList = shop.phones && shop.phones.length > 0 ? shop.phones : [shop.phone];
       const phoneMatch = phonesList.some((p) => p && p.toLowerCase().includes(queryStr));
       const addressesList = shop.addresses && shop.addresses.length > 0 ? shop.addresses : [shop.address || ''];
@@ -1221,6 +1255,63 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     selectedWardFilter,
     searchQuery,
   ]);
+
+  // [v7.6.90] Cross-tab name search: when a name query has NO
+  // folded-name match in the active tab, show folded-substring
+  // matches from the other tab (full list; the render caps at
+  // 50 with a refine note). Category/location/needs-details
+  // filters are NOT applied to this section — the label says
+  // so plainly. Tapping a row switches tab and searches the
+  // exact name, opening that shop's card in the list.
+  const otherTabShops = directoryType === 'public' ? myShopsList : publicShops;
+  const hasDirectoryFilters =
+    selectedCategoryFilter !== 'all' ||
+    selectedSubTypeFilter !== 'all' ||
+    showNeedsDetailsOnly ||
+    selectedStateRegionFilter !== 'all' ||
+    selectedTownshipFilter !== 'all' ||
+    selectedCityFilter !== 'all' ||
+    selectedWardFilter !== 'all';
+  const crossTabMatches = useMemo(() => {
+    if (searchMode !== 'shop' || !searchQuery.trim()) return [];
+    const foldedQuery = normalizeShopName(searchQuery);
+    if (activeShopsList.some((s) => normalizeShopName(s.name).includes(foldedQuery))) return [];
+    const activeIds = new Set(activeShopsList.map((s) => s.id));
+    return otherTabShops.filter((s) => !activeIds.has(s.id) && normalizeShopName(s.name).includes(foldedQuery));
+  }, [searchMode, searchQuery, activeShopsList, otherTabShops]);
+
+  // [v7.6.90] Similar tier (display only): shops from BOTH lists
+  // that are neither exact nor substring matches and are not
+  // already visible, in the rankShopMatches order (matched
+  // tokens, shorter folded name, list order). The render caps
+  // at 5. Rows carry their home tab for the label + the tap.
+  const similarShops = useMemo(() => {
+    if (searchMode !== 'shop' || !searchQuery.trim()) return [];
+    const byId = new Map<string, ShopContact | PublicShop>();
+    [...activeShopsList, ...otherTabShops].forEach((s) => {
+      if (!byId.has(s.id)) byId.set(s.id, s);
+    });
+    const visibleIds = new Set(filteredShops.map((s) => s.id));
+    const crossIds = new Set(crossTabMatches.map((s) => s.id));
+    const publicIds = new Set(publicShops.map((s) => s.id));
+    const seen = new Set<string>();
+    return rankShopMatches([...byId.values()], searchQuery).similar
+      .filter((s) => {
+        if (visibleIds.has(s.id) || crossIds.has(s.id) || seen.has(s.id)) return false;
+        seen.add(s.id);
+        if (!showUnknown && s.name.startsWith('Unknown ')) return false;
+        return true;
+      })
+      .map((shop) => ({ shop, inPublic: publicIds.has(shop.id) }));
+  }, [searchMode, searchQuery, activeShopsList, otherTabShops, filteredShops, crossTabMatches, publicShops, showUnknown]);
+
+  // [v7.6.90] Tap a cross-tab or similar row: switch to that
+  // shop's tab and search its exact name, so its card opens in
+  // the main list. Explicit user pick — no auto-selection.
+  const handleOpenShopFromOtherList = (shop: ShopContact | PublicShop, inPublic: boolean) => {
+    setDirectoryType(inPublic ? 'public' : 'private');
+    setSearchQuery(shop.name);
+  };
 
   // [v7.5.55 C22] The "Unknown shops" toggle applies in ALL sort modes —
   // filter hidden Unknown shops once here so the header count and the
@@ -1355,9 +1446,12 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   // sort, all four location filters, the Unknown toggle, the Public/Private
   // tab switch (directoryType), and the reset button (it clears the filter
   // states listed here).
+  // [v7.6.90] Name-search matches escape the 20-batch cap:
+  // show up to 50 while searching by shop name; browsing with
+  // an empty query keeps batch-20.
   useEffect(() => {
-    setVisibleCount(SHOPS_BATCH_SIZE);
-  }, [searchQuery, selectedCategoryFilter, selectedSubTypeFilter, sortMode, selectedStateRegionFilter, selectedTownshipFilter, selectedCityFilter, selectedWardFilter, showUnknown, directoryType, showNeedsDetailsOnly]);
+    setVisibleCount(searchMode === 'shop' && searchQuery.trim() ? 50 : SHOPS_BATCH_SIZE);
+  }, [searchQuery, searchMode, selectedCategoryFilter, selectedSubTypeFilter, sortMode, selectedStateRegionFilter, selectedTownshipFilter, selectedCityFilter, selectedWardFilter, showUnknown, directoryType, showNeedsDetailsOnly]);
 
     const hasActiveFilters =
     searchQuery.trim() !== '' ||
@@ -1961,6 +2055,37 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           )}
 
           {/* ----------------------------------------------------------------- */}
+          {/* [v7.6.90] Cross-tab name matches (other tab only,
+              shown when the active tab has no folded-name match). */}
+          {searchMode === 'shop' && crossTabMatches.length > 0 && (
+            <div data-testid="cross-tab-matches" className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3 space-y-2">
+              <p className="text-xs font-bold text-slate-800">
+                {textOf(SHOP_PICKER_STRINGS.crossTabTitle, lang)} —{' '}
+                {textOf(directoryType === 'public' ? SHOP_PICKER_STRINGS.crossTabInPrivate : SHOP_PICKER_STRINGS.crossTabInPublic, lang)}
+              </p>
+              {hasDirectoryFilters && (
+                <p className="text-[11px] text-slate-600 leading-relaxed">{textOf(SHOP_PICKER_STRINGS.crossTabIgnoresFilter, lang)}</p>
+              )}
+              <ul className="space-y-1.5">
+                {crossTabMatches.slice(0, 50).map((shop) => (
+                  <li key={shop.id}>
+                    <button
+                      type="button"
+                      data-testid="cross-tab-match"
+                      onClick={() => handleOpenShopFromOtherList(shop, directoryType === 'private')}
+                      className="w-full text-left px-3 py-2 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-slate-800 active:scale-[0.99]"
+                    >
+                      {shop.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {crossTabMatches.length > 50 && (
+                <p className="text-[11px] font-bold text-slate-500 text-center">{textOf(SHOP_PICKER_STRINGS.refineSearchNote, lang).split('{0}').join('50')}</p>
+              )}
+            </div>
+          )}
+
           {/* 4. SHOPS LIST / GRID DISPLAY (with sort + group)                  */}
           {/* ----------------------------------------------------------------- */}
           {/* [v7.5.55 C30] While the first onSnapshot has not returned, show
@@ -2238,6 +2363,9 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               header above always shows the FULL filtered total. */}
           {searchMode === 'shop' && visibleShops.length > SHOPS_BATCH_SIZE && (
             <div className="pt-1">
+              {searchQuery.trim() && visibleShops.length > 50 && visibleCount < visibleShops.length && (
+                <p className="text-center text-[11px] font-bold text-slate-500 py-2">{textOf(SHOP_PICKER_STRINGS.refineSearchNote, lang).split('{0}').join('50')}</p>
+              )}
               {visibleCount < visibleShops.length ? (
                 <button
                   type="button"
@@ -2254,6 +2382,35 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             </div>
           )}
         </>
+      )}
+
+      {/* [v7.6.90] Similar shops — below the exact/substring
+          results, capped at 5, each row labelled with its home
+          tab. Display only: tapping picks the shop like any
+          other result. */}
+      {searchMode === 'shop' && similarShops.length > 0 && (
+        <div data-testid="similar-shops" className="bg-white rounded-2xl border border-slate-200/80 p-3 space-y-2">
+          <p className="text-xs font-bold text-slate-800">
+            {textOf(SHOP_PICKER_STRINGS.similarShopsTitle, lang)} · {similarShops.length}
+          </p>
+          <ul className="space-y-1.5">
+            {similarShops.slice(0, 5).map(({ shop, inPublic }) => (
+              <li key={shop.id}>
+                <button
+                  type="button"
+                  data-testid="similar-shop"
+                  onClick={() => handleOpenShopFromOtherList(shop, inPublic)}
+                  className="w-full text-left px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 active:scale-[0.99]"
+                >
+                  {shop.name}{' '}
+                  <span className="font-normal text-slate-500">
+                    ({textOf(inPublic ? SHOP_PICKER_STRINGS.crossTabInPublic : SHOP_PICKER_STRINGS.crossTabInPrivate, lang)})
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {/* --------------------------------------------------------------------- */}
@@ -2378,6 +2535,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         onOpenUpgradeModal={onOpenUpgradeModal}
         onSave={handleSaveModal}
         existingShops={allExistingShops}
+        onOpenExistingShop={handleOpenExistingShop}
       />
 
       {/* [v7.5.81] Report modal — hosted here in ShopsView, not in ShopCard. */}

@@ -44,6 +44,7 @@ import type { UnifiedItemInfo } from '../utils/itemIntelligence';
 // [v7.5.78 C] Shop-details prompt trigger — the matching rule lives
 // in the reminder store.
 import { isShopNameNeedingDetails, loadShopDetailDismissedKeys, type ShopDetailsLike } from '../utils/shopDetailsReminders';
+import { isDuplicateShopName, shopDatalistSuggestions } from '../utils/shopSave';
 // [v7.5.82] Menu units for the shopping-list rows + unit carry-through.
 // [v7.5.95 U1] 'အခြား' reveals a free-text unit; typed units persist
 // under 'ngwe_custom_units' and reappear as select options.
@@ -1232,39 +1233,31 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     }
   }, [isOpen, isEditing, initialModel, entryModel, isVehicleRelatedCategory, fuelLogs, vehicleMaintenance, tirePressureLogs, allTransactions]);
 
-  const filteredShopsForDatalist = useMemo(() => {
-    if (!shopInput.trim()) return shops.slice(0, 5).concat(publicShops.slice(0, 5) as any);
-    const q = shopInput.toLowerCase();
-    return [
-      ...shops.filter((s) => s.name.toLowerCase().includes(q)),
-      ...publicShops.filter((s) => s.name.toLowerCase().includes(q) && !shops.some((ps) => ps.name === s.name))
-    ].slice(0, 5);
-  }, [shopInput, shops, publicShops]);
+  // [v7.6.90] Folded matching + exact-always-included + similar
+  // fill, via the shared shopSave helper (same folding as the
+  // duplicate rule). Blank input keeps the old first-5 + first-5.
+  const filteredShopsForDatalist = useMemo(
+    () => shopDatalistSuggestions(shops, publicShops, shopInput) as any,
+    [shopInput, shops, publicShops],
+  );
 
   // [v7.6.41] Same shop list as the entry shop field, for one split
   // row's typed text: the top 5 matches when text is typed, the
   // first 5 shops when the row's shop field is blank. A plain
   // function (not a memo) — one per row, keyed on that row's text.
-  const shopSuggestionsFor = (query: string) => {
-    if (!query.trim()) return shops.slice(0, 5).concat(publicShops.slice(0, 5) as any);
-    const q = query.toLowerCase();
-    return [
-      ...shops.filter((s) => s.name.toLowerCase().includes(q)),
-      ...publicShops.filter((s) => s.name.toLowerCase().includes(q) && !shops.some((ps) => ps.name === s.name))
-    ].slice(0, 5);
-  };
+  const shopSuggestionsFor = (query: string) =>
+    shopDatalistSuggestions(shops, publicShops, query) as any;
 
   // [v7.5.55] True when the typed shop name is not in the private or
   // public directory — only then is the publish opt-in shown.
-  const isNewShopName = useMemo(() => {
-    const clean = shopName.trim();
-    if (!clean) return false;
-    const lower = clean.toLowerCase();
-    return (
-      !shops.some((s) => s.name.trim().toLowerCase() === lower) &&
-      !publicShops.some((s) => s.name.trim().toLowerCase() === lower)
-    );
-  }, [shopName, shops, publicShops]);
+  // [v7.6.90] SAME folding as the duplicate rule: a
+  // folded-equal name is NEVER "new", so the publish opt-in is
+  // never shown for it. Similarity alone does NOT count — a
+  // similar-but-not-equal name is still new (opt-in still shows).
+  const isNewShopName = useMemo(
+    () => !isDuplicateShopName(shopName, [shops, publicShops]),
+    [shopName, shops, publicShops],
+  );
 
   const filteredItemsForDatalist = useMemo(() => {
     if (!itemInput.trim()) return unifiedItemSuggestions.slice(0, 5);

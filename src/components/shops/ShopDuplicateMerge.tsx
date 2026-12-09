@@ -61,7 +61,18 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
   // same scan the per-pair list uses — no second scan, no auto-scan).
   const [showMergeAllSummary, setShowMergeAllSummary] = useState(false);
   const [mergingAll, setMergingAll] = useState(false);
-  const [mergeAllResult, setMergeAllResult] = useState<{ merged: number; refused: number; failed: number } | null>(null);
+  // [v7.6.90] Results carry names, not just counts: merged /
+  // refused pairs are listed by shop name so the user can see
+  // what happened. pairResult is the per-pair equivalent and
+  // is set AFTER the trailing rescan, mirroring merge-all.
+  const [mergeAllResult, setMergeAllResult] = useState<{
+    merged: number; refused: number; failed: number;
+    mergedPairs: { kept: string; dropped: string }[];
+    refusedPairs: { kept: string; dropped: string }[];
+  } | null>(null);
+  const [pairResult, setPairResult] = useState<{
+    kind: 'ok' | 'update-failed' | 'delete-failed'; kept: string; dropped: string;
+  } | null>(null);
   const mergeAllPlan = planMergeAllGroups(groups);
 
   const fetchPublicShops = async (): Promise<MergeableShop[]> => {
@@ -86,6 +97,8 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
     let merged = 0;
     let refused = 0;
     let failed = 0;
+    const mergedPairs: { kept: string; dropped: string }[] = [];
+    const refusedPairs: { kept: string; dropped: string }[] = [];
     // Group by group, with a FRESH scan + re-plan before each
     // group: a group that changed since the summary scan is
     // judged on its fresh docs, never on stale previews. Pairs
@@ -103,6 +116,9 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
       if (!freshGroup) continue;
       const freshPlan = planMergeAllGroups([freshGroup]);
       refused += freshPlan.refused.length;
+      for (const rp of freshPlan.refused) {
+        refusedPairs.push({ kept: rp.preview.survivor.name, dropped: rp.preview.dropped.name });
+      }
       for (const pair of freshPlan.mergeable) {
         const res = await executeShopMerge(
           pair.preview.survivor.id,
@@ -111,8 +127,10 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
           async (id, fields) => safeUpdateDoc(doc(db, 'public_shops', id), fields),
           async (id) => safeDeleteDoc(doc(db, 'public_shops', id)),
         );
-        if (res.ok) merged++;
-        else failed++;
+        if (res.ok) {
+          merged++;
+          mergedPairs.push({ kept: pair.preview.survivor.name, dropped: pair.preview.dropped.name });
+        } else failed++;
       }
     }
     setMergingAll(false);
@@ -122,7 +140,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
     // [v7.6.89 fix] runScan clears mergeAllResult (it resets the panel
     // for a fresh scan), so the result must be set AFTER it returns —
     // setting it before runScan left the result summary never rendered.
-    setMergeAllResult({ merged, refused, failed });
+    setMergeAllResult({ merged, refused, failed, mergedPairs, refusedPairs });
   };
 
   const runScan = async (): Promise<void> => {
@@ -132,6 +150,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
     setPreview(null);
     setPreviewKey(null);
     setShowMergeAllSummary(false);
+    setPairResult(null);
     setMergeAllResult(null);
     try {
       const shops = await fetchPublicShops();
@@ -148,6 +167,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
 
   const openPreview = (groupKey: string, a: MergeableShop, b: MergeableShop): void => {
     setResultKind(null);
+    setPairResult(null);
     setPreviewKey(`${groupKey}|${a.id}|${b.id}`);
     setPreview(buildMergePreview(a, b));
   };
@@ -161,8 +181,15 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
     ) {
       return;
     }
+    // [v7.6.90] Capture the names BEFORE the merge: after the
+    // trailing rescan the pair is gone from `groups`, so the
+    // result banner is set AFTER runScan — setting it before
+    // is wiped by runScan's reset.
+    const keptName = preview.survivor.name;
+    const droppedName = preview.dropped.name;
     setMerging(true);
     setResultKind(null);
+    setPairResult(null);
     const res = await executeShopMerge(
       preview.survivor.id,
       preview.dropped.id,
@@ -173,18 +200,21 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
     setMerging(false);
     if (res.ok) {
       setMergedCount((c) => c + 1);
-      setResultKind('ok');
       setPreview(null);
       setPreviewKey(null);
       await runScan();
+      setResultKind('ok');
+      setPairResult({ kind: 'ok', kept: keptName, dropped: droppedName });
       return;
     }
     if (res.stage === 'delete-failed') {
-      setResultKind('delete-failed');
       await runScan();
+      setResultKind('delete-failed');
+      setPairResult({ kind: 'delete-failed', kept: keptName, dropped: droppedName });
       return;
     }
     setResultKind('update-failed');
+    setPairResult({ kind: 'update-failed', kept: keptName, dropped: droppedName });
   };
 
   const categoryLabel = (shop: MergeableShop): string => {
@@ -228,6 +258,17 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
           <Check className="w-3.5 h-3.5" />
           {t('mergeAllBtn')}
         </button>
+        {/* [v7.6.90] Why the button is disabled: shown only
+            after a scan (not while scanning, no scan error)
+            when no pair is mergeable. The button stays
+            disabled — the reason explains it. */}
+        {mergeAllPlan.mergeable.length === 0 && scannedTotal !== null && !scanning && !scanError && (
+          <div data-merge-all-zero-reason className="w-full text-xs text-slate-600">
+            {groups.length === 0
+              ? t('none')
+              : t('mergeAllNoMergeable').split('{0}').join(String(mergeAllPlan.refused.length))}
+          </div>
+        )}
         {scannedTotal !== null && (
           <span className="text-xs text-slate-600">
             {t('totalShops')} {scannedTotal} · {t('groups')} {groups.length}
@@ -241,26 +282,59 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
         </div>
       )}
       {resultKind === 'ok' && (
-        <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
+        <div data-merge-result className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
           {t('merged')}
+          {pairResult && (
+            <div className="mt-1">
+              {t('kept')}: {pairResult.kept} · {t('deleted')}: {pairResult.dropped}
+            </div>
+          )}
         </div>
       )}
       {resultKind === 'update-failed' && (
-        <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+        <div data-merge-result className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
           {t('updateFailed')}
+          {pairResult && (
+            <div className="mt-1">
+              {t('kept')}: {pairResult.kept} · {t('deleted')}: {pairResult.dropped}
+            </div>
+          )}
         </div>
       )}
       {resultKind === 'delete-failed' && (
-        <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+        <div data-merge-result className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
           {t('deleteFailed')}
+          {pairResult && (
+            <div className="mt-1">
+              {t('kept')}: {pairResult.kept} · {t('deleted')}: {pairResult.dropped}
+            </div>
+          )}
         </div>
       )}
       {mergeAllResult && (
-        <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
+        <div data-merge-all-result className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
           {t('mergeAllDone')} — {t('mergedCountLabel')} {mergeAllResult.merged} · {t('refusedCountLabel')} {mergeAllResult.refused}
           {mergeAllResult.failed > 0 ? ` · ${t('failedCountLabel')} ${mergeAllResult.failed}` : ''}
           {mergeAllResult.failed > 0 && (
             <div className="mt-1 text-rose-700">{t('mergeAllFailed')}</div>
+          )}
+          {mergeAllResult.mergedPairs.length > 0 && (
+            <ul className="mt-2 space-y-0.5">
+              {mergeAllResult.mergedPairs.map((p, i) => (
+                <li key={`m-${i}`}>
+                  {t('kept')}: {p.kept} · {t('deleted')}: {p.dropped}
+                </li>
+              ))}
+            </ul>
+          )}
+          {mergeAllResult.refusedPairs.length > 0 && (
+            <ul className="mt-2 space-y-0.5">
+              {mergeAllResult.refusedPairs.map((p, i) => (
+                <li key={`r-${i}`}>
+                  {t('refused')}: {p.kept} · {p.dropped} — {t('mergeAllRefusedReason')}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       )}

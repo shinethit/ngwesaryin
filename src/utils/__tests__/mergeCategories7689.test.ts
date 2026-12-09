@@ -179,26 +179,20 @@ describe('picker gate clarity pins (v7.6.89)', () => {
 });
 
 describe('version history pins (v7.6.89)', () => {
-  it('top entry is the new version with one change string per item', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.89');
-    expect(CURRENT_BUILD_NUMBER).toBe(403);
-    const entry = VERSION_HISTORY[0];
+  it('previous entry (v7.6.89) keeps its rewritten bullet changes', () => {
+    const entry = VERSION_HISTORY[1];
     expect(entry.version).toBe('v7.6.89');
     expect(entry.buildNumber).toBe(403);
     expect(entry.releaseDate).toBe('2026-12-08');
     expect(entry.tag).toBe('feature');
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
-    for (const change of entry.changesMy) {
-      expect(change).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ');
-      expect(change).toContain('ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ');
-      expect(change).toContain('စမ်းသပ်စစ်ဆေးမှု ရလဒ်');
-    }
-    for (const change of entry.changesEn) {
-      expect(change).toContain('Root cause');
-      expect(change).toContain('How it was fixed');
-      expect(change).toContain('Verification');
-    }
+    expect(entry.changesMy).toHaveLength(12);
+    expect(entry.changesEn).toHaveLength(12);
+    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ');
+    expect(entry.changesMy[1]).toContain('ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ');
+    expect(entry.changesMy[2]).toContain('စမ်းသပ်စစ်ဆေးမှု ရလဒ်');
+    expect(entry.changesEn[0]).toContain('Root cause');
+    expect(entry.changesEn[1]).toContain('How it was fixed');
+    expect(entry.changesEn[2]).toContain('Verification');
     expect(JSON.stringify(entry)).not.toContain('Admin');
     expect(entry.changesTh).toEqual([]);
     expect(entry.changesZh).toEqual([]);

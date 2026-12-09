@@ -1,0 +1,85 @@
+// [v7.6.90] Merge-all clarity pins: the zero-mergeable reason,
+// persistent named results (merge-all + per-pair), the hidden
+// overview mount, and the bar-pin CSS/class wiring.
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { SHOP_MERGE_STRINGS } from '../../components/shops/shopMergeStrings';
+import { textOf } from '../i18nText';
+
+function normalizeTestPath(p: string): string {
+  return p.replace(/\\/g, '/');
+}
+function src(rel: string): string {
+  return readFileSync(new URL(normalizeTestPath(rel), import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+}
+
+describe('mergeAllNoMergeable string', () => {
+  it('exists in all four languages, th/zh real, {0} placeholder present', () => {
+    const d = SHOP_MERGE_STRINGS.mergeAllNoMergeable;
+    expect(d.my).toContain('{0}');
+    expect(d.en).toContain('{0}');
+    expect(d.th).toContain('{0}');
+    expect(d.zh).toContain('{0}');
+    expect(d.th).not.toBe(d.en);
+    expect(d.zh).not.toBe(d.en);
+    expect(textOf(SHOP_MERGE_STRINGS.mergeAllNoMergeable, 'my')).toContain('ပေါင်း၍ ရသော စုံ မရှိပါ');
+    expect(textOf(SHOP_MERGE_STRINGS.mergeAllNoMergeable, 'en')).toContain('No mergeable pairs');
+  });
+});
+
+describe('ShopDuplicateMerge result + reason wiring (v7.6.90)', () => {
+  const dm = src('../../components/shops/ShopDuplicateMerge.tsx');
+  it('shows the zero-mergeable reason under the disabled button', () => {
+    expect(dm).toContain('data-merge-all-zero-reason');
+    expect(dm).toContain('mergeAllPlan.mergeable.length === 0 && scannedTotal !== null && !scanning && !scanError');
+    expect(dm).toContain("t('mergeAllNoMergeable')");
+    expect(dm).toContain("disabled={scanning || merging || mergingAll || mergeAllPlan.mergeable.length === 0}");
+  });
+  it('merge-all result carries merged/refused pairs by name', () => {
+    expect(dm).toContain('setMergeAllResult({ merged, refused, failed, mergedPairs, refusedPairs });');
+    expect(dm).toContain('mergedPairs.push({ kept: pair.preview.survivor.name, dropped: pair.preview.dropped.name })');
+    expect(dm).toContain('refusedPairs.push({ kept: rp.preview.survivor.name, dropped: rp.preview.dropped.name })');
+    expect(dm).toContain('data-merge-all-result');
+  });
+  it('per-pair result is set AFTER the trailing rescan, with names', () => {
+    const cm = dm.slice(dm.indexOf('const confirmMerge'));
+    const scanAt = cm.indexOf('await runScan();');
+    const okAt = cm.indexOf("setResultKind('ok');");
+    expect(scanAt).toBeGreaterThan(0);
+    expect(okAt).toBeGreaterThan(scanAt);
+    expect(dm).toContain("setPairResult({ kind: 'ok', kept: keptName, dropped: droppedName });");
+    expect(dm).toContain('data-merge-result');
+  });
+  it('scan stays on-demand: no auto-scan effect in the panel', () => {
+    expect(dm).not.toContain('useEffect');
+  });
+});
+
+describe('AdminPanel keeps the overview mounted (v7.6.90)', () => {
+  const ap = src('../../components/AdminPanel.tsx');
+  it('renders the overview always, hidden when inactive', () => {
+    expect(ap).toContain("activeTab === 'overview' ? 'flex-1 overflow-y-auto overflow-x-hidden pt-3 space-y-4 pr-1' : 'hidden'");
+    expect(ap).not.toContain("{activeTab === 'overview' && (");
+  });
+});
+
+describe('bar-pin CSS/class wiring (v7.6.90)', () => {
+  it('index.css pins both bars + moves overflow-x: clip to html', () => {
+    const css = src('../../index.css');
+    expect(css).toContain('.bar-pin-top');
+    expect(css).toContain('.bar-pin-bottom');
+    expect(css).toContain('position: -webkit-sticky;');
+    expect(css).toContain('-webkit-transform: translateZ(0);');
+    expect(css).toContain('transform: translateZ(0);');
+    expect(css.match(/overflow-x: clip/g)?.length).toBe(1);
+    expect(css).toContain('html {\n    overflow-x: clip;');
+  });
+  it('Navbar and App use the marker classes, nothing else moved', () => {
+    expect(src('../../components/Navbar.tsx')).toContain('bar-pin-top');
+    expect(src('../../App.tsx')).toContain('bar-pin-bottom');
+    expect(src('../../components/Navbar.tsx')).toContain('sticky top-0 z-50 bg-white');
+  });
+  it('Windows backslash paths normalise to slash paths', () => {
+    expect(normalizeTestPath('src\\components\\shops\\x.tsx')).toBe('src/components/shops/x.tsx');
+  });
+});

@@ -51,7 +51,7 @@ export interface ShopFormFields {
  */
 export function isDuplicateShopName(
   name: string,
-  lists: readonly (readonly (ShopContact | PublicShop)[])[],
+  lists: readonly (readonly { readonly id?: string; name: string }[])[],
   excludeId?: string
 ): boolean {
   const key = normalizeShopName(name);
@@ -62,6 +62,117 @@ export function isDuplicateShopName(
         s.id !== excludeId && normalizeShopName(s.name) === key
     )
   );
+}
+
+/**
+ * [v7.6.90] Folded tier of one shop name against a folded query —
+ * the SAME folding as the duplicate rule (normalizeShopName).
+ * 'exact': folded names equal. 'substring': the folded name
+ * contains the folded query. 'similar': the token rule — at least
+ * one query token of length >= 3 equals, or is a substring of,
+ * some name token, OR at least one name token equals, or is a
+ * substring of, a query token (order-insensitive). Single
+ * character typos inside a token are NOT covered by design.
+ * Returns the tier plus how many query tokens matched (the
+ * within-tier ranking key).
+ */
+export function foldedShopNameTier(
+  name: string,
+  query: string,
+): { tier: 'exact' | 'substring' | 'similar'; matchedQueryTokens: number } | null {
+  const foldedName = normalizeShopName(name);
+  const foldedQuery = normalizeShopName(query);
+  if (!foldedName || !foldedQuery) return null;
+  if (foldedName === foldedQuery) {
+    return { tier: 'exact', matchedQueryTokens: foldedQuery.split(' ').length };
+  }
+  if (foldedName.includes(foldedQuery)) {
+    return { tier: 'substring', matchedQueryTokens: foldedQuery.split(' ').length };
+  }
+  const qTokens = foldedQuery.split(' ');
+  const nTokens = foldedName.split(' ');
+  let matched = 0;
+  for (const qt of qTokens) {
+    let hit = false;
+    for (const nt of nTokens) {
+      if (qt.length >= 3 && (qt === nt || nt.includes(qt))) hit = true;
+      if (nt === qt || qt.includes(nt)) hit = true;
+    }
+    if (hit) matched++;
+  }
+  if (matched === 0) return null;
+  return { tier: 'similar', matchedQueryTokens: matched };
+}
+
+/**
+ * [v7.6.90] Tier-partitioned search matches, in tier order, never
+ * interleaved, no shop twice: exact, then substring, then similar.
+ * Within 'similar': more matched query tokens first, then the
+ * shorter folded name, then original list order.
+ */
+export function rankShopMatches<T extends { name: string }>(
+  shops: readonly T[],
+  query: string,
+): { exact: T[]; substring: T[]; similar: T[] } {
+  const exact: T[] = [];
+  const substring: T[] = [];
+  const scored: { shop: T; matched: number; nameLen: number; idx: number }[] = [];
+  shops.forEach((shop, idx) => {
+    const r = foldedShopNameTier(shop.name, query);
+    if (!r) return;
+    if (r.tier === 'exact') exact.push(shop);
+    else if (r.tier === 'substring') substring.push(shop);
+    else scored.push({ shop, matched: r.matchedQueryTokens, nameLen: normalizeShopName(shop.name).length, idx });
+  });
+  scored.sort((a, b) => b.matched - a.matched || a.nameLen - b.nameLen || a.idx - b.idx);
+  return { exact, substring, similar: scored.map((s) => s.shop) };
+}
+
+/**
+ * [v7.6.90] Datalist suggestions in tier order: every folded-exact
+ * match first (always included, past the cap), then folded-
+ * substring matches, then similar matches filling the remaining
+ * slots — at most 5 non-exact suggestions. A blank query keeps
+ * the old behaviour (first 5 private + first 5 public). Public
+ * copies of a private shop (same folded name) never repeat.
+ */
+export function shopDatalistSuggestions<P extends { name: string }, Q extends { name: string }>(
+  privateShops: readonly P[],
+  publicShops: readonly Q[],
+  query: string,
+): (P | Q)[] {
+  if (!query.trim()) {
+    return [...privateShops.slice(0, 5), ...publicShops.slice(0, 5)];
+  }
+  const seen = new Set<string>();
+  const dedupedPublic = publicShops.filter((s) => {
+    const key = normalizeShopName(s.name);
+    if (privateShops.some((p) => normalizeShopName(p.name) === key)) return false;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  // Combined list keeps private-first order; rankShopMatches
+  // partitions it into tiers, so the similar tier is ranked
+  // globally (matched tokens, shorter name, list order).
+  const ranked = rankShopMatches([...privateShops, ...dedupedPublic], query);
+  return [...ranked.exact, ...[...ranked.substring, ...ranked.similar].slice(0, 5)];
+}
+
+/**
+ * [v7.6.90] Folded-name duplicate for the add-form live check: the
+ * first record (either list) whose folded name EQUALS the typed
+ * name, excluding the record being edited. Similarity alone
+ * never matches here — only folded equality, the duplicate rule.
+ */
+export function findFoldedNameDuplicate<T extends ShopContact | PublicShop>(
+  shops: readonly T[],
+  name: string,
+  excludeId?: string,
+): T | undefined {
+  const key = normalizeShopName(name);
+  if (!key) return undefined;
+  return shops.find((s) => s.id !== excludeId && normalizeShopName(s.name) === key);
 }
 
 /**

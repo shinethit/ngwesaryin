@@ -6,6 +6,8 @@ import { toLatinDigits } from '../../utils/myanmarDigits';
 import { parseCoordinate } from '../../utils/shopMap';
 import type { Lang } from '../../utils/i18n';
 import { labelOf, pick, pickTpl, textOf } from '../../utils/i18nText';
+import { findFoldedNameDuplicate } from '../../utils/shopSave';
+import { SHOP_PICKER_STRINGS } from './shopPickerStrings';
 
 // [v7.5.55 C16] Normalize a Myanmar phone number before storing and
 // before building tel: links: Myanmar digits → Latin, strip spaces/dashes,
@@ -55,6 +57,9 @@ interface ShopModalProps {
     targetDirectory: 'public' | 'private' | 'both';
   }) => Promise<boolean>;
   existingShops: (ShopContact | PublicShop)[];
+  // [v7.6.90] Add-form escape hatch: open the existing record's
+  // edit form directly when a folded-equal name is typed.
+  onOpenExistingShop?: (shop: ShopContact | PublicShop) => void;
 }
 
 export const ShopModal: React.FC<ShopModalProps> = ({
@@ -68,6 +73,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   onOpenUpgradeModal,
   onSave,
   existingShops,
+  onOpenExistingShop,
 }) => {
   const [formDirectoryType, setFormDirectoryType] = useState<'public' | 'private' | 'both'>(directoryType);
   const [formName, setFormName] = useState('');
@@ -98,6 +104,9 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const [gpsMessage, setGpsMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
+  // [v7.6.90] The folded-equal existing record, when one is
+  // typed: the "open existing shop" action targets it.
+  const [foldedDuplicateShop, setFoldedDuplicateShop] = useState<ShopContact | PublicShop | null>(null);
   // [v7.5.60 E24] Validation errors show inline in the modal, not via
   // the browser's native alert().
   const [formError, setFormError] = useState<string | null>(null);
@@ -297,6 +306,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
 
   const checkDuplicates = (testPhone: string, testName: string, testTs: string) => {
     const currentId = editingShop?.id;
+    setFoldedDuplicateShop(null);
     // [v7.5.55 C21] Resolve the REAL township — the literal string
     // 'custom' never matches a stored township, so name-dups were missed.
     const effectiveTs = testTs === 'custom' ? formCustomTownship.trim() : testTs;
@@ -320,6 +330,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         );
         return;
       }
+    }
+
+    // [v7.6.90] Folded-name check (no township precondition):
+    // a folded-equal name in EITHER list is the duplicate rule
+    // itself, so warn at once with an action to open the
+    // existing record. Phone precedence above is unchanged;
+    // the save-time block stays as backstop. The old
+    // township-gated branch below stays for reference but is
+    // subsumed by this check.
+    const foldedMatch = findFoldedNameDuplicate(existingShops, testName, currentId);
+    if (foldedMatch) {
+      setFoldedDuplicateShop(foldedMatch);
+      setDuplicateWarning(textOf(SHOP_PICKER_STRINGS.duplicateNameExists, lang));
+      return;
     }
 
     if (testName.trim().length >= 3 && effectiveTs) {
@@ -670,9 +694,21 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             </div>
           )}
           {duplicateWarning && (
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2 animate-fade-in leading-relaxed">
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <span>{duplicateWarning}</span>
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex flex-col gap-2 animate-fade-in leading-relaxed">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>{duplicateWarning}</span>
+              </div>
+              {foldedDuplicateShop && onOpenExistingShop && (
+                <button
+                  type="button"
+                  data-testid="open-existing-shop"
+                  onClick={() => onOpenExistingShop(foldedDuplicateShop)}
+                  className="w-full px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold active:scale-[0.99]"
+                >
+                  {textOf(SHOP_PICKER_STRINGS.openExistingShop, lang)}
+                </button>
+              )}
             </div>
           )}
 

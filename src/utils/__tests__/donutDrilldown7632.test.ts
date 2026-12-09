@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.90");
-    expect(CURRENT_BUILD_NUMBER).toBe(404);
-    expect(VERSION_JSON.version).toBe("v7.6.90");
-    expect(VERSION_JSON.buildNumber).toBe(404);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.91");
+    expect(CURRENT_BUILD_NUMBER).toBe(405);
+    expect(VERSION_JSON.version).toBe("v7.6.91");
+    expect(VERSION_JSON.buildNumber).toBe(405);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.90");
-    expect(entry.buildNumber).toBe(404);
+    expect(entry.version).toBe("v7.6.91");
+    expect(entry.buildNumber).toBe(405);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(13);
-    expect(entry.changesEn).toHaveLength(13);
-    expect(entry.changesMy[0]).toBe("အပေါ်/အောက် ဘား — ဖုန်းပေါ်မှာ scroll လုပ်ရင် ဘားတွေ ပျောက်နေခဲ့ပါတယ် — desktop မှာတော့ ငြိမ်ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Top and bottom bars vanished while scrolling on a phone, though they stayed pinned on desktop.");
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — “အားလုံး ပေါင်းမည်” ခလုတ်က ရှာဖွေမှု မလုပ်ရသေးချိန်မှာ ဘာကြောင့် နှိပ်၍မရလဲ ဘာမှ မပြောဘဲ မှိန်နေခဲ့ပါတယ် — Panel ပိတ်ပြီး ပြန်ဖွင့်တိုင်းလည်း အဲဒီ အခြေအနေပဲ ပြန်ဖြစ်ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the \"Merge all\" button stayed dim before any search with nothing saying why it could not be tapped, and every panel close and reopen landed back in that same unexplained state.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

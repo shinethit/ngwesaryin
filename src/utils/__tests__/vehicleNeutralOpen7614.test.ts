@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.90");
-    expect(CURRENT_BUILD_NUMBER).toBe(404);
-    expect(VERSION_JSON.version).toBe("v7.6.90");
-    expect(VERSION_JSON.buildNumber).toBe(404);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.91");
+    expect(CURRENT_BUILD_NUMBER).toBe(405);
+    expect(VERSION_JSON.version).toBe("v7.6.91");
+    expect(VERSION_JSON.buildNumber).toBe(405);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.90");
-    expect(entry.buildNumber).toBe(404);
+    expect(entry.version).toBe("v7.6.91");
+    expect(entry.buildNumber).toBe(405);
     expect(entry.releaseDate).toBe('2026-12-09');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အပေါ်/အောက် ဘားတွေ ငြိမ်အောင်၊ ရှိနေတဲ့ဆိုင်ကို ရှာတွေ့အောင်နဲ့ ဆိုင်စုံ ပေါင်းပြီးတဲ့ အဖြေ မြင်ရအောင် ပြင်ပြီး၊ Version History ကို bullet နဲ့ ပြင်ခြင်း");
-    expect(entry.titleEn).toBe("Bars stay pinned, existing shops surface in search, merge results stay visible, and Version History uses bullets");
+    expect(entry.titleMy).toBe("ရှာမရှာခင် အားလုံးပေါင်းမည် ခလုတ် ဘာကြောင့် နှိပ်၍မရလဲ သိရအောင် ပြင်ခြင်း");
+    expect(entry.titleEn).toBe("The Merge All button now explains itself before any search");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

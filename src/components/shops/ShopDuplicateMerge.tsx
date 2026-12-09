@@ -26,6 +26,7 @@ import { labelOf, textOf } from '../../utils/i18nText';
 import { resolveShopTaxonomy, SHOP_CATEGORIES } from './shopConstants';
 import {
   buildMergePreview,
+  countSameNameUngroupedShops,
   executeShopMerge,
   findDuplicateGroups,
   planMergeAllGroups,
@@ -51,6 +52,10 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
   const [scanError, setScanError] = useState(false);
   const [scannedTotal, setScannedTotal] = useState<number | null>(null);
   const [groups, setGroups] = useState<DuplicateGroup[]>([]);
+  // [v7.6.91] Same-name shops the last scan loaded but grouping
+  // left ungrouped (different type) — counted from the same
+  // already-loaded array, for the honest 0-groups wording.
+  const [sameNameUngroupedCount, setSameNameUngroupedCount] = useState(0);
   const [previewKey, setPreviewKey] = useState<string | null>(null);
   const [preview, setPreview] = useState<MergePreview | null>(null);
   const [merging, setMerging] = useState(false);
@@ -74,6 +79,14 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
     kind: 'ok' | 'update-failed' | 'delete-failed'; kept: string; dropped: string;
   } | null>(null);
   const mergeAllPlan = planMergeAllGroups(groups);
+  // [v7.6.91] Honest 0-groups text, shared by the reason line
+  // under the button and the standalone none box below: never
+  // claim "no duplicates found" when same-name shops were
+  // loaded but their types kept them ungrouped.
+  const zeroGroupsText =
+    sameNameUngroupedCount > 0
+      ? t('noneSameTypeWithSameName').split('{0}').join(String(sameNameUngroupedCount))
+      : t('noneSameType');
 
   const fetchPublicShops = async (): Promise<MergeableShop[]> => {
     const snap = await getDocs(collection(db, 'public_shops'));
@@ -156,10 +169,12 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
       const shops = await fetchPublicShops();
       setScannedTotal(shops.length);
       setGroups(findDuplicateGroups(shops));
+      setSameNameUngroupedCount(countSameNameUngroupedShops(shops));
     } catch {
       setScanError(true);
       setScannedTotal(null);
       setGroups([]);
+      setSameNameUngroupedCount(0);
     } finally {
       setScanning(false);
     }
@@ -258,15 +273,25 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
           <Check className="w-3.5 h-3.5" />
           {t('mergeAllBtn')}
         </button>
-        {/* [v7.6.90] Why the button is disabled: shown only
-            after a scan (not while scanning, no scan error)
-            when no pair is mergeable. The button stays
-            disabled — the reason explains it. */}
-        {mergeAllPlan.mergeable.length === 0 && scannedTotal !== null && !scanning && !scanError && (
+        {/* [v7.6.91] Why the button is disabled, in EVERY
+            no-mergeable state — the button stays disabled, the
+            reason explains it. Pre-scan: the search has not run
+            yet, tap Scan first (this state is also what a panel
+            close/reopen lands in). Scan error: the search failed,
+            tap Scan again to retry. Post-scan, 0 groups: the
+            honest same-name/same-type wording, never a blanket
+            "no duplicates found". Post-scan, groups but none
+            mergeable: the refused-pair reason, as in v7.6.90.
+            Suppressed only while scanning. */}
+        {mergeAllPlan.mergeable.length === 0 && !scanning && (
           <div data-merge-all-zero-reason className="w-full text-xs text-slate-600">
-            {groups.length === 0
-              ? t('none')
-              : t('mergeAllNoMergeable').split('{0}').join(String(mergeAllPlan.refused.length))}
+            {scanError
+              ? t('scanFailedRetry')
+              : scannedTotal === null
+                ? t('scanFirstHint')
+                : groups.length === 0
+                  ? zeroGroupsText
+                  : t('mergeAllNoMergeable').split('{0}').join(String(mergeAllPlan.refused.length))}
           </div>
         )}
         {scannedTotal !== null && (
@@ -409,7 +434,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
       )}
       {scannedTotal !== null && groups.length === 0 && !scanError && (
         <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
-          {t('none')}
+          {zeroGroupsText}
         </div>
       )}
       {groups.map((group) => (

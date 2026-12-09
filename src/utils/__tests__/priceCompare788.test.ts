@@ -127,10 +127,10 @@ describe('Price Compare v7.5.88 — Plans tile rename', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.90");
-    expect(CURRENT_BUILD_NUMBER).toBe(404);
-    expect(VERSION_JSON.version).toBe("v7.6.90");
-    expect(VERSION_JSON.buildNumber).toBe(404);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.91");
+    expect(CURRENT_BUILD_NUMBER).toBe(405);
+    expect(VERSION_JSON.version).toBe("v7.6.91");
+    expect(VERSION_JSON.buildNumber).toBe(405);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -141,20 +141,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.90");
-    expect(entry.buildNumber).toBe(404);
+    expect(entry.version).toBe("v7.6.91");
+    expect(entry.buildNumber).toBe(405);
     expect(entry.releaseDate).toBe('2026-12-09');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('Bug Fix');
     expect(entry.tagLabelEn).toBe('Bug Fix');
-    expect(entry.titleMy).toBe("အပေါ်/အောက် ဘားတွေ ငြိမ်အောင်၊ ရှိနေတဲ့ဆိုင်ကို ရှာတွေ့အောင်နဲ့ ဆိုင်စုံ ပေါင်းပြီးတဲ့ အဖြေ မြင်ရအောင် ပြင်ပြီး၊ Version History ကို bullet နဲ့ ပြင်ခြင်း");
-    expect(entry.titleEn).toBe("Bars stay pinned, existing shops surface in search, merge results stay visible, and Version History uses bullets");
+    expect(entry.titleMy).toBe("ရှာမရှာခင် အားလုံးပေါင်းမည် ခလုတ် ဘာကြောင့် နှိပ်၍မရလဲ သိရအောင် ပြင်ခြင်း");
+    expect(entry.titleEn).toBe("The Merge All button now explains itself before any search");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(13);
-    expect(entry.changesEn).toHaveLength(13);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
   });
 });
 

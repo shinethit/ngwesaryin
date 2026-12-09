@@ -260,4 +260,33 @@ export const SHOP_MERGE_STRINGS: Record<string, MergeDict> = {
     th: 'ปฏิเสธ',
     zh: '已拒绝',
   },
+  // [v7.6.91] Pre-scan / honest 0-groups / scan-error-retry
+  // strings (builder-authored TH/ZH — no native-speaker check,
+  // same disclosure as the v7.6.88/89 strings). The button stays
+  // disabled until a scan finds a mergeable pair; these strings
+  // only explain the state it is in.
+  scanFirstHint: {
+    my: 'ထပ်နေသော ဆိုင်များ မရှာရသေးပါ — အရင်ဆုံး “ထပ်နေသော ဆိုင်များ ရှာမည်” ကို နှိပ်ပါ။ ရှာဖွေပြီးမှ ပေါင်း၍ ရသော စုံ ရှိမှ “အားလုံး ပေါင်းမည်” ခလုတ် ပွင့်ပါမည်။',
+    en: 'Duplicate shops have not been searched yet — tap “Find duplicate shops” first. The “Merge all” button opens only after a search finds at least one mergeable pair.',
+    th: 'ยังไม่ได้ค้นหาร้านค้าที่ซ้ำกัน — โปรดแตะ “ค้นหาร้านค้าที่ซ้ำกัน” ก่อน ปุ่ม “รวมทั้งหมด” จะใช้งานได้ก็ต่อเมื่อการค้นหาพบอย่างน้อยหนึ่งคู่ที่รวมได้',
+    zh: '尚未搜索重复商店 — 请先点按“查找重复商店”。只有搜索找到至少一对可合并的商店后，“全部合并”按钮才会启用。',
+  },
+  noneSameType: {
+    my: 'နာမည်တူ + အမျိုးအစားတူ ဆိုင်စုံ မတွေ့ပါ',
+    en: 'No same-name, same-type shop pairs found',
+    th: 'ไม่พบคู่ร้านค้าที่มีชื่อและประเภทเดียวกัน',
+    zh: '未发现同名同类商店配对',
+  },
+  noneSameTypeWithSameName: {
+    my: 'နာမည်တူ + အမျိုးအစားတူ ဆိုင်စုံ မတွေ့ပါ — နာမည်တူ ဆိုင် {0} ခု တွေ့သော်လည်း အမျိုးအစား မတူသဖြင့် အုပ်စု မဖွဲ့ပါ',
+    en: 'No same-name, same-type pairs found — {0} same-name shops were found but their types differ, so they were not grouped',
+    th: 'ไม่พบคู่ร้านค้าที่มีชื่อและประเภทเดียวกัน — พบร้านค้าชื่อเดียวกัน {0} ร้าน แต่ประเภทต่างกัน จึงไม่ได้จัดกลุ่ม',
+    zh: '未发现同名同类商店配对 — 发现 {0} 家同名商店，但类型不同，因此未分组',
+  },
+  scanFailedRetry: {
+    my: 'ဆိုင်များ ဆွဲယူ၍ မရပါ — “ထပ်နေသော ဆိုင်များ ရှာမည်” ကို ထပ်နှိပ်ပြီး ပြန်ရှာပါ',
+    en: 'Could not load shops — tap “Find duplicate shops” again to retry',
+    th: 'ไม่สามารถโหลดร้านค้าได้ — โปรดแตะ “ค้นหาร้านค้าที่ซ้ำกัน” อีกครั้งเพื่อลองใหม่',
+    zh: '无法加载商店 — 请再次点按“查找重复商店”重试',
+  },
 };

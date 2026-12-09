@@ -61,6 +61,38 @@ export interface DuplicateGroup {
   shops: MergeableShop[];
 }
 
+// [v7.6.91] Same-name shops the scan loaded but grouping left
+// ungrouped: they share a folded name with another loaded shop yet
+// sit alone in their group key (different parent type, or a
+// different custom-category label). Pure count from the
+// already-loaded array — no new read, no grouping change: grouping
+// (duplicateGroupKey) is untouched; this only makes the 0-groups
+// wording honest instead of claiming no duplicates were found.
+export function countSameNameUngroupedShops(
+  shops: readonly MergeableShop[],
+): number {
+  const nameCounts = new Map<string, number>();
+  const keyCounts = new Map<string, number>();
+  const names: (string | null)[] = [];
+  const keys: (string | null)[] = [];
+  for (const shop of shops || []) {
+    const nameKey = normalizeShopName(shop.name || '');
+    names.push(nameKey || null);
+    if (nameKey) nameCounts.set(nameKey, (nameCounts.get(nameKey) || 0) + 1);
+    const key = duplicateGroupKey(shop);
+    keys.push(key);
+    if (key) keyCounts.set(key, (keyCounts.get(key) || 0) + 1);
+  }
+  let count = 0;
+  for (let i = 0; i < names.length; i++) {
+    const nameKey = names[i];
+    const key = keys[i];
+    if (!nameKey || !key) continue;
+    if ((nameCounts.get(nameKey) || 0) >= 2 && (keyCounts.get(key) || 0) === 1) count++;
+  }
+  return count;
+}
+
 /**
  * Candidate groups of 2+ public shops sharing a group key. Groups
  * arrive in key order with their docs in oldest-createdAt order, so

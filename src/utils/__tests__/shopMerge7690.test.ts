@@ -31,7 +31,10 @@ describe('ShopDuplicateMerge result + reason wiring (v7.6.90)', () => {
   const dm = src('../../components/shops/ShopDuplicateMerge.tsx');
   it('shows the zero-mergeable reason under the disabled button', () => {
     expect(dm).toContain('data-merge-all-zero-reason');
-    expect(dm).toContain('mergeAllPlan.mergeable.length === 0 && scannedTotal !== null && !scanning && !scanError');
+    // [v7.6.91] The reason slot now covers pre-scan and
+    // scan-error too: gated only by !scanning, with the
+    // pre-scan / error / 0-groups / refused branches inside.
+    expect(dm).toContain('mergeAllPlan.mergeable.length === 0 && !scanning');
     expect(dm).toContain("t('mergeAllNoMergeable')");
     expect(dm).toContain("disabled={scanning || merging || mergingAll || mergeAllPlan.mergeable.length === 0}");
   });

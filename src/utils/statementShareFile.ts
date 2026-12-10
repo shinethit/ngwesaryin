@@ -321,9 +321,10 @@ export function buildStatementHtml(
   data: StatementData,
   lang: Lang,
   walletScopeLabel: string,
+  filterScopeLabel: string,
 ): string {
   const markup = renderToStaticMarkup(
-    createElement(StatementPrintView, { data, lang, walletScopeLabel }),
+    createElement(StatementPrintView, { data, lang, walletScopeLabel, filterScopeLabel }),
   );
   return [
     '<!DOCTYPE html>',
@@ -398,10 +399,10 @@ export interface StatementShareDeps {
  * short delay so the download is not cut off.
  */
 export async function shareOrDownloadStatementFile(
-  args: { data: StatementData; lang: Lang; walletScopeLabel: string },
+  args: { data: StatementData; lang: Lang; walletScopeLabel: string; filterScopeLabel: string },
   deps: StatementShareDeps = {},
 ): Promise<'shared' | 'downloaded'> {
-  const html = buildStatementHtml(args.data, args.lang, args.walletScopeLabel);
+  const html = buildStatementHtml(args.data, args.lang, args.walletScopeLabel, args.filterScopeLabel);
   const filename = statementFileName(args.data);
   const FileCtor = deps.fileCtor ?? File;
   const file = new FileCtor([html], filename, { type: 'text/html' });

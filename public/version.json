@@ -1,20 +1,20 @@
 {
-  "version": "v7.6.91",
-  "buildNumber": 405,
+  "version": "v7.6.92",
+  "buildNumber": 406,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — “အားလုံး ပေါင်းမည်” ခလုတ်က ရှာဖွေမှု မလုပ်ရသေးချိန်မှာ ဘာကြောင့် နှိပ်၍မရလဲ ဘာမှ မပြောဘဲ မှိန်နေခဲ့ပါတယ် — Panel ပိတ်ပြီး ပြန်ဖွင့်တိုင်းလည်း အဲဒီ အခြေအနေပဲ ပြန်ဖြစ်ပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ရှာဖွေမှု မလုပ်ရသေးရင် ခလုတ်အောက်မှာ “ထပ်နေသော ဆိုင်များ ရှာမည်” ကို အရင် နှိပ်ဖို့ စာသား ပြပါပြီ — ခလုတ်က ရှာဖွေပြီး ပေါင်း၍ ရသော စုံ ရှိမှသာ ပွင့်ပါတယ် — ရှာဖွေခြင်းက တောင်းဆိုမှသာ ဖြစ်ပြီး အလိုအလျောက် မရှာပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ရှာဖွေပြီး အုပ်စု မတွေ့ရင် “ထပ်နေသော ဆိုင် မတွေ့ပါ” လို့ အတိအကျ မပြောတော့ဘဲ၊ နာမည်တူ + အမျိုးအစားတူ စုံ မတွေ့တာပါလို့ ပြပါပြီ — နာမည်တူ ဆိုင်တွေ ရှိနေပြီး အမျိုးအစား မတူလို့ အုပ်စု မဖွဲ့ရင် အဲဒီအရေအတွက်ကိုပါ ပြပါတယ် — ဘယ်စုံကို ပေါင်းလို့ ရတယ် ဆိုတဲ့ စည်းမျဉ်းကိုတော့ လုံးဝ မပြောင်းပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ရှာဖွေမှု မအောင်မြင်ရင် ခလုတ်အောက်မှာပဲ ပြန်ရှာဖို့ စာသား ပြပါပြီ — ရှာဖွေတဲ့ ခလုတ်ကို ထပ်နှိပ်ရင် ပြန်ရှာပါတယ်။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ရှာဖွေမှု မလုပ်ရသေး၊ ရှာဖွေပြီး အုပ်စု မတွေ့၊ ရှာဖွေမှု မအောင်မြင်၊ ပေါင်း၍ မရသော စုံသာ ရှိ၊ ပေါင်း၍ ရသော စုံ ရှိ ဆိုတဲ့ အခြေအနေတွေကို မြန်မာ/အင်္ဂလိပ်၊ ဖုန်းအကျယ် နှစ်မျိုးမှာ စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Report PDF ထုတ်တဲ့အခါ ကာလ တစ်ခုတည်းနဲ့သာ စစ်ထုတ်လို့ ရပြီး၊ ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသားတို့ဖြင့် စစ်ထုတ်၍ မရခဲ့ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Reports tab မှာ စစ်ထုတ်မှု ကတ် အသစ် ထည့်ထားပါပြီ — ကဏ္ဍ + ကဏ္ဍခွဲ အများအပြား ရွေးနိုင်ပြီး၊ အမျိုးအစား (အားလုံး/ဝင်ငွေ/ထွက်ငွေ)၊ ဆိုင် တစ်ခု၊ ရှာဖွေစာသားတို့ဖြင့် PDF ကို စစ်ထုတ်နိုင်ပါပြီ — မျက်နှာပြင် ကတ်တွေရဲ့ စုစုပေါင်းတွေ မပြောင်းပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — PDF ခေါင်းစဉ်မှာ သုံးနေတဲ့ စစ်ထုတ်မှုတွေကို အမြဲ ပြထားပါပြီ — စစ်ထုတ်မှု မရှိရင်လည်း “စစ်ထုတ်မှု မရှိပါ” လို့ ပြပါတယ် — Browser print၊ iPhone အစမ်းကြည့်ခြင်းနဲ့ မျှဝေဖိုင် သုံးခုလုံးမှာ အတူတူ ပါပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ကဏ္ဍ စစ်မှုက split မှတ်တမ်းရဲ့ အပိုင်းတိုင်းကို စစ်ပြီး၊ ဆိုင် စစ်မှုက အမည်တူညီမှုကိုသာ သုံးပြီး၊ ရှာဖွေမှုက Records ရှာဖွေမှုနဲ့ အတူတူ ဖြစ်ပါတယ် — ရွေးချယ်မှုတွေ ဆန့်ကျင်နေရင် ဗလာစာရွက် ထွက်ပြီး ခေါင်းစဉ်မှာ အကြောင်းရင်း မြင်ရပါတယ်။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — Filter တစ်ခုချင်း၊ ပေါင်းစပ်မှုများ၊ ကာလ preset ၈ ခု၊ လမ်းကြောင်း ၃ ခု၊ မျက်နှာပြင် ကတ်များ မပြောင်းခြင်းတို့ကို အလိုအလျောက် စမ်းသပ်မှုများနဲ့ စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
   ],
   "changesEn": [
-    "Root cause — the \"Merge all\" button stayed dim before any search with nothing saying why it could not be tapped, and every panel close and reopen landed back in that same unexplained state.",
-    "How it was fixed — before any search, a line under the button now says to tap \"Find duplicate shops\" first; the button still opens only after a search finds at least one mergeable pair, and searching stays on demand with no auto-scan.",
-    "How it was fixed — when a search finds no groups, the text no longer claims no duplicates were found; it says no same-name, same-type pairs were found, and names the count of same-name shops left ungrouped because their types differ — the rule for which pairs can merge is unchanged.",
-    "How it was fixed — when a search fails, a line under the button itself says to retry, and tapping the search button again retries.",
-    "Verification — the pre-scan, no-groups, scan-error, refused-only and mergeable states were checked in Myanmar and English at two phone widths; a direct check on a phone is still owed."
+    "Root cause — the Report PDF could only be filtered by period; it could not be filtered by category, type, shop or search text.",
+    "How it was fixed — a new Filters card on the Reports tab filters the PDF by multiple categories and sub-categories, by type (All / Income / Expense), by one shop, and by search text — the on-screen card totals are unchanged.",
+    "How it was fixed — the statement header always shows the filters in use, including a \"No filters applied\" line when none are active — identically in the browser print, the iPhone preview, and the shared file.",
+    "How it was fixed — the category check reads every slice of a split record, the shop check uses folded-name equality only, and search matches the Records search exactly — a contradictory combination yields an empty statement whose header shows both filters as the explanation.",
+    "Verification — single filters, combinations, all 8 period presets, all 3 export paths, and unchanged on-screen totals were checked with automated tests and renders — a direct check on a phone is still owed."
   ],
   "changesTh": [],
   "changesZh": []

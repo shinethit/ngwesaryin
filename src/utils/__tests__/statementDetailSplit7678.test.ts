@@ -123,7 +123,7 @@ describe('statement type split (v7.6.78)', () => {
   });
 
   it('the shared HTML orders the Income section before the Expense section', () => {
-    const html = buildStatementHtml(fixture(), 'en', 'All wallets');
+    const html = buildStatementHtml(fixture(), 'en', 'All wallets', 'No filters applied');
     const detailAt = html.indexOf('Detailed records');
     const incomeAt = html.indexOf('<h3 class="stmt-heading">Income</h3>');
     const expenseAt = html.indexOf('<h3 class="stmt-heading">Expense</h3>');
@@ -133,7 +133,7 @@ describe('statement type split (v7.6.78)', () => {
   });
 
   it('each section subtotal equals the summary figure for that type', () => {
-    const html = buildStatementHtml(fixture(), 'en', 'All wallets');
+    const html = buildStatementHtml(fixture(), 'en', 'All wallets', 'No filters applied');
     expect(html).toContain('Income total');
     expect(html).toContain(`+${formatMMK(100000)}`);
     expect(html).toContain('Expense total');
@@ -149,7 +149,7 @@ describe('statement type split (v7.6.78)', () => {
       end: null,
       lang: 'en',
     });
-    const html = buildStatementHtml(incomeOnly, 'en', 'All wallets');
+    const html = buildStatementHtml(incomeOnly, 'en', 'All wallets', 'No filters applied');
     expect(html).toContain('Income total');
     expect(html).toContain(EMPTY_TEXT_EN);
     expect(html).not.toContain('Expense total');
@@ -165,7 +165,7 @@ describe('statement type split (v7.6.78)', () => {
       end: null,
       lang: 'my',
     });
-    const html = buildStatementHtml(empty, 'my', 'All wallets');
+    const html = buildStatementHtml(empty, 'my', 'All wallets', 'No filters applied');
     expect(html).toContain('ဝင်ငွေစာရင်း');
     expect(html).toContain('ထွက်ငွေစာရင်း');
     expect(html.split(EMPTY_TEXT_MY).length - 1).toBe(2);
@@ -174,7 +174,7 @@ describe('statement type split (v7.6.78)', () => {
   });
 
   it('Myanmar headings and subtotal labels render verbatim', () => {
-    const html = buildStatementHtml(fixture((_t, amt) => amt, 'my'), 'my', 'All wallets');
+    const html = buildStatementHtml(fixture((_t, amt) => amt, 'my'), 'my', 'All wallets', 'No filters applied');
     expect(html).toContain('ဝင်ငွေစာရင်း');
     expect(html).toContain('ထွက်ငွေစာရင်း');
     expect(html).toContain('ဝင်ငွေ စုစုပေါင်း');
@@ -292,7 +292,7 @@ describe('reconcile lines stay out of both sections (v7.6.78)', () => {
   });
 
   it('the shared HTML keeps the reconcile section separate, after the expense section', () => {
-    const html = buildStatementHtml(fixture(), 'en', 'All wallets');
+    const html = buildStatementHtml(fixture(), 'en', 'All wallets', 'No filters applied');
     const expenseAt = html.indexOf('<h3 class="stmt-heading">Expense</h3>');
     const reconcileAt = html.indexOf('Balance adjustments');
     expect(reconcileAt).toBeGreaterThan(expenseAt);
@@ -306,7 +306,7 @@ describe('reconcile lines stay out of both sections (v7.6.78)', () => {
 
 describe('statement HTML carries the item lines (v7.6.78)', () => {
   it('sub-rows render with labels, price x qty text and signed amounts', () => {
-    const html = buildStatementHtml(fixture(), 'en', 'All wallets');
+    const html = buildStatementHtml(fixture(), 'en', 'All wallets', 'No filters applied');
     expect(html).toContain('Rice');
     expect(html).toContain('2 × 25,000 MMK ခု');
     expect(html).toContain('Market note');
@@ -337,7 +337,7 @@ describe('statement HTML carries the item lines (v7.6.78)', () => {
 
   it('the preview reuses the print view with no duplicated detail table', () => {
     expect(PREVIEW_SRC).toContain('StatementPrintView');
-    expect(PREVIEW_SRC).toContain('<StatementPrintView data={data} lang={lang} walletScopeLabel={walletScopeLabel} />');
+    expect(PREVIEW_SRC).toContain('<StatementPrintView data={data} lang={lang} walletScopeLabel={walletScopeLabel} filterScopeLabel={filterScopeLabel} />');
     expect(PREVIEW_SRC).not.toContain('stmt-table');
     expect(PREVIEW_SRC).not.toContain('stmt-item-row');
   });

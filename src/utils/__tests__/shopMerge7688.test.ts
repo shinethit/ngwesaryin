@@ -458,12 +458,12 @@ describe('merge UI strings: real four-language filings', () => {
 });
 
 describe('version history pins', () => {
-  it('previous entry (v7.6.90) is preserved in full at index 1 (roll-proof pins)', () => {
+  it('previous entry (v7.6.91) is preserved in full at index 1 (roll-proof pins)', () => {
     // Computed literals below: never a verbatim previous-version
     // string, so the script roll cannot rewrite this pin on re-run.
-    // v7.6.91 demoted v7.6.90 to index 1; this test's pins
+    // v7.6.92 demoted v7.6.91 to index 1; this test's pins
     // moved with it (computed literals stay unrewritable).
-    const prevVersion = 'v7.6.' + '90';
+    const prevVersion = 'v7.6.' + '91';
     const prevBuild = CURRENT_BUILD_NUMBER - 1;
     const prevDate = '2026-12-' + '09';
     const entry = VERSION_HISTORY[1];
@@ -471,12 +471,12 @@ describe('version history pins', () => {
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toContain('ဘားတွေ ငြိမ်အောင်');
-    expect(entry.titleEn).toContain('Bars stay pinned');
-    expect(entry.changesMy).toHaveLength(13);
-    expect(entry.changesEn).toHaveLength(13);
-    expect(entry.changesMy[0]).toContain('ဘားတွေ ပျောက်နေ');
-    expect(entry.changesEn[0]).toContain('vanished');
+    expect(entry.titleMy).toContain('အားလုံးပေါင်းမည်');
+    expect(entry.titleEn).toContain('Merge All button');
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy[0]).toContain('အားလုံး ပေါင်းမည်');
+    expect(entry.changesEn[0]).toContain('stayed dim');
     expect(JSON.stringify(entry)).not.toContain('Admin');
     expect(entry.changesTh).toEqual([]);
     expect(entry.changesZh).toEqual([]);
@@ -485,29 +485,29 @@ describe('version history pins', () => {
   it('previous entry is preserved in full at index 2 (roll-proof pins)', () => {
     // Computed literals below: never a verbatim previous-version
     // string, so the script roll cannot rewrite this pin on re-run.
-    const prevVersion = 'v7.6.' + '89';
+    const prevVersion = 'v7.6.' + '90';
     const prevBuild = CURRENT_BUILD_NUMBER - 2;
-    const prevDate = '2026-12-' + '08';
+    const prevDate = '2026-12-' + '09';
     const entry = VERSION_HISTORY[2];
     expect(entry.version).toBe(prevVersion);
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
-    expect(entry.titleMy).toContain('စုငွေအိုးထဲ ပိုက်ဆံအိတ်ကနေ');
-    expect(entry.titleEn).toContain('Send to a savings pot');
-    expect(entry.changesMy).toHaveLength(12);
-    expect(entry.changesEn).toHaveLength(12);
-    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ');
-    expect(entry.changesEn[0]).toContain('Root cause');
-    expect(entry.changesMy[1]).toContain('ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ');
-    expect(entry.changesEn[1]).toContain('How it was fixed');
-    expect(entry.changesMy[2]).toContain('စမ်းသပ်စစ်ဆေးမှု ရလဒ်');
-    expect(entry.changesEn[2]).toContain('Verification');
+    expect(entry.titleMy).toContain('ဘားတွေ ငြိမ်အောင်');
+    expect(entry.titleEn).toContain('Bars stay pinned');
+    expect(entry.changesMy).toHaveLength(13);
+    expect(entry.changesEn).toHaveLength(13);
+    expect(entry.changesMy[0]).toContain('အပေါ်/အောက် ဘား');
+    expect(entry.changesEn[0]).toContain('Top and bottom bars');
+    expect(entry.changesMy[1]).toContain('ဘားနှစ်ခုလုံးကို');
+    expect(entry.changesEn[1]).toContain('compositing layer');
+    expect(entry.changesMy[12]).toContain('စမ်းသပ်စစ်ဆေးမှု');
+    expect(entry.changesEn[12]).toContain('Verification');
   });
 
   it('history order is new, previous, then the version before that', () => {
     expect(VERSION_HISTORY[0].version).toBe(CURRENT_APP_VERSION);
-    expect(VERSION_HISTORY[1].version).toBe('v7.6.' + '90');
-    expect(VERSION_HISTORY[2].version).toBe('v7.6.' + '89');
+    expect(VERSION_HISTORY[1].version).toBe('v7.6.' + '91');
+    expect(VERSION_HISTORY[2].version).toBe('v7.6.' + '90');
     expect(VERSION_HISTORY[0].buildNumber).toBe(CURRENT_BUILD_NUMBER);
     expect(VERSION_HISTORY[1].buildNumber).toBe(CURRENT_BUILD_NUMBER - 1);
     expect(VERSION_HISTORY[2].buildNumber).toBe(CURRENT_BUILD_NUMBER - 2);

@@ -327,24 +327,24 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.91");
-    expect(CURRENT_BUILD_NUMBER).toBe(405);
-    expect(VERSION_JSON.version).toBe("v7.6.91");
-    expect(VERSION_JSON.buildNumber).toBe(405);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.92");
+    expect(CURRENT_BUILD_NUMBER).toBe(406);
+    expect(VERSION_JSON.version).toBe("v7.6.92");
+    expect(VERSION_JSON.buildNumber).toBe(406);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.91");
-    expect(top.buildNumber).toBe(405);
+    expect(top.version).toBe("v7.6.92");
+    expect(top.buildNumber).toBe(406);
     expect(top.releaseDate).toBe('2026-12-09');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ရှာမရှာခင် အားလုံးပေါင်းမည် ခလုတ် ဘာကြောင့် နှိပ်၍မရလဲ သိရအောင် ပြင်ခြင်း");
-    expect(top.titleEn).toBe("The Merge All button now explains itself before any search");
+    expect(top.titleMy).toBe("Report PDF မှာ Smart Filter များ ထည့်ခြင်း — ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသား");
+    expect(top.titleEn).toBe("Smart Filters for the Report PDF — category, type, shop and search");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — “အားလုံး ပေါင်းမည်” ခလုတ်က ရှာဖွေမှု မလုပ်ရသေးချိန်မှာ ဘာကြောင့် နှိပ်၍မရလဲ ဘာမှ မပြောဘဲ မှိန်နေခဲ့ပါတယ် — Panel ပိတ်ပြီး ပြန်ဖွင့်တိုင်းလည်း အဲဒီ အခြေအနေပဲ ပြန်ဖြစ်ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — the \"Merge all\" button stayed dim before any search with nothing saying why it could not be tapped, and every panel close and reopen landed back in that same unexplained state.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Report PDF ထုတ်တဲ့အခါ ကာလ တစ်ခုတည်းနဲ့သာ စစ်ထုတ်လို့ ရပြီး၊ ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသားတို့ဖြင့် စစ်ထုတ်၍ မရခဲ့ပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — the Report PDF could only be filtered by period; it could not be filtered by category, type, shop or search text.");
   });
 });

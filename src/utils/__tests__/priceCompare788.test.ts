@@ -127,10 +127,10 @@ describe('Price Compare v7.5.88 — Plans tile rename', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.91");
-    expect(CURRENT_BUILD_NUMBER).toBe(405);
-    expect(VERSION_JSON.version).toBe("v7.6.91");
-    expect(VERSION_JSON.buildNumber).toBe(405);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.92");
+    expect(CURRENT_BUILD_NUMBER).toBe(406);
+    expect(VERSION_JSON.version).toBe("v7.6.92");
+    expect(VERSION_JSON.buildNumber).toBe(406);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -141,14 +141,14 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.91");
-    expect(entry.buildNumber).toBe(405);
+    expect(entry.version).toBe("v7.6.92");
+    expect(entry.buildNumber).toBe(406);
     expect(entry.releaseDate).toBe('2026-12-09');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('Bug Fix');
     expect(entry.tagLabelEn).toBe('Bug Fix');
-    expect(entry.titleMy).toBe("ရှာမရှာခင် အားလုံးပေါင်းမည် ခလုတ် ဘာကြောင့် နှိပ်၍မရလဲ သိရအောင် ပြင်ခြင်း");
-    expect(entry.titleEn).toBe("The Merge All button now explains itself before any search");
+    expect(entry.titleMy).toBe("Report PDF မှာ Smart Filter များ ထည့်ခြင်း — ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသား");
+    expect(entry.titleEn).toBe("Smart Filters for the Report PDF — category, type, shop and search");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

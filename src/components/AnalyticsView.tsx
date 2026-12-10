@@ -1,13 +1,25 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { BarChart3, Wallet, ShoppingBag } from 'lucide-react';
-import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, VehicleMaintenance, Wallet as WalletType, ShopContact, PublicShop } from '../types';
+import { BudgetConfig, Category, Debt, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenance, Wallet as WalletType, ShopContact, PublicShop } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
 import { getLocalDateString } from '../utils/dateUtils';
 import { buildStatementData, type StatementData } from '../utils/statementData';
 // [v7.6.45] Statement-period bounds (Day/Week/Quarter/Year presets).
 import { statementPeriodBounds, statementPeriodReadout, type StatementPeriodId } from '../utils/statementPeriod';
+// [v7.6.92] Smart Filters for the statement PDF: state, the
+// pure predicate, the header label, and the filter card. The
+// filters scope the printed statement ONLY — never the screen
+// cards, never MlReportBlock.
+import {
+  applyStatementFilters,
+  buildStatementFilterLabel,
+  collectStatementShopOptions,
+  DEFAULT_STATEMENT_FILTERS,
+  type StatementFilters,
+} from '../utils/statementFilters';
+import { StatementFilterCard } from './StatementFilterCard';
 // [v7.6.81] Savings-card gate: the same stored pots list SavingsPots
 // reads (see loadLocalSavingsPots in utils/savingsPots).
 import { hasOpenSavingsPot, loadLocalSavingsPots } from '../utils/savingsPots';
@@ -138,6 +150,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     getLocalDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
   );
   const [statementEnd, setStatementEnd] = useState(() => getLocalDateString(new Date()));
+  // [v7.6.92] Statement Smart Filters: in-memory useState only,
+  // beside statementPeriod (the period has no persistence either).
+  // Default = no filtering, i.e. today's statement exactly.
+  const [statementFilters, setStatementFilters] = useState<StatementFilters>(DEFAULT_STATEMENT_FILTERS);
   const [printData, setPrintData] = useState<StatementData | null>(null);
   // [v7.6.36] iOS standalone fallback: the statement shown
   // full-screen when window.print() cannot open a print sheet.
@@ -145,6 +161,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     data: StatementData;
     lang: Lang;
     walletScopeLabel: string;
+    filterScopeLabel: string;
   } | null>(null);
 
   const statementBounds = useMemo(() => {
@@ -173,6 +190,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       data: saved.data,
       lang: saved.lang,
       walletScopeLabel: saved.walletScopeLabel,
+      // [v7.6.92] Pre-7.6.92 saved previews carry no filter label:
+      // missing = no filters, never a crash.
+      filterScopeLabel: saved.filterScopeLabel ?? pick('စစ်ထုတ်မှု မရှိပါ', 'No filters applied', saved.lang),
     });
     const timer = window.setTimeout(() => {
       if (typeof window.print === 'function') window.print();
@@ -250,8 +270,40 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     return getWalletSelectionLabel(wallets, selectedWalletIds, selectedWallet, lang);
   }, [hasGlobalWalletPick, defaultScopedWallets.length, wallets, selectedWalletIds, selectedWallet, lang]);
 
+  // [v7.6.92] Search-index maps for the statement filters — the
+  // same construction Records uses (TransactionsView), so the
+  // statement search predicate is the Records predicate verbatim.
+  // Built as memos here, but the index itself is built ONLY at
+  // PDF-button time inside applyStatementFilters.
+  const statementCatMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+  const statementSubCatMap = useMemo(() => {
+    const map = new Map<string, SubCategory>();
+    categories.forEach((c) => {
+      (c.subCategories || []).forEach((s) => {
+        map.set(s.id, s);
+      });
+    });
+    return map;
+  }, [categories]);
+  // [v7.6.92] Shop options derive from the scoped transactions
+  // only (no shop-list prop exists here): the period is NOT
+  // applied, so changing the period never changes the options.
+  const statementShopOptions = useMemo(
+    () => collectStatementShopOptions(scopedTransactions),
+    [scopedTransactions],
+  );
+  // [v7.6.92] The statement header's filter line, resolved here
+  // (StatementPrintView has no categories list) like periodLabel.
+  const statementFilterLabel = useMemo(
+    () => buildStatementFilterLabel(statementFilters, categories, lang),
+    [statementFilters, categories, lang],
+  );
+
   // [v7.6.27] Build the statement from live state at click time:
   // included-wallet scope + the statement period only.
+  // [v7.6.92] The Smart Filters run exactly once here, between
+  // the wallet scope and buildStatementData: scopedTransactions
+  // itself is never mutated, so the screen cards keep using it.
   // [v7.6.69] The transactions are the pick-scoped ones above, so
   // the PDF follows the global pick.
   // [v7.6.36] iOS standalone has no print sheet, so window.print()
@@ -261,8 +313,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // effect detached the call from the gesture, which iOS Safari
   // ignores even in browser mode.
   const handlePrintStatement = () => {
+    const filteredForStatement = applyStatementFilters(scopedTransactions, statementFilters, {
+      catMap: statementCatMap,
+      subCatMap: statementSubCatMap,
+      walletMap,
+    });
     const data = buildStatementData({
-      transactions: scopedTransactions,
+      transactions: filteredForStatement,
       categories,
       convertAmount: (tx, amount) => sharedConvertTxToMMK(walletMap, wallets, tx, amount),
       start: statementBounds.start,
@@ -272,15 +329,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       maintenanceLogs,
     });
     const scopeLabel = statementScopeLabel;
+    const filterLabel = statementFilterLabel;
     if (isPrintBlockedEnvironment(readPrintEnvironment())) {
       saveStatementPreview({
         data,
         lang,
         walletScopeLabel: scopeLabel,
+        filterScopeLabel: filterLabel,
         savedAt: Date.now(),
       });
       setPrintData(null);
-      setPrintPreview({ data, lang, walletScopeLabel: scopeLabel });
+      setPrintPreview({ data, lang, walletScopeLabel: scopeLabel, filterScopeLabel: filterLabel });
       return;
     }
     flushSync(() => setPrintData(data));
@@ -524,6 +583,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             period={statementPeriod}
             periodStart={statementStart}
             periodEnd={statementEnd}
+          />
+
+          {/* [v7.6.92] Smart Filters for the statement PDF only:
+              Reports sub-tab, between the report block and the
+              Statement card. No filter props reach MlReportBlock
+              or any screen card below. */}
+          <StatementFilterCard
+            filters={statementFilters}
+            onChange={setStatementFilters}
+            categories={categories}
+            transactions={scopedTransactions}
+            shopOptions={statementShopOptions}
+            lang={lang}
           />
 
           {/* [v7.6.27] Statement print/PDF. Statement-scoped
@@ -778,6 +850,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               data={printData}
               lang={lang}
               walletScopeLabel={statementScopeLabel}
+              filterScopeLabel={statementFilterLabel}
             />
           </div>,
           document.body,
@@ -789,6 +862,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           data={printPreview.data}
           lang={printPreview.lang}
           walletScopeLabel={printPreview.walletScopeLabel}
+          filterScopeLabel={printPreview.filterScopeLabel}
           onPrint={() => {
             if (typeof window.print === 'function') window.print();
           }}

@@ -86,6 +86,7 @@ function fixtureData() {
 }
 
 const SCOPE_LABEL = 'Wallets: 2 included';
+const FILTER_LABEL = 'No filters applied';
 
 describe('statementFileName (v7.6.72)', () => {
   it('uses both bounds when present', () => {
@@ -122,7 +123,7 @@ describe('server import (v7.6.72 regression)', () => {
 
 describe('buildStatementHtml (v7.6.72)', () => {
   it('is a complete standalone document', () => {
-    const html = buildStatementHtml(fixtureData(), 'my', SCOPE_LABEL);
+    const html = buildStatementHtml(fixtureData(), 'my', SCOPE_LABEL, FILTER_LABEL);
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
     expect(html).toContain('<html lang="my">');
     expect(html).toContain('<meta charset="utf-8">');
@@ -134,7 +135,7 @@ describe('buildStatementHtml (v7.6.72)', () => {
 
   it('carries exactly the overlay figures: totals, scope label, and every entry', () => {
     const data = fixtureData();
-    const html = buildStatementHtml(data, 'my', SCOPE_LABEL);
+    const html = buildStatementHtml(data, 'my', SCOPE_LABEL, FILTER_LABEL);
     // Totals as the overlay formats them.
     expect(html).toContain(formatMMK(data.income));
     expect(html).toContain(formatMMK(data.expense));
@@ -152,7 +153,7 @@ describe('buildStatementHtml (v7.6.72)', () => {
   });
 
   it('uses the English document lang + title in English mode', () => {
-    const html = buildStatementHtml(fixtureData(), 'en', SCOPE_LABEL);
+    const html = buildStatementHtml(fixtureData(), 'en', SCOPE_LABEL, FILTER_LABEL);
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('<title>Statement — NgweSarYin</title>');
     expect(html).toContain(SCOPE_LABEL);
@@ -169,7 +170,7 @@ describe('buildStatementHtml (v7.6.72)', () => {
       end: null,
       lang: 'my',
     });
-    const html = buildStatementHtml(evil, 'my', 'Scope <b>bold</b> & "quoted"');
+    const html = buildStatementHtml(evil, 'my', 'Scope <b>bold</b> & "quoted"', FILTER_LABEL);
     expect(html).not.toContain('<script>alert');
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
@@ -179,7 +180,7 @@ describe('buildStatementHtml (v7.6.72)', () => {
   it('every .stmt-* class the print view uses has a rule in the embedded CSS', () => {
     const used = new Set<string>();
     for (const m of PRINT_VIEW_SRC.matchAll(/stmt-[a-z-]+/g)) used.add(m[0]);
-    const html = buildStatementHtml(fixtureData(), 'my', SCOPE_LABEL);
+    const html = buildStatementHtml(fixtureData(), 'my', SCOPE_LABEL, FILTER_LABEL);
     const style = html.slice(html.indexOf('<style>') + 7, html.indexOf('</style>'));
     expect(style).toContain('.stmt {');
     expect(used.size).toBeGreaterThan(10);
@@ -228,7 +229,7 @@ describe('shareOrDownloadStatementFile branches (v7.6.72)', () => {
     };
     const data = fixtureData();
     const result = await shareOrDownloadStatementFile(
-      { data, lang: 'my', walletScopeLabel: SCOPE_LABEL },
+      { data, lang: 'my', walletScopeLabel: SCOPE_LABEL, filterScopeLabel: FILTER_LABEL },
       { navigatorObj: nav, documentObj: null, urlObj: null, fileCtor: null },
     );
     expect(result).toBe('shared');
@@ -248,7 +249,7 @@ describe('shareOrDownloadStatementFile branches (v7.6.72)', () => {
     const dl = fakeDownload();
     const nav = { canShare: vi.fn(() => false), share: vi.fn() };
     const result = await shareOrDownloadStatementFile(
-      { data: fixtureData(), lang: 'en', walletScopeLabel: SCOPE_LABEL },
+      { data: fixtureData(), lang: 'en', walletScopeLabel: SCOPE_LABEL, filterScopeLabel: FILTER_LABEL },
       { navigatorObj: nav, documentObj: dl.doc, urlObj: dl.urlObj },
     );
     expect(result).toBe('downloaded');
@@ -264,7 +265,7 @@ describe('shareOrDownloadStatementFile branches (v7.6.72)', () => {
   it('falls back to download when the share API is absent entirely', async () => {
     const dl = fakeDownload();
     const result = await shareOrDownloadStatementFile(
-      { data: fixtureData(), lang: 'my', walletScopeLabel: SCOPE_LABEL },
+      { data: fixtureData(), lang: 'my', walletScopeLabel: SCOPE_LABEL, filterScopeLabel: FILTER_LABEL },
       { navigatorObj: {}, documentObj: dl.doc, urlObj: dl.urlObj },
     );
     expect(result).toBe('downloaded');
@@ -279,7 +280,7 @@ describe('shareOrDownloadStatementFile branches (v7.6.72)', () => {
     const dl = fakeDownload();
     await expect(
       shareOrDownloadStatementFile(
-        { data: fixtureData(), lang: 'my', walletScopeLabel: SCOPE_LABEL },
+        { data: fixtureData(), lang: 'my', walletScopeLabel: SCOPE_LABEL, filterScopeLabel: FILTER_LABEL },
         { navigatorObj: nav, documentObj: dl.doc, urlObj: dl.urlObj },
       ),
     ).rejects.toThrow('AbortError');
@@ -334,8 +335,8 @@ describe('preview overlay button matrix (v7.6.72)', () => {
 
 describe('print changelog (v7.6.72)', () => {
   it('the 72 entry describes the iPhone print fix as its seventh change', () => {
-    // [v7.6.91] The 72 entry moved to [19]; its seventh change is unchanged.
-    const entry = VERSION_HISTORY[19];
+    // [v7.6.92] The 72 entry moved to [20]; its seventh change is unchanged.
+    const entry = VERSION_HISTORY[20];
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[6]).toContain('iPhone');

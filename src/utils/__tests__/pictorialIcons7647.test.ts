@@ -178,13 +178,13 @@ describe('pictorial wiring pins (v7.6.48)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.91");
-    expect(CURRENT_BUILD_NUMBER).toBe(405);
-    expect(VERSION_JSON.version).toBe("v7.6.91");
-    expect(VERSION_JSON.buildNumber).toBe(405);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.92");
+    expect(CURRENT_BUILD_NUMBER).toBe(406);
+    expect(VERSION_JSON.version).toBe("v7.6.92");
+    expect(VERSION_JSON.buildNumber).toBe(406);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.91");
-    expect(top.buildNumber).toBe(405);
+    expect(top.version).toBe("v7.6.92");
+    expect(top.buildNumber).toBe(406);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(5);

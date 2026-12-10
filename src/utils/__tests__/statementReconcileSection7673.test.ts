@@ -113,7 +113,7 @@ describe('print view reconcile section (v7.6.73)', () => {
 
 describe('share-file HTML carries the section (v7.6.73)', () => {
   it('buildStatementHtml output contains the reconcile heading and subtotal', () => {
-    const html = buildStatementHtml(fixture(), 'en', 'All wallets');
+    const html = buildStatementHtml(fixture(), 'en', 'All wallets', 'No filters applied');
     expect(html).toContain('Balance adjustments');
     expect(html).toContain('Net balance adjustments');
     expect(html).toContain('30,000');

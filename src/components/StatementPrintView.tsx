@@ -25,6 +25,9 @@ interface StatementPrintViewProps {
   lang: Lang;
   /** Wallet-scope line, e.g. included-wallets count (AnalyticsView). */
   walletScopeLabel: string;
+  /** [v7.6.92] Filter-summary line (AnalyticsView): always shown,
+      "no filters" when nothing is active. */
+  filterScopeLabel: string;
 }
 
 function pct(percent: number | null): string {
@@ -156,6 +159,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
   data,
   lang,
   walletScopeLabel,
+  filterScopeLabel,
 }) => {
   const periodLabel =
     data.start === null && data.end === null
@@ -254,6 +258,8 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
         {periodLabel}
         <br />
         {walletScopeLabel}
+        <br />
+        {filterScopeLabel}
       </p>
 
       <h2 className="stmt-heading">

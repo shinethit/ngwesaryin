@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.91");
-    expect(CURRENT_BUILD_NUMBER).toBe(405);
-    expect(VERSION_JSON.version).toBe("v7.6.91");
-    expect(VERSION_JSON.buildNumber).toBe(405);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.92");
+    expect(CURRENT_BUILD_NUMBER).toBe(406);
+    expect(VERSION_JSON.version).toBe("v7.6.92");
+    expect(VERSION_JSON.buildNumber).toBe(406);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.91");
-    expect(top.buildNumber).toBe(405);
+    expect(top.version).toBe("v7.6.92");
+    expect(top.buildNumber).toBe(406);
     expect(top.releaseDate).toBe('2026-12-09');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ရှာမရှာခင် အားလုံးပေါင်းမည် ခလုတ် ဘာကြောင့် နှိပ်၍မရလဲ သိရအောင် ပြင်ခြင်း");
-    expect(top.titleEn).toBe("The Merge All button now explains itself before any search");
+    expect(top.titleMy).toBe("Report PDF မှာ Smart Filter များ ထည့်ခြင်း — ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသား");
+    expect(top.titleEn).toBe("Smart Filters for the Report PDF — category, type, shop and search");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

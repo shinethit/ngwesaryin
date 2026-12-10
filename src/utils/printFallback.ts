@@ -70,6 +70,9 @@ export interface SavedStatementPreview {
   data: StatementData;
   lang: Lang;
   walletScopeLabel: string;
+  /** [v7.6.92] Filter-summary line. Optional: previews saved
+      before v7.6.92 carry no field and restore as "no filters". */
+  filterScopeLabel?: string;
   savedAt: number;
 }
 

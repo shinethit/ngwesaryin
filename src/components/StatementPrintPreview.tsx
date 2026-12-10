@@ -33,6 +33,9 @@ interface StatementPrintPreviewProps {
   data: StatementData;
   lang: Lang;
   walletScopeLabel: string;
+  /** [v7.6.92] Filter-summary line, threaded to StatementPrintView
+      and to the share/save file handler. */
+  filterScopeLabel: string;
   onPrint: () => void;
   onClose: () => void;
 }
@@ -41,6 +44,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
   data,
   lang,
   walletScopeLabel,
+  filterScopeLabel,
   onPrint,
   onClose,
 }) => {
@@ -59,7 +63,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
     try {
       // Everything up to navigator.share() inside the util is
       // synchronous, so the tap gesture is preserved.
-      await shareOrDownloadStatementFile({ data, lang, walletScopeLabel });
+      await shareOrDownloadStatementFile({ data, lang, walletScopeLabel, filterScopeLabel });
     } catch {
       // Visible failure, never silent (includes a dismissed sheet).
       setShareError(true);
@@ -131,7 +135,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
         </div>
       </div>
       <div className="mx-auto max-w-3xl px-4 py-4">
-        <StatementPrintView data={data} lang={lang} walletScopeLabel={walletScopeLabel} />
+        <StatementPrintView data={data} lang={lang} walletScopeLabel={walletScopeLabel} filterScopeLabel={filterScopeLabel} />
       </div>
     </div>,
     document.body,

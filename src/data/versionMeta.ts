@@ -22,34 +22,34 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.92';
-export const CURRENT_BUILD_NUMBER = 406;
+export const CURRENT_APP_VERSION = 'v7.6.93';
+export const CURRENT_BUILD_NUMBER = 407;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.6.92',
-  buildNumber: 406,
-  releaseDate: '2026-12-09',
+  version: 'v7.6.93',
+  buildNumber: 407,
+  releaseDate: '2026-12-10',
   releaseTime: '12:00 PM (MMT)',
-  titleMy: 'Report PDF မှာ Smart Filter များ ထည့်ခြင်း — ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသား',
-  titleEn: 'Smart Filters for the Report PDF — category, type, shop and search',
-  tag: 'fix',
-  tagLabelMy: 'Bug Fix',
-  tagLabelEn: 'Bug Fix',
-  descriptionMy: 'Report PDF ထုတ်တဲ့အခါ ကာလ အပြင် ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသားတို့ဖြင့်ပါ စစ်ထုတ်နိုင်ပါပြီ — PDF ခေါင်းစဉ်မှာ သုံးနေတဲ့ စစ်ထုတ်မှုတွေကို အမြဲ ပြထားပါတယ်။ မျက်နှာပြင် ကတ်တွေရဲ့ စုစုပေါင်းတွေ မပြောင်းပါ။',
-  descriptionEn: 'The Report PDF can now be filtered by category, type, shop and search text as well as by period — and the statement header always shows which filters are applied. The on-screen card totals are unchanged.',
+  titleMy: "လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်",
+  titleEn: "200 animated icons — they move when tapped",
+  tag: 'feature',
+  tagLabelMy: 'Feature အသစ်',
+  tagLabelEn: 'New Feature',
+  descriptionMy: "Category/Sub-category icon တွေမှာ လှုပ်ရှားသော IconsRoom အိုင်ကွန် ၂၀၀ လုံး ရွေးနိုင်ပါပြီ — ထိမှ လှုပ်ပြီး၊ Picker မှာ အုပ်စုလိုက်၊ စာမျက်နှာခွဲနဲ့ ကြည့်နိုင်ပါတယ်။ အသံမပါဘဲ၊ Free/Premium ခွဲခြားမှု မရှိပါ။",
+  descriptionEn: "All 200 animated IconsRoom icons can now be chosen for category and sub-category icons — they move when tapped, and the picker groups them with pagination and a filter. No sound, and no Free/Premium split.",
   changesMy: [
-    'ဘာကြောင့် ဖြစ်ရတာလဲ — Report PDF ထုတ်တဲ့အခါ ကာလ တစ်ခုတည်းနဲ့သာ စစ်ထုတ်လို့ ရပြီး၊ ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသားတို့ဖြင့် စစ်ထုတ်၍ မရခဲ့ပါ။',
-    'ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Reports tab မှာ စစ်ထုတ်မှု ကတ် အသစ် ထည့်ထားပါပြီ — ကဏ္ဍ + ကဏ္ဍခွဲ အများအပြား ရွေးနိုင်ပြီး၊ အမျိုးအစား (အားလုံး/ဝင်ငွေ/ထွက်ငွေ)၊ ဆိုင် တစ်ခု၊ ရှာဖွေစာသားတို့ဖြင့် PDF ကို စစ်ထုတ်နိုင်ပါပြီ — မျက်နှာပြင် ကတ်တွေရဲ့ စုစုပေါင်းတွေ မပြောင်းပါ။',
-    'ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — PDF ခေါင်းစဉ်မှာ သုံးနေတဲ့ စစ်ထုတ်မှုတွေကို အမြဲ ပြထားပါပြီ — စစ်ထုတ်မှု မရှိရင်လည်း “စစ်ထုတ်မှု မရှိပါ” လို့ ပြပါတယ် — Browser print၊ iPhone အစမ်းကြည့်ခြင်းနဲ့ မျှဝေဖိုင် သုံးခုလုံးမှာ အတူတူ ပါပါတယ်။',
-    'ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ကဏ္ဍ စစ်မှုက split မှတ်တမ်းရဲ့ အပိုင်းတိုင်းကို စစ်ပြီး၊ ဆိုင် စစ်မှုက အမည်တူညီမှုကိုသာ သုံးပြီး၊ ရှာဖွေမှုက Records ရှာဖွေမှုနဲ့ အတူတူ ဖြစ်ပါတယ် — ရွေးချယ်မှုတွေ ဆန့်ကျင်နေရင် ဗလာစာရွက် ထွက်ပြီး ခေါင်းစဉ်မှာ အကြောင်းရင်း မြင်ရပါတယ်။',
-    'စမ်းသပ်စစ်ဆေးမှု ရလဒ် — Filter တစ်ခုချင်း၊ ပေါင်းစပ်မှုများ၊ ကာလ preset ၈ ခု၊ လမ်းကြောင်း ၃ ခု၊ မျက်နှာပြင် ကတ်များ မပြောင်းခြင်းတို့ကို အလိုအလျောက် စမ်းသပ်မှုများနဲ့ စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။',
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Category/Sub-category icon တွေမှာ လှုပ်ရှားသော အိုင်ကွန် ရွေးစရာ မရှိခဲ့ပါ — IconsRoom အိုင်ကွန် ၂၀၀ ကို ထိမှ လှုပ်အောင် ထည့်ပေးဖို့ တောင်းဆိုထားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — IconsRoom အိုင်ကွန် ၂၀၀ လုံးကို `anim:` ဖြင့် ရွေးနိုင်ပါပြီ — Picker မှာ အုပ်စု ၁၂ ခု၊ စာမျက်နှာခွဲနဲ့ စစ်ထုတ်မှုတို့နဲ့ ပါပြီး၊ ထိတိုင်း လှုပ်ပါတယ် — Free/Premium ခွဲခြားမှု မရှိပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အိုင်ကွန်တွေကို သီးခြား chunk တစ်ခုတည်းနဲ့ ပထမဆုံး လိုအပ်မှသာ ဆွဲယူပါတယ် — အက်ပ် စတင်ဖွင့်ချိန် မနှေးပါ — အသံတော့ မပါပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — `anim:` တန်ဖိုးက ပုံသေ ကဏ္ဍအိုင်ကွန်ကို ဖုံးကွယ်ခြင်း မရှိတော့ပါ — ကဏ္ဍခွဲ အစမ်းကြည့်မှာလည်း ကိုယ်ရွေးထားတဲ့ လှုပ်ရှားအိုင်ကွန်ပဲ မြင်ရပါတယ်။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အိုင်ကွန် ၂၀၀ လုံး၊ အုပ်စု ၁၂ ခု၊ စာမျက်နှာခွဲခြင်း၊ ထိပြီး ပြန်လှုပ်ခြင်း၊ ပုံသေ ကဏ္ဍမှာ ဖုံးကွယ်မှု မရှိခြင်းတို့ကို အလိုအလျောက် စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
   ],
   changesEn: [
-    'Root cause — the Report PDF could only be filtered by period; it could not be filtered by category, type, shop or search text.',
-    'How it was fixed — a new Filters card on the Reports tab filters the PDF by multiple categories and sub-categories, by type (All / Income / Expense), by one shop, and by search text — the on-screen card totals are unchanged.',
-    'How it was fixed — the statement header always shows the filters in use, including a "No filters applied" line when none are active — identically in the browser print, the iPhone preview, and the shared file.',
-    'How it was fixed — the category check reads every slice of a split record, the shop check uses folded-name equality only, and search matches the Records search exactly — a contradictory combination yields an empty statement whose header shows both filters as the explanation.',
-    'Verification — single filters, combinations, all 8 period presets, all 3 export paths, and unchanged on-screen totals were checked with automated tests and renders — a direct check on a phone is still owed.',
+    "Root cause — category and sub-category icons had no animated choice — all 200 IconsRoom icons were requested, playing only when tapped.",
+    "How it was fixed — all 200 IconsRoom icons are now selectable as `anim:` values — the picker shows 12 groups with pagination and a group filter, every tap replays the motion, and there is no Free/Premium split.",
+    "How it was fixed — the icons ship in a single separate chunk fetched only the first time one is needed, so app startup is unchanged — with no sound.",
+    "How it was fixed — an `anim:` value is no longer masked by a default category pictorial — the sub-category preview shows the chosen animated icon too.",
+    "Verification — all 200 icons, 12 groups, pagination, tap replay, and no masking on default categories were checked with automated tests — a direct check on a phone is still owed.",
   ],
   changesTh: [],
   changesZh: [],

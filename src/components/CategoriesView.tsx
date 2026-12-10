@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Crown, Lock, Plus, Sparkles, Edit2, Trash2, Tag, Layers, ArrowUpRight, ArrowDownLeft, Search, Check, X } from 'lucide-react';
 import { Category, PlanType, SubCategory, Transaction, TransactionType, UNBUDGETED_CATEGORY_ID } from '../types';
 import { DEFAULT_PLAN_LIMITS } from '../data/initialData';
@@ -9,6 +9,10 @@ import { safeGetItem } from '../utils/storage';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
+
+// [v7.6.93] Animated picker section, lazy-loaded: this stub must not
+// pull the icon chunk into the entry bundle.
+const AnimatedPickerSection = lazy(() => import('./iconsroom/AnimatedPickerSection'));
 
 interface CategoriesViewProps {
   categories: Category[];
@@ -46,6 +50,8 @@ const COLOR_PALETTE = [
 // same 14 pictorial packs, same Free/Premium gating at selection time
 // (a locked tap opens the upgrade modal; stored icons are never
 // rewritten, so a Premium-chosen icon keeps rendering after lapse).
+// [v7.6.93] A third, animated section follows the two existing ones:
+// all 200 IconsRoom icons, paginated with a group filter, ungated.
 export function IconPickerGrid({
   selectedValue,
   onChange,
@@ -138,6 +144,12 @@ export function IconPickerGrid({
                       </div>
                     </div>
                   ))}
+                  {/* [v7.6.93] Animated icons third, after the two existing
+                      sections: all 200 IconsRoom icons, paginated with a
+                      group filter, ungated for every plan. */}
+                  <Suspense fallback={<div className="p-2" aria-hidden="true" />}>
+                    <AnimatedPickerSection selectedValue={selectedValue} onChange={onChange} lang={lang} />
+                  </Suspense>
                 </div>
   );
 }

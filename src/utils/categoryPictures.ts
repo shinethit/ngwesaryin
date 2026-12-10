@@ -4,10 +4,12 @@
 // never Money Lover's assets, and never third-party brand logos.
 //
 // Storage: a category's `icon` field may hold a lucide name (as
-// before) or `pic:<key>`. Resolution order in
-// resolvePictorialIcon: an explicit `pic:` value wins; else the
-// default category id maps to its pictorial; else null (the lucide
-// fallback in CategoryIcon renders). Stored values are NEVER
+// before), `pic:<key>`, or `anim:<key>` (IconsRoom, v7.6.93).
+// Resolution order in resolvePictorialIcon: an explicit `anim:`
+// value is recognised first and never resolves to a pictorial, so
+// the default-category map cannot mask it; an explicit `pic:` value
+// wins; else the default category id maps to its pictorial; else
+// null (the lucide fallback in CategoryIcon renders). Stored values are NEVER
 // rewritten for plan changes — grandfathering falls out of this:
 // a `pic:` icon chosen while Premium keeps rendering after Premium
 // lapses, because rendering never checks the plan. The plan is
@@ -17,6 +19,7 @@
 // in the service worker precache in public/sw.js) and render via
 // <img> — see CategoryTile in CategoryIcon.tsx.
 import type { PlanType, SubCategory } from '../types';
+import { parseAnimatedValue } from '../components/iconsroom/registry';
 
 export type PictorialTier = 'basic' | 'premium';
 
@@ -605,6 +608,9 @@ export function resolveSubCategoryIconValue(
     if (mapped) return mapped;
   }
   if (parent) {
+    // [v7.6.93] An animated parent value propagates verbatim: the
+    // default-category map must never mask it (D-9 preview path).
+    if (parent.icon && parseAnimatedValue(parent.icon)) return parent.icon;
     const parentPictorial = resolvePictorialIcon({
       categoryId: parent.id,
       iconName: parent.icon,
@@ -1208,16 +1214,19 @@ export function parsePictorialValue(value: string | undefined | null): Pictorial
 }
 
 /**
- * The pictorial key to render for a category: an explicit `pic:`
- * value on the category wins; otherwise the default category id
- * maps to its pictorial (so old accounts, seeded with lucide
- * names, show pictorials without any data rewrite); otherwise
- * null — the caller renders the lucide fallback.
+ * The pictorial key to render for a category: an `anim:` value is
+ * recognised BEFORE the default-category map and returns null here
+ * (the animated branch in CategoryIcon renders it), so a default
+ * category never masks it; an explicit `pic:` value wins; otherwise
+ * the default category id maps to its pictorial (so old accounts,
+ * seeded with lucide names, show pictorials without any data
+ * rewrite); otherwise null — the caller renders the lucide fallback.
  */
 export function resolvePictorialIcon(args: {
   categoryId?: string | null;
   iconName?: string | null;
 }): PictorialIconKey | null {
+  if (args.iconName && parseAnimatedValue(args.iconName)) return null;
   const explicit = parsePictorialValue(args.iconName);
   if (explicit) return explicit;
   if (args.categoryId) {

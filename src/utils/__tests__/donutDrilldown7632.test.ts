@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.92");
-    expect(CURRENT_BUILD_NUMBER).toBe(406);
-    expect(VERSION_JSON.version).toBe("v7.6.92");
-    expect(VERSION_JSON.buildNumber).toBe(406);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
+    expect(CURRENT_BUILD_NUMBER).toBe(407);
+    expect(VERSION_JSON.version).toBe("v7.6.93");
+    expect(VERSION_JSON.buildNumber).toBe(407);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.92");
-    expect(entry.buildNumber).toBe(406);
+    expect(entry.version).toBe("v7.6.93");
+    expect(entry.buildNumber).toBe(407);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Report PDF ထုတ်တဲ့အခါ ကာလ တစ်ခုတည်းနဲ့သာ စစ်ထုတ်လို့ ရပြီး၊ ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသားတို့ဖြင့် စစ်ထုတ်၍ မရခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the Report PDF could only be filtered by period; it could not be filtered by category, type, shop or search text.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category/Sub-category icon တွေမှာ လှုပ်ရှားသော အိုင်ကွန် ရွေးစရာ မရှိခဲ့ပါ — IconsRoom အိုင်ကွန် ၂၀၀ ကို ထိမှ လှုပ်အောင် ထည့်ပေးဖို့ တောင်းဆိုထားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — category and sub-category icons had no animated choice — all 200 IconsRoom icons were requested, playing only when tapped.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

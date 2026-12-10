@@ -24,22 +24,22 @@ const PKG = JSON.parse(readFileSync(new URL('../../../package.json', import.meta
 const MY_MARKERS = ['ဘာကြောင့် ဖြစ်ရတာလဲ — ', 'ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ', 'စမ်းသပ်စစ်ဆေးမှု ရလဒ် — '];
 const EN_MARKERS = ['Root cause — ', 'How it was fixed — ', 'Verification — '];
 
-describe('version roll pins (v7.6.92)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.6.92 / build 406', async () => {
+describe('version roll pins (v7.6.93)', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.6.93 / build 407', async () => {
     const SW_SRC = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8');
-    expect(PKG.version).toBe('7.6.92');
-    expect(CURRENT_APP_VERSION).toBe('v7.6.92');
-    expect(CURRENT_BUILD_NUMBER).toBe(406);
-    expect(VERSION_JSON.version).toBe('v7.6.92');
-    expect(VERSION_JSON.buildNumber).toBe(406);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.92';");
+    expect(PKG.version).toBe('7.6.93');
+    expect(CURRENT_APP_VERSION).toBe('v7.6.93');
+    expect(CURRENT_BUILD_NUMBER).toBe(407);
+    expect(VERSION_JSON.version).toBe('v7.6.93');
+    expect(VERSION_JSON.buildNumber).toBe(407);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.93';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.92');
-    expect(top.buildNumber).toBe(406);
-    expect(top.releaseDate).toBe('2026-12-09');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe('Report PDF မှာ Smart Filter များ ထည့်ခြင်း — ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသား');
-    expect(top.titleEn).toBe('Smart Filters for the Report PDF — category, type, shop and search');
+    expect(top.version).toBe('v7.6.93');
+    expect(top.buildNumber).toBe(407);
+    expect(top.releaseDate).toBe('2026-12-10');
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်");
+    expect(top.titleEn).toBe("200 animated icons — they move when tapped");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
@@ -48,8 +48,21 @@ describe('version roll pins (v7.6.92)', () => {
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
-  it('the demoted v7.6.91 entry keeps its bullets at index 1', () => {
+  it('the demoted v7.6.92 entry keeps its bullets at index 1', () => {
     const prev = VERSION_HISTORY[1];
+    expect(prev.version).toBe('v7.6.92');
+    expect(prev.buildNumber).toBe(406);
+    expect(prev.releaseDate).toBe('2026-12-09');
+    expect(prev.changesMy).toHaveLength(5);
+    expect(prev.changesEn).toHaveLength(5);
+    expect(prev.titleMy).toContain('Smart Filter');
+    expect(prev.titleEn).toContain('Smart Filters');
+    expect(prev.changesTh).toEqual([]);
+    expect(prev.changesZh).toEqual([]);
+    expect(JSON.stringify(prev)).not.toContain('Admin');
+  });
+  it('the v7.6.91 entry keeps its bullets at index 2', () => {
+    const prev = VERSION_HISTORY[2];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.releaseDate).toBe('2026-12-09');
@@ -61,8 +74,8 @@ describe('version roll pins (v7.6.92)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the v7.6.90 entry keeps its bullets at index 2', () => {
-    const e = VERSION_HISTORY[2];
+  it('the v7.6.90 entry keeps its bullets at index 3', () => {
+    const e = VERSION_HISTORY[3];
     expect(e.version).toBe('v7.6.90');
     expect(e.changesMy).toHaveLength(13);
     expect(e.changesEn).toHaveLength(13);
@@ -71,8 +84,8 @@ describe('version roll pins (v7.6.92)', () => {
     expect(e.changesEn[0]).toContain('Top and bottom bars');
     expect(e.changesEn[12]).toContain('Verification');
   });
-  it('the v7.6.89 entry keeps its rewritten bullets at index 3', () => {
-    const e = VERSION_HISTORY[3];
+  it('the v7.6.89 entry keeps its rewritten bullets at index 4', () => {
+    const e = VERSION_HISTORY[4];
     expect(e.version).toBe('v7.6.89');
     expect(e.changesMy).toHaveLength(12);
     expect(e.changesEn).toHaveLength(12);

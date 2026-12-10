@@ -146,6 +146,8 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
+import { AnimatedIcon } from './iconsroom/AnimatedIcon';
+import { parseAnimatedValue } from './iconsroom/registry';
 import { pictorialIconUrl, resolvePictorialIcon } from '../utils/categoryPictures';
 
 // [v7.6.28] Category icons, grouped so the picker can show headings.
@@ -382,6 +384,16 @@ interface CategoryIconProps {
 export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, categoryId, className = 'w-5 h-5', size }) => {
   const iconProps = { className, size };
   const targetName = iconName || name || 'Tag';
+
+  // [v7.6.93] Animated icons: an explicit `anim:` value wins over both
+  // the pictorial branch and the default-category map (checked inside
+  // resolvePictorialIcon), so a default category never masks it. The
+  // chunk loads on first animated render; unknown `anim:` keys fall
+  // through to the pictorial/lucide paths exactly like unknown values.
+  const animatedKey = parseAnimatedValue(targetName);
+  if (animatedKey) {
+    return <AnimatedIcon iconKey={animatedKey} className={className} size={size} />;
+  }
 
   // [v7.6.47] Pictorial icons: an explicit `pic:` value, or the
   // default-category map, renders the bundled picture instead of
@@ -727,6 +739,16 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
   iconClassName = 'w-5 h-5',
   extraClassName = '',
 }) => {
+  // [v7.6.93] Animated icons first: the pictorial branch below must
+  // never swallow an `anim:` value (see resolvePictorialIcon).
+  const animatedKey = parseAnimatedValue(icon);
+  if (animatedKey) {
+    return (
+      <div className={`${sizeClassName} flex items-center justify-center shrink-0 ${extraClassName}`}>
+        <AnimatedIcon iconKey={animatedKey} className="w-full h-full" />
+      </div>
+    );
+  }
   const pictorialKey = resolvePictorialIcon({ categoryId, iconName: icon });
   if (pictorialKey) {
     return (

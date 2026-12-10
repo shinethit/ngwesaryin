@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.92");
-    expect(CURRENT_BUILD_NUMBER).toBe(406);
-    expect(VERSION_JSON.version).toBe("v7.6.92");
-    expect(VERSION_JSON.buildNumber).toBe(406);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
+    expect(CURRENT_BUILD_NUMBER).toBe(407);
+    expect(VERSION_JSON.version).toBe("v7.6.93");
+    expect(VERSION_JSON.buildNumber).toBe(407);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.92");
-    expect(top.buildNumber).toBe(406);
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Report PDF မှာ Smart Filter များ ထည့်ခြင်း — ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသား");
-    expect(top.titleEn).toBe("Smart Filters for the Report PDF — category, type, shop and search");
+    expect(top.version).toBe("v7.6.93");
+    expect(top.buildNumber).toBe(407);
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်");
+    expect(top.titleEn).toBe("200 animated icons — they move when tapped");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.92");
-    expect(CURRENT_BUILD_NUMBER).toBe(406);
-    expect(VERSION_JSON.version).toBe("v7.6.92");
-    expect(VERSION_JSON.buildNumber).toBe(406);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
+    expect(CURRENT_BUILD_NUMBER).toBe(407);
+    expect(VERSION_JSON.version).toBe("v7.6.93");
+    expect(VERSION_JSON.buildNumber).toBe(407);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.92");
-    expect(top.buildNumber).toBe(406);
-    expect(top.releaseDate).toBe('2026-12-09');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Report PDF မှာ Smart Filter များ ထည့်ခြင်း — ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသား");
-    expect(top.titleEn).toBe("Smart Filters for the Report PDF — category, type, shop and search");
+    expect(top.version).toBe("v7.6.93");
+    expect(top.buildNumber).toBe(407);
+    expect(top.releaseDate).toBe('2026-12-10');
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်");
+    expect(top.titleEn).toBe("200 animated icons — they move when tapped");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Report PDF ထုတ်တဲ့အခါ ကာလ တစ်ခုတည်းနဲ့သာ စစ်ထုတ်လို့ ရပြီး၊ ကဏ္ဍ၊ အမျိုးအစား၊ ဆိုင်၊ ရှာဖွေစာသားတို့ဖြင့် စစ်ထုတ်၍ မရခဲ့ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — the Report PDF could only be filtered by period; it could not be filtered by category, type, shop or search text.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category/Sub-category icon တွေမှာ လှုပ်ရှားသော အိုင်ကွန် ရွေးစရာ မရှိခဲ့ပါ — IconsRoom အိုင်ကွန် ၂၀၀ ကို ထိမှ လှုပ်အောင် ထည့်ပေးဖို့ တောင်းဆိုထားပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — category and sub-category icons had no animated choice — all 200 IconsRoom icons were requested, playing only when tapped.");
   });
 });

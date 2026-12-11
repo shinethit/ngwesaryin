@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Calendar, Wallet, User, Tag, FileText, Lock, Sparkles, Check, History, TrendingUp, TrendingDown, Minus, ShoppingCart, Trash2, X, Car, Fuel, Wrench, Gauge, ChevronDown, ChevronUp, HelpCircle, Store, Calculator, Delete, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Calendar, Wallet, User, Tag, FileText, Lock, Sparkles, Check, History, TrendingUp, TrendingDown, Minus, ShoppingCart, Trash2, X, Car, Fuel, Wrench, Gauge, ChevronDown, ChevronUp, HelpCircle, Store, Calculator, Delete, ChevronLeft, ChevronRight, PiggyBank } from 'lucide-react';
 import {
   Category,
   PlanType,
@@ -73,6 +73,17 @@ import {
   type SplitFormRow,
 } from '../utils/transactionSplits';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+// [v7.6.96] Entry-form savings-pot picker: the pots list is read
+// live on every render (the WalletsView/AnalyticsView pattern), and
+// the pot-transfer payload type is the shared wallet-side one —
+// App owns creation + contribution append through it.
+import {
+  getPotTransferCategoryId,
+  hasOpenSavingsPot,
+  loadLocalSavingsPots,
+} from '../utils/savingsPots';
+import type { WalletToPotInput } from './WalletsView';
 import { db, safeSetDoc } from '../lib/firebase';
 import { doc } from 'firebase/firestore';
 import type { Lang } from '../utils/i18n';
@@ -113,6 +124,12 @@ interface TransactionModalProps {
   // [v7.5.55] Returns false when the save handler blocks the save —
   // the modal then stays open instead of discarding the entry.
   onSubmit: (tx: Omit<Transaction, 'id' | 'createdAt'>, vehicleLinkData?: VehicleLinkData) => boolean | void;
+  // [v7.6.96] Entry-form send-to-pot: App's handleSendWalletToPot
+  // machinery behind a new mount prop (the onSendToPot pattern).
+  // Returns false when creation was blocked — the modal then stays
+  // open with an error instead of discarding the entry. Absent =
+  // the pot picker never shows.
+  onEntryPotTransfer?: (input: WalletToPotInput) => boolean;
   onOpenUpgrade: () => void;
   onAddSubCategory?: (categoryId: string, subCategory: Omit<SubCategory, 'id'>) => void;
   onManageCategories?: () => void;
@@ -153,6 +170,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   lang,
   onClose,
   onSubmit,
+  onEntryPotTransfer,
   onOpenUpgrade,
   onAddSubCategory,
   onManageCategories,
@@ -285,6 +303,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   // edit effect below; cleared on a fresh open.
   const [splitEnabled, setSplitEnabled] = useState(false);
   const [splitRows, setSplitRows] = useState<SplitFormRow[]>([]);
+  // [v7.6.96] Entry-form savings-pot picker: default OFF (a plain
+  // expense until the user switches it on). The selected pot id is
+  // only a preference — the rendered select always falls back to
+  // the first open pot, so a stale/archived id can never save.
+  const [potTransferOn, setPotTransferOn] = useState(false);
+  const [potTransferPotId, setPotTransferPotId] = useState('');
+  const potTransferInfo = useHeadingInfo();
   // Which split row the category picker is currently choosing for
   // (null = the picker is choosing the primary category).
   const [splitPickerRow, setSplitPickerRow] = useState<number | null>(null);
@@ -436,6 +461,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (isNewlyOpened) {
         autoSelectDoneRef.current = false;
         autoSelectedRef.current = false;
+        // [v7.6.96] Fresh open = pot picker off, no pot pre-picked.
+        setPotTransferOn(false);
+        setPotTransferPotId('');
         // [v7.6.44] Fresh open = fresh category intent (the
         // edit-restore below re-locks when a record's own category
         // is restored).
@@ -1623,6 +1651,34 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   // and never satisfy this.
   const isIncomeForm = type === 'income' && entryModel === 'general' && !isTransferCategory;
   const splitSectionVisible = entryModel === 'general' && !isTransferCategory;
+  // [v7.6.96] Entry-form savings-pot picker — show IFF ALL hold:
+  // expense + general model + new (never edit) + not a transfer
+  // category/sub-category + at least one open pot + App wired the
+  // pot-transfer callback + splits are not driving the save. The
+  // pots list is read live on every render (WalletsView pattern),
+  // never from a prop, so a pot created in the Budget tab shows
+  // here without a reload. The category the transfer will carry
+  // is the shared builder's category (getPotTransferCategoryId) —
+  // the picker row shows it, inert, while the switch is on.
+  const potTransferLike = isTransferCategory || subCategoryId === 'sub_tf_out' || subCategoryId === 'sub_tf_in';
+  const openPots = loadLocalSavingsPots().filter((p) => p.archived !== true);
+  const potPickerAvailable =
+    type === 'expense' &&
+    entryModel === 'general' &&
+    !isEditing &&
+    !potTransferLike &&
+    hasOpenSavingsPot(openPots) &&
+    onEntryPotTransfer !== undefined &&
+    !(splitEnabled && splitRows.length > 0);
+  const effectivePotId = openPots.some((p) => p.id === potTransferPotId) ? potTransferPotId : (openPots[0]?.id || '');
+  const potAutoCategory = categories.find((c) => c.id === getPotTransferCategoryId(categories, 'expense'));
+  const potSaveActive = potPickerAvailable && potTransferOn && effectivePotId !== '';
+  const handlePotTransferToggle = (on: boolean) => {
+    setPotTransferOn(on);
+    if (on && !openPots.some((p) => p.id === potTransferPotId) && openPots[0]) {
+      setPotTransferPotId(openPots[0].id);
+    }
+  };
   // Live total for the remaining indicator: the shared amount input
   // is driven live by the item rows (updateShoppingItem).
   const splitTotalAmount = parseMyanmarNumber(amount) || 0;
@@ -1808,6 +1864,41 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
     setIsSubmitting(true);
     setFormError('');
+
+    // [v7.6.96] Pot-transfer save: a single amount through App's
+    // pot machinery — NEVER the general payload below (no splits,
+    // items, unitPrice, shop name or transfer flags; the category
+    // is the builder's, not the picker's). App creates the record
+    // through the existing creation path and appends the pot
+    // contribution only on success; a blocked creation returns
+    // false and this modal stays open with the error, exactly
+    // like the wallet-side transfer-failed pattern.
+    if (potSaveActive) {
+      const pot = openPots.find((p) => p.id === effectivePotId);
+      if (!pot || !onEntryPotTransfer) {
+        setFormError(pick('ပိုက်ဆံအိတ်မှတ်တမ်း ထည့်သွင်း၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not record the wallet transaction — please try again', lang));
+        setIsSubmitting(false);
+        return;
+      }
+      if (typeof localStorage !== 'undefined' && walletId) {
+        localStorage.setItem('fortune_last_used_wallet_id', walletId);
+      }
+      const potOk = onEntryPotTransfer({
+        walletId,
+        potId: pot.id,
+        amount: numAmount,
+        date: date || getLocalDateString(),
+        note: extraNote.trim() || undefined,
+      });
+      if (!potOk) {
+        setFormError(pick('ပိုက်ဆံအိတ်မှတ်တမ်း ထည့်သွင်း၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not record the wallet transaction — please try again', lang));
+        setIsSubmitting(false);
+        return;
+      }
+      setIsSubmitting(false);
+      onClose();
+      return;
+    }
 
     // [v7.5.55] Price-0 items are kept (free items); only quantity must be > 0.
     // [v7.5.82] Carry the per-item unit through (unknown / missing →
@@ -2646,17 +2737,101 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               )}
             </div>
 
-            <CategoryPickerSection
-              lang={lang}
-              splitSectionVisible={splitSectionVisible}
-              splitEnabled={splitEnabled}
-              categoryId={categoryId}
-              subCategoryId={subCategoryId}
-              explicitCatObj={explicitCatObj}
-              selectedCatObj={selectedCatObj}
-              availableSubCats={availableSubCats}
-              setIsCategoryPickerOpen={setIsCategoryPickerOpen}
-            />
+            {/* [v7.6.96] While the pot switch is on, the category
+                picker is inert: the transfer's category is set
+                automatically, so the picker row is replaced by a
+                static row showing that category — no button exists
+                to open the picker, and the picked category is
+                untouched in state for when the switch goes off. */}
+            {potTransferOn && potPickerAvailable ? (
+              <div className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 bg-slate-50 text-left">
+                <CategoryTile
+                  categoryId={potAutoCategory?.id}
+                  icon={potAutoCategory?.icon}
+                  color={potAutoCategory?.color || "#94A3B8"}
+                  sizeClassName="w-10 h-10"
+                  roundedClassName="rounded-xl"
+                  iconClassName="w-5 h-5"
+                  extraClassName="text-white"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-bold text-slate-900 truncate">{potAutoCategory ? (nameOf(potAutoCategory, lang)) : ''}</div>
+                  <div className="text-xs text-slate-500 truncate mt-0.5">{pick('ကဏ္ဍကို အလိုအလျောက် သတ်မှတ်ထားသည်', 'Category is set automatically', lang)}</div>
+                </div>
+                <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+              </div>
+            ) : (
+              <CategoryPickerSection
+                lang={lang}
+                splitSectionVisible={splitSectionVisible}
+                splitEnabled={splitEnabled}
+                categoryId={categoryId}
+                subCategoryId={subCategoryId}
+                explicitCatObj={explicitCatObj}
+                selectedCatObj={selectedCatObj}
+                availableSubCats={availableSubCats}
+                setIsCategoryPickerOpen={setIsCategoryPickerOpen}
+              />
+            )}
+
+            {/* [v7.6.96] Entry-form savings-pot picker — below the
+                category picker, above the split editor: switching
+                it on makes the category automatic, so it sits
+                beside the category choice. Default OFF. Only the
+                open pots are offered; no new-pot creation here
+                (pots are created in SavingsPots) and no withdraw
+                ('out') path — the entry form is expense-only. */}
+            {potPickerAvailable && (
+              <div className="px-4 py-3 border-b border-slate-100 space-y-2" data-pot-transfer-section>
+                <div className="w-full flex items-center justify-between gap-2 min-h-[44px] text-left">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => handlePotTransferToggle(!potTransferOn)}
+                      className="text-xs font-bold text-slate-700 text-left"
+                    >
+                      {pick('စုငွေအိုးထဲ ထည့်မည်', 'Add to a savings pot', lang)}
+                    </button>
+                    <HeadingInfoButton info={potTransferInfo} lang={lang} />
+                  </div>
+                  <button
+                    type="button"
+                    data-pot-toggle
+                    onClick={() => handlePotTransferToggle(!potTransferOn)}
+                    aria-pressed={potTransferOn}
+                    aria-label={pick('စုငွေအိုးထဲ ထည့်မည်', 'Add to a savings pot', lang)}
+                    className="shrink-0"
+                  >
+                    <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (potTransferOn ? 'bg-emerald-600' : 'bg-slate-300')}>
+                      <span className={'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (potTransferOn ? 'translate-x-5' : 'translate-x-0.5')} />
+                    </span>
+                  </button>
+                </div>
+                {potTransferInfo.open && (
+                  <p className="text-xs text-slate-500 font-normal">{pick('ဖွင့်လိုက်လျှင် ဤထွက်ငွေသည် ရွေးထားသော စုငွေအိုးထဲသို့ ရောက်သွားမည် — ပမာဏတစ်ခုတည်းသာ ဖြစ်ပြီး၊ ခွဲရေးခြင်း၊ ပစ္စည်း၊ ဆိုင်အမည်တို့နှင့် တွဲ၍ မရပါ။', 'Switching this on sends this expense into the chosen savings pot — a single amount only, with no splits, items or shop name.', lang)}</p>
+                )}
+                {potTransferOn && (
+                  <>
+                    <label className="block text-xs font-bold text-slate-500">
+                      <span className="flex items-center gap-1.5"><PiggyBank className="w-3.5 h-3.5 text-emerald-600" />{pick('စုငွေအိုး:', 'Savings pot:', lang)}</span>
+                    </label>
+                    <select
+                      data-pot-select
+                      value={effectivePotId}
+                      onChange={(e) => setPotTransferPotId(e.target.value)}
+                      className="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold"
+                    >
+                      {openPots.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-slate-500">{pick('ဤပမာဏသည် ရွေးထားသော ပိုက်ဆံအိတ်မှ ထွက်၍ ရွေးထားသော အိုးထဲသို့ ရောက်သွားမည်။ ကဏ္ဍကို အလိုအလျောက် သတ်မှတ်သည်။', 'This amount will leave the chosen wallet and go into the chosen pot. The category is set automatically.', lang)}</p>
+                  </>
+                )}
+              </div>
+            )}
 
             <SplitEditor
               lang={lang}
@@ -3056,7 +3231,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 shopping list (rows, Price Compare link, note button,
                 hints and add button all vanish with it). State is
                 preserved; the save path gates it, not the render. */}
-            {!isIncomeForm && (
+            {/* [v7.6.96] The pot-transfer form never shows it either:
+                a pot transfer carries no items — a visible row
+                would accept input the pot save silently discards
+                (the transfer-form precedent, v7.6.75 2-F3). */}
+            {!isIncomeForm && !potTransferOn && (
               <ShoppingItemsSection
                 lang={lang}
                 entryModel={entryModel}
@@ -3075,7 +3254,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               />
             )}
 
-            {entryModel === "general" && !splitEnabled && latestPreviousPurchase && currentEffectivePrice > 0 && priceComparison && (
+            {entryModel === "general" && !splitEnabled && !potTransferOn && latestPreviousPurchase && currentEffectivePrice > 0 && priceComparison && (
               <div className="px-4 py-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-xs flex-wrap">
                   <History className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
@@ -3150,7 +3329,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 that is silently discarded. The typed value stays
                 in state, never cleared — switching back to a
                 non-transfer category shows it again intact. */}
-            {entryModel === "general" && !splitEnabled && !isIncomeForm && !isTransferCategory && (
+            {/* [v7.6.96] The pot-transfer form never shows it either,
+                for the same silently-discarded-input reason. */}
+            {entryModel === "general" && !splitEnabled && !isIncomeForm && !isTransferCategory && !potTransferOn && (
               <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
                   <Store className="w-5 h-5 text-emerald-600" />

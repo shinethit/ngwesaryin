@@ -315,7 +315,9 @@ describe('balance-date: wallet-edit handler writes one dated line (v7.6.84)', ()
     expect(line.date).toBe('2026-11-20');
     expect(line.note).toBe('[စာရင်းညှိ] ပိုငွေညှိချက် (အိတ်ပြင်ခြင်း · Cash)');
     expect(line.walletId).toBe('w1');
-    expect(line.subCategoryId).toBeUndefined();
+    // [v7.6.96] The wallet-edit reconcile line now stamps the
+    // direction sub-category (surplus here) for the Records pill.
+    expect(line.subCategoryId).toBe('sub_rec_surplus');
     expect(line.splits).toBeUndefined();
     expect(line.items).toBeUndefined();
     expect(line.shopName).toBeUndefined();
@@ -337,6 +339,7 @@ describe('balance-date: wallet-edit handler writes one dated line (v7.6.84)', ()
     expect(line.type).toBe('expense');
     expect(line.amount).toBe(30000);
     expect(line.note).toBe('[စာရင်းညှိ] လိုငွေညှိချက် (အိတ်ပြင်ခြင်း · Cash)');
+    expect(line.subCategoryId).toBe('sub_rec_deficit');
   });
 
   it('English note uses nameEn, following the reconcile lang rule', () => {
@@ -601,15 +604,15 @@ describe('balance-date: version pins (v7.6.84)', () => {
     const { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER } = await import(
       '../../data/versionHistory'
     );
-    expect(PKG.version).toBe('7.6.95');
-    expect(CURRENT_APP_VERSION).toBe("v7.6.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(409);
-    expect(VERSION_JSON.version).toBe("v7.6.95");
-    expect(VERSION_JSON.buildNumber).toBe(409);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.95';");
+    expect(PKG.version).toBe('7.6.96');
+    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(410);
+    expect(VERSION_JSON.version).toBe("v7.6.96");
+    expect(VERSION_JSON.buildNumber).toBe(410);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.96';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.95");
-    expect(top.buildNumber).toBe(409);
+    expect(top.version).toBe("v7.6.96");
+    expect(top.buildNumber).toBe(410);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
   });

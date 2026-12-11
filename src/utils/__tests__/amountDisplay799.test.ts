@@ -253,23 +253,23 @@ const VERSION_JSON = JSON.parse(
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(409);
-    expect(VERSION_JSON.version).toBe("v7.6.95");
-    expect(VERSION_JSON.buildNumber).toBe(409);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(410);
+    expect(VERSION_JSON.version).toBe("v7.6.96");
+    expect(VERSION_JSON.buildNumber).toBe(410);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.95");
-    expect(entry.buildNumber).toBe(409);
+    expect(entry.version).toBe("v7.6.96");
+    expect(entry.buildNumber).toBe(410);
     expect(entry.releaseDate).toBe('2026-12-11');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ရှင်းပြတဲ့ အကျဉ်းချုပ်၊ ဘတ်ဂျက် အရှိန်နဲ့ ခံနိုင်ရည်အဆင့်");
-    expect(entry.titleEn).toBe("Plain-language summary, budget pace and resilience score");
+    expect(entry.titleMy).toBe("Entry ဖောင်ထဲက စုငွေအိုးရွေးခြင်းနဲ့ စာရင်းညှိချက် ဦးတည်ချက် pill");
+    expect(entry.titleEn).toBe("Savings-pot picker in the entry form and reconcile direction pills");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Reports မှာ နံပါတ်တွေ ချည်းပဲ ရှိပြီး၊ ဒီကာလ ဘာထူးခြားလဲ၊ ယခင်ကာလနဲ့ ဘာကွာလဲ၊ နောက်ဘာလုပ်သင့်လဲဆိုတာ စာနဲ့ ရှင်းပြပေးတာ မရှိခဲ့ပါ — ဘတ်ဂျက် တစ်ခုချင်းစီမှာလည်း အရှိန်အတိုင်း သုံးနေလား၊ တစ်ရက် ဘယ်လောက်ကျန်လဲဆိုတာ မမြင်ရပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — Reports showed numbers only, with no plain-language explanation of what stood out, how this period compares with the last, or what to do next — and budget cards did not show whether spending was on pace or how much was left per day.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Entry ဖောင်ထဲတွင် စုငွေအိုး ရွေးစရာ မရှိခဲ့ပါ — အိုးထဲ ငွေထည့်ရန် Wallet Tab / Budget Tab ၏ အတွင်းအဆင့်များသို့ သွားရပြီး၊ စာရင်းညှိချက် စာကြောင်းများတွင်လည်း ပိုငွေ/လိုငွေ ဦးတည်ချက် pill မပေါ်ခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — the entry form had no savings-pot choice — sending money to a pot meant digging through the Wallet or Budget tab — and reconcile lines never showed a surplus/deficit direction pill.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

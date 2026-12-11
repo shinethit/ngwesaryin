@@ -43,12 +43,14 @@ describe('income form identity (v7.6.73)', () => {
   it('hides the shop field for income via the gate', () => {
     // [v7.6.75 2-F3] The gate also excludes transfer categories now;
     // income is still hidden by it, exactly as before.
-    expect(MODAL_SRC).toContain('{entryModel === "general" && !splitEnabled && !isIncomeForm && !isTransferCategory && (');
+    // [v7.6.96] The gate also excludes the pot-transfer form; income
+    // is still hidden by it, exactly as before.
+    expect(MODAL_SRC).toContain('{entryModel === "general" && !splitEnabled && !isIncomeForm && !isTransferCategory && !potTransferOn && (');
   });
 
   it('wraps the shopping list in the income gate', () => {
-    expect(MODAL_SRC).toContain('{!isIncomeForm && (');
-    const wrapIdx = MODAL_SRC.indexOf('{!isIncomeForm && (');
+    expect(MODAL_SRC).toContain('{!isIncomeForm && !potTransferOn && (');
+    const wrapIdx = MODAL_SRC.indexOf('{!isIncomeForm && !potTransferOn && (');
     expect(MODAL_SRC.slice(wrapIdx, wrapIdx + 200)).toContain('<ShoppingItemsSection');
   });
 

@@ -193,8 +193,12 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
   it('excluded pairs stay out: AdminPanel and modal subtitles are NOT converted', () => {
     expect(src('../../components/AdminPanel.tsx')).not.toContain('HeadingInfo');
     expect(src('../../components/AdminPanel.tsx')).not.toContain('useHeadingInfo');
-    // TransactionModal has no heading pair in the 31.
-    expect(src('../../components/TransactionModal.tsx')).not.toContain('HeadingInfo');
+    // [v7.6.96] TransactionModal has exactly ONE heading pair:
+    // the entry-form pot heading, using the shared implementation
+    // like SplitEditor's. No other heading in the modal is converted.
+    expect(src('../../components/TransactionModal.tsx')).toContain('const potTransferInfo = useHeadingInfo();');
+    expect(src('../../components/TransactionModal.tsx')).toContain('<HeadingInfoButton info={potTransferInfo}');
+    expect(src('../../components/TransactionModal.tsx').split('<HeadingInfoButton').length - 1).toBe(1);
     // [v7.6.65] The split-out sections carried no heading pair.
     // [v7.6.66] SplitEditor gained the split-heading pair (Notice A);
     // the other two split-out sections still carry none.

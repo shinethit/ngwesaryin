@@ -458,15 +458,15 @@ describe('merge UI strings: real four-language filings', () => {
 });
 
 describe('version history pins', () => {
-  it('previous entry (v7.6.91) is preserved in full at index 4 (roll-proof pins)', () => {
+  it('previous entry (v7.6.91) is preserved in full at index 5 (roll-proof pins)', () => {
     // Computed literals below: never a verbatim previous-version
     // string, so the script roll cannot rewrite this pin on re-run.
-    // v7.6.95 demoted v7.6.94 to index 1, v7.6.93 to index 2 and v7.6.92 to index 3; this test's pins
+    // v7.6.96 demoted v7.6.95 to index 1, v7.6.94 to index 2 and v7.6.93 to index 3; this test's pins
     // moved with it (computed literals stay unrewritable).
     const prevVersion = 'v7.6.' + '91';
-    const prevBuild = CURRENT_BUILD_NUMBER - 4;
+    const prevBuild = CURRENT_BUILD_NUMBER - 5;
     const prevDate = '2026-12-' + '09';
-    const entry = VERSION_HISTORY[4];
+    const entry = VERSION_HISTORY[5];
     expect(entry.version).toBe(prevVersion);
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
@@ -482,13 +482,13 @@ describe('version history pins', () => {
     expect(entry.changesZh).toEqual([]);
   });
 
-  it('previous entry is preserved in full at index 5 (roll-proof pins)', () => {
+  it('previous entry is preserved in full at index 6 (roll-proof pins)', () => {
     // Computed literals below: never a verbatim previous-version
     // string, so the script roll cannot rewrite this pin on re-run.
     const prevVersion = 'v7.6.' + '90';
-    const prevBuild = CURRENT_BUILD_NUMBER - 5;
+    const prevBuild = CURRENT_BUILD_NUMBER - 6;
     const prevDate = '2026-12-' + '09';
-    const entry = VERSION_HISTORY[5];
+    const entry = VERSION_HISTORY[6];
     expect(entry.version).toBe(prevVersion);
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
@@ -506,8 +506,8 @@ describe('version history pins', () => {
 
   it('history order is new, previous, then the version before that', () => {
     expect(VERSION_HISTORY[0].version).toBe(CURRENT_APP_VERSION);
-    expect(VERSION_HISTORY[1].version).toBe('v7.6.' + '94');
-    expect(VERSION_HISTORY[2].version).toBe('v7.6.' + '93');
+    expect(VERSION_HISTORY[1].version).toBe('v7.6.' + '95');
+    expect(VERSION_HISTORY[2].version).toBe('v7.6.' + '94');
     expect(VERSION_HISTORY[0].buildNumber).toBe(CURRENT_BUILD_NUMBER);
     expect(VERSION_HISTORY[1].buildNumber).toBe(CURRENT_BUILD_NUMBER - 1);
     expect(VERSION_HISTORY[2].buildNumber).toBe(CURRENT_BUILD_NUMBER - 2);

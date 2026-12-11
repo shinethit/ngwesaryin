@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(409);
-    expect(VERSION_JSON.version).toBe("v7.6.95");
-    expect(VERSION_JSON.buildNumber).toBe(409);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(410);
+    expect(VERSION_JSON.version).toBe("v7.6.96");
+    expect(VERSION_JSON.buildNumber).toBe(410);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.95");
-    expect(entry.buildNumber).toBe(409);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Reports မှာ နံပါတ်တွေ ချည်းပဲ ရှိပြီး၊ ဒီကာလ ဘာထူးခြားလဲ၊ ယခင်ကာလနဲ့ ဘာကွာလဲ၊ နောက်ဘာလုပ်သင့်လဲဆိုတာ စာနဲ့ ရှင်းပြပေးတာ မရှိခဲ့ပါ — ဘတ်ဂျက် တစ်ခုချင်းစီမှာလည်း အရှိန်အတိုင်း သုံးနေလား၊ တစ်ရက် ဘယ်လောက်ကျန်လဲဆိုတာ မမြင်ရပါ။");
+    expect(entry.version).toBe("v7.6.96");
+    expect(entry.buildNumber).toBe(410);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Entry ဖောင်ထဲတွင် စုငွေအိုး ရွေးစရာ မရှိခဲ့ပါ — အိုးထဲ ငွေထည့်ရန် Wallet Tab / Budget Tab ၏ အတွင်းအဆင့်များသို့ သွားရပြီး၊ စာရင်းညှိချက် စာကြောင်းများတွင်လည်း ပိုငွေ/လိုငွေ ဦးတည်ချက် pill မပေါ်ခဲ့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -3915,6 +3915,16 @@ export default function App() {
     return true;
   };
 
+  // [v7.6.96] Entry-form send-to-pot (TransactionModal): NO second
+  // transfer implementation — the entry form's pot switch calls
+  // exactly this wrapper, which is handleSendWalletToPot: the
+  // record goes through handleCreatePotTransfer and the
+  // contribution is appended only on success. A blocked creation
+  // returns false and appends nothing, so the entry form stays
+  // open with the error.
+  const handleEntryPotTransfer = (input: WalletToPotInput): boolean =>
+    handleSendWalletToPot(input);
+
   const {
     handleAddDebt,
     handleUpdateDebt,
@@ -5089,6 +5099,7 @@ export default function App() {
               setTxModalInitialModel('general');
             }}
             onSubmit={handleAddTransaction}
+            onEntryPotTransfer={handleEntryPotTransfer}
             onOpenUpgrade={() => {
               setIsTxModalOpen(false);
               setIsPremiumModalOpen(true);

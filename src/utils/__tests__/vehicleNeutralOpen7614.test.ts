@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(409);
-    expect(VERSION_JSON.version).toBe("v7.6.95");
-    expect(VERSION_JSON.buildNumber).toBe(409);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(410);
+    expect(VERSION_JSON.version).toBe("v7.6.96");
+    expect(VERSION_JSON.buildNumber).toBe(410);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.95");
-    expect(entry.buildNumber).toBe(409);
+    expect(entry.version).toBe("v7.6.96");
+    expect(entry.buildNumber).toBe(410);
     expect(entry.releaseDate).toBe('2026-12-11');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ရှင်းပြတဲ့ အကျဉ်းချုပ်၊ ဘတ်ဂျက် အရှိန်နဲ့ ခံနိုင်ရည်အဆင့်");
-    expect(entry.titleEn).toBe("Plain-language summary, budget pace and resilience score");
+    expect(entry.titleMy).toBe("Entry ဖောင်ထဲက စုငွေအိုးရွေးခြင်းနဲ့ စာရင်းညှိချက် ဦးတည်ချက် pill");
+    expect(entry.titleEn).toBe("Savings-pot picker in the entry form and reconcile direction pills");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

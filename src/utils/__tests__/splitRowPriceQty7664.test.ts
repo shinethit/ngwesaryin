@@ -289,7 +289,7 @@ describe('split wiring in TransactionModal (source text)', () => {
 
   it('the price-comparison hint is gated off while split is on', () => {
     expect(TXMODAL_SRC).toContain(
-      '{entryModel === "general" && !splitEnabled && latestPreviousPurchase',
+      '{entryModel === "general" && !splitEnabled && !potTransferOn && latestPreviousPurchase',
     );
   });
 

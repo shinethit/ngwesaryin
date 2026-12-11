@@ -270,6 +270,13 @@ export function useWalletHandlers({
       type: isIncome ? 'income' : 'expense',
       amount: Math.abs(delta),
       category: 'cat_reconcile',
+      // [v7.6.96] Direction stamp: the seeded sub_rec_surplus /
+      // sub_rec_deficit sub-categories exist so the Records list
+      // and detail view can show a direction pill via the
+      // existing subCategoryId mechanism — until now no creation
+      // site ever set the field, so the pill never rendered.
+      // Totals are untouched: exclusion reads the category only.
+      subCategoryId: isIncome ? 'sub_rec_surplus' : 'sub_rec_deficit',
       date: lineDate,
       note: isIncome
         ? `[စာရင်းညှိ] ပိုငွေညှိချက် (အိတ်ပြင်ခြင်း · ${walletName})`
@@ -935,6 +942,11 @@ export function useWalletHandlers({
       type: isIncome ? 'income' : 'expense',
       amount: absDiff,
       category: 'cat_reconcile',
+      // [v7.6.96] Direction stamp — see the wallet-edit site above:
+      // surplus shows the sub_rec_surplus pill, deficit the
+      // sub_rec_deficit pill. Totals exclusion reads the category
+      // only, so this changes presentation alone.
+      subCategoryId: isIncome ? 'sub_rec_surplus' : 'sub_rec_deficit',
       date: lineDate,
       note: note
         ? `[စာရင်းညှိ] ${note} (${walletName})`

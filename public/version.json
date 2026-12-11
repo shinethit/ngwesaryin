@@ -1,20 +1,20 @@
 {
-  "version": "v7.6.95",
-  "buildNumber": 409,
+  "version": "v7.6.96",
+  "buildNumber": 410,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — Reports မှာ နံပါတ်တွေ ချည်းပဲ ရှိပြီး၊ ဒီကာလ ဘာထူးခြားလဲ၊ ယခင်ကာလနဲ့ ဘာကွာလဲ၊ နောက်ဘာလုပ်သင့်လဲဆိုတာ စာနဲ့ ရှင်းပြပေးတာ မရှိခဲ့ပါ — ဘတ်ဂျက် တစ်ခုချင်းစီမှာလည်း အရှိန်အတိုင်း သုံးနေလား၊ တစ်ရက် ဘယ်လောက်ကျန်လဲဆိုတာ မမြင်ရပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Reports ထိပ်မှာ ရွေးထားတဲ့ ကာလအတွက် အကျဉ်းချုပ် ကတ် ထည့်ထားပါပြီ — အများဆုံး သုံးတဲ့ ကဏ္ဍ၊ ယခင်ကာလနဲ့ နှိုင်းယှဉ်ချက်၊ နောက်တစ်လှမ်း တစ်ခု၊ ဒီနေ့ သုံးလို့ရတဲ့ ငွေတို့ကို စာနဲ့ ပြပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ဘတ်ဂျက် ကတ်တိုင်းမှာ အရှိန်လိုင်း ပါပါပြီ — ကျန်ငွေကို ကျန်ရက်နဲ့ စားပြီး တစ်ရက်စာ ဘယ်လောက်ကျန်လဲ၊ ပုံမှန်အတိုင်းလား၊ ပိုသုံးနေလားဆိုတာ ပြပါတယ် — ဘတ်ဂျက် တစ်အုပ်စုလုံးအတွက် တစ်ကြိမ်တည်း တွက်ပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ခံနိုင်ရည်အဆင့် (၀–၁၀၀) ကတ် အသစ်နဲ့ 'ဒါကို ဝယ်လို့ ရနိုင်မလား' စစ်ဆေးမှု ထည့်ထားပါပြီ — အဆင့်ကို တိုင် ၅ ခု ခွဲပြပြီး၊ တိုင်တစ်ခုချင်းစီကို နှိပ်ရင် တွက်နည်းနဲ့ ထည့်သွင်းတဲ့ နံပါတ်အတိအကျ မြင်ရပါတယ် — ဒေတာ မရှိတဲ့ တိုင်ကို ပျမ်းမျှထဲ မထည့်ပါ။ သုံးစွဲမှု ပုံစံ ကတ်မှာလည်း အချိန်အလိုက် သုံးစွဲမှုနဲ့ ဆိုင်အလိုက် တိုးလာမှုကို ပြထားပါတယ်။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အဆင့် တွက်နည်း၊ အရှိန်၊ သုံးလို့ရတဲ့ ငွေ၊ အချိန်အလိုက် ခွဲခြမ်းမှုနဲ့ တိုးလာမှု စစ်ဆေးခြင်းတို့ကို အလိုအလျောက် စမ်းသပ်မှုများနဲ့ စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Entry ဖောင်ထဲတွင် စုငွေအိုး ရွေးစရာ မရှိခဲ့ပါ — အိုးထဲ ငွေထည့်ရန် Wallet Tab / Budget Tab ၏ အတွင်းအဆင့်များသို့ သွားရပြီး၊ စာရင်းညှိချက် စာကြောင်းများတွင်လည်း ပိုငွေ/လိုငွေ ဦးတည်ချက် pill မပေါ်ခဲ့ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ထွက်ငွေ Entry ဖောင်တွင် ကဏ္ဍရွေးချယ်မှုအောက်၌ 'စုငွေအိုးထဲ ထည့်မည်' ခလုတ် ထည့်ထားပါပြီ — ဖွင့်ထားသော အိုးရှိမှသာ ပေါ်ပြီး၊ ဖွင့်လိုက်လျှင် ကဏ္ဍကို အလိုအလျောက် သတ်မှတ်ကာ ရွေးထားသော အိုးထဲသို့ ငွေ အမှန်တကယ် ရွေ့သွားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အိုးသို့ လွှဲသော မှတ်တမ်းကို ရှိပြီးသား ပုံစံအတိုင်း ဖန်တီးပါတယ် — ထွက်ငွေ၊ `[စုငွေအိုး: အမည်]` မှတ်ချက်၊ အိုးထဲ contribution ပေါင်းထည့်ခြင်းတို့နဲ့အတူ၊ ခွဲ/ပစ္စည်း/ဆိုင်အမည် မပါဘဲ၊ Wallet Tab လမ်းကြောင်းကိုလည်း အရင်အတိုင်း ထားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စာရင်းညှိချက် စာကြောင်း ဖန်တီးသည့် နေရာ နှစ်ခုလုံးတွင် ဦးတည်ချက် ကဏ္ဍခွဲကို သတ်မှတ်ပေးလိုက်ပါပြီ — ပိုငွေဆို 'ပိုငွေညှိချက်'၊ လိုငွေဆို 'လိုငွေညှိချက်' pill ပေါ်လာပြီး၊ စုစုပေါင်း တွက်နည်းကို လုံးဝ မထိထားပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အိုးရွေးချယ်မှု ပေါ်/မပေါ် အခြေအနေများ၊ အိုးလွှဲမှတ်တမ်း ပုံစံ၊ ညှိချက် ကဏ္ဍခွဲအမှတ်အသားနှင့် စုစုပေါင်း ဖယ်ထုတ်မှု မပြောင်းလဲခြင်းတို့ကို အလိုအလျောက် စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
   ],
   "changesEn": [
-    "Root cause — Reports showed numbers only, with no plain-language explanation of what stood out, how this period compares with the last, or what to do next — and budget cards did not show whether spending was on pace or how much was left per day.",
-    "How it was fixed — a summary card now sits at the top of Reports for the selected period — the top spending category, the comparison with the previous period, one next move, and the safe-to-spend amount, all in plain words.",
-    "How it was fixed — every budget card now carries a pace line — remaining money per day left, days left, and whether spending is ahead of, on, or behind the linear pace — computed once per budget group, never per single category.",
-    "How it was fixed — a new Resilience Score (0–100) with five visible pillars and a 'Can I afford this?' check are added — tapping a pillar shows its exact formula and inputs, pillars with no data are excluded from the average and shown as such, and a patterns card shows time-of-day spending and shop creep.",
-    "Verification — the score formulas, pace, safe-to-spend, time-of-day buckets and creep detection were checked with automated tests — a direct check on a phone is still owed."
+    "Root cause — the entry form had no savings-pot choice — sending money to a pot meant digging through the Wallet or Budget tab — and reconcile lines never showed a surplus/deficit direction pill.",
+    "How it was fixed — the expense entry form now has an 'Add to a savings pot' switch under the category picker — it appears only when an open pot exists, and switching it on sets the category automatically and really moves the money into the chosen pot.",
+    "How it was fixed — a pot transfer is built with the existing shape — an expense, a '[စုငွေအိုး: name]' note, and a contribution appended to the pot — with no splits, items or shop name, and the Wallet Tab path is left exactly as it was.",
+    "How it was fixed — both reconcile creation sites now stamp the direction sub-category — surplus lines show a 'Surplus Adjustment' pill and deficit lines a 'Deficit Adjustment' pill — with the totals rules left completely untouched.",
+    "Verification — the picker show/hide conditions, the pot-transfer record shape, the reconcile sub-category stamping and the unchanged totals exclusion were checked with automated tests — a direct check on a phone is still owed."
   ],
   "changesTh": [],
   "changesZh": []

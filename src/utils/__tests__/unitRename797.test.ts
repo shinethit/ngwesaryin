@@ -358,17 +358,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(409);
-    expect(VERSION_JSON.version).toBe("v7.6.95");
-    expect(VERSION_JSON.buildNumber).toBe(409);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(410);
+    expect(VERSION_JSON.version).toBe("v7.6.96");
+    expect(VERSION_JSON.buildNumber).toBe(410);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.95");
-    expect(entry.buildNumber).toBe(409);
+    expect(entry.version).toBe("v7.6.96");
+    expect(entry.buildNumber).toBe(410);
     expect(entry.releaseDate).toBe('2026-12-11');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ရှင်းပြတဲ့ အကျဉ်းချုပ်၊ ဘတ်ဂျက် အရှိန်နဲ့ ခံနိုင်ရည်အဆင့်");
-    expect(entry.titleEn).toBe("Plain-language summary, budget pace and resilience score");
+    expect(entry.titleMy).toBe("Entry ဖောင်ထဲက စုငွေအိုးရွေးခြင်းနဲ့ စာရင်းညှိချက် ဦးတည်ချက် pill");
+    expect(entry.titleEn).toBe("Savings-pot picker in the entry form and reconcile direction pills");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

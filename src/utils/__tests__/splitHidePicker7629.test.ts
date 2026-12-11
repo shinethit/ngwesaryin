@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.94");
-    expect(CURRENT_BUILD_NUMBER).toBe(408);
-    expect(VERSION_JSON.version).toBe("v7.6.94");
-    expect(VERSION_JSON.buildNumber).toBe(408);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.95");
+    expect(CURRENT_BUILD_NUMBER).toBe(409);
+    expect(VERSION_JSON.version).toBe("v7.6.95");
+    expect(VERSION_JSON.buildNumber).toBe(409);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.94");
-    expect(entry.buildNumber).toBe(408);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category icon ရွေးတဲ့ Picker မှာ လှုပ်ရှားသော အိုင်ကွန်၊ အရောင် အိုင်ကွန်၊ အဖြူအမည်း အိုင်ကွန်တွေ အားလုံး တစ်ခုတည်း ဆွဲချစာရင်းမှာ ရောနေပြီး၊ လိုချင်တဲ့ အမျိုးအစား ရှာရ ခက်ခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.6.95");
+    expect(entry.buildNumber).toBe(409);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Reports မှာ နံပါတ်တွေ ချည်းပဲ ရှိပြီး၊ ဒီကာလ ဘာထူးခြားလဲ၊ ယခင်ကာလနဲ့ ဘာကွာလဲ၊ နောက်ဘာလုပ်သင့်လဲဆိုတာ စာနဲ့ ရှင်းပြပေးတာ မရှိခဲ့ပါ — ဘတ်ဂျက် တစ်ခုချင်းစီမှာလည်း အရှိန်အတိုင်း သုံးနေလား၊ တစ်ရက် ဘယ်လောက်ကျန်လဲဆိုတာ မမြင်ရပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

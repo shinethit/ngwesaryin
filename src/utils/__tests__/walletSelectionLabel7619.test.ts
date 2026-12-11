@@ -173,23 +173,23 @@ describe('Records reads the global pick; the old reporting is gone (v7.6.69)', (
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.94");
-    expect(CURRENT_BUILD_NUMBER).toBe(408);
-    expect(VERSION_JSON.version).toBe("v7.6.94");
-    expect(VERSION_JSON.buildNumber).toBe(408);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.95");
+    expect(CURRENT_BUILD_NUMBER).toBe(409);
+    expect(VERSION_JSON.version).toBe("v7.6.95");
+    expect(VERSION_JSON.buildNumber).toBe(409);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.94");
-    expect(entry.buildNumber).toBe(408);
-    expect(entry.releaseDate).toBe('2026-12-10');
+    expect(entry.version).toBe("v7.6.95");
+    expect(entry.buildNumber).toBe(409);
+    expect(entry.releaseDate).toBe('2026-12-11');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အိုင်ကွန် ရွေးရာမှာ Tab သုံးခု ခွဲထားခြင်း — လှုပ်ရှားသော / အရောင် / အဖြူအမည်း");
-    expect(entry.titleEn).toBe("Icon picker split into three tabs — Live, Color, Black & white");
+    expect(entry.titleMy).toBe("ရှင်းပြတဲ့ အကျဉ်းချုပ်၊ ဘတ်ဂျက် အရှိန်နဲ့ ခံနိုင်ရည်အဆင့်");
+    expect(entry.titleEn).toBe("Plain-language summary, budget pace and resilience score");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category icon ရွေးတဲ့ Picker မှာ လှုပ်ရှားသော အိုင်ကွန်၊ အရောင် အိုင်ကွန်၊ အဖြူအမည်း အိုင်ကွန်တွေ အားလုံး တစ်ခုတည်း ဆွဲချစာရင်းမှာ ရောနေပြီး၊ လိုချင်တဲ့ အမျိုးအစား ရှာရ ခက်ခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the category icon picker showed animated, color and black-and-white icons all in one long scrolling list, so finding the wanted kind was hard.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Reports မှာ နံပါတ်တွေ ချည်းပဲ ရှိပြီး၊ ဒီကာလ ဘာထူးခြားလဲ၊ ယခင်ကာလနဲ့ ဘာကွာလဲ၊ နောက်ဘာလုပ်သင့်လဲဆိုတာ စာနဲ့ ရှင်းပြပေးတာ မရှိခဲ့ပါ — ဘတ်ဂျက် တစ်ခုချင်းစီမှာလည်း အရှိန်အတိုင်း သုံးနေလား၊ တစ်ရက် ဘယ်လောက်ကျန်လဲဆိုတာ မမြင်ရပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — Reports showed numbers only, with no plain-language explanation of what stood out, how this period compares with the last, or what to do next — and budget cards did not show whether spending was on pace or how much was left per day.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

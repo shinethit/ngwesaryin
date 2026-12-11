@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { BarChart3, Wallet, ShoppingBag } from 'lucide-react';
-import { BudgetConfig, Category, Debt, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenance, Wallet as WalletType, ShopContact, PublicShop } from '../types';
+import { BudgetConfig, Category, Debt, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenance, Wallet as WalletType, ShopContact, PublicShop, getBudgetCategoryIds } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
 import { getLocalDateString } from '../utils/dateUtils';
@@ -22,7 +22,7 @@ import {
 import { StatementFilterCard } from './StatementFilterCard';
 // [v7.6.81] Savings-card gate: the same stored pots list SavingsPots
 // reads (see loadLocalSavingsPots in utils/savingsPots).
-import { hasOpenSavingsPot, loadLocalSavingsPots } from '../utils/savingsPots';
+import { getSavedAmount, hasOpenSavingsPot, loadLocalSavingsPots } from '../utils/savingsPots';
 import { StatementPrintView } from './StatementPrintView';
 import { StatementPrintPreview } from './StatementPrintPreview';
 import {
@@ -55,7 +55,17 @@ import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransact
 import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import type { Lang } from '../utils/i18n';
-import { pick, pickTpl } from '../utils/i18nText';
+import { nameOf, pick, pickTpl } from '../utils/i18nText';
+// [v7.6.95] WiseFlow explain + pace: pure insight math + cards.
+// No new page, no new gate — these live inside AnalyticsView, so
+// the App-level guest lock above already governs them.
+import { budgetPace } from '../utils/budgetPace';
+import { requiredThisCycle, remainingBudgetCommitments, safeToSpend, todayBudgetFigures } from '../utils/affordability';
+import { ESSENTIAL_CATEGORY_IDS, computeResilienceScore, essentialsSpend, potTransferExpense } from '../utils/resilienceScore';
+import { buildNextMove, creepGroups, hourBuckets, inBounds, largestExpenseRecord, prevMonthKey, previousBounds, topCategoryChange } from '../utils/periodInsights';
+import { PeriodSummaryCard } from './PeriodSummaryCard';
+import { ResilienceScoreCard } from './ResilienceScoreCard';
+import { SpendingPatternCard } from './SpendingPatternCard';
 
 interface AnalyticsViewProps {
   transactions: Transaction[];
@@ -443,6 +453,155 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     [healthIncome, healthExpense, totalPayable, totalReceivable, totalWalletBalance]
   );
 
+  // [v7.6.95] Explain + pace inputs. Same scope as every total
+  // above: scopedTransactions, statementBounds (the ONE period),
+  // convertTxToMMK, totalWalletBalance, scopedActiveDebts.
+  // Reconcile + transfer records are excluded by the helpers,
+  // exactly as above. All memos key on the period change.
+  const wiseflowToday = getLocalDateString(new Date());
+  const prevBounds = useMemo(
+    () => previousBounds(statementBounds),
+    [statementBounds],
+  );
+  const periodTransactions = useMemo(
+    () => scopedTransactions.filter((t) => inStatementPeriod(t.date)),
+    [scopedTransactions, statementBounds],
+  );
+  const prevTransactions = useMemo(
+    () => (prevBounds ? scopedTransactions.filter((t) => inBounds(t.date, prevBounds)) : []),
+    [scopedTransactions, prevBounds],
+  );
+  const hasCountedPeriodRecords = useMemo(
+    () => periodTransactions.some((t) => !isTransferTransaction(t) && !isReconcileTransaction(t)),
+    [periodTransactions],
+  );
+  const prevIncome = useMemo(
+    () => prevTransactions
+      .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))
+      .reduce((s, t) => s + convertTxToMMK(t), 0),
+    [prevTransactions],
+  );
+  const prevExpense = useMemo(
+    () => prevTransactions
+      .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
+      .reduce((s, t) => s + convertTxToMMK(t), 0),
+    [prevTransactions],
+  );
+  const topCategory = useMemo(
+    () => topCategoryChange(periodTransactions, prevTransactions, convertTxToMMK),
+    [periodTransactions, prevTransactions],
+  );
+  const largestExpense = useMemo(
+    () => largestExpenseRecord(periodTransactions, convertTxToMMK),
+    [periodTransactions],
+  );
+  const localPots = loadLocalSavingsPots();
+  const potSaved = useMemo(
+    () => localPots.filter((p) => p.archived !== true).reduce((s, p) => s + getSavedAmount(p), 0),
+    // localPots is re-read on every render (same as showSavingsCard).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scopedTransactions, transactions],
+  );
+  const hasOpenPot = hasOpenSavingsPot(localPots);
+  const essentialsPrevMonth = useMemo(
+    () => essentialsSpend(scopedTransactions, prevMonthKey(wiseflowToday), convertTxToMMK),
+    [scopedTransactions, wiseflowToday],
+  );
+  const potTransfers = useMemo(
+    () => potTransferExpense(periodTransactions, convertTxToMMK),
+    [periodTransactions],
+  );
+  const debtsDueThisCycle = useMemo(
+    () =>
+      requiredThisCycle(
+        scopedActiveDebts.map((d) => ({
+          type: d.type,
+          status: d.status,
+          dueDate: d.dueDate,
+          remainingMMK: convertDebtToMMK(d),
+        })),
+        wiseflowToday,
+      ),
+    [scopedActiveDebts, wiseflowToday],
+  );
+  const todayFigures = useMemo(
+    () => todayBudgetFigures(budgets, transactions, wallets, walletMap, convertTxToMMK, wiseflowToday),
+    [budgets, transactions, wallets, walletMap, wiseflowToday],
+  );
+  const budgetCommitments = useMemo(
+    () => remainingBudgetCommitments(todayFigures),
+    [todayFigures],
+  );
+  const safeResult = useMemo(
+    () => safeToSpend(totalWalletBalance, debtsDueThisCycle, budgetCommitments),
+    [totalWalletBalance, debtsDueThisCycle, budgetCommitments],
+  );
+  const budgetDisplayName = (b: BudgetConfig): string => {
+    if (b.categoryId === 'cat_general_unbudgeted') {
+      return pick('အထွေထွေ (အခြား အသုံးစရိတ်များ)', 'General & Others', lang);
+    }
+    const cat = statementCatMap.get(b.categoryId);
+    const base = cat ? nameOf(cat, lang) : b.categoryId;
+    const count = getBudgetCategoryIds(b).length;
+    return count > 1 ? `${base} (+${count - 1})` : base;
+  };
+  const paceByBudget = useMemo(
+    () =>
+      todayFigures.map((f) => ({
+        figure: f,
+        pace: budgetPace(f.spent, f.limitMMK, f.windowStart, f.windowEnd, wiseflowToday),
+      })),
+    [todayFigures, wiseflowToday],
+  );
+  const overPaceName =
+    paceByBudget.find((p) => p.pace.status === 'behind')?.figure.budget ?? null;
+  const aheadBudget =
+    paceByBudget.find((p) => p.pace.status === 'ahead' && p.pace.remaining > 0)?.figure.budget ?? null;
+  const hourData = useMemo(
+    () => hourBuckets(periodTransactions, convertTxToMMK),
+    [periodTransactions],
+  );
+  const creepData = useMemo(
+    () => creepGroups(scopedTransactions, convertTxToMMK, wiseflowToday),
+    [scopedTransactions, wiseflowToday],
+  );
+  const creepCategoryNames = useMemo(() => {
+    const names: Record<string, string> = {};
+    for (const g of creepData) {
+      const cat = statementCatMap.get(g.categoryId);
+      names[g.categoryId] = cat ? nameOf(cat, lang) : g.categoryId;
+    }
+    return names;
+  }, [creepData, lang]);
+  const nextMove = buildNextMove({
+    overPaceBudgetName: overPaceName ? budgetDisplayName(overPaceName) : null,
+    creepShopName: creepData[0]?.shopName ?? null,
+    lateNightCluster: hourData.lateNightCluster,
+    budgetCount: budgets.length,
+    periodExpense,
+    aheadBudgetName: aheadBudget ? budgetDisplayName(aheadBudget) : null,
+    hasOpenPot,
+  });
+  const resilience = useMemo(
+    () =>
+      computeResilienceScore({
+        periodIncome,
+        periodExpense,
+        prevPeriodExpense: prevBounds ? prevExpense : null,
+        payableRemaining: totalPayable,
+        potSaved,
+        essentialsPrevMonth,
+        potTransferExpense: potTransfers,
+        budgets: todayFigures,
+        hasPeriodRecord: hasCountedPeriodRecords,
+      }),
+    [periodIncome, periodExpense, prevBounds, prevExpense, totalPayable, potSaved, essentialsPrevMonth, potTransfers, todayFigures, hasCountedPeriodRecords],
+  );
+  const essentialsNames = ESSENTIAL_CATEGORY_IDS.map((id) => {
+    const cat = statementCatMap.get(id);
+    return cat ? nameOf(cat, lang) : id;
+  }).join(', ');
+
   return (
     <div className="space-y-3">
       {/* [v7.5.75] Section switcher — each button now switches the
@@ -569,6 +728,43 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               </div>
             )}
           </div>
+          {/* [v7.6.95] Plain-language summary, resilience score and
+              spending patterns — inside Reports, driven by the ONE
+              period card above. Same Analytics gating as today. */}
+          <PeriodSummaryCard
+            lang={lang}
+            periodLabel={periodReadout}
+            isEmpty={!hasCountedPeriodRecords}
+            income={periodIncome}
+            expense={periodExpense}
+            prevIncome={prevBounds ? prevIncome : null}
+            prevExpense={prevBounds ? prevExpense : null}
+            topCategoryName={
+              topCategory ? (statementCatMap.get(topCategory.categoryId) ? nameOf(statementCatMap.get(topCategory.categoryId)!, lang) : topCategory.categoryId) : null
+            }
+            topCategoryAmount={topCategory?.amount ?? 0}
+            topCategoryChangePct={topCategory?.changePct ?? null}
+            largestAmount={largestExpense?.amount ?? null}
+            largestDate={largestExpense?.date ?? null}
+            nextMove={nextMove}
+            balance={totalWalletBalance}
+            required={debtsDueThisCycle}
+            commitments={budgetCommitments}
+            safeAmount={safeResult.safe}
+          />
+          <ResilienceScoreCard
+            lang={lang}
+            score={resilience.score}
+            pillars={resilience.pillars}
+            essentialsNames={essentialsNames}
+          />
+          <SpendingPatternCard
+            lang={lang}
+            hours={hourData}
+            creep={creepData}
+            creepCategoryNames={creepCategoryNames}
+          />
+
           {/* [v7.6.64] Money Lover report (balance → net + bar →
               donuts → category rows), period-controlled by the
               period card above. The statement, health and chart
@@ -824,6 +1020,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             onUpdateBudget={onUpdateBudget}
             onDeleteBudget={onDeleteBudget}
             onOpenUpgradeModal={onOpenUpgradeModal}
+            debts={scopedActiveDebts}
+            scopedWalletBalance={totalWalletBalance}
           />
         </div>
       )}

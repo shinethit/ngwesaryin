@@ -179,8 +179,8 @@ describe('picker gate clarity pins (v7.6.89)', () => {
 });
 
 describe('version history pins (v7.6.89)', () => {
-  it('previous entry (v7.6.89) keeps its rewritten bullet changes at index 5', () => {
-    const entry = VERSION_HISTORY[5];
+  it('previous entry (v7.6.89) keeps its rewritten bullet changes at index 6', () => {
+    const entry = VERSION_HISTORY[6];
     expect(entry.version).toBe('v7.6.89');
     expect(entry.buildNumber).toBe(403);
     expect(entry.releaseDate).toBe('2026-12-08');

@@ -23,7 +23,8 @@
 // [v7.6.89] Service Worker byte bump for the savings-pot, sub-category, fill-details and merge-all release.
 // [v7.6.92] Service Worker byte bump for the statement Smart Filters release.
 // [v7.6.94] Service Worker byte bump for the icon picker tabs release.
-const APP_VERSION = 'v7.6.94';
+// [v7.6.95] Service Worker byte bump for the plain-language summary, budget pace and resilience score release.
+const APP_VERSION = 'v7.6.95';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

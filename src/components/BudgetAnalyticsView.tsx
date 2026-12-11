@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Sparkles, Lock, PieChart, TrendingDown, AlertTriangle, CheckCircle, Plus, ArrowRight, ShieldAlert, Edit2, Trash2, Percent, Banknote, Wallet as WalletIcon, Layers, ChevronDown, ChevronUp, Calendar, ArrowUpDown } from 'lucide-react';
-import { BudgetConfig, Category, PlanType, Transaction, UNBUDGETED_CATEGORY_ID, Wallet, getBudgetCategoryIds } from '../types';
+import { BudgetConfig, Category, Debt, PlanType, Transaction, UNBUDGETED_CATEGORY_ID, Wallet, getBudgetCategoryIds } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
+import { convertToMMK } from '../utils/currency';
 import { useAuth } from '../context/AuthContext';
 import { CategoryTile } from './CategoryIcon';
 import { BudgetModal } from './BudgetModal';
@@ -16,6 +17,13 @@ import { getLocalDateString } from '../utils/dateUtils';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames } from '../utils/monthLabels';
+// [v7.6.95] Budget pace + affordability: pace is computed from the
+// budgetCalculations windows below; the affordability inputs come
+// from AnalyticsView (scoped debts + scoped wallet balance) and
+// the ONE requiredThisCycle / safeToSpend functions.
+import { budgetPace } from '../utils/budgetPace';
+import { requiredThisCycle, remainingBudgetCommitments, todayBudgetFigures } from '../utils/affordability';
+import { AffordabilityCard } from './AffordabilityCard';
 
 interface BudgetAnalyticsViewProps {
   transactions: Transaction[];
@@ -34,6 +42,11 @@ interface BudgetAnalyticsViewProps {
   // toggle alone governs, exactly as before.
   selectedWalletIds?: string[];
   selectedWallet?: string;
+  // [v7.6.95] Affordability inputs from AnalyticsView: the
+  // wallet-scoped active debts and the scoped wallet balance.
+  // Optional so the component never crashes without them.
+  debts?: Debt[];
+  scopedWalletBalance?: number;
 }
 
 export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
@@ -50,6 +63,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   onOpenUpgradeModal,
   selectedWalletIds = [],
   selectedWallet = 'all',
+  debts = [],
+  scopedWalletBalance = 0,
 }) => {
   const [subTab, setSubTab] = useState<'budgets' | 'comparison'>('budgets');
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
@@ -286,6 +301,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
       noIncomeBase,
       breakdown,
       carriedFromPrevious,
+      windowStart: window.start,
+      windowEnd: window.end,
     };
   });
 
@@ -297,6 +314,48 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     (sum, item) => sum + item.spent,
     0
   );
+
+  // [v7.6.95] Affordability inputs: the ONE requiredThisCycle
+  // function over AnalyticsView's scoped debts (converted here
+  // with the same formula AnalyticsView uses), and the
+  // today-anchored budget commitments. The selected-month
+  // budgetCalculations above are untouched — affordability is
+  // always about TODAY's cycle, never a past/future month view.
+  const todayStr = getLocalDateString(new Date());
+  const affordabilityData = React.useMemo(() => {
+    const required = requiredThisCycle(
+      debts.map((d) => {
+        let w = walletMap.get(d.walletId);
+        if (!w) w = wallets.find((wall) => isWalletMatch(wall, d.walletId));
+        return {
+          type: d.type,
+          status: d.status,
+          dueDate: d.dueDate,
+          remainingMMK: convertToMMK(Math.max(0, d.totalAmount - d.paidAmount), w?.currency, w?.exchangeRate),
+        };
+      }),
+      todayStr,
+    );
+    const figures = todayBudgetFigures(budgets, transactions, wallets, walletMap, convertTxToMMK, todayStr);
+    const groups = figures.map((f) => {
+      const cat = catMap.get(f.budget.categoryId);
+      return {
+        categoryIds: getBudgetCategoryIds(f.budget),
+        name:
+          f.budget.categoryId === UNBUDGETED_CATEGORY_ID
+            ? pick('အထွေထွေ (အခြား အသုံးစရိတ်များ)', 'General & Others', lang)
+            : cat
+              ? nameOf(cat, lang)
+              : f.budget.categoryId,
+        remaining: Math.max(0, f.limitMMK - f.spent),
+      };
+    });
+    return {
+      required,
+      commitments: remainingBudgetCommitments(figures),
+      groups,
+    };
+  }, [debts, budgets, transactions, wallets, walletMap, convertTxToMMK, todayStr, lang]);
 
   // [v7.5.60 N-17] % budgets summing past 100% of income means the caps
   // promise more than the month earns — warn, don't silently allow it.
@@ -635,6 +694,17 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         </div>
       </div>
 
+      {/* [v7.6.95] "Can I afford this?" — balance minus debts due
+          this cycle minus remaining budget commitments. */}
+      <AffordabilityCard
+        lang={lang}
+        balance={scopedWalletBalance}
+        required={affordabilityData.required}
+        commitments={affordabilityData.commitments}
+        budgetGroups={affordabilityData.groups}
+        categories={categories}
+      />
+
       {/* [v7.5.60 N-17] % budgets total over 100% of monthly income. */}
       {totalPercentBudgets > 100 && (
         <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs">
@@ -729,6 +799,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 isNear,
                 noIncomeBase,
                 breakdown,
+                windowStart,
+                windowEnd,
               }) => {
                 const cat = !isGeneral ? catMap.get(budget.categoryId) : null;
                 const wallet =
@@ -747,6 +819,10 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                     : normalizeBudgetPeriod(budget.period) === 'yearly'
                     ? (pick('နှစ်စဉ်', 'Yearly', lang))
                     : (pick('လစဉ်', 'Monthly', lang));
+                // [v7.6.95] Pace for this budget GROUP (spent/limit
+                // already sum the group's categories): linear pace
+                // against TODAY within the group's own window.
+                const pace = budgetPace(spent, limitMMK, windowStart, windowEnd, todayStr);
 
                 return (
                   <div
@@ -937,6 +1013,45 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                           />
                         </div>
                       </div>
+
+                      {/* [v7.6.95] Budget pace line: remaining per day
+                          left, days left, ahead/behind vs the linear
+                          pace. Ended/future windows state so plainly. */}
+                      {pace.status !== 'no-data' && (
+                        <p
+                          className={`mt-2.5 text-[11px] leading-relaxed ${
+                            pace.status === 'behind'
+                              ? 'text-rose-700'
+                              : pace.status === 'ahead'
+                                ? 'text-emerald-700'
+                                : 'text-slate-500'
+                          }`}
+                        >
+                          {pace.status === 'not-started' ? (
+                            <span>{pick('ဒီကာလ မစသေးပါ', 'This cycle has not started yet', lang)}</span>
+                          ) : pace.status === 'ended' ? (
+                            <span>
+                              {pick('ဒီကာလ ပြီးသွားပါပြီ — နောက်ဆုံးကျန်ငွေ', 'Cycle ended — final remaining', lang)}
+                              {': '}
+                              <b title={formatMMK(pace.remaining)}>{formatLakhs(pace.remaining, lang)}</b>
+                            </span>
+                          ) : (
+                            <span>
+                              <b title={formatMMK(pace.dailyLeft)}>{formatLakhs(pace.dailyLeft, lang)}</b>
+                              {' '}
+                              {pick('တစ်ရက်စာ ကျန်သည်', 'per day left', lang)}
+                              {' · '}
+                              {pace.daysLeft} {pick('ရက် ကျန်သည်', 'days left', lang)}
+                              {' · '}
+                              {pace.status === 'behind'
+                                ? (pick('ပုံမှန်ထက် ပိုသုံးနေသည်', 'Spending faster than pace', lang))
+                                : pace.status === 'ahead'
+                                  ? (pick('ပုံမှန်ထက် နှေးနေသည်', 'Spending slower than pace', lang))
+                                  : (pick('ပုံမှန်အတိုင်း', 'On pace', lang))}
+                            </span>
+                          )}
+                        </p>
+                      )}
 
                       {/* Expandable breakdown for "General & Others" and multi-category budgets */}
                       {(isGeneral || isMulti) && Object.keys(breakdown).length > 0 && (

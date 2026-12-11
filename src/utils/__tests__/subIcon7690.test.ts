@@ -38,6 +38,13 @@ describe('IconPickerGrid reuse (v7.6.90)', () => {
     expect(cpm).toContain("import { IconPickerGrid } from './CategoriesView';");
     expect(cpm).toContain('data-testid="picker-add-icon-picker"');
   });
+  it('the picker modal gets tabs from the shared picker, with no second tab bar', () => {
+    const cpm = src('../../components/CategoryPickerModal.tsx');
+    expect(cpm).not.toContain('role="tablist"');
+    expect(cpm).not.toContain('PICKER_TABS');
+    const cv = src('../../components/CategoriesView.tsx');
+    expect(cv).toContain('export const PICKER_TABS');
+  });
 });
 
 describe('picker add row carries the icon only when chosen (v7.6.90)', () => {

@@ -172,4 +172,17 @@ describe('pictorial precache + files (v7.6.48)', () => {
     }
     expect(total).toBeGreaterThan(2_000_000);
   }, 30000);
+
+  // [v7.6.94] All 463 keys stay reachable: the pictorial section
+  // mounts whole under the Color tab, unpaginated, with its groups.
+  it('the pictorial section mounts whole under the Color tab', () => {
+    const src = SRC('../../components/CategoriesView.tsx');
+    expect(src.indexOf('PICTORIAL_ICON_GROUPS.map')).toBeGreaterThan(
+      src.indexOf("activeTab === 'color'"),
+    );
+    expect(src.indexOf('PICTORIAL_ICON_GROUPS.map')).toBeLessThan(
+      src.indexOf("activeTab === 'mono'"),
+    );
+    expect(src).toContain('labelOf(group, lang)');
+  });
 });

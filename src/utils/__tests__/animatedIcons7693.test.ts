@@ -371,6 +371,32 @@ describe('chunk boundary + picker structure (source pins)', () => {
   });
 });
 
+describe('picker tabs (v7.6.94)', () => {
+  it('the animated section mounts only under the Live tab, after Color and Mono', () => {
+    const cv = readSrc('../../components/CategoriesView.tsx');
+    expect(cv).toContain("activeTab === 'live'");
+    expect(cv.indexOf('PICTORIAL_ICON_GROUPS.map')).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
+    expect(cv.indexOf('CATEGORY_ICON_GROUPS.map')).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
+    expect(cv.indexOf("activeTab === 'live'")).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
+    expect(cv.match(/<AnimatedPickerSection/g)).toHaveLength(1);
+    expect(cv).toContain('<Suspense fallback={<div className="p-2" aria-hidden="true" />}>');
+  });
+  it('Color and Mono keep their group headings and stay unpaginated', () => {
+    const cv = readSrc('../../components/CategoriesView.tsx');
+    const picker = cv.slice(cv.indexOf('export function IconPickerGrid'), cv.indexOf('export const CategoriesView'));
+    expect(picker).not.toContain('<select');
+    expect(picker).not.toContain('animatedPageKeys');
+    expect(picker.match(/labelOf\(group, lang\)/g)).toHaveLength(2);
+  });
+  it('the tab bar reuses the segmented pattern with tab semantics', () => {
+    const cv = readSrc('../../components/CategoriesView.tsx');
+    expect(cv).toContain('role="tablist"');
+    expect(cv).toContain('role="tab"');
+    expect(cv).toContain('aria-selected={isActive}');
+    expect(cv).toContain('bg-slate-100 p-1 rounded-xl');
+  });
+});
+
 describe('animated picker i18n pairs (v7.6.93)', () => {
   it('the five new pairs resolve in th/zh with builder-authored text', () => {
     const pairs: Array<[string, string, string, string]> = [

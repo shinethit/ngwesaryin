@@ -1,20 +1,20 @@
 {
-  "version": "v7.6.93",
-  "buildNumber": 407,
+  "version": "v7.6.94",
+  "buildNumber": 408,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — Category/Sub-category icon တွေမှာ လှုပ်ရှားသော အိုင်ကွန် ရွေးစရာ မရှိခဲ့ပါ — IconsRoom အိုင်ကွန် ၂၀၀ ကို ထိမှ လှုပ်အောင် ထည့်ပေးဖို့ တောင်းဆိုထားပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — IconsRoom အိုင်ကွန် ၂၀၀ လုံးကို `anim:` ဖြင့် ရွေးနိုင်ပါပြီ — Picker မှာ အုပ်စု ၁၂ ခု၊ စာမျက်နှာခွဲနဲ့ စစ်ထုတ်မှုတို့နဲ့ ပါပြီး၊ ထိတိုင်း လှုပ်ပါတယ် — Free/Premium ခွဲခြားမှု မရှိပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အိုင်ကွန်တွေကို သီးခြား chunk တစ်ခုတည်းနဲ့ ပထမဆုံး လိုအပ်မှသာ ဆွဲယူပါတယ် — အက်ပ် စတင်ဖွင့်ချိန် မနှေးပါ — အသံတော့ မပါပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — `anim:` တန်ဖိုးက ပုံသေ ကဏ္ဍအိုင်ကွန်ကို ဖုံးကွယ်ခြင်း မရှိတော့ပါ — ကဏ္ဍခွဲ အစမ်းကြည့်မှာလည်း ကိုယ်ရွေးထားတဲ့ လှုပ်ရှားအိုင်ကွန်ပဲ မြင်ရပါတယ်။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အိုင်ကွန် ၂၀၀ လုံး၊ အုပ်စု ၁၂ ခု၊ စာမျက်နှာခွဲခြင်း၊ ထိပြီး ပြန်လှုပ်ခြင်း၊ ပုံသေ ကဏ္ဍမှာ ဖုံးကွယ်မှု မရှိခြင်းတို့ကို အလိုအလျောက် စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Category icon ရွေးတဲ့ Picker မှာ လှုပ်ရှားသော အိုင်ကွန်၊ အရောင် အိုင်ကွန်၊ အဖြူအမည်း အိုင်ကွန်တွေ အားလုံး တစ်ခုတည်း ဆွဲချစာရင်းမှာ ရောနေပြီး၊ လိုချင်တဲ့ အမျိုးအစား ရှာရ ခက်ခဲ့ပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Picker အပေါ်မှာ Tab သုံးခု ခွဲထားပါပြီ — လှုပ်ရှားသော၊ အရောင်၊ အဖြူအမည်း — Tab တစ်ခုကို နှိပ်မှ အဲဒီ အမျိုးအစားကိုသာ ပြပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စဖွင့်တဲ့ Tab က ရွေးထားတဲ့ အိုင်ကွန်အလိုက် အလိုအလျောက် ဖြစ်ပါတယ် — `anim:` ဆို လှုပ်ရှားသော၊ `pic:` ဆို အရောင်၊ အဖြူအမည်း နာမည် ဆို အဖြူအမည်း၊ ဘာမှ မရွေးရသေးရင် အရောင် Tab ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ရွေးချယ်မှု၊ သော့ခတ်မှု (lock) နဲ့ လှုပ်ရှားအိုင်ကွန်တွေကို ထိမှ လှုပ်တဲ့ အပြုအမူတွေ အကုန် အရင်အတိုင်းပါ — လှုပ်ရှားသော အိုင်ကွန်တွေကိုလည်း အရင်လို ပထမဆုံး လိုအပ်မှသာ ဆွဲယူပါတယ်။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — Tab သုံးခုလုံး၊ စဖွင့် Tab ရွေးချယ်မှု၊ Tab ပြောင်းတဲ့အခါ တစ်ခုတည်းသာ ပြခြင်း၊ သော့ခတ်ထားတဲ့ အရောင် အိုင်ကွန် နှိပ်တဲ့အခါ Upgrade ပေါ်လာခြင်းတို့ကို အလိုအလျောက် စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
   ],
   "changesEn": [
-    "Root cause — category and sub-category icons had no animated choice — all 200 IconsRoom icons were requested, playing only when tapped.",
-    "How it was fixed — all 200 IconsRoom icons are now selectable as `anim:` values — the picker shows 12 groups with pagination and a group filter, every tap replays the motion, and there is no Free/Premium split.",
-    "How it was fixed — the icons ship in a single separate chunk fetched only the first time one is needed, so app startup is unchanged — with no sound.",
-    "How it was fixed — an `anim:` value is no longer masked by a default category pictorial — the sub-category preview shows the chosen animated icon too.",
-    "Verification — all 200 icons, 12 groups, pagination, tap replay, and no masking on default categories were checked with automated tests — a direct check on a phone is still owed."
+    "Root cause — the category icon picker showed animated, color and black-and-white icons all in one long scrolling list, so finding the wanted kind was hard.",
+    "How it was fixed — the picker now has three tabs on top — Live, Color, Black & white — and only the active tab's icons are shown.",
+    "How it was fixed — the opening tab follows the chosen icon — `anim:` opens Live, `pic:` opens Color, a black-and-white name opens Black & white, and nothing chosen opens Color.",
+    "How it was fixed — selection, the pictorial lock behaviour and tap-to-play on animated icons are all unchanged — the animated icons are still fetched only the first time the Live tab is opened.",
+    "Verification — all three tabs, the opening-tab choice, one-family-at-a-time rendering and the locked color icon opening the upgrade modal were checked with automated tests — a direct check on a phone is still owed."
   ],
   "changesTh": [],
   "changesZh": []

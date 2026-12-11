@@ -76,23 +76,23 @@ describe('anomaly trigger wording (v7.6.12)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(407);
-    expect(VERSION_JSON.version).toBe("v7.6.93");
-    expect(VERSION_JSON.buildNumber).toBe(407);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(408);
+    expect(VERSION_JSON.version).toBe("v7.6.94");
+    expect(VERSION_JSON.buildNumber).toBe(408);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.93");
-    expect(entry.buildNumber).toBe(407);
+    expect(entry.version).toBe("v7.6.94");
+    expect(entry.buildNumber).toBe(408);
     expect(entry.releaseDate).toBe('2026-12-10');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်");
-    expect(entry.titleEn).toBe("200 animated icons — they move when tapped");
+    expect(entry.titleMy).toBe("အိုင်ကွန် ရွေးရာမှာ Tab သုံးခု ခွဲထားခြင်း — လှုပ်ရှားသော / အရောင် / အဖြူအမည်း");
+    expect(entry.titleEn).toBe("Icon picker split into three tabs — Live, Color, Black & white");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category/Sub-category icon တွေမှာ လှုပ်ရှားသော အိုင်ကွန် ရွေးစရာ မရှိခဲ့ပါ — IconsRoom အိုင်ကွန် ၂၀၀ ကို ထိမှ လှုပ်အောင် ထည့်ပေးဖို့ တောင်းဆိုထားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — category and sub-category icons had no animated choice — all 200 IconsRoom icons were requested, playing only when tapped.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category icon ရွေးတဲ့ Picker မှာ လှုပ်ရှားသော အိုင်ကွန်၊ အရောင် အိုင်ကွန်၊ အဖြူအမည်း အိုင်ကွန်တွေ အားလုံး တစ်ခုတည်း ဆွဲချစာရင်းမှာ ရောနေပြီး၊ လိုချင်တဲ့ အမျိုးအစား ရှာရ ခက်ခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the category icon picker showed animated, color and black-and-white icons all in one long scrolling list, so finding the wanted kind was hard.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

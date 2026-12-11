@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(407);
-    expect(VERSION_JSON.version).toBe("v7.6.93");
-    expect(VERSION_JSON.buildNumber).toBe(407);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(408);
+    expect(VERSION_JSON.version).toBe("v7.6.94");
+    expect(VERSION_JSON.buildNumber).toBe(408);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.93");
-    expect(top.buildNumber).toBe(407);
+    expect(top.version).toBe("v7.6.94");
+    expect(top.buildNumber).toBe(408);
     expect(top.releaseDate).toBe('2026-12-10');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်");
-    expect(top.titleEn).toBe("200 animated icons — they move when tapped");
+    expect(top.titleMy).toBe("အိုင်ကွန် ရွေးရာမှာ Tab သုံးခု ခွဲထားခြင်း — လှုပ်ရှားသော / အရောင် / အဖြူအမည်း");
+    expect(top.titleEn).toBe("Icon picker split into three tabs — Live, Color, Black & white");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category/Sub-category icon တွေမှာ လှုပ်ရှားသော အိုင်ကွန် ရွေးစရာ မရှိခဲ့ပါ — IconsRoom အိုင်ကွန် ၂၀၀ ကို ထိမှ လှုပ်အောင် ထည့်ပေးဖို့ တောင်းဆိုထားပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — category and sub-category icons had no animated choice — all 200 IconsRoom icons were requested, playing only when tapped.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Category icon ရွေးတဲ့ Picker မှာ လှုပ်ရှားသော အိုင်ကွန်၊ အရောင် အိုင်ကွန်၊ အဖြူအမည်း အိုင်ကွန်တွေ အားလုံး တစ်ခုတည်း ဆွဲချစာရင်းမှာ ရောနေပြီး၊ လိုချင်တဲ့ အမျိုးအစား ရှာရ ခက်ခဲ့ပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — the category icon picker showed animated, color and black-and-white icons all in one long scrolling list, so finding the wanted kind was hard.");
   });
 });

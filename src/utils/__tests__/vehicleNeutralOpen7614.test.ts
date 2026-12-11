@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(407);
-    expect(VERSION_JSON.version).toBe("v7.6.93");
-    expect(VERSION_JSON.buildNumber).toBe(407);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(408);
+    expect(VERSION_JSON.version).toBe("v7.6.94");
+    expect(VERSION_JSON.buildNumber).toBe(408);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.93");
-    expect(entry.buildNumber).toBe(407);
+    expect(entry.version).toBe("v7.6.94");
+    expect(entry.buildNumber).toBe(408);
     expect(entry.releaseDate).toBe('2026-12-10');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်");
-    expect(entry.titleEn).toBe("200 animated icons — they move when tapped");
+    expect(entry.titleMy).toBe("အိုင်ကွန် ရွေးရာမှာ Tab သုံးခု ခွဲထားခြင်း — လှုပ်ရှားသော / အရောင် / အဖြူအမည်း");
+    expect(entry.titleEn).toBe("Icon picker split into three tabs — Live, Color, Black & white");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

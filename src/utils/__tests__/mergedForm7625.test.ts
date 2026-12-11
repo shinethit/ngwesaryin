@@ -165,21 +165,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(407);
-    expect(VERSION_JSON.version).toBe("v7.6.93");
-    expect(VERSION_JSON.buildNumber).toBe(407);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(408);
+    expect(VERSION_JSON.version).toBe("v7.6.94");
+    expect(VERSION_JSON.buildNumber).toBe(408);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.93");
-    expect(top.buildNumber).toBe(407);
+    expect(top.version).toBe("v7.6.94");
+    expect(top.buildNumber).toBe(408);
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("လှုပ်ရှားသော အိုင်ကွန် ၂၀၀ — ထိမှ လှုပ်မည်");
-    expect(top.titleEn).toBe("200 animated icons — they move when tapped");
+    expect(top.titleMy).toBe("အိုင်ကွန် ရွေးရာမှာ Tab သုံးခု ခွဲထားခြင်း — လှုပ်ရှားသော / အရောင် / အဖြူအမည်း");
+    expect(top.titleEn).toBe("Icon picker split into three tabs — Live, Color, Black & white");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

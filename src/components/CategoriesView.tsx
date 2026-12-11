@@ -52,6 +52,36 @@ const COLOR_PALETTE = [
 // rewritten, so a Premium-chosen icon keeps rendering after lapse).
 // [v7.6.93] A third, animated section follows the two existing ones:
 // all 200 IconsRoom icons, paginated with a group filter, ungated.
+// [v7.6.94] The three families are split into tabs (Live / Color /
+// Black & white) above one scroll box: only the active family's
+// section mounts, so the animated chunk is still fetched only on
+// first Live-tab open. Selection, lock taps and tap-to-play are
+// unchanged; only the grouping of the sections moved.
+export type IconPickerTab = 'live' | 'color' | 'mono';
+
+// [v7.6.94] Tab labels via labelOf inline fields (no new pick() pair):
+// TH/ZH are builder-authored here with the EN fallback in labelOf.
+export const PICKER_TABS: {
+  key: IconPickerTab;
+  labelMy: string;
+  labelEn: string;
+  labelTh: string;
+  labelZh: string;
+}[] = [
+  { key: 'live', labelMy: 'လှုပ်ရှားသော', labelEn: 'Live', labelTh: 'เคลื่อนไหว', labelZh: '动态' },
+  { key: 'color', labelMy: 'အရောင်', labelEn: 'Color', labelTh: 'สี', labelZh: '彩色' },
+  { key: 'mono', labelMy: 'အဖြူအမည်း', labelEn: 'Black & white', labelTh: 'ขาวดำ', labelZh: '黑白' },
+];
+
+// [v7.6.94] Opening tab follows the current selection: an `anim:`
+// value opens Live, a `pic:` value opens Color, a bare Lucide name
+// opens Black & white, and no selection ('') opens Color.
+export function initialIconPickerTab(selectedValue: string): IconPickerTab {
+  if (selectedValue.startsWith('anim:')) return 'live';
+  if (selectedValue.startsWith('pic:')) return 'color';
+  if (selectedValue === '') return 'color';
+  return 'mono';
+}
 export function IconPickerGrid({
   selectedValue,
   onChange,
@@ -65,8 +95,49 @@ export function IconPickerGrid({
   onOpenUpgradeModal: () => void;
   lang: Lang;
 }) {
+  // [v7.6.94] Per-instance tab state: each mounted grid keeps its own
+  // active tab, derived once from the selection it opened with. The
+  // tab never re-derives from later selections (picking an icon in
+  // another family must not yank the tab away mid-browse).
+  const [activeTab, setActiveTab] = useState<IconPickerTab>(() => initialIconPickerTab(selectedValue));
+  // The tab holding the current selection carries the emerald dot.
+  const selectedTab = initialIconPickerTab(selectedValue);
   return (
-                <div className="max-h-72 overflow-y-auto overflow-x-hidden p-2 space-y-3 bg-slate-50 rounded-xl border border-slate-200">
+    <div>
+      {/* [v7.6.94] Segmented tab bar above the scroll box (same pattern
+          as the type tabs below: bg-slate-100 p-1 rounded-xl, active
+          bg-white shadow-xs). Real buttons with tab semantics. */}
+      <div
+        role="tablist"
+        aria-label={pick('အိုင်ကွန် ရွေးချယ်ရန်:', 'Select Icon:', lang)}
+        className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-2"
+      >
+        {PICKER_TABS.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                isActive
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <span>{labelOf(tab, lang)}</span>
+              {selectedTab === tab.key && (
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div className="max-h-72 overflow-y-auto overflow-x-hidden p-2 space-y-3 bg-slate-50 rounded-xl border border-slate-200">
+        {activeTab === 'color' && (
+          <>
                   {/* [v7.6.48] Pictorial icons first, grouped into 14 packs
                       (home, repairing, food, kitchen, daily care, beauty,
                       pets, health/charity, love, vehicle/travel, money,
@@ -116,6 +187,10 @@ export function IconPickerGrid({
                       </div>
                     </div>
                   ))}
+          </>
+        )}
+        {activeTab === 'mono' && (
+          <>
                   {/* [v7.6.28] Icons grouped by category, with headings. */}
                   {CATEGORY_ICON_GROUPS.map((group) => (
                     <div key={group.key}>
@@ -144,13 +219,23 @@ export function IconPickerGrid({
                       </div>
                     </div>
                   ))}
-                  {/* [v7.6.93] Animated icons third, after the two existing
-                      sections: all 200 IconsRoom icons, paginated with a
-                      group filter, ungated for every plan. */}
+          </>
+        )}
+        {activeTab === 'live' && (
+          <>
+                  {/* [v7.6.93] Animated icons on the Live tab only, after
+                      the two existing sections in source order: all 200
+                      IconsRoom icons, paginated with a group filter,
+                      ungated for every plan. The lazy boundary stays
+                      here, so the chunk is fetched only on first
+                      Live-tab open. Slow-network blank fallback as-is. */}
                   <Suspense fallback={<div className="p-2" aria-hidden="true" />}>
                     <AnimatedPickerSection selectedValue={selectedValue} onChange={onChange} lang={lang} />
                   </Suspense>
-                </div>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 

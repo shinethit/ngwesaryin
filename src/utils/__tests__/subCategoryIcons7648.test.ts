@@ -153,6 +153,16 @@ describe('sub-category icon wiring in components', () => {
     expect(src).toContain('resolveSubCategoryIconValue(sub, category)');
   });
 
+  // [v7.6.94] The shared picker carries exactly one tab bar: every
+  // call site (category form, sub modal, picker modal) gets tabs
+  // from the same component, with per-instance tab state.
+  it('the shared picker defines exactly one tab bar for all call sites', () => {
+    const src = SRC('../../components/CategoriesView.tsx');
+    expect(src.match(/role="tablist"/g)).toHaveLength(1);
+    expect(src).toContain('useState<IconPickerTab>');
+    expect(src).toContain('initialIconPickerTab(selectedValue)');
+  });
+
   it('clearing the sub icon drops the stored key so the fallback applies', () => {
     const src = SRC('../../components/CategoriesView.tsx');
     expect(src).toContain('buildUpdatedSubCategory');

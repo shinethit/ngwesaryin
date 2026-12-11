@@ -161,6 +161,19 @@ describe('pictorial wiring pins (v7.6.48)', () => {
     expect(src).toContain('pictorialIconUrl');
   });
 
+  // [v7.6.94] Tabs add no gating: the lock helper is still called
+  // exactly once, inside the Color branch of the picker.
+  it('the tabbed picker still calls the lock helper exactly once', () => {
+    const src = SRC('../../components/CategoriesView.tsx');
+    expect(src.match(/isPictorialLocked\(entry\.key, plan\)/g)).toHaveLength(1);
+    expect(src.indexOf('isPictorialLocked(entry.key, plan)')).toBeGreaterThan(
+      src.indexOf("activeTab === 'color'"),
+    );
+    expect(src.indexOf('isPictorialLocked(entry.key, plan)')).toBeLessThan(
+      src.indexOf("activeTab === 'mono'"),
+    );
+  });
+
   it('rendering never gates on the plan: only the picker references the lock helper', () => {
     expect(SRC('../../components/TransactionsView.tsx')).not.toContain('isPictorialLocked');
     expect(SRC('../../components/TransactionDetailModal.tsx')).not.toContain('isPictorialLocked');
@@ -178,13 +191,13 @@ describe('pictorial wiring pins (v7.6.48)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(407);
-    expect(VERSION_JSON.version).toBe("v7.6.93");
-    expect(VERSION_JSON.buildNumber).toBe(407);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(408);
+    expect(VERSION_JSON.version).toBe("v7.6.94");
+    expect(VERSION_JSON.buildNumber).toBe(408);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.93");
-    expect(top.buildNumber).toBe(407);
+    expect(top.version).toBe("v7.6.94");
+    expect(top.buildNumber).toBe(408);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(5);

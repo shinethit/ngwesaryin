@@ -4203,6 +4203,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col selection:bg-emerald-500 selection:text-white pb-24 relative">
+      {/* [v7.6.97] Header spacer: the Navbar is `fixed` (out of flow),
+          so this spacer — first in the shell, BEFORE the banners, which
+          sit above the Navbar in flow and would otherwise be covered by
+          the fixed header at scroll top (harness: offline banner at
+          0–49px on the base tree) — reserves exactly the measured header
+          height: 57px below sm, 73px at sm+ (h-14/sm:h-18 inner row +
+          1px border; identical in MY/EN/TH/ZH at 360/390/768/1280).
+          Explicit px, not h-14 + border: Tailwind's border-box sizing
+          would make h-14 + border-b total 56px, 1px short. If the
+          header's height classes ever change, this spacer must change
+          with them. */}
+      <div aria-hidden="true" className="h-[57px] sm:h-[73px] shrink-0" />
       <QuotaExceededNotificationBanner lang={lang} onOpenSyncStatus={() => setIsSyncStatusDrawerOpen(true)} />
       <ConflictBanner lang={lang} />
       {!isOnline && (

@@ -30,18 +30,18 @@ const VERSION_JSON = JSON.parse(
   readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
 );
 
-describe('version agreement (v7.6.96)', () => {
+describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.96');
-    expect(CURRENT_BUILD_NUMBER).toBe(410);
-    expect(VERSION_JSON.version).toBe('v7.6.96');
-    expect(VERSION_JSON.buildNumber).toBe(410);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.97');
+    expect(CURRENT_BUILD_NUMBER).toBe(411);
+    expect(VERSION_JSON.version).toBe('v7.6.97');
+    expect(VERSION_JSON.buildNumber).toBe(411);
     expect(VERSION_JSON.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.96');
-    expect(top.buildNumber).toBe(410);
-    expect(top.releaseDate).toBe('2026-12-11');
-    expect(top.tag).toBe('feature');
+    expect(top.version).toBe('v7.6.97');
+    expect(top.buildNumber).toBe(411);
+    expect(top.releaseDate).toBe('2026-12-12');
+    expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
@@ -53,16 +53,16 @@ describe('version agreement (v7.6.96)', () => {
     expect(top.changesMy[4].startsWith('စမ်းသပ်စစ်ဆေးမှု ရလဒ်')).toBe(true);
     expect(top.changesEn[4].startsWith('Verification')).toBe(true);
   });
-  it('demotes the verbatim v7.6.95 entry second', () => {
+  it('demotes the verbatim v7.6.96 entry second', () => {
     const second = VERSION_HISTORY[1];
-    expect(second.version).toBe('v7.6.95');
-    expect(second.buildNumber).toBe(409);
-    expect(second.titleEn).toBe('Plain-language summary, budget pace and resilience score');
+    expect(second.version).toBe('v7.6.96');
+    expect(second.buildNumber).toBe(410);
+    expect(second.titleEn).toBe('Savings-pot picker in the entry form and reconcile direction pills');
     expect(second.changesMy).toHaveLength(5);
     const third = VERSION_HISTORY[2];
-    expect(third.version).toBe('v7.6.94');
-    expect(third.buildNumber).toBe(408);
-    expect(third.titleEn).toBe('Icon picker split into three tabs — Live, Color, Black & white');
+    expect(third.version).toBe('v7.6.95');
+    expect(third.buildNumber).toBe(409);
+    expect(third.titleEn).toBe('Plain-language summary, budget pace and resilience score');
   });
 });
 

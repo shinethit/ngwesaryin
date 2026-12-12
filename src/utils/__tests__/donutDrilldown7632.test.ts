@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
-    expect(CURRENT_BUILD_NUMBER).toBe(410);
-    expect(VERSION_JSON.version).toBe("v7.6.96");
-    expect(VERSION_JSON.buildNumber).toBe(410);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
+    expect(CURRENT_BUILD_NUMBER).toBe(411);
+    expect(VERSION_JSON.version).toBe("v7.6.97");
+    expect(VERSION_JSON.buildNumber).toBe(411);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.96");
-    expect(entry.buildNumber).toBe(410);
+    expect(entry.version).toBe("v7.6.97");
+    expect(entry.buildNumber).toBe(411);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Entry ဖောင်ထဲတွင် စုငွေအိုး ရွေးစရာ မရှိခဲ့ပါ — အိုးထဲ ငွေထည့်ရန် Wallet Tab / Budget Tab ၏ အတွင်းအဆင့်များသို့ သွားရပြီး၊ စာရင်းညှိချက် စာကြောင်းများတွင်လည်း ပိုငွေ/လိုငွေ ဦးတည်ချက် pill မပေါ်ခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the entry form had no savings-pot choice — sending money to a pot meant digging through the Wallet or Budget tab — and reconcile lines never showed a surplus/deficit direction pill.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — iPhone တွင် စာမျက်နှာကို အောက်သို့ ဆွဲချလိုက်လျှင် အပေါ်ဘားနှင့် အောက်ဘား နေရာရွေ့သွားခဲ့သည် — အပေါ်ဘားက sticky ဖြစ်ပြီး၊ html တွင် overflow-x: clip ရှိနေခြင်းကို WebKit က မှားယွင်းစွာ ကိုင်တွယ်ခြင်းကြောင့် ဖြစ်ပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — On iPhone the two bars moved while scrolling — the header was sticky under a root overflow-x: clip that WebKit mishandles.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

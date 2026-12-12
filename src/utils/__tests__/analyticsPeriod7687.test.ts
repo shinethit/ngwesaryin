@@ -159,15 +159,17 @@ describe('AnalyticsView: one period card, statement heading + PDF only (v7.6.87)
   });
 });
 
-describe('top and bottom bars: solid surface, no blur, pinning unchanged (v7.6.87)', () => {
+describe('top and bottom bars: solid surface, no blur, pinning unchanged (v7.6.87; header fixed in v7.6.97)', () => {
   function barLine(src: string, marker: string): string {
     const line = src.split('\n').find((l) => l.includes(marker));
     expect(line, `no line containing ${marker}`).toBeTruthy();
     return line!;
   }
 
-  it('the Navbar header is sticky with a solid white surface and no backdrop blur', () => {
-    const line = barLine(NAVBAR_SRC, 'sticky top-0 z-50');
+  // [v7.6.97] The header is fixed (WebKit root-overflow root fix);
+  // the solid surface, z-index and no-blur assertions are unchanged.
+  it('the Navbar header is fixed with a solid white surface and no backdrop blur', () => {
+    const line = barLine(NAVBAR_SRC, 'fixed top-0 left-0 right-0 z-50');
     expect(line).toContain('bg-white border-b');
     expect(line).not.toContain('bg-white/95');
     expect(line).not.toContain('backdrop-blur');

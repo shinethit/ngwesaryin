@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
-    expect(CURRENT_BUILD_NUMBER).toBe(410);
-    expect(VERSION_JSON.version).toBe("v7.6.96");
-    expect(VERSION_JSON.buildNumber).toBe(410);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
+    expect(CURRENT_BUILD_NUMBER).toBe(411);
+    expect(VERSION_JSON.version).toBe("v7.6.97");
+    expect(VERSION_JSON.buildNumber).toBe(411);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.96");
-    expect(top.buildNumber).toBe(410);
-    expect(top.releaseDate).toBe('2026-12-11');
-    expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Entry ဖောင်ထဲက စုငွေအိုးရွေးခြင်းနဲ့ စာရင်းညှိချက် ဦးတည်ချက် pill");
-    expect(top.titleEn).toBe("Savings-pot picker in the entry form and reconcile direction pills");
+    expect(top.version).toBe("v7.6.97");
+    expect(top.buildNumber).toBe(411);
+    expect(top.releaseDate).toBe('2026-12-12');
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe("ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း");
+    expect(top.titleEn).toBe("Bar pinning root fix — fixed header, root overflow removed");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

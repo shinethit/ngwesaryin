@@ -617,19 +617,19 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
   });
 });
 
-describe('Version bump to v7.6.96 (build 410)', () => {
+describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.96');
-    expect(CURRENT_BUILD_NUMBER).toBe(410);
-    expect(VERSION_JSON.version).toBe('v7.6.96');
-    expect(VERSION_JSON.buildNumber).toBe(410);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.97');
+    expect(CURRENT_BUILD_NUMBER).toBe(411);
+    expect(VERSION_JSON.version).toBe('v7.6.97');
+    expect(VERSION_JSON.buildNumber).toBe(411);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.96');
-    expect(entry.buildNumber).toBe(410);
-    expect(entry.releaseDate).toBe('2026-12-11');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Entry ဖောင်ထဲက စုငွေအိုးရွေးခြင်းနဲ့ စာရင်းညှိချက် ဦးတည်ချက် pill");
-    expect(entry.titleEn).toBe("Savings-pot picker in the entry form and reconcile direction pills");
+    expect(entry.version).toBe('v7.6.97');
+    expect(entry.buildNumber).toBe(411);
+    expect(entry.releaseDate).toBe('2026-12-12');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း");
+    expect(entry.titleEn).toBe("Bar pinning root fix — fixed header, root overflow removed");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
@@ -641,7 +641,7 @@ describe('Version bump to v7.6.96 (build 410)', () => {
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[5];
+    const prev = VERSION_HISTORY[6];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

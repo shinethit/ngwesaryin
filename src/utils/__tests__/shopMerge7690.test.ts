@@ -66,21 +66,33 @@ describe('AdminPanel keeps the overview mounted (v7.6.90)', () => {
   });
 });
 
-describe('bar-pin CSS/class wiring (v7.6.90)', () => {
-  it('index.css pins both bars + moves overflow-x: clip to html', () => {
-    const css = src('../../index.css');
+describe('bar-pin CSS/class wiring (v7.6.97)', () => {
+  it('index.css removes the root overflow hazard and empties the bar-pin rules', () => {
+    const raw = src('../../index.css');
+    const css = raw.replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).toContain('.bar-pin-top');
     expect(css).toContain('.bar-pin-bottom');
-    expect(css).toContain('position: -webkit-sticky;');
-    expect(css).toContain('-webkit-transform: translateZ(0);');
-    expect(css).toContain('transform: translateZ(0);');
-    expect(css.match(/overflow-x: clip/g)?.length).toBe(1);
-    expect(css).toContain('html {\n    overflow-x: clip;');
+    expect(css).not.toContain('overflow-x: clip');
+    expect(css).not.toContain('position: -webkit-sticky;');
+    // (translateZ(0) still legitimately GPU-promotes inner scroll
+    // containers in the mobile media query — only the bar-pin rules
+    // must be free of it, asserted on their bodies below.)
+    // The bar-pin rule bodies carry no position/transform rule.
+    for (const sel of ['.bar-pin-top', '.bar-pin-bottom']) {
+      const m = new RegExp(sel.replace('.', '\\.') + '\\s*\\{([^}]*)\\}').exec(css);
+      expect(m).not.toBeNull();
+      expect(m![1]).not.toContain('position');
+      expect(m![1]).not.toContain('transform');
+    }
+    // No standalone html/body rule sets any overflow.
+    expect(/(^|[}\n])\s*(html|body)\s*\{[^}]*overflow\s*:/.test(css)).toBe(false);
+    expect(raw).toContain('WebKit Bug 160953');
   });
-  it('Navbar and App use the marker classes, nothing else moved', () => {
+  it('Navbar is fixed and App keeps the bottom-bar marker, nothing else moved', () => {
     expect(src('../../components/Navbar.tsx')).toContain('bar-pin-top');
     expect(src('../../App.tsx')).toContain('bar-pin-bottom');
-    expect(src('../../components/Navbar.tsx')).toContain('sticky top-0 z-50 bg-white');
+    expect(src('../../components/Navbar.tsx')).toContain('fixed top-0 left-0 right-0 z-50 bg-white');
+    expect(src('../../components/Navbar.tsx')).not.toContain('sticky top-0');
   });
   it('Windows backslash paths normalise to slash paths', () => {
     expect(normalizeTestPath('src\\components\\shops\\x.tsx')).toBe('src/components/shops/x.tsx');

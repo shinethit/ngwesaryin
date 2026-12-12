@@ -73,25 +73,18 @@
     padding: 0;
   }
 
-  /* [v7.6.90] Bar pinning: the horizontal clip lives on html (the
-     viewport level) so body is no longer a scroll container for
-     WebKit sticky; the bars get their own compositing layer
-     (translateZ(0)) + the -webkit-sticky prefix. Layout-neutral:
-     no position/size/z-index/background change. */
-  html {
-    overflow-x: clip;
-  }
-
+  /* [v7.6.97] Bar pinning root fix: NO non-visible overflow on html or
+     body — WebKit (iPhone Safari/PWA) mishandles fixed/sticky
+     descendants under a root overflow (WebKit Bug 160953 family), so
+     the v7.6.90 `html { overflow-x: clip; }` rule is deleted outright
+     and must never return; horizontal overflow is fixed at its source
+     in each view instead. The bar-pin classes stay as empty hooks
+     only — no position/transform rule may live in them: the header is
+     `fixed` in Navbar.tsx and the bottom bar is `fixed` in App.tsx. */
   .bar-pin-top {
-    position: -webkit-sticky;
-    position: sticky;
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
   }
 
   .bar-pin-bottom {
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
   }
 
   body {

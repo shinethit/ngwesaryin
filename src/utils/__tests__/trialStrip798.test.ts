@@ -264,16 +264,16 @@ describe('Left alone: PlanBanner unmounted, Navbar chip untouched (v7.5.98)', ()
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.96");
-    expect(CURRENT_BUILD_NUMBER).toBe(410);
-    expect(VERSION_JSON.version).toBe("v7.6.96");
-    expect(VERSION_JSON.buildNumber).toBe(410);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
+    expect(CURRENT_BUILD_NUMBER).toBe(411);
+    expect(VERSION_JSON.version).toBe("v7.6.97");
+    expect(VERSION_JSON.buildNumber).toBe(411);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.96");
-    expect(entry.buildNumber).toBe(410);
-    expect(entry.releaseDate).toBe('2026-12-11');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Entry ဖောင်ထဲက စုငွေအိုးရွေးခြင်းနဲ့ စာရင်းညှိချက် ဦးတည်ချက် pill");
+    expect(entry.version).toBe("v7.6.97");
+    expect(entry.buildNumber).toBe(411);
+    expect(entry.releaseDate).toBe('2026-12-12');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

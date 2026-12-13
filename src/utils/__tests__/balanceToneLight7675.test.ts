@@ -20,9 +20,9 @@ const WALLETS_SRC = readFileSync(
 
 describe('balanceToneClassLight (PENDING-A, white cards)', () => {
   it('negative balances are red', () => {
-    expect(balanceToneClassLight(-1)).toBe('text-rose-600');
-    expect(balanceToneClassLight(-20000)).toBe('text-rose-600');
-    expect(balanceToneClassLight(-100000)).toBe('text-rose-600');
+    expect(balanceToneClassLight(-1)).toBe('text-rose-700');
+    expect(balanceToneClassLight(-20000)).toBe('text-rose-700');
+    expect(balanceToneClassLight(-100000)).toBe('text-rose-700');
   });
 
   it('red takes precedence: a negative is also below the threshold', () => {
@@ -60,7 +60,7 @@ describe('balanceToneClassLight (PENDING-A, white cards)', () => {
       const light = balanceToneClassLight(value);
       if (kind === 'negative') {
         expect(dark).toBe('text-rose-400');
-        expect(light).toBe('text-rose-600');
+        expect(light).toBe('text-rose-700');
       } else if (kind === 'low') {
         expect(dark).toBe('text-amber-400');
         expect(light).toBe('text-amber-600');

@@ -196,7 +196,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white z-10">
           <div className="flex items-center gap-2 min-w-0">
-            <HandCoins className="w-5 h-5 text-indigo-600 shrink-0" />
+            <HandCoins className="w-5 h-5 text-violet-600 shrink-0" />
             <h2 className="font-bold text-lg text-slate-900 min-w-0">
               {isEditing
                 ? (pick('အကြွေး ပြင်ဆင်ခြင်း', 'Edit Debt / Loan', lang))
@@ -232,7 +232,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               onClick={() => setType('payable')}
               className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all ${
                 type === 'payable'
-                  ? 'bg-rose-600 text-white shadow-xs'
+                  ? 'bg-rose-700 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -254,7 +254,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               placeholder="0"
               value={totalAmount}
               onChange={(e) => handleAmountChange(e.target.value)}
-              className="w-full text-xl sm:text-2xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xl sm:text-2xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
             <p className="text-[11px] text-slate-500 mt-1">
               {pickTpl('ဤပမာဏကို {0} ဖြင့် မှတ်တမ်းတင်ပါမည်{1}', 'This amount is recorded in {0}{2}', lang, currencyCode, selectedWallet ? ` (${nameOf(selectedWallet, lang)} ၏ ငွေကြေး)` : '', selectedWallet ? ` (currency of ${selectedWallet.nameEn})` : '')}
@@ -290,7 +290,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               <button
                 type="button"
                 onClick={handleAddOneLakh}
-                className="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold cursor-pointer active:scale-95"
+                className="px-2 py-0.5 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-lg text-xs font-bold cursor-pointer active:scale-95"
               >
                 +1 သိန်း
               </button>
@@ -414,8 +414,8 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               disabled={isSubmitting}
               className={`px-6 py-2.5 rounded-xl text-white font-bold shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 whitespace-nowrap ${
                 isSubmitting
-                  ? 'bg-indigo-400 cursor-not-allowed'
-                  : 'bg-indigo-600 hover:bg-indigo-700 active:scale-95 cursor-pointer'
+                  ? 'bg-violet-400 cursor-not-allowed'
+                  : 'bg-violet-600 hover:bg-violet-700 active:scale-95 cursor-pointer'
               }`}
             >
               {isSubmitting ? (

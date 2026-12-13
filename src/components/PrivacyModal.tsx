@@ -107,7 +107,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
           {/* Section 4: Financial Disclaimer */}
           <div className="space-y-2">
             <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-500" />
+              <AlertTriangle className="w-4 h-4 text-rose-700" />
               <span>
                 {pick('၄။ ဘဏ္ဍာရေးဆိုင်ရာ အသိပေးချက် (Financial Disclaimer)', '4. Financial Disclaimer', lang)}
               </span>
@@ -120,7 +120,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
           {/* Section 5: Data Ownership & Rights */}
           <div className="space-y-2">
             <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              <FileText className="w-4 h-4 text-purple-600" />
+              <FileText className="w-4 h-4 text-violet-600" />
               <span>
                 {pick('၅။ ဒေတာ စီမံခန့်ခွဲပိုင်ခွင့်နှင့် ဖျက်ဆီးခွင့်', '5. Data Control & Right to Erasure', lang)}
               </span>
@@ -133,7 +133,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
           {/* Section 6: Bilingual Account Deletion Policy */}
           <div id="account-deletion-policy" className="space-y-3 p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80">
             <h4 className="font-bold text-rose-950 text-sm flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
               <span>{lang === 'my' ? '၆။ ' + ACCOUNT_DELETION_POLICY.my.title : '6. ' + ACCOUNT_DELETION_POLICY.en.title}</span>
             </h4>
             <p className="text-xs text-slate-700 leading-relaxed">

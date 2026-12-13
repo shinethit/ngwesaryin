@@ -38,7 +38,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
               : health.tier === 'negative'
               ? 'bg-gradient-to-r from-slate-950 via-slate-900 to-rose-950 text-white border-rose-900/60'
               : health.tier === 'super_surplus'
-              ? 'bg-gradient-to-r from-purple-900 via-indigo-900 to-purple-800 text-white border-purple-800'
+              ? 'bg-gradient-to-r from-violet-900 via-violet-900 to-violet-800 text-white border-violet-800'
               : health.tier === 'perfect'
               ? 'bg-gradient-to-r from-emerald-800 to-teal-900 text-white border-emerald-700'
               : health.tier === 'good'
@@ -47,7 +47,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
               ? 'bg-gradient-to-r from-amber-800 to-yellow-900 text-white border-amber-700'
               : health.tier === 'caution'
               ? 'bg-gradient-to-r from-orange-800 to-amber-900 text-white border-orange-700'
-              : 'bg-gradient-to-r from-rose-900 to-red-950 text-white border-rose-800'
+              : 'bg-gradient-to-r from-rose-900 to-rose-950 text-white border-rose-800'
           }`}
         >
           {/* Close button — [v7.5.60 S6] 44px touch target. */}
@@ -94,7 +94,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
               with exact kyat in the title tooltip. */}
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+              <Sparkles className="w-3.5 h-3.5 text-violet-600" />
               <span>{pick('လက်ရှိ ငွေကြေးအခြေအနေ စာရင်းအင်းများ', 'Current Financial Standing', lang)}</span>
             </h3>
 
@@ -112,7 +112,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
                 <span className="text-[11px] text-slate-500 font-semibold block mb-0.5">
                   {pick('စုစုပေါင်း အသုံး', 'Total Expense', lang)}
                 </span>
-                <span className="text-sm font-bold text-rose-600 break-words" title={formatMMK(metrics.totalExpense)}>
+                <span className="text-sm font-bold text-rose-700 break-words" title={formatMMK(metrics.totalExpense)}>
                   {formatLakhs(metrics.totalExpense, lang)}
                 </span>
               </div>
@@ -146,13 +146,13 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
           </div>
 
           {/* Advice Box */}
-          <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-start gap-3 text-xs leading-relaxed text-indigo-950">
-            <Info className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-violet-50/70 border border-violet-100 flex items-start gap-3 text-xs leading-relaxed text-violet-950">
+            <Info className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold block text-indigo-900 mb-0.5">
+              <span className="font-bold block text-violet-900 mb-0.5">
                 {pick('💡 အကြံပြုချက် (Recommendation)', '💡 Recommendation', lang)}
               </span>
-              <p className="text-indigo-800">
+              <p className="text-violet-800">
                 {textOf(health.advice, lang)}
               </p>
             </div>
@@ -184,8 +184,8 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
                         ? item.tier === 'negative'
                           ? 'bg-slate-950 text-white border-rose-500 shadow-md ring-2 ring-rose-500/50'
                           : item.tier === 'super_surplus'
-                          ? 'bg-purple-100/90 border-purple-400 shadow-sm ring-2 ring-purple-400/40'
-                          : 'bg-white border-indigo-500 shadow-sm ring-2 ring-indigo-500/30'
+                          ? 'bg-violet-100/90 border-violet-400 shadow-sm ring-2 ring-violet-400/40'
+                          : 'bg-white border-violet-500 shadow-sm ring-2 ring-violet-500/30'
                         : 'bg-white/80 border-slate-200/60 hover:bg-white'
                     }`}
                   >
@@ -208,7 +208,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
                             {textOf(item.colorName, lang)}
                           </span>
                           {isCurrent && (
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white shadow-2xs flex items-center gap-1 animate-pulse">
+                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-violet-600 text-white shadow-2xs flex items-center gap-1 animate-pulse">
                               <CheckCircle2 className="w-3 h-3" />
                               <span>{pick('လက်ရှိအဆင့်', 'Your Tier', lang)}</span>
                             </span>
@@ -244,7 +244,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
                 onClose();
                 onNavigateToAnalytics?.();
               }}
-              className="text-xs font-bold text-indigo-700 hover:text-indigo-900 transition-colors flex items-center gap-1 cursor-pointer min-w-0 text-left"
+              className="text-xs font-bold text-violet-700 hover:text-violet-900 transition-colors flex items-center gap-1 cursor-pointer min-w-0 text-left"
             >
               <span>{pick('ဘတ်ဂျက်နှင့် စာရင်းအင်းသို့ သွားမည်', 'View Budgets & Analytics', lang)}</span>
               <ChevronRight className="w-4 h-4 shrink-0" />

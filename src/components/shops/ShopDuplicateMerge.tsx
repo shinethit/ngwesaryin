@@ -268,7 +268,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
             setShowMergeAllSummary(true);
           }}
           disabled={scanning || merging || mergingAll || mergeAllPlan.mergeable.length === 0}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 disabled:opacity-50"
         >
           <Check className="w-3.5 h-3.5" />
           {t('mergeAllBtn')}
@@ -415,7 +415,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
               data-merge-all-confirm
               onClick={runMergeAll}
               disabled={mergingAll || mergeAllPlan.mergeable.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5" />
               {mergingAll ? t('mergeAllWorking') : t('mergeAllConfirmBtn')}

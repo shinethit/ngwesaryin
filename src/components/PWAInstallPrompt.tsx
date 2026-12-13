@@ -312,7 +312,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               </div>
 
               <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="w-7 h-7 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold shrink-0">
+                <div className="w-7 h-7 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center font-bold shrink-0">
                   3
                 </div>
                 <div>

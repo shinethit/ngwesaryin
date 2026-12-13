@@ -1030,12 +1030,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const colors = [
       'from-amber-500 to-orange-500',
       'from-sky-500 to-blue-600',
-      'from-indigo-500 to-purple-600',
+      'from-violet-500 to-violet-600',
       'from-pink-500 to-rose-500',
       'from-emerald-500 to-teal-600',
       'from-violet-500 to-fuchsia-600',
       'from-cyan-500 to-teal-600',
-      'from-red-500 to-rose-600',
+      'from-rose-500 to-rose-600',
     ];
 
     // [v7.5.55 E31] No expense data yet -> empty (the UI renders a
@@ -2547,7 +2547,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 Admin Control Center
               </h2>
               {user?.email === MASTER_ADMIN_EMAIL && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 inline-flex items-center gap-1 shrink-0">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 inline-flex items-center gap-1 shrink-0">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Super Admin
                 </span>
@@ -2580,14 +2580,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             [v7.6.46] Tinted band + count badges so the strip reads as
             navigation at a glance: users, active broadcasts, visitors. */}
         <div className="relative">
-        <div ref={tabStripRef} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 p-1.5 shrink-0 bg-indigo-50/60 border border-indigo-100 rounded-2xl">
+        <div ref={tabStripRef} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 p-1.5 shrink-0 bg-violet-50/60 border border-violet-100 rounded-2xl">
           <button
             type="button"
             data-tab="overview"
             onClick={() => setActiveTab('overview')}
             className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center whitespace-nowrap shrink-0 ${
               activeTab === 'overview'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
+                ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/20'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -2603,7 +2603,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('quota')}
             className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center whitespace-nowrap shrink-0 relative ${
               activeTab === 'quota'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
+                ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/20'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -2619,7 +2619,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('users_codes')}
             className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center whitespace-nowrap shrink-0 ${
               activeTab === 'users_codes'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
+                ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/20'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -2628,7 +2628,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {pick('🔑 အသုံးပြုသူ & ကုဒ်များ', 'Users & Codes', lang)}
             </span>
             {usersList.length > 0 && (
-              <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none shrink-0 ${activeTab === 'users_codes' ? 'bg-white/25 text-white' : 'bg-indigo-100 text-indigo-700'}`}>
+              <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none shrink-0 ${activeTab === 'users_codes' ? 'bg-white/25 text-white' : 'bg-violet-100 text-violet-700'}`}>
                 {usersList.length}
               </span>
             )}
@@ -2640,7 +2640,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('broadcast')}
             className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center whitespace-nowrap shrink-0 ${
               activeTab === 'broadcast'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
+                ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/20'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -2661,7 +2661,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('contact_info')}
             className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center whitespace-nowrap shrink-0 ${
               activeTab === 'contact_info'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
+                ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/20'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -2677,7 +2677,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setActiveTab('analytics')}
             className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center whitespace-nowrap shrink-0 ${
               activeTab === 'analytics'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
+                ? 'bg-violet-600 text-white shadow-sm shadow-violet-600/20'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -2686,7 +2686,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {pick('📊 ဧည့်သည် Logs', 'Visitor Logs', lang)}
             </span>
             {(visitorsTotalCount ?? analyticsStats.total) > 0 && (
-              <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none shrink-0 ${activeTab === 'analytics' ? 'bg-white/25 text-white' : 'bg-indigo-100 text-indigo-700'}`}>
+              <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none shrink-0 ${activeTab === 'analytics' ? 'bg-white/25 text-white' : 'bg-violet-100 text-violet-700'}`}>
                 {visitorsTotalCount ?? analyticsStats.total}
               </span>
             )}
@@ -2758,7 +2758,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-indigo-600 shrink-0" />
+                  <TrendingUp className="w-5 h-5 text-violet-600 shrink-0" />
                   {pick('စနစ် အကြမ်းဖျင်း', 'System Overview', lang)}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -2769,7 +2769,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 type="button"
                 onClick={() => { void fetchAllData(); }}
                 disabled={dataLoading}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition-all cursor-pointer disabled:opacity-50 shrink-0"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 {pick('ပြန်လည်ဆွဲယူမည်', 'Refresh', lang)}
@@ -2789,9 +2789,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
             )}
             {/* Privacy Architecture Highlight Card */}
-            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-md border border-indigo-900/50 flex flex-col sm:flex-row sm:items-start sm:items-center justify-between gap-3">
+            <div className="bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 text-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-md border border-violet-900/50 flex flex-col sm:flex-row sm:items-start sm:items-center justify-between gap-3">
               <div className="flex items-start sm:items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-violet-300 shrink-0">
                   <ShieldCheck className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
@@ -2803,7 +2803,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       ACTIVE & ENFORCED
                     </span>
                   </div>
-                  <p className="text-xs text-indigo-200/90 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-violet-200/90 mt-0.5 leading-relaxed">
                     {pick('အသုံးပြုသူတစ်ဦးချင်းစီ၏ ကိုယ်ပိုင်ငွေစာရင်း၊ ပိုက်ဆံအိတ်နှင့် ကြွေးမြီများကို အကောင့်ပိုင်ရှင်ကိုယ်တိုင်သာ မြင်နိုင်အောင် သီးသန့် ကာကွယ်ထားပြီး၊ ဤစာမျက်နှာတွင် စနစ်တစ်ခုလုံး၏ အကြမ်းဖျင်း ခြုံငုံသုံးသပ်ချက်များကိုသာ ဖော်ပြထားပါသည်။', 'Personal ledgers, wallets, and debts are isolated per user under strict ABAC rules. This dashboard aggregates high-level platform health metrics.', lang)}
                   </p>
                 </div>
@@ -2828,7 +2828,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <span className="text-[11px] font-bold uppercase tracking-wider">
                     {pick('အသုံးပြုသူ စုစုပေါင်း', 'Total Registered', lang)}
                   </span>
-                  <Users className="w-4 h-4 text-indigo-600" />
+                  <Users className="w-4 h-4 text-violet-600" />
                 </div>
                 <div className="text-2xl font-black text-slate-900 font-mono">
                   {dataLoading ? '—' : usersList.length}
@@ -2882,12 +2882,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <span className="text-[11px] font-bold uppercase tracking-wider">
                     {pick('ဝင်ရောက်သူ စုစုပေါင်း', 'Unique Visitors', lang)}
                   </span>
-                  <Activity className="w-4 h-4 text-purple-600" />
+                  <Activity className="w-4 h-4 text-violet-600" />
                 </div>
                 <div className="text-2xl font-black text-slate-900 font-mono">
                   {analyticsError ? '—' : (visitorsTotalCount ?? analyticsStats.total)}
                 </div>
-                <div className="text-[11px] text-purple-700 font-medium">
+                <div className="text-[11px] text-violet-700 font-medium">
                   {analyticsError
                     ? (pick('ဒေတာ ဆွဲယူ၍ မရပါ', 'Could not load', lang))
                     : `${analyticsStats.countriesSorted.length} ${pick('နိုင်ငံမှ ဝင်ရောက်', 'countries recorded', lang)}`}
@@ -2930,7 +2930,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={summaryDatePreset}
                     onChange={(e) => applySummaryDatePreset(e.target.value as any)}
-                    className="text-base font-semibold px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                    className="text-base font-semibold px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-1 focus:ring-violet-500 cursor-pointer"
                   >
                     <option value="all">{pick('အားလုံး', 'All Time', lang)}</option>
                     <option value="today">{pick('ဒီနေ့', 'Today', lang)}</option>
@@ -2946,14 +2946,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         type="date"
                         value={summaryFrom}
                         onChange={(e) => setSummaryFrom(e.target.value)}
-                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-0 flex-1"
+                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500 min-w-0 flex-1"
                       />
                       <span className="text-slate-400 text-[11px]">→</span>
                       <input
                         type="date"
                         value={summaryTo}
                         onChange={(e) => setSummaryTo(e.target.value)}
-                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-0 flex-1"
+                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500 min-w-0 flex-1"
                       />
                     </div>
                   )}
@@ -2974,7 +2974,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder={
                       pick('အသုံးပြုသူ ရှာပါ (Email / အမည် / UID)...', 'Search user by email / name / UID...', lang)
                     }
-                    className="w-full pl-9 pr-3 py-1.5 text-base rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-emerald-500 font-medium"
+                    className="w-full pl-9 pr-3 py-1.5 text-base rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-violet-500 font-medium"
                   />
                 </div>
               </div>
@@ -3096,7 +3096,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-2 gap-2">
                   <div className="flex items-center gap-2">
-                    <PieChart className="w-4 h-4 text-indigo-600" />
+                    <PieChart className="w-4 h-4 text-violet-600" />
                     <h4 className="font-bold text-xs sm:text-sm text-slate-900">
                       {overviewBenchmarkMode === 'category'
                         ? pick('📊 ပင်မကဏ္ဍ အသုံးစရိတ် ခွဲဝေမှု (စနစ်တစ်ခုလုံး - All Users)', 'Spending Category Distribution (All Users System-Wide)', lang)
@@ -3111,7 +3111,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setOverviewBenchmarkMode('category')}
                       className={`px-2.5 py-1 rounded-md font-bold transition-all ${
                         overviewBenchmarkMode === 'category'
-                          ? 'bg-white text-indigo-700 shadow-2xs'
+                          ? 'bg-white text-violet-700 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -3122,7 +3122,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setOverviewBenchmarkMode('subcategory')}
                       className={`px-2.5 py-1 rounded-md font-bold transition-all ${
                         overviewBenchmarkMode === 'subcategory'
-                          ? 'bg-white text-indigo-700 shadow-2xs'
+                          ? 'bg-white text-violet-700 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -3145,7 +3145,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             setSelectedFilterUser('all');
                             setShowTxManagerModal(true);
                           }}
-                          className="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="px-2.5 py-1 bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <Sliders className="w-3 h-3" />
                           <span>{pick('🧹 စာရင်းများ စစ်ဆေး/ရှင်းလင်းမည်', 'Manage Records', lang)}</span>
@@ -3177,11 +3177,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 setSelectedFilterUser('all');
                                 setShowTxManagerModal(true);
                               }}
-                              className="hover:text-indigo-600 hover:underline cursor-pointer truncate max-w-[220px] text-left inline-flex items-center gap-1"
+                              className="hover:text-violet-600 hover:underline cursor-pointer truncate max-w-[220px] text-left inline-flex items-center gap-1"
                               title={pick('ဤကဏ္ဍရှိ စာရင်းများကို စစ်ဆေး/ဖျက်မည်', 'Inspect/Delete records in this category', lang)}
                             >
                               <span>{cat.label}</span>
-                              <Sliders className="w-3 h-3 opacity-0 group-hover:opacity-100 text-indigo-500 transition-opacity" />
+                              <Sliders className="w-3 h-3 opacity-0 group-hover:opacity-100 text-violet-500 transition-opacity" />
                             </button>
                             <div className="flex items-center gap-2 shrink-0">
                               {cat.amount > 0 && (
@@ -3233,7 +3233,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             <div className="flex items-center justify-between text-xs font-bold text-slate-800">
                               <span className="truncate max-w-[180px]">{grp.category}</span>
                               {grp.totalAmount > 0 && (
-                                <span className="text-[10px] font-mono text-indigo-600 font-normal" title={formatMMK(grp.totalAmount)}>
+                                <span className="text-[10px] font-mono text-violet-600 font-normal" title={formatMMK(grp.totalAmount)}>
                                   {formatLakhs(grp.totalAmount, lang)}
                                 </span>
                               )}
@@ -3247,7 +3247,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   </div>
                                   <div className="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden">
                                     <div
-                                      className={`h-full bg-indigo-600 rounded-full`}
+                                      className={`h-full bg-violet-600 rounded-full`}
                                       style={{ width: `${sub.pct}%` }}
                                     />
                                   </div>
@@ -3327,7 +3327,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
                     <div className="flex items-center justify-between text-xs text-slate-700">
                       <span className="flex items-center gap-1">💻 Desktop</span>
-                      <span className="font-mono font-bold text-indigo-600">
+                      <span className="font-mono font-bold text-violet-600">
                         {analyticsStats.total > 0 ? Math.round((analyticsStats.desktopCount / analyticsStats.total) * 100) : 0}%
                       </span>
                     </div>
@@ -3343,9 +3343,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 {/* Quick Broadcast Notice Counter — count only: the
                     Quick Shortcuts card below already navigates to the
                     Broadcast tab, so this counter keeps no button. */}
-                <div className="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 text-xs text-indigo-900 flex items-center justify-between">
+                <div className="p-3 bg-violet-50/60 rounded-xl border border-violet-100 text-xs text-violet-900 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Megaphone className="w-4 h-4 text-indigo-600" />
+                    <Megaphone className="w-4 h-4 text-violet-600" />
                     <span>{messages.filter(m => m.isActive).length} {pick('ခု ကြေညာထားဆဲ', 'active broadcasts', lang)}</span>
                   </div>
                 </div>
@@ -3363,11 +3363,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="button"
                   data-tab="users_codes"
             onClick={() => setActiveTab('users_codes')}
-                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-xs transition-all text-left group cursor-pointer"
+                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-violet-400 hover:shadow-xs transition-all text-left group cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <Key className="w-4 h-4 text-indigo-600" />
-                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-600 transition-colors" />
+                    <Key className="w-4 h-4 text-violet-600" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600 transition-colors" />
                   </div>
                   <div className="font-bold text-xs text-slate-800 mt-2">
                     {pick('ကုဒ် အသစ်ထုတ်မည်', 'Generate Codes', lang)}
@@ -3381,11 +3381,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="button"
                   data-tab="broadcast"
             onClick={() => setActiveTab('broadcast')}
-                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-xs transition-all text-left group cursor-pointer"
+                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-violet-400 hover:shadow-xs transition-all text-left group cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <Megaphone className="w-4 h-4 text-purple-600" />
-                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-purple-600 transition-colors" />
+                    <Megaphone className="w-4 h-4 text-violet-600" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600 transition-colors" />
                   </div>
                   <div className="font-bold text-xs text-slate-800 mt-2">
                     {pick('ကြေညာချက် တင်မည်', 'Post Broadcast', lang)}
@@ -3399,7 +3399,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="button"
                   data-tab="analytics"
             onClick={() => setActiveTab('analytics')}
-                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-xs transition-all text-left group cursor-pointer"
+                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-violet-400 hover:shadow-xs transition-all text-left group cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
                     <Globe className="w-4 h-4 text-emerald-600" />
@@ -3435,7 +3435,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="button"
                   data-tab="contact_info"
             onClick={() => setActiveTab('contact_info')}
-                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-xs transition-all text-left group cursor-pointer"
+                  className="p-3 bg-white rounded-xl border border-slate-200 hover:border-violet-400 hover:shadow-xs transition-all text-left group cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
                     <Phone className="w-4 h-4 text-sky-600" />
@@ -3478,7 +3478,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   type="button"
                   onClick={() => shopImportInputRef.current?.click()}
                   disabled={isImportingShops}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 disabled:opacity-50"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   {pick('JSON ဖိုင် ရွေးပါ', 'Choose JSON file', lang)}
@@ -3575,7 +3575,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Store className="w-4 h-4 text-rose-600 shrink-0" />
+                  <Store className="w-4 h-4 text-rose-700 shrink-0" />
                   <h3 className="font-bold text-sm text-slate-800 truncate">
                     {pick('ဆိုင်အကြောင်း Report များ', 'Shop Reports', lang)}
                   </h3>
@@ -3624,7 +3624,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           type="button"
                           onClick={() => handleDeleteShopFromReport(report)}
                           disabled={actingReportId !== null}
-                          className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                          className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
                         >
                           {actingReportId === report.id
                             ? (pick('လုပ်ဆောင်နေသည်...', 'Working...', lang))
@@ -3773,7 +3773,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <Key className="w-5 h-5 text-indigo-600 shrink-0" />
+                  <Key className="w-5 h-5 text-violet-600 shrink-0" />
                   {pick('အသုံးပြုသူ & ကုဒ်များ', 'Users & Codes', lang)}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -3806,11 +3806,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="text-xl font-black text-amber-700 mt-0.5">{usedCodesCount}</div>
               </div>
 
-              <div className="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-3 text-center">
-                <div className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
+              <div className="bg-violet-50/60 border border-violet-200 rounded-2xl p-3 text-center">
+                <div className="text-[11px] font-bold text-violet-700 uppercase tracking-wider">
                   {pick('Premium အသုံးပြုသူ', 'Premium Users', lang)}
                 </div>
-                <div className="text-xl font-black text-indigo-700 mt-0.5">
+                <div className="text-xl font-black text-violet-700 mt-0.5">
                   {premiumUsersCount}
                 </div>
               </div>
@@ -3819,7 +3819,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {/* Quick Generator Box — [v7.6.46] featured card: the
                 generate action is the tab's primary action, so the
                 box carries the indigo tint and a larger button. */}
-            <div className="flex flex-wrap gap-3 items-end bg-indigo-50/60 p-4 rounded-2xl border border-indigo-200">
+            <div className="flex flex-wrap gap-3 items-end bg-violet-50/60 p-4 rounded-2xl border border-violet-200">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Duration (သက်တမ်း)
@@ -3827,7 +3827,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={selectedMonths}
                   onChange={(e) => setSelectedMonths(Number(e.target.value))}
-                  className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer"
+                  className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-violet-500 cursor-pointer"
                 >
                   <option value={1}>1 Month (၁ လ)</option>
                   <option value={2}>2 Months (၂ လ)</option>
@@ -3848,7 +3848,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   max="50"
                   value={generateCount}
                   onChange={(e) => setGenerateCount(Number(e.target.value))}
-                  className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-indigo-500 w-24"
+                  className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-violet-500 w-24"
                 />
               </div>
 
@@ -3856,7 +3856,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 type="button"
                 onClick={handleGenerateCodes}
                 disabled={dataLoading}
-                className="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors flex items-center gap-1.5 text-sm disabled:opacity-50 cursor-pointer shadow-xs"
+                className="px-5 py-2.5 bg-violet-600 text-white font-bold rounded-xl hover:bg-violet-700 transition-colors flex items-center gap-1.5 text-sm disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 {pick('ကုဒ် အသစ်ထုတ်မည်', 'Generate Codes', lang)}
@@ -3916,7 +3916,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onClick={() => setStatusFilter('available')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     statusFilter === 'available'
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-violet-600 text-white'
                       : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                   }`}
                 >
@@ -3929,7 +3929,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onClick={() => setStatusFilter('expired')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     statusFilter === 'expired'
-                      ? 'bg-rose-600 text-white'
+                      ? 'bg-rose-700 text-white'
                       : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
                   }`}
                 >
@@ -3944,8 +3944,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onClick={() => setStatusFilter('users')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                     statusFilter === 'users'
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100'
+                      ? 'bg-violet-600 text-white'
+                      : 'bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100'
                   }`}
                 >
                   <Users className="w-3.5 h-3.5" />
@@ -3966,7 +3966,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder={
                     pick('ကုဒ် / Email / UID / အမည် ဖြင့် ရှာပါ...', 'Search by code, email, UID or name...', lang)
                   }
-                  className="w-full pl-9 pr-3 py-1.5 text-base rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-indigo-500 font-medium"
+                  className="w-full pl-9 pr-3 py-1.5 text-base rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-violet-500 font-medium"
                 />
               </div>
             </div>
@@ -4028,7 +4028,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => copyToClipboard(c.code)}
-                                    className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors cursor-pointer"
+                                    className="p-1 text-slate-400 hover:text-violet-600 hover:bg-violet-50 rounded transition-colors cursor-pointer"
                                     title="Copy Code"
                                   >
                                     {copiedCode === c.code ? (
@@ -4043,8 +4043,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               {/* Duration */}
                               <td className="py-3 px-4 font-semibold text-slate-700">
                                 {c.months >= 900 ? (
-                                  <span className="inline-flex items-center gap-1 text-indigo-700 font-bold">
-                                    <Sparkles className="w-3 h-3 text-indigo-500" />
+                                  <span className="inline-flex items-center gap-1 text-violet-700 font-bold">
+                                    <Sparkles className="w-3 h-3 text-violet-500" />
                                     Lifetime
                                   </span>
                                 ) : (
@@ -4103,7 +4103,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                       </span>
                                     </div>
                                     {assigned?.expiresAt && (
-                                      <div className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                      <div className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.2 rounded bg-violet-50 text-violet-700 border border-violet-100">
                                         {daysLeft !== null && daysLeft > 0
                                           ? `${daysLeft} days left`
                                           : 'Expired'}
@@ -4116,7 +4116,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                       Created {new Date(c.createdAt).toLocaleDateString('en-GB')}
                                     </div>
                                     {c.expiresAt && (
-                                      <div className={`text-[11px] font-semibold ${isCodeExpired(c) ? 'text-rose-600' : 'text-slate-500'}`}>
+                                      <div className={`text-[11px] font-semibold ${isCodeExpired(c) ? 'text-rose-700' : 'text-slate-500'}`}>
                                         {pick('သက်တမ်းကုန်', 'Expires', lang)}: {new Date(c.expiresAt).toLocaleDateString('en-GB')}
                                       </div>
                                     )}
@@ -4142,7 +4142,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     type="button"
                                     disabled={busyCode === c.code || c.isUsed}
                                     onClick={() => handleDeleteCode(c.code)}
-                                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                                    className="p-1.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                                     title={c.isUsed ? (pick('အရင် ရုပ်သိမ်းပါ', 'Revoke first', lang)) : 'Delete Code'}
                                   >
                                     <Trash2 className="w-4 h-4" />
@@ -4182,7 +4182,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => copyToClipboard(c.code)}
-                            className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors cursor-pointer"
+                            className="p-1 text-slate-400 hover:text-violet-600 hover:bg-violet-50 rounded transition-colors cursor-pointer"
                             title="Copy Code"
                           >
                             {copiedCode === c.code ? (
@@ -4193,8 +4193,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           </button>
                           <span className="font-semibold text-slate-700">
                             {c.months >= 900 ? (
-                              <span className="inline-flex items-center gap-1 text-indigo-700 font-bold">
-                                <Sparkles className="w-3 h-3 text-indigo-500" />
+                              <span className="inline-flex items-center gap-1 text-violet-700 font-bold">
+                                <Sparkles className="w-3 h-3 text-violet-500" />
                                 Lifetime
                               </span>
                             ) : (
@@ -4241,7 +4241,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               </span>
                             </div>
                             {assigned?.expiresAt && (
-                              <div className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                              <div className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.2 rounded bg-violet-50 text-violet-700 border border-violet-100">
                                 {daysLeft !== null && daysLeft > 0
                                   ? `${daysLeft} days left`
                                   : 'Expired'}
@@ -4254,7 +4254,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               Created {new Date(c.createdAt).toLocaleDateString('en-GB')}
                             </div>
                             {c.expiresAt && (
-                              <div className={`text-[11px] font-semibold ${isCodeExpired(c) ? 'text-rose-600' : 'text-slate-500'}`}>
+                              <div className={`text-[11px] font-semibold ${isCodeExpired(c) ? 'text-rose-700' : 'text-slate-500'}`}>
                                 {pick('သက်တမ်းကုန်', 'Expires', lang)}: {new Date(c.expiresAt).toLocaleDateString('en-GB')}
                               </div>
                             )}
@@ -4276,7 +4276,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             type="button"
                             disabled={busyCode === c.code || c.isUsed}
                             onClick={() => handleDeleteCode(c.code)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                            className="p-1.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                             title={c.isUsed ? (pick('အရင် ရုပ်သိမ်းပါ', 'Revoke first', lang)) : 'Delete Code'}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -4320,7 +4320,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={() => setPlanFilter('free')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       planFilter === 'free'
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-violet-600 text-white'
                         : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                     }`}
                   >
@@ -4331,7 +4331,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={() => setPlanFilter('expired')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       planFilter === 'expired'
-                        ? 'bg-rose-600 text-white'
+                        ? 'bg-rose-700 text-white'
                         : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
                     }`}
                   >
@@ -4342,8 +4342,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={() => setPlanFilter('pending_deletion')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       planFilter === 'pending_deletion'
-                        ? 'bg-red-700 text-white'
-                        : 'bg-red-50 text-red-800 border border-red-200 hover:bg-red-100'
+                        ? 'bg-rose-700 text-white'
+                        : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
                     }`}
                   >
                     {lang === 'my' ? 'ဖျက်သိမ်းရန် စောင့်ဆိုင်း' : 'Pending Delete (90d)'} ({usersList.filter((u) => u.accountStatus === 'pending_deletion').length})
@@ -4396,7 +4396,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   UID: {u.id}
                                 </div>
                                 {u.accountStatus === 'pending_deletion' && (
-                                  <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">
+                                  <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
                                     {lang === 'my' ? 'ယာယီပိတ်သိမ်း (၉၀ ရက်)' : 'Deactivated (90d Hold)'}
                                     {u.deletionScheduledFor ? ` · ${new Date(u.deletionScheduledFor).toLocaleDateString('en-GB')}` : ''}
                                   </div>
@@ -4445,7 +4445,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     <div className="font-semibold text-slate-700">
                                       {new Date(u.premiumExpiresAt).toLocaleDateString('en-GB')}
                                     </div>
-                                    <div className="text-[10px] text-indigo-600 font-bold">
+                                    <div className="text-[10px] text-violet-600 font-bold">
                                       {daysLeft !== null && daysLeft > 0
                                         ? `${daysLeft} days remaining`
                                         : 'Expired'}
@@ -4465,7 +4465,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                       setSelectedFilterCategory('all');
                                       setShowTxManagerModal(true);
                                     }}
-                                    className="p-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                                    className="p-1.5 bg-violet-50 text-violet-700 hover:bg-violet-100 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
                                     title={pick('ဤ User ၏ စာရင်းမှတ်တမ်းများကို ကြည့်ရှု/ဖျက်မည်', 'Inspect user records', lang)}
                                   >
                                     <Sliders className="w-3.5 h-3.5" />
@@ -4479,7 +4479,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
                                       getUserEffectivePlan(u) === 'premium'
                                         ? 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300'
-                                        : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs'
+                                        : 'bg-violet-600 text-white hover:bg-violet-700 shadow-2xs'
                                     }`}
                                   >
                                     {getUserEffectivePlan(u) === 'premium'
@@ -4496,7 +4496,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     type="button"
                                     disabled={isPurgingBatch}
                                     onClick={() => handleDeleteUserAccount(u.id, u.email || u.id)}
-                                    className="px-2.5 py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-rose-600 text-white hover:bg-rose-700 shadow-2xs disabled:opacity-50 inline-flex items-center gap-1 whitespace-nowrap"
+                                    className="px-2.5 py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-rose-700 text-white hover:bg-rose-800 shadow-2xs disabled:opacity-50 inline-flex items-center gap-1 whitespace-nowrap"
                                     title={pick('အကောင့်တစ်ခုလုံး ဖျက်မည် (Delete Account)', 'Delete entire user account', lang)}
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -4570,7 +4570,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           UID: {u.id}
                         </div>
                         {u.accountStatus === 'pending_deletion' && (
-                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200 w-fit">
+                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 w-fit">
                             {lang === 'my' ? 'ယာယီပိတ်သိမ်း (၉၀ ရက်)' : 'Deactivated (90d Hold)'}
                             {u.deletionScheduledFor ? ` · ${new Date(u.deletionScheduledFor).toLocaleDateString('en-GB')}` : ''}
                           </div>
@@ -4593,7 +4593,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           {u.premiumExpiresAt ? (
                             <span className="font-semibold text-slate-700">
                               {new Date(u.premiumExpiresAt).toLocaleDateString('en-GB')}{' '}
-                              <span className="text-[10px] text-indigo-600 font-bold">
+                              <span className="text-[10px] text-violet-600 font-bold">
                                 {daysLeft !== null && daysLeft > 0
                                   ? `${daysLeft} days remaining`
                                   : 'Expired'}
@@ -4609,7 +4609,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               setSelectedFilterCategory('all');
                               setShowTxManagerModal(true);
                             }}
-                            className="p-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                            className="p-1.5 bg-violet-50 text-violet-700 hover:bg-violet-100 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
                             title={pick('ဤ User ၏ စာရင်းမှတ်တမ်းများကို ကြည့်ရှု/ဖျက်မည်', 'Inspect user records', lang)}
                           >
                             <Sliders className="w-3.5 h-3.5" />
@@ -4621,7 +4621,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
                               getUserEffectivePlan(u) === 'premium'
                                 ? 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300'
-                                : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs'
+                                : 'bg-violet-600 text-white hover:bg-violet-700 shadow-2xs'
                             }`}
                           >
                             {getUserEffectivePlan(u) === 'premium'
@@ -4632,7 +4632,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             type="button"
                             disabled={isPurgingBatch}
                             onClick={() => handleDeleteUserAccount(u.id, u.email || u.id)}
-                            className="px-2.5 py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-rose-600 text-white hover:bg-rose-700 shadow-2xs disabled:opacity-50 inline-flex items-center gap-1 whitespace-nowrap"
+                            className="px-2.5 py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-rose-700 text-white hover:bg-rose-800 shadow-2xs disabled:opacity-50 inline-flex items-center gap-1 whitespace-nowrap"
                             title={pick('အကောင့်တစ်ခုလုံး ဖျက်မည် (Delete Account)', 'Delete entire user account', lang)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -4668,7 +4668,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <Megaphone className="w-5 h-5 text-indigo-600 shrink-0" />
+                  <Megaphone className="w-5 h-5 text-violet-600 shrink-0" />
                   {pick('ကြေညာချက်', 'Broadcast', lang)}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -4685,11 +4685,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <form
               id="broadcast-form"
               onSubmit={handleSaveMessage}
-              className="bg-white p-4 sm:p-5 rounded-2xl border border-indigo-200 shadow-xs space-y-3.5"
+              className="bg-white p-4 sm:p-5 rounded-2xl border border-violet-200 shadow-xs space-y-3.5"
             >
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5 min-w-0">
-                  <Megaphone className="w-4 h-4 text-indigo-600" />
+                  <Megaphone className="w-4 h-4 text-violet-600" />
                   <span>
                     {editingMsgId
                       ? pick('ကြေညာချက် ပြင်ဆင်ရန် (Edit Broadcast)', 'Edit Broadcast Message', lang)
@@ -4701,7 +4701,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <button
                     type="button"
                     onClick={handleCancelEdit}
-                    className="text-xs text-rose-600 hover:underline font-bold cursor-pointer shrink-0"
+                    className="text-xs text-rose-700 hover:underline font-bold cursor-pointer shrink-0"
                   >
                     {pick('ပြင်ဆင်မှု ပယ်ဖျက်မည်', 'Cancel Edit', lang)}
                   </button>
@@ -4724,7 +4724,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     placeholder={
                       pick('ဥပမာ - ဗားရှင်းအသစ်ထွက်ရှိပါပြီ / ဆာဗာပြုပြင်ထိန်းသိမ်းမှု', 'e.g. New Version Released / Maintenance Alert', lang)
                     }
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-violet-500"
                   />
                   {/* [v7.5.64 C-23] Title cap 80 chars. */}
                   <div className="text-[10px] text-slate-400 text-right">
@@ -4740,7 +4740,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <select
                     value={msgType}
                     onChange={(e) => setMsgType(e.target.value as AdminMessageType)}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-violet-500 cursor-pointer"
                   >
                     <option value="announcement">📢 Announcement (ကြေညာချက်)</option>
                     <option value="notice">⚠️ Notice (သတိပေးချက်)</option>
@@ -4763,7 +4763,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   placeholder={
                     pick('အသုံးပြုသူများထံ ဖော်ပြလိုသော ကြေညာချက် သို့မဟုတ် သတိပေးချက်ကို ရိုက်ထည့်ပါ...', 'Enter announcement text to be broadcasted to users...', lang)
                   }
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-normal focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-normal focus:outline-none focus:border-violet-500"
                 />
                 {/* [v7.5.64 C-23] Content cap 300 chars. */}
                 <div className="text-[10px] text-slate-400 text-right">
@@ -4780,7 +4780,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       type="checkbox"
                       checked={msgIsMarquee}
                       onChange={(e) => setMsgIsMarquee(e.target.checked)}
-                      className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                      className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500"
                     />
                     <span className="text-xs font-bold text-slate-700">
                       {pick('🏃 စာတန်းပြေး (Marquee) ဖွင့်မည်', 'Enable Marquee (Scrolling Ticker)', lang)}
@@ -4793,7 +4793,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       type="checkbox"
                       checked={msgIsActive}
                       onChange={(e) => setMsgIsActive(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+                      className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500"
                     />
                     <span className="text-xs font-bold text-slate-700">
                       {pick('🟢 ချက်ချင်း ထုတ်လွှင့်မည် (Active)', 'Broadcast Immediately (Active)', lang)}
@@ -4804,7 +4804,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <button
                   type="submit"
                   disabled={submittingMsg}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Check className="w-4 h-4" />
                   <span>
@@ -4844,7 +4844,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   value={msgSearchQuery}
                   onChange={(e) => setMsgSearchQuery(e.target.value)}
                   placeholder={pick('ရှာဖွေရန် (ခေါင်းစဉ်၊ အကြောင်းအရာ၊ အမျိုးအစား)...', 'Search title, content, type...', lang)}
-                  className="w-full pl-8 pr-3 py-1.5 bg-white text-base border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-8 pr-3 py-1.5 bg-white text-base border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
               </div>
@@ -4872,7 +4872,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       key={m.id}
                       className={`bg-white border rounded-2xl p-3.5 sm:p-4 transition-all shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                         editingMsgId === m.id
-                          ? 'border-indigo-500 ring-2 ring-indigo-300'
+                          ? 'border-violet-500 ring-2 ring-violet-300'
                           : m.isActive
                           ? 'border-slate-300 ring-1 ring-slate-200'
                           : 'border-slate-200 opacity-60'
@@ -4886,7 +4886,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               m.type === 'notice'
                                 ? 'bg-amber-100 text-amber-800'
                                 : m.type === 'note'
-                                ? 'bg-purple-100 text-purple-800'
+                                ? 'bg-violet-100 text-violet-800'
                                 : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >
@@ -4918,7 +4918,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           </button>
 
                           {isShown && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-600 text-white">
                               {pick('👁 ပြသနေသည်', '👁 Currently shown', lang)}
                             </span>
                           )}
@@ -4930,7 +4930,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             disabled={togglingMsgId === m.id}
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer transition-colors disabled:opacity-50 ${
                               m.isMarquee
-                                ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
+                                ? 'bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100'
                                 : 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200'
                             }`}
                             title={pick('Marquee ပြောင်းရန် နှိပ်ပါ', 'Click to toggle Marquee', lang)}
@@ -4972,7 +4972,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   : (res.error || 'Push error'),
                               }));
                             }}
-                            className="px-2 py-1 text-[10px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-lg cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1 text-[10px] font-bold bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 rounded-lg cursor-pointer disabled:opacity-50"
                             title={lang === 'my' ? 'Subscribed စက်များသို့ Web Push ပို့မည်' : 'Send Web Push to subscribed devices'}
                           >
                             {pushingMsgId === m.id ? '...' : (broadcastPushNote[m.id] || (lang === 'my' ? '📲 Push ပို့မည်' : '📲 Push'))}
@@ -4981,7 +4981,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => handleEditClick(m)}
-                          className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-400 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors cursor-pointer"
                           title={pick('ပြင်မည်', 'Edit', lang)}
                         >
                           <Edit2 className="w-4 h-4" />
@@ -4989,7 +4989,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteMessage(m.id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                           title={pick('ဖျက်မည်', 'Delete', lang)}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -5034,7 +5034,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
             {contactLoadError && (
               <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-800 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
                 <span>{contactLoadError}</span>
               </div>
             )}
@@ -5083,7 +5083,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {/* Direct Phone / Viber Settings */}
               <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 pb-2 border-b border-slate-100">
-                  <Phone className="w-4 h-4 text-purple-600" />
+                  <Phone className="w-4 h-4 text-violet-600" />
                   <span>{pick('ဖုန်း & Viber အကူအညီ', 'Direct Phone & Viber Support', lang)}</span>
                 </div>
 
@@ -5098,7 +5098,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onChange={(e) => setContactForm({ ...contactForm, viberPhone: e.target.value })}
                       placeholder="09777123456"
                       disabled={contactLoading || contactSaving}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-indigo-500 focus:bg-white transition-all disabled:opacity-50"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-violet-500 focus:bg-white transition-all disabled:opacity-50"
                     />
                   </div>
 
@@ -5115,7 +5115,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
                       placeholder="09777123456"
                       disabled={contactLoading || contactSaving}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-indigo-500 focus:bg-white transition-all disabled:opacity-50"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-violet-500 focus:bg-white transition-all disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -5139,7 +5139,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onChange={(e) => setContactForm({ ...contactForm, kpayPhone: e.target.value })}
                       placeholder="09777123456"
                       disabled={contactLoading || contactSaving}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-emerald-500 focus:bg-white transition-all disabled:opacity-50"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-violet-500 focus:bg-white transition-all disabled:opacity-50"
                     />
                     <input
                       type="text"
@@ -5147,7 +5147,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onChange={(e) => setContactForm({ ...contactForm, kpayName: e.target.value })}
                       placeholder="KPay account name"
                       disabled={contactLoading || contactSaving}
-                      className="mt-2 w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-emerald-500 focus:bg-white transition-all disabled:opacity-50"
+                      className="mt-2 w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-violet-500 focus:bg-white transition-all disabled:opacity-50"
                     />
                   </div>
 
@@ -5216,7 +5216,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <button
                   type="submit"
                   disabled={contactSaving || (contactLoadError && !contactLoaded)}
-                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3 px-4 bg-violet-600 hover:bg-violet-700 active:scale-98 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   <span>
@@ -5227,7 +5227,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </button>
                 {/* [v7.5.64 C-03] Never save over real data when the first load failed. */}
                 {contactLoadError && !contactLoaded && (
-                  <p className="mt-2 text-center text-[11px] font-bold text-rose-600">
+                  <p className="mt-2 text-center text-[11px] font-bold text-rose-700">
                     {pick('ဒေတာ မရသေးလို့ မသိမ်းနိုင်ပါ — Refresh နှိပ်ပါ', 'Data not loaded yet — tap Refresh', lang)}
                   </p>
                 )}
@@ -5246,7 +5246,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <Globe className="w-5 h-5 text-indigo-600 shrink-0" />
+                  <Globe className="w-5 h-5 text-violet-600 shrink-0" />
                   {pick('ဧည့်သည် Logs', 'Visitor Logs', lang)}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -5256,7 +5256,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <button
                 type="button"
                 onClick={refreshVisitorsTotalCount}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-all cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition-all cursor-pointer shrink-0"
                 title={pick('ဝင်ကြည့်သူ စုစုပေါင်းကို အခုပြန်ရေတွက်မည်', 'Recount the total visitor count now', lang)}
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -5275,26 +5275,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 count query on demand. It does not reload the list. */}
             {/* Top Stat Cards Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-gradient-to-br from-indigo-500 to-indigo-700 text-white p-4 rounded-2xl shadow-sm space-y-1">
+              <div className="bg-gradient-to-br from-violet-500 to-violet-700 text-white p-4 rounded-2xl shadow-sm space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-indigo-100 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-violet-100 uppercase tracking-wider">
                     {pick('ဝင်ကြည့်သူ စုစုပေါင်း', 'Total Visitors', lang)}
                   </span>
-                  <Eye className="w-4 h-4 text-indigo-200" />
+                  <Eye className="w-4 h-4 text-violet-200" />
                 </div>
                 <div className="text-2xl font-black font-mono">{visitorsTotalCount ?? analyticsStats.total}</div>
-                <div className="text-[10px] text-indigo-200">
+                <div className="text-[10px] text-violet-200">
                   {pick('မှတ်တမ်းအားလုံး ရေတွက်ပြီး', 'Counting all visitor records', lang)}
                 </div>
                 {/* [v7.5.65] The total above is the TRUE count — only the
                     table & breakdowns cover the latest 500 records. */}
                 {visitorsList.length === 500 && (
-                  <div className="text-[10px] text-indigo-200/80 font-medium">
+                  <div className="text-[10px] text-violet-200/80 font-medium">
                     {pick('စုစုပေါင်း အမှန်ပါ — ဇယားနဲ့ ခွဲခြမ်းစိတ်ဖြာမှုက နောက်ဆုံး ၅၀၀ မှတ်တမ်းကိုသာ အခြေခံသည်', 'True total — table & breakdowns cover the latest 500 records only', lang)}
                   </div>
                 )}
                 {/* [v7.5.64 A-09] Visitor telemetry is unauthenticated — counts are indicative, not audited. */}
-                <div className="text-[10px] text-indigo-200/80 font-medium">
+                <div className="text-[10px] text-violet-200/80 font-medium">
                   {pick('ဧည့်သည် စာရင်းက ခန့်မှန်းခြေ ဖြစ်ပါသည်', 'Visitor numbers are indicative only', lang)}
                 </div>
               </div>
@@ -5329,17 +5329,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-600 to-violet-700 text-white p-4 rounded-2xl shadow-sm space-y-1">
+              <div className="bg-gradient-to-br from-violet-600 to-violet-700 text-white p-4 rounded-2xl shadow-sm space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-purple-100 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-violet-100 uppercase tracking-wider">
                     {pick('နိုင်ငံပေါင်း', 'Countries', lang)}
                   </span>
-                  <Globe className="w-4 h-4 text-purple-200" />
+                  <Globe className="w-4 h-4 text-violet-200" />
                 </div>
                 <div className="text-2xl font-black font-mono">
                   {analyticsStats.countriesSorted.length}
                 </div>
-                <div className="text-[10px] text-purple-200">
+                <div className="text-[10px] text-violet-200">
                   {pick('ဝင်ရောက်သည့် နိုင်ငံများ', 'Unique countries', lang)}
                 </div>
               </div>
@@ -5351,7 +5351,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 shadow-2xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <h4 className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
-                    <Globe className="w-4 h-4 text-indigo-600" />
+                    <Globe className="w-4 h-4 text-violet-600" />
                     <span>
                       {pick('🌐 ဝင်ရောက်ကြည့်ရှုသည့် နိုင်ငံများ (Visitors by Country)', 'Visitors by Country', lang)}
                     </span>
@@ -5379,7 +5379,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                           <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
                             <div
-                              className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500"
+                              className="h-full bg-gradient-to-r from-violet-500 to-violet-600 rounded-full transition-all duration-500"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -5424,14 +5424,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700 pt-2">
                     <div className="flex items-center gap-2">
-                      <Monitor className="w-4 h-4 text-indigo-600" />
+                      <Monitor className="w-4 h-4 text-violet-600" />
                       <span>{pick('ကွန်ပျူတာ / Desktop', 'Desktop', lang)}</span>
                     </div>
                     <span className="font-mono">{analyticsStats.desktopCount} ({analyticsStats.total > 0 ? Math.round((analyticsStats.desktopCount / analyticsStats.total) * 100) : 0}%)</span>
                   </div>
                   <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
                     <div
-                      className="h-full bg-indigo-600 rounded-full transition-all"
+                      className="h-full bg-violet-600 rounded-full transition-all"
                       style={{
                         width: `${analyticsStats.total > 0 ? (analyticsStats.desktopCount / analyticsStats.total) * 100 : 0}%`,
                       }}
@@ -5485,7 +5485,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <span className="font-bold text-slate-800 truncate min-w-0">{b.name}</span>
                         <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
                           <div
-                            className="h-full bg-gradient-to-r from-violet-500 to-indigo-600 rounded-full transition-all duration-500"
+                            className="h-full bg-gradient-to-r from-violet-500 to-violet-600 rounded-full transition-all duration-500"
                             style={{ width: `${b.pct}%` }}
                           />
                         </div>
@@ -5504,7 +5504,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="p-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-indigo-600" />
+                    <Globe className="w-4 h-4 text-violet-600" />
                     <h4 className="font-bold text-xs sm:text-sm text-slate-900">
                       {pick('📜 ဝင်ရောက်ကြည့်ရှုခဲ့သူများ သမိုင်းကြောင်းမှတ်တမ်း (Visitor Historical Logs)', 'Visitor & Guest Historical Logs', lang)}
                     </h4>
@@ -5522,7 +5522,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       value={visitorSearch}
                       onChange={(e) => setVisitorSearch(e.target.value)}
                       placeholder={pick('ရှာဖွေရန် (Country, Device)...', 'Search country, device...', lang)}
-                      className="w-full pl-8 pr-3 py-1.5 bg-white text-base border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full pl-8 pr-3 py-1.5 bg-white text-base border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                     />
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                   </div>
@@ -5533,7 +5533,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setVisitorFilter('all')}
                       className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                         visitorFilter === 'all'
-                          ? 'bg-white text-indigo-700 shadow-2xs'
+                          ? 'bg-white text-violet-700 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -5555,7 +5555,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setVisitorFilter('member')}
                       className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                         visitorFilter === 'member'
-                          ? 'bg-emerald-600 text-white shadow-2xs'
+                          ? 'bg-violet-600 text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -5566,7 +5566,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setVisitorFilter('active')}
                       className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                         visitorFilter === 'active'
-                          ? 'bg-indigo-600 text-white shadow-2xs'
+                          ? 'bg-violet-600 text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -5628,7 +5628,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                             <td className="p-2 sm:p-3">
                               {isMember ? (
-                                <span className="px-2 py-0.5 bg-indigo-100 text-indigo-800 text-[10px] font-bold rounded-full border border-indigo-300 inline-flex items-center gap-1">
+                                <span className="px-2 py-0.5 bg-violet-100 text-violet-800 text-[10px] font-bold rounded-full border border-violet-300 inline-flex items-center gap-1">
                                   ✅ Member
                                 </span>
                               ) : (
@@ -5654,7 +5654,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 {v.device === 'mobile' ? (
                                   <Smartphone className="w-3.5 h-3.5 text-amber-600" />
                                 ) : (
-                                  <Monitor className="w-3.5 h-3.5 text-indigo-600" />
+                                  <Monitor className="w-3.5 h-3.5 text-violet-600" />
                                 )}
                                 <span>{v.device || '—'}{v.browser ? ` (${v.browser})` : ''}</span>
                               </div>
@@ -5685,7 +5685,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 type="button"
                                 onClick={() => handleDeleteVisitor(v.id, displayName)}
                                 title={pick('မှတ်တမ်းဖျက်ရန်', 'Delete log', lang)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                                className="p-1.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -5719,7 +5719,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <span className={`w-2 h-2 rounded-full shrink-0 ${isRecentlyActive ? 'bg-emerald-500 animate-ping' : 'bg-slate-300'}`} />
                           <span className="font-bold text-slate-900 break-words min-w-0">{displayName}</span>
                           {isMember ? (
-                            <span className="px-2 py-0.5 bg-indigo-100 text-indigo-800 text-[10px] font-bold rounded-full border border-indigo-300 inline-flex items-center gap-1 whitespace-nowrap">
+                            <span className="px-2 py-0.5 bg-violet-100 text-violet-800 text-[10px] font-bold rounded-full border border-violet-300 inline-flex items-center gap-1 whitespace-nowrap">
                               ✅ Member
                             </span>
                           ) : (
@@ -5743,7 +5743,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           {v.device === 'mobile' ? (
                             <Smartphone className="w-3.5 h-3.5 text-amber-600" />
                           ) : (
-                            <Monitor className="w-3.5 h-3.5 text-indigo-600" />
+                            <Monitor className="w-3.5 h-3.5 text-violet-600" />
                           )}
                           <span className="capitalize">{v.device || '—'}{v.browser ? ` (${v.browser})` : ''}</span>
                           <span className="px-2 py-1 bg-slate-100 text-slate-800 font-mono font-bold rounded-lg border border-slate-200 whitespace-nowrap">
@@ -5765,7 +5765,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             type="button"
                             onClick={() => handleDeleteVisitor(v.id, displayName)}
                             title={pick('မှတ်တမ်းဖျက်ရန်', 'Delete log', lang)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                            className="p-1.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -5782,7 +5782,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5 min-w-0">
-                  <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                  <ShieldCheck className="w-4 h-4 text-violet-600" />
                   <span className="truncate">{pick('Admin လုပ်ဆောင်ချက် မှတ်တမ်း', 'Admin Activity Log', lang)}</span>
                 </h4>
                 <span className="text-[10px] text-slate-400 font-medium shrink-0">
@@ -5790,7 +5790,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </span>
               </div>
               {auditLogError ? (
-                <p className="text-[11px] text-rose-600 font-medium">{auditLogError}</p>
+                <p className="text-[11px] text-rose-700 font-medium">{auditLogError}</p>
               ) : auditLog.length === 0 ? (
                 <p className="text-[11px] text-slate-400">
                   {pick('Admin လုပ်ဆောင်ချက် မှတ်တမ်း မရှိသေးပါ', 'No admin actions recorded yet.', lang)}
@@ -5844,7 +5844,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <p className="text-[11px] text-slate-500">
                       {pick('သက်တမ်းကုန်', 'Expires', lang)}: {new Date(selectedUserForPlan.premiumExpiresAt).toLocaleDateString('en-GB')}{' '}
                       {selectedUserForPlan.plan === 'premium' && getUserEffectivePlan(selectedUserForPlan) === 'free' && (
-                        <span className="font-bold text-rose-600">({pick('သက်တမ်းကုန်ပြီ', 'Expired', lang)})</span>
+                        <span className="font-bold text-rose-700">({pick('သက်တမ်းကုန်ပြီ', 'Expired', lang)})</span>
                       )}
                     </p>
                   )}
@@ -5914,7 +5914,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center border border-violet-100 shrink-0">
                   <Sliders className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -5945,7 +5945,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={selectedFilterCategory}
                   onChange={(e) => setSelectedFilterCategory(e.target.value)}
-                  className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
                 >
                   <option value="all">{pick('ကဏ္ဍ အားလုံး (All Categories)', 'All Categories', lang)}</option>
                   {allMergedCategories.map((c) => (
@@ -5974,7 +5974,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={selectedFilterUser}
                   onChange={(e) => setSelectedFilterUser(e.target.value)}
-                  className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
                 >
                   <option value="all">{pick('အသုံးပြုသူ အားလုံး (All Users)', 'All Users', lang)}</option>
                   {usersList.map((u) => (
@@ -5989,7 +5989,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div>
                 <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1 flex items-center justify-between">
                   <span>{pick('↕️ ရက်စွဲ / စီစဉ်ရန်', 'Sort Records', lang)}</span>
-                  <span className="text-[9px] text-indigo-600 font-bold">
+                  <span className="text-[9px] text-violet-600 font-bold">
                     {txSortOrder === 'desc' ? (pick('▼ အသစ်ဆုံး', '▼ Newest', lang)) : (pick('▲ အဟောင်းဆုံး', '▲ Oldest', lang))}
                   </span>
                 </label>
@@ -6000,7 +6000,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     setTxSortBy(by);
                     setTxSortOrder(order);
                   }}
-                  className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
                 >
                   <option value="date-desc">{pick('📅 ရက်စွဲ (အသစ်ဆုံး အရင် - Newest)', '📅 Date (Newest First)', lang)}</option>
                   <option value="date-asc">{pick('📅 ရက်စွဲ (အဟောင်းဆုံး အရင် - Oldest)', '📅 Date (Oldest First)', lang)}</option>
@@ -6022,7 +6022,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     value={searchTxQuery}
                     onChange={(e) => setSearchTxQuery(e.target.value)}
                     placeholder={pick('အသုံးပြုသူ၊ ရက်စွဲ၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍ၊ မှတ်ချက်၊ ငွေပမာဏ...', 'Search user, date, wallet, category, note, amount...', lang)}
-                    className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
                   />
                   {searchTxQuery && (
                     <button
@@ -6039,7 +6039,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {/* [admin-dr] Date Range filter — full-width row */}
               <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/70">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
-                  <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                  <Calendar className="w-3.5 h-3.5 text-violet-600" />
                   <span>{pick('ရက်စွဲ အပိုင်းအခြား:', 'Date Range:', lang)}</span>
                 </div>
 
@@ -6047,7 +6047,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <select
                   value={txDatePreset}
                   onChange={(e) => applyTxDatePreset(e.target.value as any)}
-                  className="text-base font-semibold px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+                  className="text-base font-semibold px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-1 focus:ring-violet-500 cursor-pointer"
                 >
                   <option value="all">{pick('အားလုံး', 'All Time', lang)}</option>
                   <option value="today">{pick('ဒီနေ့', 'Today', lang)}</option>
@@ -6066,25 +6066,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         type="date"
                         value={txDateFrom}
                         onChange={(e) => setTxDateFrom(e.target.value)}
-                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 min-w-0 flex-1"
+                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500 min-w-0 flex-1"
                       />
                       <span className="text-slate-400 text-[11px]">→</span>
                       <input
                         type="date"
                         value={txDateTo}
                         onChange={(e) => setTxDateTo(e.target.value)}
-                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 min-w-0 flex-1"
+                        className="text-base font-mono px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500 min-w-0 flex-1"
                       />
                     </div>
                     {txDateRangeError && (
-                      <span className="text-[11px] font-bold text-rose-600">{lang === 'my' ? txDateRangeError : 'Start date must not be after end date'}</span>
+                      <span className="text-[11px] font-bold text-rose-700">{lang === 'my' ? txDateRangeError : 'Start date must not be after end date'}</span>
                     )}
                   </>
                 )}
 
                 {/* Active range display */}
                 {txDatePreset !== 'all' && txDateFrom && txDateTo && (
-                  <span className="text-[10px] font-mono text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg">
+                  <span className="text-[10px] font-mono text-violet-700 bg-violet-50 border border-violet-200 px-2 py-1 rounded-lg">
                     {txDateFrom === txDateTo ? txDateFrom : `${txDateFrom} → ${txDateTo}`}
                   </span>
                 )}
@@ -6099,7 +6099,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       setSelectedFilterUser('all');
                       setSearchTxQuery('');
                     }}
-                    className="ml-auto text-[10px] font-bold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                    className="ml-auto text-[10px] font-bold text-rose-700 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors cursor-pointer"
                   >
                     ↺ {pick('ဖြုတ်မည်', 'Reset', lang)}
                   </button>
@@ -6121,7 +6121,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     const label = matchedCat ? matchedCat.name : selectedFilterCategory;
                     handlePurgeCategoryTransactions(selectedFilterCategory, label);
                   }}
-                  className="px-3 py-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-3 py-1.5 bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-50 text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>
@@ -6153,15 +6153,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       title={pick('ရက်စွဲအလိုက် စီရန် နှိပ်ပါ', 'Click to sort by date', lang)}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span className={txSortBy === 'date' ? 'text-indigo-700 font-black' : ''}>{pick('ရက်စွဲ', 'Date', lang)}</span>
+                        <span className={txSortBy === 'date' ? 'text-violet-700 font-black' : ''}>{pick('ရက်စွဲ', 'Date', lang)}</span>
                         {txSortBy === 'date' ? (
                           txSortOrder === 'desc' ? (
-                            <span className="inline-flex items-center gap-0.5 text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
+                            <span className="inline-flex items-center gap-0.5 text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
                               <ArrowDown className="w-3 h-3" />
                               <span>{pick('အသစ်ဆုံး', 'Newest', lang)}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-0.5 text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
+                            <span className="inline-flex items-center gap-0.5 text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
                               <ArrowUp className="w-3 h-3" />
                               <span>{pick('အဟောင်းဆုံး', 'Oldest', lang)}</span>
                             </span>
@@ -6186,9 +6186,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       title={pick('အသုံးပြုသူအလိုက် စီရန် နှိပ်ပါ', 'Click to sort by user', lang)}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span className={txSortBy === 'user' ? 'text-indigo-700 font-black' : ''}>{pick('အကောင့် / အသုံးပြုသူ', 'Account / User', lang)}</span>
+                        <span className={txSortBy === 'user' ? 'text-violet-700 font-black' : ''}>{pick('အကောင့် / အသုံးပြုသူ', 'Account / User', lang)}</span>
                         {txSortBy === 'user' ? (
-                          <span className="text-indigo-700 font-black text-[10px]">
+                          <span className="text-violet-700 font-black text-[10px]">
                             {txSortOrder === 'asc' ? '▲ A-Z' : '▼ Z-A'}
                           </span>
                         ) : (
@@ -6211,9 +6211,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       title={pick('ကဏ္ဍအလိုက် စီရန် နှိပ်ပါ', 'Click to sort by category', lang)}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span className={txSortBy === 'category' ? 'text-indigo-700 font-black' : ''}>{pick('ကဏ္ဍ', 'Category', lang)}</span>
+                        <span className={txSortBy === 'category' ? 'text-violet-700 font-black' : ''}>{pick('ကဏ္ဍ', 'Category', lang)}</span>
                         {txSortBy === 'category' ? (
-                          <span className="text-indigo-700 font-black text-[10px]">
+                          <span className="text-violet-700 font-black text-[10px]">
                             {txSortOrder === 'asc' ? '▲ A-Z' : '▼ Z-A'}
                           </span>
                         ) : (
@@ -6238,15 +6238,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       title={pick('ငွေပမာဏအလိုက် စီရန် နှိပ်ပါ', 'Click to sort by amount', lang)}
                     >
                       <div className="flex items-center justify-end gap-1.5">
-                        <span className={txSortBy === 'amount' ? 'text-indigo-700 font-black' : ''}>{pick('ငွေပမာဏ (ကျပ်)', 'Amount (MMK)', lang)}</span>
+                        <span className={txSortBy === 'amount' ? 'text-violet-700 font-black' : ''}>{pick('ငွေပမာဏ (ကျပ်)', 'Amount (MMK)', lang)}</span>
                         {txSortBy === 'amount' ? (
                           txSortOrder === 'desc' ? (
-                            <span className="inline-flex items-center gap-0.5 text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
+                            <span className="inline-flex items-center gap-0.5 text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
                               <ArrowDown className="w-3 h-3" />
                               <span>{pick('အများဆုံး', 'Highest', lang)}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-0.5 text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
+                            <span className="inline-flex items-center gap-0.5 text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded text-[10px] font-black shadow-2xs">
                               <ArrowUp className="w-3 h-3" />
                               <span>{pick('အနည်းဆုံး', 'Lowest', lang)}</span>
                             </span>
@@ -6315,7 +6315,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               type="button"
                               disabled={isDeletingTxId === tx.id}
                               onClick={() => handleDeleteSystemTx(tx)}
-                              className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 rounded-lg transition-colors cursor-pointer text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50"
+                              className="p-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-700 rounded-lg transition-colors cursor-pointer text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50"
                               title={pick('ဤစာရင်းကို အပြီးတိုင် ဖျက်မည်', 'Delete this record', lang)}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -6333,7 +6333,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setModalVisibleCount((c) => c + 100)}
-                    className="px-4 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
+                    className="px-4 py-1.5 bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
                   >
                     {pick('နောက်ထပ် 100 ပြမည်', 'Show 100 more', lang)}
                   </button>
@@ -6388,7 +6388,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             type="button"
                             disabled={isDeletingTxId === tx.id}
                             onClick={() => handleDeleteSystemTx(tx)}
-                            className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 rounded-lg transition-colors cursor-pointer text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                            className="p-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-700 rounded-lg transition-colors cursor-pointer text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                             title={pick('ဤစာရင်းကို အပြီးတိုင် ဖျက်မည်', 'Delete this record', lang)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -6402,7 +6402,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setModalVisibleCount((c) => c + 100)}
-                      className="w-full px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
+                      className="w-full px-4 py-2 bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
                     >
                       {pick('နောက်ထပ် 100 ပြမည်', 'Show 100 more', lang)}
                     </button>

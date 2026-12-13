@@ -46,7 +46,7 @@ describe('single reconcile path (v7.6.73)', () => {
     expect(MODAL_SRC).toContain('e.g. Cash count reconcile');
     expect(MODAL_SRC).toContain('ဥပမာ - မေ့ကျန်ခဲ့သော ကော်ဖီဖိုး ညှိခြင်း');
     expect(MODAL_SRC).toContain('Adjustment Note:');
-    expect(MODAL_SRC).toContain('bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2 animate-fadeIn');
+    expect(MODAL_SRC).toContain('bg-violet-50/70 border border-violet-200 rounded-xl space-y-2 animate-fadeIn');
   });
 
   it('excludes reconcile lines from the From Records autofill (S-12)', () => {

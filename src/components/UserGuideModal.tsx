@@ -376,7 +376,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: Activity,
       steps: lang === 'my' ? [
         'လစဉ် ဘတ်ဂျက် စာမျက်နှာတွင် မိမိ၏ ဝင်ငွေ၊ ထွက်ငွေနှင့် စုဆောင်းငွေ အချိုးအစားအပေါ် အခြေခံ၍ ငွေကြေးကျန်းမာမှု ရမှတ် (Score) ကို အဆင့် ၇ ဆင့်ဖြင့် အလိုအလျောက် သုံးသပ်ပြသပေးပါသည်။',
-        '🌟 ခရမ်းရောင် (Purple Glow): စုဆောင်းငွေ ပန်းတိုင်ထက် အဆမတန် ကျော်လွန်အောင်မြင်နေချိန် (Super Surplus)',
+        '🌟 ခရမ်းရောင် (Violet Glow): စုဆောင်းငွေ ပန်းတိုင်ထက် အဆမတန် ကျော်လွန်အောင်မြင်နေချိန် (Super Surplus)',
         '🟢 အစိမ်းရောင် (Emerald): ၁၀၀% ပန်းတိုင်ပြည့်မီပြီး အလွန်ကောင်းမွန်သော အခြေအနေ (Optimal Health)',
         '🌿 စိမ်းဖျော့ရောင် (Light Green): ၈၀% – ၉၉% အခြေအနေတည်ငြိမ်ကောင်းမွန်ချိန် (Stable Health)',
         '🟡 အဝါရောင် (Amber/Yellow): ၆၀% – ၇၉% အသုံးစရိတ် သတိထားသင့်သော အခြေအနေ (Moderate)',
@@ -386,7 +386,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'ငွေကြေးကျန်းမာမှု ကတ် (Banner) ကို နှိပ်၍ အဆင့် ၇ ဆင့် ဇယားနှင့် ကျန်းမာရေးမြှင့်တင်ရန် အကြံပြုချက်များကို အပြည့်အစုံ ကြည့်ရှုနိုင်ပါသည်။ စာရင်း မရှိသေးလျှင် အဆင့်အစား မီးခိုးရောင် "ဒေတာ မရှိသေးပါ" အဖြစ် ပြသပါမည်။',
       ] : [
         'Budget & Analytics features an automated 7-tier financial health scoring algorithm based on your income, expense, and savings ratios.',
-        '🌟 Purple Glow: Exceptional performance well beyond monthly savings target (Super Surplus).',
+        '🌟 Violet Glow: Exceptional performance well beyond monthly savings target (Super Surplus).',
         '🟢 Emerald Green: 100% savings target achieved with prime health (Optimal Health).',
         '🌿 Light Green: 80% – 99% progress with resilient financial stability (Stable Health).',
         '🟡 Amber / Yellow: 60% – 79% performance, advisory check recommended (Moderate).',
@@ -699,11 +699,11 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                     onClick={() => setActiveTab(cat.id)}
                     className={`px-2.5 sm:px-3 py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold flex items-center justify-start gap-1.5 sm:gap-2 transition-all cursor-pointer active:scale-95 text-left ${
                       isActive
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-violet-600 text-white shadow-xs'
                         : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80'
                     }`}
                   >
-                    <IconComp className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-emerald-600'}`} />
+                    <IconComp className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-violet-600'}`} />
                     <span className="truncate min-w-0">{cat.title}</span>
                   </button>
                 );
@@ -767,7 +767,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigateTab(goToTab)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
                     >
                       <span>{pick('အခု သွားလုပ်မည်', 'Go there now', lang)}</span>
                       <span aria-hidden>→</span>

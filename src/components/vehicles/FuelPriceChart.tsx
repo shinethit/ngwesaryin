@@ -17,7 +17,7 @@ interface FuelPriceChartProps {
 const FUEL_TYPE_COLORS: Record<string, string> = {
   'Octane 92': '#f59e0b',
   'Octane 95': '#3b82f6',
-  'Octane 97': '#8b5cf6',
+  'Octane 97': '#B25EE3',
   Diesel: '#10b981',
   'Premium Diesel': '#14b8a6',
   'EV (Electric)': '#06b6d4',
@@ -25,7 +25,7 @@ const FUEL_TYPE_COLORS: Record<string, string> = {
   LPG: '#f97316',
   Other: '#64748b',
 };
-const FALLBACK_TYPE_COLORS = ['#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ef4444', '#14b8a6', '#f97316'];
+const FALLBACK_TYPE_COLORS = ['#f59e0b', '#3b82f6', '#10b981', '#B25EE3', '#ef4444', '#14b8a6', '#f97316'];
 
 const colorForType = (type: string, idx: number): string =>
   FUEL_TYPE_COLORS[type] || FALLBACK_TYPE_COLORS[idx % FALLBACK_TYPE_COLORS.length];

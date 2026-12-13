@@ -525,7 +525,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         {/* MODAL HEADER */}
         <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-xs shrink-0">
               <Store className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -588,7 +588,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   }}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer min-h-[44px] ${
                     formDirectoryType === 'public'
-                      ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs'
+                      ? 'bg-violet-50/70 border-violet-500 ring-2 ring-violet-500/20 shadow-xs'
                       : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
                 >
@@ -704,7 +704,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   type="button"
                   data-testid="open-existing-shop"
                   onClick={() => onOpenExistingShop(foldedDuplicateShop)}
-                  className="w-full px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold active:scale-[0.99]"
+                  className="w-full px-3 py-2 rounded-lg bg-violet-600 text-white text-xs font-bold active:scale-[0.99]"
                 >
                   {textOf(SHOP_PICKER_STRINGS.openExistingShop, lang)}
                 </button>
@@ -737,7 +737,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   checkDuplicates(formPhones[0] || '', e.target.value, formTownship);
                 }}
                 placeholder={pick('ဥပမာ - ရွှေမန်း ကုန်စုံဆိုင်', 'e.g. Shwe Man Grocery', lang)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
               />
             </div>
 
@@ -822,7 +822,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     value={formCustomCategory}
                     onChange={(e) => setFormCustomCategory(e.target.value)}
                     placeholder={pick('ဥပမာ - ရွှေဆိုင်', 'e.g. Gold shop', lang)}
-                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                   />
                 </div>
               )}
@@ -879,7 +879,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       value={formCustomSubType}
                       onChange={(e) => setFormCustomSubType(e.target.value)}
                       placeholder={pick('ဥပမာ - စာအုပ်နှင့် စာရေးကိရိယာ', 'e.g. Stationery & Books', lang)}
-                      className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                     />
                   </div>
                 )}
@@ -895,7 +895,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 value={formSubCategory}
                 onChange={(e) => setFormSubCategory(e.target.value)}
                 placeholder={pick('ဥပမာ - bank, atm', 'e.g. bank, atm', lang)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
               />
             </div>
             </div>
@@ -1044,7 +1044,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddPhone}
-                  className="min-h-[44px] px-2.5 py-2 text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] px-2.5 py-2 text-xs font-bold text-violet-600 hover:text-violet-700 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{pick('ဖုန်းထပ်ထည့်မည်', 'Add Phone', lang)}</span>
@@ -1058,13 +1058,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     value={ph}
                     onChange={(e) => handlePhoneChange(idx, e.target.value)}
                     placeholder={pickTpl('ဖုန်းနံပါတ် {0} (ဥပမာ - ၀၉၁၂၃၄၅၆၇၈)', 'Phone number {0}', lang, idx + 1)}
-                    className="flex-1 px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                    className="flex-1 px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                   />
                   {formPhones.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemovePhone(idx)}
-                      className="min-h-[44px] min-w-[44px] p-2.5 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center"
+                      className="min-h-[44px] min-w-[44px] p-2.5 text-rose-700 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center"
                       title={pick('ဖယ်ရှားမည်', 'Remove', lang)}
                     >
                       <X className="w-4 h-4" />
@@ -1089,9 +1089,9 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     setFormKpayNumber(e.target.value);
                   }}
                   placeholder={pick('ဥပမာ - ၀၉၁၂၃၄၅၆၇၈၉', 'e.g. 09123456789', lang)}
-                  className="w-full pl-14 pr-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                  className="w-full pl-14 pr-3 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                 />
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-indigo-600 text-white rounded text-[9px] font-black pointer-events-none">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-violet-600 text-white rounded text-[9px] font-black pointer-events-none">
                   KPay
                 </span>
               </div>
@@ -1106,7 +1106,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddAddress}
-                  className="min-h-[44px] px-2.5 py-2 text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] px-2.5 py-2 text-xs font-bold text-violet-600 hover:text-violet-700 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{pick('လိပ်စာထပ်ထည့်မည်', 'Add Address', lang)}</span>
@@ -1120,13 +1120,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     value={addr}
                     onChange={(e) => handleAddressChange(idx, e.target.value)}
                     placeholder={pickTpl('လိပ်စာ {0} (ဥပမာ - ဗိုလ်ချုပ်လမ်း၊ အမှတ် ၄၅)', 'Address line {0}', lang, idx + 1)}
-                    className="flex-1 px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                    className="flex-1 px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
                   />
                   {formAddresses.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemoveAddress(idx)}
-                      className="min-h-[44px] min-w-[44px] p-2.5 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center"
+                      className="min-h-[44px] min-w-[44px] p-2.5 text-rose-700 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1150,7 +1150,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 value={formLatitude}
                 onChange={(e) => setFormLatitude(e.target.value)}
                 placeholder={pick('လတ္တီကျု (ဥပမာ 20.788)', 'Latitude (e.g. 20.788)', lang)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
               />
               <input
                 type="text"
@@ -1158,7 +1158,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 value={formLongitude}
                 onChange={(e) => setFormLongitude(e.target.value)}
                 placeholder={pick('လောင်ဂျီကျု (ဥပမာ 97.037)', 'Longitude (e.g. 97.037)', lang)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
               />
             </div>
             <button
@@ -1185,7 +1185,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               value={formGeneralNotes}
               onChange={(e) => setFormGeneralNotes(e.target.value)}
               placeholder={pick('ဥပမာ - အိမ်အရောက်ပို့ပေးသည်။ မနက် ၈ နာရီမှ ည ၈ နာရီအထိ ဖွင့်သည်။', 'e.g. Delivery available. Open 8am - 8pm.', lang)}
-              className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all resize-none"
+              className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all resize-none"
             />
           </div>
 
@@ -1213,7 +1213,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="min-h-[44px] px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+              className="min-h-[44px] px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-95 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               <span>

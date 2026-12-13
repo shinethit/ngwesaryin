@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_JSON.version).toBe("v7.6.97");
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_JSON.version).toBe("v7.6.98");
+    expect(VERSION_JSON.buildNumber).toBe(412);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.97");
-    expect(entry.buildNumber).toBe(411);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — iPhone တွင် စာမျက်နှာကို အောက်သို့ ဆွဲချလိုက်လျှင် အပေါ်ဘားနှင့် အောက်ဘား နေရာရွေ့သွားခဲ့သည် — အပေါ်ဘားက sticky ဖြစ်ပြီး၊ html တွင် overflow-x: clip ရှိနေခြင်းကို WebKit က မှားယွင်းစွာ ကိုင်တွယ်ခြင်းကြောင့် ဖြစ်ပါသည်။");
+    expect(entry.version).toBe("v7.6.98");
+    expect(entry.buildNumber).toBe(412);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်က အဓိကအရောင်ကို indigo နှင့် အစိမ်းရောင် နှစ်မျိုးခွဲသုံးထားခဲ့ပြီး၊ တောင်းဆိုထားသော အရောင် #8806CE အတွက် နေရာ မရှိခဲ့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

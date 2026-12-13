@@ -141,8 +141,8 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
   return (
     <div className="space-y-6 pb-12 max-w-6xl mx-auto">
       {/* Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-700/50">
-        <div className="absolute -right-8 -bottom-8 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-br from-violet-900 via-violet-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-violet-700/50">
+        <div className="absolute -right-8 -bottom-8 w-48 h-48 bg-violet-500/10 rounded-full blur-2xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
             placeholder={
               pick('ခေါင်းစဉ်၊ အကြွေး၊ ဘေဘီလုံ ရှာရန်...', 'Search articles, debt, babylon, power 48...', lang)
             }
-            className="w-full pl-10 pr-10 py-2.5 bg-white rounded-2xl border border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-xs transition-all"
+            className="w-full pl-10 pr-10 py-2.5 bg-white rounded-2xl border border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 shadow-xs transition-all"
           />
           {searchQuery && (
             <button
@@ -243,7 +243,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
               }}
               className={`whitespace-nowrap px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-2xs ${
                 isActive
-                  ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md scale-[1.02]'
+                  ? 'bg-violet-600 text-white shadow-violet-200 shadow-md scale-[1.02]'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
@@ -276,7 +276,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
               setSelectedCategory('all');
               setOnlyBookmarks(false);
             }}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-xs hover:bg-indigo-700 transition-all inline-flex items-center gap-1.5"
+            className="px-4 py-2 bg-violet-600 text-white rounded-xl text-xs font-bold shadow-xs hover:bg-violet-700 transition-all inline-flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{pick('မူလအတိုင်း ပြန်လည်ပြပါ', 'Reset Filters', lang)}</span>
@@ -290,7 +290,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
               <div
                 key={article.id}
                 onClick={() => setActiveArticle(article)}
-                className="group relative bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-indigo-300 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden p-5"
+                className="group relative bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-violet-300 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden p-5"
               >
                 {/* Top Badge & Bookmark Button */}
                 <div className="space-y-3">
@@ -320,7 +320,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                   </div>
 
                   {/* Article Title */}
-                  <h2 className="font-black text-slate-900 text-lg leading-snug group-hover:text-indigo-600 transition-colors line-clamp-2">
+                  <h2 className="font-black text-slate-900 text-lg leading-snug group-hover:text-violet-600 transition-colors line-clamp-2">
                     {lang === 'my' ? article.titleMy : article.titleEn}
                   </h2>
 
@@ -338,11 +338,11 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                 {/* Bottom Footer Action */}
                 <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-                    <Clock className="w-3.5 h-3.5 text-indigo-500" />
+                    <Clock className="w-3.5 h-3.5 text-violet-500" />
                     <span>{pickTpl('{0} မိနစ် ဖတ်ရန်', '{0} min read', lang, article.readTimeMin)}</span>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-xs font-black text-indigo-600 group-hover:translate-x-1 transition-transform">
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-violet-600 group-hover:translate-x-1 transition-transform">
                     <span>{pick('ဖတ်ရှုမည်', 'Read Article', lang)}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -364,7 +364,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                   {textOf({ my: activeArticle.categoryTitleMy, en: activeArticle.categoryTitleEn, th: activeArticle.categoryTitleTh, zh: activeArticle.categoryTitleZh }, lang)}
                 </span>
                 <span className="text-xs text-slate-400 font-medium hidden sm:inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-indigo-500" />
+                  <Clock className="w-3.5 h-3.5 text-violet-500" />
                   {pickTpl('{0} မိနစ် ဖတ်ရန်', '{0} min read', lang, activeArticle.readTimeMin)}
                 </span>
               </div>
@@ -417,7 +417,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
                   {lang === 'my' ? activeArticle.titleMy : activeArticle.titleEn}
                 </h1>
-                <p className="text-sm font-semibold text-indigo-600">
+                <p className="text-sm font-semibold text-violet-600">
                   {lang === 'my' ? activeArticle.subtitleMy : activeArticle.subtitleEn}
                 </p>
               </div>
@@ -442,9 +442,9 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
 
               {/* Interactive Widget: 50/30/20 Calculator Widget inside art_50_30_20_rule */}
               {activeArticle.id === 'art_50_30_20_rule' && (
-                <div className="p-5 bg-gradient-to-br from-indigo-50 to-emerald-50 rounded-2xl border border-indigo-200 space-y-4">
-                  <div className="flex items-center gap-2 text-indigo-900 font-bold text-sm">
-                    <Calculator className="w-4 h-4 text-indigo-600" />
+                <div className="p-5 bg-gradient-to-br from-violet-50 to-emerald-50 rounded-2xl border border-violet-200 space-y-4">
+                  <div className="flex items-center gap-2 text-violet-900 font-bold text-sm">
+                    <Calculator className="w-4 h-4 text-violet-600" />
                     <span>
                       {pick('🧮 ၅၀/၃၀/၂၀ တိုက်ရိုက် ခွဲဝေမှု တွက်ချက်စက်', '50/30/20 Instant Budget Calculator', lang)}
                     </span>
@@ -471,7 +471,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                           setCalcError('');
                         }
                       }}
-                      className="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 font-bold text-indigo-900 focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 font-bold text-violet-900 focus:ring-2 focus:ring-violet-500"
                     />
                     {calcError && (
                       <p className="text-[11px] font-semibold text-amber-700 mt-1">⚠️ {calcError}</p>
@@ -494,10 +494,10 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono">{formatMMK(calcIncome * 0.3)}</div>
                     </div>
-                    <div className="bg-white p-3 rounded-xl border border-purple-200 space-y-1">
-                      <div className="font-bold text-purple-700">၂၀% (Savings)</div>
+                    <div className="bg-white p-3 rounded-xl border border-violet-200 space-y-1">
+                      <div className="font-bold text-violet-700">၂၀% (Savings)</div>
                       <div className="text-slate-500">{pick('မဖြစ်မနေ စုဆောင်း', 'Savings', lang)}</div>
-                      <div className="font-black text-purple-900 text-sm" title={formatMMK(calcIncome * 0.2)}>
+                      <div className="font-black text-violet-900 text-sm" title={formatMMK(calcIncome * 0.2)}>
                         {formatLakhs(calcIncome * 0.2, lang)}
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono">{formatMMK(calcIncome * 0.2)}</div>
@@ -512,7 +512,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                   (section, idx) => (
                     <div key={idx} className="space-y-3">
                       {section.heading && (
-                        <h2 className="text-lg font-black text-slate-900 border-l-4 border-indigo-600 pl-3">
+                        <h2 className="text-lg font-black text-slate-900 border-l-4 border-violet-600 pl-3">
                           {section.heading}
                         </h2>
                       )}
@@ -542,7 +542,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
 
                       {/* Callout */}
                       {section.callout && (
-                        <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs sm:text-sm text-indigo-900 font-bold">
+                        <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl text-xs sm:text-sm text-violet-900 font-bold">
                           {section.callout}
                         </div>
                       )}
@@ -570,7 +570,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
               <button
                 disabled={activeIndex < 0 || activeIndex >= filteredArticles.length - 1}
                 onClick={handleNextArticle}
-                className="px-4 py-3 min-h-[44px] bg-indigo-600 text-white rounded-xl text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-700 transition-all inline-flex items-center gap-1 shadow-xs"
+                className="px-4 py-3 min-h-[44px] bg-violet-600 text-white rounded-xl text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-violet-700 transition-all inline-flex items-center gap-1 shadow-xs"
               >
                 <span>{pick('နောက်တစ်ပုဒ်', 'Next', lang)}</span>
                 <ChevronRight className="w-4 h-4" />

@@ -75,7 +75,7 @@ export function ShoppingItemsSection(props: ShoppingItemsSectionProps) {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5"><ShoppingCart className="w-3.5 h-3.5" />{pick('ဈေးဝယ်စာရင်း', 'Shopping List', lang)}</span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setIsShoppingPriceHistoryOpen(true)} className="text-[10px] font-bold text-indigo-700 hover:underline">{pick('ဈေးနှိုင်းယှဉ်', 'History', lang)}</button>
+                    <button type="button" onClick={() => setIsShoppingPriceHistoryOpen(true)} className="text-[10px] font-bold text-violet-700 hover:underline">{pick('ဈေးနှိုင်းယှဉ်', 'History', lang)}</button>
                     <button type="button" onClick={autoGenerateShoppingNote} className="text-[10px] font-bold text-amber-800 hover:underline">✨ {pick('မှတ်ချက်ရေး', 'Note', lang)}</button>
                   </div>
                 </div>
@@ -90,7 +90,7 @@ export function ShoppingItemsSection(props: ShoppingItemsSectionProps) {
                       <div key={item.id || idx} className="bg-slate-50 rounded-xl p-2.5 space-y-1.5">
                         <div className="flex items-center gap-2">
                           <input type="text" list="db-item-suggestions" value={item.name} onChange={(e) => updateShoppingItem(item.id || "", "name", e.target.value)} placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
-                          <button type="button" onClick={() => removeShoppingItemRow(item.id || "")} className="p-1 text-slate-400 hover:text-rose-600 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+                          <button type="button" onClick={() => removeShoppingItemRow(item.id || "")} className="p-1 text-slate-400 hover:text-rose-700 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
                         </div>
                         {similarName && (
                           <button type="button" onClick={() => updateShoppingItem(item.id || "", "name", similarName.name)} className="w-full text-left text-[11px] font-semibold text-amber-800 bg-amber-100/80 hover:bg-amber-100 border border-amber-200 rounded-lg px-2 py-1">

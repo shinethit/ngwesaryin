@@ -45,7 +45,7 @@ const FST_SRC = readFileSync(
 describe('balance card typography fix (v7.6.63)', () => {
   it('the card ground is the untouched v62 two-stop deep-indigo gradient', () => {
     expect(TX_SRC).toContain(
-      'bg-gradient-to-br from-indigo-950 to-indigo-900',
+      'bg-gradient-to-br from-[#1E1B4B] to-[#312E81]',
     );
     expect(TX_SRC).not.toContain('bg-[#0F172A]');
     expect(TX_SRC).not.toContain('bg-[#1E3A5F]');

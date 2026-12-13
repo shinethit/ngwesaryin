@@ -375,7 +375,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
               />
             </div>
             <div className="space-y-1.5">
@@ -385,10 +385,10 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 inputMode="decimal"
                 value={editTarget}
                 onChange={(e) => setEditTarget(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
               />
             </div>
-            {editError && <p className="text-xs font-semibold text-rose-600">{errorText(editError)}</p>}
+            {editError && <p className="text-xs font-semibold text-rose-700">{errorText(editError)}</p>}
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
@@ -400,7 +400,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               <button
                 type="button"
                 onClick={() => handleSaveEdit(pot)}
-                className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 cursor-pointer"
               >
                 {pick('သိမ်းမည်', 'Save', lang)}
               </button>
@@ -446,7 +446,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               type="button"
               data-pot-action="delete"
               onClick={() => handleDelete(pot)}
-              className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-50 border border-rose-200 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               {pick('ဖျက်မည်', 'Delete', lang)}
@@ -481,7 +481,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                   value={entryAmount}
                   onChange={(e) => setEntryAmount(e.target.value)}
                   placeholder="0"
-                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:border-violet-500"
                 />
               </div>
               <div className="space-y-1.5 min-w-0">
@@ -490,7 +490,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                   type="date"
                   value={entryDate}
                   onChange={(e) => setEntryDate(e.target.value)}
-                  className="w-full min-w-0 bg-white border border-slate-300 rounded-xl px-2 py-2 text-[13px] font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+                  className="w-full min-w-0 bg-white border border-slate-300 rounded-xl px-2 py-2 text-[13px] font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
                 />
               </div>
             </div>
@@ -500,7 +500,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 type="text"
                 value={entryNote}
                 onChange={(e) => setEntryNote(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-violet-500"
               />
             </div>
             {canTransfer && (
@@ -516,7 +516,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                     type="button"
                     data-pot-mode="tracking"
                     onClick={() => setEntryWalletId('')}
-                    className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold border cursor-pointer ${entryWalletId === '' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}`}
+                    className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold border cursor-pointer ${entryWalletId === '' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-600 border-slate-300'}`}
                   >
                     {pick('ခြေရာခံခြင်းသာ (ပိုက်ဆံအိတ် မထိပါ)', 'Tracking only (no wallet)', lang)}
                   </button>
@@ -524,7 +524,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                     type="button"
                     data-pot-mode="transfer"
                     onClick={() => setEntryWalletId(wallets?.[0]?.id || '')}
-                    className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold border cursor-pointer ${entryWalletId !== '' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}`}
+                    className={`min-h-11 px-2 py-2 rounded-xl text-xs font-bold border cursor-pointer ${entryWalletId !== '' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-600 border-slate-300'}`}
                   >
                     {pick('ပိုက်ဆံအိတ်မှ လွှဲမည်', 'Send from a wallet', lang)}
                   </button>
@@ -536,7 +536,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                       data-pot-wallet-select
                       value={entryWalletId}
                       onChange={(e) => setEntryWalletId(e.target.value)}
-                      className="w-full min-h-11 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+                      className="w-full min-h-11 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
                     >
                       {wallets?.map((w) => (
                         <option key={w.id} value={w.id}>
@@ -553,7 +553,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                 )}
               </div>
             )}
-            {entryError && <p className="text-xs font-semibold text-rose-600">{errorText(entryError)}</p>}
+            {entryError && <p className="text-xs font-semibold text-rose-700">{errorText(entryError)}</p>}
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
@@ -565,7 +565,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               <button
                 type="button"
                 onClick={() => handleSaveEntry(pot)}
-                className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 cursor-pointer"
               >
                 {pick('သိမ်းမည်', 'Save', lang)}
               </button>
@@ -598,7 +598,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                       )}
                     </div>
                     <span
-                      className={`font-bold shrink-0 ${c.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}`}
+                      className={`font-bold shrink-0 ${c.type === 'in' ? 'text-emerald-600' : 'text-rose-700'}`}
                       title={formatMMK(c.amount)}
                     >
                       {c.type === 'in' ? '+' : '−'}
@@ -641,7 +641,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             setShowCreate((v) => !v);
             setCreateError(null);
           }}
-          className="shrink-0 min-h-11 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+          className="shrink-0 min-h-11 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           {pick('အိုးအသစ် ဖန်တီးမည်', 'New pot', lang)}
@@ -664,7 +664,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               value={createName}
               onChange={(e) => setCreateName(e.target.value)}
               placeholder={pick('ဥပမာ — ဆိုင်ကယ် အသစ်', 'e.g. New motorbike', lang)}
-              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
             />
           </div>
           <div className="space-y-1.5">
@@ -676,10 +676,10 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               value={createTarget}
               onChange={(e) => setCreateTarget(e.target.value)}
               placeholder="0"
-              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-emerald-500"
+              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
             />
           </div>
-          {createError && <p className="text-xs font-semibold text-rose-600">{errorText(createError)}</p>}
+          {createError && <p className="text-xs font-semibold text-rose-700">{errorText(createError)}</p>}
           <div className="flex items-center justify-end gap-2 pt-1">
             <button
               type="button"
@@ -692,7 +692,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               type="button"
               id="savings-pot-save-btn"
               onClick={handleCreate}
-              className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 cursor-pointer"
             >
               {pick('ဖန်တီးမည်', 'Create pot', lang)}
             </button>
@@ -753,7 +753,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
                   setConfirmState(null);
                   action();
                 }}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm cursor-pointer"
               >
                 {confirmState.confirmLabel}
               </button>

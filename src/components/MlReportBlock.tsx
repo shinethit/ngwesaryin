@@ -276,7 +276,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
           </button>
         </div>
         <div
-          className={`text-lg font-extrabold ${periodNet >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}
+          className={`text-lg font-extrabold ${periodNet >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
           title={formatMMK(periodNet)}
         >
           {formatLakhs(periodNet, lang)}
@@ -290,7 +290,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
         </div>
         <div className="flex items-center justify-between text-[13px]">
           <span className="text-slate-500">{pick('ထွက်ငွေ', 'Expense', lang)}</span>
-          <span className="font-bold text-rose-600" title={formatMMK(periodExpense)}>{formatLakhs(periodExpense, lang)}</span>
+          <span className="font-bold text-rose-700" title={formatMMK(periodExpense)}>{formatLakhs(periodExpense, lang)}</span>
         </div>
       </div>
 
@@ -345,7 +345,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
           <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
             <div className="text-xs text-slate-500">{pick('စုစုပေါင်း', 'Total', lang)}</div>
             <div
-              className={`text-lg font-extrabold ${detailTotalNet >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}
+              className={`text-lg font-extrabold ${detailTotalNet >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
               title={formatMMK(detailTotalNet)}
             >
               {formatLakhs(detailTotalNet, lang)}
@@ -372,7 +372,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
                     +{formatLakhs(b.inc, lang)}
                   </span>
                   <br />
-                  <span className="text-rose-600 font-bold" title={formatMMK(b.exp)}>
+                  <span className="text-rose-700 font-bold" title={formatMMK(b.exp)}>
                     -{formatLakhs(b.exp, lang)}
                   </span>
                   <br />
@@ -406,7 +406,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
           </div>
           <div className="rounded-2xl border border-slate-200 p-3 text-left">
             <div className="text-[11px] text-slate-500">{pick('ထွက်ငွေ', 'Expense', lang)}</div>
-            <div className="font-extrabold text-rose-600" title={formatMMK(periodExpense)}>
+            <div className="font-extrabold text-rose-700" title={formatMMK(periodExpense)}>
               {formatLakhs(periodExpense, lang)}
             </div>
             <div className="w-[84px] h-[84px] rounded-full mx-auto my-2.5 relative" style={donutStyle(categoryTotals.expense, periodExpense)}>
@@ -438,7 +438,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
                     <CategoryTile
                       categoryId={cat?.id}
                       icon={cat?.icon}
-                      color={cat?.color || '#6366F1'}
+                      color={cat?.color || '#B25EE3'}
                       sizeClassName="w-9 h-9"
                       roundedClassName="rounded-full"
                       iconClassName="w-4 h-4"

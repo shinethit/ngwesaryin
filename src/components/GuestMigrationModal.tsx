@@ -96,7 +96,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
             id="btn-guest-migrate-merge"
             onClick={onMergeAndUpload}
             disabled={isMigrating}
-            className="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-98 cursor-pointer disabled:opacity-60 shadow-sm"
+            className="w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-98 cursor-pointer disabled:opacity-60 shadow-sm"
           >
             <CloudUpload className="w-4 h-4" />
             <span>

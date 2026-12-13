@@ -635,11 +635,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   <img
                     src={user.photoURL}
                     alt={user.displayName || 'User'}
-                    className="w-11 h-11 rounded-full border border-emerald-300 shadow-xs"
+                    className="w-11 h-11 rounded-full border border-violet-300 shadow-xs"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="w-11 h-11 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                  <div className="w-11 h-11 rounded-full bg-violet-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
                     {user.displayName ? user.displayName[0].toUpperCase() : 'U'}
                   </div>
                 )}
@@ -658,7 +658,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                           onClose();
                           onOpenAdminPanel?.();
                         }}
-                        className="ml-auto px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 shrink-0"
+                        className="ml-auto px-2 py-0.5 rounded text-[10px] font-bold bg-violet-100 text-violet-700 border border-violet-200 hover:bg-violet-200 shrink-0"
                       >
                         Admin Panel
                       </button>
@@ -778,7 +778,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="p-4 rounded-2xl bg-white border border-slate-200">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 min-w-0">
-                  <Users className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <Users className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                   <span className="truncate">{pick('ပူးပေါင်းအသုံးပြုခြင်း (Workspace Sharing)', 'Workspace Sharing', lang)}</span>
                 </h3>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
@@ -792,8 +792,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </span>
               </div>
 
-              <div className="mb-3 p-2.5 rounded-xl bg-indigo-50/90 border border-indigo-200/80 text-[11px] text-indigo-950 leading-relaxed font-medium flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+              <div className="mb-3 p-2.5 rounded-xl bg-violet-50/90 border border-violet-200/80 text-[11px] text-violet-950 leading-relaxed font-medium flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-violet-600 shrink-0" />
                 <span>
                   {pick('💡 Wallet အလိုက် သီးသန့် မျှဝေလိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Wallet ကဒ်တစ်ခုချင်းစီ၏ Share ခလုတ်ကို နှိပ်၍ အီးမေးလ်ဖြင့် ဖိတ်ခေါ်နိုင်ပါသည်!', '💡 To share specific individual wallets, go to the "Wallets" page and click the Share button on each wallet card!', lang)}
                 </span>
@@ -843,7 +843,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                             key={ws.uid}
                             className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
                               isActive
-                                ? 'bg-indigo-50/90 border-indigo-300'
+                                ? 'bg-violet-50/90 border-violet-300'
                                 : 'bg-slate-50 border-slate-200'
                             }`}
                           >
@@ -853,7 +853,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                                   {ws.displayName || ws.email}
                                 </p>
                                 {isActive && (
-                                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">
+                                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-violet-600 text-white">
                                     {pick('လက်ရှိ', 'Active', lang)}
                                   </span>
                                 )}
@@ -886,7 +886,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                                   });
                                   await onManualSyncDown(ws.uid);
                                 }}
-                                className="px-3 py-1 text-xs font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-2xs cursor-pointer shrink-0"
+                                className="px-3 py-1 text-xs font-bold bg-violet-600 text-white rounded-lg hover:bg-violet-700 shadow-2xs cursor-pointer shrink-0"
                               >
                                 {pick('ချိတ်ဆက်မည်', 'Connect', lang)}
                               </button>
@@ -908,17 +908,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       value={workspaceInput}
                       onChange={(e) => setWorkspaceInput(e.target.value)}
                       placeholder={pick('Workspace ID ထည့်ပါ (အလွတ်ထားပါက မူလသို့ပြန်ရောက်မည်)', 'Workspace ID (Leave empty to reset)', lang)}
-                      className="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500 font-mono"
+                      className="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-violet-500 font-mono"
                     />
                     <button
                       onClick={handleSwitchWorkspace}
-                      className="px-3 py-1.5 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-200 shrink-0"
+                      className="px-3 py-1.5 bg-violet-100 text-violet-700 text-xs font-bold rounded-lg hover:bg-violet-200 shrink-0"
                     >
                       {pick('ပြောင်းမည်', 'Switch', lang)}
                     </button>
                   </div>
                   {activeWorkspaceId && activeWorkspaceId !== user?.uid && (
-                    <p className="text-[10px] text-indigo-600 font-medium">
+                    <p className="text-[10px] text-violet-600 font-medium">
                       {pick('အခြား Workspace သို့ ချိတ်ဆက်ထားပါသည်။', 'Connected to shared workspace.', lang)}
                     </p>
                   )}
@@ -975,7 +975,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             {loginError && (
               <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1.5">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
                   <span className="font-semibold leading-relaxed break-words">{loginError}</span>
                 </div>
                 {showVpnHint && (
@@ -993,9 +993,9 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   onClose();
                   onOpenLoginScreen();
                 }}
-                className="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
               >
-                <Mail className="w-4 h-4 text-emerald-200" />
+                <Mail className="w-4 h-4 text-violet-200" />
                 <span>
                   {pick('Email ဖြင့် အကောင့်သစ်ဖွင့်မည် / ဝင်မည် (VPN မလိုပါ)', 'Create Account / Sign In with Email (No VPN)', lang)}
                 </span>
@@ -1045,10 +1045,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               </button>
             </div>
 
-            <div className="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 space-y-2">
+            <div className="p-3 rounded-2xl bg-violet-50/80 border border-violet-200/80 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-violet-600 shrink-0" />
                   <span className="text-xs font-bold text-slate-800">
                     {pick('VPN / လိုင်း မငြိမ်ပါက ချိတ်ဆက်မှု ပြန်စမည်', 'VPN / Network Reconnect', lang)}
                   </span>
@@ -1057,7 +1057,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   type="button"
                   onClick={handleResetVpnConnection}
                   disabled={reconnectingVpn}
-                  className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-60 shadow-xs shrink-0"
+                  className="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-60 shadow-xs shrink-0"
                 >
                   <RefreshCw className={`w-3 h-3 ${reconnectingVpn ? 'animate-spin' : ''}`} />
                   <span>{reconnectingVpn ? (pick('ချိတ်နေသည်...', 'Connecting...', lang)) : (pick('ပြန်လည်ချိတ်မည်', 'Reconnect', lang))}</span>
@@ -1067,7 +1067,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 {pick('VPN ဖွင့်ထား၍ လိုင်းနှေးနေပါက သို့မဟုတ် Sync ခလုတ် ငြိမ်နေပါက ဤခလုတ်ကို နှိပ်ပါ', 'If VPN packet loss causes sync delay, click to reset connection immediately', lang)}
               </p>
               {vpnMsg && (
-                <p className="text-[11px] font-bold text-indigo-700 mt-1">
+                <p className="text-[11px] font-bold text-violet-700 mt-1">
                   {vpnMsg}
                 </p>
               )}
@@ -1076,7 +1076,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center justify-between pt-2 border-t border-slate-100">
               <button
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:text-rose-800 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{pick('အကောင့်ထွက်မည်', 'Disconnect / Sign Out', lang)}</span>
@@ -1153,7 +1153,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   syncExistingPushScheduleIfSubscribed(lang, { ...reminderCfg, enabled: nextEnabled }).catch(() => {});
                 }}
                 className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                  reminderCfg.enabled ? 'bg-emerald-600' : 'bg-slate-300'
+                  reminderCfg.enabled ? 'bg-violet-600' : 'bg-slate-300'
                 }`}
               >
                 <span
@@ -1195,7 +1195,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       updateReminderCfg({ skipIfLoggedToday: skip });
                       syncExistingPushScheduleIfSubscribed(lang, { ...reminderCfg, skipIfLoggedToday: skip }).catch(() => {});
                     }}
-                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    className="rounded border-slate-300 text-emerald-600 focus:ring-violet-500"
                   />
                   <span>{lang === 'my' ? 'ဒီနေ့ စာရင်းသွင်းပြီးလျှင် ကျော်မည်' : 'Skip if already logged today'}</span>
                 </label>
@@ -1264,7 +1264,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   className={`px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
                     notifPerm === 'granted'
                       ? 'bg-slate-200 text-slate-700 hover:bg-slate-300'
-                      : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+                      : 'bg-violet-600 hover:bg-violet-700 text-white shadow-xs'
                   }`}
                 >
                   {notifPerm === 'granted'
@@ -1338,7 +1338,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 ${
                       pushSubscribed
                         ? 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
-                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-violet-600 text-white hover:bg-violet-700'
                     }`}
                   >
                     {pushBusy ? '...' : pushSubscribed ? (lang === 'my' ? 'ပိတ်မည်' : 'Disable') : (lang === 'my' ? 'ဖွင့်မည်' : 'Enable')}
@@ -1391,12 +1391,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 onClick={() => onSetAmountDisplayMode('lakh')}
                 className={`w-full min-h-11 p-3 rounded-xl border-2 text-left transition-all cursor-pointer active:scale-98 flex items-start gap-3 ${
                   amountDisplayMode === 'lakh'
-                    ? 'border-emerald-500 bg-emerald-50/60 shadow-sm'
+                    ? 'border-violet-500 bg-violet-50/60 shadow-sm'
                     : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'
                 }`}
               >
-                <span className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${amountDisplayMode === 'lakh' ? 'border-emerald-600' : 'border-slate-300'}`}>
-                  {amountDisplayMode === 'lakh' && <span className="w-2 h-2 rounded-full bg-emerald-600" />}
+                <span className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${amountDisplayMode === 'lakh' ? 'border-violet-600' : 'border-slate-300'}`}>
+                  {amountDisplayMode === 'lakh' && <span className="w-2 h-2 rounded-full bg-violet-600" />}
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold text-sm text-slate-900">
@@ -1414,12 +1414,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 onClick={() => onSetAmountDisplayMode('kyat')}
                 className={`w-full min-h-11 p-3 rounded-xl border-2 text-left transition-all cursor-pointer active:scale-98 flex items-start gap-3 ${
                   amountDisplayMode === 'kyat'
-                    ? 'border-emerald-500 bg-emerald-50/60 shadow-sm'
+                    ? 'border-violet-500 bg-violet-50/60 shadow-sm'
                     : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'
                 }`}
               >
-                <span className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${amountDisplayMode === 'kyat' ? 'border-emerald-600' : 'border-slate-300'}`}>
-                  {amountDisplayMode === 'kyat' && <span className="w-2 h-2 rounded-full bg-emerald-600" />}
+                <span className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${amountDisplayMode === 'kyat' ? 'border-violet-600' : 'border-slate-300'}`}>
+                  {amountDisplayMode === 'kyat' && <span className="w-2 h-2 rounded-full bg-violet-600" />}
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold text-sm text-slate-900">
@@ -1466,7 +1466,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       }
                     }}
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-600"></div>
                 </label>
               </div>
               {/* [v7.5.60 G-M2/M-25] Guests have no account: a forgotten
@@ -1495,7 +1495,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <div className="mt-3 pt-3 border-t border-slate-200 flex justify-end">
                   <button
                     onClick={handleChangePin}
-                    className="text-xs font-semibold text-emerald-600 hover:text-emerald-700"
+                    className="text-xs font-semibold text-violet-600 hover:text-violet-700"
                   >
                     {pick('PIN ပြောင်းမည်', 'Change PIN', lang)}
                   </button>
@@ -1598,7 +1598,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         id="btn-account-set-password"
                         onClick={() => void handleSetPassword()}
                         disabled={setPasswordBusy}
-                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
                       >
                         {setPasswordBusy
                           ? (pick('လုပ်ဆောင်နေသည်…', 'Working…', lang))
@@ -1654,14 +1654,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         onChange={(e) => setPasskeyDeviceLabel(e.target.value)}
                         maxLength={80}
                         placeholder={lang === 'my' ? 'စက်အမည် (ဥပမာ - My iPhone)' : 'Device label (e.g. My iPhone)'}
-                        className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                       />
                       <button
                         type="button"
                         id="btn-add-passkey"
                         onClick={() => void handleAddPasskey()}
                         disabled={passkeyBusy}
-                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
+                        className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
                       >
                         <KeyRound className="w-3.5 h-3.5" />
                         <span>
@@ -1687,7 +1687,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                               <div className="font-bold text-slate-800 truncate flex items-center gap-1.5">
                                 <span>{pk.deviceLabel || 'Passkey Device'}</span>
                                 {pk.credentialBackedUp && (
-                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-violet-50 text-violet-700 border border-violet-200">
                                     Synced
                                   </span>
                                 )}
@@ -1703,7 +1703,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                               onClick={() => void handleRemovePasskey(pk.credId)}
                               disabled={passkeyBusy}
                               aria-label="Remove passkey"
-                              className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0 disabled:opacity-50"
+                              className="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50 cursor-pointer shrink-0 disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1729,21 +1729,21 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
         {/* Admin Control Center Banner */}
         {isAdmin && onOpenAdminPanel && (
-          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between gap-3 shadow-md border border-purple-600/40">
+          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-violet-900 via-violet-950 to-slate-900 text-white flex items-center justify-between gap-3 shadow-md border border-violet-600/40">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5 text-purple-300" />
+              <div className="w-10 h-10 rounded-2xl bg-violet-500/20 border border-violet-400/30 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5 text-violet-300" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h4 className="font-extrabold text-xs sm:text-sm text-white truncate">
                     {pick('Admin Control Center', 'Admin Control Center', lang)}
                   </h4>
-                  <span className="px-2 py-0.2 rounded-full text-[9px] font-bold bg-purple-500/30 text-purple-200 border border-purple-400/30">
+                  <span className="px-2 py-0.2 rounded-full text-[9px] font-bold bg-violet-500/30 text-violet-200 border border-violet-400/30">
                     Dashboard
                   </span>
                 </div>
-                <p className="text-[11px] text-purple-200/80 truncate">
+                <p className="text-[11px] text-violet-200/80 truncate">
                   {pick('Quota Dashboard၊ Activation Codes နှင့် စနစ် စီမံခန့်ခွဲမှု', 'Quota metrics, activation codes & broadcast', lang)}
                 </p>
               </div>
@@ -1756,7 +1756,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 onClose();
                 onOpenAdminPanel();
               }}
-              className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white font-bold text-xs transition-all cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-95 text-white font-bold text-xs transition-all cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>{pick('ဖွင့်မည်', 'Open', lang)}</span>
@@ -1783,7 +1783,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               onClose();
               window.dispatchEvent(new CustomEvent('open-pwa-install'));
             }}
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0 flex items-center gap-1.5 active:scale-95"
+            className="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0 flex items-center gap-1.5 active:scale-95"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{pick('App သွင်းမည်', 'Install', lang)}</span>
@@ -1813,7 +1813,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 onClose();
                 onOpenUserGuide();
               }}
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition-all cursor-pointer shrink-0 text-center shadow-xs active:scale-95"
+              className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs transition-all cursor-pointer shrink-0 text-center shadow-xs active:scale-95"
             >
               {pick('လမ်းညွှန် ကြည့်မည်', 'View Guide', lang)}
             </button>
@@ -1852,14 +1852,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
         {/* Version Info */}
         {onOpenVersionHistory && (
-          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50 to-slate-50 border border-purple-200/80 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-violet-50 via-violet-50 to-slate-50 border border-violet-200/80 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
             {/* [v7.6.75 6-F3] Re-balanced: the text column needs room
                 at 390px, so it takes a 240px basis and the button
                 wraps below on narrow widths instead of squeezing
                 the title into a word stack. Same card, same order,
                 single row again once the modal is wide enough. */}
             <div className="flex grow shrink basis-60 items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-2xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                 <History className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -1869,7 +1869,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   <span className="font-bold text-sm text-slate-900 leading-snug min-w-0">
                     {pick('ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ', 'Version History & Changelog', lang)}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-600 text-white shadow-2xs shrink-0">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-violet-600 text-white shadow-2xs shrink-0">
                     {CURRENT_APP_VERSION}
                   </span>
                 </div>
@@ -1886,7 +1886,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 onClose();
                 onOpenVersionHistory();
               }}
-              className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-all cursor-pointer shrink-0 shadow-xs active:scale-95 whitespace-nowrap"
+              className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs transition-all cursor-pointer shrink-0 shadow-xs active:scale-95 whitespace-nowrap"
             >
               {pick('မှတ်တမ်းကြည့်မည်', 'View History', lang)}
             </button>
@@ -1897,8 +1897,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         {onClearAllData && (
           <div className="mt-6 pt-5 border-t border-slate-200">
             <div className="flex items-center gap-2 mb-3">
-              <Trash2 className="w-4 h-4 text-rose-600" />
-              <h3 className="text-xs font-bold text-rose-600 uppercase tracking-wider">
+              <Trash2 className="w-4 h-4 text-rose-700" />
+              <h3 className="text-xs font-bold text-rose-700 uppercase tracking-wider">
                 {pick('ဒေတာ စီမံခန့်ခွဲမှု (Danger Zone)', 'Data Management (Danger Zone)', lang)}
               </h3>
             </div>
@@ -1922,7 +1922,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     onClearAllData();
                     onClose();
                   }}
-                  className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2.5 bg-rose-700 hover:bg-rose-800 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{pick('ဒေတာဖျက်မည်', 'Clear Data', lang)}</span>

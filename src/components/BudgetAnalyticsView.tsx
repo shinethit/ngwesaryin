@@ -433,7 +433,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <PieChart className="w-4 h-4 text-indigo-600" />
+            <PieChart className="w-4 h-4 text-violet-600" />
             <span>{pick('လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု', 'Budget Limits & Tracking', lang)}</span>
           </button>
           <button
@@ -482,8 +482,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
               <h1 className="text-lg sm:text-xl font-bold text-slate-900">
                 {pick('လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု', 'Monthly Budget Management', lang)}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
-                <PieChart className="w-3.5 h-3.5 text-indigo-600" />
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200 flex items-center gap-1">
+                <PieChart className="w-3.5 h-3.5 text-violet-600" />
                 {pick('ဘတ်ဂျက် ထိန်းချုပ်စနစ်', 'Budget Control', lang)}
               </span>
             </div>
@@ -497,8 +497,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                     onClick={() => setWalletScope('included')}
                     className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                       walletScope === 'included'
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-emerald-700'
+                        ? 'bg-violet-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-violet-700'
                     }`}
                   >
                     📊 {pick('ရောထားသည်', 'Included', lang)}
@@ -544,7 +544,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs active:scale-95 ${
                   isFreeAtLimit
                     ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                    : 'bg-violet-600 hover:bg-violet-700 text-white'
                 }`}
               >
                 {isFreeAtLimit ? (
@@ -618,7 +618,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-          <span className={`text-xs font-bold underline ${healthResult.theme.isDarkTheme ? 'text-rose-300' : 'text-indigo-600'}`}>
+          <span className={`text-xs font-bold underline ${healthResult.theme.isDarkTheme ? 'text-rose-300' : 'text-violet-600'}`}>
             {pick('အရောင် ၇ မျိုး အသေးစိတ် ❯', '7 Tiers Details ❯', lang)}
           </span>
         </div>
@@ -644,7 +644,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
             <span>{pick('စုစုပေါင်း ဘတ်ဂျက်', 'Total Budget Cap', lang)}</span>
-            <PieChart className="w-4 h-4 text-indigo-500" />
+            <PieChart className="w-4 h-4 text-violet-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1" title={formatMMK(totalBudgetLimit)}>
             {formatLakhs(totalBudgetLimit, lang)}
@@ -655,9 +655,9 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
             <span>{pick('ဘတ်ဂျက်အတွင်း သုံးစွဲပြီး', 'Budgeted Spent', lang)}</span>
-            <TrendingDown className="w-4 h-4 text-rose-500" />
+            <TrendingDown className="w-4 h-4 text-rose-700" />
           </div>
-          <div className="text-2xl font-bold text-rose-600 mt-1" title={formatMMK(totalBudgetSpent)}>
+          <div className="text-2xl font-bold text-rose-700 mt-1" title={formatMMK(totalBudgetSpent)}>
             {formatLakhs(totalBudgetSpent, lang)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
@@ -674,14 +674,14 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             {totalBudgetLimit - totalBudgetSpent >= 0 ? (
               <CheckCircle className="w-4 h-4 text-emerald-500" />
             ) : (
-              <AlertTriangle className="w-4 h-4 text-rose-500" />
+              <AlertTriangle className="w-4 h-4 text-rose-700" />
             )}
           </div>
           <div
             className={`text-2xl font-bold mt-1 ${
               totalBudgetLimit - totalBudgetSpent >= 0
                 ? 'text-emerald-600'
-                : 'text-rose-600'
+                : 'text-rose-700'
             }`}
           >
             <span title={formatMMK(totalBudgetLimit - totalBudgetSpent)}>{formatLakhs(totalBudgetLimit - totalBudgetSpent, lang)}</span>
@@ -766,7 +766,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
 
         {budgets.length === 0 ? (
           <div className="bg-white p-5 rounded-2xl border border-slate-200 text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
               <PieChart className="w-6 h-6" />
             </div>
             <h3 className="font-bold text-slate-800 text-base">
@@ -777,7 +777,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             </p>
             <button
               onClick={handleOpenAdd}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs"
+              className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-xs"
             >
               {pick('+ ဘတ်ဂျက် စတင်သတ်မှတ်မည်', '+ Create First Budget', lang)}
             </button>
@@ -847,7 +847,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                             <CategoryTile
                               categoryId={cat?.id}
                               icon={cat?.icon}
-                              color={cat?.color || '#6366F1'}
+                              color={cat?.color || '#B25EE3'}
                               sizeClassName="w-10 h-10"
                               roundedClassName="rounded-xl"
                               iconClassName="w-5 h-5"
@@ -868,7 +868,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                                 </span>
                               )}
                               {isMulti && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-50 text-violet-700 border border-violet-100">
                                   {pickTpl('ကဏ္ဍ {0} ခု ပေါင်းစပ်', 'Grouped ({0} categories)', lang, budgetCatIds.length)}
                                 </span>
                               )}
@@ -903,17 +903,17 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                               </span>
 
                               {/* Calc Type Badge */}
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 font-semibold border border-violet-100">
                                 {budget.calcType === 'percentage' ? (
                                   <>
-                                    <Percent className="w-3 h-3 text-indigo-500" />
+                                    <Percent className="w-3 h-3 text-violet-500" />
                                     <span>
                                       {pickTpl('ဝင်ငွေ၏ {0}%', '{0}% of Income', lang, budget.value)}
                                     </span>
                                   </>
                                 ) : (
                                   <>
-                                    <Banknote className="w-3 h-3 text-indigo-500" />
+                                    <Banknote className="w-3 h-3 text-violet-500" />
                                     <span>{pick('သတ်မှတ်ငွေ', 'Fixed MMK', lang)}</span>
                                   </>
                                 )}
@@ -990,7 +990,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                           <span className="font-semibold">{percent === null ? '—' : `${percent}% ${pick('သုံးစွဲပြီး', 'used', lang)}`}</span>
                           <span>
                             {isOver ? (
-                              <span className="text-rose-600 font-bold" title={formatMMK(overAmount)}>
+                              <span className="text-rose-700 font-bold" title={formatMMK(overAmount)}>
                                 +{formatLakhs(overAmount, lang)} {pick('ပိုထွက်', 'over', lang)}
                               </span>
                             ) : (
@@ -1119,14 +1119,14 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => handleEdit(budget)}
-                          className="px-2.5 py-2.5 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2.5 py-2.5 rounded-lg text-xs font-semibold text-violet-600 hover:bg-violet-50 flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3 h-3" />
                           <span>{pick('ပြင်ဆင်မည်', 'Edit', lang)}</span>
                         </button>
                         <button
                           onClick={() => setConfirmDeleteCategoryId(budget.categoryId)}
-                          className="min-w-9 min-h-9 p-2.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer"
+                          className="min-w-9 min-h-9 p-2.5 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer"
                           title="Remove budget"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1164,7 +1164,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
               <button
                 type="button"
                 onClick={() => { onDeleteBudget(confirmDeleteCategoryId); setConfirmDeleteCategoryId(null); }}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-700 hover:bg-rose-800 cursor-pointer"
               >
                 {pick('ပယ်ဖျက်မည်', 'Remove', lang)}
               </button>

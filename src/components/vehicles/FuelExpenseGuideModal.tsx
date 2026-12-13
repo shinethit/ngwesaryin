@@ -74,18 +74,18 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
             </h4>
 
             {/* Option 1: Quick Expense */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300 transition-all space-y-2.5">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-violet-300 transition-all space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                  <span className="w-6 h-6 rounded-lg bg-violet-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                     ၁
                   </span>
                   <strong className="text-slate-900 font-bold text-sm">
                     {pick('နည်းလမ်း (၁) - အလွယ်ဆုံး & အမြန်ဆုံးနည်း', 'Method 1 - Quickest & Easiest', lang)}
                   </strong>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold flex items-center gap-1 shrink-0">
-                  <Zap className="w-3 h-3 text-indigo-600" />
+                <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[10px] font-bold flex items-center gap-1 shrink-0">
+                  <Zap className="w-3 h-3 text-violet-600" />
                   <span>{pick('၁၀ စက္ကန့်', '10 Seconds', lang)}</span>
                 </span>
               </div>
@@ -94,7 +94,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                 <p>
                   {lang === 'my' ? (
                     <>
-                      ပင်မမျက်နှာပြင်ရှိ <strong className="text-indigo-900 font-bold">"+ ထွက်ငွေထည့်မည်"</strong> ကို နှိပ်ပြီး ကဏ္ဍတွင် <strong className="text-indigo-900 font-bold">"ယာဉ်စီမံခန့်ခွဲမှု"</strong> (သို့) <strong className="text-indigo-900 font-bold">"စက်သုံးဆီ"</strong> ရွေးချယ်ကာ <strong className="text-indigo-900 font-bold">ကျသင့်ငွေ (Amount)</strong> တွင် ဆီဖိုး ရိုက်ထည့်ပြီး သိမ်းဆည်းရုံပါပဲ။
+                      ပင်မမျက်နှာပြင်ရှိ <strong className="text-violet-900 font-bold">"+ ထွက်ငွေထည့်မည်"</strong> ကို နှိပ်ပြီး ကဏ္ဍတွင် <strong className="text-violet-900 font-bold">"ယာဉ်စီမံခန့်ခွဲမှု"</strong> (သို့) <strong className="text-violet-900 font-bold">"စက်သုံးဆီ"</strong> ရွေးချယ်ကာ <strong className="text-violet-900 font-bold">ကျသင့်ငွေ (Amount)</strong> တွင် ဆီဖိုး ရိုက်ထည့်ပြီး သိမ်းဆည်းရုံပါပဲ။
                     </>
                   ) : (
                     'Tap "+ Add Expense" from main screen, choose "Vehicle/Fuel" category, enter the total fuel cost and save.'

@@ -572,7 +572,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         {isVerifying ? '...' : pick('တိုးမည်', 'Extend', lang)}
                       </button>
                     </form>
-                    {promoError && <p className="text-xs text-rose-600 font-medium">{promoError}</p>}
+                    {promoError && <p className="text-xs text-rose-700 font-medium">{promoError}</p>}
                     {promoSuccess && <p className="text-xs text-emerald-600 font-medium">{promoSuccess}</p>}
                   </div>
                 </div>
@@ -871,10 +871,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                     {contactInfo.viberPhone && (
                       <div className="flex items-center justify-between gap-2 text-slate-700">
                         <span className="font-semibold flex items-center gap-1 text-[11px] text-slate-600 min-w-0">
-                          <Phone className="w-3.5 h-3.5 text-purple-600 shrink-0" /> Phone / Viber:
+                          <Phone className="w-3.5 h-3.5 text-violet-600 shrink-0" /> Phone / Viber:
                         </span>
                         <span className="flex items-center gap-1.5 shrink-0">
-                          <a href={`tel:${contactInfo.viberPhone}`} className="font-bold text-indigo-900 underline underline-offset-2">{contactInfo.viberPhone}</a>
+                          <a href={`tel:${contactInfo.viberPhone}`} className="font-bold text-violet-900 underline underline-offset-2">{contactInfo.viberPhone}</a>
                           <button type="button" onClick={() => copyToClipboard(contactInfo.viberPhone || '', 'viber')} className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
                             {copiedAccount === 'viber' ? (pick('✓ ကူးပြီး', '✓ Copied', lang)) : (pick('ကူးမည်', 'Copy', lang))}
                           </button>
@@ -908,7 +908,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                       </div>
                     )}
                     {copyError && (
-                      <p className="text-[11px] font-semibold text-rose-600 pt-1">{copyError}</p>
+                      <p className="text-[11px] font-semibold text-rose-700 pt-1">{copyError}</p>
                     )}
                   </div>
                 )}

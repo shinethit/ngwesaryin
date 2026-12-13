@@ -244,7 +244,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
               <PieChart className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -305,7 +305,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                       type="checkbox"
                       checked={isGeneral}
                       onChange={toggleGeneral}
-                      className="w-4 h-4 accent-indigo-600 shrink-0"
+                      className="w-4 h-4 accent-violet-600 shrink-0"
                     />
                     <div className="w-8 h-8 rounded-lg bg-slate-700 text-white flex items-center justify-center shrink-0">
                       <Layers className="w-4 h-4" />
@@ -323,7 +323,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                       <label
                         key={c.id}
                         className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer ${
-                          checked ? 'bg-indigo-50/70 border-indigo-200' : 'bg-slate-50 border-slate-200'
+                          checked ? 'bg-violet-50/70 border-violet-200' : 'bg-slate-50 border-slate-200'
                         } ${isGeneral ? 'opacity-50' : ''}`}
                       >
                         <input
@@ -331,12 +331,12 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                           checked={checked}
                           disabled={isGeneral || isPrimary}
                           onChange={() => toggleCategory(c.id)}
-                          className="w-4 h-4 accent-indigo-600 shrink-0"
+                          className="w-4 h-4 accent-violet-600 shrink-0"
                         />
                         <CategoryTile
                           categoryId={c.id}
                           icon={c.icon}
-                          color={c.color || '#6366F1'}
+                          color={c.color || '#B25EE3'}
                           sizeClassName="w-8 h-8"
                           roundedClassName="rounded-lg"
                           iconClassName="w-4 h-4"
@@ -346,7 +346,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                           {nameOf(c, lang)}
                         </span>
                         {isPrimary && (
-                          <span className="ml-auto shrink-0 text-[10px] font-bold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">
+                          <span className="ml-auto shrink-0 text-[10px] font-bold text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded">
                             {pick('အဓိက', 'Primary', lang)}
                           </span>
                         )}
@@ -360,7 +360,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               </div>
             )}
             {isGeneral && (
-              <p className="text-[11px] text-indigo-700 bg-indigo-50/80 p-2 rounded-lg mt-2 border border-indigo-100">
+              <p className="text-[11px] text-violet-700 bg-violet-50/80 p-2 rounded-lg mt-2 border border-violet-100">
                 💡 {pick('မှတ်ချက် - ဤ "အထွေထွေ" ဘတ်ဂျက်သည် သီးသန့် ဘတ်ဂျက်သတ်မှတ်မထားသော အခြား အသုံးစရိတ်များအားလုံး၏ စုစုပေါင်းကို အလိုအလျောက် ထိန်းချုပ်ပေးပါမည်။', 'Note: This General budget automatically controls expenses from all categories that do not have their own dedicated budget.', lang)}
               </p>
             )}
@@ -385,7 +385,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 onClick={() => handleCalcTypeChange('percentage')}
                 className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all text-xs sm:text-sm ${
                   calcType === 'percentage'
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-violet-600 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -397,7 +397,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 onClick={() => handleCalcTypeChange('fixed')}
                 className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all text-xs sm:text-sm ${
                   calcType === 'fixed'
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-violet-600 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -421,7 +421,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                   placeholder="15"
                   value={value}
                   onChange={(e) => { setValue(e.target.value); setLastPercentValue(e.target.value); }}
-                  className="w-full text-xl sm:text-2xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-xl sm:text-2xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-base">
                   %
@@ -438,7 +438,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                     onClick={() => setValue(pct.toString())}
                     className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
                       numValue === pct
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-violet-600 text-white'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                     }`}
                   >
@@ -481,7 +481,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                   placeholder="100000"
                   value={value}
                   onChange={(e) => { setValue(e.target.value); setLastFixedValue(e.target.value); }}
-                  className="w-full text-xl sm:text-2xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-xl sm:text-2xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-sm">
                   MMK
@@ -527,7 +527,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                   onClick={() => setPeriod(value)}
                   className={`w-full text-left px-3 py-2 rounded-xl border font-medium text-sm transition-all ${
                     period === value
-                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      ? 'bg-violet-600 text-white border-violet-600'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
@@ -572,7 +572,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
             <select
               value={walletId}
               onChange={(e) => setWalletId(e.target.value)}
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 text-base sm:text-sm focus:ring-2 focus:ring-indigo-500"
+              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 text-base sm:text-sm focus:ring-2 focus:ring-violet-500"
             >
               <option value="all">
                 🌐 {pick('ပိုက်ဆံအိတ် အားလုံး (All Wallets)', 'All Wallets (Global)', lang)}
@@ -609,7 +609,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               id="budget-save-btn"
               type="submit"
               disabled={noCategoryLeft}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-xs active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isEditing
                 ? (pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang))

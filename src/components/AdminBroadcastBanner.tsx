@@ -70,14 +70,14 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
         };
       case 'note':
         return {
-          bg: 'bg-gradient-to-r from-purple-800 via-indigo-900 to-slate-900 text-purple-50',
-          badgeBg: 'bg-purple-950/60 text-purple-200 border-purple-400/40',
-          border: 'border-purple-500/40',
+          bg: 'bg-gradient-to-r from-violet-800 via-violet-900 to-slate-900 text-violet-50',
+          badgeBg: 'bg-violet-950/60 text-violet-200 border-violet-400/40',
+          border: 'border-violet-500/40',
           labelMy: 'အထူးမှတ်ချက်',
           labelEn: 'Admin Note',
           labelTh: 'หมายเหตุผู้ดูแล',
           labelZh: '管理员备注',
-          icon: <FileText className="w-4 h-4 text-purple-200 shrink-0" />,
+          icon: <FileText className="w-4 h-4 text-violet-200 shrink-0" />,
         };
       case 'announcement':
       default:

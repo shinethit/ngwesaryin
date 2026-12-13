@@ -50,7 +50,7 @@ export const LanguagePickerModal: React.FC<LanguagePickerModalProps> = ({
                 onClick={() => onSelect(l.code)}
                 className={`p-4 rounded-2xl border-2 transition-all cursor-pointer text-center active:scale-95 ${
                   isActive
-                    ? 'border-emerald-500 bg-emerald-50/60 shadow-sm'
+                    ? 'border-violet-500 bg-violet-50/60 shadow-sm'
                     : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'
                 }`}
               >

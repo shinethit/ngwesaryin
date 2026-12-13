@@ -380,7 +380,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleReactivateVehicle(v)}
-                  className="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-3 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>{pick('ပြန်ဖွင့်မည်', 'Reactivate', lang)}</span>
@@ -388,7 +388,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDeleteVehicleAndClean(v.id)}
-                  className="px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                  className="px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
                   {pick('ဖျက်မည်', 'Delete', lang)}
                 </button>
@@ -407,7 +407,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
   if (activeVehicles.length === 0) {
     return (
       <div className="space-y-4 max-w-5xl mx-auto">
-        <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-3xl p-5 text-white shadow-xl text-center space-y-3">
+        <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950 rounded-3xl p-5 text-white shadow-xl text-center space-y-3">
           <div className="w-16 h-16 bg-white/10 rounded-3xl flex items-center justify-center mx-auto backdrop-blur-md text-amber-300">
             <Car className="w-8 h-8" />
           </div>
@@ -431,7 +431,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 setEditingVehicle(null);
                 setIsVehicleModalOpen(true);
               }}
-              className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/30 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              className="px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-violet-600/30 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
               <span>{pick('ပထမဆုံး ယာဉ်/ကား ထည့်မည်', 'Add First Vehicle', lang)}</span>
@@ -603,7 +603,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <button
               type="button"
               onClick={() => handleDeleteVehicleAndClean(currentVehicle.id)}
-              className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer border border-slate-200/80 shrink-0"
+              className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer border border-slate-200/80 shrink-0"
               title={pick('ဖျက်ရန်', 'Delete', lang)}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -631,7 +631,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               return (
                 <>
                   <span>·</span>
-                  <span className={`font-bold ${overdue ? 'text-rose-600' : 'text-amber-700'}`}>
+                  <span className={`font-bold ${overdue ? 'text-rose-700' : 'text-amber-700'}`}>
                     {overdue
                       ? pickTpl('အာမခံ သက်တမ်း {0} ရက် ကုန်ပြီး', 'Insurance expired {0} days ago', lang, -days)
                       : pickTpl('အာမခံ {0} ရက် ကျန်', '{0} days insurance left', lang, days)}
@@ -787,7 +787,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
 
         {/* Alerts */}
         <div className="bg-white px-2.5 py-2 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-2 min-w-0">
-          <div className={'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ' + (alertCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600')}>
+          <div className={'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ' + (alertCount > 0 ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-600')}>
             {alertCount > 0 ? <ShieldAlert className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
           </div>
           <div className="min-w-0 flex-1">
@@ -795,7 +795,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               {pick('သတိပေးချက်', 'Alerts', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
-              <span className={'text-base font-black font-mono leading-none ' + (alertCount > 0 ? 'text-rose-600' : 'text-slate-900')}>
+              <span className={'text-base font-black font-mono leading-none ' + (alertCount > 0 ? 'text-rose-700' : 'text-slate-900')}>
                 {alertCount}
               </span>
               <span className="text-[11px] font-bold text-slate-500">{pick('ခု', 'items', lang)}</span>
@@ -972,7 +972,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           </span>
                         </div>
                       ) : log.isFirstFill ? (
-                        <div className="text-right text-[10px] font-bold text-indigo-600">
+                        <div className="text-right text-[10px] font-bold text-violet-600">
                           🆕 ပထမဆုံး တိုင်ကီဖြည့်
                         </div>
                       ) : (
@@ -1018,7 +1018,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                               onDeleteFuelLog(log.id);
                             }
                           }}
-                          className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1285,8 +1285,8 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
 
                         {/* Lifespan Stats Tag (Duration and km used) */}
                         {(log.kmUsed || log.daysUsed) && (
-                          <div className="mt-2 inline-flex items-center gap-2 bg-indigo-50/90 text-indigo-900 border border-indigo-200/70 px-2.5 py-1 rounded-xl text-xs">
-                            <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                          <div className="mt-2 inline-flex items-center gap-2 bg-violet-50/90 text-violet-900 border border-violet-200/70 px-2.5 py-1 rounded-xl text-xs">
+                            <Clock className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                             <span>
                               {pick('အသုံးပြုခဲ့ရသည့် သက်တမ်း:', 'Duration used:', lang)}{' '}
                               <strong>{log.kmUsed ? `${log.kmUsed.toLocaleString()} km` : ''}</strong>
@@ -1320,7 +1320,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                             meaning). Old records without laborCost
                             render exactly as before. */}
                         {(log.laborCost || 0) > 0 && (
-                          <span className="text-[11px] font-bold text-indigo-700 block">
+                          <span className="text-[11px] font-bold text-violet-700 block">
                             {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1}', 'Parts {0} + labor {1}', lang, (Number(log.cost) - (log.laborCost || 0)).toLocaleString(), (log.laborCost || 0).toLocaleString())}
                           </span>
                         )}
@@ -1352,7 +1352,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                               onDeleteMaintenance(log.id);
                             }
                           }}
-                          className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1493,7 +1493,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                             onDeleteTirePressure(log.id);
                           }
                         }}
-                        className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-2.5 min-h-11 min-w-11 flex items-center justify-center text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

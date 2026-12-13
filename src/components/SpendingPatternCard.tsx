@@ -104,7 +104,7 @@ export const SpendingPatternCard: React.FC<SpendingPatternCardProps> = ({
                   </div>
                   <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-indigo-500"
+                      className="h-full rounded-full bg-violet-500"
                       style={{ width: `${Math.round(share * 100)}%` }}
                     />
                   </div>

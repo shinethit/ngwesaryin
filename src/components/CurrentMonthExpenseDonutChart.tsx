@@ -101,7 +101,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
         // the same name (falling back to the Myanmar name in EN
         // when no English name exists, instead of the raw id).
         const name = getCategoryDisplayName(item.categoryId, categories, lang);
-        const color = cat?.color || '#6366F1';
+        const color = cat?.color || '#B25EE3';
         const icon = cat?.icon || 'Tag';
         const percentage = totalExpense > 0 ? Math.round((item.amount / totalExpense) * 100) : 0;
         return {
@@ -275,7 +275,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
                           box and would otherwise overflow past the
                           viewport edge and clip the %. Wrapping breaks
                           at the spaces, so the % stays visible. */}
-                      <div className={`font-mono text-[10px] font-bold text-rose-600 leading-[1.25] ${isLeft ? 'text-right' : ''}`}>
+                      <div className={`font-mono text-[10px] font-bold text-rose-700 leading-[1.25] ${isLeft ? 'text-right' : ''}`}>
                         {displayAmount(slice.amount)} · {slice.percentage}%
                       </div>
                     </div>
@@ -293,7 +293,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
                 >
                   {displayAmount(totalExpense)}
                 </button>
-                <span className="text-[9px] text-rose-600 font-bold mt-0.5">{categoryBreakdown.length} {pick('ကဏ္ဍ', 'categories', lang)}</span>
+                <span className="text-[9px] text-rose-700 font-bold mt-0.5">{categoryBreakdown.length} {pick('ကဏ္ဍ', 'categories', lang)}</span>
               </div>
             </div>
           </div>
@@ -336,7 +336,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
                   </button>
                   <div className="text-right shrink-0">
                     <button type="button" onClick={() => setShowExact((v) => !v)} className="font-mono font-black text-xs text-slate-900 cursor-pointer" title={formatMMK(item.amount)}>{displayAmount(item.amount)}</button>
-                    <div className="text-[10px] font-bold font-mono text-rose-600">{item.percentage}%</div>
+                    <div className="text-[10px] font-bold font-mono text-rose-700">{item.percentage}%</div>
                   </div>
                 </div>
 

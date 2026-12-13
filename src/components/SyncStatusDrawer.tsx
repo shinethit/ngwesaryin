@@ -264,7 +264,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
         {/* Drawer Header */}
         <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0 shadow-2xs">
               <Layers className="w-4 h-4 stroke-[2.5]" />
             </div>
             <div className="min-w-0">
@@ -287,9 +287,9 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
 
         {/* Action Notice Banner */}
         {actionNotice && (
-          <div className="mx-4 mt-4 p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 font-medium flex items-center justify-between shrink-0">
+          <div className="mx-4 mt-4 p-3 rounded-2xl bg-violet-50 border border-violet-200 text-xs text-violet-950 font-medium flex items-center justify-between shrink-0">
             <span className="min-w-0">{actionNotice}</span>
-            <button onClick={() => setActionNotice(null)} className="text-indigo-600 font-bold ml-2 shrink-0">×</button>
+            <button onClick={() => setActionNotice(null)} className="text-violet-600 font-bold ml-2 shrink-0">×</button>
           </div>
         )}
 
@@ -317,7 +317,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                     type="button"
                     onClick={handleRetryAll}
                     disabled={isProcessing}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
                     <span>{pick('အားလုံး ထပ်မံကြိုးစားမည် (Retry All)', 'Retry All', lang)}</span>
@@ -380,7 +380,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           type="button"
                           onClick={() => handleRetryItem(item)}
                           disabled={isProcessing}
-                          className="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                          className="flex-1 py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                         >
                           <RefreshCw className="w-3 h-3" />
                           <span>{pick('🔄 Retry (ထပ်ကြိုးစားမည်)', 'Retry', lang)}</span>
@@ -415,7 +415,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                       type="button"
                       onClick={handleRetryAllFailed}
                       disabled={isProcessing}
-                      className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-700 text-white hover:bg-rose-800 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
                       <span>{pick('အားလုံး ထပ်မံကြိုးစားမည် (Retry All)', 'Retry All Failed', lang)}</span>
@@ -463,7 +463,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                             type="button"
                             onClick={() => handleRetryFailedItem(item)}
                             disabled={isProcessing}
-                            className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                            className="flex-1 py-2 px-3 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                           >
                             <RefreshCw className="w-3 h-3" />
                             <span>{pick('🔄 Retry (ထပ်ကြိုးစားမည်)', 'Retry', lang)}</span>
@@ -511,7 +511,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           type="button"
                           onClick={() => handleRetryTransaction(tx)}
                           disabled={isProcessing}
-                          className="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                          className="flex-1 py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                         >
                           <RefreshCw className="w-3 h-3" />
                           <span>{pick('🔄 Retry (ထပ်ကြိုးစားမည်)', 'Retry', lang)}</span>
@@ -544,7 +544,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                   onClose();
                   onOpenDatabaseTracker();
                 }}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold transition-all cursor-pointer"
               >
                 {pick('Sync အသေးစိတ် အပြည့်အစုံ ကြည့်မည်', 'View full sync details', lang)}
               </button>

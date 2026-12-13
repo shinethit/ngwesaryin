@@ -2529,7 +2529,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             <h2 className="font-bold text-slate-900 text-sm sm:text-base truncate min-w-0">
               {isEditing ? (pick('စာရင်းပြင်ဆင်ခြင်း', 'Edit Transaction', lang)) : (pick('စာရင်းအသစ်', 'New Transaction', lang))}
             </h2>
-            <button type="submit" disabled={isSubmitting || !isActionAllowed} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0">
+            <button type="submit" disabled={isSubmitting || !isActionAllowed} className="bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0">
               {isSubmitting ? (pick('သိမ်းနေသည်...', 'Saving...', lang)) : (<><Check className="w-4 h-4 shrink-0" strokeWidth={3} /><span>{lang === 'my' ? 'သိမ်းမည်' : 'Save'}</span></>)}
             </button>
           </div>
@@ -2545,7 +2545,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => setMoreOpen(!moreOpen)} className="flex-1 min-w-0 flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors text-xs font-bold text-slate-700">
                 <span className="flex items-center gap-2 min-w-0">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                   <span className="truncate">
                     {entryModel === 'general'
                       ? (pick('🚗 ယာဉ် မှတ်တမ်း', '🚗 Vehicle entry', lang))
@@ -2629,7 +2629,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   type="button"
                   onClick={() => handleTypeChange('expense')}
                   disabled={entryModel !== 'general'}
-                  className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${type === 'expense' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                  className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${type === 'expense' ? 'bg-rose-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
                 >
                   <ArrowUpRight className="w-4 h-4" />
                   <span>{pick('ထွက်ငွေ', 'Expense', lang)}</span>
@@ -2657,7 +2657,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   aria-expanded={keypadOpen}
                   aria-label={pick('ဂဏန်းခလုတ် ဖွင့်/ပိတ်', 'Toggle keypad', lang)}
                   title={pick('ဂဏန်းခလုတ်', 'Keypad', lang)}
-                  className={`shrink-0 p-2.5 rounded-xl border transition-colors cursor-pointer ${keypadOpen ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`}
+                  className={`shrink-0 p-2.5 rounded-xl border transition-colors cursor-pointer ${keypadOpen ? 'bg-violet-600 text-white border-violet-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}`}
                 >
                   <Calculator className="w-5 h-5" />
                 </button>
@@ -2672,7 +2672,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     type="button"
                     onClick={() => applyAmountText(String(v))}
                     aria-pressed={(parseMyanmarNumber(amount) || 0) === v}
-                    className={`flex-1 py-1.5 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer ${(parseMyanmarNumber(amount) || 0) === v ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`}
+                    className={`flex-1 py-1.5 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer ${(parseMyanmarNumber(amount) || 0) === v ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700 hover:bg-violet-100'}`}
                   >
                     {v.toLocaleString('en-US')}
                   </button>
@@ -2685,7 +2685,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="mt-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-2">
                   <div className="flex items-center justify-between px-1 pb-1.5">
                     <span className="text-[11px] font-bold text-slate-500">{pick('ဂဏန်းခလုတ်', 'Keypad', lang)}</span>
-                    <button type="button" onClick={() => applyAmountText('')} className="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-0.5 cursor-pointer">
+                    <button type="button" onClick={() => applyAmountText('')} className="text-[11px] font-bold text-rose-700 hover:text-rose-800 px-2 py-0.5 cursor-pointer">
                       {pick('ရှင်းမည်', 'Clear', lang)}
                     </button>
                   </div>
@@ -2708,7 +2708,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="text-[10px] text-center mt-1 flex items-center justify-center gap-1">
                   <span className="text-slate-500">{pick('ယခင်ကုန်ကျစရိတ်:', 'Prev Cost:', lang)} {lastMaintLogForComparison.cost.toLocaleString()} Ks</span>
                   {Number(amount) > lastMaintLogForComparison.cost ? (
-                    <span className="text-rose-600 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(amount) - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
+                    <span className="text-rose-700 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(amount) - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
                   ) : Number(amount) < lastMaintLogForComparison.cost ? (
                     <span className="text-emerald-600 font-bold flex items-center gap-0.5"><TrendingDown className="w-3 h-3" /> {Math.round(((Number(amount) - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
                   ) : <span className="text-slate-400">(Same)</span>}
@@ -2723,7 +2723,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="flex justify-center gap-1.5 mt-2 flex-wrap">
                   <button type="button" onClick={() => handleAddAmount(1000)} className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[11px] font-bold text-slate-600">+1K</button>
                   <button type="button" onClick={() => handleAddAmount(10000)} className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[11px] font-bold text-slate-600">+10K</button>
-                  <button type="button" onClick={() => handleAddAmount(100000)} className="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 rounded text-[11px] font-bold text-indigo-700">+100K</button>
+                  <button type="button" onClick={() => handleAddAmount(100000)} className="px-2 py-0.5 bg-violet-50 hover:bg-violet-100 rounded text-[11px] font-bold text-violet-700">+100K</button>
                 </div>
               )}
               {/* [v7.5.60 N1] Live lakh preview while typing the amount
@@ -2802,7 +2802,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     aria-label={pick('စုငွေအိုးထဲ ထည့်မည်', 'Add to a savings pot', lang)}
                     className="shrink-0"
                   >
-                    <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (potTransferOn ? 'bg-emerald-600' : 'bg-slate-300')}>
+                    <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (potTransferOn ? 'bg-violet-600' : 'bg-slate-300')}>
                       <span className={'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (potTransferOn ? 'translate-x-5' : 'translate-x-0.5')} />
                     </span>
                   </button>
@@ -2891,7 +2891,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             {isTransferCategory && (
               <div className="px-4 py-3 border-b border-slate-100 space-y-2">
-                <div className="text-xs font-bold text-indigo-900">{pick('ငွေလွှဲပြောင်းမှု', 'Transfer', lang)}</div>
+                <div className="text-xs font-bold text-violet-900">{pick('ငွေလွှဲပြောင်းမှု', 'Transfer', lang)}</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="min-w-0">
                     <div className="text-[10px] font-bold text-rose-700 mb-0.5">{pick('မှ', 'From', lang)}</div>
@@ -2901,7 +2901,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     <div className="text-[10px] font-bold text-emerald-700 mb-0.5">{pick('သို့', 'To', lang)}</div>
                     <select value={transferToWalletId} onChange={(e) => setTransferToWalletId(e.target.value)} className="w-full text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">{wallets.filter((w) => w.id !== walletId).map((w) => (<option key={w.id} value={w.id}>{nameOf(w, lang)}</option>))}</select>
                     {wallets.filter((w) => w.id !== walletId).length === 0 && (
-                      <div className="text-[10px] font-bold text-rose-600 mt-1">{pick('ငွေလွှဲရန် အခြား Wallet မရှိသေးပါ — Wallet အသစ် အရင်ထည့်ပေးပါ', 'No other wallet to transfer to — add another wallet first', lang)}</div>
+                      <div className="text-[10px] font-bold text-rose-700 mt-1">{pick('ငွေလွှဲရန် အခြား Wallet မရှိသေးပါ — Wallet အသစ် အရင်ထည့်ပေးပါ', 'No other wallet to transfer to — add another wallet first', lang)}</div>
                     )}
                   </div>
                 </div>
@@ -2949,7 +2949,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       <div className="text-[10px] mt-1 flex items-center gap-1">
                         <span className="text-slate-500">{pick('ယခင်ဈေး:', 'Prev:', lang)} {lastFuelLogForComparison.pricePerLiter.toLocaleString()} Ks</span>
                         {Number(fuelPricePerLiter) > lastFuelLogForComparison.pricePerLiter ? (
-                          <span className="text-rose-600 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(fuelPricePerLiter) - lastFuelLogForComparison.pricePerLiter) / lastFuelLogForComparison.pricePerLiter) * 100)}%</span>
+                          <span className="text-rose-700 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(fuelPricePerLiter) - lastFuelLogForComparison.pricePerLiter) / lastFuelLogForComparison.pricePerLiter) * 100)}%</span>
                         ) : Number(fuelPricePerLiter) < lastFuelLogForComparison.pricePerLiter ? (
                           <span className="text-emerald-600 font-bold flex items-center gap-0.5"><TrendingDown className="w-3 h-3" /> {Math.round(((Number(fuelPricePerLiter) - lastFuelLogForComparison.pricePerLiter) / lastFuelLogForComparison.pricePerLiter) * 100)}%</span>
                         ) : <span className="text-slate-400">(Same)</span>}
@@ -2972,7 +2972,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   </div>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0"><History className="w-5 h-5 text-indigo-600" /></div>
+                  <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><History className="w-5 h-5 text-violet-600" /></div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-500">{pick('ဆီဆိုင်', 'Gas Station', lang)}</div>
                     <select value={fuelGasStation} onChange={(e) => setFuelGasStation(e.target.value)} className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5">
@@ -2998,7 +2998,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     <div className="text-xs font-bold text-slate-500">{pick('တိုင်ကီအပြည့်', 'Full Tank', lang)}</div>
                     <div className="text-sm font-bold text-slate-900 mt-0.5">{fuelIsFullTank ? (pick('အပြည့်', 'Yes', lang)) : (pick('တစ်စိတ်တပိုင်း', 'Partial', lang))}</div>
                   </div>
-                  <button type="button" onClick={() => setFuelIsFullTank(!fuelIsFullTank)} className={"w-10 h-6 rounded-full transition-colors relative shrink-0 " + (fuelIsFullTank ? "bg-emerald-600" : "bg-slate-300")}><span className={"absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all " + (fuelIsFullTank ? "left-[18px]" : "left-0.5")} /></button>
+                  <button type="button" onClick={() => setFuelIsFullTank(!fuelIsFullTank)} className={"w-10 h-6 rounded-full transition-colors relative shrink-0 " + (fuelIsFullTank ? "bg-violet-600" : "bg-slate-300")}><span className={"absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all " + (fuelIsFullTank ? "left-[18px]" : "left-0.5")} /></button>
                 </div>
               </>
             )}
@@ -3095,7 +3095,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
                 {maintServiceType === 'license_renewal' ? (
                   <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0"><Calendar className="w-5 h-5 text-indigo-600" /></div>
+                    <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><Calendar className="w-5 h-5 text-violet-600" /></div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold text-slate-500">{pick('ကုန်ဆုံးမည့်ရက်စွဲ (Expiry Date) *', 'Expiry Date *', lang)}</div>
                       <input type="date" value={maintExpiryDate} onChange={(e) => {
@@ -3145,7 +3145,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                                     <option key={t} value={t}>{labelOf(SERVICE_TYPE_CONFIG[t], lang)}</option>
                                   ))}
                                 </select>
-                                <button type="button" onClick={() => removeShoppingItemRow(item.id || '')} className="p-1 text-slate-400 hover:text-rose-600 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
+                                <button type="button" onClick={() => removeShoppingItemRow(item.id || '')} className="p-1 text-slate-400 hover:text-rose-700 shrink-0"><Trash2 className="w-3.5 h-3.5" /></button>
                               </div>
                               <div className="flex items-center gap-2">
                                 <input type="text" id={`input-name-${item.id || idx}`} list="db-item-suggestions" value={item.name} onChange={(e) => updateShoppingItem(item.id || '', 'name', e.target.value)} placeholder={pick('ပစ္စည်းအမည်', 'Item name', lang)} className="flex-1 min-w-0 text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none" />
@@ -3210,7 +3210,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         </div>
                       </div>
                       {maintLaborNum > 0 && (
-                        <p className="text-[11px] font-bold text-indigo-700 mt-1">
+                        <p className="text-[11px] font-bold text-violet-700 mt-1">
                           {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1} = စုစုပေါင်း {2} MMK', 'Parts {0} + labor {1} = total {2} MMK', lang, maintPartsTotal.toLocaleString(), maintLaborNum.toLocaleString(), (maintPartsTotal + maintLaborNum).toLocaleString())}
                         </p>
                       )}
@@ -3257,10 +3257,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {entryModel === "general" && !splitEnabled && !potTransferOn && latestPreviousPurchase && currentEffectivePrice > 0 && priceComparison && (
               <div className="px-4 py-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-xs flex-wrap">
-                  <History className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  <History className="w-3.5 h-3.5 text-violet-500 shrink-0" />
                   <span className="text-slate-500">{pick('ယခင်ဈေး', 'Prev', lang)}:</span>
-                  <button type="button" onClick={handleApplyPreviousPrice} className="font-bold text-indigo-700 underline font-mono">{formatMMK(latestPreviousPurchase.amount)}</button>
-                  {priceComparison.isHigher && (<span className="text-rose-600 font-bold flex items-center gap-0.5 ml-auto"><TrendingUp className="w-3 h-3" /> +{Math.round(priceComparison.percent)}%</span>)}
+                  <button type="button" onClick={handleApplyPreviousPrice} className="font-bold text-violet-700 underline font-mono">{formatMMK(latestPreviousPurchase.amount)}</button>
+                  {priceComparison.isHigher && (<span className="text-rose-700 font-bold flex items-center gap-0.5 ml-auto"><TrendingUp className="w-3 h-3" /> +{Math.round(priceComparison.percent)}%</span>)}
                   {priceComparison.isLower && (<span className="text-emerald-600 font-bold flex items-center gap-0.5 ml-auto"><TrendingDown className="w-3 h-3" /> {Math.round(priceComparison.percent)}%</span>)}
                   {priceComparison.isEqual && (<span className="text-slate-500 font-bold ml-auto flex items-center gap-0.5"><Minus className="w-3 h-3" /> {pick('တူညီ', 'Same', lang)}</span>)}
                 </div>
@@ -3268,7 +3268,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             )}
 
             <button type="button" onClick={() => setWalletExpanded(!walletExpanded)} className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 hover:bg-slate-50 transition-colors text-left">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style={{ backgroundColor: selectedWallet?.color || "#6366F1" }}><Wallet className="w-5 h-5" /></div>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style={{ backgroundColor: selectedWallet?.color || "#B25EE3" }}><Wallet className="w-5 h-5" /></div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-bold text-slate-900 truncate">{selectedWallet ? (nameOf(selectedWallet, lang)) : (pick('ပိုက်ဆံအိတ်', 'Wallet', lang))}</div>
                 <div className="text-xs text-slate-500 truncate mt-0.5 font-mono">{formatCurrency(selectedWallet?.balance || 0, selectedWallet?.currency || 'MMK')}</div>
@@ -3278,7 +3278,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {walletExpanded && (
               <div className="px-3 py-2 border-b border-slate-100 flex flex-wrap gap-1.5">
                 {wallets.map((w) => (
-                  <button key={w.id} type="button" onClick={() => { setWalletId(w.id); setWalletExpanded(false); }} className={"px-3 py-1.5 rounded-lg text-xs font-bold transition-colors " + (walletId === w.id ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200")}>
+                  <button key={w.id} type="button" onClick={() => { setWalletId(w.id); setWalletExpanded(false); }} className={"px-3 py-1.5 rounded-lg text-xs font-bold transition-colors " + (walletId === w.id ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200")}>
                     <span className="inline-block w-2 h-2 rounded-full mr-1" style={{ backgroundColor: w.color }} />{lang === 'my' ? w.name : w.nameEn}
                   </button>
                 ))}
@@ -3426,7 +3426,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <button type="button" onClick={() => { backfillPrompt.resolve(false); setBackfillPrompt(null); }} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer">
                   {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
                 </button>
-                <button type="button" onClick={() => { backfillPrompt.resolve(true); setBackfillPrompt(null); }} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
+                <button type="button" onClick={() => { backfillPrompt.resolve(true); setBackfillPrompt(null); }} className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs cursor-pointer">
                   {pick('ဟုတ်ကဲ့၊ ပြန်ဖြည့်တာပါ', 'Yes, backfill', lang)}
                 </button>
               </div>
@@ -3451,7 +3451,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <button type="button" onClick={() => { splitOffPrompt.resolve(false); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer">
                   {pick('မသိမ်းသေးပါ', 'Don\'t save yet', lang)}
                 </button>
-                <button type="button" onClick={() => { splitOffPrompt.resolve(true); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
+                <button type="button" onClick={() => { splitOffPrompt.resolve(true); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer">
                   {pick('သိမ်းဆည်းမည်', 'Save anyway', lang)}
                 </button>
               </div>

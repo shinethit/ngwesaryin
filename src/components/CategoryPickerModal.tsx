@@ -154,7 +154,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
               placeholder={pick('ရှာဖွေရန်...', 'Search', lang)}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2.5 text-base bg-slate-100 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+              className="w-full pl-9 pr-8 py-2.5 text-base bg-slate-100 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white" />
             {searchQuery && (
               <button type="button" onClick={() => setSearchQuery('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center">
@@ -310,9 +310,9 @@ export const CategoryPickerModal: React.FC<Props> = ({
                               onChange={(e) => setNewSubName(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateSub(cat.id); } }}
                               placeholder={pick('ကဏ္ဍခွဲ အမည်...', 'New sub...', lang)}
-                              className="flex-1 min-w-0 px-2.5 py-1.5 text-sm bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                              className="flex-1 min-w-0 px-2.5 py-1.5 text-sm bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-violet-500" />
                             <button type="button" onClick={() => handleCreateSub(cat.id)}
-                              className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold shrink-0">
+                              className="px-3 py-1.5 bg-violet-600 text-white rounded-lg text-xs font-bold shrink-0">
                               {pick('ထည်', 'Add', lang)}
                             </button>
                             <button type="button"

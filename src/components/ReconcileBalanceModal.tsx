@@ -149,16 +149,16 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
       <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between relative">
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-violet-900 via-violet-950 to-slate-900 text-white flex items-center justify-between relative">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shadow-inner shrink-0">
-              <Scale className="w-5 h-5 text-indigo-300" />
+              <Scale className="w-5 h-5 text-violet-300" />
             </div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight">
                 {pick('လက်ကျန်ငွေ စာရင်းညှိခြင်း (Reconcile)', 'Balance Reconciliation', lang)}
               </h2>
-              <p className="text-xs text-indigo-200 mt-0.5">
+              <p className="text-xs text-violet-200 mt-0.5">
                 {pick('လက်ထဲရှိ အမှန်တကယ်ငွေနှင့် စာရင်းရှိငွေ ကွာဟချက်ကို ညှိယူပါ', 'Align your actual real-world money with recorded balances', lang)}
               </p>
             </div>
@@ -178,7 +178,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
           {/* Step 1: Select Wallet */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-              <WalletIcon className="w-3.5 h-3.5 text-indigo-600" />
+              <WalletIcon className="w-3.5 h-3.5 text-violet-600" />
               <span>{pick('ညှိယူမည့် ပိုက်ဆံအိတ် / အကောင့်:', 'Select Target Wallet:', lang)}</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -196,14 +196,14 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                     }}
                     className={`p-2.5 rounded-xl text-left border transition-all flex flex-col justify-between min-w-0 cursor-pointer active:scale-95 ${
                       isSelected
-                        ? 'bg-indigo-50/80 border-indigo-600 ring-2 ring-indigo-500/20'
+                        ? 'bg-violet-50/80 border-violet-600 ring-2 ring-violet-500/20'
                         : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
                       <span
                         className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: w.color || '#6366F1' }}
+                        style={{ backgroundColor: w.color || '#B25EE3' }}
                       />
                       <span className="text-xs font-bold text-slate-900 truncate min-w-0">
                         {nameOf(w, lang)}
@@ -238,7 +238,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                 <button
                   type="button"
                   onClick={() => { setActualBalanceInput(calculatedBalanceFromTxs.toString()); setLakhConverted(false); setError(''); }}
-                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md transition-colors min-w-0"
+                  className="text-[11px] font-bold text-violet-600 hover:text-violet-800 flex items-center gap-1 cursor-pointer bg-violet-50 hover:bg-violet-100 px-2 py-0.5 rounded-md transition-colors min-w-0"
                   title={pick('မှတ်တမ်းများအရ တွက်ချက်ထားသော လက်ကျန်ငွေဖြင့် အစားထိုးထည့်မည်', 'Autofill calculated sum of transactions', lang)}
                 >
                   <Calculator className="w-3 h-3 shrink-0" />
@@ -255,7 +255,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                   value={actualBalanceInput}
                   onChange={(e) => handleAmountChange(e.target.value)}
                   placeholder="0"
-                  className="w-full pl-4 pr-16 py-3 text-lg font-bold font-mono text-slate-900 bg-white border-2 border-indigo-300 focus:border-indigo-600 focus:ring-3 focus:ring-indigo-100 rounded-xl outline-none transition-all"
+                  className="w-full pl-4 pr-16 py-3 text-lg font-bold font-mono text-slate-900 bg-white border-2 border-violet-300 focus:border-violet-600 focus:ring-3 focus:ring-violet-100 rounded-xl outline-none transition-all"
                 />
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                   MMK
@@ -325,7 +325,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                 ) : isSurplus ? (
                   <ArrowUpRight className="w-4 h-4 text-emerald-600 shrink-0" />
                 ) : (
-                  <ArrowDownRight className="w-4 h-4 text-rose-600 shrink-0" />
+                  <ArrowDownRight className="w-4 h-4 text-rose-700 shrink-0" />
                 )}
                 <div className="min-w-0">
                   <div className="font-bold">
@@ -382,7 +382,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
               note is always offered — never gated on a mode, and shown
               even when the balance is already exact. Same markup,
               classes, label and placeholder as before. */}
-          <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2 animate-fadeIn">
+          <div className="p-3 bg-violet-50/70 border border-violet-200 rounded-xl space-y-2 animate-fadeIn">
             <label className="block text-[11px] font-semibold text-slate-700">
               {pick('မှတ်ချက် (Adjustment Note):', 'Adjustment Note:', lang)}
             </label>
@@ -391,7 +391,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={pick('ဥပမာ - မေ့ကျန်ခဲ့သော ကော်ဖီဖိုး ညှိခြင်း', 'e.g. Cash count reconcile', lang)}
-              className="w-full px-3 py-2 text-base rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 focus:outline-none shadow-2xs"
+              className="w-full px-3 py-2 text-base rounded-xl bg-white border border-violet-200 focus:border-violet-500 focus:outline-none shadow-2xs"
             />
           </div>
 
@@ -414,7 +414,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             <button
               type="submit"
               disabled={isNaN(actualBalance)}
-              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 shadow-md shadow-violet-600/20 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Check className="w-4 h-4 stroke-[2.5] shrink-0" />
               <span>{pick('အတည်ပြုမည်', 'Confirm Reconciliation', lang)}</span>

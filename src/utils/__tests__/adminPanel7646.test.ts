@@ -21,8 +21,8 @@ const lineCount = (needle: string) =>
 
 describe('AdminPanel visible redesign (v7.6.46 Part B)', () => {
   it('the tab strip is a tinted band with an active indigo tab', () => {
-    expect(ADMIN_SRC).toContain('bg-indigo-50/60 border border-indigo-100 rounded-2xl');
-    expect(ADMIN_SRC).toContain('bg-indigo-600 text-white shadow-sm shadow-indigo-600/20');
+    expect(ADMIN_SRC).toContain('bg-violet-50/60 border border-violet-100 rounded-2xl');
+    expect(ADMIN_SRC).toContain('bg-violet-600 text-white shadow-sm shadow-violet-600/20');
     expect(ADMIN_SRC).toContain('[v7.6.46] Tinted band');
   });
 

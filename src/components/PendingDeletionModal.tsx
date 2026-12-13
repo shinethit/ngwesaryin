@@ -87,7 +87,7 @@ export const PendingDeletionModal: React.FC<PendingDeletionModalProps> = ({ lang
               id="btn-restore-pending-account"
               onClick={() => void handleRestore()}
               disabled={busy}
-              className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60"
+              className="w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60"
             >
               <RotateCcw className="w-4 h-4" />
               <span>

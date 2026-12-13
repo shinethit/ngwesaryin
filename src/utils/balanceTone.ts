@@ -56,8 +56,8 @@ export function balanceToneClass(
 /** Tailwind text colour for a balance value on a white card. */
 export function balanceToneClassLight(
   valueMMK: number,
-): 'text-rose-600' | 'text-amber-600' | 'text-slate-900' {
-  if (valueMMK < 0) return 'text-rose-600';
+): 'text-rose-700' | 'text-amber-600' | 'text-slate-900' {
+  if (valueMMK < 0) return 'text-rose-700';
   if (valueMMK < LOW_BALANCE_THRESHOLD_MMK) return 'text-amber-600';
   return 'text-slate-900';
 }

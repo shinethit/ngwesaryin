@@ -166,7 +166,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
         <div className="mt-4 space-y-2.5 text-sm">
           <div className="flex items-center justify-between gap-3">
             <span className="text-slate-500 text-xs">{pick('အမျိုးအစား:', 'Type:', lang)}</span>
-            <span className={`font-bold ${isIncome ? 'text-emerald-700' : 'text-rose-600'}`}>
+            <span className={`font-bold ${isIncome ? 'text-emerald-700' : 'text-rose-700'}`}>
               {isIncome ? (pick('ဝင်ငွေ', 'Income', lang)) : (pick('ထွက်ငွေ', 'Expense', lang))}
               {tx.isTransfer ? (pick(' (လွှဲပြောင်းမှု)', ' (transfer)', lang)) : ''}
               {tx.isFuelLog ? (pick(' (ဆီထည့်မှတ်တမ်း)', ' (fuel log)', lang)) : ''}
@@ -176,7 +176,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
 
           <div className="flex items-center justify-between gap-3">
             <span className="text-slate-500 text-xs">{pick('ပမာဏ:', 'Amount:', lang)}</span>
-            <span className={`font-mono font-bold ${isIncome ? 'text-emerald-700' : 'text-rose-600'}`} title={formatMMK(amountMMK)}>
+            <span className={`font-mono font-bold ${isIncome ? 'text-emerald-700' : 'text-rose-700'}`} title={formatMMK(amountMMK)}>
               {isIncome ? '+' : '-'}
               {isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(tx.amount, wallet?.currency)}
             </span>
@@ -365,7 +365,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
             <button
               type="button"
               onClick={handleEdit}
-              className="flex-1 min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              className="flex-1 min-h-11 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Edit2 className="w-4 h-4" />
               {pick('ပြင်ဆင်မည်', 'Edit', lang)}

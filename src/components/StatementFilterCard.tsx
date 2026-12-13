@@ -153,7 +153,7 @@ export const StatementCategoryFilterPicker: React.FC<{
               placeholder={pick('ရှာဖွေရန်...', 'Search', lang)}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2.5 text-base bg-slate-100 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+              className="w-full pl-9 pr-8 py-2.5 text-base bg-slate-100 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white"
             />
             {searchQuery && (
               <button type="button" onClick={() => setSearchQuery('')} aria-label={pick('ရှင်းမည်', 'Clear', lang)} className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center cursor-pointer">
@@ -200,7 +200,7 @@ export const StatementCategoryFilterPicker: React.FC<{
                     checked={catChecked}
                     onChange={() => onChange({ ...filters, categoryIds: toggleId(filters.categoryIds, cat.id) })}
                     aria-label={catName}
-                    className="w-5 h-5 shrink-0 accent-indigo-600 cursor-pointer"
+                    className="w-5 h-5 shrink-0 accent-violet-600 cursor-pointer"
                   />
                   <CategoryTile categoryId={cat.id} icon={cat.icon} color={cat.color} sizeClassName="w-9 h-9" roundedClassName="rounded-xl" iconClassName="w-4 h-4" />
                   <button
@@ -224,7 +224,7 @@ export const StatementCategoryFilterPicker: React.FC<{
                         checked={subChecked}
                         onChange={() => onChange({ ...filters, subCategoryIds: toggleId(filters.subCategoryIds, sub.id) })}
                         aria-label={`${catName} › ${subName}`}
-                        className="w-5 h-5 shrink-0 accent-indigo-600 cursor-pointer"
+                        className="w-5 h-5 shrink-0 accent-violet-600 cursor-pointer"
                       />
                       <span className="min-w-0 flex-1 text-left text-sm text-slate-700 truncate">
                         <span className="text-slate-400">{pick('ကဏ္ဍခွဲ', 'Sub-category', lang)} · </span>
@@ -249,7 +249,7 @@ export const StatementCategoryFilterPicker: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer"
+            className="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm cursor-pointer"
           >
             {pick('ပြီးပါပြီ', 'Done', lang)}
           </button>
@@ -281,7 +281,7 @@ export const StatementFilterCard: React.FC<StatementFilterCardProps> = ({
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-slate-700">{pick('စစ်ထုတ်မှုများ', 'Filters', lang)}</span>
         {activeCount > 0 && (
-          <span className="min-w-5 h-5 px-1.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center">
+          <span className="min-w-5 h-5 px-1.5 rounded-full bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">
             {activeCount}
           </span>
         )}
@@ -363,7 +363,7 @@ export const StatementFilterCard: React.FC<StatementFilterCardProps> = ({
         type="button"
         onClick={() => onChange({ ...DEFAULT_STATEMENT_FILTERS })}
         disabled={activeCount === 0}
-        className="w-full py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-default"
+        className="w-full py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-default"
       >
         ↺ {pick('Filter အားလုံး ပြန်ဖြတ်မည်', 'Reset all filters', lang)}
       </button>

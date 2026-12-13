@@ -64,7 +64,7 @@ describe('Notice B2-red — split-off confirm at Save (v7.6.66)', () => {
 
   it('reuses the backfill dialog stacking with a RED confirm button', () => {
     expect(MODAL).toContain('absolute inset-0 z-10 bg-slate-900/50 flex items-center justify-center p-4');
-    expect(MODAL).toContain('bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer');
+    expect(MODAL).toContain('bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer');
   });
 
   it('carries the exact approved title, body and button strings', () => {

@@ -192,7 +192,7 @@ export const ARTICLES: Article[] = [
     subtitleEn: 'The core fundamental lesson that separates the wealthy from the financially trapped.',
     readTimeMin: 5,
     iconName: 'Coins',
-    badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+    badgeColor: 'bg-violet-100 text-violet-800 border-violet-200',
     summaryMy: 'လူချမ်းသာများသည် Asset (ဝင်ငွေပြန်ရသော ပိုင်ဆိုင်မှု) ကို ဝယ်ယူကြပြီး ဆင်းရဲသူနှင့် အလယ်အလတ်တန်းစားများသည် Liability (ငွေကုန်စေသော တာဝန်) ကို ပိုင်ဆိုင်မှုဟု ထင်မှတ်ကာ ဝယ်ယူကြပါသည်။',
     summaryEn: 'Assets put money INTO your pocket. Liabilities take money OUT of your pocket.',
     keyTakeawaysMy: [
@@ -335,7 +335,7 @@ export const ARTICLES: Article[] = [
     subtitleEn: 'Compare emotional wins vs mathematical efficiency to eliminate your debts.',
     readTimeMin: 5,
     iconName: 'Zap',
-    badgeColor: 'bg-red-100 text-red-800 border-red-200',
+    badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
     summaryMy: 'အကြွေးများစွာ ရှိနေပါက Snowball (အသေးဆုံး အကြွေးမှ စဆပ်နည်း) သို့မဟုတ် Avalanche (အတိုးနှုန်း အကြီးဆုံးမှ စဆပ်နည်း) နည်းလမ်းကို အသုံးပြု၍ အစီအစဉ်တကျ ရှင်းထုတ်ရပါမည်။',
     summaryEn: 'Debt Snowball builds momentum by targeting small balances first. Debt Avalanche saves money by targeting highest interest rates.',
     keyTakeawaysMy: [
@@ -568,7 +568,7 @@ export const ARTICLES: Article[] = [
     subtitleEn: 'How to protect your mental energy and form win-win alliances.',
     readTimeMin: 6,
     iconName: 'Compass',
-    badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+    badgeColor: 'bg-violet-100 text-violet-800 border-violet-200',
     summaryMy: 'မလိုလားအပ်သော အဆိုးမြင် စွမ်းအင်များမှ ကာကွယ်ခြင်းနှင့် အရာရာကို အစမှ အဆုံးထိ ကြိုတင် စီစဉ်တွက်ချက်နိုင်သော စွမ်းရည်များ ဖြစ်ပါသည်။',
     summaryEn: 'Protect your focus, leverage mutual self-interest, and plan through to the end.',
     keyTakeawaysMy: [
@@ -705,7 +705,7 @@ export const ARTICLES: Article[] = [
     subtitleEn: 'A clear step-by-step path from financial survival to ultimate independence.',
     readTimeMin: 6,
     iconName: 'Compass',
-    badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+    badgeColor: 'bg-violet-100 text-violet-800 border-violet-200',
     summaryMy: 'ငွေကြေး လွတ်လပ်ခွင့် ဆိုသည်မှာ အလုပ် မလုပ်ဘဲ နေသော်လည်း မိမိ ပိုင်ဆိုင်မှုများမှ ရသော ဝင်ငွေသည် နေ့စဉ် ကုန်ကျစရိတ်ထက် ပိုမို များပြားနေသော အခြေအနေ ဖြစ်ပါသည်။',
     summaryEn: 'Financial freedom is reached when passive cash flow exceeds all your living expenses.',
     keyTakeawaysMy: [

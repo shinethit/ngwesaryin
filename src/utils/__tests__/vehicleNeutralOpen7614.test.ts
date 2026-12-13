@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_JSON.version).toBe("v7.6.97");
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_JSON.version).toBe("v7.6.98");
+    expect(VERSION_JSON.buildNumber).toBe(412);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.97");
-    expect(entry.buildNumber).toBe(411);
+    expect(entry.version).toBe("v7.6.98");
+    expect(entry.buildNumber).toBe(412);
     expect(entry.releaseDate).toBe('2026-12-12');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း");
-    expect(entry.titleEn).toBe("Bar pinning root fix — fixed header, root overflow removed");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်");
+    expect(entry.titleEn).toBe("New colours — violet anchor #8806CE in a triadic scheme");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

@@ -394,7 +394,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                 <div className="text-[10px] mt-1 flex items-center gap-1">
                   <span className="text-slate-500">{pick('ယခင်ဈေး:', 'Prev:', lang)} {lastLogForComparison.pricePerLiter.toLocaleString()} Ks</span>
                   {Number(pricePerLiter) > lastLogForComparison.pricePerLiter ? (
-                    <span className="text-rose-600 font-bold flex items-center gap-0.5">
+                    <span className="text-rose-700 font-bold flex items-center gap-0.5">
                       <TrendingUp className="w-3 h-3" /> +{Math.round(((Number(pricePerLiter) - lastLogForComparison.pricePerLiter) / lastLogForComparison.pricePerLiter) * 100)}%
                     </span>
                   ) : Number(pricePerLiter) < lastLogForComparison.pricePerLiter ? (
@@ -529,7 +529,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                     {customStations.map((s) => (
                       <div key={s} className="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-amber-200/70 text-xs">
                         <span className="text-slate-800 truncate min-w-0">{s}</span>
-                        <button type="button" onClick={() => handleDeleteStation(s)} className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors cursor-pointer shrink-0"><X className="w-3 h-3" /></button>
+                        <button type="button" onClick={() => handleDeleteStation(s)} className="p-1 text-slate-400 hover:text-rose-700 rounded transition-colors cursor-pointer shrink-0"><X className="w-3 h-3" /></button>
                       </div>
                     ))}
                   </div>
@@ -541,7 +541,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
           {/* Sync to Expense Checkbox */}
           <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl">
             <label className="flex items-center gap-2.5 cursor-pointer">
-              <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer" />
+              <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-emerald-600 rounded focus:ring-violet-500 cursor-pointer" />
               <div>
                 <span className="text-xs font-bold text-emerald-950 block">{pick('ငွေစာရင်း (Expense) ထဲသို့ အလိုအလျောက် ထည့်သွင်းမည်', 'Auto-sync to Transactions as Expense', lang)}</span>
               </div>
@@ -557,7 +557,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
           {/* Actions */}
           <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
             {editingLog && onDelete ? (
-              <button type="button" onClick={() => { if (confirm(pick('ဤဆီထည့်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this fuel record?', lang))) { onDelete(editingLog.id); onClose(); } }} className="px-3.5 py-2.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+              <button type="button" onClick={() => { if (confirm(pick('ဤဆီထည့်မှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Are you sure you want to delete this fuel record?', lang))) { onDelete(editingLog.id); onClose(); } }} className="px-3.5 py-2.5 text-xs text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
                 <Trash2 className="w-3.5 h-3.5" /><span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
               </button>
             ) : <div />}

@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_JSON.version).toBe("v7.6.97");
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_JSON.version).toBe("v7.6.98");
+    expect(VERSION_JSON.buildNumber).toBe(412);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.97");
-    expect(entry.buildNumber).toBe(411);
+    expect(entry.version).toBe("v7.6.98");
+    expect(entry.buildNumber).toBe(412);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — iPhone တွင် စာမျက်နှာကို အောက်သို့ ဆွဲချလိုက်လျှင် အပေါ်ဘားနှင့် အောက်ဘား နေရာရွေ့သွားခဲ့သည် — အပေါ်ဘားက sticky ဖြစ်ပြီး၊ html တွင် overflow-x: clip ရှိနေခြင်းကို WebKit က မှားယွင်းစွာ ကိုင်တွယ်ခြင်းကြောင့် ဖြစ်ပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — On iPhone the two bars moved while scrolling — the header was sticky under a root overflow-x: clip that WebKit mishandles.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်က အဓိကအရောင်ကို indigo နှင့် အစိမ်းရောင် နှစ်မျိုးခွဲသုံးထားခဲ့ပြီး၊ တောင်းဆိုထားသော အရောင် #8806CE အတွက် နေရာ မရှိခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — The old scheme split the brand between indigo and emerald as the primary colour, and the ordered anchor #8806CE had no place in it.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 
@@ -337,7 +337,7 @@ describe('Version bump to v7.6.41 (build 355)', () => {
     expect(DONUT_SRC).toContain('leading-[1.25]');
     // Exact class-string check (not a substring scan: the JSX comment
     // above the value line mentions the old class by name).
-    expect(DONUT_SRC).toContain('font-mono text-[10px] font-bold text-rose-600 leading-[1.25]');
+    expect(DONUT_SRC).toContain('font-mono text-[10px] font-bold text-rose-700 leading-[1.25]');
     expect(DONUT_SRC).not.toContain('font-mono text-[10px] font-bold text-rose-600 whitespace-nowrap');
     // Explicit label width (see the component comment): max-width
     // shrink-wraps an abspos box at left/right:100% to one word.

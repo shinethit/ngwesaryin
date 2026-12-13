@@ -209,7 +209,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                 <h3 className="font-bold text-base text-slate-900 truncate min-w-0">
                   {nameOf(wallet, lang)}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-50 text-violet-700 border border-violet-200 shrink-0">
                   Permissions & Sharing
                 </span>
               </div>
@@ -251,18 +251,18 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
           {/* [v7.5.56] Guest gate — a guest never sees the invite form or
               any invite success. Show the sign-in prompt instead. */}
           {plan === 'guest' ? (
-            <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center space-y-2">
-              <p className="text-xs font-bold text-indigo-900">
+            <div className="p-4 rounded-2xl bg-violet-50 border border-violet-200 text-center space-y-2">
+              <p className="text-xs font-bold text-violet-900">
                 {pick('Guest Mode တွင် Wallet မျှဝေခြင်း မရရှိနိုင်ပါ', 'Wallet sharing is not available in Guest mode', lang)}
               </p>
-              <p className="text-[11px] text-indigo-800 leading-relaxed">
+              <p className="text-[11px] text-violet-800 leading-relaxed">
                 {pick('Wallet မျှဝေရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Please sign in with Google to share this wallet', lang)}
               </p>
               {onOpenSignIn && (
                 <button
                   type="button"
                   onClick={onOpenSignIn}
-                  className="mt-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+                  className="mt-1 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
                 >
                   {pick('Sign in ဝင်မည်', 'Sign in', lang)}
                 </button>
@@ -271,7 +271,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
           ) : (
           <form onSubmit={handleInvite} className="space-y-2">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <UserPlus className="w-3.5 h-3.5 text-indigo-600" />
+              <UserPlus className="w-3.5 h-3.5 text-violet-600" />
               <span>{pick('Collaborator အီးမေးလ် ဖိတ်ခေါ်ရန်:', 'Invite Collaborator Email:', lang)}</span>
             </label>
 
@@ -283,12 +283,12 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="partner@gmail.com"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:border-violet-500 focus:bg-white transition-all"
                 />
               </div>
               <button
                 type="submit"
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer shrink-0 flex items-center gap-1"
+                className="px-4 py-2 bg-violet-600 hover:bg-violet-700 active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer shrink-0 flex items-center gap-1"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>{pick('ဖိတ်ခေါ်မည်', 'Invite', lang)}</span>
@@ -296,7 +296,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
             </div>
 
             {errorMsg && (
-              <p className="text-xs text-rose-600 font-semibold flex items-center gap-1 mt-1">
+              <p className="text-xs text-rose-700 font-semibold flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{errorMsg}</span>
               </p>
@@ -315,8 +315,8 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
               name + what the invitee will see, before anything is sent.
               The default preset for a new invite is Full access. */}
           {pendingInvite && plan !== 'guest' && (
-            <div className="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2.5">
-              <p className="text-xs font-bold text-indigo-950">
+            <div className="p-4 rounded-2xl bg-violet-50/80 border border-violet-200 space-y-2.5">
+              <p className="text-xs font-bold text-violet-950">
                 {pick('ဖိတ်ခေါ်မှု အတည်ပြုပါ', 'Confirm invite', lang)}
               </p>
               <div className="text-xs text-slate-700 space-y-1 leading-relaxed">
@@ -343,7 +343,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                 <button
                   type="button"
                   onClick={handleConfirmInvite}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer transition-colors"
                 >
                   {pick('ဖိတ်ခေါ်မှု အတည်ပြုမည်', 'Confirm Invite', lang)}
                 </button>
@@ -382,7 +382,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                       {/* Top Bar for this Collaborator */}
                       <div className="p-3 flex items-center justify-between gap-2 bg-white">
                         <div className="min-w-0 flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-xs shrink-0">
                             {email.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
@@ -396,7 +396,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                     : allowedCount === 0
                                     ? 'bg-slate-100 text-slate-600 border border-slate-200'
-                                    : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                                    : 'bg-violet-50 text-violet-700 border border-violet-200'
                                 }`}
                               >
                                 {allowedCount === 6
@@ -416,7 +416,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             className="px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1 transition-colors cursor-pointer"
                             title={pick('ခွင့်ပြုချက်များ ပြင်ဆင်ရန်', 'Configure Permissions', lang)}
                           >
-                            <Sliders className="w-3.5 h-3.5 text-indigo-600" />
+                            <Sliders className="w-3.5 h-3.5 text-violet-600" />
                             <span className="hidden sm:inline">
                               {pick('ခွင့်ပြုချက်', 'Rights', lang)}
                             </span>
@@ -430,7 +430,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setPendingUnshareEmail(email)}
-                            className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
+                            className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
                             title={pick('မျှဝေမှု ဖယ်ရှားမည်', 'Remove sharing', lang)}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -449,7 +449,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleUnshare(email)}
-                              className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
+                              className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-700 hover:bg-rose-800 cursor-pointer"
                             >
                               {pick('မျှဝေမှု ဖြုတ်မည်', 'Remove sharing', lang)}
                             </button>
@@ -488,21 +488,21 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleApplyPreset(email, DEFAULT_WALLET_PERMISSIONS)}
-                                className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shadow-2xs"
+                                className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-violet-50 hover:text-violet-700 cursor-pointer shadow-2xs"
                               >
                                 {pick('အပြည့်အဝ', 'Full', lang)}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleApplyPreset(email, ADD_ONLY_PERMISSIONS)}
-                                className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shadow-2xs"
+                                className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-violet-50 hover:text-violet-700 cursor-pointer shadow-2xs"
                               >
                                 {pick('ထည့်ခွင့်သာ', 'Add Only', lang)}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleApplyPreset(email, READ_ONLY_PERMISSIONS)}
-                                className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer shadow-2xs"
+                                className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-violet-50 hover:text-violet-700 cursor-pointer shadow-2xs"
                               >
                                 {pick('ဖတ်ရှုသာ', 'Read Only', lang)}
                               </button>
@@ -523,7 +523,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canAddIncome}
                                     onChange={() => handleTogglePerm(email, 'canAddIncome')}
-                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500 cursor-pointer"
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
@@ -532,7 +532,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canEditIncome}
                                     onChange={() => handleTogglePerm(email, 'canEditIncome')}
-                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500 cursor-pointer"
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
@@ -541,7 +541,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canDeleteIncome}
                                     onChange={() => handleTogglePerm(email, 'canDeleteIncome')}
-                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500 cursor-pointer"
                                   />
                                 </label>
                               </div>
@@ -550,7 +550,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             {/* Expense Permissions */}
                             <div className="p-2.5 rounded-xl bg-rose-50/80 border border-rose-200 space-y-2">
                               <div className="flex items-center gap-1.5 text-xs font-bold text-rose-900 border-b border-rose-200/60 pb-1.5">
-                                <TrendingDown className="w-3.5 h-3.5 text-rose-600" />
+                                <TrendingDown className="w-3.5 h-3.5 text-rose-700" />
                                 <span>{pick('ထွက်ငွေ (Expense) ခွင့်ပြုချက်', 'Expense Rights', lang)}</span>
                               </div>
                               <div className="space-y-1.5">
@@ -560,7 +560,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canAddExpense}
                                     onChange={() => handleTogglePerm(email, 'canAddExpense')}
-                                    className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-rose-700 focus:ring-rose-500 cursor-pointer"
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
@@ -569,7 +569,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canEditExpense}
                                     onChange={() => handleTogglePerm(email, 'canEditExpense')}
-                                    className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-rose-700 focus:ring-rose-500 cursor-pointer"
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
@@ -578,7 +578,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canDeleteExpense}
                                     onChange={() => handleTogglePerm(email, 'canDeleteExpense')}
-                                    className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-rose-700 focus:ring-rose-500 cursor-pointer"
                                   />
                                 </label>
                               </div>

@@ -70,10 +70,10 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
   {
     tier: 'super_surplus',
     rangeLabel: { my: '+ အများကြီးထွက်နေ', en: '+ Super Surplus' },
-    colorName: { my: 'ခရမ်းရောင်', en: 'Purple' },
+    colorName: { my: 'ခရမ်းရောင်', en: 'Violet' },
     emoji: '💜',
-    colorDot: 'bg-purple-500',
-    badgeClass: 'bg-purple-600 text-white border-purple-400',
+    colorDot: 'bg-violet-500',
+    badgeClass: 'bg-violet-600 text-white border-violet-400',
     description: {
       my: 'ဝင်ငွေထက် ပိုလျှံစုဆောင်းငွေ ၅၀% ကျော် အလွန်များပြားပြီး ငွေကြေးအင်အား အထူးတောင့်တင်းခြင်း',
       en: 'High surplus exceeding 50% savings rate with strong financial buffer',
@@ -133,7 +133,7 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
     colorName: { my: 'အနီ', en: 'Red' },
     emoji: '🔴',
     colorDot: 'bg-rose-500',
-    badgeClass: 'bg-rose-600 text-white border-rose-400',
+    badgeClass: 'bg-rose-700 text-white border-rose-400',
     description: {
       my: 'ဆိုးဝါးအန္တရာယ်ဇုန်၊ အသုံးစရိတ်နှင့် အကြွေးဝန်ထုပ်ဝန်ပိုး ကြီးမားလွန်းနေသဖြင့် ချက်ချင်းလျှော့ချသင့်ခြင်း',
       en: 'Critical danger zone, high debt or heavy spending requires immediate tightening',
@@ -145,7 +145,7 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
     colorName: { my: 'အနက် နှင့် အနီ', en: 'Black & Red' },
     emoji: '⚠️',
     colorDot: 'bg-slate-900 border border-rose-500',
-    badgeClass: 'bg-rose-600 text-white border border-rose-400 font-bold',
+    badgeClass: 'bg-rose-700 text-white border border-rose-400 font-bold',
     description: {
       my: 'ဝင်ငွေထက် ထွက်ငွေပိုများပြီး အရှုံး/အနှုတ်ပြနေခြင်း (အနက် နှင့် အနီ ရောင်ဖြင့် အထူးသတိပေးထားပါသည်)',
       en: 'Spending exceeds income (deficit outflow), flagged in high-contrast Black & Red warning',
@@ -169,7 +169,7 @@ export function isReconcileTransaction(tx: { category?: string | null }): boolea
 
 /**
  * Computes Financial Health according to the user's gamified tier system:
- * - + အများကြီးထွက်နေရင် -> ခရမ်းရောင် (Purple)
+ * - + အများကြီးထွက်နေရင် -> ခရမ်းရောင် (Violet)
  * - ၁၀၀% -> အစိမ်း (Green)
  * - ၈၀ - ၉၉% -> စိမ်းဖျော့ (Light Green)
  * - ၆၀ - ၇၉% -> အဝါ (Yellow)
@@ -337,12 +337,12 @@ export function calculateFinancialHealth(
         score,
         scoreDisplay,
         tier,
-        colorName: { my: 'ခရမ်းရောင်', en: 'Purple' },
+        colorName: { my: 'ခရမ်းရောင်', en: 'Violet' },
         statusText: {
           my: `+ အများကြီးထွက်နေပါသည် (${scoreDisplay})`,
           en: `Super Surplus (${scoreDisplay})`,
         },
-        badgeText: { my: 'ခရမ်းရောင် 💜 +အများကြီး', en: 'Purple 💜 Surplus' },
+        badgeText: { my: 'ခရမ်းရောင် 💜 +အများကြီး', en: 'Violet 💜 Surplus' },
         shortTitle: { my: 'ပိုလျှံမှု အထူးကောင်း', en: 'Super Surplus' },
         summary: {
           my: 'ဝင်ငွေ၏ ၅၀% ကျော်ကို အောင်မြင်စွာ စုဆောင်းနိုင်ခဲ့ပြီး အလွန်အားကောင်းသော ငွေကြေးအင်အား ရှိနေပါသည်!',
@@ -354,16 +354,16 @@ export function calculateFinancialHealth(
         },
         emoji: '💜',
         theme: {
-          cardBg: 'bg-purple-50/90 hover:bg-purple-100/90',
-          cardBorder: 'border-purple-300 hover:border-purple-400',
-          titleColor: 'text-purple-950',
-          subtitleColor: 'text-purple-700',
-          iconBg: 'bg-purple-100 text-purple-700 border border-purple-200',
-          iconColor: 'text-purple-700',
-          badgeBg: 'bg-purple-600 text-white shadow-2xs border border-purple-500',
+          cardBg: 'bg-violet-50/90 hover:bg-violet-100/90',
+          cardBorder: 'border-violet-300 hover:border-violet-400',
+          titleColor: 'text-violet-950',
+          subtitleColor: 'text-violet-700',
+          iconBg: 'bg-violet-100 text-violet-700 border border-violet-200',
+          iconColor: 'text-violet-700',
+          badgeBg: 'bg-violet-600 text-white shadow-2xs border border-violet-500',
           badgeText: 'text-white',
-          progressFill: 'bg-purple-600',
-          glowEffect: 'ring-1 ring-purple-400/40 shadow-sm',
+          progressFill: 'bg-violet-600',
+          glowEffect: 'ring-1 ring-violet-400/40 shadow-sm',
           isDarkTheme: false,
         },
         metrics: {
@@ -585,7 +585,7 @@ export function calculateFinancialHealth(
           subtitleColor: 'text-rose-800',
           iconBg: 'bg-rose-100 text-rose-800 border border-rose-200',
           iconColor: 'text-rose-800',
-          badgeBg: 'bg-rose-600 text-white shadow-2xs border border-rose-500',
+          badgeBg: 'bg-rose-700 text-white shadow-2xs border border-rose-500',
           badgeText: 'text-white',
           progressFill: 'bg-rose-600',
           glowEffect: 'ring-1 ring-rose-400/40 shadow-sm',
@@ -632,7 +632,7 @@ export function calculateFinancialHealth(
           subtitleColor: 'text-rose-400',
           iconBg: 'bg-rose-950 text-rose-400 border border-rose-700/80 animate-pulse',
           iconColor: 'text-rose-400',
-          badgeBg: 'bg-rose-600 text-white shadow-xs border border-rose-400 font-bold',
+          badgeBg: 'bg-rose-700 text-white shadow-xs border border-rose-400 font-bold',
           badgeText: 'text-white',
           progressFill: 'bg-rose-600',
           glowEffect: 'ring-1 ring-rose-500/50 shadow-md',

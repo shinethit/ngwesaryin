@@ -67,7 +67,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       icon: Lightbulb,
       labelMy: '💡 Feature တောင်းဆိုရန်',
       labelEn: 'Feature Request', labelTh: '💡 ขอฟีเจอร์', labelZh: '💡 功能请求',
-      color: 'bg-indigo-500/10 text-indigo-700 border-indigo-200',
+      color: 'bg-violet-500/10 text-violet-700 border-violet-200',
     },
     {
       id: 'bug_report',
@@ -140,7 +140,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden animate-fadeIn">
       <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto relative">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white flex items-center justify-between">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-violet-600 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="p-2 bg-white/20 backdrop-blur-md rounded-2xl shrink-0">
               <MessageSquareHeart className="w-5 h-5 text-amber-200" />
@@ -232,7 +232,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       onClick={() => setCategory(cat.id)}
                       className={`p-2.5 rounded-xl font-bold border text-left flex items-center gap-2 transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-sm ring-2 ring-emerald-500'
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-sm ring-2 ring-violet-500'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -258,7 +258,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   placeholder={pick('ဥပမာ - ကိုမင်းသူ', 'Your name', lang)}
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
               </div>
 
@@ -271,7 +271,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   placeholder="email@example.com"
                   value={userEmail}
                   onChange={(e) => setUserEmail(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
               </div>
             </div>
@@ -295,7 +295,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 }
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs sm:text-sm"
+                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 text-xs sm:text-sm"
               />
             </div>
 

@@ -114,20 +114,20 @@ describe('bottom bar byte-unchanged (v7.6.97)', () => {
 });
 
 describe('version agreement (v7.6.97)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.6.97 / build 411', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.6.98 / build 412', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.6.97');
-    expect(CURRENT_APP_VERSION).toBe('v7.6.97');
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VJ.version).toBe('v7.6.97');
-    expect(VJ.buildNumber).toBe(411);
+    expect(PKG.version).toBe('7.6.98');
+    expect(CURRENT_APP_VERSION).toBe('v7.6.98');
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VJ.version).toBe('v7.6.98');
+    expect(VJ.buildNumber).toBe(412);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.6.97';");
+    expect(SW).toContain("const APP_VERSION = 'v7.6.98';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.97');
-    expect(top.buildNumber).toBe(411);
+    expect(top.version).toBe('v7.6.98');
+    expect(top.buildNumber).toBe(412);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(top.changesMy).toHaveLength(5);
@@ -138,13 +138,13 @@ describe('version agreement (v7.6.97)', () => {
   });
   it('the demoted v7.6.96 entry keeps its bullets verbatim at index 1', () => {
     const prev = VERSION_HISTORY[1];
-    expect(prev.version).toBe('v7.6.96');
-    expect(prev.buildNumber).toBe(410);
-    expect(prev.releaseDate).toBe('2026-12-11');
-    expect(prev.titleEn).toBe('Savings-pot picker in the entry form and reconcile direction pills');
+    expect(prev.version).toBe('v7.6.97');
+    expect(prev.buildNumber).toBe(411);
+    expect(prev.releaseDate).toBe('2026-12-12');
+    expect(prev.titleEn).toBe('Bar pinning root fix — fixed header, root overflow removed');
     expect(prev.changesMy).toHaveLength(5);
     expect(prev.changesEn).toHaveLength(5);
-    expect(prev.changesMy[0]).toContain('စုငွေအိုး ရွေးစရာ မရှိခဲ့ပါ');
+    expect(prev.changesMy[0]).toContain('iPhone တွင် စာမျက်နှာကို');
     expect(prev.changesTh).toEqual([]);
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');

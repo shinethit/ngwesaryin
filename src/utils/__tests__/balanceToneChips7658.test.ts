@@ -56,7 +56,7 @@ describe('balanceTone helpers (v7.6.60 flat)', () => {
 
 describe('flat card wiring (v7.6.60)', () => {
   it('the card ground is a two-stop deep-indigo gradient', () => {
-    expect(TX_SRC).toContain('bg-gradient-to-br from-indigo-950 to-indigo-900');
+    expect(TX_SRC).toContain('bg-gradient-to-br from-[#1E1B4B] to-[#312E81]');
     expect(TX_SRC).not.toContain('bg-[#0F172A]');
     expect(TX_SRC).not.toContain('bg-[#1E3A5F]');
     expect(TX_SRC).not.toContain('bg-gradient-to-br from-[#0E2247]');

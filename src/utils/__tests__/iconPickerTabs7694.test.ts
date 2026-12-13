@@ -113,7 +113,7 @@ describe('tab bar + conditional render (source pins, v7.6.94)', () => {
     expect(src.indexOf('role="tablist"')).toBeLessThan(src.indexOf('max-h-72'));
     expect(src).toContain('bg-slate-100 p-1 rounded-xl');
     expect(src).toContain('bg-white text-slate-900 shadow-xs');
-    expect(src).toContain('focus-visible:ring-2 focus-visible:ring-emerald-600');
+    expect(src).toContain('focus-visible:ring-2 focus-visible:ring-violet-600');
   });
   it('tab state is per-instance, derived once from the opening selection', () => {
     const picker = pickerSlice();
@@ -156,7 +156,7 @@ describe('tab bar + conditional render (source pins, v7.6.94)', () => {
     expect(picker).toContain('if (locked) { onOpenUpgradeModal(); return; }');
     expect(picker).toContain('pictorialIconUrl(entry.key)');
     expect(picker).toContain('<Lock className="w-2.5 h-2.5 text-white" />');
-    expect(picker).toContain('ring-2 ring-emerald-600 ring-offset-1 scale-105');
+    expect(picker).toContain('ring-2 ring-violet-600 ring-offset-1 scale-105');
   });
   it('the Mono block keeps Lucide selection verbatim', () => {
     const picker = pickerSlice();
@@ -173,7 +173,7 @@ describe('tab bar + conditional render (source pins, v7.6.94)', () => {
     const picker = pickerSlice();
     expect(picker).toContain('const selectedTab = initialIconPickerTab(selectedValue);');
     expect(picker).toContain('{selectedTab === tab.key && (');
-    expect(picker).toContain('w-1.5 h-1.5 rounded-full bg-emerald-600');
+    expect(picker).toContain('w-1.5 h-1.5 rounded-full bg-violet-600');
   });
   it('all four call sites share the one tabbed picker; no second tab bar exists', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
@@ -195,13 +195,13 @@ describe('tab bar + conditional render (source pins, v7.6.94)', () => {
 
 describe('version pins (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.97');
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_JSON.version).toBe('v7.6.97');
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.98');
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_JSON.version).toBe('v7.6.98');
+    expect(VERSION_JSON.buildNumber).toBe(412);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.97');
-    expect(top.buildNumber).toBe(411);
+    expect(top.version).toBe('v7.6.98');
+    expect(top.buildNumber).toBe(412);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesTh).toEqual([]);

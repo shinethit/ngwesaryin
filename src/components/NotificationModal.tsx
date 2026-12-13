@@ -874,7 +874,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onNavigateTab(notif.actionTab!);
                 onClose();
               }}
-              className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+              className="px-3 py-1.5 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
             >
               <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
               <ChevronRight className="w-3.5 h-3.5 text-white" />
@@ -953,7 +953,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onNavigateTab(notif.actionTab!);
                 onClose();
               }}
-              className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+              className="px-3 py-1.5 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
             >
               <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
               <ChevronRight className="w-3.5 h-3.5 text-white" />
@@ -998,7 +998,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <h3 className="text-[15px] sm:text-lg font-bold flex items-center gap-1 min-w-0">
                   <span>{pick('အသိပေးချက်များ', 'Notifications & Alerts', lang)}</span>
                   {unreadCount > 0 && (
-                    <span className="px-1.5 py-0.5 text-xs font-black bg-rose-500 text-white rounded-full shadow-xs shrink-0">
+                    <span className="px-1.5 py-0.5 text-xs font-black bg-rose-700 text-white rounded-full shadow-xs shrink-0">
                       {unreadCount} {pick('ခု မဖတ်ရသေး', 'Unread', lang)}
                     </span>
                   )}
@@ -1071,7 +1071,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               role="switch"
               aria-checked={inAppAlertsOn}
               onClick={() => toggleInAppAlerts(!inAppAlertsOn)}
-              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${inAppAlertsOn ? 'bg-emerald-600' : 'bg-slate-300'}`}
+              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${inAppAlertsOn ? 'bg-violet-600' : 'bg-slate-300'}`}
             >
               <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${inAppAlertsOn ? 'left-[22px]' : 'left-0.5'}`} />
             </button>
@@ -1096,8 +1096,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onClick={handleToggleBackgroundPush}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 ${
                   pushSubscribed
-                    ? 'bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    ? 'bg-white border border-violet-300 text-violet-800 hover:bg-violet-100'
+                    : 'bg-violet-600 text-white hover:bg-violet-700'
                 }`}
               >
                 {pushBusy
@@ -1153,7 +1153,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               onClick={() => setFilterTab('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 filterTab === 'all'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-violet-600 text-white shadow-xs'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -1165,7 +1165,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               onClick={() => setFilterTab('debt')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 filterTab === 'debt'
-                  ? 'bg-rose-600 text-white shadow-xs'
+                  ? 'bg-rose-700 text-white shadow-xs'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -1203,7 +1203,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onClick={() => setFilterTab('system')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   filterTab === 'system'
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-violet-600 text-white shadow-xs'
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -1217,7 +1217,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onClick={() => setFilterTab('shop')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   filterTab === 'shop'
-                    ? 'bg-emerald-600 text-white shadow-xs'
+                    ? 'bg-violet-600 text-white shadow-xs'
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -1231,7 +1231,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onClick={() => setFilterTab('expiry')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   filterTab === 'expiry'
-                    ? 'bg-rose-600 text-white shadow-xs'
+                    ? 'bg-rose-700 text-white shadow-xs'
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -1393,7 +1393,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                         </div>
                       )}
                       {notif.type === 'recurring' && (
-                        <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                        <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold">
                           <Clock className="w-5 h-5" />
                         </div>
                       )}
@@ -1455,7 +1455,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                           onNavigateTab(notif.actionTab!);
                           onClose();
                         }}
-                        className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                        className="px-3 py-1.5 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
                       >
                         <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
                         <ChevronRight className="w-3.5 h-3.5 text-white" />
@@ -1485,7 +1485,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                       <button
                         type="button"
                         onClick={() => dismissShopDetailReminder(notif.shopName!)}
-                        className="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center gap-1"
+                        className="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center gap-1"
                         title={pick('လောလောဆယ် မဖြည့်သေးပါ — ထပ်မမေးတော့ပါ', 'Not now — do not ask again', lang)}
                       >
                         <X className="w-4 h-4" />

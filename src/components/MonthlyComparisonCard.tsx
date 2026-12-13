@@ -209,7 +209,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
       return {
         id: catId,
         name: getCategoryDisplayName(catId, categories, lang),
-        color: cat?.color || '#6366F1',
+        color: cat?.color || '#B25EE3',
         icon: cat?.icon || 'Tag',
         prevAmount: pAmount,
         thisAmount: cAmount,
@@ -263,7 +263,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
         month: currentMonthLabel,
         shortLabel: pick('ယခုလ', 'This Month', lang),
         spending: thisMonthTotal,
-        color: isSpendingIncreased ? '#F43F5E' : '#10B981', // rose-500 if increased, emerald-500 if decreased
+        color: isSpendingIncreased ? '#BE123C' : '#047857', // rose-700 if increased, emerald-700 if decreased
         periodName: currentMonthLabel,
       },
     ];
@@ -324,10 +324,10 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           </div>
           <div className="flex items-center justify-between text-slate-300">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span>
+              <span className="w-2 h-2 rounded-full bg-violet-500 inline-block"></span>
               <span>{pick('ယခုလ:', 'This Month:', lang)}</span>
             </span>
-            <span className="font-semibold text-indigo-300">{formatLakhs(thisVal, lang)}</span>
+            <span className="font-semibold text-violet-300">{formatLakhs(thisVal, lang)}</span>
           </div>
           <div className="pt-1 border-t border-slate-800 flex items-center justify-between text-[11px]">
             <span className="text-slate-400">{pick('ကွာခြားချက်:', 'Difference:', lang)}</span>
@@ -346,7 +346,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100/80 flex items-center justify-center text-indigo-600 shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-100/80 flex items-center justify-center text-violet-600 shrink-0">
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
@@ -354,7 +354,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
               <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
                 {pick('လအလိုက် အသုံးစရိတ် နှိုင်းယှဉ်ချက်', 'Monthly Spending Comparison', lang)}
               </h3>
-              <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+              <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-50 text-violet-700 border border-violet-200/60">
                 MoM
               </span>
             </div>
@@ -449,7 +449,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
               onClick={() => setViewType('overall')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 viewType === 'overall'
-                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  ? 'bg-white text-violet-700 shadow-2xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -460,7 +460,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
               onClick={() => setViewType('categories')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 viewType === 'categories'
-                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  ? 'bg-white text-violet-700 shadow-2xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -494,7 +494,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
         <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-200/70">
           <div className="text-[11px] font-semibold text-slate-500 truncate flex items-center justify-between">
             <span>{currentMonthLabel}</span>
-            <span className="text-[10px] px-1.5 py-0.2 bg-indigo-100 text-indigo-700 rounded font-medium">
+            <span className="text-[10px] px-1.5 py-0.2 bg-violet-100 text-violet-700 rounded font-medium">
               {pick('ယခုလ', 'Current', lang)}
             </span>
           </div>
@@ -669,7 +669,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                     <Bar
                       dataKey="thisSpending"
                       name="thisSpending"
-                      fill="#6366F1"
+                      fill="#8806CE"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={32}
                     />
@@ -765,7 +765,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           <button
             type="button"
             onClick={onViewDetails}
-            className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 hover:text-violet-800 hover:underline shrink-0 cursor-pointer"
           >
             <span>{pick('အသေးစိတ် စိစစ်ရန်', 'Detailed Analysis', lang)}</span>
             <ArrowRight className="w-3.5 h-3.5" />

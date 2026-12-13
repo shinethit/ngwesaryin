@@ -38,7 +38,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
               isPrimary
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-rose-50 text-rose-600 border border-rose-200'
+                : 'bg-rose-50 text-rose-700 border border-rose-200'
             }`}
           >
             {isPrimary ? <LogIn className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
@@ -70,8 +70,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             onClick={onConfirm}
             className={`px-4 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer ${
               isPrimary
-                ? 'bg-emerald-600 hover:bg-emerald-700'
-                : 'bg-rose-600 hover:bg-rose-700'
+                ? 'bg-violet-600 hover:bg-violet-700'
+                : 'bg-rose-700 hover:bg-rose-800'
             }`}
           >
             {isPrimary ? <LogIn className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}

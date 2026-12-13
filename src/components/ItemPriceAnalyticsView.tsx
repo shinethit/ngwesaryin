@@ -119,11 +119,11 @@ interface ItemSummary {
 }
 
 const ITEM_COLORS = [
-  { stroke: '#6366F1', fill: '#EEF2FF', name: 'indigo' }, // Indigo
-  { stroke: '#10B981', fill: '#ECFDF5', name: 'emerald' }, // Emerald
-  { stroke: '#F59E0B', fill: '#FFFBEB', name: 'amber' }, // Amber
-  { stroke: '#EC4899', fill: '#FDF2F8', name: 'pink' }, // Pink
-  { stroke: '#06B6D4', fill: '#ECFEFF', name: 'cyan' }, // Cyan
+  { stroke: '#8806CE', fill: '#FAF0FE', name: 'violet' }, // Violet
+  { stroke: '#047857', fill: '#ECFDF5', name: 'emerald' }, // Emerald
+  { stroke: '#C2410C', fill: '#FFF7ED', name: 'orange' }, // Orange
+  { stroke: '#0369A1', fill: '#F0F9FF', name: 'sky' }, // Sky
+  { stroke: '#BE185D', fill: '#FDF2F8', name: 'pink' }, // Pink
 ];
 
 // [v7.5.87] Menu unit as a readable label (same mapping ShopCard uses
@@ -823,7 +823,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
       <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-600 shadow-2xs">
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div>
@@ -831,7 +831,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900">
                   {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}
                 </h1>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100/70 text-indigo-800 border border-indigo-200 whitespace-nowrap shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-100/70 text-violet-800 border border-violet-200 whitespace-nowrap shrink-0">
                   {pick('စိတ်ကြိုက် နှိုင်းယှဉ်ချက်', 'Custom Comparison', lang)}
                 </span>
                 {/* [v7.6.64] Heading explanation behind an info icon. */}
@@ -843,7 +843,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               </p>
               )}
               {mixedCurrencies.size > 1 && (
-                <p className="text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 mt-2">
+                <p className="text-[11px] text-violet-800 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5 mt-2">
                   {pick('💱 ငွေကြေး မတူသော ဝယ်ယူမှုများ ပါဝင်သည် — ဈေးနှုန်းအားလုံးကို ကျပ်သို့ ပြောင်းပြီး နှိုင်းယှဉ်ထားပါသည်', '💱 Purchases in different currencies are included — all prices were converted to MMK before comparing', lang)}
                 </p>
               )}
@@ -860,7 +860,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               onClick={() => setChartMode('price')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 chartMode === 'price'
-                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  ? 'bg-white text-violet-700 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -872,7 +872,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
               onClick={() => setChartMode('frequency')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 chartMode === 'frequency'
-                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  ? 'bg-white text-violet-700 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -909,12 +909,12 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
         <div className="order-2 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:col-span-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Package className="w-4 h-4 text-indigo-600" />
+              <Package className="w-4 h-4 text-violet-600" />
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                 {pick('ပစ္စည်း ရွေးချယ်ရန်', 'Select Items to Compare', lang)}
               </span>
             </div>
-            <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100">
+            <span className="text-[11px] font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-lg border border-violet-100">
               {pickTpl('{0} / 5 မျိုး', '{0} / 5 items', lang, activeSelectedItems.length)}
             </span>
           </div>
@@ -924,7 +924,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
             <button
               type="button"
               onClick={handleSelectAllTop}
-              className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
+              className="text-[11px] font-bold text-violet-600 hover:text-violet-800 underline cursor-pointer"
             >
               {pick('⚡ အဝယ်များဆုံး ၃ မျိုး ရွေးမည်', '⚡ Top 3 most-bought', lang)}
             </button>
@@ -951,7 +951,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 placeholder={
                   pick('ပစ္စည်း အမည်ဖြင့် ရှာရန်...', 'Search item name...', lang)
                 }
-                className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-indigo-400 focus:outline-none transition-colors"
+                className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-violet-400 focus:outline-none transition-colors"
               />
             </div>
 
@@ -1035,7 +1035,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                     onClick={() => handleOpenItem(item.chartKey)}
                     className={`pt-2 pb-2 px-2.5 rounded-2xl flex items-center justify-between gap-2 cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-indigo-50/70 border border-indigo-200/80 shadow-2xs'
+                        ? 'bg-violet-50/70 border border-violet-200/80 shadow-2xs'
                         : 'hover:bg-slate-50 border border-transparent'
                     }`}
                   >
@@ -1052,7 +1052,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                         }}
                         className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
                           isSelected
-                            ? 'bg-indigo-600 border-indigo-600 text-white'
+                            ? 'bg-violet-600 border-violet-600 text-white'
                             : 'border-slate-300 bg-white text-transparent'
                         }`}
                       >
@@ -1106,7 +1106,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                       {item.priceDelta !== 0 && (
                         <span
                           className={`inline-flex items-center gap-0.5 text-[10px] font-bold ${
-                            item.priceDelta > 0 ? 'text-rose-600' : 'text-emerald-600'
+                            item.priceDelta > 0 ? 'text-rose-700' : 'text-emerald-600'
                           }`}
                         >
                           {item.priceDelta > 0 ? (
@@ -1140,7 +1140,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                   key={item.chartKey}
                   id={`compare-card-${item.chartKey}`}
                   style={{ borderLeftColor: colorObj.stroke }}
-                  className={`bg-white p-4 rounded-2xl border border-slate-200/90 border-l-4 shadow-2xs space-y-2 relative overflow-hidden scroll-mt-4 ${highlightedKey === item.chartKey ? 'ring-2 ring-indigo-400' : ''}`}
+                  className={`bg-white p-4 rounded-2xl border border-slate-200/90 border-l-4 shadow-2xs space-y-2 relative overflow-hidden scroll-mt-4 ${highlightedKey === item.chartKey ? 'ring-2 ring-violet-400' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-bold text-xs text-slate-900 truncate">
@@ -1197,7 +1197,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                       <span className="text-[10px] text-slate-400 block">
                         {pick('စုစုပေါင်းကုန်ကျ', 'Total Spent', lang)}
                       </span>
-                      <span className="font-mono font-bold text-indigo-700 text-xs" title={formatMMK(item.totalSpent)}>
+                      <span className="font-mono font-bold text-violet-700 text-xs" title={formatMMK(item.totalSpent)}>
                         {formatLakhs(item.totalSpent, lang)}
                       </span>
                     </div>
@@ -1270,7 +1270,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                       <span className="block text-[11px] text-slate-600 mt-0.5">
                         {shopDiffLine(item, lang)}
                       </span>
-                      <span className="block text-[11px] font-bold text-indigo-600 mt-0.5">
+                      <span className="block text-[11px] font-bold text-violet-600 mt-0.5">
                         {pick('ဆိုင်တိုင်းရဲ့ဈေး ကြည့်မည် ›', 'See all shops\' prices ›', lang)}
                       </span>
                     </button>
@@ -1288,7 +1288,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
           <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
                   {chartMode === 'price' ? (
                     <LineChartIcon className="w-4 h-4" />
                   ) : (
@@ -1375,7 +1375,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                             <div className="bg-slate-900/95 text-white p-3 rounded-2xl shadow-xl text-xs space-y-1.5 border border-slate-700 max-w-[280px]">
                               <div className="text-[11px] text-slate-400 font-semibold border-b border-slate-800 pb-1 flex items-center justify-between gap-2">
                                 <span>{labelStr}</span>
-                                <span className="text-[10px] text-indigo-400">📅 ဝယ်ယူမှုမှတ်တမ်း</span>
+                                <span className="text-[10px] text-violet-400">📅 ဝယ်ယူမှုမှတ်တမ်း</span>
                               </div>
                               {payload.map((entry: any, i: number) => {
                                 const matchedItem = activeSelectedItems.find(
@@ -1455,7 +1455,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                         const data = payload[0].payload;
                         return (
                           <div className="bg-slate-900/95 text-white p-3 rounded-2xl shadow-xl text-xs space-y-1 border border-slate-700">
-                            <span className="font-bold text-sm text-indigo-300 block">
+                            <span className="font-bold text-sm text-violet-300 block">
                               {data.name}
                             </span>
                             <div className="text-slate-300 flex justify-between gap-4">
@@ -1502,7 +1502,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
           <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <History className="w-4 h-4 text-indigo-600" />
+                <History className="w-4 h-4 text-violet-600" />
                 <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase tracking-wider">
                   {pick('ရွေးချယ်ထားသော ပစ္စည်းများ၏ ဝယ်ယူမှုမှတ်တမ်း အသေးစိတ်', 'Detailed Purchase Log for Selected Items', lang)}
                 </h3>

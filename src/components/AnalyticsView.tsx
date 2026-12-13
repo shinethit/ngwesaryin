@@ -611,7 +611,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         <button type="button" onClick={() => goToSubTab('reports')}
           className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
             (subTab === 'reports'
-              ? 'bg-indigo-600 text-white shadow-sm'
+              ? 'bg-violet-600 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-50')}>
           <BarChart3 className="w-4 h-4" />
           {pick('📊 အစီရင်ခံစာ', '📊 Reports', lang)}
@@ -619,7 +619,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         <button type="button" onClick={() => goToSubTab('budget')}
           className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
             (subTab === 'budget'
-              ? 'bg-emerald-600 text-white shadow-sm'
+              ? 'bg-violet-600 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-50')}>
           <Wallet className="w-4 h-4" />
           {pick('💰 ဘတ်ဂျက်', '💰 Budget', lang)}
@@ -807,7 +807,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             <button
               type="button"
               onClick={handlePrintStatement}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-xs transition-all active:scale-[0.99] cursor-pointer"
             >
               {pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)}
             </button>

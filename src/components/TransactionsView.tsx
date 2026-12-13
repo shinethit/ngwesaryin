@@ -946,7 +946,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           are unchanged, and the REST of the Records area keeps
           Pyidaungsu. The v7.6.62 'verbatim Hero copy was never
           ordered' statement no longer governs the figure. */}
-      <div className="balance-card-font rounded-3xl bg-gradient-to-br from-indigo-950 to-indigo-900 text-white px-3.5 py-3 max-[361px]:px-3 sm:px-4 shadow-[0_10px_28px_rgba(15,23,42,0.25)] space-y-2">
+      <div className="balance-card-font rounded-3xl bg-gradient-to-br from-[#1E1B4B] to-[#312E81] text-white px-3.5 py-3 max-[361px]:px-3 sm:px-4 shadow-[0_10px_28px_rgba(15,23,42,0.25)] space-y-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs font-bold leading-[1.7] text-white truncate">
             {cardTitle}
@@ -1149,7 +1149,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             <Filter className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />
             <span>{pick('စစ်ထုတ်ရန်', 'Filter', lang)}</span>
             {activeFilterCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">{activeFilterCount}</span>
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-700 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">{activeFilterCount}</span>
             )}
           </button>
           {/* [v7.6.72] Card search button (after Filter, filling the
@@ -1248,7 +1248,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             {/* [v7.6.44] Shared debounced input: typing re-renders
                 only the input; the list filters on the debounced
                 term (see the state comment above). */}
-            <DebouncedSearchInput id="tx-search-input" inputRef={searchInputRef} type="text" placeholder={pick('ဒီ စာရင်းထဲမှ ရှာမည်', 'Search within this list', lang)} value={debouncedSearchTerm} onDebouncedChange={setDebouncedSearchTerm} className="w-full pl-8 pr-8 py-2 sm:py-2.5 text-base bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <DebouncedSearchInput id="tx-search-input" inputRef={searchInputRef} type="text" placeholder={pick('ဒီ စာရင်းထဲမှ ရှာမည်', 'Search within this list', lang)} value={debouncedSearchTerm} onDebouncedChange={setDebouncedSearchTerm} className="w-full pl-8 pr-8 py-2 sm:py-2.5 text-base bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500" />
             {/* [v7.5.60 N2] Clear-search ✕, like Global Search / Categories. */}
             {debouncedSearchTerm && (
               <button type="button" onClick={() => setDebouncedSearchTerm('')} className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500 cursor-pointer" title={pick('ရှာဖွေမှု ရှင်းမည်', 'Clear search', lang)}>
@@ -1267,7 +1267,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center">
             <button type="button" onClick={() => handleTypeFilterChange('all')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${typeFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{pick('အားလုံး', 'All', lang)}</button>
             <button type="button" onClick={() => handleTypeFilterChange('income')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'income' ? 'bg-emerald-600 text-white shadow-xs' : 'text-emerald-700 hover:bg-emerald-50'}`}><ArrowDownLeft className="w-3 h-3" />{pick('ဝင်', 'In', lang)}</button>
-            <button type="button" onClick={() => handleTypeFilterChange('expense')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'expense' ? 'bg-rose-600 text-white shadow-xs' : 'text-rose-700 hover:bg-rose-50'}`}><ArrowUpRight className="w-3 h-3" />{pick('ထွက်', 'Out', lang)}</button>
+            <button type="button" onClick={() => handleTypeFilterChange('expense')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'expense' ? 'bg-rose-700 text-white shadow-xs' : 'text-rose-700 hover:bg-rose-50'}`}><ArrowUpRight className="w-3 h-3" />{pick('ထွက်', 'Out', lang)}</button>
           </div>
           {hasSharedWallets && (
             <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center" role="group" aria-label={pick('ပိုက်ဆံအိတ် အမျိုးအစား', 'Wallet scope', lang)}>
@@ -1310,7 +1310,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               right-aligned when no reset shows (pre-72 form). */}
           <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
             {(debouncedSearchTerm || typeFilter !== 'all' || timeFilter !== 'all' || selectedCategory !== 'all' || selectedWallet !== 'all' || selectedWalletIds.length > 0 || effectiveDataScope !== 'all') ? (
-              <button type="button" onClick={handleResetAllFilters} className="inline-flex items-center gap-1 px-1.5 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap">↺ {pick('ပြန်ဖြတ်မည်', 'Reset', lang)}</button>
+              <button type="button" onClick={handleResetAllFilters} className="inline-flex items-center gap-1 px-1.5 py-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap">↺ {pick('ပြန်ဖြတ်မည်', 'Reset', lang)}</button>
             ) : (
               <span />
             )}
@@ -1354,7 +1354,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             type="button"
             disabled={selectedIds.size === 0}
             onClick={() => setShowBulkConfirm(true)}
-            className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer shrink-0 disabled:opacity-50"
+            className="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer shrink-0 disabled:opacity-50"
           >
             {pick('ဖျက်မည်', 'Delete', lang)}
           </button>
@@ -1363,7 +1363,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
       {/* Transactions List — one card per day (Part D, v7.6.45). */}
       {filtered.length === 0 ? (
-        <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-white/90 overflow-hidden shadow-[0_10px_28px_rgba(139,92,246,0.08),inset_1.5px_1.5px_3px_rgba(255,255,255,0.9)]">
+        <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-white/90 overflow-hidden shadow-[0_10px_28px_rgba(178,94,227,0.08),inset_1.5px_1.5px_3px_rgba(255,255,255,0.9)]">
           <div className="py-5 text-center text-slate-400 space-y-2 px-4">
             <Tag className="w-10 h-10 mx-auto text-slate-300" />
             <p className="text-sm font-medium text-slate-600">
@@ -1382,7 +1382,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                   onResetWalletSelection();
                   setEffectiveDataScope('all');
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 transition-colors cursor-pointer shadow-xs"
               >
                 <span>{pick('🔍 Filter အားလုံးကို ဖြုတ်ပြီး အားလုံးကြည့်မည်', '🔍 Clear All Filters & Show All', lang)}</span>
               </button>
@@ -1423,7 +1423,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               // [v7.6.55] Thicker, more saturated indigo border: the
               // 1px indigo-200 edge was not prominent enough.
               return (
-                <div key={group.date} className="bg-white/95 backdrop-blur-xl rounded-3xl border-2 border-indigo-400 overflow-hidden shadow-[0_10px_28px_rgba(139,92,246,0.08),inset_1.5px_1.5px_3px_rgba(255,255,255,0.9)]">
+                <div key={group.date} className="bg-white/95 backdrop-blur-xl rounded-3xl border-2 border-violet-400 overflow-hidden shadow-[0_10px_28px_rgba(178,94,227,0.08),inset_1.5px_1.5px_3px_rgba(255,255,255,0.9)]">
                   {/* [v7.6.45] Day header: big numeral + month/year +
                       weekday on ONE line + day net + count chip (one card
                       per day). The old sticky header with in/out/net
@@ -1445,12 +1445,12 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className={`font-mono font-bold text-xs sm:text-sm ${group.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}
+                        className={`font-mono font-bold text-xs sm:text-sm ${group.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
                         title={formatMMK(group.net)}
                       >
                         {group.net >= 0 ? '+' : ''}{formatLakhs(group.net, lang)}
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-900">
                         {group.transactions.length} {pick('ခု', 'items', lang)}
                       </span>
                     </div>
@@ -1635,7 +1635,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
                               {/* Line 2: Amount & Wallet */}
                               <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                                <span className={`font-mono font-extrabold text-[13px] sm:text-sm shrink-0 ${isIncome ? 'text-emerald-600' : 'text-rose-500'}`} title={formatMMK(amountMMK)}>
+                                <span className={`font-mono font-extrabold text-[13px] sm:text-sm shrink-0 ${isIncome ? 'text-emerald-600' : 'text-rose-700'}`} title={formatMMK(amountMMK)}>
                                   {isIncome ? `+${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}` : `-${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}`}
                                 </span>
                                 {wallet && wallet.currency && wallet.currency !== 'MMK' && (
@@ -1660,7 +1660,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border max-w-full flex-wrap ${
                                   isSharedWallet(wallet)
                                     ? 'bg-amber-100 text-amber-900 border-amber-400'
-                                    : 'bg-indigo-100 text-indigo-900 border-indigo-300'
+                                    : 'bg-violet-100 text-violet-900 border-violet-300'
                                 }`}>
                                   {wallet ? (
                                     <>
@@ -1763,10 +1763,10 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                       <button
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); setIsPriceHistoryOpen(true); }}
-                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-900 border border-indigo-300 hover:bg-indigo-100 cursor-pointer shadow-2xs"
+                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-violet-50 text-violet-900 border border-violet-300 hover:bg-violet-100 cursor-pointer shadow-2xs"
                                         title={pick('ဈေးနှိုင်းယှဉ်ကြည့်မည်', 'Compare prices', lang)}
                                       >
-                                        <History className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                                        <History className="w-3.5 h-3.5 text-violet-700 shrink-0" />
                                         <span>{pick('ဈေးနှိုင်းယှဉ်', 'Compare', lang)}</span>
                                       </button>
                                       {/* [v7.6.70] No Shopping button when
@@ -1819,7 +1819,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                 >
                                   {syncInfo.state === 'synced' && <Cloud className="w-3 h-3 text-emerald-600 shrink-0" />}
                                   {syncInfo.state === 'pending' && <Clock className="w-3 h-3 text-amber-600 shrink-0" />}
-                                  {syncInfo.state === 'failed' && <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0 animate-bounce" />}
+                                  {syncInfo.state === 'failed' && <AlertTriangle className="w-3 h-3 text-rose-700 shrink-0 animate-bounce" />}
                                   {syncInfo.state === 'offline' && <WifiOff className="w-3 h-3 text-slate-500 shrink-0" />}
                                   {syncInfo.state !== 'synced' && (
                                   <span>
@@ -1850,7 +1850,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                   {canEdit ? (
                                     <button
                                       onClick={(e) => { e.stopPropagation(); onEditTransaction(t); }}
-                                      className="p-2 sm:p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                                      className="p-2 sm:p-2.5 text-slate-500 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors cursor-pointer"
                                       title={pick('မှတ်တမ်း ပြင်ဆင်မည်', 'Edit record', lang)}
                                     >
                                       <Edit2 className="w-4 h-4" />
@@ -1867,7 +1867,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                   {canDelete ? (
                                     <button
                                       onClick={(e) => { e.stopPropagation(); setTxToDelete(t); }}
-                                      className="p-2 sm:p-2.5 text-rose-500 bg-rose-50 hover:text-rose-700 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
+                                      className="p-2 sm:p-2.5 text-rose-700 bg-rose-50 hover:text-rose-700 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
                                       title={pick('မှတ်တမ်း ဖျက်မည်', 'Delete record', lang)}
                                     >
                                       <Trash2 className="w-4 h-4" />
@@ -1935,7 +1935,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
       {/* Load More Button (when more days exist) */}
       {groupedByDate.length > visibleDays && (
-        <div className="py-5 text-center bg-white/95 backdrop-blur-xl rounded-3xl border border-white/90 shadow-[0_10px_28px_rgba(139,92,246,0.08)]">
+        <div className="py-5 text-center bg-white/95 backdrop-blur-xl rounded-3xl border border-white/90 shadow-[0_10px_28px_rgba(178,94,227,0.08)]">
           <button
             type="button"
             onClick={() => setVisibleDays((d) => d + 30)}
@@ -1980,7 +1980,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               <button
                 type="button"
                 onClick={() => { const id = txToDelete.id; setTxToDelete(null); onDeleteTransaction(id); }}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer"
               >
                 {pick('ဖျက်မည်', 'Delete', lang)}
               </button>
@@ -2010,7 +2010,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               <button
                 type="button"
                 onClick={() => void confirmBulkDelete()}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer"
               >
                 {pick('ဖျက်မည်', 'Delete', lang)}
               </button>

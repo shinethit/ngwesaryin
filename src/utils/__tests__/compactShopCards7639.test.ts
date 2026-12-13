@@ -46,7 +46,7 @@ describe('Shop cards are compact (v7.6.39)', () => {
     // [v7.6.42] Header padding and the phone/details/expanded
     // margins tightened one more step.
     expect(SHOP_SRC).toContain('<div className="p-3 pb-2">');
-    expect(SHOP_SRC).toContain('mt-1.5 p-1.5 bg-emerald-50');
+    expect(SHOP_SRC).toContain('mt-1.5 p-1.5 bg-violet-50');
     expect(SHOP_SRC).toContain('w-full px-3.5 py-2.5 min-h-[44px]');
     expect(SHOP_SRC).toContain('<div className="px-3 pt-0.5 pb-2 space-y-1.5">');
     expect(SHOP_SRC).toContain('<div className="mt-1.5 bg-slate-50 rounded-xl border border-slate-200 p-2 space-y-1.5">');
@@ -117,12 +117,12 @@ describe('Shop cards are compact (v7.6.39)', () => {
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_HISTORY[0].version).toBe("v7.6.97");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(411);
-    expect(VERSION_JSON.version).toBe("v7.6.97");
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_HISTORY[0].version).toBe("v7.6.98");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(412);
+    expect(VERSION_JSON.version).toBe("v7.6.98");
+    expect(VERSION_JSON.buildNumber).toBe(412);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

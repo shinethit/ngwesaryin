@@ -25,7 +25,8 @@
 // [v7.6.94] Service Worker byte bump for the icon picker tabs release.
 // [v7.6.96] Service Worker byte bump for the entry-form savings-pot picker and reconcile direction pill release.
 // [v7.6.97] Service Worker byte bump for the bar pinning root fix release.
-const APP_VERSION = 'v7.6.97';
+// [v7.6.98] Service Worker byte bump for the violet colour redesign release.
+const APP_VERSION = 'v7.6.98';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

@@ -143,7 +143,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
         {/* Red / Green Indicator Badge */}
         <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black shadow-2xs border ${
           isOverBudget
-            ? 'bg-rose-600 text-white border-rose-700 animate-pulse'
+            ? 'bg-rose-700 text-white border-rose-700 animate-pulse'
             : 'bg-emerald-600 text-white border-emerald-700'
         }`}>
           {isOverBudget ? (
@@ -236,7 +236,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0">
                 <Settings className="w-5 h-5" />
               </div>
               <div>
@@ -265,19 +265,19 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
                 value={inputLimit}
                 onChange={(e) => { setInputLimit(e.target.value); setInputError(null); }}
                 placeholder="20000"
-                className="w-full px-3.5 py-2.5 text-base font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2.5 text-base font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                 autoFocus
               />
               {/* [v7.5.60 S8] Invalid-input error, shown in place of silence. */}
               {inputError && (
-                <p className="text-xs font-bold text-rose-600 mt-1.5">{inputError}</p>
+                <p className="text-xs font-bold text-rose-700 mt-1.5">{inputError}</p>
               )}
             </div>
 
             <div className="flex items-center gap-2 pt-2">
               <button
                 type="submit"
-                className="flex-1 min-h-11 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
+                className="flex-1 min-h-11 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
               >
                 {pick('သိမ်းဆည်းမည်', 'Save Limit', lang)}
               </button>

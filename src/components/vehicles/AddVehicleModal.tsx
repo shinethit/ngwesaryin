@@ -233,7 +233,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                     }}
                     className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold shadow-sm'
+                        ? 'border-violet-500 bg-violet-50 text-violet-800 font-bold shadow-sm'
                         : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -257,7 +257,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={pick('ဥပမာ - Toyota Crown / Click 125i', 'e.g. Toyota Crown', lang)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
             <div>
@@ -269,7 +269,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 value={plateNumber}
                 onChange={(e) => setPlateNumber(e.target.value)}
                 placeholder={pick('ဥပမာ - 7K/1234', 'e.g. 7K/1234', lang)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
           </div>
@@ -283,7 +283,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               <select
                 value={fuelType}
                 onChange={(e) => setFuelType(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
               >
                 {FUEL_TYPES.map((ft) => (
                   <option key={ft} value={ft}>
@@ -324,7 +324,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 value={currentOdometer}
                 onChange={(e) => setCurrentOdometer(handleNumberInput(e.target.value))}
                 placeholder="0"
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono"
               />
               {/* [v7.5.60 D-S12] Say what the odometer is for. */}
               <p className="text-[11px] text-slate-500 mt-1">
@@ -344,7 +344,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 value={tankCapacity}
                 onChange={(e) => setTankCapacity(handleNumberInput(e.target.value))}
                 placeholder={type === 'motorcycle' ? '5.5' : '45'}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono"
               />
             </div>
 
@@ -357,7 +357,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 value={frontPsi}
                 onChange={(e) => setFrontPsi(handleNumberInput(e.target.value))}
                 placeholder="32"
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono"
               />
             </div>
 
@@ -370,7 +370,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 value={rearPsi}
                 onChange={(e) => setRearPsi(handleNumberInput(e.target.value))}
                 placeholder="34"
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono"
               />
             </div>
           </div>
@@ -383,7 +383,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
             <select
               value={walletId}
               onChange={(e) => setWalletId(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
             >
               <option value="">{pick('-- ပိုက်ဆံအိတ် ရွေးချယ်ရန် --', '-- Select Wallet --', lang)}</option>
               {wallets.map((w) => (
@@ -412,7 +412,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                   value={insuranceCompany}
                   onChange={(e) => setInsuranceCompany(e.target.value)}
                   placeholder={pick('ဥပမာ - Myanma Insurance', 'e.g. Myanma Insurance', lang)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
               </div>
               <div>
@@ -424,7 +424,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                   value={insurancePolicyNumber}
                   onChange={(e) => setInsurancePolicyNumber(e.target.value)}
                   placeholder={pick('ဥပမာ - MI/2026/12345', 'e.g. MI/2026/12345', lang)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
               </div>
             </div>
@@ -436,7 +436,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                 type="date"
                 value={insuranceExpiryDate}
                 onChange={(e) => setInsuranceExpiryDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
               <p className="text-[11px] text-slate-500 mt-1">
                 {pick('သက်တမ်း ကုန်ဆုံးရက် ၃၀ ရက် အလိုမှာ သတိပေးချက် ပေါ်ပါမယ်', 'A warning appears 30 days before the expiry date', lang)}
@@ -454,7 +454,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={pick('ဥပမာ - ကားဝယ်သည့်ရက်စွဲ၊ အာမခံစသည့် မှတ်စုများ', 'Additional notes...', lang)}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </div>
 
@@ -481,7 +481,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                   onClick={() => {
                     onDelete(editingVehicle.id);
                   }}
-                  className="px-3.5 py-2.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3.5 py-2.5 text-xs text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
@@ -499,7 +499,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                className="px-5 py-2 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-md shadow-violet-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{pick('သိမ်းဆည်းမည်', 'Save Vehicle', lang)}</span>

@@ -204,7 +204,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
               max={maxAllowedAmount}
               value={amount}
               onChange={(e) => handleAmountChange(e.target.value)}
-              className="w-full text-xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full text-xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
             {/* [v7.5.60 S-41] Live lakh preview + lakh buttons (DebtModal
                 parity). Preview is MMK-only; the buttons work in the
@@ -338,8 +338,8 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
               disabled={isSubmitting}
               className={`px-6 py-2.5 rounded-xl text-white font-bold shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 whitespace-nowrap ${
                 isSubmitting
-                  ? 'bg-emerald-400 cursor-not-allowed'
-                  : 'bg-emerald-600 hover:bg-emerald-700 active:scale-95 cursor-pointer'
+                  ? 'bg-violet-400 cursor-not-allowed'
+                  : 'bg-violet-600 hover:bg-violet-700 active:scale-95 cursor-pointer'
               }`}
             >
               {isSubmitting ? (

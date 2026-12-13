@@ -161,7 +161,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-xs text-slate-900">
-            <PieChart className="w-4 h-4 text-indigo-600 shrink-0" />
+            <PieChart className="w-4 h-4 text-violet-600 shrink-0" />
             <span>{pick('ယခုလ ဘတ်ဂျက် နှင့် သုံးစွဲမှု', 'Current Month Budget vs Actual', lang)}</span>
           </div>
         </div>
@@ -172,7 +172,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
           <button
             type="button"
             onClick={() => document.getElementById('subtab-budgets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            className="min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer"
+            className="min-h-11 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs cursor-pointer"
           >
             {pick('💰 ဘတ်ဂျက် သတ်မှတ်မည်', '💰 Set a Budget', lang)}
           </button>
@@ -186,7 +186,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900">
-          <div className="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
             <PieChart className="w-4 h-4" />
           </div>
           <div>
@@ -227,7 +227,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
                 ? 'bg-rose-600'
                 : overallPercent !== null && overallPercent >= 80
                 ? 'bg-amber-500'
-                : 'bg-indigo-600'
+                : 'bg-violet-600'
             }`}
             style={{ width: `${overallPercent === null ? 100 : Math.min(100, overallPercent)}%` }}
           />
@@ -256,7 +256,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
                   <CategoryTile
                     categoryId={cat?.id}
                     icon={cat?.icon}
-                    color={cat?.color || '#6366F1'}
+                    color={cat?.color || '#B25EE3'}
                     sizeClassName="w-6 h-6"
                     roundedClassName="rounded-lg"
                     iconClassName="w-3.5 h-3.5"
@@ -266,18 +266,18 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
                     {displayName}
                   </span>
                   {noIncomeBase && (
-                    <span className="text-[10px] font-bold text-rose-600 shrink-0 mr-1.5">
+                    <span className="text-[10px] font-bold text-rose-700 shrink-0 mr-1.5">
                       {pick('ဝင်ငွေမရှိ', 'No income', lang)}
                     </span>
                   )}
                 </div>
 
                 <div className="text-right font-mono text-[11px] shrink-0 font-medium" title={`${formatMMK(actual)} / ${formatMMK(budgeted)}`}>
-                  <span className={isOver ? 'text-rose-600 font-bold' : 'text-slate-800'}>
+                  <span className={isOver ? 'text-rose-700 font-bold' : 'text-slate-800'}>
                     {formatLakhs(actual, lang)}
                   </span>
                   <span className="text-slate-400"> / {formatLakhs(budgeted, lang)}</span>
-                  <span className={`ml-1.5 font-bold ${isOver ? 'text-rose-600' : 'text-slate-500'}`}>
+                  <span className={`ml-1.5 font-bold ${isOver ? 'text-rose-700' : 'text-slate-500'}`}>
                     ({percent === null ? '—' : `${percent}%`})
                   </span>
                 </div>

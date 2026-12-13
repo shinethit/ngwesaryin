@@ -121,7 +121,7 @@ export function IconPickerGrid({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.key)}
-              className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+              className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 ${
                 isActive
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -129,7 +129,7 @@ export function IconPickerGrid({
             >
               <span>{labelOf(tab, lang)}</span>
               {selectedTab === tab.key && (
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-violet-600" />
               )}
             </button>
           );
@@ -165,7 +165,7 @@ export function IconPickerGrid({
                               }}
                               className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all ${
                                 isSelected
-                                  ? 'ring-2 ring-emerald-600 ring-offset-1 scale-105'
+                                  ? 'ring-2 ring-violet-600 ring-offset-1 scale-105'
                                   : 'hover:scale-105'
                               } ${locked ? 'opacity-70' : ''}`}
                               title={entry.key}
@@ -207,7 +207,7 @@ export function IconPickerGrid({
                               onClick={() => onChange(iconName)}
                               className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
                                 isSelected
-                                  ? 'bg-emerald-600 text-white shadow-xs scale-105'
+                                  ? 'bg-violet-600 text-white shadow-xs scale-105'
                                   : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                               }`}
                               title={iconName}
@@ -520,7 +520,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       {/* Header — compact single row [v7.6.33] */}
       <div className="bg-white px-3 py-2.5 sm:px-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-md shadow-violet-600/20 shrink-0">
             <Layers className="w-5 h-5" />
           </div>
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 flex flex-wrap items-center gap-2">
@@ -545,10 +545,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             <button
               type="button"
               onClick={onMergeCategories}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 shadow-2xs transition-all active:scale-95 cursor-pointer"
               title={pick('ထပ်နေသော သို့မဟုတ် ပေါင်းစပ်နိုင်သော ကဏ္ဍများကို ရှင်းလင်းပေါင်းစပ်မည်', 'Merge and clean duplicate/redundant categories', lang)}
             >
-              <Layers className="w-4 h-4 text-indigo-600" />
+              <Layers className="w-4 h-4 text-violet-600" />
               <span>{pick('ကဏ္ဍများ ပေါင်းစပ်ရှင်းလင်းရန်', 'Merge Duplicates', lang)}</span>
             </button>
           )}
@@ -557,7 +557,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             onClick={openAddCategory}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition-all active:scale-95 cursor-pointer ${
               isPremium
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
+                ? 'bg-violet-600 hover:bg-violet-700 text-white shadow-violet-600/20'
                 : 'bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100'
             }`}
           >
@@ -614,7 +614,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
         </span>
         <span aria-hidden="true" className="text-slate-300">·</span>
         <span className="inline-flex items-baseline gap-1">
-          <span className="font-extrabold text-rose-600">{categories.filter((c) => c.type === 'expense').length}</span>
+          <span className="font-extrabold text-rose-700">{categories.filter((c) => c.type === 'expense').length}</span>
           <span className="font-medium text-slate-500">{pick('ထွက်ငွေ ကဏ္ဍများ', 'Expense Categories', lang)}</span>
         </span>
         <span aria-hidden="true" className="text-slate-300">·</span>
@@ -632,11 +632,11 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             onClick={() => setActiveTypeTab('expense')}
             className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
               activeTypeTab === 'expense'
-                ? 'bg-white text-rose-600 shadow-xs'
+                ? 'bg-white text-rose-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <ArrowUpRight className="w-3.5 h-3.5 text-rose-600" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-rose-700" />
             <span>{pick('ထွက်ငွေ ကဏ္ဍများ', 'Expenses', lang)}</span>
           </button>
           <button
@@ -672,7 +672,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="w-full pl-9 pr-3 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
           />
           {searchQuery && (
             <button
@@ -701,7 +701,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 transition-colors cursor-pointer"
               >
                 {pick('🔍 ရှာဖွေမှု ရှင်းပြီး အားလုံးကြည့်မည်', '🔍 Clear Search & Show All', lang)}
               </button>
@@ -784,7 +784,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                           <button
                             type="button"
                             onClick={() => askDeleteCategory(category)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                             title={pick('ကဏ္ဍ ဖျက်ရန်', 'Delete Category', lang)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -907,7 +907,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                                   }
                                   askDeleteSubCategory(category.id, sub);
                                 }}
-                                className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded transition-colors"
+                                className="p-2 text-slate-500 hover:text-rose-700 hover:bg-rose-100 rounded transition-colors"
                                 title={pick('ဖျက်မည်', 'Delete Sub-Category', lang)}
                               >
                                 <X className="w-4 h-4" />
@@ -944,7 +944,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                         handleAddInlineSub(category.id);
                       }
                     }}
-                    className="flex-1 min-w-0 px-2.5 py-1.5 text-base bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 text-base bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-violet-500 font-medium"
                   />
                   <button
                     type="button"
@@ -952,7 +952,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     disabled={isPremium && !inlineInputVal.trim()}
                     className={`px-2.5 py-1.5 text-white text-xs font-bold rounded-lg transition-colors shadow-2xs cursor-pointer shrink-0 ${
                       isPremium
-                        ? 'bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40'
+                        ? 'bg-violet-600 hover:bg-violet-700 disabled:opacity-40'
                         : 'bg-amber-600 hover:bg-amber-700'
                     }`}
                   >
@@ -1065,7 +1065,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       }}
                       className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all ${
                         catType === 'expense'
-                          ? 'bg-rose-600 text-white shadow-xs'
+                          ? 'bg-rose-700 text-white shadow-xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -1102,7 +1102,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   placeholder={pick('ဥပမာ - အိမ်မွေးတိရစ္ဆာန် သို့မဟုတ် သင်တန်းကြေး', 'e.g. Pets or Education', lang)}
                   value={catNameMy}
                   onChange={(e) => { setCatNameMy(e.target.value); if (catFormError) setCatFormError(''); }}
-                  className="w-full p-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                  className="w-full p-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 font-medium"
                 />
                 {catFormError && (
                   <div className="mt-1.5 p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-bold">{catFormError}</div>
@@ -1119,7 +1119,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   placeholder="e.g. Pets & Care"
                   value={catNameEn}
                   onChange={(e) => setCatNameEn(e.target.value)}
-                  className="w-full p-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                  className="w-full p-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 font-medium"
                 />
               </div>
 
@@ -1212,7 +1212,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                             onClick={() =>
                               setInitialSubCats(initialSubCats.filter((_, i) => i !== idx))
                             }
-                            className="text-slate-400 hover:text-rose-600 ml-0.5"
+                            className="text-slate-400 hover:text-rose-700 ml-0.5"
                           >
                             ×
                           </button>
@@ -1227,7 +1227,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 active:scale-98 transition-all cursor-pointer"
+                  className="w-full py-3 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-xl shadow-md shadow-violet-600/20 active:scale-98 transition-all cursor-pointer"
                 >
                   {editingCategory
                     ? (pick('ပြင်ဆင်မှု သိမ်းဆည်းမည်', 'Save Changes', lang))
@@ -1279,7 +1279,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   {pick('ကဏ္ဍခွဲ အမည် (မြန်မာ)', 'Sub-Category Name (Myanmar)', lang)}
-                  <span className="text-rose-500 ml-1">*</span>
+                  <span className="text-rose-700 ml-1">*</span>
                 </label>
                 <input
                   type="text"
@@ -1296,7 +1296,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       setEditingSubModal(null);
                     }
                   }}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 font-medium text-slate-800"
                 />
               </div>
 
@@ -1321,7 +1321,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       setEditingSubModal(null);
                     }
                   }}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 font-medium text-slate-800"
                 />
               </div>
               {/* [v7.6.48] Sub-category icon picker — the same picker
@@ -1369,7 +1369,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               <button
                 type="button"
                 onClick={() => askDeleteSubCategory(editingSubModal.categoryId, editingSubModal.subCategory)}
-                className="px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{pick('ဖျက်မည်', 'Delete', lang)}</span>
@@ -1391,7 +1391,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     onUpdateSubCategory(editingSubModal.categoryId, buildUpdatedSubCategory(editingSubModal));
                     setEditingSubModal(null);
                   }}
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+                  className="px-5 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
                 >
                   {pick('ပြင်ဆင်မှု သိမ်းမည်', 'Save Changes', lang)}
                 </button>
@@ -1432,7 +1432,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer"
               >
                 {pick('ဖျက်မည်', 'Delete', lang)}
               </button>

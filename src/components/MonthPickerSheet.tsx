@@ -99,10 +99,10 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
             type="button"
             onClick={onSelectAll}
             data-month-picker-row="all"
-            className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${timeFilter === 'all' ? 'bg-indigo-50 text-indigo-900' : 'text-slate-800 hover:bg-slate-50'}`}
+            className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${timeFilter === 'all' ? 'bg-violet-50 text-violet-900' : 'text-slate-800 hover:bg-slate-50'}`}
           >
             <span className="min-w-0 flex-1">{pick('အားလုံး', 'All', lang)}</span>
-            {timeFilter === 'all' && <span className="text-indigo-600 shrink-0">✓</span>}
+            {timeFilter === 'all' && <span className="text-violet-600 shrink-0">✓</span>}
           </button>
           {QUICK_RANGES.map((range) => {
             const isSelected = timeFilter === range.value;
@@ -112,10 +112,10 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
                 type="button"
                 onClick={() => onSelectRange(range.value)}
                 data-month-picker-row={range.value}
-                className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${isSelected ? 'bg-indigo-50 text-indigo-900' : 'text-slate-800 hover:bg-slate-50'}`}
+                className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${isSelected ? 'bg-violet-50 text-violet-900' : 'text-slate-800 hover:bg-slate-50'}`}
               >
                 <span className="min-w-0 flex-1">{range.emoji} {getScopeLabels(lang)[range.value]}</span>
-                {isSelected && <span className="text-indigo-600 shrink-0">✓</span>}
+                {isSelected && <span className="text-violet-600 shrink-0">✓</span>}
               </button>
             );
           })}
@@ -136,15 +136,15 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
                   type="button"
                   onClick={() => onSelectMonth(prefix)}
                   data-month-picker-row={prefix}
-                  className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${isSelected ? 'bg-indigo-50 text-indigo-900' : 'text-slate-800 hover:bg-slate-50'}`}
+                  className={`flex w-full min-h-12 items-center gap-2 px-4 py-3 text-left text-base font-bold border-b border-slate-100 cursor-pointer ${isSelected ? 'bg-violet-50 text-violet-900' : 'text-slate-800 hover:bg-slate-50'}`}
                 >
                   <span className="min-w-0 flex-1">{formatMonthPrefixLabel(prefix, lang)}</span>
                   {isCurrent && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 shrink-0">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-900 shrink-0">
                       {pick('လက်ရှိ', 'Current', lang)}
                     </span>
                   )}
-                  {isSelected && <span className="text-indigo-600 shrink-0">✓</span>}
+                  {isSelected && <span className="text-violet-600 shrink-0">✓</span>}
                 </button>
               </React.Fragment>
             );

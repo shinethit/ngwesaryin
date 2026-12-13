@@ -106,7 +106,7 @@ export function SplitEditor(props: SplitEditorProps) {
                     aria-label={pick('အမျိုးအစားခွဲရေးခြင်း', 'Split across categories', lang)}
                     className="shrink-0"
                   >
-                    <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (splitEnabled ? 'bg-emerald-600' : 'bg-slate-300')}>
+                    <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (splitEnabled ? 'bg-violet-600' : 'bg-slate-300')}>
                       <span className={'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (splitEnabled ? 'translate-x-5' : 'translate-x-0.5')} />
                     </span>
                   </button>
@@ -153,7 +153,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 type="button"
                                 onClick={() => removeSplitRow(idx)}
                                 aria-label={pickTpl('တန်း {0} ဖျက်မည်', 'Remove row {0}', lang, idx + 1)}
-                                className="shrink-0 p-2 text-slate-400 hover:text-rose-600"
+                                className="shrink-0 p-2 text-slate-400 hover:text-rose-700"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -234,7 +234,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 type="button"
                                 onClick={() => fillSplitRowRemainder(idx)}
                                 title={pick('ကျန်ငွေကို ဤတန်းတွင် ထည့်မည်', 'Fill this row with the remaining amount', lang)}
-                                className="shrink-0 min-h-[44px] px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[11px] font-bold"
+                                className="shrink-0 min-h-[44px] px-2 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 text-[11px] font-bold"
                               >
                                 {pick('ကျန်', 'Rest', lang)}
                               </button>
@@ -294,14 +294,14 @@ export function SplitEditor(props: SplitEditorProps) {
                     </div>
                     <div className="flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
                       <span className="text-slate-500">
-                        {pick('ခွဲပြီး', 'Split', lang)}: {formatMMK(splitRowsTotal)} · {pick('ကျန်', 'Remaining', lang)}: <span className={splitRemaining === 0 ? 'text-emerald-700' : 'text-rose-600'}>{formatMMK(splitRemaining)}</span>
+                        {pick('ခွဲပြီး', 'Split', lang)}: {formatMMK(splitRowsTotal)} · {pick('ကျန်', 'Remaining', lang)}: <span className={splitRemaining === 0 ? 'text-emerald-700' : 'text-rose-700'}>{formatMMK(splitRemaining)}</span>
                       </span>
                       <button type="button" onClick={addSplitRow} className="px-2.5 py-1.5 rounded-lg border-2 border-dashed border-emerald-300 text-emerald-800 hover:bg-emerald-50">
                         + {pick('တန်းထပ်ထည့်', 'Add row', lang)}
                       </button>
                     </div>
                     {splitRemaining !== 0 && splitTotalAmount > 0 && (
-                      <div className="text-[11px] font-bold text-rose-600">
+                      <div className="text-[11px] font-bold text-rose-700">
                         {pick('ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏနှင့် အတိအကျ တူရပါမည်', 'Split amounts must add up exactly to the total amount.', lang)}
                       </div>
                     )}

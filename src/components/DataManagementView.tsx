@@ -354,7 +354,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
 
         <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
             <div className="text-xs text-rose-900">
               <span className="font-bold block">
                 {pick('သတိပြုရန် - ပြန်လည်ရယူနိုင်မည် မဟုတ်ပါ', 'Warning - Cannot be undone', lang)}
@@ -369,7 +369,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             type="button"
             id="btn-clear-all-data-main"
             onClick={() => onClearAllData()}
-            className="w-full sm:w-auto px-5 py-3 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-5 py-3 bg-rose-700 hover:bg-rose-800 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <Trash2 className="w-4 h-4" />
             <span>{pick('ဒေတာအားလုံး ဖျက်မည်', 'Clear All Data Now', lang)}</span>

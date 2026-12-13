@@ -144,15 +144,15 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
     switch (item.tag) {
       case 'current':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-emerald-600 text-white shadow-xs animate-pulse">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-violet-600 text-white shadow-xs animate-pulse">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{versionText(item, 'tagLabel', lang)}</span>
           </span>
         );
       case 'major':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200">
-            <Award className="w-3 h-3 text-purple-600" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-900 border border-violet-200">
+            <Award className="w-3 h-3 text-violet-600" />
             <span>{versionText(item, 'tagLabel', lang)}</span>
           </span>
         );
@@ -216,7 +216,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
         {/* Current Version Highlight Card */}
         <div className="px-4 sm:px-6 pt-4 pb-3 bg-emerald-50/50 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-sm tracking-wide shadow-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <div className="px-3 py-1.5 rounded-xl bg-violet-600 text-white font-black text-sm tracking-wide shadow-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
               <span>{CURRENT_APP_VERSION}</span>
               <span className="text-[10px] font-medium opacity-80">(Build #{CURRENT_BUILD_NUMBER})</span>
             </div>
@@ -287,7 +287,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
             onClick={() => setFilter('major')}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               filter === 'major'
-                ? 'bg-purple-700 text-white'
+                ? 'bg-violet-700 text-white'
                 : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'
             }`}
           >
@@ -333,9 +333,9 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                   <div
                     className={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center shadow-xs transition-transform group-hover:scale-110 ${
                       isCurrent
-                        ? 'bg-emerald-600 ring-4 ring-emerald-100'
+                        ? 'bg-violet-600 ring-4 ring-violet-100'
                         : item.tag === 'major'
-                        ? 'bg-purple-600'
+                        ? 'bg-violet-600'
                         : item.tag === 'security'
                         ? 'bg-amber-500'
                         : 'bg-slate-400'
@@ -348,7 +348,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                   <div
                     className={`rounded-2xl p-4 sm:p-5 transition-all border shadow-2xs ${
                       isCurrent
-                        ? 'bg-gradient-to-br from-emerald-50/70 to-white border-emerald-300 ring-1 ring-emerald-200/80'
+                        ? 'bg-gradient-to-br from-violet-50/70 to-white border-violet-300 ring-1 ring-violet-200/80'
                         : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                   >
@@ -365,7 +365,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                             against CURRENT_APP_VERSION) gets a "လက်ရှိ" badge —
                             only this one entry, never a stale tag. */}
                         {isCurrent && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white shadow-xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-violet-600 text-white shadow-xs">
                             <Sparkles className="w-3 h-3" />
                             <span>{pick('လက်ရှိ', 'Current', lang)}</span>
                           </span>

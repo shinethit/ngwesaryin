@@ -258,7 +258,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
               onClick={() => onSelectDay(isSelected ? null : dateStr)}
               className={`rounded-lg px-0.5 py-1 flex flex-col items-center justify-start gap-px transition-colors cursor-pointer border ${mode === 'both' ? 'min-h-[60px]' : 'min-h-[46px]'} ${
                 isSelected
-                  ? 'border-green-600 bg-green-50 ring-2 ring-green-600'
+                  ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600'
                   : 'border-transparent hover:bg-slate-50'
               }`}
               title={
@@ -272,7 +272,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                   isToday
                     ? 'bg-slate-900 text-white'
                     : isSelected
-                      ? 'text-indigo-700'
+                      ? 'text-violet-700'
                       : 'text-slate-800'
                 }`}
               >
@@ -286,7 +286,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                     </span>
                   )}
                   {totals.out > 0 && (
-                    <span className="text-[9px] leading-3 font-mono font-bold text-rose-600 truncate max-w-full">
+                    <span className="text-[9px] leading-3 font-mono font-bold text-rose-700 truncate max-w-full">
                       -{formatCellAmount(totals.out, lang)}
                     </span>
                   )}
@@ -294,7 +294,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                       so 'both' cells show the net in indigo, the same
                       sign/colour convention as the Dashboard calendar. */}
                   {(totals.in > 0 || totals.out > 0) && (
-                    <span className="text-[9px] leading-3 font-mono font-bold text-indigo-700 truncate max-w-full">
+                    <span className="text-[9px] leading-3 font-mono font-bold text-violet-700 truncate max-w-full">
                       {net >= 0 ? '+' : ''}
                       {formatCellAmount(net, lang)}
                     </span>
@@ -303,7 +303,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
               )}
               {totals && mode === 'net' && (totals.in > 0 || totals.out > 0) && (
                 <span
-                  className={`text-[9px] leading-3 font-mono font-bold truncate max-w-full ${net >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}
+                  className={`text-[9px] leading-3 font-mono font-bold truncate max-w-full ${net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
                 >
                   {net >= 0 ? '+' : ''}
                   {formatCellAmount(net, lang)}
@@ -349,11 +349,11 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                 )}
               </div>
               <div className="ml-auto text-right shrink-0">
-                <div className={`font-extrabold text-sm ${dayNet >= 0 ? 'text-emerald-700' : 'text-rose-600'}`} title={formatMMK(dayNet)}>
+                <div className={`font-extrabold text-sm ${dayNet >= 0 ? 'text-emerald-700' : 'text-rose-700'}`} title={formatMMK(dayNet)}>
                   {dayNet >= 0 ? '+' : ''}
                   {formatCellAmount(dayNet, lang)}
                 </div>
-                <span className="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">
+                <span className="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-900">
                   {selectedDayRows.length} {pick('ခု', 'items', lang)}
                 </span>
               </div>
@@ -372,7 +372,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                       <CategoryTile
                         categoryId={cat?.id}
                         icon={cat?.icon}
-                        color={cat?.color || '#6366F1'}
+                        color={cat?.color || '#B25EE3'}
                         sizeClassName="w-10 h-10"
                         roundedClassName="rounded-full"
                         iconClassName="w-5 h-5"
@@ -401,7 +401,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                         </div>
                       </div>
                       <span
-                        className={`font-extrabold text-[13px] whitespace-nowrap shrink-0 ${tx.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}`}
+                        className={`font-extrabold text-[13px] whitespace-nowrap shrink-0 ${tx.type === 'income' ? 'text-emerald-600' : 'text-rose-700'}`}
                         title={formatMMK(amountMMK)}
                       >
                         {tx.type === 'income' ? '+' : '-'}

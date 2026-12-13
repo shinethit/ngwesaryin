@@ -165,7 +165,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
     switch (status) {
       case 'exhausted':
         return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-black bg-rose-600 text-white flex items-center gap-1 shadow-xs shrink-0 whitespace-nowrap">
+          <span className="px-2.5 py-1 rounded-full text-xs font-black bg-rose-700 text-white flex items-center gap-1 shadow-xs shrink-0 whitespace-nowrap">
             <ShieldAlert className="w-3.5 h-3.5" />
             {pick('Quota ပြည့်', 'Exhausted', lang)}
           </span>
@@ -217,17 +217,17 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
       {/* Top Banner: Global Status & Real-time Diagnostic Controls */}
       <div className={`rounded-2xl p-5 border text-white shadow-lg transition-all ${
         currentlyExhausted
-          ? 'bg-gradient-to-r from-rose-950 via-red-900 to-rose-950 border-rose-600/50'
+          ? 'bg-gradient-to-r from-rose-950 via-rose-900 to-rose-950 border-rose-600/50'
           : stats.overallStatus === 'warning' || stats.overallStatus === 'critical'
           ? 'bg-gradient-to-r from-amber-950 via-yellow-900 to-amber-950 border-amber-600/50'
-          : 'bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-indigo-800/40'
+          : 'bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 border-violet-800/40'
       }`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
               currentlyExhausted
                 ? 'bg-rose-500/20 border-rose-400/40 text-rose-300 animate-pulse'
-                : 'bg-indigo-500/20 border-indigo-400/30 text-indigo-300'
+                : 'bg-violet-500/20 border-violet-400/30 text-violet-300'
             }`}>
               <Flame className="w-6 h-6 text-amber-400" />
             </div>
@@ -250,7 +250,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               type="button"
               onClick={handleRunPingTest}
               disabled={isTestingPing}
-              className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="px-3.5 py-2 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Zap className={`w-3.5 h-3.5 text-yellow-300 ${isTestingPing ? 'animate-spin' : ''}`} />
               {isTestingPing
@@ -263,7 +263,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 type="button"
                 onClick={handleResetQuotaLock}
                 disabled={isResumingNetwork}
-                className="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer animate-bounce"
+                className="px-3.5 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer animate-bounce"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isResumingNetwork ? 'animate-spin' : ''}`} />
                 {pick('သော့ ပြန်ဖွင့်မည် (Resume)', 'Unlock Network', lang)}
@@ -314,7 +314,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
         {/* Reset Countdown Pill */}
         <div className="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300">
           <div className="flex flex-wrap items-center gap-1.5 font-medium">
-            <Clock className="w-3.5 h-3.5 text-indigo-400" />
+            <Clock className="w-3.5 h-3.5 text-violet-400" />
             <span>
               {pick('နောက်တစ်ကြိမ် နေ့စဉ် Quota Reset ဖြစ်ရန် ကျန်ရှိချိန်:', 'Next Daily Quota Reset in:', lang)}
             </span>
@@ -363,7 +363,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 <span className="text-xs text-slate-400 font-medium">/ 50,000</span>
               </div>
               <span className={`text-sm font-black font-mono ${
-                stats.readsPercent >= 90 ? 'text-rose-600' : stats.readsPercent >= 70 ? 'text-amber-600' : 'text-emerald-600'
+                stats.readsPercent >= 90 ? 'text-rose-700' : stats.readsPercent >= 70 ? 'text-amber-600' : 'text-emerald-600'
               }`}>
                 {stats.readsPercent}%
               </span>
@@ -414,7 +414,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 <span className="text-xs text-slate-400 font-medium">/ 20,000</span>
               </div>
               <span className={`text-sm font-black font-mono ${
-                stats.writesPercent >= 90 ? 'text-rose-600' : stats.writesPercent >= 70 ? 'text-amber-600' : 'text-emerald-600'
+                stats.writesPercent >= 90 ? 'text-rose-700' : stats.writesPercent >= 70 ? 'text-amber-600' : 'text-emerald-600'
               }`}>
                 {stats.writesPercent}%
               </span>
@@ -441,7 +441,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center font-bold">
+              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 flex items-center justify-center font-bold">
                 🗑️
               </div>
               <div>
@@ -465,7 +465,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 <span className="text-xs text-slate-400 font-medium">/ 20,000</span>
               </div>
               <span className={`text-sm font-black font-mono ${
-                stats.deletesPercent >= 90 ? 'text-rose-600' : stats.deletesPercent >= 70 ? 'text-amber-600' : 'text-emerald-600'
+                stats.deletesPercent >= 90 ? 'text-rose-700' : stats.deletesPercent >= 70 ? 'text-amber-600' : 'text-emerald-600'
               }`}>
                 {stats.deletesPercent}%
               </span>
@@ -493,7 +493,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 border border-violet-100 flex items-center justify-center">
               <HardDrive className="w-5 h-5" />
             </div>
             <div>
@@ -509,9 +509,9 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-3 py-1 bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200">
               {pick('စုစုပေါင်း မှတ်တမ်း:', 'Total Docs:', lang)}{' '}
-              <strong className="text-indigo-600">{storageEstimates.documentCount.toLocaleString()}</strong>
+              <strong className="text-violet-600">{storageEstimates.documentCount.toLocaleString()}</strong>
             </span>
-            <span className="px-3 py-1 bg-indigo-50 text-indigo-700 font-bold rounded-xl border border-indigo-200">
+            <span className="px-3 py-1 bg-violet-50 text-violet-700 font-bold rounded-xl border border-violet-200">
               {storageEstimates.totalMB} MB / 1,024 MB ({storageEstimates.percentOfGB}%)
             </span>
           </div>
@@ -684,7 +684,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-600" />
+            <Layers className="w-4 h-4 text-violet-600" />
             <h4 className="font-black text-sm text-slate-800">
               {pick('ကဏ္ဍအလိုက် ယနေ့ လုပ်ဆောင်ချက်များ (Today Operations Breakdown)', 'Operations Breakdown by Collection', lang)}
             </h4>
@@ -713,7 +713,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               {Object.entries(stats.collections).map(([colName, data]) => (
                 <tr key={colName} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-2.5 px-3 font-bold text-slate-700 capitalize flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                    <span className="w-2 h-2 rounded-full bg-violet-500" />
                     {colName}
                   </td>
                   <td className="py-2.5 px-3 text-right font-mono font-medium text-slate-800">
@@ -722,7 +722,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                   <td className="py-2.5 px-3 text-right font-mono font-medium text-amber-600">
                     {data.writes.toLocaleString()}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono font-medium text-rose-600">
+                  <td className="py-2.5 px-3 text-right font-mono font-medium text-rose-700">
                     {data.deletes.toLocaleString()}
                   </td>
                 </tr>
@@ -733,13 +733,13 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
       </div>
 
       {/* Free Tier Guide & Performance Insights */}
-      <div className="bg-gradient-to-br from-indigo-50/80 to-sky-50/80 rounded-2xl p-5 border border-indigo-100 shadow-xs">
+      <div className="bg-gradient-to-br from-violet-50/80 to-sky-50/80 rounded-2xl p-5 border border-violet-100 shadow-xs">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-600/20">
+          <div className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-violet-600/20">
             <Zap className="w-5 h-5 text-yellow-300" />
           </div>
           <div className="space-y-2 text-xs text-slate-700 leading-relaxed">
-            <h5 className="font-bold text-sm text-indigo-950">
+            <h5 className="font-bold text-sm text-violet-950">
               {pick('💡 Firestore Free Quota (50k/20k) ကို အထိရောက်ဆုံး သုံးစွဲနိုင်ရန် သိကောင်းစရာများ', '💡 Best Practices & Quota Optimization Guide', lang)}
             </h5>
             <ul className="list-disc list-inside space-y-1 text-slate-600 pl-1">
@@ -781,7 +781,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               <button
                 type="button"
                 onClick={handleClearDailyStats}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-700 hover:bg-rose-800 cursor-pointer"
               >
                 {pick('Reset လုပ်မည်', 'Reset', lang)}
               </button>

@@ -308,7 +308,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between selection:bg-emerald-500 selection:text-white relative px-4 py-5 sm:py-8">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between selection:bg-violet-600 selection:text-white relative px-4 py-5 sm:py-8">
       {/* Top Bar */}
       <div className="max-w-md w-full mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -466,7 +466,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {errorMsg && (
             <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
               <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
                 <div className="flex-1 font-medium leading-relaxed">{errorMsg}</div>
               </div>
               {(showNewTabOption || isInIframe) && (
@@ -475,7 +475,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   onClick={openInNewTab}
                   className="mt-2.5 w-full py-2 px-3 bg-white border border-rose-200 hover:border-rose-300 text-rose-900 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-rose-600" />
+                  <ExternalLink className="w-3.5 h-3.5 text-rose-700" />
                   <span>
                     {pick('🚀 Tab အသစ်တွင် သီးသန့်ဖွင့်၍ Google ဝင်ရောက်မည်', 'Open App in New Tab for Google Sign In', lang)}
                   </span>
@@ -501,7 +501,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                         setErrorMsg(null);
                     }}
                     placeholder={pick('ဥပမာ - မောင်မောင်', 'e.g. John Doe', lang)}
-                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -524,7 +524,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       setErrorMsg(null);
                   }}
                   placeholder="yourname@gmail.com"
-                  className={`w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none ${
+                  className={`w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none ${
                     isForgotPinMode && lockedEmail ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''
                   }`}
                 />
@@ -548,7 +548,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       setErrorMsg(null);
                   }}
                   placeholder={lang === 'my' ? 'အနည်းဆုံး ၆ လုံး' : 'At least 6 characters'}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -569,7 +569,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     type="checkbox"
                     checked={saveLogin}
                     onChange={(e) => handleToggleSaveLogin(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-violet-500 cursor-pointer"
                   />
                   <span>
                     {lang === 'my' ? 'Login မှတ်ထားမည် (Save login)' : 'Keep me signed in (Save login)'}
@@ -600,7 +600,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <button
               type="submit"
               disabled={submitting || passkeySubmitting}
-              className="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition-all cursor-pointer active:scale-98 shadow-md hover:shadow-lg disabled:opacity-60 flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-all cursor-pointer active:scale-98 shadow-md hover:shadow-lg disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin text-white" />

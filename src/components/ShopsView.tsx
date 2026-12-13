@@ -1507,7 +1507,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           <button
             type="button"
             onClick={handleOpenAdd}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-violet-600/20 active:scale-95 transition-all cursor-pointer shrink-0"
             title={!auth.currentUser ? (pick('အကောင့်ဝင်ပြီးမှ ဆိုင်ထည့်နိုင်ပါသည်', 'Sign in to add a shop', lang)) : undefined}
           >
             {!auth.currentUser ? <Lock className="w-3.5 h-3.5 shrink-0" /> : <Plus className="w-3.5 h-3.5 shrink-0" />}
@@ -1608,14 +1608,14 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchMode('shop')}
-                className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'shop' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
+                className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'shop' ? 'bg-violet-600 border-violet-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
               >
                 {pick('🏪 ဆိုင်နဲ့ ရှာ', '🏪 By shop', lang)}
               </button>
               <button
                 type="button"
                 onClick={() => { setSearchMode('item'); setDebouncedItemQuery(searchQuery); }}
-                className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'item' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
+                className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'item' ? 'bg-violet-600 border-violet-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
               >
                 {pick('🛒 ပစ္စည်းနဲ့ ရှာ', '🛒 By item', lang)}
               </button>
@@ -1644,7 +1644,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       ? (pick('ပစ္စည်းအမည် ရှာရန်...', 'Search items...', lang))
                       : pick('ဆိုင်ရှာရန်...', 'Search...', lang)
                   }
-                  className="w-full pl-9 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full pl-9 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
                 />
                 {searchMode === 'item' && (
                   <datalist id="db-shop-item-suggestions">
@@ -1680,7 +1680,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   disabled={menuUpToDate}
                   aria-label={pick('Menu အားလုံး ပြန် Update', 'Refresh All Menus', lang)}
                   title={pick('ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဆိုင်အားလုံးရဲ့ Menu ကို ပြန် Update လုပ်မည်', 'Re-check all shop menus against my own purchase history', lang)}
-                  className={`h-11 min-h-[44px] px-2.5 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all shrink-0 ${menuUpToDate ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default' : 'bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700 cursor-pointer active:scale-[0.99] shadow-md'}`}
+                  className={`h-11 min-h-[44px] px-2.5 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all shrink-0 ${menuUpToDate ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default' : 'bg-violet-600 border-violet-700 text-white hover:bg-violet-700 cursor-pointer active:scale-[0.99] shadow-md'}`}
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                   <span>Menu</span>
@@ -2044,7 +2044,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       type="button"
                       data-testid="reminder-fill-now"
                       onClick={() => dispatchOpenShopForm(r.shopName)}
-                      className="shrink-0 px-3 py-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                      className="shrink-0 px-3 py-2 min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer"
                     >
                       {pick('အခုဖြည့်မည်', 'Fill now', lang)}
                     </button>
@@ -2228,7 +2228,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenAdd}
-                  className="px-4 py-2.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
                   {pick('+ ဆိုင်အသစ် ထည့်သွင်းမည်', '+ Add Shop', lang)}
                 </button>
@@ -2423,7 +2423,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           className="w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50 transition-all text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-1.5 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100 shrink-0">
+            <span className="p-1.5 bg-violet-50 text-violet-600 rounded-xl border border-violet-100 shrink-0">
               <Info className="w-4 h-4" />
             </span>
             <div className="min-w-0">
@@ -2435,7 +2435,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-indigo-600 flex items-center gap-1 shrink-0">
+          <span className="text-xs font-bold text-violet-600 flex items-center gap-1 shrink-0">
             {isPolicyOpen ? (
               <>
                 <span>{pick('ပိတ်မည်', 'Collapse', lang)}</span>
@@ -2455,7 +2455,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             {lang === 'my' ? (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <h4 className="font-extrabold text-slate-900 text-xs text-indigo-700">
+                  <h4 className="font-extrabold text-slate-900 text-xs text-violet-700">
                     ၁။ အခြေခံ မူဝါဒ (Core Policy)
                   </h4>
                   <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
@@ -2497,7 +2497,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             ) : (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <h4 className="font-extrabold text-slate-900 text-xs text-indigo-700">
+                  <h4 className="font-extrabold text-slate-900 text-xs text-violet-700">
                     1. Core Usage Policy
                   </h4>
                   <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
@@ -2553,7 +2553,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <p className="text-sm text-slate-800 leading-relaxed">{noticeMsg}</p>
             <div className="flex justify-end">
-              <button type="button" onClick={() => setNoticeMsg(null)} className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl cursor-pointer">
+              <button type="button" onClick={() => setNoticeMsg(null)} className="px-4 py-2.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl cursor-pointer">
                 {pick('နားလည်ပါပြီ', 'OK', lang)}
               </button>
             </div>
@@ -2581,7 +2581,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               <button
                 type="button"
                 onClick={() => { setShowGuestPrompt(false); if (onOpenSignIn) onOpenSignIn(); }}
-                className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl cursor-pointer"
               >
                 {pick('အကောင့် ဝင်မည်', 'Sign In', lang)}
               </button>
@@ -2606,7 +2606,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               <button
                 type="button"
                 onClick={() => { confirmState.resolve(true); setConfirmState(null); }}
-                className="px-4 py-2.5 min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl cursor-pointer"
               >
                 {pick('ဖျက်မည်', 'Delete', lang)}
               </button>

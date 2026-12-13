@@ -4202,7 +4202,7 @@ export default function App() {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col selection:bg-emerald-500 selection:text-white pb-24 relative">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-24 relative">
       {/* [v7.6.97] Header spacer: the Navbar is `fixed` (out of flow),
           so this spacer — first in the shell, BEFORE the banners, which
           sit above the Navbar in flow and would otherwise be covered by
@@ -4259,7 +4259,7 @@ export default function App() {
         const busy = inviteBusyDocId === inv.docId;
         return (
           <div key={inv.docId} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
-            <div className="bg-indigo-50 border border-indigo-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-indigo-900 flex items-center justify-between gap-3">
+            <div className="bg-violet-50 border border-violet-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-violet-900 flex items-center justify-between gap-3">
               <span className="min-w-0 break-words">
                 {lang === 'my'
                   ? `${ownerLabel} မှ ${inv.walletName ? `“${inv.walletName}” ` : ''}မျှဝေထားသည် — လက်ခံမည် / ငြင်းပယ်မည်`
@@ -4270,7 +4270,7 @@ export default function App() {
                   type="button"
                   disabled={busy}
                   onClick={() => handleAcceptInvite(inv.docId)}
-                  className="px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1 rounded-lg bg-violet-600 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                 >
                   {pick('လက်ခံမည်', 'Accept', lang)}
                 </button>
@@ -4278,7 +4278,7 @@ export default function App() {
                   type="button"
                   disabled={busy}
                   onClick={() => handleDeclineInvite(inv.docId)}
-                  className="px-3 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-800 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1 rounded-lg bg-white border border-violet-300 text-violet-800 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                 >
                   {pick('ငြင်းပယ်မည်', 'Decline', lang)}
                 </button>
@@ -4331,7 +4331,7 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <React.Suspense fallback={
           <div className="flex flex-col items-center justify-center p-12 text-slate-400 gap-2">
-            <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
             <span className="text-xs font-medium">{t('loading.component', lang)}</span>
           </div>
         }>
@@ -4458,7 +4458,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="px-6 py-2.5 bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
                   {pick('Google Account ဖြင့် ဝင်ရောက်မည်', 'Sign In with Google', lang)}
                 </button>
@@ -4590,7 +4590,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="px-6 py-2.5 bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
                   {pick('Google Account ဖြင့် ဝင်ရောက်မည်', 'Sign In with Google', lang)}
                 </button>
@@ -4708,9 +4708,9 @@ export default function App() {
                     <ul className="mt-4 space-y-2 text-xs text-slate-600">
                       <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, guestLimits.maxTransactions)}</li>
                       <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('Wallet {0} ခုသာ (Cash)', '{0} Wallet only', lang, guestLimits.maxWallets)}</li>
-                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {pick('အကြွေး စာရင်း (မရပါ)', 'No Debt Tracking', lang)}</li>
-                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {pick('စုငွေ ပန်းတိုင် (မရပါ)', 'No Savings Target', lang)}</li>
-                      <li className="flex items-center gap-1.5 text-rose-600 font-medium">✕ {pick('ဘတ်ဂျက် စီမံခြင်း (မရပါ)', 'No Budgeting', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-rose-700 font-medium">✕ {pick('အကြွေး စာရင်း (မရပါ)', 'No Debt Tracking', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-rose-700 font-medium">✕ {pick('စုငွေ ပန်းတိုင် (မရပါ)', 'No Savings Target', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-rose-700 font-medium">✕ {pick('ဘတ်ဂျက် စီမံခြင်း (မရပါ)', 'No Budgeting', lang)}</li>
                       <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Wallet မျှဝေခြင်း (မရပါ)', 'No Wallet Sharing', lang)}</li>
                       <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Cloud Auto-Sync (မပါ)', 'No Cloud Sync', lang)}</li>
                     </ul>
@@ -4733,7 +4733,7 @@ export default function App() {
 
                 <div
                   className={`p-5 rounded-2xl border-2 flex flex-col justify-between ${
-                    plan === 'free' ? 'border-emerald-600 bg-emerald-50/20 shadow-xs ring-2 ring-emerald-500/20' : 'border-slate-200 bg-white'
+                    plan === 'free' ? 'border-violet-600 bg-violet-50/20 shadow-xs ring-2 ring-violet-500/20' : 'border-slate-200 bg-white'
                   }`}
                 >
                   <div>
@@ -4753,7 +4753,7 @@ export default function App() {
                       <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, freeLimits.maxTransactions)}</li>
                       <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('အကြွေးစာရင်း {0} ခု', 'Up to {0} Debts', lang, freeLimits.maxDebts)}</li>
                       <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('Wallet {0} ခု', '{0} Wallets', lang, freeLimits.maxWallets)}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-indigo-700">✓ {pickTpl('Wallet မျှဝေခြင်း ({0} ယောက်)', 'Share Wallet ({0} members)', lang, freeLimits.maxCollaborators)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-violet-700">✓ {pickTpl('Wallet မျှဝေခြင်း ({0} ယောက်)', 'Share Wallet ({0} members)', lang, freeLimits.maxCollaborators)}</li>
                       <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pick('စုငွေ ပန်းတိုင် ရရှိမည်', 'Savings Target', lang)}</li>
                       <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ဘတ်ဂျက် ကဏ္ဍ {0} ခု', '{0} Budget Categories', lang, freeLimits.maxBudgetCategories)}</li>
                       <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ယာဉ်စီမံခန့်ခွဲမှု (ယာဉ် {0} စီး)', 'Vehicle Tracking ({0} Vehicle)', lang, freeLimits.maxVehicles)}</li>
@@ -4774,7 +4774,7 @@ export default function App() {
                     className={`mt-6 w-full py-2 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
                       plan === 'free'
                         ? 'bg-slate-200 text-slate-700 cursor-default'
-                        : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+                        : 'bg-violet-600 hover:bg-violet-700 text-white shadow-xs'
                     }`}
                   >
                     {plan === 'free' ? (pick('လက်ရှိသုံးနေသည်', 'Active Plan', lang)) : (pick('Sign In ဖြင့် Free သုံးမည်', 'Sign In for Free', lang))}
@@ -4859,7 +4859,7 @@ export default function App() {
 
               <div className="mt-6 p-6 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center gap-2 mb-2">
-                  <Trash2 className="w-4 h-4 text-rose-600" />
+                  <Trash2 className="w-4 h-4 text-rose-700" />
                   <h3 className="font-bold text-sm text-slate-900 uppercase tracking-wider">
                     {pick('ဒေတာ စီမံခန့်ခွဲမှု (Data Management)', 'Data Management', lang)}
                   </h3>
@@ -4874,7 +4874,7 @@ export default function App() {
                     type="button"
                     id="btn-plans-clear-all-data"
                     onClick={() => handleClearAllData()}
-                    className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2.5 bg-rose-700 hover:bg-rose-800 active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                     <span>{pick('ဒေတာအားလုံး ဖျက်မည်', 'Clear All Data', lang)}</span>
@@ -4978,7 +4978,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsVersionHistoryModalOpen(true)}
-              className="text-emerald-700 hover:text-emerald-800 font-bold hover:underline cursor-pointer flex items-center gap-1"
+              className="text-violet-600 hover:text-violet-700 font-bold hover:underline cursor-pointer flex items-center gap-1"
               title="Click to view full version history and changelog"
             >
               <span>{CURRENT_APP_VERSION}</span>
@@ -4995,7 +4995,7 @@ export default function App() {
             onClick={() => handleBottomTabSelect('dashboard')}
             className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
               activeTab === 'dashboard'
-                ? 'text-emerald-700 font-semibold'
+                ? 'text-violet-600 font-semibold'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
             title="Dashboard"
@@ -5008,7 +5008,7 @@ export default function App() {
             onClick={() => handleBottomTabSelect('transactions')}
             className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
               activeTab === 'transactions'
-                ? 'text-emerald-700 font-semibold'
+                ? 'text-violet-600 font-semibold'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
             title="Transactions"
@@ -5037,7 +5037,7 @@ export default function App() {
               onClick={() => handleBottomTabSelect('shops')}
               className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'shops'
-                  ? 'text-emerald-700 font-semibold'
+                  ? 'text-violet-600 font-semibold'
                   : 'text-slate-500 hover:text-slate-700'
               }`}
               title="Shops"
@@ -5563,7 +5563,7 @@ export default function App() {
                 type="button"
                 onClick={updatePhase === 'deferred' ? handleUpdateNow : updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow}
                 disabled={updatePhase === 'updating'}
-                className={`flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer ${updatePhase === 'updating' ? 'opacity-70' : ''}`}
+                className={`flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer ${updatePhase === 'updating' ? 'opacity-70' : ''}`}
               >
                 {updatePhase === 'updating'
                   ? (pick('အသစ်ယူနေပါသည်…', 'Updating…', lang))
@@ -5617,7 +5617,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => { try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ } setShowWhatsNew(false); }}
-                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
               >
                 {pick('ပိတ်မည်', 'Close', lang)}
               </button>

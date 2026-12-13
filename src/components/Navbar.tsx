@@ -350,10 +350,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 id="navbar-admin-btn"
                 type="button"
                 onClick={onOpenAdminPanel}
-                className="hidden sm:flex min-h-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer active:scale-95 items-center justify-center gap-1.5 shrink-0 shadow-2xs bg-purple-100 hover:bg-purple-200 text-purple-900 border-purple-300"
+                className="hidden sm:flex min-h-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer active:scale-95 items-center justify-center gap-1.5 shrink-0 shadow-2xs bg-violet-100 hover:bg-violet-200 text-violet-900 border-violet-300"
                 title={pick('Admin Control Center (စီမံခန့်ခွဲမှု)', 'Admin Control Center', lang)}
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-violet-700 shrink-0" />
                 <span className="hidden lg:inline font-bold">Admin</span>
               </button>
             )}
@@ -372,7 +372,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {pick('အသိပေးချက်', 'Alerts', lang)}
                 </span>
                 {unreadNotificationCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-4 px-1 flex items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white shadow-xs animate-pulse border border-white">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-4 px-1 flex items-center justify-center rounded-full bg-rose-700 text-[10px] font-black text-white shadow-xs animate-pulse border border-white">
                     {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
                   </span>
                 )}

@@ -106,10 +106,10 @@ export const PRESET_TAGS: PresetTag[] = [
     labelMy: 'လက်ကားဆိုင် / ဖြန့်ချိရေး', 
     labelEn: 'Wholesale / Distribution', labelTh: 'ร้านขายส่ง / จำหน่าย', labelZh: '批发 / 经销', 
     iconName: 'wholesale',
-    color: 'indigo',
-    bgColor: 'bg-indigo-50',
-    textColor: 'text-indigo-800',
-    borderColor: 'border-indigo-200/80'
+    color: 'violet',
+    bgColor: 'bg-violet-50',
+    textColor: 'text-violet-800',
+    borderColor: 'border-violet-200/80'
   },
   // [v7.5.72] sm3 shop types — real presets so imported sm3 shops group
   // under their own type instead of piling under 'Other'.
@@ -188,10 +188,10 @@ export const PRESET_TAGS: PresetTag[] = [
     labelMy: 'အထွေထွေ ဝန်ဆောင်မှု', 
     labelEn: 'General Services', labelTh: 'บริการทั่วไป', labelZh: '一般服务', 
     iconName: 'other',
-    color: 'indigo',
-    bgColor: 'bg-indigo-50',
-    textColor: 'text-indigo-800',
-    borderColor: 'border-indigo-200/80'
+    color: 'violet',
+    bgColor: 'bg-violet-50',
+    textColor: 'text-violet-800',
+    borderColor: 'border-violet-200/80'
   },
   { 
     value: 'custom-clearance', 
@@ -208,10 +208,10 @@ export const PRESET_TAGS: PresetTag[] = [
     labelMy: 'အခြားဆိုင်များ', 
     labelEn: 'Other Stores', labelTh: 'ร้านค้าอื่น ๆ', labelZh: '其他商店', 
     iconName: 'other',
-    color: 'purple',
-    bgColor: 'bg-purple-50',
-    textColor: 'text-purple-800',
-    borderColor: 'border-purple-200/80'
+    color: 'violet',
+    bgColor: 'bg-violet-50',
+    textColor: 'text-violet-800',
+    borderColor: 'border-violet-200/80'
   },
   { 
     value: 'unknown', 

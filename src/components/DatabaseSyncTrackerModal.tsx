@@ -433,10 +433,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
     <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
       <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="px-5 py-4 bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 bg-gradient-to-r from-violet-900 via-slate-900 to-violet-950 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 shadow-inner shrink-0">
-              <Database className="w-5 h-5 text-indigo-300" />
+            <div className="w-10 h-10 rounded-2xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-violet-300 shadow-inner shrink-0">
+              <Database className="w-5 h-5 text-violet-300" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -447,7 +447,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                   Live
                 </span>
               </div>
-              <p className="text-xs text-indigo-200/80">
+              <p className="text-xs text-violet-200/80">
                 {pick('iPhone, Android နှင့် Windows စက်များအကြား ဒေတာဘေ့စ် စာရင်းဝင်မှု စစ်ဆေးခြင်း', 'Real-time synchronization inspector across all devices', lang)}
               </p>
             </div>
@@ -466,7 +466,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           {isQuotaExhausted() && (
             <div className="p-4 bg-rose-50 border-2 border-rose-300 rounded-2xl space-y-2 text-rose-950 animate-fadeIn">
               <div className="flex items-center gap-2 text-rose-800 font-extrabold text-xs">
-                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                <AlertCircle className="w-5 h-5 text-rose-700 shrink-0" />
                 <span>🛑 Google Cloud Firestore Daily Write Quota အကန့်အသတ် ပြည့်နေပါသည် (HTTP 429 Quota Exceeded)</span>
               </div>
               <p className="text-[11.5px] leading-relaxed font-medium">
@@ -485,7 +485,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
-                <Server className="w-4 h-4 text-indigo-600 shrink-0" />
+                <Server className="w-4 h-4 text-violet-600 shrink-0" />
                 <span className="font-semibold text-slate-700">Firestore DB:</span>
                 <span className="font-mono text-[11px] text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200 break-all">
                   {firebaseConfig.firestoreDatabaseId || '(default)'}
@@ -530,7 +530,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     onClose();
                     onOpenLogin();
                   }}
-                  className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                  className="px-3 py-1 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   {pick('Google ဖြင့် ဝင်မည်', 'Sign in with Google', lang)}
                 </button>
@@ -572,7 +572,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             <div className={`rounded-2xl p-3 border text-center space-y-0.5 ${
               totalLocalTxs > 0 && syncSummary.isFullySynced
                 ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
-                : 'bg-indigo-50/80 border-indigo-200 text-indigo-950'
+                : 'bg-violet-50/80 border-violet-200 text-violet-950'
             }`}>
               <div className="text-[11px] font-bold text-emerald-800 flex items-center justify-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -619,11 +619,11 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
 
           {/* Action Notification Banner if any */}
           {actionNotice && (
-            <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl text-xs font-bold text-indigo-900 flex items-center justify-between gap-2 animate-fadeIn">
+            <div className="p-3 bg-violet-50 border border-violet-200 rounded-2xl text-xs font-bold text-violet-900 flex items-center justify-between gap-2 animate-fadeIn">
               <span className="min-w-0">{actionNotice}</span>
               <button
                 onClick={() => setActionNotice(null)}
-                className="text-indigo-600 hover:text-indigo-800 font-bold text-xs shrink-0"
+                className="text-violet-600 hover:text-violet-800 font-bold text-xs shrink-0"
               >
                 ✕
               </button>
@@ -635,7 +635,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             <button
               onClick={handlePush}
               disabled={isPushing || !user}
-              className="flex-1 min-w-[160px] py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 min-w-[160px] py-2.5 px-4 bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${isPushing ? 'animate-spin' : ''}`} />
               <span>
@@ -674,10 +674,10 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             <button
               onClick={handlePull}
               disabled={isPulling || !user}
-              className="py-2.5 px-3.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-2xl font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="py-2.5 px-3.5 bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 rounded-2xl font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
               title={pick('Database မှ အသစ်ပြန်ဆွဲယူမည်', 'Pull fresh data from Database', lang)}
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-indigo-700 ${isPulling ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-violet-700 ${isPulling ? 'animate-spin' : ''}`} />
               <span>{pick('DB မှ ပြန်ဆွဲမည်', 'Pull from DB', lang)}</span>
             </button>
 
@@ -765,7 +765,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                           onClick={() => {
                             syncQueue.remove(item.entityType, item.entityId);
                           }}
-                          className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-200 shrink-0 cursor-pointer"
+                          className="p-1 text-slate-400 hover:text-rose-700 rounded hover:bg-slate-200 shrink-0 cursor-pointer"
                           title={pick('ဤတစ်ခုတည်းကို တန်းစီဇယားမှ ဖယ်ထုတ်မည်', 'Remove from Queue', lang)}
                         >
                           <X className="w-3 h-3" />
@@ -788,13 +788,13 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                   onClick={() => setViewMode('records')}
                   className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                     viewMode === 'records'
-                      ? 'bg-white text-indigo-900 shadow-2xs'
+                      ? 'bg-white text-violet-900 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                  <Layers className="w-3.5 h-3.5 text-violet-600" />
                   <span>{pick('မှတ်တမ်းများ အခြေအနေ', 'Records Status', lang)}</span>
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-indigo-50 text-indigo-700">
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-violet-50 text-violet-700">
                     {totalLocalTxs}
                   </span>
                 </button>
@@ -804,11 +804,11 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                   onClick={() => setViewMode('logs')}
                   className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                     viewMode === 'logs'
-                      ? 'bg-white text-indigo-900 shadow-2xs'
+                      ? 'bg-white text-violet-900 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <History className="w-3.5 h-3.5 text-indigo-600" />
+                  <History className="w-3.5 h-3.5 text-violet-600" />
                   <span>{pick('Sync ဆောင်ရွက်မှု မှတ်တမ်း', 'Sync History', lang)}</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
                     failedLogsCount > 0 ? 'bg-rose-100 text-rose-700 font-bold' : 'bg-slate-200 text-slate-700'
@@ -825,7 +825,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 <button
                   type="button"
                   onClick={() => clearSyncOperationLogs()}
-                  className="px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:text-rose-800 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center gap-1"
                   title={pick('Sync မှတ်တမ်းများ ရှင်းလင်းမည်', 'Clear Sync History', lang)}
                 >
                   <Trash2 className="w-3 h-3" />
@@ -839,7 +839,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
               <div className="space-y-2 pt-1 animate-fadeIn">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="font-bold text-xs text-slate-900 flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-indigo-600" />
+                    <Layers className="w-4 h-4 text-violet-600" />
                     <span>{pick('မှတ်တမ်းတစ်ခုချင်းစီ၏ Database အခြေအနေ', 'Individual Record Delivery Status', lang)}</span>
                     <span className="text-[11px] font-mono text-slate-500 font-normal">
                       ({filteredList.length} / {totalLocalTxs})
@@ -861,7 +861,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                       type="button"
                       onClick={() => setStatusFilter('synced')}
                       className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                        statusFilter === 'synced' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600'
+                        statusFilter === 'synced' ? 'bg-violet-600 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
                       🟢 {pick('ရောက်ပြီး', 'In DB', lang)} ({syncedTxsCount})
@@ -886,7 +886,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder={pick('မှတ်တမ်း ID၊ ရက်စွဲ၊ မှတ်ချက် သို့မဟုတ် ပမာဏ ရှာရန်...', 'Search by ID, note, amount, date...', lang)}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white"
                   />
                 </div>
 
@@ -939,7 +939,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                                 <button
                                   type="button"
                                   onClick={() => handlePushSingleTx(t)}
-                                  className="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold shadow-2xs transition-transform active:scale-95 cursor-pointer"
+                                  className="px-2 py-0.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[10px] font-bold shadow-2xs transition-transform active:scale-95 cursor-pointer"
                                   title={pick('ဤမှတ်တမ်းအား DB သို့ တိုက်ရိုက် ပို့မည်', 'Push this record to DB', lang)}
                                 >
                                   📤 {pick('ပို့မည်', 'Push', lang)}
@@ -960,7 +960,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
               <div className="space-y-2 pt-1 animate-fadeIn">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-indigo-600" />
+                    <Clock className="w-3.5 h-3.5 text-violet-600" />
                     <span>{pick('နောက်ဆုံး Sync ဆောင်ရွက်မှု ၅၀ ခု (Push / Pull)', 'Last 50 Sync Operations (Push / Pull)', lang)}</span>
                     <span className="text-[11px] font-mono text-slate-500 font-normal">
                       ({filteredLogs.length} / {syncLogs.length})
@@ -991,7 +991,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                       type="button"
                       onClick={() => setLogFilter('pull')}
                       className={`px-2 py-0.5 rounded-lg transition-colors cursor-pointer ${
-                        logFilter === 'pull' ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600'
+                        logFilter === 'pull' ? 'bg-violet-600 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
                       ⬇️ {pick('Pull', 'Pull', lang)} ({pullLogsCount})
@@ -1000,7 +1000,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                       type="button"
                       onClick={() => setLogFilter('failed')}
                       className={`px-2 py-0.5 rounded-lg transition-colors cursor-pointer ${
-                        logFilter === 'failed' ? 'bg-rose-600 text-white shadow-2xs' : 'text-slate-600'
+                        logFilter === 'failed' ? 'bg-rose-700 text-white shadow-2xs' : 'text-slate-600'
                       }`}
                     >
                       🔴 {pick('မအောင်မြင်', 'Failed', lang)} ({failedLogsCount})
@@ -1045,7 +1045,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
                                 isPush
                                   ? 'bg-blue-100 text-blue-800 border-blue-200'
-                                  : 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                                  : 'bg-violet-100 text-violet-800 border-violet-200'
                               }`}>
                                 {isPush ? <ArrowUp className="w-2.5 h-2.5" /> : <ArrowDown className="w-2.5 h-2.5" />}
                                 <span>{log.type.toUpperCase()}</span>
@@ -1060,7 +1060,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                                   : 'bg-amber-100 text-amber-800 border-amber-300'
                               }`}>
                                 {isSuccess && <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />}
-                                {isFailed && <AlertCircle className="w-2.5 h-2.5 text-rose-600" />}
+                                {isFailed && <AlertCircle className="w-2.5 h-2.5 text-rose-700" />}
                                 {isInProgress && <RefreshCw className="w-2.5 h-2.5 text-amber-600 animate-spin" />}
                                 <span>
                                   {isSuccess
@@ -1105,7 +1105,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                           {/* Error Message Details if failed */}
                           {log.errorMessage && (
                             <div className="mt-2 p-2 bg-rose-100/70 border border-rose-300 rounded-xl text-[11px] font-mono text-rose-900 break-words flex items-start gap-1.5">
-                              <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+                              <AlertCircle className="w-3.5 h-3.5 text-rose-700 shrink-0 mt-0.5" />
                               <div className="flex-1">
                                 <span className="font-bold text-rose-950">
                                   {pick('ချို့ယွင်းချက် (Error): ', 'Error: ', lang)}
@@ -1124,9 +1124,9 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           </div>
 
           {/* 5. iOS Safari & Multi-Device Sync Explanation Note */}
-          <div className="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 space-y-1.5 text-xs text-indigo-950">
-            <div className="font-bold flex items-center gap-1.5 text-indigo-900">
-              <HelpCircle className="w-4 h-4 text-indigo-700 shrink-0" />
+          <div className="bg-violet-50/70 border border-violet-100 rounded-2xl p-3.5 space-y-1.5 text-xs text-violet-950">
+            <div className="font-bold flex items-center gap-1.5 text-violet-900">
+              <HelpCircle className="w-4 h-4 text-violet-700 shrink-0" />
               <span>{pick('💡 iPhone, Android နှင့် Windows စက်များ အဆင်ပြေစွာ သုံးနိုင်ရန်:', '💡 Cross-Device Sync Guide:', lang)}</span>
             </div>
             <ul className="list-disc list-inside space-y-1 text-slate-700 pl-1 text-[11.5px]">

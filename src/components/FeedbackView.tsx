@@ -141,7 +141,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         return {
           icon: Lightbulb,
           label: pick('💡 Feature Request', 'Feature Request', lang),
-          className: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+          className: 'bg-violet-100 text-violet-800 border-violet-300',
         };
       case 'bug_report':
         return {
@@ -161,7 +161,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
   return (
     <div className="space-y-6 pb-12 animate-fadeIn">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-indigo-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
@@ -311,7 +311,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </div>
         </div>
@@ -338,7 +338,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 onClick={() => setSelectedCategory(cat.id as any)}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-xl font-bold border transition-all cursor-pointer active:scale-95 ${
                   isSelected
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -353,7 +353,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       {deleteError && (
         <div className="bg-rose-50 border border-rose-300 text-rose-900 text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-between gap-2">
           <span>{deleteError}</span>
-          <button type="button" onClick={() => setDeleteError(null)} className="text-rose-600 font-black shrink-0">×</button>
+          <button type="button" onClick={() => setDeleteError(null)} className="text-rose-700 font-black shrink-0">×</button>
         </div>
       )}
 
@@ -384,7 +384,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+              className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-2xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>{pick('အကြံပြုချက် ပေးပို့မည်', 'Write Review', lang)}</span>
@@ -461,9 +461,9 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
 
                 {/* Admin Reply Section (if exists) */}
                 {item.adminReply && (
-                  <div className="p-3.5 bg-indigo-50/80 border border-indigo-200 rounded-2xl space-y-1.5 animate-fadeIn">
+                  <div className="p-3.5 bg-violet-50/80 border border-violet-200 rounded-2xl space-y-1.5 animate-fadeIn">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-violet-950 flex items-center gap-1.5">
                         <Crown className="w-4 h-4 text-amber-500 fill-amber-400" />
                         <span>{pick('👑 Admin တုံ့ပြန်ချက် (Admin Reply):', '👑 Admin Reply:', lang)}</span>
                       </span>
@@ -479,13 +479,13 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                             : (pick('👁️ စစ်ဆေးပြီး', 'Reviewed', lang))}
                         </span>
                       {item.adminRepliedAt && (
-                        <span className="text-[10px] text-indigo-400 font-mono">
+                        <span className="text-[10px] text-violet-400 font-mono">
                           {new Date(item.adminRepliedAt).toLocaleDateString('en-GB')}
                         </span>
                       )}
                       </span>
                     </div>
-                    <p className="text-xs text-indigo-900 font-semibold leading-relaxed break-words">
+                    <p className="text-xs text-violet-900 font-semibold leading-relaxed break-words">
                       {item.adminReply}
                     </p>
                   </div>
@@ -502,7 +502,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                           setAdminReplyText(item.adminReply || '');
                           setAdminReplyStatus(item.status === 'resolved' ? 'resolved' : 'reviewed');
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <Reply className="w-3.5 h-3.5" />
                         <span>{pick('Admin ပြန်ကြားမည်', 'Admin Reply', lang)}</span>
@@ -512,7 +512,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
                       title="Delete feedback"
                     >
                       <Trash2 className="w-4 h-4" />

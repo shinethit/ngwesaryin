@@ -196,9 +196,13 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
   const CHART_W = 600;
   const CHART_H = 230;
   const CHART_SEGMENT_COLORS = [
-    '#059669', '#0284c7', '#ea580c', '#7c3aed', '#db2777', '#a16207',
-    '#dc2626', '#0891b2', '#65a30d', '#9333ea', '#0d9488', '#be185d',
+    '#8806CE', '#047857', '#C2410C', '#0369A1', '#BE185D', '#4D7C0F',
+    '#0F766E', '#B91C1C', '#B45309', '#1D4ED8', '#0E7490', '#57534E',
   ];
+  // [v7.6.98] Segment colours resolve in one place: the 12-slot
+  // canonical order above, so segment N always takes slot N.
+  const chartSegmentColor = (idx: number): string =>
+    CHART_SEGMENT_COLORS[idx % CHART_SEGMENT_COLORS.length];
   const chartOtherTail = data.categories.slice(CHART_MAX_COLUMNS);
   const chartOtherTotal = chartOtherTail.reduce((sum, c) => sum + c.total, 0);
   const chartOtherName = pickTpl('အခြား ({0} ကဏ္ဍ)', 'Other ({0} categories)', lang, chartOtherTail.length);
@@ -236,7 +240,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       const h = (s.total / chartMax) * CHART_H;
       const y = cursor - h;
       cursor -= h;
-      const color = CHART_SEGMENT_COLORS[chartColorIdx % CHART_SEGMENT_COLORS.length];
+      const color = chartSegmentColor(chartColorIdx);
       chartColorIdx += 1;
       const label: ChartSegment['label'] = h >= 34 ? 'full' : h >= 18 ? 'pct' : h >= 12 ? 'num' : 'none';
       let legendNo: number | null = null;

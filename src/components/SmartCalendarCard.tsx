@@ -289,7 +289,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
       {/* Header & Month Navigator */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0 shadow-2xs">
             <CalendarIcon className="w-4 h-4 stroke-[2.5]" />
           </div>
           <div>
@@ -346,7 +346,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         {/* Weekdays Header */}
         <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[10px] sm:text-xs font-bold text-slate-600 py-1.5">
           {weekDays.map((w, idx) => (
-            <div key={idx} className={idx === 0 || idx === 6 ? 'text-rose-600' : ''}>
+            <div key={idx} className={idx === 0 || idx === 6 ? 'text-rose-700' : ''}>
               <span className="sm:hidden">{weekDaysShort[idx]}</span>
               <span className="hidden sm:inline">{w}</span>
             </div>
@@ -370,7 +370,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             const cellTone = getSmartDayCellTone(metrics?.net ?? 0, !!metrics);
             const isNavyCell = cellTone === 'navy' && !isSelected;
             const cellBg = isSelected
-              ? 'bg-indigo-50/30'
+              ? 'bg-violet-50/30'
               : isNavyCell
                 ? 'bg-[#1E3A5F]'
                 : cellTone === 'green'
@@ -386,13 +386,13 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 onClick={() => setSelectedDayStr(slot.dateStr)}
                 aria-pressed={isSelected}
                 aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${lang === 'my' ? 'ဝင်ငွေ' : 'income'} ${formatMMK(metrics.income)}, ${lang === 'my' ? 'ထွက်ငွေ' : 'expense'} ${formatMMK(metrics.expense)}` : ''}`}
-                className={`${cellBg} min-h-[66px] sm:min-h-[88px] p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer hover:bg-indigo-50/40 relative text-left w-full ${
-                  isSelected ? 'ring-2 ring-indigo-600 z-10' : ''
+                className={`${cellBg} min-h-[66px] sm:min-h-[88px] p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
+                  isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold font-mono ${
-                    isToday ? (isNavyCell ? 'bg-amber-300 text-slate-900' : 'bg-indigo-600 text-white') : isNavyCell ? 'text-amber-200' : 'text-slate-800'
+                    isToday ? (isNavyCell ? 'bg-amber-300 text-slate-900' : 'bg-violet-600 text-white') : isNavyCell ? 'text-amber-200' : 'text-slate-800'
                   }`}>
                     {slot.dayNum}
                   </span>
@@ -414,14 +414,14 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                       </div>
                     )}
                     {metrics.expense > 0 && (
-                      <div className={`${isNavyCell ? 'text-amber-200' : 'text-rose-600'} font-bold ${isKyatMode ? 'break-all leading-tight' : 'truncate'}`} title={`Out: -${formatMMK(metrics.expense)}`}>
+                      <div className={`${isNavyCell ? 'text-amber-200' : 'text-rose-700'} font-bold ${isKyatMode ? 'break-all leading-tight' : 'truncate'}`} title={`Out: -${formatMMK(metrics.expense)}`}>
                         <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">-{fmtCell(metrics.expense)}</span>
                       </div>
                     )}
                     {/* [v7.5.55] Net row: the header promises ဝင်/ထွက်/ကျန်
                         but cells only showed income/expense. */}
                     {(metrics.income > 0 || metrics.expense > 0) && (
-                      <div className={`${isNavyCell ? 'text-amber-300' : 'text-indigo-700'} font-bold ${isKyatMode ? 'break-all leading-tight' : 'truncate'}`} title={`Net: ${metrics.net >= 0 ? '+' : ''}${formatMMK(metrics.net)}`}>
+                      <div className={`${isNavyCell ? 'text-amber-300' : 'text-violet-700'} font-bold ${isKyatMode ? 'break-all leading-tight' : 'truncate'}`} title={`Net: ${metrics.net >= 0 ? '+' : ''}${formatMMK(metrics.net)}`}>
                         <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">{metrics.net >= 0 ? '+' : '-'}{fmtCell(metrics.net)}</span>
                       </div>
                     )}
@@ -440,13 +440,13 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
       {/* Selected Day Details Card with Clean Structured Table */}
       {selectedDayStr && (
-        <div className="bg-gradient-to-br from-indigo-50/50 via-white to-slate-50 rounded-2xl p-3.5 border border-indigo-200/90 shadow-2xs space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2.5">
+        <div className="bg-gradient-to-br from-violet-50/50 via-white to-slate-50 rounded-2xl p-3.5 border border-violet-200/90 shadow-2xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-100 pb-2.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <span className="font-black text-xs sm:text-sm text-indigo-950 font-mono bg-white px-2.5 py-1 rounded-xl border border-indigo-200 shadow-2xs min-w-0 leading-snug">
+              <span className="font-black text-xs sm:text-sm text-violet-950 font-mono bg-white px-2.5 py-1 rounded-xl border border-violet-200 shadow-2xs min-w-0 leading-snug">
                 📅 {formatSelectedDay(selectedDayStr)}
               </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 shrink-0">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 shrink-0">
                 {selectedDayTxs.length} {pick('မှတ်တမ်း', 'records', lang)}
               </span>
             </div>
@@ -469,7 +469,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               <div className="text-[10px] font-sans font-semibold text-rose-700">{pick('ထွက်ငွေ', 'Expense', lang)}</div>
               <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`-${formatMMK(selectedDaySummary.expense)}`}>-{fmtCell(selectedDaySummary.expense)}</button>
             </div>
-            <div className={`p-2.5 rounded-2xl border text-center shadow-2xs ${selectedDaySummary.net >= 0 ? 'bg-indigo-50 text-indigo-950 border-indigo-200' : 'bg-rose-50 text-rose-950 border-rose-200'}`}>
+            <div className={`p-2.5 rounded-2xl border text-center shadow-2xs ${selectedDaySummary.net >= 0 ? 'bg-violet-50 text-violet-950 border-violet-200' : 'bg-rose-50 text-rose-950 border-rose-200'}`}>
               <div className="text-[10px] font-sans font-semibold opacity-85">{pick('အသားတင်', 'Net', lang)}</div>
               <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`${selectedDaySummary.net >= 0 ? '+' : ''}${formatMMK(selectedDaySummary.net)}`}>{selectedDaySummary.net < 0 ? '-' : '+'}{fmtCell(selectedDaySummary.net)}</button>
             </div>
@@ -566,7 +566,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                         </td>
                         <td className="py-3 px-3 text-right shrink-0 whitespace-nowrap">
                           <button type="button" onClick={toggleExactAmounts}
-                            className={`inline-block max-w-full truncate font-mono font-bold text-xs sm:text-sm cursor-pointer ${isInc ? 'text-emerald-700' : 'text-rose-600'}`}
+                            className={`inline-block max-w-full truncate font-mono font-bold text-xs sm:text-sm cursor-pointer ${isInc ? 'text-emerald-700' : 'text-rose-700'}`}
                             title={isInc ? `+${formatMMK(t.amount)}` : `-${formatMMK(t.amount)}`}>
                             {isInc ? `+${fmtCell(t.amount)}` : `-${fmtCell(t.amount)}`}
                           </button>

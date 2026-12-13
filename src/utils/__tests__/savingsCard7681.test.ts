@@ -329,24 +329,24 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_JSON.version).toBe("v7.6.97");
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_JSON.version).toBe("v7.6.98");
+    expect(VERSION_JSON.buildNumber).toBe(412);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.97");
-    expect(top.buildNumber).toBe(411);
+    expect(top.version).toBe("v7.6.98");
+    expect(top.buildNumber).toBe(412);
     expect(top.releaseDate).toBe('2026-12-12');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း");
-    expect(top.titleEn).toBe("Bar pinning root fix — fixed header, root overflow removed");
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်");
+    expect(top.titleEn).toBe("New colours — violet anchor #8806CE in a triadic scheme");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — iPhone တွင် စာမျက်နှာကို အောက်သို့ ဆွဲချလိုက်လျှင် အပေါ်ဘားနှင့် အောက်ဘား နေရာရွေ့သွားခဲ့သည် — အပေါ်ဘားက sticky ဖြစ်ပြီး၊ html တွင် overflow-x: clip ရှိနေခြင်းကို WebKit က မှားယွင်းစွာ ကိုင်တွယ်ခြင်းကြောင့် ဖြစ်ပါသည်။");
-    expect(top.changesEn[0]).toBe("Root cause — On iPhone the two bars moved while scrolling — the header was sticky under a root overflow-x: clip that WebKit mishandles.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်က အဓိကအရောင်ကို indigo နှင့် အစိမ်းရောင် နှစ်မျိုးခွဲသုံးထားခဲ့ပြီး၊ တောင်းဆိုထားသော အရောင် #8806CE အတွက် နေရာ မရှိခဲ့ပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — The old scheme split the brand between indigo and emerald as the primary colour, and the ordered anchor #8806CE had no place in it.");
   });
 });

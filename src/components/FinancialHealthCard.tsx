@@ -98,7 +98,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
               ? (pick('⚠️ အနှုတ် — ထွက်ငွေက ဝင်ငွေထက် များနေသည်', '⚠️ Deficit — spending exceeds income', lang))
               : (textOf(health.colorName, lang))}
           </span>
-          <span className={theme.isDarkTheme ? 'text-rose-300 underline' : 'text-indigo-600 underline'}>
+          <span className={theme.isDarkTheme ? 'text-rose-300 underline' : 'text-violet-600 underline'}>
             {pick('အသေးစိတ် ❯', 'Details ❯', lang)}
           </span>
         </div>

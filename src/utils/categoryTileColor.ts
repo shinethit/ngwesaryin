@@ -36,11 +36,11 @@ const DISPLAY_TILE_COLORS: Record<string, string> = {
   cat_food: '#EF4444', // red (unchanged)
   cat_transport: '#CA8A04', // dark yellow (readable white glyph)
   cat_vehicle: '#0284C7', // sky (unchanged)
-  cat_utilities: '#8B5CF6', // violet (unchanged)
+  cat_utilities: '#B25EE3', // violet-500, new scale
   cat_shopping: '#EC4899', // pink (unchanged)
   cat_health: '#F43F5E', // rose (unchanged)
   cat_charity: '#EA580C', // orange
-  cat_entertainment: '#4F46E5', // indigo
+  cat_entertainment: '#8806CE', // violet-600 anchor
   cat_expense_other: '#78716C', // stone
 };
 

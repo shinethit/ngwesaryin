@@ -344,7 +344,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" onClick={(e) => e.stopPropagation()}>
       <div className="bg-white rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl border border-slate-200/80 flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 sm:px-6 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white">
+        <div className="p-5 sm:px-6 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 text-white">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/10 text-emerald-400 flex items-center justify-center border border-white/10 shrink-0">
               <History className="w-5 h-5" />
@@ -386,7 +386,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"
+              className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-2xs"
             />
           </div>
 
@@ -394,7 +394,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
             <select
               value={selectedCatFilter}
               onChange={(e) => setSelectedCatFilter(e.target.value)}
-              className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs w-full sm:w-auto"
+              className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-2xs w-full sm:w-auto"
             >
               <option value="all">
                 {pick('ကဏ္ဍ အားလုံး', 'All Categories', lang)}
@@ -475,7 +475,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                           <>
                         {item.trend === 'up' && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                            <TrendingUp className="w-3.5 h-3.5 text-rose-600" />
+                            <TrendingUp className="w-3.5 h-3.5 text-rose-700" />
                             <span>
                               {pick('ဈေးတက် +', 'Price Up +', lang)}
                               {formatMMK(Math.abs(item.priceChange))} (
@@ -593,7 +593,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
         {/* Footer */}
         <div className="p-4 sm:px-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
           <div className="flex items-center gap-1.5 min-w-0">
-            <Info className="w-4 h-4 text-indigo-600 shrink-0" />
+            <Info className="w-4 h-4 text-violet-600 shrink-0" />
             <span className="truncate">
               {pick('တူညီသော ပစ္စည်းများကို အလိုအလျောက် တွက်ချက်စိစစ်ပေးထားခြင်းဖြစ်ပါသည်', 'Automatically grouped by sub-categories and item descriptions', lang)}
             </span>

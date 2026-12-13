@@ -32,16 +32,16 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.97');
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_JSON.version).toBe('v7.6.97');
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.98');
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_JSON.version).toBe('v7.6.98');
+    expect(VERSION_JSON.buildNumber).toBe(412);
     expect(VERSION_JSON.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.97');
-    expect(top.buildNumber).toBe(411);
+    expect(top.version).toBe('v7.6.98');
+    expect(top.buildNumber).toBe(412);
     expect(top.releaseDate).toBe('2026-12-12');
-    expect(top.tag).toBe('fix');
+    expect(top.tag).toBe('feature');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
@@ -55,14 +55,14 @@ describe('version agreement (v7.6.97)', () => {
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
     const second = VERSION_HISTORY[1];
-    expect(second.version).toBe('v7.6.96');
-    expect(second.buildNumber).toBe(410);
-    expect(second.titleEn).toBe('Savings-pot picker in the entry form and reconcile direction pills');
+    expect(second.version).toBe('v7.6.97');
+    expect(second.buildNumber).toBe(411);
+    expect(second.titleEn).toBe('Bar pinning root fix — fixed header, root overflow removed');
     expect(second.changesMy).toHaveLength(5);
     const third = VERSION_HISTORY[2];
-    expect(third.version).toBe('v7.6.95');
-    expect(third.buildNumber).toBe(409);
-    expect(third.titleEn).toBe('Plain-language summary, budget pace and resilience score');
+    expect(third.version).toBe('v7.6.96');
+    expect(third.buildNumber).toBe(410);
+    expect(third.titleEn).toBe('Savings-pot picker in the entry form and reconcile direction pills');
   });
 });
 

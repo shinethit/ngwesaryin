@@ -52,7 +52,7 @@ interface WalletModalProps {
 const WALLET_COLORS = [
   '#10B981', // Emerald
   '#0284C7', // Sky Blue
-  '#6366F1', // Indigo
+  '#8806CE', // Violet
   '#8B5CF6', // Purple
   '#F59E0B', // Amber
   '#EF4444', // Red
@@ -368,7 +368,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 placeholder={pick('ဥပမာ - KBZPay, CB Bank, Cash', 'e.g., KBZPay, Cash, USD', lang)}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none font-medium text-slate-900"
+                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:bg-white focus:outline-none font-medium text-slate-900"
               />
             </div>
             <div className="min-w-0">
@@ -380,7 +380,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 placeholder="e.g. KBZPay Main"
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none font-medium text-slate-900"
+                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:bg-white focus:outline-none font-medium text-slate-900"
               />
             </div>
           </div>
@@ -398,7 +398,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 value={currency}
                 onChange={(e) => handleCurrencyChange(e.target.value)}
                 disabled={isCurrencyLocked}
-                className={`w-full p-2.5 bg-white border border-slate-200 rounded-xl font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none ${
+                className={`w-full p-2.5 bg-white border border-slate-200 rounded-xl font-medium text-slate-800 focus:ring-2 focus:ring-violet-500 focus:outline-none ${
                   isCurrencyLocked ? 'opacity-60 cursor-not-allowed bg-slate-100' : 'cursor-pointer'
                 }`}
               >
@@ -422,9 +422,9 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             {currency !== 'MMK' && (
               <div className="pt-2 border-t border-slate-200/80 space-y-3">
                 {/* [v7.5.1] Live rate status banner */}
-                <div className="p-2.5 rounded-xl bg-white border border-indigo-100 flex items-center justify-between gap-2">
+                <div className="p-2.5 rounded-xl bg-white border border-violet-100 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <TrendingUp className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                    <TrendingUp className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-xs font-bold text-slate-900">
@@ -465,7 +465,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                       setOverrideRate(on);
                       if (!on) setExchangeRate(String(selectedCurrInfo.defaultRateToMMK));
                     }}
-                    className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                    className="w-4 h-4 accent-violet-600 cursor-pointer"
                   />
                   <span className="text-xs font-bold text-slate-800">
                     {pick('ငွေလဲနှုန်း ကိုယ်တိုင် သတ်မှတ်မည် (Override)', 'Override exchange rate manually', lang)}
@@ -481,7 +481,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                       value={exchangeRate}
                       onChange={(e) => setExchangeRate(e.target.value)}
                       placeholder={String(selectedCurrInfo.defaultRateToMMK)}
-                      className="w-full p-2.5 bg-white border border-indigo-200 rounded-xl font-bold text-slate-800 pr-16 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      className="w-full p-2.5 bg-white border border-violet-200 rounded-xl font-bold text-slate-800 pr-16 focus:ring-2 focus:ring-violet-500 focus:outline-none"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                       MMK
@@ -516,7 +516,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 placeholder="0"
                 value={balance}
                 onChange={(e) => { setBalance(e.target.value); setLakhMsg(''); }}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 pr-16 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 pr-16 focus:ring-2 focus:ring-violet-500 focus:outline-none"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                 {selectedCurrInfo.code}
@@ -697,7 +697,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 onClick={() => setIncludeInTotals(true)}
                 className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   includeInTotals
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -854,7 +854,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+              className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-xs active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap"
             >
               {walletToEdit
                 ? pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang)

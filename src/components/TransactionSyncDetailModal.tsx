@@ -116,7 +116,7 @@ export const TransactionSyncDetailModal: React.FC<TransactionSyncDetailModalProp
         <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-slate-500">{pick('ငွေပမာဏ:', 'Amount:', lang)}</span>
-            <span className={`font-mono font-bold text-sm ${transaction.type === 'income' ? 'text-emerald-700' : 'text-rose-600'}`}>
+            <span className={`font-mono font-bold text-sm ${transaction.type === 'income' ? 'text-emerald-700' : 'text-rose-700'}`}>
               {transaction.type === 'income' ? '+' : '-'}{formatMMK(transaction.amount)}
             </span>
           </div>
@@ -176,7 +176,7 @@ export const TransactionSyncDetailModal: React.FC<TransactionSyncDetailModalProp
               </>
             ) : (
               <>
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
                 <span>
                   {pick('❌ မရသေးပါ — အင်တာနက်ကို စစ်ပြီး နောက်တစ်ကြိမ် ကြိုးစားပါ', '❌ Not synced yet — check your connection and try again', lang)}
                 </span>
@@ -194,7 +194,7 @@ export const TransactionSyncDetailModal: React.FC<TransactionSyncDetailModalProp
               type="button"
               onClick={handleRetry}
               disabled={isRetrying}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
+              className="flex-1 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
               <span>{pick('ထပ်မံ စင့်ခ်လုပ်မည် (Retry Sync)', 'Retry Sync', lang)}</span>

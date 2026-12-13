@@ -85,7 +85,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         className={
           done
             ? 'w-full min-h-[44px] px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700/60 text-xs font-bold flex items-center justify-center gap-1.5 cursor-default opacity-70'
-            : 'w-full min-h-[44px] px-3 py-2 rounded-xl border border-emerald-700 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all'
+            : 'w-full min-h-[44px] px-3 py-2 rounded-xl border border-violet-700 bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all'
         }
         title={
           done
@@ -345,7 +345,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 </span>
                 {detailsChip}
                 {shop.kpayNumber && (
-                  <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded-md flex items-center gap-1 border border-indigo-100">
+                  <span className="px-1.5 py-0.5 bg-violet-50 text-violet-700 text-[10px] font-bold rounded-md flex items-center gap-1 border border-violet-100">
                     <CreditCard className="w-2.5 h-2.5" /> KPay
                   </span>
                 )}
@@ -385,7 +385,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 onClick={() => onToggleVote(pub)}
                 className={`flex items-center gap-1 px-3 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   hasVoted
-                    ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs'
+                    ? 'bg-violet-600 border-violet-600 text-white shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
                 title={pick('အသုံးဝင်ကြောင်း မဲပေးမည်', 'Helpful Vote', lang)}
@@ -419,7 +419,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <button
                 type="button"
                 onClick={() => onDelete(shop.id, shop.name)}
-                className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-700 rounded-xl transition-all cursor-pointer flex items-center justify-center"
                 title={pick('ဖျက်မည်', 'Delete', lang)}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -545,8 +545,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             )}
             {shop.kpayNumber && (
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs text-indigo-950 font-semibold min-w-0">
-                  <span className="px-1.5 py-0.2 bg-indigo-600 text-white rounded text-[10px] font-black shrink-0">
+                <div className="flex items-center gap-2 text-xs text-violet-950 font-semibold min-w-0">
+                  <span className="px-1.5 py-0.2 bg-violet-600 text-white rounded text-[10px] font-black shrink-0">
                     KPay
                   </span>
                   <span className="truncate">{normalizedKpay || shop.kpayNumber}</span>
@@ -554,11 +554,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyText(`kpay-${shop.id}`, normalizedKpay || shop.kpayNumber || '')}
-                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-indigo-100 text-indigo-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
+                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-violet-100 text-violet-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                   title={pick('KPay နံပါတ်ကူးမည်', 'Copy KPay', lang)}
                 >
                   {copiedId === `kpay-${shop.id}` ? (
-                    <Check className="w-3.5 h-3.5 text-indigo-600" />
+                    <Check className="w-3.5 h-3.5 text-violet-600" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -615,7 +615,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                         <button
                           type="button"
                           onClick={() => onDeletePricingItem(shop, idx)}
-                          className="min-h-[44px] min-w-[44px] p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer flex items-center justify-center"
+                          className="min-h-[44px] min-w-[44px] p-2.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-md transition-colors cursor-pointer flex items-center justify-center"
                           title={pick('ပစ္စည်းဖျက်မည်', 'Delete item', lang)}
                         >
                           <X className="w-3 h-3" />
@@ -767,7 +767,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 onClick={() => onToggleVote(pub)}
                 className={`flex items-center gap-1 px-3 py-2.5 min-h-[44px] rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                   hasVoted
-                    ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs'
+                    ? 'bg-violet-600 border-violet-600 text-white shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
                 title={pick('အသုံးဝင်ကြောင်း မဲပေးမည်', 'Helpful Vote', lang)}
@@ -789,12 +789,12 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
         {/* PRIMARY PHONE CALL BAR */}
         {primaryPhone && (
-          <div className="mt-1.5 p-1.5 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-between gap-2">
+          <div className="mt-1.5 p-1.5 bg-violet-50 rounded-xl border border-violet-100 flex items-center justify-between gap-2">
             <a
               href={`tel:${primaryPhone}`}
-              className="flex items-center gap-2 text-emerald-800 hover:text-emerald-950 font-bold text-xs transition-colors min-w-0 min-h-[44px] py-1"
+              className="flex items-center gap-2 text-violet-800 hover:text-violet-950 font-bold text-xs transition-colors min-w-0 min-h-[44px] py-1"
             >
-              <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-lg bg-violet-600 text-white flex items-center justify-center shrink-0">
                 <Phone className="w-3 h-3" />
               </span>
               <span className="tracking-wide text-xs sm:text-sm font-black truncate">{primaryPhone}</span>
@@ -803,7 +803,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             <div className="flex items-center gap-1 shrink-0">
               <a
                 href={`tel:${primaryPhone}`}
-                className="min-h-[44px] px-3 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-bold rounded-lg transition-all flex items-center"
+                className="min-h-[44px] px-3 py-2 bg-violet-600 hover:bg-violet-700 active:scale-95 text-white text-[11px] font-bold rounded-lg transition-all flex items-center"
               >
                 {pick('ခေါ်မည်', 'Call', lang)}
               </a>
@@ -867,8 +867,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           <div className="mt-1.5 bg-slate-50 rounded-xl border border-slate-200 p-2 space-y-1.5">
             {shop.kpayNumber && (
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs text-indigo-950 font-semibold min-w-0">
-                  <span className="px-1.5 py-0.2 bg-indigo-600 text-white rounded text-[10px] font-black shrink-0">
+                <div className="flex items-center gap-2 text-xs text-violet-950 font-semibold min-w-0">
+                  <span className="px-1.5 py-0.2 bg-violet-600 text-white rounded text-[10px] font-black shrink-0">
                     KPay
                   </span>
                   <span className="truncate">{normalizedKpay || shop.kpayNumber}</span>
@@ -876,11 +876,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyText(`kpay-${shop.id}`, normalizedKpay || shop.kpayNumber || '')}
-                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-indigo-100 text-indigo-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
+                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-violet-100 text-violet-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                   title={pick('KPay နံပါတ်ကူးမည်', 'Copy KPay', lang)}
                 >
                   {copiedId === `kpay-${shop.id}` ? (
-                    <Check className="w-3.5 h-3.5 text-indigo-600" />
+                    <Check className="w-3.5 h-3.5 text-violet-600" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -943,7 +943,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           <div className="px-3 pt-0.5 pb-2 space-y-1.5">
             {/* Disclaimer */}
             <div className="p-1 bg-rose-50 border border-rose-100 rounded-xl text-[10px] text-rose-800 flex items-start gap-1.5 leading-relaxed">
-              <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-3 h-3 text-rose-700 shrink-0 mt-0.5" />
               <span>
                 {pick('အသုံးပြုသူများ ဖြည့်စွက်ချက်ဖြစ်ပြီး ဆော့ဖ်ဝဲလ်မှ တာဝန်မယူပါ။ ထည့်သွင်းသူ၏ တာဝန်သာ ဖြစ်ပါသည်။', 'Contributed voluntarily by users. App assumes no responsibility for accuracy.', lang)}
               </span>
@@ -989,7 +989,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                         <button
                           type="button"
                           onClick={() => onDeletePricingItem(shop, idx)}
-                          className="min-h-[44px] min-w-[44px] p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer flex items-center justify-center"
+                          className="min-h-[44px] min-w-[44px] p-2.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-md transition-colors cursor-pointer flex items-center justify-center"
                           title={pick('ပစ္စည်းဖျက်မည်', 'Delete item', lang)}
                         >
                           <X className="w-3 h-3" />
@@ -1149,7 +1149,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             <button
               type="button"
               onClick={() => onDelete(shop.id, shop.name)}
-              className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors border border-slate-200 flex items-center justify-center cursor-pointer"
+              className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors border border-slate-200 flex items-center justify-center cursor-pointer"
               title={pick('ဖျက်မည်', 'Delete', lang)}
             >
               <Trash2 className="w-3.5 h-3.5" />

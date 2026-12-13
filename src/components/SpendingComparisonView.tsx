@@ -909,7 +909,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-2.5 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
                 <ArrowUpDown className="w-4 h-4" />
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
@@ -1030,7 +1030,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   value={effectiveMonthA}
                   disabled={plan !== 'premium'}
                   onChange={(e) => { if (e.target.value) setMonthA(e.target.value); }}
-                  className={`w-full text-xs font-bold px-3 py-1.5 bg-white border border-emerald-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full text-xs font-bold px-3 py-1.5 bg-white border border-emerald-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500 ${
                     plan !== 'premium' ? 'opacity-80 bg-slate-50 cursor-not-allowed' : ''
                   }`}
                 />
@@ -1085,14 +1085,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           </div>
 
           {/* Period B Selection */}
-          <div className="md:col-span-4 bg-indigo-50/50 border border-indigo-200/80 rounded-2xl p-3">
+          <div className="md:col-span-4 bg-violet-50/50 border border-violet-200/80 rounded-2xl p-3">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-indigo-800 flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block" />
+              <span className="text-xs font-bold text-violet-800 flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-violet-500 inline-block" />
                 {pick('ကာလ (ခ) [ယခင် အခြေအနေ]', 'Period B [Comparison]', lang)}
               </span>
-              <span className="text-[10px] text-indigo-700 font-semibold truncate max-w-[150px] flex items-center gap-1">
-                {plan !== 'premium' && <Lock className="w-2.5 h-2.5 text-indigo-600 shrink-0" />}
+              <span className="text-[10px] text-violet-700 font-semibold truncate max-w-[150px] flex items-center gap-1">
+                {plan !== 'premium' && <Lock className="w-2.5 h-2.5 text-violet-600 shrink-0" />}
                 <span>{labelB}</span>
               </span>
             </div>
@@ -1104,7 +1104,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   value={effectiveMonthB}
                   disabled={plan !== 'premium'}
                   onChange={(e) => { if (e.target.value) setMonthB(e.target.value); }}
-                  className={`w-full text-xs font-bold px-3 py-1.5 bg-white border border-indigo-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                  className={`w-full text-xs font-bold px-3 py-1.5 bg-white border border-violet-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500 ${
                     plan !== 'premium' ? 'opacity-80 bg-slate-50 cursor-not-allowed' : ''
                   }`}
                 />
@@ -1123,14 +1123,14 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   type="date"
                   value={startB}
                   onChange={(e) => { if (e.target.value) setStartB(e.target.value); }}
-                  className="w-full text-[11px] font-bold px-2 py-1.5 bg-white border border-indigo-300 rounded-lg text-slate-900 focus:outline-none"
+                  className="w-full text-[11px] font-bold px-2 py-1.5 bg-white border border-violet-300 rounded-lg text-slate-900 focus:outline-none"
                   title="Start Date B"
                 />
                 <input
                   type="date"
                   value={endB}
                   onChange={(e) => { if (e.target.value) setEndB(e.target.value); }}
-                  className="w-full text-[11px] font-bold px-2 py-1.5 bg-white border border-indigo-300 rounded-lg text-slate-900 focus:outline-none"
+                  className="w-full text-[11px] font-bold px-2 py-1.5 bg-white border border-violet-300 rounded-lg text-slate-900 focus:outline-none"
                   title="End Date B"
                 />
               </div>
@@ -1156,7 +1156,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               <select
                 value={walletFilter}
                 onChange={(e) => setWalletFilter(e.target.value)}
-                className="text-xs font-semibold max-w-[200px] truncate px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="text-xs font-semibold max-w-[200px] truncate px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500"
               >
                 <option value="all">
                   {/* [v7.6.75 4-F6] With a global pick, "all" is the
@@ -1261,7 +1261,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 <span>{pick('ကာလ (က):', 'Period A:', lang)}</span>
                 <span className="text-base font-black text-slate-900" title={formatMMK(stats.expenseA)}>{formatLakhs(stats.expenseA, lang)}</span>
               </div>
-              <div className="text-xs text-indigo-700 font-semibold flex items-center justify-between mt-1">
+              <div className="text-xs text-violet-700 font-semibold flex items-center justify-between mt-1">
                 <span>{pick('ကာလ (ခ):', 'Period B:', lang)}</span>
                 <span className="text-xs font-bold text-slate-600" title={formatMMK(stats.expenseB)}>{formatLakhs(stats.expenseB, lang)}</span>
               </div>
@@ -1314,7 +1314,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 <span>{pick('ကာလ (က):', 'Period A:', lang)}</span>
                 <span className="text-base font-black text-slate-900" title={formatMMK(stats.incomeA)}>{formatLakhs(stats.incomeA, lang)}</span>
               </div>
-              <div className="text-xs text-indigo-700 font-semibold flex items-center justify-between mt-1">
+              <div className="text-xs text-violet-700 font-semibold flex items-center justify-between mt-1">
                 <span>{pick('ကာလ (ခ):', 'Period B:', lang)}</span>
                 <span className="text-xs font-bold text-slate-600" title={formatMMK(stats.incomeB)}>{formatLakhs(stats.incomeB, lang)}</span>
               </div>
@@ -1353,13 +1353,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 <span>{pick('ကာလ (က):', 'Period A:', lang)}</span>
                 <span
                   className={`text-base font-black ${
-                    stats.netA >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                    stats.netA >= 0 ? 'text-emerald-600' : 'text-rose-700'
                   }`}
                 >
                   {formatLakhs(stats.netA, lang)}
                 </span>
               </div>
-              <div className="text-xs text-indigo-700 font-semibold flex items-center justify-between mt-1">
+              <div className="text-xs text-violet-700 font-semibold flex items-center justify-between mt-1">
                 <span>{pick('ကာလ (ခ):', 'Period B:', lang)}</span>
                 <span className="text-xs font-bold text-slate-600">{formatLakhs(stats.netB, lang)}</span>
               </div>
@@ -1380,11 +1380,11 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         </div>
 
         {/* Top Changes Insight */}
-        <div className="bg-gradient-to-br from-indigo-50/60 to-purple-50/30 rounded-2xl border border-indigo-100 shadow-xs p-5 flex flex-col justify-between">
+        <div className="bg-gradient-to-br from-violet-50/60 to-violet-50/30 rounded-2xl border border-violet-100 shadow-xs p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-900">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-900">
+                <Sparkles className="w-3.5 h-3.5 text-violet-600" />
                 <span>{pick('အဓိက သုံးသပ်ချက်', 'Key Highlights', lang)}</span>
               </div>
               {plan !== 'premium' && (
@@ -1423,7 +1423,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-indigo-200/50 text-[11px] text-indigo-900">
+          <div className="mt-3 pt-2.5 border-t border-violet-200/50 text-[11px] text-violet-900">
             {stats.diffExpense < 0
               ? pickTpl('ကာလ (က) တွင် သုံးစွဲငွေ {0} ပိုမိုသက်သာခဲ့ပါသည်', 'Saved {0} in Period A', lang, formatLakhs(Math.abs(stats.diffExpense), lang))
               : pickTpl('ကာလ (က) တွင် သုံးစွဲငွေ {0} ပိုမိုသုံးခဲ့ပါသည်', 'Spent {0} more in Period A', lang, formatLakhs(stats.diffExpense, lang))}
@@ -1436,7 +1436,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
           <div>
             <div className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-indigo-600" />
+              <BarChart3 className="w-5 h-5 text-violet-600" />
               <h3 className="text-base font-bold text-slate-900">
                 {pick('ကဏ္ဍအလိုက် နှိုင်းယှဉ် ဘားဇယား', 'Visual Category Comparison Chart', lang)}
               </h3>
@@ -1450,7 +1450,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               {pick('ကာလနှစ်ခုကြား ကဏ္ဍတစ်ခုချင်းစီ၏ သုံးစွဲငွေပမာဏကို မျက်မြင် နှိုင်းယှဉ်ချက်', 'Side-by-side spending comparison for each category', lang)}
             </p>
             {displayedCategoryComparisons.length > 8 && (
-              <p className="text-[11px] font-semibold text-indigo-700 mt-1">
+              <p className="text-[11px] font-semibold text-violet-700 mt-1">
                 {pickTpl('ပမာဏ အများဆုံး ကဏ္ဍ ၈ ခုကို ပြသနေသည် (စုစုပေါင်း {0} ခု)', 'Showing top 8 categories by amount (of {0})', lang, displayedCategoryComparisons.length)}
               </p>
             )}
@@ -1459,13 +1459,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           {/* Chart Legend */}
           <div className="flex items-center gap-4 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-emerald-600" />
+              <span className="w-3 h-3 rounded-sm bg-violet-600" />
               <span className="font-semibold text-slate-700">
                 {pick('ကာလ (က):', 'Period A:', lang)} {labelA}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-indigo-500" />
+              <span className="w-3 h-3 rounded-sm bg-violet-500" />
               <span className="font-semibold text-slate-700">
                 {pick('ကာလ (ခ):', 'Period B:', lang)} {labelB}
               </span>
@@ -1530,7 +1530,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                       </span>
                       <div className="flex-1 h-3 bg-slate-200/80 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-emerald-600 rounded-full transition-all duration-500"
+                          className="h-full bg-violet-600 rounded-full transition-all duration-500"
                           style={{ width: `${Math.max(widthPctA, 2)}%` }}
                         />
                       </div>
@@ -1546,7 +1546,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                       </span>
                       <div className="flex-1 h-3 bg-slate-200/80 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-indigo-500 rounded-full transition-all duration-500"
+                          className="h-full bg-violet-500 rounded-full transition-all duration-500"
                           style={{ width: `${Math.max(widthPctB, 2)}%` }}
                         />
                       </div>
@@ -1620,7 +1620,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 onClick={() => setComparisonLevel('category')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                   comparisonLevel === 'category'
-                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    ? 'bg-white text-violet-700 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -1631,7 +1631,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 onClick={() => setComparisonLevel('subcategory')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                   comparisonLevel === 'subcategory'
-                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    ? 'bg-white text-violet-700 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -1653,7 +1653,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                     ? pick('ကဏ္ဍ အမည်ဖြင့် ရှာရန်...', 'Search category...', lang)
                     : pick('ကဏ္ဍခွဲ အမည်ဖြင့် ရှာရန်...', 'Search sub-category...', lang)
                 }
-                className={`text-xs pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                className={`text-xs pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 ${
                   plan !== 'premium' ? 'cursor-not-allowed opacity-75' : ''
                 }`}
               />
@@ -1714,7 +1714,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelA}</span>
                     </th>
                     <th className="py-3 px-1 sm:px-3 text-right">
-                      <span className="text-indigo-700">{pick('ကာလ (ခ)', 'Period B', lang)}</span>
+                      <span className="text-violet-700">{pick('ကာလ (ခ)', 'Period B', lang)}</span>
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelB}</span>
                     </th>
                     <th className="py-3 px-1 sm:px-3 text-right">{pick('ကွာခြားငွေ', 'Difference', lang)}</th>
@@ -1753,7 +1753,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                 extraClassName="text-white shadow-2xs"
                               />
                               <div className="min-w-0">
-                                <span className="font-bold text-slate-900 block break-words group-hover:text-indigo-600 transition-colors">
+                                <span className="font-bold text-slate-900 block break-words group-hover:text-violet-600 transition-colors">
                                   {/* [v7.6.75 4-F8] Debt pseudo-categories
                                       have no Category entry — display
                                       name, never blank. */}
@@ -1789,7 +1789,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                             <span
                               className={`font-bold ${
                                 item.diff > 0
-                                  ? 'text-rose-600'
+                                  ? 'text-rose-700'
                                   : item.diff < 0
                                   ? 'text-emerald-600'
                                   : 'text-slate-500'
@@ -1842,10 +1842,10 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                             <td colSpan={6} className="p-4 space-y-4">
                               {/* Sub-Category Breakdown in Category */}
                               {subList.length > 0 && (
-                                <div className="bg-white p-3.5 rounded-2xl border border-indigo-100 shadow-2xs space-y-2.5">
+                                <div className="bg-white p-3.5 rounded-2xl border border-violet-100 shadow-2xs space-y-2.5">
                                   <div className="flex items-center justify-between">
-                                    <h4 className="font-bold text-xs text-indigo-950 flex items-center gap-1.5 min-w-0">
-                                      <Tag className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                                    <h4 className="font-bold text-xs text-violet-950 flex items-center gap-1.5 min-w-0">
+                                      <Tag className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                                       <span>
                                         {/* [v7.6.75 4-F8] Display name:
                                             debt pseudo-categories have
@@ -1853,7 +1853,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                         {pickTpl('"{0}" အတွင်း ကဏ္ဍခွဲများ နှိုင်းယှဉ်ချက်', 'Sub-Category Breakdown for "{0}"', lang, getCategoryDisplayName(item.categoryId, categories, lang))}
                                       </span>
                                     </h4>
-                                    <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md shrink-0">
+                                    <span className="text-[10px] font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md shrink-0">
                                       {subList.length} {pick('မျိုး', 'sub-items', lang)}
                                     </span>
                                   </div>
@@ -1886,7 +1886,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
                                         <div className="flex items-center justify-between text-[11px] text-slate-500">
                                           <span>{pick('ကာလ (က)', 'A', lang)}: <strong className="text-emerald-700 font-bold">{formatLakhs(sub.amountA, lang)}</strong></span>
-                                          <span>{pick('ကာလ (ခ)', 'B', lang)}: <strong className="text-indigo-700 font-bold">{formatLakhs(sub.amountB, lang)}</strong></span>
+                                          <span>{pick('ကာလ (ခ)', 'B', lang)}: <strong className="text-violet-700 font-bold">{formatLakhs(sub.amountB, lang)}</strong></span>
                                         </div>
                                       </div>
                                     ))}
@@ -1922,8 +1922,8 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                 </div>
 
                                 {/* Period B transactions */}
-                                <div className="bg-white p-3 rounded-xl border border-indigo-200 shadow-2xs">
-                                  <h4 className="font-bold text-indigo-900 mb-2 flex items-center justify-between">
+                                <div className="bg-white p-3 rounded-xl border border-violet-200 shadow-2xs">
+                                  <h4 className="font-bold text-violet-900 mb-2 flex items-center justify-between">
                                     <span>{pick('ကာလ (ခ) မှတ်တမ်းများ', 'Period B Transactions', lang)}</span>
                                     <span className="text-[10px] font-normal text-slate-500">
                                       {matchingTxB.length} {pick('ခု', 'records', lang)}
@@ -1982,7 +1982,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelA}</span>
                     </th>
                     <th className="py-3 px-1 sm:px-3 text-right">
-                      <span className="text-indigo-700">{pick('ကာလ (ခ)', 'Period B', lang)}</span>
+                      <span className="text-violet-700">{pick('ကာလ (ခ)', 'Period B', lang)}</span>
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelB}</span>
                     </th>
                     <th className="py-3 px-1 sm:px-3 text-right">{pick('ကွာခြားငွေ', 'Difference', lang)}</th>
@@ -1997,7 +1997,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                         <span className="block break-words">{item.name}</span>
                         {/* [v7.6.38] Parent category under the name (was its own column) — same info, no horizontal scroll. */}
                         <span className="mt-1 inline-flex max-w-full items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">
-                          <CategoryIcon name={item.category?.icon || 'Tag'} categoryId={item.category?.id} className="w-3 h-3 shrink-0 text-indigo-600" />
+                          <CategoryIcon name={item.category?.icon || 'Tag'} categoryId={item.category?.id} className="w-3 h-3 shrink-0 text-violet-600" />
                           <span className="min-w-0 break-words">{getCategoryDisplayName(item.categoryId, categories, lang)}</span>
                         </span>
                       </td>
@@ -2023,7 +2023,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                         <span
                           className={`font-bold ${
                             item.diff > 0
-                              ? 'text-rose-600'
+                              ? 'text-rose-700'
                               : item.diff < 0
                               ? 'text-emerald-600'
                               : 'text-slate-500'
@@ -2078,8 +2078,8 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
 
         {/* Premium Upgrade CTA Card when on Free Plan */}
         {plan !== 'premium' && (
-          <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white border border-indigo-900/60 shadow-lg relative overflow-hidden">
-            <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-44 h-44 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-violet-950 via-slate-900 to-slate-950 text-white border border-violet-900/60 shadow-lg relative overflow-hidden">
+            <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-44 h-44 bg-violet-500/10 rounded-full blur-2xl pointer-events-none" />
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative z-10">
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 border border-amber-400/30 flex items-center justify-center shrink-0">

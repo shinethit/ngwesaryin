@@ -233,10 +233,10 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
       <button
         type="button"
         onClick={() => setOpenState(!isOpen)}
-        className={`w-full flex items-center justify-between ${compact ? 'gap-1 px-1.5 py-1.5' : 'gap-2 px-3.5 py-2.5'} bg-slate-100 hover:bg-slate-200/90 text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all active:scale-[0.99] cursor-pointer shadow-2xs ${!isAllSelected ? 'ring-2 ring-emerald-500/30 border-emerald-500 bg-emerald-50/50' : ''}`}
+        className={`w-full flex items-center justify-between ${compact ? 'gap-1 px-1.5 py-1.5' : 'gap-2 px-3.5 py-2.5'} bg-slate-100 hover:bg-slate-200/90 text-slate-900 font-bold text-xs rounded-xl border border-slate-200 transition-all active:scale-[0.99] cursor-pointer shadow-2xs ${!isAllSelected ? 'ring-2 ring-violet-500/30 border-violet-500 bg-violet-50/50' : ''}`}
       >
         <div className={`flex items-center ${compact ? 'gap-1' : 'gap-1.5'} min-w-0 ${compact ? '' : 'truncate'}`}>
-          <Filter className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <Filter className="w-3.5 h-3.5 text-violet-600 shrink-0" />
           {/* [v7.6.50] Compact (Dashboard one-row header): the label
               wraps to two lines so the wallet count stays visible in
               the narrow pill instead of truncating to "ပါဝင်သ…".
@@ -291,7 +291,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
               onClick={handleSelectAll}
               className={`min-h-11 px-2.5 py-2 rounded-lg font-bold border transition-all cursor-pointer ${
                 isExplicitAllSelected
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                  ? 'bg-violet-600 text-white border-violet-600 shadow-2xs'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
@@ -307,7 +307,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                 selectedWalletIds.length === includedCount &&
                 selectedWalletIds.length > 0 &&
                 selectedWalletIds.every((id) => wallets.some((w) => w.id === id && effectiveIncludeInTotals(w, sharedWalletScopeOverrides)))
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                  ? 'bg-violet-600 text-white border-violet-600 shadow-2xs'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
               }`}
             >
@@ -345,7 +345,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                 placeholder={pick('Wallet အမည်ဖြင့် ရှာရန်...', 'Search wallet...', lang)}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full pl-8 pr-2.5 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-violet-500"
               />
             </div>
           )}
@@ -372,7 +372,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                     <div
                       className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                         checked
-                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          ? 'bg-violet-600 border-violet-600 text-white'
                           : 'border-slate-300 bg-white'
                       }`}
                     >
@@ -427,7 +427,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
             <button
               type="button"
               onClick={() => { setOpenState(false); setPresetNotice(null); }}
-              className="min-h-11 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+              className="min-h-11 px-3.5 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
             >
               {/* [v7.5.55] Selection applies live on toggle; this button only
                   closes the popover, so it is labelled Close, not Apply. */}

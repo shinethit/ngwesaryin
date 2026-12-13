@@ -22,35 +22,35 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.6.97';
-export const CURRENT_BUILD_NUMBER = 411;
+export const CURRENT_APP_VERSION = 'v7.6.98';
+export const CURRENT_BUILD_NUMBER = 412;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.6.97',
-  buildNumber: 411,
+  version: 'v7.6.98',
+  buildNumber: 412,
   releaseDate: '2026-12-12',
   releaseTime: '12:00 PM (MMT)',
-  titleMy: "ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း",
-  titleEn: "Bar pinning root fix — fixed header, root overflow removed",
-  tag: 'fix',
-  tagLabelMy: 'Bug Fix',
-  tagLabelEn: 'Bug Fix',
-  descriptionMy: "iPhone တွင် ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း — html/body မှ overflow အန္တရာယ်ကို ဖယ်ရှားပြီး၊ အပေါ်ဘားကို fixed အဖြစ် ပြောင်းကာ ဘားအမြင့်နှင့် ညီသော နေရာလွတ် ထည့်ထားပါတယ်။ အောက်ဘား၏ နေရာ၊ အရွယ်နှင့် ပုံစံကို လုံးဝ မထိထားပါ။",
-  descriptionEn: "The bars moving on iPhone is fixed at the root — the overflow hazard is removed from html and body, the header is now fixed with a matching-height spacer, and the bottom bar's position, size and styling are completely untouched.",
+  titleMy: "အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်",
+  titleEn: "New colours — violet anchor #8806CE in a triadic scheme",
+  tag: 'feature',
+  tagLabelMy: 'Feature အသစ်',
+  tagLabelEn: 'New Feature',
+  descriptionMy: "အရောင်အစီအစဉ်အသစ် — #8806CE ကို အဓိကအရောင်အဖြစ် ထားပြီး၊ ဝင်ငွေ/ထွက်ငွေ အဓိပ္ပာယ်ကို အရောင်ဖြင့် ရှင်းရှင်းလင်းလင်း ခွဲထားပါတယ်။ အပြင်အဆင်နှင့် ဘားများ၏ နေရာကို လုံးဝ မထိထားပါ။",
+  descriptionEn: "A new colour scheme — #8806CE as the primary colour, with money-in and money-out kept clearly distinct by colour. Layout and bar positions are completely untouched.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — iPhone တွင် စာမျက်နှာကို အောက်သို့ ဆွဲချလိုက်လျှင် အပေါ်ဘားနှင့် အောက်ဘား နေရာရွေ့သွားခဲ့သည် — အပေါ်ဘားက sticky ဖြစ်ပြီး၊ html တွင် overflow-x: clip ရှိနေခြင်းကို WebKit က မှားယွင်းစွာ ကိုင်တွယ်ခြင်းကြောင့် ဖြစ်ပါသည်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — html နှင့် body မှ overflow အန္တရာယ်ကို လုံးဝ ဖယ်ရှားလိုက်ပါပြီ — ဘားများ၏ ဘိုးဘေးတွင် ပုံမှန်မဟုတ်သော overflow လုံးဝ မကျန်တော့ပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အပေါ်ဘားကို fixed အဖြစ် ပြောင်းပြီး၊ ဘားအမြင့်နှင့် ညီမျှသော နေရာလွတ် ထည့်ထားပါပြီ — အကြောင်းအရာ ဘားအောက်တွင် ဖုံးကွယ်ခြင်း မရှိတော့ပါ။ အောက်ဘားကို လုံးဝ မထိထားပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — မြင်ကွင်းတိုင်းတွင် အလျားလိုက် overflow ကို အရင်းအမြစ်မှာပင် စစ်ဆေးထားပါပြီ — clip စည်းမျဉ်း ပြန်လိုအပ်ခြင်း မရှိတော့ပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဘာသာစကား လေးမျိုး၊ အကျယ် လေးမျိုးတွင် ဘားအမြင့် တိုင်းတာမှုများနှင့် စမ်းသပ်မှု အစုံအလင်ကို စစ်ဆေးအတည်ပြုထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်က အဓိကအရောင်ကို indigo နှင့် အစိမ်းရောင် နှစ်မျိုးခွဲသုံးထားခဲ့ပြီး၊ တောင်းဆိုထားသော အရောင် #8806CE အတွက် နေရာ မရှိခဲ့ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — #8806CE ကို violet-600 အဖြစ် ထားပြီး အရောင်အဆင့် ၁၁ ဆင့်ကို အသစ်တည်ဆောက်ထားပါတယ် — indigo နှင့် purple တို့ကို အဆင့်တူ violet အဖြစ် ပြောင်းထားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစိမ်းရောင်ကို ဝင်ငွေ/အောင်မြင်မှုအတွက်သာ သုံးပြီး၊ ပန်းရောင်ကို ထွက်ငွေ/အန္တရာယ်အတွက် စာသားကို ပိုရင့်အောင် ပြောင်းထားပါတယ် — ဇယားများတွင် အရောင် ၁၂ ရောင်ပါသော အစီအစဉ်သစ်နှင့် အညွှန်းများ သုံးထားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — PWA အရောင်၊ စတင်သည့် မျက်နှာပြင်၊ စာသားရွေးချယ်မှုနှင့် ဘားများ၏ လက်ရှိအခြေအနေတို့ကို violet ဖြင့် ပြောင်းထားပါတယ် — အပြင်အဆင်၊ အကွာအဝေးနှင့် ဘားများ၏ နေရာကို လုံးဝ မထိထားပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဘာသာစကား လေးမျိုးနှင့် အကျယ် လေးမျိုးတွင် စစ်ဆေးမှုများနှင့် စမ်းသပ်မှု အစုံအလင် အောင်မြင်ထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
   ],
   changesEn: [
-    "Root cause — On iPhone the two bars moved while scrolling — the header was sticky under a root overflow-x: clip that WebKit mishandles.",
-    "How it was fixed — The root overflow hazard is removed entirely from html and body — no non-visible overflow remains on any bar ancestor.",
-    "How it was fixed — The header is now fixed, with a matching-height spacer so content never hides under it — the bottom bar is untouched.",
-    "How it was fixed — Horizontal overflow was checked at its source in every view, so the clip never needs to return.",
-    "Verification — Harness measurements across four languages and four widths plus the full test suite pass — a direct check on a phone is still owed.",
+    "Root cause — The old scheme split the brand between indigo and emerald as the primary colour, and the ordered anchor #8806CE had no place in it.",
+    "How it was fixed — A new violet scale is built around #8806CE as violet-600, and indigo and purple now use the violet scale at the same steps.",
+    "How it was fixed — Emerald now means money in and success only, rose means money out and danger with darker text, and the charts use a new 12-colour palette with labels.",
+    "How it was fixed — The PWA theme colour, boot splash, text selection and the active bar states now use violet, while the layout, spacing and the bars' positions are unchanged.",
+    "Verification — The full test suite and harness checks across four languages and four widths pass — a direct check on a phone is still owed.",
   ],
   changesTh: [],
   changesZh: [],
-};
+};;

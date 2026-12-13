@@ -52,15 +52,15 @@ describe('SmartCalendar cell composition (v7.6.46 Part F)', () => {
   });
 
   it('selected keeps its indigo wash and ring over every tint', () => {
-    expect(CARD_SRC).toContain("bg-indigo-50/30");
-    expect(CARD_SRC).toContain('ring-2 ring-indigo-600 z-10');
+    expect(CARD_SRC).toContain("bg-violet-50/30");
+    expect(CARD_SRC).toContain('ring-2 ring-violet-600 z-10');
     // Navy applies only when not selected.
     expect(CARD_SRC).toContain("cellTone === 'navy' && !isSelected");
   });
 
   it('today keeps its numeral badge, recoloured gold on navy', () => {
     expect(CARD_SRC).toContain("bg-amber-300 text-slate-900");
-    expect(CARD_SRC).toContain("bg-indigo-600 text-white");
+    expect(CARD_SRC).toContain("bg-violet-600 text-white");
   });
 
   it('the old faint amber today wash is replaced by the net tint', () => {

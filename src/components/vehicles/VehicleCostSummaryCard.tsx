@@ -121,7 +121,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
               <TrendingUp className="w-4 h-4" />
             </div>
             <h4 className="font-bold text-slate-800 text-sm">
@@ -143,7 +143,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
               onClick={() => onPresetChange(p.id)}
               className={`px-3.5 py-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 preset === p.id
-                  ? 'bg-white text-indigo-700 shadow-xs'
+                  ? 'bg-white text-violet-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -164,7 +164,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
               type="date"
               value={customStart}
               onChange={(e) => onCustomStartChange(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </div>
           <div>
@@ -175,7 +175,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
               type="date"
               value={customEnd}
               onChange={(e) => onCustomEndChange(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </div>
         </div>
@@ -270,11 +270,11 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
       )}
 
       {/* [v7.3.0] Grand Total + Cost per Km — combined strip */}
-      <div className="rounded-2xl overflow-hidden border border-indigo-200/70">
-        <div className="grid grid-cols-2 divide-x divide-indigo-200/70">
+      <div className="rounded-2xl overflow-hidden border border-violet-200/70">
+        <div className="grid grid-cols-2 divide-x divide-violet-200/70">
           {/* Grand Total */}
-          <div className="p-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white">
-            <div className="text-[11px] font-bold text-indigo-200 uppercase tracking-wider">
+          <div className="p-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950 text-white">
+            <div className="text-[11px] font-bold text-violet-200 uppercase tracking-wider">
               {pick('💰 စုစုပေါင်း', '💰 Total', lang)}
             </div>
             <div className="mt-0.5 flex items-baseline gap-0.5">
@@ -291,18 +291,18 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           </div>
 
           {/* Cost per Km */}
-          <div className="p-2.5 bg-gradient-to-br from-indigo-50 to-emerald-50">
-            <div className="text-[11px] font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1">
+          <div className="p-2.5 bg-gradient-to-br from-violet-50 to-emerald-50">
+            <div className="text-[11px] font-bold text-violet-900 uppercase tracking-wider flex items-center gap-1">
               <Gauge className="w-3 h-3" />
               {pick('⛽ /km', '⛽ per km', lang)}
             </div>
             {costPerKmData.costPerKm !== null ? (
               <>
                 <div className="mt-0.5 flex items-baseline gap-0.5">
-                  <span className="font-mono font-black text-lg text-indigo-900 leading-tight break-words">
+                  <span className="font-mono font-black text-lg text-violet-900 leading-tight break-words">
                     {costPerKmData.costPerKm.toFixed(2)}
                   </span>
-                  <span className="text-[11px] font-bold text-indigo-700">Ks/km</span>
+                  <span className="text-[11px] font-bold text-violet-700">Ks/km</span>
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5 leading-tight break-words">
                   {costPerKmData.totalDistance.toLocaleString()} km

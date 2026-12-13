@@ -156,7 +156,7 @@ Code: ${err.errorCode || 'N/A'}`;
       badge: pick('စစ်ဆေးရန် လိုအပ် (Action Needed)', 'Action Needed', lang),
       title: pick('အင်တာနက် သို့မဟုတ် အကောင့်ဝင်ရန် လိုအပ်ပါသည်', 'Sync Paused or Offline', lang),
       desc: pick('စက်တွင်း ဒေတာများ လုံခြုံစွာ ရှိနေသော်လည်း Cloud သို့ ပို့ဆောင်နိုင်ရန် အင်တာနက်လိုင်း ချိတ်ဆက်ရန် လိုအပ်နေပါသည်။', 'Local data is safe on your device. Please check your internet connection or login to resume syncing.', lang),
-      bgColor: 'bg-rose-600',
+      bgColor: 'bg-rose-700',
       textColor: 'text-rose-700',
       borderColor: 'border-rose-200',
       bgLight: 'bg-rose-50',
@@ -342,7 +342,7 @@ Code: ${err.errorCode || 'N/A'}`;
           )}
 
           {/* 1. Health Score Progress Gauge Card */}
-          <div className="p-5 bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-slate-200 rounded-3xl space-y-4">
+          <div className="p-5 bg-gradient-to-br from-slate-50 to-violet-50/40 border border-slate-200 rounded-3xl space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -376,7 +376,7 @@ Code: ${err.errorCode || 'N/A'}`;
                     ? 'bg-gradient-to-r from-teal-500 to-cyan-500'
                     : healthScore >= 60
                     ? 'bg-gradient-to-r from-amber-500 to-orange-500'
-                    : 'bg-gradient-to-r from-rose-500 to-red-500'
+                    : 'bg-gradient-to-r from-rose-500 to-rose-500'
                 }`}
                 style={{ width: `${hasAnyData ? healthScore : 0}%` }}
               />
@@ -449,7 +449,7 @@ Code: ${err.errorCode || 'N/A'}`;
           {/* 3. Transparent Explainer: Why do local and cloud counts differ? */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
             <div className="flex items-center gap-2 font-bold text-xs text-slate-900">
-              <HelpCircle className="w-4 h-4 text-indigo-600" />
+              <HelpCircle className="w-4 h-4 text-violet-600" />
               <span>
                 {pick('ဘာကြောင့် Local နှင့် Cloud စာရင်း အရေအတွက် ကွာခြားနိုင်သလဲ?', 'Why do Local and Cloud counts sometimes differ?', lang)}
               </span>
@@ -468,7 +468,7 @@ Code: ${err.errorCode || 'N/A'}`;
 
               <div className="p-2.5 bg-white border border-slate-200 rounded-xl space-y-1">
                 <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <RotateCcw className="w-3.5 h-3.5 text-indigo-600" />
+                  <RotateCcw className="w-3.5 h-3.5 text-violet-600" />
                   <span>{pick('Per-Document Retry Queue', 'Per-Document Retrying', lang)}</span>
                 </div>
                 <p>
@@ -579,8 +579,8 @@ Code: ${err.errorCode || 'N/A'}`;
           <div className="p-4 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
-                  <AlertOctagon className="w-4 h-4 text-rose-600" />
+                <div className="w-8 h-8 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 shrink-0">
+                  <AlertOctagon className="w-4 h-4 text-rose-700" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -661,7 +661,7 @@ Code: ${err.errorCode || 'N/A'}`;
                     {/* Specific Error Message */}
                     <div className="p-2 bg-rose-50/70 border border-rose-100 rounded-lg text-rose-950 font-mono text-[10px] leading-relaxed break-all">
                       <div className="font-bold text-rose-800 flex items-center gap-1 mb-0.5">
-                        <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" />
+                        <AlertTriangle className="w-3 h-3 text-rose-700 shrink-0" />
                         <span>{err.errorCode || 'Error Message'}:</span>
                       </div>
                       <span className="text-rose-900">{err.errorMessage}</span>
@@ -699,7 +699,7 @@ Code: ${err.errorCode || 'N/A'}`;
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <Zap className={`w-4 h-4 shrink-0 ${pingResult.success ? 'text-emerald-600' : 'text-rose-600'}`} />
+                <Zap className={`w-4 h-4 shrink-0 ${pingResult.success ? 'text-emerald-600' : 'text-rose-700'}`} />
                 <span className="break-words">{pingResult.message}</span>
               </div>
               {pingResult.success && (
@@ -717,7 +717,7 @@ Code: ${err.errorCode || 'N/A'}`;
                 type="button"
                 onClick={handleForcedReconciliation}
                 disabled={isRetrying || isQueueProcessing || localMissingFromCloud.length === 0}
-                className="py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="py-2.5 px-4 bg-gradient-to-r from-violet-600 to-violet-600 hover:from-violet-700 hover:to-violet-700 text-white rounded-2xl font-extrabold text-xs shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 title={pick('WriteBatch အသုံးပြု၍ မရောက်သေးသော စာရင်းများအား Atomic Sync ပြုလုပ်မည်', 'Forced writeBatch reconciliation for missing items', lang)}
               >
                 <Zap className={`w-3.5 h-3.5 text-yellow-300 ${isRetrying ? 'animate-spin' : ''}`} />

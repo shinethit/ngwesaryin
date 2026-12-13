@@ -125,7 +125,7 @@ export const ShopMenuUpdatePromptModal: React.FC<ShopMenuUpdatePromptModalProps>
             type="button"
             onClick={() => onApply(selectedRows)}
             disabled={selectedRows.length === 0 || isApplying}
-            className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
+            className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
           >
             {isApplying
               ? pick('တင်ပေးနေပါတယ်…', 'Updating…', lang)

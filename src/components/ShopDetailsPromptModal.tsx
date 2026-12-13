@@ -64,7 +64,7 @@ export const ShopDetailsPromptModal: React.FC<ShopDetailsPromptModalProps> = ({
           <button
             type="button"
             onClick={() => onFillNow(shopName)}
-            className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
+            className="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm cursor-pointer shadow-sm active:scale-[0.98] transition-all"
           >
             {pick('အခု ဖြည့်မည်', 'Fill now', lang)}
           </button>

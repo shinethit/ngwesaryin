@@ -367,7 +367,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   // [v7.5.57] Balance number color on the dark hero, by health tier.
   const heroHealthText: Record<FinancialHealthTier, string> = {
-    super_surplus: 'text-purple-300',
+    super_surplus: 'text-violet-300',
     perfect: 'text-emerald-300',
     good: 'text-lime-300',
     moderate: 'text-amber-300',
@@ -466,7 +466,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {pick('💳 ပိုက်ဆံအိတ် ထည့်မည်', '💳 Add a wallet', lang)}
             </button>
             <button type="button" onClick={() => onAddTransaction('expense')}
-              className="min-h-11 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">
+              className="min-h-11 px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold cursor-pointer">
               {pick('✏️ ပထမဆုံး ထွက်ငွေ မှတ်မည်', '✏️ Add first expense', lang)}
             </button>
           </div>
@@ -474,7 +474,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       )}
 
       {/* HERO — [v7.5.68 R1] amount/advice leading loosened so Burmese descenders clear the pill below. [v7.5.75] p-5→p-4 and tighter mt gaps; amount size, leading and all info unchanged. [v7.6.42] p-4→p-3.5, badge/period mt tightened; amount leading untouched. */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-3.5 text-white shadow-md">
+      <div className="bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900 rounded-2xl p-3.5 text-white shadow-md">
         <div className="flex items-center gap-2">
           <div className="text-[11px] uppercase tracking-wider text-slate-300 font-bold shrink-0">
             {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
@@ -513,11 +513,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       {pick('စိတ်ကြိုက်', 'Custom', lang)}
                     </div>
                     <input type="date" value={tempFrom} onChange={(e) => setTempFrom(e.target.value)}
-                      className="w-full mb-1.5 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-emerald-500 outline-none" />
+                      className="w-full mb-1.5 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-violet-500 outline-none" />
                     <input type="date" value={tempTo} onChange={(e) => setTempTo(e.target.value)}
-                      className="w-full mb-2 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-emerald-500 outline-none" />
+                      className="w-full mb-2 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-violet-500 outline-none" />
                     <button type="button" onClick={applyCustomRange}
-                      className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg cursor-pointer">
+                      className="w-full py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-lg cursor-pointer">
                       {pick('အသုံးပြုမည်', 'Apply', lang)}
                     </button>
                   </div>
@@ -570,7 +570,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </button>
         {/* [v7.5.56] Hero shared split (finding 24). */}
         {sharedWalletsInScope.length > 0 && (
-          <div className="text-[11px] text-indigo-200 mt-1 font-semibold">
+          <div className="text-[11px] text-violet-200 mt-1 font-semibold">
             {pickTpl('🤝 မျှဝေထားသော အိတ် {0} ပါဝင်', '🤝 Includes {0} from shared wallets', lang, heroBalanceHidden ? '••••' : formatLakhs(sharedWalletBalance, lang))}
           </div>
         )}
@@ -603,11 +603,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <ArrowDownLeft className="w-4 h-4" />{pick('ဝင်ငွေ', 'Income', lang)}
         </button>
         <button type="button" onClick={() => onAddTransaction('expense')}
-          className="min-h-10 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          className="min-h-10 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
           <ArrowUpRight className="w-4 h-4" />{pick('ထွက်ငွေ', 'Expense', lang)}
         </button>
         <button type="button" onClick={onAddDebt}
-          className="min-h-10 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          className="min-h-10 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
           <HandCoins className="w-4 h-4" />{pick('အကြွေး', 'Debt', lang)}
         </button>
       </div>
@@ -660,11 +660,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           {/* 4. Education */}
           <button type="button" onClick={() => onSelectTab('education')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 transition-all active:scale-95 cursor-pointer">
-            <div className="w-6 h-6 rounded-lg bg-indigo-500 text-white flex items-center justify-center shadow-xs">
+            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200/70 transition-all active:scale-95 cursor-pointer">
+            <div className="w-6 h-6 rounded-lg bg-violet-500 text-white flex items-center justify-center shadow-xs">
               <GraduationCap className="w-3 h-3" />
             </div>
-            <span className="text-[10px] font-bold text-indigo-900 leading-relaxed text-center">
+            <span className="text-[10px] font-bold text-violet-900 leading-relaxed text-center">
               {pick('ပညာပေး', 'Learn', lang)}
             </span>
           </button>
@@ -713,7 +713,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {pick('အကြွေး သတိပေးချက်', 'Debt Reminders', lang)}
             </h3>
             <button type="button" onClick={() => onSelectTab('debts')}
-              className="text-xs font-semibold text-indigo-600 cursor-pointer">
+              className="text-xs font-semibold text-violet-600 cursor-pointer">
               {pick('အားလုံး', 'All', lang)}
             </button>
           </div>

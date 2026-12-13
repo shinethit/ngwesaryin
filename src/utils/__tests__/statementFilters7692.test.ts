@@ -619,17 +619,17 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.97');
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_JSON.version).toBe('v7.6.97');
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.98');
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_JSON.version).toBe('v7.6.98');
+    expect(VERSION_JSON.buildNumber).toBe(412);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.6.97');
-    expect(entry.buildNumber).toBe(411);
+    expect(entry.version).toBe('v7.6.98');
+    expect(entry.buildNumber).toBe(412);
     expect(entry.releaseDate).toBe('2026-12-12');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဘားနှစ်ခု ရွေ့ခြင်းကို အရင်းခံက ပြင်ဆင်ခြင်း");
-    expect(entry.titleEn).toBe("Bar pinning root fix — fixed header, root overflow removed");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်");
+    expect(entry.titleEn).toBe("New colours — violet anchor #8806CE in a triadic scheme");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
@@ -641,7 +641,7 @@ describe('Version bump to v7.6.97 (build 411)', () => {
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[6];
+    const prev = VERSION_HISTORY[7];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

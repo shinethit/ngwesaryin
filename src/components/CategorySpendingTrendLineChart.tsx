@@ -136,7 +136,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
     });
   }, [lastSixMonths, topCategories, transactions, lang, walletMap, wallets, sharedWalletScopeOverrides]);
 
-  const categoryColors = ['#10B981', '#6366F1', '#EC4899', '#F59E0B', '#3B82F6', '#8B5CF6'];
+  const categoryColors = ['#8806CE', '#047857', '#C2410C', '#0369A1', '#BE185D', '#4D7C0F'];
 
   // [v7.5.60 E4/S-66] Empty state instead of a blank chart.
   const totalSixMonthExpense = useMemo(
@@ -148,7 +148,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0 shadow-2xs">
             <TrendingUp className="w-4 h-4 stroke-[2.5]" />
           </div>
           <div>
@@ -167,7 +167,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
               onClick={() => setSelectedTopCount(count)}
               className={`px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold transition-all cursor-pointer ${
                 selectedTopCount === count
-                  ? 'bg-white text-indigo-700 shadow-xs'
+                  ? 'bg-white text-violet-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -215,7 +215,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
             <Line
               type="monotone"
               dataKey={pick('စုစုပေါင်းထွက်ငွေ', 'Total Expense', lang)}
-              stroke="#EF4444"
+              stroke="#BE123C"
               strokeWidth={3}
               dot={{ r: 4 }}
               activeDot={{ r: 6 }}
@@ -256,7 +256,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
               className={`flex items-center gap-1.5 cursor-pointer transition-opacity ${hiddenKeys.has('total') ? 'opacity-40' : ''}`}
               title={pick('စုစုပေါင်းထွက်ငွေ လိုင်း ဖွက်/ပြ', 'Hide/show the Total Expense line', lang)}
             >
-              <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#EF4444' }} />
+              <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: '#BE123C' }} />
               <span className="text-slate-700 font-medium">{pick('စုစုပေါင်းထွက်ငွေ', 'Total Expense', lang)}</span>
             </button>
             {topCategories.map((catId, idx) => {

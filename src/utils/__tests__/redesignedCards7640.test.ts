@@ -159,16 +159,16 @@ describe('Redesigned shop cards (v7.6.40)', () => {
   it('no tap target shrinks below the settled 44px', () => {
     expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(38);
     expect(SHOP_SRC).toContain('w-full px-3.5 py-2.5 min-h-[44px]');
-    expect(SHOP_SRC).toContain('mt-1.5 p-1.5 bg-emerald-50');
+    expect(SHOP_SRC).toContain('mt-1.5 p-1.5 bg-violet-50');
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(411);
-    expect(VERSION_HISTORY[0].version).toBe("v7.6.97");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(411);
-    expect(VERSION_JSON.version).toBe("v7.6.97");
-    expect(VERSION_JSON.buildNumber).toBe(411);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(412);
+    expect(VERSION_HISTORY[0].version).toBe("v7.6.98");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(412);
+    expect(VERSION_JSON.version).toBe("v7.6.98");
+    expect(VERSION_JSON.buildNumber).toBe(412);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

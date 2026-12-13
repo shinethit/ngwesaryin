@@ -98,7 +98,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
               data-statement-share
               onClick={handleShare}
               disabled={shareBusy}
-              className="min-h-[44px] rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60"
+              className="min-h-[44px] rounded-xl bg-violet-600 px-3 py-2 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60"
             >
               {pick('📤 မျှဝေမည် / သိမ်းမည်', '📤 Share / Save file', lang)}
             </button>
@@ -107,7 +107,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
               type="button"
               data-statement-print
               onClick={onPrint}
-              className="min-h-[44px] rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+              className="min-h-[44px] rounded-xl bg-violet-600 px-3 py-2 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] cursor-pointer"
             >
               {pick('🖨️ Print လုပ်မည်', '🖨️ Print', lang)}
             </button>
@@ -128,7 +128,7 @@ export const StatementPrintPreview: React.FC<StatementPrintPreviewProps> = ({
             {pick('ပိတ်မည်', 'Close', lang)}
           </button>
           {shareError && (
-            <div role="alert" className="w-full text-xs font-semibold text-rose-600">
+            <div role="alert" className="w-full text-xs font-semibold text-rose-700">
               {pick('ဖိုင်ကို မျှဝေ/သိမ်း၍ မရပါ — ထပ်ကြိုးစားကြည့်ပါ။', 'Could not share or save the file — please try again.', lang)}
             </div>
           )}

@@ -306,9 +306,9 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             <span className="text-[10px] text-slate-400 font-mono">{data?.monthKey}</span>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-3 text-indigo-700">
+            <div className="flex items-center justify-between gap-3 text-violet-700">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block" />
+                <span className="w-2.5 h-2.5 rounded-full bg-violet-600 inline-block" />
                 {pick('ပျမ်းမျှ ကုန်ကျစရိတ်:', 'Avg Cost / Item:', lang)}
               </span>
               <span className="font-bold font-mono" title={formatMMK(data?.avgCost || 0)}>{formatLakhs(data?.avgCost || 0, lang)}</span>
@@ -337,7 +337,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
               viewMode === 'cashflow'
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                : 'bg-indigo-50 text-indigo-700 border-indigo-100'
+                : 'bg-violet-50 text-violet-700 border-violet-100'
             }`}
           >
             {viewMode === 'cashflow' ? (
@@ -380,7 +380,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             onClick={() => setViewMode('category_cost')}
             className={`px-3 py-1.5 rounded-lg transition-all ${
               viewMode === 'category_cost'
-                ? 'bg-white text-indigo-800 shadow-2xs font-extrabold'
+                ? 'bg-white text-violet-800 shadow-2xs font-extrabold'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -394,14 +394,14 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
         {viewMode === 'category_cost' ? (
           <div className="flex items-center gap-2 min-w-0">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-indigo-600" />
+              <Filter className="w-3.5 h-3.5 text-violet-600" />
               <span>{pick('ကဏ္ဍ ရွေးချယ်ပါ:', 'Filter Category:', lang)}</span>
             </label>
             <select
               id="select-category-cost-filter"
               value={selectedCategoryId}
               onChange={(e) => setSelectedCategoryId(e.target.value)}
-              className="text-xs font-bold px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs cursor-pointer max-w-[200px] truncate"
+              className="text-xs font-bold px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-2xs cursor-pointer max-w-[200px] truncate"
             >
               <option value="all">
                 {pick('📁 ကဏ္ဍ အားလုံး (All Categories)', '📁 All Categories', lang)}
@@ -548,13 +548,13 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   />
                   <Bar
                     dataKey="income"
-                    fill="#10B981"
+                    fill="#047857"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={36}
                   />
                   <Bar
                     dataKey="expense"
-                    fill="#F43F5E"
+                    fill="#BE123C"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={36}
                   />
@@ -592,26 +592,26 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   <Line
                     type="monotone"
                     dataKey="income"
-                    stroke="#10B981"
+                    stroke="#047857"
                     strokeWidth={2.5}
-                    dot={{ r: 4, fill: '#10B981' }}
+                    dot={{ r: 4, fill: '#047857' }}
                     activeDot={{ r: 6 }}
                   />
                   <Line
                     type="monotone"
                     dataKey="expense"
-                    stroke="#F43F5E"
+                    stroke="#BE123C"
                     strokeWidth={2.5}
-                    dot={{ r: 4, fill: '#F43F5E' }}
+                    dot={{ r: 4, fill: '#BE123C' }}
                     activeDot={{ r: 6 }}
                   />
                   <Line
                     type="monotone"
                     dataKey="net"
-                    stroke="#6366F1"
+                    stroke="#8806CE"
                     strokeWidth={2}
                     strokeDasharray="4 4"
-                    dot={{ r: 3, fill: '#6366F1' }}
+                    dot={{ r: 3, fill: '#8806CE' }}
                   />
                 </LineChart>
               )}
@@ -624,11 +624,11 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
         <>
           {/* Mini Stat Summaries for Category Average Cost */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-left">
-              <span className="text-[10px] font-semibold text-indigo-800 uppercase tracking-wider block">
+            <div className="p-3 rounded-xl bg-violet-50/70 border border-violet-100 text-left">
+              <span className="text-[10px] font-semibold text-violet-800 uppercase tracking-wider block">
                 {pickTpl('{0} လတာ ပျမ်းမျှ ကုန်ကျစရိတ်', '{0}-Month Average Cost', lang, monthRange)}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-indigo-950 font-mono mt-0.5 block truncate" title={formatMMK(categoryCostStats.overallAvgCost)}>
+              <span className="text-xs sm:text-sm font-bold text-violet-950 font-mono mt-0.5 block truncate" title={formatMMK(categoryCostStats.overallAvgCost)}>
                 {formatLakhs(categoryCostStats.overallAvgCost, lang)}
               </span>
             </div>
@@ -673,7 +673,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   </span>
                 ) : (
                   <span className="text-slate-700 flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                    <Sparkles className="w-3.5 h-3.5 text-violet-600" />
                     <span>{pick('ဈေးနှုန်း တည်ငြိမ်နေသည်', 'Stable Price Range', lang)}</span>
                   </span>
                 )}
@@ -714,7 +714,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   />
                   <Bar
                     dataKey="avgCost"
-                    fill="#6366F1"
+                    fill="#8806CE"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={40}
                   />
@@ -749,9 +749,9 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                   <Line
                     type="monotone"
                     dataKey="avgCost"
-                    stroke="#6366F1"
+                    stroke="#8806CE"
                     strokeWidth={3}
-                    dot={{ r: 5, fill: '#6366F1', stroke: '#FFFFFF', strokeWidth: 2 }}
+                    dot={{ r: 5, fill: '#8806CE', stroke: '#FFFFFF', strokeWidth: 2 }}
                     activeDot={{ r: 7 }}
                   />
                 </LineChart>

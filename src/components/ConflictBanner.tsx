@@ -306,7 +306,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                         type="button"
                         disabled={busyId === c.id}
                         onClick={() => handleKeepMine(c)}
-                        className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[11px] font-bold whitespace-nowrap"
+                        className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white text-[11px] font-bold whitespace-nowrap"
                       >
                         <Undo2 className="w-3.5 h-3.5" />
                         {busyId === c.id
@@ -317,7 +317,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                     <button
                       type="button"
                       onClick={() => { markResolved(c.id); refresh(); }}
-                      className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap"
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold whitespace-nowrap"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       {pick('အတည်ပြုပြီး', 'Acknowledge', lang)}
@@ -335,7 +335,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                       }}
                       className={`flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap ${
                         confirmDeleteId === c.id
-                          ? 'bg-rose-600 border-rose-600 text-white'
+                          ? 'bg-rose-700 border-rose-700 text-white'
                           : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -367,7 +367,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
                   }
                 }}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-[11px] font-bold whitespace-nowrap ${
-                  clearAllArmed ? 'bg-rose-800' : 'bg-rose-600 hover:bg-rose-700'
+                  clearAllArmed ? 'bg-rose-800' : 'bg-rose-700 hover:bg-rose-800'
                 }`}
               >
                 <Trash2 className="w-3.5 h-3.5" />

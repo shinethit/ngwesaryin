@@ -629,7 +629,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         <button type="button" onClick={() => goToSubTab('compare')}
           className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
             (subTab === 'compare'
-              ? 'bg-amber-600 text-white shadow-sm'
+              ? 'bg-amber-700 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-50')}>
           <ShoppingBag className="w-4 h-4" />
           {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}

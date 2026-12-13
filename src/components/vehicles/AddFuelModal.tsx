@@ -522,7 +522,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <input type="text" value={newStationName} onChange={(e) => setNewStationName(e.target.value)} placeholder={pick('ဆီဆိုင် အသစ် အမည်...', 'New station name...', lang)} className="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
-                  <button type="button" onClick={handleAddStation} className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer">+ Add</button>
+                  <button type="button" onClick={handleAddStation} className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer">+ Add</button>
                 </div>
                 {customStations.length > 0 && (
                   <div className="space-y-1 max-h-32 overflow-y-auto overflow-x-hidden pr-1">
@@ -541,7 +541,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
           {/* Sync to Expense Checkbox */}
           <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl">
             <label className="flex items-center gap-2.5 cursor-pointer">
-              <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-emerald-600 rounded focus:ring-violet-500 cursor-pointer" />
+              <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-violet-600 rounded focus:ring-violet-500 cursor-pointer" />
               <div>
                 <span className="text-xs font-bold text-emerald-950 block">{pick('ငွေစာရင်း (Expense) ထဲသို့ အလိုအလျောက် ထည့်သွင်းမည်', 'Auto-sync to Transactions as Expense', lang)}</span>
               </div>

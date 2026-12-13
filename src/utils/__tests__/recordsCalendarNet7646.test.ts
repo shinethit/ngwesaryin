@@ -56,7 +56,7 @@ describe('RecordsCalendar net line (v7.6.46 Part A)', () => {
   it('selected-day ring matches the ML design green (v7.6.64 repair)', () => {
     // calendar.html .sel: 2px #16a34a outline + #f0fdf4 background
     // = Tailwind green-600 / green-50. The old emerald ring is gone.
-    expect(CAL_SRC).toContain("'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600'");
+    expect(CAL_SRC).toContain("'border-violet-600 bg-violet-50 ring-2 ring-violet-600'");
     expect(CAL_SRC).not.toContain('border-green-600 bg-green-50 ring-2 ring-green-600');
   });
 });

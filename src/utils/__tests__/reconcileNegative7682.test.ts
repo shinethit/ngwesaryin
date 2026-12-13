@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(412);
-    expect(VERSION_JSON.version).toBe("v7.6.98");
-    expect(VERSION_JSON.buildNumber).toBe(412);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(413);
+    expect(VERSION_JSON.version).toBe("v7.6.99");
+    expect(VERSION_JSON.buildNumber).toBe(413);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.98");
-    expect(top.buildNumber).toBe(412);
-    expect(top.releaseDate).toBe('2026-12-12');
+    expect(top.version).toBe("v7.6.99");
+    expect(top.buildNumber).toBe(413);
+    expect(top.releaseDate).toBe('2026-12-13');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်");
-    expect(top.titleEn).toBe("New colours — violet anchor #8806CE in a triadic scheme");
+    expect(top.titleMy).toBe("ရွှေနှင့်ခရမ်း အဓိကအရောင်၊ အကြွေးအဝါရောင်၊ လမ်းညွှန်အသစ်နှင့် လက်ကျန်အနှုတ် ပြင်ဆင်မှု");
+    expect(top.titleEn).toBe("Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်က အဓိကအရောင်ကို indigo နှင့် အစိမ်းရောင် နှစ်မျိုးခွဲသုံးထားခဲ့ပြီး၊ တောင်းဆိုထားသော အရောင် #8806CE အတွက် နေရာ မရှိခဲ့ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — The old scheme split the brand between indigo and emerald as the primary colour, and the ordered anchor #8806CE had no place in it.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အဓိကအရောင်မှာ အစိမ်းရောင် ကျန်နေခဲ့ပြီး၊ အကြွေးကလည်း ဝင်ငွေနဲ့ အရောင်တူနေခဲ့ပါတယ် — ရရန်ရှိနဲ့ ပေးရန်ရှိကို အရောင်နဲ့ ခွဲမရခဲ့ပါ။ လက်ကျန်အနှုတ်ဖြစ်နေတဲ့ ပိုက်ဆံအိတ်ကိုလည်း ကဏ္ဍပြင်တာတောင် ပြင်မရခဲ့ပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — Green still read as the brand colour, debts shared income's colour so receivable and payable could not be told apart by colour, and a negative-balance wallet could not be edited even for its categories.");
   });
 });

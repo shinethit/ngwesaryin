@@ -594,7 +594,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           </div>
           <button
             onClick={onOpenUpgradeModal}
-            className="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+            className="shrink-0 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
           >
             {pick('Premium သို့ အဆင့်မြှင့်မည်', 'Upgrade to Premium', lang)}
           </button>
@@ -953,7 +953,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     className={`px-2.5 py-1.5 text-white text-xs font-bold rounded-lg transition-colors shadow-2xs cursor-pointer shrink-0 ${
                       isPremium
                         ? 'bg-violet-600 hover:bg-violet-700 disabled:opacity-40'
-                        : 'bg-amber-600 hover:bg-amber-700'
+                        : 'bg-amber-700 hover:bg-amber-800'
                     }`}
                   >
                     {!isPremium ? (

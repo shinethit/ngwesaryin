@@ -2732,7 +2732,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     alert(`Failed: ${e.message || String(e)}`);
                   }
                 }}
-                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition-all active:scale-95 cursor-pointer shrink-0"
+                className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold rounded-xl transition-all active:scale-95 cursor-pointer shrink-0"
               >
                 {pick('🔄 အက်မင် တရားဝင် အသက်သွင်းမည်', '🔄 Force Activate Admin', lang)}
               </button>
@@ -3900,7 +3900,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onClick={() => setStatusFilter('used')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                     statusFilter === 'used'
-                      ? 'bg-amber-600 text-white'
+                      ? 'bg-amber-700 text-white'
                       : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                   }`}
                 >
@@ -4309,7 +4309,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={() => setPlanFilter('premium')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       planFilter === 'premium'
-                        ? 'bg-amber-600 text-white'
+                        ? 'bg-amber-700 text-white'
                         : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                     }`}
                   >
@@ -4793,7 +4793,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       type="checkbox"
                       checked={msgIsActive}
                       onChange={(e) => setMsgIsActive(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500"
+                      className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500"
                     />
                     <span className="text-xs font-bold text-slate-700">
                       {pick('🟢 ချက်ချင်း ထုတ်လွှင့်မည် (Active)', 'Broadcast Immediately (Active)', lang)}

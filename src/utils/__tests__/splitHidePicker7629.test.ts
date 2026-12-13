@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(412);
-    expect(VERSION_JSON.version).toBe("v7.6.98");
-    expect(VERSION_JSON.buildNumber).toBe(412);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(413);
+    expect(VERSION_JSON.version).toBe("v7.6.99");
+    expect(VERSION_JSON.buildNumber).toBe(413);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.98");
-    expect(entry.buildNumber).toBe(412);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်က အဓိကအရောင်ကို indigo နှင့် အစိမ်းရောင် နှစ်မျိုးခွဲသုံးထားခဲ့ပြီး၊ တောင်းဆိုထားသော အရောင် #8806CE အတွက် နေရာ မရှိခဲ့ပါ။");
+    expect(entry.version).toBe("v7.6.99");
+    expect(entry.buildNumber).toBe(413);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အဓိကအရောင်မှာ အစိမ်းရောင် ကျန်နေခဲ့ပြီး၊ အကြွေးကလည်း ဝင်ငွေနဲ့ အရောင်တူနေခဲ့ပါတယ် — ရရန်ရှိနဲ့ ပေးရန်ရှိကို အရောင်နဲ့ ခွဲမရခဲ့ပါ။ လက်ကျန်အနှုတ်ဖြစ်နေတဲ့ ပိုက်ဆံအိတ်ကိုလည်း ကဏ္ဍပြင်တာတောင် ပြင်မရခဲ့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

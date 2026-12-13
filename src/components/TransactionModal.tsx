@@ -2597,7 +2597,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 </p>
                 <div className="flex items-center justify-end gap-2">
                   <button type="button" onClick={cancelTypeChange} className="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-bold text-xs cursor-pointer">{pick('မပြောင်းပါ', 'Keep as is', lang)}</button>
-                  <button type="button" onClick={confirmTypeChange} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer">{pick('ပြောင်းမည်', 'Change', lang)}</button>
+                  <button type="button" onClick={confirmTypeChange} className="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs cursor-pointer">{pick('ပြောင်းမည်', 'Change', lang)}</button>
                 </div>
               </div>
             )}
@@ -3349,7 +3349,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   />
                   {isNewShopName && (
                     <label className="flex items-start gap-2 mt-2 cursor-pointer select-none">
-                      <input type="checkbox" checked={publishShopOptIn} onChange={(e) => setPublishShopOptIn(e.target.checked)} className="w-4 h-4 accent-emerald-600 mt-0.5 shrink-0" />
+                      <input type="checkbox" checked={publishShopOptIn} onChange={(e) => setPublishShopOptIn(e.target.checked)} className="w-4 h-4 accent-violet-600 mt-0.5 shrink-0" />
                       <span className="text-[11px] font-semibold text-slate-600">{pick('ဤဆိုင်အမည်ကို အများပြင် ဆိုင်လမ်းညွှန် (public directory) တွင် ထည့်သွင်းမည်', 'Add this shop to the public shop directory', lang)}</span>
                     </label>
                   )}

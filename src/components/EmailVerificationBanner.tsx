@@ -96,7 +96,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
             type="button"
             onClick={handleResend}
             disabled={sending}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
           >
             <Send className="w-3 h-3" />
             <span>{sending ? (pick('ပို့နေသည်...', 'Sending...', lang)) : lang === 'my' ? 'အတည်ပြုလင့်ခ် ပို့မည်' : 'Resend Email'}</span>
@@ -145,7 +145,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
             type="button"
             onClick={handleResend}
             disabled={sending}
-            className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] disabled:opacity-60 cursor-pointer"
+            className="px-2.5 py-1 rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold text-[11px] disabled:opacity-60 cursor-pointer"
           >
             {sending ? (pick('ပို့နေသည်...', 'Sending...', lang)) : lang === 'my' ? 'လင့်ခ်ထပ်ပို့မည်' : 'Resend'}
           </button>

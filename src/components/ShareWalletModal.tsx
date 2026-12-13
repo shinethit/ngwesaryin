@@ -523,7 +523,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canAddIncome}
                                     onChange={() => handleTogglePerm(email, 'canAddIncome')}
-                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500 cursor-pointer"
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
@@ -532,7 +532,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canEditIncome}
                                     onChange={() => handleTogglePerm(email, 'canEditIncome')}
-                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500 cursor-pointer"
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
@@ -541,7 +541,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                     type="checkbox"
                                     checked={perms.canDeleteIncome}
                                     onChange={() => handleTogglePerm(email, 'canDeleteIncome')}
-                                    className="w-4 h-4 rounded text-emerald-600 focus:ring-violet-500 cursor-pointer"
+                                    className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500 cursor-pointer"
                                   />
                                 </label>
                               </div>

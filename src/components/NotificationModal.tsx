@@ -980,7 +980,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Top Header */}
-        <div className="px-3 py-3 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white flex items-center justify-between shrink-0">
+        <div className="px-3 py-3 bg-gradient-to-r from-violet-700 via-violet-800 to-violet-900 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-9 h-9 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
               <Bell className="w-5 h-5 text-amber-300 animate-bounce" />
@@ -1177,7 +1177,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               onClick={() => setFilterTab('budget')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 filterTab === 'budget'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 text-white shadow-xs'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -1245,7 +1245,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 onClick={() => setFilterTab('anomaly')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   filterTab === 'anomaly'
-                    ? 'bg-amber-600 text-white shadow-xs'
+                    ? 'bg-amber-700 text-white shadow-xs'
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >

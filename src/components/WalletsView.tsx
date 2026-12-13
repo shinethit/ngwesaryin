@@ -629,7 +629,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           </div>
           <button
             onClick={onOpenUpgradeModal}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 whitespace-nowrap"
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 whitespace-nowrap"
           >
             {pick('အဆင့်မြှင့်မည်', 'Upgrade', lang)}
           </button>

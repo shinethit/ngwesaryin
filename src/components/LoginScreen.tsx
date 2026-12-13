@@ -569,7 +569,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     type="checkbox"
                     checked={saveLogin}
                     onChange={(e) => handleToggleSaveLogin(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-violet-500 cursor-pointer"
+                    className="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
                   />
                   <span>
                     {lang === 'my' ? 'Login မှတ်ထားမည် (Save login)' : 'Keep me signed in (Save login)'}

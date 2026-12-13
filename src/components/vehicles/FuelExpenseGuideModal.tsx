@@ -113,7 +113,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
             <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 hover:border-amber-400 transition-all space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-6 h-6 rounded-lg bg-amber-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                  <span className="w-6 h-6 rounded-lg bg-amber-700 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                     ၂
                   </span>
                   <strong className="text-slate-900 font-bold text-sm">

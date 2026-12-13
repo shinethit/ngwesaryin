@@ -139,7 +139,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
   ];
 
-  const guideTopics = [
+  const guideTopics: { categoryId: string; title: string; icon: React.ComponentType<{ className?: string }>; steps: string[]; noJump?: boolean }[] = [
     {
       categoryId: 'getting_started',
       title: pick('၁။ Google အကောင့် သို့မဟုတ် Guest Mode ရွေးချယ်ခြင်း', '1. Choosing Google Sign-In or Guest Mode', lang),
@@ -166,6 +166,36 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'Install NgweSarYin directly to your Phone or Computer home screen as a standalone PWA app.',
         'Tap "App သွင်းမည်" (Install) next to your account card at the bottom of the Sidebar — or the same "App သွင်းမည်" button inside the Account page.',
         'Works 100% offline without active internet connection.',
+      ],
+    },
+    {
+      categoryId: 'getting_started',
+      title: pick('၃။ Dashboard ကို ဖတ်ရှုခြင်းနှင့် Smart Calendar အကျဉ်းချုပ်', '3. Reading the Dashboard & Smart Calendar Summary', lang),
+      icon: Activity,
+      steps: lang === 'my' ? [
+        'Dashboard တွင် ဝင်ငွေ၊ ထွက်ငွေ၊ လက်ကျန်နှင့် Quick Access ခလုတ်များ (ပညာပေး၊ အကြံပြုချက် စသည်) ကို တစ်နေရာတည်း မြင်ရသည်။',
+        'Smart Calendar အကျဉ်းချုပ်တွင် ရက်စွဲတစ်ခုချင်းစီ၏ ဝင်ငွေ၊ ထွက်ငွေ၊ အသားတင် (ကျန်) ငွေကို ပြသည် — သိန်းဂဏန်းဖြင့် ပြထားပြီး၊ ပမာဏကို နှိပ်လျှင် ကျပ်အတိအကျ မြင်ရသည်။',
+        'လကို ပြောင်းကြည့်နိုင်သည်။ ရက်စွဲတစ်ခုကို နှိပ်လျှင် ထိုနေ့၏ စာရင်းအားလုံး ပေါ်လာသည်။',
+        'မျှဝေထားသော Wallet မှ စာရင်းများလည်း သီးသန့် အမှတ်အသားဖြင့် ပါဝင်သည်။',
+      ] : [
+        'The Dashboard shows income, expenses, balance, and Quick Access buttons (Learn, Feedback, and more) in one place.',
+        'The Smart Calendar Summary shows each date\'s income, expenses, and net — in lakhs by default; tap an amount to see the exact kyat value.',
+        'Switch months freely. Tap any date to see all of that day\'s records.',
+        'Records from shared wallets appear with their own shared marker.',
+      ],
+    },
+    {
+      categoryId: 'getting_started',
+      title: pick('၄။ အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း', '4. Checking the Notification Bell', lang),
+      icon: ShieldCheck,
+      steps: lang === 'my' ? [
+        'အပေါ်ဘားရှိ ခေါင်းလောင်း (Bell) သင်္ကေတကို နှိပ်လျှင် အသိပေးချက်များ ပေါ်လာသည် — ပေးရန် ရက်နီးနေသော အကြွေးများနှင့် ဘတ်ဂျက် သတိပေးချက်များ ဖြစ်သည်။',
+        'အသိပေးချက်တစ်ခုကို နှိပ်လျှင် သက်ဆိုင်ရာ အကြွေး သို့မဟုတ် ဘတ်ဂျက်သို့ တိုက်ရိုက် ရောက်သွားသည်။',
+        'အသိပေးချက်များသည် အက်ပ်အတွင်းသာ ဖြစ်သည် — ဖုန်း အပြင်ဘက်သို့ ပေးပို့ခြင်း (push) မရှိပါ။',
+      ] : [
+        'Tap the bell icon in the top bar to see notifications — debts coming due and budget warnings.',
+        'Tapping a notification takes you straight to that debt or budget.',
+        'Notifications are in-app only — nothing is pushed outside the phone.',
       ],
     },
     {
@@ -210,6 +240,50 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'If a wallet owner has restricted your permissions on a shared wallet, lock icons (🔒) and warnings will indicate unavailable actions.',
         'Actions without permission (such as adding, editing, or deleting expenses/incomes) are safely disabled by the system.',
         'To request permission adjustments, contact the owner of the shared wallet.',
+      ],
+    },
+    {
+      categoryId: 'cashflow',
+      title: pick('၄။ စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း (Split)', '4. Splitting One Record Across Categories', lang),
+      icon: Layers,
+      steps: lang === 'my' ? [
+        'ငွေပေးချေမှု တစ်ခုတည်းတွင် ကဏ္ဍအမျိုးမျိုး ပါဝင်နေလျှင် (ဥပမာ စျေးဝယ်တစ်ခုတည်း၌ အစားအသောက် + အိမ်သုံးပစ္စည်း) Split ကို ဖွင့်ပါ။',
+        'အပိုင်းတစ်ခုချင်းစီတွင် ပစ္စည်းအမည်၊ ဈေး × အရေအတွက် = စုစုပေါင်း နှင့် ကဏ္ဍကို ထည့်ပါ။ အပိုင်းအားလုံး ပေါင်းလျှင် မူလပမာဏနှင့် တူရမည်။',
+        'Split ဖွင့်ထားသော စာရင်းတွင် ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း အတွက် ပစ္စည်းအမည်များကို သုံးသည် — ပစ္စည်းအမည်ကို တစ်ပုံစံတည်း ရေးပါ။',
+        'မှတ်ချက် — စုငွေအိုးထဲ ထည့်သော စာရင်းတွင် Split သုံး၍ မရပါ။',
+      ] : [
+        'If one payment covers several categories (e.g. one shopping trip with food + household items), switch Split on.',
+        'For each slice enter the item name, price × quantity = total, and its category. All slices together must equal the original amount.',
+        'Split item names feed Compare Price — always spell each item name the same way.',
+        'Note: Split cannot be used on a savings-pot transfer record.',
+      ],
+    },
+    {
+      categoryId: 'cashflow',
+      title: pick('၅။ ပစ္စည်းအမည် အကြံပြုချက်နှင့် ယခင်ဈေး', '5. Item-Name Suggestions & Previous Price', lang),
+      icon: Search,
+      steps: lang === 'my' ? [
+        'ပစ္စည်းအမည် ရိုက်လျှင် အရင်က ရေးခဲ့ဖူးသော အမည်များ အကြံပြုချက်အဖြစ် ပေါ်လာသည် — အဲဒီထဲက ရွေးလိုက်လျှင် စာလုံးပုံစံ တူညီပြီး ဈေးနှုန်း နှိုင်းယှဉ်ခြင်းက မှန်ကန်သည်။',
+        'အရင်က ဝယ်ဖူးသော ပစ္စည်းဆိုလျှင် "ယခင်ဈေး" ကို ပြပေးသည် — ဈေးတက်သလား၊ ကျသလား ချက်ချင်း သိနိုင်သည်။',
+        'ပစ္စည်းအမည်ကို ပုံစံမတူ ရေးမိလျှင် ပစ္စည်းကွဲအဖြစ် မှတ်ပြီး ဈေးသမိုင်း ကွဲသွားမည် — အမြဲ တစ်ပုံစံတည်း ရေးပါ။',
+      ] : [
+        'As you type an item name, names you entered before appear as suggestions — picking one keeps the spelling identical, so Compare Price stays correct.',
+        'For an item you bought before, the previous price ("ယခင်ဈေး") is shown, so you can see at once whether the price rose or fell.',
+        'A differently-spelled name is treated as a different item and splits its price history — always write it the same way.',
+      ],
+    },
+    {
+      categoryId: 'cashflow',
+      title: pick('၆။ ဝင်ငွေ "ဘယ်ကရလဲ" နှင့် ဆိုင်အမည်', '6. Income "Received From" & Shop Name', lang),
+      icon: Sparkles,
+      steps: lang === 'my' ? [
+        'ဝင်ငွေ စာရင်း ရေးချိန်တွင် "ဘယ်ကရလဲ" နေရာတွင် ငွေပေးသူ/ရင်းမြစ် အမည်ကို ရိုးရိုးစာသားဖြင့် ရေးနိုင်သည် — ဝယ်ယူမှု စာရင်းနှင့် မပတ်သက်ပါ၊ မှတ်စုသဘောသာ ဖြစ်သည်။',
+        'ထွက်ငွေ စာရင်း ရေးချိန်တွင် ဆိုင်အမည်ကို ထည့်နိုင်သည် — ဆိုင်အမည် ထည့်ထားသော စာရင်းများသည် ဆိုင်အလိုက် ရှာဖွေခြင်းနှင့် ဈေးနှုန်း နှိုင်းယှဉ်ခြင်းတွင် အသုံးဝင်သည်။',
+        'ဆိုင်အမည် မထည့်လည်း စာရင်း ရေးလို့ ရသည် — မဖြစ်မနေ ဖြည့်ရသော အကွက် မဟုတ်ပါ။',
+      ] : [
+        'On an income record, "Received from" (ဘယ်ကရလဲ) takes the payer/source name as plain text — a note only, with no purchase side effects.',
+        'On an expense record you can add the shop name — records with a shop name are useful for shop search and price comparison.',
+        'The shop name is optional — a record saves fine without it.',
       ],
     },
     {
@@ -292,6 +366,38 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'Click directly on the "📊 In Totals" / "🚫 Separate" badge on any wallet card to quickly toggle its status.',
         'Balances of separate wallets are excluded from the main Dashboard Net Funds to avoid mixing private or specific budgets.',
         'Use the "📊 In Totals" / "🚫 Separate" filters at the top of the Wallets page to view only included or only separate wallets.',
+      ],
+    },
+    {
+      categoryId: 'wallets',
+      title: pick('၅။ စုငွေအိုး (Savings Pots) — ခွဲစုခြင်း', '5. Savings Pots — Money Set Aside', lang),
+      icon: Wallet,
+      steps: lang === 'my' ? [
+        'ပိုက်ဆံအိတ်များ စာမျက်နှာရှိ စုငွေအိုး ကဏ္ဍတွင် အိုးအသစ် ဖန်တီးနိုင်သည် — အမည်၊ ပန်းတိုင်ပမာဏနှင့် ချိတ်ထားမည့် ပိုက်ဆံအိတ် (မရွေးလည်း ရသည်) ကို သတ်မှတ်ပါ။',
+        'ပိုက်ဆံအိတ် ရွေးထားလျှင် "အိုးထဲ ပို့မည်" ကို နှိပ်ရုံနှင့် ငွေ တကယ် အိုးထဲ ရောက်သွားပြီး ပိုက်ဆံအိတ် လက်ကျန် လျော့သွားသည်။ ပိုက်ဆံအိတ် မရွေးလျှင် တိုးတက်မှုကိုသာ ခြေရာခံသည်။',
+        'ထွက်ငွေ စာရင်း ရေးချိန်တွင်လည်း "စုငွေအိုးထဲ ထည့်မည်" ကို ဖွင့်ပြီး အိုးကို ရွေးနိုင်သည် — ထိုစာရင်းသည် ထွက်ငွေ တစ်ကြိမ်အဖြစ် မှတ်ပြီး ငွေ အိုးထဲ ရောက်သွားသည်။ Split၊ ပစ္စည်း၊ ဆိုင်အမည်တို့နှင့် တွဲ၍ မရပါ။',
+        'အိုးထဲ ရောက်ပြီးသော ငွေကို အသုံးစရိတ် စုစုပေါင်းတွင် ဆက်ပြီး ထွက်ငွေအဖြစ် ရေတွက်ထားသည် — အိုးထဲ ပို့ခြင်းသည် စာရင်းမှ ပျောက်သွားခြင်း မဟုတ်ပါ။',
+      ] : [
+        'In the Savings Pots section of the Wallets page you can create a pot — name, target amount, and an optional linked wallet.',
+        'With a wallet linked, "Send to pot" really moves the money out of that wallet into the pot. With no wallet picked, the pot only tracks progress.',
+        'When recording an expense you can also switch on "Add to a savings pot" and pick the pot — the record counts as one expense and the money goes into the pot. No splits, items, or shop name on such a record.',
+        'Money sent to a pot still counts as an expense in your totals — sending it to a pot does not remove it from the books.',
+      ],
+    },
+    {
+      categoryId: 'wallets',
+      title: pick('၆။ စာရင်းညှိချက် လိုင်းများ — ပိုငွေ / လိုငွေ', '6. Reconcile Lines — Surplus / Deficit', lang),
+      icon: RefreshCw,
+      steps: lang === 'my' ? [
+        'ပိုက်ဆံအိတ် လက်ကျန်ကို အပြင်လက်ကျန်အမှန်နှင့် ညှိလိုက်လျှင် စာရင်းဇယားတွင် "စာရင်းညှိချက်" လိုင်း တစ်ကြောင်း ပေါ်လာသည် — ဘယ်တုန်းက၊ ဘယ်လောက် ညှိခဲ့သည်ကို အမြဲ မြင်ရသည်။',
+        'ပိုငွေ ညှိခြင်း (ပိုက်ဆံအိတ်ထဲ အမှန်မှာ ပိုနေလျှင်) နှင့် လိုငွေ ညှိခြင်း (လိုနေလျှင်) ကို လိုင်းဘေးက တံဆိပ် (ပိုငွေညှိချက် / လိုငွေညှိချက်) ဖြင့် ခွဲခြားနိုင်သည်။',
+        'ညှိချက်လိုင်းများသည် ဝင်ငွေ/ထွက်ငွေ စုစုပေါင်း၊ ဘတ်ဂျက်၊ အစီရင်ခံစာတို့တွင် ဘယ်တော့မှ မပါဝင်ပါ — လက်ကျန်ကိုသာ ညှိပေးသည်။',
+        'တံဆိပ်များသည် v7.6.96 မှ စတင်သော စာရင်းညှိချက် လိုင်းများတွင်သာ ပေါ်သည် — ထိုအချိန်မတိုင်မီ ညှိခဲ့သော လိုင်းဟောင်းများတွင် တံဆိပ် မပါပါ။',
+      ] : [
+        'When you reconcile a wallet balance to the real-world amount, one visible "reconcile" line stays in the records — so when and by how much is always visible.',
+        'A surplus adjustment (the wallet really held more) and a deficit adjustment (it held less) are told apart by the pill next to the line (ပိုငွေညှိချက် / လိုငွေညှိချက်).',
+        'Reconcile lines are never counted in income/expense totals, budgets, or reports — they only adjust the balance.',
+        'The pills appear only on lines reconciled since v7.6.96, when the direction pills were added — older reconciled lines show no pill.',
       ],
     },
     {
@@ -411,6 +517,51 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       ],
     },
     {
+      categoryId: 'budgets',
+      title: pick('၅။ ဘတ်ဂျက် အရှိန်နှင့် "ဒါကို ဝယ်လို့ ရနိုင်မလား"', '5. Budget Pace & "Can I Afford This?"', lang),
+      icon: TrendingUp,
+      steps: lang === 'my' ? [
+        'ဘတ်ဂျက် တစ်ခုချင်းစီတွင် သုံးစွဲမှု အရှိန် (pace) ကို ပြသည် — ရက်ကျန်သေးသလောက် တစ်ရက်လျှင် ဘယ်လောက် သုံးနိုင်သေးသည်၊ ပုံမှန်ထက် ပိုသုံးနေသလား၊ နှေးနေသလား၊ ပုံမှန်အတိုင်းလား။',
+        '"ဒါကို ဝယ်လို့ ရနိုင်မလား" တွင် ပမာဏနှင့် (လိုလျှင်) ကဏ္ဍကို ထည့်လျှင် လက်ကျန်၊ အကြွေး ပေးရန်ကျန်ငွေ၊ ဘတ်ဂျက် ကျန်ကတိကဝတ်များနှင့် ဝယ်ပြီးရင် ကျန်မည့်ငွေကို တွက်ပြ၍ အဆင်ပြေသလား၊ တင်းကျပ်သလား၊ ကျော်လွန်သလား ဆိုတာ ပြောပြသည်။',
+        'ဤတွက်ချက်မှုများသည် အကြံပြုချက်သာ ဖြစ်သည် — ဝယ်ခြင်း/မဝယ်ခြင်းကို သင်ကိုယ်တိုင် ဆုံးဖြတ်ပါ။',
+      ] : [
+        'Each budget shows its spending pace — how much per remaining day you can still spend, and whether you are faster, slower, or on pace.',
+        '"Can I afford this?" takes an amount (and optionally a category) and breaks down balance, debts due, remaining budget commitments, and what would be left after buying, with a comfortable / tight / over verdict.',
+        'These figures are guidance only — the buy / don\'t-buy decision is yours.',
+      ],
+    },
+    {
+      categoryId: 'budgets',
+      title: pick('၆။ ခံနိုင်ရည်အမှတ်၊ ကာလအကျဉ်းချုပ်နှင့် သုံးစွဲမှုပုံစံ', '6. Resilience Score, Period Summary & Spending Patterns', lang),
+      icon: Activity,
+      steps: lang === 'my' ? [
+        'Analytics စာမျက်နှာတွင် ခံနိုင်ရည်အမှတ် (Resilience Score) ကို တိုင် ၅ တိုင်ဖြင့် ပြသည် — အရေးပေါ် ငွေ၊ အကြွေး ကျန်းမာမှု၊ စုဆောင်းနှုန်း၊ ဘတ်ဂျက် စည်းကမ်း၊ သုံးစွဲမှု အရှိန်။ တိုင်တစ်ခုကို နှိပ်လျှင် တွက်ချက်ပုံ အတိအကျ မြင်ရသည်။',
+        'ဒေတာ မရှိသော တိုင်ကို ပျမ်းမျှတွင် မထည့်ဘဲ ချန်ထားပြီး အကြောင်းပြချက်ကို ပြထားသည်။ ဤကတ်သည် ဘတ်ဂျက်စာမျက်နှာက ၇ ဆင့် ငွေကြေးကျန်းမာမှုအဆင့်နှင့် မတူသော ကတ်ဖြစ်သည်။',
+        'ကာလအကျဉ်းချုပ်တွင် ထိုကာလ၏ အကြီးဆုံး တစ်ကြိမ်သုံး၊ ယခင်ကာလနှင့် နှိုင်းယှဉ်ချက်နှင့် နောက်တစ်ဆင့် အကြံပြုချက် တစ်ခုကို ပြသည်။',
+        'သုံးစွဲမှုပုံစံတွင် အချိန်အလိုက် သုံးစွဲမှုနှင့် ဈေးတက်လာသော ဆိုင်များ/ကဏ္ဍများကို ပြသည် — နောက်မှ ဖြည့်သော မှတ်တမ်းများ အချိန်ခွဲတွင် မပါဝင်ပါ။',
+      ] : [
+        'The Analytics page shows a Resilience Score on five pillars — emergency buffer, debt health, savings rate, budget discipline, spending pace. Tap a pillar to see the exact inputs and formula.',
+        'A pillar with no data is left out of the average, with the reason shown. This is a different card from the 7-tier Financial Health Index on the Budget page.',
+        'The period summary shows the largest single expense, comparison with the previous period, and one suggested next move.',
+        'Spending patterns show time-of-day spending and shops/categories that crept up — backdated records are excluded from the time split.',
+      ],
+    },
+    {
+      categoryId: 'budgets',
+      title: pick('၇။ စာရင်းရှင်းတမ်း (Statement) နှင့် Smart Filters', '7. Statement & Smart Filters', lang),
+      icon: FileSpreadsheet,
+      noJump: true,
+      steps: lang === 'my' ? [
+        'Analytics စာမျက်နှာရှိ Statement ကဏ္ဍတွင် စာရင်းရှင်းတမ်းကို ကြည့်နိုင်သည် — အမျိုးအစား (ဝင်ငွေ/ထွက်ငွေ)၊ ကဏ္ဍ၊ ဆိုင်၊ ရှာဖွေစာသားတို့ဖြင့် စစ်ထုတ်နိုင်ပြီး Filter အားလုံး ပြန်ဖြတ်နိုင်သည်။',
+        'ပုံနှိပ်ထုတ်ယူ (Print/PDF) လျှင် သုံးထားသော Filter အားလုံးကို ခေါင်းစဉ်တွင် အမြဲ ဖော်ပြသည် — Filter မသုံးထားလျှင် "စစ်ထုတ်မှု မရှိပါ" ဟု ပြသည်။',
+        'Filter များသည် ပုံနှိပ်စာရွက်အတွက်သာ သက်ရောက်သည် — မျက်နှာပြင်ပေါ်က စုစုပေါင်းများ မပြောင်းပါ။',
+      ] : [
+        'The Statement section of the Analytics page can be filtered by type (income/expense), category, shop, and search text, and all filters can be reset at once.',
+        'When you print (or save as PDF), every active filter is always shown in the header — or "No filters applied" when none are set.',
+        'Filters affect only the printed statement — on-screen totals do not change.',
+      ],
+    },
+    {
       categoryId: 'plans',
       title: pick('၁။ အစီအစဉ် ကန့်သတ်ချက်များ (Guest / Free / Premium)', '1. Plan Limits (Guest / Free / Premium)', lang),
       icon: ShieldCheck,
@@ -455,6 +606,22 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       ],
     },
     {
+      categoryId: 'categories',
+      title: pick('၂။ အိုင်ကွန် ရွေးခြင်း — Live / အရောင် / အဖြူအမည်း', '2. Picking Icons — Live / Color / Black & White', lang),
+      icon: Sparkles,
+      steps: lang === 'my' ? [
+        'ကဏ္ဍ အိုင်ကွန် ရွေးချယ်ရာတွင် တက်ဘ် ၃ ခု ရှိသည် — "လှုပ်ရှားသော" (Live, လှုပ်ရှားသော အိုင်ကွန်)၊ "အရောင်" (ရောင်စုံ ပုံ အိုင်ကွန်)၊ "အဖြူအမည်း" (ရိုးရှင်းသော လိုင်း အိုင်ကွန်)။',
+        'Live တက်ဘ်တွင် အိုင်ကွန်ကို နှိပ်ကြည့်လျှင် လှုပ်ရှားမှုကို မြင်ရသည် — အိုင်ကွန်များကို ထိမှ လှုပ်ရှားစေသည် (အမြဲ လှုပ်မနေပါ)။',
+        'ရောင်စုံ ပုံ အိုင်ကွန်အချို့သည် အစီအစဉ်အလိုက် လော့ခ်ကျနေနိုင်သည် — လော့ခ်ကျနေသော အိုင်ကွန်ကို နှိပ်လျှင် Premium အကြောင်း ပေါ်လာသည်။ လိုင်း အိုင်ကွန်များနှင့် Live အိုင်ကွန်များတွင် လော့ခ် မရှိပါ။',
+        'ရွေးထားသော အိုင်ကွန်သည် ကဏ္ဍတိုင်း (စာရင်း၊ ဘတ်ဂျက်၊ အစီရင်ခံစာ) တွင် တစ်ပုံစံတည်း ပေါ်သည်။',
+      ] : [
+        'The category icon picker has 3 tabs — "Live" (animated icons), "Color" (colour picture icons), and "Black & white" (plain line icons).',
+        'On the Live tab, tap an icon to see it animate — icons animate only when tapped, never on their own.',
+        'Some colour picture icons may be locked by plan — tapping a locked icon shows the Premium offer. Line icons and Live icons have no lock.',
+        'The chosen icon appears the same way everywhere: records, budgets, and reports.',
+      ],
+    },
+    {
       categoryId: 'vehicles',
       title: pick('၁။ ယာဉ်၊ ဆီစာရင်းနှင့် ထိန်းသိမ်းမှု', '1. Vehicles, Fuel Logs & Maintenance', lang),
       icon: Car,
@@ -483,6 +650,38 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       ],
     },
     {
+      categoryId: 'shops',
+      title: pick('၂။ ထပ်နေသော ဆိုင်များ ပေါင်းခြင်း', '2. Merging Duplicate Shops', lang),
+      icon: Store,
+      steps: lang === 'my' ? [
+        'ဆိုင်လိပ်စာ စာမျက်နှာတွင် "ထပ်နေသော ဆိုင်များ ရှာမည်" ကို နှိပ်လျှင် နာမည်တူ + အမျိုးအစားတူ ပြည်သူ့ဆိုင်များကို ရှာပေးသည်။',
+        'တွေ့သော အတွဲတစ်ခုချင်းစီကို အစမ်းကြည့် (preview) ဖြင့် ပြပြီး အတည်ပြုမှသာ ပေါင်းသည် — ထားမည့်မှတ်တမ်းကို ရွေးနိုင်ပြီး နှစ်ဖက်စလုံးရဲ့ Menu များ ပေါင်းသွားကာ ဘာတစ်ခုမှ မပျောက်ပါ။',
+        'အတွဲအားလုံးကို တစ်ခါတည်း ပေါင်းလိုလျှင် "အားလုံး ပေါင်းမည်" (Merge All) ကို သုံးနိုင်သည် — အကျဉ်းချုပ် စာရင်းကို အရင်ပြ၍ အတည်ပြုပြီးမှ ပေါင်းသည်။',
+        'နာမည်တူသော်လည်း အမျိုးအစားမတူသော ဆိုင်များကို ထပ်နေသည်ဟု မသတ်မှတ်ပါ။',
+      ] : [
+        'On the Shops page, "Find duplicate shops" looks for public shops with the same name and the same category.',
+        'Each pair found is shown as a preview and merged only after your confirmation — you pick the record to keep, both menus are united, and nothing is lost.',
+        '"Merge All" merges every group at once — it shows a summary list first and merges only after you confirm.',
+        'Shops with the same name but a different category are not treated as duplicates.',
+      ],
+    },
+    {
+      categoryId: 'shops',
+      title: pick('၃။ ဆိုင် Menu ဈေးနှုန်း အသစ် တင်ခြင်း', '3. Refreshing Shop Menu Prices', lang),
+      icon: RefreshCw,
+      steps: lang === 'my' ? [
+        'ဝယ်ဖူးသော ဆိုင်များ၏ ဈေးနှုန်း အသစ်များ ရှိလာလျှင် ဆိုင်အားလုံးရဲ့ Menu ကို တစ်ခါတည်း အသစ် တင်ပေးရန် အကြောင်းကြားချက် ပေါ်လာသည်။',
+        'ပြောင်းလဲမှု တစ်ခုချင်းစီကို အတန်းလိုက် ပြထားသည် — အတန်းများသည် အစတွင် အမှန်ခြစ်ထား၍ မလိုသော အတန်းကို အမှန်ခြစ် ဖြုတ်ထားနိုင်သည်။',
+        'ဈေးကွာခြားမှု အလွန်ကြီးသော အတန်းတွင် ယူနစ် မှန်မမှန် ပြန်စစ်ရန် သတိပေးချက် ပါသည် — ဈေးတင်ခြင်း မပြုမီ ယူနစ်ကို သေချာကြည့်ပါ။',
+        'မလုပ်လိုလျှင် "မလုပ်တော့" (Skip) ကို နှိပ်နိုင်သည် — Menu အဟောင်းအတိုင်း ဆက်ရှိမည်။',
+      ] : [
+        'When newer prices exist for shops you bought from, one prompt offers to refresh all shop menus at once.',
+        'Each change is shown as a row — rows start checked, and you can untick any row to exclude it.',
+        'A row with a very large price difference carries a unit double-check warning — verify the unit before updating.',
+        'Tap "Skip" if you don\'t want to update — the old menus stay as they are.',
+      ],
+    },
+    {
       categoryId: 'education',
       title: pick('၁။ ပညာပေး ဆောင်းပါးများ ဖတ်ရှုခြင်း', '1. Reading Financial Literacy Articles', lang),
       icon: GraduationCap,
@@ -494,6 +693,20 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'Open "Learn" from the Home Quick Access tiles to read financial literacy articles.',
         'Browse by category, search articles, and bookmark the ones you like.',
         'Every article ends with key takeaways.',
+      ],
+    },
+    {
+      categoryId: 'education',
+      title: pick('၂။ ဆောင်းပါးအသစ်များ — ငွေကို ကာကွယ်ခြင်း၊ ငွေစီးဆင်းမှု၊ တည်ငြိမ်မှု', '2. New Articles — Protecting Money, Cash Flow & Stability', lang),
+      icon: GraduationCap,
+      steps: lang === 'my' ? [
+        'ပညာပေး စာမျက်နှာတွင် ဆောင်းပါးအသစ် ၅ ပုဒ် ထပ်ထည့်ထားသည် — "ငွေကို မဆုံးရှုံးအောင် ကာကွယ်ခြင်း"၊ "ဝင်ငွေရတာနဲ့ အရင်ဆုံး စုပါ"၊ "ငွေစီးဆင်းမှုနှင့် ဘတ်ဂျက် အခြေခံ"၊ "ငွေဖောင်းပွမှုနှင့် အရေးပေါ် ငွေ"၊ "ငွေကြေးတည်ငြိမ်မှုနှင့် အတူတူ တိုးတက်ခြင်း"။',
+        'ဆောင်းပါးတိုင်းတွင် အက်ပ်နှင့် ချိတ်ဆက်ပုံ ပါဝင်သည် — စာရင်းနှင့် ဘတ်ဂျက်ကို သုံး၍ အဲဒီအချက်ကို လက်တွေ့ ဘယ်လို လုပ်နိုင်သည်ကို ပြထားသည်။',
+        'ဆောင်းပါးများကို အမျိုးအစားအလိုက် ရွေးဖတ်နိုင်ပြီး၊ ရှာဖွေနိုင်ကာ၊ Bookmark သိမ်းထားနိုင်သည် — ဖတ်ပြီး ဆောင်းပါးများကို Bookmark ဖြင့်သာ ပြန်ကြည့်နိုင်သည်။',
+      ] : [
+        'The Learn page has 5 new articles — protecting money from loss, paying yourself first, cash-flow and budgeting basics, inflation and the safety net, and financial stability and growing together.',
+        'Every article ends with how the app helps in practice — how records and budgets let you actually do that point.',
+        'Browse by category, search, and bookmark — the bookmark filter shows only the articles you saved.',
       ],
     },
     {
@@ -622,6 +835,20 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'Solution 3: If running inside AI Studio preview iframe, click "Open in New Tab" to authorize safely.',
       ],
     },
+    {
+      categoryId: 'troubleshooting',
+      title: pick('၃။ ဗားရှင်းအသစ် ရရှိလျှင် Update လုပ်ပုံ', '3. Updating When a New Version Arrives', lang),
+      icon: Zap,
+      steps: lang === 'my' ? [
+        'ဗားရှင်းအသစ် ထွက်လျှင် "ဗားရှင်းအသစ် ရရှိပါပြီ" အကြောင်းကြားချက် ပေါ်လာပြီး ဤဗားရှင်းတွင် ပြောင်းလဲထားသည်များ အပြည့်အစုံကို တစ်ခါတည်း ပြပေးသည်။',
+        '"Update လုပ်မည်" ကို နှိပ်လျှင် အက်ပ်က ဗားရှင်းအသစ်ကို ယူပြီး ပြန်ဖွင့်သည် — စာရင်းများ မပျောက်ပါ။',
+        'စာရိုက်နေချိန်/ဖောင်ဖြည့်နေချိန်တွင် ဗားရှင်းအသစ် ရောက်လာလျှင် ရိုက်ထားတာ မပျောက်အောင် အလိုအလျောက် မယူသေးပါ — ပြီးမှ "Update လုပ်မည်" ကို နှိပ်ပါ။',
+      ] : [
+        'When a new version is released, a "New Version Available" notice appears showing the full list of changes in this version at once.',
+        'Tap "Update" and the app loads the new version and reloads — your records are not lost.',
+        'If a new version arrives while you are typing in a form, it is not applied automatically, so nothing you typed is lost — tap "Update" when finished.',
+      ],
+    },
   ];
 
   const filteredTopics = guideTopics.filter((topic) => {
@@ -665,7 +892,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={pick('လမ်းညွှန် ရှာရန်...', 'Search guide...', lang)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/10 text-white placeholder-slate-400 text-xs border border-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/10 text-white placeholder-slate-400 text-xs border border-white/20 focus:outline-none focus:ring-2 focus:ring-violet-400"
               />
               {searchQuery && (
                 <button
@@ -763,7 +990,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                   </ul>
 
                   {/* [v7.5.60 G-N5] Jump straight to the screen. */}
-                  {goToTab && onNavigateTab && (
+                  {goToTab && onNavigateTab && !topic.noJump && (
                     <button
                       type="button"
                       onClick={() => onNavigateTab(goToTab)}

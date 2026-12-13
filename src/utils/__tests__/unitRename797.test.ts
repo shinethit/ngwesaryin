@@ -358,21 +358,21 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(412);
-    expect(VERSION_JSON.version).toBe("v7.6.98");
-    expect(VERSION_JSON.buildNumber).toBe(412);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(413);
+    expect(VERSION_JSON.version).toBe("v7.6.99");
+    expect(VERSION_JSON.buildNumber).toBe(413);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.98");
-    expect(entry.buildNumber).toBe(412);
-    expect(entry.releaseDate).toBe('2026-12-12');
+    expect(entry.version).toBe("v7.6.99");
+    expect(entry.buildNumber).toBe(413);
+    expect(entry.releaseDate).toBe('2026-12-13');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်");
-    expect(entry.titleEn).toBe("New colours — violet anchor #8806CE in a triadic scheme");
+    expect(entry.titleMy).toBe("ရွှေနှင့်ခရမ်း အဓိကအရောင်၊ အကြွေးအဝါရောင်၊ လမ်းညွှန်အသစ်နှင့် လက်ကျန်အနှုတ် ပြင်ဆင်မှု");
+    expect(entry.titleEn).toBe("Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

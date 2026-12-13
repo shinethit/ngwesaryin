@@ -16,6 +16,10 @@
 // demoted to index 1, 7.6.96 to index 2, 7.6.95 to index 3,
 // 7.6.94 to index 4, 7.6.93 to index 5, 7.6.92 to index 6,
 // 7.6.91 to index 7, 7.6.90 to index 8, 7.6.89 to index 9.
+// [v7.6.99] Roll section re-pinned: 7.6.99 on top, 7.6.98
+// demoted to index 1, 7.6.97 to index 2, 7.6.96 to index 3,
+// 7.6.95 to index 4, 7.6.94 to index 5, 7.6.93 to index 6,
+// 7.6.92 to index 7, 7.6.91 to index 8, 7.6.90 to index 9.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
@@ -36,32 +40,45 @@ const PKG = JSON.parse(readFileSync(new URL('../../../package.json', import.meta
 const MY_MARKERS = ['ဘာကြောင့် ဖြစ်ရတာလဲ — ', 'ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ', 'စမ်းသပ်စစ်ဆေးမှု ရလဒ် — '];
 const EN_MARKERS = ['Root cause — ', 'How it was fixed — ', 'Verification — '];
 
-describe('version roll pins (v7.6.98)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.6.98 / build 412', async () => {
+describe('version roll pins (v7.6.99)', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.6.99 / build 413', async () => {
     const SW_SRC = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8');
-    expect(PKG.version).toBe('7.6.98');
-    expect(CURRENT_APP_VERSION).toBe('v7.6.98');
-    expect(CURRENT_BUILD_NUMBER).toBe(412);
-    expect(VERSION_JSON.version).toBe('v7.6.98');
-    expect(VERSION_JSON.buildNumber).toBe(412);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.98';");
+    expect(PKG.version).toBe('7.6.99');
+    expect(CURRENT_APP_VERSION).toBe('v7.6.99');
+    expect(CURRENT_BUILD_NUMBER).toBe(413);
+    expect(VERSION_JSON.version).toBe('v7.6.99');
+    expect(VERSION_JSON.buildNumber).toBe(413);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.99';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.98');
-    expect(top.buildNumber).toBe(412);
-    expect(top.releaseDate).toBe('2026-12-12');
+    expect(top.version).toBe('v7.6.99');
+    expect(top.buildNumber).toBe(413);
+    expect(top.releaseDate).toBe('2026-12-13');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်");
-    expect(top.titleEn).toBe("New colours — violet anchor #8806CE in a triadic scheme");
+    expect(top.titleMy).toBe("ရွှေနှင့်ခရမ်း အဓိကအရောင်၊ အကြွေးအဝါရောင်၊ လမ်းညွှန်အသစ်နှင့် လက်ကျန်အနှုတ် ပြင်ဆင်မှု");
+    expect(top.titleEn).toBe("Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
   it('the demoted v7.6.97 entry keeps its bullets at index 1', () => {
     const prev = VERSION_HISTORY[1];
+    expect(prev.version).toBe('v7.6.98');
+    expect(prev.buildNumber).toBe(412);
+    expect(prev.releaseDate).toBe('2026-12-12');
+    expect(prev.changesMy).toHaveLength(5);
+    expect(prev.changesEn).toHaveLength(5);
+    expect(prev.titleMy).toContain('အရောင်အသစ် — ခရမ်းရောင် အဓိကအရောင်နှင့် သုံးရောင်စပ် အစီအစဉ်');
+    expect(prev.titleEn).toContain('New colours — violet anchor #8806CE in a triadic scheme');
+    expect(prev.changesTh).toEqual([]);
+    expect(prev.changesZh).toEqual([]);
+    expect(JSON.stringify(prev)).not.toContain('Admin');
+  });
+  it('the demoted v7.6.96 entry keeps its bullets at index 2', () => {
+    const prev = VERSION_HISTORY[2];
     expect(prev.version).toBe('v7.6.97');
     expect(prev.buildNumber).toBe(411);
     expect(prev.releaseDate).toBe('2026-12-12');
@@ -73,8 +90,8 @@ describe('version roll pins (v7.6.98)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the demoted v7.6.96 entry keeps its bullets at index 2', () => {
-    const prev = VERSION_HISTORY[2];
+  it('the demoted v7.6.95 entry keeps its bullets at index 3', () => {
+    const prev = VERSION_HISTORY[3];
     expect(prev.version).toBe('v7.6.96');
     expect(prev.buildNumber).toBe(410);
     expect(prev.releaseDate).toBe('2026-12-11');
@@ -86,8 +103,8 @@ describe('version roll pins (v7.6.98)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the demoted v7.6.95 entry keeps its bullets at index 3', () => {
-    const prev = VERSION_HISTORY[3];
+  it('the demoted v7.6.94 entry keeps its bullets at index 4', () => {
+    const prev = VERSION_HISTORY[4];
     expect(prev.version).toBe('v7.6.95');
     expect(prev.buildNumber).toBe(409);
     expect(prev.releaseDate).toBe('2026-12-11');
@@ -99,8 +116,8 @@ describe('version roll pins (v7.6.98)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the demoted v7.6.94 entry keeps its bullets at index 4', () => {
-    const prev = VERSION_HISTORY[4];
+  it('the demoted v7.6.93 entry keeps its bullets at index 5', () => {
+    const prev = VERSION_HISTORY[5];
     expect(prev.version).toBe('v7.6.94');
     expect(prev.buildNumber).toBe(408);
     expect(prev.releaseDate).toBe('2026-12-10');
@@ -112,8 +129,8 @@ describe('version roll pins (v7.6.98)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the demoted v7.6.93 entry keeps its bullets at index 5', () => {
-    const prev = VERSION_HISTORY[5];
+  it('the demoted v7.6.92 entry keeps its bullets at index 6', () => {
+    const prev = VERSION_HISTORY[6];
     expect(prev.version).toBe('v7.6.93');
     expect(prev.buildNumber).toBe(407);
     expect(prev.releaseDate).toBe('2026-12-10');
@@ -125,8 +142,8 @@ describe('version roll pins (v7.6.98)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the demoted v7.6.92 entry keeps its bullets at index 6', () => {
-    const prev = VERSION_HISTORY[6];
+  it('the v7.6.91 entry keeps its bullets at index 7', () => {
+    const prev = VERSION_HISTORY[7];
     expect(prev.version).toBe('v7.6.92');
     expect(prev.buildNumber).toBe(406);
     expect(prev.releaseDate).toBe('2026-12-09');
@@ -138,8 +155,8 @@ describe('version roll pins (v7.6.98)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the v7.6.91 entry keeps its bullets at index 7', () => {
-    const prev = VERSION_HISTORY[7];
+  it('the v7.6.91 entry keeps its bullets at index 8', () => {
+    const prev = VERSION_HISTORY[8];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.releaseDate).toBe('2026-12-09');
@@ -151,8 +168,8 @@ describe('version roll pins (v7.6.98)', () => {
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
-  it('the v7.6.90 entry keeps its bullets at index 8', () => {
-    const e = VERSION_HISTORY[8];
+  it('the v7.6.90 entry keeps its bullets at index 9', () => {
+    const e = VERSION_HISTORY[9];
     expect(e.version).toBe('v7.6.90');
     expect(e.changesMy).toHaveLength(13);
     expect(e.changesEn).toHaveLength(13);
@@ -160,12 +177,6 @@ describe('version roll pins (v7.6.98)', () => {
     expect(e.changesMy[12]).toContain('စမ်းသပ်စစ်ဆေးမှု');
     expect(e.changesEn[0]).toContain('Top and bottom bars');
     expect(e.changesEn[12]).toContain('Verification');
-  });
-  it('the v7.6.89 entry keeps its rewritten bullets at index 9', () => {
-    const e = VERSION_HISTORY[9];
-    expect(e.version).toBe('v7.6.89');
-    expect(e.changesMy).toHaveLength(12);
-    expect(e.changesEn).toHaveLength(12);
   });
 });
 

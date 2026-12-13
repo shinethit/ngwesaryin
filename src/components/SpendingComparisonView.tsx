@@ -1577,7 +1577,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 </div>
                 <button
                   onClick={onOpenUpgradeModal}
-                  className="px-3.5 py-1.5 rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs shrink-0 active:scale-95 transition-all text-xs inline-flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-2xs shrink-0 active:scale-95 transition-all text-xs inline-flex items-center gap-1.5"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{pick('ကဏ္ဍအားလုံး ဖွင့်မည်', 'Unlock All Categories', lang)}</span>

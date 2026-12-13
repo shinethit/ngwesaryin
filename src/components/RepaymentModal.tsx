@@ -8,6 +8,7 @@ import { getLocalDateString } from '../utils/dateUtils';
 import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { debtDirectionChip, debtDirectionText } from '../utils/debtDirectionColor';
 
 interface RepaymentModalProps {
   isOpen: boolean;
@@ -145,7 +146,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
       <div className="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[95vh] flex flex-col">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
-            <CreditCard className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CreditCard className={`w-5 h-5 shrink-0 ${debtDirectionText(isReceivable ? 'receivable' : 'payable')}`} />
             <h2 className="font-bold text-lg text-slate-900 min-w-0">
               {/* [v7.5.60 N-18] Editing says so — it used to read like a
                   new entry ("ငွေဆပ်မှတ်တမ်း သွင်းခြင်း"). */}
@@ -169,7 +170,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
               <span className="font-bold text-sm text-slate-900 min-w-0 truncate">{debt.personName}</span>
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                  isReceivable ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                  isReceivable ? debtDirectionChip('receivable') : debtDirectionChip('payable')
                 }`}
               >
                 {isReceivable
@@ -185,7 +186,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
 
             <div className="flex items-center justify-between text-xs font-bold text-slate-900 border-t border-slate-200/80 pt-1">
               <span className="min-w-0">{pick('လက်ကျန်ငွေ:', 'Current Remaining:', lang)}</span>
-              <span className={isReceivable ? 'text-emerald-700 shrink-0' : 'text-rose-700 shrink-0'}>
+              <span className={debtDirectionText(isReceivable ? 'receivable' : 'payable') + ' shrink-0'}>
                 {formatCurrency(remaining, debtCurrency)}
               </span>
             </div>
@@ -210,7 +211,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
                 parity). Preview is MMK-only; the buttons work in the
                 debt's currency units like DebtModal's. */}
             {debtCurrency === 'MMK' && getAmountDisplayMode() === 'lakh' && !isNaN(parsedAmount) && parsedAmount > 0 && (
-              <p className="text-[11px] font-bold text-emerald-700 mt-1">
+              <p className={`text-[11px] font-bold mt-1 ${debtDirectionText(isReceivable ? 'receivable' : 'payable')}`}>
                 ≈ {formatLakhs(parsedAmount, lang)}
               </p>
             )}
@@ -232,7 +233,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
               <button
                 type="button"
                 onClick={handleAddOneLakh}
-                className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold cursor-pointer active:scale-95"
+                className="px-2 py-0.5 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg text-xs font-bold cursor-pointer active:scale-95"
               >
                 +1 သိန်း
               </button>
@@ -254,7 +255,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
               <button
                 type="button"
                 onClick={() => { setAmount(remaining.toString()); setLakhConverted(true); }}
-                className="text-emerald-700 hover:underline font-semibold"
+                className={`${debtDirectionText(isReceivable ? 'receivable' : 'payable')} hover:underline font-semibold`}
               >
                 {pick('အကြွေးအားလုံးဆပ်မည် (Pay in full)', 'Pay full balance', lang)}
               </button>

@@ -51,3 +51,60 @@ describe('User Guide v7.5.77 — matches the current app', () => {
     expect(GUIDE_SRC).toContain('အကြံပြုချက် ပေးပို့ခြင်း');
   });
 });
+
+// [v7.6.99 GUIDE-SPEC §7.3] 15 new topics + 5 Learn articles, exact text.
+import { readFileSync as readFileSync7699 } from 'node:fs';
+const EDU_SRC_7699 = readFileSync7699(
+  new URL('../../data/educationData.ts', import.meta.url),
+  'utf8',
+);
+describe('User Guide v7.6.99 — 15 new topics, 5 new articles', () => {
+  it('all 15 new topics are present with exact titles; 48 topics total', () => {
+    for (const t of [
+      'Dashboard ကို ဖတ်ရှုခြင်းနှင့် Smart Calendar အကျဉ်းချုပ်',
+      'စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း (Split)',
+      'ပစ္စည်းအမည် အကြံပြုချက်နှင့် ယခင်ဈေး',
+      'ဝင်ငွေ "ဘယ်ကရလဲ" နှင့် ဆိုင်အမည်',
+      'စုငွေအိုး (Savings Pots) — ခွဲစုခြင်း',
+      'စာရင်းညှိချက် လိုင်းများ — ပိုငွေ / လိုငွေ',
+      'ဘတ်ဂျက် အရှိန်နှင့် "ဒါကို ဝယ်လို့ ရနိုင်မလား"',
+      'ခံနိုင်ရည်အမှတ်၊ ကာလအကျဉ်းချုပ်နှင့် သုံးစွဲမှုပုံစံ',
+      'စာရင်းရှင်းတမ်း (Statement) နှင့် Smart Filters',
+      'အိုင်ကွန် ရွေးခြင်း — Live / အရောင် / အဖြူအမည်း',
+      'ထပ်နေသော ဆိုင်များ ပေါင်းခြင်း',
+      'ဆိုင် Menu ဈေးနှုန်း အသစ် တင်ခြင်း',
+      'ဆောင်းပါးအသစ်များ — ငွေကို ကာကွယ်ခြင်း၊ ငွေစီးဆင်းမှု၊ တည်ငြိမ်မှု',
+      'ဗားရှင်းအသစ် ရရှိလျှင် Update လုပ်ပုံ',
+      'အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း',
+    ]) expect(GUIDE_SRC).toContain(t);
+    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(48);
+  });
+  it('G-06 pills wording is v7.6.96-onward, never "after this version"', () => {
+    expect(GUIDE_SRC).toContain('v7.6.96 မှ စတင်သော စာရင်းညှိချက် လိုင်းများတွင်သာ ပေါ်သည်');
+    expect(GUIDE_SRC).toContain('older reconciled lines show no pill');
+    expect(GUIDE_SRC).not.toContain('ဤဗားရှင်းနောက်ပိုင်း');
+  });
+  it('G-09 carries noJump exactly once; the render condition honours it', () => {
+    expect(GUIDE_SRC.match(/noJump: true/g)?.length).toBe(1);
+    expect(GUIDE_SRC).toContain('!topic.noJump');
+    expect(GUIDE_SRC).toContain('noJump?: boolean');
+    expect(GUIDE_SRC).toContain('စာရင်းရှင်းတမ်း (Statement) နှင့် Smart Filters');
+  });
+  it('5 new Learn articles exist with the spec ids; 18 articles total', () => {
+    for (const id of ['art_protect_money', 'art_pay_yourself_first', 'art_cashflow_basics', 'art_inflation_safety_net', 'art_stability_growing_together']) {
+      expect(EDU_SRC_7699).toContain(`id: '${id}'`);
+    }
+    expect(EDU_SRC_7699.match(/id: 'art_/g)?.length).toBe(18);
+    expect(EDU_SRC_7699).toContain('Before You Invest It');
+  });
+  it('no investment wording in the new articles except the A-04 disclaimer', () => {
+    const tail = EDU_SRC_7699.slice(EDU_SRC_7699.indexOf("id: 'art_protect_money'"));
+    const stripped = tail
+      .replace('Before You Invest It', '')
+      .replace('ရင်းနှီးမြှုပ်နှံမှုအကြောင်း ဤအက်ပ်တွင် မပါဝင်ပါ — ဤဆောင်းပါးသည် စုဆောင်းခြင်းအကြောင်းသာ ဖြစ်ပါတယ်။', '')
+      .replace('This app has no investment feature — this article is about saving only.', '');
+    expect(stripped).not.toMatch(/invest/i);
+    expect(tail).toContain('ရင်းနှီးမြှုပ်နှံမှုအကြောင်း ဤအက်ပ်တွင် မပါဝင်ပါ');
+    expect(tail).toContain('This app has no investment feature');
+  });
+});

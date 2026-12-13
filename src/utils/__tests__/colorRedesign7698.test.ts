@@ -22,7 +22,7 @@ const MANIFEST = JSON.parse(src('../../../public/manifest.webmanifest'));
 const STATEMENT = src('../../components/StatementPrintView.tsx');
 const TILE = src('../../utils/categoryTileColor.ts');
 
-describe('violet scale (v7.6.98)', () => {
+describe('violet scale (v7.6.99)', () => {
   it('defines the 11-step CIELCh scale with the anchor pinned exactly at 600', () => {
     for (const [step, hex] of [
       ['50', '#FAF0FE'], ['100', '#F6E1FF'], ['200', '#EDC7FF'], ['300', '#E0A5FF'],
@@ -51,7 +51,7 @@ describe('violet scale (v7.6.98)', () => {
   });
 });
 
-describe('chart palette and tile remaps (v7.6.98)', () => {
+describe('chart palette and tile remaps (v7.6.99)', () => {
   it('CHART_SEGMENT_COLORS carries the 12-slot palette in canonical order', () => {
     for (const hex of ['#8806CE', '#047857', '#C2410C', '#0369A1', '#BE185D', '#4D7C0F',
       '#0F766E', '#B91C1C', '#B45309', '#1D4ED8', '#0E7490', '#57534E']) {
@@ -77,7 +77,7 @@ describe('chart palette and tile remaps (v7.6.98)', () => {
   });
 });
 
-describe('bars and brand surfaces (v7.6.98)', () => {
+describe('bars and brand surfaces (v7.6.99)', () => {
   it('the bottom bar active tab is violet-600 and the bar geometry is unchanged', () => {
     expect(APP).toContain("'text-violet-600 font-semibold'");
     expect(APP).not.toContain("'text-emerald-700 font-semibold'");

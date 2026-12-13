@@ -479,10 +479,18 @@ describe('balance-date: modal + view threading (v7.6.84)', () => {
     expect(WALLET_MODAL_SRC).toContain(
       'A future date cannot be used for a balance change — pick today or a past date.',
     );
-    // S-50 stays FIRST: shared guard -> name -> S-50 -> date.
-    const s50 = WALLET_MODAL_SRC.indexOf('parsedBalance < 0');
+    // S-50 stays FIRST and CREATE-ONLY: shared guard -> name ->
+    // S-50(create) -> date. The bare form must not exist: an edit
+    // whose field holds the wallet's own negative balance saves.
+    expect(WALLET_MODAL_SRC).toContain('!walletToEdit && parsedBalance < 0');
+    expect(WALLET_MODAL_SRC).not.toContain('\n    if (parsedBalance < 0) {');
+    const shared = WALLET_MODAL_SRC.indexOf('isSharedFromOther');
+    const nameCheck = WALLET_MODAL_SRC.indexOf("if (!name.trim()) {");
+    const s50 = WALLET_MODAL_SRC.indexOf('!walletToEdit && parsedBalance < 0');
     const dateCheck = WALLET_MODAL_SRC.indexOf('getLocalDateString(adjustmentDate)');
-    expect(s50).toBeGreaterThan(-1);
+    expect(shared).toBeGreaterThan(-1);
+    expect(nameCheck).toBeGreaterThan(shared);
+    expect(s50).toBeGreaterThan(nameCheck);
     expect(dateCheck).toBeGreaterThan(s50);
     expect(WALLET_MODAL_SRC).toContain('လက်ကျန်ငွေ အနှုတ် မဖြစ်နိုင်ပါ');
   });
@@ -604,15 +612,15 @@ describe('balance-date: version pins (v7.6.84)', () => {
     const { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER } = await import(
       '../../data/versionHistory'
     );
-    expect(PKG.version).toBe('7.6.98');
-    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(412);
-    expect(VERSION_JSON.version).toBe("v7.6.98");
-    expect(VERSION_JSON.buildNumber).toBe(412);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.98';");
+    expect(PKG.version).toBe('7.6.99');
+    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(413);
+    expect(VERSION_JSON.version).toBe("v7.6.99");
+    expect(VERSION_JSON.buildNumber).toBe(413);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.6.99';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.98");
-    expect(top.buildNumber).toBe(412);
+    expect(top.version).toBe("v7.6.99");
+    expect(top.buildNumber).toBe(413);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
   });

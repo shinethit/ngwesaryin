@@ -93,7 +93,7 @@ export const ShopMenuUpdatePromptModal: React.FC<ShopMenuUpdatePromptModalProps>
                 checked={!excluded.has(idx)}
                 onChange={() => toggleRow(idx)}
                 disabled={isApplying}
-                className="w-5 h-5 mt-0.5 shrink-0 accent-emerald-600 cursor-pointer"
+                className="w-5 h-5 mt-0.5 shrink-0 accent-violet-600 cursor-pointer"
                 aria-label={row.itemName}
               />
               <span className="min-w-0 flex-1">

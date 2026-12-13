@@ -1590,7 +1590,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           <button
             type="button"
             onClick={onOpenUpgradeModal}
-            className="px-6 py-2.5 min-h-[44px] bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all cursor-pointer"
+            className="px-6 py-2.5 min-h-[44px] bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             {pick('Premium သို့ အဆင့်မြှင့်တင်မည်', 'Upgrade to Premium', lang)}
           </button>

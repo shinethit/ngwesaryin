@@ -738,5 +738,385 @@ export const ARTICLES: Article[] = [
         paragraphs: ['Follow the step-by-step roadmap to achieve lifelong peace of mind.']
       }
     ]
-  }
+  },
+  {
+    id: 'art_protect_money',
+    categoryId: 'financial_basics',
+    categoryTitleMy: 'ငွေကြေးစီမံမှု',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
+    titleMy: 'ငွေကို မဆုံးရှုံးအောင် ကာကွယ်ခြင်း — ငွေထည့်ခင် ၄ ချက် မေးကြည့်ပါ',
+    titleEn: 'Protecting Your Money — 4 Questions Before You Invest It',
+    subtitleMy: 'အမြတ်များများ ရမည်ဆိုသော ကမ်းလှမ်းမှုတိုင်းကို ချက်ချင်း မယုံပါနှင့်',
+    subtitleEn: 'Never trust a too-good-to-be-true offer at first hearing',
+    readTimeMin: 4,
+    iconName: 'ShieldAlert',
+    badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
+    summaryMy: 'ငွေရှာတတ်ဖို့လိုသလို၊ ရှာထားတဲ့ငွေကို မဆုံးရှုံးအောင် ကာကွယ်တတ်ဖို့လည်း လိုပါတယ်။ ငွေထည့်ခင် ၄ ချက်ကို မေးကြည့်ခြင်းဖြင့် ကိုယ့်ငွေကို ကိုယ်တိုင် ကာကွယ်နိုင်ပါတယ်။',
+    summaryEn: 'Earning money matters — and so does not losing the money you earned. Four questions before you put money in protect it.',
+    keyTakeawaysMy: [
+      'တစ်လ အမြတ် ၂၀%၊ အရှုံးလုံးဝမရှိဘူးဆိုသော ကမ်းလှမ်းမှုကို ချက်ချင်း မယုံပါနှင့်။',
+      'ငွေထည့်ခင် ၄ ချက် — ဘာလုပ်တာလဲ၊ အမြတ်က ဘယ်ကရလဲ၊ မူရင်းငွေ ဆုံးရှုံးနိုင်ခြေ၊ ပြန်ထုတ်လို့ရမလား။',
+      'ကိုယ်နားမလည်တဲ့နေရာမှာ သူများပြောတိုင်း ငွေမထည့်ပါနှင့်။',
+      'ထည့်မယ့်ငွေက ဘယ်ပိုက်ဆံအိတ်ထဲက ငွေလဲ၊ ဆုံးရှုံးသွားရင် ဘယ်လောက်ထိခိုက်မလဲ အရင် ကြည့်ပါ။',
+    ],
+    keyTakeawaysEn: [
+      'Never trust an offer of 20% profit a month with zero loss at first hearing.',
+      'Ask 4 questions first — what does it do, where does the profit come from, how much of the principal can be lost, can the money be withdrawn.',
+      'Never put money into something you do not understand just because someone said so.',
+      'Check first which wallet the money comes from and how much its loss would hurt.',
+    ],
+    contentSectionsMy: [
+      {
+        heading: 'အမြတ်များများဆိုတိုင်း အမှန်မဟုတ်ပါ',
+        paragraphs: [
+          'တစ်လကို အမြတ် ၂၀% ရမယ်၊ အရှုံးလုံးဝမရှိဘူးလို့ ပြောလာရင် ချက်ချင်း မယုံပါနှင့်။ အမြတ်အများကြီးရဖို့ စိတ်အားထက်သန်လွန်းပြီး စုထားသမျှ ဆုံးရှုံးသွားရင် ပြန်တည်ဆောက်ဖို့ အချိန်အများကြီး ပေးရနိုင်ပါတယ်။',
+          'ချမ်းသာချင်တဲ့သူဟာ ငွေရှာတတ်ရုံမက ငွေကို ကာကွယ်တတ်ဖို့လည်း လိုပါတယ်။',
+        ]
+      },
+      {
+        heading: 'ငွေထည့်ခင် ၄ ချက် မေးကြည့်ပါ',
+        paragraphs: [
+          'ဒီ ၄ ချက်ကို ဖြေနိုင်မှ ငွေထည့်ဖို့ စဉ်းစားပါ။ တစ်ချက်မှ မဖြေနိုင်လျှင် မထည့်ပါနှင့်။',
+        ],
+        bullets: [
+          'ဒီလုပ်ငန်းက ဘာလုပ်တာလဲ။',
+          'အမြတ်ငွေက ဘယ်ကနေ ရလာမှာလဲ။',
+          'ကိုယ့်ရဲ့မူရင်းငွေ ဆုံးရှုံးနိုင်ခြေ ဘယ်လောက်ရှိလဲ။',
+          'ငွေပြန်ထုတ်ချင်တဲ့အခါ ထုတ်လို့ရမလား။',
+          'နောက်တစ်ချက် — ဒီလုပ်ငန်းရဲ့ အမှန်တကယ် ဝင်ငွေရှိလား။',
+        ]
+      },
+      {
+        heading: 'အက်ပ်နှင့် ချိတ်ဆက်ပုံ',
+        paragraphs: [
+          'ထည့်မယ့်ငွေက ဘယ်ပိုက်ဆံအိတ်ထဲက ငွေလဲ၊ အဲဒီငွေ ဆုံးရှုံးသွားရင် ဘယ်လောက်ထိခိုက်မလဲဆိုတာ ငွေစာရင်းမှာ အရင်ကြည့်လိုက်ပါ။ ပိုက်ဆံအိတ် လက်ကျန်နှင့် စုငွေအိုးထဲက ငွေကို ခွဲခြားမြင်ရလျှင် ဘယ်ငွေကို လုံးဝ မထိသင့်သည်ကို သိနိုင်ပါတယ်။',
+        ]
+      },
+    ],
+    contentSectionsEn: [
+      {
+        heading: 'A big promise is not proof',
+        paragraphs: [
+          'If someone promises 20% profit a month with zero loss, do not believe it at once. Losing everything you saved can take a very long time to rebuild.',
+          'Wanting to be wealthy means learning to protect money, not only to earn it.',
+        ]
+      },
+      {
+        heading: 'Ask 4 questions before you put money in',
+        paragraphs: [
+          'Only consider putting money in when all 4 can be answered. If even one cannot be answered, do not put money in.',
+        ],
+        bullets: [
+          'What does this business actually do?',
+          'Where will the profit come from?',
+          'How much of the principal money could be lost?',
+          'Can the money be withdrawn when you want it back?',
+          'One more check — does this business really earn income?',
+        ]
+      },
+      {
+        heading: 'How the app helps',
+        paragraphs: [
+          'First look in NgweSarYin at which wallet the money would come from and how much its loss would hurt. When wallet balances and savings-pot money are shown separately, you can see clearly which money must never be touched.',
+        ]
+      },
+    ],
+  },
+  {
+    id: 'art_pay_yourself_first',
+    categoryId: 'financial_basics',
+    categoryTitleMy: 'ငွေကြေးစီမံမှု',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
+    titleMy: 'ဝင်ငွေရတာနဲ့ အရင်ဆုံး စုပါ — ၁၀% စည်းမျဉ်း',
+    titleEn: 'Pay Yourself First — the 10% Rule',
+    subtitleMy: 'သုံးပြီးမှ ကျန်တာ စုမည့်အစား၊ ရတာနဲ့ အရင်ဖယ်ထားပါ',
+    subtitleEn: 'Set money aside the moment income arrives, not from what is left',
+    readTimeMin: 3,
+    iconName: 'Coins',
+    badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+    summaryMy: 'လူတော်တော်များများက အသုံးစရိတ်အားလုံး ရှင်းပြီးမှ ကျန်တဲ့ငွေကို စုမယ်လို့ စဉ်းစားတတ်ကြတယ်။ ပြဿနာက လကုန်တဲ့အခါ စုဖို့ငွေ မကျန်တော့တာပါပဲ။ လစာရတာနဲ့ အရင်ဆုံး ဖယ်ထားလိုက်ပါ။',
+    summaryEn: 'Most people plan to save what is left after spending — and at month end nothing is left. Set money aside the moment income arrives.',
+    keyTakeawaysMy: [
+      'ဝင်ငွေရတာနဲ့ ၁၀% ကို အရင်ဆုံး ဖယ်ထားပါ။',
+      '၁၀% မစုနိုင်သေးရင် ပမာဏသေးသေးလေးကနေ စပါ — တစ်လ ၂ သောင်းစုရင်တောင် တစ်နှစ်ဆို ၂ သိန်း ၄ သောင်း ရှိလာပါတယ်။',
+      'အဓိကက ပမာဏကြီးဖို့ထက် ပုံမှန်စုတဲ့ အလေ့အကျင့်ပါ။',
+    ],
+    keyTakeawaysEn: [
+      'Set aside 10% of income first, the moment it arrives.',
+      'If 10% is not possible yet, start small — 20,000 a month still becomes 240,000 in a year.',
+      'What matters most is the regular habit, not the size of the amount.',
+    ],
+    contentSectionsMy: [
+      {
+        heading: 'ကျန်တာ စုမယ်ဆိုတာ ဘာကြောင့် မဖြစ်သလဲ',
+        paragraphs: [
+          'အသုံးစရိတ်အားလုံး ရှင်းပြီးမှ ကျန်တာကို စုမယ်ဆိုလျှင် လကုန်တဲ့အခါ စုဖို့ငွေ မကျန်တော့တတ်ပါ။ သုံးစရိတ်က ဝင်ငွေရှိသလောက် တိုးလာတတ်လို့ပါ။',
+        ]
+      },
+      {
+        heading: 'အရင်ဆုံး ဖယ်ထားပါ',
+        paragraphs: [
+          'လစာ ၅ သိန်းရရင် ၅ သောင်း၊ ၁၀ သိန်းရရင် ၁ သိန်း၊ ၂၀ သိန်းရရင် ၂ သိန်း — ရတာနဲ့ ဖယ်ထားပါ။ ၁၀% မစုနိုင်သေးရင် ကိုယ့်အခြေအနေနဲ့ ကိုက်တဲ့ ပမာဏသေးသေးလေးကနေ စတင်ပါ။',
+        ],
+        bullets: [
+          'ဖယ်ထားတဲ့ ငွေကို သုံးစရိတ်ထဲမှာ မထည့်ပါနှင့်။',
+          'လတိုင်း ပုံမှန်လုပ်ပါ — တစ်လကျော် တစ်လမလုပ် ဖြစ်လျှင် အလေ့အကျင့် ပျက်သွားပါတယ်။',
+        ]
+      },
+      {
+        heading: 'အက်ပ်နှင့် ချိတ်ဆက်ပုံ',
+        paragraphs: [
+          'ဝင်ငွေ ရောက်တာနဲ့ ထွက်ငွေ စာရင်း တစ်ကြိမ်ရေးပြီး "စုငွေအိုးထဲ ထည့်မည်" ကို ဖွင့်လိုက်ပါ — ငွေက အိုးထဲ တကယ် ရောက်သွားပြီး သုံးစရိတ် ပိုက်ဆံအိတ်ထဲမှာ မကျန်တော့ပါ။ အိုးထဲက ငွေကို ပန်းတိုင်ပမာဏနှင့် တိုးတက်မှု ရာခိုင်နှုန်းဖြင့် မြင်ရပါတယ်။',
+        ]
+      },
+    ],
+    contentSectionsEn: [
+      {
+        heading: 'Why "save what is left" fails',
+        paragraphs: [
+          'Saving what is left after all spending usually ends with nothing left at month end — spending grows to fit whatever income arrives.',
+        ]
+      },
+      {
+        heading: 'Set it aside first',
+        paragraphs: [
+          'On 500,000 set aside 50,000; on 1,000,000 set aside 100,000; on 2,000,000 set aside 200,000 — the moment it arrives. If 10% is not possible yet, start with a smaller amount that fits your situation.',
+        ],
+        bullets: [
+          'Do not count the set-aside money as spending money.',
+          'Do it every month — skipping months breaks the habit.',
+        ]
+      },
+      {
+        heading: 'How the app helps',
+        paragraphs: [
+          'The moment income arrives, record one expense with "Add to a savings pot" switched on — the money really moves into the pot and out of the spending wallet. The pot shows its target and progress, so the habit stays visible.',
+        ]
+      },
+    ],
+  },
+  {
+    id: 'art_cashflow_basics',
+    categoryId: 'financial_basics',
+    categoryTitleMy: 'ငွေကြေးစီမံမှု',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
+    titleMy: 'ငွေစီးဆင်းမှုနှင့် ဘတ်ဂျက် အခြေခံ — ဝင်တာ၊ ထွက်တာ သိမှ ထိန်းနိုင်မယ်',
+    titleEn: 'Cash Flow & Budgeting Basics — You Can Only Control What You Track',
+    subtitleMy: 'တစ်လ ဘယ်လောက်ဝင်ပြီး ဘယ်နေရာမှာ ဘယ်လောက်ထွက်မှန်း မသိလျှင် လစာတိုးတိုး လကုန် သုညပဲ',
+    subtitleEn: 'Without knowing what comes in and where it goes, any salary ends at zero',
+    readTimeMin: 4,
+    iconName: 'TrendingUp',
+    badgeColor: 'bg-violet-100 text-violet-800 border-violet-200',
+    summaryMy: 'ကိုယ့်လက်ထဲ တစ်လ ဘယ်လောက်ဝင်ပြီး ဘယ်နေရာတွေမှာ ဘယ်လောက်ပြန်ထွက်သွားမှန်းတောင် စာရင်းမလုပ်တတ်ရင် လစာဘယ်လောက်ပဲ တိုးတိုး လကုန်တာနဲ့ လက်ထဲမှာ သုညပဲ ကျန်နေမှာပါ။ ငွေကို ထိန်းချုပ်နိုင်မှသာ ငွေရဲ့ကျွန်ဘဝက လွတ်မြောက်နိုင်မှာပါ။',
+    summaryEn: 'If you never record how much comes in each month and where it goes out, any salary ends at zero by month end. Controlling money starts with seeing the flow.',
+    keyTakeawaysMy: [
+      'ဝင်ငွေနှင့် ထွက်ငွေ တစ်ခုချင်းစီကို စာရင်းရေးပါ — မှတ်ထားမှ သိနိုင်ပါတယ်။',
+      'ထွက်ငွေကို ကဏ္ဍအလိုက် ခွဲပါ — ဘယ်နေရာမှာ အများဆုံး ထွက်နေမှန်း မြင်ရပါတယ်။',
+      'ဘတ်ဂျက်ဆိုတာ ကန့်သတ်ချက်မဟုတ်၊ ကိုယ့်ငွေကို ကိုယ်တိုင် ဆုံးဖြတ်ခြင်း ဖြစ်ပါတယ်။',
+      'ဆက်လက်ဖတ်ရန် — "၅၀/၃၀/၂၀ စည်းမျဉ်း" နှင့် "Asset နှင့် Liability ခွဲခြားသိမြင်ခြင်း"။',
+    ],
+    keyTakeawaysEn: [
+      'Record every income and expense — you only know what you write down.',
+      'Split expenses by category — then you can see where the most goes.',
+      'A budget is not a restriction; it is deciding for yourself where your money goes.',
+      'Read next — the 50/30/20 rule and Assets vs Liabilities.',
+    ],
+    contentSectionsMy: [
+      {
+        heading: 'ငွေစီးဆင်းမှု ဆိုတာဘာလဲ',
+        paragraphs: [
+          'ငွေစီးဆင်းမှုဆိုတာ ဝင်လာတဲ့ငွေ (ဝင်ငွေ) နှင့် ပြန်ထွက်သွားတဲ့ငွေ (ထွက်ငွေ) တို့၏ စီးဆင်းမှုပါ။ ဝင်တာထက် ထွက်တာ များနေလျှင် လကုန်တွင် ငွေပြတ်မည်။ ထွက်တာထက် ဝင်တာ များနေမှသာ စုနိုင်မည်။',
+        ],
+        bullets: [
+          'ဝင်ငွေ — လစာ၊ အပိုဝင်ငွေ၊ အတိုးဝင်ငွေ။',
+          'ထွက်ငွေ — စားစရိတ်၊ အိမ်လခ၊ သွားလာစရိတ်၊ အကြွေးဆပ်ငွေ။',
+        ]
+      },
+      {
+        heading: 'ဘတ်ဂျက် ချမှတ်နည်း',
+        paragraphs: [
+          'ဘတ်ဂျက်ချမှတ်ခြင်းဆိုတာ လမကုန်ခင် ငွေကို နေရာချထားခြင်းပါ။ ကဏ္ဍတစ်ခုချင်းစီအတွက် တစ်လလျှင် ဘယ်လောက် သုံးမည်ကို ကြိုသတ်မှတ်ပါ။ သုံးစွဲမှု ၈၀% ရောက်လျှင် သတိပေးချက်ရပြီး ၁၀၀% ကျော်လျှင် ကျော်လွန်ကြောင်း သိရပါတယ်။',
+        ],
+        bullets: [
+          'လိုအပ်တာနှင့် လိုချင်တာကို ခွဲပါ။',
+          'အရင်လက ဘယ်ကဏ္ဍမှာ အများဆုံး သုံးခဲ့သည်ကို ကြည့်ပြီး ဘတ်ဂျက်ကို ပြင်ပါ။',
+        ]
+      },
+      {
+        heading: 'အက်ပ်နှင့် ချိတ်ဆက်ပုံ',
+        paragraphs: [
+          'စာရင်းတစ်ခုချင်းစီကို ရေးထားလျှင် Dashboard တွင် ဝင်ငွေ၊ ထွက်ငွေ၊ လက်ကျန်ကို တစ်ချက်တည်း မြင်ရပြီး၊ ဘတ်ဂျက် စာမျက်နှာတွင် ကဏ္ဍအလိုက် သုံးစွဲမှုနှင့် အရှိန်ကို မြင်ရပါတယ်။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်းတွင် ပစ္စည်းတစ်ခုချင်းစီ၏ ဈေးသမိုင်းကိုပါ မြင်ရပါတယ်။',
+        ]
+      },
+    ],
+    contentSectionsEn: [
+      {
+        heading: 'What cash flow means',
+        paragraphs: [
+          'Cash flow is the movement of money in (income) and money out (expenses). If more goes out than comes in, money runs out before month end. Only when more comes in than goes out can you save.',
+        ],
+        bullets: [
+          'Income — salary, extra earnings, interest.',
+          'Expenses — food, rent, transport, debt payments.',
+        ]
+      },
+      {
+        heading: 'How to set a budget',
+        paragraphs: [
+          'Budgeting means giving money its places before the month ends. Set in advance how much each category gets for the month. At 80% spent you get a warning; above 100% you see it is over budget.',
+        ],
+        bullets: [
+          'Separate what you need from what you want.',
+          'Look at last month\'s biggest category and adjust the budget from it.',
+        ]
+      },
+      {
+        heading: 'How the app helps',
+        paragraphs: [
+          'When every record is written down, the Dashboard shows income, expenses, and balance at a glance, and the Budget page shows spending by category with its pace. Compare Price shows each item\'s price history too.',
+        ]
+      },
+    ],
+  },
+  {
+    id: 'art_inflation_safety_net',
+    categoryId: 'financial_basics',
+    categoryTitleMy: 'ငွေကြေးစီမံမှု',
+    categoryTitleEn: 'Financial Basics', categoryTitleTh: 'พื้นฐานการเงิน', categoryTitleZh: '金融基础',
+    titleMy: 'ငွေဖောင်းပွမှုနှင့် အရေးပေါ် ငွေ — ယနေ့စုသော ငွေသည် မနက်ဖြန် တန်ဖိုးတူမည်မဟုတ်',
+    titleEn: 'Inflation & the Safety Net — Money Saved Today Is Worth Less Tomorrow',
+    subtitleMy: 'အရေးပေါ် ရန်ပုံငွေကို အရင်တည်ဆောက်ပြီး၊ ငွေတန်ဖိုး ကျဆင်းမှုဒဏ်ကို ခံနိုင်အောင် စနစ်တကျ စုပါ',
+    subtitleEn: 'Build the safety net first, then save in a way that survives rising prices',
+    readTimeMin: 4,
+    iconName: 'Scale',
+    badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+    summaryMy: 'ငွေကြေးလွတ်လပ်ခွင့်ဆိုတာ ဖြတ်လမ်းနဲ့ ချက်ချင်း ချမ်းသာသွားတာ မဟုတ်ဘူး။ အခြေခံဖြစ်တဲ့ အရေးပေါ် ရန်ပုံငွေကို အရင်တည်ဆောက်ပြီး၊ ငွေဖောင်းပွမှုဒဏ်ကို ခံနိုင်အောင် စနစ်တကျ စုဆောင်းတတ်ဖို့ ငွေကြေးစည်းကမ်း လိုအပ်တယ်။',
+    summaryEn: 'Financial freedom is not a shortcut to sudden wealth. Build the emergency safety net first, then save with the discipline to withstand inflation.',
+    keyTakeawaysMy: [
+      'အရေးပေါ် ရန်ပုံငွေကို အရင်ဆုံး တည်ဆောက်ပါ — အသေးစိတ်ကို "အရေးပေါ် ရန်ပုံငွေ တည်ဆောက်နည်း" ဆောင်းပါးတွင် ဖတ်ပါ။',
+      'ငွေဖောင်းပွမှုဆိုတာ ဈေးနှုန်းများ တက်လာခြင်းဖြစ်ပြီး၊ အိမ်မှာထားသော ငွေသည် တစ်နှစ်ပြီးတစ်နှစ် ဝယ်နိုင်စွမ်း လျော့နည်းလာပါတယ်။',
+      'ပုံမှန်စုဆောင်းခြင်းနှင့် ဈေးနှုန်း သတိထားခြင်းတို့ဖြင့် ငွေတန်ဖိုး ကျဆင်းမှုဒဏ်ကို လျှော့ချနိုင်ပါတယ်။',
+      'ရင်းနှီးမြှုပ်နှံမှုအကြောင်း ဤအက်ပ်တွင် မပါဝင်ပါ — ဤဆောင်းပါးသည် စုဆောင်းခြင်းအကြောင်းသာ ဖြစ်ပါတယ်။',
+    ],
+    keyTakeawaysEn: [
+      'Build the emergency fund first — details are in the "How to Build an Unshakable Emergency Fund" article.',
+      'Inflation means prices rise, and money kept at home buys less year after year.',
+      'Regular saving plus watching prices reduces the damage of falling money value.',
+      'This app has no investment feature — this article is about saving only.',
+    ],
+    contentSectionsMy: [
+      {
+        heading: 'ငွေဖောင်းပွမှု ဆိုတာဘာလဲ',
+        paragraphs: [
+          'ငွေဖောင်းပွမှုဆိုတာ ကုန်ဈေးနှုန်းများ တဖြည်းဖြည်း တက်လာခြင်းပါ။ ယနေ့ ၁ သိန်းဖြင့် ဝယ်နိုင်သော ပစ္စည်းကို နောင်နှစ်တွင် ၁ သိန်းဖြင့် ဝယ်မရတော့ပါ။ အိမ်မှာထားသော ငွေသည် ဈေးကွက်ထဲတွင် တန်ဖိုး လျော့နည်းသွားပါတယ်။',
+        ]
+      },
+      {
+        heading: 'အရေးပေါ် ငွေ အရင်၊ ပြီးမှ ရေရှည်စု',
+        paragraphs: [
+          'မမျှော်လင့်သော ကျန်းမာရေး၊ အလုပ်ပြောင်းလဲမှုနှင့် အခက်အခဲများအတွက် အရေးပေါ် ငွေကို အရင်ဆုံး ခွဲထားပါ။ အရေးပေါ် ငွေ ပြည့်ပြီးမှ ရေရှည် ပန်းတိုင်များအတွက် ပုံမှန်စုပါ။ ဈေးနှုန်းများ တက်နေသည်ကို သတိထားလျှင် စုဆောင်းပမာဏကို အခါအားလျော်စွာ ပြန်ညှိပါ။',
+        ]
+      },
+      {
+        heading: 'အက်ပ်နှင့် ချိတ်ဆက်ပုံ',
+        paragraphs: [
+          'စုငွေအိုးတွင် အရေးပေါ် ငွေကို သီးသန့်ခွဲထားနိုင်ပြီး ပန်းတိုင်ပမာဏနှင့် တိုးတက်မှုကို မြင်ရပါတယ်။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်းတွင် ပစ္စည်းဈေးများ တက်လာသည်ကို သမိုင်းဖြင့် မြင်ရလို့ ဘတ်ဂျက်ကို အချိန်မီ ပြင်နိုင်ပါတယ်။',
+        ]
+      },
+    ],
+    contentSectionsEn: [
+      {
+        heading: 'What inflation means',
+        paragraphs: [
+          'Inflation is prices gradually rising. What 100,000 buys today, 100,000 will not buy next year. Money kept at home loses buying power in the market.',
+        ]
+      },
+      {
+        heading: 'Emergency money first, then long-term saving',
+        paragraphs: [
+          'First set aside emergency money for unexpected health costs, job changes, and difficulties. Once the emergency fund is full, save regularly for long-term goals. When prices are rising, revisit the saving amount from time to time.',
+        ]
+      },
+      {
+        heading: 'How the app helps',
+        paragraphs: [
+          'A savings pot keeps emergency money separate, with its target and progress visible. Compare Price shows items getting more expensive through their history, so the budget can be adjusted in time.',
+        ]
+      },
+    ],
+  },
+  {
+    id: 'art_stability_growing_together',
+    categoryId: 'wealth_mindset',
+    categoryTitleMy: 'စည်းစိမ်ဥစ္စာ လမ်းကြောင်း',
+    categoryTitleEn: 'Wealth Mindset', categoryTitleTh: 'แนวคิดความมั่งคั่ง', categoryTitleZh: '财富思维',
+    titleMy: 'ငွေကြေးတည်ငြိမ်မှုနှင့် အတူတူ တိုးတက်ခြင်း',
+    titleEn: 'Financial Stability & Growing Together',
+    subtitleMy: 'ဖူးစာမှန်သူကို မရှာခင် ကိုယ့်ငွေကြေးတည်ငြိမ်မှုကို အရင်တည်ဆောက်ပါ',
+    subtitleEn: 'Build your own financial stability before searching for the right partner',
+    readTimeMin: 4,
+    iconName: 'Compass',
+    badgeColor: 'bg-teal-100 text-teal-800 border-teal-200',
+    summaryMy: 'ငွေကြေးတည်ငြိမ်မှု မရှိဘဲနဲ့ ဘယ်လောက်ပဲ ချစ်ကြချစ်ကြ အိမ်ထောင်ရေးတစ်ခုကို ရေရှည်တည်မြဲအောင် ထိန်းသိမ်းဖို့ အရမ်းခက်ခဲတယ်။ တည်ငြိမ်တဲ့ လက်တွဲဖော်ကို လိုချင်ရင် ကိုယ်တိုင်ကလည်း ကိုယ့်ခြေထောက်ပေါ် ကိုယ်ရပ်တည်နိုင်ရမယ်။ အတူတူ တိုးတက်နိုင်မှ အဓိပ္ပာယ်ရှိတယ်။',
+    summaryEn: 'Without financial stability, no amount of love easily sustains a household long-term. Wanting a stable partner means being able to stand on your own feet — and growing together is what gives it meaning.',
+    keyTakeawaysMy: [
+      'စားဝတ်နေရေး ဖိအားများကြားမှာ နားလည်မှု တဖြည်းဖြည်း ပျောက်ဆုံးတတ်ပါတယ် — တည်ငြိမ်မှုက အခြေခံအုတ်မြစ်ပါ။',
+      'ကိုယ်တိုင်က ကိုယ့်ခြေထောက်ပေါ် ကိုယ်ရပ်တည်နိုင်မှ အပြန်အလှန် တန်ဖိုးဖလှယ်ခြင်း ဖြစ်ပါတယ်။',
+      'တစ်ယောက်နဲ့တစ်ယောက် ပံ့ပိုးရင်း ဘဝနှင့် ဝင်ငွေကို အတူတူ မြှင့်တင်နိုင်မှ အဓိပ္ပာယ်ရှိပါတယ်။',
+    ],
+    keyTakeawaysEn: [
+      'Under money stress, understanding slowly disappears — stability is the foundation.',
+      'Standing on your own feet is what makes mutual value possible.',
+      'Supporting each other while raising life and income together is what gives it meaning.',
+    ],
+    contentSectionsMy: [
+      {
+        heading: 'တည်ငြိမ်မှုက အခြေခံအုတ်မြစ်',
+        paragraphs: [
+          'ဝင်ငွေနိမ့်ပြီး တစ်နေ့စာ တစ်နေ့ ရုန်းကန်နေရတဲ့ အခြေအနေမှာ ပိတ်မိနေရင် မိသားစုအတွက် အချိန်ပေးနိုင်မှုနှင့် စိတ်ပိုင်းဆိုင်ရာ လုံခြုံမှုကို ပိုင်ဆိုင်ဖို့ လက်လှမ်းမမီတော့ပါ။ ငွေကြေးဖိအားက အချစ်ကို တိုက်ရိုက် မဖျက်ဆီးသော်လည်း နားလည်မှုကို တဖြည်းဖြည်း စားသွားတတ်ပါတယ်။',
+        ]
+      },
+      {
+        heading: 'ကိုယ့်ခြေထောက်ပေါ် ကိုယ်ရပ်တည်နိုင်မှ',
+        paragraphs: [
+          'တည်ငြိမ်တဲ့ လက်တွဲဖော်ကို လိုချင်ရင် ကိုယ်တိုင်ကလည်း ကိုယ့်ခြေထောက်ပေါ် ကိုယ်ရပ်တည်နိုင်တဲ့ အရည်အချင်း ရှိနေဖို့ လိုပါတယ်။ ကိုယ့်တန်ဖိုး မြင့်လာတဲ့နေ့မှာ ကိုယ်နဲ့ထိုက်တန်တဲ့ လက်တွဲဖော်က အလိုလို ရောက်လာလိမ့်မယ်။',
+        ],
+        bullets: [
+          'ကိုယ့်ဝင်ငွေ၊ ကိုယ့်ထွက်ငွေ၊ ကိုယ့်အကြွေးကို ကိုယ်တိုင် သိပါ။',
+          'အကြွေးကို နည်းအောင် လုပ်ပြီး အရေးပေါ် ငွေကို ခွဲထားပါ။',
+        ]
+      },
+      {
+        heading: 'အတူတူ တိုးတက်ခြင်း — အက်ပ်နှင့် ချိတ်ဆက်ပုံ',
+        paragraphs: [
+          'အိမ်ထောင်ပြုတယ်ဆိုတာ အထီးကျန်မှု ပြေပျောက်ရုံမဟုတ်ပါ။ တစ်ယောက်နဲ့တစ်ယောက် ပံ့ပိုးရင်း ဘဝနှင့် ဝင်ငွေကို အတူတူ မြှင့်တင်နိုင်မှသာ အဓိပ္ပာယ်ရှိပါတယ်။ ငွေစာရင်းတွင် စာရင်းများကို ရေးထားလျှင် ငွေဖိအား ဘယ်ကလာမှန်း နှစ်ယောက်လုံး မြင်နိုင်ပါတယ် — ဘတ်ဂျက်နှင့် အကြွေးစာရင်းများက ကိန်းဂဏန်းများကို ပြပြီး၊ Shared Wallet က နှစ်ယောက်လုံးကို တူညီသော စာရင်းများ မြင်စေပါတယ်။',
+        ]
+      },
+    ],
+    contentSectionsEn: [
+      {
+        heading: 'Stability is the foundation',
+        paragraphs: [
+          'Trapped in low income and day-to-day struggle, quality time for family and emotional security slip out of reach. Money stress does not directly destroy love, but it slowly eats away understanding.',
+        ]
+      },
+      {
+        heading: 'Standing on your own feet first',
+        paragraphs: [
+          'Wanting a stable partner means being able to stand on your own feet. The day your own value rises, a partner worthy of you arrives on their own.',
+        ],
+        bullets: [
+          'Know your own income, your own expenses, and your own debts.',
+          'Reduce debt and keep emergency money apart.',
+        ]
+      },
+      {
+        heading: 'Growing together — how the app helps',
+        paragraphs: [
+          'Marriage is not only about easing loneliness. It has meaning when two people support each other and raise life and income together. When records are written in NgweSarYin, both people can see where the money stress comes from — budgets and debt records show the numbers, and a Shared Wallet lets both see the same records.',
+        ]
+      },
+    ],
+  },
+
 ];

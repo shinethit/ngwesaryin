@@ -82,14 +82,14 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
       case 'announcement':
       default:
         return {
-          bg: 'bg-gradient-to-r from-emerald-700 via-teal-800 to-cyan-900 text-emerald-50',
-          badgeBg: 'bg-emerald-950/60 text-emerald-200 border-emerald-400/40',
-          border: 'border-emerald-500/40',
+          bg: 'bg-gradient-to-r from-violet-800 via-violet-900 to-slate-900 text-violet-50',
+          badgeBg: 'bg-violet-950/60 text-violet-200 border-violet-400/40',
+          border: 'border-violet-500/40',
           labelMy: 'အထူးကြေညာချက်',
           labelEn: 'Announcement',
           labelTh: 'ประกาศพิเศษ',
           labelZh: '特别公告',
-          icon: <Megaphone className="w-4 h-4 text-emerald-200 shrink-0" />,
+          icon: <Megaphone className="w-4 h-4 text-violet-200 shrink-0" />,
         };
     }
   };

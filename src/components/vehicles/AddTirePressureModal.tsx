@@ -206,7 +206,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                   setRearPsi(v.recommendedTirePressureRear ?? 33);
                 }
               }}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium cursor-pointer"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-medium cursor-pointer"
             >
               {vehicles.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -227,7 +227,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
               />
             </div>
 
@@ -242,7 +242,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                   value={odometer}
                   onChange={(e) => setOdometer(handleNumberInput(e.target.value))}
                   placeholder="e.g. 45000"
-                  className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
+                  className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono"
                 />
               </div>
             </div>
@@ -270,7 +270,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                     type="text" inputMode="decimal"
                     value={frontPsi}
                     onChange={(e) => setFrontPsi(handleNumberInput(e.target.value))}
-                    className="w-20 text-center py-1.5 text-lg font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 mx-auto"
+                    className="w-20 text-center py-1.5 text-lg font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 mx-auto"
                   />
                   <span className="text-[10px] text-slate-400 block mt-1">PSI</span>
                 </div>
@@ -283,7 +283,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                     type="text" inputMode="decimal"
                     value={rearPsi}
                     onChange={(e) => setRearPsi(handleNumberInput(e.target.value))}
-                    className="w-20 text-center py-1.5 text-lg font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 mx-auto"
+                    className="w-20 text-center py-1.5 text-lg font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 mx-auto"
                   />
                   <span className="text-[10px] text-slate-400 block mt-1">PSI</span>
                 </div>
@@ -299,7 +299,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                     type="text" inputMode="decimal"
                     value={frontLeftPsi}
                     onChange={(e) => setFrontLeftPsi(handleNumberInput(e.target.value))}
-                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 mx-auto"
+                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 mx-auto"
                   />
                   <span className="text-[11px] text-slate-400 block mt-0.5">PSI</span>
                 </div>
@@ -312,7 +312,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                     type="text" inputMode="decimal"
                     value={frontRightPsi}
                     onChange={(e) => setFrontRightPsi(handleNumberInput(e.target.value))}
-                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 mx-auto"
+                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 mx-auto"
                   />
                   <span className="text-[11px] text-slate-400 block mt-0.5">PSI</span>
                 </div>
@@ -325,7 +325,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                     type="text" inputMode="decimal"
                     value={rearLeftPsi}
                     onChange={(e) => setRearLeftPsi(handleNumberInput(e.target.value))}
-                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 mx-auto"
+                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 mx-auto"
                   />
                   <span className="text-[11px] text-slate-400 block mt-0.5">PSI</span>
                 </div>
@@ -338,7 +338,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                     type="text" inputMode="decimal"
                     value={rearRightPsi}
                     onChange={(e) => setRearRightPsi(handleNumberInput(e.target.value))}
-                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 mx-auto"
+                    className="w-20 text-center py-2 text-base font-bold font-mono text-teal-900 bg-teal-50/50 border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 mx-auto"
                   />
                   <span className="text-[11px] text-slate-400 block mt-0.5">PSI</span>
                 </div>
@@ -355,7 +355,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               <select
                 value={tireCondition}
                 onChange={(e) => setTireCondition(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
               >
                 <option value="good">{pick('ကောင်းမွန်သည် (Good)', 'Good Condition', lang)}</option>
                 <option value="fair">{pick('သင့်တင့်သည် (Fair)', 'Fair Condition', lang)}</option>
@@ -372,7 +372,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 value={servicePlace}
                 onChange={(e) => setServicePlace(e.target.value)}
                 placeholder={pick('ဥပမာ - Denko / လမ်းဘေးလေထိုးကျင်း', 'e.g. Denko Gas Station', lang)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
           </div>
@@ -392,7 +392,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                   if (val !== '' && val > 0) setSyncToExpense(true);
                 }}
                 placeholder="0"
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono"
               />
             </div>
 
@@ -404,7 +404,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 <select
                   value={walletId}
                   onChange={(e) => setWalletId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
                 >
                   {wallets.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -426,7 +426,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={pick('ဥပမာ - နောက်ညာဘီး သံစူးဖာခဲ့သည်', 'e.g. Repaired puncture', lang)}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </div>
 

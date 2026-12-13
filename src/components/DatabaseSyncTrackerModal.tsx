@@ -648,7 +648,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             {onOpenSyncHealth && (
               <button
                 onClick={onOpenSyncHealth}
-                className="py-2.5 px-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-2xl font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 px-3.5 bg-gradient-to-r from-violet-600 to-amber-600 hover:from-violet-700 hover:to-amber-700 text-white rounded-2xl font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                 title={pick('Sync Health ရမှတ် စစ်ဆေးမည်', 'Check Sync Health Score', lang)}
               >
                 <Activity className="w-3.5 h-3.5 text-white" />
@@ -716,7 +716,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     type="button"
                     onClick={handleRetryFailedSyncs}
                     disabled={isRetryingSyncs || isQueueProcessing}
-                    className="px-2.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] rounded-xl transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
+                    className="px-2.5 py-2 bg-amber-700 hover:bg-amber-800 text-white font-bold text-[11px] rounded-xl transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
                   >
                     <RotateCcw className={`w-3 h-3 ${isRetryingSyncs ? 'animate-spin' : ''}`} />
                     <span>{isRetryingSyncs ? (pick('ပို့နေသည်...', 'Retrying...', lang)) : (pick('ကျန်စာရင်းများ ပြန်ပို့မည်', 'Retry Failed Syncs', lang))}</span>

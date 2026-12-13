@@ -32,37 +32,37 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.6.98');
-    expect(CURRENT_BUILD_NUMBER).toBe(412);
-    expect(VERSION_JSON.version).toBe('v7.6.98');
-    expect(VERSION_JSON.buildNumber).toBe(412);
+    expect(CURRENT_APP_VERSION).toBe('v7.6.99');
+    expect(CURRENT_BUILD_NUMBER).toBe(413);
+    expect(VERSION_JSON.version).toBe('v7.6.99');
+    expect(VERSION_JSON.buildNumber).toBe(413);
     expect(VERSION_JSON.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.6.98');
-    expect(top.buildNumber).toBe(412);
-    expect(top.releaseDate).toBe('2026-12-12');
+    expect(top.version).toBe('v7.6.99');
+    expect(top.buildNumber).toBe(413);
+    expect(top.releaseDate).toBe('2026-12-13');
     expect(top.tag).toBe('feature');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ')).toBe(true);
     expect(top.changesEn[0].startsWith('Root cause')).toBe(true);
-    expect(top.changesMy[4].startsWith('စမ်းသပ်စစ်ဆေးမှု ရလဒ်')).toBe(true);
-    expect(top.changesEn[4].startsWith('Verification')).toBe(true);
+    expect(top.changesMy[5].startsWith('စမ်းသပ်စစ်ဆေးမှု ရလဒ်')).toBe(true);
+    expect(top.changesEn[5].startsWith('Verification')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
     const second = VERSION_HISTORY[1];
-    expect(second.version).toBe('v7.6.97');
-    expect(second.buildNumber).toBe(411);
-    expect(second.titleEn).toBe('Bar pinning root fix — fixed header, root overflow removed');
+    expect(second.version).toBe('v7.6.98');
+    expect(second.buildNumber).toBe(412);
+    expect(second.titleEn).toBe('New colours — violet anchor #8806CE in a triadic scheme');
     expect(second.changesMy).toHaveLength(5);
     const third = VERSION_HISTORY[2];
-    expect(third.version).toBe('v7.6.96');
-    expect(third.buildNumber).toBe(410);
-    expect(third.titleEn).toBe('Savings-pot picker in the entry form and reconcile direction pills');
+    expect(third.version).toBe('v7.6.97');
+    expect(third.buildNumber).toBe(411);
+    expect(third.titleEn).toBe('Bar pinning root fix — fixed header, root overflow removed');
   });
 });
 

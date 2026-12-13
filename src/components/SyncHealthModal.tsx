@@ -144,7 +144,7 @@ Code: ${err.errorCode || 'N/A'}`;
         badge: pick('စောင့်ဆိုင်းဆဲ (Retrying Queue)', 'Active Retrying', lang),
         title: pick('စာရင်းအချို့ Retry ပြုလုပ်နေဆဲ ဖြစ်ပါသည်', 'Some Records Retrying With Backoff', lang),
         desc: pick('အင်တာနက် လိုင်းမငြိမ်မှုကြောင့် အချို့စာရင်းများကို Exponential Backoff စနစ်ဖြင့် ထပ်ခါတလဲလဲ ပို့ဆောင်နေပါသည်။', 'Some records encountered transient network blips and are actively retrying with exponential backoff.', lang),
-        bgColor: 'bg-amber-600',
+        bgColor: 'bg-amber-700',
         textColor: 'text-amber-700',
         borderColor: 'border-amber-200',
         bgLight: 'bg-amber-50',
@@ -528,7 +528,7 @@ Code: ${err.errorCode || 'N/A'}`;
                     type="button"
                     onClick={handleRetryFailedSyncs}
                     disabled={isRetrying || isQueueProcessing}
-                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                    className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs rounded-xl transition-all active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                   >
                     <RotateCcw className={`w-3 h-3 ${isRetrying ? 'animate-spin' : ''}`} />
                     <span>{isRetrying ? (pick('ပို့ဆောင်နေသည်...', 'Retrying...', lang)) : (pick('ကျန်စာရင်းများ ပြန်ပို့မည်', 'Retry Failed Syncs', lang))}</span>

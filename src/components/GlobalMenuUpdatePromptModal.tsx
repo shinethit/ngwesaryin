@@ -147,7 +147,7 @@ export const GlobalMenuUpdatePromptModal: React.FC<GlobalMenuUpdatePromptModalPr
                       checked={!excluded.has(`${section.shopId}:${idx}`)}
                       onChange={() => toggleRow(section.shopId, idx)}
                       disabled={isApplying}
-                      className="w-5 h-5 mt-0.5 shrink-0 accent-emerald-600 cursor-pointer"
+                      className="w-5 h-5 mt-0.5 shrink-0 accent-violet-600 cursor-pointer"
                       aria-label={`${section.shopName} ${row.itemName}`}
                     />
                     <span className="min-w-0 flex-1">

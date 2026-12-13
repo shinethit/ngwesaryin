@@ -607,7 +607,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <ArrowUpRight className="w-4 h-4" />{pick('ထွက်ငွေ', 'Expense', lang)}
         </button>
         <button type="button" onClick={onAddDebt}
-          className="min-h-10 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          className="min-h-10 py-2 rounded-xl bg-yellow-700 hover:bg-yellow-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
           <HandCoins className="w-4 h-4" />{pick('အကြွေး', 'Debt', lang)}
         </button>
       </div>

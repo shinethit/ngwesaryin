@@ -258,7 +258,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
               onClick={() => onSelectDay(isSelected ? null : dateStr)}
               className={`rounded-lg px-0.5 py-1 flex flex-col items-center justify-start gap-px transition-colors cursor-pointer border ${mode === 'both' ? 'min-h-[60px]' : 'min-h-[46px]'} ${
                 isSelected
-                  ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600'
+                  ? 'border-violet-600 bg-violet-50 ring-2 ring-violet-600'
                   : 'border-transparent hover:bg-slate-50'
               }`}
               title={

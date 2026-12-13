@@ -8,6 +8,7 @@ import { getLocalDateString } from '../utils/dateUtils';
 import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { debtDirectionFill, debtDirectionText } from '../utils/debtDirectionColor';
 
 interface DebtModalProps {
   isOpen: boolean;
@@ -220,7 +221,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               onClick={() => setType('receivable')}
               className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all ${
                 type === 'receivable'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? debtDirectionFill('receivable') + ' text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -265,7 +266,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
             {currencyCode === 'MMK' && getAmountDisplayMode() === 'lakh' && (() => {
               const v = parseMyanmarNumber(totalAmount);
               return v > 0 ? (
-                <p className="text-[11px] font-bold text-emerald-700 mt-1">
+                <p className={`text-[11px] font-bold mt-1 ${debtDirectionText('receivable')}`}>
                   ≈ {formatLakhs(v, lang)}
                 </p>
               ) : null;

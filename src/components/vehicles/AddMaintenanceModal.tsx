@@ -723,7 +723,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
 
           <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl">
             <label className="flex items-center gap-2.5 cursor-pointer">
-              <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-emerald-600 rounded focus:ring-violet-500 cursor-pointer" />
+              <input type="checkbox" checked={syncToExpense} onChange={(e) => setSyncToExpense(e.target.checked)} className="w-4 h-4 text-violet-600 rounded focus:ring-violet-500 cursor-pointer" />
               <div>
                 <span className="text-xs font-bold text-emerald-950 block">{pick('ငွေစာရင်း (Expense) ထဲသို့ အလိုအလျောက် ထည့်သွင်းမည်', 'Auto-sync to Transactions as Expense', lang)}</span>
               </div>

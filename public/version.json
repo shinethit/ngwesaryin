@@ -1,19 +1,21 @@
 {
-  "version": "v7.6.98",
-  "buildNumber": 412,
+  "version": "v7.6.99",
+  "buildNumber": 413,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်က အဓိကအရောင်ကို indigo နှင့် အစိမ်းရောင် နှစ်မျိုးခွဲသုံးထားခဲ့ပြီး၊ တောင်းဆိုထားသော အရောင် #8806CE အတွက် နေရာ မရှိခဲ့ပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — #8806CE ကို violet-600 အဖြစ် ထားပြီး အရောင်အဆင့် ၁၁ ဆင့်ကို အသစ်တည်ဆောက်ထားပါတယ် — indigo နှင့် purple တို့ကို အဆင့်တူ violet အဖြစ် ပြောင်းထားပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစိမ်းရောင်ကို ဝင်ငွေ/အောင်မြင်မှုအတွက်သာ သုံးပြီး၊ ပန်းရောင်ကို ထွက်ငွေ/အန္တရာယ်အတွက် စာသားကို ပိုရင့်အောင် ပြောင်းထားပါတယ် — ဇယားများတွင် အရောင် ၁၂ ရောင်ပါသော အစီအစဉ်သစ်နှင့် အညွှန်းများ သုံးထားပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — PWA အရောင်၊ စတင်သည့် မျက်နှာပြင်၊ စာသားရွေးချယ်မှုနှင့် ဘားများ၏ လက်ရှိအခြေအနေတို့ကို violet ဖြင့် ပြောင်းထားပါတယ် — အပြင်အဆင်၊ အကွာအဝေးနှင့် ဘားများ၏ နေရာကို လုံးဝ မထိထားပါ။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — အဓိကအရောင်မှာ အစိမ်းရောင် ကျန်နေခဲ့ပြီး၊ အကြွေးကလည်း ဝင်ငွေနဲ့ အရောင်တူနေခဲ့ပါတယ် — ရရန်ရှိနဲ့ ပေးရန်ရှိကို အရောင်နဲ့ ခွဲမရခဲ့ပါ။ လက်ကျန်အနှုတ်ဖြစ်နေတဲ့ ပိုက်ဆံအိတ်ကိုလည်း ကဏ္ဍပြင်တာတောင် ပြင်မရခဲ့ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ရွှေရောင် (amber) နဲ့ ခရမ်းရောင် (#8806CE) ကို အဓိကအရောင်အဖြစ် ထားလိုက်ပါပြီ — အစိမ်းရောင်ကိုတော့ ဝင်ငွေ/အောင်မြင်မှုနေရာမှာသာ သုံးပါတယ်။ စုငွေအိုး 'ထည့်မည်' နဲ့ Premium မျက်နှာပြင်တို့ကို ရွှေရောင်ဖြင့် ထားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အကြွေးကို အဝါရောင် (ရရန်ရှိ) နဲ့ ပန်းရောင် (ပေးရန်ရှိ) ဖြင့် ခွဲထားလိုက်ပါပြီ — ရက်လွန်တာကို အနီရောင် ဆက်ထားပြီး၊ ဦးတည်ချက်စာသားနဲ့ မြှားသင်္ကေတတွေလည်း အမြဲပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အသုံးပြုသူ လမ်းညွှန်မှာ ခေါင်းစဉ် ၁၅ ခု အသစ်နဲ့ ပညာပေး ဆောင်းပါး ၅ ပုဒ် ထည့်ထားပါပြီ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — လက်ကျန်အနှုတ် ပိုက်ဆံအိတ်ကို ပြင်တဲ့အခါ အနှုတ်လက်ကျန်ကြောင့် တားမြစ်ခြင်း မရှိတော့ပါ (အသစ်ဖွင့်တဲ့ လက်ကျန်အတွက်သာ တားပါတယ်)။",
     "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဘာသာစကား လေးမျိုးနှင့် အကျယ် လေးမျိုးတွင် စစ်ဆေးမှုများနှင့် စမ်းသပ်မှု အစုံအလင် အောင်မြင်ထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
   ],
   "changesEn": [
-    "Root cause — The old scheme split the brand between indigo and emerald as the primary colour, and the ordered anchor #8806CE had no place in it.",
-    "How it was fixed — A new violet scale is built around #8806CE as violet-600, and indigo and purple now use the violet scale at the same steps.",
-    "How it was fixed — Emerald now means money in and success only, rose means money out and danger with darker text, and the charts use a new 12-colour palette with labels.",
-    "How it was fixed — The PWA theme colour, boot splash, text selection and the active bar states now use violet, while the layout, spacing and the bars' positions are unchanged.",
+    "Root cause — Green still read as the brand colour, debts shared income's colour so receivable and payable could not be told apart by colour, and a negative-balance wallet could not be edited even for its categories.",
+    "How it was fixed — Gold (amber) and purple (#8806CE) are now the main colours — green is kept only for money in and success. The savings-pot Add button and the Premium screens use gold.",
+    "How it was fixed — Debts are now yellow (receivable) and rose (payable) — overdue stays red, and direction words plus arrow icons are always shown.",
+    "How it was fixed — The User Guide gains 15 new topics and Learn gains 5 new articles.",
+    "How it was fixed — Editing a negative-balance wallet is no longer blocked by its balance (the block now applies to opening balances only).",
     "Verification — The full test suite and harness checks across four languages and four widths pass — a direct check on a phone is still owed."
   ],
   "changesTh": [],

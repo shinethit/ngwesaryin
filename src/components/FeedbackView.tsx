@@ -161,7 +161,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
   return (
     <div className="space-y-6 pb-12 animate-fadeIn">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-violet-700 via-violet-600 to-amber-600 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
@@ -404,7 +404,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 {/* Card Top Header: User Name, Plan Badge, Stars, Category Badge */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold flex items-center justify-center text-sm shadow-xs uppercase shrink-0">
+                    <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-violet-500 to-amber-600 text-white font-bold flex items-center justify-center text-sm shadow-xs uppercase shrink-0">
                       {item.userName.charAt(0)}
                     </div>
                     <div className="min-w-0">

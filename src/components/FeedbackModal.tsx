@@ -140,7 +140,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden animate-fadeIn">
       <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto relative">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-violet-600 text-white flex items-center justify-between">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-violet-600 via-violet-500 to-amber-500 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="p-2 bg-white/20 backdrop-blur-md rounded-2xl shrink-0">
               <MessageSquareHeart className="w-5 h-5 text-amber-200" />
@@ -318,7 +318,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               <button
                 type="submit"
                 disabled={!comment.trim() || isSubmitting}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-amber-600 hover:from-violet-700 hover:to-amber-700 text-white font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 {isSubmitting ? (
                   <span>{pick('ပေးပို့နေသည်...', 'Sending...', lang)}</span>

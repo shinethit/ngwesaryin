@@ -687,7 +687,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
               v7.6.68 Filter/Search icon pattern. No label text changed. */}
           <button
             onClick={() => { setEditingFuelLog(null); setIsFuelModalOpen(true); }}
-            className="px-1 py-3.5 bg-amber-500 hover:bg-amber-600 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
+            className="px-1 py-3.5 bg-amber-700 hover:bg-amber-800 text-white text-[11px] [@media(max-width:361px)]:text-[10px] font-bold rounded-lg shadow-xs transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 whitespace-nowrap"
           >
             <Fuel className="w-3 h-3" />
             <span>{pick('+ ဆီထည့်မည်', '+ Add Fuel', lang)}</span>

@@ -657,7 +657,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   }}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer min-h-[44px] ${
                     formDirectoryType === 'both'
-                      ? 'bg-teal-50/70 border-teal-500 ring-2 ring-teal-500/20 shadow-xs'
+                      ? 'bg-violet-50/70 border-violet-500 ring-2 ring-violet-500/20 shadow-xs'
                       : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
                 >

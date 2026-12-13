@@ -189,10 +189,10 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-700 via-emerald-800 to-teal-900 text-white flex items-center justify-between shrink-0 shadow-md">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-violet-700 via-violet-800 to-slate-900 text-white flex items-center justify-between shrink-0 shadow-md">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-              <History className="w-5 h-5 text-emerald-200" />
+              <History className="w-5 h-5 text-violet-200" />
             </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-black tracking-tight truncate flex items-center gap-2">
@@ -256,7 +256,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
                   type="button"
                   onClick={handleForceUpdate}
                   disabled={forcingUpdate}
-                  className={`px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs active:scale-95 cursor-pointer ${forcingUpdate ? 'opacity-70' : ''}`}
+                  className={`px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shadow-xs active:scale-95 cursor-pointer ${forcingUpdate ? 'opacity-70' : ''}`}
                 >
                   {forcingUpdate
                     ? (pick('အသစ်ယူနေပါသည်…', 'Updating…', lang))

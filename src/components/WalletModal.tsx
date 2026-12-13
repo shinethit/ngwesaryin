@@ -53,7 +53,7 @@ const WALLET_COLORS = [
   '#10B981', // Emerald
   '#0284C7', // Sky Blue
   '#8806CE', // Violet
-  '#8B5CF6', // Purple
+  '#B25EE3', // Violet
   '#F59E0B', // Amber
   '#EF4444', // Red
   '#EC4899', // Pink
@@ -228,10 +228,12 @@ export const WalletModal: React.FC<WalletModalProps> = ({
       setFormError(pick('အကောင့် အမည် ထည့်ပေးပါ', 'Please enter a wallet name', lang));
       return;
     }
-    // [v7.5.60 S-50] A negative balance is not allowed — it would drag
-    // the Dashboard totals down and is never a deliberate opening
-    // balance (a loan is tracked as a debt, not a negative wallet).
-    if (parsedBalance < 0) {
+    // [v7.6.99] S-50 narrowed to CREATE only: the negative-balance
+    // limit applies to opening balances only. A loan is tracked as
+    // a debt, not a negative wallet — but an EDIT keeps the wallet's
+    // own current balance, which may legitimately be negative, so
+    // the rejection must not fire when a wallet is being edited.
+    if (!walletToEdit && parsedBalance < 0) {
       setFormError(pick('လက်ကျန်ငွေ အနှုတ် မဖြစ်နိုင်ပါ — ၀ သို့မဟုတ် အပေါင်း ပမာဏသာ ထည့်ပါ', 'Balance cannot be negative — please enter 0 or a positive amount', lang));
       return;
     }
@@ -778,7 +780,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                             type="checkbox"
                             checked={!isHidden}
                             onChange={(e) => toggleCategoryHidden(cat.id, !e.target.checked)}
-                            className="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0"
+                            className="w-4 h-4 accent-violet-600 cursor-pointer shrink-0"
                           />
                           <CategoryTile
                             categoryId={cat.id}

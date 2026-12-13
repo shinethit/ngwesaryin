@@ -268,7 +268,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 and that shop's Menu gets this row's
                                 items). Same shop list + typed-name
                                 handling as the entry shop field. */}
-                            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 focus-within:border-emerald-400">
+                            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 focus-within:border-violet-400">
                               <Store className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                               <input
                                 type="text"

@@ -714,7 +714,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
-                plan === 'premium' ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-600'
+                plan === 'premium' ? 'bg-amber-700 text-white' : 'bg-slate-200 text-slate-600'
               }`}>
                 <Crown className="w-5 h-5" />
               </div>
@@ -755,7 +755,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer shadow-xs ${
                   plan === 'premium'
-                    ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white'
                     : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white'
                 }`}
               >
@@ -1195,7 +1195,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       updateReminderCfg({ skipIfLoggedToday: skip });
                       syncExistingPushScheduleIfSubscribed(lang, { ...reminderCfg, skipIfLoggedToday: skip }).catch(() => {});
                     }}
-                    className="rounded border-slate-300 text-emerald-600 focus:ring-violet-500"
+                    className="rounded border-slate-300 text-violet-600 focus:ring-violet-500"
                   />
                   <span>{lang === 'my' ? 'ဒီနေ့ စာရင်းသွင်းပြီးလျှင် ကျော်မည်' : 'Skip if already logged today'}</span>
                 </label>
@@ -1484,7 +1484,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         onClose();
                         onOpenLoginScreen();
                       }}
-                      className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer active:scale-95"
+                      className="px-3 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer active:scale-95"
                     >
                       {pick('အရင် Google / Email အကောင့် ချိတ်ဆက်မည်', 'Link a Google / Email account first', lang)}
                     </button>
@@ -1792,10 +1792,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
         {/* User Guide Banner */}
         {onOpenUserGuide && (
-          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm border border-emerald-700/50">
+          <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-violet-900 via-violet-800 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm border border-violet-700/50">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                <BookOpen className="w-5 h-5 text-emerald-400" />
+                <BookOpen className="w-5 h-5 text-violet-300" />
               </div>
               <div className="min-w-0">
                 <h4 className="font-bold text-xs sm:text-sm text-white">
@@ -2048,7 +2048,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         onClick={() => {
                           onNavigateToWallets();
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                       >
                         {lang === 'my' ? 'ပိုင်ဆိုင်မှု လွှဲပြောင်းရန် ပိုက်ဆံအိတ်များသို့ သွားမည် →' : 'Go to Wallets to Transfer Ownership →'}
                       </button>

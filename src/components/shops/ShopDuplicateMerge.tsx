@@ -252,7 +252,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
           type="button"
           onClick={runScan}
           disabled={scanning || merging || mergingAll}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-700 text-white text-xs font-semibold hover:bg-amber-800 disabled:opacity-50"
         >
           <Search className="w-3.5 h-3.5" />
           {scanning ? t('scanning') : t('scan')}
@@ -595,7 +595,7 @@ export const ShopDuplicateMerge: React.FC<{ lang: Lang }> = ({ lang }) => {
                           type="button"
                           onClick={confirmMerge}
                           disabled={merging}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-700 text-white text-xs font-semibold hover:bg-amber-800 disabled:opacity-50"
                         >
                           <Check className="w-3.5 h-3.5" />
                           {merging ? t('merging') : t('mergeBtn')}

@@ -412,7 +412,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               type="button"
               data-pot-action="add"
               onClick={() => openEntry(pot, 'in')}
-              className="min-h-11 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+              className="min-h-11 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-amber-700 hover:bg-amber-800 cursor-pointer"
             >
               {pick('ထည့်မည်', 'Add', lang)}
             </button>
@@ -460,7 +460,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               <button
                 type="button"
                 onClick={() => setEntryType('in')}
-                className={`px-3 py-1.5 rounded-lg cursor-pointer ${entryType === 'in' ? 'bg-emerald-600 text-white' : 'text-slate-500'}`}
+                className={`px-3 py-1.5 rounded-lg cursor-pointer ${entryType === 'in' ? 'bg-amber-700 text-white' : 'text-slate-500'}`}
               >
                 {pick('ထည့်မည်', 'Add', lang)}
               </button>

@@ -543,7 +543,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 onClick={handleOpenAdd}
                 className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs active:scale-95 ${
                   isFreeAtLimit
-                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white'
                     : 'bg-violet-600 hover:bg-violet-700 text-white'
                 }`}
               >
@@ -749,7 +749,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
               });
               setIsModalOpen(true);
             }}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 shadow-2xs"
+            className="px-3.5 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold shrink-0 shadow-2xs"
           >
             {pick('+ အထွေထွေ ဘတ်ဂျက်သတ်မှတ်မည်', '+ Add General Budget', lang)}
           </button>

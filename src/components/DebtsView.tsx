@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
+import { debtDirectionBar, debtDirectionBorder, debtDirectionChip, debtDirectionFill, debtDirectionHeading, debtDirectionIconChip, debtDirectionText } from '../utils/debtDirectionColor';
 
 interface DebtsViewProps {
   debts: Debt[];
@@ -294,7 +295,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               onAddDebt();
             }
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-xs active:scale-95 transition-all cursor-pointer self-start md:self-auto"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-amber-700 hover:bg-amber-800 shadow-xs active:scale-95 transition-all cursor-pointer self-start md:self-auto"
         >
           <Plus className="w-4 h-4 text-white stroke-[2.5]" />
           <span>{pick('+ အကြွေးသစ်မှတ်မည်', '+ Add Debt / Loan', lang)}</span>
@@ -312,7 +313,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           </div>
           <button
             onClick={onOpenUpgradeModal}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 whitespace-nowrap"
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 whitespace-nowrap"
           >
             {pick('အဆင့်မြှင့်မည်', 'Upgrade', lang)}
           </button>
@@ -343,7 +344,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
             onClick={() => onPickSingleWallet(null)}
             className={`px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               selectedWalletFilter === 'all'
-                ? 'bg-amber-600 text-white shadow-xs'
+                ? 'bg-amber-700 text-white shadow-xs'
                 : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200'
             }`}
           >
@@ -360,7 +361,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 onClick={() => onPickSingleWallet(w.id)}
                 className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   isSelected
-                    ? 'bg-amber-600 text-white shadow-xs'
+                    ? 'bg-amber-700 text-white shadow-xs'
                     : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
                 }`}
               >
@@ -388,11 +389,11 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${debtDirectionIconChip('receivable')}`}>
                 <ArrowDownLeft className="w-5 h-5 stroke-[2.5]" />
               </div>
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+                <h3 className={`text-xs font-semibold uppercase tracking-wider ${debtDirectionHeading('receivable')}`}>
                   {pick('သူများဆီက ရရန်ရှိငွေ (Receivable)', 'Money Owed to You', lang)}
                 </h3>
                 {receivableInfo.open && (
@@ -408,7 +409,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           <div className="mt-4">
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
                 the exact kyat value is the title tooltip. */}
-            <div className="text-2xl sm:text-3xl font-bold text-emerald-700 tracking-tight" title={formatMMK(totalReceivable)}>
+            <div className={`text-2xl sm:text-3xl font-bold tracking-tight ${debtDirectionText('receivable')}`} title={formatMMK(totalReceivable)}>
               {formatLakhs(totalReceivable, lang)}
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">
@@ -551,8 +552,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                     : overdue
                     ? 'border-rose-300 ring-1 ring-rose-200'
                     : isReceivable
-                    ? 'border-emerald-200/80 hover:border-emerald-300'
-                    : 'border-rose-200/80 hover:border-rose-300'
+                    ? debtDirectionBorder('receivable')
+                    : debtDirectionBorder('payable')
                 }`}
               >
                 {/* Header Row */}
@@ -565,8 +566,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                           debt.status === 'settled'
                             ? 'bg-slate-400'
                             : isReceivable
-                            ? 'bg-emerald-600'
-                            : 'bg-rose-600'
+                            ? debtDirectionFill('receivable')
+                            : debtDirectionFill('payable')
                         }`}
                       >
                         {debt.personName.slice(0, 1)}
@@ -582,8 +583,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                 debt.status === 'settled'
                                   ? 'bg-slate-100 text-slate-700'
                                   : isReceivable
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-rose-100 text-rose-800'
+                                  ? debtDirectionChip('receivable')
+                                  : debtDirectionChip('payable')
                               }`}
                             >
                               {debt.status === 'settled'
@@ -619,8 +620,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                 debt.status === 'settled'
                                   ? 'text-slate-700'
                                   : isReceivable
-                                  ? 'text-emerald-700'
-                                  : 'text-rose-700'
+                                  ? debtDirectionText('receivable')
+                                  : debtDirectionText('payable')
                               }`}
                               title={formatMMK(convertDebtAmountToMMK(debt, debt.status === 'settled' ? debt.totalAmount : remaining))}
                             >
@@ -685,8 +686,8 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                           debt.status === 'settled'
                             ? 'bg-slate-400'
                             : isReceivable
-                            ? 'bg-emerald-500'
-                            : 'bg-rose-500'
+                            ? debtDirectionBar('receivable')
+                            : debtDirectionBar('payable')
                         }`}
                         style={{ width: `${percentPaid}%` }}
                       />
@@ -801,7 +802,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                   pushed off-screen. The note still
                                   truncates (min-w-0 on the note span). */}
                               <div className="flex items-center gap-2 flex-auto">
-                                <div className={`w-2 h-2 rounded-full shrink-0 ${isReceivable ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                <div className={`w-2 h-2 rounded-full shrink-0 ${debtDirectionBar(isReceivable ? 'receivable' : 'payable')}`} />
                                 <div className="min-w-0 flex items-center">
                                   <span className="font-semibold text-slate-900 shrink-0 whitespace-nowrap">{formatShortDate(rep.date)}</span>
                                   {rep.note && (
@@ -817,7 +818,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                     : (pick('ဖျက်လိုက်သော ပိုက်ဆံအိတ်', 'Deleted wallet', lang))}
                                 </span>
                                 <span
-                                  className={`font-bold whitespace-nowrap shrink-0 ${isReceivable ? 'text-emerald-700' : 'text-rose-700'}`}
+                                  className={`font-bold whitespace-nowrap shrink-0 ${debtDirectionText(isReceivable ? 'receivable' : 'payable')}`}
                                   title={debtCurrency(debt) === 'MMK' ? formatMMK(rep.amount) : undefined}
                                 >
                                   {isReceivable ? '+' : '-'}{debtCurrency(debt) === 'MMK' ? formatLakhs(rep.amount, lang) : formatCurrency(rep.amount, debtCurrency(debt))}

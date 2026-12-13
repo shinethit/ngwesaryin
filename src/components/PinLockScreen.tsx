@@ -204,7 +204,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
       <div className="w-full max-w-sm flex flex-col items-center animate-fadeIn">
         <div className="relative">
           <FortuneLogo size="lg" style="gold_ingot" animate={false} />
-          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-xs shadow-md">
+          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-violet-500 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-violet-500/50">
             <Lock className="w-3.5 h-3.5" />
           </div>
         </div>
@@ -223,7 +223,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
               key={i}
               className={`w-4 h-4 rounded-full border-2 transition-all duration-200 ${
                 pin.length > i
-                  ? 'bg-emerald-500 border-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.7)] scale-110'
+                  ? 'bg-violet-500 border-violet-500 shadow-[0_0_12px_rgba(136,6,206,0.7)] scale-110'
                   : 'bg-transparent border-slate-700'
               } ${error ? 'border-rose-500 bg-rose-500 animate-shake' : ''}`}
             />

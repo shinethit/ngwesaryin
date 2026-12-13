@@ -136,7 +136,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
 
             {/* App Icon & Header */}
             <div className="flex items-center gap-4 mb-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-2 shadow-lg shadow-emerald-600/30 flex items-center justify-center shrink-0 border-2 border-emerald-400/40">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-amber-600 p-2 shadow-lg shadow-violet-600/30 flex items-center justify-center shrink-0 border-2 border-amber-400/40">
                 <img
                   src="/icon.svg"
                   alt="App Icon"
@@ -194,7 +194,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all active:scale-98 cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-amber-600 hover:from-violet-500 hover:to-amber-500 text-white font-bold text-sm shadow-md shadow-violet-600/30 flex items-center justify-center gap-2 transition-all active:scale-98 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>
@@ -221,7 +221,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
         <div className="fixed bottom-20 sm:bottom-6 left-3 right-3 sm:left-auto sm:right-6 sm:max-w-md z-40 animate-slideUp">
           <div className="bg-slate-900 text-white p-3.5 sm:p-4 rounded-2xl shadow-xl border border-slate-700 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500 p-1.5 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-violet-600 p-1.5 flex items-center justify-center shrink-0">
                 <img src="/icon.svg" alt="App" className="w-full h-full object-contain" />
               </div>
               <div className="min-w-0">
@@ -238,7 +238,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all active:scale-95 cursor-pointer flex items-center gap-1 shadow-sm"
+                className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer flex items-center gap-1 shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{isIOS ? (pick('သွင်းနည်း', 'How to install', lang)) : (pick('Install', 'Install', lang))}</span>

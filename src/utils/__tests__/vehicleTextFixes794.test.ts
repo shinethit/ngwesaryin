@@ -85,7 +85,7 @@ describe('Vehicle action buttons and tabs fit 390px (v7.5.94 Fixes B/C)', () => 
     // ONE non-wrapping row at 390px and 360px (compact padding/text),
     // while the tap-target height (py-3.5, >=40px) is preserved.
     expect(VEHICLES_SRC).toContain(
-      'px-1 py-3.5 bg-amber-500 hover:bg-amber-600 text-white text-[11px]',
+      'px-1 py-3.5 bg-amber-700 hover:bg-amber-800 text-white text-[11px]',
     );
     expect(VEHICLES_SRC).toContain(
       'px-1 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px]',
@@ -206,19 +206,19 @@ describe('Tire-pressure tiles stay visible (v7.5.94 Fix E)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(412);
-    expect(VERSION_JSON.version).toBe("v7.6.98");
-    expect(VERSION_JSON.buildNumber).toBe(412);
+    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(413);
+    expect(VERSION_JSON.version).toBe("v7.6.99");
+    expect(VERSION_JSON.buildNumber).toBe(413);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.98");
-    expect(entry.buildNumber).toBe(412);
-    expect(entry.releaseDate).toBe('2026-12-12');
+    expect(entry.version).toBe("v7.6.99");
+    expect(entry.buildNumber).toBe(413);
+    expect(entry.releaseDate).toBe('2026-12-13');
     expect(entry.tag).toBe('feature');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

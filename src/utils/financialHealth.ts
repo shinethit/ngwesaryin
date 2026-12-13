@@ -97,7 +97,7 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
     colorName: { my: 'စိမ်းဖျော့', en: 'Light Green' },
     emoji: '🍏',
     colorDot: 'bg-lime-500',
-    badgeClass: 'bg-lime-600 text-white border-lime-400',
+    badgeClass: 'bg-lime-700 text-white border-lime-400',
     description: {
       my: 'အလွန်ကောင်းမွန်သော အဆင့်၊ အသုံးစရိတ် စနစ်တကျရှိပြီး စုငွေလုံလောက်စွာ ထွက်ပေါ်ခြင်း',
       en: 'Very healthy standing with disciplined expenditures and steady savings',
@@ -450,7 +450,7 @@ export function calculateFinancialHealth(
           subtitleColor: 'text-lime-800',
           iconBg: 'bg-lime-100 text-lime-800 border border-lime-200',
           iconColor: 'text-lime-800',
-          badgeBg: 'bg-lime-600 text-white shadow-2xs border border-lime-500',
+          badgeBg: 'bg-lime-700 text-white shadow-2xs border border-lime-500',
           badgeText: 'text-white',
           progressFill: 'bg-lime-500',
           glowEffect: 'ring-1 ring-lime-400/40 shadow-sm',

@@ -50,7 +50,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           <button
             type="button"
             onClick={onOpenUpgrade}
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs shrink-0 self-start sm:self-auto cursor-pointer"
+            className="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs rounded-xl shadow-xs shrink-0 self-start sm:self-auto cursor-pointer"
           >
             {pick('Sign In / Upgrade', 'Sign In / Upgrade', lang)}
           </button>

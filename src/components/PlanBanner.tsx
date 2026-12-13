@@ -74,7 +74,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
 
   if (plan === 'premium') {
     return (
-      <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-emerald-500/10 border-b border-amber-200/80 px-3 sm:px-6 py-2 text-xs w-full">
+      <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-violet-500/10 border-b border-amber-200/80 px-3 sm:px-6 py-2 text-xs w-full">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-wrap">
             <div className="flex items-center gap-1 text-amber-900 font-bold shrink-0">

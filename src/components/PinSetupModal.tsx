@@ -160,7 +160,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
           <X className="w-4 h-4" />
         </button>
 
-        <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-3 shadow-inner">
+        <div className="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400 mb-3 shadow-inner">
           <Lock className="w-6 h-6" />
         </div>
 
@@ -204,7 +204,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
               key={i}
               className={`w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 ${
                 activePin.length > i
-                  ? 'bg-emerald-500 border-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]'
+                  ? 'bg-violet-500 border-violet-500 shadow-[0_0_10px_rgba(136,6,206,0.5)]'
                   : 'bg-transparent border-slate-700'
               }`}
             />

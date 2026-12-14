@@ -165,9 +165,9 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.9");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.9");
+    expect(VERSION_JSON.version).toBe("v7.7.10");
     expect(VERSION_JSON.buildNumber).toBe(419);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
@@ -175,7 +175,7 @@ describe('version pins for v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.9");
+    expect(top.version).toBe("v7.7.10");
     expect(top.buildNumber).toBe(419);
     expect(top.tag).toBe('feature');
     expect(top.titleMy).toBe("ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု");

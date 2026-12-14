@@ -75,7 +75,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
             <ShieldCheck className="w-3.5 h-3.5 text-violet-600" />
             <span>NgweSarYin — Income, Expense &amp; Debt Manager</span>
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
             {pick('အကောင့်မလိုဘဲ Guest Mode ဖြင့် စမ်းသုံးနိုင်သည်', 'Free Offline Guest Mode Available', lang)}
           </span>
         </div>
@@ -135,7 +135,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
       </div>
 
       {/* Feature Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="hidden sm:grid sm:grid-cols-2 gap-3">
         {FEATURES.map((feat) => {
           const Icon = feat.icon;
           return (
@@ -160,7 +160,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
       </div>
 
       {/* Google Sign-In Data Usage & Security Disclosure (OAuth Transparency) */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 shadow-2xs">
+      <div className="hidden sm:block bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 shadow-2xs">
         <div className="flex items-center gap-2">
           <Cloud className="w-4 h-4 text-violet-600 shrink-0" />
           <h3 className="text-xs sm:text-sm font-bold text-slate-900">

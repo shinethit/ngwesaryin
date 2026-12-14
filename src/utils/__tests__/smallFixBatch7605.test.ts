@@ -266,9 +266,9 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.9");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.9");
+    expect(VERSION_JSON.version).toBe("v7.7.10");
     expect(VERSION_JSON.buildNumber).toBe(419);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
@@ -276,7 +276,7 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.9");
+    expect(top.version).toBe("v7.7.10");
     expect(top.buildNumber).toBe(419);
     expect(top.releaseDate).toBe('2026-12-14');
     expect(top.tag).toBe('feature');

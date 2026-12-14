@@ -22,11 +22,11 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.9';
+export const CURRENT_APP_VERSION = 'v7.7.10';
 export const CURRENT_BUILD_NUMBER = 419;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.9',
+  version: 'v7.7.10',
   buildNumber: 419,
   releaseDate: '2026-12-14',
   releaseTime: '12:00 PM (MMT)',

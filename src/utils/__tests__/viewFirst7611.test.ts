@@ -102,12 +102,12 @@ describe('view-first records (v7.6.11)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.9");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.9");
+    expect(VERSION_JSON.version).toBe("v7.7.10");
     expect(VERSION_JSON.buildNumber).toBe(419);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.9");
+    expect(entry.version).toBe("v7.7.10");
     expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');

@@ -43,16 +43,22 @@ export function useSegmentedPillRect<T extends string>(value: T, layoutKey: stri
 
   const measure = useCallback(() => {
     const activeBtn = buttonRefs.current[value];
-    if (!activeBtn) return;
-    const width = activeBtn.offsetWidth;
-    const height = activeBtn.offsetHeight;
+    const container = containerRef.current;
+    if (!activeBtn || !container) return;
+    // Bounding-rect diff, not offsetLeft: buttons may sit inside a
+    // relative wrapper (bottom-nav badge), where offsetLeft is
+    // relative to the wrapper and the pill stuck at x=0.
+    const btnRect = activeBtn.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const width = btnRect.width;
+    const height = btnRect.height;
     if (width <= 0 || height <= 0) {
       setRect((prev) => (prev.ready ? { ...prev, ready: false } : prev));
       return;
     }
     const next: PillRect = {
-      x: activeBtn.offsetLeft,
-      y: activeBtn.offsetTop,
+      x: btnRect.left - containerRect.left,
+      y: btnRect.top - containerRect.top,
       width,
       height,
       ready: true,
@@ -73,8 +79,11 @@ export function useSegmentedPillRect<T extends string>(value: T, layoutKey: stri
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => measure());
     if (containerRef.current) observer.observe(containerRef.current);
-    const activeBtn = buttonRefs.current[value];
-    if (activeBtn) observer.observe(activeBtn);
+    // Observe every button: the previously-active label shrinking
+    // shifts the active button while its own size may not change.
+    Object.values(buttonRefs.current).forEach((btn) => {
+      if (btn) observer.observe(btn);
+    });
     window.addEventListener('resize', measure);
     return () => {
       observer.disconnect();

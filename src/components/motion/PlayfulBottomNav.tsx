@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { HandCoins, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Lang } from '../../utils/i18n';
@@ -113,7 +114,6 @@ export const PlayfulBottomNav: React.FC<PlayfulBottomNavProps> = ({
       label: pick('ဝင်ငွေ', 'Income', lang),
       icon: <TrendingUp className="w-4 h-4" />,
       className: 'bg-emerald-600 hover:bg-emerald-700',
-      x: -72,
       onClick: onAddIncome,
     },
     {
@@ -121,7 +121,6 @@ export const PlayfulBottomNav: React.FC<PlayfulBottomNavProps> = ({
       label: pick('အကြွေး', 'Debt', lang),
       icon: <HandCoins className="w-4 h-4" />,
       className: 'bg-amber-600 hover:bg-amber-700',
-      x: 0,
       onClick: onAddDebt,
     },
     {
@@ -129,56 +128,70 @@ export const PlayfulBottomNav: React.FC<PlayfulBottomNavProps> = ({
       label: pick('ထွက်ငွေ', 'Expense', lang),
       icon: <TrendingDown className="w-4 h-4" />,
       className: 'bg-rose-600 hover:bg-rose-700',
-      x: 72,
       onClick: onAddExpense,
     },
   ];
 
+  // Scrim + radial actions portal to body: the nav wrapper in App
+  // is fixed with -translate-x-1/2, and a transformed ancestor makes
+  // fixed descendants position against the wrapper instead of the
+  // viewport (scrim covered only the nav, actions overlapped).
+  const radialLayer =
+    typeof document !== 'undefined'
+      ? createPortal(
+          <>
+            <AnimatePresence>
+              {radialOpen && (
+                <m.button
+                  type="button"
+                  aria-label={pick('ပိတ်မည်', 'Close quick add', lang)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={prefersReduced ? REDUCED_TWEEN : { duration: 0.15 }}
+                  onClick={() => setRadialOpen(false)}
+                  className="fixed inset-0 z-30 bg-slate-950/40 cursor-pointer"
+                />
+              )}
+            </AnimatePresence>
+            <AnimatePresence>
+              {radialOpen && (
+                <div className="fixed left-1/2 z-40 flex -translate-x-1/2 items-end gap-2 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5.75rem)]">
+                  {radialActions.map((action, idx) => (
+                    <m.button
+                      key={action.id}
+                      type="button"
+                      initial={{ opacity: 0, y: 16, scale: 0.6 }}
+                      animate={{ opacity: 1, y: action.id === 'debt' ? -14 : 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 16, scale: 0.6 }}
+                      transition={
+                        prefersReduced
+                          ? REDUCED_TWEEN
+                          : { ...POP_SPRING, delay: idx * 0.04 }
+                      }
+                      whileTap={prefersReduced ? undefined : { scale: 0.92 }}
+                      onClick={() => {
+                        setRadialOpen(false);
+                        action.onClick();
+                      }}
+                      className={`flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-lg cursor-pointer ${action.className}`}
+                    >
+                      {action.icon}
+                      <span>{action.label}</span>
+                    </m.button>
+                  ))}
+                </div>
+              )}
+            </AnimatePresence>
+          </>,
+          document.body,
+        )
+      : null;
+
   return (
     <>
-      <AnimatePresence>
-        {radialOpen && (
-          <m.button
-            type="button"
-            aria-label={pick('ပိတ်မည်', 'Close quick add', lang)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={prefersReduced ? REDUCED_TWEEN : { duration: 0.15 }}
-            onClick={() => setRadialOpen(false)}
-            className="fixed inset-0 z-30 bg-slate-950/40 cursor-pointer"
-          />
-        )}
-      </AnimatePresence>
-
+      {radialLayer}
       <div className="relative z-40">
-        {/* Radial quick-add actions */}
-        <AnimatePresence>
-          {radialOpen &&
-            radialActions.map((action, idx) => (
-              <m.button
-                key={action.id}
-                type="button"
-                initial={{ opacity: 0, x: '-50%', y: 8, scale: 0.6 }}
-                animate={{ opacity: 1, x: `calc(-50% + ${action.x}px)`, y: -64, scale: 1 }}
-                exit={{ opacity: 0, x: '-50%', y: 8, scale: 0.6 }}
-                transition={
-                  prefersReduced
-                    ? REDUCED_TWEEN
-                    : { ...POP_SPRING, delay: idx * 0.04 }
-                }
-                whileTap={prefersReduced ? undefined : { scale: 0.92 }}
-                onClick={() => {
-                  setRadialOpen(false);
-                  action.onClick();
-                }}
-                className={`absolute left-1/2 bottom-6 z-40 flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-lg cursor-pointer ${action.className}`}
-              >
-                {action.icon}
-                <span>{action.label}</span>
-              </m.button>
-            ))}
-        </AnimatePresence>
 
         <div
           ref={containerRef}

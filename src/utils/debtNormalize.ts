@@ -24,6 +24,21 @@ export function normalizeDebtRecord<T extends Record<string, any>>(raw: T): Debt
   };
 }
 
+/**
+ * Payload for POST /domains/debts. The deployed backend historically
+ * only accepted the DB enum ('lent' | 'borrowed') and silently stored
+ * anything else as 'borrowed' — a client 'receivable' flipped to
+ * Payable after reload. Sending the DB enum works on both old and
+ * current servers (current mapping accepts lent/borrowed too).
+ */
+export function toPgDebtPayload<T extends Record<string, any>>(debt: T): T {
+  return {
+    ...debt,
+    type: normalizeDebtType(debt?.type) === 'receivable' ? 'lent' : 'borrowed',
+    status: normalizeDebtStatus(debt?.status) === 'settled' ? 'settled' : 'pending',
+  };
+}
+
 export function normalizeDebtList(list: ReadonlyArray<any> | null | undefined): Debt[] {
   if (!Array.isArray(list)) return [];
   return list

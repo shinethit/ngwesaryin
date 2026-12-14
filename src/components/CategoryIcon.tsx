@@ -743,7 +743,7 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, cate
     case 'ScrollText':
       return <ScrollText {...iconProps} />;
     case 'Tag':
-      return <MoreHorizontal {...iconProps} />;
+      return <Tag {...iconProps} />;
     case 'Shield':
       return <Shield {...iconProps} />;
     case 'ArrowLeftRight':
@@ -804,6 +804,17 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, cate
  * rounding are split into separate props so the pictorial branch
  * never carries a conflicting rounding class.
  */
+/** Saturated fallback when a stored colour is unusable under a white glyph. */
+export function tileBackground(color?: string | null): string {
+  const raw = (color || '').trim();
+  const hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!hex) return '#7C3AED';
+  const h = hex[1].length === 3 ? hex[1].split('').map((c) => c + c).join('') : hex[1];
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > 0.72 ? '#7C3AED' : raw;
+}
+
 export interface CategoryTileProps {
   categoryId?: string | null;
   icon?: string | null;
@@ -830,10 +841,14 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
 }) => {
   // [Motion Phase B] Lucide-only tile: pastel/semantic colour tile
   // with the white glyph for every category, legacy values included.
+  // Stored colours can be missing, invalid, or near-white (pictorial
+  // era pastels) — a white glyph on those is invisible, so fall back
+  // to a saturated tile whenever the colour cannot carry white.
+  const bg = tileBackground(color);
   return (
     <div
       className={`relative overflow-hidden ${sizeClassName} ${roundedClassName} flex items-center justify-center shrink-0 ring-1 ring-inset ring-white/25 ${extraClassName}`}
-      style={color ? { backgroundColor: color } : undefined}
+      style={{ backgroundColor: bg }}
     >
       <span
         aria-hidden="true"

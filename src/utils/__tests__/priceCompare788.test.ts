@@ -127,10 +127,10 @@ describe('Price Compare v7.5.88 — Plans tile rename', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(413);
-    expect(VERSION_JSON.version).toBe("v7.6.99");
-    expect(VERSION_JSON.buildNumber).toBe(413);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(414);
+    expect(VERSION_JSON.version).toBe("v7.7.0");
+    expect(VERSION_JSON.buildNumber).toBe(414);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -141,20 +141,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.99");
-    expect(entry.buildNumber).toBe(413);
+    expect(entry.version).toBe("v7.7.0");
+    expect(entry.buildNumber).toBe(414);
     expect(entry.releaseDate).toBe('2026-12-13');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('Feature အသစ်');
     expect(entry.tagLabelEn).toBe('New Feature');
-    expect(entry.titleMy).toBe("ရွှေနှင့်ခရမ်း အဓိကအရောင်၊ အကြွေးအဝါရောင်၊ လမ်းညွှန်အသစ်နှင့် လက်ကျန်အနှုတ် ပြင်ဆင်မှု");
-    expect(entry.titleEn).toBe("Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix");
+    expect(entry.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
+    expect(entry.titleEn).toBe("Smart Calendar toggles and Daily Notes");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
   });
 });
 

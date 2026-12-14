@@ -2,6 +2,16 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
 import { versionText } from './utils/versionText';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
+import { JournalView } from './components/JournalView';
+import { JournalEditorModal } from './components/JournalEditorModal';
+import { useJournal, type JournalNoticeKind } from './hooks/useJournal';
+import {
+  formatJournalDateLabel,
+  journalBackupNotice,
+  loadJournalEnabled,
+  saveJournalEnabled,
+  shouldProceedAfterIncompleteBackup,
+} from './utils/journal';
 import { PendingDeletionModal } from './components/PendingDeletionModal';
 import { EmailVerificationBanner } from './components/EmailVerificationBanner';
 import {
@@ -39,6 +49,7 @@ import {
   VehicleMaintenance,
   TirePressureLog,
   VehicleLinkData,
+  type JournalEntry,
 } from './types';
 import { DEFAULT_WALLET_PERMISSIONS, getCollaboratorPermissions } from './utils/permissions';
 import { setAmountDisplayMode, type AmountDisplayMode } from './utils/formatters';
@@ -226,7 +237,7 @@ const validateImportPayload = (parsed: any): { valid: boolean; error?: string } 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { valid: false, error: 'not an object' };
   }
-  const arrayFields = ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs'];
+  const arrayFields = ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries'];
   for (const field of arrayFields) {
     if (parsed[field] !== undefined && !Array.isArray(parsed[field])) {
       return { valid: false, error: 'field "' + field + '" must be an array' };
@@ -682,7 +693,7 @@ export default function App() {
         params.delete('open');
         cleaned = true;
       }
-      if (tabTarget && ['dashboard', 'transactions', 'debts', 'budget', 'analytics', 'wallets', 'categories', 'shops', 'vehicles', 'data_management'].includes(tabTarget)) {
+      if (tabTarget && (['dashboard', 'transactions', 'debts', 'budget', 'analytics', 'wallets', 'categories', 'shops', 'vehicles', 'data_management'].includes(tabTarget) || (tabTarget === 'journal' && loadJournalEnabled()))) {
         setActiveTab(tabTarget);
         params.delete('tab');
         cleaned = true;
@@ -1580,6 +1591,77 @@ export default function App() {
   const showToast = (msg: string, type: ToastType = 'success') => {
     setToastType(type);
     setToastMessage(msg);
+  };
+
+  // [v7.7.0] Daily Notes (နေ့စဉ်မှတ်စု) — OPT-IN, default OFF for
+  // everyone. The flag is per-device (ngwe_journal_enabled); while
+  // off there is no Sidebar item, no calendar marker/panel, no
+  // listener and no journal write — only the Settings toggle.
+  // Turning it off preserves every entry. Entries are always the
+  // signed-in user's own (auth uid), never wallet/workspace scoped.
+  const [journalEnabled, setJournalEnabled] = useState<boolean>(() => loadJournalEnabled());
+  const [journalEditor, setJournalEditor] = useState<{ date: string; entryId?: string } | null>(null);
+  const handleJournalNotice = useCallback((kind: JournalNoticeKind, count?: number) => {
+    if (kind === 'conflict-kept-both') {
+      showToast(
+        lang === 'my'
+          ? 'မှတ်စု နှစ်နေရာမှာ ပြင်ထားသောကြောင့် နှစ်ခုလုံး သိမ်းထားပါသည်'
+          : 'This note was edited in two places — both copies were kept',
+        'warning',
+      );
+    } else if (kind === 'sync-failed') {
+      showToast(
+        lang === 'my'
+          ? 'မှတ်စု Cloud သို့ မပို့နိုင်သေးပါ — စက်ထဲမှာ သိမ်းထားပါသည်'
+          : 'Note not synced yet — saved on this device',
+        'warning',
+      );
+    } else if (kind === 'import-skipped-deleted') {
+      showToast(
+        lang === 'my'
+          ? `ဖျက်ပြီးသား မှတ်စု ${count || 0} ခုကို ပြန်မထည့်ဘဲ ကျော်သွားပါသည်`
+          : `Skipped ${count || 0} previously deleted note(s) — they were not restored`,
+        'warning',
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+  const journal = useJournal({
+    enabled: journalEnabled,
+    uid: user?.uid || null,
+    isGuest: isGuestSession || !user,
+    onNotice: handleJournalNotice,
+  });
+  const handleSetJournalEnabled = (next: boolean) => {
+    saveJournalEnabled(next);
+    setJournalEnabled(next);
+    if (!next) {
+      setJournalEditor(null);
+      if (activeTab === 'journal') setActiveTab('dashboard');
+    }
+  };
+  // Journal tab exists only while enabled.
+  useEffect(() => {
+    if (!journalEnabled && activeTab === 'journal') setActiveTab('dashboard');
+  }, [journalEnabled, activeTab]);
+  useEffect(() => {
+    if (journalEnabled && activeTab === 'journal' && user) {
+      void journal.loadListPage();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [journalEnabled, activeTab, user?.uid]);
+  const journalEditorEntry: JournalEntry | null = journalEditor?.entryId
+    ? journal.entries.find((entry) => entry.id === journalEditor.entryId) || null
+    : null;
+  const handleDeleteJournalEntry = (entry: JournalEntry) => {
+    const dateLabel = formatJournalDateLabel(entry.date, lang);
+    const message = lang === 'my'
+      ? `${dateLabel} နေ့က မှတ်စုကို ဖျက်မလား? ပြန်ယူ၍ မရပါ။`
+      : `Delete the note from ${dateLabel}? This cannot be undone.`;
+    if (!window.confirm(message)) return;
+    journal.deleteEntry(entry.id);
+    if (journalEditor?.entryId === entry.id) setJournalEditor(null);
+    showToast(lang === 'my' ? 'မှတ်စု ဖျက်ပြီးပါပြီ' : 'Note deleted');
   };
 
   // [v7.6.86] The v7.6.70 "menu update is waiting — fill in the
@@ -2534,6 +2616,7 @@ export default function App() {
           fuelLogs,
           vehicleMaintenance,
           tirePressureLogs,
+          journalEntries: journalEnabled ? journal.entries : [],
         },
         uid
       );
@@ -2599,12 +2682,19 @@ export default function App() {
       addedEntities.tirePressureLogs.forEach((t) =>
         batchOps.push({ entityType: 'tirePressureLogs', entityId: t.id, operation: 'upsert', targetUid: uid, data: { ...t, userId: uid } })
       );
+      // [v7.7.0] Guest Daily Notes merge ONLY on this explicit
+      // choice and ONLY while Daily Notes is enabled on this
+      // device. While off: no journal upload, guest notes stay in
+      // guest scope untouched (clearGuestMigratedData keepJournal).
+      if (journalEnabled && addedEntities.journalEntries.length > 0) {
+        await journal.importEntries(addedEntities.journalEntries);
+      }
 
       if (batchOps.length > 0) {
         syncQueue.enqueueBatch(batchOps);
       }
 
-      clearGuestMigratedData();
+      clearGuestMigratedData({ keepJournal: !journalEnabled });
       setGuestMigrationSummary(null);
 
       await syncDataToCloud(
@@ -3285,10 +3375,36 @@ export default function App() {
       }
     }
     // [v6.7f] Auto-backup before clearing
+    // [v7.7.0 repair-2] Toast state holds ONE message, so a
+    // keep-private toast shown here would be overwritten by the
+    // all-data-cleared toast below; remember it and merge it into
+    // that final toast instead.
+    let clearAllBackupHasNotes = false;
     try {
+      // [v7.7.0] The pre-delete auto-backup includes Daily Notes
+      // (explicit user action; one owner fetch, not a listener) —
+      // clear-all must never silently destroy the diary.
+      const journalBackup = await journal.collectForBackup();
+      // [v7.7.0 repair] An incomplete pre-delete backup (cloud
+      // notes could not be fetched) must never silently proceed to
+      // deletion: ask explicitly, safe default is abort. Same
+      // window.confirm pattern as import (below).
+      if (!journalBackup.complete) {
+        const confirmed = window.confirm(
+          lang === 'my'
+            ? 'Cloud ရှိ နေ့စဉ်မှတ်စုများကို မယူနိုင်ခဲ့သောကြောင့် အလိုအလျောက် Backup ဖိုင်ထဲတွင် မှတ်စုအချို့ မပါနိုင်ပါ။ ဆက်လုပ်လျှင် ဒီစက်ရှိ ဒေတာအားလုံး ဖျက်ပါမည်။ အင်တာနက်ချိတ်ဆက်မှု ကောင်းမှ ပြန်လုပ်တာ ပိုစိတ်ချရပါတယ်။ ဆက်ဖျက်မှာ သေချာပါသလား?'
+            : 'Your Daily Notes in the cloud could not be fetched, so some notes may be missing from the automatic backup file. Continuing will delete all data on this device. It is safer to try again when your connection is working. Delete anyway?',
+        );
+        if (!shouldProceedAfterIncompleteBackup(journalBackup.complete, confirmed)) {
+          showToast(t('toast.deleteCancelled', lang));
+          return;
+        }
+      }
+      clearAllBackupHasNotes = journalBackup.entries.length > 0;
       const backupData = {
         transactions, debts, wallets: computedWallets, categories, budgets,
         shops, vehicles, fuelLogs, vehicleMaintenance, tirePressureLogs, plan, lang,
+        journalEntries: journalBackup.entries,
         // [v7.6.56] Same extras as the manual export (see
         // collectBackupExtras) — the auto-backup used to omit
         // savings targets + deletion markers entirely.
@@ -3342,11 +3458,25 @@ export default function App() {
       safeSetItem('ngwe_vehicle_maintenance', JSON.stringify([]));
       safeSetItem('ngwe_tire_logs', JSON.stringify([]));
 
+      // [v7.7.0] Local journal cache/markers/queue payloads go
+      // too (cloud leg is in clearAllCloudData, uid-only).
+      journal.clearLocalJournal();
       if (user) {
         await clearAllCloudData();
       }
 
-      showToast(t('toast.allDataCleared', lang));
+      if (clearAllBackupHasNotes) {
+        showToast(
+          t('toast.allDataCleared', lang) +
+            ' ' +
+            (lang === 'my'
+              ? 'Backup ဖိုင်ထဲမှာ နေ့စဉ်မှတ်စုများလည်း ပါဝင်ပါသည်။ ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။'
+              : 'The backup file also contains your Daily Notes. Keep the file private.'),
+          'warning',
+        );
+      } else {
+        showToast(t('toast.allDataCleared', lang));
+      }
       setIsAccountModalOpen(false);
     }
   };
@@ -3472,7 +3602,7 @@ export default function App() {
     };
   }, []);
 
-  const handleExportJson = () => {
+  const handleExportJson = async () => {
     // [v7.5.55 Decision 2] Export is Premium-only. The pre-delete
     // auto-backup in handleClearAllData is NOT gated (safety net).
     if (plan !== 'premium') {
@@ -3482,6 +3612,22 @@ export default function App() {
     // [v7.5.55 E4] Include monthly savings targets + deletion markers
     // (previously lost on export); NEVER include the PIN.
     const { savingsTargets, deletedMarkers } = collectBackupExtras();
+    // [v7.7.0] JSON export includes Daily Notes (Premium export
+    // only; no free journal-only export). CSV/XLSX/statement/PDF
+    // never include journal text.
+    const journalBackup = await journal.collectForBackup();
+    // [v7.7.0 repair] Never export silently incomplete: when the
+    // cloud notes could not be fetched, warn clearly (the export
+    // still completes with the local entries). One toast only, so
+    // the keep-private line rides along when notes are included.
+    // [v7.7.0 repair-2] The notice toast is shown AFTER the
+    // download below: toast state holds ONE message, so showing it
+    // here let the backup-saved toast overwrite the warning in the
+    // same tick and the user never saw it.
+    const backupNotice = journalBackupNotice(
+      journalBackup.complete,
+      journalBackup.entries.length,
+    );
     const data = {
       transactions,
       debts,
@@ -3495,6 +3641,7 @@ export default function App() {
       tirePressureLogs,
       savingsTargets,
       deletedMarkers,
+      journalEntries: journalBackup.entries,
       plan,
       lang,
     };
@@ -3512,7 +3659,29 @@ export default function App() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(t('toast.backupSaved', lang));
+    if (backupNotice === 'incomplete') {
+      showToast(
+        lang === 'my'
+          ? 'Cloud ရှိ နေ့စဉ်မှတ်စုများကို မယူနိုင်ခဲ့ပါ — ဒီ Backup ဖိုင်ထဲတွင် မှတ်စုအချို့ မပါနိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး Backup ကို ထပ်ထုတ်ပါ။' +
+              (journalBackup.entries.length > 0
+                ? ' ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။'
+                : '')
+          : 'Your Daily Notes in the cloud could not be fetched — some notes may be missing from this backup file. Check your connection and export the backup again.' +
+              (journalBackup.entries.length > 0
+                ? ' Keep the file private.'
+                : ''),
+        'warning',
+      );
+    } else if (backupNotice === 'contains-notes') {
+      showToast(
+        lang === 'my'
+          ? 'Backup ဖိုင်ထဲမှာ နေ့စဉ်မှတ်စုများလည်း ပါဝင်ပါသည်။ ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။'
+          : 'The backup file also contains your Daily Notes. Keep the file private.',
+        'warning',
+      );
+    } else {
+      showToast(t('toast.backupSaved', lang));
+    }
   };
 
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -3540,7 +3709,7 @@ export default function App() {
           const v = (parsed as any)[f];
           if (Array.isArray(v)) countParts.push(`${f}: ${v.length}`);
         };
-        ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs'].forEach(countArray);
+        ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries'].forEach(countArray);
         const countObj = (f: string) => {
           const v = (parsed as any)[f];
           if (v && typeof v === 'object' && !Array.isArray(v)) countParts.push(`${f}: ${Object.keys(v).length}`);
@@ -3581,6 +3750,24 @@ export default function App() {
           } catch { /* ignore */ }
         }
         if (parsed.lang) setLangRaw(isLang(parsed.lang) ? parsed.lang : 'my');
+        // [v7.7.0] Journal restore: validated, tombstoned ids
+        // skipped (named in a toast), userId rewritten to the
+        // current account (or guest). While Daily Notes is OFF
+        // nothing is written — the notes are named as skipped and
+        // the user can enable + re-import. Old backups without
+        // journalEntries import exactly as before.
+        if (Array.isArray(parsed.journalEntries) && parsed.journalEntries.length > 0) {
+          if (journalEnabled) {
+            void journal.importEntries(parsed.journalEntries);
+          } else {
+            showToast(
+              lang === 'my'
+                ? 'နေ့စဉ်မှတ်စု ပိတ်ထားသောကြောင့် မှတ်စုများကို မထည့်ပါ။ Settings တွင် ဖွင့်ပြီး ဖိုင်ကို ထပ်ထည့်ပါ။'
+                : 'Daily Notes is off, so notes in this file were not imported. Enable it in Settings and import the file again.',
+              'warning',
+            );
+          }
+        }
         // [v7.5.55 E4] Imported transactions used to vanish for
         // signed-in users: the cloud listener is cloud-authoritative
         // and drops local txs that are neither confirmed nor pending.
@@ -4324,6 +4511,7 @@ export default function App() {
         onOpenShareApp={() => setIsShareAppModalOpen(true)}
         onOpenVersionHistory={() => setIsVersionHistoryModalOpen(true)}
         onManualSync={handleFullManualSync}
+        journalEnabled={journalEnabled}
       />
 
       {/* <PlanBanner /> Removed to save space as per user request */}
@@ -4361,6 +4549,14 @@ export default function App() {
               onImportJson={handleImportJson}
               onManualSync={handleFullManualSync}
                     cloudTxIds={cloudTxIds}
+              journalEnabled={journalEnabled}
+              journalEntries={journal.entries}
+              journalSyncStateById={journal.syncStateById}
+              journalIsGuest={isGuestSession || !user}
+              onJournalMonthChange={journal.setMonthKey}
+              onAddJournal={(date) => setJournalEditor({ date })}
+              onEditJournal={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
+              onDeleteJournal={handleDeleteJournalEntry}
             />
             <AdBanner
               plan={plan}
@@ -4370,6 +4566,26 @@ export default function App() {
                   />
           </div>
         </div>
+
+        {journalEnabled && (
+          <div className={activeTab === 'journal' ? '' : 'hidden'}>
+            <JournalView
+              lang={lang}
+              isGuest={isGuestSession || !user}
+              entries={journal.entries}
+              syncStateById={journal.syncStateById}
+              hasMore={journal.hasMore}
+              loadingMore={journal.loadingMore}
+              searchedAll={journal.searchedAll}
+              searchingAll={journal.searchingAll}
+              onAddToday={() => setJournalEditor({ date: getTodayLocalStr() })}
+              onEdit={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
+              onDeleteRequest={handleDeleteJournalEntry}
+              onLoadMore={() => void journal.loadListPage()}
+              onSearchAll={() => void journal.searchAllNotes()}
+            />
+          </div>
+        )}
 
         <div className={activeTab === 'transactions' ? '' : 'hidden'}>
           <div className="space-y-4">
@@ -5337,7 +5553,23 @@ export default function App() {
         isMigrating={isMigratingGuestData}
         onMergeAndUpload={() => void handleMergeGuestData()}
         onKeepSeparate={handleKeepGuestSeparate}
+        journalEnabled={journalEnabled}
       />
+      {journalEnabled && journalEditor && (
+        <JournalEditorModal
+          isOpen
+          lang={lang}
+          isGuest={isGuestSession || !user}
+          initialDate={journalEditor.date}
+          entry={journalEditorEntry}
+          syncState={journalEditorEntry ? journal.syncStateById.get(journalEditorEntry.id) : undefined}
+          onClose={() => setJournalEditor(null)}
+          onCreate={journal.createEntry}
+          onUpdate={journal.updateEntry}
+          onSaveAsSeparate={journal.saveDraftAsSeparate}
+          onDeleteRequest={handleDeleteJournalEntry}
+        />
+      )}
       {user && pendingDeletionInfo && (
         <PendingDeletionModal lang={lang} />
       )}
@@ -5414,6 +5646,8 @@ export default function App() {
               setIsAccountModalOpen(false);
               setActiveTab('wallets');
             }}
+            journalEnabled={journalEnabled}
+            onSetJournalEnabled={handleSetJournalEnabled}
           />
         )}
 

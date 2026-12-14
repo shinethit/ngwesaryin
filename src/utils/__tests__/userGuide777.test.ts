@@ -58,8 +58,8 @@ const EDU_SRC_7699 = readFileSync7699(
   new URL('../../data/educationData.ts', import.meta.url),
   'utf8',
 );
-describe('User Guide v7.6.99 — 15 new topics, 5 new articles', () => {
-  it('all 15 new topics are present with exact titles; 48 topics total', () => {
+describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
+  it('all 15 new topics are present with exact titles; 49 topics total (v7.7.0 Daily Notes)', () => {
     for (const t of [
       'Dashboard ကို ဖတ်ရှုခြင်းနှင့် Smart Calendar အကျဉ်းချုပ်',
       'စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း (Split)',
@@ -77,7 +77,7 @@ describe('User Guide v7.6.99 — 15 new topics, 5 new articles', () => {
       'ဗားရှင်းအသစ် ရရှိလျှင် Update လုပ်ပုံ',
       'အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း',
     ]) expect(GUIDE_SRC).toContain(t);
-    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(48);
+    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(49); // [v7.7.0] + Daily Notes topic
   });
   it('G-06 pills wording is v7.6.96-onward, never "after this version"', () => {
     expect(GUIDE_SRC).toContain('v7.6.96 မှ စတင်သော စာရင်းညှိချက် လိုင်းများတွင်သာ ပေါ်သည်');

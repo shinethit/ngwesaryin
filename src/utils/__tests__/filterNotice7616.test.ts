@@ -222,23 +222,23 @@ describe('Records list no longer renders the banner (v7.6.68)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(413);
-    expect(VERSION_JSON.version).toBe("v7.6.99");
-    expect(VERSION_JSON.buildNumber).toBe(413);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(414);
+    expect(VERSION_JSON.version).toBe("v7.7.0");
+    expect(VERSION_JSON.buildNumber).toBe(414);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.99");
-    expect(entry.buildNumber).toBe(413);
+    expect(entry.version).toBe("v7.7.0");
+    expect(entry.buildNumber).toBe(414);
     expect(entry.releaseDate).toBe('2026-12-13');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ရွှေနှင့်ခရမ်း အဓိကအရောင်၊ အကြွေးအဝါရောင်၊ လမ်းညွှန်အသစ်နှင့် လက်ကျန်အနှုတ် ပြင်ဆင်မှု");
-    expect(entry.titleEn).toBe("Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix");
+    expect(entry.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
+    expect(entry.titleEn).toBe("Smart Calendar toggles and Daily Notes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အဓိကအရောင်မှာ အစိမ်းရောင် ကျန်နေခဲ့ပြီး၊ အကြွေးကလည်း ဝင်ငွေနဲ့ အရောင်တူနေခဲ့ပါတယ် — ရရန်ရှိနဲ့ ပေးရန်ရှိကို အရောင်နဲ့ ခွဲမရခဲ့ပါ။ လက်ကျန်အနှုတ်ဖြစ်နေတဲ့ ပိုက်ဆံအိတ်ကိုလည်း ကဏ္ဍပြင်တာတောင် ပြင်မရခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — Green still read as the brand colour, debts shared income's colour so receivable and payable could not be told apart by colour, and a negative-balance wallet could not be edited even for its categories.");
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar တွင် ဝင်ငွေ/ထွက်ငွေသာ မြင်ရပြီး ဈေးနေ့၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များအတွက် သီးခြားပြက္ခဒိန် ဖွင့်ရခဲ့သလို၊ နေ့တိုင်းအဖြစ်အပျက်များကို ရက်စွဲနဲ့တကွ မှတ်ထားစရာနေရာလည်း မရှိခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — The Smart Calendar showed only income and expenses, so market days, Myanmar dates and public holidays meant opening a separate calendar, and there was nowhere to keep dated daily notes.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

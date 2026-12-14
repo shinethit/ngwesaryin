@@ -358,21 +358,21 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(413);
-    expect(VERSION_JSON.version).toBe("v7.6.99");
-    expect(VERSION_JSON.buildNumber).toBe(413);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(414);
+    expect(VERSION_JSON.version).toBe("v7.7.0");
+    expect(VERSION_JSON.buildNumber).toBe(414);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.6.99");
-    expect(entry.buildNumber).toBe(413);
+    expect(entry.version).toBe("v7.7.0");
+    expect(entry.buildNumber).toBe(414);
     expect(entry.releaseDate).toBe('2026-12-13');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ရွှေနှင့်ခရမ်း အဓိကအရောင်၊ အကြွေးအဝါရောင်၊ လမ်းညွှန်အသစ်နှင့် လက်ကျန်အနှုတ် ပြင်ဆင်မှု");
-    expect(entry.titleEn).toBe("Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix");
+    expect(entry.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
+    expect(entry.titleEn).toBe("Smart Calendar toggles and Daily Notes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

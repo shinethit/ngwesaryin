@@ -39,7 +39,12 @@ export type SyncEntityType =
   // [v7.6.52] Server-side deletion tombstones: users/{uid}/tombstones/{txId}.
   // Written through the same queue so a delete is resurrection-proof
   // across devices (see docs/SYNC_MECHANISM.md).
-  | 'tombstones';
+  | 'tombstones'
+  // [v7.7.0] Daily Notes: users/{auth.uid}/journalEntries/{id} and
+  // its owner-only no-text tombstones. Always the auth uid, never a
+  // workspace uid; never wallet-scoped.
+  | 'journalEntries'
+  | 'journalTombstones';
 
 export type SyncOperationType = 'upsert' | 'delete';
 
@@ -334,6 +339,16 @@ export class SyncQueueManager {
     // excluded from tombstone WRITES (reused doc ids) but the read
     // leg is harmless for them: no such key is ever written.
     if (isEntityTombstoned(entityType, entityId)) return true;
+    // [v7.7.0] A deleted journal entry stays deleted on this
+    // device: the local journal deleted-marker blocks any re-push
+    // (the server tombstone is the cross-device leg).
+    if (entityType === 'journalEntries') {
+      try {
+        const raw = localStorage.getItem('ngwe_journal_deleted_ids');
+        const ids = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(ids) && ids.includes(entityId)) return true;
+      } catch { /* marker unreadable: pending/dead-letter legs still apply */ }
+    }
     return false;
   }
 
@@ -437,7 +452,7 @@ export class SyncQueueManager {
     // queue; without this leg any later enqueue() resurrects the
     // record. Tombstone upserts themselves are exempt: they ARE the
     // marker.
-    if (operation === 'upsert' && entityType !== 'tombstones' && this.isDeleteBlocked(entityType, entityId)) {
+    if (operation === 'upsert' && entityType !== 'tombstones' && entityType !== 'journalTombstones' && this.isDeleteBlocked(entityType, entityId)) {
       console.warn(
         `[SyncQueue] Dropping upsert for ${entityType}/${entityId}: delete-blocked (pending delete, dead-letter, tombstone, or marker) — delete wins.`
       );
@@ -573,7 +588,7 @@ export class SyncQueueManager {
 
     items.forEach(({ entityType, entityId, operation, targetUid, data }) => {
       // [v7.6.52] DELETE WINS (tombstone/marker leg, same as enqueue()).
-      if (operation === 'upsert' && entityType !== 'tombstones' && this.isDeleteBlocked(entityType, entityId)) {
+      if (operation === 'upsert' && entityType !== 'tombstones' && entityType !== 'journalTombstones' && this.isDeleteBlocked(entityType, entityId)) {
         return;
       }
       const existingIdx = this.queue.findIndex(
@@ -1030,6 +1045,26 @@ export class SyncQueueManager {
       failed,
       newlyConfirmedTxIds,
     };
+  }
+
+  /**
+   * [v7.7.0] Purge every queued + dead-letter task of the given
+   * entity types (clear-all / account purge must not leave journal
+   * text sitting in a queue payload). Returns how many tasks went.
+   */
+  public purgeEntityTypes(entityTypes: SyncEntityType[], targetUid?: string): number {
+    const types = new Set<SyncEntityType>(entityTypes);
+    const before = this.queue.length + this.deadLetter.length;
+    this.queue = this.queue.filter(
+      (item) => !(types.has(item.entityType) && (!targetUid || item.targetUid === targetUid)),
+    );
+    this.deadLetter = this.deadLetter.filter(
+      (item) => !(types.has(item.entityType) && (!targetUid || item.targetUid === targetUid)),
+    );
+    this.saveQueue();
+    this.saveDeadLetter();
+    this.notifyListeners();
+    return before - (this.queue.length + this.deadLetter.length);
   }
 
   /**

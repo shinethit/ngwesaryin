@@ -631,6 +631,30 @@ export interface TirePressureLog {
   lastEditedBy?: string;
 }
 
+// [v7.7.0] Daily Notes (နေ့စဉ်မှတ်စု): multiple plain-text entries
+// per date. Signed-in entries live ONLY under
+// users/{auth.uid}/journalEntries (owner-only rules); guest entries
+// live only in guest-scoped local storage with userId 'guest' and are
+// never uploaded as-is. No title/mood/tags/photos in v1.
+export interface JournalEntry {
+  id: string;
+  userId: string; // auth uid; 'guest' only in guest local scope
+  date: string; // YYYY-MM-DD local calendar date
+  text: string; // plain text, 1..20,000 chars
+  createdAt: number; // epoch ms, immutable after create
+  updatedAt: number; // epoch ms, >= createdAt
+  revision: number; // starts 1, +1 per accepted edit
+}
+
+// [v7.7.0] Hard-delete marker for a journal entry:
+// users/{auth.uid}/journalTombstones/{entryId}. Carries NO text and
+// NO date — a deleted diary entry must actually leave the cloud.
+export interface JournalTombstone {
+  id: string;
+  userId: string;
+  deletedAt: number; // epoch ms
+}
+
 export interface VehicleLinkData {
   vehicleId: string;
   logType: 'fuel' | 'maintenance' | 'tire';

@@ -145,7 +145,7 @@ beforeEach(() => {
   storeMocks.safeSetDoc.mockResolvedValue(true);
 });
 
-describe('S-50 guard is create-only (v7.6.99)', () => {
+describe('S-50 guard is create-only (v7.7.0)', () => {
   it('the rejection fires only when there is no wallet being edited', () => {
     expect(WALLET_MODAL_SRC).toContain('if (!walletToEdit && parsedBalance < 0) {');
     expect(WALLET_MODAL_SRC).not.toContain('\n    if (parsedBalance < 0) {');
@@ -181,7 +181,7 @@ describe('S-50 guard is create-only (v7.6.99)', () => {
   });
 });
 
-describe('negative-balance edit saves through the handler (v7.6.99)', () => {
+describe('negative-balance edit saves through the handler (v7.7.0)', () => {
   it('category-only edit on a negative wallet saves and persists hiddenCategoryIds', () => {
     const base = wallet({ id: 'w1' });
     const h = makeHook([base]);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, BookOpen, Search, Sparkles, CheckCircle2, Wallet, ArrowLeftRight, HandCoins, PieChart, Cloud, ShieldCheck, Lock, Smartphone, HelpCircle, Plus, RefreshCw, TrendingUp, FileSpreadsheet, Zap, Users, KeyRound, ShieldAlert, LogOut, UserPlus, Layers, Activity, Database, Crown, Tags, Car, Store, GraduationCap, MessageCircle } from 'lucide-react';
+import { X, BookOpen, Search, Sparkles, CheckCircle2, Wallet, ArrowLeftRight, HandCoins, PieChart, Cloud, ShieldCheck, Lock, Smartphone, HelpCircle, Plus, RefreshCw, TrendingUp, FileSpreadsheet, Zap, Users, KeyRound, ShieldAlert, LogOut, UserPlus, Layers, Activity, Database, Crown, Tags, Car, Store, GraduationCap, MessageCircle, NotebookPen } from 'lucide-react';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
 import { getOfficialAppUrl } from '../lib/appUrl';
 import type { Lang } from '../utils/i18n';
@@ -177,16 +177,40 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'Smart Calendar အကျဉ်းချုပ်တွင် ရက်စွဲတစ်ခုချင်းစီ၏ ဝင်ငွေ၊ ထွက်ငွေ၊ အသားတင် (ကျန်) ငွေကို ပြသည် — သိန်းဂဏန်းဖြင့် ပြထားပြီး၊ ပမာဏကို နှိပ်လျှင် ကျပ်အတိအကျ မြင်ရသည်။',
         'လကို ပြောင်းကြည့်နိုင်သည်။ ရက်စွဲတစ်ခုကို နှိပ်လျှင် ထိုနေ့၏ စာရင်းအားလုံး ပေါ်လာသည်။',
         'မျှဝေထားသော Wallet မှ စာရင်းများလည်း သီးသန့် အမှတ်အသားဖြင့် ပါဝင်သည်။',
+        'ပြက္ခဒိန်အပေါ်က ခလုတ် သုံးခုဖြင့် ဈေးနေ့ (ရွှေညောင်→ညောင်ရွှေ→ဟိုပုံး→တောင်ကြီး→တောင်နီ ၅ ရက် အလှည့်ကျ)၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များကို ဖွင့်/ပိတ် ကြည့်နိုင်သည်။ ရုံးပိတ်ရက်များသည် တရားဝင် ကြေညာချက်အတိုင်း ဖြစ်ပြီး၊ ကြေညာထားသော နှစ်များတွင်သာ အပိုပိတ်ရက်များ ပါဝင်သည်။',
       ] : [
         'The Dashboard shows income, expenses, balance, and Quick Access buttons (Learn, Feedback, and more) in one place.',
         'The Smart Calendar Summary shows each date\'s income, expenses, and net — in lakhs by default; tap an amount to see the exact kyat value.',
         'Switch months freely. Tap any date to see all of that day\'s records.',
         'Records from shared wallets appear with their own shared marker.',
+        'Use the three switches above the calendar to show or hide market days (Shwe Nyaung → Nyaung Shwe → Hopone → Taunggyi → Taung Ni, rotating every 5 days), Myanmar dates, and public holidays. Public holidays follow the official announcement, and additional holidays are included only for announced years.',
+      ],
+    },
+    {
+      // [v7.7.0] Daily Notes guide topic (opt-in). App-level
+      // privacy wording only — no stronger claim.
+      categoryId: 'getting_started',
+      title: lang === 'my' ? '၄။ နေ့စဉ်မှတ်စု ရေးခြင်း' : '4. Writing Daily Notes',
+      icon: NotebookPen,
+      steps: lang === 'my' ? [
+        'နေ့စဉ်မှတ်စုသည် မူလအားဖြင့် ပိတ်ထားပါသည်။ သုံးလိုလျှင် Settings (အကောင့်) ထဲရှိ "နေ့စဉ်မှတ်စု သုံးမည်" ခလုတ်ကို ဖွင့်ပါ။ ပိတ်ထားချိန်တွင် မှတ်စု ဘာမျှ မပေါ်ပါ။',
+        'ဖွင့်ပြီးလျှင် Smart Calendar တွင် ရက်စွဲတစ်ခုကို နှိပ်ပြီး ထိုနေ့အတွက် မှတ်စု ရေးနိုင်သည်။ တစ်နေ့တည်းတွင် မှတ်စု အများကြီး ရေးနိုင်ပြီး မှတ်စုရှိသောနေ့တွင် ခဲတံပုံ အမှတ်အသား ပေါ်သည်။',
+        'Sidebar ရှိ "၈ - နေ့စဉ်မှတ်စု" တွင် မှတ်စုအားလုံးကို ရက်စွဲအလိုက် ကြည့်နိုင်ပြီး စာသားဖြင့် ရှာနိုင်သည်။',
+        '🔒 ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။ မှတ်စုများသည် ကိုယ့်အကောင့်ဖြင့်သာ ဖွင့်၍ ရပါသည်။',
+        'Guest အဖြစ် ရေးထားသော မှတ်စုများသည် ဒီစက်ထဲမှာသာ ရှိပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်ရန် ရွေးချယ်မှ Cloud မှာ သိမ်းပါမည်။',
+        'ပိတ်လိုက်လျှင် မှတ်စုများ မပျက်ပါ — ပြန်ဖွင့်လျှင် ပြန်မြင်ရပါမည်။ Backup (JSON) ဖိုင်ထဲတွင် နေ့စဉ်မှတ်စုများလည်း ပါဝင်သောကြောင့် ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။',
+      ] : [
+        'Daily Notes is off by default. To use it, open Settings (Account) and turn on "Use Daily Notes". While it is off, no notes appear anywhere.',
+        'Once enabled, tap a date in the Smart Calendar to write notes for that day. You can write several notes on one day; days with notes show a pen marker.',
+        'Open "8 - Daily Notes" in the Sidebar to see all your notes grouped by date and search their text.',
+        '🔒 Only you can see this. Shared-wallet members cannot. Your notes open only with your own account in the app.',
+        'Guest notes stay on this device. Sign in and choose to merge them to keep them in the cloud.',
+        'Turning Daily Notes off does not delete anything — turn it back on to see your notes again. Backup (JSON) files also contain your Daily Notes, so keep the file private.',
       ],
     },
     {
       categoryId: 'getting_started',
-      title: pick('၄။ အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း', '4. Checking the Notification Bell', lang),
+      title: pick('၅။ အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း', '5. Checking the Notification Bell', lang),
       icon: ShieldCheck,
       steps: lang === 'my' ? [
         'အပေါ်ဘားရှိ ခေါင်းလောင်း (Bell) သင်္ကေတကို နှိပ်လျှင် အသိပေးချက်များ ပေါ်လာသည် — ပေးရန် ရက်နီးနေသော အကြွေးများနှင့် ဘတ်ဂျက် သတိပေးချက်များ ဖြစ်သည်။',

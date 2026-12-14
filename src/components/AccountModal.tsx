@@ -5,7 +5,7 @@ import {
   getPremiumDaysLeft,
   formatPremiumRemaining,
 } from '../utils/premiumExpiry';
-import { X, Cloud, CheckCircle2, LogOut, Sparkles, Smartphone, Laptop, ArrowUpCircle, ArrowDownCircle, FileJson, Download, Upload, Lock, Trash2, Crown, Clock, Calendar, Users, Mail, ShieldCheck, BookOpen, RefreshCw, AlertCircle, History, Eye, EyeOff, Fingerprint, KeyRound } from 'lucide-react';
+import { X, Cloud, CheckCircle2, LogOut, Sparkles, Smartphone, Laptop, ArrowUpCircle, ArrowDownCircle, FileJson, Download, Upload, Lock, Trash2, Crown, Clock, Calendar, Users, Mail, ShieldCheck, BookOpen, RefreshCw, AlertCircle, History, Eye, EyeOff, Fingerprint, KeyRound, NotebookPen } from 'lucide-react';
 import {
   getDefaultPasskeyDeviceLabel,
   isPasskeySupportedOnCurrentHost,
@@ -72,6 +72,10 @@ interface AccountModalProps {
   onOpenUserGuide?: () => void;
   onOpenVersionHistory?: () => void;
   onNavigateToWallets?: () => void;
+  // [v7.7.0] Daily Notes opt-in (default OFF). This toggle is the
+  // ONLY journal trace in the app while it is off.
+  journalEnabled?: boolean;
+  onSetJournalEnabled?: (enabled: boolean) => void;
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({
@@ -95,6 +99,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onOpenUserGuide,
   onOpenVersionHistory,
   onNavigateToWallets,
+  journalEnabled = false,
+  onSetJournalEnabled,
 }) => {
   const {
     user,
@@ -1119,6 +1125,50 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <p className="text-[10px] text-slate-400 mt-2 text-center">
             {pick('အင်တာနက်မလိုဘဲ ဖုန်းထဲသို့တိုက်ရိုက်သိမ်းနိုင်သည်', 'Keep an offline copy of your records.', lang)}
           </p>
+        </div>
+
+        {/* [v7.7.0] Daily Notes opt-in. Off by default for
+            everyone; turning it off hides the feature and preserves
+            every entry. New strings use lang ternaries (th/zh EN). */}
+        <div className="mt-6 pt-5 border-t border-slate-100" data-journal-settings="true">
+          <div className="flex items-center gap-1.5 mb-3">
+            <NotebookPen className="w-4 h-4 text-slate-500" />
+            <h3 className="text-xs font-bold text-slate-700">
+              {lang === 'my' ? 'နေ့စဉ်မှတ်စု (Daily Notes)' : 'Daily Notes'}
+            </h3>
+          </div>
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold text-sm text-slate-900">
+                  {lang === 'my' ? 'နေ့စဉ်မှတ်စု သုံးမည်' : 'Use Daily Notes'}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                  {lang === 'my'
+                    ? 'မှတ်စုများသည် ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။ ပိတ်ထားလျှင် မှတ်စုများ မပျက်ပါ — ပြန်ဖွင့်လျှင် ပြန်မြင်ရပါမည်။'
+                    : 'Your notes are private — only you can see them; shared-wallet members cannot. Turning this off keeps every note; turn it back on to see them again.'}
+                </div>
+              </div>
+              <button
+                id="toggle-journal-enabled"
+                type="button"
+                role="switch"
+                aria-checked={journalEnabled}
+                aria-label={lang === 'my' ? 'နေ့စဉ်မှတ်စု သုံးမည်' : 'Use Daily Notes'}
+                data-journal-toggle="true"
+                onClick={() => onSetJournalEnabled?.(!journalEnabled)}
+                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
+                  journalEnabled ? 'bg-violet-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
+                    journalEnabled ? 'left-[22px]' : 'left-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* [v6.23.6 + phase7] Reminder & Closed-App Push Notifications Section */}

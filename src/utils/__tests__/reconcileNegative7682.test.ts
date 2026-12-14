@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.6.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(413);
-    expect(VERSION_JSON.version).toBe("v7.6.99");
-    expect(VERSION_JSON.buildNumber).toBe(413);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(414);
+    expect(VERSION_JSON.version).toBe("v7.7.0");
+    expect(VERSION_JSON.buildNumber).toBe(414);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.6.99");
-    expect(top.buildNumber).toBe(413);
+    expect(top.version).toBe("v7.7.0");
+    expect(top.buildNumber).toBe(414);
     expect(top.releaseDate).toBe('2026-12-13');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("ရွှေနှင့်ခရမ်း အဓိကအရောင်၊ အကြွေးအဝါရောင်၊ လမ်းညွှန်အသစ်နှင့် လက်ကျန်အနှုတ် ပြင်ဆင်မှု");
-    expect(top.titleEn).toBe("Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix");
+    expect(top.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
+    expect(top.titleEn).toBe("Smart Calendar toggles and Daily Notes");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(6);
-    expect(top.changesEn).toHaveLength(6);
+    expect(top.changesMy).toHaveLength(10);
+    expect(top.changesEn).toHaveLength(10);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အဓိကအရောင်မှာ အစိမ်းရောင် ကျန်နေခဲ့ပြီး၊ အကြွေးကလည်း ဝင်ငွေနဲ့ အရောင်တူနေခဲ့ပါတယ် — ရရန်ရှိနဲ့ ပေးရန်ရှိကို အရောင်နဲ့ ခွဲမရခဲ့ပါ။ လက်ကျန်အနှုတ်ဖြစ်နေတဲ့ ပိုက်ဆံအိတ်ကိုလည်း ကဏ္ဍပြင်တာတောင် ပြင်မရခဲ့ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — Green still read as the brand colour, debts shared income's colour so receivable and payable could not be told apart by colour, and a negative-balance wallet could not be edited even for its categories.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar တွင် ဝင်ငွေ/ထွက်ငွေသာ မြင်ရပြီး ဈေးနေ့၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များအတွက် သီးခြားပြက္ခဒိန် ဖွင့်ရခဲ့သလို၊ နေ့တိုင်းအဖြစ်အပျက်များကို ရက်စွဲနဲ့တကွ မှတ်ထားစရာနေရာလည်း မရှိခဲ့ပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — The Smart Calendar showed only income and expenses, so market days, Myanmar dates and public holidays meant opening a separate calendar, and there was nowhere to keep dated daily notes.");
   });
 });

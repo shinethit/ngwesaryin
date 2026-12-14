@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Tag } from 'lucide-react';
-import { Transaction, Category, Wallet, FuelLog } from '../types';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Lock, NotebookPen, PenLine, Tag, Trash2 } from 'lucide-react';
+import { Transaction, Category, Wallet, FuelLog, type JournalEntry } from '../types';
 import { formatMMK, getAmountDisplayMode, formatAbsoluteKyats, getCategoryDisplayName } from '../utils/formatters';
 import {
   resolveCalendarDetailMainLabel,
@@ -19,6 +19,25 @@ import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
 import { getMonthNames, getWeekdayMediumNames, getWeekdayNames, getWeekdayShortNamesAlt } from '../utils/monthLabels';
+import {
+  formatMyanmarDate,
+  myanmarCellLabel,
+  myanmarDateForIso,
+  myanmarMonthSubtitle,
+} from '../utils/myanmarCalendar';
+import {
+  holidayOn,
+  loadCalendarOverlays,
+  marketTownFor,
+  saveCalendarOverlays,
+  type CalendarOverlays,
+} from '../utils/calendarOverlays';
+import {
+  formatJournalTime,
+  journalCountByDate,
+  journalEntriesForDate,
+} from '../utils/journal';
+import type { JournalSyncState } from '../hooks/useJournal';
 
 interface SmartCalendarCardProps {
   transactions: Transaction[];
@@ -28,6 +47,17 @@ interface SmartCalendarCardProps {
   // [v7.6.20] Fuel logs for the day-detail fuel line (with rate).
   // Optional: absent/empty keeps the pre-7.6.20 detail lines.
   fuelLogs?: FuelLog[];
+  // [v7.7.0] Daily Notes (opt-in): absent/disabled renders ZERO
+  // journal traces — no pen markers, no legend line, no panel
+  // section. Entries are the owner's only; never wallet-scoped.
+  journalEnabled?: boolean;
+  journalEntries?: JournalEntry[];
+  journalSyncStateById?: Map<string, JournalSyncState>;
+  journalIsGuest?: boolean;
+  onJournalMonthChange?: (monthKey: string) => void;
+  onAddJournal?: (date: string) => void;
+  onEditJournal?: (entry: JournalEntry) => void;
+  onDeleteJournal?: (entry: JournalEntry) => void;
 }
 
 // [v7.6.46] Smart Calendar cell tint by day net (MMK): a big positive
@@ -69,12 +99,36 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   wallets = [],
   lang,
   fuelLogs = [],
+  journalEnabled = false,
+  journalEntries = [],
+  journalSyncStateById,
+  journalIsGuest = false,
+  onJournalMonthChange,
+  onAddJournal,
+  onEditJournal,
+  onDeleteJournal,
 }) => {
   const todayStr = getLocalDateString(new Date());
   const [viewDate, setViewDate] = useState(() => new Date());
   // [v7.6.64] Heading explanation behind an info icon.
   const smartCalendarInfo = useHeadingInfo();
   const [selectedDayStr, setSelectedDayStr] = useState<string | null>(todayStr);
+
+  // [v7.7.0] Calendar overlays (market day / Myanmar calendar /
+  // public holidays): three toggles overlaid on this calendar, all
+  // default ON, persisted per-device in localStorage (guest mode
+  // works; no Firestore change). New strings use lang ternaries so
+  // th/zh fall back to English with zero new i18n template pairs.
+  const [overlays, setOverlays] = useState<CalendarOverlays>(() => loadCalendarOverlays());
+  const toggleOverlay = (key: keyof CalendarOverlays) => {
+    setOverlays((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      saveCalendarOverlays(next);
+      return next;
+    });
+  };
+  const anyOverlayOn = overlays.market || overlays.myanmar || overlays.holidays;
+  const isMy = lang === 'my';
 
   // [v7.5.99 top-up] Kyat mode: day-cell/tile figures wrap instead of
   // truncating (full kyat numbers must stay legible); lakh mode keeps
@@ -101,6 +155,28 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   const month = viewDate.getMonth(); // 0-indexed
 
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+  // [v7.7.0] Tell the journal hook which month is on screen (only
+  // when Daily Notes is enabled; disabled means no listener at all).
+  useEffect(() => {
+    if (journalEnabled) onJournalMonthChange?.(monthKey);
+  }, [journalEnabled, monthKey, onJournalMonthChange]);
+
+  const journalCounts = useMemo(
+    () => (journalEnabled ? journalCountByDate(journalEntries) : new Map<string, number>()),
+    [journalEnabled, journalEntries],
+  );
+  const journalMonthHasNotes = useMemo(
+    () => journalEnabled && journalEntries.some((entry) => entry.date.startsWith(monthKey)),
+    [journalEnabled, journalEntries, monthKey],
+  );
+  const selectedDayJournal = useMemo(
+    () =>
+      journalEnabled && selectedDayStr
+        ? journalEntriesForDate(journalEntries, selectedDayStr)
+        : [],
+    [journalEnabled, journalEntries, selectedDayStr],
+  );
 
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
@@ -300,6 +376,13 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={smartCalendarInfo} lang={lang} />
             </div>
+            {/* [v7.7.0] Myanmar year/month subtitle (both years when
+                the viewed month straddles Thingyan). */}
+            {overlays.myanmar && (
+              <p className="text-[10px] text-slate-500 font-medium">
+                {myanmarMonthSubtitle(year, month, isMy)}
+              </p>
+            )}
             {smartCalendarInfo.open && (
             <p className="text-[11px] text-slate-500 font-medium">
               {isKyatMode
@@ -341,6 +424,36 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
       </div>
 
 
+      {/* [v7.7.0] Overlay toggles: market day / Myanmar calendar /
+          public holidays, overlaid on this calendar. */}
+      <div className="flex gap-1.5">
+        {([
+          { key: 'market', label: isMy ? 'ဈေးနေ့' : 'Market day' },
+          { key: 'myanmar', label: isMy ? 'မြန်မာပြက္ခဒိန်' : 'Myanmar calendar' },
+          { key: 'holidays', label: isMy ? 'ရုံးပိတ်ရက်' : 'Public holidays' },
+        ] as { key: keyof CalendarOverlays; label: string }[]).map(({ key, label }) => {
+          const on = overlays[key];
+          return (
+            <button
+              key={key}
+              type="button"
+              role="switch"
+              aria-checked={on}
+              aria-label={label}
+              onClick={() => toggleOverlay(key)}
+              className={`flex-1 min-h-11 flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1.5 cursor-pointer transition-colors ${
+                on ? 'border-violet-300 bg-violet-50' : 'border-slate-200 bg-slate-50'
+              }`}
+            >
+              <span className="text-[11px] font-bold text-slate-700 leading-tight text-left">{label}</span>
+              <span className={`relative w-9 h-5 rounded-full shrink-0 transition-colors ${on ? 'bg-violet-600' : 'bg-slate-300'}`}>
+                <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-2xs transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Calendar Grid */}
       <div className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
         {/* Weekdays Header */}
@@ -357,7 +470,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         <div className="grid grid-cols-7 gap-px bg-slate-200">
           {calendarGrid.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
-              return <div key={idx} className="bg-white/60 min-h-[64px] sm:min-h-[85px] p-1 opacity-40" />;
+              return <div key={idx} className={`bg-white/60 ${anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[64px] sm:min-h-[85px]'} p-1 opacity-40`} />;
             }
 
             const metrics = dailyMap.get(slot.dateStr);
@@ -379,29 +492,66 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     ? 'bg-rose-50'
                     : 'bg-white';
 
+            // [v7.7.0] Overlay facts for this day (enabled toggles only).
+            const marketTown = overlays.market ? marketTownFor(slot.dateStr) : null;
+            const myanmarDate = overlays.myanmar ? myanmarDateForIso(slot.dateStr) : null;
+            const holiday = overlays.holidays ? holidayOn(slot.dateStr) : null;
+            const journalCount = journalEnabled ? journalCounts.get(slot.dateStr) || 0 : 0;
+            const overlayAria = [
+              marketTown ? `${isMy ? 'ဈေးနေ့' : 'Market day'}: ${isMy ? marketTown.panelMy : marketTown.panelEn}` : null,
+              myanmarDate ? `${isMy ? 'မြန်မာရက်' : 'Myanmar date'}: ${formatMyanmarDate(myanmarDate, isMy)}` : null,
+              holiday ? `${isMy ? 'ရုံးပိတ်ရက်' : 'Public holiday'}: ${isMy ? holiday.nameMy : holiday.nameEn}` : null,
+              journalCount > 0 ? (isMy ? `မှတ်စု ${journalCount} ခု` : `${journalCount} note${journalCount === 1 ? '' : 's'}`) : null,
+            ].filter(Boolean).join(' — ');
+
             return (
               <button
                 key={idx}
                 type="button"
                 onClick={() => setSelectedDayStr(slot.dateStr)}
                 aria-pressed={isSelected}
-                aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${lang === 'my' ? 'ဝင်ငွေ' : 'income'} ${formatMMK(metrics.income)}, ${lang === 'my' ? 'ထွက်ငွေ' : 'expense'} ${formatMMK(metrics.expense)}` : ''}`}
-                className={`${cellBg} min-h-[66px] sm:min-h-[88px] p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
+                aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${lang === 'my' ? 'ဝင်ငွေ' : 'income'} ${formatMMK(metrics.income)}, ${lang === 'my' ? 'ထွက်ငွေ' : 'expense'} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
+                className={`${cellBg} ${anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[66px] sm:min-h-[88px]'} p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
                   isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold font-mono ${
+                  <span className={`relative w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold font-mono ${
                     isToday ? (isNavyCell ? 'bg-amber-300 text-slate-900' : 'bg-violet-600 text-white') : isNavyCell ? 'text-amber-200' : 'text-slate-800'
                   }`}>
                     {slot.dayNum}
+                    {/* [v7.7.0] Public-holiday rose dot. */}
+                    {holiday && (
+                      <span className="absolute -top-0.5 -right-1 w-[7px] h-[7px] rounded-full bg-rose-600 ring-1 ring-white" />
+                    )}
                   </span>
-                  {metrics && metrics.count > 0 && (
-                    <span className={`text-[9px] font-mono font-bold px-1 rounded ${isNavyCell ? 'bg-white/15 text-amber-200' : 'bg-slate-100 text-slate-600'}`}>
-                      {metrics.count}
-                    </span>
-                  )}
+                  <span className="flex items-center gap-1">
+                    {journalCount > 0 && (
+                      <NotebookPen
+                        data-journal-marker={slot.dateStr}
+                        className={`w-3 h-3 ${isNavyCell ? 'text-amber-300' : 'text-violet-600'}`}
+                      />
+                    )}
+                    {metrics && metrics.count > 0 && (
+                      <span className={`text-[9px] font-mono font-bold px-1 rounded ${isNavyCell ? 'bg-white/15 text-amber-200' : 'bg-slate-100 text-slate-600'}`}>
+                        {metrics.count}
+                      </span>
+                    )}
+                  </span>
                 </div>
+
+                {/* [v7.7.0] Myanmar day numeral / full-new moon word. */}
+                {myanmarDate && (
+                  <div className={`flex items-center gap-1 text-[9px] leading-tight font-medium ${isNavyCell ? 'text-amber-200' : 'text-slate-500'}`}>
+                    {myanmarDate.phase === 'full' && (
+                      <span className="w-[7px] h-[7px] rounded-full bg-amber-500 shrink-0" />
+                    )}
+                    {myanmarDate.phase === 'new' && (
+                      <span className={`w-[7px] h-[7px] rounded-full border-[1.5px] shrink-0 ${isNavyCell ? 'border-amber-200' : 'border-slate-400'}`} />
+                    )}
+                    <span>{myanmarCellLabel(myanmarDate, isMy)}</span>
+                  </div>
+                )}
 
                 {/* Day In / Out / Net Badges — tap an amount to toggle
                     lakh ↔ exact kyat (S19); the tap must not re-select
@@ -432,11 +582,62 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 ) : (
                   <div className="text-[9px] text-slate-300">-</div>
                 )}
+
+                {/* [v7.7.0] Market-day pill (amber for တောင်ကြီး). */}
+                {marketTown && (
+                  <div className={`mt-0.5 text-[8.5px] leading-tight font-bold text-center rounded-md px-0.5 py-px truncate ${
+                    marketTown.isTaunggyi ? 'bg-amber-500 text-slate-900' : 'bg-violet-100 text-violet-900'
+                  }`}>
+                    {isMy ? marketTown.nameMy : marketTown.nameEn}
+                  </div>
+                )}
               </button>
             );
           })}
         </div>
       </div>
+
+      {/* [v7.7.0] Overlay legend (enabled overlays only). */}
+      {(anyOverlayOn || journalMonthHasNotes) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600 font-medium">
+          {overlays.market && (
+            <>
+              <span className="flex items-center gap-1">
+                <span className="inline-block w-3.5 h-[9px] rounded-[3px] bg-amber-500" />
+                {isMy ? 'တောင်ကြီးဈေးနေ့' : 'Taunggyi market'}
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="inline-block w-3.5 h-[9px] rounded-[3px] bg-violet-100 border border-violet-200" />
+                {isMy ? 'အခြားဈေးနေ့' : 'Other market'}
+              </span>
+            </>
+          )}
+          {overlays.myanmar && (
+            <>
+              <span className="flex items-center gap-1">
+                <span className="inline-block w-[7px] h-[7px] rounded-full bg-amber-500" />
+                {isMy ? 'လပြည့်' : 'Full moon'}
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="inline-block w-[7px] h-[7px] rounded-full border-[1.5px] border-slate-400" />
+                {isMy ? 'လကွယ်' : 'New moon'}
+              </span>
+            </>
+          )}
+          {overlays.holidays && (
+            <span className="flex items-center gap-1">
+              <span className="inline-block w-[7px] h-[7px] rounded-full bg-rose-600" />
+              {isMy ? 'ရုံးပိတ်ရက်' : 'Public holiday'}
+            </span>
+          )}
+          {journalMonthHasNotes && (
+            <span className="flex items-center gap-1">
+              <NotebookPen className="w-3 h-3 text-violet-600" />
+              {isMy ? 'မှတ်စုရှိသည်' : 'Has a note'}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Selected Day Details Card with Clean Structured Table */}
       {selectedDayStr && (
@@ -459,6 +660,37 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             </button>
           </div>
 
+          {/* [v7.7.0] Selected-day overlay lines (enabled toggles only). */}
+          {anyOverlayOn && (() => {
+            const panelMarket = overlays.market ? marketTownFor(selectedDayStr) : null;
+            const panelMyanmar = overlays.myanmar ? myanmarDateForIso(selectedDayStr) : null;
+            const panelHoliday = overlays.holidays ? holidayOn(selectedDayStr) : null;
+            if (!panelMarket && !panelMyanmar && !panelHoliday) return null;
+            return (
+              <div className="space-y-1 text-[11px] text-slate-700">
+                {panelMarket && (
+                  <div>
+                    <span className="font-bold text-violet-900">{isMy ? 'ဈေးနေ့' : 'Market day'}:</span>{' '}
+                    {isMy ? panelMarket.panelMy : panelMarket.panelEn}
+                  </div>
+                )}
+                {panelMyanmar && (
+                  <div>
+                    <span className="font-bold text-violet-900">{isMy ? 'မြန်မာရက်' : 'Myanmar date'}:</span>{' '}
+                    {formatMyanmarDate(panelMyanmar, isMy)}
+                  </div>
+                )}
+                {panelHoliday && (
+                  <div>
+                    <span className="inline-block bg-amber-100 border border-amber-300 text-amber-800 rounded-full px-2 py-0.5 font-bold">
+                      {isMy ? panelHoliday.nameMy : panelHoliday.nameEn}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
           {/* Summary for selected day — tap an amount to toggle lakh ↔ exact kyat (S19) */}
           <div className="grid grid-cols-3 gap-2.5 text-xs font-mono font-bold">
             <div className="p-2.5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-center shadow-2xs">
@@ -479,6 +711,73 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           {(selectedDaySharedSummary.income > 0 || selectedDaySharedSummary.expense > 0) && (
             <div className="text-[11px] text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5" title={`🤝 Shared in: ${formatMMK(selectedDaySharedSummary.income)} · out: ${formatMMK(selectedDaySharedSummary.expense)}`}>
               {pickTpl('🤝 မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(selectedDaySharedSummary.income), fmtCell(selectedDaySharedSummary.expense), selectedDaySharedSummary.net < 0 ? '-' : '+', fmtCell(selectedDaySharedSummary.net))}
+            </div>
+          )}
+
+          {/* [v7.7.0] Daily Notes for the selected day (opt-in;
+              absent entirely when disabled). Plain text only. */}
+          {journalEnabled && (
+            <div className="rounded-2xl border border-violet-200 bg-white p-3" data-journal-panel="true">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="flex items-center gap-1.5 text-xs font-black text-violet-950">
+                  <NotebookPen className="w-4 h-4 text-violet-600" />
+                  {isMy ? 'ဒီနေ့မှတ်စုများ' : 'Notes for this day'}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => onAddJournal?.(selectedDayStr)}
+                  className="min-h-11 rounded-full bg-violet-600 px-3.5 text-xs font-black text-white"
+                  data-journal-add="true"
+                >
+                  {isMy ? '+ မှတ်စုအသစ်ရေးမည်' : '+ Write a new note'}
+                </button>
+              </div>
+              <p className="mt-1 flex items-start gap-1 text-[11px] font-semibold text-violet-700">
+                <Lock className="mt-0.5 w-3 h-3 shrink-0" />
+                <span>{isMy ? 'ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။' : 'Only you can see this. Shared-wallet members cannot.'}</span>
+              </p>
+              {journalIsGuest && (
+                <p className="mt-1.5 rounded-xl bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
+                  {isMy ? 'Guest အဖြစ် ဒီစက်ထဲမှာသာ သိမ်းထားပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်မှ Cloud မှာ သိမ်းပါမည်။' : 'Guest notes stay on this device. Sign in and merge to keep them in the cloud.'}
+                </p>
+              )}
+              {selectedDayJournal.length === 0 ? (
+                <p className="py-3 text-center text-xs font-semibold text-slate-400">
+                  {isMy ? 'ဒီနေ့အတွက် မှတ်စု မရှိသေးပါ' : 'No notes for this day yet'}
+                </p>
+              ) : (
+                <div className="mt-2 space-y-2">
+                  {selectedDayJournal.map((entry) => {
+                    const syncState = journalSyncStateById?.get(entry.id);
+                    return (
+                      <article key={entry.id} className="rounded-xl bg-violet-50/60 p-3" data-journal-entry-id={entry.id}>
+                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">{entry.text}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] font-semibold text-slate-400">{formatJournalTime(entry.createdAt)}</span>
+                          <span className="text-[11px] font-bold text-slate-400">
+                            {syncState === 'guest'
+                              ? (isMy ? 'စက်ထဲမှာ သိမ်းပြီး' : 'Saved on this device')
+                              : syncState === 'syncing'
+                                ? (isMy ? 'Cloud သို့ ပို့နေသည်…' : 'Syncing…')
+                                : syncState === 'failed'
+                                  ? (isMy ? 'Cloud သို့ မပို့နိုင်သေးပါ — စက်ထဲမှာ သိမ်းထားပါသည်' : 'Not synced yet — saved on this device')
+                                  : (isMy ? '✓ သိမ်းပြီး' : '✓ Saved')}
+                          </span>
+                          <span className="flex-1" />
+                          <button type="button" onClick={() => onEditJournal?.(entry)} className="flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100">
+                            <PenLine className="w-3.5 h-3.5" />
+                            {isMy ? 'ပြင်မည်' : 'Edit'}
+                          </button>
+                          <button type="button" onClick={() => onDeleteJournal?.(entry)} className="flex min-h-11 items-center gap-1 rounded-full bg-rose-50 px-3 text-xs font-black text-rose-700">
+                            <Trash2 className="w-3.5 h-3.5" />
+                            {isMy ? 'ဖျက်မည်' : 'Delete'}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 

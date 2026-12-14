@@ -2285,6 +2285,33 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           failedPaths.push(subcol);
         }
       }
+      // [v7.7.0] Daily Notes clear under the auth uid ONLY —
+      // never the workspace target above (a workspace owner must
+      // not be able to clear someone else's diary, and clear-all
+      // must not miss the journal because a workspace is active).
+      // Runs even when Daily Notes is toggled off on this device:
+      // clear-all is an explicit delete-everything order.
+      for (const subcol of ['journalEntries', 'journalTombstones']) {
+        try {
+          const snap = await getDocs(collection(db, 'users', uid, subcol));
+          for (const docItem of snap.docs) {
+            const ok = await safeDeleteDoc(docItem.ref);
+            if (!ok) {
+              deletionFailures++;
+              failedPaths.push(subcol + '/' + docItem.id);
+            }
+          }
+        } catch (subErr) {
+          console.warn('Error clearing subcollection ' + subcol + ':', subErr);
+          deletionFailures++;
+          failedPaths.push(subcol);
+        }
+      }
+      // Queued/dead-letter journal payloads carry note text; they
+      // must not survive a clear-all and re-upload later.
+      syncQueue.purgeEntityTypes(['journalEntries', 'journalTombstones'], uid);
+      safeRemoveItem('ngwe_journal_entries');
+      safeRemoveItem('ngwe_journal_deleted_ids');
       if (deletionFailures > 0) {
         console.error('[clearAllCloudData] ' + deletionFailures + ' deletion(s) failed:', failedPaths.slice(0, 20));
         setSyncError(
@@ -2338,6 +2365,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Auth user and clear local state.
   const purgeAccountRecordsAndAuth = async (cu: User): Promise<void> => {
     const uid = cu.uid;
+    // [v7.7.0] Daily Notes purge FIRST and fail loud: if journal
+    // entries/tombstones cannot be deleted, abort before the Auth
+    // user is deleted — orphaned diary text with no owner able to
+    // reach it must never be left behind silently.
+    for (const subcol of ['journalEntries', 'journalTombstones']) {
+      const snap = await getDocs(collection(db, 'users', uid, subcol));
+      for (const docItem of snap.docs) {
+        const ok = await safeDeleteDoc(docItem.ref);
+        if (!ok) {
+          throw new Error('JOURNAL_PURGE_FAILED:' + subcol + '/' + docItem.id);
+        }
+      }
+    }
+    syncQueue.purgeEntityTypes(['journalEntries', 'journalTombstones'], uid);
+    safeRemoveItem('ngwe_journal_entries');
+    safeRemoveItem('ngwe_journal_deleted_ids');
     await revokeUserPasskeys(cu, { all: true }).catch(() => {});
     await disableWebPushSubscription({ all: true }).catch(() => {});
     const subcollections = [

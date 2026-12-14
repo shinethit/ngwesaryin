@@ -10,6 +10,9 @@ interface GuestMigrationModalProps {
   isMigrating?: boolean;
   onMergeAndUpload: () => void;
   onKeepSeparate: () => void;
+  // [v7.7.0] Daily Notes opt-in: while off, guest notes are NOT
+  // uploaded by a merge; they stay in guest scope untouched.
+  journalEnabled?: boolean;
 }
 
 export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
@@ -18,6 +21,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
   isMigrating = false,
   onMergeAndUpload,
   onKeepSeparate,
+  journalEnabled = false,
 }) => {
   if (!summary) return null;
 
@@ -27,6 +31,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
     { labelMy: 'ပိုက်ဆံအိတ်', labelEn: 'Wallets', count: summary.walletCount },
     { labelMy: 'ဆိုင်မှတ်တမ်း', labelEn: 'Shops', count: summary.shopCount },
     { labelMy: 'ယာဉ်မှတ်တမ်း', labelEn: 'Vehicles', count: summary.vehicleCount },
+    { labelMy: 'နေ့စဉ်မှတ်စု', labelEn: 'Daily Notes', count: summary.journalCount || 0 },
   ].filter((r) => r.count > 0);
 
   return (
@@ -89,6 +94,18 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
               : 'Merging copies these records into your account, uploads them to Cloud, and clears the local Guest copy.'}
           </span>
         </div>
+
+        {(summary.journalCount || 0) > 0 && (
+          <p className="rounded-xl bg-violet-50 border border-violet-200 px-3 py-2 text-[11px] font-semibold text-violet-800 leading-relaxed">
+            {journalEnabled
+              ? (lang === 'my'
+                  ? 'နေ့စဉ်မှတ်စုများကိုလည်း ကိုယ့်အကောင့်ထဲသို့ ပေါင်းထည့်ပါမည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။'
+                  : 'Your Daily Notes will also merge into your own account. Shared-wallet members cannot see them.')
+              : (lang === 'my'
+                  ? 'နေ့စဉ်မှတ်စု ပိတ်ထားသောကြောင့် မှတ်စုများကို ယခု မတင်ပါ။ Guest ထဲတွင် ဒီအတိုင်း ကျန်နေပါမည် — Settings တွင် ဖွင့်ပြီးမှ ပေါင်းထည့်နိုင်ပါသည်။'
+                  : 'Daily Notes is off, so your notes will not be uploaded now. They stay as Guest notes on this device — enable Daily Notes in Settings to merge them later.')}
+          </p>
+        )}
 
         <div className="space-y-2 pt-1">
           <button

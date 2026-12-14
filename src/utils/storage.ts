@@ -40,6 +40,8 @@ const __DEVICE_GLOBAL_KEYS = new Set<string>([
   'ngwe_lang',
   'ngwe_lang_picker_seen',  // [v7.4.1] first-launch flag
   'ngwe_amount_display',  // [v7.5.99] display preference, like ngwe_lang
+  'ngwe_calendar_overlays',  // [v7.7.0] Smart Calendar overlay toggles, per-device display preference
+  'ngwe_journal_enabled',  // [v7.7.0] Daily Notes opt-in, per-device, default OFF (entries stay scoped)
 ]);
 
 export const STORAGE_SCOPE_CHANGED_EVENT = 'ngwe:storage-scope-changed';

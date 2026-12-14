@@ -1,0 +1,129 @@
+// [v7.7.0] Smart Calendar overlay wiring pins (house pattern: no
+// test renderer in this repo, so component wiring is pinned by
+// source and behaviour by the real data functions in
+// myanmarCalendar.test.ts / calendarOverlays.test.ts). Sources are
+// read via new URL(..., import.meta.url); the census walk normalises
+// path separators and the backslash cases pin that helper (Windows).
+import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+
+function normalizeTestPath(p: string): string {
+  return p.replace(/\\/g, '/');
+}
+function src(rel: string): string {
+  return readFileSync(new URL(normalizeTestPath(rel), import.meta.url), 'utf8').replace(
+    /\r\n/g,
+    '\n',
+  );
+}
+
+const CARD = src('../../components/SmartCalendarCard.tsx');
+const GUIDE = src('../../components/UserGuideModal.tsx');
+const NOTICES = src('../../../THIRD_PARTY_NOTICES.md');
+const STORAGE = src('../storage.ts');
+
+describe('overlay toggles (v7.7.0)', () => {
+  it('three switch chips with the exact MY/EN labels, default ON via storage', () => {
+    expect(CARD).toContain("label: isMy ? 'ဈေးနေ့' : 'Market day'");
+    expect(CARD).toContain("label: isMy ? 'မြန်မာပြက္ခဒိန်' : 'Myanmar calendar'");
+    expect(CARD).toContain("label: isMy ? 'ရုံးပိတ်ရက်' : 'Public holidays'");
+    expect(CARD).toContain('role="switch"');
+    expect(CARD).toContain('aria-checked={on}');
+    expect(CARD).toContain('min-h-11');
+    expect(CARD).toContain('loadCalendarOverlays()');
+    expect(CARD).toContain('saveCalendarOverlays(next)');
+    // Per-device key: exempt from user-scoped storage (guest works).
+    expect(STORAGE).toContain("'ngwe_calendar_overlays'");
+    expect(CARD).toContain("bg-violet-600");
+    expect(CARD).toContain("bg-slate-300");
+  });
+
+  it('cell height: 66px all-off (unchanged), 90px any-on (sm 88 -> 112)', () => {
+    expect(CARD).toContain(
+      "anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[66px] sm:min-h-[88px]'",
+    );
+    expect(CARD).toContain(
+      "anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[64px] sm:min-h-[85px]'",
+    );
+  });
+
+  it('cell overlays: violet pill + amber Taunggyi, moon dots, holiday rose dot', () => {
+    expect(CARD).toContain("marketTown.isTaunggyi ? 'bg-amber-500 text-slate-900' : 'bg-violet-100 text-violet-900'");
+    expect(CARD).toContain('bg-rose-600 ring-1 ring-white');
+    expect(CARD).toContain("myanmarDate.phase === 'full'");
+    expect(CARD).toContain('bg-amber-500 shrink-0');
+    expect(CARD).toContain("myanmarDate.phase === 'new'");
+    expect(CARD).toContain('border-slate-400');
+    expect(CARD).toContain('myanmarCellLabel(myanmarDate, isMy)');
+  });
+
+  it('subtitle, legend, panel lines and aria facts are wired', () => {
+    expect(CARD).toContain('myanmarMonthSubtitle(year, month, isMy)');
+    expect(CARD).toContain("{isMy ? 'တောင်ကြီးဈေးနေ့' : 'Taunggyi market'}");
+    expect(CARD).toContain("{isMy ? 'အခြားဈေးနေ့' : 'Other market'}");
+    expect(CARD).toContain("{isMy ? 'လပြည့်' : 'Full moon'}");
+    expect(CARD).toContain("{isMy ? 'လကွယ်' : 'New moon'}");
+    expect(CARD).toContain("{isMy ? 'ရုံးပိတ်ရက်' : 'Public holiday'}");
+    expect(CARD).toContain("panelMarket.panelMy");
+    expect(CARD).toContain('formatMyanmarDate(panelMyanmar, isMy)');
+    expect(CARD).toContain('panelHoliday.nameMy');
+    expect(CARD).toContain('overlayAria');
+    expect(CARD).toContain('bg-amber-100 border border-amber-300 text-amber-800');
+  });
+
+  it('existing calendar behaviour markers stay in place', () => {
+    expect(CARD).toContain('getSmartDayCellTone');
+    expect(CARD).toContain('toggleExactAmounts');
+    expect(CARD).toContain('shiftMonth(-1)');
+    expect(CARD).toContain('selectedDayTransferCount');
+    expect(CARD).not.toContain('RecordsCalendar');
+  });
+});
+
+describe('guide step + attribution (v7.7.0)', () => {
+  it('guide topic 3 gains the exact toggle step MY + EN', () => {
+    expect(GUIDE).toContain(
+      'ပြက္ခဒိန်အပေါ်က ခလုတ် သုံးခုဖြင့် ဈေးနေ့ (ရွှေညောင်→ညောင်ရွှေ→ဟိုပုံး→တောင်ကြီး→တောင်နီ ၅ ရက် အလှည့်ကျ)၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များကို ဖွင့်/ပိတ် ကြည့်နိုင်သည်။ ရုံးပိတ်ရက်များသည် တရားဝင် ကြေညာချက်အတိုင်း ဖြစ်ပြီး၊ ကြေညာထားသော နှစ်များတွင်သာ အပိုပိတ်ရက်များ ပါဝင်သည်။',
+    );
+    expect(GUIDE).toContain('Use the three switches above the calendar to show or hide market days');
+    expect(GUIDE).toContain('additional holidays are included only for announced years');
+  });
+
+  it('THIRD_PARTY_NOTICES carries the MIT attribution', () => {
+    expect(NOTICES).toContain('## Myanmar calendar algorithm');
+    expect(NOTICES).toContain('Copyright (c) 2018 Yan Naing Aye');
+    expect(NOTICES).toContain('MIT License');
+  });
+});
+
+describe('i18n census (v7.7.0)', () => {
+  it('zero new template pairs: the census count stays 374', () => {
+    // Needle built dynamically so this test file does not add to it.
+    const needle = 'pick' + 'Tpl(';
+    const root = new URL('../../', import.meta.url);
+    let count = 0;
+    const walk = (dir: URL) => {
+      for (const name of readdirSync(dir)) {
+        const child = new URL(name, dir.href.endsWith('/') ? dir : new URL(dir.href + '/'));
+        const st = statSync(child);
+        if (st.isDirectory()) {
+          walk(new URL(child.href + '/'));
+        } else if (/\.(ts|tsx)$/.test(name)) {
+          const text = readFileSync(child, 'utf8');
+          count += text.split(needle).length - 1;
+        }
+      }
+    };
+    walk(root);
+    expect(count).toBe(374);
+  });
+
+  it('Windows backslash paths normalise to slash paths', () => {
+    expect(normalizeTestPath('src\\components\\SmartCalendarCard.tsx')).toBe(
+      'src/components/SmartCalendarCard.tsx',
+    );
+    expect(normalizeTestPath('src\\utils\\myanmarCalendar.ts')).toBe(
+      'src/utils/myanmarCalendar.ts',
+    );
+  });
+});

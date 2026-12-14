@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { LayoutDashboard, Wallet, Tags, ArrowLeftRight, HandCoins, Crown, X, Search, Cloud, RefreshCw, WifiOff, User as UserIcon, Download, ShieldCheck, ChevronRight, Sliders, LogIn, Lock, BookOpen, Share2, Car, History, Database, Clock } from 'lucide-react';
+import { LayoutDashboard, Wallet, Tags, ArrowLeftRight, HandCoins, Crown, X, Search, Cloud, RefreshCw, WifiOff, User as UserIcon, Download, ShieldCheck, ChevronRight, Sliders, LogIn, Lock, BookOpen, Share2, Car, History, Database, Clock, NotebookPen } from 'lucide-react';
 import { PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { syncQueue } from '../lib/syncQueue';
@@ -31,6 +31,8 @@ interface SidebarProps {
   onOpenShareApp?: () => void;
   onOpenVersionHistory?: () => void;
   onManualSync?: () => void;
+  // [v7.7.0] Daily Notes is opt-in: item 8 exists ONLY when enabled.
+  journalEnabled?: boolean;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -55,6 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenShareApp,
   onOpenVersionHistory,
   onManualSync,
+  journalEnabled = false,
 }) => {
   const { user, isGuest, isSyncing, isAdmin, logout, activeWorkspaceId } = useAuth();
   const { isInstalled, isStandalone } = usePWAInstall();
@@ -173,6 +176,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       labelEn: '7 - Data Management',
       icon: Database,
     },
+    // [v7.7.0] Daily Notes item 8 — opt-in only. When the user
+    // has not enabled it in Settings there is no trace of it here.
+    ...(journalEnabled
+      ? [{
+          id: 'journal',
+          labelMy: '၈ - နေ့စဉ်မှတ်စု',
+          labelEn: '8 - Daily Notes',
+          icon: NotebookPen,
+        }]
+      : []),
     // [v7.5.91] Shops REMOVED from the Sidebar — it now lives in the
     // floating bottom bar (with its amber reminders badge). Debts stays
     // here, so it is no longer duplicated.

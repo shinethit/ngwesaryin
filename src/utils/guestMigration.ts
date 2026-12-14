@@ -3,6 +3,7 @@ import type {
   Category,
   Debt,
   FuelLog,
+  JournalEntry,
   ShopContact,
   TirePressureLog,
   Transaction,
@@ -12,6 +13,7 @@ import type {
 } from '../types';
 import { INITIAL_WALLETS } from '../data/initialData';
 import { mergeById, mergeByKey } from './mergeById';
+import { mergeJournalEntries, normalizeJournalEntry } from './journal';
 import {
   enumerateScopedKeys,
   readScopedRawItem,
@@ -31,6 +33,9 @@ export interface GuestSnapshot {
   vehicleMaintenance: VehicleMaintenance[];
   tirePressureLogs: TirePressureLog[];
   savingsKeys: Array<{ key: string; value: string }>;
+  // [v7.7.0] Guest Daily Notes (opt-in local entries). Optional in
+  // the type so older fixtures stay valid; real snapshots fill it.
+  journalEntries?: JournalEntry[];
 }
 
 export interface GuestMigrationSummary {
@@ -40,6 +45,7 @@ export interface GuestMigrationSummary {
   walletCount: number;
   shopCount: number;
   vehicleCount: number;
+  journalCount: number;
   otherCount: number;
   snapshot: GuestSnapshot;
 }
@@ -106,6 +112,9 @@ export function readGuestSnapshot(): GuestSnapshot {
     vehicleMaintenance: parseArray<VehicleMaintenance>(readScopedRawItem('guest', 'ngwe_vehicle_maintenance')),
     tirePressureLogs: parseArray<TirePressureLog>(readScopedRawItem('guest', 'ngwe_tire_logs')),
     savingsKeys,
+    journalEntries: parseArray<unknown>(readScopedRawItem('guest', 'ngwe_journal_entries'))
+      .map((item) => normalizeJournalEntry(item))
+      .filter((entry): entry is JournalEntry => !!entry),
   };
 }
 
@@ -121,6 +130,10 @@ export function computeGuestSnapshotSignature(snapshot: GuestSnapshot): string {
     snapshot.vehicleMaintenance.length,
     snapshot.tirePressureLogs.length,
     snapshot.savingsKeys.length,
+    // [v7.7.0] Journal count rides the signature so a
+    // keep-separate dismissal covers the notes too, and writing a
+    // new guest note re-prompts.
+    (snapshot.journalEntries || []).length,
   ].join(':');
 }
 
@@ -135,12 +148,14 @@ export function inspectGuestMigrationData(uid: string): GuestMigrationSummary | 
     snapshot.tirePressureLogs.length +
     snapshot.savingsKeys.length;
 
+  const journalCount = (snapshot.journalEntries || []).length;
   const totalMeaningful =
     snapshot.transactions.length +
     snapshot.debts.length +
     walletCount +
     snapshot.shops.length +
     snapshot.vehicles.length +
+    journalCount +
     otherCount;
 
   if (totalMeaningful === 0) return null;
@@ -156,6 +171,7 @@ export function inspectGuestMigrationData(uid: string): GuestMigrationSummary | 
     walletCount,
     shopCount: snapshot.shops.length,
     vehicleCount: snapshot.vehicles.length,
+    journalCount,
     otherCount,
     snapshot,
   };
@@ -166,9 +182,17 @@ export function dismissGuestMigrationForUid(uid: string, signature: string): voi
   writeScopedRawItem(uid, DISMISSED_SIG_KEY, signature);
 }
 
-export function clearGuestMigratedData(): void {
+export function clearGuestMigratedData(options?: { keepJournal?: boolean }): void {
   for (const key of GUEST_DATA_KEYS) {
     removeScopedRawItem('guest', key);
+  }
+  // [v7.7.0] Guest journal cache clears only after an explicit
+  // merge uploaded it. When Daily Notes is off on this device the
+  // notes stay in guest scope untouched (no journal writes while
+  // off) and merge later once the user enables it.
+  if (!options?.keepJournal) {
+    removeScopedRawItem('guest', 'ngwe_journal_entries');
+    removeScopedRawItem('guest', 'ngwe_journal_deleted_ids');
   }
   const scopedKeys = enumerateScopedKeys('guest');
   for (const k of scopedKeys) {
@@ -189,6 +213,7 @@ export interface AccountDataBundle {
   fuelLogs: FuelLog[];
   vehicleMaintenance: VehicleMaintenance[];
   tirePressureLogs: TirePressureLog[];
+  journalEntries?: JournalEntry[];
 }
 
 export interface MergedGuestResult {
@@ -204,6 +229,7 @@ export interface MergedGuestResult {
     fuelLogs: FuelLog[];
     vehicleMaintenance: VehicleMaintenance[];
     tirePressureLogs: TirePressureLog[];
+    journalEntries: JournalEntry[];
   };
 }
 
@@ -260,6 +286,15 @@ export function mergeGuestSnapshotIntoAccount(
   const existingTireIds = new Set(account.tirePressureLogs.map((t) => t.id));
   const mergedTires = mergeById(snapshot.tirePressureLogs, account.tirePressureLogs);
 
+  // [v7.7.0] Journal merge NEVER overwrites an account diary
+  // entry: identical ids with different words keep both (the guest
+  // copy is re-id-ed), and userId is rewritten to the account uid.
+  const journalMerge = mergeJournalEntries(
+    account.journalEntries || [],
+    snapshot.journalEntries || [],
+    { targetUserId: uid },
+  );
+
   return {
     merged: {
       transactions: mergedTxs,
@@ -272,6 +307,7 @@ export function mergeGuestSnapshotIntoAccount(
       fuelLogs: mergedFuelLogs,
       vehicleMaintenance: mergedMaint,
       tirePressureLogs: mergedTires,
+      journalEntries: journalMerge.merged,
     },
     addedEntities: {
       transactions: guestTxs.filter((t) => !existingTxIds.has(t.id)),
@@ -284,6 +320,7 @@ export function mergeGuestSnapshotIntoAccount(
       fuelLogs: snapshot.fuelLogs.filter((f) => !existingFuelIds.has(f.id)),
       vehicleMaintenance: snapshot.vehicleMaintenance.filter((m) => !existingMaintIds.has(m.id)),
       tirePressureLogs: snapshot.tirePressureLogs.filter((t) => !existingTireIds.has(t.id)),
+      journalEntries: journalMerge.added,
     },
   };
 }

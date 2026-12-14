@@ -26,8 +26,10 @@ import {
   updateDoc,
   deleteDoc,
   collection,
+  collectionGroup,
   getDocs,
   addDoc,
+  query,
 } from 'firebase/firestore';
 
 // ─── Constants ─────────────────────────────────────────────────
@@ -1222,4 +1224,160 @@ describe('Firestore Rules — shared wallet security', () => {
     await assertFails(setDoc(doc(asAdmin(), idxPath), { uid: OWNER_UID }));
     await assertFails(deleteDoc(doc(asAdmin(), idxPath)));
   });
+  // ── v7.7.0 — Daily Notes journal privacy ──
+  // Owner ONLY: outsider, shared-wallet member, registered Admin
+  // and master Admin are all denied; no collection-group access.
+  const JOURNAL_ENTRY_ID = 'journal_entry_1';
+  const JOURNAL_PATH = `users/${OWNER_UID}/journalEntries/${JOURNAL_ENTRY_ID}`;
+  const JOURNAL_TOMBSTONE_PATH = `users/${OWNER_UID}/journalTombstones/${JOURNAL_ENTRY_ID}`;
+  const journalDoc = (overrides: Record<string, unknown> = {}) => ({
+    id: JOURNAL_ENTRY_ID,
+    userId: OWNER_UID,
+    date: '2026-12-13',
+    text: 'private diary words',
+    createdAt: 1790000000000,
+    updatedAt: 1790000000000,
+    revision: 1,
+    ...overrides,
+  });
+  const asRegisteredAdmin = async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'admins', 'registered_admin_uid'), {
+        uid: 'registered_admin_uid',
+        email: 'registered-admin@example.com',
+      });
+    });
+    return testEnv
+      .authenticatedContext('registered_admin_uid', {
+        email: 'registered-admin@example.com',
+        email_verified: true,
+      })
+      .firestore();
+  };
+  const seedJournalEntry = async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), JOURNAL_PATH), journalDoc());
+      await setDoc(doc(ctx.firestore(), JOURNAL_TOMBSTONE_PATH), {
+        id: JOURNAL_ENTRY_ID,
+        userId: OWNER_UID,
+        deletedAt: 1790000001000,
+      });
+    });
+  };
+
+  it('59. [v7.7.0] Journal: owner CAN create/get/list/update/delete own entry', async () => {
+    await assertSucceeds(setDoc(doc(asOwner(), JOURNAL_PATH), journalDoc()));
+    await assertSucceeds(getDoc(doc(asOwner(), JOURNAL_PATH)));
+    await assertSucceeds(getDocs(collection(asOwner(), 'users', OWNER_UID, 'journalEntries')));
+    await assertSucceeds(setDoc(doc(asOwner(), JOURNAL_PATH), journalDoc({
+      text: 'edited words',
+      updatedAt: 1790000002000,
+      revision: 2,
+    }), { merge: true }));
+    await assertSucceeds(deleteDoc(doc(asOwner(), JOURNAL_PATH)));
+  });
+
+  it('60. [v7.7.0] Journal: outsider and shared-wallet member are DENIED get/list/create/update/delete', async () => {
+    await seedJournalEntry();
+    for (const db of [asOutsider(), asMember()]) {
+      await assertFails(getDoc(doc(db, JOURNAL_PATH)));
+      await assertFails(getDocs(collection(db, 'users', OWNER_UID, 'journalEntries')));
+      await assertFails(setDoc(doc(db, `users/${OWNER_UID}/journalEntries/forged_1`), journalDoc({ id: 'forged_1' })));
+      await assertFails(updateDoc(doc(db, JOURNAL_PATH), {
+        text: 'tampered',
+        updatedAt: 1790000003000,
+        revision: 2,
+      }));
+      await assertFails(deleteDoc(doc(db, JOURNAL_PATH)));
+      await assertFails(getDoc(doc(db, JOURNAL_TOMBSTONE_PATH)));
+      await assertFails(deleteDoc(doc(db, JOURNAL_TOMBSTONE_PATH)));
+    }
+  });
+
+  it('61. [v7.7.0] Journal: registered Admin and master Admin are DENIED get/list/update/delete', async () => {
+    await seedJournalEntry();
+    const registeredAdminDb = await asRegisteredAdmin();
+    for (const db of [registeredAdminDb, asAdmin()]) {
+      await assertFails(getDoc(doc(db, JOURNAL_PATH)));
+      await assertFails(getDocs(collection(db, 'users', OWNER_UID, 'journalEntries')));
+      await assertFails(updateDoc(doc(db, JOURNAL_PATH), {
+        text: 'admin tamper',
+        updatedAt: 1790000003000,
+        revision: 2,
+      }));
+      await assertFails(deleteDoc(doc(db, JOURNAL_PATH)));
+      await assertFails(getDoc(doc(db, JOURNAL_TOMBSTONE_PATH)));
+      await assertFails(getDocs(collection(db, 'users', OWNER_UID, 'journalTombstones')));
+      await assertFails(deleteDoc(doc(db, JOURNAL_TOMBSTONE_PATH)));
+    }
+  });
+
+  it('62. [v7.7.0] Journal: collection-group query is DENIED for owner, member and Admin', async () => {
+    await seedJournalEntry();
+    const registeredAdminDb = await asRegisteredAdmin();
+    for (const db of [asOwner(), asMember(), asOutsider(), registeredAdminDb, asAdmin()]) {
+      await assertFails(getDocs(query(collectionGroup(db, 'journalEntries'))));
+      await assertFails(getDocs(query(collectionGroup(db, 'journalTombstones'))));
+    }
+  });
+
+  it('63. [v7.7.0] Journal: validation denies extra keys, oversized text, bad date, userId/id mismatch', async () => {
+    const badDocs: Array<[string, Record<string, unknown>]> = [
+      ['bad_extra', journalDoc({ id: 'bad_extra', walletId: 'cash' })],
+      ['bad_long', journalDoc({ id: 'bad_long', text: 'x'.repeat(20001) })],
+      ['bad_empty', journalDoc({ id: 'bad_empty', text: '' })],
+      ['bad_date', journalDoc({ id: 'bad_date', date: '13/12/2026' })],
+      ['bad_user', journalDoc({ id: 'bad_user', userId: MEMBER_UID })],
+      ['bad_id', journalDoc({ id: 'someone_else' })],
+      ['bad_time', journalDoc({ id: 'bad_time', updatedAt: 1789999999999 })],
+      ['bad_revision', journalDoc({ id: 'bad_revision', revision: 0 })],
+    ];
+    for (const [id, data] of badDocs) {
+      await assertFails(setDoc(doc(asOwner(), `users/${OWNER_UID}/journalEntries/${id}`), data));
+    }
+    const { text: _dropped, ...missingText } = journalDoc({ id: 'bad_missing' });
+    await assertFails(setDoc(doc(asOwner(), `users/${OWNER_UID}/journalEntries/bad_missing`), missingText));
+  });
+
+  it('64. [v7.7.0] Journal: update denies changed createdAt and non-increasing revision', async () => {
+    await assertSucceeds(setDoc(doc(asOwner(), JOURNAL_PATH), journalDoc()));
+    await assertFails(setDoc(doc(asOwner(), JOURNAL_PATH), journalDoc({
+      createdAt: 1790000005000,
+      updatedAt: 1790000006000,
+      revision: 2,
+    }), { merge: true }));
+    await assertFails(setDoc(doc(asOwner(), JOURNAL_PATH), journalDoc({
+      text: 'same revision overwrite',
+      updatedAt: 1790000006000,
+      revision: 1,
+    }), { merge: true }));
+    await assertFails(updateDoc(doc(asOwner(), JOURNAL_PATH), {
+      text: 'partial update without revision bump',
+    }));
+  });
+
+  it('65. [v7.7.0] Journal tombstone: owner-only, exact no-text shape', async () => {
+    await assertSucceeds(setDoc(doc(asOwner(), JOURNAL_TOMBSTONE_PATH), {
+      id: JOURNAL_ENTRY_ID,
+      userId: OWNER_UID,
+      deletedAt: 1790000001000,
+    }));
+    await assertSucceeds(getDoc(doc(asOwner(), JOURNAL_TOMBSTONE_PATH)));
+    await assertSucceeds(getDocs(collection(asOwner(), 'users', OWNER_UID, 'journalTombstones')));
+    // A tombstone carrying diary text or a date must be denied.
+    await assertFails(setDoc(doc(asOwner(), `users/${OWNER_UID}/journalTombstones/with_text`), {
+      id: 'with_text',
+      userId: OWNER_UID,
+      deletedAt: 1790000001000,
+      text: 'deleted words must not be kept',
+    }));
+    await assertFails(setDoc(doc(asOwner(), `users/${OWNER_UID}/journalTombstones/with_date`), {
+      id: 'with_date',
+      userId: OWNER_UID,
+      deletedAt: 1790000001000,
+      date: '2026-12-13',
+    }));
+    await assertSucceeds(deleteDoc(doc(asOwner(), JOURNAL_TOMBSTONE_PATH)));
+  });
+
 });

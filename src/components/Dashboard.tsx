@@ -5,7 +5,7 @@ import {
   Wallet, Scale, Crown, MessageCircle, GraduationCap, BarChart3,
   Eye, EyeOff,
 } from 'lucide-react';
-import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, Wallet as WalletType } from '../types';
+import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, Wallet as WalletType, type JournalEntry } from '../types';
 import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMode } from '../utils/formatters';
 import { convertToMMK, getCurrencyInfo } from '../utils/currency';
 import { CategoryIcon } from './CategoryIcon';
@@ -20,6 +20,7 @@ import { TrialStrip } from './TrialStrip';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
+import type { JournalSyncState } from '../hooks/useJournal';
 
 interface DashboardProps {
   transactions: Transaction[];
@@ -50,6 +51,17 @@ interface DashboardProps {
   onImportJson?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onManualSync?: () => void;
   cloudTxIds?: Set<string>;
+  // [v7.7.0] Daily Notes pass-through to the Smart Calendar.
+  // Opt-in: disabled/absent renders zero journal traces. Journal
+  // entries are never wallet-scoped (unlike everything above).
+  journalEnabled?: boolean;
+  journalEntries?: JournalEntry[];
+  journalSyncStateById?: Map<string, JournalSyncState>;
+  journalIsGuest?: boolean;
+  onJournalMonthChange?: (monthKey: string) => void;
+  onAddJournal?: (date: string) => void;
+  onEditJournal?: (entry: JournalEntry) => void;
+  onDeleteJournal?: (entry: JournalEntry) => void;
   // [v7.5.56] Per-viewer Separate choice for shared wallets, keyed by
   // shared wallet doc id (sharedDocId, else wallet id). Loaded/saved by
   // the owner of the user doc; when absent, the wallet's own
@@ -65,6 +77,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onAddTransaction, onAddDebt, onSelectTab, onOpenUpgrade,
   selectedWalletId, selectedWalletIds, hasExplicitWalletSelection,
   onChangeSelectedWalletIds, onExplicitSelection,
+  journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
+  onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   // [v7.5.56] Scope overrides come from AuthContext (loaded from the
@@ -702,6 +716,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
         wallets={scopedWallets}
         lang={lang}
         fuelLogs={fuelLogs}
+        journalEnabled={journalEnabled}
+        journalEntries={journalEntries}
+        journalSyncStateById={journalSyncStateById}
+        journalIsGuest={journalIsGuest}
+        onJournalMonthChange={onJournalMonthChange}
+        onAddJournal={onAddJournal}
+        onEditJournal={onEditJournal}
+        onDeleteJournal={onDeleteJournal}
       />
 
       {/* DEBT REMINDERS — [v7.5.75] p-4→p-3, tighter header/row gaps; content unchanged. */}

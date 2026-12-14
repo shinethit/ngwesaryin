@@ -605,6 +605,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       <ConfirmDialog
         isOpen={!!pendingDeleteId}
         variant="danger"
+        holdToConfirm
         title={lang === 'my' ? 'Feedback ဖျက်မည်' : 'Delete Feedback'}
         message={pick('ဤ Feedback ကို ဖျက်ရန် သေချာပါသလား။', 'Delete this feedback?', lang)}
         confirmLabel={pick('ဖျက်မည်', 'Delete', lang)}

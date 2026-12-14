@@ -1,6 +1,14 @@
 import React from 'react';
 import {
   Activity,
+  AlarmClock,
+  Award,
+  CarTaxiFront,
+  ChartLine,
+  Disc3,
+  Droplets,
+  Mail,
+  Package,
   Ambulance,
   Anchor,
   Apple,
@@ -146,9 +154,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import { AnimatedIcon } from './iconsroom/AnimatedIcon';
-import { parseAnimatedValue } from './iconsroom/registry';
-import { pictorialIconUrl, resolvePictorialIcon } from '../utils/categoryPictures';
+import { resolvePictorialIcon } from '../utils/categoryPictures';
 
 // [v7.6.28] Category icons, grouped so the picker can show headings.
 // AVAILABLE_CATEGORY_ICONS is derived from the groups (single source
@@ -157,6 +163,100 @@ import { pictorialIconUrl, resolvePictorialIcon } from '../utils/categoryPicture
 // saved earlier keep rendering. Names must be real lucide-react
 // exports (verified in iconSet7628.test.ts against the installed
 // package); each one has an import above and a switch case below.
+
+// [Motion Phase B] One consistent category icon set: Lucide only
+// (24px grid, strokeWidth 1.8, round caps — lucide defaults).
+// Stored legacy values (`pic:<key>` pictorial, `anim:<key>`
+// animated, raw emoji, unknown names) resolve to a Lucide glyph at
+// render time, so existing user data renders consistently without
+// rewriting stored values. Unknown keys fall back to Tag.
+export const LEGACY_CATEGORY_ICON_MAP: Record<string, string> = {
+  'airplane': 'Plane',
+  'alarm-clock': 'AlarmClock',
+  'balloons': 'PartyPopper',
+  'bolt': 'Zap',
+  'browser-window': 'Globe',
+  'building': 'Building2',
+  'calculator': 'Calculator',
+  'capsule': 'Pill',
+  'car-wash': 'Car',
+  'cash-register': 'Banknote',
+  'cd-disc': 'Disc3',
+  'certificate': 'Award',
+  'coffee-cup': 'Coffee',
+  'coins': 'Coins',
+  'computer': 'Laptop',
+  'delivery-truck': 'Truck',
+  'dollar-bills': 'Banknote',
+  'dress': 'Shirt',
+  'electricity-bill': 'Zap',
+  'fish': 'Fish',
+  'fried-egg': 'Egg',
+  'gift-boxes': 'Gift',
+  'globe': 'Globe',
+  'graduation-cap': 'GraduationCap',
+  'heart-gift': 'Heart',
+  'line-chart': 'ChartLine',
+  'music-note': 'Music',
+  'oil-lamp': 'Flame',
+  'oil-vinegar': 'Droplets',
+  'petrol-pump': 'Fuel',
+  'piggy-bank': 'PiggyBank',
+  'pizza': 'Pizza',
+  'presentation-board': 'Presentation',
+  'receipt': 'Receipt',
+  'red-envelope': 'Mail',
+  'rice-bowl': 'Utensils',
+  'sailboat': 'Ship',
+  'smartphone': 'Smartphone',
+  'soap-dispenser': 'Sparkles',
+  'soccer-ball': 'Dumbbell',
+  'soup-bowl': 'Soup',
+  'stethoscope': 'Stethoscope',
+  'suitcase': 'Luggage',
+  'taxi': 'CarTaxiFront',
+  'ticket': 'Ticket',
+  'tin-can': 'Package',
+  'tram': 'TrainFront',
+  'trophy': 'Trophy',
+  'water-bill': 'Droplets',
+  'wrench': 'Wrench',
+  'salary': 'Briefcase',
+  'business': 'Store',
+  'freelance': 'Laptop',
+  'bonus': 'Gift',
+  'investment': 'TrendingUp',
+  'income-other': 'PlusCircle',
+  'transfer': 'ArrowLeftRight',
+  'reconcile': 'Scale',
+  'food': 'Utensils',
+  'transport': 'Bus',
+  'vehicle': 'Car',
+  'utilities': 'Home',
+  'shopping': 'ShoppingCart',
+  'health': 'HeartPulse',
+  'charity': 'HeartHandshake',
+  'entertainment': 'Film',
+  'expense-other': 'MoreHorizontal',
+};
+
+export function resolveLucideCategoryIcon(
+  value: string | null | undefined,
+  categoryId?: string | null,
+): string {
+  const raw = (value || '').trim();
+  if (raw.startsWith('pic:')) {
+    return LEGACY_CATEGORY_ICON_MAP[raw.slice(4)] || 'Tag';
+  }
+  if (raw.startsWith('anim:')) return 'Sparkles';
+  if (raw && /^[A-Z][A-Za-z0-9]*$/.test(raw)) return raw;
+  // No usable stored value (empty / emoji / unknown): default
+  // categories keep their identity via the pictorial key map.
+  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: raw || null });
+  if (pictorialKey) return LEGACY_CATEGORY_ICON_MAP[pictorialKey] || 'Tag';
+  return 'Tag';
+}
+
 export interface CategoryIconGroup {
   key: string;
   labelMy: string;
@@ -382,35 +482,8 @@ interface CategoryIconProps {
 }
 
 export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, categoryId, className = 'w-5 h-5', size }) => {
-  const iconProps = { className, size };
-  const targetName = iconName || name || 'Tag';
-
-  // [v7.6.93] Animated icons: an explicit `anim:` value wins over both
-  // the pictorial branch and the default-category map (checked inside
-  // resolvePictorialIcon), so a default category never masks it. The
-  // chunk loads on first animated render; unknown `anim:` keys fall
-  // through to the pictorial/lucide paths exactly like unknown values.
-  const animatedKey = parseAnimatedValue(targetName);
-  if (animatedKey) {
-    return <AnimatedIcon iconKey={animatedKey} className={className} size={size} />;
-  }
-
-  // [v7.6.47] Pictorial icons: an explicit `pic:` value, or the
-  // default-category map, renders the bundled picture instead of
-  // the lucide glyph. The picture is a full circle, so it keeps
-  // the caller's size and clips to round; unknown values fall
-  // through to the lucide switch below (never a broken image).
-  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: targetName });
-  if (pictorialKey) {
-    return (
-      <img
-        src={pictorialIconUrl(pictorialKey)}
-        alt=""
-        draggable={false}
-        className={`${className} rounded-full object-cover shrink-0`}
-      />
-    );
-  }
+  const iconProps = { className, size, strokeWidth: 1.8 };
+  const targetName = resolveLucideCategoryIcon(iconName || name, categoryId);
 
   switch (targetName) {
     case 'Utensils':
@@ -670,7 +743,7 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, cate
     case 'ScrollText':
       return <ScrollText {...iconProps} />;
     case 'Tag':
-      return <Tag {...iconProps} />;
+      return <MoreHorizontal {...iconProps} />;
     case 'Shield':
       return <Shield {...iconProps} />;
     case 'ArrowLeftRight':
@@ -701,6 +774,22 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, cate
       return <Settings {...iconProps} />;
     case 'PlusCircle':
       return <PlusCircle {...iconProps} />;
+    case 'AlarmClock':
+      return <AlarmClock {...iconProps} />;
+    case 'Award':
+      return <Award {...iconProps} />;
+    case 'CarTaxiFront':
+      return <CarTaxiFront {...iconProps} />;
+    case 'ChartLine':
+      return <ChartLine {...iconProps} />;
+    case 'Disc3':
+      return <Disc3 {...iconProps} />;
+    case 'Droplets':
+      return <Droplets {...iconProps} />;
+    case 'Mail':
+      return <Mail {...iconProps} />;
+    case 'Package':
+      return <Package {...iconProps} />;
     default:
       return <MoreHorizontal {...iconProps} />;
   }
@@ -739,27 +828,8 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
   iconClassName = 'w-5 h-5',
   extraClassName = '',
 }) => {
-  // [v7.6.93] Animated icons first: the pictorial branch below must
-  // never swallow an `anim:` value (see resolvePictorialIcon).
-  const animatedKey = parseAnimatedValue(icon);
-  if (animatedKey) {
-    return (
-      <div className={`${sizeClassName} flex items-center justify-center shrink-0 ${extraClassName}`}>
-        <AnimatedIcon iconKey={animatedKey} className="w-full h-full" />
-      </div>
-    );
-  }
-  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: icon });
-  if (pictorialKey) {
-    return (
-      <img
-        src={pictorialIconUrl(pictorialKey)}
-        alt=""
-        draggable={false}
-        className={`${sizeClassName} rounded-full object-cover shrink-0 ring-1 ring-slate-900/10 dark:ring-white/15 bg-white dark:bg-slate-800 shadow-2xs ${extraClassName}`}
-      />
-    );
-  }
+  // [Motion Phase B] Lucide-only tile: pastel/semantic colour tile
+  // with the white glyph for every category, legacy values included.
   return (
     <div
       className={`relative overflow-hidden ${sizeClassName} ${roundedClassName} flex items-center justify-center shrink-0 ring-1 ring-inset ring-white/25 ${extraClassName}`}
@@ -770,7 +840,7 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
         className="pointer-events-none absolute inset-0"
         style={{ background: 'radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34), transparent 62%)' }}
       />
-      <CategoryIcon name={icon || 'Tag'} className={`relative z-10 ${iconClassName}`} />
+      <CategoryIcon name={icon || 'Tag'} categoryId={categoryId} className={`relative z-10 text-white ${iconClassName}`} />
     </div>
   );
 };

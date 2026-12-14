@@ -94,6 +94,15 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            {/* [Motion Phase B] Pyit-taing-htaung mascot: falls, always
+                gets back up — the streak symbol. Decorative. */}
+            <img
+              src="/mascots/doll.png"
+              alt=""
+              aria-hidden="true"
+              className="hidden sm:block w-20 h-20 object-contain drop-shadow-lg"
+              loading="lazy"
+            />
             <div className="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs text-center min-w-[100px]">
               <div className="flex items-center justify-center gap-1 text-amber-300 font-black text-2xl tabular-nums">
                 <JadeStreakFlame className="w-5 h-5" />

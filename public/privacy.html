@@ -6,7 +6,7 @@
     <title>NgweSarYin Privacy Policy — ငွေစာရင်း</title>
     <meta
       name="description"
-      content="ငွေစာရင်း (NgweSarYin) ကိုယ်ရေးအချက်အလက် လုံခြုံရေး မူဝါဒ — Audited Privacy Policy covering Guest Mode AES-256-GCM, Google Cloud Firebase Firestore Sync, WebAuthn Passkeys, and 90-day Account Deletion."
+      content="ငွေစာရင်း (NgweSarYin) ကိုယ်ရေးအချက်အလက် လုံခြုံရေး မူဝါဒ — Audited Privacy Policy covering Guest Mode AES-256-GCM IndexedDB Vault, PostgreSQL 17.6 + Firebase Cloud Sync, WebAuthn Passkeys, and 90-day Account Deletion."
     />
     <meta name="theme-color" content="#8806CE" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -371,9 +371,10 @@
           <h3>၃။ အကောင့်ဝင်ရောက်မှု၊ Passkey နှင့် Session လုံခြုံရေး</h3>
           <p class="card-summary">ခေတ်မီ Cryptographic စံနှုန်းများဖြင့် အကောင့်နှင့် Session များကို ကာကွယ်ထားပါသည်။</p>
           <ul>
-            <li>အကောင့်ဝင်ရောက်မှုနှင့် စကားဝှက်လုံခြုံရေးကို <strong>Google Cloud Firebase Authentication</strong> စနစ်ဖြင့် စီမံကာကွယ်ထားပါသည်။</li>
+            <li>စကားဝှက်များကို <strong>Argon2id</strong> (PostgreSQL backend) နှင့် <strong>Google Cloud Firebase Authentication</strong> စနစ်ဖြင့် လုံခြုံစွာ Hash ပြုလုပ်သိမ်းဆည်းပါသည်။</li>
+            <li>Session Access Token များကို <strong>Ed25519</strong> JWT ဖြင့် Browser RAM အတွင်း၌သာ ထားရှိပါသည် (<code>localStorage</code> တွင် Token မသိမ်းဆည်းပါ)။ Refresh Token များကို <code>HttpOnly; Secure; SameSite=Strict</code> Cookie ဖြင့် Rotate လုပ်ကာ Redis reuse-family detection ဖြင့် ကာကွယ်ထားပါသည်။</li>
             <li><strong>WebAuthn / FIDO2 Passkeys (Face ID / Touch ID):</strong> သင်၏ ဇီဝလက္ခဏာများသည် စက်ပစ္စည်း OS အတွင်း၌သာ ရှိနေပါသည်။ ဆာဗာသို့ Public Key, Credential ID, Signature Counter နှင့် Label ကိုသာ ပေးပို့သိမ်းဆည်းပါသည်။</li>
-            <li><strong>App PIN Lock (ရွေးချယ်နိုင်သည်):</strong> သင်သတ်မှတ်ထားသော PIN ကို PBKDF2 hash ဖြင့် စက်ပစ္စည်းအတွင်း၌သာ စစ်ဆေးအသုံးပြုပါသည်။</li>
+            <li><strong>App PIN Lock (ရွေးချယ်နိုင်သည်):</strong> သင်သတ်မှတ်ထားသော PIN ကို Argon2id / PBKDF2 hash ဖြင့် ကာကွယ်စစ်ဆေးပါသည်။</li>
           </ul>
         </article>
 
@@ -381,8 +382,9 @@
           <h3>၄။ သိမ်းဆည်းမှုပုံစံနှင့် Encryption နည်းပညာ</h3>
           <p class="card-summary">Guest Mode နှင့် Cloud Sync စနစ်နှစ်မျိုးလုံးတွင် Data Isolation နှင့် Encryption များ ထည့်သွင်းထားပါသည်။</p>
           <ul>
-            <li><strong>Guest Mode:</strong> ဒေတာအားလုံးကို သင့်စက်ပစ္စည်းပေါ် (<code>localStorage</code> နှင့် non-extractable WebCrypto <code>AES-256-GCM</code> IndexedDB vault) တွင်သာ သိမ်းဆည်းပြီး Cloud ဆာဗာသို့ မတင်ပို့ပါ။</li>
-            <li><strong>Cloud Sync Mode:</strong> Google Cloud <strong>Firebase Firestore</strong> တွင် UID-isolated Firebase Security Rules ဖြင့် သီးသန့်ခွဲခြား သိမ်းဆည်းပါသည်။</li>
+            <li><strong>Guest Mode:</strong> ငွေစာရင်းဒေတာများကို non-extractable WebCrypto <code>AES-256-GCM</code> IndexedDB vault (<code>ngwesaryin_vault_v2</code>) ဖြင့် သင့်စက်ပစ္စည်းအတွင်း၌သာ Encrypt သိမ်းဆည်းပြီး Cloud ဆာဗာသို့ မတင်ပို့ပါ။</li>
+            <li><strong>Cloud Sync Mode:</strong> <strong>PostgreSQL 17.6</strong> (<code>FORCE ROW LEVEL SECURITY</code> tenant isolation) နှင့် Google Cloud Firebase Auth / Firestore Security Rules စနစ်ဖြင့် သီးသန့်ခွဲခြား သိမ်းဆည်းပါသည်။</li>
+            <li><strong>Cloud Encryption &amp; Integrity:</strong> User PII နှင့် Daily Notes များကို <code>AES-256-GCM</code> envelope encryption (per-owner DEK + Vault KEK) နှင့် HMAC-SHA256 blind index ဖြင့် ကာကွယ်ထားပြီး Immutable audit trail / Ed25519 Merkle anchoring ဖြင့် စစ်ဆေးနိုင်ပါသည်။</li>
             <li><strong>E2EE Backup (ရွေးချယ်နိုင်သည်):</strong> ကိုယ်ပိုင်စကားဝှက်ဖြင့် Backup ထုတ်ယူရာတွင် <code>PBKDF2-SHA256</code> (310,000 iterations) + <code>AES-256-GCM</code> ဖြင့် Client-side တွင် Encrypt ပြုလုပ်ပေးပါသည်။</li>
           </ul>
         </article>
@@ -462,9 +464,10 @@
           <h3>3. Authentication, Passkeys &amp; Session Security</h3>
           <p class="card-summary">Authentication and sessions are enforced using modern cryptographic primitives.</p>
           <ul>
-            <li>Sign-in credentials and session tokens are managed securely by <strong>Google Cloud Firebase Authentication</strong>.</li>
+            <li>Passwords are hashed with <strong>Argon2id</strong> on our PostgreSQL backend alongside <strong>Google Cloud Firebase Authentication</strong> for Google Sign-In.</li>
+            <li>Access tokens are short-lived <strong>Ed25519</strong> JWTs kept strictly in RAM (never in <code>localStorage</code>), paired with rotating <code>HttpOnly; Secure; SameSite=Strict</code> refresh cookies backed by Redis reuse-family revocation.</li>
             <li><strong>WebAuthn / FIDO2 Passkeys (Face ID / Touch ID):</strong> Biometric data stays exclusively inside your device OS secure enclave. Servers store only the public key, credential ID, signature counter, and optional label.</li>
-            <li><strong>Optional App PIN Lock:</strong> Stored and verified locally on your device using PBKDF2 hashing.</li>
+            <li><strong>Optional App PIN Lock:</strong> Protected via Argon2id / PBKDF2 hashing.</li>
           </ul>
         </article>
 
@@ -472,8 +475,9 @@
           <h3>4. Storage Architecture &amp; Encryption</h3>
           <p class="card-summary">Strict separation between local-only Guest Mode and tenant-isolated Cloud Sync.</p>
           <ul>
-            <li><strong>Guest Mode:</strong> All data stays on your device (<code>localStorage</code> and a non-extractable WebCrypto <code>AES-256-GCM</code> IndexedDB vault) and is never uploaded unless you explicitly sign in and import.</li>
-            <li><strong>Signed-In Cloud Sync:</strong> Stored securely in Google Cloud <strong>Firebase Firestore</strong> enforced by strict UID-isolated Security Rules and optional private per-user Daily Notes isolation.</li>
+            <li><strong>Guest Mode:</strong> Scoped financial records stay locally on your device inside a non-extractable WebCrypto <code>AES-256-GCM</code> IndexedDB vault (<code>ngwesaryin_vault_v2</code>) with plaintext scrubbed from <code>localStorage</code>, and are never uploaded unless you explicitly sign in and import.</li>
+            <li><strong>Signed-In Cloud Sync:</strong> Stored securely in <strong>PostgreSQL 17.6</strong> with mandatory <code>FORCE ROW LEVEL SECURITY</code> tenant isolation alongside Google Cloud Firebase Auth / Firestore Security Rules compatibility.</li>
+            <li><strong>Cloud Encryption &amp; Integrity:</strong> Account PII (email, display name, photo URL) and Daily Notes use <code>AES-256-GCM</code> envelope encryption (per-owner DEK wrapped by Vault KEK) and HMAC-SHA256 blind indexes, alongside immutable audit logs / Ed25519 Merkle anchoring.</li>
             <li><strong>Optional E2EE Backups:</strong> User-initiated encrypted backups derive keys using <code>PBKDF2-SHA256</code> (310,000 iterations) and encrypt payloads client-side with <code>AES-256-GCM</code>.</li>
           </ul>
         </article>

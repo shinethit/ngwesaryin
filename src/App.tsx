@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
+import { usePgCloud } from './lib/postgresSyncBridge';
 import { versionText } from './utils/versionText';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
@@ -2398,6 +2399,7 @@ export default function App() {
       setWallets((prev) => prev.filter((w) => !w.isSharedFromOther));
       return;
     }
+    if (usePgCloud()) return;
 
     const unsubscribe = subscribeIncomingSharedWallets(
       user.email,
@@ -2428,6 +2430,23 @@ export default function App() {
 
     return () => unsubscribe();
   }, [user?.uid, user?.email]);
+
+  useEffect(() => {
+    if (!user?.uid || !usePgCloud() || typeof window === 'undefined') return;
+    const onPrefsHydrated = (e: Event) => {
+      const detail = (e as CustomEvent<Record<string, unknown>>).detail;
+      if (!detail || !Array.isArray(detail.customUnits)) return;
+      const unitsJson = JSON.stringify(detail.customUnits);
+      safeSetItem('ngwe_custom_units', unitsJson);
+      window.dispatchEvent(
+        new CustomEvent('ngwe:persisted-state', {
+          detail: { key: 'ngwe_custom_units', value: detail.customUnits },
+        }),
+      );
+    };
+    window.addEventListener('ngwe:pg-account-prefs-hydrated', onPrefsHydrated);
+    return () => window.removeEventListener('ngwe:pg-account-prefs-hydrated', onPrefsHydrated);
+  }, [user?.uid]);
 
   // [v7.5.56 D2] Share-invite banner: when a shared wallet first
   // appears via my ref with status 'pending', offer Accept / Decline.

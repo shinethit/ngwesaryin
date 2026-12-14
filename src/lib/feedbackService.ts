@@ -12,6 +12,9 @@ import { Feedback, FeedbackCategory, PlanType } from '../types';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { generateEntityId } from '../utils/identity';
 
+import { isPostgresEngine } from './dbEngine';
+import { apiRequest, getInMemoryAccessToken } from './postgresApiClient';
+
 const FEEDBACKS_STORAGE_KEY = 'ngwe_feedbacks_cache';
 
 /**
@@ -33,6 +36,16 @@ export function subscribeFeedbacks(
   const path = 'feedbacks';
   try {
     const scope = opts?.scope ?? 'all';
+    if (typeof window !== 'undefined' && isPostgresEngine()) {
+      apiRequest<{ feedbacks: Feedback[] }>(`/public/feedbacks?scope=${scope}`, { skipAuth: !getInMemoryAccessToken() })
+        .then((res) => {
+          const list = Array.isArray(res.feedbacks) ? res.feedbacks : [];
+          safeSetItem(FEEDBACKS_STORAGE_KEY, JSON.stringify(list));
+          onUpdate(list);
+        })
+        .catch(() => fallbackToLocalCache(onUpdate));
+      return () => {};
+    }
     const constrained = !opts?.isAdmin && !(scope === 'mine' && !opts?.userId);
     const q =
       opts?.isAdmin
@@ -120,6 +133,18 @@ export async function submitFeedback(data: {
     isPublic: true,
     createdAt: Date.now(),
   };
+
+  if (isPostgresEngine() && getInMemoryAccessToken()) {
+    try {
+      await apiRequest('/public/feedbacks', { method: 'POST', body: JSON.stringify(feedback) });
+      const cached = safeGetItem(FEEDBACKS_STORAGE_KEY);
+      const existing: Feedback[] = cached ? JSON.parse(cached) : [];
+      safeSetItem(FEEDBACKS_STORAGE_KEY, JSON.stringify([feedback, ...existing.filter((f) => f.id !== newId)]));
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   // Save to Firestore
   const docRef = doc(db, 'feedbacks', newId);

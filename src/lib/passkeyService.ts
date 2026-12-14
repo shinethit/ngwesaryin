@@ -8,6 +8,8 @@ import {
 import type { User } from 'firebase/auth';
 import { collection, doc, getDocs } from 'firebase/firestore';
 import { db, safeUpdateDoc } from './firebase';
+import { isPostgresEngine } from './dbEngine';
+import { apiRequest, getInMemoryAccessToken } from './postgresApiClient';
 
 export interface UserPasskeyRecord {
   credId: string;
@@ -25,6 +27,7 @@ export interface UserPasskeyRecord {
 const PASSKEY_SUPPORTED_HOSTS = new Set([
   'www.ngwesaryin.cc.cd',
   'ngwesaryin.cc.cd',
+  'app.ngwesaryin.cc.cd',
   'localhost',
   '127.0.0.1',
 ]);
@@ -38,7 +41,16 @@ export function isPasskeySupportedOnHost(hostname?: string, isSecureContext?: bo
       ? Boolean(window.isSecureContext)
       : false;
   if (!cleanHost || !secure) return false;
-  return PASSKEY_SUPPORTED_HOSTS.has(cleanHost);
+  if (PASSKEY_SUPPORTED_HOSTS.has(cleanHost)) return true;
+  const rawAllowedHosts =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_PASSKEY_ALLOWED_HOSTS
+      : undefined;
+  const extraHosts = String(rawAllowedHosts || '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  return extraHosts.includes(cleanHost);
 }
 
 export function isPasskeySupportedOnCurrentHost(): boolean {
@@ -100,6 +112,20 @@ export async function registerPasskeyForUser(
   user: User,
   deviceLabel?: string,
 ): Promise<UserPasskeyRecord> {
+  const label = (deviceLabel || '').trim() || getDefaultPasskeyDeviceLabel();
+  if (isPostgresEngine() && getInMemoryAccessToken()) {
+    const { options, challengeToken } = await apiRequest<{
+      options: PublicKeyCredentialCreationOptionsJSON;
+      challengeToken: string;
+    }>('/passkey/register-options', { method: 'POST', body: '{}' });
+    const attestation = await startRegistration({ optionsJSON: options });
+    const verified = await apiRequest<{ verified: boolean; passkey: UserPasskeyRecord }>('/passkey/register-verify', {
+      method: 'POST',
+      body: JSON.stringify({ response: attestation, challengeToken, deviceLabel: label }),
+    });
+    return verified.passkey;
+  }
+
   const idToken = await user.getIdToken();
   const { options, challengeToken } = await postJson<{
     options: PublicKeyCredentialCreationOptionsJSON;
@@ -107,7 +133,6 @@ export async function registerPasskeyForUser(
   }>('/api/passkey/register-options', {}, idToken);
 
   const attestation = await startRegistration({ optionsJSON: options });
-  const label = (deviceLabel || '').trim() || getDefaultPasskeyDeviceLabel();
 
   const verified = await postJson<{ verified: boolean; passkey: UserPasskeyRecord }>(
     '/api/passkey/register-verify',
@@ -121,8 +146,46 @@ export async function authenticateWithPasskey(options?: {
   useBrowserAutofill?: boolean;
   purpose?: 'login' | 'reauth';
   idToken?: string;
-}): Promise<{ verified: boolean; customToken?: string; reauthenticated?: boolean; uid: string }> {
+}): Promise<{
+  verified: boolean;
+  customToken?: string;
+  accessToken?: string;
+  stepupToken?: string;
+  reauthenticated?: boolean;
+  uid: string;
+  email?: string;
+  displayName?: string;
+}> {
   const purpose = options?.purpose === 'reauth' ? 'reauth' : 'login';
+  if (isPostgresEngine()) {
+    const { options: authOpts, challengeToken } = await apiRequest<{
+      options: PublicKeyCredentialRequestOptionsJSON;
+      challengeToken: string;
+    }>('/passkey/login-options', {
+      method: 'POST',
+      skipAuth: purpose !== 'reauth',
+      body: JSON.stringify({ purpose }),
+    });
+    const assertion = await startAuthentication({
+      optionsJSON: authOpts,
+      useBrowserAutofill: Boolean(options?.useBrowserAutofill),
+      verifyBrowserAutofillInput: false,
+    });
+    return apiRequest<{
+      verified: boolean;
+      accessToken?: string;
+      stepupToken?: string;
+      reauthenticated?: boolean;
+      uid: string;
+      email?: string;
+      displayName?: string;
+    }>('/passkey/login-verify', {
+      method: 'POST',
+      skipAuth: purpose !== 'reauth',
+      body: JSON.stringify({ response: assertion, challengeToken, purpose }),
+    });
+  }
+
   const { options: authOpts, challengeToken } = await postJson<{
     options: PublicKeyCredentialRequestOptionsJSON;
     challengeToken: string;
@@ -143,6 +206,10 @@ export async function authenticateWithPasskey(options?: {
 
 export async function listUserPasskeys(uid: string): Promise<UserPasskeyRecord[]> {
   if (!uid) return [];
+  if (isPostgresEngine() && getInMemoryAccessToken()) {
+    const res = await apiRequest<{ passkeys: UserPasskeyRecord[] }>('/passkey/list');
+    return res.passkeys || [];
+  }
   const snap = await getDocs(collection(db, 'users', uid, 'passkeys'));
   return snap.docs
     .map((d) => ({ credId: d.id, ...(d.data() as Omit<UserPasskeyRecord, 'credId'>) }))
@@ -152,6 +219,13 @@ export async function listUserPasskeys(uid: string): Promise<UserPasskeyRecord[]
 export async function renameUserPasskey(uid: string, credId: string, deviceLabel: string): Promise<boolean> {
   const clean = deviceLabel.trim().slice(0, 80);
   if (!clean) return false;
+  if (isPostgresEngine() && getInMemoryAccessToken()) {
+    await apiRequest(`/passkey/${encodeURIComponent(credId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ deviceLabel: clean }),
+    });
+    return true;
+  }
   // [v7.6.101] safeUpdateDoc (bounded + error-recorded) instead of a
   // raw updateDoc; the boolean is the truth for the caller.
   return safeUpdateDoc(doc(db, 'users', uid, 'passkeys', credId), {
@@ -164,6 +238,10 @@ export async function revokeUserPasskeys(
   user: User,
   opts: { credId?: string; all?: boolean },
 ): Promise<void> {
+  if (isPostgresEngine() && getInMemoryAccessToken()) {
+    await apiRequest('/passkey/revoke', { method: 'POST', body: JSON.stringify(opts) });
+    return;
+  }
   const idToken = await user.getIdToken();
   await postJson('/api/passkey/revoke', opts, idToken);
 }

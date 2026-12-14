@@ -24,7 +24,7 @@ describe('Audited Privacy Policy & Public /privacy Route', () => {
 
       // Core audited technical facts
       expect(joined).toContain('AES-256-GCM');
-      expect(joined).not.toContain('PostgreSQL');
+      expect(joined).toContain('PostgreSQL');
       expect(joined).toContain('Firebase');
       expect(joined).toContain('WebAuthn');
       expect(joined).toContain('open.er-api.com');
@@ -44,7 +44,7 @@ describe('Audited Privacy Policy & Public /privacy Route', () => {
     expect(html).toContain('Privacy Policy');
     expect(html).toContain('ကိုယ်ရေးအချက်အလက် လုံခြုံရေး မူဝါဒ');
     expect(html).toContain('AES-256-GCM');
-    expect(html).not.toContain('PostgreSQL');
+    expect(html).toContain('PostgreSQL');
     expect(html).toContain('Firebase');
     expect(html).toContain('open.er-api.com');
     expect(html).toContain('90');

@@ -53,6 +53,8 @@ import {
 } from './firebase';
 import type { SyncQueueItem } from './syncQueue';
 import { isUserDocEntityType } from '../utils/userDocSync';
+import { isPostgresEngine } from './dbEngine';
+import { getInMemoryAccessToken } from './postgresApiClient';
 
 export type SyncExecuteOutcome = 'confirmed' | 'local' | 'failed';
 
@@ -150,6 +152,35 @@ export async function executeSyncTask(
   if (task.operation === 'delete' && isUserDocEntityType(task.entityType)) {
     return { outcome: 'failed', error: `${task.entityType} tasks cannot delete the user document` };
   }
+
+  // Dual-engine PostgreSQL routing for signed-in PG sessions
+  if (isPostgresEngine() && getInMemoryAccessToken()) {
+    try {
+      const { canRouteDocToPostgres, routeDeleteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
+      if (canRouteDocToPostgres()) {
+        if (task.operation === 'delete') {
+          const routed = await routeDeleteDocToPostgres(path);
+          if (routed) return { outcome: 'confirmed', viaRest: true };
+        } else {
+          const payload =
+            isUserDocEntityType(task.entityType)
+              ? task.data || {}
+              : task.entityType === 'sharedWallets'
+                ? task.data || { id: task.entityId }
+                : task.data || { id: task.entityId, userId: effectiveUid };
+          const routed = await routeSetDocToPostgres(path, payload);
+          if (routed) return { outcome: 'confirmed', viaRest: true };
+        }
+      }
+    } catch (pgErr: any) {
+      console.warn('[syncTransport] Postgres route failed:', pgErr?.message || pgErr);
+      return {
+        outcome: 'failed',
+        error: pgErr instanceof Error ? pgErr.message : String(pgErr),
+      };
+    }
+  }
+
   if (task.operation === 'delete') {
     return executeDelete(task, effectiveUid || '', path, opType);
   }

@@ -1,3 +1,10 @@
+import {
+  deleteEncryptedVaultBlob,
+  hasEncryptedVaultSupport,
+  readEncryptedVaultEntriesByPrefix,
+  writeEncryptedVaultBlob,
+} from '../lib/localEncryptedStore';
+
 export const safeGetItem = (key: string): string | null => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -59,6 +66,9 @@ const __LAST_SCOPE_KEY   = '__ngwe_last_scope';
 const __MIGRATION_MARKER = '__ngwe_mig_v610_owner';
 
 let __storageScope: string | null = null;
+let __vaultActive = false;
+const __vaultRamCache = new Map<string, string>();
+let __vaultHydratePromise: Promise<boolean> | null = null;
 
 // [v7.6.81] Node-safe load: savingsPots.ts now imports safeGetItem,
 // so this module is evaluated in node test contexts where `localStorage`
@@ -100,17 +110,31 @@ try {
   (localStorage as any).getItem = function (key: string): string | null {
     const k = __scopedKey(key);
     if (k === null) return null;
+    if (__vaultActive && __isScoped(key)) {
+      const cached = __vaultRamCache.get(k);
+      if (cached !== undefined) return cached;
+    }
     return __rawGet(k);
   };
   (localStorage as any).setItem = function (key: string, value: string): void {
     const k = __scopedKey(key);
     if (k === null) return;
+    if (__vaultActive && __isScoped(key)) {
+      __vaultRamCache.set(k, value);
+      __rawRemove(k);
+      void writeEncryptedVaultBlob(k, value);
+      return;
+    }
     __rawSet(k, value);
   };
   (localStorage as any).removeItem = function (key: string): void {
     const k = __scopedKey(key);
     if (k === null) return;
+    __vaultRamCache.delete(k);
     __rawRemove(k);
+    if (__vaultActive && __isScoped(key)) {
+      void deleteEncryptedVaultBlob(k);
+    }
   };
 } catch (e) {
   console.warn('[S4] Failed to patch localStorage — scoping disabled.', e);
@@ -142,7 +166,14 @@ function __migrateLegacyKeysOnce(scope: string): void {
       const oldVal = __rawGet(key);
       if (oldVal === null) continue;
       const newKey = '_u_' + scope + '_' + key;
-      if (__rawGet(newKey) === null) {
+      if (__vaultActive) {
+        if (!__vaultRamCache.has(newKey)) {
+          __vaultRamCache.set(newKey, oldVal);
+          void writeEncryptedVaultBlob(newKey, oldVal);
+          moved++;
+        }
+        __rawRemove(newKey);
+      } else if (__rawGet(newKey) === null) {
         __rawSet(newKey, oldVal);
         moved++;
       }
@@ -165,7 +196,13 @@ function __migrateLegacyPinKeysOnce(scope: string): void {
       const oldVal = __rawGet(key);
       if (oldVal === null) continue;
       const newKey = '_u_' + scope + '_' + key;
-      if (__rawGet(newKey) === null) {
+      if (__vaultActive) {
+        if (!__vaultRamCache.has(newKey)) {
+          __vaultRamCache.set(newKey, oldVal);
+          void writeEncryptedVaultBlob(newKey, oldVal);
+        }
+        __rawRemove(newKey);
+      } else if (__rawGet(newKey) === null) {
         __rawSet(newKey, oldVal);
       }
       __rawRemove(key);
@@ -173,43 +210,105 @@ function __migrateLegacyPinKeysOnce(scope: string): void {
   } catch { /* ignore */ }
 }
 
+export async function hydrateEncryptedStorageVault(): Promise<boolean> {
+  if (__vaultHydratePromise) return __vaultHydratePromise;
+  __vaultHydratePromise = (async () => {
+    if (!hasEncryptedVaultSupport() || !__hasLocalStorage) return false;
+    const { ok, entries } = await readEncryptedVaultEntriesByPrefix('_u_');
+    if (!ok) return false;
+
+    for (const [k, v] of entries) {
+      __vaultRamCache.set(k, v);
+    }
+
+    // Migrate any plaintext scoped _u_* entries still in localStorage into AES-256-GCM vault
+    const rawKeysToMigrate: string[] = [];
+    try {
+      const len = localStorage.length;
+      for (let i = 0; i < len; i++) {
+        const rk = __rawKey(i);
+        if (rk && rk.startsWith('_u_')) rawKeysToMigrate.push(rk);
+      }
+    } catch { /* ignore */ }
+
+    for (const rk of rawKeysToMigrate) {
+      const val = __rawGet(rk);
+      if (val !== null) {
+        if (!__vaultRamCache.has(rk)) {
+          __vaultRamCache.set(rk, val);
+          await writeEncryptedVaultBlob(rk, val);
+        }
+        __rawRemove(rk);
+      }
+    }
+
+    __vaultActive = true;
+    return true;
+  })().catch(() => false);
+  return __vaultHydratePromise;
+}
+
+export function isEncryptedStorageVaultActive(): boolean {
+  return __vaultActive;
+}
+
 export function readActiveScope(): string | null {
   return __storageScope;
 }
 
 export function readScopedRawItem(scope: string, key: string): string | null {
+  const fullKey = '_u_' + scope + '_' + key;
+  if (__vaultActive) {
+    const cached = __vaultRamCache.get(fullKey);
+    if (cached !== undefined) return cached;
+  }
   try {
-    return __rawGet('_u_' + scope + '_' + key);
+    return __rawGet(fullKey);
   } catch {
     return null;
   }
 }
 
 export function writeScopedRawItem(scope: string, key: string, value: string): void {
+  const fullKey = '_u_' + scope + '_' + key;
+  if (__vaultActive) {
+    __vaultRamCache.set(fullKey, value);
+    __rawRemove(fullKey);
+    void writeEncryptedVaultBlob(fullKey, value);
+    return;
+  }
   try {
-    __rawSet('_u_' + scope + '_' + key, value);
+    __rawSet(fullKey, value);
   } catch { /* ignore */ }
 }
 
 export function removeScopedRawItem(scope: string, key: string): void {
+  const fullKey = '_u_' + scope + '_' + key;
+  __vaultRamCache.delete(fullKey);
+  if (__vaultActive) {
+    void deleteEncryptedVaultBlob(fullKey);
+  }
   try {
-    __rawRemove('_u_' + scope + '_' + key);
+    __rawRemove(fullKey);
   } catch { /* ignore */ }
 }
 
 export function enumerateScopedKeys(scope: string): string[] {
   const prefix = '_u_' + scope + '_';
-  const out: string[] = [];
+  const out = new Set<string>();
+  for (const k of __vaultRamCache.keys()) {
+    if (k.startsWith(prefix)) out.add(k.slice(prefix.length));
+  }
   try {
     const len = localStorage.length;
     for (let i = 0; i < len; i++) {
       const k = __rawKey(i);
       if (k && k.startsWith(prefix)) {
-        out.push(k.slice(prefix.length));
+        out.add(k.slice(prefix.length));
       }
     }
   } catch { /* ignore */ }
-  return out;
+  return Array.from(out);
 }
 
 /**

@@ -33,6 +33,8 @@ import { formatMMK, formatLakhs } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { PiggyBank, Plus, Pencil, Trash2, Archive, ChevronDown, ChevronUp, X, CheckCircle2 } from 'lucide-react';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import { apiFetchLedgerState } from '../lib/postgresApiClient';
+import { usePgCloud } from '../lib/postgresSyncBridge';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
@@ -168,6 +170,49 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
     lastWrittenRef.current = null; // [v7.6.101 R3] echo guard is per-account
     firstSnapshotRef.current = false;
     setCloudState('loading');
+    if (usePgCloud()) {
+      let cancelled = false;
+      const applyPgPots = (rawPots: unknown) => {
+        if (cancelled) return;
+        firstSnapshotRef.current = true;
+        const decision = decidePotsSnapshot({
+          cloudValue: rawPots,
+          localPots: loadLocalPots(),
+          lastWrittenJson: lastWrittenRef.current?.json ?? null,
+          ownWritePending: isUserDocWritePending(uid, 'savingsPots'),
+          migrationDone: migrationDoneRef.current,
+        });
+        if (decision.action === 'adopt') {
+          setPots(decision.pots);
+          safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(decision.pots));
+          try {
+            window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT));
+          } catch {}
+        } else if (decision.action === 'migrate') {
+          migrationDoneRef.current = true;
+          lastWrittenRef.current = { json: JSON.stringify(decision.pots), at: Date.now() };
+          writeUserDocFields(uid, 'savingsPots', {
+            [SAVINGS_POTS_CLOUD_FIELD]: decision.pots,
+          });
+        } else if (decision.reason === 'malformed') {
+          setCloudState('error');
+          return;
+        }
+        if (isUserDocWriteFailed(uid, 'savingsPots')) setCloudState('error');
+        else if (!isUserDocWritePending(uid, 'savingsPots')) setCloudState('synced');
+      };
+      const onHydrated = (e: Event) => applyPgPots((e as CustomEvent<unknown>).detail);
+      window.addEventListener('ngwe:pg-savings-hydrated', onHydrated);
+      apiFetchLedgerState(uid)
+        .then((res) => applyPgPots(res.savingsPots))
+        .catch(() => {
+          if (!cancelled) setCloudState('error');
+        });
+      return () => {
+        cancelled = true;
+        window.removeEventListener('ngwe:pg-savings-hydrated', onHydrated);
+      };
+    }
     const unsubscribe = onSnapshot(
       doc(db, 'users', uid),
       { includeMetadataChanges: true },

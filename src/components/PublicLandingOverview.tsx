@@ -189,8 +189,8 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
             <span>
               <strong>Encryption &amp; Local Mode:</strong>{' '}
               {pick(
-                'Guest Mode တွင် WebCrypto AES-256-GCM ဖြင့် စက်တွင်း၌သာ သိမ်းဆည်းပြီး Cloud Sync တွင် Firebase Firestore Security Rules နှင့် AES-256-GCM တို့ဖြင့် သီးသန့်ကာကွယ်ထားပါသည်။',
-                'Guest Mode stores encrypted data locally on-device (WebCrypto AES-256-GCM), while Cloud Sync enforces strict UID/tenant isolation on Google Cloud Firestore with 90-day recoverable account deletion.',
+                'Guest Mode တွင် WebCrypto AES-256-GCM IndexedDB Vault ဖြင့် စက်တွင်း၌သာ Encrypt သိမ်းဆည်းပြီး Cloud Sync တွင် PostgreSQL FORCE Row-Level Security + AES-256-GCM Envelope Encryption (Firebase Auth SSO တွဲဖက်) တို့ဖြင့် သီးသန့်ကာကွယ်ထားပါသည်။',
+                'Guest Mode encrypts local data on-device inside a WebCrypto AES-256-GCM IndexedDB vault, while Cloud Sync enforces strict tenant isolation on PostgreSQL 17.6 (FORCE RLS + AES-256-GCM envelope encryption) alongside Firebase Auth.',
                 lang,
               )}
             </span>

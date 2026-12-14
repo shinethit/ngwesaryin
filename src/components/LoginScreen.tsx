@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
+import { PublicLandingOverview } from './PublicLandingOverview';
 import { getAuthErrorDetails, validateEmailAuthInput } from '../utils/authErrorMapper';
 import { getRuntimeAppUrl } from '../lib/appUrl';
 import {
@@ -26,6 +27,7 @@ import {
   isConditionalPasskeySupported,
   isPasskeySupportedOnCurrentHost,
 } from '../lib/passkeyService';
+import { formatPasskeyActionError } from '../utils/passkeyError';
 import {
   clearSavedLoginPreference,
   readSavedLoginPreference,
@@ -95,10 +97,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [resetSending, setResetSending] = useState(false);
 
   const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
+  const isPublicHomepage = !allowClose && !isForgotPinMode;
   const appUrl = getRuntimeAppUrl();
   const passkeySupported = isPasskeySupportedOnCurrentHost();
   const isPagesDevHost =
-    typeof window !== 'undefined' && window.location?.hostname?.toLowerCase() === 'ngwesaryin.pages.dev';
+    typeof window !== 'undefined' &&
+    window.location?.hostname?.toLowerCase() === 'ngwesaryin.pages.dev';
 
   // Passive WebAuthn Conditional UI autofill while on Sign In mode
   useEffect(() => {
@@ -155,27 +159,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         if (onClose) onClose();
         return;
       }
-      if (res.error === 'NotAllowedError' || res.error === 'AbortError') {
-        setErrorMsg(
-          lang === 'my'
-            ? '⚠️ Passkey အတည်ပြုမှု ပယ်ဖျက်လိုက်ပါသည်။ Email သို့မဟုတ် Google ဖြင့်လည်း ဝင်နိုင်ပါသည်။'
-            : '⚠️ Passkey verification was cancelled. You can also sign in with Email or Google.',
-        );
-        return;
-      }
-      if (res.error === 'PASSKEY_NOT_FOUND') {
-        setErrorMsg(
-          lang === 'my'
-            ? '⚠️ ဤ Passkey နှင့် ချိတ်ဆက်ထားသော အကောင့် မတွေ့ပါ။ Email/Google ဖြင့် ဝင်ပြီး Account ထဲတွင် Passkey ထည့်ထားပါ။'
-            : '⚠️ No account linked to this passkey yet. Sign in with Email or Google and register a passkey in Account Settings.',
-        );
-        return;
-      }
-      setErrorMsg(
-        lang === 'my'
-          ? `⚠️ Passkey ဖြင့် ဝင်ရောက်၍ မရပါ (${res.error || 'error'})။`
-          : `⚠️ Passkey sign-in failed (${res.error || 'error'}).`,
-      );
+      setErrorMsg(formatPasskeyActionError(res.error, lang, 'login'));
     } finally {
       setPasskeySubmitting(false);
     }
@@ -322,15 +306,28 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between selection:bg-violet-600 selection:text-white relative px-4 py-5 sm:py-8">
       {/* Top Bar */}
-      <div className="max-w-md w-full mx-auto flex items-center justify-between">
+      <header className={`${isPublicHomepage ? 'max-w-6xl' : 'max-w-md'} w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4`}>
         <div className="flex items-center gap-2.5">
           <FortuneLogo size="sm" style={logoStyle} />
-          <span className="font-bold text-base text-slate-900">
-            {pick('ငွေစာရင်း', 'NgweSarYin', lang)}
-          </span>
+          <div>
+            <span className="font-black text-base text-slate-900 tracking-tight">
+              NgweSarYin
+            </span>
+            <span className="ml-1.5 text-xs font-semibold text-violet-700">
+              (ငွေစာရင်း)
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
+          {isPublicHomepage && (
+            <a
+              href="/privacy"
+              className="px-3 py-2 text-xs font-semibold rounded-lg text-violet-800 hover:bg-violet-50 bg-white border border-violet-200 transition-colors min-h-[36px] inline-flex items-center"
+            >
+              {pick('Privacy Policy', 'Privacy Policy', lang)}
+            </a>
+          )}
           {onToggleLang && (
             <button
               type="button"
@@ -350,18 +347,36 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Main Authentication Card */}
-      <div className="max-w-md w-full mx-auto my-auto py-4">
+      {/* Main Content: Public Overview (no login needed) + Authentication Card */}
+      <div
+        className={
+          isPublicHomepage
+            ? 'max-w-6xl w-full mx-auto my-auto py-2 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start'
+            : 'max-w-md w-full mx-auto my-auto py-4'
+        }
+      >
+        {isPublicHomepage && (
+          <div className="lg:col-span-7">
+            <PublicLandingOverview
+              lang={lang}
+              onContinueAsGuest={hideGuestOption ? undefined : handleGuestContinue}
+              onOpenPrivacy={onOpenPrivacy}
+              onOpenUserGuide={onOpenUserGuide}
+            />
+          </div>
+        )}
+
+        <div id="auth-panel" className={isPublicHomepage ? 'lg:col-span-5 max-w-md w-full mx-auto lg:mx-0 scroll-mt-4' : ''}>
         <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-5">
           {/* Logo & Headline */}
           <div className="text-center">
-            <div className="inline-flex p-2.5 rounded-2xl bg-emerald-50 text-emerald-700 mb-2.5 border border-emerald-100">
+            <div className="inline-flex p-2.5 rounded-2xl bg-violet-50 text-violet-700 mb-2.5 border border-violet-200">
               <FortuneLogo size="md" style={logoStyle} />
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              {pick('ငွေစာရင်းသို့ ဝင်ရောက်ပါ', 'Welcome to NgweSarYin', lang)}
+              {pick('NgweSarYin (ငွေစာရင်း) သို့ ဝင်ရောက်ပါ', 'Welcome to NgweSarYin', lang)}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal leading-relaxed">
               {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်းများကို စိတ်ချလုံခြုံစွာ စီမံခန့်ခွဲပါ', 'Manage your income, expenses, and debts securely', lang)}
@@ -391,9 +406,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           {/* Saved Login Cookie Banner (returning users) */}
           {savedCookieHint && (
-            <div className="px-3.5 py-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between gap-2 text-xs">
+            <div className="px-3.5 py-2.5 rounded-2xl bg-violet-50/70 border border-violet-200/80 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
-                <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                <div className="text-[10px] font-bold text-violet-700 uppercase tracking-wider">
                   {lang === 'my' ? 'သိမ်းဆည်းထားသော အကောင့်' : 'Saved Account'}
                 </div>
                 <div className="font-semibold text-slate-800 truncate">{savedCookieHint.email}</div>
@@ -435,7 +450,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 }}
                 className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   isSignUp
-                    ? 'bg-white text-emerald-700 shadow-xs'
+                    ? 'bg-white text-violet-700 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -452,12 +467,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 id="btn-passkey-login"
                 onClick={() => void handlePasskeySignIn()}
                 disabled={passkeySubmitting || submitting || isSyncing}
-                className="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-98 disabled:opacity-60"
+                className="w-full py-3 px-4 rounded-2xl bg-violet-50 hover:bg-violet-100/80 border border-violet-200 text-violet-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer active:scale-98 disabled:opacity-60"
               >
                 {passkeySubmitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-700" />
+                  <Loader2 className="w-4 h-4 animate-spin text-violet-700" />
                 ) : (
-                  <Fingerprint className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <Fingerprint className="w-4 h-4 text-violet-700 shrink-0" />
                 )}
                 <span>
                   {lang === 'my'
@@ -593,7 +608,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     type="button"
                     onClick={handleForgotPassword}
                     disabled={resetSending}
-                    className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+                    className="text-xs font-bold text-violet-700 hover:text-violet-800 hover:underline underline-offset-2 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
                   >
                     {resetSending
                       ? (pick('ပို့နေသည်...', 'Sending...', lang))
@@ -604,7 +619,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             )}
 
             {resetMsg && (
-              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium leading-relaxed">
+              <div className="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-xs text-violet-900 font-medium leading-relaxed">
                 {resetMsg}
               </div>
             )}
@@ -700,13 +715,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </p>
             <div className="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/80">
               <span className="flex items-center gap-1.5 truncate font-mono text-[10px] text-slate-600">
-                <Globe className="w-3 h-3 text-emerald-600 shrink-0" />
+                <Globe className="w-3 h-3 text-violet-600 shrink-0" />
                 <span className="truncate">{appUrl}</span>
               </span>
               <button
                 type="button"
                 onClick={handleCopyOfficialLink}
-                className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 text-[10px] font-bold text-violet-700 hover:text-violet-800 cursor-pointer shrink-0"
               >
                 {copiedLink ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 <span>{copiedLink ? (pick('ကူးပြီး', 'Copied', lang)) : (lang === 'my' ? 'Copy' : 'Copy')}</span>
@@ -714,14 +729,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </div>
           </div>
         </div>
+        </div>
       </div>
 
       {/* Footer reassurance */}
-      <div className="max-w-md w-full mx-auto text-center space-y-2 pt-2">
+      <footer className={`${isPublicHomepage ? 'max-w-6xl' : 'max-w-md'} w-full mx-auto text-center space-y-2 pt-4`}>
         <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 font-normal">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+          <ShieldCheck className="w-3.5 h-3.5 text-violet-600" />
           <span>
-            {pick('Google Cloud & Firebase နည်းပညာဖြင့် လုံခြုံစွာ ကာကွယ်ထားပါသည်', 'Encrypted and secured with Google Cloud Firebase', lang)}
+            {pick('NgweSarYin — Google Cloud Firebase Firestore ဖြင့် လုံခြုံစွာ ကာကွယ်ထားပါသည်', 'NgweSarYin — Encrypted and secured with Google Cloud Firebase Firestore', lang)}
           </span>
         </div>
 
@@ -730,23 +746,30 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <button
               type="button"
               onClick={onOpenUserGuide}
-              className="font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 transition-colors cursor-pointer"
+              className="font-bold text-violet-700 hover:text-violet-900 underline underline-offset-2 transition-colors cursor-pointer"
             >
               {pick('📖 အသုံးပြုပုံ လမ်းညွှန်', '📖 User Guide', lang)}
             </button>
           )}
 
+          <a
+            href="/privacy"
+            className="font-semibold text-violet-700 hover:text-violet-900 underline underline-offset-2"
+          >
+            {pick('Privacy Policy (/privacy)', 'Privacy Policy (/privacy)', lang)}
+          </a>
+
           {onOpenPrivacy && (
             <button
               type="button"
               onClick={onOpenPrivacy}
-              className="font-semibold text-slate-500 hover:text-emerald-700 underline decoration-slate-300 underline-offset-2 transition-colors cursor-pointer"
+              className="font-semibold text-slate-500 hover:text-violet-700 underline decoration-slate-300 underline-offset-2 transition-colors cursor-pointer"
             >
-              {pick('ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒ', 'Privacy Policy & Disclaimer', lang)}
+              {pick('ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒ', 'Privacy Summary Modal', lang)}
             </button>
           )}
         </div>
-      </div>
+      </footer>
     </div>
   );
 };

@@ -2,25 +2,38 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import {
   ArrowDownLeft, ArrowUpRight, HandCoins, AlertCircle,
   Calendar, ChevronRight, ChevronDown, RefreshCw,
-  Wallet, Scale, Crown, MessageCircle, GraduationCap, BarChart3,
-  Eye, EyeOff,
+  Eye, EyeOff, HelpCircle, Users, Coins, AlertTriangle, X, Copy, Clock3,
 } from 'lucide-react';
-import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, Wallet as WalletType, type JournalEntry } from '../types';
+import {
+  JadeNavIcon,
+  JadeHealthIcon,
+  JadeQuickBolt,
+  JadeStreakFlame,
+  JadeTrophyEmblem,
+  JadeWalletIcon,
+} from './icons/JadeReserveIcons';
+import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, VehicleMaintenance, Wallet as WalletType, type JournalEntry } from '../types';
 import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMode } from '../utils/formatters';
-import { convertToMMK, getCurrencyInfo } from '../utils/currency';
+import { convertToMMK, formatCurrency, getCurrencyInfo } from '../utils/currency';
 import { CategoryIcon } from './CategoryIcon';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { Toast } from './Toast';
 import { useAuth } from '../context/AuthContext';
+import { usePreferences } from '../context/PreferencesContext';
+import { computeDailyStreak } from '../features/achievements/badges';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as sharedConvertTxToMMK, isSharedWallet } from '../utils/walletBalance';
 import { calculateFinancialHealth, isReconcileTransaction, type FinancialHealthTier } from '../utils/financialHealth';
 import { FinancialHealthModal } from './FinancialHealthModal';
 import { TrialStrip } from './TrialStrip';
-import type { Lang } from '../utils/i18n';
+import { FirstStepsOnboardingCard } from './help/FirstStepsOnboardingCard';
+import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 import type { JournalSyncState } from '../hooks/useJournal';
+import { useExchangeRateSnapshot } from '../hooks/useExchangeRateSnapshot';
+import { FxRateNotice } from './FxRateNotice';
+import { canDuplicateTransaction } from '../utils/transactionDuplicate';
 
 interface DashboardProps {
   transactions: Transaction[];
@@ -31,11 +44,14 @@ interface DashboardProps {
   // [v7.6.20] Fuel logs for the Smart Calendar day detail (optional:
   // absent keeps the pre-7.6.20 detail lines).
   fuelLogs?: FuelLog[];
+  maintenanceLogs?: VehicleMaintenance[];
   plan: PlanType;
   lang: Lang;
   onAddTransaction: (type: 'income' | 'expense') => void;
   onAddDebt: () => void;
   onSelectTab: (tab: string) => void;
+  onOpenTransaction?: (transaction: Transaction) => void;
+  onDuplicateTransaction?: (transaction: Transaction) => void;
   onOpenUpgrade: () => void;
   // [v7.6.69] ONE global wallet pick held by App: the Hero reads
   // and writes the same triple every view uses. A pick here is
@@ -73,14 +89,17 @@ type TimeFilterOption = 'all' | 'this_month' | 'last_month' | 'this_week' | 'las
 export const Dashboard: React.FC<DashboardProps> = ({
   transactions, debts, wallets, categories, plan,
   fuelLogs,
+  maintenanceLogs = [],
   lang,
   onAddTransaction, onAddDebt, onSelectTab, onOpenUpgrade,
+  onOpenTransaction, onDuplicateTransaction,
   selectedWalletId, selectedWalletIds, hasExplicitWalletSelection,
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
+  const ratesSnapshot = useExchangeRateSnapshot();
   // [v7.5.56] Scope overrides come from AuthContext (loaded from the
   // viewer's own user doc by the context). Absent, the wallet's own
   // includeInTotals applies.
@@ -90,7 +109,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // [v7.6.46] Hero hide-balance eye: LOCAL state, mirroring the
   // Records card's eye exactly — independent per tab, not shared,
   // not persisted. Toggles only this Hero card's amounts.
+  const { hideBalances: globalHideBalances, setHideBalances: setGlobalHideBalances, openHelp, powerModules } = usePreferences();
   const [heroBalanceHidden, setHeroBalanceHidden] = useState(false);
+  useEffect(() => {
+    setHeroBalanceHidden(globalHideBalances);
+  }, [globalHideBalances]);
+  const dailyStreak = useMemo(() => computeDailyStreak(transactions), [transactions]);
   const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
   const [isPeriodDropdownOpen, setIsPeriodDropdownOpen] = useState(false);
   const [tempFrom, setTempFrom] = useState('');
@@ -381,7 +405,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   // [v7.5.57] Balance number color on the dark hero, by health tier.
   const heroHealthText: Record<FinancialHealthTier, string> = {
-    super_surplus: 'text-violet-300',
+    super_surplus: 'text-amber-300',
     perfect: 'text-emerald-300',
     good: 'text-lime-300',
     moderate: 'text-amber-300',
@@ -395,6 +419,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
     .filter((d) => d.dueDate)
     .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
     .slice(0, 3);
+
+  const recentTransactions = useMemo(
+    () => [...scopedTransactions]
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt || b.id.localeCompare(a.id))
+      .slice(0, 5),
+    [scopedTransactions],
+  );
 
   // [v7.5.55] Hardcoded Myanmar/English names: some phone browsers lack the
   // Intl 'my-MM' locale and fall back to English.
@@ -442,11 +473,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
           for Premium / claimed / over-30-day accounts. */}
       <TrialStrip plan={plan} lang={lang} onOpenUpgrade={onOpenUpgrade} />
       {/* HEADER */}
-      {/* [v7.6.50] One row: date + wallet pill. The wallet-count
-          subline is removed (the pill already shows the count); the
-          period dropdown + sync button moved into the Hero row, and
-          the Dashboard search button is removed (the Navbar search
-          opens the same Global Search on every tab). */}
       <div className="flex items-center justify-between gap-1.5">
         <div className="min-w-0 flex-1">
           <div className="text-sm font-bold tracking-tight text-slate-900 truncate">{todayStr}</div>
@@ -463,37 +489,29 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </div>
 
-      {/* [v7.5.60 S11] Empty-state guide (text only — no demo data):
-          a brand-new account sees 0s everywhere with no idea what to do. */}
-      {transactions.length === 0 && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2">
-          <div className="font-bold text-sm text-emerald-900">
-            {pick('👋 စတင်ရန် လွယ်ကူပါတယ်', '👋 Easy to get started', lang)}
-          </div>
-          <ol className="text-xs text-emerald-800 font-medium space-y-1 list-decimal list-inside">
-            <li>{pick('ပိုက်ဆံအိတ် တစ်ခု ထည့်ပါ', 'Add a wallet', lang)}</li>
-            <li>{pick('ပထမဆုံး ဝင်ငွေ / ထွက်ငွေ မှတ်တမ်း ထည့်ပါ', 'Add your first income / expense record', lang)}</li>
-          </ol>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <button type="button" onClick={() => onSelectTab('wallets')}
-              className="min-h-11 px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold cursor-pointer">
-              {pick('💳 ပိုက်ဆံအိတ် ထည့်မည်', '💳 Add a wallet', lang)}
-            </button>
-            <button type="button" onClick={() => onAddTransaction('expense')}
-              className="min-h-11 px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold cursor-pointer">
-              {pick('✏️ ပထမဆုံး ထွက်ငွေ မှတ်မည်', '✏️ Add first expense', lang)}
-            </button>
-          </div>
-        </div>
-      )}
+      <FxRateNotice wallets={scopedWallets} snapshot={ratesSnapshot} lang={lang} />
 
-      {/* HERO — [v7.5.68 R1] amount/advice leading loosened so Burmese descenders clear the pill below. [v7.5.75] p-5→p-4 and tighter mt gaps; amount size, leading and all info unchanged. [v7.6.42] p-4→p-3.5, badge/period mt tightened; amount leading untouched. */}
-      <div className="bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900 rounded-2xl p-3.5 text-white shadow-md">
-        <div className="flex items-center gap-2">
-          <div className="text-[11px] uppercase tracking-wider text-slate-300 font-bold shrink-0">
+      {/* Desktop Adaptive 2-Column Workspace (1-column stack on Mobile/Portrait Tablet) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
+      <div className="lg:col-span-7 space-y-2.5 min-w-0">
+
+      {/* Progressive first-time onboarding guide — automatically retires once
+          user records 3+ entries or manually hides it, keeping daily UX calm. */}
+      <FirstStepsOnboardingCard
+        lang={lang}
+        walletsCount={wallets.length}
+        transactionsCount={transactions.length}
+        onAddWallet={() => onSelectTab('wallets')}
+        onAddFirstRecord={() => onAddTransaction('expense')}
+      />
+
+      {/* HERO (Royal Violet & Gold) */}
+      <div className="bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-200/90 font-bold min-w-0 truncate">
             {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
           </div>
-          <div className="ml-auto flex items-center gap-1.5 min-w-0">
+          <div className="ml-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* [v7.6.50] Period + sync moved here from the header toolbar
                 (the empty gap between the label and the eye), restyled
                 to the dark Hero. [v7.5.55] The period-dropdown
@@ -501,14 +519,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 period dropdown and the wallet popover never overlap.
                 The popover aligns right so it never overflows the card
                 on a phone. */}
-            <div className="relative shrink-0" ref={periodDropdownRef}>
+            <div className="relative min-w-0" ref={periodDropdownRef}>
               <button
                 type="button"
                 onClick={openPeriodDropdown}
-                className="px-2.5 py-1.5 min-h-11 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center gap-1.5 transition-colors cursor-pointer min-w-0"
+                className="px-2 sm:px-2.5 py-1.5 min-h-11 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer min-w-0"
               >
                 <Calendar className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                <span className="text-white truncate">{getTimeFilterLabel(timeFilter, customRange, lang)}</span>
+                <span className="text-white truncate max-w-[96px] sm:max-w-none">{getTimeFilterLabel(timeFilter, customRange, lang)}</span>
                 <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
               </button>
               {isPeriodDropdownOpen && (
@@ -518,7 +536,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       key={f} type="button"
                       onClick={() => { handleSetTimeFilter(f); setIsPeriodDropdownOpen(false); }}
                       className={'w-full text-left px-3 py-2 text-xs font-medium rounded-xl transition-colors cursor-pointer ' +
-                        (timeFilter === f ? 'bg-emerald-50 text-emerald-800 font-bold' : 'text-slate-700 hover:bg-slate-100')}
+                        (timeFilter === f ? 'bg-violet-50 text-violet-900 font-bold' : 'text-slate-700 hover:bg-slate-100')}
                     >{getTimeFilterLabel(f, null, lang)}</button>
                   ))}
                   <div className="border-t border-slate-100 my-1.5" />
@@ -548,7 +566,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => setHeroBalanceHidden(!heroBalanceHidden)}
+            onClick={() => {
+              const next = !heroBalanceHidden;
+              setHeroBalanceHidden(!heroBalanceHidden);
+              setGlobalHideBalances(next);
+            }}
             className="min-h-[44px] min-w-[44px] p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
             aria-label={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
             title={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
@@ -572,10 +594,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           className="mt-1 flex flex-col items-start gap-1 text-left cursor-pointer group"
           title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Tap to view financial health details', lang)}
         >
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${heroHasNoData ? 'bg-slate-500 text-white border border-slate-400' : heroHealth.theme.badgeBg}`}>
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${heroHasNoData ? 'bg-slate-600 text-white border border-slate-400/60' : heroHealth.theme.badgeBg}`}>
+            <JadeHealthIcon
+              tier={heroHasNoData ? 'no_data' : heroHealth.tier}
+              className="w-3.5 h-3.5 shrink-0"
+            />
             {heroHasNoData
-              ? (pick('📭 ဒေတာ မလုံလောက်သေးပါ', '📭 Not enough data yet', lang))
-              : (<>{heroHealth.emoji} {textOf(heroHealth.shortTitle, lang)}
+              ? (pick('ဒေတာ မလုံလောက်သေးပါ', 'Not enough data yet', lang))
+              : (<>{textOf(heroHealth.shortTitle, lang)}
                 {heroHealth.scoreDisplay !== '—' ? ` • ${heroHealth.scoreDisplay}` : ''}</>)}
           </span>
           <span className="text-[11px] text-slate-300 font-medium leading-relaxed">
@@ -584,13 +610,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </button>
         {/* [v7.5.56] Hero shared split (finding 24). */}
         {sharedWalletsInScope.length > 0 && (
-          <div className="text-[11px] text-violet-200 mt-1 font-semibold">
-            {pickTpl('🤝 မျှဝေထားသော အိတ် {0} ပါဝင်', '🤝 Includes {0} from shared wallets', lang, heroBalanceHidden ? '••••' : formatLakhs(sharedWalletBalance, lang))}
+          <div className="text-[11px] text-violet-200 mt-1 font-semibold flex items-center gap-1">
+            <Users className="w-3 h-3 text-amber-300 shrink-0" />
+            <span>
+              {pickTpl('🤝 မျှဝေထားသော အိတ် {0} ပါဝင်', '🤝 Includes {0} from shared wallets', lang, heroBalanceHidden ? '••••' : formatLakhs(sharedWalletBalance, lang)).replace(/^🤝\s*/u, '')}
+            </span>
           </div>
         )}
         {currencyBreakdownData.length > 1 && (
-          <div className="text-[10px] text-slate-400 mt-1 font-medium leading-relaxed">
-            {pickTpl('👆 နှိပ်၍ ငွေကြေး {0} မျိုး ခွဲခြမ်းကြည့်ပါ', 'Tap to view {0} currency breakdown', lang, currencyBreakdownData.length)}
+          <div className="text-[10px] text-slate-300 mt-1 font-medium leading-relaxed flex items-center gap-1">
+            <Coins className="w-3 h-3 text-amber-300 shrink-0" />
+            <span>
+              {pickTpl('👆 နှိပ်၍ ငွေကြေး {0} မျိုး ခွဲခြမ်းကြည့်ပါ', 'Tap to view {0} currency breakdown', lang, currencyBreakdownData.length).replace(/^👆\s*/u, '')}
+            </span>
           </div>
         )}
         {/* [v7.5.60 S1] Period label for the income/expense/net row. */}
@@ -621,92 +653,180 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <ArrowUpRight className="w-4 h-4" />{pick('ထွက်ငွေ', 'Expense', lang)}
         </button>
         <button type="button" onClick={onAddDebt}
-          className="min-h-10 py-2 rounded-xl bg-yellow-700 hover:bg-yellow-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          className="min-h-10 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
           <HandCoins className="w-4 h-4" />{pick('အကြွေး', 'Debt', lang)}
         </button>
       </div>
 
-      {/* [v7.3.1] QUICK ACCESS GRID — 6 tab shortcuts [v7.5.68 R2] taller tiles + relaxed label leading so Burmese labels are not cut at the tile edge. [v7.5.75] Rebuilt: Budget / Report / Price Compare split out of the old combined Reports & Budget tile; Data + Shops moved to the sidebar; Plans tile relabelled ဈေးနှုန်း. Tiles compacted (py-2, w-7 icon) to save Home space — still ≥40px tall, easy to tap. */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-1.5">
+      {/* Quick Access Grid — accounting-first shortcuts (no Pricing/Plans clutter) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-1.5 md:hidden">
         <div className="flex items-center justify-between mb-1 px-1">
           <h3 className="font-bold text-[12px] text-slate-900 flex items-center gap-1.5">
-            <span className="text-[14px]">⚡</span>
+            <JadeQuickBolt className="w-4 h-4 text-amber-500 shrink-0" />
             {pick('အမြန် ဝင်ရောက်ရန်', 'Quick Access', lang)}
           </h3>
         </div>
-        {/* [v7.6.35] Quick-Access intro paragraph removed — the labelled tiles below say it. */}
 
-        {/* [v7.6.50] One row of 6 compact chips (was 2 rows of 3):
-            smaller icons, full labels kept, no sideways scroll. */}
-        <div className="grid grid-cols-6 gap-1">
-          {/* 1. Budget */}
-          <button type="button" onClick={() => onSelectTab('budget')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-100 border border-emerald-200/70 transition-all active:scale-95 cursor-pointer">
-            <div className="w-6 h-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-xs">
-              <Wallet className="w-3 h-3" />
-            </div>
-            <span className="text-[10px] font-bold text-emerald-900 leading-relaxed text-center">
-              {pick('ဘတ်ဂျက်', 'Budget', lang)}
-            </span>
-          </button>
-
-          {/* 2. Reports */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
+          {/* 1. Reports (Primary Royal Violet & Gold highlight) */}
           <button type="button" onClick={() => onSelectTab('reports')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200/70 transition-all active:scale-95 cursor-pointer">
-            <div className="w-6 h-6 rounded-lg bg-cyan-600 text-white flex items-center justify-center shadow-xs">
-              <BarChart3 className="w-3 h-3" />
+            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100/80 border border-violet-200/80 transition-all active:scale-95 cursor-pointer">
+            <div className="w-7 h-7 rounded-full bg-[#3A005D] text-amber-300 flex items-center justify-center shadow-xs">
+              <JadeNavIcon name="reports" active className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-cyan-900 leading-relaxed text-center">
-              {pick('အစီရင်ခံစာ', 'Reports', lang)}
+            <span className="text-[10px] font-bold text-[#230039] leading-relaxed text-center">
+              {t('nav.reports', lang)}
             </span>
           </button>
 
-          {/* 3. Price Compare */}
-          <button type="button" onClick={() => onSelectTab('compare')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200/70 transition-all active:scale-95 cursor-pointer">
-            <div className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center shadow-xs">
-              <Scale className="w-3 h-3" />
+          {/* 2. Budget when Shops holds the bottom bar slot, else Categories (avoid duplicating bottom-bar Budget) */}
+          {powerModules.shops ? (
+            <button type="button" onClick={() => onSelectTab('budget')}
+              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
+                <JadeNavIcon name="budget" className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+                {t('nav.budget', lang)}
+              </span>
+            </button>
+          ) : (
+            <button type="button" onClick={() => onSelectTab('categories')}
+              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
+                <JadeNavIcon name="categories" className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+                {t('nav.categories', lang)}
+              </span>
+            </button>
+          )}
+
+          {/* 3. Wallets */}
+          <button type="button" onClick={() => onSelectTab('wallets')}
+            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+            <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
+              <JadeNavIcon name="wallets" className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-orange-900 leading-relaxed text-center">
-              {pick('ဈေးနှုန်း နှိုင်းယှဉ်', 'Price Compare', lang)}
+            <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+              {t('nav.wallets', lang)}
             </span>
           </button>
 
-          {/* 4. Education */}
-          <button type="button" onClick={() => onSelectTab('education')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200/70 transition-all active:scale-95 cursor-pointer">
-            <div className="w-6 h-6 rounded-lg bg-violet-500 text-white flex items-center justify-center shadow-xs">
-              <GraduationCap className="w-3 h-3" />
+          {/* 4. Debts */}
+          <button type="button" onClick={() => onSelectTab('debts')}
+            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+            <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
+              <JadeNavIcon name="debts" className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-violet-900 leading-relaxed text-center">
-              {pick('ပညာပေး', 'Learn', lang)}
+            <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+              {t('nav.debts', lang)}
             </span>
           </button>
 
-          {/* 5. Feedback */}
-          <button type="button" onClick={() => onSelectTab('feedback')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200/70 transition-all active:scale-95 cursor-pointer">
-            <div className="w-6 h-6 rounded-lg bg-blue-500 text-white flex items-center justify-center shadow-xs">
-              <MessageCircle className="w-3 h-3" />
+          {/* 5. Records */}
+          <button type="button" onClick={() => onSelectTab('transactions')}
+            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+            <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
+              <JadeNavIcon name="transactions" className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-blue-900 leading-relaxed text-center">
-              {pick('အကြံပြုချက်', 'Feedback', lang)}
+            <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+              {t('nav.records', lang)}
             </span>
           </button>
 
-          {/* 6. Plans — [v7.5.75] relabelled အစီအစဉ် → ဈေးနှုန်း; [v7.5.88] ဈေးနှုန်း → Premium ဈေးနှုန်း (the standalone 'ဈေးနှုန်း' read as Price Compare); still opens the Plans/pricing page, NOT Price Comparison. */}
-          <button type="button" onClick={() => onSelectTab('plans')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/70 transition-all active:scale-95 cursor-pointer">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center shadow-xs">
-              <Crown className="w-3 h-3" />
-            </div>
-            <span className="text-[10px] font-bold text-amber-900 leading-relaxed text-center">
-              {pick('Premium ဈေးနှုန်း', 'Premium Pricing', lang)}
-            </span>
-          </button>
-
+          {/* 6. Price Compare (when Shops enabled) or Settings */}
+          {powerModules.shops ? (
+            <button type="button" onClick={() => onSelectTab('compare')}
+              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
+                <JadeNavIcon name="compare" className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+                {t('nav.compare', lang)}
+              </span>
+            </button>
+          ) : (
+            <button type="button" onClick={() => onSelectTab('settings')}
+              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
+                <JadeNavIcon name="settings" className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+                {t('nav.settings', lang)}
+              </span>
+            </button>
+          )}
         </div>
       </div>
+
+      </div>
+      <div className="lg:col-span-5 space-y-2.5 min-w-0">
+
+      {/* RECENT TRANSACTIONS — short home list; full records stay one tap away. */}
+      <section className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <h3 id="dashboard-recent-transactions-title" className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+            <Clock3 className="w-4 h-4 text-violet-700" />
+            {pick('နောက်ဆုံးမှတ်တမ်းများ', 'Recent transactions', lang)}
+          </h3>
+          <button type="button" onClick={() => onSelectTab('transactions')} className="text-xs font-semibold text-violet-700 hover:underline cursor-pointer">
+            {pick('အားလုံး', 'See all', lang)}
+          </button>
+        </div>
+        {recentTransactions.length === 0 ? (
+          <p className="py-3 text-center text-xs text-slate-500">
+            {pick('မှတ်တမ်း မရှိသေးပါ', 'No transactions yet', lang)}
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {recentTransactions.map((transaction) => {
+              const category = catMap.get(transaction.category);
+              const subCategory = category?.subCategories?.find((sub) => sub.id === transaction.subCategoryId);
+              const wallet = wallets.find((item) => isWalletMatch(item, transaction.walletId));
+              const title = subCategory ? nameOf(subCategory, lang) : category ? nameOf(category, lang) : transaction.note || pick('မှတ်တမ်း', 'Transaction', lang);
+              const currency = wallet?.currency || 'MMK';
+              const amountLabel = currency === 'MMK' ? formatLakhs(transaction.amount, lang) : formatCurrency(transaction.amount, currency);
+              const hasVehicleLink = !!maintenanceLogs.some((log) => log.transactionId === transaction.id) || !!fuelLogs?.some((log) => log.transactionId === transaction.id);
+              const canDuplicate = canDuplicateTransaction(transaction, hasVehicleLink);
+              return (
+                <div key={transaction.id} className="flex items-center gap-1.5 py-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenTransaction?.(transaction)}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg text-left hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                    aria-label={pickTpl('{0}၊ {1} ရက်စွဲ အသေးစိတ်ကြည့်ရန်', 'View {0}, dated {1}', lang, title, formatShortDate(transaction.date))}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <CategoryIcon name={category?.icon || 'Circle'} className="h-4 w-4 shrink-0 text-slate-500" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-semibold text-slate-800">{title}</span>
+                        <span className="block truncate text-[10px] text-slate-500">
+                          {formatShortDate(transaction.date)}{wallet ? ` · ${nameOf(wallet, lang) || wallet.name}` : ''}
+                        </span>
+                      </span>
+                    </span>
+                    <span className={`shrink-0 text-xs font-bold tabular-nums ${transaction.type === 'income' ? 'text-emerald-700' : 'text-slate-800'}`}>
+                      {transaction.type === 'income' ? '+' : '−'}{amountLabel}
+                    </span>
+                  </button>
+                  {canDuplicate && onDuplicateTransaction && (
+                    <button
+                      type="button"
+                      onClick={() => onDuplicateTransaction(transaction)}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-violet-50 hover:text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                      aria-label={pickTpl('{0} ကို ထပ်မံမှတ်တမ်းတင်ရန်', 'Duplicate {0}', lang, title)}
+                      title={pick('ပုံစံတူကူးမည်', 'Duplicate', lang)}
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* SMART CALENDAR — [v7.5.55] scoped transactions/wallets so the
           calendar respects the same wallet scope as the rest of Dashboard. */}
@@ -735,7 +855,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {pick('အကြွေး သတိပေးချက်', 'Debt Reminders', lang)}
             </h3>
             <button type="button" onClick={() => onSelectTab('debts')}
-              className="text-xs font-semibold text-violet-600 cursor-pointer">
+              className="text-xs font-semibold text-violet-600 hover:underline cursor-pointer">
               {pick('အားလုံး', 'All', lang)}
             </button>
           </div>
@@ -752,11 +872,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <div className="text-xs font-bold text-slate-900 truncate">{debt.personName}</div>
                     <div className="text-[10px] text-slate-500 truncate">
                       {isRec ? (pick('ရရန်', 'Owed to you', lang)) : (pick('ပေးရန်', 'You owe', lang))}
-                      {debt.dueDate ? ' · ' + (overdue ? '⚠️ ' : '') + formatShortDate(debt.dueDate) : ''}
+                      {debt.dueDate ? (
+                        <>
+                          {' · '}
+                          {overdue && <AlertTriangle className="w-3 h-3 text-rose-600 inline -mt-0.5 mr-0.5" />}
+                          {formatShortDate(debt.dueDate)}
+                        </>
+                      ) : ''}
                     </div>
                   </div>
-                  <div className={'text-xs font-bold font-mono shrink-0 ' + (overdue ? 'text-rose-700' : 'text-slate-800')} title={formatMMK(rem)}>
-                    {formatLakhs(rem, lang)}
+                  <div className={'text-xs font-bold font-mono shrink-0 ' + (overdue ? 'text-rose-700' : 'text-slate-800')} title={heroBalanceHidden ? undefined : formatMMK(rem)}>
+                    {heroBalanceHidden ? '••••' : formatLakhs(rem, lang)}
                   </div>
                 </button>
               );
@@ -764,6 +890,47 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       )}
+
+      {/* HABIT STREAK & CONTEXTUAL HELP BAR */}
+      <div className="rounded-2xl bg-gradient-to-r from-amber-50/75 via-[#EAF0EC]/75 to-white border border-amber-200/70 p-3 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => onSelectTab('badges')}
+          className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
+        >
+          <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-700 border border-amber-300/60 flex items-center justify-center shrink-0">
+            <JadeStreakFlame className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+              <span>
+                {lang === 'my'
+                  ? `${dailyStreak.currentStreak} ရက်ဆက်တိုက် ဇွဲကောင်း`
+                  : `${dailyStreak.currentStreak}-Day Habit Streak`}
+              </span>
+              <JadeTrophyEmblem className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            </div>
+            <div className="text-[11px] text-slate-600 truncate group-hover:text-emerald-700 transition-colors">
+              {dailyStreak.todayLogged
+                ? pick('ယနေ့ စာရင်းမှတ်ပြီး • ဆုတံဆိပ်များ ကြည့်ရန် နှိပ်ပါ', 'Logged today • Tap to view milestone badges', lang)
+                : pick('ဆုတံဆိပ်များ ကြည့်ရှုရန် နှိပ်ပါ →', 'Tap to view habit badges & rewards →', lang)}
+            </div>
+          </div>
+        </button>
+        {transactions.length < 3 && (
+          <button
+            type="button"
+            onClick={() => openHelp('overview')}
+            className="px-2.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-bold text-emerald-800 flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+            title={pick('အသုံးပြုနည်း အကူအညီ', 'Quick help for this page', lang)}
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{pick('အကူအညီ', 'Help', lang)}</span>
+          </button>
+        )}
+      </div>
+      </div>
+      </div>
       {/* [v7.5.2] Currency Breakdown Modal (drill-down) */}
       {showCurrencyBreakdown && (
         <div
@@ -776,7 +943,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">💰</div>
+                <div className="w-9 h-9 rounded-xl bg-[#EAF0EC] text-[#059669] flex items-center justify-center shrink-0">
+                  <JadeWalletIcon iconKey="wallet" className="w-5 h-5" />
+                </div>
                 <div>
                   <h3 className="font-bold text-base text-slate-900">
                     {pick('ငွေကြေး အလိုက် ခွဲခြမ်းချက်', 'Currency Breakdown', lang)}
@@ -789,8 +958,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCurrencyBreakdown(false)}
-                className="w-11 h-11 min-w-11 min-h-11 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-lg cursor-pointer shrink-0"
-              >×</button>
+                aria-label={pick('ပိတ်မည်', 'Close', lang)}
+                className="w-11 h-11 min-w-11 min-h-11 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             <div className="space-y-2">
@@ -824,8 +996,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         {row.total.toLocaleString('en-US', { maximumFractionDigits: 2 })} {row.symbol}
                       </div>
                       {row.sharedTotalMMK !== 0 && (
-                        <div className="text-[10px] text-amber-700 font-bold" title={formatMMK(row.sharedTotalMMK)}>
-                          {pickTpl('🤝 မျှဝေထား {0}', '🤝 Shared {0}', lang, formatLakhs(row.sharedTotalMMK, lang))}
+                        <div className="text-[10px] text-amber-700 font-bold flex items-center justify-end gap-1" title={formatMMK(row.sharedTotalMMK)}>
+                          <Users className="w-3 h-3 shrink-0" />
+                          <span>{pickTpl('🤝 မျှဝေထား {0}', '🤝 Shared {0}', lang, formatLakhs(row.sharedTotalMMK, lang)).replace(/^🤝\s*/u, '')}</span>
                         </div>
                       )}
                       {row.code !== 'MMK' && (
@@ -844,8 +1017,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {/* [v7.5.56] Shared/own split of the total (finding 24). */}
                 {sharedWalletsInScope.length > 0 && (
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-700">
-                      {pick('🤝 မျှဝေထား / 👤 ကိုယ်ပိုင်', '🤝 Shared / 👤 Own', lang)}
+                    <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                      <span>{pick('🤝 မျှဝေထား / 👤 ကိုယ်ပိုင်', '🤝 Shared / 👤 Own', lang).replace(/[🤝👤]\s*/gu, '')}</span>
                     </span>
                     <span className="font-mono font-bold text-slate-800" title={`${formatMMK(sharedWalletBalance)} / ${formatMMK(ownWalletBalance)}`}>
                       {formatLakhs(sharedWalletBalance, lang)} / {formatLakhs(ownWalletBalance, lang)}
@@ -877,7 +1051,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* [v7.5.60 S14] Inline toast (replaces native alert()). */}
       {toastMessage && (
-        <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
+        <Toast message={toastMessage} dismissLabel={pick('ပိတ်မည်', 'Dismiss', lang)} onClose={() => setToastMessage(null)} />
       )}
 
     </div>

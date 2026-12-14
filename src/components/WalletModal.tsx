@@ -2,21 +2,12 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { getAmountDisplayMode } from '../utils/formatters';
 import {
-  WalletCards,
-  CreditCard,
-  Coins,
-  Building2,
-  Smartphone,
-  PiggyBank,
-  DollarSign,
-  Globe,
-  Landmark,
-  ShieldCheck,
   Check,
   X,
   TrendingUp,
   Calendar,
 } from 'lucide-react';
+import { JadeWalletIcon } from './icons/JadeReserveIcons';
 import { Wallet, Category } from '../types';
 import {
   SUPPORTED_CURRENCIES,
@@ -34,7 +25,7 @@ import {
   getRateSnapshot,
   type RateSnapshot,
 } from '../lib/exchangeRates';
-import type { Lang } from '../utils/i18n';
+import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface WalletModalProps {
@@ -63,16 +54,16 @@ const WALLET_COLORS = [
 ];
 
 const WALLET_ICONS = [
-  { id: 'wallet', label: 'Wallet', icon: WalletCards },
-  { id: 'bank', label: 'Bank', icon: Building2 },
-  { id: 'card', label: 'Card', icon: CreditCard },
-  { id: 'mobile', label: 'Mobile / Pay', icon: Smartphone },
-  { id: 'cash', label: 'Cash / Coins', icon: Coins },
-  { id: 'piggy', label: 'Savings', icon: PiggyBank },
-  { id: 'dollar', label: 'Foreign Currency', icon: DollarSign },
-  { id: 'globe', label: 'Global Account', icon: Globe },
-  { id: 'landmark', label: 'Institution', icon: Landmark },
-  { id: 'shield', label: 'Safe Storage', icon: ShieldCheck },
+  { id: 'wallet', label: 'Wallet' },
+  { id: 'bank', label: 'Bank' },
+  { id: 'card', label: 'Card' },
+  { id: 'mobile', label: 'Mobile / Pay' },
+  { id: 'cash', label: 'Cash / Coins' },
+  { id: 'piggy', label: 'Savings' },
+  { id: 'dollar', label: 'Foreign Currency' },
+  { id: 'globe', label: 'Global Account' },
+  { id: 'landmark', label: 'Institution' },
+  { id: 'shield', label: 'Safe Storage' },
 ];
 
 export const WalletModal: React.FC<WalletModalProps> = ({
@@ -323,7 +314,11 @@ export const WalletModal: React.FC<WalletModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 touch-none overscroll-none animate-fadeIn" {...backdropProps}>
-      <div className="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] sm:max-h-[88vh] my-auto overflow-hidden pointer-events-auto animate-scaleUp">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] sm:max-h-[88vh] my-auto overflow-hidden pointer-events-auto animate-scaleUp"
+      >
         {/* Sticky Header */}
         <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
           <div className="min-w-0">
@@ -426,7 +421,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             {currency !== 'MMK' && (
               <div className="pt-2 border-t border-slate-200/80 space-y-3">
                 {/* [v7.5.1] Live rate status banner */}
-                <div className="p-2.5 rounded-xl bg-white border border-violet-100 flex items-center justify-between gap-2">
+                <div className="p-2.5 rounded-xl bg-white border border-violet-200/80 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <TrendingUp className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                     <div className="min-w-0">
@@ -443,12 +438,12 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                         {rateSnapshot.source === 'cache' && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            {pick('Cache', 'Cache', lang)}
+                            {t('wallet.rateCached', lang)}
                           </span>
                         )}
                         {rateSnapshot.source === 'default' && (
                           <span className="text-[10px] font-bold text-slate-500">
-                            {pick('Default', 'Default', lang)}
+                            {t('wallet.rateDefault', lang)}
                           </span>
                         )}
                       </div>
@@ -649,21 +644,20 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               </label>
               <div className="flex items-center gap-2 flex-wrap">
                 {WALLET_ICONS.map((item) => {
-                  const IconComp = item.icon;
                   const isSelected = icon === item.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => setIcon(item.id)}
-                      className={`p-1.5 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-2 rounded-xl border transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#0B2620] text-[#34D399] border-[#0B2620] shadow-xs'
+                          : 'bg-[#F3F6F4] text-slate-600 border-slate-200 hover:bg-[#EAF0EC]'
                       }`}
                       title={item.label}
                     >
-                      <IconComp className="w-4 h-4" />
+                      <JadeWalletIcon iconKey={item.id} className="w-4 h-4" />
                     </button>
                   );
                 })}
@@ -809,11 +803,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
           <div className="p-3.5 rounded-2xl text-white shadow-sm flex items-center justify-between" style={{ backgroundColor: color }}>
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0">
-                {(() => {
-                  const IconItem = WALLET_ICONS.find((i) => i.id === icon) || WALLET_ICONS[0];
-                  const Comp = IconItem.icon;
-                  return <Comp className="w-5 h-5 text-white" />;
-                })()}
+                <JadeWalletIcon iconKey={icon} className="w-5 h-5 text-white" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">

@@ -621,10 +621,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* [v7.5.75] Section switcher — each button now switches the
-          top-level tab (Reports / Budget / Compare Price) via
-          goToSubTab, so the sidebar highlight stays in sync. */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-1 flex gap-1">
+      {/* [v7.5.75] Mobile-only switcher (desktop uses DesktopNavRail). */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-1 flex gap-1 md:hidden">
         <button type="button" onClick={() => goToSubTab('reports')}
           className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
             (subTab === 'reports'
@@ -646,13 +644,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         <button type="button" onClick={() => goToSubTab('compare')}
           className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
             (subTab === 'compare'
-              ? 'bg-amber-700 text-white shadow-sm'
+              ? 'bg-amber-600 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-50')}>
           <ShoppingBag className="w-4 h-4" />
           {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}
         </button>
       </div>
-
       {/* [v7.5.60 M-01] Scope note — Separate wallets are excluded from
           every total on this screen, same as the Dashboard. Shown
           only for the untouched default scope: with a global pick

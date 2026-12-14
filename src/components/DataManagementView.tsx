@@ -6,11 +6,13 @@ import { exportToCSV } from '../utils/formatters';
 import { buildCsvExportData } from '../utils/csvExport';
 import { downloadXlsxFile } from '../utils/xlsxExport';
 import { parseCsvImport, type CsvImportResult, type CsvImportRow } from '../utils/csvImport';
+import { encryptBackupWithPassphrase, decryptBackupWithPassphrase } from '../utils/e2eeBackup';
 import { syncQueue, type SyncQueueItem } from '../lib/syncQueue';
 import { getTransactionSyncSummary } from '../utils/transactionSyncSummary';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
-import type { Lang } from '../utils/i18n';
+import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { readExportHistory, recordExportHistory, subscribeExportHistory, type ExportHistoryEntry } from '../utils/exportHistory';
 
 interface DataManagementViewProps {
   transactions: Transaction[];
@@ -91,6 +93,81 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
     const { rows, catLabels, walletLabels, subCatLabels, walletRates } =
       buildCsvExportData(transactions, categories, wallets);
     exportToCSV(rows, catLabels, walletLabels, subCatLabels, walletRates);
+    recordExportHistory('csv');
+  };
+
+  const [e2eePassphrase, setE2eePassphrase] = useState('');
+  const [e2eeStatus, setE2eeStatus] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [exportHistory, setExportHistory] = useState<ExportHistoryEntry[]>(readExportHistory);
+
+  useEffect(() => subscribeExportHistory(() => setExportHistory(readExportHistory())), []);
+
+  const handleExportE2EEBackup = async () => {
+    setE2eeStatus(null);
+    if (e2eePassphrase.trim().length < 6) {
+      setE2eeStatus({
+        kind: 'err',
+        text: pick('E2EE စကားဝှက် အနည်းဆုံး ၆ လုံး ထည့်ပါ', 'Enter a passphrase of at least 6 characters', lang),
+      });
+      return;
+    }
+    try {
+      const envelope = await encryptBackupWithPassphrase(
+        { transactions, debts, wallets, categories, budgets, vehicles, shops, exportedAt: new Date().toISOString() },
+        e2eePassphrase.trim(),
+      );
+      const raw = JSON.stringify(envelope, null, 2);
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ngwesaryin-e2ee-${new Date().toISOString().slice(0, 10)}.ngwe.enc.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      recordExportHistory('e2ee');
+      setE2eePassphrase('');
+      setE2eeStatus({
+        kind: 'ok',
+        text: pick('✓ AES-256-GCM E2EE Backup ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ', '✓ Encrypted E2EE Backup downloaded', lang),
+      });
+    } catch (err: any) {
+      setE2eeStatus({ kind: 'err', text: err?.message || 'E2EE export failed' });
+    }
+  };
+
+  const handleImportE2EEBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (e2eePassphrase.trim().length < 6) {
+      setE2eeStatus({
+        kind: 'err',
+        text: pick('ဖိုင်ဖွင့်ရန် စကားဝှက် အနည်းဆုံး ၆ လုံး အရင်ရိုက်ထည့်ပါ', 'Enter your decryption passphrase first (6+ chars)', lang),
+      });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const envelope = JSON.parse(String(ev.target?.result || '{}'));
+        const decrypted = await decryptBackupWithPassphrase(envelope, e2eePassphrase.trim());
+        const syntheticBlob = new File([JSON.stringify(decrypted)], 'decrypted-backup.json', { type: 'application/json' });
+        const dt = new DataTransfer();
+        dt.items.add(syntheticBlob);
+        onImportJson({ target: { files: dt.files, value: '' } } as any);
+        setE2eePassphrase('');
+        setE2eeStatus({
+          kind: 'ok',
+          text: pick('✓ E2EE Backup အောင်မြင်စွာ ဖွင့်ထည့်ပြီးပါပြီ', '✓ Encrypted E2EE backup decrypted & restored', lang),
+        });
+      } catch {
+        setE2eeStatus({
+          kind: 'err',
+          text: pick('စကားဝှက် မှားနေသည် သို့မဟုတ် E2EE ဖိုင်ပျက်နေသည်', 'Incorrect passphrase or corrupted E2EE backup file', lang),
+        });
+      }
+    };
+    reader.readAsText(file);
   };
 
   // [v7.6.64] Real .xlsx export (genuine spreadsheet, stdlib-only
@@ -101,6 +178,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
       return;
     }
     downloadXlsxFile(buildCsvExportData(transactions, categories, wallets));
+    recordExportHistory('xlsx');
   };
 
   // [v7.6.64] CSV import (design3): parse + preview first, import
@@ -169,7 +247,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               }`}
             >
               {plan === 'premium' ? <Crown className="w-3.5 h-3.5 text-amber-600" /> : null}
-              <span>{plan === 'premium' ? 'Premium Active' : isGuest ? (pick('Guest', 'Guest', lang)) : 'Free Plan'}</span>
+              <span>{plan === 'premium' ? 'Premium Active' : isGuest ? t('common.guest', lang) : 'Free Plan'}</span>
             </span>
           </div>
         </div>
@@ -396,99 +474,110 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
         </p>
         )}
 
-        <div className={`grid gap-2.5 ${plan === 'premium' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-          {plan === 'premium' && (
-          <button
-            type="button"
-            id="btn-export-backup"
-            onClick={onExportJson}
-            className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group"
-          >
-            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
-              <Download className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block">
-                {pick('JSON Backup သိမ်းမည်', 'Export Backup', lang)}
-              </span>
-              <span className="text-[11px] text-slate-500 block mt-0.5">
-                {pick('ဖိုင်အဖြစ် ကွန်ပျူတာ/ဖုန်းထဲဒေါင်းလုဒ်ဆွဲရန်', 'Download JSON file', lang)}
-              </span>
-            </div>
-          </button>
-          )}
+        <section className="space-y-2.5">
+          <div>
+            <h3 className="text-sm font-bold text-slate-800">{pick('အပြည့်အစုံ Backup နှင့် ပြန်သွင်းရန်', 'Full backup and restore', lang)}</h3>
+            <p className="text-[11px] text-slate-500">{pick('JSON သည် အပြည့်အစုံဒေတာကို သိမ်းဆည်းပြီး E2EE က စကားဝှက်ဖြင့် ကာကွယ်ပေးသည်။', 'JSON contains the full dataset; E2EE adds passphrase-based encryption.', lang)}</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="btn-export-backup"
+              onClick={onExportJson}
+              className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors"><Download className="w-4 h-4" /></div>
+              <div>
+                <span className="font-bold text-xs text-slate-900 block">{pick('JSON Backup သိမ်းမည်', 'Export JSON backup', lang)}</span>
+                <span className="text-[11px] text-slate-500 block mt-0.5">{pick('ဖိုင်အဖြစ် ဖုန်း/ကွန်ပျူတာထဲ သိမ်းရန်', 'Download an unencrypted backup file', lang)}</span>
+              </div>
+            </button>
+            <label id="lbl-import-backup" className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group">
+              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors"><Upload className="w-4 h-4" /></div>
+              <div>
+                <span className="font-bold text-xs text-slate-900 block">{pick('JSON Backup ထည့်မည်', 'Import JSON backup', lang)}</span>
+                <span className="text-[11px] text-slate-500 block mt-0.5">{pick('ယခင်သိမ်းထားသောဖိုင် ပြန်ထည့်ရန်', 'Restore from a previous backup file', lang)}</span>
+              </div>
+              <input type="file" accept=".json" onChange={onImportJson} className="hidden" />
+            </label>
+          </div>
+        </section>
 
-          {/* [v7.6.26] CSV Export — moved here from the Records header.
-              Premium only, hidden entirely otherwise. Same card style
-              as the JSON Backup export; exports ALL transactions. */}
-          {plan === 'premium' && (
-          <button
-            type="button"
-            id="btn-export-csv"
-            onClick={handleExportCsv}
-            className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group"
-          >
-            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
-              <Download className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block">
-                {pick('CSV ထုတ်ယူမည်', 'Export CSV', lang)}
-              </span>
-              <span className="text-[11px] text-slate-500 block mt-0.5">
-                {pick('စာရင်းအားလုံး CSV ဖိုင်အဖြစ် ထုတ်ယူရန်', 'Download all transactions as a CSV file', lang)}
-              </span>
-            </div>
-          </button>
-          )}
-
-          {/* [v7.6.64] Excel (.xlsx) export — a genuine spreadsheet
-              file, same columns as the CSV export. Premium-only,
-              hidden entirely otherwise (same rule as CSV/JSON). */}
-          {plan === 'premium' && (
-          <button
-            type="button"
-            id="btn-export-xlsx"
-            onClick={handleExportXlsx}
-            className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group"
-          >
-            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
-              <Download className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block">
-                {pick('Excel (.xlsx) ထုတ်ယူမည်', 'Export Excel (.xlsx)', lang)}
-              </span>
-              <span className="text-[11px] text-slate-500 block mt-0.5">
-                {pick('အစစ်အမှန် Excel ဖိုင်ပါ။ CSV နဲ့ ကော်လံ အတူတူပါ။', 'A real Excel file, with the same columns as the CSV export.', lang)}
-              </span>
-            </div>
-          </button>
-          )}
-
-          <label
-            id="lbl-import-backup"
-            className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group"
-          >
-            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
-              <Upload className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block">
-                {pick('JSON Backup ထည့်မည်', 'Import Backup', lang)}
-              </span>
-              <span className="text-[11px] text-slate-500 block mt-0.5">
-                {pick('ယခင်သိမ်းထားသောဖိုင် ပြန်ထည့်ရန်', 'Upload and restore file', lang)}
-              </span>
-            </div>
+        <section className="mt-3 p-3.5 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-slate-900">
+              {pick('E2EE လုံခြုံရေးစကားဝှက်ဖြင့် Backup (AES-256-GCM)', 'End-to-End Encrypted Backup (AES-256-GCM)', lang)}
+            </span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">PBKDF2-310K</span>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
-              type="file"
-              accept=".json"
-              onChange={onImportJson}
-              className="hidden"
+              type="password"
+              value={e2eePassphrase}
+              onChange={(e) => setE2eePassphrase(e.target.value)}
+              placeholder={pick('Backup စကားဝှက် (၆ လုံး+)', 'Encryption passphrase (6+ chars)', lang)}
+              className="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500"
             />
-          </label>
-        </div>
+            <button
+              type="button"
+              onClick={handleExportE2EEBackup}
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shrink-0"
+            >
+              {pick('E2EE ထုတ်မည်', 'Export E2EE', lang)}
+            </button>
+            <label className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-indigo-300 text-indigo-800 text-xs font-bold cursor-pointer shrink-0 text-center">
+              <span>{pick('E2EE ပြန်ထည့်မည်', 'Restore E2EE', lang)}</span>
+              <input type="file" accept=".json" onChange={handleImportE2EEBackup} className="hidden" />
+            </label>
+          </div>
+          {e2eeStatus && (
+            <p className={`text-[11px] font-semibold ${e2eeStatus.kind === 'ok' ? 'text-emerald-700' : 'text-rose-700'}`}>
+              {e2eeStatus.text}
+            </p>
+          )}
+        </section>
+
+        {plan === 'premium' && (
+          <section className="mt-4 space-y-2.5">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">{pick('စာရင်းစစ်ဆေးရန် CSV / Excel ထုတ်ယူခြင်း', 'CSV and Excel exports', lang)}</h3>
+              <p className="text-[11px] text-slate-500">{pick('အပြည့်အစုံပြန်သွင်းရန် မဟုတ်ဘဲ စာရင်းကြည့်ရှု၊ တွက်ချက်ရန် သင့်တော်သည်။', 'For reviewing and calculating with records, not restoring a full backup.', lang)}</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="btn-export-csv" onClick={handleExportCsv} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group">
+                <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors"><Download className="w-4 h-4" /></div>
+                <div><span className="font-bold text-xs text-slate-900 block">{pick('CSV ထုတ်ယူမည်', 'Export CSV', lang)}</span><span className="text-[11px] text-slate-500 block mt-0.5">{pick('စာရင်းအားလုံး CSV ဖိုင်အဖြစ် ထုတ်ယူရန်', 'Download all transactions as CSV', lang)}</span></div>
+              </button>
+              <button type="button" id="btn-export-xlsx" onClick={handleExportXlsx} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group">
+                <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors"><Download className="w-4 h-4" /></div>
+                <div><span className="font-bold text-xs text-slate-900 block">{pick('Excel (.xlsx) ထုတ်ယူမည်', 'Export Excel (.xlsx)', lang)}</span><span className="text-[11px] text-slate-500 block mt-0.5">{pick('အစစ်အမှန် Excel ဖိုင်ပါ။ CSV နဲ့ ကော်လံ အတူတူပါ။', 'A real Excel file with the same columns as CSV.', lang)}</span></div>
+              </button>
+            </div>
+          </section>
+        )}
+
+        <section className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <div className="flex items-center gap-2 mb-2">
+            <Clock className="w-4 h-4 text-slate-500" />
+            <h3 className="text-xs font-bold text-slate-800">{pick('နောက်ဆုံး Export မှတ်တမ်း', 'Recent export history', lang)}</h3>
+          </div>
+          {exportHistory.length === 0 ? (
+            <p className="text-[11px] text-slate-500">{pick('Export မှတ်တမ်း မရှိသေးပါ', 'No exports recorded yet', lang)}</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {exportHistory.slice(0, 5).map((entry, index) => {
+                const kindLabel = entry.kind === 'json' ? 'JSON backup'
+                  : entry.kind === 'e2ee' ? 'E2EE backup'
+                    : entry.kind === 'csv' ? 'CSV' : 'Excel (.xlsx)';
+                const exportedAt = new Date(entry.exportedAt).toLocaleString(
+                  lang === 'my' ? 'my-MM' : lang === 'th' ? 'th-TH' : lang === 'zh' ? 'zh-CN' : 'en-US',
+                );
+                return <li key={`${entry.exportedAt}-${entry.kind}-${index}`} className="flex items-center justify-between gap-3 text-[11px] text-slate-600"><span className="font-semibold">{kindLabel}</span><time dateTime={entry.exportedAt} className="text-right">{exportedAt}</time></li>;
+              })}
+            </ul>
+          )}
+          <p className="mt-2 text-[10px] text-slate-400">{pick('ဤမှတ်တမ်းသည် ဤစက်ပစ္စည်းတွင်သာ သိမ်းထားသည်။', 'This history is stored on this device only.', lang)}</p>
+        </section>
       </div>
 
       {/* [v7.6.64] CSV import (design3) — preview + confirm. Bad

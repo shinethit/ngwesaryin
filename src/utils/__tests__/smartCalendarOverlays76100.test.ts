@@ -38,13 +38,11 @@ describe('overlay toggles (v7.7.0)', () => {
     expect(CARD).toContain("bg-slate-300");
   });
 
-  it('cell height: 66px all-off (unchanged), 90px any-on (sm 88 -> 112)', () => {
-    expect(CARD).toContain(
-      "anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[66px] sm:min-h-[88px]'",
-    );
-    expect(CARD).toContain(
-      "anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[64px] sm:min-h-[85px]'",
-    );
+  it('cell height scales via container queries for both overlay states', () => {
+    expect(CARD).toContain("const calendarCellSizeClass = 'min-h-[56px] @[500px]:min-h-[76px]';");
+    expect(
+      CARD.match(/anyOverlayOn \? 'min-h-\[82px\] @\[500px\]:min-h-\[104px\]' : calendarCellSizeClass/g),
+    ).toHaveLength(2);
   });
 
   it('cell overlays: violet pill + amber Taunggyi, moon dots, holiday rose dot', () => {
@@ -97,7 +95,7 @@ describe('guide step + attribution (v7.7.0)', () => {
 });
 
 describe('i18n census (v7.7.0)', () => {
-  it('zero new template pairs: the census count stays 374', () => {
+  it('all template pairs match the verified Flow UX + v7.7.0 census count (384)', () => {
     // Needle built dynamically so this test file does not add to it.
     const needle = 'pick' + 'Tpl(';
     const root = new URL('../../', import.meta.url);
@@ -115,7 +113,7 @@ describe('i18n census (v7.7.0)', () => {
       }
     };
     walk(root);
-    expect(count).toBe(374);
+    expect(count).toBe(384);
   }, 30000); // [v7.7.2] whole-src walk: 5s default times out under load
 
   it('Windows backslash paths normalise to slash paths', () => {

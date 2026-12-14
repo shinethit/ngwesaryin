@@ -76,8 +76,9 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
       'ဆောင်းပါးအသစ်များ — ငွေကို ကာကွယ်ခြင်း၊ ငွေစီးဆင်းမှု၊ တည်ငြိမ်မှု',
       'ဗားရှင်းအသစ် ရရှိလျှင် Update လုပ်ပုံ',
       'အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း',
+      'ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း (Settings Hub)',
     ]) expect(GUIDE_SRC).toContain(t);
-    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(54); // [v7.7.2 F-05] +5 topics // [v7.7.0] + Daily Notes topic
+    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(55); // [v7.7.2 F-05] 54 + Settings Hub topic
   });
   it('G-06 pills wording is v7.6.96-onward, never "after this version"', () => {
     expect(GUIDE_SRC).toContain('v7.6.96 မှ စတင်သော စာရင်းညှိချက် လိုင်းများတွင်သာ ပေါ်သည်');

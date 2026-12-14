@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Lock, NotebookPen, PenLine, Tag, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, NotebookPen, PenLine, Store, Tag, Trash2, Users, X } from 'lucide-react';
+import { JadeCalendarEmblem } from './icons/JadeReserveIcons';
 import { Transaction, Category, Wallet, FuelLog, type JournalEntry } from '../types';
 import { formatMMK, getAmountDisplayMode, formatAbsoluteKyats, getCategoryDisplayName } from '../utils/formatters';
 import {
@@ -67,6 +68,11 @@ interface SmartCalendarCardProps {
 // decides; net == 0 with transactions present is white too.
 export const PREMIUM_NET_THRESHOLD_MMK = 100000;
 
+// Calendar cells follow the card width, not the browser viewport. The Home
+// dashboard's right column is narrow on desktop, even when the viewport is
+// large, so viewport breakpoints made those cells needlessly tall.
+const calendarCellSizeClass = 'min-h-[56px] @[500px]:min-h-[76px]';
+
 export type SmartDayCellTone = 'navy' | 'green' | 'red' | 'plain';
 
 export function getSmartDayCellTone(net: number, hasData: boolean): SmartDayCellTone {
@@ -112,7 +118,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   const [viewDate, setViewDate] = useState(() => new Date());
   // [v7.6.64] Heading explanation behind an info icon.
   const smartCalendarInfo = useHeadingInfo();
-  const [selectedDayStr, setSelectedDayStr] = useState<string | null>(todayStr);
+  // Keep the monthly overview compact on first load. Users open a day's
+  // detail panel by selecting a date; today remains highlighted in the grid.
+  const [selectedDayStr, setSelectedDayStr] = useState<string | null>(null);
 
   // [v7.7.0] Calendar overlays (market day / Myanmar calendar /
   // public holidays): three toggles overlaid on this calendar, all
@@ -359,14 +367,14 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   };
 
   return (
-    // [v7.5.75] Tighter outer padding/gaps so Home is shorter; calendar
-    // cells, month switcher (min-h-11 tap targets) and all content unchanged.
-    <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-3 sm:p-3.5 space-y-2.5">
+    // [v7.5.75] Tighter outer padding/gaps; day cells also scale with the
+    // card width so the Home side column does not stretch the calendar.
+    <div className="@container bg-white rounded-3xl border border-slate-200/90 shadow-xs p-3 sm:p-3.5 space-y-2.5">
       {/* Header & Month Navigator */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="flex flex-col @[460px]:flex-row @[460px]:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0 shadow-2xs">
-            <CalendarIcon className="w-4 h-4 stroke-[2.5]" />
+          <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 border border-violet-200/70 flex items-center justify-center shrink-0 shadow-2xs">
+            <JadeCalendarEmblem className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-1">
@@ -392,8 +400,11 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             )}
             {/* [v7.5.56] Month shared split (finding 24). */}
             {(monthSharedSummary.income > 0 || monthSharedSummary.expense > 0) && (
-              <p className="text-[11px] text-amber-700 font-semibold" title={`🤝 Shared in: ${formatMMK(monthSharedSummary.income)} · out: ${formatMMK(monthSharedSummary.expense)}`}>
-                {pickTpl('🤝 ဒီလ မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared this month — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(monthSharedSummary.income), fmtCell(monthSharedSummary.expense), monthSharedSummary.net < 0 ? '-' : '+', fmtCell(monthSharedSummary.net))}
+              <p className="text-[11px] text-amber-700 font-semibold flex items-center gap-1" title={`Shared in: ${formatMMK(monthSharedSummary.income)} · out: ${formatMMK(monthSharedSummary.expense)}`}>
+                <Users className="w-3 h-3 shrink-0" />
+                <span>
+                  {pickTpl('🤝 ဒီလ မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared this month — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(monthSharedSummary.income), fmtCell(monthSharedSummary.expense), monthSharedSummary.net < 0 ? '-' : '+', fmtCell(monthSharedSummary.net)).replace(/^🤝\s*/u, '')}
+                </span>
               </p>
             )}
           </div>
@@ -460,8 +471,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[10px] sm:text-xs font-bold text-slate-600 py-1.5">
           {weekDays.map((w, idx) => (
             <div key={idx} className={idx === 0 || idx === 6 ? 'text-rose-700' : ''}>
-              <span className="sm:hidden">{weekDaysShort[idx]}</span>
-              <span className="hidden sm:inline">{w}</span>
+              <span className="@[500px]:hidden">{weekDaysShort[idx]}</span>
+              <span className="hidden @[500px]:inline">{w}</span>
             </div>
           ))}
         </div>
@@ -470,7 +481,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         <div className="grid grid-cols-7 gap-px bg-slate-200">
           {calendarGrid.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
-              return <div key={idx} className={`bg-white/60 ${anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[64px] sm:min-h-[85px]'} p-1 opacity-40`} />;
+              return <div key={idx} className={`bg-white/60 ${anyOverlayOn ? 'min-h-[82px] @[500px]:min-h-[104px]' : calendarCellSizeClass} p-1 opacity-40`} />;
             }
 
             const metrics = dailyMap.get(slot.dateStr);
@@ -511,7 +522,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 onClick={() => setSelectedDayStr(slot.dateStr)}
                 aria-pressed={isSelected}
                 aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${lang === 'my' ? 'ဝင်ငွေ' : 'income'} ${formatMMK(metrics.income)}, ${lang === 'my' ? 'ထွက်ငွေ' : 'expense'} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
-                className={`${cellBg} ${anyOverlayOn ? 'min-h-[90px] sm:min-h-[112px]' : 'min-h-[66px] sm:min-h-[88px]'} p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
+                className={`${cellBg} ${anyOverlayOn ? 'min-h-[82px] @[500px]:min-h-[104px]' : calendarCellSizeClass} p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
                   isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
               >
@@ -641,11 +652,12 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
       {/* Selected Day Details Card with Clean Structured Table */}
       {selectedDayStr && (
-        <div className="bg-gradient-to-br from-violet-50/50 via-white to-slate-50 rounded-2xl p-3.5 border border-violet-200/90 shadow-2xs space-y-3">
+        <div className="bg-gradient-to-br from-violet-50/60 via-white to-amber-50/30 rounded-2xl p-3.5 border border-violet-200/90 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-100 pb-2.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <span className="font-black text-xs sm:text-sm text-violet-950 font-mono bg-white px-2.5 py-1 rounded-xl border border-violet-200 shadow-2xs min-w-0 leading-snug">
-                📅 {formatSelectedDay(selectedDayStr)}
+              <span className="font-black text-xs sm:text-sm text-violet-950 font-mono bg-white px-2.5 py-1 rounded-xl border border-violet-200 shadow-2xs inline-flex items-center gap-1.5 min-w-0 leading-snug">
+                <JadeCalendarEmblem className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+                <span>{formatSelectedDay(selectedDayStr)}</span>
               </span>
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 shrink-0">
                 {selectedDayTxs.length} {pick('မှတ်တမ်း', 'records', lang)}
@@ -654,9 +666,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             <button
               type="button"
               onClick={() => setSelectedDayStr(null)}
-              className="text-slate-400 hover:text-slate-700 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
+              className="text-slate-500 hover:text-slate-700 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
             >
-              ✕ {pick('ပိတ်မည်', 'Close', lang)}
+              <X className="w-3.5 h-3.5 shrink-0" />
+              <span>{pick('ပိတ်မည်', 'Close', lang)}</span>
             </button>
           </div>
 
@@ -709,8 +722,11 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
           {/* [v7.5.56] Selected-day shared split (finding 24). */}
           {(selectedDaySharedSummary.income > 0 || selectedDaySharedSummary.expense > 0) && (
-            <div className="text-[11px] text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5" title={`🤝 Shared in: ${formatMMK(selectedDaySharedSummary.income)} · out: ${formatMMK(selectedDaySharedSummary.expense)}`}>
-              {pickTpl('🤝 မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(selectedDaySharedSummary.income), fmtCell(selectedDaySharedSummary.expense), selectedDaySharedSummary.net < 0 ? '-' : '+', fmtCell(selectedDaySharedSummary.net))}
+            <div className="text-[11px] text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5" title={`Shared in: ${formatMMK(selectedDaySharedSummary.income)} · out: ${formatMMK(selectedDaySharedSummary.expense)}`}>
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {pickTpl('🤝 မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(selectedDaySharedSummary.income), fmtCell(selectedDaySharedSummary.expense), selectedDaySharedSummary.net < 0 ? '-' : '+', fmtCell(selectedDaySharedSummary.net)).replace(/^🤝\s*/u, '')}
+              </span>
             </div>
           )}
 
@@ -847,8 +863,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                               <div className="font-bold text-slate-900 break-words leading-snug">
                                 {detailMainLabel}
                                 {txShared && (
-                                  <span className="ml-1.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1 py-0.5 whitespace-nowrap" title={txOwner ? `${pick('ပိုင်ရှင်', 'Owner', lang)}: ${txOwner}` : undefined}>
-                                    🤝 {txOwner || (pick('မျှဝေထား', 'Shared', lang))}
+                                  <span className="ml-1.5 inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1 py-0.5 whitespace-nowrap" title={txOwner ? `${pick('ပိုင်ရှင်', 'Owner', lang)}: ${txOwner}` : undefined}>
+                                    <Users className="w-2.5 h-2.5 shrink-0" />
+                                    <span>{txOwner || (pick('မျှဝေထား', 'Shared', lang))}</span>
                                   </span>
                                 )}
                               </div>
@@ -858,7 +875,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                                 <div className="text-[11px] text-slate-500 truncate italic">"{t.note}"</div>
                               ) : null}
                               {shopLine ? (
-                                <div className="text-[11px] text-slate-500 truncate">🏪 {shopLine}</div>
+                                <div className="text-[11px] text-slate-500 truncate flex items-center gap-1">
+                                  <Store className="w-3 h-3 text-emerald-700 shrink-0" />
+                                  <span className="truncate">{shopLine}</span>
+                                </div>
                               ) : null}
                             </div>
                           </div>

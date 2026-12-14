@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { WalletCards, Plus, ArrowRightLeft, Lock, Edit2, Trash2, TrendingUp, Scale, UserPlus, Users, LogOut, Building2, CreditCard, Smartphone, Coins, PiggyBank, DollarSign, Globe, Landmark, ShieldCheck, ChevronDown, ChevronUp, Calculator, Crown } from 'lucide-react';
+import { Plus, ArrowRightLeft, Lock, Edit2, Trash2, TrendingUp, Scale, UserPlus, Users, LogOut, Ban, ChevronDown, ChevronUp, Calculator, Crown, PiggyBank, X } from 'lucide-react';
+import { JadeWalletIcon, JadeEmptyStateArt } from './icons/JadeReserveIcons';
 import { PlanType, Wallet, WalletPermissions, Transaction, Category } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
 import {
@@ -9,13 +10,8 @@ import {
   convertToMMK,
 } from '../utils/currency';
 import { getSharedWalletDocId } from '../lib/sharedWalletService';
-import {
-  bootstrapExchangeRates,
-  subscribeRates,
-  getRateSnapshot,
-  refreshExchangeRates,
-  type RateSnapshot,
-} from '../lib/exchangeRates';
+import { refreshExchangeRates } from '../lib/exchangeRates';
+import { useExchangeRateSnapshot } from '../hooks/useExchangeRateSnapshot';
 import { getCollaboratorPermissions, DEFAULT_WALLET_PERMISSIONS } from '../utils/permissions';
 import { isWalletMatch, effectiveIncludeInTotals, isSharedWallet } from '../utils/walletBalance';
 import { balanceToneClassLight } from '../utils/balanceTone'; // [v7.6.75 PENDING-A] Light-surface tone for the white card balance.
@@ -32,9 +28,12 @@ import {
   validateSavingsPotEntry,
   type SavingsPot,
 } from '../utils/savingsPots';
+import { SmartDismissibleTip } from './help/SmartDismissibleTip';
 import { useAuth } from '../context/AuthContext';
+import { usePreferences } from '../context/PreferencesContext';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { FxRateNotice } from './FxRateNotice';
 
 interface WalletsViewProps {
   wallets: Wallet[];
@@ -90,19 +89,7 @@ export interface WalletToPotInput {
   date: string;
   note?: string;
 }
-
-const WALLET_ICONS_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  wallet: WalletCards,
-  bank: Building2,
-  card: CreditCard,
-  mobile: Smartphone,
-  cash: Coins,
-  piggy: PiggyBank,
-  dollar: DollarSign,
-  globe: Globe,
-  landmark: Landmark,
-  shield: ShieldCheck,
-};
+// Wallet glyphs render via JadeWalletIcon duotone SVG suite.
 
 export const WalletsView: React.FC<WalletsViewProps> = ({
   wallets,
@@ -132,6 +119,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   // toggle for shared wallets (never writes includeInTotals to the
   // shared doc).
   const { user, activeWorkspaceId, updateSharedWalletScopeOverride, sharedWalletScopeOverrides } = useAuth();
+  const { hideBalances } = usePreferences();
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [walletToEdit, setWalletToEdit] = useState<Wallet | null>(null);
@@ -146,14 +134,8 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   const [calcCustomRate, setCalcCustomRate] = useState<string>('');
 
   // [v7.5.0] Live exchange rate snapshot (from exchangeRates service).
-  const [ratesSnapshot, setRatesSnapshot] = useState<RateSnapshot>(getRateSnapshot());
+  const ratesSnapshot = useExchangeRateSnapshot();
   const [isRefreshingRates, setIsRefreshingRates] = useState(false);
-
-  useEffect(() => {
-    bootstrapExchangeRates();
-    const unsub = subscribeRates((snap) => setRatesSnapshot(snap));
-    return () => { unsub(); };
-  }, []);
 
   // Transfer form states
   const [transferFrom, setTransferFrom] = useState(wallets[0]?.id || '');
@@ -622,6 +604,17 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
         </div>
       </div>
 
+      <FxRateNotice
+        wallets={displayedWallets}
+        snapshot={ratesSnapshot}
+        lang={lang}
+        refreshing={isRefreshingRates}
+        onRefresh={async () => {
+          setIsRefreshingRates(true);
+          try { await refreshExchangeRates(true); } finally { setIsRefreshingRates(false); }
+        }}
+      />
+
       {isAtLimit && (
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs sm:text-sm text-amber-900 font-medium min-w-0">
@@ -639,12 +632,12 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
         </div>
       )}
 
-      {/* Total Net Assets Banner */}
-      <div className="bg-slate-900 p-3.5 sm:p-4 rounded-2xl text-white shadow-md border border-slate-800 relative overflow-hidden">
+      {/* Total Net Assets Banner (Royal Violet & Gold) */}
+      <div className="bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] p-3.5 sm:p-4 rounded-2xl text-white shadow-md border border-amber-400/25 relative overflow-hidden">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs uppercase tracking-wider font-semibold text-emerald-400">
+              <span className="text-xs uppercase tracking-wider font-semibold text-amber-300">
                 {lang === 'my'
                   ? excludedWallets.length > 0
                     ? 'စုစုပေါင်းထဲ ရောထားသော လက်ကျန် (ကျပ်ဖြင့်)'
@@ -654,7 +647,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   : 'Total Net Assets (in MMK)'}
               </span>
               {hasForeignCurrency && (
-                <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="text-[10px] font-bold bg-amber-400/15 text-amber-200 px-2 py-0.5 rounded-full border border-amber-400/30">
                   {pick('ငွေလဲနှုန်းဖြင့် တွက်ထားသည်', 'Converted at market rates', lang)}
                 </span>
               )}
@@ -663,29 +656,31 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
                 the exact kyat value is the title tooltip.
                 [v7.5.68 R8] leading loosened — same descender clipping as the Dashboard hero. */}
-            <div className="text-3xl sm:text-4xl font-black mt-1 tracking-tight leading-[1.4]" title={formatMMK(totalIncludedMMK)}>
-              {formatLakhs(totalIncludedMMK, lang)}
+            <div className="text-3xl sm:text-4xl font-black mt-1 tracking-tight leading-[1.4]" title={hideBalances ? undefined : formatMMK(totalIncludedMMK)}>
+              {hideBalances ? '••••' : formatLakhs(totalIncludedMMK, lang)}
             </div>
 
             {/* [v7.5.56] "Of which shared" line on the banner total. */}
             {hasSharedWallets && (
-              <div className="mt-1 text-xs font-semibold text-violet-300" title={formatMMK(totalSharedIncludedMMK)}>
-                🤝{' '}
-                {pickTpl('ယင်းအထဲက မျှဝေထားသော အကောင့်: {0}', 'of which shared: {0}', lang, formatLakhs(totalSharedIncludedMMK, lang))}
+              <div className="mt-1 text-xs font-semibold text-violet-200 flex items-center gap-1.5" title={hideBalances ? undefined : formatMMK(totalSharedIncludedMMK)}>
+                <Users className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>
+                  {pickTpl('ယင်းအထဲက မျှဝေထားသော အကောင့်: {0}', 'of which shared: {0}', lang, hideBalances ? '••••' : formatLakhs(totalSharedIncludedMMK, lang))}
+                </span>
               </div>
             )}
 
             {/* If some wallets are excluded, show separate breakdown badge */}
             {excludedWallets.length > 0 && (
               <div className="mt-1.5 flex items-center gap-2 flex-wrap text-xs">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold" title={formatMMK(totalExcludedMMK)}>
-                  <span>🚫</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold" title={hideBalances ? undefined : formatMMK(totalExcludedMMK)}>
+                  <Ban className="w-3 h-3 shrink-0" />
                   <span>
-                    {pickTpl('သီးသန့် (မရောပါ) {0} ခု: {1}', 'Excluded (Separate) {0} wallets: {1}', lang, excludedWallets.length, formatLakhs(totalExcludedMMK, lang))}
+                    {pickTpl('သီးသန့် (မရောပါ) {0} ခု: {1}', 'Excluded (Separate) {0} wallets: {1}', lang, excludedWallets.length, hideBalances ? '••••' : formatLakhs(totalExcludedMMK, lang))}
                   </span>
                 </span>
-                <span className="text-slate-400 text-[11px]" title={formatMMK(grandTotalAllMMK)}>
-                  {pickTpl('(အကောင့်အားလုံး စုစုပေါင်း: {0})', '(Combined All: {0})', lang, formatLakhs(grandTotalAllMMK, lang))}
+                <span className="text-slate-400 text-[11px]" title={hideBalances ? undefined : formatMMK(grandTotalAllMMK)}>
+                  {pickTpl('(အကောင့်အားလုံး စုစုပေါင်း: {0})', '(Combined All: {0})', lang, hideBalances ? '••••' : formatLakhs(grandTotalAllMMK, lang))}
                 </span>
               </div>
             )}
@@ -700,10 +695,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 backdrop-blur-xs text-xs font-semibold text-slate-200 border border-white/15"
                   >
                     <span>{info.flag}</span>
-                    <span className="text-white font-bold" title={code === 'MMK' ? formatMMK(data.total) : undefined}>
-                      {code === 'MMK' ? formatLakhs(data.total, lang) : formatCurrency(data.total, code)}
+                    <span className="text-white font-bold" title={!hideBalances && code === 'MMK' ? formatMMK(data.total) : undefined}>
+                      {hideBalances ? '••••' : code === 'MMK' ? formatLakhs(data.total, lang) : formatCurrency(data.total, code)}
                     </span>
-                    {code !== 'MMK' && (
+                    {!hideBalances && code !== 'MMK' && (
                       <span className="text-[10px] text-emerald-300 opacity-90">
                         (≈ {(data.totalMMK / 1000000).toFixed(2)}M Ks)
                       </span>
@@ -717,9 +712,9 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
             <button
               onClick={() => onOpenReconcileModal()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 text-xs sm:text-sm font-semibold backdrop-blur-xs border border-violet-400/30 transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 text-violet-100 text-xs sm:text-sm font-semibold backdrop-blur-xs border border-amber-400/30 transition-all cursor-pointer active:scale-95"
             >
-              <Scale className="w-4 h-4 text-violet-300" />
+              <Scale className="w-4 h-4 text-amber-300" />
               <span>{pick('စာရင်းညှိမည်', 'Reconcile', lang)}</span>
             </button>
             <button
@@ -735,7 +730,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 
       {/* Expandable Exchange Rates & Quick Converter Panel */}
       {showExchangeRatesPanel && (
-        <div className="bg-white rounded-2xl border border-violet-100 shadow-sm p-3.5 space-y-2.5">
+        <div className="bg-white rounded-2xl border border-violet-200/80 shadow-sm p-3.5 space-y-2.5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
@@ -758,9 +753,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             </div>
             <button
               onClick={() => setShowExchangeRatesPanel(false)}
-              className="text-slate-400 hover:text-slate-600 text-xs font-bold"
+              aria-label={pick('ပိတ်မည်', 'Close', lang)}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
 
@@ -773,8 +769,8 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full flex-1">
-              <div className="relative">
+            <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.4fr)] gap-2 w-full flex-1 min-w-0">
+              <div className="relative min-w-0">
                 <input
                   type="number"
                   value={calcAmount}
@@ -784,7 +780,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <select
                   value={calcCurrency}
                   onChange={(e) => {
@@ -793,18 +789,21 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   }}
                   className="w-full p-2 bg-white border border-violet-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
                 >
-                  {SUPPORTED_CURRENCIES.filter((c) => c.code !== 'MMK').map((curr) => (
-                    <option key={curr.code} value={curr.code}>
-                      {curr.flag} {curr.code} (1 = {curr.defaultRateToMMK.toLocaleString()} Ks)
-                    </option>
-                  ))}
+                  {SUPPORTED_CURRENCIES.filter((c) => c.code !== 'MMK').map((curr) => {
+                    const effectiveRate = getCurrencyInfo(curr.code).defaultRateToMMK;
+                    return (
+                      <option key={curr.code} value={curr.code}>
+                        {curr.flag} {curr.code} (1 = {effectiveRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} Ks)
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
-              <div className="p-2 bg-violet-600 text-white rounded-lg flex items-center justify-between font-bold text-xs shadow-2xs">
-                <span>≈ {calcResultMMK.toLocaleString()} MMK</span>
-                <span className="text-[10px] text-emerald-200">
-                  (@ {calcRateNumber.toLocaleString()})
+              <div className="p-2 bg-violet-600 text-white rounded-lg flex items-center justify-between min-w-0 flex-wrap gap-x-2 gap-y-0.5 font-bold text-xs shadow-2xs">
+                <span className="break-words">≈ {calcResultMMK.toLocaleString(undefined, { maximumFractionDigits: 2 })} MMK</span>
+                <span className="text-[10px] text-amber-200 shrink-0">
+                  (@ {calcRateNumber.toLocaleString(undefined, { maximumFractionDigits: 2 })})
                 </span>
               </div>
             </div>
@@ -863,6 +862,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
               {SUPPORTED_CURRENCIES.filter((c) => c.code !== 'MMK').map((curr) => {
                 const assignedWallets = wallets.filter((w) => w.currency === curr.code);
+                const liveCurrRate = getCurrencyInfo(curr.code).defaultRateToMMK;
                 return (
                   <div
                     key={curr.code}
@@ -873,7 +873,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       <span className="text-xs font-black text-slate-900">{curr.code}</span>
                     </div>
                     <div className="text-xs font-bold text-violet-900">
-                      1 {curr.code} ≈ {curr.defaultRateToMMK.toLocaleString()} Ks
+                      1 {curr.code} ≈ {liveCurrRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} Ks
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">
                       {assignedWallets.length > 0
@@ -938,14 +938,21 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           </button>
         </div>
 
-        <div className="text-[11px] text-slate-500 font-medium">
-          {pick('💡 ကတ်ပေါ်ရှိ "ရောမည် / မရောပါ" ခလုတ်ကို နှိပ်၍ စုစုပေါင်းထဲ ထည့်/ထုတ် ပြောင်းလဲနိုင်ပါသည်', '💡 Click "In Totals / Separate" on any card to toggle calculation inclusion', lang)}
-        </div>
+        <SmartDismissibleTip
+          tipId="wallet_totals_toggle"
+          lang={lang}
+          text={pick(
+            'ကတ်ပေါ်ရှိ "ရောမည် / မရောပါ" ခလုတ်ကို နှိပ်၍ စုစုပေါင်းထဲ ထည့်/ထုတ် ပြောင်းလဲနိုင်ပါသည်',
+            'Click "In Totals / Separate" on any card to toggle calculation inclusion',
+            lang
+          )}
+        />
       </div>
 
       {/* Wallets Grid */}
       {displayedWallets.length === 0 ? (
-        <div className="px-4 py-5 text-center bg-white rounded-3xl border border-dashed border-slate-200">
+        <div className="px-4 py-5 text-center bg-white rounded-3xl border border-dashed border-[#DDE5E0]">
+          <JadeEmptyStateArt variant="wallets" className="w-20 h-20 mx-auto mb-2" />
           <p className="text-sm font-semibold text-slate-500">
             {walletFilter === 'excluded'
               ? (pick('စုစုပေါင်းထဲ မရောဘဲ သီးသန့်ထားသော အကောင့် မရှိသေးပါ', 'No wallets excluded from totals', lang))
@@ -955,7 +962,6 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {displayedWallets.map((wallet) => {
-            const IconComp = WALLET_ICONS_MAP[wallet.icon] || WalletCards;
             const currInfo = getCurrencyInfo(wallet.currency || 'MMK');
             const isForeign = wallet.currency && wallet.currency !== 'MMK';
             const effectiveRate = wallet.exchangeRate || currInfo.defaultRateToMMK;
@@ -1000,7 +1006,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                         className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-xs"
                         style={{ backgroundColor: wallet.color || '#B25EE3' }}
                       >
-                        <IconComp className="w-5 h-5 text-white" />
+                        <JadeWalletIcon iconKey={wallet.icon} className="w-5 h-5 text-white" />
                       </div>
                       <span
                         className="px-2 py-0.5 rounded-full text-[10px] font-bold border"
@@ -1047,19 +1053,19 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                         {effectiveScope ? (
                           <>
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            <span>{pick('📊 စုစုပေါင်းထဲ ရောမည်', 'In Totals', lang)}</span>
+                            <span>{pick('📊 စုစုပေါင်းထဲ ရောမည်', 'In Totals', lang).replace(/^📊\s*/u, '')}</span>
                           </>
                         ) : (
                           <>
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            <span>{pick('🚫 စုစုပေါင်းထဲ မရောပါ', 'Separate', lang)}</span>
+                            <span>{pick('🚫 စုစုပေါင်းထဲ မရောပါ', 'Separate', lang).replace(/^🚫\s*/u, '')}</span>
                           </>
                         )}
                       </button>
 
                       {wallet.isSharedFromOther && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full border border-violet-200">
-                          <span>🤝</span>
+                          <Users className="w-3 h-3 text-violet-700 shrink-0" />
                           <span className="break-words">
                             {pickTpl('{0} မှ မျှဝေထားသည်', 'Shared by {0}', lang, sharedByLabel(wallet))}
                           </span>
@@ -1195,11 +1201,13 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       wallets keep their own currency format. */}
                   <div
                     className={`text-xl font-black tracking-tight leading-tight ${balanceToneClassLight(convertToMMK(wallet.balance, wallet.currency, wallet.exchangeRate))}`}
-                    title={(wallet.currency || 'MMK') === 'MMK' ? formatMMK(wallet.balance) : undefined}
+                    title={!hideBalances && (wallet.currency || 'MMK') === 'MMK' ? formatMMK(wallet.balance) : undefined}
                   >
-                    {(wallet.currency || 'MMK') === 'MMK'
-                      ? formatLakhs(wallet.balance, lang)
-                      : formatCurrency(wallet.balance, wallet.currency)}
+                    {hideBalances
+                      ? '••••'
+                      : (wallet.currency || 'MMK') === 'MMK'
+                        ? formatLakhs(wallet.balance, lang)
+                        : formatCurrency(wallet.balance, wallet.currency)}
                   </div>
 
                 {/* [v7.5.56] This-month flow (compact single line) —
@@ -1224,13 +1232,13 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                         {pick('ဒီလ', 'This month', lang)}
                       </span>
                       {inflow > 0 && (
-                        <span className="text-emerald-600 font-bold font-mono text-[11px]" title={code === 'MMK' ? formatMMK(inflow) : undefined}>↗ +{fmtFlow(inflow)}</span>
+                        <span className="text-emerald-600 font-bold font-mono text-[11px]" title={!hideBalances && code === 'MMK' ? formatMMK(inflow) : undefined}>↗ {hideBalances ? '••••' : `+${fmtFlow(inflow)}`}</span>
                       )}
                       {outflow > 0 && (
-                        <span className="text-rose-700 font-bold font-mono text-[11px]" title={code === 'MMK' ? formatMMK(outflow) : undefined}>↘ -{fmtFlow(outflow)}</span>
+                        <span className="text-rose-700 font-bold font-mono text-[11px]" title={!hideBalances && code === 'MMK' ? formatMMK(outflow) : undefined}>↘ {hideBalances ? '••••' : `-${fmtFlow(outflow)}`}</span>
                       )}
-                      <span className={'font-bold font-mono text-[11px] ' + (net >= 0 ? 'text-emerald-700' : 'text-rose-700')} title={code === 'MMK' ? formatMMK(net) : undefined}>
-                        = {net >= 0 ? '+' : '-'}{fmtFlow(Math.abs(net))}
+                      <span className={'font-bold font-mono text-[11px] ' + (net >= 0 ? 'text-emerald-700' : 'text-rose-700')} title={!hideBalances && code === 'MMK' ? formatMMK(net) : undefined}>
+                        = {hideBalances ? '••••' : `${net >= 0 ? '+' : '-'}${fmtFlow(Math.abs(net))}`}
                       </span>
                     </>
                   );

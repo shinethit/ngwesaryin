@@ -5548,7 +5548,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      👤 {pick('Guest', 'Guests', lang)} ({analyticsStats.guestCount})
+                      👤 {pick('ဧည့်သည်များ', 'Guests', lang)} ({analyticsStats.guestCount})
                     </button>
                     <button
                       type="button"
@@ -5559,7 +5559,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      ✅ {pick('Members', 'Members', lang)} ({analyticsStats.registeredCount})
+                      ✅ {pick('အသုံးပြုသူများ', 'Members', lang)} ({analyticsStats.registeredCount})
                     </button>
                     <button
                       type="button"

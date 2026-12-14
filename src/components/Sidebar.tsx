@@ -1,13 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { LayoutDashboard, Wallet, Tags, ArrowLeftRight, HandCoins, Crown, X, Search, Cloud, RefreshCw, WifiOff, User as UserIcon, Download, ShieldCheck, ChevronRight, Sliders, LogIn, Lock, BookOpen, Share2, Car, History, Database, Clock, NotebookPen } from 'lucide-react';
+import { Crown, X, Search, Cloud, RefreshCw, WifiOff, User as UserIcon, Download, ShieldCheck, ChevronRight, Sliders, LogIn, Lock, BookOpen, Share2, History, Clock, Sparkles, HelpCircle, Sun, Moon, Globe } from 'lucide-react';
 import { PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { helpTopicForTab, usePreferences } from '../context/PreferencesContext';
 import { syncQueue } from '../lib/syncQueue';
 import { FortuneLogo } from './FortuneLogo';
+import { JadeNavIcon } from './icons/JadeReserveIcons';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { CURRENT_APP_VERSION } from '../data/versionMeta';
-import type { Lang } from '../utils/i18n';
-import { labelOf, pick } from '../utils/i18nText';
+import { t, type Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
+import { NAVIGATION_REGISTRY } from '../data/navigationRegistry';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -60,6 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   journalEnabled = false,
 }) => {
   const { user, isGuest, isSyncing, isAdmin, logout, activeWorkspaceId } = useAuth();
+  const { themeMode, toggleThemeMode, powerModules, openHelp, openTutorial } = usePreferences();
   const { isInstalled, isStandalone } = usePWAInstall();
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   // [v7.6.56] "Cloud Synced" must not show while queue/dead-letter
@@ -121,74 +125,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  // [v7.5.75] Sidebar now has 8 items. The v7.5.57 "6 items only"
-  // rule is reversed at the user's request: Data and Shop live here
-  // now (they were removed from the Dashboard Quick Access grid).
-  // Analytics / Plans / Feedback / Education stay on the Dashboard
-  // Quick Access grid only — they are not duplicated here.
   const navItems = [
-    {
-      id: 'dashboard',
-      labelMy: '၁ - ခြုံငုံသုံးသပ်ချက်',
-      labelEn: '1 - Overview / Dashboard',
-      icon: LayoutDashboard,
-      badge: undefined,
-    },
-    {
-      id: 'wallets',
-      labelMy: '၂ - ပိုက်ဆံအိတ်များ',
-      labelEn: '2 - Wallets & Accounts',
-      icon: Wallet,
-      count: walletsCount,
-    },
-    {
-      id: 'categories',
-      labelMy: '၃ - ကဏ္ဍနှင့် ကဏ္ဍခွဲများ',
-      labelEn: '3 - Categories & Subcategories',
-      icon: Tags,
-    },
-    {
-      id: 'transactions',
-      labelMy: '၄ - ဝင်ငွေ/ထွက်ငွေ',
-      labelEn: '4 - Transactions History',
-      icon: ArrowLeftRight,
-      count: transactionsCount,
-    },
-    {
-      id: 'debts',
-      labelMy: '၅ - အကြွေးစာရင်း',
-      labelEn: '5 - Debt & Loan Tracking',
-      icon: HandCoins,
-      count: debtsCount,
-    },
-    {
-      id: 'vehicles',
-      labelMy: '၆ - ယာဉ်စီမံခန့်ခွဲမှု',
-      labelEn: '6 - Vehicle Management',
-      icon: Car,
-      count: vehiclesCount,
-    },
-    {
-      // [v7.5.75] Appended after the established 1–6 core flow so the
-      // existing numbering and order are untouched.
-      id: 'data_management',
-      labelMy: '၇ - ဒေတာ',
-      labelEn: '7 - Data Management',
-      icon: Database,
-    },
-    // [v7.7.0] Daily Notes item 8 — opt-in only. When the user
-    // has not enabled it in Settings there is no trace of it here.
+    ...NAVIGATION_REGISTRY
+      .filter((item) => item.group === 'daily' || item.group === 'setup' || (item.group === 'vehicles' && powerModules.vehicles) || (item.group === 'shops' && powerModules.shops))
+      .map((item) => ({
+        id: item.id,
+        label: t(item.labelKey, lang),
+        count: item.count === 'transactions' ? transactionsCount
+          : item.count === 'wallets' ? walletsCount
+            : item.count === 'debts' ? debtsCount
+              : item.count === 'vehicles' ? vehiclesCount
+                : undefined,
+      })),
     ...(journalEnabled
       ? [{
           id: 'journal',
-          labelMy: '၈ - နေ့စဉ်မှတ်စု',
-          labelEn: '8 - Daily Notes',
-          icon: NotebookPen,
+          label: pick('နေ့စဉ်မှတ်စု', 'Daily Notes', lang),
+          count: undefined,
         }]
       : []),
-    // [v7.5.91] Shops REMOVED from the Sidebar — it now lives in the
-    // floating bottom bar (with its amber reminders badge). Debts stays
-    // here, so it is no longer duplicated.
   ];
 
   const handleSelectNav = (id: string) => {
@@ -209,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Slide-out Sidebar Drawer */}
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[85vw] bg-white border-r border-slate-200 shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 bottom-0 z-[70] w-80 max-w-[85vw] bg-white border-r border-slate-200 shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -229,8 +184,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }
                 >
                   <FortuneLogo size="md" animate />
-                  <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-white border border-amber-300 rounded-full flex items-center justify-center text-[9px] text-amber-700 shadow-2xs group-hover:scale-110 transition-transform">
-                    ✨
+                  <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-white border border-amber-300 rounded-full flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
+                    <Sparkles className="w-2.5 h-2.5 text-amber-600" />
                   </span>
                 </button>
 
@@ -267,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={onClose}
               className="w-11 h-11 rounded-full bg-slate-200/70 hover:bg-slate-300/80 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
-              title="Close Menu"
+              title={t('common.closeMenu', lang)}
             >
               <X className="w-5 h-5" />
             </button>
@@ -281,12 +236,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {isOffline ? (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold text-rose-700 bg-rose-50 border border-rose-200">
                     <WifiOff className="w-3 h-3 text-rose-700" />
-                    Offline
+                    {t('common.offline', lang)}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Online
+                    {t('common.online', lang)}
                   </span>
                 )}
               </div>
@@ -299,9 +254,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     window.dispatchEvent(new CustomEvent('open-pwa-install'));
                     onClose();
                   }}
-                  className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:text-emerald-800 bg-white border border-emerald-300 px-2 py-0.5 rounded-md shadow-2xs cursor-pointer active:scale-95"
+                  className="flex items-center gap-1 text-[10px] font-bold text-violet-700 hover:text-violet-800 bg-white border border-violet-300 px-2 py-0.5 rounded-md shadow-2xs cursor-pointer active:scale-95"
                 >
-                  <Download className="w-2.5 h-2.5 text-emerald-600" />
+                  <Download className="w-2.5 h-2.5 text-violet-600" />
                   <span>{pick('App သွင်းမည်', 'Install', lang)}</span>
                 </button>
               )}
@@ -336,7 +291,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-slate-900 truncate group-hover:text-emerald-700 transition-colors">
+                  <div className="text-xs font-bold text-slate-900 truncate group-hover:text-violet-700 transition-colors">
                     {user ? user.displayName || user.email?.split('@')[0] : pick('ဧည့်သည်စနစ်', 'Guest User', lang)}
                   </div>
                   <div className="text-[10px] text-slate-500 flex items-center gap-1 truncate">
@@ -379,7 +334,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onClose();
                     }}
                     className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
-                    title="Account Settings"
+                    title={t('common.accountSettings', lang)}
                   >
                     <Sliders className="w-4 h-4" />
                   </button>
@@ -414,22 +369,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span>
                   {isSyncing
                     ? (pick('Cloud သို့ ချိတ်ဆက်နေပါသည်...', 'Syncing with Cloud...', lang))
-                    : (pick('🔄 ကိုယ်တိုင် Cloud Sync ပြုလုပ်မည်', '🔄 Force Manual Cloud Sync', lang))}
+                    : (pick('ကိုယ်တိုင် Cloud Sync ပြုလုပ်မည်', 'Force Manual Cloud Sync', lang))}
                 </span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Navigation Items (Strictly Ordered 1 to 6) */}
+        {/* Navigation Items — order and visibility come from the shared registry. */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-2">
           <div className="px-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             {pick('စာရင်း စီမံခန့်ခွဲမှု ကဏ္ဍများ', 'Navigation Menu', lang)}
           </div>
 
           {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            const Icon = item.icon;
+            const isActive = activeTab === item.id || (item.id === 'reports' && activeTab === 'analytics') || (item.id === 'budget' && activeTab === 'budgets');
+            const isBadgeItem = item.id === 'badges';
 
             return (
               <button
@@ -443,28 +398,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 // order and navigation are unchanged.
                 className={`w-full flex items-center justify-between px-3.5 py-3 min-h-12 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer group border active:scale-[0.98] ${
                   isActive
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-md'
-                    : 'bg-white text-slate-700 border-slate-200 shadow-sm hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-[#3A005D] to-[#6D00A8] text-white border-[#6D00A8] shadow-md shadow-violet-950/20'
+                    : isBadgeItem
+                      ? 'bg-amber-50/80 text-amber-950 border-amber-300/70 shadow-sm hover:bg-amber-100/80'
+                      : 'bg-white text-slate-700 border-slate-200/80 shadow-sm hover:bg-violet-50/70 hover:border-violet-200 hover:text-slate-900'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
                       isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200 group-hover:text-slate-900'
+                        ? 'bg-white/15 text-amber-300'
+                        : isBadgeItem
+                          ? 'bg-amber-500/15 text-amber-700'
+                          : 'bg-violet-50 text-violet-700 group-hover:bg-violet-100 group-hover:text-violet-800'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <JadeNavIcon name={item.id} active={isActive} className="w-4 h-4" />
                   </div>
-                  <span className="leading-snug">{labelOf(item, lang)}</span>
+                  <span className="leading-snug">{item.label}</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {currentPlan === 'guest' && item.id === 'debts' && (
                     <span className="px-1.5 py-0.2 rounded-md text-[9px] font-bold bg-slate-200 text-slate-700 border border-slate-300 flex items-center gap-0.5">
                       <Lock className="w-2.5 h-2.5" />
-                      <span>LOCK</span>
+                      <span>{t('common.lockedBadge', lang)}</span>
                     </span>
                   )}
                   {typeof item.count === 'number' && (
@@ -490,6 +449,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             );
           })}
+
         </div>
 
         {/* Bottom Actions & Utilities */}
@@ -516,9 +476,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onToggleLang}
-              className="flex-1 py-2 px-3 text-xs font-bold rounded-xl text-slate-700 hover:bg-white bg-slate-200/70 border border-slate-300/60 transition-colors text-center cursor-pointer active:scale-95"
+              className="flex-1 py-2 px-3 text-xs font-bold rounded-xl text-slate-700 hover:bg-white bg-slate-200/70 border border-slate-300/60 transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
-              🌐 {pick('ဘာသာစကား', 'Language', lang)}
+              <Globe className="w-3.5 h-3.5 text-violet-700 shrink-0" />
+              <span>{pick('ဘာသာစကား', 'Language', lang)}</span>
             </button>
 
             {isAdmin && onOpenAdminPanel && (
@@ -538,6 +499,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
 
+          {/* Quick Theme, Tour & Contextual Help Row */}
+          <div className="grid grid-cols-3 gap-1.5 pb-1">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                openHelp(helpTopicForTab(activeTab));
+              }}
+              className="py-2 px-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('nav.help', lang)}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                openTutorial();
+              }}
+              className="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('nav.tour', lang)}</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleThemeMode}
+              className="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer"
+            >
+              {themeMode === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" /> : <Moon className="w-3.5 h-3.5 text-violet-700 shrink-0" />}
+              <span>{themeMode === 'dark' ? t('theme.light', lang) : t('theme.dark', lang)}</span>
+            </button>
+          </div>
+
           {/* User Guide & Privacy Links */}
           <div className="space-y-1">
             {onOpenShareApp && (
@@ -551,7 +546,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <Share2 className="w-4 h-4 text-violet-600" />
                 <span>
-                  {pick('🔗 အက်ပ်လင့်ခ်နှင့် မျှဝေရန် လမ်းညွှန်', '🔗 App Link & Share Guide', lang)}
+                  {pick('အက်ပ်လင့်ခ်နှင့် မျှဝေရန် လမ်းညွှန်', 'App Link & Share Guide', lang)}
                 </span>
               </button>
             )}
@@ -567,7 +562,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <BookOpen className="w-4 h-4 text-violet-700" />
                 <span>
-                  {pick('📖 အသုံးပြုပုံ လမ်းညွှန်', '📖 User Guide & Features', lang)}
+                  {pick('အသုံးပြုပုံ လမ်းညွှန်', 'User Guide & Features', lang)}
                 </span>
               </button>
             )}
@@ -613,7 +608,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 the only opener now (v7.5.60 N3: the duplicate text link
                 below it is removed). */}
             <div className="pt-1 text-center text-[10px] font-medium text-slate-400">
-              Version {CURRENT_APP_VERSION}
+              {t('common.version', lang)} {CURRENT_APP_VERSION}
             </div>
           </div>
         </div>

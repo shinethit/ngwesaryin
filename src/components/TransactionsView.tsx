@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import {  Search, Filter, ArrowDownLeft, ArrowUpRight, Trash2, Edit2, Lock, Tag, History, ChevronLeft, ChevronRight, ChevronDown, Cloud, WifiOff, AlertTriangle, Clock, Package , ShoppingCart, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Search, Filter, ArrowDownLeft, ArrowUpRight, Trash2, Edit2, Lock, History, ChevronLeft, ChevronRight, ChevronDown, Cloud, WifiOff, AlertTriangle, Clock, Package, ShoppingCart, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { Category, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenance, Wallet, DataScope } from '../types';
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { formatCurrency, convertToMMK } from '../utils/currency';
@@ -7,6 +7,7 @@ import { getLocalDateString } from '../utils/dateUtils';
 import { DELETED_USER_LABEL } from '../data/accountDeletionPolicy';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
+import { JadeEmptyStateArt } from './icons/JadeReserveIcons';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
 import { MultiWalletSelector } from './MultiWalletSelector';
@@ -16,6 +17,7 @@ import { getTransactionSyncStatus } from '../utils/transactionSyncStatus';
 import { useSearchSeed } from '../hooks/useSearchSeed';
 import { syncQueue } from '../lib/syncQueue';
 import { useAuth } from '../context/AuthContext';
+import { usePreferences } from '../context/PreferencesContext';
 import { getCollaboratorPermissions } from '../utils/permissions';
 import { buildWalletMap, convertTxToMMK, getMatchingWalletIds, isWalletMatch, isTransferTransaction, isSharedWallet } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines stay visible in the list but never enter day/month totals.
@@ -285,7 +287,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   const [selectedTxForSyncModal, setSelectedTxForSyncModal] = useState<Transaction | null>(null);
   // [v7.6.45] Records-top balance card (Part D).
   // balanceHidden masks the card amounts.
+  const { hideBalances: globalHideBalances, setHideBalances: setGlobalHideBalances } = usePreferences();
   const [balanceHidden, setBalanceHidden] = useState(false);
+  useEffect(() => {
+    setBalanceHidden(globalHideBalances);
+  }, [globalHideBalances]);
   // [v7.5.55] Delete confirmation (inline dialog — this app has no shared
   // ConfirmModal component; native window.confirm is no longer used).
   const [txToDelete, setTxToDelete] = useState<Transaction | null>(null);
@@ -982,7 +988,11 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setBalanceHidden(!balanceHidden)}
+              onClick={() => {
+                const next = !balanceHidden;
+                setBalanceHidden(next);
+                setGlobalHideBalances(next);
+              }}
               className="min-w-11 min-h-11 p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
               aria-label={balanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
               title={balanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
@@ -1365,7 +1375,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       {filtered.length === 0 ? (
         <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-white/90 overflow-hidden shadow-[0_10px_28px_rgba(178,94,227,0.08),inset_1.5px_1.5px_3px_rgba(255,255,255,0.9)]">
           <div className="py-5 text-center text-slate-400 space-y-2 px-4">
-            <Tag className="w-10 h-10 mx-auto text-slate-300" />
+            <JadeEmptyStateArt variant="records" className="w-20 h-20 mx-auto" />
             <p className="text-sm font-medium text-slate-600">
               {transactions.length > 0
                 ? (pickTpl('ရွေးချယ်ထားသော Filter နှင့် ကိုက်ညီသည့် မှတ်တမ်း မရှိပါ (စုစုပေါင်း မှတ်တမ်း {0} ခု ရှိပါသည်)', 'No transactions match your current filters (Total {0} records exist)', lang, transactions.length))
@@ -1446,9 +1456,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <span
                         className={`font-mono font-bold text-xs sm:text-sm ${group.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
-                        title={formatMMK(group.net)}
+                        title={balanceHidden ? undefined : formatMMK(group.net)}
                       >
-                        {group.net >= 0 ? '+' : ''}{formatLakhs(group.net, lang)}
+                        {balanceHidden ? '••••' : `${group.net >= 0 ? '+' : ''}${formatLakhs(group.net, lang)}`}
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-900">
                         {group.transactions.length} {pick('ခု', 'items', lang)}
@@ -1635,10 +1645,10 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
                               {/* Line 2: Amount & Wallet */}
                               <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                                <span className={`font-mono font-extrabold text-[13px] sm:text-sm shrink-0 ${isIncome ? 'text-emerald-600' : 'text-rose-700'}`} title={formatMMK(amountMMK)}>
-                                  {isIncome ? `+${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}` : `-${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}`}
+                                <span className={`font-mono font-extrabold text-[13px] sm:text-sm shrink-0 ${isIncome ? 'text-emerald-600' : 'text-rose-700'}`} title={balanceHidden ? undefined : formatMMK(amountMMK)}>
+                                  {balanceHidden ? '••••' : (isIncome ? `+${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}` : `-${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}`)}
                                 </span>
-                                {wallet && wallet.currency && wallet.currency !== 'MMK' && (
+                                {!balanceHidden && wallet && wallet.currency && wallet.currency !== 'MMK' && (
                                   <span
                                     className="inline text-slate-400 text-[10px] font-mono shrink-0"
                                     title={formatMMK(amountMMK)}
@@ -1952,7 +1962,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       {/* [v7.5.55] B17b: delete confirmation dialog (replaces window.confirm). */}
       {txToDelete && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setTxToDelete(null)}>
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold text-base text-slate-900">
               {pick('ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Delete this transaction?', lang)}
             </h3>
@@ -1992,12 +2002,12 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       {/* [v7.6.64] Bulk-delete confirmation (design1). */}
       {showBulkConfirm && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setShowBulkConfirm(false)}>
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold text-base text-slate-900">
               {pick('အတည်ပြုချက်', 'Confirm', lang)}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed" title={formatMMK(selectedTotal)}>
-              {pickTpl('မှတ်တမ်း {0} ခု (စုစုပေါင်း {1}{2}) ကို ဖျက်ရန် သေချာပါသလား? ဖျက်ပြီးရင် ပြန်မရပါ။', 'Delete {0} records (total {1}{2})? This cannot be undone.', lang, selectedIds.size, selectedTotal >= 0 ? '+' : '', formatLakhs(selectedTotal, lang))}
+              {pickTpl('မှတ်တမ်း {0} ခု (စုစုပေါင်း {1}{2}) ကို ဖျက်ရန် သေချာပါသလား? အတည်ပြုပြီးနောက် ၆ စက္ကန့်အတွင်း Undo လုပ်နိုင်ပါသည်။', 'Delete {0} records (total {1}{2})? You can undo for 6 seconds after confirming.', lang, selectedIds.size, selectedTotal >= 0 ? '+' : '', formatLakhs(selectedTotal, lang))}
             </p>
             <div className="flex items-center justify-end gap-2 pt-1">
               <button

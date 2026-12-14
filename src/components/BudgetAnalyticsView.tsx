@@ -13,6 +13,7 @@ import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransact
 import { getPickedWallets } from '../utils/walletSelectionLabel';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
+import { budgetPace, getMonthlyBudgetPace } from '../utils/budgetPace';
 import { getLocalDateString } from '../utils/dateUtils';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
@@ -21,7 +22,6 @@ import { getMonthNames } from '../utils/monthLabels';
 // budgetCalculations windows below; the affordability inputs come
 // from AnalyticsView (scoped debts + scoped wallet balance) and
 // the ONE requiredThisCycle / safeToSpend functions.
-import { budgetPace } from '../utils/budgetPace';
 import { requiredThisCycle, remainingBudgetCommitments, todayBudgetFigures } from '../utils/affordability';
 import { AffordabilityCard } from './AffordabilityCard';
 
@@ -810,6 +810,9 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
 
                 const remaining = Math.max(0, limitMMK - spent);
                 const overAmount = Math.max(0, spent - limitMMK);
+                const monthlyPace = normalizeBudgetPeriod(budget.period) === 'monthly'
+                  ? getMonthlyBudgetPace(spent, limitMMK, selectedMonth, getLocalDateString())
+                  : null;
                 // [v7.6.64 repair] Period label: a weekly limit must
                 // never read as monthly. Same words as BudgetModal
                 // (လစဉ် / အပတ်စဉ် / နှစ်စဉ်, Monthly / Weekly / Yearly).
@@ -1000,7 +1003,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                             )}
                           </span>
                         </div>
-                        <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div className="relative h-2.5 rounded-full bg-slate-100">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
                               isOver
@@ -1011,7 +1014,27 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                             }`}
                             style={{ width: `${percent === null ? 100 : Math.min(100, percent)}%` }}
                           />
+                          {monthlyPace && (
+                            <span
+                              aria-label={pickTpl('လအတွင်း ယနေ့အထိ မျှော်မှန်းအသုံးစရိတ် {0}%', 'Expected spending pace through today: {0}%', lang, Math.round(monthlyPace.expectedPercent))}
+                              title={pickTpl('ယနေ့အထိ မျှော်မှန်းအသုံးစရိတ် {0}%', 'Expected by today: {0}%', lang, Math.round(monthlyPace.expectedPercent))}
+                              className="absolute z-10 top-[-2px] h-3.5 w-0.5 -translate-x-1/2 rounded-full bg-slate-900 ring-1 ring-white"
+                              style={{ left: `${monthlyPace.expectedPercent}%` }}
+                            />
+                          )}
                         </div>
+                        {monthlyPace && (
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 text-[10px] leading-4">
+                            <span className="text-slate-500">
+                              {pickTpl('ယနေ့အထိ မျှော်မှန်းအသုံးစရိတ် {0}%', 'Expected by today: {0}%', lang, Math.round(monthlyPace.expectedPercent))}
+                            </span>
+                            <span className={monthlyPace.isAheadOfPace ? 'font-semibold text-amber-700' : 'font-medium text-emerald-700'}>
+                              {monthlyPace.isAheadOfPace
+                                ? pick('အသုံးစရိတ်နှုန်း မြန်နေသည်', 'Spending ahead of pace', lang)
+                                : pick('အသုံးစရိတ် အရှိန်ထိန်းနိုင်သည်', 'On or below pace', lang)}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       {/* [v7.6.95] Budget pace line: remaining per day

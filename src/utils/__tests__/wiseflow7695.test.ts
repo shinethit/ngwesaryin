@@ -32,13 +32,13 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.5');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.7');
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe('v7.7.5');
+    expect(VERSION_JSON.version).toBe('v7.7.7');
     expect(VERSION_JSON.buildNumber).toBe(419);
     expect(VERSION_JSON.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.5');
+    expect(top.version).toBe('v7.7.7');
     expect(top.buildNumber).toBe(419);
     expect(top.releaseDate).toBe('2026-12-14');
     expect(top.tag).toBe('feature');

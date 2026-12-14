@@ -147,12 +147,12 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.5");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.7");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.5");
+    expect(VERSION_JSON.version).toBe("v7.7.7");
     expect(VERSION_JSON.buildNumber).toBe(419);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.5");
+    expect(entry.version).toBe("v7.7.7");
     expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.5';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.7';");
   });
 });

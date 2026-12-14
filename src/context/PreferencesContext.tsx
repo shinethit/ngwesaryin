@@ -4,6 +4,7 @@ import { safeGetItem, safeSetItem } from '../utils/storage';
 export type ThemeMode = 'light' | 'dark';
 export type DefaultStartTab = 'dashboard' | 'transactions' | 'reports';
 export type QuickEntryDefaultType = 'expense' | 'income';
+export type NavLabelMode = 'icon-text' | 'icon-only';
 
 export interface PowerModulesConfig {
   vehicles: boolean;
@@ -56,6 +57,8 @@ interface PreferencesContextValue {
   setDefaultStartTab: (tab: DefaultStartTab) => void;
   defaultQuickEntryType: QuickEntryDefaultType;
   setDefaultQuickEntryType: (t: QuickEntryDefaultType) => void;
+  navLabelMode: NavLabelMode;
+  setNavLabelMode: (mode: NavLabelMode) => void;
   resetUiPreferences: () => void;
 }
 
@@ -66,6 +69,7 @@ const TUTORIAL_SEEN_KEY = 'ngwe_tutorial_v8_seen';
 const DISMISSED_TIPS_KEY = 'ngwe_dismissed_tips';
 const DEFAULT_TAB_KEY = 'ngwe_default_tab';
 const QUICK_ENTRY_DEFAULT_KEY = 'ngwe_quick_entry_default';
+const NAV_LABEL_MODE_KEY = 'ngwe_nav_label_mode';
 
 function readDefaultStartTab(): DefaultStartTab {
   try {
@@ -86,6 +90,17 @@ function readQuickEntryDefault(): QuickEntryDefaultType {
     return parsed === 'income' ? 'income' : 'expense';
   } catch {
     return 'expense';
+  }
+}
+
+function readNavLabelMode(): NavLabelMode {
+  try {
+    const raw = safeGetItem(NAV_LABEL_MODE_KEY);
+    if (!raw) return 'icon-text';
+    const parsed = raw.startsWith('"') ? JSON.parse(raw) : raw;
+    return parsed === 'icon-only' ? 'icon-only' : 'icon-text';
+  } catch {
+    return 'icon-text';
   }
 }
 
@@ -169,6 +184,8 @@ const PreferencesContext = createContext<PreferencesContextValue>({
   setDefaultStartTab: () => {},
   defaultQuickEntryType: 'expense',
   setDefaultQuickEntryType: () => {},
+  navLabelMode: 'icon-text',
+  setNavLabelMode: () => {},
   resetUiPreferences: () => {},
 });
 
@@ -189,6 +206,7 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [defaultStartTab, setDefaultStartTabState] = useState<DefaultStartTab>(readDefaultStartTab);
   const [defaultQuickEntryType, setDefaultQuickEntryTypeState] =
     useState<QuickEntryDefaultType>(readQuickEntryDefault);
+  const [navLabelMode, setNavLabelModeState] = useState<NavLabelMode>(readNavLabelMode);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -322,6 +340,11 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     safeSetItem(QUICK_ENTRY_DEFAULT_KEY, JSON.stringify(nextType));
   }, []);
 
+  const setNavLabelMode = useCallback((mode: NavLabelMode) => {
+    setNavLabelModeState(mode);
+    safeSetItem(NAV_LABEL_MODE_KEY, JSON.stringify(mode));
+  }, []);
+
   const resetUiPreferences = useCallback(() => {
     setThemeModeState('light');
     safeSetItem(THEME_MODE_KEY, JSON.stringify('light'));
@@ -333,6 +356,8 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     safeSetItem(DEFAULT_TAB_KEY, JSON.stringify('dashboard'));
     setDefaultQuickEntryTypeState('expense');
     safeSetItem(QUICK_ENTRY_DEFAULT_KEY, JSON.stringify('expense'));
+    setNavLabelModeState('icon-text');
+    safeSetItem(NAV_LABEL_MODE_KEY, JSON.stringify('icon-text'));
   }, []);
 
   return (
@@ -366,6 +391,8 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setDefaultStartTab,
         defaultQuickEntryType,
         setDefaultQuickEntryType,
+        navLabelMode,
+        setNavLabelMode,
         resetUiPreferences,
       }}
     >

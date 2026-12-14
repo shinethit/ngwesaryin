@@ -42,6 +42,8 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
     setDefaultStartTab,
     defaultQuickEntryType,
     setDefaultQuickEntryType,
+    navLabelMode,
+    setNavLabelMode,
   } = usePreferences();
 
   const logoOptions: Array<{
@@ -131,6 +133,36 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
               </div>
             </div>
           </button>
+        </div>
+      </SettingsCardGroup>
+
+
+      {/* Bottom nav label mode: icon+text vs icon only */}
+      <SettingsCardGroup
+        icon={<LayoutGrid className="w-4 h-4" />}
+        title={pick('အောက်ခြေ မီနူး ပုံစံ', 'Bottom menu style', lang)}
+        subtitle={pick('Icon နဲ့ စာ တွဲပြမလား၊ icon သီးသန့်လား ရွေးပါ', 'Choose icon with text, or icons only', lang)}
+      >
+        <div className="grid grid-cols-2 gap-2.5">
+          {([
+            { id: 'icon-text', title: pick('Icon + စာ', 'Icon + text', lang), desc: pick('ရွေးထားတဲ့ tab မှာ စာပေါ်မယ်', 'Active tab shows its label', lang) },
+            { id: 'icon-only', title: pick('Icon သီးသန့်', 'Icons only', lang), desc: pick('စာမပါ၊ ရှင်းရှင်းလင်းလင်း', 'No labels, cleaner bar', lang) },
+          ] as const).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              id={`settings-nav-label-${opt.id}`}
+              onClick={() => setNavLabelMode(opt.id)}
+              className={`min-h-11 p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                navLabelMode === opt.id
+                  ? 'border-violet-500 bg-violet-50/70 shadow-2xs'
+                  : 'border-slate-200 hover:border-violet-300 bg-slate-50/70'
+              }`}
+            >
+              <div className="text-sm font-bold text-slate-900">{opt.title}</div>
+              <div className="text-[11px] text-slate-500 leading-snug mt-0.5">{opt.desc}</div>
+            </button>
+          ))}
         </div>
       </SettingsCardGroup>
 

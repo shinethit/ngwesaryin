@@ -57,16 +57,16 @@ const MY_MARKERS = ['ဘာကြောင့် ဖြစ်ရတာလဲ —
 const EN_MARKERS = ['Root cause — ', 'How it was fixed — ', 'Verification — '];
 
 describe('version roll pins (v7.7.0)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.5 / build 419', async () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.7 / build 419', async () => {
     const SW_SRC = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8');
-    expect(PKG.version).toBe('7.7.5');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.5');
+    expect(PKG.version).toBe('7.7.7');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.7');
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe('v7.7.5');
+    expect(VERSION_JSON.version).toBe('v7.7.7');
     expect(VERSION_JSON.buildNumber).toBe(419);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.5';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.7';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.5');
+    expect(top.version).toBe('v7.7.7');
     expect(top.buildNumber).toBe(419);
     expect(top.releaseDate).toBe('2026-12-14');
     expect(top.tag).toBe('feature');

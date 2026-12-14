@@ -847,15 +847,10 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
   const bg = tileBackground(color);
   return (
     <div
-      className={`relative overflow-hidden ${sizeClassName} ${roundedClassName} flex items-center justify-center shrink-0 ring-1 ring-inset ring-white/25 ${extraClassName}`}
+      className={`${sizeClassName} ${roundedClassName} flex items-center justify-center shrink-0 ${extraClassName}`}
       style={{ backgroundColor: bg }}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34), transparent 62%)' }}
-      />
-      <CategoryIcon name={icon || 'Tag'} categoryId={categoryId} className={`relative z-10 text-white ${iconClassName}`} />
+      <CategoryIcon name={icon || 'Tag'} categoryId={categoryId} className={`text-white ${iconClassName}`} />
     </div>
   );
 };

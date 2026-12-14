@@ -322,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {premiumRemainingText && (
                     <span
                       title={premiumRemainingText}
-                      className="max-[379px]:hidden inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300 whitespace-nowrap shrink-0"
+                      className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300 whitespace-nowrap shrink-0"
                     >
                       {premiumRemainingText}
                     </span>

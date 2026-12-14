@@ -34,6 +34,7 @@
 // [v7.7.3+pg-prod] Service Worker byte bump so PWA clients refresh PostgreSQL 17.6 + AES-256-GCM IndexedDB vault chunks atomically.
 // [v7.7.5] Service Worker byte bump for WiseFlow batch 2.
 // [v7.7.5+debt-motion-a] Service Worker byte bump so PWA clients refresh Debt Receivable/Payable sync fix & Motion UI Phase A chunks atomically.
+// [v7.7.5+motion-b-icons] Service Worker byte bump so PWA clients refresh Motion UI Phase B bottom nav, mascot icons & hold-to-confirm chunks atomically.
 const APP_VERSION = 'v7.7.5';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

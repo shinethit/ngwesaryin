@@ -90,6 +90,7 @@ import { LoginScreen } from './components/LoginScreen';
 import { FortuneLogo, LogoStyle } from './components/FortuneLogo';
 import { ClayFloatingCoinButton } from './components/ClayIllustrations';
 import { JadeNavIcon } from './components/icons/JadeReserveIcons';
+import { PlayfulBottomNav } from './components/motion/PlayfulBottomNav';
 import { Search, Cloud, KeyRound, Trash2, Download, Upload, Menu, Shield } from 'lucide-react';
 import { DesktopNavRail } from './components/DesktopNavRail';
 import { GuestSummaryCard } from './components/GuestSummaryCard';
@@ -4965,107 +4966,76 @@ export default function App() {
 
       {/* [v7.5.68 R5] Bottom bar (Mobile only — Desktop/Tablet uses persistent DesktopNavRail): solid surface for fixed pinning */}
       <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bar-pin-bottom md:hidden">
-        <div className="bg-white border border-slate-200/80 rounded-2xl px-3 sm:px-4 py-2.5 shadow-lg shadow-slate-900/5 flex items-center justify-between">
-          <button
-            onClick={() => handleBottomTabSelect('dashboard')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
-              activeTab === 'dashboard'
-                ? 'text-violet-600 font-semibold'
-                : 'text-slate-500 hover:text-slate-700'
-            }`}
-            title="Dashboard"
-          >
-            <JadeNavIcon name="dashboard" active={activeTab === 'dashboard'} className="w-6 h-6" />
-            <span className="text-[10px] leading-[1.6]">{pick('ပင်မ', 'Home', lang)}</span>
-          </button>
-
-          <button
-            onClick={() => handleBottomTabSelect('transactions')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
-              activeTab === 'transactions'
-                ? 'text-violet-600 font-semibold'
-                : 'text-slate-500 hover:text-slate-700'
-            }`}
-            title="Transactions"
-          >
-            <JadeNavIcon name="transactions" active={activeTab === 'transactions'} className="w-6 h-6" />
-            <span className="text-[10px] leading-[1.6]">{pick('စာရင်း', 'Records', lang)}</span>
-          </button>
-
-          <div className="-mt-6">
+        {/* [Motion Phase B] Playful pill nav: active item expands into
+            a violet lit label, inactive icon-only, centre FAB opens
+            radial Income/Expense/Debt. Same tabs/handlers as before;
+            Shops-vs-Budget slot and the reminders badge unchanged. */}
+        <PlayfulBottomNav
+          lang={lang}
+          leftItems={[
+            {
+              id: 'dashboard',
+              label: pick('ပင်မ', 'Home', lang),
+              title: 'Dashboard',
+              active: activeTab === 'dashboard',
+              icon: <JadeNavIcon name="dashboard" active={activeTab === 'dashboard'} className="w-6 h-6" />,
+              onClick: () => handleBottomTabSelect('dashboard'),
+            },
+            {
+              id: 'transactions',
+              label: pick('စာရင်း', 'Records', lang),
+              title: 'Transactions',
+              active: activeTab === 'transactions',
+              icon: <JadeNavIcon name="transactions" active={activeTab === 'transactions'} className="w-6 h-6" />,
+              onClick: () => handleBottomTabSelect('transactions'),
+            },
+          ]}
+          fab={
             <ClayFloatingCoinButton
               onClick={() => handleOpenAddTx(defaultQuickEntryType, globalSingleWalletId)}
               lang={lang}
             />
-          </div>
-
-          {/* [v7.5.91] Shops replaces Debts in the bottom bar — the two
-              were duplicated (Debts was in the bar AND the Sidebar).
-              Debts stays in the Sidebar (with its guest 🔒 LOCK).
-              The amber reminders badge moved here with Shops: same
-              count (shopDetailReminders.length), same title. Tapping
-              the BUTTON opens Shops normally; tapping the BADGE opens
-              Shops WITH the needs-details filter ON (the badge is its
-              own button, 28px hit area, so it does not also trigger
-              the normal open). */}
-          {(powerModules.shops || shopDetailReminders.length > 0) ? (
-          <div className="relative">
-            <button
-              onClick={() => handleBottomTabSelect('shops')}
-              className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
-                activeTab === 'shops'
-                  ? 'text-violet-600 font-semibold'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-              title="Shops"
-            >
-              <JadeNavIcon name="shops" active={activeTab === 'shops'} className="w-6 h-6" />
-              <span className="text-[10px] leading-[1.6]">{pick('ဆိုင်လိပ်စာ', 'Shops', lang)}</span>
-            </button>
-            {shopDetailReminders.length > 0 && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleBottomTabSelect('shops');
-                  dispatchOpenShopsNeedsDetails();
-                }}
-                className="absolute -top-1 right-0 min-w-[28px] min-h-[28px] px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center cursor-pointer"
-                title={
-                  pickTpl('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင် {0} ဆိုင်', '{0} shop(s) still need details', lang, shopDetailReminders.length)
+          }
+          onAddIncome={() => handleOpenAddTx('income', globalSingleWalletId)}
+          onAddExpense={() => handleOpenAddTx('expense', globalSingleWalletId)}
+          onAddDebt={handleOpenAddDebt}
+          rightItems={[
+            (powerModules.shops || shopDetailReminders.length > 0)
+              ? {
+                  id: 'shops',
+                  label: pick('ဆိုင်လိပ်စာ', 'Shops', lang),
+                  title: 'Shops',
+                  active: activeTab === 'shops',
+                  icon: <JadeNavIcon name="shops" active={activeTab === 'shops'} className="w-6 h-6" />,
+                  onClick: () => handleBottomTabSelect('shops'),
+                  badge: {
+                    count: shopDetailReminders.length,
+                    title: pickTpl('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင် {0} ဆိုင်', '{0} shop(s) still need details', lang, shopDetailReminders.length),
+                    ariaLabel: pick('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်', 'Show only shops missing details', lang),
+                    onClick: () => {
+                      handleBottomTabSelect('shops');
+                      dispatchOpenShopsNeedsDetails();
+                    },
+                  },
                 }
-                aria-label={
-                  pick('အသေးစိတ် မဖြည့်ရသေးသော ဆိုင်များသာ ပြမည်', 'Show only shops missing details', lang)
-                }
-              >
-                {shopDetailReminders.length}
-              </button>
-            )}
-          </div>
-          ) : (
-            <button
-              onClick={() => handleBottomTabSelect('budget')}
-              className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
-                activeTab === 'budget' || activeTab === 'budgets'
-                  ? 'text-violet-600 font-semibold'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-              title="Budget"
-            >
-              <JadeNavIcon name="budget" active={activeTab === 'budget' || activeTab === 'budgets'} className="w-6 h-6" />
-              <span className="text-[10px] leading-[1.6]">{pick('ဘတ်ဂျက်', 'Budget', lang)}</span>
-            </button>
-          )}
-
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl text-slate-500 hover:text-slate-900 transition-all cursor-pointer active:scale-95"
-            title={pick('မီနူး', 'Menu', lang)}
-          >
-            <Menu className="w-6 h-6 text-slate-700" />
-            <span className="text-[10px] font-bold leading-[1.6] text-slate-700">{pick('မီနူး', 'Menu', lang)}</span>
-          </button>
-        </div>
+              : {
+                  id: 'budget',
+                  label: pick('ဘတ်ဂျက်', 'Budget', lang),
+                  title: 'Budget',
+                  active: activeTab === 'budget' || activeTab === 'budgets',
+                  icon: <JadeNavIcon name="budget" active={activeTab === 'budget' || activeTab === 'budgets'} className="w-6 h-6" />,
+                  onClick: () => handleBottomTabSelect('budget'),
+                },
+            {
+              id: 'menu',
+              label: pick('မီနူး', 'Menu', lang),
+              title: pick('မီနူး', 'Menu', lang),
+              active: false,
+              icon: <Menu className="w-6 h-6" />,
+              onClick: () => setIsSidebarOpen(true),
+            },
+          ]}
+        />
       </div>
 
       {/* [v7.5.89 A1] publicShops below is the FULL public docs, not

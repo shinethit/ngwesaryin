@@ -21,6 +21,7 @@ import { PlanType } from '../types';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
 import { getMonthNames } from '../utils/monthLabels';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface MonthlySavingsTargetProps {
   income: number;
@@ -40,6 +41,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
   // [v7.5.60 S10] Called before the guest early-return below so the hook
   // order stays stable (the guest branch returns before the other hooks).
   const { user } = useAuth();
+  const savingsGoalInfo = useHeadingInfo(); // [v7.7.2] explanation behind info icon
   // Lock feature for Guest Mode
   if (plan === 'guest') {
     return (
@@ -270,12 +272,17 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             <Target className="w-5 h-5 text-violet-600" />
           </div>
           <div>
-            <h4 className="text-xs sm:text-sm font-bold text-slate-800">
-              {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်လိုပါသလား?', 'Want to set a Monthly Savings Goal?', lang)}
-            </h4>
+            <div className="flex items-center gap-1">
+              <h4 className="text-xs sm:text-sm font-bold text-slate-800">
+                {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်လိုပါသလား?', 'Want to set a Monthly Savings Goal?', lang)}
+              </h4>
+              <HeadingInfoButton info={savingsGoalInfo} lang={lang} />
+            </div>
+            {savingsGoalInfo.open && (
             <p className="text-[11px] text-slate-500">
               {pick('မိမိ လစဉ် စုဆောင်းလိုသော ပမာဏကို သတ်မှတ်ပြီး တိုးတက်မှုကို အနီးကပ် တွက်ချက်စောင့်ကြည့်နိုင်ပါသည်', 'Set a target savings amount to monitor your monthly financial pace', lang)}
             </p>
+            )}
           </div>
         </div>
         <button
@@ -365,7 +372,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           {/* Target Amount */}
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
-              {pick('သတ်မှတ်ပန်းတိုင် (Target)', 'Target Amount', lang)}
+              {pick('သတ်မှတ်ပန်းတိုင်', 'Target Amount', lang)}
             </span>
             <div className="text-base sm:text-lg font-black text-white tracking-tight" title={targetAmount > 0 ? formatMMK(targetAmount) : undefined}>
               {targetAmount > 0 ? (
@@ -414,7 +421,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           {/* Savings Rate % */}
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
-              {pick('စုဆောင်းမှုနှုန်း (Savings Rate)', 'Savings Rate', lang)}
+              {pick('စုဆောင်းမှုနှုန်း', 'Savings Rate', lang)}
             </span>
             <div className="flex items-center gap-1.5 text-base sm:text-lg font-black text-white tracking-tight">
               <span className={savingsRate >= 20 ? 'text-teal-300' : savingsRate > 0 ? 'text-amber-300' : 'text-violet-300'}>

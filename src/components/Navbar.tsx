@@ -317,7 +317,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {premiumRemainingText && (
                     <span
                       title={premiumRemainingText}
-                      className="max-[379px]:hidden inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap shrink-0"
+                      className="max-[379px]:hidden inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300 whitespace-nowrap shrink-0"
                     >
                       {premiumRemainingText}
                     </span>
@@ -385,10 +385,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 id="navbar-share-btn"
                 type="button"
                 onClick={onOpenShareApp}
-                className="min-h-11 min-w-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-medium rounded-xl text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
+                className="min-h-11 min-w-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-medium rounded-xl text-violet-700 hover:text-violet-900 bg-violet-50 hover:bg-violet-100 border border-violet-200 transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
                 title={pick('အက်ပ် မျှဝေရန်', 'Share App', lang)}
               >
-                <Share2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <Share2 className="w-4 h-4 text-violet-600 shrink-0" />
                 <span className="hidden md:inline font-bold">
                   {pick('မျှဝေရန်', 'Share', lang)}
                 </span>
@@ -518,7 +518,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onLockApp}
               className="hidden md:flex min-h-11 min-w-11 p-1.5 sm:p-2 rounded-xl text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition-all cursor-pointer active:scale-95 items-center gap-1 shadow-2xs shrink-0"
-              title={pick('အက်ပ်ကို လော့ခ်ချမည် (Lock App with PIN)', 'Lock App with PIN', lang)}
+              title={pick('အက်ပ်ကို လော့ခ်ချမည်', 'Lock App with PIN', lang)}
             >
               <Lock className="w-3.5 h-3.5 text-slate-700" />
               <span className="hidden xl:inline text-xs font-semibold text-slate-700">

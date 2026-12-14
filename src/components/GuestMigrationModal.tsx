@@ -32,6 +32,8 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
     { labelMy: 'ဆိုင်မှတ်တမ်း', labelEn: 'Shops', count: summary.shopCount },
     { labelMy: 'ယာဉ်မှတ်တမ်း', labelEn: 'Vehicles', count: summary.vehicleCount },
     { labelMy: 'နေ့စဉ်မှတ်စု', labelEn: 'Daily Notes', count: summary.journalCount || 0 },
+    { labelMy: 'ကဏ္ဍများ', labelEn: 'Categories', count: summary.categoryCount },
+    { labelMy: 'ဘတ်ဂျက်များ', labelEn: 'Budgets', count: summary.budgetCount },
   ].filter((r) => r.count > 0);
 
   return (
@@ -43,7 +45,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
     >
       <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
             <CloudUpload className="w-6 h-6" />
           </div>
           <div className="min-w-0">
@@ -71,7 +73,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
                   <span className="text-xs text-slate-600 truncate">
                     {labelOf(r, lang)}
                   </span>
-                  <span className="text-xs font-extrabold text-emerald-700 shrink-0">
+                  <span className="text-xs font-extrabold text-violet-700 shrink-0">
                     {r.count}
                   </span>
                 </div>

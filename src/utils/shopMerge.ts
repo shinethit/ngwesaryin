@@ -15,6 +15,7 @@
 // matching township — a pair with neither is REFUSED, never merged.
 import type { PublicShop } from '../types';
 import { normalizeShopName } from './shopDetailsReminders';
+import { normalizeMenuUnit } from './shopMenuUpdate';
 import { normalizePhone } from '../lib/shopImport';
 import {
   resolveShopTaxonomy,
@@ -265,7 +266,10 @@ export function pickSurvivor(
 /** Menu-union key: folded item name + unit (unit distinguishes items
  *  — the same name in kg and in pyi are different menu lines). */
 function menuKey(item: ShopMenuItem): string {
-  return `${foldText(item.name)}|${(item.unit || '').trim().toLowerCase()}`;
+  // [v7.7.2 D-1] Normalise the unit exactly like the menu-diff path
+  // (alias တစ်ခု = ခု, missing unit = default ခု) — the raw-unit key
+  // left duplicate lines for the same item+unit after a merge.
+  return `${foldText(item.name)}|${normalizeMenuUnit(item.unit).toLowerCase()}`;
 }
 
 export interface MenuUnionResult {

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(415);
-    expect(VERSION_JSON.version).toBe("v7.7.1");
-    expect(VERSION_JSON.buildNumber).toBe(415);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.1");
-    expect(entry.buildNumber).toBe(415);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စုငွေအိုးကို တစ်ဖက်ဖုန်းမှာ ဖျက်လိုက်ပေမဲ့ နောက်တစ်ဖက်မှာ ဆက်ပေါ်နေပြီး ပြန်ပေါ်လာတတ်ပါတယ် — စာရင်းဟောင်းက အနိုင်ယူနေခဲ့လို့ပါ။");
+    expect(entry.version).toBe("v7.7.2");
+    expect(entry.buildNumber).toBe(416);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Guest PIN မေ့ပြီး ပြန်ဝင်ရင် PIN အဟောင်း မပျက်ဘဲ ကျန်နေတာ၊ Lock ခလုတ်က PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်ချိန်မှာ မသော့ခတ်တာ စတဲ့ အကောင့်ပိုင်း အမှားငယ်တွေ ရှိခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

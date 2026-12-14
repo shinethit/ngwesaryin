@@ -22,34 +22,40 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.1';
-export const CURRENT_BUILD_NUMBER = 415;
+export const CURRENT_APP_VERSION = 'v7.7.2';
+export const CURRENT_BUILD_NUMBER = 416;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.1',
-  buildNumber: 415,
+  version: 'v7.7.2',
+  buildNumber: 416,
   releaseDate: '2026-12-14',
   releaseTime: '12:00 PM (MMT)',
-  titleMy: "Data Sync တပုံစံတည်း — စုငွေအိုး ဖျက်တာ စက်တိုင်းမှာ ပျက်ပါပြီ",
-  titleEn: "Data Sync made uniform — a deleted savings pot now disappears on every device",
+  titleMy: "အမှားငယ်များ ရှင်းလင်းပြင်ဆင်မှု — PIN၊ ပိုက်ဆံအိတ်ဖျက် သတိပေးချက်နှင့် Back ခလုတ်",
+  titleEn: "Cleanup fixes — PIN, wallet-delete warning and the Back button",
   tag: 'fix',
   tagLabelMy: 'Bug Fix',
   tagLabelEn: 'Bug Fix',
-  descriptionMy: "စုငွေအိုး၊ လစဉ် စုငွေပန်းတိုင်၊ နေ့စဉ် ကန့်သတ်ချက်နှင့် ကိုယ်ပိုင် ဆီဆိုင်စာရင်းတို့ကို စက်တိုင်းမှာ အမြဲ တူညီအောင် ပြင်ထားပါတယ် — ဖျက်တာက စက်တိုင်းမှာ ပျက်ပြီး၊ လိုင်းမရှိချိန် ရေးထားတာတွေလည်း လိုင်းပြန်ရတာနဲ့ အလိုအလျောက် ပို့ပေးပါမယ်။",
-  descriptionEn: "Savings pots, the monthly savings goal, the daily limit and your custom gas stations now stay the same on every device — a delete removes it everywhere, and offline changes are sent automatically when the connection returns.",
+  descriptionMy: "အကောင့်၊ ငွေကြေး၊ ဆိုင်/ယာဉ်၊ အစီရင်ခံစာနှင့် UI ပိုင်းက အမှားငယ်များကို တစ်စုတည်း ပြင်ထားပါတယ် — ခေါင်းစဉ်တွေကို ဘာသာစကား တစ်မျိုးတည်းဖြင့် ပြပြီး ရှင်းလင်းချက်ငယ်တွေကို info ခလုတ်အောက်မှာ စုထားပါတယ်။",
+  descriptionEn: "A bundle of small fixes across account, money, shops/vehicles, reports and UI — headings now show one language only and small explanations sit behind the info icon.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — စုငွေအိုးကို တစ်ဖက်ဖုန်းမှာ ဖျက်လိုက်ပေမဲ့ နောက်တစ်ဖက်မှာ ဆက်ပေါ်နေပြီး ပြန်ပေါ်လာတတ်ပါတယ် — စာရင်းဟောင်းက အနိုင်ယူနေခဲ့လို့ပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စုငွေအိုး၊ လစဉ် စုငွေပန်းတိုင်၊ နေ့စဉ် ကန့်သတ်ချက်နှင့် ကိုယ်ပိုင် ဆီဆိုင်စာရင်းတို့က စက်တိုင်းမှာ အမြဲ တူညီတော့မှာ ဖြစ်ပြီး ဖျက်တာကလည်း စက်တိုင်းမှာ ပျက်ပါမယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — လိုင်းမရှိချိန် ရေးထားတာတွေက ပျောက်မသွားဘဲ လိုင်းပြန်ရတာနဲ့ အလိုအလျောက် ပို့ပေးပါမယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ဖျက်ထားတဲ့ ဘတ်ဂျက်/ကဏ္ဍကို ပြန်ဖန်တီးရင် စက်တိုင်းမှာ ပြန်ပေါ်လာပါမယ်။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖုန်းနှစ်လုံး ပုံစံတူ စမ်းသပ်မှုနှင့် စမ်းသပ်မှု အစုံအလင် အောင်မြင်ထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Guest PIN မေ့ပြီး ပြန်ဝင်ရင် PIN အဟောင်း မပျက်ဘဲ ကျန်နေတာ၊ Lock ခလုတ်က PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်ချိန်မှာ မသော့ခတ်တာ စတဲ့ အကောင့်ပိုင်း အမှားငယ်တွေ ရှိခဲ့ပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Guest PIN ပြန်ယူပြီးရင် PIN အဟောင်း ပျက်ပါပြီ၊ PIN သတ်မှတ်တိုင်း အက်ပ်ပြန်ဖွင့်ချိန်မှာ သော့ခတ်ပါမယ်၊ Guest ဒေတာ ပေါင်းထည့်မှုရလဒ်ကို အမှန်အတိုင်း ပြပါမယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ပိုက်ဆံအိတ် ဖျက်ချိန်မှာ အစလက်ကျန် ငွေ ဘယ်လောက် လျော့/တိုး သွားမလဲနှင့် ဘတ်ဂျက် ထိခိုက်မှုကို ကြိုတင် သတိပေးပါမယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ဆိုင်နှစ်ဆိုင် ပေါင်းချိန် ပစ္စည်းစာရင်း ထပ်နေတာ၊ မိုင်တာဂဏန်း မှားထည့်မိရင် ဆီစားနှုန်း လွဲနေတာ၊ လိုင်စင် သတိပေးချက် ကျော်သွားတတ်တာတွေ ပြင်ထားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစီရင်ခံစာ ကာလ လက်ကျန်တွေ မှန်လာပြီး Statement PDF ကို Premium အသုံးပြုသူများသာ ထုတ်ယူနိုင်ပါမယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Tab ပြန်သွားရင် ဖတ်လက်စ နေရာကို မှတ်ထားပေးပြီး ဖုန်း Back ခလုတ်က Modal ကို အရင် ပိတ်ပေးပါမယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ခေါင်းစဉ်တွေကို ဘာသာစကား တစ်မျိုးတည်းဖြင့် ပြပြီး ရှင်းလင်းချက်ငယ်တွေကို ⓘ ခလုတ်အောက်မှာ စုထားပါတယ်။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — စမ်းသပ်မှု အစုံအလင်နှင့် စစ်ဆေးမှုများ အောင်မြင်ထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
   ],
   changesEn: [
-    "Root cause — A savings pot deleted on one phone kept showing on the other and could come back, because the old local list always won over the cloud list.",
-    "How it was fixed — Savings pots, the monthly savings goal, the daily limit and your custom gas stations now stay the same on every device, and a delete removes it everywhere.",
-    "How it was fixed — Changes made offline are kept safely and sent automatically when the connection returns.",
-    "How it was fixed — A deleted budget or category that you create again now reappears on every device.",
-    "Verification — Two-device simulation and the full test suite pass — a direct check on a phone is still owed.",
+    "Root cause — Small account faults: a forgotten guest PIN survived recovery, a PIN set from the Lock button never locked on relaunch, and similar honesty gaps.",
+    "How it was fixed — Guest PIN recovery now clears the old PIN, setting a PIN always locks on relaunch, and guest-data merge results are reported honestly.",
+    "How it was fixed — Deleting a wallet now warns first how much your total money will drop or rise, and which budgets it affects.",
+    "How it was fixed — Duplicate menu lines after merging shops, inflated fuel efficiency after an odometer typo, and licence reminders with silent gaps are fixed.",
+    "How it was fixed — Report opening/closing balances now belong to the selected period, and Statement PDF export is Premium-only.",
+    "How it was fixed — Returning to a tab restores your scroll position, and the phone Back button closes the open modal first.",
+    "How it was fixed — Headings now show one language only, and small explanations sit behind the info icon.",
+    "Verification — The full test suite and checks pass — a direct check on a phone is still owed.",
   ],
   changesTh: [],
   changesZh: [],

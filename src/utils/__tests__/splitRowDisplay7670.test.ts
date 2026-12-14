@@ -261,7 +261,7 @@ describe('Records list renders one line per split row (v7.6.70 source)', () => {
 
 describe('duplicate Shop Name field hidden while split is on (v7.6.70 source)', () => {
   it('the record-level shop field renders only when split is off', () => {
-    const labelIdx = MODAL_SRC.indexOf('ဆိုင်အမည် (Shop Name)');
+    const labelIdx = MODAL_SRC.indexOf("pick('ဆိုင်အမည်', 'Shop Name', lang)");
     expect(labelIdx).toBeGreaterThan(-1);
     const gateWindow = MODAL_SRC.slice(Math.max(0, labelIdx - 1000), labelIdx);
     expect(gateWindow).toContain('!splitEnabled');

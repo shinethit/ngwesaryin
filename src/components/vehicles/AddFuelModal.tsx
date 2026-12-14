@@ -447,7 +447,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                 <input type="checkbox" checked={isFullTank} onChange={(e) => setIsFullTank(e.target.checked)} className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500 cursor-pointer" />
                 <div>
                   <span className="text-xs font-bold text-slate-800 block">
-                    {pick('ဆီအပြည့်ထည့်ခြင်း (Full Tank)', 'Full Tank Fill-up', lang)}
+                    {pick('ဆီအပြည့်ထည့်ခြင်း', 'Full Tank Fill-up', lang)}
                   </span>
                 </div>
               </label>

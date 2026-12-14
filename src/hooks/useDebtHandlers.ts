@@ -278,6 +278,18 @@ export function useDebtHandlers({
   };
 
   const handleAddDebt = (newDebt: Omit<Debt, 'id' | 'paidAmount' | 'repayments' | 'status' | 'createdAt'>) => {
+    // [v7.7.2 C-D5] Handler-level caps (defence in depth): the open
+    // gate checks these, the handler now refuses on its own too.
+    if (!(Number(newDebt.totalAmount) > 0)) {
+      showToast(pick('⚠️ အကြွေးပမာဏသည် ၀ ထက် ကြီးရပါမည်', '⚠️ Debt amount must be greater than 0', lang));
+      return;
+    }
+    const activeDebtCount = debts.filter((d) => d.status === 'active').length;
+    if (activeDebtCount >= limits.maxDebts) {
+      showToast(pick('⚠️ အကြွေးစာရင်း အရေအတွက် ကန့်သတ်ချက်သို့ ရောက်နေပါသည်', '⚠️ Active debt limit reached for your plan', lang));
+      if (plan === 'free') setIsPremiumModalOpen(true);
+      return;
+    }
     const id = `debt_${Date.now()}_${randomSuffix()}`;
     // [v7.5.55 D12] The debt amount is denominated in its wallet's currency.
     const debtWallet = wallets.find((w) => w.id === newDebt.walletId);
@@ -861,6 +873,11 @@ export function useDebtHandlers({
     let repTxId = '';  // [FIX v6.3.1] scope fix — declared before if block
     let finalAmount = 0;  // [v6.9-phase2a-v2] function scope for cap
     const targetDebt = debts.find((d) => d.id === debtId);
+    // [v7.7.2 C-D5] Amount/debt guards at the handler itself.
+    if (!targetDebt || !(Number(amount) > 0)) {
+      showToast(pick('⚠️ ဆပ်ငွေပမာဏသည် ၀ ထက် ကြီးရပါမည်', '⚠️ Repayment amount must be greater than 0', lang));
+      return;
+    }
     // [v7.5.56] Shared debts are read-only for collaborators (decision 17).
     if (targetDebt && !canMutateSharedDebt(targetDebt)) {
       showToast(
@@ -1008,6 +1025,19 @@ export function useDebtHandlers({
   ) => {
     // [v6.1.11] Update the linked transaction so wallet & summary stay in sync
     const targetDebtForEdit = debts.find((d) => d.id === debtId);
+    // [v7.7.2 C-D5] Edited repayment: positive and never above the
+    // debt total (other repayments + this one).
+    if (!targetDebtForEdit || !(Number(amount) > 0)) {
+      showToast(pick('⚠️ ဆပ်ငွေပမာဏသည် ၀ ထက် ကြီးရပါမည်', '⚠️ Repayment amount must be greater than 0', lang));
+      return;
+    }
+    const otherPaid = (targetDebtForEdit.repayments || [])
+      .filter((r) => r.id !== repaymentId)
+      .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+    if (otherPaid + amount > targetDebtForEdit.totalAmount) {
+      showToast(pick('⚠️ ဆပ်ငွေစုစုပေါင်းသည် အကြွေးပမာဏထက် မပိုရပါ', '⚠️ Total repayments cannot exceed the debt amount', lang));
+      return;
+    }
     // [v7.5.56] Shared debts are read-only for collaborators (decision 17).
     if (targetDebtForEdit && !canMutateSharedDebt(targetDebtForEdit)) {
       showToast(

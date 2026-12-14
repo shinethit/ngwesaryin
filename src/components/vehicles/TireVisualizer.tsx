@@ -140,7 +140,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-white border shadow-xs">
                   <div>
                     <span className="text-xs font-bold text-slate-700 block">
-                      {pick('ရှေ့ဘီး (Front)', 'Front Wheel', lang)}
+                      {pick('ရှေ့ဘီး', 'Front Wheel', lang)}
                     </span>
                     <span className="text-[10px] text-slate-400">Rec: {recFront} PSI</span>
                   </div>
@@ -167,7 +167,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
                 <div className="flex items-center justify-between p-3 rounded-2xl bg-white border shadow-xs">
                   <div>
                     <span className="text-xs font-bold text-slate-700 block">
-                      {pick('နောက်ဘီး (Rear)', 'Rear Wheel', lang)}
+                      {pick('နောက်ဘီး', 'Rear Wheel', lang)}
                     </span>
                     <span className="text-[10px] text-slate-400">Rec: {recRear} PSI</span>
                   </div>
@@ -191,7 +191,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {pick('ရှေ့ ဘယ် (FL)', 'Front Left', lang)}
+                    {pick('ရှေ့ ဘယ်', 'Front Left', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recFront} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>
@@ -209,7 +209,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {pick('ရှေ့ ညာ (FR)', 'Front Right', lang)}
+                    {pick('ရှေ့ ညာ', 'Front Right', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recFront} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>
@@ -235,7 +235,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {pick('နောက် ဘယ် (RL)', 'Rear Left', lang)}
+                    {pick('နောက် ဘယ်', 'Rear Left', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recRear} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>
@@ -253,7 +253,7 @@ export const TireVisualizer: React.FC<TireVisualizerProps> = ({
               return (
                 <div className="p-3 bg-white rounded-2xl border shadow-xs flex flex-col items-center text-center">
                   <span className="text-[11px] font-bold text-slate-700">
-                    {pick('နောက် ညာ (RR)', 'Rear Right', lang)}
+                    {pick('နောက် ညာ', 'Rear Right', lang)}
                   </span>
                   <span className="text-[11px] text-slate-400 mb-1.5">Rec: {recRear} PSI</span>
                   <div className={`w-full py-1 rounded-xl font-mono font-bold text-sm border ${status.color}`}>

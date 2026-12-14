@@ -58,7 +58,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     {
       id: 'app_review',
       icon: Star,
-      labelMy: '⭐ App သုံးသပ်ချက် (Review)',
+      labelMy: '⭐ App သုံးသပ်ချက်',
       labelEn: 'App Review', labelTh: '⭐ รีวิวแอป', labelZh: '⭐ 应用评价',
       color: 'bg-amber-500/10 text-amber-700 border-amber-200',
     },
@@ -72,7 +72,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     {
       id: 'bug_report',
       icon: Bug,
-      labelMy: '🐛 အမှား တိုင်ကြားရန် (Bug)',
+      labelMy: '🐛 အမှား တိုင်ကြားရန်',
       labelEn: 'Bug Report', labelTh: '🐛 รายงานข้อผิดพลาด (Bug)', labelZh: '🐛 错误报告 (Bug)',
       color: 'bg-rose-500/10 text-rose-700 border-rose-200',
     },
@@ -209,10 +209,10 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               </div>
               <div className="text-[11px] font-bold text-amber-800">
                 {rating === 5 && (pick('🌟 အထူးကောင်းမွန်ပါသည် (Excellent!)', '🌟 Excellent!', lang))}
-                {rating === 4 && (pick('👍 အလွန်ကောင်းမွန်ပါသည် (Very Good)', '👍 Very Good', lang))}
-                {rating === 3 && (pick('😊 သင့်တော်ပါသည် (Good)', '😊 Good', lang))}
-                {rating === 2 && (pick('😐 ပိုကောင်းစေချင်ပါသည် (Needs Improvement)', '😐 Needs Work', lang))}
-                {rating === 1 && (pick('😞 အဆင်မပြေပါ (Poor)', '😞 Poor', lang))}
+                {rating === 4 && (pick('👍 အလွန်ကောင်းမွန်ပါသည်', '👍 Very Good', lang))}
+                {rating === 3 && (pick('😊 သင့်တော်ပါသည်', '😊 Good', lang))}
+                {rating === 2 && (pick('😐 ပိုကောင်းစေချင်ပါသည်', '😐 Needs Work', lang))}
+                {rating === 1 && (pick('😞 အဆင်မပြေပါ', '😞 Poor', lang))}
               </div>
             </div>
 

@@ -17,7 +17,7 @@ describe('fan_belt config (v7.6.44 Part G)', () => {
   it('carries the approved defaults and labels', () => {
     const c = SERVICE_TYPE_CONFIG.fan_belt;
     expect(c).toBeDefined();
-    expect(c.labelMy).toBe('ပန်ကာကြိုး (Fan Belt)');
+    expect(c.labelMy).toBe('ပန်ကာကြိုး');
     expect(c.labelEn).toBe('Fan Belt');
     expect(c.defaultLifespanKm).toBe(60000);
     expect(c.defaultLifespanDays).toBe(1460);

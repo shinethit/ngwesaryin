@@ -296,7 +296,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-slate-700">
-                  {pick('လက်ရှိ မိုင်/ကီလို (Odometer)', 'Current Odometer', lang)}
+                  {pick('လက်ရှိ မိုင်/ကီလို', 'Current Odometer', lang)}
                 </label>
                 <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
                   <button
@@ -350,7 +350,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {pick('ရှေ့ဘီး လေပေါင် (PSI)', 'Front PSI', lang)}
+                {pick('ရှေ့ဘီး လေပေါင်', 'Front PSI', lang)}
               </label>
               <input
                 type="text" inputMode="decimal"
@@ -363,7 +363,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {pick('နောက်ဘီး လေပေါင် (PSI)', 'Rear PSI', lang)}
+                {pick('နောက်ဘီး လေပေါင်', 'Rear PSI', lang)}
               </label>
               <input
                 type="text" inputMode="decimal"
@@ -378,7 +378,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Default Payment Wallet */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {pick('မူလ ပေးချေမည့် ပိုက်ဆံအိတ် (Default Wallet)', 'Default Payment Wallet', lang)}
+              {pick('မူလ ပေးချေမည့် ပိုက်ဆံအိတ်', 'Default Payment Wallet', lang)}
             </label>
             <select
               value={walletId}

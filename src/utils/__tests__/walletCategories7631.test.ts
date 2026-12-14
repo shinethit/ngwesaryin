@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(415);
-    expect(VERSION_JSON.version).toBe("v7.7.1");
-    expect(VERSION_JSON.buildNumber).toBe(415);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.1");
-    expect(entry.buildNumber).toBe(415);
+    expect(entry.version).toBe("v7.7.2");
+    expect(entry.buildNumber).toBe(416);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စုငွေအိုးကို တစ်ဖက်ဖုန်းမှာ ဖျက်လိုက်ပေမဲ့ နောက်တစ်ဖက်မှာ ဆက်ပေါ်နေပြီး ပြန်ပေါ်လာတတ်ပါတယ် — စာရင်းဟောင်းက အနိုင်ယူနေခဲ့လို့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — A savings pot deleted on one phone kept showing on the other and could come back, because the old local list always won over the cloud list.");
+    expect(entry.changesMy).toHaveLength(8);
+    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Guest PIN မေ့ပြီး ပြန်ဝင်ရင် PIN အဟောင်း မပျက်ဘဲ ကျန်နေတာ၊ Lock ခလုတ်က PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်ချိန်မှာ မသော့ခတ်တာ စတဲ့ အကောင့်ပိုင်း အမှားငယ်တွေ ရှိခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — Small account faults: a forgotten guest PIN survived recovery, a PIN set from the Lock button never locked on relaunch, and similar honesty gaps.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

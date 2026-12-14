@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import { safeGetItem } from '../utils/storage';
 import {
   resolvePremiumExpiryIso,
@@ -102,6 +103,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   journalEnabled = false,
   onSetJournalEnabled,
 }) => {
+  const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
   const {
     user,
     userProfile,
@@ -427,7 +429,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setDeleteMsg({ type: '', text: '' });
     if (
       !window.confirm(
-        pick('အကောင့်ကို အပြီးတိုင် ဖျက်မည်လား?\n\nသင့်စာရင်းမှတ်တမ်းများ၊ အကြွေးများ၊ ပိုက်ဆံအိတ်များ၊ ဘတ်ဂျက်များနှင့် Cloud ဒေတာအားလုံး အပြီးတိုင် ပျောက်ကွယ်သွားပါမည်။ ပြန်လည်ရယူ၍ မရပါ။\n\nမျှဝေထားသော Wallet များကို သင်ပိုင်ဆိုင်နေသေးပါက အကောင့် ဖျက်၍မရပါ — အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးရပါမည်။', 'Permanently delete your account?\n\nAll of your transactions, debts, wallets, budgets and Cloud data will be permanently removed and cannot be recovered.\n\nIf you still own any shared wallets, the account cannot be deleted until you transfer their ownership first.', lang)
+        pick('အကောင့်ကို ဖျက်ရန် တောင်းဆိုမည်လား?\n\nအကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်းမည်ဖြစ်ပြီး ရက် ၉၀ အတွင်း ပြန်ဝင်လျှင် ပြန်ဖွင့်နိုင်ပါသည်။ ရက် ၉၀ ပြည့်ပြီးနောက် ပြန်ဝင်ချိန်တွင် သင့်စာရင်းမှတ်တမ်းများ၊ အကြွေးများ၊ ပိုက်ဆံအိတ်များ၊ ဘတ်ဂျက်များနှင့် Cloud ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် — ထိုအချိန်မှ ပြန်လည်ရယူ၍ မရတော့ပါ။\n\nမျှဝေထားသော Wallet များကို သင်ပိုင်ဆိုင်နေသေးပါက အကောင့် ဖျက်၍မရပါ — အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးရပါမည်။', 'Request account deletion?\n\nYour account is deactivated immediately and can be restored by signing back in within 90 days. After the 90 days, signing in permanently erases all of your transactions, debts, wallets, budgets and Cloud data — from that point it cannot be recovered.\n\nIf you still own any shared wallets, the account cannot be deleted until you transfer their ownership first.', lang)
       )
     ) {
       return;
@@ -601,7 +603,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn" {...backdropProps}>
       <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200 relative overflow-y-auto overflow-x-hidden max-h-[90vh]">
         {/* Close Button */}
         <button
@@ -701,7 +703,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-sm text-slate-800">
-                    {pick('ဧည့်သည်အဆင့် (Guest Mode)', 'Guest Mode (Local Storage)', lang)}
+                    {pick('ဧည့်သည်အဆင့်', 'Guest Mode (Local Storage)', lang)}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-900 border border-amber-200 shrink-0">
                     {pick('စက်ထဲတွင်သာ', 'Offline / Local', lang)}
@@ -731,7 +733,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       ? pick('✨ Premium အဖွဲ့ဝင်', '✨ Premium Plan Active', lang)
                       : isGuest
                       ? pick('ဧည့်သည် အကောင့်', 'Guest Account', lang)
-                      : pick('အခြေခံအဆင့် (Free Plan)', 'Free Plan', lang)}
+                      : pick('အခြေခံအဆင့်', 'Free Plan', lang)}
                   </h4>
                   {plan === 'premium' && daysLeft !== null && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
@@ -744,7 +746,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   {plan === 'premium'
                     ? expiryIso
                       ? daysLeft && daysLeft > 3650
-                        ? pick('သက်တမ်း: တစ်သက်တာ (Lifetime Access)', 'Duration: Lifetime Access', lang)
+                        ? pick('သက်တမ်း: တစ်သက်တာ', 'Duration: Lifetime Access', lang)
                         : `${pick('သက်တမ်းကုန်မည့်ရက်: ', 'Expires: ', lang)}${new Date(expiryIso).toLocaleDateString('en-GB')}`
                       : pick('အကန့်အသတ်မရှိ အင်္ဂါရပ်အားလုံး သုံးနိုင်ပါသည်', 'Unlimited features and ad-free experience', lang)
                     : pick('အကန့်အသတ်မရှိ သုံးစွဲရန် Premium သို့ မြှင့်တင်ပါ', 'Upgrade to Premium for unlimited records & features', lang)}
@@ -785,7 +787,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 min-w-0">
                   <Users className="w-3.5 h-3.5 text-violet-600 shrink-0" />
-                  <span className="truncate">{pick('ပူးပေါင်းအသုံးပြုခြင်း (Workspace Sharing)', 'Workspace Sharing', lang)}</span>
+                  <span className="truncate">{pick('ပူးပေါင်းအသုံးပြုခြင်း', 'Workspace Sharing', lang)}</span>
                 </h3>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                   plan === 'premium'
@@ -1134,7 +1136,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="flex items-center gap-1.5 mb-3">
             <NotebookPen className="w-4 h-4 text-slate-500" />
             <h3 className="text-xs font-bold text-slate-700">
-              {lang === 'my' ? 'နေ့စဉ်မှတ်စု (Daily Notes)' : 'Daily Notes'}
+              {lang === 'my' ? 'နေ့စဉ်မှတ်စု' : 'Daily Notes'}
             </h3>
           </div>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -1176,7 +1178,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="flex items-center gap-1.5 mb-3">
             <Calendar className="w-4 h-4 text-slate-500" />
             <h3 className="text-xs font-bold text-slate-700">
-              {pick('သတိပေးချက်များ (Reminders & Push)', 'Reminders & Notifications', lang)}
+              {pick('သတိပေးချက်များ', 'Reminders & Notifications', lang)}
             </h3>
           </div>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
@@ -1275,7 +1277,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   {notifPerm === 'denied' && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
                       <AlertCircle className="w-3 h-3" />
-                      {lang === 'my' ? 'ပိတ်ထား (Browser Settings)' : 'Blocked (Browser Settings)'}
+                      {lang === 'my' ? 'ပိတ်ထား' : 'Blocked'}
                     </span>
                   )}
                   {notifPerm === 'default' && (
@@ -1490,7 +1492,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center gap-1.5 mb-3">
               <Lock className="w-4 h-4 text-slate-500" />
               <h3 className="text-xs font-bold text-slate-700">
-                {pick('လုံခြုံရေး (Security)', 'App Security', lang)}
+                {pick('လုံခြုံရေး', 'App Security', lang)}
               </h3>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -1949,7 +1951,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <div className="flex items-center gap-2 mb-3">
               <Trash2 className="w-4 h-4 text-rose-700" />
               <h3 className="text-xs font-bold text-rose-700 uppercase tracking-wider">
-                {pick('ဒေတာ စီမံခန့်ခွဲမှု (Danger Zone)', 'Data Management (Danger Zone)', lang)}
+                {pick('ဒေတာ စီမံခန့်ခွဲမှု', 'Data Management (Danger Zone)', lang)}
               </h3>
             </div>
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">

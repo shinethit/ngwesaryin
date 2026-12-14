@@ -190,7 +190,7 @@ describe('health call-site pins (v7.6.72)', () => {
   // (hasCountedPeriodRecords/prevIncome/prevExpense) exclude reconcile
   // lines with the SAME shared predicate.
   it('all three call sites use the ONE shared predicate (per-file call-site counts pinned)', () => {
-    const expected: Record<string, number> = { Dashboard: 3, AnalyticsView: 14, BudgetAnalyticsView: 9 };
+    const expected: Record<string, number> = { Dashboard: 3, AnalyticsView: 15, BudgetAnalyticsView: 9 };
     for (const [name, src] of [
       ['Dashboard', dashboardSrc],
       ['AnalyticsView', analyticsSrc],

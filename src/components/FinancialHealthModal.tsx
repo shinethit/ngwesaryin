@@ -150,7 +150,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
             <Info className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold block text-violet-900 mb-0.5">
-                {pick('💡 အကြံပြုချက် (Recommendation)', '💡 Recommendation', lang)}
+                {pick('💡 အကြံပြုချက်', '💡 Recommendation', lang)}
               </span>
               <p className="text-violet-800">
                 {textOf(health.advice, lang)}

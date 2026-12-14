@@ -348,7 +348,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200'
             }`}
           >
-            🌐 {pick('အကောင့် အားလုံး (All Wallets)', 'All Wallets', lang)}
+            🌐 {pick('အကောင့် အားလုံး', 'All Wallets', lang)}
           </button>
 
           {wallets.map((w) => {
@@ -394,7 +394,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               </div>
               <div>
                 <h3 className={`text-xs font-semibold uppercase tracking-wider ${debtDirectionHeading('receivable')}`}>
-                  {pick('သူများဆီက ရရန်ရှိငွေ (Receivable)', 'Money Owed to You', lang)}
+                  {pick('သူများဆီက ရရန်ရှိငွေ', 'Money Owed to You', lang)}
                 </h3>
                 {receivableInfo.open && (
                 <p className="text-[11px] text-slate-400 font-normal">
@@ -428,7 +428,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               </div>
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-rose-800">
-                  {pick('သူများကို ပေးရန်ရှိငွေ (Payable)', 'Debts You Owe', lang)}
+                  {pick('သူများကို ပေးရန်ရှိငွေ', 'Debts You Owe', lang)}
                 </h3>
                 {payableInfo.open && (
                 <p className="text-[11px] text-slate-400 font-normal">

@@ -114,37 +114,37 @@ describe('bottom bar byte-unchanged (v7.6.97)', () => {
 });
 
 describe('version agreement (v7.6.97)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.1 / build 415', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.2 / build 416', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.1');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.1');
-    expect(CURRENT_BUILD_NUMBER).toBe(415);
-    expect(VJ.version).toBe('v7.7.1');
-    expect(VJ.buildNumber).toBe(415);
+    expect(PKG.version).toBe('7.7.2');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.2');
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VJ.version).toBe('v7.7.2');
+    expect(VJ.buildNumber).toBe(416);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.1';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.2';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.1');
-    expect(top.buildNumber).toBe(415);
+    expect(top.version).toBe('v7.7.2');
+    expect(top.buildNumber).toBe(416);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.changesMy).toHaveLength(8);
+    expect(top.changesEn).toHaveLength(8);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
   it('the demoted v7.6.96 entry keeps its bullets verbatim at index 1', () => {
     const prev = VERSION_HISTORY[1];
-    expect(prev.version).toBe('v7.7.0');
-    expect(prev.buildNumber).toBe(414);
-    expect(prev.releaseDate).toBe('2026-12-13');
-    expect(prev.titleEn).toBe('Smart Calendar toggles and Daily Notes');
-    expect(prev.changesMy).toHaveLength(10);
-    expect(prev.changesEn).toHaveLength(10);
-    expect(prev.changesMy[0]).toContain('Smart Calendar တွင်');
+    expect(prev.version).toBe('v7.7.1');
+    expect(prev.buildNumber).toBe(415);
+    expect(prev.releaseDate).toBe('2026-12-14');
+    expect(prev.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');
+    expect(prev.changesMy).toHaveLength(5);
+    expect(prev.changesEn).toHaveLength(5);
+    expect(prev.changesMy[0]).toContain('စုငွေအိုးကို');
     expect(prev.changesTh).toEqual([]);
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');

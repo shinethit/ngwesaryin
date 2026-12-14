@@ -268,7 +268,10 @@ export function useVehicleHandlers({
           : buildFuelAutoNote({ vehicleName, liters: log.liters, pricePerLiter: log.pricePerLiter, gasStation: log.gasStation }) || `[ဆီထည့်စရိတ်] ${vehicleName}`,
         createdAt: log.createdAt || Date.now(),
         updatedAt: Date.now(),
-        version: 1,
+        // [v7.7.2 D-4] Increment from the existing linked tx so
+        // cross-device conflict detection can fire (was version:1
+        // on every edit).
+        version: (transactions.find((t) => t.id === txId)?.version || 0) + 1,
         lastEditedBy: user?.uid || 'guest',
       };
 
@@ -429,7 +432,8 @@ export function useVehicleHandlers({
             : {}),
         createdAt: maint.createdAt || Date.now(),
         updatedAt: Date.now(),
-        version: 1,
+        // [v7.7.2 D-4] See fuel linked tx.
+        version: (prevTx?.version || 0) + 1,
         lastEditedBy: user?.uid || 'guest',
       };
 
@@ -667,6 +671,9 @@ export function useVehicleHandlers({
         note: `[တာယာလေထိုး/စစ်ဆေးခ] ${vehicleName} - ${log.note || 'လေချိန်စစ်ဆေးခြင်း'}`,
         createdAt: log.createdAt || Date.now(),
         updatedAt: Date.now(),
+        // [v7.7.2 D-4] Tire linked tx carried no version at all.
+        version: (transactions.find((t) => t.id === txId)?.version || 0) + 1,
+        lastEditedBy: user?.uid || 'guest',
       };
 
       setTransactions((prev) => {

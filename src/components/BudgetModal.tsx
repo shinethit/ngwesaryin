@@ -354,12 +354,12 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-slate-500">
+                {budgetFormInfo.open && (<p className="text-[11px] text-slate-500">
                   {pick('💡 ကဏ္ဍ အမျိုးမျိုး ရွေးချယ်နိုင်သည် — ရွေးထားသော ကဏ္ဍအားလုံး၏ သုံးစွဲမှုကို ပေါင်းပြီး ဘတ်ဂျက်တစ်ခုတည်းဖြင့် ထိန်းချုပ်ပါမည်။ ကဏ္ဍတစ်ခုသည် ဘတ်ဂျက်တစ်ခုတွင်သာ ပါဝင်နိုင်သည်။', '💡 You can select multiple categories — spending across all selected categories is controlled by this one budget. Each category can belong to only one budget.', lang)}
-                </p>
+                </p>)}
               </div>
             )}
-            {isGeneral && (
+            {isGeneral && budgetFormInfo.open && (
               <p className="text-[11px] text-violet-700 bg-violet-50/80 p-2 rounded-lg mt-2 border border-violet-100">
                 💡 {pick('မှတ်ချက် - ဤ "အထွေထွေ" ဘတ်ဂျက်သည် သီးသန့် ဘတ်ဂျက်သတ်မှတ်မထားသော အခြား အသုံးစရိတ်များအားလုံး၏ စုစုပေါင်းကို အလိုအလျောက် ထိန်းချုပ်ပေးပါမည်။', 'Note: This General budget automatically controls expenses from all categories that do not have their own dedicated budget.', lang)}
               </p>
@@ -575,7 +575,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
               className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 text-base sm:text-sm focus:ring-2 focus:ring-violet-500"
             >
               <option value="all">
-                🌐 {pick('ပိုက်ဆံအိတ် အားလုံး (All Wallets)', 'All Wallets (Global)', lang)}
+                🌐 {pick('ပိုက်ဆံအိတ် အားလုံး', 'All Wallets (Global)', lang)}
               </option>
               {wallets.map((w) => (
                 <option key={w.id} value={w.id}>

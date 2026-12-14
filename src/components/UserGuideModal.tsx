@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, BookOpen, Search, Sparkles, CheckCircle2, Wallet, ArrowLeftRight, HandCoins, PieChart, Cloud, ShieldCheck, Lock, Smartphone, HelpCircle, Plus, RefreshCw, TrendingUp, FileSpreadsheet, Zap, Users, KeyRound, ShieldAlert, LogOut, UserPlus, Layers, Activity, Database, Crown, Tags, Car, Store, GraduationCap, MessageCircle, NotebookPen } from 'lucide-react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
 import { getOfficialAppUrl } from '../lib/appUrl';
 import type { Lang } from '../utils/i18n';
@@ -22,6 +23,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   logoStyle = 'pixiu',
   onNavigateTab,
 }) => {
+  const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
   const [activeTab, setActiveTab] = useState<string>('getting_started');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -156,7 +158,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'getting_started',
-      title: pick('၂။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲ App အဖြစ် ထည့်သွင်းခြင်း (PWA Install)', '2. Installing as App (PWA Installation)', lang),
+      title: pick('၂။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲ App အဖြစ် ထည့်သွင်းခြင်း', '2. Installing as App (PWA Installation)', lang),
       icon: Smartphone,
       steps: lang === 'my' ? [
         'Browser မလိုအပ်ဘဲ ဖုန်း HomeScreen သို့မဟုတ် Desktop တွင် သီးသန့် အက်ပလီကေးရှင်းအဖြစ် ထည့်သွင်း သုံးစွဲနိုင်ပါသည်။',
@@ -254,7 +256,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cashflow',
-      title: pick('၃။ Shared Wallet အတွင်း သော့ခတ်ထားသော ခွင့်ပြုချက်များ (Permission Locks)', '3. Permission Locks in Shared Wallets', lang),
+      title: pick('၃။ Shared Wallet အတွင်း သော့ခတ်ထားသော ခွင့်ပြုချက်များ', '3. Permission Locks in Shared Wallets', lang),
       icon: Lock,
       steps: lang === 'my' ? [
         'အခြားသူတစ်ဦး၏ Shared Wallet တွင် ပိုင်ရှင်မှ သင့်အတွက် ဝင်ငွေ သို့မဟုတ် ထွက်ငွေ ဆိုင်ရာ လုပ်ပိုင်ခွင့်များ ကန့်သတ်ထားပါက သော့ခတ် (Lock 🔒) သင်္ကေတဖြင့် ပေါ်နေမည်ဖြစ်ပါသည်။',
@@ -268,7 +270,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cashflow',
-      title: pick('၄။ စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း (Split)', '4. Splitting One Record Across Categories', lang),
+      title: pick('၄။ စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း', '4. Splitting One Record Across Categories', lang),
       icon: Layers,
       steps: lang === 'my' ? [
         'ငွေပေးချေမှု တစ်ခုတည်းတွင် ကဏ္ဍအမျိုးမျိုး ပါဝင်နေလျှင် (ဥပမာ စျေးဝယ်တစ်ခုတည်း၌ အစားအသောက် + အိမ်သုံးပစ္စည်း) Split ကို ဖွင့်ပါ။',
@@ -326,7 +328,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'debts',
-      title: pick('၂။ အကြွေး အပိုင်းလိုက် ဆပ်ခြင်း (Partial Repayment)', '2. Partial & Full Debt Repayments', lang),
+      title: pick('၂။ အကြွေး အပိုင်းလိုက် ဆပ်ခြင်း', '2. Partial & Full Debt Repayments', lang),
       icon: CheckCircle2,
       steps: lang === 'my' ? [
         'အကြွေးကဒ်ပေါ်ရှိ "+ ငွေဆပ်မည်" (ရရန်ရှိအကြွေးဆိုလျှင် "+ ငွေပြန်လက်ခံမည်") ခလုတ်ကို နှိပ်ပါ။',
@@ -442,7 +444,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shared_wallets',
-      title: pick('၂။ အဖွဲ့ဝင်တစ်ဦးချင်းစီအလိုက် ခွင့်ပြုချက်များ သတ်မှတ်ခြင်း (Granular Permissions)', '2. Granular Permissions per Collaborator', lang),
+      title: pick('၂။ အဖွဲ့ဝင်တစ်ဦးချင်းစီအလိုက် ခွင့်ပြုချက်များ သတ်မှတ်ခြင်း', '2. Granular Permissions per Collaborator', lang),
       icon: KeyRound,
       steps: lang === 'my' ? [
         'Wallet ပိုင်ရှင် (Owner) သည် ဖိတ်ခေါ်ထားသော အီးမေးလ်တစ်ခုချင်းစီအတွက် လုပ်ပိုင်ခွင့် (၆) မျိုးကို စိတ်ကြိုက် On/Off သတ်မှတ်နိုင်ပါသည်:',
@@ -460,7 +462,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shared_wallets',
-      title: pick('၃။ Shared Wallet ဖျက်ပိုင်ခွင့်နှင့် ထွက်ခွာခြင်း စည်းမျဉ်းများ (Deletion & Leaving Rules)', '3. Owner Deletion & Collaborator Leaving Rules', lang),
+      title: pick('၃။ Shared Wallet ဖျက်ပိုင်ခွင့်နှင့် ထွက်ခွာခြင်း စည်းမျဉ်းများ', '3. Owner Deletion & Collaborator Leaving Rules', lang),
       icon: LogOut,
       steps: lang === 'my' ? [
         'မူရင်းပိုင်ရှင် (Owner) သာ ဖျက်ပိုင်ခွင့်ရှိခြင်း: ပိုင်ရှင်သာလျှင် မိမိ၏ Wallet ကတ်ပေါ်ရှိ အမှိုက်ပုံးပုံ (Delete Wallet) ခလုတ်ဖြင့် ထို Wallet အား အပြီးတိုင် ဖျက်ပိုင်ခွင့် ရှိပါသည်။',
@@ -502,7 +504,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: pick('၃။ ငွေကြေးကျန်းမာမှု အဆင့် ၇ ဆင့် အရောင်စနစ် (Financial Health Index)', '3. 7-Tier Financial Health Score & Color Indicators', lang),
+      title: pick('၃။ ငွေကြေးကျန်းမာမှု အဆင့် ၇ ဆင့် အရောင်စနစ်', '3. 7-Tier Financial Health Score & Color Indicators', lang),
       icon: Activity,
       steps: lang === 'my' ? [
         'လစဉ် ဘတ်ဂျက် စာမျက်နှာတွင် မိမိ၏ ဝင်ငွေ၊ ထွက်ငွေနှင့် စုဆောင်းငွေ အချိုးအစားအပေါ် အခြေခံ၍ ငွေကြေးကျန်းမာမှု ရမှတ် (Score) ကို အဆင့် ၇ ဆင့်ဖြင့် အလိုအလျောက် သုံးသပ်ပြသပေးပါသည်။',
@@ -528,7 +530,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: pick('၄။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း (Compare Price)', '4. Compare Price', lang),
+      title: pick('၄။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', '4. Compare Price', lang),
       icon: TrendingUp,
       steps: lang === 'my' ? [
         '"ဈေးနှုန်း နှိုင်းယှဉ်" (Compare Price) Tab တွင် ပစ္စည်းတစ်ခုချင်းစီ၏ ဈေးအနိမ့်ဆုံး ဆိုင်နှင့် ဈေးနှုန်း သမိုင်းကို ကြည့်နိုင်သည်။',
@@ -587,7 +589,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'plans',
-      title: pick('၁။ အစီအစဉ် ကန့်သတ်ချက်များ (Guest / Free / Premium)', '1. Plan Limits (Guest / Free / Premium)', lang),
+      title: pick('၁။ အစီအစဉ် ကန့်သတ်ချက်များ', '1. Plan Limits (Guest / Free / Premium)', lang),
       icon: ShieldCheck,
       steps: lang === 'my' ? [
         'Guest: တစ်လ စာရင်း ၁၅ ခု အထိသာ ရေးသွင်းနိုင်သည်။ အကြွေးစာရင်း၊ ဘတ်ဂျက်၊ စုဆောင်းငွေ၊ Export တို့ကို သုံးလို့ မရပါ။ ပိုက်ဆံအိတ် ၁ ခုသာ ထားနိုင်သည်။',
@@ -803,7 +805,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'data_management',
-      title: pick('၂။ ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းခြင်း (Danger Zone Reset)', '2. Complete Data Reset (Danger Zone)', lang),
+      title: pick('၂။ ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းခြင်း', '2. Complete Data Reset (Danger Zone)', lang),
       icon: Database,
       steps: lang === 'my' ? [
         'စမ်းသပ်ထားသော စာရင်းမှတ်တမ်းအားလုံးကို ရှင်းလင်းပြီး စာရင်းအသစ် စတင်လိုပါက Sidebar ရှိ "ဒေတာ စီမံခန့်ခွဲမှု" (Data Management) သို့ သွားပါ။',
@@ -873,6 +875,70 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'If a new version arrives while you are typing in a form, it is not applied automatically, so nothing you typed is lost — tap "Update" when finished.',
       ],
     },
+    {
+      categoryId: 'cloud_security',
+      title: pick('Passkey ဖြင့် ဝင်ရောက်ခြင်း', 'Signing In with a Passkey', lang),
+      icon: KeyRound,
+      steps: lang === 'my' ? [
+        'အကောင့်စာမျက်နှာ (Account) တွင် Passkey ထည့်ထားပါက နောက်တစ်ကြိမ် ဝင်ချိန်တွင် စကားဝှက် ရိုက်စရာမလိုဘဲ ဖုန်း၏ Face ID / လက်ဗွေ / PIN ဖြင့် အတည်ပြု၍ ဝင်နိုင်ပါသည်။',
+        'Passkey သည် ထိုစက်ထဲတွင်သာ ရှိပါသည် — ဖုန်းအသစ်ပြောင်းလျှင် Google/Email ဖြင့် အရင်ဝင်ပြီး Passkey အသစ် ပြန်ထည့်ပါ။',
+        'မသုံးတော့သော Passkey ကို အကောင့်စာမျက်နှာမှ ပြန်ဖျက်နိုင်ပါသည်။',
+      ] : [
+        'Add a passkey in Account, then sign in next time with Face ID / fingerprint / device PIN instead of typing a password.',
+        'A passkey lives on that device only — on a new phone, sign in with Google/Email first and add a new passkey.',
+        'Remove a passkey you no longer use from the Account screen.',
+      ],
+    },
+    {
+      categoryId: 'wallets',
+      title: pick('ငွေကြေးအမျိုးမျိုး ပိုက်ဆံအိတ်', 'Multi-Currency Wallets', lang),
+      icon: Wallet,
+      steps: lang === 'my' ? [
+        'ပိုက်ဆံအိတ်အသစ် ဖွင့်ချိန် (သို့မဟုတ် ပြင်ချိန်) တွင် ကျပ် (MMK) အပြင် ဘတ်၊ ဒေါ်လာ စသော ငွေကြေးကို ရွေးနိုင်ပြီး လဲလှယ်နှုန်း (Exchange Rate) ကို ထည့်ထားနိုင်ပါသည်။',
+        'ထိုပိုက်ဆံအိတ်၏ လက်ကျန်ကို သူ့ငွေကြေးဖြင့်ပင် ပြပြီး စုစုပေါင်းနှင့် အစီရင်ခံစာများတွင် လဲလှယ်နှုန်းဖြင့် ကျပ်သို့ ပြောင်း၍ ပေါင်းပြပါသည်။',
+        'လဲလှယ်နှုန်း ပြောင်းလျှင် ပိုက်ဆံအိတ်ကို ပြင်၍ နှုန်းအသစ် ထည့်ပါ — မှတ်တမ်းဟောင်းများ မပြောင်းပါ။',
+      ] : [
+        'When creating or editing a wallet you can pick a currency other than MMK (baht, dollars, …) and set its exchange rate.',
+        'That wallet shows its balance in its own currency; totals and reports convert it to MMK at the rate you set.',
+        'If the rate changes, edit the wallet and update the rate — old records are not rewritten.',
+      ],
+    },
+    {
+      categoryId: 'cloud_security',
+      title: pick('နေ့စဉ် သတိပေးချက် အချိန် သတ်မှတ်ခြင်း', 'Daily Reminder Time', lang),
+      icon: Zap,
+      steps: lang === 'my' ? [
+        'အကောင့်စာမျက်နှာ (Account) ရှိ သတိပေးချက်များ အပိုင်းတွင် နေ့စဉ် စာရင်းမှတ်ရန် သတိပေးမည့် အချိန်ကို ကိုယ်တိုင် ရွေးထားနိုင်ပါသည်။',
+        'ဒီနေ့ စာရင်းသွင်းပြီးပါက သတိပေးချက်ကို ကျော်ရန် (Skip if already logged today) ကိုလည်း ဖွင့်ထားနိုင်ပါသည်။',
+      ] : [
+        'In Account, under Reminders, choose the time of day for your daily record-keeping reminder.',
+        'You can also enable "Skip if already logged today" so it stays quiet once you have recorded.',
+      ],
+    },
+    {
+      categoryId: 'getting_started',
+      title: pick('ဘာသာစကား ပြောင်းခြင်း', 'Changing the Language', lang),
+      icon: BookOpen,
+      steps: lang === 'my' ? [
+        'Sidebar ရှိ ဘာသာစကား ခလုတ်ကို နှိပ်၍ မြန်မာ၊ English၊ ထိုင်း၊ တရုတ် ဘာသာစကားများထဲမှ ရွေးနိုင်ပါသည်။',
+        'ဘာသာစကား ပြောင်းလိုက်ရုံဖြင့် စာရင်းဒေတာများ မပြောင်းပါ — စာသားများသာ ပြောင်းသွားပါသည်။',
+      ] : [
+        'Tap the language button in the Sidebar and choose Myanmar, English, Thai or Chinese.',
+        'Changing language only changes the words on screen — your records do not change.',
+      ],
+    },
+    {
+      categoryId: 'cashflow',
+      title: pick('မှတ်တမ်းအားလုံး ရှာဖွေခြင်း', 'Searching All Records', lang),
+      icon: Search,
+      steps: lang === 'my' ? [
+        'အပေါ်ဘားရှိ ရှာဖွေရန် (Search) ခလုတ်ကို နှိပ်လျှင် စာရင်းမှတ်တမ်း၊ အကြွေးနှင့် မှတ်ချက်များကို တစ်နေရာတည်းမှ ရှာနိုင်ပါသည်။',
+        'ကွန်ပျူတာတွင် Ctrl+K (Mac တွင် ⌘K) နှိပ်၍လည်း ရှာဖွေမှု ဖွင့်နိုင်ပါသည်။',
+      ] : [
+        'Tap Search in the top bar to search records, debts and notes from one place.',
+        'On a computer, Ctrl+K (⌘K on Mac) opens the same search.',
+      ],
+    },
   ];
 
   const filteredTopics = guideTopics.filter((topic) => {
@@ -886,7 +952,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-fade-in" {...backdropProps}>
       <div className="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
         {/* Modal Top Header */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
@@ -896,7 +962,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-xl font-extrabold flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-emerald-400" />
+                <BookOpen className="w-5 h-5 text-amber-400" />
                 <span>
                   {pick('ငွေစာရင်း အသုံးပြုပုံ လမ်းညွှန်နှင့် Features များ', 'User Guide & App Features Walkthrough', lang)}
                 </span>
@@ -1034,7 +1100,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             <Zap className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h4 className="font-bold text-emerald-950 text-xs sm:text-sm">
-                {pick('💡 အကြံပြုချက် (Pro Tip)', '💡 Pro Tip', lang)}
+                {pick('💡 အကြံပြုချက်', '💡 Pro Tip', lang)}
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
                 {pick('အက်ပလီကေးရှင်းအတွင်း မည်သည့် နေရာတွင်မဆို ⌘K (သို့မဟုတ် Search ခလုတ်) ကို နှိပ်၍ စာရင်းများအား စက္ကန့်ပိုင်းအတွင်း တိုက်ရိုက် ရှာဖွေနိုင်ပါသည်။ ဒေတာများ မပျောက်ပျက်စေရန် Google Account ဖြင့် Sign-In ဝင်ထားရန် အကြံပြုပါသည်!', 'Use ⌘K or top search button anywhere to query records instantly. Sign in with Google to ensure automatic cloud backups!', lang)}

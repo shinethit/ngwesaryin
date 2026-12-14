@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(415);
-    expect(VERSION_JSON.version).toBe("v7.7.1");
-    expect(VERSION_JSON.buildNumber).toBe(415);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.1");
-    expect(top.buildNumber).toBe(415);
+    expect(top.version).toBe("v7.7.2");
+    expect(top.buildNumber).toBe(416);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Data Sync တပုံစံတည်း — စုငွေအိုး ဖျက်တာ စက်တိုင်းမှာ ပျက်ပါပြီ");
-    expect(top.titleEn).toBe("Data Sync made uniform — a deleted savings pot now disappears on every device");
+    expect(top.titleMy).toBe("အမှားငယ်များ ရှင်းလင်းပြင်ဆင်မှု — PIN၊ ပိုက်ဆံအိတ်ဖျက် သတိပေးချက်နှင့် Back ခလုတ်");
+    expect(top.titleEn).toBe("Cleanup fixes — PIN, wallet-delete warning and the Back button");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

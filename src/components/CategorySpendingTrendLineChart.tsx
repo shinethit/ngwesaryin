@@ -58,10 +58,10 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
   // [v7.5.68] Per-viewer shared-wallet scope overrides.
   const { sharedWalletScopeOverrides } = useAuth();
 
-  // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope). Unknown
-  // wallets are kept — their scope cannot be judged.
-  const isScopedTx = (t: Transaction) =>
-    sharedIsScopedTx(walletMap, wallets, sharedWalletScopeOverrides, t);
+  // [v7.7.2 E-04] Caller scope is authoritative: transactions arrive
+  // already wallet-scoped (explicit Separate pick included), so no
+  // inner re-exclusion here.
+  const isScopedTx = (_tx: Transaction) => true;
 
   // 1. Determine last 6 months in chronological order
   const lastSixMonths = useMemo(() => {

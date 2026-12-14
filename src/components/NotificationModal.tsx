@@ -657,7 +657,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
       if (perm === 'granted') {
         await showWebNotification(
-          lang === 'my' ? 'ငွေစာရင်း (NgweSarYin)' : 'NgweSarYin Notification',
+          lang === 'my' ? 'ငွေစာရင်း' : 'NgweSarYin Notification',
           {
             body:
               lang === 'my'
@@ -1135,7 +1135,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             disabled={isTestSending || !inAppAlertsOn}
             className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer disabled:opacity-50"
           >
-            {pick('စမ်းသပ်မည် (Browser Notification)', 'Send a test alert (browser notification)', lang)}
+            {pick('စမ်းသပ်မည်', 'Send a test alert (browser notification)', lang)}
           </button>
           {!inAppAlertsOn && (
             <p className="text-[11px] text-slate-500 leading-relaxed">

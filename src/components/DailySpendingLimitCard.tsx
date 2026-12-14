@@ -181,7 +181,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
           </div>
           <div>
             <h3 className="font-bold text-xs sm:text-sm text-slate-900">
-              {pick('ယနေ့အသုံးစရိတ် ကန့်သတ်ချက် (Daily Limit)', 'Daily Spending Limit', lang)}
+              {pick('ယနေ့အသုံးစရိတ် ကန့်သတ်ချက်', 'Daily Spending Limit', lang)}
             </h3>
           </div>
         </div>
@@ -200,7 +200,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
           ) : (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>{pick('🟢 အခြေအနေကောင်း (Safe)', '🟢 Safe & Within Limit', lang)}</span>
+              <span>{pick('🟢 အခြေအနေကောင်း', '🟢 Safe & Within Limit', lang)}</span>
             </>
           )}
         </div>

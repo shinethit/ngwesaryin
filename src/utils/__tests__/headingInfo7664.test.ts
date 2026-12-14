@@ -211,8 +211,8 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
     // button in the same row (button added, heading untouched).
     expect(src('../../App.tsx')).toContain('Guest / Free / Premium ဝန်ဆောင်မှု အဆင့်များ');
     expect(src('../../components/NotificationModal.tsx')).toContain('အသိပေးချက်များ');
-    expect(src('../../components/SmartCalendarCard.tsx')).toContain('စမတ်ပြက္ခဒိန် ဝင်/ထွက်/ကျန် (Smart Calendar Summary)');
-    expect(src('../../components/vehicles/VehiclesView.tsx')).toContain('ယာဉ်စီမံခန့်ခွဲမှု (Vehicle Management)');
+    expect(src('../../components/SmartCalendarCard.tsx')).toContain("pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Smart Calendar Summary', lang)");
+    expect(src('../../components/vehicles/VehiclesView.tsx')).toContain("pick('ယာဉ်စီမံခန့်ခွဲမှု', 'Vehicle & Fleet Management', lang)");
     expect(src('../../components/EducationView.tsx')).toContain('ငွေကြေး၊ အကြွေးနှင့် ဘဝတက်လမ်း လမ်းညွှန်များ');
   });
 });

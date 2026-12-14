@@ -31,7 +31,7 @@ describe('Shop Name field hidden on the transfer form (v7.6.75 2-F3)', () => {
   });
 
   it('the shop label sits under that gate (split-off and income exclusions intact)', () => {
-    const labelIdx = MODAL_SRC.indexOf('ဆိုင်အမည် (Shop Name)');
+    const labelIdx = MODAL_SRC.indexOf("pick('ဆိုင်အမည်', 'Shop Name', lang)");
     expect(labelIdx).toBeGreaterThan(-1);
     const gateWindow = MODAL_SRC.slice(Math.max(0, labelIdx - 2000), labelIdx);
     expect(gateWindow).toContain('!splitEnabled');

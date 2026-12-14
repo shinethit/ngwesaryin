@@ -90,7 +90,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
                 <Clock className="w-3 h-3 text-emerald-700 shrink-0" />
                 <span>
                   {daysLeft > 3650
-                    ? (pick('တစ်သက်တာ (Lifetime)', 'Lifetime Access', lang))
+                    ? (pick('တစ်သက်တာ', 'Lifetime Access', lang))
                     : (pickTpl('လက်ကျန် {0} ရက်', '{0} Days Remaining', lang, daysLeft))}
                 </span>
               </span>

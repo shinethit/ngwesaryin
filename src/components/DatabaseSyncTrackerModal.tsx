@@ -664,7 +664,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 title={pick('ကျန်ရှိနေသော/မရောက်သေးသော စာရင်းများအား တိုက်ရိုက် ပြန်လည်ပို့မည်', 'Retry Failed Syncs directly', lang)}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isRetryingSyncs ? 'animate-spin' : ''}`} />
-                <span>{isRetryingSyncs ? (pick('ပို့နေပါသည်...', 'Retrying...', lang)) : (pick('ကျန်စာရင်းများ ပြန်ပို့မည် (Retry Failed Syncs)', 'Retry Failed Syncs', lang))}</span>
+                <span>{isRetryingSyncs ? (pick('ပို့နေပါသည်...', 'Retrying...', lang)) : (pick('ကျန်စာရင်းများ ပြန်ပို့မည်', 'Retry Failed Syncs', lang))}</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-white/25 text-white">
                   {totalStuckOrMissingCount}
                 </span>
@@ -961,7 +961,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-violet-600" />
-                    <span>{pick('နောက်ဆုံး Sync ဆောင်ရွက်မှု ၅၀ ခု (Push / Pull)', 'Last 50 Sync Operations (Push / Pull)', lang)}</span>
+                    <span>{pick('နောက်ဆုံး Sync ဆောင်ရွက်မှု ၅၀ ခု', 'Last 50 Sync Operations (Push / Pull)', lang)}</span>
                     <span className="text-[11px] font-mono text-slate-500 font-normal">
                       ({filteredLogs.length} / {syncLogs.length})
                     </span>

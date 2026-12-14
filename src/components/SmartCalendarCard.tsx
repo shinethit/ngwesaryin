@@ -371,7 +371,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           <div>
             <div className="flex items-center gap-1">
               <h3 className="font-bold text-xs sm:text-sm text-slate-900 min-w-0">
-                {pick('စမတ်ပြက္ခဒိန် ဝင်/ထွက်/ကျန် (Smart Calendar Summary)', 'Smart Calendar Daily Summary', lang)}
+                {pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Smart Calendar Summary', lang)}
               </h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={smartCalendarInfo} lang={lang} />

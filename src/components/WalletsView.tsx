@@ -20,6 +20,7 @@ import { getCollaboratorPermissions, DEFAULT_WALLET_PERMISSIONS } from '../utils
 import { isWalletMatch, effectiveIncludeInTotals, isSharedWallet } from '../utils/walletBalance';
 import { balanceToneClassLight } from '../utils/balanceTone'; // [v7.6.75 PENDING-A] Light-surface tone for the white card balance.
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import { buildWalletDeleteWarning } from '../utils/walletDeleteWarning';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { ShareWalletModal } from './ShareWalletModal';
 import { WalletModal } from './WalletModal';
@@ -389,24 +390,26 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
     }
     const isShared = Boolean(wallet.sharedWith && wallet.sharedWith.length > 0);
     const relatedTxCount = transactions.filter((t) => t.walletId === wallet.id).length;
-    let msg = '';
-    if (lang === 'my') {
-      msg = `ဤအကောင့် (${wallet.name}) ကို ဖျက်ရန် သေချာပါသလား?`;
-      if (isShared) {
-        msg += `\n⚠️ ဤ Wallet ကို ပိုင်ရှင်မှ ဖျက်လိုက်ပါက မျှဝေထားသော သူများအားလုံးထံမှလည်း အပြီးတိုင် ပျက်သွားပါမည်။`;
+    // [v7.7.2 C-D3] Budgets pointing at this wallet (scoped storage,
+    // same read pattern as countLinkedDebts above).
+    let budgetCount = 0;
+    try {
+      const rawBudgets = localStorage.getItem('ngwe_budgets');
+      const budgetList = rawBudgets ? JSON.parse(rawBudgets) : [];
+      if (Array.isArray(budgetList)) {
+        budgetCount = budgetList.filter((b) => b && b.walletId === wallet.id).length;
       }
-      if (relatedTxCount > 0) {
-        msg += `\nရှိပြီးသား စာရင်းမှတ်တမ်း ${relatedTxCount} ခုကို '${fallbackWallet.name}' သို့ အလိုအလျောက် ပြောင်းရွှေ့ပေးပါမည်။`;
-      }
-    } else {
-      msg = `Are you sure you want to delete this wallet (${wallet.nameEn || wallet.name})?`;
-      if (isShared) {
-        msg += `\n⚠️ Deleting as owner will remove it from all shared collaborators immediately.`;
-      }
-      if (relatedTxCount > 0) {
-        msg += `\n${relatedTxCount} transactions will be reassigned to '${fallbackWallet.nameEn || fallbackWallet.name}'.`;
-      }
-    }
+    } catch { budgetCount = 0; }
+    const msg = buildWalletDeleteWarning({
+      walletName: lang === 'my' ? wallet.name : (wallet.nameEn || wallet.name),
+      fallbackName: lang === 'my' ? fallbackWallet.name : (fallbackWallet.nameEn || fallbackWallet.name),
+      initialBalance: Number(wallet.initialBalance) || 0,
+      currency: wallet.currency || 'MMK',
+      relatedTxCount,
+      budgetCount,
+      isShared,
+      lang,
+    });
     setDeleteConfirm({ wallet, message: msg });
   };
 
@@ -814,7 +817,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 <>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="font-semibold text-emerald-800">
-                    {pick('ပေါက်ဈေး လက်ရှိ (Live)', 'Live rate', lang)}
+                    {pick('ပေါက်ဈေး လက်ရှိ', 'Live rate', lang)}
                   </span>
                 </>
               ) : ratesSnapshot.source === 'cache' ? (
@@ -1082,7 +1085,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                           <button
                             onClick={() => requestDeleteWallet(wallet)}
                             className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-amber-50 cursor-pointer transition-colors flex items-center justify-center"
-                            title={pick('Shared Wallet မှ ထွက်ခွာမည် (Leave)', 'Leave Shared Wallet', lang)}
+                            title={pick('Shared Wallet မှ ထွက်ခွာမည်', 'Leave Shared Wallet', lang)}
                           >
                             <LogOut className="w-4 h-4 text-amber-600" />
                           </button>

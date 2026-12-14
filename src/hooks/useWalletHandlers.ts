@@ -521,7 +521,9 @@ export function useWalletHandlers({
     // toward the plan limit.
     if (!checkRollingLimitForAutoTx(2, fromWallet, toWallet)) return false;
 
-    const nowStr = new Date().toISOString().split('T')[0];
+    // [v7.7.2 C-D4] Local date, never UTC: before 06:30 MMT the UTC
+    // date is yesterday (month boundary: last month).
+    const nowStr = getLocalDateString();
     const outId = generateEntityId('tx_tf_out');
     const inId = generateEntityId('tx_tf_in');
 

@@ -414,7 +414,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           <div className="max-w-md mx-auto space-y-2">
             <div className="flex items-center justify-center gap-1">
               <h2 className="text-xl font-bold min-w-0">
-                {pick('ယာဉ်စီမံခန့်ခွဲမှု (Vehicle Management)', 'Vehicle & Fleet Management', lang)}
+                {pick('ယာဉ်စီမံခန့်ခွဲမှု', 'Vehicle & Fleet Management', lang)}
               </h2>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={vehicleHeroInfo} lang={lang} tone="dark" />

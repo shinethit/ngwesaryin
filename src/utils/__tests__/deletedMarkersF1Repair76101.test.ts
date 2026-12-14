@@ -146,7 +146,9 @@ describe('F1 wiring pins', () => {
   it('R4 reconcile vetoes tombstoned cloud docs; R7 import validation types', () => {
     expect(src('../../hooks/useCloudListeners.ts')).toContain('if (isEntityTombstoned(kind, d.id)) return false;');
     const app = src('../../App.tsx');
-    expect(app).toContain("for (const field of ['customUnits', 'customGasStations'])");
-    expect(app).toContain('dailySpendingLimit must be a number >= 0');
+    expect(app).toContain('validateImportPayload');
+    const validator = src('../backupImportValidation.ts');
+    expect(validator).toContain("for (const field of ['customUnits', 'customGasStations'] as const)");
+    expect(validator).toContain('dailySpendingLimit must be a number >= 0');
   });
 });

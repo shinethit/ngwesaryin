@@ -215,6 +215,16 @@ export function useDataHandlers({
   const handleAddBudget = (config: BudgetConfig) => {
     config = { ...config, categoryIds: config.categoryIds ?? [] }; // [v7.6.101 C-D1]
     if (user?.uid) writeUserDocFields(user.uid, 'deletedBudgets', { deletedBudgetIds: unmarkBudgetDeleted(config.categoryId) }); else unmarkBudgetDeleted(config.categoryId);
+    // [v7.7.2 C-D5] Handler-level quota (defence in depth): a NEW
+    // budget beyond the plan cap is refused here too. Re-saving an
+    // existing categoryId (edit) is never quota-blocked.
+    const isNewBudget = !budgets.some((b) => b.categoryId === config.categoryId);
+    const maxBudgets = DEFAULT_PLAN_LIMITS[plan]?.maxBudgetCategories ?? 0;
+    if (isNewBudget && budgets.length >= maxBudgets) {
+      showToast(pick('⚠️ ဘတ်ဂျက် အရေအတွက် ကန့်သတ်ချက်သို့ ရောက်နေပါသည်', '⚠️ Budget limit reached for your plan', lang));
+      if (plan === 'free') setIsPremiumModalOpen(true);
+      return;
+    }
     setBudgets((prev) => {
       const filtered = prev.filter((b) => b.categoryId !== config.categoryId);
       return [...filtered, { ...config, updatedAt: Date.now(), version: 1, lastEditedBy: user?.uid || 'guest' }];

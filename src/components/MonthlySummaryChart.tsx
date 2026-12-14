@@ -57,10 +57,10 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
   // [v7.5.68] Per-viewer shared-wallet scope overrides.
   const { sharedWalletScopeOverrides } = useAuth();
 
-  // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope). Unknown
-  // wallets are kept — their scope cannot be judged.
-  const isScopedTx = (tx: Transaction) =>
-    sharedIsScopedTx(walletMap, wallets, sharedWalletScopeOverrides, tx);
+  // [v7.7.2 E-04] Caller scope is authoritative: transactions arrive
+  // already wallet-scoped (explicit Separate pick included), so no
+  // inner re-exclusion here.
+  const isScopedTx = (_tx: Transaction) => true;
   const [viewMode, setViewMode] = useState<'cashflow' | 'category_cost'>('cashflow');
   const [chartType, setChartType] = useState<'bar' | 'line'>('bar');
   const [monthRange, setMonthRange] = useState<6 | 12>(6);
@@ -350,8 +350,8 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             <h3 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
               <span>
                 {viewMode === 'cashflow'
-                  ? pick('လစဉ် ဝင်ငွေ/ထွက်ငွေ ဇယား (Monthly Cashflow)', 'Monthly Income & Expense Chart', lang)
-                  : pick('၆ လတာ ကဏ္ဍအလိုက် ပျမ်းမျှ ကုန်ကျစရိတ် & ဈေးနှုန်းအတက်အကျ (Category Cost Fluctuation)', '6-Month Average Cost & Price Fluctuation per Category', lang)}
+                  ? pick('လစဉ် ဝင်ငွေ/ထွက်ငွေ ဇယား', 'Monthly Income & Expense Chart', lang)
+                  : pick('၆ လတာ ကဏ္ဍအလိုက် ပျမ်းမျှ ကုန်ကျစရိတ် & ဈေးနှုန်းအတက်အကျ', '6-Month Average Cost & Price Fluctuation per Category', lang)}
               </span>
             </h3>
             <p className="text-xs text-slate-500">
@@ -404,7 +404,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
               className="text-xs font-bold px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-2xs cursor-pointer max-w-[200px] truncate"
             >
               <option value="all">
-                {pick('📁 ကဏ္ဍ အားလုံး (All Categories)', '📁 All Categories', lang)}
+                {pick('📁 ကဏ္ဍ အားလုံး', '📁 All Categories', lang)}
               </option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -541,8 +541,8 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                     align="right"
                     wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }}
                     formatter={(val) => {
-                      if (val === 'income') return pick('ဝင်ငွေ (Income)', 'Income', lang);
-                      if (val === 'expense') return pick('ထွက်ငွေ (Expense)', 'Expense', lang);
+                      if (val === 'income') return pick('ဝင်ငွေ', 'Income', lang);
+                      if (val === 'expense') return pick('ထွက်ငွေ', 'Expense', lang);
                       return val;
                     }}
                   />
@@ -709,7 +709,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
                     align="right"
                     wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }}
                     formatter={() =>
-                      pick('လစဉ် ပျမ်းမျှ ကုန်ကျစရိတ် (Avg Cost / Item)', 'Avg Cost / Item', lang)
+                      pick('လစဉ် ပျမ်းမျှ ကုန်ကျစရိတ်', 'Avg Cost / Item', lang)
                     }
                   />
                   <Bar

@@ -72,69 +72,69 @@ export const SERVICE_TYPE_CONFIG: Record<
     defaultLifespanDays: 365,
   },
   engine_oil: {
-    labelMy: 'အင်ဂျင်ဝိုင် (Engine Oil)',
+    labelMy: 'အင်ဂျင်ဝိုင်',
     labelEn: 'Engine Oil', labelTh: 'น้ำมันเครื่อง (Engine Oil)', labelZh: '发动机机油',
     defaultLifespanKm: 5000,
     defaultLifespanDays: 180, // 6 months
   },
   oil_filter: {
-    labelMy: 'ဝိုင်စစ် (Oil Filter)',
+    labelMy: 'ဝိုင်စစ်',
     labelEn: 'Oil Filter', labelTh: 'กรองน้ำมันเครื่อง (Oil Filter)', labelZh: '机油滤清器',
     defaultLifespanKm: 10000,
     defaultLifespanDays: 360,
   },
   air_filter: {
-    labelMy: 'လေစစ် (Air Filter)',
+    labelMy: 'လေစစ်',
     labelEn: 'Air Filter', labelTh: 'กรองอากาศ (Air Filter)', labelZh: '空气滤清器',
     defaultLifespanKm: 15000,
     defaultLifespanDays: 360,
   },
   // [v7.6.44] Part H — Fuel Filter: distinct from the oil filter.
   fuel_filter: {
-    labelMy: 'ဆီစစ် (Fuel Filter)',
+    labelMy: 'ဆီစစ်',
     labelEn: 'Fuel Filter', labelTh: 'กรองน้ำมันเชื้อเพลิง (Fuel Filter)', labelZh: '燃油滤清器',
     defaultLifespanKm: 30000,
     defaultLifespanDays: 720,
   },
   brake_pads: {
-    labelMy: 'ဘရိတ်ရှူး/ပြား (Brake Pads)',
+    labelMy: 'ဘရိတ်ရှူး/ပြား',
     labelEn: 'Brake Pads', labelTh: 'ผ้าเบรก (Brake Pads)', labelZh: '刹车片',
     defaultLifespanKm: 25000,
     defaultLifespanDays: 720,
   },
   // [v7.6.44] Part H — Brake Fluid: distinct from brake pads.
   brake_fluid: {
-    labelMy: 'ဘရိတ်ဆီ (Brake Fluid)',
+    labelMy: 'ဘရိတ်ဆီ',
     labelEn: 'Brake Fluid', labelTh: 'น้ำมันเบรก (Brake Fluid)', labelZh: '刹车油',
     defaultLifespanKm: 40000,
     defaultLifespanDays: 720,
   },
   tires: {
-    labelMy: 'တာယာအသစ်လဲလှယ်ခြင်း (Tires)',
+    labelMy: 'တာယာအသစ်လဲလှယ်ခြင်း',
     labelEn: 'Tire Replacement', labelTh: 'เปลี่ยนยางใหม่ (Tires)', labelZh: '更换轮胎',
     defaultLifespanKm: 45000,
     defaultLifespanDays: 1080, // 3 years
   },
   battery: {
-    labelMy: 'ဘက်ထရီအသစ် (Battery)',
+    labelMy: 'ဘက်ထရီအသစ်',
     labelEn: 'Battery', labelTh: 'แบตเตอรี่ใหม่ (Battery)', labelZh: '新电瓶',
     defaultLifespanKm: 50000,
     defaultLifespanDays: 720, // 2 years
   },
   spark_plugs: {
-    labelMy: 'ပလပ် (Spark Plugs)',
+    labelMy: 'ပလပ်',
     labelEn: 'Spark Plugs', labelTh: 'หัวเทียน (Spark Plugs)', labelZh: '火花塞',
     defaultLifespanKm: 30000,
     defaultLifespanDays: 720,
   },
   transmission_fluid: {
-    labelMy: 'ဂီယာဝိုင် (Gear/ATF Fluid)',
+    labelMy: 'ဂီယာဝိုင်',
     labelEn: 'Transmission Fluid', labelTh: 'น้ำมันเกียร์ (Gear/ATF Fluid)', labelZh: '变速箱油',
     defaultLifespanKm: 40000,
     defaultLifespanDays: 720,
   },
   coolant: {
-    labelMy: 'ရေတိုင်ကီ အအေးခံရည် (Coolant)',
+    labelMy: 'ရေတိုင်ကီ အအေးခံရည်',
     labelEn: 'Radiator Coolant', labelTh: 'น้ำหล่อเย็นหม้อน้ำ (Coolant)', labelZh: '散热器冷却液',
     defaultLifespanKm: 40000,
     defaultLifespanDays: 720,
@@ -142,7 +142,7 @@ export const SERVICE_TYPE_CONFIG: Record<
   // [v7.6.44] Part G — Fan Belt: the rubber belt driving the
   // alternator / AC / power steering. 60,000 km or 4 years.
   fan_belt: {
-    labelMy: 'ပန်ကာကြိုး (Fan Belt)',
+    labelMy: 'ပန်ကာကြိုး',
     labelEn: 'Fan Belt', labelTh: 'สายพานพัดลม (Fan Belt)', labelZh: '风扇皮带',
     defaultLifespanKm: 60000,
     defaultLifespanDays: 1460, // 4 years
@@ -151,19 +151,19 @@ export const SERVICE_TYPE_CONFIG: Record<
   // belt (distinct from the fan belt — a break can damage the
   // engine). 90,000 km or 5 years.
   timing_belt: {
-    labelMy: 'တိုင်မင်ကြိုး (Timing Belt)',
+    labelMy: 'တိုင်မင်ကြိုး',
     labelEn: 'Timing Belt', labelTh: 'สายพานไทม์มิ่ง (Timing Belt)', labelZh: '正时皮带',
     defaultLifespanKm: 90000,
     defaultLifespanDays: 1825, // 5 years
   },
   wheel_alignment: {
-    labelMy: 'ဘီးချိန်ခြင်း (Wheel Alignment)',
+    labelMy: 'ဘီးချိန်ခြင်း',
     labelEn: 'Wheel Alignment', labelTh: 'ตั้งศูนย์ล้อ (Wheel Alignment)', labelZh: '四轮定位',
     defaultLifespanKm: 10000,
     defaultLifespanDays: 180,
   },
   suspension: {
-    labelMy: 'ရှော့ဘား/အောက်ပိုင်း (Suspension)',
+    labelMy: 'ရှော့ဘား/အောက်ပိုင်း',
     labelEn: 'Suspension & Shocks', labelTh: 'ช่วงล่าง/โช้ก (Suspension)', labelZh: '悬挂与减震',
     defaultLifespanKm: 60000,
     defaultLifespanDays: 1080,
@@ -171,7 +171,7 @@ export const SERVICE_TYPE_CONFIG: Record<
   // [v7.6.44] Part H — Wiper Blades: TIME-ONLY (0 km, the same
   // pattern as license_renewal). Rubber ages by time, not distance.
   wiper_blades: {
-    labelMy: 'ဝိုင်ပါ (Wiper Blades)',
+    labelMy: 'ဝိုင်ပါ',
     labelEn: 'Wiper Blades', labelTh: 'ใบปัดน้ำฝน (Wiper Blades)', labelZh: '雨刮片',
     defaultLifespanKm: 0,
     defaultLifespanDays: 365,
@@ -229,7 +229,18 @@ export function enrichFuelLogs(fuelLogs: FuelLog[]): EnrichedFuelLog[] {
       }
     }
 
-    if (current.isFullTank) {
+    // [v7.7.2 D-2] An odometer-regression log (below the last sane
+    // full tank — typo/backfill/cross-device) must NOT become the
+    // new baseline: it inflated the next efficiency (26.67 vs the
+    // true 20 km/L). It also contributes no litres/cost to the
+    // stretch, matching the hand-computed figure from the last
+    // sane baseline.
+    const isRegression = !!prevFullTankLog && current.odometer <= prevFullTankLog.odometer;
+    if (isRegression) {
+      distance = undefined;
+      efficiency = undefined;
+      costPerDist = undefined;
+    } else if (current.isFullTank) {
       prevFullTankLog = current;
       partialLitersSinceLastFull = 0;
       partialCostSinceLastFull = 0;
@@ -614,7 +625,12 @@ export function getMaintenanceAlerts(
         { d: 0,  tag: '0d',  sev: 'danger' as const },
       ];
 
-      const hit = milestones.find((m) => (m.d === 0 ? expiresInDays <= 0 : expiresInDays <= m.d && expiresInDays > m.d - 3));
+      // [v7.7.2 D-3] The nearest PASSED milestone stays shown until
+      // the next one: the old 3-day windows had silent gaps (50d and
+      // 20d showed nothing if the app was not opened inside a window).
+      const hit = [...milestones].reverse().find((m) => expiresInDays <= m.d)
+        ? milestones.filter((m) => expiresInDays <= m.d).pop()
+        : undefined;
       if (hit) {
         const expiryStr = getLocalDateString(expiryDateObj);
         const title =

@@ -252,7 +252,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-800">
-                {pick('တာယာ လေပေါင်ချိန် (PSI)', 'Tire Pressure (PSI)', lang)}
+                {pick('တာယာ လေပေါင်ချိန်', 'Tire Pressure (PSI)', lang)}
               </span>
               <span className="text-[11px] text-teal-700 font-medium">
                 {pick('အကြံပြုချက်:', 'Rec:', lang)} ရှေ့ ({currentVehicle?.recommendedTirePressureFront || 32} PSI), နောက် ({currentVehicle?.recommendedTirePressureRear || 34} PSI)
@@ -264,7 +264,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               <div className="grid grid-cols-2 gap-4 max-w-xs mx-auto">
                 <div className="bg-white p-3 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[11px] text-slate-500 font-medium block mb-1">
-                    {pick('ရှေ့ဘီး (Front)', 'Front Tire', lang)}
+                    {pick('ရှေ့ဘီး', 'Front Tire', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -277,7 +277,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-3 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[11px] text-slate-500 font-medium block mb-1">
-                    {pick('နောက်ဘီး (Rear)', 'Rear Tire', lang)}
+                    {pick('နောက်ဘီး', 'Rear Tire', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -293,7 +293,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
               <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {pick('ရှေ့ ဘယ် (FL)', 'Front Left', lang)}
+                    {pick('ရှေ့ ဘယ်', 'Front Left', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -306,7 +306,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {pick('ရှေ့ ညာ (FR)', 'Front Right', lang)}
+                    {pick('ရှေ့ ညာ', 'Front Right', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -319,7 +319,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {pick('နောက် ဘယ် (RL)', 'Rear Left', lang)}
+                    {pick('နောက် ဘယ်', 'Rear Left', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -332,7 +332,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
 
                 <div className="bg-white p-2.5 rounded-2xl border border-teal-200 text-center shadow-xs">
                   <span className="text-[10px] text-slate-500 font-medium block mb-0.5">
-                    {pick('နောက် ညာ (RR)', 'Rear Right', lang)}
+                    {pick('နောက် ညာ', 'Rear Right', lang)}
                   </span>
                   <input
                     type="text" inputMode="decimal"
@@ -357,9 +357,9 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 onChange={(e) => setTireCondition(e.target.value as any)}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
               >
-                <option value="good">{pick('ကောင်းမွန်သည် (Good)', 'Good Condition', lang)}</option>
-                <option value="fair">{pick('သင့်တင့်သည် (Fair)', 'Fair Condition', lang)}</option>
-                <option value="needs_check">{pick('စစ်ဆေး/ဖာရန် လိုအပ်သည် (Check / Repair)', 'Needs Inspection', lang)}</option>
+                <option value="good">{pick('ကောင်းမွန်သည်', 'Good Condition', lang)}</option>
+                <option value="fair">{pick('သင့်တင့်သည်', 'Fair Condition', lang)}</option>
+                <option value="needs_check">{pick('စစ်ဆေး/ဖာရန် လိုအပ်သည်', 'Needs Inspection', lang)}</option>
               </select>
             </div>
 

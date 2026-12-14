@@ -116,7 +116,7 @@ describe('i18n census (v7.7.0)', () => {
     };
     walk(root);
     expect(count).toBe(374);
-  });
+  }, 30000); // [v7.7.2] whole-src walk: 5s default times out under load
 
   it('Windows backslash paths normalise to slash paths', () => {
     expect(normalizeTestPath('src\\components\\SmartCalendarCard.tsx')).toBe(

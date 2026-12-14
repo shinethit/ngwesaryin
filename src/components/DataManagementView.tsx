@@ -156,7 +156,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               <Database className="w-5 h-5 text-emerald-400" />
             </div>
             <h1 className="text-lg sm:text-xl font-black text-slate-900">
-              {pick('ဒေတာ စီမံခန့်ခွဲမှု (Data Management)', 'Data Management & Reset', lang)}
+              {pick('ဒေတာ စီမံခန့်ခွဲမှု', 'Data Management & Reset', lang)}
             </h1>
           </div>
 
@@ -280,7 +280,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                   )}
                   <div className="min-w-0">
                     <div className={`font-bold text-sm ${hasNoRecords ? 'text-slate-700' : allSynced ? 'text-emerald-900' : 'text-amber-900'}`}>
-                      {pick('စာရင်းမှတ်တမ်းများ (Transactions)', 'Transactions', lang)}
+                      {pick('စာရင်းမှတ်တမ်းများ', 'Transactions', lang)}
                     </div>
                     <div className={`text-[11px] mt-0.5 ${hasNoRecords ? 'text-slate-500' : allSynced ? 'text-emerald-700' : 'text-amber-700'}`}>
                       {hasNoRecords
@@ -340,7 +340,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <Trash2 className="w-4 h-4" />
           </div>
           <h2 className="text-lg font-bold text-rose-950">
-            {pick('ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းမည် (Danger Zone)', 'Clear All Data (Danger Zone)', lang)}
+            {pick('ဒေတာအားလုံး ရှင်းလင်းဖျက်သိမ်းမည်', 'Clear All Data (Danger Zone)', lang)}
           </h2>
           {/* [v7.6.64] Heading explanation behind an info icon. */}
           <HeadingInfoButton info={dangerZoneInfo} lang={lang} className="ml-auto" />
@@ -384,7 +384,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <Download className="w-4 h-4" />
           </div>
           <h2 className="text-lg font-bold text-slate-900">
-            {pick('ဖိုင်အဖြစ် သိမ်းဆည်းခြင်းနှင့် ပြန်သွင်းခြင်း (Backup & Restore)', 'Backup & Restore', lang)}
+            {pick('ဖိုင်အဖြစ် သိမ်းဆည်းခြင်းနှင့် ပြန်သွင်းခြင်း', 'Backup & Restore', lang)}
           </h2>
           {/* [v7.6.64] Heading explanation behind an info icon. */}
           <HeadingInfoButton info={backupInfo} lang={lang} className="ml-auto" />

@@ -23,9 +23,11 @@ describe('G-M7 unwind regression (§6.2)', () => {
   });
   it('backup round-trip keeps th/zh and maps en-GB to my (source wiring)', () => {
     const src = read('../../App.tsx');
-    expect(src).toContain("parsed.lang !== 'my'");
-    expect(src).toContain("parsed.lang !== 'th'");
-    expect(src).toContain("parsed.lang !== 'zh'");
+    expect(src).toContain('validateImportPayload');
+    const validator = read('../../utils/backupImportValidation.ts');
+    expect(validator).toContain("p.lang !== 'my'");
+    expect(validator).toContain("p.lang !== 'th'");
+    expect(validator).toContain("p.lang !== 'zh'");
   });
   it('documentElement.lang maps zh to zh-CN (source wiring; no jsdom here)', () => {
     const src = read('../../App.tsx');
@@ -40,17 +42,17 @@ describe('G-M7 unwind regression (§6.2)', () => {
 describe('version-pin rollover (§6.2)', () => {
   it('package.json, version.json and sw.js carry the new version and build', () => {
     const pkg = JSON.parse(read('../../../package.json'));
-    expect(pkg.version).toBe('7.7.1');
+    expect(pkg.version).toBe('7.7.2');
     const vj = JSON.parse(read('../../../public/version.json'));
-    expect(vj.version).toBe("v7.7.1");
-    expect(vj.buildNumber).toBe(415);
+    expect(vj.version).toBe("v7.7.2");
+    expect(vj.buildNumber).toBe(416);
     expect(vj.releasedAt).toBeTruthy();
     const sw = read('../../../public/sw.js');
-    expect(sw).toContain("APP_VERSION = 'v7.7.1'");
+    expect(sw).toContain("APP_VERSION = 'v7.7.2'");
   });
   it('the new version-history entry carries all four changes arrays, th/zh empty', () => {
     const src = read('../../data/versionMeta.ts');
-    expect(src).toContain("version: 'v7.7.1'");
+    expect(src).toContain("version: 'v7.7.2'");
     expect(src).toContain('changesTh: []');
     expect(src).toContain('changesZh: []');
     expect(src).toContain('changesMy:');

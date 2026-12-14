@@ -322,7 +322,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // window.print() in the SAME tap gesture — the old double-rAF
   // effect detached the call from the gesture, which iOS Safari
   // ignores even in browser mode.
+  // [v7.7.2 E-06] Statement PDF is Premium-only (user decision
+  // 2026-12-14), gated like JSON/CSV/XLSX export. Guest/Free get
+  // the existing Premium prompt, never the print path.
+  const canExportStatementPdf = plan === 'premium';
   const handlePrintStatement = () => {
+    if (!canExportStatementPdf) {
+      onOpenUpgradeModal?.();
+      return;
+    }
     const filteredForStatement = applyStatementFilters(scopedTransactions, statementFilters, {
       catMap: statementCatMap,
       subCatMap: statementSubCatMap,
@@ -818,7 +826,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               onClick={handlePrintStatement}
               className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-xs transition-all active:scale-[0.99] cursor-pointer"
             >
-              {pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)}
+              {canExportStatementPdf
+                ? pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)
+                : pick('🖨️ PDF ထုတ်ယူမည် (Premium)', '🖨️ Export PDF (Premium)', lang)}
             </button>
           </div>
 
@@ -856,14 +866,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               type="avatar"
               title={pick('အကြွေး', 'Debts', lang)}
               // [v7.5.55 D27] Count ACTIVE debts only, not settled ones.
-              subtitle={activeDebts.length + ' ' + (pick('ခု', 'items', lang))}
+              subtitle={scopedActiveDebts.length + ' ' + (pick('ခု', 'items', lang))}
               badge="Debts"
               onClick={() => onSelectTab && onSelectTab('debts')}
             />
             <ClayCategoryCard
               type="clipboard"
               title={pick('မှတ်တမ်း', 'Records', lang)}
-              subtitle={scopedTransactions.length + ' ' + (pick('ခု', 'entries', lang))}
+              subtitle={scopedTransactions.filter((t) => !isTransferTransaction(t) && !isReconcileTransaction(t)).length + ' ' + (pick('ခု', 'entries', lang))}
               badge="Total"
               onClick={() => onSelectTab && onSelectTab('transactions')}
             />

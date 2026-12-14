@@ -14,6 +14,7 @@ import {
   onSnapshot,
   arrayRemove,
   updateDoc,
+  runTransaction,
 } from 'firebase/firestore';
 import { auth, db, defaultDb, googleProvider, handleFirestoreError, OperationType, cleanForFirestore, isQuotaExhausted, resumeNetworkFromQuota, safeSetDoc, safeDeleteDoc, withTimeout } from '../lib/firebase';
 import { syncQueue } from '../lib/syncQueue';
@@ -482,66 +483,58 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const currentUid = auth.currentUser.uid;
     try {
       const userRef = doc(db, 'users', currentUid);
-      const userSnap = await getDoc(userRef);
-      const data = userSnap.exists() ? userSnap.data() : {};
-
-      // Check if already claimed
-      if (data.trialClaimed || userProfile?.trialClaimed) {
-        return {
-          success: false,
-          error: 'ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ စမ်းသုံးခွင့် ရယူပြီး ဖြစ်ပါသည် (Trial already claimed)'
-        };
-      }
-
-      // Check account creation date (within 30 days)
-      const rawCreatedAt = data.createdAt || auth.currentUser.metadata.creationTime || new Date().toISOString();
-      const createdTime = new Date(rawCreatedAt).getTime();
-      const nowTime = Date.now();
-      const diffDays = (nowTime - createdTime) / (1000 * 60 * 60 * 24);
-
-      // [v7.5.55 E30] Trial eligibility is 30 days everywhere
-      // (PremiumModal already uses 30; AuthContext used 31).
-      if (diffDays > 30) {
-        return {
-          success: false,
-          error: 'အကောင့်ဖွင့်ပြီး ၁ လ (ရက် ၃၀) အတွင်းသာ ၃ လ အခမဲ့ လက်ဆောင် ရယူနိုင်ပါသည် (Trial eligibility expired)'
-        };
-      }
-
-      // [v7.5.92] buildTrialProfileUpdate ALWAYS includes
-      // premiumCodeUsed: null — firestore.rules Path A reads that field
-      // directly, and a missing field errors and denies the trial write.
       const now = new Date();
-      const updatedProfile = buildTrialProfileUpdate({
-        plan: data.plan,
-        premiumExpiresAt: data.premiumExpiresAt,
-        premiumMonths: data.premiumMonths,
-        nowIso: now.toISOString(),
-        nowMs: nowTime,
-        rawCreatedAt,
+      const nowTime = Date.now();
+      // [v7.7.2 B-14] Transactional claim: the already-claimed check
+      // and the write are one atomic unit, so simultaneous claims on
+      // two devices cannot both pass and stack +90 days twice.
+      let updatedProfile: ReturnType<typeof buildTrialProfileUpdate> | null = null;
+      let claimError: string | null = null;
+      await runTransaction(db, async (tx) => {
+        const userSnap = await tx.get(userRef);
+        const data = userSnap.exists() ? userSnap.data() : {};
+        if (data.trialClaimed || userProfile?.trialClaimed) {
+          claimError = 'ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ စမ်းသုံးခွင့် ရယူပြီး ဖြစ်ပါသည် (Trial already claimed)';
+          return;
+        }
+        const rawCreatedAt = data.createdAt || auth.currentUser!.metadata.creationTime || now.toISOString();
+        const diffDays = (nowTime - new Date(rawCreatedAt).getTime()) / (1000 * 60 * 60 * 24);
+        // [v7.5.55 E30] Trial eligibility is 30 days everywhere.
+        if (diffDays > 30) {
+          claimError = 'အကောင့်ဖွင့်ပြီး ၁ လ (ရက် ၃၀) အတွင်းသာ ၃ လ အခမဲ့ လက်ဆောင် ရယူနိုင်ပါသည် (Trial eligibility expired)';
+          return;
+        }
+        // [v7.5.92] buildTrialProfileUpdate ALWAYS includes
+        // premiumCodeUsed: null — rules Path A reads it directly.
+        updatedProfile = buildTrialProfileUpdate({
+          plan: data.plan,
+          premiumExpiresAt: data.premiumExpiresAt,
+          premiumMonths: data.premiumMonths,
+          nowIso: now.toISOString(),
+          nowMs: nowTime,
+          rawCreatedAt,
+        });
+        tx.set(userRef, {
+          userId: currentUid,
+          email: auth.currentUser!.email || '',
+          displayName: auth.currentUser!.displayName || '',
+          ...updatedProfile,
+          updatedAt: now.toISOString(),
+        }, { merge: true });
       });
+      if (claimError || !updatedProfile) {
+        return { success: false, error: claimError || 'Cloud သို့ သိမ်းဆည်းမရပါ — အင်တာနက်/VPN စစ်ပြီး ပြန်ကြိုးစားပါ (Cloud write failed)' };
+      }
       const expiresAt = updatedProfile.premiumExpiresAt;
 
-      // [trial-fix] safeSetDoc returns boolean — MUST check before
-      // committing local state. Previously always returned success
-      // even when Firestore write failed (quota/permission).
-      const writeOk = await safeSetDoc(userRef, {
-        userId: currentUid,
-        email: auth.currentUser.email || '',
-        displayName: auth.currentUser.displayName || '',
-        ...updatedProfile,
-        updatedAt: now.toISOString(),
-      }, { merge: true });
-
-      if (!writeOk) {
-        return {
-          success: false,
-          error: 'Cloud သို့ သိမ်းဆည်းမရပါ — အင်တာနက်/VPN စစ်ပြီး ပြန်ကြိုးစားပါ (Cloud write failed)',
-        };
-      }
-
-      setUserProfile(updatedProfile);
-      safeSetItem('ngwe_user_profile', JSON.stringify(updatedProfile));
+      // [v7.7.2 B-14] Merge into the existing profile instead of
+      // replacing it wholesale (accountUuid/accountStatus were
+      // dropped until the next refresh).
+      setUserProfile((prev) => {
+        const merged = { ...(prev || {}), ...updatedProfile! };
+        safeSetItem('ngwe_user_profile', JSON.stringify(merged));
+        return merged;
+      });
       safeSetItem('ngwe_plan', 'premium');
       safeSetItem('ngwe_premium_expires_at', expiresAt);
 
@@ -717,12 +710,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               }
               if (uData.accountStatus === 'pending_deletion') {
                 if (isDeletionHoldExpired(uData.deletionScheduledFor)) {
+                  // [v7.7.2 B-11] Claim erasure ONLY on success. The
+                  // purge runs on this sign-in (no server schedule);
+                  // a failure must say so honestly, never "erased".
                   try {
                     await purgeAccountRecordsAndAuth(currentUser);
+                    setSyncError('90-day deletion grace period expired — account permanently erased.');
                   } catch {
                     await firebaseSignOut(auth).catch(() => {});
+                    setSyncError('90-day deletion grace period expired, but permanent erasure could not be completed. Please sign in again to retry, or contact support — your data has NOT been erased yet.');
                   }
-                  setSyncError('90-day deletion grace period expired — account permanently erased.');
                   setLoading(false);
                   return;
                 }
@@ -848,8 +845,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setShowLoginModal(false);
         }
       })
-      .catch((err) => {
+      .catch((err: any) => {
+        // [v7.7.2 B-08] Redirect sign-in errors were swallowed: the
+        // user landed back on login with no message and no
+        // pending-credential linking. Surface them like the popup path.
         console.warn('Redirect sign-in check notice:', err);
+        if (err?.code === 'auth/account-exists-with-different-credential') {
+          const cred = GoogleAuthProvider.credentialFromError(err);
+          const errEmail = err?.customData?.email;
+          if (cred && typeof errEmail === 'string' && errEmail.trim()) {
+            pendingOAuthCredentialRef.current = cred;
+            pendingOAuthEmailRef.current = canonicalizeEmail(errEmail);
+          }
+          setSyncError('ဤ Email ဖြင့် အခြားနည်းဖြင့် အကောင့်ရှိပြီးသားပါ — Email/Password ဖြင့် ဝင်လိုက်ပါက Google အကောင့်ကို ချိတ်ဆက်ပေးပါမည်။');
+          return;
+        }
+        const code = String(err?.code || '').toLowerCase();
+        if (code.includes('network') || code.includes('fetch-failed')) {
+          setSyncError('အင်တာနက် သို့မဟုတ် VPN ချိတ်ဆက်မှု အဆင်မပြေပါသဖြင့် Google Sign-in မရပါ။ VPN/အင်တာနက် စစ်ဆေးပြီး ပြန်လည်ကြိုးစားပါ သို့မဟုတ် Email/Password ဖြင့် ဝင်ရောက်ပါ။');
+        } else if (code) {
+          setSyncError('Google Sign-in ဝင်ရောက်ရာတွင် အဆင်မပြေပါ။ ပြန်လည်ကြိုးစားပါ သို့မဟုတ် Email/Password / Guest Mode ဖြင့် ဝင်ရောက်ပါ။');
+        }
       });
 
     return () => {
@@ -2428,6 +2444,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       for (const r of refs) {
         await deleteSharedWalletRef(me, r.docId).catch(() => {});
       }
+    }
+    // [v7.7.2 B-13] Top-level traces: the user's feedback docs and
+    // their visitor analytics doc (u_<uid>) survive a purge no more.
+    // Feedback delete is owner-allowed by rules; visitor delete is
+    // owner-allowed by the v7.7.2 rules change (deploy required —
+    // until then this delete is denied and logged, never faked).
+    try {
+      const fbSnap = await getDocs(query(collection(db, 'feedbacks'), where('userId', '==', uid)));
+      for (const fbDoc of fbSnap.docs) {
+        await safeDeleteDoc(fbDoc.ref);
+      }
+    } catch (fbErr) {
+      console.warn('purgeAccount: could not clear feedbacks:', fbErr);
+    }
+    const visitorDeleted = await safeDeleteDoc(doc(db, 'visitors', 'u_' + uid)).catch(() => false);
+    await safeDeleteDoc(doc(db, 'visitors', uid)).catch(() => false); // legacy raw-uid doc
+    if (!visitorDeleted) {
+      console.warn('purgeAccount: visitor doc not deleted (rules deploy may be pending)');
     }
     await safeDeleteDoc(doc(db, 'users', uid));
     await deleteEmailRegistryForEmail(cu.email);

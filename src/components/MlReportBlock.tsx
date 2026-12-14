@@ -89,6 +89,38 @@ export function computeMlCategoryTotals(
   return { income, expense };
 }
 
+/**
+ * [v7.7.2 E-03] Period opening/closing reconstruction (pure).
+ * closing = currentBalance − balance flow after bounds.end
+ * opening = closing − balance flow inside the bounds
+ * Balance flow: income +, expense −, transfer legs included,
+ * reconcile lines excluded (see component comment).
+ */
+export function computeMlOpeningClosing(
+  transactions: Transaction[],
+  bounds: { start: string | null; end: string | null },
+  currentBalance: number,
+  convertTxToMMK: (t: Transaction, amount?: number) => number,
+): { openingBalance: number; closingBalance: number } {
+  let afterFlow = 0;
+  let periodFlow = 0;
+  for (const t of transactions) {
+    if (isReconcileTransaction(t)) continue;
+    const signed = (t.type === 'income' ? 1 : -1) * convertTxToMMK(t);
+    if (bounds.end && t.date && t.date > bounds.end) {
+      afterFlow += signed;
+    } else if (
+      (!bounds.start || (t.date && t.date >= bounds.start)) &&
+      (!bounds.end || (t.date && t.date <= bounds.end)) &&
+      (t.date || (!bounds.start && !bounds.end))
+    ) {
+      periodFlow += signed;
+    }
+  }
+  const closingBalance = currentBalance - afterFlow;
+  return { openingBalance: closingBalance - periodFlow, closingBalance };
+}
+
 export const MlReportBlock: React.FC<MlReportBlockProps> = ({
   transactions,
   categories,
@@ -132,8 +164,20 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
     .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((s, t) => s + convertTxToMMK(t), 0);
   const periodNet = periodIncome - periodExpense;
-  // Opening = closing − net: the balance before this period's flow.
-  const openingBalance = totalWalletBalance - periodNet;
+  // [v7.7.2 E-03] Opening/closing belong to the SELECTED period,
+  // not to today: closing = current balance minus the balance flow
+  // dated AFTER the period end; opening = closing minus the
+  // period's balance flow. Balance flow counts transfer legs (they
+  // move scoped money) and excludes reconcile lines (their effect
+  // rides initialBalance, undated — a post-period reconcile absorb
+  // therefore stays inside the reconstructed closing; documented
+  // residual). Current period: closing = today's balance, as before.
+  const { openingBalance, closingBalance } = computeMlOpeningClosing(
+    transactions,
+    bounds,
+    totalWalletBalance,
+    convertTxToMMK,
+  );
 
   // Category aggregates (split-aware per record, MMK).
   const categoryTotals = useMemo(() => {
@@ -257,7 +301,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
               ? pick('လအဆုံးလက်ကျန်', 'Closing balance', lang)
               : pick('ကာလအဆုံးလက်ကျန်', 'Closing balance', lang)}
           </span>
-          <span className="font-bold" title={formatMMK(totalWalletBalance)}>{formatLakhs(totalWalletBalance, lang)}</span>
+          <span className="font-bold" title={formatMMK(closingBalance)}>{formatLakhs(closingBalance, lang)}</span>
         </div>
       </div>
 

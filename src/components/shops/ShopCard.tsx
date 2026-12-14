@@ -647,7 +647,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   <input
                     type="text"
                     inputMode="decimal"
-                    placeholder={pick('ဈေးနှုန်း (Ks)', 'Price (Ks)', lang)}
+                    placeholder={pick('ဈေးနှုန်း', 'Price (Ks)', lang)}
                     value={newItemPrice}
                     onChange={(e) => setNewItemPrice(e.target.value)}
                     className="w-full px-2.5 py-2.5 min-h-[44px] bg-slate-50 text-base border border-slate-200 rounded-lg outline-none text-slate-800 focus:bg-white"
@@ -1021,7 +1021,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   <input
                     type="text"
                     inputMode="decimal"
-                    placeholder={pick('ဈေးနှုန်း (Ks)', 'Price (Ks)', lang)}
+                    placeholder={pick('ဈေးနှုန်း', 'Price (Ks)', lang)}
                     value={newItemPrice}
                     onChange={(e) => setNewItemPrice(e.target.value)}
                     className="w-full px-2.5 py-2.5 min-h-[44px] bg-slate-50 text-base border border-slate-200 rounded-lg outline-none text-slate-800 focus:bg-white"

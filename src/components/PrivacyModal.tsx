@@ -109,7 +109,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
             <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-700" />
               <span>
-                {pick('၄။ ဘဏ္ဍာရေးဆိုင်ရာ အသိပေးချက် (Financial Disclaimer)', '4. Financial Disclaimer', lang)}
+                {pick('၄။ ဘဏ္ဍာရေးဆိုင်ရာ အသိပေးချက်', '4. Financial Disclaimer', lang)}
               </span>
             </h4>
             <p className="text-slate-600 pl-6">

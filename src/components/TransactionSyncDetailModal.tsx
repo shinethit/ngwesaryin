@@ -197,7 +197,7 @@ export const TransactionSyncDetailModal: React.FC<TransactionSyncDetailModalProp
               className="flex-1 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
-              <span>{pick('ထပ်မံ စင့်ခ်လုပ်မည် (Retry Sync)', 'Retry Sync', lang)}</span>
+              <span>{pick('ထပ်မံ စင့်ခ်လုပ်မည်', 'Retry Sync', lang)}</span>
             </button>
           )}
           <button

@@ -437,7 +437,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
       {/* [v7.7.0] Overlay toggles: market day / Myanmar calendar /
           public holidays, overlaid on this calendar. */}
-      <div className="flex gap-1.5">
+      <div className="flex flex-wrap @[320px]:flex-nowrap gap-1.5">
         {([
           { key: 'market', label: isMy ? 'ဈေးနေ့' : 'Market day' },
           { key: 'myanmar', label: isMy ? 'မြန်မာပြက္ခဒိန်' : 'Myanmar calendar' },
@@ -452,7 +452,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               aria-checked={on}
               aria-label={label}
               onClick={() => toggleOverlay(key)}
-              className={`flex-1 min-h-11 flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1.5 cursor-pointer transition-colors ${
+              className={`basis-[45%] grow @[320px]:basis-0 min-h-11 flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1.5 cursor-pointer transition-colors ${
                 on ? 'border-violet-300 bg-violet-50' : 'border-slate-200 bg-slate-50'
               }`}
             >

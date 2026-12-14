@@ -36,7 +36,7 @@ const count = (src: string, needle: string) =>
 // Funds modal (modals are excluded, so bulky classes elsewhere in
 // the file must not fail these assertions).
 const CARD_BLOCK = WALLET_SRC.slice(
-  WALLET_SRC.indexOf('lg:grid-cols-3 gap-3'),
+  WALLET_SRC.indexOf('min-[1400px]:grid-cols-3 gap-3'), // [v7.7.3]
   WALLET_SRC.indexOf('{/* Transfer Funds Modal */}'),
 );
 
@@ -163,12 +163,12 @@ describe('Redesigned shop cards (v7.6.40)', () => {
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.2");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.3");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

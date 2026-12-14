@@ -258,7 +258,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             "Alignment မမှန်"). A grid keeps every label/number/unit
             column lined up at 390px AND 360px, MY + EN. All 7 counts,
             labels and values are UNCHANGED; units stay English. */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 mt-3 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-x-3 gap-y-2 mt-3 pt-3 border-t border-slate-100 text-xs sm:text-sm">
           <span className="flex items-baseline justify-between gap-2 min-w-0">
             <span className="text-slate-400 text-[11px] font-medium min-w-0">{pick('စာရင်းမှတ်တမ်း', 'Transactions', lang)}</span>
             <span className="flex items-baseline gap-1 shrink-0">
@@ -430,7 +430,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
         </p>
         )}
 
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row lg:flex-col lg:items-start xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
             <div className="text-xs text-rose-900">

@@ -18,6 +18,10 @@ import { convertToMMK, formatCurrency, getCurrencyInfo } from '../utils/currency
 import { CategoryIcon } from './CategoryIcon';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
+import { MovableCard } from './layout/LayoutSlots';
+import { useIsDesktopUp } from '../hooks/useMediaQuery';
+import { FinancialHealthCard } from './FinancialHealthCard';
+import { CurrentMonthBudgetSummaryCard } from './CurrentMonthBudgetSummaryCard';
 import { Toast } from './Toast';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -87,7 +91,7 @@ interface DashboardProps {
 type TimeFilterOption = 'all' | 'this_month' | 'last_month' | 'this_week' | 'last_30' | 'this_year' | 'custom';
 
 export const Dashboard: React.FC<DashboardProps> = ({
-  transactions, debts, wallets, categories, plan,
+  transactions, debts, wallets, categories, budgets, plan,
   fuelLogs,
   maintenanceLogs = [],
   lang,
@@ -100,6 +104,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   const ratesSnapshot = useExchangeRateSnapshot();
+  // [v7.7.3] >=1024px the calendar/health/budget cards move to the
+  // right rail (single-slot MovableCard, never duplicate-mounted).
+  // Below that the PR DesktopNavRail already takes the left column,
+  // so a right rail at 768px would crush the centre to ~160px.
+  const isDesktopUp = useIsDesktopUp();
   // [v7.5.56] Scope overrides come from AuthContext (loaded from the
   // viewer's own user doc by the context). Absent, the wallet's own
   // includeInTotals applies.
@@ -492,8 +501,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <FxRateNotice wallets={scopedWallets} snapshot={ratesSnapshot} lang={lang} />
 
       {/* Desktop Adaptive 2-Column Workspace (1-column stack on Mobile/Portrait Tablet) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
-      <div className="lg:col-span-7 space-y-2.5 min-w-0">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 xl:gap-5 items-start">
+      <div className="xl:col-span-7 space-y-2.5 min-w-0">
 
       {/* Progressive first-time onboarding guide — automatically retires once
           user records 3+ entries or manually hides it, keeping daily UX calm. */}
@@ -761,7 +770,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
 
       </div>
-      <div className="lg:col-span-5 space-y-2.5 min-w-0">
+      <div className="xl:col-span-5 space-y-2.5 min-w-0">
 
       {/* RECENT TRANSACTIONS — short home list; full records stay one tap away. */}
       <section className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
@@ -830,21 +839,49 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* SMART CALENDAR — [v7.5.55] scoped transactions/wallets so the
           calendar respects the same wallet scope as the rest of Dashboard. */}
-      <SmartCalendarCard
-        transactions={scopedTransactions}
-        categories={categories}
-        wallets={scopedWallets}
-        lang={lang}
-        fuelLogs={fuelLogs}
-        journalEnabled={journalEnabled}
-        journalEntries={journalEntries}
-        journalSyncStateById={journalSyncStateById}
-        journalIsGuest={journalIsGuest}
-        onJournalMonthChange={onJournalMonthChange}
-        onAddJournal={onAddJournal}
-        onEditJournal={onEditJournal}
-        onDeleteJournal={onDeleteJournal}
-      />
+      <MovableCard slot={isDesktopUp ? 'rail-calendar' : null}>
+        <SmartCalendarCard
+          transactions={scopedTransactions}
+          categories={categories}
+          wallets={scopedWallets}
+          lang={lang}
+          fuelLogs={fuelLogs}
+          journalEnabled={journalEnabled}
+          journalEntries={journalEntries}
+          journalSyncStateById={journalSyncStateById}
+          journalIsGuest={journalIsGuest}
+          onJournalMonthChange={onJournalMonthChange}
+          onAddJournal={onAddJournal}
+          onEditJournal={onEditJournal}
+          onDeleteJournal={onDeleteJournal}
+        />
+      </MovableCard>
+      {/* [v7.7.3] Right-rail context at >=1024px only: the same
+          Financial Health card Analytics shows (hero-health inputs,
+          so rail and hero can never disagree) and the current-month
+          budget pace card. Phones mount neither — phone stack is
+          byte-identical. */}
+      {isDesktopUp && (
+        <MovableCard slot="dash-health">
+          <FinancialHealthCard
+            health={heroHealth}
+            lang={lang}
+            onClick={() => setIsHealthModalOpen(true)}
+          />
+        </MovableCard>
+      )}
+      {isDesktopUp && (
+        <MovableCard slot="dash-budget">
+          <CurrentMonthBudgetSummaryCard
+            budgets={(budgets ?? []) as any}
+            categories={categories}
+            transactions={transactions}
+            wallets={wallets}
+            lang={lang}
+            onSetBudget={() => onSelectTab('budget')}
+          />
+        </MovableCard>
+      )}
 
       {/* DEBT REMINDERS — [v7.5.75] p-4→p-3, tighter header/row gaps; content unchanged. */}
       {urgentDebts.length > 0 && (

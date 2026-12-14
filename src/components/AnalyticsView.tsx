@@ -43,6 +43,8 @@ import { SavingsPots } from './SavingsPots';
 import { DailySpendingLimitCard } from './DailySpendingLimitCard';
 import { CurrentMonthBudgetSummaryCard } from './CurrentMonthBudgetSummaryCard';
 import { FinancialHealthCard } from './FinancialHealthCard';
+import { MovableCard } from './layout/LayoutSlots';
+import { useIsDesktopUp } from '../hooks/useMediaQuery';
 import { FinancialHealthModal } from './FinancialHealthModal';
 import { FinancialSummaryTable } from './FinancialSummaryTable';
 import { CurrentMonthExpenseDonutChart } from './CurrentMonthExpenseDonutChart';
@@ -129,6 +131,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   fuelLogs, maintenanceLogs,
 }) => {
   const [subTab, setSubTab] = useState<SubTab>(initialSubTab ?? 'reports');
+  // [v7.7.3] >=768px period/health/budget cards move to the right
+  // rail (single-slot MovableCard, never duplicate-mounted).
+  const isDesktopUp = useIsDesktopUp();
   // [v7.5.75] The single mounted instance follows the top-level tab:
   // App changes initialSubTab when the user picks Reports / Budget /
   // Compare Price (or the legacy 'analytics' alias), and this syncs
@@ -745,6 +750,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           {/* [v7.6.95] Plain-language summary, resilience score and
               spending patterns — inside Reports, driven by the ONE
               period card above. Same Analytics gating as today. */}
+          <MovableCard slot={isDesktopUp ? 'analytics-period' : null}>
           <PeriodSummaryCard
             lang={lang}
             periodLabel={periodReadout}
@@ -766,6 +772,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             commitments={budgetCommitments}
             safeAmount={safeResult.safe}
           />
+          </MovableCard>
           <ResilienceScoreCard
             lang={lang}
             score={resilience.score}
@@ -830,11 +837,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
 
           {/* Financial Health */}
-          <FinancialHealthCard
-            health={financialHealth}
-            lang={lang}
-            onClick={() => setIsHealthModalOpen(true)}
-          />
+          <MovableCard slot={isDesktopUp ? 'analytics-health' : null}>
+            <FinancialHealthCard
+              health={financialHealth}
+              lang={lang}
+              onClick={() => setIsHealthModalOpen(true)}
+            />
+          </MovableCard>
 
           {/* Insight Cards */}
           <div className="grid grid-cols-3 gap-2.5">
@@ -935,6 +944,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             )}
           </div>
 
+          {/* [v7.7.3] Charts 2-up in the centre column at xl+
+              (centre 608px at xl); stacked exactly as before below. */}
+          <div className="space-y-3 xl:space-y-0 xl:grid xl:grid-cols-2 xl:gap-3 xl:items-start">
           {/* Donut Chart */}
           <CurrentMonthExpenseDonutChart
             transactions={scopedTransactions}
@@ -951,6 +963,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             wallets={wallets}
             lang={lang}
           />
+          </div>
 
           {/* Monthly Comparison */}
           <MonthlyComparisonCard
@@ -1014,13 +1027,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             lang={lang}
           />
 
-          <CurrentMonthBudgetSummaryCard
-            budgets={budgets as any}
-            categories={categories}
-            transactions={transactions}
-            wallets={wallets}
-            lang={lang}
-          />
+          <MovableCard slot={isDesktopUp ? 'analytics-budget' : null}>
+            <CurrentMonthBudgetSummaryCard
+              budgets={budgets as any}
+              categories={categories}
+              transactions={transactions}
+              wallets={wallets}
+              lang={lang}
+              onSetBudget={() => goToSubTab('budget')}
+            />
+          </MovableCard>
 
           <BudgetAnalyticsView
             transactions={transactions}

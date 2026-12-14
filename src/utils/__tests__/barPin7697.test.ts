@@ -101,7 +101,10 @@ describe('fixed header + spacer (v7.6.97)', () => {
     expect(navbarAt).toBeGreaterThan(bannerAt);
   });
   it('main keeps its own padding untouched (the spacer, not main, carries the offset)', () => {
-    expect(APP).toContain('<main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">');
+    // [v7.7.3+PR#17] the PR wrapper caps at 1440px and carries the
+    // left rail; main itself is full-width inside it, padding untouched.
+    expect(APP).toContain('<div className="flex-1 w-full max-w-[1440px] mx-auto flex items-start">');
+    expect(APP).toContain('<main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">');
   });
 });
 
@@ -114,37 +117,37 @@ describe('bottom bar byte-unchanged (v7.6.97)', () => {
 });
 
 describe('version agreement (v7.6.97)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.2 / build 416', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.3 / build 417', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.2');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.2');
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VJ.version).toBe('v7.7.2');
-    expect(VJ.buildNumber).toBe(416);
+    expect(PKG.version).toBe('7.7.3');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.3');
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VJ.version).toBe('v7.7.3');
+    expect(VJ.buildNumber).toBe(417);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.2';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.3';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.2');
-    expect(top.buildNumber).toBe(416);
+    expect(top.version).toBe('v7.7.3');
+    expect(top.buildNumber).toBe(417);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
-    expect(top.changesMy).toHaveLength(8);
-    expect(top.changesEn).toHaveLength(8);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
   it('the demoted v7.6.96 entry keeps its bullets verbatim at index 1', () => {
     const prev = VERSION_HISTORY[1];
-    expect(prev.version).toBe('v7.7.1');
-    expect(prev.buildNumber).toBe(415);
+    expect(prev.version).toBe('v7.7.2');
+    expect(prev.buildNumber).toBe(416);
     expect(prev.releaseDate).toBe('2026-12-14');
-    expect(prev.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');
-    expect(prev.changesMy).toHaveLength(5);
-    expect(prev.changesEn).toHaveLength(5);
-    expect(prev.changesMy[0]).toContain('စုငွေအိုးကို');
+    expect(prev.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
+    expect(prev.changesMy).toHaveLength(8);
+    expect(prev.changesEn).toHaveLength(8);
+    expect(prev.changesMy[0]).toContain('Guest PIN');
     expect(prev.changesTh).toEqual([]);
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');

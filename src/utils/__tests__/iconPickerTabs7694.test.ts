@@ -195,15 +195,15 @@ describe('tab bar + conditional render (source pins, v7.6.94)', () => {
 
 describe('version pins (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.2');
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe('v7.7.2');
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.3');
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe('v7.7.3');
+    expect(VERSION_JSON.buildNumber).toBe(417);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.2');
-    expect(top.buildNumber).toBe(416);
-    expect(top.changesMy).toHaveLength(8);
-    expect(top.changesEn).toHaveLength(8);
+    expect(top.version).toBe('v7.7.3');
+    expect(top.buildNumber).toBe(417);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);

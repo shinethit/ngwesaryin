@@ -30,7 +30,8 @@
 // [phase8] Unwrapped Passkey errors, stale asset prune, and modular localization.
 // [phase9-phase10] SettingsView 4-tab hub, auto locale, role-separated onboarding & help.
 // [phase12-phase14] Royal Violet & Gold design system, Smart Myanmar Units, Flow UX upgrades & /privacy passthrough.
-const APP_VERSION = 'v7.7.2';
+// [v7.7.3] Service Worker byte bump for the big-screen column layout.
+const APP_VERSION = 'v7.7.3';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

@@ -634,7 +634,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 
       {/* Total Net Assets Banner (Royal Violet & Gold) */}
       <div className="bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] p-3.5 sm:p-4 rounded-2xl text-white shadow-md border border-amber-400/25 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="relative z-10 flex flex-col sm:flex-row lg:flex-col lg:items-start xl:flex-row xl:items-center justify-between gap-2.5">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs uppercase tracking-wider font-semibold text-amber-300">
@@ -859,7 +859,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             <span className="text-xs font-bold text-slate-700 block mb-2">
               {pick('အသုံးများသော နိုင်ငံခြားငွေလဲနှုန်းများ (MMK):', 'Popular Reference Rates (in MMK):', lang)}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-5 gap-2">
               {SUPPORTED_CURRENCIES.filter((c) => c.code !== 'MMK').map((curr) => {
                 const assignedWallets = wallets.filter((w) => w.currency === curr.code);
                 const liveCurrRate = getCurrencyInfo(curr.code).defaultRateToMMK;
@@ -960,7 +960,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-3">
           {displayedWallets.map((wallet) => {
             const currInfo = getCurrencyInfo(wallet.currency || 'MMK');
             const isForeign = wallet.currency && wallet.currency !== 'MMK';

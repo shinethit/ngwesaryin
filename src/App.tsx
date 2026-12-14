@@ -66,6 +66,10 @@ import { decideBackAction, shouldRearmSentinel } from './utils/backNavigation';
 import { validateImportPayload } from './utils/backupImportValidation'; // [v7.6.73] Reconcile lines are visible but never counted in the budget badge/modal math; S-32 changes identically so badge and modal agree.
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { LayoutSlotsProvider } from './components/layout/LayoutSlots';
+import { RightRail } from './components/layout/RightRail';
+import { useIsDesktopUp } from './hooks/useMediaQuery';
+import { centreCapForTab } from './lib/layoutBand';
 import { Dashboard } from './components/Dashboard';
 import type { WalletToPotInput } from './components/WalletsView';
 import { TransactionDetailModal } from './components/TransactionDetailModal';
@@ -466,6 +470,8 @@ export default function App() {
     setSettingsSubTab(subTab);
     setActiveTab('settings');
   };
+  // [v7.7.3] >=1024px: right rail exists (desktop band; see shell).
+  const isDesktopUp = useIsDesktopUp();
   // [phase3] Track visited tabs so heavy lazy chunks (AnalyticsView + charts,
   // ShopsView, VehiclesView, FeedbackView) mount on first visit instead of on
   // boot, while remaining mounted afterwards to preserve scroll/filters.
@@ -3975,7 +3981,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-24 md:pb-6 relative">
-      {/* [v7.6.97] Header spacer: reserves fixed header height before banners */}
+      {/* [v7.6.97] Header spacer: the Navbar is `fixed` (out of flow),
+          so this spacer — first in the shell, BEFORE the banners, which
+          sit above the Navbar in flow and would otherwise be covered by
+          the fixed header at scroll top (harness: offline banner at
+          0–49px on the base tree) — reserves exactly the measured header
+          height: 57px below sm, 73px at sm+ (h-14/sm:h-18 inner row +
+          1px border; identical in MY/EN/TH/ZH at 360/390/768/1280).
+          Explicit px, not h-14 + border: Tailwind's border-box sizing
+          would make h-14 + border-b total 56px, 1px short. If the
+          header's height classes ever change, this spacer must change
+          with them. */}
       <div aria-hidden="true" className="h-[57px] sm:h-[73px] shrink-0" />
       {isPrivacyCurtainActive && (
         <div
@@ -4018,6 +4034,7 @@ export default function App() {
         onOpenNotificationModal={() => setIsNotificationModalOpen(true)}
         unreadNotificationCount={unreadNotificationCount}
         onOpenAdminPanel={handleOpenAdminPanel}
+        onAddTransaction={() => handleOpenAddTx('expense', globalSingleWalletId)}
       />
 
       <AdminBroadcastBanner lang={lang} />
@@ -4035,7 +4052,7 @@ export default function App() {
         const ownerLabel = inv.ownerEmail ? inv.ownerEmail.split('@')[0] : '';
         const busy = inviteBusyDocId === inv.docId;
         return (
-          <div key={inv.docId} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+          <div key={inv.docId} className="max-w-7xl lg:max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
             <div className="bg-violet-50 border border-violet-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-violet-900 flex items-center justify-between gap-3">
               <span className="min-w-0 break-words">
                 {lang === 'my'
@@ -4068,7 +4085,7 @@ export default function App() {
         const daysLeft = getPremiumDaysLeft(resolvePremiumExpiryIso(userProfile.premiumExpiresAt, null));
         if (daysLeft === null || daysLeft > 3 || daysLeft < 0) return null;
         return (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+          <div className="max-w-7xl lg:max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
             <div className="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-amber-900 flex items-center justify-between gap-3">
               <span className="min-w-0">{pickTpl('⚠️ Premium သက်တမ်း {0} ရက်သာ ကျန်ပါသည် — သက်တမ်းတိုးရန် Code အသစ် ထည့်ပါ', '⚠️ Premium expires in {0} day(s) — redeem a new code to renew', lang, daysLeft)}</span>
               <button type="button" onClick={() => setIsPremiumModalOpen(true)} className="px-3 py-1 rounded-lg bg-amber-700 text-white text-[11px] font-bold cursor-pointer shrink-0">
@@ -4078,6 +4095,9 @@ export default function App() {
           </div>
         );
       })()}
+
+
+      {/* <PlanBanner /> Removed to save space as per user request */}
 
       <Sidebar
         isOpen={isSidebarOpen}
@@ -4104,8 +4124,14 @@ export default function App() {
         journalEnabled={journalEnabled}
       />
 
-      {/* <PlanBanner /> Removed to save space as per user request */}
-
+      {/* [v7.7.3 + PR#17 combined shell] Phone (<768px): single
+          column, drawer + bottom pill, exactly as PR#17. Tablet
+          (768-1023px): PR DesktopNavRail (240px) + centre, pill
+          hidden (PR), cards inline — a 300px right rail here would
+          crush the centre to ~160px. Desktop (>=1024px): PR left
+          rail + centre + 320px right rail (layout), container
+          capped 1440px, gap 20px, header Add. Page scrolls; rails
+          sticky under the fixed header. No root overflow added. */}
       <div className="flex-1 w-full max-w-[1440px] mx-auto flex items-start">
         <DesktopNavRail
           activeTab={activeTab}
@@ -4125,7 +4151,17 @@ export default function App() {
         />
 
         <div className="flex-1 min-w-0">
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <LayoutSlotsProvider>
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5 lg:items-start">
+            <div
+              className={
+                'lg:col-start-1 lg:row-start-1 lg:min-w-0' +
+                (centreCapForTab(activeTab)
+                  ? ' lg:w-full lg:max-w-[720px] lg:justify-self-center'
+                  : '')
+              }
+            >
         <React.Suspense fallback={
           <div className="flex flex-col items-center justify-center p-12 text-slate-400 gap-2">
             <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
@@ -4801,12 +4837,42 @@ export default function App() {
           )}
         </div>
         </React.Suspense>
+            </div>
+            {/* [v7.7.3] Right context rail: hidden below 1024px (and its
+                content is not even mounted there), sticky at >=1024px.
+                Internal scroll only when rail content is taller than
+                the viewport, so no card is ever unreachable. */}
+            <aside
+              aria-label={pick('အကျဉ်းချုပ်', 'Summary', lang)}
+              className="hidden lg:flex lg:flex-col lg:gap-5 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-[93px] lg:max-h-[calc(100dvh-113px)] lg:overflow-y-auto lg:pb-2"
+              style={{ scrollbarWidth: 'thin' }}
+            >
+              {isDesktopUp && (
+                <RightRail
+                  activeTab={activeTab}
+                  lang={lang}
+                  plan={plan}
+                  transactions={transactions}
+                  debts={debts}
+                  wallets={computedWallets}
+                  categories={categories}
+                  shops={shops}
+                  vehicles={vehicles}
+                  fuelLogs={fuelLogs}
+                  vehicleMaintenance={vehicleMaintenance}
+                  budgetsCount={budgets.length}
+                  onSelectTab={setActiveTab}
+                />
+              )}
+            </aside>
+          </div>
+        </LayoutSlotsProvider>
       </main>
         </div>
       </div>
 
       <footer className="border-t border-slate-200 bg-white py-4 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="max-w-7xl lg:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <div>
             <span className="font-semibold text-slate-700">{pick('ငွေစာရင်း', 'NgweSarYin', lang)}</span> —{' '}
             {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Income, Expense & Debt Manager', lang)}

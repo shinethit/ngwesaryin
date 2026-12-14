@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.2");
-    expect(entry.buildNumber).toBe(416);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Guest PIN မေ့ပြီး ပြန်ဝင်ရင် PIN အဟောင်း မပျက်ဘဲ ကျန်နေတာ၊ Lock ခလုတ်က PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်ချိန်မှာ မသော့ခတ်တာ စတဲ့ အကောင့်ပိုင်း အမှားငယ်တွေ ရှိခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.7.3");
+    expect(entry.buildNumber).toBe(417);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Tablet နှင့် Computer မျက်နှာပြင်ကြီးများတွင် အကြောင်းအရာများ အကျယ်တစ်လျှောက် ဆန့်ထွက်နေပြီး ဖတ်ရခက်ခဲ့ပါတယ် — ဖုန်းပုံစံအတိုင်းပဲ ကျယ်သွားခြင်းသာ ဖြစ်ခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

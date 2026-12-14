@@ -153,7 +153,7 @@ describe('Groups 6–7 — Budget and Analytics stacks (v7.6.42)', () => {
     expect(BUDGET_SRC).toContain('px-3 py-2.5 sm:px-3.5 rounded-2xl');
     expect(BUDGET_SRC).toContain('p-3.5 sm:p-4 rounded-2xl border transition-all');
     expect(BUDGET_SRC).toContain('w-10 h-10 rounded-2xl');
-    expect(BUDGET_SRC).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3');
+    expect(BUDGET_SRC).toContain('grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3');
     expect(BUDGET_SRC).toContain('bg-white p-3.5 rounded-2xl border transition-all');
     expect(BUDGET_SRC).toContain('grid grid-cols-1 md:grid-cols-2 gap-3');
   });
@@ -174,7 +174,7 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
     expect(DEBT_SRC).toContain('<div className="space-y-3">');
     expect(DEBT_SRC).toContain('gap-3 bg-white p-3.5 sm:p-4 rounded-2xl');
     expect(DEBT_SRC).toContain('bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-1.5');
-    expect(DEBT_SRC).toContain('grid grid-cols-1 sm:grid-cols-2 gap-3');
+    expect(DEBT_SRC).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3'); // [v7.7.3]
     expect(DEBT_SRC).toContain('p-3.5 sm:p-4');
   });
 
@@ -210,17 +210,17 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.2");
-    expect(top.buildNumber).toBe(416);
+    expect(top.version).toBe("v7.7.3");
+    expect(top.buildNumber).toBe(417);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(8);
-    expect(top.changesEn.length).toBe(8);
+    expect(top.changesMy.length).toBe(6);
+    expect(top.changesEn.length).toBe(6);
   });
 });
 

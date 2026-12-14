@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Crown, ShieldCheck, Search, Cloud, User as UserIcon, Lock, Bell, Share2, WifiOff, X, Eye, EyeOff, HelpCircle, Sparkles } from 'lucide-react';
+import { Crown, ShieldCheck, Search, Cloud, User as UserIcon, Lock, Bell, Share2, WifiOff, X, Eye, EyeOff, HelpCircle, Sparkles, Plus } from 'lucide-react';
 import { PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -34,6 +34,8 @@ interface NavbarProps {
   unreadNotificationCount?: number;
   onOpenAdminPanel?: () => void;
   onOpenShareApp?: () => void;
+  // [v7.7.3] Desktop header add action (bottom pill hidden >=1024px).
+  onAddTransaction?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -51,6 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   unreadNotificationCount = 0,
   onOpenAdminPanel,
   onOpenShareApp,
+  onAddTransaction,
 }) => {
   const { user, isGuest, isSyncing, isAdmin } = useAuth();
   const { hideBalances, toggleHideBalances, openHelp } = usePreferences();
@@ -144,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     // fixed and the shell carries a matching-height spacer (App.tsx)
     // so no content hides under it. Position/size/z-index unchanged.
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top">
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+      <div className="max-w-7xl lg:max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-18 gap-1 sm:gap-3">
           {/* Left: Logo & Brand */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
@@ -350,6 +353,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right Action buttons - Clean, spacious & responsive */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* [v7.7.3] Add record, desktop only: the bottom pill and
+                its centre + are hidden at >=1024px; this is the same
+                handler (App handleOpenAddTx). Gold = add/brand accent. */}
+            {onAddTransaction && (
+              <button
+                id="navbar-add-btn"
+                type="button"
+                onClick={onAddTransaction}
+                className="hidden lg:inline-flex min-h-11 px-3 py-1.5 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 transition-all cursor-pointer active:scale-95 items-center justify-center gap-1 shrink-0 shadow-2xs"
+                title={pick('မှတ်တမ်း ထည့်မည်', 'Add record', lang)}
+              >
+                <Plus className="w-4 h-4" />
+                <span>{pick('ထည့်မည်', 'Add', lang)}</span>
+              </button>
+            )}
             {/* 0. Admin Control Center Button (Only visible to verified Admins on sm+) */}
             {isAdmin && onOpenAdminPanel && (
               <button

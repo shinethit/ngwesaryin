@@ -578,7 +578,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
       {/* Free Plan Lock Notice */}
       {!isPremium && (
-        <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200 p-3.5 sm:p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200 p-3.5 sm:p-4 rounded-2xl shadow-2xs flex flex-col sm:flex-row lg:flex-col lg:items-start xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
               <Crown className="w-5 h-5 text-amber-600" />
@@ -625,7 +625,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       </div>
 
       {/* Filter Tabs and Search Bar */}
-      <div className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row lg:flex-col lg:items-stretch xl:flex-row xl:items-center justify-between gap-3">
         {/* Type Toggle Tabs */}
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
           <button
@@ -686,7 +686,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       </div>
 
       {/* Categories Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
         {/* [v7.5.60 S8] Empty state — the old code rendered a blank page
             when the search matched nothing. */}
         {filteredCategories.length === 0 && (

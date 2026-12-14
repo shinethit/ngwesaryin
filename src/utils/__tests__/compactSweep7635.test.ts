@@ -61,7 +61,7 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
     expect(DM_SRC).not.toContain('Other collections');
     // [v7.6.56] The 7-count stats strip itself now uses the aligned
     // grid (the mini-tiles that used this class are still gone).
-    expect(DM_SRC).toContain('grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2');
+    expect(DM_SRC).toContain('grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-x-3 gap-y-2');
     expect(DM_SRC).not.toContain('☁️');
     expect(DM_SRC).not.toContain('Syncs on save');
     expect(DM_SRC).not.toContain('မှတ်ချက် —');
@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.2");
-    expect(entry.buildNumber).toBe(416);
+    expect(entry.version).toBe("v7.7.3");
+    expect(entry.buildNumber).toBe(417);
     expect(entry.releaseDate).toBe('2026-12-14');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အမှားငယ်များ ရှင်းလင်းပြင်ဆင်မှု — PIN၊ ပိုက်ဆံအိတ်ဖျက် သတိပေးချက်နှင့် Back ခလုတ်");
-    expect(entry.titleEn).toBe("Cleanup fixes — PIN, wallet-delete warning and the Back button");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
+    expect(entry.titleEn).toBe("Big-screen column layout for tablet and computer");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

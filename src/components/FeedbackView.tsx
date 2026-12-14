@@ -206,9 +206,9 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       )}
 
       {/* Ratings Breakdown Summary Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12 gap-4">
         {/* Rating Score Card */}
-        <div className="md:col-span-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col items-center justify-center text-center space-y-2">
+        <div className="md:col-span-4 lg:col-span-1 xl:col-span-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col items-center justify-center text-center space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             {pick('ပျမ်းမျှ အမှတ်ပေး အဆင့်', 'Average User Rating', lang)}
           </span>
@@ -241,7 +241,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         </div>
 
         {/* Rating Distribution Progress Bars */}
-        <div className="md:col-span-8 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col justify-center space-y-2">
+        <div className="md:col-span-8 lg:col-span-1 xl:col-span-8 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col justify-center space-y-2">
           <span className="text-xs font-bold text-slate-700 mb-1">
             {pick('ကြယ်ပွင့် ခွဲဝေမှု (Star Distribution):', 'Rating Breakdown:', lang)}
           </span>

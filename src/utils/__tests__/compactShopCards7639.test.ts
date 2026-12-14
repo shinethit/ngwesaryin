@@ -54,7 +54,7 @@ describe('Shop cards are compact (v7.6.39)', () => {
 
   it('the ShopsView card grids and compact lists are tightened', () => {
     // [v7.6.63] Compact round: both card grids gap-3 -> gap-2.5.
-    expect(count(SHOPS_SRC, 'lg:grid-cols-3 gap-2.5')).toBe(2);
+    expect(count(SHOPS_SRC, 'min-[1400px]:grid-cols-3 gap-2.5')).toBe(2); // [v7.7.3]
     expect(SHOPS_SRC).toContain('<div className="space-y-2">');
     expect(SHOPS_SRC).not.toContain('lg:grid-cols-3 gap-4');
     expect(SHOPS_SRC).not.toContain('lg:grid-cols-3 gap-3');
@@ -117,12 +117,12 @@ describe('Shop cards are compact (v7.6.39)', () => {
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.2");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.3");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

@@ -387,7 +387,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
       </div>
 
       {/* KPI Cards: Receivable vs Payable */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
         {/* Receivable (ရရန်ရှိ) */}
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">

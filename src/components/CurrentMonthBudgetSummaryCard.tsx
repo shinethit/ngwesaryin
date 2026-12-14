@@ -19,6 +19,11 @@ interface CurrentMonthBudgetSummaryCardProps {
   transactions: Transaction[];
   wallets?: Wallet[];
   lang: Lang;
+  // [v7.7.3 repair D3] Where the empty-state "Set a Budget" button
+  // goes when the budget editor section (#subtab-budgets) is not on
+  // this screen — e.g. the dashboard right-rail mount, where the
+  // scroll target does not exist and the button was dead.
+  onSetBudget?: () => void;
 }
 
 export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCardProps> = ({
@@ -27,6 +32,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
   transactions,
   wallets = [],
   lang,
+  onSetBudget,
 }) => {
   // Determine current year and month (YYYY-MM)
   const now = new Date();
@@ -170,10 +176,17 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
         <div className="text-center py-6 text-slate-400 text-xs space-y-3">
           <p>{pick('ယခုလအတွက် သတ်မှတ်ထားသော ဘတ်ဂျက် မရှိသေးပါ။', 'No budget configured for this month.', lang)}</p>
           {/* [v7.5.60 S11] Point at the budget editor below (the Budget
-              tab's own section) instead of leaving a dead end. */}
+              tab's own section) instead of leaving a dead end.
+              [v7.7.3 repair D3] When that section is not mounted
+              (dashboard rail), navigate to the budget tab instead —
+              never a dead button. */}
           <button
             type="button"
-            onClick={() => document.getElementById('subtab-budgets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onClick={() => {
+              const target = document.getElementById('subtab-budgets');
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              else onSetBudget?.();
+            }}
             className="min-h-11 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs cursor-pointer"
           >
             {pick('💰 ဘတ်ဂျက် သတ်မှတ်မည်', '💰 Set a Budget', lang)}

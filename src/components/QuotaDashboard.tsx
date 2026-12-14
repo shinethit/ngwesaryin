@@ -518,7 +518,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
         </div>
 
         {/* Live Document Counts Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-3 mt-4">
           <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 text-center">
             <span className="text-[11px] font-bold text-slate-500 block">
               {pick('👤 အသုံးပြုသူများ', 'Users', lang)}

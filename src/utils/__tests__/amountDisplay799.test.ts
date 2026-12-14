@@ -261,23 +261,23 @@ const VERSION_JSON = JSON.parse(
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.2");
-    expect(entry.buildNumber).toBe(416);
+    expect(entry.version).toBe("v7.7.3");
+    expect(entry.buildNumber).toBe(417);
     expect(entry.releaseDate).toBe('2026-12-14');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အမှားငယ်များ ရှင်းလင်းပြင်ဆင်မှု — PIN၊ ပိုက်ဆံအိတ်ဖျက် သတိပေးချက်နှင့် Back ခလုတ်");
-    expect(entry.titleEn).toBe("Cleanup fixes — PIN, wallet-delete warning and the Back button");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
+    expect(entry.titleEn).toBe("Big-screen column layout for tablet and computer");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(8);
-    expect(entry.changesEn).toHaveLength(8);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Guest PIN မေ့ပြီး ပြန်ဝင်ရင် PIN အဟောင်း မပျက်ဘဲ ကျန်နေတာ၊ Lock ခလုတ်က PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်ချိန်မှာ မသော့ခတ်တာ စတဲ့ အကောင့်ပိုင်း အမှားငယ်တွေ ရှိခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — Small account faults: a forgotten guest PIN survived recovery, a PIN set from the Lock button never locked on relaunch, and similar honesty gaps.");
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Tablet နှင့် Computer မျက်နှာပြင်ကြီးများတွင် အကြောင်းအရာများ အကျယ်တစ်လျှောက် ဆန့်ထွက်နေပြီး ဖတ်ရခက်ခဲ့ပါတယ် — ဖုန်းပုံစံအတိုင်းပဲ ကျယ်သွားခြင်းသာ ဖြစ်ခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — On tablet and computer screens everything stretched full width and was hard to read — the phone layout simply got wider.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -208,9 +208,9 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
           <p>{pick('ယခုလအတွက် ထွက်ငွေ မှတ်တမ်း မရှိသေးပါ။', 'No expense records for the current month yet.', lang)}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12 gap-3 items-center">
           {/* Donut Chart Visual (SVG) */}
-          <div className="md:col-span-5 flex flex-col items-center justify-center py-2 relative">
+          <div className="md:col-span-5 lg:col-span-1 xl:col-span-5 flex flex-col items-center justify-center py-2 relative">
             <div className="w-44 h-44 sm:w-48 sm:h-48 relative flex items-center justify-center">
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 {/* Background circle */}
@@ -299,7 +299,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
           </div>
 
           {/* Category Breakdown Legend / List */}
-          <div className="md:col-span-7 space-y-2 max-h-60 overflow-y-auto overflow-x-hidden pr-1">
+          <div className="md:col-span-7 lg:col-span-1 xl:col-span-7 space-y-2 max-h-60 overflow-y-auto overflow-x-hidden pr-1">
             {categoryBreakdown.map((item) => {
               const isExpanded = expandedCategoryId === item.categoryId;
               const detail = isExpanded ? expandedDetail : null;

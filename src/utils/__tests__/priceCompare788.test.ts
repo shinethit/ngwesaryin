@@ -34,9 +34,9 @@ const VERSION_JSON = JSON.parse(
 describe('Price Compare v7.5.88 — answer first, row tap opens the card', () => {
   it('metric cards are the first grid child on mobile, selector second, chart+table third', () => {
     // Three direct grid children with explicit desktop placement.
-    expect(COMPARE_SRC).toContain('order-1 lg:col-start-5 lg:col-span-8 lg:row-start-1');
-    expect(COMPARE_SRC).toContain('order-2 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:col-span-4');
-    expect(COMPARE_SRC).toContain('order-3 lg:col-start-5 lg:col-span-8 lg:row-start-2 space-y-4');
+    expect(COMPARE_SRC).toContain('order-1 xl:col-start-5 xl:col-span-8 xl:row-start-1');
+    expect(COMPARE_SRC).toContain('order-2 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:col-span-4');
+    expect(COMPARE_SRC).toContain('order-3 xl:col-start-5 xl:col-span-8 xl:row-start-2 space-y-4');
     // No leftover single right column wrapping cards + chart + table.
     expect(COMPARE_SRC).not.toContain('RIGHT COLUMN: Chart, Summary Metric Cards');
   });
@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,20 +138,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.2");
-    expect(entry.buildNumber).toBe(416);
+    expect(entry.version).toBe("v7.7.3");
+    expect(entry.buildNumber).toBe(417);
     expect(entry.releaseDate).toBe('2026-12-14');
-    expect(entry.tag).toBe('fix');
-    expect(entry.tagLabelMy).toBe('Bug Fix');
-    expect(entry.tagLabelEn).toBe('Bug Fix');
-    expect(entry.titleMy).toBe("အမှားငယ်များ ရှင်းလင်းပြင်ဆင်မှု — PIN၊ ပိုက်ဆံအိတ်ဖျက် သတိပေးချက်နှင့် Back ခလုတ်");
-    expect(entry.titleEn).toBe("Cleanup fixes — PIN, wallet-delete warning and the Back button");
+    expect(entry.tag).toBe('feature');
+    expect(entry.tagLabelMy).toBe('Feature အသစ်');
+    expect(entry.tagLabelEn).toBe('New Feature');
+    expect(entry.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
+    expect(entry.titleEn).toBe("Big-screen column layout for tablet and computer");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(8);
-    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
   });
 });
 

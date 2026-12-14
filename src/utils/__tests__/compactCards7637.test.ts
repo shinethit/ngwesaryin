@@ -25,13 +25,13 @@ const VERSION_JSON = JSON.parse(
 // (modals are excluded from this sweep, so bulky classes elsewhere in
 // the file must not fail these assertions).
 const CARD_BLOCK = WALLET_SRC.slice(
-  WALLET_SRC.indexOf('lg:grid-cols-3 gap-3'),
+  WALLET_SRC.indexOf('min-[1400px]:grid-cols-3 gap-3'), // [v7.7.3] centre-column grid retune
   WALLET_SRC.indexOf('{/* Transfer Funds Modal */}'),
 );
 
 describe('Wallet cards are compact (v7.6.37)', () => {
   it('the grid, card padding, icon, and gaps are compact', () => {
-    expect(WALLET_SRC).toContain('lg:grid-cols-3 gap-3');
+    expect(WALLET_SRC).toContain('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-3'); // [v7.7.3]
     expect(CARD_BLOCK).toContain('bg-white rounded-3xl p-3 border');
     expect(CARD_BLOCK).toContain('w-10 h-10 rounded-2xl');
     expect(CARD_BLOCK).toContain('w-5 h-5 text-white');
@@ -99,12 +99,12 @@ describe('Wallet cards are compact (v7.6.37)', () => {
   });
 
   it('version pins roll to v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.2");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.3");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

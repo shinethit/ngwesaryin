@@ -724,7 +724,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
 
 
       {/* [v7.3.0] Key metrics — ultra-compact single-row cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
         {/* Fuel Efficiency */}
         <div className="bg-white px-2.5 py-2 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-2 min-w-0">
           <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -1049,7 +1049,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             {/* [v7.5.60 D-S11] Recorded / due cards first; "မမှတ်ရသေး" rest
                 collapsed behind a toggle (or shown directly when nothing
                 is recorded yet, so a new vehicle is not a blank card). */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-3.5">
               {(showAllHealth || prominentHealthStatuses.length === 0
                 ? visibleHealthStatuses
                 : prominentHealthStatuses

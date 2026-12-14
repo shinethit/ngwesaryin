@@ -971,9 +971,9 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         </div>
 
         {/* Date Selector Row */}
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12 gap-3 items-center">
           {/* Mode Switch: Month vs Custom Range */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-3 lg:col-span-1 xl:col-span-3">
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               {pick('နှိုင်းယှဉ်မှု ပုံစံ', 'Comparison Type', lang)}
             </label>
@@ -1011,7 +1011,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           </div>
 
           {/* Period A Selection */}
-          <div className="md:col-span-4 bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-3">
+          <div className="md:col-span-4 lg:col-span-1 xl:col-span-4 bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-3">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
@@ -1085,7 +1085,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
           </div>
 
           {/* Period B Selection */}
-          <div className="md:col-span-4 bg-violet-50/50 border border-violet-200/80 rounded-2xl p-3">
+          <div className="md:col-span-4 lg:col-span-1 xl:col-span-4 bg-violet-50/50 border border-violet-200/80 rounded-2xl p-3">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-violet-800 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-violet-500 inline-block" />
@@ -1227,7 +1227,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
       </div>
 
       {/* Overview Cards: Total Expense, Total Income, Savings & Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {/* Total Expense Comparison */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 flex flex-col justify-between">
           <div>
@@ -1858,7 +1858,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                                     </span>
                                   </div>
 
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 pt-1">
                                     {subList.map((sub) => (
                                       <div
                                         key={sub.key}

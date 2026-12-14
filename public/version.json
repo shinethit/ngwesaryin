@@ -1,26 +1,22 @@
 {
-  "version": "v7.7.2",
-  "buildNumber": 416,
+  "version": "v7.7.3",
+  "buildNumber": 417,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — Guest PIN မေ့ပြီး ပြန်ဝင်ရင် PIN အဟောင်း မပျက်ဘဲ ကျန်နေတာ၊ Lock ခလုတ်က PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်ချိန်မှာ မသော့ခတ်တာ စတဲ့ အကောင့်ပိုင်း အမှားငယ်တွေ ရှိခဲ့ပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Guest PIN ပြန်ယူပြီးရင် PIN အဟောင်း ပျက်ပါပြီ၊ PIN သတ်မှတ်တိုင်း အက်ပ်ပြန်ဖွင့်ချိန်မှာ သော့ခတ်ပါမယ်၊ Guest ဒေတာ ပေါင်းထည့်မှုရလဒ်ကို အမှန်အတိုင်း ပြပါမယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ပိုက်ဆံအိတ် ဖျက်ချိန်မှာ အစလက်ကျန် ငွေ ဘယ်လောက် လျော့/တိုး သွားမလဲနှင့် ဘတ်ဂျက် ထိခိုက်မှုကို ကြိုတင် သတိပေးပါမယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ဆိုင်နှစ်ဆိုင် ပေါင်းချိန် ပစ္စည်းစာရင်း ထပ်နေတာ၊ မိုင်တာဂဏန်း မှားထည့်မိရင် ဆီစားနှုန်း လွဲနေတာ၊ လိုင်စင် သတိပေးချက် ကျော်သွားတတ်တာတွေ ပြင်ထားပါတယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစီရင်ခံစာ ကာလ လက်ကျန်တွေ မှန်လာပြီး Statement PDF ကို Premium အသုံးပြုသူများသာ ထုတ်ယူနိုင်ပါမယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Tab ပြန်သွားရင် ဖတ်လက်စ နေရာကို မှတ်ထားပေးပြီး ဖုန်း Back ခလုတ်က Modal ကို အရင် ပိတ်ပေးပါမယ်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ခေါင်းစဉ်တွေကို ဘာသာစကား တစ်မျိုးတည်းဖြင့် ပြပြီး ရှင်းလင်းချက်ငယ်တွေကို ⓘ ခလုတ်အောက်မှာ စုထားပါတယ်။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — စမ်းသပ်မှု အစုံအလင်နှင့် စစ်ဆေးမှုများ အောင်မြင်ထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Tablet နှင့် Computer မျက်နှာပြင်ကြီးများတွင် အကြောင်းအရာများ အကျယ်တစ်လျှောက် ဆန့်ထွက်နေပြီး ဖတ်ရခက်ခဲ့ပါတယ် — ဖုန်းပုံစံအတိုင်းပဲ ကျယ်သွားခြင်းသာ ဖြစ်ခဲ့ပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Computer တွင် ကော်လံ ၃ ခု ခွဲပြထားပါပြီ — ဘယ်ဘက်တွင် မီနူး၊ အလယ်တွင် အဓိကအကြောင်းအရာ၊ ညာဘက်တွင် ပြက္ခဒိန်နှင့် အကျဉ်းချုပ်များ ပါဝင်ပြီး၊ Tablet တွင် ဘယ်ဘက်မီနူးနှင့် အဓိကအကြောင်းအရာ ဘေးချင်းယှဉ် ပြထားပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Computer မျက်နှာပြင် ကျဉ်းသော အကျယ်တွင် အလယ်ကော်လံကို ဖတ်ရလွယ်သော ကော်လံတစ်ခုတည်းအဖြစ် ထားပြီး၊ ညာဘက်ကော်လံထဲက ပြက္ခဒိန် ခလုတ်များလည်း အပြည့်အစုံ မြင်ရပါမယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ဖုန်းမျက်နှာပြင် (၇၆၈px အောက်) ကို လုံးဝ မပြောင်းထားပါ — အရင်အတိုင်း အတိအကျ ဖြစ်ပါတယ်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ညာဘက်ကော်လံတွင် မြင်ကွင်းအလိုက် အကျဉ်းချုပ်များ (ယခုလ၊ အကြွေး၊ ပိုက်ဆံအိတ် စသည်) ပြထားပြီး၊ ဆက်တင်မျက်နှာပြင်များကို ဖတ်ရလွယ်သော အကျယ်တွင် ထားပါပြီ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အကျယ် လေးမျိုး (390/768/1024/1440) နှင့် ဘာသာစကား နှစ်မျိုးတွင် စစ်ဆေးမှုများနှင့် စမ်းသပ်မှု အစုံအလင် အောင်မြင်ထားပါတယ် — တကယ့် Tablet/Computer ပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။"
   ],
   "changesEn": [
-    "Root cause — Small account faults: a forgotten guest PIN survived recovery, a PIN set from the Lock button never locked on relaunch, and similar honesty gaps.",
-    "How it was fixed — Guest PIN recovery now clears the old PIN, setting a PIN always locks on relaunch, and guest-data merge results are reported honestly.",
-    "How it was fixed — Deleting a wallet now warns first how much your total money will drop or rise, and which budgets it affects.",
-    "How it was fixed — Duplicate menu lines after merging shops, inflated fuel efficiency after an odometer typo, and licence reminders with silent gaps are fixed.",
-    "How it was fixed — Report opening/closing balances now belong to the selected period, and Statement PDF export is Premium-only.",
-    "How it was fixed — Returning to a tab restores your scroll position, and the phone Back button closes the open modal first.",
-    "How it was fixed — Headings now show one language only, and small explanations sit behind the info icon.",
-    "Verification — The full test suite and checks pass — a direct check on a phone is still owed."
+    "Root cause — On tablet and computer screens everything stretched full width and was hard to read — the phone layout simply got wider.",
+    "How it was fixed — Computer now shows 3 columns — menu on the left, main content in the centre, calendar and summaries on the right; tablet keeps the left menu beside the main content.",
+    "How it was fixed — At narrower computer widths the centre stays one readable column instead of squeezing cards side by side, and the calendar switches fit fully inside the right column.",
+    "How it was fixed — The phone layout (under 768px) is completely unchanged — exactly as before.",
+    "How it was fixed — The right column shows a summary for each view (this month, debts, wallets and so on), and settings screens stay at a readable width.",
+    "Verification — Checks across four widths (390/768/1024/1440) and two languages plus the full test suite pass — a direct check on a real tablet/computer is still owed."
   ],
   "changesTh": [],
   "changesZh": []

@@ -903,11 +903,11 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
       {/* Main Grid: [v7.5.88] Three direct children so mobile order is
           metric cards (1st) → selector (2nd) → chart + table (3rd),
           via order-1/2/3; desktop keeps the old two-column layout via
-          explicit lg placement (selector col 1 rows 1-2, cards + chart
+          explicit xl placement (selector col 1 rows 1-2, cards + chart
           col 5). */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Custom Item Selector (Catalog & Quick Search) */}
-        <div className="order-2 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:col-span-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+        <div className="order-2 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:col-span-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Package className="w-4 h-4 text-violet-600" />
@@ -1137,9 +1137,9 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
         {/* [v7.5.88] Metric cards FIRST on mobile (order-1) — the
             answer, not the controls. Desktop: col 5, row 1. */}
-        <div className="order-1 lg:col-start-5 lg:col-span-8 lg:row-start-1">
+        <div className="order-1 xl:col-start-5 xl:col-span-8 xl:row-start-1">
           {/* Active Items Metric Highlights */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {activeSelectedItems.map((item, idx) => {
               const colorObj = ITEM_COLORS[idx % ITEM_COLORS.length];
               return (
@@ -1290,7 +1290,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
         {/* [v7.5.88] Chart + purchase table (order-3 on mobile).
             Desktop: col 5, row 2 — under the metric cards. */}
-        <div className="order-3 lg:col-start-5 lg:col-span-8 lg:row-start-2 space-y-4">
+        <div className="order-3 xl:col-start-5 xl:col-span-8 xl:row-start-2 space-y-4">
           {/* Chart Display Box */}
           <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">

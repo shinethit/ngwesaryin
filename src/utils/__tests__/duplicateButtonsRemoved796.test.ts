@@ -107,7 +107,7 @@ describe('Range caption line is removed entirely (v7.5.96 Fix 2)', () => {
 
   it('stat-cards grid still present', () => {
     expect(VEHICLES_SRC).toContain(
-      'grid grid-cols-2 lg:grid-cols-4 gap-2',
+      'grid grid-cols-2 xl:grid-cols-4 gap-2'
     );
   });
 
@@ -153,19 +153,19 @@ describe('Records Add button removed, floating + kept (v7.5.96 Fix 3)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe("v7.7.2");
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe("v7.7.3");
+    expect(VERSION_JSON.buildNumber).toBe(417);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.2");
-    expect(entry.buildNumber).toBe(416);
+    expect(entry.version).toBe("v7.7.3");
+    expect(entry.buildNumber).toBe(417);
     expect(entry.releaseDate).toBe('2026-12-14');
-    expect(entry.tag).toBe('fix');
+    expect(entry.tag).toBe('feature');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(8);
-    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

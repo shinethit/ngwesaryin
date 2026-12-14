@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.2');
-    expect(CURRENT_BUILD_NUMBER).toBe(416);
-    expect(VERSION_JSON.version).toBe('v7.7.2');
-    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.3');
+    expect(CURRENT_BUILD_NUMBER).toBe(417);
+    expect(VERSION_JSON.version).toBe('v7.7.3');
+    expect(VERSION_JSON.buildNumber).toBe(417);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.2');
-    expect(entry.buildNumber).toBe(416);
+    expect(entry.version).toBe('v7.7.3');
+    expect(entry.buildNumber).toBe(417);
     expect(entry.releaseDate).toBe('2026-12-14');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အမှားငယ်များ ရှင်းလင်းပြင်ဆင်မှု — PIN၊ ပိုက်ဆံအိတ်ဖျက် သတိပေးချက်နှင့် Back ခလုတ်");
-    expect(entry.titleEn).toBe("Cleanup fixes — PIN, wallet-delete warning and the Back button");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
+    expect(entry.titleEn).toBe("Big-screen column layout for tablet and computer");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(8);
-    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
     expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ');
     expect(entry.changesEn[0]).toContain('Root cause');
-    expect(entry.changesMy[7]).toContain('စမ်းသပ်စစ်ဆေးမှု');
-    expect(entry.changesEn[7]).toContain('Verification');
+    expect(entry.changesMy[5]).toContain('စမ်းသပ်စစ်ဆေးမှု');
+    expect(entry.changesEn[5]).toContain('Verification');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[11];
+    const prev = VERSION_HISTORY[12];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

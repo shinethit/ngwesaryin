@@ -2291,7 +2291,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-2.5">
                       {group.shops.map((shop) => (
                         <ShopCard
                           key={shop.id}
@@ -2343,7 +2343,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-2.5">
                 {(batchedFlat ?? []).map((shop) => (
                   <ShopCard
                     key={shop.id}

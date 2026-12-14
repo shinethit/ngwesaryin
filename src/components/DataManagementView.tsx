@@ -11,8 +11,10 @@ import { syncQueue, type SyncQueueItem } from '../lib/syncQueue';
 import { getTransactionSyncSummary } from '../utils/transactionSyncSummary';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { t, type Lang } from '../utils/i18n';
-import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { readExportHistory, recordExportHistory, subscribeExportHistory, type ExportHistoryEntry } from '../utils/exportHistory';
+import { filterCsvScope, type CsvScope } from '../utils/wiseflowBatch2';
+import { getLocalDateString } from '../utils/dateUtils';
 
 interface DataManagementViewProps {
   transactions: Transaction[];
@@ -86,12 +88,18 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
   // no upgrade prompt) and gated here too. Exports ALL transactions
   // (this view has no filters); labels and row order come from
   // buildCsvExportData, mirroring the old Records export exactly.
+  // [v7.7.5] CSV scope choice (WiseFlow export UX): the same
+  // Premium gate and the same exportToCSV quoting/columns — only
+  // WHICH records are included can now be chosen. Default 'all'
+  // is exactly the previous behaviour.
+  const [csvScope, setCsvScope] = useState<CsvScope>('all');
+  const csvScopedTransactions = filterCsvScope(transactions, csvScope, getLocalDateString());
   const handleExportCsv = () => {
     if (plan !== 'premium') {
       return;
     }
     const { rows, catLabels, walletLabels, subCatLabels, walletRates } =
-      buildCsvExportData(transactions, categories, wallets);
+      buildCsvExportData(csvScopedTransactions, categories, wallets);
     exportToCSV(rows, catLabels, walletLabels, subCatLabels, walletRates);
     recordExportHistory('csv');
   };
@@ -544,6 +552,37 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               <p className="text-[11px] text-slate-500">{pick('အပြည့်အစုံပြန်သွင်းရန် မဟုတ်ဘဲ စာရင်းကြည့်ရှု၊ တွက်ချက်ရန် သင့်တော်သည်။', 'For reviewing and calculating with records, not restoring a full backup.', lang)}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="sm:col-span-2 flex flex-wrap items-center gap-1.5" data-csv-scope>
+            <span className="text-xs font-bold text-slate-600">
+              {textOf({ my: 'CSV ကာလ', en: 'CSV period' }, lang)}
+            </span>
+            {(
+              [
+                ['all', { my: 'အားလုံး', en: 'All' }],
+                ['thisMonth', { my: 'ဒီလ', en: 'This month' }],
+                ['lastMonth', { my: 'ပြီးခဲ့တဲ့လ', en: 'Last month' }],
+                ['thisYear', { my: 'ဒီနှစ်', en: 'This year' }],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setCsvScope(value)}
+                aria-pressed={csvScope === value}
+                className={`min-h-[44px] px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${
+                  csvScope === value
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-500 border-slate-200'
+                }`}
+              >
+                {textOf(label, lang)}
+              </button>
+            ))}
+            <span className="text-xs text-slate-500">
+              {csvScopedTransactions.length}{' '}
+              {textOf({ my: 'မှတ်တမ်း', en: 'records' }, lang)}
+            </span>
+          </div>
               <button type="button" id="btn-export-csv" onClick={handleExportCsv} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-100/80 active:scale-95 transition-all text-left flex items-start gap-3 cursor-pointer group">
                 <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors"><Download className="w-4 h-4" /></div>
                 <div><span className="font-bold text-xs text-slate-900 block">{pick('CSV ထုတ်ယူမည်', 'Export CSV', lang)}</span><span className="text-[11px] text-slate-500 block mt-0.5">{pick('စာရင်းအားလုံး CSV ဖိုင်အဖြစ် ထုတ်ယူရန်', 'Download all transactions as CSV', lang)}</span></div>

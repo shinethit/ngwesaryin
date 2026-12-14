@@ -18,12 +18,21 @@ import {
   type HourBucketId,
   type HourBucketResult,
 } from '../utils/periodInsights';
+import {
+  LEAK_MAX_AVG_MMK,
+  LEAK_MIN_COUNT,
+  LEAK_WINDOW_DAYS,
+  type SmallLeak,
+} from '../utils/wiseflowBatch2';
 
 export interface SpendingPatternCardProps {
   lang: Lang;
   hours: HourBucketResult;
   creep: CreepGroup[];
   creepCategoryNames: Record<string, string>;
+  /** [v7.7.5] Frequent small expenses (optional: absent = hidden). */
+  leaks?: SmallLeak[];
+  leakCategoryNames?: Record<string, string>;
 }
 
 const T: Record<string, DictFields> = {
@@ -56,6 +65,13 @@ const T: Record<string, DictFields> = {
     en: 'No shop rose more than 20% compared with last month.',
   },
   creepLineSuffix: { my: 'တိုးလာသည်', en: 'up' },
+  leakHeading: { my: 'မကြာခဏ သုံးတဲ့ ပမာဏသေး', en: 'Frequent small spending' },
+  leakNone: {
+    my: 'လွန်ခဲ့တဲ့ ၃၀ ရက်မှာ ၄ ကြိမ်နဲ့အထက် ထပ်သုံးတဲ့ ပမာဏသေး မတွေ့ပါ။',
+    en: 'No small expense repeated 4 or more times in the last 30 days.',
+  },
+  leakTimes: { my: 'ကြိမ်', en: 'times' },
+  leakTotal: { my: 'စုစုပေါင်း', en: 'total' },
   thresholdsNote: {
     my: 'စည်းမျဉ်း — ညဉ့်နက်ပိုင်း ရှယ်ယာ ၂၅% ကျော် + မှတ်တမ်း ၃ ခု အနည်းဆုံး ရှိမှ သတိပေးချက် ပြပါတယ်။ ဆိုင်တိုးလာမှုက တစ်လကို ၂၀% + အနည်းဆုံး ၁၀,၀၀၀ ကျပ် တိုးမှ ပြပါတယ်။',
     en: 'Thresholds — the late-night note needs a 25% share and at least 3 timed records. Creep needs +20% in a month and at least 10,000 MMK more.',
@@ -74,6 +90,8 @@ export const SpendingPatternCard: React.FC<SpendingPatternCardProps> = ({
   hours,
   creep,
   creepCategoryNames,
+  leaks,
+  leakCategoryNames,
 }) => {
   const info = useHeadingInfo();
   const t = (key: string): string => textOf(T[key], lang);
@@ -140,6 +158,29 @@ export const SpendingPatternCard: React.FC<SpendingPatternCardProps> = ({
           ))
         )}
       </div>
+
+      {leaks !== undefined && (
+        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+          <h4 className="text-xs font-bold text-slate-700">{t('leakHeading')}</h4>
+          {leaks.length === 0 ? (
+            <p className="text-xs text-slate-500 leading-relaxed">{t('leakNone')}</p>
+          ) : (
+            leaks.map((leak) => (
+              <p key={`${leak.label}\u0000${leak.categoryId}`} className="text-xs text-slate-700 leading-relaxed">
+                <b className="text-slate-900">{leak.label}</b>
+                <span> ({leakCategoryNames?.[leak.categoryId] ?? leak.categoryId}) — </span>
+                <span>{leak.count} {t('leakTimes')}, {t('leakTotal')} </span>
+                <b className="text-slate-900" title={formatMMK(leak.total)}>
+                  {formatLakhs(leak.total, lang)}
+                </b>
+              </p>
+            ))
+          )}
+          <p className="text-[11px] text-slate-400">
+            ({LEAK_WINDOW_DAYS} / {LEAK_MIN_COUNT} / {formatMMK(LEAK_MAX_AVG_MMK)})
+          </p>
+        </div>
+      )}
 
       <p className="text-[11px] text-slate-400 leading-relaxed">
         {t('thresholdsNote')}

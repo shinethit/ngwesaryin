@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
-    expect(CURRENT_BUILD_NUMBER).toBe(418);
-    expect(VERSION_JSON.version).toBe("v7.7.4");
-    expect(VERSION_JSON.buildNumber).toBe(418);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.5");
+    expect(CURRENT_BUILD_NUMBER).toBe(419);
+    expect(VERSION_JSON.version).toBe("v7.7.5");
+    expect(VERSION_JSON.buildNumber).toBe(419);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,20 +138,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.4");
-    expect(entry.buildNumber).toBe(418);
+    expect(entry.version).toBe("v7.7.5");
+    expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('Feature အသစ်');
     expect(entry.tagLabelEn).toBe('New Feature');
-    expect(entry.titleMy).toBe("လစဉ် ပေးရမည့်ငွေများ၊ အခုလုပ်သင့်သည်များနှင့် စာရိုက် အမြန်မှတ်ခြင်း");
-    expect(entry.titleEn).toBe("Monthly bills, things to do now and quick add by typing");
+    expect(entry.titleMy).toBe("ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု");
+    expect(entry.titleEn).toBe("Category suggestions, habit card, emergency-fund estimate and CSV period choice");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy).toHaveLength(8);
+    expect(entry.changesEn).toHaveLength(8);
   });
 });
 

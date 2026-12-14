@@ -197,22 +197,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
-    expect(CURRENT_BUILD_NUMBER).toBe(418);
-    expect(VERSION_JSON.version).toBe("v7.7.4");
-    expect(VERSION_JSON.buildNumber).toBe(418);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.5");
+    expect(CURRENT_BUILD_NUMBER).toBe(419);
+    expect(VERSION_JSON.version).toBe("v7.7.5");
+    expect(VERSION_JSON.buildNumber).toBe(419);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.4");
-    expect(entry.buildNumber).toBe(418);
+    expect(entry.version).toBe("v7.7.5");
+    expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("လစဉ် ပေးရမည့်ငွေများ၊ အခုလုပ်သင့်သည်များနှင့် စာရိုက် အမြန်မှတ်ခြင်း");
-    expect(entry.titleEn).toBe("Monthly bills, things to do now and quick add by typing");
+    expect(entry.titleMy).toBe("ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု");
+    expect(entry.titleEn).toBe("Category suggestions, habit card, emergency-fund estimate and CSV period choice");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

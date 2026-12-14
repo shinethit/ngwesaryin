@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
-    expect(CURRENT_BUILD_NUMBER).toBe(418);
-    expect(VERSION_JSON.version).toBe("v7.7.4");
-    expect(VERSION_JSON.buildNumber).toBe(418);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.5");
+    expect(CURRENT_BUILD_NUMBER).toBe(419);
+    expect(VERSION_JSON.version).toBe("v7.7.5");
+    expect(VERSION_JSON.buildNumber).toBe(419);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.4");
-    expect(entry.buildNumber).toBe(418);
+    expect(entry.version).toBe("v7.7.5");
+    expect(entry.buildNumber).toBe(419);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — လတိုင်း ပေးရမည့်ငွေတွေကို တစ်နေရာတည်းမှာ မမြင်ရဘဲ ရက်ကျော်သွားမှ သိရတတ်ပြီး၊ စာရင်းတစ်ခု မှတ်ဖို့ကလည်း အဆင့်များနေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — Monthly payments were scattered, so a due date was easy to miss until it was already late, and recording one entry took several steps.");
+    expect(entry.changesMy).toHaveLength(8);
+    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကဏ္ဍကို ကိုယ့်မှတ်တမ်းအရ အကြံပြုတာ မရှိခဲ့ပါ၊ အရေးပေါ် ရန်ပုံငွေ ပစ်မှတ်ကို ကိုယ့်သုံးစွဲမှုအရ ခန့်မှန်းတာ မရှိခဲ့ပါ၊ မှတ်တမ်းတင်တဲ့ အလေ့အထကို အေးအေးဆေးဆေး ပြတာ မရှိခဲ့ပါ၊ CSV ထုတ်ရာမှာ ကာလ ရွေးလို့ မရခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — There was no category suggestion from your own records, no emergency-fund target estimated from your own spending, no calm view of your recording habit, and CSV export could not be limited to a period.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

@@ -40,6 +40,7 @@ import type { JournalSyncState } from '../hooks/useJournal';
 import { useExchangeRateSnapshot } from '../hooks/useExchangeRateSnapshot';
 import { FxRateNotice } from './FxRateNotice';
 import { canDuplicateTransaction } from '../utils/transactionDuplicate';
+import { loadMinimalMode, saveMinimalMode } from '../utils/wiseflowBatch2';
 
 interface DashboardProps {
   transactions: Transaction[];
@@ -131,6 +132,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
     setHeroBalanceHidden(globalHideBalances);
   }, [globalHideBalances]);
   const dailyStreak = useMemo(() => computeDailyStreak(transactions), [transactions]);
+  // [v7.7.5] Minimal mode: device-local declutter toggle. When on,
+  // Home keeps balance + add buttons + calendar; the quick-access
+  // grid is hidden. Nothing is deleted; tabs stay reachable.
+  const [minimalMode, setMinimalMode] = useState<boolean>(() => loadMinimalMode());
+  const toggleMinimalMode = () => {
+    setMinimalMode((prev) => {
+      saveMinimalMode(!prev);
+      return !prev;
+    });
+  };
   const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
   const [isPeriodDropdownOpen, setIsPeriodDropdownOpen] = useState(false);
   const [tempFrom, setTempFrom] = useState('');
@@ -507,6 +518,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       <FxRateNotice wallets={scopedWallets} snapshot={ratesSnapshot} lang={lang} />
 
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={toggleMinimalMode}
+          aria-pressed={minimalMode}
+          className="min-h-[44px] px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-600 cursor-pointer"
+        >
+          {textOf(
+            minimalMode
+              ? { my: 'ပုံမှန် ပြမည်', en: 'Show all' }
+              : { my: 'ရိုးရှင်းစွာ ပြမည်', en: 'Minimal view' },
+            lang,
+          )}
+        </button>
+      </div>
+
+
       {/* Desktop Adaptive 2-Column Workspace (1-column stack on Mobile/Portrait Tablet) */}
       <div className="grid grid-cols-1 min-[1600px]:grid-cols-12 gap-3 min-[1600px]:gap-5 items-start">
       <div className="min-[1600px]:col-span-7 space-y-2.5 min-w-0">
@@ -688,7 +716,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </button>
       </div>
 
-      {/* Quick Access Grid — accounting-first shortcuts (no Pricing/Plans clutter) */}
+      {/* Quick Access Grid — accounting-first shortcuts (no Pricing/Plans clutter);
+          [v7.7.5] hidden in minimal mode */}
+      {!minimalMode && (
       <div className="bg-white rounded-2xl border border-slate-200 p-1.5 md:hidden">
         <div className="flex items-center justify-between mb-1 px-1">
           <h3 className="font-bold text-[12px] text-slate-900 flex items-center gap-1.5">
@@ -789,6 +819,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
         </div>
       </div>
+
+      )}
 
       </div>
       <div className="min-[1600px]:col-span-5 space-y-2.5 min-w-0">

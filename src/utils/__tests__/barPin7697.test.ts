@@ -117,30 +117,30 @@ describe('bottom bar byte-unchanged (v7.6.97)', () => {
 });
 
 describe('version agreement (v7.6.97)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.4 / build 418', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.5 / build 419', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.4');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.4');
-    expect(CURRENT_BUILD_NUMBER).toBe(418);
-    expect(VJ.version).toBe('v7.7.4');
-    expect(VJ.buildNumber).toBe(418);
+    expect(PKG.version).toBe('7.7.5');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.5');
+    expect(CURRENT_BUILD_NUMBER).toBe(419);
+    expect(VJ.version).toBe('v7.7.5');
+    expect(VJ.buildNumber).toBe(419);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.4';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.5';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.4');
-    expect(top.buildNumber).toBe(418);
+    expect(top.version).toBe('v7.7.5');
+    expect(top.buildNumber).toBe(419);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
-    expect(top.changesMy).toHaveLength(10);
-    expect(top.changesEn).toHaveLength(10);
+    expect(top.changesMy).toHaveLength(8);
+    expect(top.changesEn).toHaveLength(8);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
-  it('the demoted v7.6.96 entry keeps its bullets verbatim at index 2', () => {
-    const prev = VERSION_HISTORY[2];
+  it('the demoted v7.6.96 entry keeps its bullets verbatim at index 3', () => {
+    const prev = VERSION_HISTORY[3];
     expect(prev.version).toBe('v7.7.2');
     expect(prev.buildNumber).toBe(416);
     expect(prev.releaseDate).toBe('2026-12-14');

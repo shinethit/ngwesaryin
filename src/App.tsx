@@ -199,6 +199,7 @@ import {
   isWalletDeleted,
 } from './utils/deletedMarkers';
 import { pick, pickTpl, ensureLocaleTablesLoaded, subscribeLocaleTablesReady } from './utils/i18nText';
+import { parseShortcutAction } from './utils/wiseflowBatch2';
 
 // Lazy loaded heavy/secondary components
 const AdminPanel = lazyWithRetry(() => import('./components/AdminPanel').then(m => ({ default: m.AdminPanel })));
@@ -566,6 +567,20 @@ export default function App() {
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [txModalInitialType, setTxModalInitialType] = useState<TransactionType>('expense');
   const [txModalInitialWalletId, setTxModalInitialWalletId] = useState<string | undefined>(undefined);
+  // [v7.7.5] PWA manifest shortcut (?action=add-expense|add-income):
+  // open the entry form once on load, then strip the parameter so a
+  // reload never reopens it. Unknown actions are ignored.
+  useEffect(() => {
+    const action = parseShortcutAction(window.location.search);
+    if (!action) return;
+    setTxModalInitialType(action === 'add-income' ? 'income' : 'expense');
+    setIsTxModalOpen(true);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('action');
+    window.history.replaceState(null, '', url.toString());
+    // Run once on mount only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // [v7.6.69] ONE global wallet pick (reverses the 2026-11-23
   // independence decision + the v7.6.67 separate scopes, by the
   // user's explicit order): the (ids, single, explicit) triple is

@@ -73,6 +73,10 @@ import { allBills, billsRequiredThisCycle, type BillItem } from '../utils/billsH
 import { buildActions, type ActionKind } from '../utils/actionCenter';
 import { BillsHubCard } from './BillsHubCard';
 import { ActionCenterCard } from './ActionCenterCard';
+// [v7.7.5] WiseFlow batch 2: habit + emergency-fund cards and
+// the small-leak extension of the spending-pattern card.
+import { EmergencyFundCard, HabitCard } from './WiseFlowBatch2Cards';
+import { smallLeaks } from '../utils/wiseflowBatch2';
 
 interface AnalyticsViewProps {
   transactions: Transaction[];
@@ -615,6 +619,18 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     () => creepGroups(scopedTransactions, convertTxToMMK, wiseflowToday),
     [scopedTransactions, wiseflowToday],
   );
+  const leakData = useMemo(
+    () => smallLeaks(scopedTransactions, convertTxToMMK, wiseflowToday),
+    [scopedTransactions, wiseflowToday],
+  );
+  const leakCategoryNames = useMemo(() => {
+    const names: Record<string, string> = {};
+    for (const g of leakData) {
+      const cat = statementCatMap.get(g.categoryId);
+      names[g.categoryId] = cat ? nameOf(cat, lang) : g.categoryId;
+    }
+    return names;
+  }, [leakData, lang]);
   const creepCategoryNames = useMemo(() => {
     const names: Record<string, string> = {};
     for (const g of creepData) {
@@ -869,6 +885,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             hours={hourData}
             creep={creepData}
             creepCategoryNames={creepCategoryNames}
+            leaks={leakData}
+            leakCategoryNames={leakCategoryNames}
+          />
+          <HabitCard lang={lang} transactions={scopedTransactions} today={wiseflowToday} />
+          <EmergencyFundCard
+            lang={lang}
+            transactions={scopedTransactions}
+            convertTxToMMK={convertTxToMMK}
+            today={wiseflowToday}
+            currentSaved={potSaved}
           />
 
           {/* [v7.6.64] Money Lover report (balance → net + bar →

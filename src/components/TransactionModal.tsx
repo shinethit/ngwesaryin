@@ -89,9 +89,10 @@ import type { WalletToPotInput } from './WalletsView';
 import { db, safeSetDoc } from '../lib/firebase';
 import { doc } from 'firebase/firestore';
 import { t, type Lang } from '../utils/i18n';
-import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
+import { labelOf, nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { suggestCategory } from '../utils/wiseflowBatch2';
 
 const GAS_STATIONS = ['Denko', 'BOC', 'Other'];
 
@@ -917,6 +918,30 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const unifiedItemSuggestions = useMemo(() => {
     return getAllItemSuggestions(allTransactions, categories);
   }, [allTransactions, categories]);
+
+  // [v7.7.5] Smart categorisation — a SUGGESTION chip only, learned
+  // from the user's own past entries (item name, then shop name).
+  // It never changes the category by itself: the user taps to
+  // accept, and only then is the category set (as an explicit pick).
+  const categorySuggestion = useMemo(
+    () =>
+      suggestCategory({
+        itemName: itemInput || shoppingItems.find((i) => i.name.trim())?.name || itemName,
+        shopName,
+        type,
+        transactions: allTransactions,
+        excludeId: editTransaction?.id,
+      }),
+    [itemInput, shoppingItems, itemName, shopName, type, allTransactions, editTransaction],
+  );
+  const suggestedCatObj = categorySuggestion
+    ? categories.find((c) => c.id === categorySuggestion.categoryId)
+    : undefined;
+  const showCategorySuggestion =
+    !!categorySuggestion &&
+    !!suggestedCatObj &&
+    categorySuggestion.categoryId !== categoryId &&
+    entryModel === 'general';
 
   const updateShoppingItem = (id: string, field: keyof TransactionItem, val: any) => {
     setHasUnsavedChanges(true);
@@ -2937,6 +2962,30 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 availableSubCats={availableSubCats}
                 setIsCategoryPickerOpen={setIsCategoryPickerOpen}
               />
+            )}
+
+            {showCategorySuggestion && categorySuggestion && suggestedCatObj && (
+              <div className="px-4 py-2 border-b border-slate-100">
+                <button
+                  type="button"
+                  data-category-suggestion
+                  onClick={() => {
+                    categoryExplicitRef.current = true;
+                    setCategoryId(categorySuggestion.categoryId);
+                    setSubCategoryId(categorySuggestion.subCategoryId || '');
+                  }}
+                  className="min-h-[44px] w-full text-left px-3 py-2 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-900 cursor-pointer"
+                >
+                  {textOf({ my: 'အကြံပြုကဏ္ဍ', en: 'Suggested category' }, lang)}
+                  {': '}
+                  {nameOf(suggestedCatObj, lang)}
+                  {' ('}
+                  {categorySuggestion.support}/{categorySuggestion.total}{' '}
+                  {textOf({ my: 'မှတ်တမ်းအရ', en: 'from your records' }, lang)}
+                  {') — '}
+                  {textOf({ my: 'သုံးရန် နှိပ်ပါ', en: 'tap to use' }, lang)}
+                </button>
+              </div>
             )}
 
             {/* [v7.6.96] Entry-form savings-pot picker — below the

@@ -100,7 +100,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
               src="/mascots/doll.png"
               alt=""
               aria-hidden="true"
-              className="hidden sm:block w-20 h-20 object-contain drop-shadow-lg"
+              className="block w-14 h-14 sm:w-20 sm:h-20 object-contain drop-shadow-lg"
               loading="lazy"
             />
             <div className="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs text-center min-w-[100px]">

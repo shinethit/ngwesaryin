@@ -35,6 +35,7 @@
 // [v7.7.5] Service Worker byte bump for WiseFlow batch 2.
 // [v7.7.5+debt-motion-a] Service Worker byte bump so PWA clients refresh Debt Receivable/Payable sync fix & Motion UI Phase A chunks atomically.
 // [v7.7.5+motion-b-icons] Service Worker byte bump so PWA clients refresh Motion UI Phase B bottom nav, mascot icons & hold-to-confirm chunks atomically.
+// [v7.7.5+e2e-fix] Service Worker byte bump: debt type wire mapping, nav pill measure, FAB radial portal, category tile contrast, badges doll on mobile.
 const APP_VERSION = 'v7.7.5';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

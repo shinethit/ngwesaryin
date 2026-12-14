@@ -7,7 +7,7 @@
  */
 
 import { isPostgresEngine } from './dbEngine';
-import { normalizeDebtList } from '../utils/debtNormalize';
+import { normalizeDebtList, toPgDebtPayload } from '../utils/debtNormalize';
 import {
   apiDeleteJournalEntry,
   apiDeleteTransaction,
@@ -69,7 +69,7 @@ export async function flushOfflineMutationsV2(scope: string): Promise<number> {
         await removeOfflineMutationV2(mut.id);
         flushed++;
       } else if (mut.kind === 'debt_save') {
-        await apiRequest('/domains/debts', { method: 'POST', body: JSON.stringify(mut.payload) });
+        await apiRequest('/domains/debts', { method: 'POST', body: JSON.stringify(toPgDebtPayload(mut.payload)) });
         await removeOfflineMutationV2(mut.id);
         flushed++;
       } else if (mut.kind === 'category_save') {
@@ -282,7 +282,7 @@ export async function pgTransferSharedOwnership(sharedDocId: string, newOwnerEma
 
 export async function pgUpsertDebt(scope: string, debt: Record<string, any>): Promise<boolean> {
   try {
-    await apiRequest('/domains/debts', { method: 'POST', body: JSON.stringify(debt) });
+    await apiRequest('/domains/debts', { method: 'POST', body: JSON.stringify(toPgDebtPayload(debt)) });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'debt_save', payload: debt });

@@ -6,7 +6,7 @@ import {
   normalizeDebtTypeForClient,
   normalizeDebtTypeForDb,
 } from '../../../server/src/routes/debtMapping';
-import { normalizeDebtList, normalizeDebtRecord } from '../debtNormalize';
+import { normalizeDebtList, normalizeDebtRecord, toPgDebtPayload } from '../debtNormalize';
 
 describe('Debt sync Postgres/Client mapping (TDD)', () => {
   it('maps client receivable/payable and legacy lent/borrowed consistently for DB storage', () => {
@@ -61,6 +61,24 @@ describe('Debt sync Postgres/Client mapping (TDD)', () => {
     expect(settled.paidAmount).toBe(100000);
     expect(settled.dbStatus).toBe('settled');
     expect(settled.clientStatus).toBe('settled');
+  });
+
+  it('round-trips receivable through the wire payload even on a legacy lent/borrowed-only server', () => {
+    // Regression: deployed backend stored body.type==='lent' ? 'lent'
+    // : 'borrowed', so a client 'receivable' became Payable on reload.
+    const wire = toPgDebtPayload({ id: 'd1', type: 'receivable', status: 'active', totalAmount: 123000 });
+    expect(wire.type).toBe('lent');
+    expect(wire.status).toBe('pending');
+    // Legacy server stores wire.type verbatim; hydration maps back.
+    expect(normalizeDebtRecord({ ...wire }).type).toBe('receivable');
+    expect(normalizeDebtRecord({ ...wire }).status).toBe('active');
+    // Current server mapping also accepts the wire enum.
+    expect(normalizeDebtTypeForDb(wire.type)).toBe('lent');
+
+    const wirePayable = toPgDebtPayload({ id: 'd2', type: 'payable', status: 'settled' });
+    expect(wirePayable.type).toBe('borrowed');
+    expect(wirePayable.status).toBe('settled');
+    expect(normalizeDebtRecord({ ...wirePayable }).type).toBe('payable');
   });
 
   it('heals cached legacy borrowed/pending client debt records during hydration', () => {

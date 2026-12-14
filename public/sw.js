@@ -36,6 +36,7 @@
 // [phase13.2] Bypass Service Worker interception for standalone /privacy page.
 // [phase13.3] Public OAuth landing homepage & unified NgweSarYin branding.
 // [phase13.4] Primary domain dev.ngwesaryin.cc.cd & first-party /__/auth/handler.
+// [phase14.1] P4 live-QA fixes: WalletsView live FX rate consistency/overflow, dialog a11y roles, and SW byte bump on dev-staging.
 const APP_VERSION = 'v7.6.85';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

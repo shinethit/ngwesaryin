@@ -39,6 +39,15 @@ describe('modal keyboard accessibility', () => {
       expect(modal).toContain('useDialogFocus(isOpen, dialogRef, onClose)');
       expect(modal).toContain('aria-label=');
     }
+
+    for (const relativePath of [
+      '../../components/WalletModal.tsx',
+      '../../components/TransactionsView.tsx',
+    ]) {
+      const dialogOwner = read(relativePath);
+      expect(dialogOwner).toContain('role="dialog"');
+      expect(dialogOwner).toContain('aria-modal="true"');
+    }
   });
 
   it('announces toast messages and Undo through a polite live region', () => {

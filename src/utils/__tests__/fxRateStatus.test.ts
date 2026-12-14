@@ -48,4 +48,11 @@ describe('foreign currency rate freshness warning', () => {
     expect(notice).toContain('Wallets use saved rates, or cached rates');
     expect(notice).not.toContain('Wallets without a saved rate use cached rates.');
   });
+
+  it('uses live effective currency rates without overflow in WalletsView Quick Convert and reference cards', () => {
+    const walletsView = readFileSync(new URL('../../components/WalletsView.tsx', import.meta.url), 'utf8');
+    expect(walletsView).not.toContain('curr.defaultRateToMMK');
+    expect(walletsView).toContain('getCurrencyInfo(curr.code).defaultRateToMMK');
+    expect(walletsView).toContain('min-w-0 flex-wrap gap-x-2 gap-y-0.5');
+  });
 });

@@ -690,8 +690,8 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full flex-1">
-              <div className="relative">
+            <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.4fr)] gap-2 w-full flex-1 min-w-0">
+              <div className="relative min-w-0">
                 <input
                   type="number"
                   value={calcAmount}
@@ -701,7 +701,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <select
                   value={calcCurrency}
                   onChange={(e) => {
@@ -710,18 +710,21 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   }}
                   className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
                 >
-                  {SUPPORTED_CURRENCIES.filter((c) => c.code !== 'MMK').map((curr) => (
-                    <option key={curr.code} value={curr.code}>
-                      {curr.flag} {curr.code} (1 = {curr.defaultRateToMMK.toLocaleString()} Ks)
-                    </option>
-                  ))}
+                  {SUPPORTED_CURRENCIES.filter((c) => c.code !== 'MMK').map((curr) => {
+                    const effectiveRate = getCurrencyInfo(curr.code).defaultRateToMMK;
+                    return (
+                      <option key={curr.code} value={curr.code}>
+                        {curr.flag} {curr.code} (1 = {effectiveRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} Ks)
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
-              <div className="p-2 bg-emerald-600 text-white rounded-lg flex items-center justify-between font-bold text-xs shadow-2xs">
-                <span>≈ {calcResultMMK.toLocaleString()} MMK</span>
-                <span className="text-[10px] text-emerald-200">
-                  (@ {calcRateNumber.toLocaleString()})
+              <div className="p-2 bg-emerald-600 text-white rounded-lg flex items-center justify-between min-w-0 flex-wrap gap-x-2 gap-y-0.5 font-bold text-xs shadow-2xs">
+                <span className="truncate">≈ {calcResultMMK.toLocaleString(undefined, { maximumFractionDigits: 2 })} MMK</span>
+                <span className="text-[10px] text-emerald-200 shrink-0">
+                  (@ {calcRateNumber.toLocaleString(undefined, { maximumFractionDigits: 2 })})
                 </span>
               </div>
             </div>
@@ -780,6 +783,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
               {SUPPORTED_CURRENCIES.filter((c) => c.code !== 'MMK').map((curr) => {
                 const assignedWallets = wallets.filter((w) => w.currency === curr.code);
+                const liveCurrRate = getCurrencyInfo(curr.code).defaultRateToMMK;
                 return (
                   <div
                     key={curr.code}
@@ -790,7 +794,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       <span className="text-xs font-black text-slate-900">{curr.code}</span>
                     </div>
                     <div className="text-xs font-bold text-[#0E342B]">
-                      1 {curr.code} ≈ {curr.defaultRateToMMK.toLocaleString()} Ks
+                      1 {curr.code} ≈ {liveCurrRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} Ks
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">
                       {assignedWallets.length > 0

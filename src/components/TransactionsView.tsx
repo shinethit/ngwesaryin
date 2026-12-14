@@ -1962,7 +1962,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       {/* [v7.5.55] B17b: delete confirmation dialog (replaces window.confirm). */}
       {txToDelete && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setTxToDelete(null)}>
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold text-base text-slate-900">
               {pick('ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?', 'Delete this transaction?', lang)}
             </h3>
@@ -2002,7 +2002,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
       {/* [v7.6.64] Bulk-delete confirmation (design1). */}
       {showBulkConfirm && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setShowBulkConfirm(false)}>
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold text-base text-slate-900">
               {pick('အတည်ပြုချက်', 'Confirm', lang)}
             </h3>

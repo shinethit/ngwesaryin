@@ -1,6 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db, safeSetDoc } from '../lib/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import {
+  isUserDocWritePending,
+  isUserDocWriteFailed,
+  subscribeUserDocWriteState,
+  writeUserDocFields,
+} from '../lib/userDocSync';
+import {
+  decideScalarSnapshot,
+  parseBoolean,
+  parseNonNegativeNumber,
+} from '../utils/userDocSync';
 import { useAuth } from '../context/AuthContext';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { Target, TrendingUp, AlertTriangle, CheckCircle2, Edit3, Calendar, X, Power, Lock } from 'lucide-react';
@@ -76,13 +87,21 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
   // (user-doc fields savingsTargetDefault / savingsTargetEnabled).
   // 'local' = guest / no account (this device only).
   const [cloudState, setCloudState] = useState<'local' | 'loading' | 'synced' | 'error'>('local');
-  const cloudReadyRef = useRef(false);
+  // [v7.6.101] Echo guard per field (see SavingsPots): last value this
+  // device wrote; a differing snapshot after it confirms is remote.
+  const lastWrittenRef = useRef<{ defaultJson: string | null; enabledJson: string | null }>({
+    defaultJson: null,
+    enabledJson: null,
+  });
+  const migrationDoneRef = useRef({ default: false, enabled: false });
+  const firstSnapshotRef = useRef(false);
 
   const handleToggleEnabled = (enabled: boolean) => {
     setIsEnabled(enabled);
     safeSetItem('ngwe_savings_target_enabled', enabled ? 'true' : 'false');
-    if (user && cloudReadyRef.current) {
-      safeSetDoc(doc(db, 'users', user.uid), { savingsTargetEnabled: enabled }, { merge: true }).catch(() => {});
+    if (user) {
+      lastWrittenRef.current.enabledJson = JSON.stringify(enabled);
+      writeUserDocFields(user.uid, 'savingsTarget', { savingsTargetEnabled: enabled });
     }
   };
 
@@ -127,8 +146,9 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
     safeSetItem('ngwe_savings_target_default', sanitized.toString());
     // [v7.5.60 S10] Push the default to the user doc (the per-month key
     // stays local; the default is what the next device falls back to).
-    if (user && cloudReadyRef.current) {
-      safeSetDoc(doc(db, 'users', user.uid), { savingsTargetDefault: sanitized }, { merge: true }).catch(() => {});
+    if (user) {
+      lastWrittenRef.current.defaultJson = JSON.stringify(sanitized);
+      writeUserDocFields(user.uid, 'savingsTarget', { savingsTargetDefault: sanitized });
     }
     setIsEditing(false);
   };
@@ -142,57 +162,103 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
     }
   };
 
-  // [v7.5.60 S10] Load the cloud values on mount; migrate the local
-  // values up when the cloud fields are empty.
+  // [v7.6.101] Cloud sync: onSnapshot adopts remote target/enabled
+  // changes live (the old one-shot getDoc left this card stale until
+  // remount, and a month-local value won over the cloud). The cloud
+  // default IS the target the user set on another device, so it
+  // adopts into state + month key + default key together. Migration
+  // upload only when a field is ABSENT; guest stays local-only
+  // (locked card above). Writes queue durably — failure surfaces in
+  // the sync state, never a swallowed catch.
   useEffect(() => {
     if (!user) {
-      cloudReadyRef.current = true;
       setCloudState('local');
       return;
     }
-    let cancelled = false;
+    const uid = user.uid;
+    migrationDoneRef.current = { default: false, enabled: false };
+    lastWrittenRef.current = { defaultJson: null, enabledJson: null }; // [v7.6.101 R3]
+    firstSnapshotRef.current = false;
     setCloudState('loading');
-    getDoc(doc(db, 'users', user.uid))
-      .then((snap) => {
-        if (cancelled) return;
-        const data = snap.exists() ? (snap.data() as { savingsTargetDefault?: unknown; savingsTargetEnabled?: unknown }) : {};
-        const cloudDefault = data.savingsTargetDefault;
-        const cloudEnabled = data.savingsTargetEnabled;
-        if (typeof cloudDefault === 'number' && Number.isFinite(cloudDefault) && cloudDefault >= 0) {
-          // A month-specific local value wins; otherwise the cloud default
-          // is this month's target on a new device.
-          if (safeGetItem(storageKey) === null) {
-            setTargetAmount(cloudDefault);
-            safeSetItem(storageKey, String(cloudDefault));
-          }
-          safeSetItem('ngwe_savings_target_default', String(cloudDefault));
-        } else {
-          const savedDefault = safeGetItem('ngwe_savings_target_default');
-          if (savedDefault !== null && !Number.isNaN(Number(savedDefault))) {
-            safeSetDoc(doc(db, 'users', user.uid), { savingsTargetDefault: Number(savedDefault) }, { merge: true }).catch(() => {});
-          }
+    const unsubscribe = onSnapshot(
+      doc(db, 'users', uid),
+      { includeMetadataChanges: true },
+      (snap) => {
+        firstSnapshotRef.current = true;
+        const data = snap.exists()
+          ? (snap.data() as { savingsTargetDefault?: unknown; savingsTargetEnabled?: unknown })
+          : {};
+        const pending = isUserDocWritePending(uid, 'savingsTarget');
+        const savedDefault = safeGetItem('ngwe_savings_target_default');
+        const defaultDecision = decideScalarSnapshot<number>({
+          cloudValue: data.savingsTargetDefault,
+          parse: parseNonNegativeNumber,
+          localValue:
+            savedDefault !== null && !Number.isNaN(Number(savedDefault))
+              ? Number(savedDefault)
+              : null,
+          lastWrittenJson: lastWrittenRef.current.defaultJson,
+          ownWritePending: pending,
+          migrationDone: migrationDoneRef.current.default,
+        });
+        if (defaultDecision.action === 'adopt') {
+          setTargetAmount(defaultDecision.value);
+          safeSetItem(storageKey, String(defaultDecision.value));
+          safeSetItem('ngwe_savings_target_default', String(defaultDecision.value));
+        } else if (defaultDecision.action === 'migrate') {
+          migrationDoneRef.current.default = true;
+          lastWrittenRef.current.defaultJson = JSON.stringify(defaultDecision.value);
+          writeUserDocFields(uid, 'savingsTarget', {
+            savingsTargetDefault: defaultDecision.value,
+          });
         }
-        if (typeof cloudEnabled === 'boolean') {
-          setIsEnabled(cloudEnabled);
-          safeSetItem('ngwe_savings_target_enabled', cloudEnabled ? 'true' : 'false');
-        } else {
-          const savedEnabled = safeGetItem('ngwe_savings_target_enabled');
-          if (savedEnabled !== null) {
-            safeSetDoc(doc(db, 'users', user.uid), { savingsTargetEnabled: savedEnabled === 'true' }, { merge: true }).catch(() => {});
-          }
+        const savedEnabled = safeGetItem('ngwe_savings_target_enabled');
+        const enabledDecision = decideScalarSnapshot<boolean>({
+          cloudValue: data.savingsTargetEnabled,
+          parse: parseBoolean,
+          localValue: savedEnabled !== null ? savedEnabled === 'true' : null,
+          lastWrittenJson: lastWrittenRef.current.enabledJson,
+          ownWritePending: pending,
+          migrationDone: migrationDoneRef.current.enabled,
+        });
+        if (enabledDecision.action === 'adopt') {
+          setIsEnabled(enabledDecision.value);
+          safeSetItem(
+            'ngwe_savings_target_enabled',
+            enabledDecision.value ? 'true' : 'false',
+          );
+        } else if (enabledDecision.action === 'migrate') {
+          migrationDoneRef.current.enabled = true;
+          lastWrittenRef.current.enabledJson = JSON.stringify(enabledDecision.value);
+          writeUserDocFields(uid, 'savingsTarget', {
+            savingsTargetEnabled: enabledDecision.value,
+          });
         }
-        cloudReadyRef.current = true;
-        setCloudState('synced');
-      })
-      .catch(() => {
-        if (cancelled) return;
-        cloudReadyRef.current = true;
+        if (
+          (defaultDecision.action === 'ignore' && defaultDecision.reason === 'malformed') ||
+          (enabledDecision.action === 'ignore' && enabledDecision.reason === 'malformed')
+        ) {
+          setCloudState('error');
+          return;
+        }
+        if (isUserDocWriteFailed(uid, 'savingsTarget')) setCloudState('error'); // [v7.6.101 R1]
+        else if (!isUserDocWritePending(uid, 'savingsTarget')) setCloudState('synced');
+      },
+      () => {
         setCloudState('error');
-      });
-    return () => {
-      cancelled = true;
-    };
+      },
+    );
+    return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    return subscribeUserDocWriteState(user.uid, 'savingsTarget', (state) => {
+      if (state === 'failed') setCloudState('error');
+      else if (state === 'pending') setCloudState('loading');
+      else if (firstSnapshotRef.current) setCloudState('synced');
+    });
   }, [user]);
 
   // Compact Minimal Bar when Disabled

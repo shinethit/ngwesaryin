@@ -206,7 +206,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
     onSubmit({
       id: primaryId,
       categoryId: primaryId,
-      ...(finalIds.length > 1 ? { categoryIds: finalIds } : {}),
+      categoryIds: finalIds, // [v7.6.101 C-D1] explicit []/[primary] merge-clears old grouping
       calcType,
       value: numValue,
       walletId,

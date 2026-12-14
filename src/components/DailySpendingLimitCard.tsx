@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Flame, CheckCircle2, AlertTriangle, Settings, X } from 'lucide-react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db, safeSetDoc } from '../lib/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import {
+  isUserDocWritePending,
+  isUserDocWriteFailed,
+  subscribeUserDocWriteState,
+  writeUserDocFields,
+} from '../lib/userDocSync';
+import { decideScalarSnapshot, parseNonNegativeNumber } from '../utils/userDocSync';
 import { useAuth } from '../context/AuthContext';
 import { Transaction, Wallet } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
@@ -42,51 +49,83 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
   // [v7.5.60 S10] Cloud sync state. 'local' = guest / no account (this
   // device only); 'synced' = the value lives in the user doc too.
   const [cloudState, setCloudState] = useState<'local' | 'loading' | 'synced' | 'error'>('local');
-  const cloudReadyRef = useRef(false);
+  // [v7.6.101] Echo guard (see SavingsPots).
+  const lastWrittenRef = useRef<string | null>(null);
+  const migrationDoneRef = useRef(false);
+  const firstSnapshotRef = useRef(false);
+  const isEditingRef = useRef(false);
+  isEditingRef.current = isEditing;
 
+  // [v7.6.101] Local key follows state only. The cloud write happens
+  // explicitly in handleSaveLimit — pushing from this effect would
+  // echo every adopted remote value straight back to the cloud.
   useEffect(() => {
     safeSetItem('ngwe_daily_spending_limit', String(dailyLimit));
-    // [v7.5.60 S10] Push to the user doc once the cloud value has been
-    // loaded (the ref stops the pre-load default overwriting the cloud).
-    if (user && cloudReadyRef.current) {
-      safeSetDoc(doc(db, 'users', user.uid), { dailySpendingLimit: dailyLimit }, { merge: true }).catch(() => {});
-    }
-  }, [dailyLimit, user]);
+  }, [dailyLimit]);
 
-  // [v7.5.60 S10] Load the cloud value on mount; migrate the local value
-  // up when the cloud field is empty.
+  // [v7.6.101] Cloud sync: onSnapshot adopts remote limit changes
+  // live (the old one-shot getDoc left this card stale until
+  // remount). Migration upload only when the field is ABSENT and a
+  // local value was actually stored; guest stays local-only.
   useEffect(() => {
     if (!user) {
-      cloudReadyRef.current = true;
       setCloudState('local');
       return;
     }
-    let cancelled = false;
+    const uid = user.uid;
+    migrationDoneRef.current = false;
+    lastWrittenRef.current = null; // [v7.6.101 R3]
+    firstSnapshotRef.current = false;
     setCloudState('loading');
-    getDoc(doc(db, 'users', user.uid))
-      .then((snap) => {
-        if (cancelled) return;
-        const cloudVal = snap.exists() ? (snap.data() as { dailySpendingLimit?: unknown }).dailySpendingLimit : undefined;
-        if (typeof cloudVal === 'number' && Number.isFinite(cloudVal) && cloudVal >= 0) {
-          setDailyLimit(cloudVal);
-          safeSetItem('ngwe_daily_spending_limit', String(cloudVal));
-        } else {
-          const saved = safeGetItem('ngwe_daily_spending_limit');
-          if (saved !== null && !Number.isNaN(Number(saved))) {
-            safeSetDoc(doc(db, 'users', user.uid), { dailySpendingLimit: Number(saved) }, { merge: true }).catch(() => {});
-          }
+    const unsubscribe = onSnapshot(
+      doc(db, 'users', uid),
+      { includeMetadataChanges: true },
+      (snap) => {
+        firstSnapshotRef.current = true;
+        const data = snap.exists()
+          ? (snap.data() as { dailySpendingLimit?: unknown })
+          : {};
+        const saved = safeGetItem('ngwe_daily_spending_limit');
+        const decision = decideScalarSnapshot<number>({
+          cloudValue: data.dailySpendingLimit,
+          parse: parseNonNegativeNumber,
+          localValue: saved !== null && !Number.isNaN(Number(saved)) ? Number(saved) : null,
+          lastWrittenJson: lastWrittenRef.current,
+          ownWritePending: isUserDocWritePending(uid, 'dailySpendingLimit'),
+          migrationDone: migrationDoneRef.current,
+        });
+        if (decision.action === 'adopt') {
+          setDailyLimit(decision.value);
+          safeSetItem('ngwe_daily_spending_limit', String(decision.value));
+          if (!isEditingRef.current) setInputLimit(String(decision.value));
+        } else if (decision.action === 'migrate') {
+          migrationDoneRef.current = true;
+          lastWrittenRef.current = JSON.stringify(decision.value);
+          writeUserDocFields(uid, 'dailySpendingLimit', {
+            dailySpendingLimit: decision.value,
+          });
+        } else if (decision.reason === 'malformed') {
+          setCloudState('error');
+          return;
         }
-        cloudReadyRef.current = true;
-        setCloudState('synced');
-      })
-      .catch(() => {
-        if (cancelled) return;
-        cloudReadyRef.current = true;
+        if (isUserDocWriteFailed(uid, 'dailySpendingLimit')) setCloudState('error'); // [v7.6.101 R1]
+        else if (!isUserDocWritePending(uid, 'dailySpendingLimit')) setCloudState('synced');
+      },
+      () => {
         setCloudState('error');
-      });
-    return () => {
-      cancelled = true;
-    };
+      },
+    );
+    return unsubscribe;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    return subscribeUserDocWriteState(user.uid, 'dailySpendingLimit', (state) => {
+      if (state === 'failed') setCloudState('error');
+      else if (state === 'pending') setCloudState('loading');
+      else if (firstSnapshotRef.current) setCloudState('synced');
+    });
   }, [user]);
 
   // Calculate today's total expenses (exclude transfers), converted to
@@ -113,6 +152,13 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
     if (!isNaN(val) && val >= 0) {
       setInputError(null);
       setDailyLimit(val);
+      safeSetItem('ngwe_daily_spending_limit', String(val));
+      if (user) {
+        // [v7.6.101] Queued durable write; failure surfaces in the
+        // sync state below, never a swallowed catch.
+        lastWrittenRef.current = JSON.stringify(val);
+        writeUserDocFields(user.uid, 'dailySpendingLimit', { dailySpendingLimit: val });
+      }
       setIsEditing(false);
     } else {
       // [v7.5.60 S8] Say what is wrong instead of silently doing nothing.

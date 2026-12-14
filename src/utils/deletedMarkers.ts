@@ -323,3 +323,51 @@ export const isVehicleLogDeleted = (kind: VehicleLogKind, id: string): boolean =
     return false;
   }
 };
+
+// ── [v7.6.101] Composite tombstone parsing + category/budget markers ──
+export interface ParsedTombstones { txIds: string[]; entityKeys: string[]; byType: Record<string,string[]>; }
+export const parseTombstoneIds = (ids: readonly string[]): ParsedTombstones => {
+  const txIds: string[] = []; const entityKeys: string[] = []; const byType: Record<string,string[]> = {};
+  for (const id of ids || []) {
+    if (!id) continue;
+    const idx = id.indexOf(':');
+    const prefix = idx > 0 ? id.slice(0, idx) : '';
+    if (idx > 0 && (ENTITY_TOMBSTONE_TYPES as readonly string[]).includes(prefix)) {
+      entityKeys.push(id);
+      (byType[prefix] = byType[prefix] || []).push(id.slice(idx + 1));
+    } else txIds.push(id);
+  }
+  return { txIds, entityKeys, byType };
+};
+const markerSet = (key: string): Set<string> => { try { const v = safeGetItem(key); const p = v ? JSON.parse(v) : []; return new Set(Array.isArray(p) ? p.filter((x:any)=>typeof x==='string') : []); } catch { return new Set(); } };
+const saveMarkerSet = (key: string, set: Set<string>) => { try { safeSetItem(key, JSON.stringify(Array.from(set))); } catch {} };
+export const DELETED_CATEGORY_IDS_KEY = 'ngwe_deleted_category_ids';
+export const DELETED_BUDGET_IDS_KEY = 'ngwe_deleted_budget_ids';
+export const getDeletedCategoryIds = () => markerSet(DELETED_CATEGORY_IDS_KEY);
+export const getDeletedBudgetIds = () => markerSet(DELETED_BUDGET_IDS_KEY);
+export const markCategoryDeleted = (id: string) => { const s=getDeletedCategoryIds(); s.add(id); saveMarkerSet(DELETED_CATEGORY_IDS_KEY,s); return Array.from(s); };
+export const unmarkCategoryDeleted = (id: string) => { const s=getDeletedCategoryIds(); s.delete(id); saveMarkerSet(DELETED_CATEGORY_IDS_KEY,s); return Array.from(s); };
+export const markBudgetDeleted = (id: string) => { const s=getDeletedBudgetIds(); s.add(id); saveMarkerSet(DELETED_BUDGET_IDS_KEY,s); return Array.from(s); };
+export const unmarkBudgetDeleted = (id: string) => { const s=getDeletedBudgetIds(); s.delete(id); saveMarkerSet(DELETED_BUDGET_IDS_KEY,s); return Array.from(s); };
+// [v7.6.101 F1 repair] Adopt = cloud truth (REPLACE, never union):
+// the marker array is a root-document field like savingsPots, so a
+// re-created budget/category unmarks on the creating device, the
+// cloud field loses the id, and every other device must LOSE the
+// marker too — union-only adopt pruned the re-created entity on
+// other devices forever. Own-write-pending guard (same rule as
+// decidePotsSnapshot): while this device's own marker write is
+// still queued, a differing snapshot is stale server state (or a
+// concurrent remote write our queued write will overwrite as last
+// writer), so hold the local set until it confirms; the snapshot
+// after confirmation is adopted by replace.
+const adoptMarkerSet = (key: string, ids: readonly string[], ownWritePending: boolean): Set<string> => {
+  if (ownWritePending) return markerSet(key);
+  const s = new Set<string>((ids || []).filter((id) => typeof id === 'string' && id !== ''));
+  saveMarkerSet(key, s);
+  return s;
+};
+export const adoptDeletedCategoryIds = (ids: readonly string[], ownWritePending = false) =>
+  adoptMarkerSet(DELETED_CATEGORY_IDS_KEY, ids, ownWritePending);
+export const adoptDeletedBudgetIds = (ids: readonly string[], ownWritePending = false) =>
+  adoptMarkerSet(DELETED_BUDGET_IDS_KEY, ids, ownWritePending);
+

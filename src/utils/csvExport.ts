@@ -12,6 +12,8 @@ export interface CsvExportData {
   catLabels: Record<string, string>;
   walletLabels: Record<string, string>;
   subCatLabels: Record<string, string>;
+  walletRates?: Record<string, number>; // [v7.6.101 E-05] MMK per wallet unit
+  walletCurrencies?: Record<string, string>;
 }
 
 /**
@@ -35,8 +37,12 @@ export function buildCsvExportData(
     });
   });
   const walletLabels: Record<string, string> = {};
+  const walletRates: Record<string, number> = {};
+  const walletCurrencies: Record<string, string> = {};
   wallets.forEach((w) => {
     walletLabels[w.id] = w.name;
+    walletCurrencies[w.id] = w.currency || 'MMK';
+    walletRates[w.id] = w.currency && w.currency !== 'MMK' && w.exchangeRate && w.exchangeRate > 0 ? w.exchangeRate : 1;
   });
   const rows = [...transactions].sort((a, b) => {
     const bDate = new Date(b.date).getTime() || 0;
@@ -52,5 +58,8 @@ export function buildCsvExportData(
         : new Date(a.createdAt || a.date).getTime() || 0;
     return bCreated - aCreated;
   });
-  return { rows, catLabels, walletLabels, subCatLabels };
+  return { rows, catLabels, walletLabels, subCatLabels, walletRates, walletCurrencies };
 }
+
+/** [v7.6.101 E-05] Amount in MMK for export (wallet currency converted). */
+export const exportAmountMmk = (t:{amount:number;walletId:string}, rates:Record<string,number>={}) => Math.round((Number(t.amount)||0) * (rates[t.walletId]||1));

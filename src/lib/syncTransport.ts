@@ -52,6 +52,7 @@ import {
   withTimeout,
 } from './firebase';
 import type { SyncQueueItem } from './syncQueue';
+import { isUserDocEntityType } from '../utils/userDocSync';
 
 export type SyncExecuteOutcome = 'confirmed' | 'local' | 'failed';
 
@@ -88,6 +89,15 @@ export function resolveTaskDocRef(
       return doc(db, 'sharedWallets', parts[0], parts[1], parts[2]);
     }
     throw new Error(`Invalid sharedWallets entityId: ${entityId}`);
+  }
+  // [v7.6.101] Root-document fields merge into users/{uid} itself —
+  // entityId is the uid and must equal the effective uid, so a queued
+  // task can never write another user's document.
+  if (isUserDocEntityType(entityType)) {
+    if (entityId !== effectiveUid) {
+      throw new Error(`Invalid ${entityType} entityId: ${entityId}`);
+    }
+    return doc(db, 'users', effectiveUid);
   }
   return doc(db, 'users', effectiveUid, entityType, entityId);
 }
@@ -130,9 +140,16 @@ export async function executeSyncTask(
     task.docRef?.path ||
     (task.entityType === 'sharedWallets'
       ? `sharedWallets/${task.entityId}`
-      : `users/${effectiveUid}/${task.entityType}/${task.entityId}`);
+      : isUserDocEntityType(task.entityType)
+        ? `users/${effectiveUid}`
+        : `users/${effectiveUid}/${task.entityType}/${task.entityId}`);
   const opType = task.operation === 'delete' ? OperationType.DELETE : OperationType.WRITE;
 
+  // [v7.6.101] A root-document task must NEVER delete: the document is
+  // the user record itself. Field removal is a merge write, not a delete.
+  if (task.operation === 'delete' && isUserDocEntityType(task.entityType)) {
+    return { outcome: 'failed', error: `${task.entityType} tasks cannot delete the user document` };
+  }
   if (task.operation === 'delete') {
     return executeDelete(task, effectiveUid || '', path, opType);
   }
@@ -226,8 +243,10 @@ async function executeUpsert(
   try {
     const docRef = task.docRef || resolveTaskDocRef(task.entityType, task.entityId, effectiveUid);
     const payload =
-      task.entityType === 'sharedWallets'
-        ? cleanForFirestore(task.data || { id: task.entityId })
+      isUserDocEntityType(task.entityType)
+        ? cleanForFirestore(task.data || {})
+        : task.entityType === 'sharedWallets'
+          ? cleanForFirestore(task.data || { id: task.entityId })
         : cleanForFirestore(task.data || { id: task.entityId, userId: effectiveUid });
     await withTimeout(setDoc(docRef, payload, { merge: true }), SDK_TIMEOUT_MS);
     return { outcome: 'confirmed' };

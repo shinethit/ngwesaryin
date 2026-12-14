@@ -128,9 +128,12 @@ import {
   SAVINGS_POTS_STORAGE_KEY,
   buildPotTransferTransaction,
   loadLocalSavingsPots,
+  sanitizeSavingsPots,
   newSavingsPotContributionId,
   withPotContribution,
 } from './utils/savingsPots';
+// [v7.6.101] Queued root-document writes (savings pots sync fix).
+import { writeUserDocFields } from './lib/userDocSync';
 // [v7.6.64 repair] The bell badge reads the same in-app-alerts
 // preference as NotificationModal's toggle (shared helper).
 import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled } from './utils/inAppAlerts';
@@ -237,7 +240,7 @@ const validateImportPayload = (parsed: any): { valid: boolean; error?: string } 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { valid: false, error: 'not an object' };
   }
-  const arrayFields = ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries'];
+  const arrayFields = ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries', 'savingsPots'];
   for (const field of arrayFields) {
     if (parsed[field] !== undefined && !Array.isArray(parsed[field])) {
       return { valid: false, error: 'field "' + field + '" must be an array' };
@@ -250,6 +253,19 @@ const validateImportPayload = (parsed: any): { valid: boolean; error?: string } 
         }
       }
     }
+  }
+  // [v7.6.101 R7] String-list extras + daily limit are type-checked
+  // too (restore filters anyway; a malformed backup now fails
+  // validation honestly instead of silently dropping fields).
+  for (const field of ['customUnits', 'customGasStations']) {
+    if (parsed[field] !== undefined &&
+        (!Array.isArray(parsed[field]) || parsed[field].some((x: any) => typeof x !== 'string'))) {
+      return { valid: false, error: 'field "' + field + '" must be an array of strings' };
+    }
+  }
+  if (parsed.dailySpendingLimit !== undefined &&
+      (typeof parsed.dailySpendingLimit !== 'number' || !Number.isFinite(parsed.dailySpendingLimit) || parsed.dailySpendingLimit < 0)) {
+    return { valid: false, error: 'dailySpendingLimit must be a number >= 0' };
   }
   // [v7.4.0] Now accepts 4 languages.
   // [v7.5.60 G-M7] zh/th are no longer offered — a backup carrying
@@ -3355,7 +3371,11 @@ export default function App() {
         }
       }
     } catch { /* ignore */ }
-    return { savingsTargets, deletedMarkers };
+    // [v7.6.101 E-01] Pots + custom units/gas stations + daily limit.
+    const readList = (k:string) => { try { const v=safeGetItem(k); const p=v?JSON.parse(v):[]; return Array.isArray(p)?p.filter((x:any)=>typeof x==='string'&&x.trim()):[]; } catch { return []; } };
+    const dailyRaw = safeGetItem('ngwe_daily_spending_limit');
+    const dailySpendingLimit = dailyRaw!==null && Number.isFinite(Number(dailyRaw)) ? Number(dailyRaw) : undefined;
+    return { savingsTargets, deletedMarkers, savingsPots: loadLocalSavingsPots(), customUnits: readList('ngwe_custom_units'), customGasStations: readList('ngwe_custom_gas_stations'), ...(dailySpendingLimit!==undefined?{dailySpendingLimit}:{}) };
   };
 
   const handleClearAllData = async (force = false) => {
@@ -3457,6 +3477,12 @@ export default function App() {
       safeSetItem('ngwe_fuel_logs', JSON.stringify([]));
       safeSetItem('ngwe_vehicle_maintenance', JSON.stringify([]));
       safeSetItem('ngwe_tire_logs', JSON.stringify([]));
+      // [v7.6.101 E-01] Clear pots/lists/limit locally too (cloud via clearAllCloudData queue).
+      safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify([]));
+      safeSetItem('ngwe_custom_units', JSON.stringify([]));
+      safeSetItem('ngwe_custom_gas_stations', JSON.stringify([]));
+      safeRemoveItem('ngwe_daily_spending_limit');
+      try { window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT)); } catch {}
 
       // [v7.7.0] Local journal cache/markers/queue payloads go
       // too (cloud leg is in clearAllCloudData, uid-only).
@@ -3611,7 +3637,7 @@ export default function App() {
     }
     // [v7.5.55 E4] Include monthly savings targets + deletion markers
     // (previously lost on export); NEVER include the PIN.
-    const { savingsTargets, deletedMarkers } = collectBackupExtras();
+    const { savingsTargets, deletedMarkers, savingsPots, customUnits, customGasStations, dailySpendingLimit } = collectBackupExtras();
     // [v7.7.0] JSON export includes Daily Notes (Premium export
     // only; no free journal-only export). CSV/XLSX/statement/PDF
     // never include journal text.
@@ -3628,6 +3654,7 @@ export default function App() {
       journalBackup.complete,
       journalBackup.entries.length,
     );
+
     const data = {
       transactions,
       debts,
@@ -3642,6 +3669,10 @@ export default function App() {
       savingsTargets,
       deletedMarkers,
       journalEntries: journalBackup.entries,
+      savingsPots,
+      customUnits,
+      customGasStations,
+      dailySpendingLimit,
       plan,
       lang,
     };
@@ -3709,7 +3740,7 @@ export default function App() {
           const v = (parsed as any)[f];
           if (Array.isArray(v)) countParts.push(`${f}: ${v.length}`);
         };
-        ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries'].forEach(countArray);
+        ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries', 'savingsPots', 'customUnits', 'customGasStations'].forEach(countArray);
         const countObj = (f: string) => {
           const v = (parsed as any)[f];
           if (v && typeof v === 'object' && !Array.isArray(v)) countParts.push(`${f}: ${Object.keys(v).length}`);
@@ -3748,6 +3779,20 @@ export default function App() {
               if (typeof k === 'string' && k.startsWith('ngwe_deleted_') && Array.isArray(v)) safeSetItem(k, JSON.stringify(v));
             });
           } catch { /* ignore */ }
+        }
+        // [v7.6.101 E-01] Restore pots/lists/limit (sanitized; guest-gated pots like savings).
+        if (Array.isArray(parsed.savingsPots) && allowSavings) {
+          const pots = sanitizeSavingsPots(parsed.savingsPots);
+          safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(pots));
+          if (user) writeUserDocFields(user.uid, 'savingsPots', { [SAVINGS_POTS_CLOUD_FIELD]: pots });
+          try { window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT)); } catch {}
+        }
+        const restoreList = (v:any, key:string, group:any, field:string) => { if(!Array.isArray(v)) return; const list=v.filter((x:any)=>typeof x==='string'&&x.trim()); safeSetItem(key, JSON.stringify(list)); if(user&&group) writeUserDocFields(user.uid, group, { [field]: list }); };
+        restoreList(parsed.customUnits, 'ngwe_custom_units', null, '');
+        restoreList(parsed.customGasStations, 'ngwe_custom_gas_stations', 'customGasStations', 'customGasStations');
+        if (typeof parsed.dailySpendingLimit === 'number' && Number.isFinite(parsed.dailySpendingLimit) && parsed.dailySpendingLimit >= 0) {
+          safeSetItem('ngwe_daily_spending_limit', String(parsed.dailySpendingLimit));
+          if (user) writeUserDocFields(user.uid, 'dailySpendingLimit', { dailySpendingLimit: parsed.dailySpendingLimit });
         }
         if (parsed.lang) setLangRaw(isLang(parsed.lang) ? parsed.lang : 'my');
         // [v7.7.0] Journal restore: validated, tombstoned ids
@@ -3824,7 +3869,7 @@ export default function App() {
         // present in the file but skipped for the guest plan.
         const droppedGuest: string[] = [];
         if (!allowBudgets && parsed.budgets) droppedGuest.push(pick('ဘတ်ဂျက်', 'budgets', lang));
-        if (!allowSavings && parsed.savingsTargets) droppedGuest.push(pick('စုငွေပစ်မှတ်', 'savings targets', lang));
+        if (!allowSavings && (parsed.savingsTargets || parsed.savingsPots)) droppedGuest.push(pick('စုငွေပစ်မှတ်', 'savings targets', lang));
         if (droppedGuest.length > 0) {
           showToast(
             pickTpl('Guest Mode တွင် {0} ပြန်ထည့်၍ မရပါ — ကျော်သွားပါမည်', '{1} were not imported in Guest Mode — skipped', lang, droppedGuest.join('၊ '), droppedGuest.join(' and ')),
@@ -4092,7 +4137,9 @@ export default function App() {
     });
     safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(next));
     if (user) {
-      safeSetDoc(doc(db, 'users', user.uid), { [SAVINGS_POTS_CLOUD_FIELD]: next }, { merge: true }).catch(() => {});
+      // [v7.6.101] Same queued path as SavingsPots.persist — durable,
+      // retried, failure surfaced; never an unqueued swallowed write.
+      writeUserDocFields(user.uid, 'savingsPots', { [SAVINGS_POTS_CLOUD_FIELD]: next });
     }
     try {
       window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT));

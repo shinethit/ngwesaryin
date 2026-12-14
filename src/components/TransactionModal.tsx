@@ -73,6 +73,7 @@ import {
   type SplitFormRow,
 } from '../utils/transactionSplits';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSyncedCustomGasStations } from '../hooks/useSyncedCustomGasStations';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 // [v7.6.96] Entry-form savings-pot picker: the pots list is read
 // live on every render (the WalletsView/AnalyticsView pattern), and
@@ -335,7 +336,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [fuelGasStation, setFuelGasStation] = useState<string>('Denko');
   const [customGasStation, setCustomGasStation] = useState<string>('');
   const [fuelIsFullTank, setFuelIsFullTank] = useState<boolean>(true);
-  const [customStations, setCustomStations] = usePersistedState<string[]>('ngwe_custom_gas_stations', []);
+  const [customStations, setCustomStations] = useSyncedCustomGasStations();
   // [v7.5.95 U2] Custom units typed via 'အခြား', shared with
   // ShopCard / AddMaintenanceModal (same storage key).
   const [customUnits, setCustomUnits] = usePersistedState<string[]>('ngwe_custom_units', []);
@@ -2446,8 +2447,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // unitPrice and quantity are PRESERVED from the stored record
       // for income (never read from hidden state); for non-income
       // saves they follow today's derivation exactly.
-      const sourcePayload = isIncomeSave ? (sourceInput.trim() || undefined) : (isEditing ? editTransaction.source : undefined);
-      const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || undefined);
+      const sourcePayload = isIncomeSave ? (sourceInput.trim() || (isEditing ? '' : undefined)) : (isEditing ? editTransaction.source : undefined); // [v7.6.101 C-D2 explicit clear]
+      const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || (isEditing ? '' : undefined)); // [v7.6.101 C-D2]
       const payloadUnitPrice = isIncomeSave ? editTransaction?.unitPrice : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].price > 0 ? validItems[0].price : undefined);
       const payloadQuantity = isIncomeSave ? editTransaction?.quantity : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].quantity > 0 ? validItems[0].quantity : undefined);
 
@@ -2455,7 +2456,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         type: entryModel === 'fuel' || entryModel === 'vehicle_service' ? 'expense' : type,
         amount: finalAmount,
         category: targetCategory,
-        subCategoryId: targetSubCategory,
+        subCategoryId: targetSubCategory ?? (isEditing ? null : undefined), // [v7.6.101 A-D4/C-D2]
         walletId: walletId,
         date,
         note: finalNote,
@@ -2477,8 +2478,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         // [v7.6.64] Split-on saves never take these from the parked
         // shopping rows — a split record renders through its
         // splits, not a single-item unitPrice row.
-        unitPrice: payloadUnitPrice,
-        quantity: payloadQuantity,
+        unitPrice: payloadUnitPrice ?? (isEditing ? null : undefined),
+        quantity: payloadQuantity ?? (isEditing ? null : undefined),
       }, vehicleLinkPayload);
       // [v7.5.55] Close ONLY on a successful save. Validation returns
       // above (backfill cancel / double-entry / missing fields) keep the

@@ -17,12 +17,13 @@ import {
 } from 'firebase/firestore';
 import { auth, db, defaultDb, googleProvider, handleFirestoreError, OperationType, cleanForFirestore, isQuotaExhausted, resumeNetworkFromQuota, safeSetDoc, safeDeleteDoc, withTimeout } from '../lib/firebase';
 import { syncQueue } from '../lib/syncQueue';
+import { writeUserDocFields } from '../lib/userDocSync';
 import { Transaction, Debt, Wallet, Category, Budget, PlanType, InvitedWorkspace, ShopContact, Vehicle, FuelLog, VehicleMaintenance, TirePressureLog } from '../types';
 import { safeGetItem, safeSetItem, safeRemoveItem, setStorageScope } from '../utils/storage';
 import { getSharedWalletDocId, recomputeSharedWalletBalance } from '../lib/sharedWalletService';
 import { fetchMyRefs, deleteSharedWalletRef, subscribeMyRefs } from '../lib/sharedWalletRefs';
 import { computeSyncSignature, computeContentFingerprint } from '../utils/syncGuards';
-import { fetchTombstoneTxIds, fetchEntityTombstones } from '../utils/deletedMarkers';
+import { fetchTombstoneTxIds, fetchEntityTombstones, getDeletedCategoryIds, getDeletedBudgetIds } from '../utils/deletedMarkers';
 import { buildTrialProfileUpdate } from '../utils/premiumActivation';
 import { isWalletMatch } from '../utils/walletBalance';
 import { mapSetPasswordError } from '../utils/authErrorMapper';
@@ -418,10 +419,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             // NOTE: updateDoc directly, NOT safeUpdateDoc — safeUpdateDoc
             // runs cleanForFirestore(), which would mangle the
             // arrayRemove() FieldValue sentinel into a plain object.
+            // [v7.6.101] Failure is logged, not swallowed; the boot
+            // reconcile re-runs on the next sign-in and retries it.
             await withTimeout(
               updateDoc(doc(db, 'users', cu.uid), { collaborators: arrayRemove(...stale) }),
               8000
-            ).catch(() => {});
+            ).catch((err) => console.warn('[v7.6.101] collaborators prune failed, will retry next sign-in:', err));
             setCollaborators(stored.filter((c) => !stale.includes(c)));
           }
         }
@@ -459,11 +462,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       ? userSnap.data().sharedWalletScopeOverrides
       : sharedWalletScopeOverrides;
     const next = { ...stored, [sharedDocId]: includeInTotals };
-    const ok = await safeSetDoc(
-      doc(db, 'users', auth.currentUser.uid),
-      { sharedWalletScopeOverrides: next, updatedAt: new Date().toISOString() },
-      { merge: true }
-    );
+    // [v7.6.101] Queued durable root-doc write (was an unqueued
+    // 2-segment safeSetDoc: an offline toggle was lost forever).
+    // The profile listener adopts the confirmed value on every
+    // device; failure surfaces in the sync queue/drawer.
+    const ok = writeUserDocFields(auth.currentUser.uid, 'sharedWalletScope', {
+      sharedWalletScopeOverrides: next,
+      updatedAt: new Date().toISOString(),
+    });
     if (!ok) return false;
     setSharedWalletScopeOverrides(next);
     return true;
@@ -664,7 +670,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                       createdAt: defaultData.createdAt || new Date().toISOString(),
                       updatedAt: new Date().toISOString(),
                     };
-                    await safeSetDoc(userDocRef, consolidatedProfile, { merge: true }).catch(() => {});
+                    await safeSetDoc(userDocRef, consolidatedProfile, { merge: true }).then((ok) => { if (!ok) console.warn('[v7.6.101] profile consolidation write did not land; next sign-in retries'); });
                     // Re-fetch user doc to proceed with consolidated data
                     userDoc = await getDoc(userDocRef).catch(() => null);
                     uData = userDoc && userDoc.exists() ? userDoc.data() : null;
@@ -685,7 +691,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                   accountUuid: resolvedAccountUuid,
                   ...(currentUser.email ? { canonicalEmail: canonicalizeEmail(currentUser.email) } : {}),
                   updatedAt: new Date().toISOString(),
-                }, { merge: true }).catch(() => {});
+                }, { merge: true }).then((ok) => { if (!ok) console.warn('[v7.6.101] profile write did not land; next sign-in re-consolidates'); });
               }
               if (isAdminUser && (!uData.plan || uData.plan === 'free')) {
                 effectivePlan = 'premium';
@@ -696,7 +702,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                   premiumActivatedAt: new Date().toISOString(),
                   premiumMonths: 999,
                   updatedAt: new Date().toISOString(),
-                }, { merge: true }).catch(() => {});
+                }, { merge: true }).then((ok) => { if (!ok) console.warn('[v7.6.101] profile write did not land; next sign-in re-consolidates'); });
                 
                 // Re-fetch to ensure uData is in sync with database values
                 const refetched = await getDoc(userDocRef).catch(() => null);
@@ -788,7 +794,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 premiumMonths: isAutoPrem ? 999 : null,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
-              }, { merge: true }).catch(() => {});
+              }, { merge: true }).then((ok) => { if (!ok) console.warn('[v7.6.101] profile write did not land; next sign-in re-consolidates'); });
             }
           } catch (e) {
             console.warn('Failed to load user profile doc on auth change', e);
@@ -1560,7 +1566,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // 5. Categories (Upsert)
       if (categories && categories.length > 0) {
         for (const cat of categories) {
-          if (syncQueue.isDeleteBlocked('categories', cat.id)) continue;
+          if (getDeletedCategoryIds().has(cat.id) || syncQueue.isDeleteBlocked('categories', cat.id)) continue; // [v7.6.101 A-D6]
           operations.push({
             ref: doc(db, 'users', targetUid, 'categories', cat.id),
             data: { ...cat, userId: targetUid },
@@ -1570,7 +1576,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // 6. Budgets (Upsert)
       for (const budget of budgets) {
-        if (syncQueue.isDeleteBlocked('budgets', budget.categoryId)) continue;
+        if (getDeletedBudgetIds().has(budget.categoryId) || syncQueue.isDeleteBlocked('budgets', budget.categoryId)) continue; // [v7.6.101 A-D6]
         operations.push({
           ref: doc(db, 'users', targetUid, 'budgets', budget.categoryId),
           data: { ...budget, userId: targetUid },
@@ -2263,6 +2269,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setSyncError(null);
 
       const subcollections = ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs'];
+      // [v7.6.101 E-01] Clear root-doc lists/scalars too (queued, durable).
+      writeUserDocFields(uid, 'savingsPots', { savingsPots: [] });
+      writeUserDocFields(uid, 'customGasStations', { customGasStations: [] });
+      writeUserDocFields(uid, 'dailySpendingLimit', { dailySpendingLimit: 0 });
+      writeUserDocFields(uid, 'savingsTarget', { savingsTargetDefault: 0, savingsTargetEnabled: false });
       // [v6.9-phase1a] Track deletion failures so we can report honestly
       // instead of returning success even when some deletes failed.
       let deletionFailures = 0;

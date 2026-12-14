@@ -88,9 +88,9 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
     if (plan !== 'premium') {
       return;
     }
-    const { rows, catLabels, walletLabels, subCatLabels } =
+    const { rows, catLabels, walletLabels, subCatLabels, walletRates } =
       buildCsvExportData(transactions, categories, wallets);
-    exportToCSV(rows, catLabels, walletLabels, subCatLabels);
+    exportToCSV(rows, catLabels, walletLabels, subCatLabels, walletRates);
   };
 
   // [v7.6.64] Real .xlsx export (genuine spreadsheet, stdlib-only

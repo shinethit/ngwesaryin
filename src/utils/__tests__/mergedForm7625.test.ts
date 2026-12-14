@@ -152,7 +152,7 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
     // [v7.6.73] The entry shop is now the payload const: income saves
     // preserve the stored shop, non-income saves keep the derivation.
     expect(MODAL_SRC).toContain('shopName: payloadShopName,');
-    expect(MODAL_SRC).toContain('const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || undefined);');
+    expect(MODAL_SRC).toContain("const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || (isEditing ? '' : undefined));");
     // [v7.6.41] The saved record still carries its items once and one
     // entry-level shop — but the MENU candidate is now one per row
     // shop (each row's items → that shop), via the shared queue.
@@ -165,21 +165,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(415);
+    expect(VERSION_JSON.version).toBe("v7.7.1");
+    expect(VERSION_JSON.buildNumber).toBe(415);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.0");
-    expect(top.buildNumber).toBe(414);
-    expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
-    expect(top.titleEn).toBe("Smart Calendar toggles and Daily Notes");
+    expect(top.version).toBe("v7.7.1");
+    expect(top.buildNumber).toBe(415);
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe("Data Sync တပုံစံတည်း — စုငွေအိုး ဖျက်တာ စက်တိုင်းမှာ ပျက်ပါပြီ");
+    expect(top.titleEn).toBe("Data Sync made uniform — a deleted savings pot now disappears on every device");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

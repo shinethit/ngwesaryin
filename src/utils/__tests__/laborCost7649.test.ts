@@ -110,9 +110,9 @@ describe('labor cost wiring (source pins)', () => {
   it('both handlers use the shared helper and clear stale labor explicitly', () => {
     expect(VH_SRC).toContain('applyLaborCostToRowGroups');
     expect(TH_SRC).toContain('applyLaborCostToRowGroups');
-    expect(VH_SRC).toContain('laborCost: deleteField()');
+    expect(VH_SRC).toContain('{ laborCost: 0 }'); // [v7.6.101] queued clear, was best-effort deleteField
     expect(TH_SRC).toContain('delete updatedMaint.laborCost;');
-    expect(TH_SRC).toContain('laborCost: deleteField()');
+    expect(TH_SRC).toContain('{ laborCost: 0 }');
   });
 
   it('history cards show the parts + labor breakdown only when labor > 0', () => {
@@ -126,7 +126,7 @@ describe('labor cost wiring (source pins)', () => {
     // TransactionSplit (the v7.6.41 split-row precedent) — never
     // on TransactionItem, and no workshop field on service rows.
     // (Anchored: workshopName must not count.)
-    expect(TYPES_SRC.match(/^  shopName\?: string;/gm)).toHaveLength(2);
+    expect(TYPES_SRC.match(/^  shopName\?: string( \| null)?;/gm)).toHaveLength(2);
     const itemBlock = TYPES_SRC.slice(
       TYPES_SRC.indexOf('export interface TransactionItem'),
       TYPES_SRC.indexOf('export interface TransactionSplit'),
@@ -151,20 +151,20 @@ describe('labor cost wiring (source pins)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(415);
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
     );
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(VERSION_JSON.version).toBe("v7.7.1");
+    expect(VERSION_JSON.buildNumber).toBe(415);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.0");
-    expect(top.buildNumber).toBe(414);
+    expect(top.version).toBe("v7.7.1");
+    expect(top.buildNumber).toBe(415);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(10);
-    expect(top.changesEn.length).toBe(10);
+    expect(top.changesMy.length).toBe(5);
+    expect(top.changesEn.length).toBe(5);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

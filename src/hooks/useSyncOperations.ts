@@ -2,7 +2,8 @@ import type { Dispatch, SetStateAction } from 'react';
 import { isQuotaExhausted } from '../lib/firebase';
 import { syncQueue } from '../lib/syncQueue';
 import { recordSyncOperationStart, finishSyncOperation } from '../lib/syncOperationLogger';
-import { isTxDeleted, unmarkTxDeleted, isWalletDeleted, isVehicleLogDeleted, getTombstonedTxIds, setTombstonedTxIds } from '../utils/deletedMarkers';
+import { isTxDeleted, unmarkTxDeleted, isWalletDeleted, isVehicleLogDeleted, getTombstonedTxIds, setTombstonedTxIds, fetchEntityTombstones, getDeletedCategoryIds, getDeletedBudgetIds } from '../utils/deletedMarkers';
+import { mergeCategoriesById } from '../utils/mergeById';
 import { safeSetItem } from '../utils/storage';
 import { unionSubCategories } from '../utils/mergeById';
 import type {
@@ -359,6 +360,7 @@ export function useSyncOperations({
     const targetUid = overrideWorkspaceId || activeWorkspaceId || user.uid;
     const opId = recordSyncOperationStart('pull', 'Pull and merge records from Cloud Firestore', 0, targetUid);
     try {
+      await fetchEntityTombstones(targetUid); // [v7.6.101 A-D2] learn deletes before union merge
       const cloudData: any = await pullDataFromCloud(overrideWorkspaceId);
       if (cloudData) {
         let totalReceived = 0;
@@ -470,34 +472,13 @@ export function useSyncOperations({
         }
         if (cloudData.categories) {
           setCategories((prevLocal) => {
-            const map = new Map<string, Category>();
-            INITIAL_CATEGORIES.forEach((c) => map.set(c.id, c));
-            prevLocal.forEach((c) => {
-              if (c && c.id && !syncQueue.isDeleteBlocked('categories', c.id)) {
-                const existing = map.get(c.id);
-                map.set(c.id, {
-                  ...(existing as any),
-                  ...(c as any),
-                  // [v7.6.89] UNION subCategories (see mergeById.ts):
-                  // a non-empty stale cloud list must never replace
-                  // the local list wholesale. Incoming wins shared
-                  // ids here, matching the incoming-wins scalars of
-                  // this pull merge.
-                  subCategories: unionSubCategories(existing?.subCategories, c.subCategories, true),
-                } as Category);
-              }
-            });
-            cloudData.categories?.forEach((c: any) => {
-              if (c && c.id && !syncQueue.isDeleteBlocked('categories', c.id)) {
-                const existing = map.get(c.id);
-                map.set(c.id, {
-                  ...(existing as any),
-                  ...(c as any),
-                  subCategories: unionSubCategories(existing?.subCategories, c.subCategories, true),
-                } as Category);
-              }
-            });
-            const merged = Array.from(map.values());
+            const dead = getDeletedCategoryIds();
+            const prev = prevLocal.filter((c)=>c&&c.id&&!dead.has(c.id)&&!syncQueue.isDeleteBlocked('categories',c.id));
+            const cloud = (cloudData.categories||[]).filter((c:any)=>c&&c.id&&!dead.has(c.id)&&!syncQueue.isDeleteBlocked('categories',c.id));
+            // [v7.6.101 A-D6] Seed defaults ONLY for a genuinely empty account;
+            // never reseed a deleted default into an existing list.
+            const base = prev.length===0 && cloud.length===0 ? INITIAL_CATEGORIES.filter(c=>!dead.has(c.id)) : prev;
+            const merged = mergeCategoriesById(base, cloud);
             safeSetItem('ngwe_categories', JSON.stringify(merged));
             return merged;
           });
@@ -505,10 +486,11 @@ export function useSyncOperations({
         if (cloudData.budgets) {
           setBudgets((prevLocal) => {
             const map = new Map<string, BudgetConfig>();
-            INITIAL_BUDGETS.forEach((b) => map.set(b.categoryId, b));
-            prevLocal.forEach((b) => { if (b && b.categoryId && !syncQueue.isDeleteBlocked('budgets', b.categoryId)) map.set(b.categoryId, b); });
+            // [v7.6.101 A-D6] seed only when both sides empty, never deleted ids
+            if (prevLocal.length===0 && !(cloudData.budgets||[]).length) INITIAL_BUDGETS.forEach((b) => { if(!getDeletedBudgetIds().has(b.categoryId)) map.set(b.categoryId, b); });
+            prevLocal.forEach((b) => { if (b && b.categoryId && !getDeletedBudgetIds().has(b.categoryId) && !syncQueue.isDeleteBlocked('budgets', b.categoryId)) map.set(b.categoryId, b); });
             (cloudData.budgets as any[])?.forEach((b: any) => {
-              if (b && b.categoryId && !syncQueue.isDeleteBlocked('budgets', b.categoryId)) {
+              if (b && b.categoryId && !getDeletedBudgetIds().has(b.categoryId) && !syncQueue.isDeleteBlocked('budgets', b.categoryId)) {
                 const existing = map.get(b.categoryId);
                 map.set(b.categoryId, { ...(existing as any), ...(b as any) } as BudgetConfig);
               }

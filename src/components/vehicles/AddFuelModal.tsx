@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Fuel, Gauge, CheckCircle2, Save, Trash2, Building2, TrendingUp, TrendingDown } from 'lucide-react';
 import { FuelLog, Vehicle, Wallet } from '../../types';
-import { usePersistedState } from '../../hooks/usePersistedState';
+import { useSyncedCustomGasStations } from '../../hooks/useSyncedCustomGasStations';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 import type { Lang } from '../../utils/i18n';
@@ -52,7 +52,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
   const [gasStation, setGasStation] = useState('Denko');
   const [customGasStation, setCustomGasStation] = useState('');
 
-  const [customStations, setCustomStations] = usePersistedState<string[]>('ngwe_custom_gas_stations', []);
+  const [customStations, setCustomStations] = useSyncedCustomGasStations();
   const [showStationManager, setShowStationManager] = useState(false);
   const [newStationName, setNewStationName] = useState('');
 

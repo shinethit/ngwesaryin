@@ -22,7 +22,7 @@ import {
 import { StatementFilterCard } from './StatementFilterCard';
 // [v7.6.81] Savings-card gate: the same stored pots list SavingsPots
 // reads (see loadLocalSavingsPots in utils/savingsPots).
-import { getSavedAmount, hasOpenSavingsPot, loadLocalSavingsPots } from '../utils/savingsPots';
+import { getSavedAmount, hasOpenSavingsPot, loadLocalSavingsPots, SAVINGS_POTS_CHANGED_EVENT } from '../utils/savingsPots';
 import { StatementPrintView } from './StatementPrintView';
 import { StatementPrintPreview } from './StatementPrintPreview';
 import {
@@ -393,6 +393,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // on every render through the same key/sanitiser SavingsPots uses,
   // so creating/archiving a pot in the Budget sub-tab is reflected
   // when Reports renders again. Balance/contributions do not matter.
+  // [v7.6.101] Re-read the stored pots list when a remote adoption
+  // (or a wallet send-to-pot) rewrites it, so the savings card
+  // follows the adopted list without a remount.
+  const [, setPotsTick] = useState(0);
+  useEffect(() => {
+    const onPotsChanged = () => setPotsTick((t) => t + 1);
+    window.addEventListener(SAVINGS_POTS_CHANGED_EVENT, onPotsChanged);
+    return () => window.removeEventListener(SAVINGS_POTS_CHANGED_EVENT, onPotsChanged);
+  }, []);
   const showSavingsCard = hasOpenSavingsPot(loadLocalSavingsPots());
 
   // [v7.6.72] Health-only sums: reconcile adjustments are excluded from

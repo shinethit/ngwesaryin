@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(415);
+    expect(VERSION_JSON.version).toBe("v7.7.1");
+    expect(VERSION_JSON.buildNumber).toBe(415);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.0");
-    expect(entry.buildNumber).toBe(414);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar တွင် ဝင်ငွေ/ထွက်ငွေသာ မြင်ရပြီး ဈေးနေ့၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များအတွက် သီးခြားပြက္ခဒိန် ဖွင့်ရခဲ့သလို၊ နေ့တိုင်းအဖြစ်အပျက်များကို ရက်စွဲနဲ့တကွ မှတ်ထားစရာနေရာလည်း မရှိခဲ့ပါ။");
+    expect(entry.version).toBe("v7.7.1");
+    expect(entry.buildNumber).toBe(415);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စုငွေအိုးကို တစ်ဖက်ဖုန်းမှာ ဖျက်လိုက်ပေမဲ့ နောက်တစ်ဖက်မှာ ဆက်ပေါ်နေပြီး ပြန်ပေါ်လာတတ်ပါတယ် — စာရင်းဟောင်းက အနိုင်ယူနေခဲ့လို့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

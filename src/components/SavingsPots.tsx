@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db, safeSetDoc } from '../lib/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import {
+  isUserDocWritePending,
+  isUserDocWriteFailed,
+  subscribeUserDocWriteState,
+  writeUserDocFields,
+} from '../lib/userDocSync';
+import { decidePotsSnapshot } from '../utils/userDocSync';
 import { useAuth } from '../context/AuthContext';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import {
@@ -77,12 +84,14 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
   const [pots, setPots] = useState<SavingsPot[]>(loadLocalPots);
   // [v7.6.64] Heading explanation behind an info icon.
   const savingsPotsInfo = useHeadingInfo();
-  // Whether a local value was already stored when this component
-  // mounted (a stored local value wins over the cloud value, exactly
-  // like the month-specific key in MonthlySavingsTarget).
-  const hadLocalRef = useRef<boolean>(safeGetItem(SAVINGS_POTS_STORAGE_KEY) !== null);
   const [cloudState, setCloudState] = useState<'local' | 'loading' | 'synced' | 'error'>('local');
-  const cloudReadyRef = useRef(false);
+  // [v7.6.101] Echo guard: canonical JSON + time of this device's last
+  // pots write. A snapshot equal to it is our own echo; a differing
+  // snapshot while that write is still queued must not clobber it; a
+  // differing snapshot after it confirms is a remote change to adopt.
+  const lastWrittenRef = useRef<{ json: string; at: number } | null>(null);
+  const migrationDoneRef = useRef(false);
+  const firstSnapshotRef = useRef(false);
 
   const [showCreate, setShowCreate] = useState(false);
   const [createName, setCreateName] = useState('');
@@ -130,52 +139,91 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
   const persist = (next: SavingsPot[]) => {
     setPots(next);
     safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(next));
-    if (user && cloudReadyRef.current) {
-      safeSetDoc(doc(db, 'users', user.uid), { [SAVINGS_POTS_CLOUD_FIELD]: next }, { merge: true }).catch(() => {});
+    if (user) {
+      // [v7.6.101] Queued durable write — including before the first
+      // snapshot arrives (a delete tapped that early used to be
+      // local-only and then overwritten). The queue persists across
+      // restarts and retries with bounded backoff; failure surfaces
+      // in the sync state below and the SyncStatusDrawer, never a
+      // swallowed catch. Guest: local-only, unchanged.
+      lastWrittenRef.current = { json: JSON.stringify(next), at: Date.now() };
+      writeUserDocFields(user.uid, 'savingsPots', { [SAVINGS_POTS_CLOUD_FIELD]: next });
     }
   };
 
-  // [v7.6.09] Cloud sync — same shape as MonthlySavingsTarget: load
-  // the cloud field on mount; a stored local value wins; otherwise
-  // adopt the cloud value; migrate local values up when the cloud
-  // field is empty.
+  // [v7.6.101] Cloud sync: the cloud array is the single truth.
+  // onSnapshot adopts every remote create/edit/contribute/archive/
+  // delete (the old one-shot getDoc + local-wins rule made cross-
+  // device changes invisible and let the next local write resurrect
+  // a deleted pot). Migration upload only when the cloud field is
+  // ABSENT and local is non-empty — an existing cloud array is never
+  // overwritten by a stale local list. Guest: unchanged local-only.
   useEffect(() => {
     if (!user) {
-      cloudReadyRef.current = true;
       setCloudState('local');
       return;
     }
-    let cancelled = false;
+    const uid = user.uid;
+    migrationDoneRef.current = false;
+    lastWrittenRef.current = null; // [v7.6.101 R3] echo guard is per-account
+    firstSnapshotRef.current = false;
     setCloudState('loading');
-    getDoc(doc(db, 'users', user.uid))
-      .then((snap) => {
-        if (cancelled) return;
+    const unsubscribe = onSnapshot(
+      doc(db, 'users', uid),
+      { includeMetadataChanges: true },
+      (snap) => {
+        firstSnapshotRef.current = true;
         const data = snap.exists() ? (snap.data() as Record<string, unknown>) : {};
-        const cloudValue = data[SAVINGS_POTS_CLOUD_FIELD];
-        if (Array.isArray(cloudValue)) {
-          const cloudPots = sanitizeSavingsPots(cloudValue);
-          if (!hadLocalRef.current) {
-            setPots(cloudPots);
-            safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(cloudPots));
+        const decision = decidePotsSnapshot({
+          cloudValue: data[SAVINGS_POTS_CLOUD_FIELD],
+          localPots: loadLocalPots(),
+          lastWrittenJson: lastWrittenRef.current?.json ?? null,
+          ownWritePending: isUserDocWritePending(uid, 'savingsPots'),
+          migrationDone: migrationDoneRef.current,
+        });
+        if (decision.action === 'adopt') {
+          setPots(decision.pots);
+          safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(decision.pots));
+          // Analytics savings card + any other local reader follows.
+          try {
+            window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT));
+          } catch {
+            /* ignore */
           }
-        } else {
-          const local = loadLocalPots();
-          if (local.length > 0) {
-            safeSetDoc(doc(db, 'users', user.uid), { [SAVINGS_POTS_CLOUD_FIELD]: local }, { merge: true }).catch(() => {});
-          }
+        } else if (decision.action === 'migrate') {
+          migrationDoneRef.current = true;
+          lastWrittenRef.current = { json: JSON.stringify(decision.pots), at: Date.now() };
+          writeUserDocFields(uid, 'savingsPots', {
+            [SAVINGS_POTS_CLOUD_FIELD]: decision.pots,
+          });
+        } else if (decision.reason === 'malformed') {
+          setCloudState('error');
+          return;
         }
-        cloudReadyRef.current = true;
-        setCloudState('synced');
-      })
-      .catch(() => {
-        if (cancelled) return;
-        cloudReadyRef.current = true;
+        // [v7.6.101 R1] A dead-lettered write stays 'error' — a
+        // later snapshot adopting cloud truth must not repaint it
+        // as a false 'synced'.
+        if (isUserDocWriteFailed(uid, 'savingsPots')) setCloudState('error');
+        else if (!isUserDocWritePending(uid, 'savingsPots')) setCloudState('synced');
+      },
+      () => {
         setCloudState('error');
-      });
-    return () => {
-      cancelled = true;
-    };
+      },
+    );
+    return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  // [v7.6.101] Honest write state from the queue: pending shows as
+  // syncing, a dead-lettered write shows as error — never a false
+  // "synced" while the delete has not reached the cloud.
+  useEffect(() => {
+    if (!user) return;
+    return subscribeUserDocWriteState(user.uid, 'savingsPots', (state) => {
+      if (state === 'failed') setCloudState('error');
+      else if (state === 'pending') setCloudState('loading');
+      else if (firstSnapshotRef.current) setCloudState('synced');
+    });
   }, [user]);
 
   // [v7.6.89] A wallet-side send-to-pot (App) writes the same stored

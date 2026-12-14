@@ -460,38 +460,32 @@ describe('splits cleared on edit (D1: merge writes keep an omitted field)', () =
     expect(SHARED_SVC_SRC).toContain('safeSetDoc(txRef, cleanForFirestore(txForShared), { merge: true })');
     // No sentinel anywhere in the SPLITS-clearing path: deleteField
     // must never pass through the safe* wrappers (cleanForFirestore
-    // corrupts it) — the splits fix uses no sentinel at all. The
-    // ONLY code use of deleteField() in this file is the [v7.6.49]
-    // labor-clear (raw updateDoc, best-effort, maintenance-edit
-    // path only) — it never touches a splits write, and no safe*
-    // or persistDoc call carries a sentinel.
-    expect(HANDLERS_SRC.match(/laborCost: deleteField\(\)/g)).toHaveLength(1);
-    expect(HANDLERS_SRC).not.toMatch(/safeSetDoc\([^)]*deleteField/);
-    expect(HANDLERS_SRC).not.toMatch(/persistDoc\([^)]*deleteField/);
-    const laborIdx = HANDLERS_SRC.indexOf('Clearing labor must actively delete the field');
-    expect(laborIdx).toBeGreaterThan(-1);
-    expect(HANDLERS_SRC.slice(laborIdx)).toContain('updateDoc(doc(db,');
+    // corrupts it) — the splits fix uses no sentinel at all.
+    // [v7.6.101] The labor-clear is now a queued { laborCost: 0 }
+    // merge write, so this file carries no deleteField() at all.
+    expect(HANDLERS_SRC).not.toContain('laborCost: deleteField()');
+    expect(HANDLERS_SRC).toContain('{ laborCost: 0 }');
   });
 });
 
 describe('Version bump to v7.6.27 (build 342)', () => {  it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(415);
+    expect(VERSION_JSON.version).toBe("v7.7.1");
+    expect(VERSION_JSON.buildNumber).toBe(415);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.0");
-    expect(entry.buildNumber).toBe(414);
-    expect(entry.releaseDate).toBe('2026-12-13');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
-    expect(entry.titleEn).toBe("Smart Calendar toggles and Daily Notes");
+    expect(entry.version).toBe("v7.7.1");
+    expect(entry.buildNumber).toBe(415);
+    expect(entry.releaseDate).toBe('2026-12-14');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("Data Sync တပုံစံတည်း — စုငွေအိုး ဖျက်တာ စက်တိုင်းမှာ ပျက်ပါပြီ");
+    expect(entry.titleEn).toBe("Data Sync made uniform — a deleted savings pot now disappears on every device");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar တွင် ဝင်ငွေ/ထွက်ငွေသာ မြင်ရပြီး ဈေးနေ့၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များအတွက် သီးခြားပြက္ခဒိန် ဖွင့်ရခဲ့သလို၊ နေ့တိုင်းအဖြစ်အပျက်များကို ရက်စွဲနဲ့တကွ မှတ်ထားစရာနေရာလည်း မရှိခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — The Smart Calendar showed only income and expenses, so market days, Myanmar dates and public holidays meant opening a separate calendar, and there was nowhere to keep dated daily notes.");
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စုငွေအိုးကို တစ်ဖက်ဖုန်းမှာ ဖျက်လိုက်ပေမဲ့ နောက်တစ်ဖက်မှာ ဆက်ပေါ်နေပြီး ပြန်ပေါ်လာတတ်ပါတယ် — စာရင်းဟောင်းက အနိုင်ယူနေခဲ့လို့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — A savings pot deleted on one phone kept showing on the other and could come back, because the old local list always won over the cloud list.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

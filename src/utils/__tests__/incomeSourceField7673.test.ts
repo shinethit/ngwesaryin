@@ -32,7 +32,7 @@ const XLSX_SRC = readFileSync(new URL('../xlsxExport.ts', import.meta.url), 'utf
 
 describe('source field shape + lifecycle (v7.6.73)', () => {
   it('Transaction declares an optional string source', () => {
-    expect(TYPES_SRC).toContain('source?: string;');
+    expect(TYPES_SRC).toContain('source?: string | null;');
     expect(TYPES_SRC).toContain('Income "Received from"');
   });
 

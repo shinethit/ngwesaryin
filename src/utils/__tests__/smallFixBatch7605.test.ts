@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(415);
+    expect(VERSION_JSON.version).toBe("v7.7.1");
+    expect(VERSION_JSON.buildNumber).toBe(415);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.0");
-    expect(top.buildNumber).toBe(414);
-    expect(top.releaseDate).toBe('2026-12-13');
-    expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
-    expect(top.titleEn).toBe("Smart Calendar toggles and Daily Notes");
+    expect(top.version).toBe("v7.7.1");
+    expect(top.buildNumber).toBe(415);
+    expect(top.releaseDate).toBe('2026-12-14');
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe("Data Sync တပုံစံတည်း — စုငွေအိုး ဖျက်တာ စက်တိုင်းမှာ ပျက်ပါပြီ");
+    expect(top.titleEn).toBe("Data Sync made uniform — a deleted savings pot now disappears on every device");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

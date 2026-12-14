@@ -114,37 +114,37 @@ describe('bottom bar byte-unchanged (v7.6.97)', () => {
 });
 
 describe('version agreement (v7.6.97)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.0 / build 414', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.1 / build 415', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.0');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.0');
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VJ.version).toBe('v7.7.0');
-    expect(VJ.buildNumber).toBe(414);
+    expect(PKG.version).toBe('7.7.1');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.1');
+    expect(CURRENT_BUILD_NUMBER).toBe(415);
+    expect(VJ.version).toBe('v7.7.1');
+    expect(VJ.buildNumber).toBe(415);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.0';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.1';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.0');
-    expect(top.buildNumber).toBe(414);
+    expect(top.version).toBe('v7.7.1');
+    expect(top.buildNumber).toBe(415);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
-    expect(top.changesMy).toHaveLength(10);
-    expect(top.changesEn).toHaveLength(10);
+    expect(top.changesMy).toHaveLength(5);
+    expect(top.changesEn).toHaveLength(5);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
   it('the demoted v7.6.96 entry keeps its bullets verbatim at index 1', () => {
     const prev = VERSION_HISTORY[1];
-    expect(prev.version).toBe('v7.6.99');
-    expect(prev.buildNumber).toBe(413);
+    expect(prev.version).toBe('v7.7.0');
+    expect(prev.buildNumber).toBe(414);
     expect(prev.releaseDate).toBe('2026-12-13');
-    expect(prev.titleEn).toBe('Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix');
-    expect(prev.changesMy).toHaveLength(6);
-    expect(prev.changesEn).toHaveLength(6);
-    expect(prev.changesMy[0]).toContain('အဓိကအရောင်မှာ အစိမ်းရောင်');
+    expect(prev.titleEn).toBe('Smart Calendar toggles and Daily Notes');
+    expect(prev.changesMy).toHaveLength(10);
+    expect(prev.changesEn).toHaveLength(10);
+    expect(prev.changesMy[0]).toContain('Smart Calendar တွင်');
     expect(prev.changesTh).toEqual([]);
     expect(prev.changesZh).toEqual([]);
     expect(JSON.stringify(prev)).not.toContain('Admin');

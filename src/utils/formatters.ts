@@ -227,43 +227,42 @@ export const isOverdue = (dueDate?: string): boolean => {
   return dueDate < todayStr;
 };
 
-export const exportToCSV = (
+export const buildCsvContent = (
   transactions: any[],
   categoriesMap: Record<string, string>,
   walletsMap: Record<string, string>,
-  subCategoriesMap: Record<string, string> = {}
-) => {
-  const headers = [
-    'Date (ရက်စွဲ)',
-    'Type (အမျိုးအစား)',
-    'Category (ခေါင်းစဉ်)',
-    'Sub-Category (ကဏ္ဍခွဲ)',
-    'Wallet (ပိုက်ဆံအိတ်)',
-    'Amount (ပမာဏ MMK)',
-    'Note (မှတ်ချက်)',
-  ];
-
+  subCategoriesMap: Record<string, string> = {},
+  walletRates: Record<string, number> = {}
+): string => {
+  const headers = ['Date (ရက်စွဲ)','Type (အမျိုးအစား)','Category (ခေါင်းစဉ်)','Sub-Category (ကဏ္ဍခွဲ)','Wallet (ပိုက်ဆံအိတ်)','Amount (ပမာဏ MMK)','Note (မှတ်ချက်)'];
+  // [v7.6.101 E-05] Quote EVERY field; convert foreign wallet amount to MMK.
+  const q = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const rows = transactions.map((t) => [
     t.date,
     t.type === 'income' ? 'ဝင်ငွေ (Income)' : 'ထွက်ငွေ (Expense)',
     categoriesMap[t.category] || t.category,
     (t.subCategoryId && subCategoriesMap[t.subCategoryId]) || '-',
     walletsMap[t.walletId] || t.walletId,
-    t.amount,
-    `"${(t.note || '').replace(/"/g, '""')}"`,
+    Math.round((Number(t.amount) || 0) * (walletRates[t.walletId] || 1)),
+    t.note || '',
   ]);
-
-  const csvContent =
-    'data:text/csv;charset=utf-8,\uFEFF' +
-    [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-  const encodedUri = encodeURI(csvContent);
+  return '\uFEFF' + [headers, ...rows].map((r) => r.map(q).join(',')).join('\r\n');
+};
+export const exportToCSV = (
+  transactions: any[],
+  categoriesMap: Record<string, string>,
+  walletsMap: Record<string, string>,
+  subCategoriesMap: Record<string, string> = {},
+  walletRates: Record<string, number> = {}
+) => {
+  // [v7.6.101 E-05] Blob download: '#' in text no longer truncates via URI fragment.
+  const blob = new Blob([buildCsvContent(transactions, categoriesMap, walletsMap, subCategoriesMap, walletRates)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
-  link.setAttribute(
-    'download',
-    `ngwe-sar-yin-transactions-${new Date().toISOString().split('T')[0]}.csv`
-  );
+  link.setAttribute('href', url);
+  link.setAttribute('download', `ngwe-sar-yin-transactions-${new Date().toISOString().split('T')[0]}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 };

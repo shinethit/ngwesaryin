@@ -358,12 +358,12 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.7");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.8");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.7");
+    expect(VERSION_JSON.version).toBe("v7.7.8");
     expect(VERSION_JSON.buildNumber).toBe(419);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.7");
+    expect(entry.version).toBe("v7.7.8");
     expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');

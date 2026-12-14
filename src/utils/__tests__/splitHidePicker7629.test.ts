@@ -112,12 +112,12 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.7");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.8");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.7");
+    expect(VERSION_JSON.version).toBe("v7.7.8");
     expect(VERSION_JSON.buildNumber).toBe(419);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.7");
+    expect(entry.version).toBe("v7.7.8");
     expect(entry.buildNumber).toBe(419);
     expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကဏ္ဍကို ကိုယ့်မှတ်တမ်းအရ အကြံပြုတာ မရှိခဲ့ပါ၊ အရေးပေါ် ရန်ပုံငွေ ပစ်မှတ်ကို ကိုယ့်သုံးစွဲမှုအရ ခန့်မှန်းတာ မရှိခဲ့ပါ၊ မှတ်တမ်းတင်တဲ့ အလေ့အထကို အေးအေးဆေးဆေး ပြတာ မရှိခဲ့ပါ၊ CSV ထုတ်ရာမှာ ကာလ ရွေးလို့ မရခဲ့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');

@@ -424,7 +424,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="navbar-privacy-btn"
               type="button"
               onClick={toggleHideBalances}
-              className={`min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 shrink-0 ${
+              className={`hidden sm:flex min-h-11 min-w-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer active:scale-95 items-center justify-center gap-1.5 shrink-0 ${
                 hideBalances
                   ? 'bg-slate-900 text-white border-slate-900'
                   : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 border-slate-200/80'
@@ -443,7 +443,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="navbar-help-btn"
               type="button"
               onClick={() => openHelp()}
-              className="min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold rounded-xl text-emerald-900 bg-[#EAF0EC] hover:bg-emerald-100/80 border border-emerald-200/70 transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
+              className="hidden sm:flex min-h-11 min-w-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold rounded-xl text-emerald-900 bg-[#EAF0EC] hover:bg-emerald-100/80 border border-emerald-200/70 transition-all cursor-pointer active:scale-95 items-center justify-center gap-1.5 shrink-0"
               aria-label={pick('အကူအညီ', 'Help & Guide', lang)}
               title={pick('ဒီစာမျက်နှာ အသုံးပြုပုံ အကူအညီ', 'Help for this screen', lang)}
             >

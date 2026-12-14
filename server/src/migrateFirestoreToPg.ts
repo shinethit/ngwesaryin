@@ -14,6 +14,7 @@ import {
   getOrCreateOwnerDek,
   withTenantTx,
 } from './db.js';
+import { normalizeDebtStatusForDb, normalizeDebtTypeForDb } from './routes/debtMapping.js';
 import { postJournalEntryInTx } from './routes/ledger.js';
 
 function fromFsValue(v: any): any {
@@ -409,13 +410,13 @@ async function main() {
              currency_code, total_amount, paid_amount, start_date, due_date, note_enc, note_iv_tag, wallet_id, status
            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) ON CONFLICT DO NOTHING`,
           [
-            did, uid, d.type === 'lent' ? 'lent' : 'borrowed',
+            did, uid, normalizeDebtTypeForDb(d.type),
             personEnc.enc, personEnc.ivTag, personEnc.blindIdx,
             String(d.currency || 'MMK').toUpperCase().slice(0, 3),
             toNumeric4(d.totalAmount || 0), toNumeric4(d.paidAmount || 0),
             String(d.startDate || new Date().toISOString().slice(0, 10)).slice(0, 10),
             d.dueDate ? String(d.dueDate).slice(0, 10) : null,
-            dNote.enc, dNote.ivTag, d.walletId || null, d.status === 'settled' ? 'settled' : 'pending',
+            dNote.enc, dNote.ivTag, d.walletId || null, normalizeDebtStatusForDb(d.status),
           ],
         );
         stats.debts++;
@@ -423,12 +424,12 @@ async function main() {
           if (!r?.id) continue;
           const rNote = encryptSensitiveText(dek, r.note || '');
           await client.query(
-            `INSERT INTO public.debt_repayments (id, debt_id, owner_id, amount, repayment_date, wallet_id, note_enc, note_iv_tag)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING`,
+            `INSERT INTO public.debt_repayments (id, debt_id, owner_id, amount, repayment_date, wallet_id, transaction_id, note_enc, note_iv_tag)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING`,
             [
               String(r.id), did, uid, toNumeric4(r.amount || 0),
               String(r.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
-              r.walletId || null, rNote.enc, rNote.ivTag,
+              r.walletId || null, r.transactionId ? String(r.transactionId) : null, rNote.enc, rNote.ivTag,
             ],
           );
           stats.debt_repayments++;

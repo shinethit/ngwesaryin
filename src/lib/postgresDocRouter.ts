@@ -17,7 +17,6 @@ import {
   pgDeleteTransaction,
   pgDeleteVehicle,
   pgDeleteWallet,
-  pgPostDebtRepayment,
   pgShareWallet,
   pgUpsertBudget,
   pgUpsertCategory,
@@ -59,23 +58,8 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
         return pgUpsertCategory(targetUid, payload);
       case 'budgets':
         return pgUpsertBudget(targetUid, payload);
-      case 'debts': {
-        const ok = await pgUpsertDebt(targetUid, payload);
-        if (ok && Array.isArray(payload.repayments)) {
-          for (const rep of payload.repayments) {
-            if (!rep?.id || !rep?.amount) continue;
-            await pgPostDebtRepayment(docId, {
-              repaymentId: rep.id,
-              amount: Number(rep.amount),
-              date: rep.date,
-              walletId: rep.walletId,
-              note: rep.note,
-              createTransaction: false,
-            }).catch(() => {});
-          }
-        }
-        return ok;
-      }
+      case 'debts':
+        return pgUpsertDebt(targetUid, payload);
       case 'shops':
         return pgUpsertShop(targetUid, payload);
       case 'vehicles':

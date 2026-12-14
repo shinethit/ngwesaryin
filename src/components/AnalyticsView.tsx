@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { BarChart3, Wallet, ShoppingBag } from 'lucide-react';
+import { SegmentedPill } from './motion/SegmentedPill';
 import { BudgetConfig, Category, Debt, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenance, Wallet as WalletType, ShopContact, PublicShop, getBudgetCategoryIds } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
 import { convertToMMK } from '../utils/currency';
@@ -715,34 +716,58 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   return (
     <div className="space-y-3">
       {/* [v7.5.75] Mobile-only switcher (desktop uses DesktopNavRail). */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-1 flex gap-1 md:hidden">
-        <button type="button" onClick={() => goToSubTab('reports')}
-          className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
-            (subTab === 'reports'
-              ? 'bg-violet-600 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-50')}>
-          <BarChart3 className="w-4 h-4" />
-          {pick('📊 အစီရင်ခံစာ', '📊 Reports', lang)}
-        </button>
-        <button type="button" onClick={() => goToSubTab('budget')}
-          className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
-            (subTab === 'budget'
-              ? 'bg-violet-600 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-50')}>
-          <Wallet className="w-4 h-4" />
-          {pick('💰 ဘတ်ဂျက်', '💰 Budget', lang)}
-        </button>
-        {/* [v7.5.60 M-04] Compare Price is its own tab now — it is not a
-            budget, so it no longer hides under the Budget tab. */}
-        <button type="button" onClick={() => goToSubTab('compare')}
-          className={'flex-1 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ' +
-            (subTab === 'compare'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-50')}>
-          <ShoppingBag className="w-4 h-4" />
-          {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}
-        </button>
-      </div>
+      <SegmentedPill<'reports' | 'budget' | 'compare'>
+        role="tablist"
+        ariaLabel={pick('ခွဲခြမ်းစိတ်ဖြာမှု ကဏ္ဍ', 'Analytics sub-tabs', lang)}
+        containerClassName="bg-white rounded-2xl border border-slate-200 p-1 flex gap-1 md:hidden"
+        pillRadiusClassName="rounded-xl"
+        value={subTab}
+        onChange={(next) => goToSubTab(next)}
+        options={[
+          {
+            id: 'reports',
+            role: 'tab',
+            activePillClassName: 'bg-violet-600 shadow-sm',
+            activeTextClassName: 'text-white',
+            inactiveTextClassName: 'text-slate-600 hover:bg-slate-50/70',
+            buttonClassName: 'flex-1 py-2 font-bold text-sm flex items-center justify-center gap-2',
+            label: (
+              <>
+                <BarChart3 className="w-4 h-4" />
+                {pick('📊 အစီရင်ခံစာ', '📊 Reports', lang)}
+              </>
+            ),
+          },
+          {
+            id: 'budget',
+            role: 'tab',
+            activePillClassName: 'bg-violet-600 shadow-sm',
+            activeTextClassName: 'text-white',
+            inactiveTextClassName: 'text-slate-600 hover:bg-slate-50/70',
+            buttonClassName: 'flex-1 py-2 font-bold text-sm flex items-center justify-center gap-2',
+            label: (
+              <>
+                <Wallet className="w-4 h-4" />
+                {pick('💰 ဘတ်ဂျက်', '💰 Budget', lang)}
+              </>
+            ),
+          },
+          {
+            id: 'compare',
+            role: 'tab',
+            activePillClassName: 'bg-amber-600 shadow-sm',
+            activeTextClassName: 'text-white',
+            inactiveTextClassName: 'text-slate-600 hover:bg-slate-50/70',
+            buttonClassName: 'flex-1 py-2 font-bold text-sm flex items-center justify-center gap-2',
+            label: (
+              <>
+                <ShoppingBag className="w-4 h-4" />
+                {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}
+              </>
+            ),
+          },
+        ]}
+      />
       {/* [v7.5.60 M-01] Scope note — Separate wallets are excluded from
           every total on this screen, same as the Dashboard. Shown
           only for the untouched default scope: with a global pick
@@ -998,22 +1023,31 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
           {/* [v7.5.60 A-S12] Financial-system toggle — same two views as
               the Transactions tab. */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setFinancialSystem('opening_closing')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${financialSystem === 'opening_closing' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
-            >
-              {pick('အစ / အဆုံး လက်ကျန်', 'Opening / Closing', lang)}
-            </button>
-            <button
-              type="button"
-              onClick={() => setFinancialSystem('inflow_outflow')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${financialSystem === 'inflow_outflow' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
-            >
-              {pick('ဝင်ငွေ / ထွက်ငွေ', 'Inflow / Outflow', lang)}
-            </button>
-          </div>
+          <SegmentedPill<'opening_closing' | 'inflow_outflow'>
+            ariaLabel={pick('စာရင်းပုံစံ', 'Financial system', lang)}
+            containerClassName="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start text-xs font-bold"
+            pillRadiusClassName="rounded-lg"
+            value={financialSystem}
+            onChange={(next) => setFinancialSystem(next)}
+            options={[
+              {
+                id: 'opening_closing',
+                activePillClassName: 'bg-white shadow-2xs',
+                activeTextClassName: 'text-slate-900',
+                inactiveTextClassName: 'text-slate-500 hover:text-slate-800',
+                buttonClassName: 'px-3 py-1.5',
+                label: pick('အစ / အဆုံး လက်ကျန်', 'Opening / Closing', lang),
+              },
+              {
+                id: 'inflow_outflow',
+                activePillClassName: 'bg-white shadow-2xs',
+                activeTextClassName: 'text-slate-900',
+                inactiveTextClassName: 'text-slate-500 hover:text-slate-800',
+                buttonClassName: 'px-3 py-1.5',
+                label: pick('ဝင်ငွေ / ထွက်ငွေ', 'Inflow / Outflow', lang),
+              },
+            ]}
+          />
 
           {/* Summary Table */}
           <FinancialSummaryTable

@@ -7,6 +7,7 @@
  */
 
 import { isPostgresEngine } from './dbEngine';
+import { normalizeDebtList } from '../utils/debtNormalize';
 import {
   apiDeleteJournalEntry,
   apiDeleteTransaction,
@@ -113,13 +114,21 @@ export async function pgHydrateLedgerState(uid: string, workspaceId?: string | n
   await flushOfflineMutationsV2(scope);
   try {
     const state = await apiFetchLedgerState(workspaceId);
+    if (Array.isArray(state?.debts)) {
+      state.debts = normalizeDebtList(state.debts);
+    }
     await writeEncryptedVaultBlob(vaultKeyForUser(uid, workspaceId), state);
     return { state, fromCache: false };
   } catch (err) {
     const cached = await readEncryptedVaultBlob<Awaited<ReturnType<typeof apiFetchLedgerState>>>(
       vaultKeyForUser(uid, workspaceId),
     );
-    if (cached) return { state: cached, fromCache: true };
+    if (cached) {
+      if (Array.isArray(cached.debts)) {
+        cached.debts = normalizeDebtList(cached.debts);
+      }
+      return { state: cached, fromCache: true };
+    }
     throw err;
   }
 }

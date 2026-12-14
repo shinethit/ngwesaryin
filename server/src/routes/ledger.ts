@@ -18,6 +18,7 @@ import {
   withTenantTx,
 } from '../db.js';
 import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } from '../middleware/auth.js';
+import { normalizeDebtStatusForClient, normalizeDebtTypeForClient } from './debtMapping.js';
 
 export const ledgerRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 
@@ -621,21 +622,26 @@ ledgerRoutes.get('/state', requireAuth, async (c) => {
         walletId: r.wallet_id || undefined,
         transactionId: r.transaction_id || undefined,
         note: decryptSensitiveText(ownDek, r.note_enc, r.note_iv_tag) || undefined,
+        createdAt: r.created_at ? new Date(r.created_at).getTime() : undefined,
       });
       repByDebt.set(r.debt_id, list);
     }
     const debts = debtsRes.rows.map((d) => ({
       id: d.id,
-      type: d.type,
+      type: normalizeDebtTypeForClient(d.type),
       personName: decryptSensitiveText(ownDek, d.person_name_enc, d.person_name_iv_tag),
+      phone: d.phone_enc ? decryptSensitiveText(ownDek, d.phone_enc, d.phone_iv_tag) || undefined : undefined,
       totalAmount: Number(d.total_amount),
       paidAmount: Number(d.paid_amount),
       currency: d.currency_code,
       startDate: d.start_date instanceof Date ? d.start_date.toISOString().slice(0, 10) : String(d.start_date).slice(0, 10),
       dueDate: d.due_date ? (d.due_date instanceof Date ? d.due_date.toISOString().slice(0, 10) : String(d.due_date).slice(0, 10)) : undefined,
       note: decryptSensitiveText(ownDek, d.note_enc, d.note_iv_tag) || undefined,
-      status: d.status === 'settled' ? 'settled' : 'pending',
+      status: normalizeDebtStatusForClient(d.status),
       walletId: d.wallet_id || undefined,
+      sharedWalletId: d.shared_workspace_id || undefined,
+      createdBy: d.created_by || undefined,
+      createdByName: d.created_by_name || undefined,
       repayments: repByDebt.get(d.id) || [],
       createdAt: new Date(d.created_at).getTime(),
       updatedAt: new Date(d.updated_at).getTime(),

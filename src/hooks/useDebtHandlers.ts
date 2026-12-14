@@ -319,7 +319,11 @@ export function useDebtHandlers({
       createdByName: creatorName || undefined,
     };
 
-    setDebts((prev) => [debt, ...prev]);
+    setDebts((prev) => {
+      const next = [debt, ...prev];
+      safeSetItem('ngwe_debts', JSON.stringify(next));
+      return next;
+    });
 
     // Auto-create transaction in the chosen Wallet so income/expense & wallet balance stay 100% in sync
     const isReceivable = newDebt.type === 'receivable';

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
 import { usePgCloud } from './lib/postgresSyncBridge';
+import { normalizeDebtRecord } from './utils/debtNormalize';
 import { versionText } from './utils/versionText';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
@@ -522,6 +523,23 @@ export default function App() {
   const [transactions, setTransactions] = usePersistedState<Transaction[]>('ngwe_transactions', []);
 
   const [debts, setDebts] = usePersistedState<Debt[]>('ngwe_debts', []);
+
+  // Heal any cached legacy debts ('lent'/'borrowed' or 'pending') in localStorage on boot.
+  useEffect(() => {
+    const needsHeal = debts.some(
+      (d) =>
+        !d ||
+        (d.type !== 'receivable' && d.type !== 'payable') ||
+        (d.status !== 'active' && d.status !== 'settled') ||
+        !Array.isArray(d.repayments),
+    );
+    if (!needsHeal) return;
+    setDebts((prev) => {
+      const next = prev.filter((d) => d && d.id).map((d) => normalizeDebtRecord(d as any));
+      safeSetItem('ngwe_debts', JSON.stringify(next));
+      return next;
+    });
+  }, [debts, setDebts]);
   const [wallets, setWallets] = usePersistedState<Wallet[]>('ngwe_wallets', INITIAL_WALLETS);
   const [shops, setShops] = usePersistedState<ShopContact[]>('ngwe_shops', []);
   // Loaded on demand (when Shops, Analytics/Compare, or TransactionModal opens)

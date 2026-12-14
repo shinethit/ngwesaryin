@@ -1,4 +1,9 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
+import { m, useReducedMotion } from 'motion/react';
+import { POP_SPRING, REDUCED_TWEEN } from './motion/motionPresets';
+import { SegmentedPill } from './motion/SegmentedPill';
+import { OdometerText } from './motion/OdometerText';
+import { SaveMorphButton } from './motion/SaveMorphButton';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { ArrowDownLeft, ArrowUpRight, Calendar, Wallet, User, Tag, FileText, Lock, Sparkles, Check, History, TrendingUp, TrendingDown, Minus, ShoppingCart, Trash2, X, Car, Fuel, Wrench, Gauge, ChevronDown, ChevronUp, HelpCircle, Store, Calculator, Delete, ChevronLeft, ChevronRight, PiggyBank } from 'lucide-react';
 import {
@@ -189,6 +194,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   tirePressureLogs = [],
 }) => {
   useModalDismiss(onClose); // [v7.7.2 F-03] Escape closes like backdrop tap
+  const prefersReduced = useReducedMotion();
   // [v7.5.55] Deactivated vehicles (isActive === false) are hidden from
   // every vehicle selector/default; undefined counts as active.
   const activeVehicles = useMemo(() => vehicles.filter((v) => v.isActive !== false), [vehicles]);
@@ -2719,9 +2725,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             <h2 className="font-bold text-slate-900 text-sm sm:text-base truncate min-w-0">
               {isEditing ? (pick('စာရင်းပြင်ဆင်ခြင်း', 'Edit Transaction', lang)) : (pick('စာရင်းအသစ်', 'New Transaction', lang))}
             </h2>
-            <button type="submit" disabled={isSubmitting || !isActionAllowed} className="bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0">
-              {isSubmitting ? (pick('သိမ်းနေသည်...', 'Saving...', lang)) : (<><Check className="w-4 h-4 shrink-0" strokeWidth={3} /><span>{pick('သိမ်းမည်', 'Save', lang)}</span></>)}
-            </button>
+            <SaveMorphButton
+              type="submit"
+              disabled={isSubmitting || !isActionAllowed}
+              isSaving={isSubmitting}
+              idleIcon={<Check className="w-4 h-4 shrink-0" strokeWidth={3} />}
+              idleLabel={pick('သိမ်းမည်', 'Save', lang)}
+              savingLabel={pick('သိမ်းနေသည်...', 'Saving...', lang)}
+              className="bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0"
+            />
           </div>
 
           {/* [v7.5.61] Entry-mode switcher is now vehicle-only: the three
@@ -2814,26 +2826,43 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 switch it here. Disabled for vehicle models (expense is
                 forced there). On an edit, switching asks first (S15). */}
             <div className="px-4 pt-3 pb-1">
-              <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label={pick('ဝင်ငွေ / ထွက်ငွေ', 'Income / Expense', lang)}>
-                <button
-                  type="button"
-                  onClick={() => handleTypeChange('expense')}
-                  disabled={entryModel !== 'general'}
-                  className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${type === 'expense' ? 'bg-rose-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
-                >
-                  <ArrowUpRight className="w-4 h-4" />
-                  <span>{pick('ထွက်ငွေ', 'Expense', lang)}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTypeChange('income')}
-                  disabled={entryModel !== 'general'}
-                  className={`py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${type === 'income' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
-                >
-                  <ArrowDownLeft className="w-4 h-4" />
-                  <span>{pick('ဝင်ငွေ', 'Income', lang)}</span>
-                </button>
-              </div>
+              <SegmentedPill<'expense' | 'income'>
+                ariaLabel={pick('ဝင်ငွေ / ထွက်ငွေ', 'Income / Expense', lang)}
+                containerClassName="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl"
+                pillRadiusClassName="rounded-lg"
+                value={type === 'income' ? 'income' : 'expense'}
+                onChange={(next) => handleTypeChange(next)}
+                options={[
+                  {
+                    id: 'expense',
+                    disabled: entryModel !== 'general',
+                    activePillClassName: 'bg-rose-700 shadow-xs',
+                    activeTextClassName: 'text-white',
+                    inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                    buttonClassName: 'py-2 px-3 text-sm font-bold flex items-center justify-center gap-1.5',
+                    label: (
+                      <>
+                        <ArrowUpRight className="w-4 h-4" />
+                        <span>{pick('ထွက်ငွေ', 'Expense', lang)}</span>
+                      </>
+                    ),
+                  },
+                  {
+                    id: 'income',
+                    disabled: entryModel !== 'general',
+                    activePillClassName: 'bg-emerald-600 shadow-xs',
+                    activeTextClassName: 'text-white',
+                    inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                    buttonClassName: 'py-2 px-3 text-sm font-bold flex items-center justify-center gap-1.5',
+                    label: (
+                      <>
+                        <ArrowDownLeft className="w-4 h-4" />
+                        <span>{pick('ဝင်ငွေ', 'Income', lang)}</span>
+                      </>
+                    ),
+                  },
+                ]}
+              />
             </div>
 
             <div className="px-4 py-4 border-b border-slate-100">
@@ -2857,15 +2886,17 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   typing. The active chip matches the current amount. */}
               <div className="flex gap-1.5 mt-2.5">
                 {QUICK_AMOUNTS_7657.map((v) => (
-                  <button
+                  <m.button
                     key={v}
                     type="button"
+                    whileTap={!prefersReduced ? { scale: 0.92 } : undefined}
+                    transition={prefersReduced ? REDUCED_TWEEN : POP_SPRING}
                     onClick={() => applyAmountText(String(v))}
                     aria-pressed={(parseMyanmarNumber(amount) || 0) === v}
                     className={`flex-1 py-1.5 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer ${(parseMyanmarNumber(amount) || 0) === v ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700 hover:bg-violet-100'}`}
                   >
                     {v.toLocaleString('en-US')}
-                  </button>
+                  </m.button>
                 ))}
               </div>
               {/* [v7.6.57] Calculator keypad — types into the same amount
@@ -2881,15 +2912,17 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {KEYPAD_KEYS_7657.map((k) => (
-                      <button
+                      <m.button
                         key={k}
                         type="button"
+                        whileTap={!prefersReduced ? { scale: 0.9, scaleX: 1.04, scaleY: 0.88 } : undefined}
+                        transition={prefersReduced ? REDUCED_TWEEN : POP_SPRING}
                         onClick={() => applyAmountText(keypadPress(amount, k))}
                         aria-label={k === 'back' ? (pick('ဖျက်မည်', 'Backspace', lang)) : k === '.' ? (pick('ဒဿမ', 'Decimal point', lang)) : k}
-                        className="py-2.5 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:bg-slate-200 transition-colors cursor-pointer flex items-center justify-center"
+                        className="py-2.5 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer flex items-center justify-center will-change-transform"
                       >
                         {k === 'back' ? <Delete className="w-5 h-5" /> : k}
-                      </button>
+                      </m.button>
                     ))}
                   </div>
                 </div>
@@ -2922,7 +2955,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   shows full kyats, so the hint would only duplicate it. */}
               {getAmountDisplayMode() === 'lakh' && (parseMyanmarNumber(amount) || 0) > 0 && (
                 <div className="text-xs text-center text-slate-500 font-semibold mt-1.5" title={formatMMK(parseMyanmarNumber(amount) || 0)}>
-                  ≈ {formatLakhs(parseMyanmarNumber(amount) || 0, lang)}
+                  ≈ <OdometerText value={formatLakhs(parseMyanmarNumber(amount) || 0, lang)} />
                 </div>
               )}
             </div>

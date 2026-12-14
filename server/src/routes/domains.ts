@@ -11,6 +11,29 @@ import {
 } from '../db.js';
 import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } from '../middleware/auth.js';
 import { postJournalEntryInTx, reverseJournalEntryInTx } from './ledger.js';
+import {
+  computeDebtPaidFromRepayments,
+  normalizeDebtStatusForDb,
+  normalizeDebtTypeForDb,
+} from './debtMapping.js';
+
+let debtParityColumnsCache: boolean | null = null;
+async function hasDebtParityColumns(client: { query: (sql: string, params?: any[]) => Promise<any> }): Promise<boolean> {
+  if (debtParityColumnsCache === true) return true;
+  try {
+    const res = await client.query(
+      `SELECT COUNT(*)::int AS cnt FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'debts'
+          AND column_name = ANY($1::text[])`,
+      [['phone_enc', 'phone_iv_tag', 'created_by', 'created_by_name']],
+    );
+    const ok = Number(res.rows?.[0]?.cnt || 0) === 4;
+    if (ok) debtParityColumnsCache = true;
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export const domainRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 
@@ -422,44 +445,178 @@ domainRoutes.post('/debts', async (c) => {
   const body = (await c.req.json().catch(() => null)) as Record<string, any> | null;
   if (!body?.id || !body?.personName) return c.json({ error: 'INVALID_DEBT' }, 400);
 
-  await withTenantTx({ userId: auth.sub }, async (client) => {
+  const debtId = String(body.id);
+  const dbType = normalizeDebtTypeForDb(body.type);
+  const totalAmountNum = Number(body.totalAmount || 0);
+  const explicitStatus = normalizeDebtStatusForDb(body.status);
+  const currencyCode = String(body.currency || 'MMK').toUpperCase().slice(0, 3);
+
+  await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     const dek = await getOrCreateOwnerDek(client, auth.sub);
     const personEnc = encryptSensitiveText(dek, String(body.personName), true);
     const noteEnc = encryptSensitiveText(dek, String(body.note || ''));
-    await client.query(
-      `INSERT INTO public.debts (
-         id, owner_id, type, person_name_enc, person_name_iv_tag, person_blind_idx,
-         currency_code, total_amount, paid_amount, start_date, due_date,
-         note_enc, note_iv_tag, wallet_id, status, last_edited_by
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$2)
-       ON CONFLICT (owner_id, id) DO UPDATE
-         SET type = EXCLUDED.type, person_name_enc = EXCLUDED.person_name_enc,
-             person_name_iv_tag = EXCLUDED.person_name_iv_tag, person_blind_idx = EXCLUDED.person_blind_idx,
-             currency_code = EXCLUDED.currency_code, total_amount = EXCLUDED.total_amount,
-             paid_amount = EXCLUDED.paid_amount, start_date = EXCLUDED.start_date, due_date = EXCLUDED.due_date,
-             note_enc = EXCLUDED.note_enc, note_iv_tag = EXCLUDED.note_iv_tag,
-             wallet_id = EXCLUDED.wallet_id, status = EXCLUDED.status,
-             deleted_at = NULL, version = public.debts.version + 1, updated_at = now()`,
-      [
-        String(body.id),
-        auth.sub,
-        body.type === 'lent' ? 'lent' : 'borrowed',
-        personEnc.enc,
-        personEnc.ivTag,
-        personEnc.blindIdx,
-        String(body.currency || 'MMK').toUpperCase().slice(0, 3),
-        toNumeric4(body.totalAmount || 0),
-        toNumeric4(body.paidAmount || 0),
-        String(body.startDate || new Date().toISOString().slice(0, 10)).slice(0, 10),
-        body.dueDate ? String(body.dueDate).slice(0, 10) : null,
-        noteEnc.enc,
-        noteEnc.ivTag,
-        body.walletId || null,
-        body.status === 'settled' ? 'settled' : 'pending',
-      ],
-    );
+    const parityCols = await hasDebtParityColumns(client);
+    const hasRepaymentsArray = Array.isArray(body.repayments);
+
+    const validRepayments = hasRepaymentsArray
+      ? (body.repayments as any[]).filter((r) => r && r.id && Number(r.amount) > 0)
+      : [];
+
+    let resolvedPaid = Number(body.paidAmount || 0);
+    let resolvedStatus: 'pending' | 'settled' | 'deleted' = explicitStatus;
+
+    if (parityCols) {
+      const phoneEnc = encryptSensitiveText(dek, String(body.phone || ''));
+      await client.query(
+        `INSERT INTO public.debts (
+           id, owner_id, shared_workspace_id, type, person_name_enc, person_name_iv_tag, person_blind_idx,
+           phone_enc, phone_iv_tag, currency_code, total_amount, paid_amount, start_date, due_date,
+           note_enc, note_iv_tag, wallet_id, status, created_by, created_by_name, last_edited_by
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+         ON CONFLICT (owner_id, id) DO UPDATE
+           SET shared_workspace_id = EXCLUDED.shared_workspace_id,
+               type = EXCLUDED.type, person_name_enc = EXCLUDED.person_name_enc,
+               person_name_iv_tag = EXCLUDED.person_name_iv_tag, person_blind_idx = EXCLUDED.person_blind_idx,
+               phone_enc = EXCLUDED.phone_enc, phone_iv_tag = EXCLUDED.phone_iv_tag,
+               currency_code = EXCLUDED.currency_code, total_amount = EXCLUDED.total_amount,
+               paid_amount = EXCLUDED.paid_amount, start_date = EXCLUDED.start_date, due_date = EXCLUDED.due_date,
+               note_enc = EXCLUDED.note_enc, note_iv_tag = EXCLUDED.note_iv_tag,
+               wallet_id = EXCLUDED.wallet_id, status = EXCLUDED.status,
+               created_by = COALESCE(public.debts.created_by, EXCLUDED.created_by),
+               created_by_name = COALESCE(public.debts.created_by_name, EXCLUDED.created_by_name),
+               last_edited_by = EXCLUDED.last_edited_by,
+               deleted_at = NULL, version = public.debts.version + 1, updated_at = now()`,
+        [
+          debtId,
+          auth.sub,
+          body.sharedWalletId ? String(body.sharedWalletId) : null,
+          dbType,
+          personEnc.enc,
+          personEnc.ivTag,
+          personEnc.blindIdx,
+          phoneEnc.enc,
+          phoneEnc.ivTag,
+          currencyCode,
+          toNumeric4(totalAmountNum),
+          toNumeric4(resolvedPaid),
+          String(body.startDate || new Date().toISOString().slice(0, 10)).slice(0, 10),
+          body.dueDate ? String(body.dueDate).slice(0, 10) : null,
+          noteEnc.enc,
+          noteEnc.ivTag,
+          body.walletId || null,
+          resolvedStatus,
+          body.createdBy ? String(body.createdBy) : auth.sub,
+          body.createdByName ? String(body.createdByName) : null,
+          body.lastEditedBy ? String(body.lastEditedBy) : auth.sub,
+        ],
+      );
+    } else {
+      await client.query(
+        `INSERT INTO public.debts (
+           id, owner_id, shared_workspace_id, type, person_name_enc, person_name_iv_tag, person_blind_idx,
+           currency_code, total_amount, paid_amount, start_date, due_date,
+           note_enc, note_iv_tag, wallet_id, status, last_edited_by
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+         ON CONFLICT (owner_id, id) DO UPDATE
+           SET shared_workspace_id = EXCLUDED.shared_workspace_id,
+               type = EXCLUDED.type, person_name_enc = EXCLUDED.person_name_enc,
+               person_name_iv_tag = EXCLUDED.person_name_iv_tag, person_blind_idx = EXCLUDED.person_blind_idx,
+               currency_code = EXCLUDED.currency_code, total_amount = EXCLUDED.total_amount,
+               paid_amount = EXCLUDED.paid_amount, start_date = EXCLUDED.start_date, due_date = EXCLUDED.due_date,
+               note_enc = EXCLUDED.note_enc, note_iv_tag = EXCLUDED.note_iv_tag,
+               wallet_id = EXCLUDED.wallet_id, status = EXCLUDED.status,
+               last_edited_by = EXCLUDED.last_edited_by,
+               deleted_at = NULL, version = public.debts.version + 1, updated_at = now()`,
+        [
+          debtId,
+          auth.sub,
+          body.sharedWalletId ? String(body.sharedWalletId) : null,
+          dbType,
+          personEnc.enc,
+          personEnc.ivTag,
+          personEnc.blindIdx,
+          currencyCode,
+          toNumeric4(totalAmountNum),
+          toNumeric4(resolvedPaid),
+          String(body.startDate || new Date().toISOString().slice(0, 10)).slice(0, 10),
+          body.dueDate ? String(body.dueDate).slice(0, 10) : null,
+          noteEnc.enc,
+          noteEnc.ivTag,
+          body.walletId || null,
+          resolvedStatus,
+          body.lastEditedBy ? String(body.lastEditedBy) : auth.sub,
+        ],
+      );
+    }
+
+    if (hasRepaymentsArray) {
+      const keepIds = validRepayments.map((r) => String(r.id));
+      if (keepIds.length > 0) {
+        await client.query(
+          `UPDATE public.debt_repayments
+              SET deleted_at = now()
+            WHERE owner_id = $1 AND debt_id = $2 AND deleted_at IS NULL AND NOT (id = ANY($3::text[]))`,
+          [auth.sub, debtId, keepIds],
+        );
+      } else {
+        await client.query(
+          `UPDATE public.debt_repayments
+              SET deleted_at = now()
+            WHERE owner_id = $1 AND debt_id = $2 AND deleted_at IS NULL`,
+          [auth.sub, debtId],
+        );
+      }
+
+      for (const rep of validRepayments) {
+        const repNoteEnc = encryptSensitiveText(dek, String(rep.note || ''));
+        const repDate = String(rep.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+        await client.query(
+          `INSERT INTO public.debt_repayments (
+             id, debt_id, owner_id, amount, currency_code, repayment_date, wallet_id, transaction_id, note_enc, note_iv_tag, deleted_at
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NULL)
+           ON CONFLICT (owner_id, id) DO UPDATE
+             SET debt_id = EXCLUDED.debt_id,
+                 amount = EXCLUDED.amount,
+                 currency_code = EXCLUDED.currency_code,
+                 repayment_date = EXCLUDED.repayment_date,
+                 wallet_id = EXCLUDED.wallet_id,
+                 transaction_id = COALESCE(EXCLUDED.transaction_id, public.debt_repayments.transaction_id),
+                 note_enc = EXCLUDED.note_enc,
+                 note_iv_tag = EXCLUDED.note_iv_tag,
+                 deleted_at = NULL`,
+          [
+            String(rep.id),
+            debtId,
+            auth.sub,
+            toNumeric4(Number(rep.amount)),
+            currencyCode,
+            repDate,
+            rep.walletId || null,
+            rep.transactionId ? String(rep.transactionId) : null,
+            repNoteEnc.enc,
+            repNoteEnc.ivTag,
+          ],
+        );
+      }
+
+      if (validRepayments.length > 0) {
+        const activeRows = await client.query<{ amount: string; deleted_at: any }>(
+          `SELECT amount::text, deleted_at FROM public.debt_repayments
+            WHERE owner_id = $1 AND debt_id = $2 AND deleted_at IS NULL`,
+          [auth.sub, debtId],
+        );
+        const computed = computeDebtPaidFromRepayments(totalAmountNum, activeRows.rows);
+        resolvedPaid = computed.paidAmount;
+        resolvedStatus = computed.dbStatus;
+        await client.query(
+          `UPDATE public.debts SET paid_amount = $3, status = $4, updated_at = now()
+            WHERE owner_id = $1 AND id = $2`,
+          [auth.sub, debtId, toNumeric4(resolvedPaid), resolvedStatus],
+        );
+      }
+    }
   });
-  return c.json({ ok: true, id: body.id });
+  return c.json({ ok: true, id: debtId });
 });
 
 domainRoutes.post('/debts/:id/repayments', async (c) => {
@@ -492,25 +649,38 @@ domainRoutes.post('/debts/:id/repayments', async (c) => {
 
     const dek = await getOrCreateOwnerDek(client, auth.sub);
     const noteEnc = encryptSensitiveText(dek, body.note || '');
-    const txId = body.createTransaction && body.walletId
-      ? (body.transactionId || `tx_rep_${Date.now()}_${randomUUID().slice(0, 6)}`)
-      : null;
+    const txId = body.transactionId
+      ? String(body.transactionId)
+      : (body.createTransaction && body.walletId ? `tx_rep_${Date.now()}_${randomUUID().slice(0, 6)}` : null);
 
     await client.query(
-      `INSERT INTO public.debt_repayments (id, debt_id, owner_id, amount, currency_code, repayment_date, wallet_id, transaction_id, note_enc, note_iv_tag)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-       ON CONFLICT (owner_id, id) DO NOTHING`,
+      `INSERT INTO public.debt_repayments (id, debt_id, owner_id, amount, currency_code, repayment_date, wallet_id, transaction_id, note_enc, note_iv_tag, deleted_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NULL)
+       ON CONFLICT (owner_id, id) DO UPDATE
+         SET amount = EXCLUDED.amount,
+             repayment_date = EXCLUDED.repayment_date,
+             wallet_id = EXCLUDED.wallet_id,
+             transaction_id = COALESCE(EXCLUDED.transaction_id, public.debt_repayments.transaction_id),
+             note_enc = EXCLUDED.note_enc,
+             note_iv_tag = EXCLUDED.note_iv_tag,
+             deleted_at = NULL`,
       [repId, debtId, auth.sub, toNumeric4(body.amount), debt.currency_code, dateStr, body.walletId || null, txId, noteEnc.enc, noteEnc.ivTag],
     );
 
-    const nextPaid = Number(debt.paid_amount) + Number(body.amount);
-    const nextStatus = nextPaid >= Number(debt.total_amount) - 0.0001 ? 'settled' : 'pending';
+    const activeRows = await client.query<{ amount: string; deleted_at: any }>(
+      `SELECT amount::text, deleted_at FROM public.debt_repayments
+        WHERE owner_id = $1 AND debt_id = $2 AND deleted_at IS NULL`,
+      [auth.sub, debtId],
+    );
+    const computed = computeDebtPaidFromRepayments(Number(debt.total_amount), activeRows.rows);
+    const nextPaid = computed.paidAmount;
+    const nextStatus = computed.dbStatus;
     await client.query(
       `UPDATE public.debts SET paid_amount = $3, status = $4, version = version + 1, updated_at = now() WHERE owner_id = $1 AND id = $2`,
       [auth.sub, debtId, toNumeric4(nextPaid), nextStatus],
     );
 
-    if (txId && body.walletId) {
+    if (body.createTransaction && txId && body.walletId) {
       await postJournalEntryInTx(client, {
         id: txId,
         ownerId: auth.sub,
@@ -518,7 +688,7 @@ domainRoutes.post('/debts/:id/repayments', async (c) => {
         entryDate: dateStr,
         type: debt.type === 'lent' ? 'income' : 'expense',
         entryType: 'debt_repayment',
-        category: debt.type === 'lent' ? 'cat_income_other' : 'cat_expense_other',
+        category: debt.type === 'lent' ? 'cat_debt_repayment' : 'cat_debt_payment',
         walletId: body.walletId,
         currencyCode: debt.currency_code,
         amount: body.walletAmount ?? body.amount,
@@ -528,7 +698,7 @@ domainRoutes.post('/debts/:id/repayments', async (c) => {
       });
     }
 
-    return { ok: true as const, repId, transactionId: txId, paidAmount: nextPaid, status: nextStatus };
+    return { ok: true as const, repId, transactionId: txId, paidAmount: nextPaid, status: computed.clientStatus };
   });
 
   if ('notFound' in out) return c.json({ error: 'DEBT_NOT_FOUND' }, 404);
@@ -537,10 +707,15 @@ domainRoutes.post('/debts/:id/repayments', async (c) => {
 
 domainRoutes.delete('/debts/:id', async (c) => {
   const auth = c.get('auth')!;
+  const debtId = c.req.param('id');
   await withTenantTx({ userId: auth.sub }, async (client) => {
     await client.query(
+      `UPDATE public.debt_repayments SET deleted_at = now() WHERE owner_id = $1 AND debt_id = $2 AND deleted_at IS NULL`,
+      [auth.sub, debtId],
+    );
+    await client.query(
       `UPDATE public.debts SET status = 'deleted', deleted_at = now(), updated_at = now() WHERE owner_id = $1 AND id = $2`,
-      [auth.sub, c.req.param('id')],
+      [auth.sub, debtId],
     );
   });
   return c.json({ ok: true });

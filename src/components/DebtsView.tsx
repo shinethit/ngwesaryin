@@ -12,6 +12,8 @@ import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 import { debtDirectionBar, debtDirectionBorder, debtDirectionChip, debtDirectionFill, debtDirectionHeading, debtDirectionIconChip, debtDirectionText } from '../utils/debtDirectionColor';
+import { OdometerText } from './motion/OdometerText';
+import { SegmentedPill } from './motion/SegmentedPill';
 
 interface DebtsViewProps {
   debts: Debt[];
@@ -75,6 +77,12 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
 
   const { user } = useAuth();
   const { hideBalances } = usePreferences();
+
+  // Preload lazy RepaymentModal chunk when DebtsView mounts so tapping
+  // '+ Receive Payment' immediately after saving a debt opens with zero delay.
+  React.useEffect(() => {
+    void import('./RepaymentModal').catch(() => {});
+  }, []);
 
   // [v7.5.60 M-12] Shared debts are read-only for collaborators (same
   // rule as the handlers' canMutateSharedDebt): only the wallet owner
@@ -413,7 +421,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
                 the exact kyat value is the title tooltip. */}
             <div className={`text-2xl sm:text-3xl font-bold tracking-tight ${debtDirectionText('receivable')}`} title={hideBalances ? undefined : formatMMK(totalReceivable)}>
-              {hideBalances ? '••••' : formatLakhs(totalReceivable, lang)}
+              <OdometerText value={hideBalances ? '••••' : formatLakhs(totalReceivable, lang)} />
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">
               {activeDebts.filter((d) => d.type === 'receivable').length}{' '}
@@ -447,7 +455,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
                 the exact kyat value is the title tooltip. */}
             <div className="text-2xl sm:text-3xl font-bold text-rose-700 tracking-tight" title={hideBalances ? undefined : formatMMK(totalPayable)}>
-              {hideBalances ? '••••' : formatLakhs(totalPayable, lang)}
+              <OdometerText value={hideBalances ? '••••' : formatLakhs(totalPayable, lang)} />
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">
               {activeDebts.filter((d) => d.type === 'payable').length}{' '}
@@ -458,25 +466,29 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
       </div>
 
       {/* Tabs Filter (All / Receivable / Payable / Settled) - Responsive Wrap */}
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-slate-200 pb-2">
-        {[
-          // [v7.5.55 D22] Was debts.length (unfiltered) while the list, the
-          // header badge, the KPIs and the limit check all use the
-          // wallet-filtered lists.
+      <SegmentedPill<'all' | 'receivable' | 'payable' | 'settled'>
+        role="tablist"
+        ariaLabel={pick('အကြွေး စစ်ထုတ်မှု', 'Debt filter tabs', lang)}
+        containerClassName="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80"
+        pillRadiusClassName="rounded-lg"
+        value={activeTab}
+        onChange={(next) => setActiveTab(next)}
+        defaultActivePillClassName="bg-slate-900 shadow-xs"
+        defaultActiveTextClassName="text-white"
+        defaultInactiveTextClassName="text-slate-600 hover:text-slate-900"
+        options={[
           { id: 'all', labelMy: 'အားလုံး', labelEn: 'All Debts', count: walletFilteredDebts.length },
           {
             id: 'receivable',
             labelMy: 'ရရန်ရှိ (သူများဆီက)',
             labelEn: 'Receivables',
             count: activeDebts.filter((d) => d.type === 'receivable').length,
-            color: 'emerald',
           },
           {
             id: 'payable',
             labelMy: 'ပေးရန်ရှိ (သူများကို)',
             labelEn: 'Payables',
             count: activeDebts.filter((d) => d.type === 'payable').length,
-            color: 'rose',
           },
           {
             id: 'settled',
@@ -486,28 +498,25 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           },
         ].map((tab) => {
           const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95 ${
-                isActive
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <span>{labelOf(tab, lang)}</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                  isActive ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700'
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
+          return {
+            id: tab.id as 'all' | 'receivable' | 'payable' | 'settled',
+            role: 'tab' as const,
+            buttonClassName: 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold',
+            label: (
+              <>
+                <span>{labelOf(tab, lang)}</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                    isActive ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </>
+            ),
+          };
         })}
-      </div>
+      />
 
       {/* Debts List */}
       <div className="space-y-3">
@@ -705,7 +714,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                       className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 py-1"
                     >
                       <span>
-                        {pickTpl('ငွေဆပ်မှတ်တမ်း ({0})', 'Repayment History ({0})', lang, debt.repayments.length)}
+                        {pickTpl('ငွေဆပ်မှတ်တမ်း ({0})', 'Repayment History ({0})', lang, (debt.repayments || []).length)}
                       </span>
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
@@ -715,8 +724,9 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                           edit / settle / delete buttons at all. */}
                       {debt.status === 'active' && !readOnlyShared && (
                         <button
+                          type="button"
                           onClick={() => onRecordRepayment(debt)}
-                          className="inline-flex items-center gap-1 px-3 py-2.5 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-2xs"
+                          className="inline-flex items-center gap-1 px-3 py-2.5 rounded-lg text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-2xs cursor-pointer"
                         >
                           <CreditCard className="w-3.5 h-3.5" />
                           <span>
@@ -731,6 +741,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                           type, dates, wallet, note). */}
                       {onEditDebt && !readOnlyShared && (
                         <button
+                          type="button"
                           onClick={() => onEditDebt(debt)}
                           className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors flex items-center justify-center"
                           title={pick('အကြွေး ပြင်ဆင်မည်', 'Edit debt', lang)}

@@ -5,6 +5,7 @@ import { recordSyncOperationStart, finishSyncOperation } from '../lib/syncOperat
 import { isTxDeleted, unmarkTxDeleted, isWalletDeleted, isVehicleLogDeleted, getTombstonedTxIds, setTombstonedTxIds, fetchEntityTombstones, getDeletedCategoryIds, getDeletedBudgetIds } from '../utils/deletedMarkers';
 import { mergeCategoriesById } from '../utils/mergeById';
 import { safeSetItem } from '../utils/storage';
+import { normalizeDebtRecord } from '../utils/debtNormalize';
 import { unionSubCategories } from '../utils/mergeById';
 import type {
   BudgetConfig,
@@ -440,10 +441,11 @@ export function useSyncOperations({
             prevLocal.forEach((d) => {
               if (d && d.id && !syncQueue.isDeleteBlocked('debts', d.id)) map.set(d.id, d);
             });
-            cloudData.debts?.forEach((d: any) => {
-              if (d && d.id && !syncQueue.isDeleteBlocked('debts', d.id)) {
+            cloudData.debts?.forEach((rawDebt: any) => {
+              if (rawDebt && rawDebt.id && !syncQueue.isDeleteBlocked('debts', rawDebt.id)) {
+                const d = normalizeDebtRecord(rawDebt);
                 const existing = map.get(d.id);
-                map.set(d.id, { ...(existing as any), ...(d as any) } as Debt);
+                map.set(d.id, normalizeDebtRecord({ ...(existing as any), ...(d as any) }));
               }
             });
             const merged = Array.from(map.values());

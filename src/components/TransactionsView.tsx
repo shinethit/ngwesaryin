@@ -22,6 +22,8 @@ import { getCollaboratorPermissions } from '../utils/permissions';
 import { buildWalletMap, convertTxToMMK, getMatchingWalletIds, isWalletMatch, isTransferTransaction, isSharedWallet } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines stay visible in the list but never enter day/month totals.
 import { displayMenuUnit } from '../utils/shopMenuUpdate';
+import { OdometerText } from './motion/OdometerText';
+import { SegmentedPill } from './motion/SegmentedPill';
 // [v7.6.07] Split badge on collapsed rows.
 import { getSplitAttribution, hasSplits, splitItemsExactlyCovered } from '../utils/transactionSplits';
 // [v7.6.44] Records-search index (haystack + sort keys built once) and
@@ -1048,7 +1050,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           className={`text-3xl sm:text-4xl font-black tabular-nums leading-[1.7] records-balance-figure ${balanceToneClass(monthBalance.closing)}`}
           title={formatMMK(monthBalance.closing)}
         >
-          {balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)}
+          <OdometerText value={balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)} />
         </div>
 
         {/* [v7.6.68] Month drop down: the strip (pills + >> +
@@ -1097,13 +1099,13 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
           <div className="min-w-0">
             <div className="font-semibold leading-[1.7] max-[361px]:text-[9px] text-slate-300">{pick('လအစလက်ကျန်', 'Opening', lang)}</div>
             <div className={`font-bold leading-[1.7] tracking-tight max-[361px]:text-[10px] ${balanceToneClass(monthBalance.opening)}`} title={formatMMK(monthBalance.opening)}>
-              {balanceHidden ? '••••' : formatLakhs(monthBalance.opening, lang)}
+              <OdometerText value={balanceHidden ? '••••' : formatLakhs(monthBalance.opening, lang)} />
             </div>
           </div>
           <div className="min-w-0">
             <div className="font-semibold leading-[1.7] max-[361px]:text-[9px] text-slate-300">{pick('လအဆုံးလက်ကျန်', 'Closing', lang)}</div>
             <div className={`font-bold leading-[1.7] tracking-tight max-[361px]:text-[10px] ${balanceToneClass(monthBalance.closing)}`} title={formatMMK(monthBalance.closing)}>
-              {balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)}
+              <OdometerText value={balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)} />
             </div>
           </div>
           <div className="min-w-0">
@@ -1112,7 +1114,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               className={`font-bold leading-[1.7] tracking-tight max-[361px]:text-[10px] ${monthBalance.net >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}
               title={formatMMK(monthBalance.net)}
             >
-              {balanceHidden ? '••••' : `${monthBalance.net >= 0 ? '+' : ''}${formatLakhs(monthBalance.net, lang)}`}
+              <OdometerText value={balanceHidden ? '••••' : `${monthBalance.net >= 0 ? '+' : ''}${formatLakhs(monthBalance.net, lang)}`} />
             </div>
           </div>
         </div>
@@ -1274,17 +1276,83 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
               on their original separate rows below, with their
               original styling untouched. See the hold note for the
               variants measured and the options left open. */}
-          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center">
-            <button type="button" onClick={() => handleTypeFilterChange('all')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${typeFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{pick('အားလုံး', 'All', lang)}</button>
-            <button type="button" onClick={() => handleTypeFilterChange('income')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'income' ? 'bg-emerald-600 text-white shadow-xs' : 'text-emerald-700 hover:bg-emerald-50'}`}><ArrowDownLeft className="w-3 h-3" />{pick('ဝင်', 'In', lang)}</button>
-            <button type="button" onClick={() => handleTypeFilterChange('expense')} className={`px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors flex items-center gap-1 cursor-pointer ${typeFilter === 'expense' ? 'bg-rose-700 text-white shadow-xs' : 'text-rose-700 hover:bg-rose-50'}`}><ArrowUpRight className="w-3 h-3" />{pick('ထွက်', 'Out', lang)}</button>
-          </div>
+          <SegmentedPill<'all' | 'income' | 'expense'>
+            ariaLabel={pick('ဝင်ငွေ / ထွက်ငွေ စစ်ထုတ်မှု', 'Type filter', lang)}
+            containerClassName="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center"
+            pillRadiusClassName="rounded-md"
+            value={typeFilter}
+            onChange={(next) => (next === 'all' ? handleTypeFilterChange('all') : handleTypeFilterChange(next))}
+            options={[
+              {
+                id: 'all',
+                activePillClassName: 'bg-white shadow-xs',
+                activeTextClassName: 'text-slate-900',
+                inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                buttonClassName: 'px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed',
+                label: pick('အားလုံး', 'All', lang),
+              },
+              {
+                id: 'income',
+                activePillClassName: 'bg-emerald-600 shadow-xs',
+                activeTextClassName: 'text-white',
+                inactiveTextClassName: 'text-emerald-700 hover:bg-emerald-50/70',
+                buttonClassName: 'px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed flex items-center gap-1',
+                label: (
+                  <>
+                    <ArrowDownLeft className="w-3 h-3" />
+                    {pick('ဝင်', 'In', lang)}
+                  </>
+                ),
+              },
+              {
+                id: 'expense',
+                activePillClassName: 'bg-rose-700 shadow-xs',
+                activeTextClassName: 'text-white',
+                inactiveTextClassName: 'text-rose-700 hover:bg-rose-50/70',
+                buttonClassName: 'px-3 py-2 sm:py-2.5 text-xs font-semibold leading-relaxed flex items-center gap-1',
+                label: (
+                  <>
+                    <ArrowUpRight className="w-3 h-3" />
+                    {pick('ထွက်', 'Out', lang)}
+                  </>
+                ),
+              },
+            ]}
+          />
           {hasSharedWallets && (
-            <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center" role="group" aria-label={pick('ပိုက်ဆံအိတ် အမျိုးအစား', 'Wallet scope', lang)}>
-              <button type="button" onClick={() => setEffectiveDataScope('all')} className={`px-3 py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${effectiveDataScope === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{pick('အားလုံး', 'All', lang)}</button>
-              <button type="button" onClick={() => setEffectiveDataScope('personal')} className={`px-3 py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${effectiveDataScope === 'personal' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>👤 {pick('ကိုယ်ပိုင်', 'Personal', lang)}</button>
-              <button type="button" onClick={() => setEffectiveDataScope('shared')} className={`px-3 py-2.5 text-xs font-semibold leading-relaxed rounded-md transition-colors cursor-pointer ${effectiveDataScope === 'shared' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800 hover:bg-amber-50'}`}>🤝 {pick('မျှဝေထား', 'Shared', lang)}</button>
-            </div>
+            <SegmentedPill<DataScope>
+              ariaLabel={pick('ပိုက်ဆံအိတ် အမျိုးအစား', 'Wallet scope', lang)}
+              containerClassName="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg shrink-0 justify-center"
+              pillRadiusClassName="rounded-md"
+              value={effectiveDataScope}
+              onChange={(next) => (next === 'all' ? setEffectiveDataScope('all') : setEffectiveDataScope(next))}
+              options={[
+                {
+                  id: 'all',
+                  activePillClassName: 'bg-white shadow-xs',
+                  activeTextClassName: 'text-slate-900',
+                  inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                  buttonClassName: 'px-3 py-2.5 text-xs font-semibold leading-relaxed',
+                  label: pick('အားလုံး', 'All', lang),
+                },
+                {
+                  id: 'personal',
+                  activePillClassName: 'bg-white shadow-xs',
+                  activeTextClassName: 'text-slate-900',
+                  inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                  buttonClassName: 'px-3 py-2.5 text-xs font-semibold leading-relaxed',
+                  label: `👤 ${pick('ကိုယ်ပိုင်', 'Personal', lang)}`,
+                },
+                {
+                  id: 'shared',
+                  activePillClassName: 'bg-amber-500 shadow-xs',
+                  activeTextClassName: 'text-white',
+                  inactiveTextClassName: 'text-amber-800 hover:bg-amber-50/70',
+                  buttonClassName: 'px-3 py-2.5 text-xs font-semibold leading-relaxed',
+                  label: `🤝 ${pick('မျှဝေထား', 'Shared', lang)}`,
+                },
+              ]}
+            />
           )}
 
           {/* [v7.6.72] Time-preset date pickers (restored): the

@@ -25,9 +25,11 @@ UPDATE public.debts d
      SELECT 1
        FROM public.journal_entries je
        LEFT JOIN public.journal_entry_voids jv
-         ON jv.owner_id = je.owner_id AND jv.journal_entry_id = je.id
+         ON jv.owner_id = je.owner_id
+        AND jv.target_entry_id = je.id
+        AND jv.target_entry_date = je.entry_date
       WHERE je.owner_id = d.owner_id
-        AND jv.journal_entry_id IS NULL
+        AND jv.void_id IS NULL
         AND (
           (je.id = 'tx_debt_' || d.id AND je.category_id = 'cat_debt_issued')
           OR (je.debt_id = d.id AND je.category_id IN ('cat_debt_issued', 'cat_debt_repayment'))

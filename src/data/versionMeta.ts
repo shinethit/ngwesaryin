@@ -22,13 +22,13 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.5';
-export const CURRENT_BUILD_NUMBER = 419;
+export const CURRENT_APP_VERSION = 'v7.7.6';
+export const CURRENT_BUILD_NUMBER = 420;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.5',
-  buildNumber: 419,
-  releaseDate: '2026-12-14',
+  version: 'v7.7.6',
+  buildNumber: 420,
+  releaseDate: '2026-12-15',
   releaseTime: '12:00 PM (MMT)',
   titleMy: "ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု",
   titleEn: "Category suggestions, habit card, emergency-fund estimate and CSV period choice",

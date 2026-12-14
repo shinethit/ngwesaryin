@@ -15,13 +15,15 @@ import {
 import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, VehicleMaintenance, Wallet as WalletType, type JournalEntry } from '../types';
 import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMode } from '../utils/formatters';
 import { convertToMMK, formatCurrency, getCurrencyInfo } from '../utils/currency';
-import { CategoryIcon } from './CategoryIcon';
+import { CategoryTile } from './CategoryIcon';
+import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { MovableCard } from './layout/LayoutSlots';
 import { useIsDesktopUp } from '../hooks/useMediaQuery';
 import { FinancialHealthCard } from './FinancialHealthCard';
 import { CurrentMonthBudgetSummaryCard } from './CurrentMonthBudgetSummaryCard';
+import { QuickAddCard } from './QuickAddCard';
 import { Toast } from './Toast';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -82,6 +84,10 @@ interface DashboardProps {
   onAddJournal?: (date: string) => void;
   onEditJournal?: (entry: JournalEntry) => void;
   onDeleteJournal?: (entry: JournalEntry) => void;
+  // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
+  // path (App threads handleCreatePotTransfer, which is the
+  // generic validated create). Absent = card hidden.
+  onQuickAddTransaction?: (tx: Omit<Transaction, 'id' | 'createdAt'>) => string | null;
   // [v7.5.56] Per-viewer Separate choice for shared wallets, keyed by
   // shared wallet doc id (sharedDocId, else wallet id). Loaded/saved by
   // the owner of the user doc; when absent, the wallet's own
@@ -101,6 +107,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal,
+  onQuickAddTransaction,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   const ratesSnapshot = useExchangeRateSnapshot();
@@ -501,8 +508,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <FxRateNotice wallets={scopedWallets} snapshot={ratesSnapshot} lang={lang} />
 
       {/* Desktop Adaptive 2-Column Workspace (1-column stack on Mobile/Portrait Tablet) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 xl:gap-5 items-start">
-      <div className="xl:col-span-7 space-y-2.5 min-w-0">
+      <div className="grid grid-cols-1 min-[1600px]:grid-cols-12 gap-3 min-[1600px]:gap-5 items-start">
+      <div className="min-[1600px]:col-span-7 space-y-2.5 min-w-0">
 
       {/* Progressive first-time onboarding guide — automatically retires once
           user records 3+ entries or manually hides it, keeping daily UX calm. */}
@@ -651,6 +658,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </div>
 
+      {/* [v7.7.4] Budget card directly BELOW the Hero (user order
+          2026-12-14) at centre-column width — no longer squeezed
+          into the right rail. Desktop only, as before. */}
+      {isDesktopUp && (
+        <CurrentMonthBudgetSummaryCard
+          budgets={(budgets ?? []) as any}
+          categories={categories}
+          transactions={transactions}
+          wallets={wallets}
+          lang={lang}
+          onSetBudget={() => onSelectTab('budget')}
+        />
+      )}
+
       {/* QUICK ACTIONS */}
       <div className="grid grid-cols-3 gap-2">
         <button type="button" onClick={() => onAddTransaction('income')}
@@ -770,8 +791,28 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
 
       </div>
-      <div className="xl:col-span-5 space-y-2.5 min-w-0">
+      <div className="min-[1600px]:col-span-5 space-y-2.5 min-w-0">
 
+      {/* [v7.7.4] Calendar summary sits ABOVE Recent records (user
+          order 2026-12-14). SMART CALENDAR — [v7.5.55] scoped transactions/wallets so the
+          calendar respects the same wallet scope as the rest of Dashboard. */}
+      <MovableCard slot={isDesktopUp ? 'rail-calendar' : null}>
+        <SmartCalendarCard
+          transactions={scopedTransactions}
+          categories={categories}
+          wallets={scopedWallets}
+          lang={lang}
+          fuelLogs={fuelLogs}
+          journalEnabled={journalEnabled}
+          journalEntries={journalEntries}
+          journalSyncStateById={journalSyncStateById}
+          journalIsGuest={journalIsGuest}
+          onJournalMonthChange={onJournalMonthChange}
+          onAddJournal={onAddJournal}
+          onEditJournal={onEditJournal}
+          onDeleteJournal={onDeleteJournal}
+        />
+      </MovableCard>
       {/* RECENT TRANSACTIONS — short home list; full records stay one tap away. */}
       <section className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
         <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -793,7 +834,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
               const category = catMap.get(transaction.category);
               const subCategory = category?.subCategories?.find((sub) => sub.id === transaction.subCategoryId);
               const wallet = wallets.find((item) => isWalletMatch(item, transaction.walletId));
-              const title = subCategory ? nameOf(subCategory, lang) : category ? nameOf(category, lang) : transaction.note || pick('မှတ်တမ်း', 'Transaction', lang);
+              // [v7.7.4] Category AND subcategory, both shown (user
+              // bug 2026-12-14: only the subcategory showed).
+              const title = category
+                ? nameOf(category, lang) + (subCategory ? ' · ' + nameOf(subCategory, lang) : '')
+                : transaction.note || pick('မှတ်တမ်း', 'Transaction', lang);
               const currency = wallet?.currency || 'MMK';
               const amountLabel = currency === 'MMK' ? formatLakhs(transaction.amount, lang) : formatCurrency(transaction.amount, currency);
               const hasVehicleLink = !!maintenanceLogs.some((log) => log.transactionId === transaction.id) || !!fuelLogs?.some((log) => log.transactionId === transaction.id);
@@ -807,7 +852,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     aria-label={pickTpl('{0}၊ {1} ရက်စွဲ အသေးစိတ်ကြည့်ရန်', 'View {0}, dated {1}', lang, title, formatShortDate(transaction.date))}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <CategoryIcon name={category?.icon || 'Circle'} className="h-4 w-4 shrink-0 text-slate-500" />
+                      {/* [v7.7.4] The EXACT set icon via the same
+                          rendering path as the entry form / records
+                          list: subcategory's own resolved icon when
+                          there is one (animated/pictorial included),
+                          else the category tile with its id so the
+                          default pictorial resolves. Before, only
+                          category.icon was read with no categoryId
+                          and the subcategory icon was ignored. */}
+                      <CategoryTile
+                        {...(subCategory
+                          ? { icon: resolveSubCategoryIconValue(subCategory, category) }
+                          : { categoryId: category?.id, icon: category?.icon })}
+                        color={category?.color || '#94A3B8'}
+                        sizeClassName="w-9 h-9"
+                        roundedClassName="rounded-xl"
+                        iconClassName="w-4.5 h-4.5"
+                        extraClassName="text-white shrink-0"
+                      />
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-semibold text-slate-800">{title}</span>
                         <span className="block truncate text-[10px] text-slate-500">
@@ -837,50 +899,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
         )}
       </section>
 
-      {/* SMART CALENDAR — [v7.5.55] scoped transactions/wallets so the
-          calendar respects the same wallet scope as the rest of Dashboard. */}
-      <MovableCard slot={isDesktopUp ? 'rail-calendar' : null}>
-        <SmartCalendarCard
-          transactions={scopedTransactions}
-          categories={categories}
-          wallets={scopedWallets}
+
+      {/* [v7.7.4] Financial Health in the centre column (desktop
+          only; calendar keeps its own column, user order). */}
+      {isDesktopUp && (
+        <FinancialHealthCard
+          health={heroHealth}
           lang={lang}
-          fuelLogs={fuelLogs}
-          journalEnabled={journalEnabled}
-          journalEntries={journalEntries}
-          journalSyncStateById={journalSyncStateById}
-          journalIsGuest={journalIsGuest}
-          onJournalMonthChange={onJournalMonthChange}
-          onAddJournal={onAddJournal}
-          onEditJournal={onEditJournal}
-          onDeleteJournal={onDeleteJournal}
+          onClick={() => setIsHealthModalOpen(true)}
         />
-      </MovableCard>
-      {/* [v7.7.3] Right-rail context at >=1024px only: the same
-          Financial Health card Analytics shows (hero-health inputs,
-          so rail and hero can never disagree) and the current-month
-          budget pace card. Phones mount neither — phone stack is
-          byte-identical. */}
-      {isDesktopUp && (
-        <MovableCard slot="dash-health">
-          <FinancialHealthCard
-            health={heroHealth}
-            lang={lang}
-            onClick={() => setIsHealthModalOpen(true)}
-          />
-        </MovableCard>
       )}
-      {isDesktopUp && (
-        <MovableCard slot="dash-budget">
-          <CurrentMonthBudgetSummaryCard
-            budgets={(budgets ?? []) as any}
-            categories={categories}
-            transactions={transactions}
-            wallets={wallets}
-            lang={lang}
-            onSetBudget={() => onSelectTab('budget')}
-          />
-        </MovableCard>
+
+      {/* [v7.7.4] WiseFlow #5 typed Quick Add — parser proposes,
+          user confirms/edits, only then saves. */}
+      {onQuickAddTransaction && (
+        <QuickAddCard
+          lang={lang}
+          categories={categories}
+          wallets={wallets}
+          onCreate={onQuickAddTransaction}
+        />
       )}
 
       {/* DEBT REMINDERS — [v7.5.75] p-4→p-3, tighter header/row gaps; content unchanged. */}

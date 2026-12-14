@@ -47,6 +47,10 @@ interface BudgetAnalyticsViewProps {
   // Optional so the component never crashes without them.
   debts?: Debt[];
   scopedWalletBalance?: number;
+  // [v7.7.4] Repeating bills due this cycle (MMK), computed ONCE
+  // by AnalyticsView from the wallet-scoped records + debts, so
+  // the required figure here can never differ from Reports.
+  repeatingBillsMMK?: number;
 }
 
 export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
@@ -65,6 +69,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   selectedWallet = 'all',
   debts = [],
   scopedWalletBalance = 0,
+  repeatingBillsMMK = 0,
 }) => {
   const [subTab, setSubTab] = useState<'budgets' | 'comparison'>('budgets');
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
@@ -323,6 +328,9 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   // always about TODAY's cycle, never a past/future month view.
   const todayStr = getLocalDateString(new Date());
   const affordabilityData = React.useMemo(() => {
+    // [v7.7.4] Same bills extension as AnalyticsView: the ONE
+    // repeating-bills figure arrives as a prop (wallet-scoped
+    // there), so both surfaces show the identical required total.
     const required = requiredThisCycle(
       debts.map((d) => {
         let w = walletMap.get(d.walletId);
@@ -335,6 +343,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         };
       }),
       todayStr,
+      repeatingBillsMMK,
     );
     const figures = todayBudgetFigures(budgets, transactions, wallets, walletMap, convertTxToMMK, todayStr);
     const groups = figures.map((f) => {
@@ -355,7 +364,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
       commitments: remainingBudgetCommitments(figures),
       groups,
     };
-  }, [debts, budgets, transactions, wallets, walletMap, convertTxToMMK, todayStr, lang]);
+  }, [debts, budgets, transactions, wallets, walletMap, convertTxToMMK, todayStr, lang, repeatingBillsMMK]);
 
   // [v7.5.60 N-17] % budgets summing past 100% of income means the caps
   // promise more than the month earns — warn, don't silently allow it.

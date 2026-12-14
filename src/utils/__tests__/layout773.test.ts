@@ -60,7 +60,7 @@ describe('layout bands (v7.7.3)', () => {
   it('breakpoints and rail widths match the approved spec', () => {
     expect(TABLET_MIN_PX).toBe(768);
     expect(DESKTOP_MIN_PX).toBe(1024);
-    expect(CONTAINER_MAX_PX).toBe(1440);
+    expect(CONTAINER_MAX_PX).toBe(0); // [v7.7.4] full width, no cap
     expect(LEFT_RAIL_PX).toBe(240);
     expect(RIGHT_RAIL_TABLET_PX).toBe(0);
     expect(RIGHT_RAIL_DESKTOP_PX).toBe(320);
@@ -87,8 +87,8 @@ describe('layout bands (v7.7.3)', () => {
     expect(centreWidthForViewport(1024)).toBe(380);
     expect(centreWidthForViewport(1280)).toBe(636);
     expect(centreWidthForViewport(1440)).toBe(796);
-    // Container cap: wider monitors centre the 1440 block.
-    expect(centreWidthForViewport(1920)).toBe(796);
+    // [v7.7.4] No container cap: 1920 fills the screen.
+    expect(centreWidthForViewport(1920)).toBe(1920 - 240 - 64 - 320 - 20);
     // The shell really carries that padding.
     expect(APP).toContain('px-4 sm:px-6 lg:px-8 py-4');
   });
@@ -107,15 +107,9 @@ describe('layout bands (v7.7.3)', () => {
     // [repair D9] Map slot names are the ACTUAL SlotTarget /
     // MovableCard names, and every slot: entry in the map has a
     // matching SlotTarget in RightRail and MovableCard mount.
-    expect(rightRailCardsForTab('dashboard')).toEqual([
-      'slot:rail-calendar',
-      'slot:dash-health',
-      'slot:dash-budget',
-    ]);
-    expect(rightRailCardsForTab('transactions')).toEqual([
-      'slot:rail-calendar',
-      'month-summary',
-    ]);
+    // [v7.7.4] Calendar summary keeps its own single column.
+    expect(rightRailCardsForTab('dashboard')).toEqual(['slot:rail-calendar']);
+    expect(rightRailCardsForTab('transactions')).toEqual(['slot:rail-calendar']);
     expect(rightRailCardsForTab('reports')).toEqual([
       'slot:analytics-period',
       'slot:analytics-health',
@@ -147,8 +141,6 @@ describe('layout bands (v7.7.3)', () => {
       'analytics-budget',
       'analytics-health',
       'analytics-period',
-      'dash-budget',
-      'dash-health',
       'rail-calendar',
     ]);
     for (const name of slotNames) {
@@ -178,10 +170,12 @@ describe('layout bands (v7.7.3)', () => {
 });
 
 describe('shell classes (v7.7.3)', () => {
-  it('desktop centre+right-rail grid, PR left rail, cap 1440, gap 20', () => {
-    expect(APP).toContain('max-w-[1440px] mx-auto flex items-start');
+  it('desktop centre+right-rail grid, PR left rail, full width, gap 20', () => {
+    // [v7.7.4] Screen fills the width: no 1440 cap anywhere in shell.
+    expect(APP).not.toContain('max-w-[1440px]');
+    expect(APP).toContain('flex-1 w-full flex items-start');
     expect(APP).toContain(
-      'lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5',
+      'lg:grid lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] lg:gap-5',
     );
     // PR DesktopNavRail is the left rail: md+ flex, w-60 (240px).
     expect(NAVRAIL).toContain('hidden md:flex');
@@ -236,8 +230,14 @@ describe('single-slot moved cards: no duplicate mount (v7.7.3)', () => {
 
   it('calendar/health/budget/period move via MovableCard slots', () => {
     expect(DASHBOARD).toContain("slot={isDesktopUp ? 'rail-calendar' : null}");
-    expect(DASHBOARD).toContain('slot="dash-health"');
-    expect(DASHBOARD).toContain('slot="dash-budget"');
+    // [v7.7.4] Budget below Hero + health in centre: no rail slots.
+    expect(DASHBOARD).not.toContain('dash-health');
+    expect(DASHBOARD).not.toContain('dash-budget');
+    const heroAt = DASHBOARD.indexOf('HERO (Royal Violet');
+    const budgetAt = DASHBOARD.indexOf('<CurrentMonthBudgetSummaryCard');
+    const quickAt = DASHBOARD.indexOf('QUICK ACTIONS');
+    expect(budgetAt).toBeGreaterThan(heroAt);
+    expect(budgetAt).toBeLessThan(quickAt);
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-period' : null}");
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-health' : null}");
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-budget' : null}");
@@ -296,9 +296,9 @@ describe('audit repairs D3/D5/D7 (v7.7.3)', () => {
 
 describe('1024 centre + rail repairs (v7.7.3)', () => {
   it('dashboard inner split waits for xl (1024 centre is one column)', () => {
-    expect(DASHBOARD).toContain('grid grid-cols-1 xl:grid-cols-12');
-    expect(DASHBOARD).toContain('xl:col-span-7');
-    expect(DASHBOARD).toContain('xl:col-span-5');
+    expect(DASHBOARD).toContain('grid grid-cols-1 min-[1600px]:grid-cols-12'); // [v7.7.4] centre split only when wide enough
+    expect(DASHBOARD).toContain('min-[1600px]:col-span-7');
+    expect(DASHBOARD).toContain('min-[1600px]:col-span-5');
     expect(DASHBOARD).not.toContain('lg:grid-cols-12');
     expect(DASHBOARD).not.toContain('lg:col-span-');
   });
@@ -320,7 +320,7 @@ describe('1024 centre + rail repairs (v7.7.3)', () => {
   it('bullet 3 claims only the layout change, not PR behaviour', () => {
     expect(VERSION_META).not.toContain('the bottom bar is hidden');
     expect(VERSION_META).not.toContain('အောက်ဘား ဖျောက်ထားပြီး');
-    expect(VERSION_META).toContain('narrower computer widths');
+    expect(read('../../data/versionHistory.ts')).toContain('narrower computer widths');
   });
 });
 

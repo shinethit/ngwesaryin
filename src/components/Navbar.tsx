@@ -147,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     // fixed and the shell carries a matching-height spacer (App.tsx)
     // so no content hides under it. Position/size/z-index unchanged.
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top">
-      <div className="max-w-7xl lg:max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8">
+      <div className="max-w-7xl lg:max-w-none mx-auto px-2.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-18 gap-1 sm:gap-3">
           {/* Left: Logo & Brand */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">

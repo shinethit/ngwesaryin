@@ -308,21 +308,21 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(417);
-    expect(VERSION_JSON.version).toBe("v7.7.3");
-    expect(VERSION_JSON.buildNumber).toBe(417);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(418);
+    expect(VERSION_JSON.version).toBe("v7.7.4");
+    expect(VERSION_JSON.buildNumber).toBe(418);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.3");
-    expect(entry.buildNumber).toBe(417);
+    expect(entry.version).toBe("v7.7.4");
+    expect(entry.buildNumber).toBe(418);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
-    expect(entry.titleEn).toBe("Big-screen column layout for tablet and computer");
+    expect(entry.titleMy).toBe("လစဉ် ပေးရမည့်ငွေများ၊ အခုလုပ်သင့်သည်များနှင့် စာရိုက် အမြန်မှတ်ခြင်း");
+    expect(entry.titleEn).toBe("Monthly bills, things to do now and quick add by typing");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.3';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.4';");
   });
 });

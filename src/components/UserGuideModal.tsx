@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { X, BookOpen, Search, Sparkles, CheckCircle2, Wallet, ArrowLeftRight, HandCoins, PieChart, Cloud, ShieldCheck, Lock, Smartphone, HelpCircle, Plus, RefreshCw, TrendingUp, FileSpreadsheet, Zap, Users, KeyRound, ShieldAlert, LogOut, UserPlus, Layers, Activity, Database, Crown, Tags, Car, Store, GraduationCap, MessageCircle, NotebookPen, Settings } from 'lucide-react';
+import { X, BookOpen, Search, Sparkles, CheckCircle2, Wallet, ArrowLeftRight, HandCoins, PieChart, Cloud, ShieldCheck, Lock, Smartphone, HelpCircle, Plus, RefreshCw, TrendingUp, FileSpreadsheet, Zap, Users, KeyRound, ShieldAlert, LogOut, UserPlus, Layers, Activity, Database, Crown, Tags, Car, Store, GraduationCap, MessageCircle, NotebookPen, Settings, ArrowLeft, ChevronRight } from 'lucide-react';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { FortuneLogo, LogoStyle } from './FortuneLogo';
 import { getOfficialAppUrl } from '../lib/appUrl';
 import type { Lang } from '../utils/i18n';
-import { pick, pickTpl } from '../utils/i18nText';
+import { pick, pickTpl, textOf } from '../utils/i18nText';
 
 interface UserGuideModalProps {
   isOpen: boolean;
@@ -24,8 +24,10 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   onNavigateTab,
 }) => {
   const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
-  const [activeTab, setActiveTab] = useState<string>('getting_started');
   const [searchQuery, setSearchQuery] = useState('');
+  // [v7.7.4] Headings list first: null = the list of topic
+  // headings; a number = that one topic open on its own page.
+  const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
 
   // [v7.5.60 G-N5] Which guide category jumps to which app tab.
   // Categories without a real destination (getting started, cloud /
@@ -48,13 +50,20 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   };
 
   useEffect(() => {
+    if (isOpen) setSelectedTopic(null);
+  }, [isOpen]);
+
+  useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (selectedTopic !== null) setSelectedTopic(null);
+        else onClose();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, selectedTopic]);
 
   if (!isOpen) return null;
 
@@ -971,17 +980,61 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'On a computer, Ctrl+K (⌘K on Mac) opens the same search.',
       ],
     },
+    {
+      categoryId: 'budgets',
+      title: textOf({ my: 'လစဉ် ပေးဆောင်ရမည့်ငွေများ', en: 'Monthly bills to pay' }, lang),
+      icon: HandCoins,
+      steps: lang === 'my' ? [
+        'အစီရင်ခံစာ စာမျက်နှာတွင် လတိုင်း ပေးရလေ့ရှိသော ငွေများကို စုပြထားပါတယ် — ပေးရန် အကြွေးနှင့် မှတ်တမ်းဟောင်းများထဲမှ လစဉ် ပုံမှန် ထွက်နေသော ငွေများ ဖြစ်ပါတယ်။',
+        'တစ်ခုချင်းစီတွင် ပေးရမည့်ရက် ဘယ်နှရက် လိုသေးလဲ ပြထားပြီး၊ ထပ်နေတာ၊ ဈေးတက်လာတာ၊ ကြာနေပြီ မပေးရသေးတာရှိရင် သတိပေးစာလေး ပြပါမယ်။',
+        'ပေးပြီးရင် "ပေးပြီးပါပြီ" ကို နှိပ်လိုက်ပါ — ပုံမှန် ထွက်ငွေမှတ်တမ်းတစ်ခု ဖြစ်သွားပါမယ်။ အကြွေးဖြစ်နေရင် အကြွေးစာမျက်နှာကို ဖွင့်ပေးပါမယ်။',
+      ] : [
+        'The Reports page gathers the money you pay every month — debts you owe with a due date, and regular monthly payments found in your own records.',
+        'Each one shows how many days are left, and a short note appears if something looks duplicated, more expensive than before, or long unpaid.',
+        'When you have paid, tap "Mark paid" — it becomes a normal expense record. For a debt, it opens the Debts page instead.',
+      ],
+    },
+    {
+      categoryId: 'budgets',
+      title: textOf({ my: 'အခုလုပ်သင့်သည်များ', en: 'Things to do now' }, lang),
+      icon: Sparkles,
+      steps: lang === 'my' ? [
+        'အစီရင်ခံစာ စာမျက်နှာ အပေါ်ပိုင်းတွင် အခု လုပ်သင့်တာ အများဆုံး ၃ ခု ပြထားပါတယ် — ရက်ကျော်နေသော ပေးရမည့်ငွေ၊ နီးနေသော ပေးရမည့်ငွေ၊ ဘတ်ဂျက် ကျော်နေတာ စသည်တို့ ဖြစ်ပါတယ်။',
+        'တစ်ခုခုကို နှိပ်ရင် သက်ဆိုင်ရာ နေရာကို သွားပေးရုံပါပဲ — အလိုအလျောက် ဘာမှ မလုပ်ပေးပါ။ မလိုချင်ရင် ပိတ်ထားလို့ ရပါတယ်။',
+        'လုပ်စရာ မရှိရင် အေးဆေးဖြစ်နေကြောင်း စာလေးပဲ ပြပါမယ် — အလုပ်အတု မဖန်တီးပါ။',
+      ] : [
+        'At the top of the Reports page you will see at most 3 things worth doing now — an overdue bill, a bill due soon, a budget going too fast, and so on.',
+        'Tapping one only takes you to the right place — nothing happens automatically. You can dismiss any of them.',
+        'When there is nothing to do, it simply says so — it never invents a task.',
+      ],
+    },
+    {
+      categoryId: 'cashflow',
+      title: textOf({ my: 'စာရိုက်ပြီး အမြန်မှတ်ခြင်း', en: 'Quick add by typing' }, lang),
+      icon: Zap,
+      steps: lang === 'my' ? [
+        'ပင်မစာမျက်နှာတွင် "ကော်ဖီ ၅၀၀၀" လိုမျိုး ရိုက်ထည့်လိုက်ရင် ပမာဏနှင့် ကဏ္ဍကို ခန့်မှန်းပြီး ပြပေးပါမယ်။ မြန်မာဂဏန်းလည်း ရပါတယ်။',
+        'တန်းပြီး မသိမ်းပါ — အရင် စစ်ဆေးရန် စာမျက်နှာ ပြပါမယ်။ ပမာဏ၊ ဝင်ငွေ/ထွက်ငွေ၊ ကဏ္ဍနှင့် မှတ်ချက်ကို ပြင်ပြီး "သိမ်းမည်" နှိပ်မှသာ မှတ်တမ်း ဖြစ်ပါမယ်။',
+        'ပမာဏ မသေချာရင် သေချာစစ်ရန် သတိပေးပါမယ်။ ပိုက်ဆံအိတ်က ပုံမှန်အိတ်ကို သုံးပါမယ်။',
+      ] : [
+        'On the home page, type something like "coffee 5000" and the app proposes the amount and category. Myanmar numerals work too.',
+        'It never saves straight away — a check screen comes first. Fix the amount, income/expense, category and note, then tap Save to record it.',
+        'If the amount is unclear, it asks you to check. The record goes into your default wallet.',
+      ],
+    },
   ];
 
-  const filteredTopics = guideTopics.filter((topic) => {
-    const isCategoryMatch = topic.categoryId === activeTab;
-    if (!searchQuery.trim()) return isCategoryMatch;
-
-    const q = searchQuery.toLowerCase();
-    const titleMatch = topic.title.toLowerCase().includes(q);
-    const stepsMatch = topic.steps.some((s) => s.toLowerCase().includes(q));
-    return titleMatch || stepsMatch;
-  });
+  // [v7.7.4] The list shows every topic heading (grouped by
+  // category); search narrows the headings across all categories.
+  const filteredTopics = guideTopics
+    .map((topic, index) => ({ topic, index }))
+    .filter(({ topic }) => {
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase();
+      return topic.title.toLowerCase().includes(q)
+        || topic.steps.some((s) => s.toLowerCase().includes(q));
+    });
+  const openTopic = selectedTopic !== null ? guideTopics[selectedTopic] : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-fade-in" {...backdropProps}>
@@ -1016,7 +1069,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setSearchQuery(e.target.value); setSelectedTopic(null); }}
                 placeholder={pick('လမ်းညွှန် ရှာရန်...', 'Search guide...', lang)}
                 className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/10 text-white placeholder-slate-400 text-xs border border-white/20 focus:outline-none focus:ring-2 focus:ring-violet-400"
               />
@@ -1039,96 +1092,106 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
           </div>
         </div>
 
-        {/* Categories Bar - Responsive Grid (All categories visible without horizontal scroll) */}
-        {!searchQuery && (
-          <div className="p-3 sm:px-5 sm:py-3 bg-slate-50 border-b border-slate-200/80 shrink-0">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2">
-              {categories.map((cat) => {
-                const IconComp = cat.icon;
-                const isActive = activeTab === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setActiveTab(cat.id)}
-                    className={`px-2.5 sm:px-3 py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold flex items-center justify-start gap-1.5 sm:gap-2 transition-all cursor-pointer active:scale-95 text-left ${
-                      isActive
-                        ? 'bg-violet-600 text-white shadow-xs'
-                        : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80'
-                    }`}
-                  >
-                    <IconComp className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-violet-600'}`} />
-                    <span className="truncate min-w-0">{cat.title}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Main Content Area */}
-        <div className="p-5 sm:p-6 overflow-y-auto overflow-x-hidden space-y-6 flex-1 text-slate-700">
-          {searchQuery && (
-            <div className="text-xs text-slate-500 font-semibold mb-2 flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate">
-                {pickTpl('"{0}" အတွက် ရှာဖွေတွေ့ရှိချက်များ ({1})', 'Search results for "{0}" ({1})', lang, searchQuery, filteredTopics.length)}
-              </span>
+        {/* [v7.7.4] Headings list first (user order 2026-12-14):
+            every topic heading, grouped by category, full width.
+            Tapping a heading opens that one topic on its own page
+            below; Back returns to this list. */}
+        <div className="p-5 sm:p-6 overflow-y-auto overflow-x-hidden space-y-6 flex-1 text-slate-700 w-full">
+          {openTopic ? (
+            <div data-guide-topic-page className="w-full space-y-4">
               <button
-                onClick={() => setSearchQuery('')}
-                className="text-emerald-700 hover:underline cursor-pointer shrink-0"
+                type="button"
+                onClick={() => setSelectedTopic(null)}
+                className="inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all active:scale-95 cursor-pointer"
               >
-                {pick('အားလုံး ပြန်ပြပါ', 'Clear search', lang)}
+                <ArrowLeft className="w-4 h-4" />
+                <span>{textOf({ my: 'ခေါင်းစဉ်များသို့ ပြန်သွားမည်', en: 'Back to topics' }, lang)}</span>
               </button>
-            </div>
-          )}
-
-          {filteredTopics.length === 0 ? (
-            <div className="text-center py-12 space-y-3">
-              <HelpCircle className="w-12 h-12 text-slate-300 mx-auto" />
-              <p className="text-sm font-semibold text-slate-600">
-                {pick('ရှာဖွေမှုနှင့် ကိုက်ညီသော လမ်းညွှန် မတွေ့ရှိပါ။', 'No matching user guide topics found.', lang)}
-              </p>
+              <div className="bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80 space-y-3 w-full">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-emerald-100/80 text-emerald-800 shrink-0">
+                    {(() => { const IconComp = openTopic.icon || HelpCircle; return <IconComp className="w-4 h-4" />; })()}
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                    {openTopic.title}
+                  </h3>
+                </div>
+                <ul className="space-y-2 pl-2 sm:pl-3">
+                  {openTopic.steps.map((step, stepIdx) => (
+                    <li key={stepIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+                {CATEGORY_TAB[openTopic.categoryId] && onNavigateTab && !openTopic.noJump && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab(CATEGORY_TAB[openTopic.categoryId])}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
+                  >
+                    <span>{textOf({ my: 'အခု သွားလုပ်မည်', en: 'Go there now' }, lang)}</span>
+                    <span aria-hidden>→</span>
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
-            filteredTopics.map((topic, idx) => {
-              const IconComp = topic.icon || HelpCircle;
-              const goToTab = CATEGORY_TAB[topic.categoryId];
-              return (
-                <div
-                  key={idx}
-                  className="bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80 hover:border-emerald-200 transition-colors space-y-3"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-emerald-100/80 text-emerald-800 shrink-0">
-                      <IconComp className="w-4 h-4" />
-                    </div>
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">
-                      {topic.title}
-                    </h3>
-                  </div>
-
-                  <ul className="space-y-2 pl-2 sm:pl-3">
-                    {topic.steps.map((step, stepIdx) => (
-                      <li key={stepIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* [v7.5.60 G-N5] Jump straight to the screen. */}
-                  {goToTab && onNavigateTab && !topic.noJump && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigateTab(goToTab)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
-                    >
-                      <span>{pick('အခု သွားလုပ်မည်', 'Go there now', lang)}</span>
-                      <span aria-hidden>→</span>
-                    </button>
-                  )}
+            <div data-guide-headings-list className="w-full space-y-6">
+              {searchQuery && (
+                <div className="text-xs text-slate-500 font-semibold flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate">
+                    {pickTpl('"{0}" အတွက် ရှာဖွေတွေ့ရှိချက်များ ({1})', 'Search results for "{0}" ({1})', lang, searchQuery, filteredTopics.length)}
+                  </span>
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="text-emerald-700 hover:underline cursor-pointer shrink-0"
+                  >
+                    {textOf({ my: 'အားလုံး ပြန်ပြပါ', en: 'Clear search' }, lang)}
+                  </button>
                 </div>
-              );
-            })
+              )}
+              {filteredTopics.length === 0 ? (
+                <div className="text-center py-12 space-y-3">
+                  <HelpCircle className="w-12 h-12 text-slate-300 mx-auto" />
+                  <p className="text-sm font-semibold text-slate-600">
+                    {textOf({ my: 'ရှာဖွေမှုနှင့် ကိုက်ညီသော လမ်းညွှန် မတွေ့ရှိပါ။', en: 'No matching user guide topics found.' }, lang)}
+                  </p>
+                </div>
+              ) : (
+                categories.map((cat) => {
+                  const rows = filteredTopics.filter(({ topic }) => topic.categoryId === cat.id);
+                  if (rows.length === 0) return null;
+                  const CatIcon = cat.icon;
+                  return (
+                    <section key={cat.id} className="w-full space-y-2">
+                      <div className="flex items-center gap-2">
+                        <CatIcon className="w-4 h-4 text-violet-600 shrink-0" />
+                        <h3 className="font-bold text-slate-900 text-sm">{cat.title}</h3>
+                        <span className="text-[11px] text-slate-500 truncate">{cat.desc}</span>
+                      </div>
+                      <div className="w-full divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white overflow-hidden">
+                        {rows.map(({ topic, index }) => {
+                          const IconComp = topic.icon || HelpCircle;
+                          return (
+                            <button
+                              key={index}
+                              type="button"
+                              onClick={() => setSelectedTopic(index)}
+                              className="w-full min-h-11 flex items-center gap-2.5 px-4 py-3 text-left hover:bg-violet-50 transition-colors cursor-pointer"
+                            >
+                              <IconComp className="w-4 h-4 text-emerald-700 shrink-0" />
+                              <span className="flex-1 min-w-0 text-xs sm:text-sm font-semibold text-slate-800">{topic.title}</span>
+                              <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })
+              )}
+            </div>
           )}
 
           {/* Bottom Pro Tip Banner */}

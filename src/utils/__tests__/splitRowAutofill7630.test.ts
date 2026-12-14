@@ -135,19 +135,19 @@ describe('addSplitRow wiring (v7.6.30)', () => {
 
 describe('Version bump to v7.6.30 (build 344)', () => {
   it('version surfaces agree on v7.6.30 / build 344', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(417);
-    expect(VERSION_JSON.version).toBe("v7.7.3");
-    expect(VERSION_JSON.buildNumber).toBe(417);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(418);
+    expect(VERSION_JSON.version).toBe("v7.7.4");
+    expect(VERSION_JSON.buildNumber).toBe(418);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.3");
-    expect(entry.buildNumber).toBe(417);
+    expect(entry.version).toBe("v7.7.4");
+    expect(entry.buildNumber).toBe(418);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Tablet နှင့် Computer မျက်နှာပြင်ကြီးများတွင် အကြောင်းအရာများ အကျယ်တစ်လျှောက် ဆန့်ထွက်နေပြီး ဖတ်ရခက်ခဲ့ပါတယ် — ဖုန်းပုံစံအတိုင်းပဲ ကျယ်သွားခြင်းသာ ဖြစ်ခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — On tablet and computer screens everything stretched full width and was hard to read — the phone layout simply got wider.");
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — လတိုင်း ပေးရမည့်ငွေတွေကို တစ်နေရာတည်းမှာ မမြင်ရဘဲ ရက်ကျော်သွားမှ သိရတတ်ပြီး၊ စာရင်းတစ်ခု မှတ်ဖို့ကလည်း အဆင့်များနေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — Monthly payments were scattered, so a due date was easy to miss until it was already late, and recording one entry took several steps.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -4071,7 +4071,7 @@ export default function App() {
         const ownerLabel = inv.ownerEmail ? inv.ownerEmail.split('@')[0] : '';
         const busy = inviteBusyDocId === inv.docId;
         return (
-          <div key={inv.docId} className="max-w-7xl lg:max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+          <div key={inv.docId} className="max-w-7xl lg:max-w-none w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
             <div className="bg-violet-50 border border-violet-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-violet-900 flex items-center justify-between gap-3">
               <span className="min-w-0 break-words">
                 {lang === 'my'
@@ -4104,7 +4104,7 @@ export default function App() {
         const daysLeft = getPremiumDaysLeft(resolvePremiumExpiryIso(userProfile.premiumExpiresAt, null));
         if (daysLeft === null || daysLeft > 3 || daysLeft < 0) return null;
         return (
-          <div className="max-w-7xl lg:max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+          <div className="max-w-7xl lg:max-w-none w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
             <div className="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-amber-900 flex items-center justify-between gap-3">
               <span className="min-w-0">{pickTpl('⚠️ Premium သက်တမ်း {0} ရက်သာ ကျန်ပါသည် — သက်တမ်းတိုးရန် Code အသစ် ထည့်ပါ', '⚠️ Premium expires in {0} day(s) — redeem a new code to renew', lang, daysLeft)}</span>
               <button type="button" onClick={() => setIsPremiumModalOpen(true)} className="px-3 py-1 rounded-lg bg-amber-700 text-white text-[11px] font-bold cursor-pointer shrink-0">
@@ -4149,9 +4149,9 @@ export default function App() {
           hidden (PR), cards inline — a 300px right rail here would
           crush the centre to ~160px. Desktop (>=1024px): PR left
           rail + centre + 320px right rail (layout), container
-          capped 1440px, gap 20px, header Add. Page scrolls; rails
+          full width, gap 20px, header Add. Page scrolls; rails
           sticky under the fixed header. No root overflow added. */}
-      <div className="flex-1 w-full max-w-[1440px] mx-auto flex items-start">
+      <div className="flex-1 w-full flex items-start">
         <DesktopNavRail
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -4172,7 +4172,7 @@ export default function App() {
         <div className="flex-1 min-w-0">
       <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <LayoutSlotsProvider>
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5 lg:items-start">
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] lg:gap-5 lg:items-start">
             <div
               className={
                 'lg:col-start-1 lg:row-start-1 lg:min-w-0' +
@@ -4224,6 +4224,7 @@ export default function App() {
               onAddJournal={(date) => setJournalEditor({ date })}
               onEditJournal={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
               onDeleteJournal={handleDeleteJournalEntry}
+              onQuickAddTransaction={handleCreatePotTransfer}
             />
             <AdBanner
               plan={plan}
@@ -4891,7 +4892,7 @@ export default function App() {
       </div>
 
       <footer className="border-t border-slate-200 bg-white py-4 mt-auto">
-        <div className="max-w-7xl lg:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="max-w-7xl lg:max-w-none mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <div>
             <span className="font-semibold text-slate-700">{pick('ငွေစာရင်း', 'NgweSarYin', lang)}</span> —{' '}
             {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Income, Expense & Debt Manager', lang)}

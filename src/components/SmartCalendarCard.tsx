@@ -384,13 +384,6 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={smartCalendarInfo} lang={lang} />
             </div>
-            {/* [v7.7.0] Myanmar year/month subtitle (both years when
-                the viewed month straddles Thingyan). */}
-            {overlays.myanmar && (
-              <p className="text-[10px] text-slate-500 font-medium">
-                {myanmarMonthSubtitle(year, month, isMy)}
-              </p>
-            )}
             {smartCalendarInfo.open && (
             <p className="text-[11px] text-slate-500 font-medium">
               {isKyatMode
@@ -411,7 +404,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         </div>
 
         {/* Month Switcher — [v7.5.68 R3] month pill is nowrap so it stays the same height as the ‹ › buttons. */}
-        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/80">
+        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-stretch @[460px]:self-auto min-w-0 border border-slate-200/80">
           <button
             type="button"
             onClick={() => shiftMonth(-1)}
@@ -420,8 +413,18 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="px-3 text-xs font-black text-slate-800 font-mono whitespace-nowrap shrink-0 leading-relaxed">
+          {/* [v7.7.4] Gregorian + Myanmar month headings on ONE
+              line (user order 2026-12-14), wrapping gracefully at
+              narrow widths instead of overflowing. The Myanmar
+              part follows the Myanmar-calendar overlay toggle. */}
+          <span data-calendar-month-heading className="px-2 sm:px-3 text-xs font-black text-slate-800 leading-relaxed min-w-0 flex-1 text-center break-words">
             {currentMonthTitle}
+            {overlays.myanmar && (
+              <span className="font-bold text-slate-600">
+                {' · '}
+                {myanmarMonthSubtitle(year, month, isMy)}
+              </span>
+            )}
           </span>
           <button
             type="button"

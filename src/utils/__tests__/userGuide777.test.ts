@@ -78,7 +78,7 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
       'အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း',
       'ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း (Settings Hub)',
     ]) expect(GUIDE_SRC).toContain(t);
-    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(55); // [v7.7.2 F-05] 54 + Settings Hub topic
+    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(58); // [v7.7.4] 55 + bills / things-to-do / quick-add topics
   });
   it('G-06 pills wording is v7.6.96-onward, never "after this version"', () => {
     expect(GUIDE_SRC).toContain('v7.6.96 မှ စတင်သော စာရင်းညှိချက် လိုင်းများတွင်သာ ပေါ်သည်');
@@ -87,7 +87,7 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
   });
   it('G-09 carries noJump exactly once; the render condition honours it', () => {
     expect(GUIDE_SRC.match(/noJump: true/g)?.length).toBe(1);
-    expect(GUIDE_SRC).toContain('!topic.noJump');
+    expect(GUIDE_SRC).toContain('!openTopic.noJump');
     expect(GUIDE_SRC).toContain('noJump?: boolean');
     expect(GUIDE_SRC).toContain('စာရင်းရှင်းတမ်း (Statement) နှင့် Smart Filters');
   });

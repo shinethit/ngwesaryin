@@ -78,6 +78,27 @@ const T: Record<string, DictFields> = {
   inputBudgetsTotal: { my: 'ဘတ်ဂျက် စုစုပေါင်း', en: 'Budgets total' },
   inputPeriodExpense: { my: 'ဒီကာလ ထွက်ငွေ', en: 'This period’s spending' },
   inputPrevExpense: { my: 'ယခင်ကာလ ထွက်ငွေ', en: 'Previous period’s spending' },
+  // [v7.7.4] Plain-language meaning of each pillar + what helps.
+  bufferHelp: {
+    my: 'အဓိပ္ပာယ် — အလုပ်ရပ်သွားရင် တစ်လစာ မဖြစ်မနေ စရိတ်ကို စုငွေနဲ့ ကာမိသလား ဆိုတာပါ။ စုငွေအိုးထဲ နည်းနည်းချင်း ထည့်သွားရင် ဒီအမှတ် တက်လာပါမည်။',
+    en: 'Meaning — whether savings could cover one month of essentials if income stopped. Adding a little to a pot at a time raises this score.',
+  },
+  debtHelp: {
+    my: 'အဓိပ္ပာယ် — ပေးရန်အကြွေးက ဒီကာလ ဝင်ငွေနဲ့ ယှဉ်ရင် ဘယ်လောက် ကြီးသလဲ ဆိုတာပါ။ အကြွေး လျော့သွားတိုင်း အမှတ် တက်လာပါမည်။',
+    en: 'Meaning — how large payable debt is next to this period’s income. Every repayment raises this score.',
+  },
+  savingsHelp: {
+    my: 'အဓိပ္ပာယ် — ဝင်ငွေထဲက ဘယ်လောက် စုငွေအိုးထဲ ရောက်သွားသလဲ ဆိုတာပါ။ ဝင်ငွေရတိုင်း အနည်းငယ် ခွဲစုရင် အမှတ် တက်လာပါမည်။',
+    en: 'Meaning — how much of the income reached a savings pot. Setting a little aside each payday raises this score.',
+  },
+  disciplineHelp: {
+    my: 'အဓိပ္ပာယ် — သတ်မှတ်ထားတဲ့ ဘတ်ဂျက်တွေကို ကျော်မသွားဘဲ ထိန်းနိုင်သလား ဆိုတာပါ။ ကန့်သတ်ချက် နီးလာတဲ့ ဘတ်ဂျက်ကို အရင် သတိထားရင် အမှတ် တက်လာပါမည်။',
+    en: 'Meaning — whether spending stayed inside the budgets that were set. Watching the budget nearest its limit first raises this score.',
+  },
+  paceHelp: {
+    my: 'အဓိပ္ပာယ် — ဒီကာလ သုံးစွဲမှုက ယခင်ကာလထက် မြန်နေသလား ဆိုတာပါ။ အရှိန် တည်ငြိမ်ရင် အမှတ် ကောင်းပါတယ်။',
+    en: 'Meaning — whether spending this period is running faster than last period. A steady pace scores well.',
+  },
 };
 
 const NAME_KEYS: Record<ResiliencePillarId, string> = {
@@ -93,6 +114,13 @@ const FORMULA_KEYS: Record<ResiliencePillarId, string> = {
   savings: 'savingsFormula',
   discipline: 'disciplineFormula',
   pace: 'paceFormula',
+};
+const HELP_KEYS: Record<ResiliencePillarId, string> = {
+  buffer: 'bufferHelp',
+  debt: 'debtHelp',
+  savings: 'savingsHelp',
+  discipline: 'disciplineHelp',
+  pace: 'paceHelp',
 };
 const REASON_KEYS: Record<string, string> = {
   'no-baseline': 'reasonBaseline',
@@ -172,6 +200,9 @@ export const ResilienceScoreCard: React.FC<ResilienceScoreCardProps> = ({
               </div>
               {expanded && (
                 <div className="px-3 pb-3 space-y-1.5">
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {t(HELP_KEYS[pillar.id])}
+                  </p>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
                     {t(FORMULA_KEYS[pillar.id])}
                     {pillar.id === 'buffer' && (

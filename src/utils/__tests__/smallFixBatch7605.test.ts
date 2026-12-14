@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(417);
-    expect(VERSION_JSON.version).toBe("v7.7.3");
-    expect(VERSION_JSON.buildNumber).toBe(417);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(418);
+    expect(VERSION_JSON.version).toBe("v7.7.4");
+    expect(VERSION_JSON.buildNumber).toBe(418);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.3");
-    expect(top.buildNumber).toBe(417);
+    expect(top.version).toBe("v7.7.4");
+    expect(top.buildNumber).toBe(418);
     expect(top.releaseDate).toBe('2026-12-14');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
-    expect(top.titleEn).toBe("Big-screen column layout for tablet and computer");
+    expect(top.titleMy).toBe("လစဉ် ပေးရမည့်ငွေများ၊ အခုလုပ်သင့်သည်များနှင့် စာရိုက် အမြန်မှတ်ခြင်း");
+    expect(top.titleEn).toBe("Monthly bills, things to do now and quick add by typing");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -48,6 +48,11 @@ function monthEnd(today: string): string {
 export function requiredThisCycle(
   debts: AffordabilityDebt[],
   today: string,
+  // [v7.7.4] WiseFlow #2 bills extension: repeating bills still to
+  // pay this cycle (utils/billsHub billsRequiredThisCycle). Debt
+  // bills are NOT in this figure — the debts above already count
+  // them, so adding both would double-count.
+  repeatingBillsMMK: number = 0,
 ): number {
   const end = monthEnd(today);
   let total = 0;
@@ -59,6 +64,9 @@ export function requiredThisCycle(
     if (Number.isFinite(d.remainingMMK) && d.remainingMMK > 0) {
       total += d.remainingMMK;
     }
+  }
+  if (Number.isFinite(repeatingBillsMMK) && repeatingBillsMMK > 0) {
+    total += repeatingBillsMMK;
   }
   return total;
 }

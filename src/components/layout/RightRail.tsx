@@ -205,16 +205,17 @@ export const RightRail: React.FC<RightRailProps> = ({
     case 'dashboard':
       return (
         <>
+          {/* [v7.7.4] Calendar summary keeps its OWN single column
+              (user order 2026-12-14) — never mixed with other cards.
+              Budget moved below the Hero; health into the centre. */}
           <SlotTarget name="rail-calendar" />
-          <SlotTarget name="dash-health" />
-          <SlotTarget name="dash-budget" />
         </>
       );
     case 'transactions':
       return (
         <>
+          {/* [v7.7.4] Calendar alone in its column here too. */}
           <SlotTarget name="rail-calendar" />
-          {monthSummary}
         </>
       );
     case 'analytics':

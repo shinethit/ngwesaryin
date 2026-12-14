@@ -161,17 +161,17 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(417);
-    expect(VERSION_JSON.version).toBe("v7.7.3");
-    expect(VERSION_JSON.buildNumber).toBe(417);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(418);
+    expect(VERSION_JSON.version).toBe("v7.7.4");
+    expect(VERSION_JSON.buildNumber).toBe(418);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.3");
-    expect(top.buildNumber).toBe(417);
+    expect(top.version).toBe("v7.7.4");
+    expect(top.buildNumber).toBe(418);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(6);
-    expect(top.changesEn.length).toBe(6);
+    expect(top.changesMy.length).toBe(10);
+    expect(top.changesEn.length).toBe(10);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });
@@ -182,23 +182,23 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(417);
-    expect(VERSION_JSON.version).toBe("v7.7.3");
-    expect(VERSION_JSON.buildNumber).toBe(417);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(418);
+    expect(VERSION_JSON.version).toBe("v7.7.4");
+    expect(VERSION_JSON.buildNumber).toBe(418);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.3");
-    expect(entry.buildNumber).toBe(417);
+    expect(entry.version).toBe("v7.7.4");
+    expect(entry.buildNumber).toBe(418);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
-    expect(entry.titleEn).toBe("Big-screen column layout for tablet and computer");
+    expect(entry.titleMy).toBe("လစဉ် ပေးရမည့်ငွေများ၊ အခုလုပ်သင့်သည်များနှင့် စာရိုက် အမြန်မှတ်ခြင်း");
+    expect(entry.titleEn).toBe("Monthly bills, things to do now and quick add by typing");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Tablet နှင့် Computer မျက်နှာပြင်ကြီးများတွင် အကြောင်းအရာများ အကျယ်တစ်လျှောက် ဆန့်ထွက်နေပြီး ဖတ်ရခက်ခဲ့ပါတယ် — ဖုန်းပုံစံအတိုင်းပဲ ကျယ်သွားခြင်းသာ ဖြစ်ခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — On tablet and computer screens everything stretched full width and was hard to read — the phone layout simply got wider.");
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — လတိုင်း ပေးရမည့်ငွေတွေကို တစ်နေရာတည်းမှာ မမြင်ရဘဲ ရက်ကျော်သွားမှ သိရတတ်ပြီး၊ စာရင်းတစ်ခု မှတ်ဖို့ကလည်း အဆင့်များနေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — Monthly payments were scattered, so a due date was easy to miss until it was already late, and recording one entry took several steps.");
   });
 });
 

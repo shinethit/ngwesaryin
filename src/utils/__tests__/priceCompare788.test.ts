@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(417);
-    expect(VERSION_JSON.version).toBe("v7.7.3");
-    expect(VERSION_JSON.buildNumber).toBe(417);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(418);
+    expect(VERSION_JSON.version).toBe("v7.7.4");
+    expect(VERSION_JSON.buildNumber).toBe(418);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,20 +138,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.3");
-    expect(entry.buildNumber).toBe(417);
+    expect(entry.version).toBe("v7.7.4");
+    expect(entry.buildNumber).toBe(418);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('Feature အသစ်');
     expect(entry.tagLabelEn).toBe('New Feature');
-    expect(entry.titleMy).toBe("မျက်နှာပြင်ကြီးများအတွက် ကော်လံခွဲ အပြင်အဆင်");
-    expect(entry.titleEn).toBe("Big-screen column layout for tablet and computer");
+    expect(entry.titleMy).toBe("လစဉ် ပေးရမည့်ငွေများ၊ အခုလုပ်သင့်သည်များနှင့် စာရိုက် အမြန်မှတ်ခြင်း");
+    expect(entry.titleEn).toBe("Monthly bills, things to do now and quick add by typing");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
   });
 });
 

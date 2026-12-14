@@ -9,14 +9,14 @@
 //   tablet  768–1023  PR 240px left rail + centre, pill hidden (PR)
 //   desktop >= 1024   PR 240px left rail + centre + 320px right
 //                     rail, add action in header + left rail
-// Container caps at 1440px, column gap 20px. These constants are the
+// No container cap [v7.7.4]: desktop fills the screen; gap 20px. These constants are the
 // single source the shell classes and the gate tests both read; the
 // Tailwind classes in App.tsx/DesktopNavRail.tsx/Navbar.tsx must
 // match them (md = 768, lg = 1024 are Tailwind's breakpoints).
 
 export const TABLET_MIN_PX = 768;
 export const DESKTOP_MIN_PX = 1024;
-export const CONTAINER_MAX_PX = 1440;
+export const CONTAINER_MAX_PX = 0; // [v7.7.4] no cap: desktop fills the screen width (user order 2026-12-14)
 export const LEFT_RAIL_PX = 240; // PR DesktopNavRail w-60
 export const RIGHT_RAIL_TABLET_PX = 0; // no right rail on tablet (see above)
 export const RIGHT_RAIL_DESKTOP_PX = 320;
@@ -46,7 +46,7 @@ export function bandForWidth(widthPx: number): LayoutBand {
  */
 export function centreWidthForViewport(widthPx: number): number {
   const band = bandForWidth(widthPx);
-  const container = Math.min(widthPx, CONTAINER_MAX_PX);
+  const container = widthPx; // full width, no container cap [v7.7.4]
   const padding = widthPx >= DESKTOP_MIN_PX ? 64 : widthPx >= 640 ? 48 : 32;
   if (band === 'phone') return container - padding;
   if (band === 'tablet') return container - LEFT_RAIL_PX - padding;
@@ -85,8 +85,8 @@ export function centreCapForTab(tab: string): number | null {
  * subtabs, never as an empty column).
  */
 export const RIGHT_RAIL_MAP: Record<string, readonly string[]> = {
-  dashboard: ['slot:rail-calendar', 'slot:dash-health', 'slot:dash-budget'],
-  transactions: ['slot:rail-calendar', 'month-summary'],
+  dashboard: ['slot:rail-calendar'], // [v7.7.4] calendar own column; budget below Hero, health centre
+  transactions: ['slot:rail-calendar'], // [v7.7.4] calendar own column
   analytics: ['slot:analytics-period', 'slot:analytics-health', 'month-summary'],
   budgets: ['slot:analytics-period', 'slot:analytics-health', 'month-summary'],
   budget: ['slot:analytics-budget', 'month-summary'],

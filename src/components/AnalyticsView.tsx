@@ -68,6 +68,11 @@ import { buildNextMove, creepGroups, hourBuckets, inBounds, largestExpenseRecord
 import { PeriodSummaryCard } from './PeriodSummaryCard';
 import { ResilienceScoreCard } from './ResilienceScoreCard';
 import { SpendingPatternCard } from './SpendingPatternCard';
+// [v7.7.4] WiseFlow batch 1: bills hub (#2) + action center (#6).
+import { allBills, billsRequiredThisCycle, type BillItem } from '../utils/billsHub';
+import { buildActions, type ActionKind } from '../utils/actionCenter';
+import { BillsHubCard } from './BillsHubCard';
+import { ActionCenterCard } from './ActionCenterCard';
 
 interface AnalyticsViewProps {
   transactions: Transaction[];
@@ -533,6 +538,28 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     () => potTransferExpense(periodTransactions, convertTxToMMK),
     [periodTransactions],
   );
+  // [v7.7.4] Bills hub (#2): derived from scoped records + scoped
+  // payable debts. Repeating bills due this cycle extend the ONE
+  // requiredThisCycle figure (debt bills are already in it via the
+  // debts argument — never double-counted).
+  const bills = useMemo(
+    () =>
+      allBills(
+        scopedTransactions,
+        scopedActiveDebts.map((d) => ({
+          id: d.id,
+          personName: d.personName,
+          type: d.type,
+          status: d.status,
+          dueDate: d.dueDate,
+          walletId: d.walletId,
+          remainingMMK: convertDebtToMMK(d),
+        })),
+        wiseflowToday,
+        convertTxToMMK,
+      ),
+    [scopedTransactions, scopedActiveDebts, wiseflowToday],
+  );
   const debtsDueThisCycle = useMemo(
     () =>
       requiredThisCycle(
@@ -543,8 +570,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           remainingMMK: convertDebtToMMK(d),
         })),
         wiseflowToday,
+        billsRequiredThisCycle(bills, wiseflowToday),
       ),
-    [scopedActiveDebts, wiseflowToday],
+    [scopedActiveDebts, wiseflowToday, bills],
   );
   const todayFigures = useMemo(
     () => todayBudgetFigures(budgets, transactions, wallets, walletMap, convertTxToMMK, wiseflowToday),
@@ -623,6 +651,50 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     const cat = statementCatMap.get(id);
     return cat ? nameOf(cat, lang) : id;
   }).join(', ');
+
+  // [v7.7.4] Action Center (#6): max 3 calm suggestions. Budget
+  // pace fact is today-anchored (paceByBudget), matching the
+  // pinned pace split; the summary next-move above is untouched.
+  const bufferPillar = resilience.pillars.find((p) => p.id === 'buffer');
+  const suggestedActions = buildActions({
+    overdueBillName: bills.find((b) => b.daysUntil < 0)?.name ?? null,
+    overdueDays: bills.find((b) => b.daysUntil < 0)?.daysUntil ?? 0,
+    dueSoonBillName:
+      bills.find((b) => b.daysUntil >= 0 && b.daysUntil <= 7)?.name ?? null,
+    dueSoonDays: bills.find((b) => b.daysUntil >= 0 && b.daysUntil <= 7)?.daysUntil ?? 0,
+    leakBillName: bills.find((b) => b.leaks.length > 0)?.name ?? null,
+    overPaceBudgetName: overPaceName ? budgetDisplayName(overPaceName) : null,
+    safeNegative: safeResult.safe < 0 && hasCountedPeriodRecords,
+    budgetCount: budgets.length,
+    periodExpense,
+    bufferScore: bufferPillar?.included ? bufferPillar.score : null,
+    hasOpenPot,
+  });
+  const handleChooseAction = (kind: ActionKind) => {
+    if (kind === 'budget-over-pace' || kind === 'no-budget' || kind === 'buffer-low') {
+      goToSubTab('budget');
+    } else {
+      // Bill steps (overdue / due soon / leak / safe-negative)
+      // point at the bills hub on THIS page — debt bills there
+      // carry their own Open-debts button. Sending a repeating
+      // bill to the Debts tab would land in the wrong place.
+      document.getElementById('bills-hub-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+  // One-tap paid for a repeating bill: a normal expense through
+  // the existing creation path, only when the user taps.
+  const handleMarkBillPaid = (bill: BillItem): boolean => {
+    if (!onCreatePotTransfer) return false;
+    const id = onCreatePotTransfer({
+      type: 'expense',
+      amount: Math.round(bill.rawAmount),
+      category: bill.categoryId,
+      walletId: bill.walletId,
+      date: wiseflowToday,
+      note: bill.name,
+    });
+    return id !== null;
+  };
 
   return (
     <div className="space-y-3">
@@ -773,12 +845,25 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             safeAmount={safeResult.safe}
           />
           </MovableCard>
+          <ActionCenterCard
+            lang={lang}
+            actions={suggestedActions}
+            onChoose={handleChooseAction}
+          />
           <ResilienceScoreCard
             lang={lang}
             score={resilience.score}
             pillars={resilience.pillars}
             essentialsNames={essentialsNames}
           />
+          <div id="bills-hub-card">
+          <BillsHubCard
+            lang={lang}
+            bills={bills}
+            onMarkPaid={onCreatePotTransfer ? handleMarkBillPaid : undefined}
+            onOpenDebts={onSelectTab ? () => onSelectTab('debts') : undefined}
+          />
+          </div>
           <SpendingPatternCard
             lang={lang}
             hours={hourData}
@@ -1054,6 +1139,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             onOpenUpgradeModal={onOpenUpgradeModal}
             debts={scopedActiveDebts}
             scopedWalletBalance={totalWalletBalance}
+            repeatingBillsMMK={billsRequiredThisCycle(bills, wiseflowToday)}
           />
         </div>
       )}

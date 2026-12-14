@@ -101,9 +101,9 @@ describe('fixed header + spacer (v7.6.97)', () => {
     expect(navbarAt).toBeGreaterThan(bannerAt);
   });
   it('main keeps its own padding untouched (the spacer, not main, carries the offset)', () => {
-    // [v7.7.3+PR#17] the PR wrapper caps at 1440px and carries the
+    // [v7.7.4] the wrapper fills the screen width (no 1440 cap) and carries the
     // left rail; main itself is full-width inside it, padding untouched.
-    expect(APP).toContain('<div className="flex-1 w-full max-w-[1440px] mx-auto flex items-start">');
+    expect(APP).toContain('<div className="flex-1 w-full flex items-start">');
     expect(APP).toContain('<main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">');
   });
 });
@@ -117,30 +117,30 @@ describe('bottom bar byte-unchanged (v7.6.97)', () => {
 });
 
 describe('version agreement (v7.6.97)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.3 / build 417', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.4 / build 418', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.3');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.3');
-    expect(CURRENT_BUILD_NUMBER).toBe(417);
-    expect(VJ.version).toBe('v7.7.3');
-    expect(VJ.buildNumber).toBe(417);
+    expect(PKG.version).toBe('7.7.4');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.4');
+    expect(CURRENT_BUILD_NUMBER).toBe(418);
+    expect(VJ.version).toBe('v7.7.4');
+    expect(VJ.buildNumber).toBe(418);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.3';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.4';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.3');
-    expect(top.buildNumber).toBe(417);
+    expect(top.version).toBe('v7.7.4');
+    expect(top.buildNumber).toBe(418);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
-    expect(top.changesMy).toHaveLength(6);
-    expect(top.changesEn).toHaveLength(6);
+    expect(top.changesMy).toHaveLength(10);
+    expect(top.changesEn).toHaveLength(10);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
-  it('the demoted v7.6.96 entry keeps its bullets verbatim at index 1', () => {
-    const prev = VERSION_HISTORY[1];
+  it('the demoted v7.6.96 entry keeps its bullets verbatim at index 2', () => {
+    const prev = VERSION_HISTORY[2];
     expect(prev.version).toBe('v7.7.2');
     expect(prev.buildNumber).toBe(416);
     expect(prev.releaseDate).toBe('2026-12-14');

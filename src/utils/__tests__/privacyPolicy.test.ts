@@ -28,6 +28,7 @@ describe('Audited Privacy Policy & Public /privacy Route', () => {
       expect(joined).toContain('Firebase');
       expect(joined).toContain('WebAuthn');
       expect(joined).toContain('open.er-api.com');
+      expect(joined).not.toContain('[object Object]');
       expect(joined).toContain('Intl.DateTimeFormat');
       expect(joined).toContain(`${ACCOUNT_DELETION_GRACE_DAYS}`);
       expect(joined).not.toContain('09777123456');

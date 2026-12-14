@@ -122,7 +122,7 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         items: [
           'ကြိုတင်လိုအပ်ချက်: အခြားအဖွဲ့ဝင်များ ပါဝင်သော Shared Ledger ၏ ပိုင်ရှင်ဖြစ်ပါက အကောင့်မဖျက်မီ ပိုင်ဆိုင်မှုကို လွှဲပြောင်းပေးရန် သို့မဟုတ် ဖျက်သိမ်းရန် လိုအပ်ပါသည်။',
           `ချက်ချင်းပိတ်သိမ်းခြင်းနှင့် ${ACCOUNT_DELETION_GRACE_DAYS} ရက် Grace Period: ဖျက်သိမ်းရန် တောင်းဆိုပြီးသည်နှင့် အကောင့်ကို ချက်ချင်းပိတ်သိမ်းကာ ${ACCOUNT_DELETION_GRACE_DAYS} ရက်အတွင်း ပြန်လည်ဝင်ရောက်၍ Restore ပြုလုပ်နိုင်ပါသည်။`,
-          `အပြီးတိုင်ဖျက်သိမ်းခြင်း: ${ACCOUNT_DELETION_GRACE_DAYS} ရက် ကျော်လွန်ပါက ကိုယ်ရေးအချက်အလက်နှင့် ကိုယ်ပိုင်စာရင်းများကို အပြီးတိုင် ဖျက်သိမ်းပြီး Shared Ledger မှတ်တမ်းဟောင်းများရှိ ဖန်တီးသူအမည်ကို "${DELETED_USER_LABEL}" ဟု အမည်ဖျောက် သိမ်းဆည်းပါသည်။`,
+          `အပြီးတိုင်ဖျက်သိမ်းခြင်း: ${ACCOUNT_DELETION_GRACE_DAYS} ရက် ကျော်လွန်ပါက ကိုယ်ရေးအချက်အလက်နှင့် ကိုယ်ပိုင်စာရင်းများကို အပြီးတိုင် ဖျက်သိမ်းပြီး Shared Ledger မှတ်တမ်းဟောင်းများရှိ ဖန်တီးသူအမည်ကို "${DELETED_USER_LABEL.my}" ဟု အမည်ဖျောက် သိမ်းဆည်းပါသည်။`,
         ],
       },
       {
@@ -225,7 +225,7 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         items: [
           'Shared Ledger Prerequisite: Owners of shared ledgers with active members must transfer ownership or delete/empty the shared ledger before account deletion.',
           `Immediate Deactivation & ${ACCOUNT_DELETION_GRACE_DAYS}-Day Grace Period: Upon deletion request, your account is locked immediately; you may restore it within ${ACCOUNT_DELETION_GRACE_DAYS} days by signing back in or contacting support.`,
-          `Permanent Erasure: After ${ACCOUNT_DELETION_GRACE_DAYS} days, personal ledgers and PII are permanently erased, while historical entries inside other users' shared ledgers are anonymized as "${DELETED_USER_LABEL}".`,
+          `Permanent Erasure: After ${ACCOUNT_DELETION_GRACE_DAYS} days, personal ledgers and PII are permanently erased, while historical entries inside other users' shared ledgers are anonymized as "${DELETED_USER_LABEL.en}".`,
         ],
       },
       {

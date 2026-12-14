@@ -309,7 +309,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-amber-700 hover:bg-amber-800 shadow-xs active:scale-95 transition-all cursor-pointer self-start md:self-auto"
         >
           <Plus className="w-4 h-4 text-white stroke-[2.5]" />
-          <span>{pick('+ အကြွေးသစ်မှတ်မည်', '+ Add Debt / Loan', lang)}</span>
+          <span>{pick('အကြွေးသစ်မှတ်မည်', 'Add Debt / Loan', lang)}</span>
         </button>
       </div>
 

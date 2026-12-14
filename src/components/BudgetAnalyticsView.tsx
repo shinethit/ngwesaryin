@@ -564,7 +564,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 ) : (
                   <>
                     <Plus className="w-4 h-4" />
-                    <span>{pick('+ ဘတ်ဂျက်ကဏ္ဍ အသစ်ထည့်မည်', '+ Add Budget Category', lang)}</span>
+                    <span>{pick('ဘတ်ဂျက်ကဏ္ဍ အသစ်ထည့်မည်', 'Add Budget Category', lang)}</span>
                   </>
                 )}
               </button>

@@ -44,7 +44,11 @@ export function useSegmentedPillRect<T extends string>(value: T, layoutKey: stri
   const measure = useCallback(() => {
     const activeBtn = buttonRefs.current[value];
     const container = containerRef.current;
-    if (!activeBtn || !container) return;
+    if (!activeBtn || !container) {
+      // No active item (e.g. Debts/Badges): hide pill instead of leaving it on the last tab.
+      setRect((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
     // Bounding-rect diff, not offsetLeft: buttons may sit inside a
     // relative wrapper (bottom-nav badge), where offsetLeft is
     // relative to the wrapper and the pill stuck at x=0.

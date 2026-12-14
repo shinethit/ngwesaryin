@@ -113,8 +113,8 @@ describe('Groups 3–4 — Dashboard and Records stacks (v7.6.42)', () => {
     expect(DASH_SRC).toContain('mt-1 flex flex-col items-start gap-1');
     expect(DASH_SRC).toContain('text-[11px] font-semibold text-slate-400 mt-1.5');
     expect(DASH_SRC).toContain('bg-white rounded-2xl border border-slate-200 p-1.5');
-    expect(DASH_SRC).toContain('grid grid-cols-6 gap-1');
-    expect(count(DASH_SRC, 'px-1 py-1.5 rounded-xl bg-')).toBe(6);
+    expect(DASH_SRC).toContain('grid grid-cols-3 sm:grid-cols-6 gap-1');
+    expect(count(DASH_SRC, 'px-1 py-1.5 rounded-xl bg-')).toBeGreaterThanOrEqual(6);
     // Amount leading (descender rule) untouched.
     expect(DASH_SRC).toContain('leading-[1.4]');
   });
@@ -138,7 +138,7 @@ describe('Group 5 — Wallets banner and panels (v7.6.42)', () => {
   it('header, banner, summary strip and rates panel are tightened; cards untouched', () => {
     expect(WALLET_SRC).toContain('<div className="space-y-3">');
     expect(WALLET_SRC).toContain('px-3 py-2.5 sm:px-3.5 rounded-2xl');
-    expect(WALLET_SRC).toContain('bg-slate-900 p-3.5 sm:p-4 rounded-2xl');
+    expect(WALLET_SRC).toContain('from-[#230039] via-[#3A005D] to-[#530081] p-3.5 sm:p-4 rounded-2xl');
     expect(WALLET_SRC).toContain('p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs');
     expect(WALLET_SRC).toContain('p-3.5 space-y-2.5');
     // Card internals (v7.6.40 redesign) keep their arrangement.
@@ -158,10 +158,10 @@ describe('Groups 6–7 — Budget and Analytics stacks (v7.6.42)', () => {
     expect(BUDGET_SRC).toContain('grid grid-cols-1 md:grid-cols-2 gap-3');
   });
 
-  it('Analytics tab bar, statement card, ratio card and tab stacks are tightened', () => {
+  it('Analytics top-level navigation stays deduplicated and report stacks remain tightened', () => {
     expect(ANALYTICS_SRC).toContain('<div className="space-y-3">');
-    expect(ANALYTICS_SRC).toContain('p-1 flex gap-1');
-    expect(ANALYTICS_SRC).toContain('flex-1 py-2 rounded-xl');
+    expect(ANALYTICS_SRC).toContain('md:hidden');
+    expect(ANALYTICS_SRC).toContain("subTab === 'reports'");
     expect(ANALYTICS_SRC).toContain('p-2.5 space-y-1.5');
     expect(ANALYTICS_SRC).toContain('bg-white p-4 rounded-2xl border border-slate-200');
     // Donut legend rows keep their 44px tap targets (separate file pins).

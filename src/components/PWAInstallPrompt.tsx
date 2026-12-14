@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { Download, Smartphone, Apple, X, ShieldCheck, Zap } from 'lucide-react';
-import type { Lang } from '../utils/i18n';
+import { t, type Lang } from '../utils/i18n';
 import { pick } from '../utils/i18nText';
 
 interface PWAInstallPromptProps {
@@ -145,7 +145,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200">
                     PWA Fast App
                   </span>
                   <span className="text-[10px] text-slate-400 font-semibold">
@@ -164,7 +164,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
             {/* Feature Highlights */}
             <div className="bg-slate-50 rounded-2xl p-3.5 space-y-2.5 mb-5 border border-slate-100 text-xs text-slate-600">
               <div className="flex items-center gap-2.5">
-                <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-5 h-5 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
                   <Zap className="w-3 h-3" />
                 </div>
                 <span>
@@ -172,7 +172,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-5 h-5 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
                   <Smartphone className="w-3 h-3" />
                 </div>
                 <span>
@@ -180,7 +180,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-5 h-5 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-3 h-3" />
                 </div>
                 <span>
@@ -241,7 +241,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                 className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer flex items-center gap-1 shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{isIOS ? (pick('သွင်းနည်း', 'How to install', lang)) : (pick('Install', 'Install', lang))}</span>
+                <span>{isIOS ? (pick('သွင်းနည်း', 'How to install', lang)) : t('common.install', lang)}</span>
               </button>
               <button
                 type="button"
@@ -298,7 +298,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               </div>
 
               <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                <div className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+                <div className="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">
                   2
                 </div>
                 <div>

@@ -38,10 +38,19 @@ export const safeRemoveItem = (key: string): void => {
 const __DEVICE_GLOBAL_KEYS = new Set<string>([
   'ngwe_guest_mode',
   'ngwe_lang',
+  'ngwe_lang_mode',         // device vs manual language choice
   'ngwe_lang_picker_seen',  // [v7.4.1] first-launch flag
-  'ngwe_amount_display',  // [v7.5.99] display preference, like ngwe_lang
+  'ngwe_amount_display',     // [v7.5.99] display preference, like ngwe_lang
   'ngwe_calendar_overlays',  // [v7.7.0] Smart Calendar overlay toggles, per-device display preference
-  'ngwe_journal_enabled',  // [v7.7.0] Daily Notes opt-in, per-device, default OFF (entries stay scoped)
+  'ngwe_journal_enabled',    // [v7.7.0] Daily Notes opt-in, per-device, default OFF (entries stay scoped)
+  'ngwe_smart_units',        // smart hierarchical units ('off' | 'decimal' | 'split')
+  'ngwe_smart_numerals',     // smart unit numeral format ('latin' | 'myanmar')
+  'ngwe_ui_mode',
+  'ngwe_hide_balances',
+  'ngwe_tutorial_v8_seen',
+  'ngwe_dismissed_tips',
+  'ngwe_default_tab',
+  'ngwe_quick_entry_default',
 ]);
 
 export const STORAGE_SCOPE_CHANGED_EVENT = 'ngwe:storage-scope-changed';

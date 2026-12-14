@@ -19,6 +19,7 @@ import {
 const read = (rel: string) =>
   readFileSync(new URL(rel, import.meta.url), 'utf8');
 const APP_SRC = read('../../App.tsx');
+const HOOK_SRC = read('../../hooks/useShopMenuPrompts.ts');
 const SW_SRC = read('../../../public/sw.js');
 const VERSION_JSON = JSON.parse(read('../../../public/version.json'));
 
@@ -84,19 +85,21 @@ describe('stashedMenuWaitNames (v7.6.70)', () => {
 // opens the menu prompt directly, so no wait remains to name, and
 // the pure helper above is kept only as the documented stash rule
 // in shopMenuUpdate.ts (its unit tests above are unchanged). The
-// wiring assertions below pin the removal: no toast call anywhere
-// in App, the stash + retry + gating untouched, and the name-only
-// fallback present only for id-less candidates.
+// wiring assertions below pin the removal across App.tsx and useShopMenuPrompts.ts:
+// no toast call anywhere, stash + retry + gating untouched, and the
+// name-only fallback present only for id-less candidates.
 describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6.86)', () => {
-  it('App no longer imports or calls the wait-toast helper', () => {
+  it('App and useShopMenuPrompts no longer import or call the wait-toast helper', () => {
     expect(APP_SRC).not.toContain('stashedMenuWaitNames');
     expect(APP_SRC).not.toContain('showStashedMenuWaitToast');
+    expect(HOOK_SRC).not.toContain('stashedMenuWaitNames');
+    expect(HOOK_SRC).not.toContain('showStashedMenuWaitToast');
   });
 
   it('the drain stashes without naming any wait', () => {
-    const stashIdx = APP_SRC.indexOf('stashMenuCandidate(candidate);');
+    const stashIdx = HOOK_SRC.indexOf('stashMenuCandidate(candidate);');
     expect(stashIdx).toBeGreaterThan(-1);
-    const window = APP_SRC.slice(stashIdx, stashIdx + 600);
+    const window = HOOK_SRC.slice(stashIdx, stashIdx + 600);
     expect(window).not.toContain('showStashedMenuWaitToast(');
     expect(window).not.toContain('stashedMenuWaitNames(');
   });
@@ -112,25 +115,31 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
     expect(notNowWindow).not.toContain('showStashedMenuWaitToast(');
   });
 
-  it('the wait-toast wording is gone from App', () => {
+  it('the wait-toast wording is gone from App and useShopMenuPrompts', () => {
     expect(APP_SRC).not.toContain(
+      'ဆိုင်ရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။',
+    );
+    expect(HOOK_SRC).not.toContain(
       'ဆိုင်ရဲ့ Menu Update က စောင့်နေပါတယ် — ဆိုင်အသေးစိတ် ဖြည့်ပြီးမှ Update လုပ်လို့ရပါမယ်။',
     );
     expect(APP_SRC).not.toContain(
       'Menu update for {0} is waiting — fill in the shop details to update it.',
     );
+    expect(HOOK_SRC).not.toContain(
+      'Menu update for {0} is waiting — fill in the shop details to update it.',
+    );
   });
 
   it('the name-only fallback opens id-less candidates; id-carrying misses still stash', () => {
-    expect(APP_SRC).toContain('nameOnlyMenuResolution(candidate.shopName)');
-    expect(APP_SRC).toContain('!candidate.shopId');
-    expect(APP_SRC).toContain('resolveMenuShop(candidate.shopName,');
+    expect(HOOK_SRC).toContain('nameOnlyMenuResolution(candidate.shopName)');
+    expect(HOOK_SRC).toContain('!candidate.shopId');
+    expect(HOOK_SRC).toContain('resolveMenuShop(candidate.shopName,');
   });
 
   it('resolution, gating and stash semantics are untouched', () => {
-    expect(APP_SRC).toContain('resolveMenuShop(candidate.shopName,');
-    expect(APP_SRC).toContain('shouldOfferMenuUpdate({');
-    expect(APP_SRC).toContain('const stashMenuCandidate = (candidate: StashedMenuCandidate) => {');
+    expect(HOOK_SRC).toContain('resolveMenuShop(candidate.shopName,');
+    expect(HOOK_SRC).toContain('shouldOfferMenuUpdate({');
+    expect(HOOK_SRC).toContain('const stashMenuCandidate = (candidate: StashedMenuCandidate) => {');
   });
 });
 

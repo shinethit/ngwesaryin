@@ -428,7 +428,8 @@ describe('v7.7.0 Daily Notes — privacy wiring pins', () => {
 
   it('opt-in UI traces: sidebar item, marker, panel, settings toggle', () => {
     expect(read('src/components/Sidebar.tsx')).toContain('journalEnabled');
-    expect(read('src/components/Sidebar.tsx')).toContain('၈ - နေ့စဉ်မှတ်စု');
+    expect(read('src/components/Sidebar.tsx')).toContain("id: 'journal'");
+    expect(read('src/components/Sidebar.tsx')).toContain('နေ့စဉ်မှတ်စု');
     const calendar = read('src/components/SmartCalendarCard.tsx');
     expect(calendar).toContain('data-journal-marker');
     expect(calendar).toContain('data-journal-panel');

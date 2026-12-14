@@ -31,6 +31,7 @@
 // [phase9-phase10] SettingsView 4-tab hub, auto locale, role-separated onboarding & help.
 // [phase12-phase14] Royal Violet & Gold design system, Smart Myanmar Units, Flow UX upgrades & /privacy passthrough.
 // [v7.7.3] Service Worker byte bump for the big-screen column layout.
+// [v7.7.3+pg-prod] Service Worker byte bump so PWA clients refresh PostgreSQL 17.6 + AES-256-GCM IndexedDB vault chunks atomically.
 const APP_VERSION = 'v7.7.3';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

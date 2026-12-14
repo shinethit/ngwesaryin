@@ -136,7 +136,7 @@ describe('Royal Violet & Gold shell, Dashboard & views integration (phase12/v7.7
     // [Motion Phase B] Lucide-only tile: no pictorial full-bleed image.
     expect(CATEGORY_ICON).not.toContain('rounded-full object-cover');
     expect(CATEGORY_ICON).toContain('resolveLucideCategoryIcon');
-    expect(CATEGORY_ICON).toContain('radial-gradient(circle at 28% 22%');
+    expect(CATEGORY_ICON).not.toContain('radial-gradient(circle at 28% 22%');
     expect(SW_JS).toContain('[phase12-phase14]');
   });
 

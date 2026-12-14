@@ -39,12 +39,15 @@ interface PlayfulBottomNavProps {
   onAddIncome: () => void;
   onAddExpense: () => void;
   onAddDebt: () => void;
+  /** Settings > Customize: 'icon-text' expands active label, 'icon-only' never shows labels. */
+  showLabels?: boolean;
 }
 
 const NavItemButton: React.FC<{
   item: PlayfulNavItem;
+  showLabel: boolean;
   buttonRef: (el: HTMLButtonElement | null) => void;
-}> = ({ item, buttonRef }) => {
+}> = ({ item, showLabel, buttonRef }) => {
   const prefersReduced = useReducedMotion();
   return (
     <div className="relative">
@@ -65,8 +68,8 @@ const NavItemButton: React.FC<{
         <m.span
           initial={false}
           animate={{
-            width: item.active ? 'auto' : 0,
-            opacity: item.active ? 1 : 0,
+            width: item.active && showLabel ? 'auto' : 0,
+            opacity: item.active && showLabel ? 1 : 0,
           }}
           transition={prefersReduced ? REDUCED_TWEEN : DOCK_SPRING}
           className="overflow-hidden whitespace-nowrap text-[11px] leading-[1.6]"
@@ -101,6 +104,7 @@ export const PlayfulBottomNav: React.FC<PlayfulBottomNavProps> = ({
   onAddIncome,
   onAddExpense,
   onAddDebt,
+  showLabels = true,
 }) => {
   const prefersReduced = useReducedMotion();
   const [radialOpen, setRadialOpen] = useState(false);
@@ -202,6 +206,7 @@ export const PlayfulBottomNav: React.FC<PlayfulBottomNavProps> = ({
             <NavItemButton
               key={item.id}
               item={item}
+              showLabel={showLabels}
               buttonRef={(el) => {
                 buttonRefs.current[item.id] = el;
               }}
@@ -225,6 +230,7 @@ export const PlayfulBottomNav: React.FC<PlayfulBottomNavProps> = ({
             <NavItemButton
               key={item.id}
               item={item}
+              showLabel={showLabels}
               buttonRef={(el) => {
                 buttonRefs.current[item.id] = el;
               }}

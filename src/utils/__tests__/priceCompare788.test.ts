@@ -124,9 +124,9 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.5");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.7");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.5");
+    expect(VERSION_JSON.version).toBe("v7.7.7");
     expect(VERSION_JSON.buildNumber).toBe(419);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
@@ -138,7 +138,7 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.5");
+    expect(entry.version).toBe("v7.7.7");
     expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');

@@ -270,9 +270,9 @@ describe('version identity 7.6.02 — fix-script guard is raw string equality (r
   });
 
   it('the shipped identity is 7.6.26 in every version surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.5");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.7");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.5");
+    expect(VERSION_JSON.version).toBe("v7.7.7");
     expect(VERSION_JSON.buildNumber).toBe(419);
   });
 });
@@ -303,12 +303,12 @@ describe('app update check detects 7.6.02 over 7.6.01 (renumber)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.5");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.7");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.5");
+    expect(VERSION_JSON.version).toBe("v7.7.7");
     expect(VERSION_JSON.buildNumber).toBe(419);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.5");
+    expect(entry.version).toBe("v7.7.7");
     expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');

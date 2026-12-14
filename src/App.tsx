@@ -315,6 +315,7 @@ export default function App() {
     markTutorialSeen,
     defaultStartTab,
     defaultQuickEntryType,
+    navLabelMode,
   } = usePreferences();
   const [isPrivacyCurtainActive, setIsPrivacyCurtainActive] = useState(false);
   const backgroundHiddenAtRef = useRef<number | null>(null);
@@ -4033,7 +4034,7 @@ export default function App() {
     : [];
 
   return (
-    <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-24 md:pb-6 relative">
+    <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-36 md:pb-6 relative">
       {/* [v7.6.97] Header spacer: the Navbar is `fixed` (out of flow),
           so this spacer — first in the shell, BEFORE the banners, which
           sit above the Navbar in flow and would otherwise be covered by
@@ -4972,6 +4973,7 @@ export default function App() {
             Shops-vs-Budget slot and the reminders badge unchanged. */}
         <PlayfulBottomNav
           lang={lang}
+          showLabels={navLabelMode === 'icon-text'}
           leftItems={[
             {
               id: 'dashboard',

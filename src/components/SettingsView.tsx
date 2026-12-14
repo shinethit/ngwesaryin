@@ -1,4 +1,5 @@
 import React from 'react';
+import { m, useReducedMotion } from 'motion/react';
 import { Palette, Settings, Sliders, Wrench } from 'lucide-react';
 import { PinLockSettings } from '../types';
 import type {
@@ -12,6 +13,8 @@ import { GeneralSettingsSection } from './settings/GeneralSettingsSection';
 import { CustomizationSection } from './settings/CustomizationSection';
 import { ConfigurationSection } from './settings/ConfigurationSection';
 import { AdvancedSettingsSection } from './settings/AdvancedSettingsSection';
+import { DOCK_SPRING, REDUCED_TWEEN } from './motion/motionPresets';
+import { SlidingPillBackdrop, useSegmentedPillRect } from './motion/SegmentedPill';
 
 export type SettingsTabId = 'general' | 'customize' | 'config' | 'advanced';
 
@@ -84,6 +87,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     { id: 'advanced', label: t('settings.tabs.advanced', lang), icon: Wrench },
   ];
 
+  const prefersReduced = useReducedMotion();
+  const { containerRef, buttonRefs, rect } = useSegmentedPillRect(activeSubTab, tabs.map((x) => x.id).join('|'));
+
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-8">
       {/* Header Banner */}
@@ -103,30 +109,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* 4-Tab Pill Switcher */}
       <div
+        ref={containerRef}
         role="tablist"
         aria-label={t('settings.pageTitle', lang)}
-        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs"
+        className="relative grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs"
       >
+        <SlidingPillBackdrop
+          rect={rect}
+          className="rounded-xl bg-violet-600 shadow-xs ring-1 ring-amber-400/35"
+        />
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeSubTab === tab.id;
           return (
-            <button
+            <m.button
               key={tab.id}
+              ref={(el) => {
+                buttonRefs.current[tab.id] = el;
+              }}
               type="button"
               role="tab"
               id={`settings-tab-${tab.id}`}
               aria-selected={active}
+              whileTap={!prefersReduced ? { scale: 0.97 } : undefined}
+              transition={prefersReduced ? REDUCED_TWEEN : DOCK_SPRING}
               onClick={() => onChangeSubTab(tab.id)}
-              className={`min-h-11 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`relative z-10 min-h-11 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-violet-600 text-white shadow-xs ring-1 ring-amber-400/35'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
+                  ? `text-white ${!rect.ready ? 'bg-violet-600 shadow-xs ring-1 ring-amber-400/35' : ''}`
+                  : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900'
+              }`.trim()}
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span className="truncate">{tab.label}</span>
-            </button>
+            </m.button>
           );
         })}
       </div>

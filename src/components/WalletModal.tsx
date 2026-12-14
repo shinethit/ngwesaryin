@@ -18,6 +18,7 @@ import {
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { getLocalDateString } from '../utils/dateUtils'; // [v7.6.84] Edit-only balance-change date: local calendar date, never UTC.
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import { SaveMorphButton } from './motion/SaveMorphButton';
 import { CategoryTile } from './CategoryIcon';
 import {
   bootstrapExchangeRates,
@@ -846,14 +847,16 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             >
               {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
-            <button
+            <SaveMorphButton
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-xs active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap"
-            >
-              {walletToEdit
-                ? pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang)
-                : pick('အကောင့်ထည့်မည်', 'Create Wallet', lang)}
-            </button>
+              idleLabel={
+                walletToEdit
+                  ? pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang)
+                  : pick('အကောင့်ထည့်မည်', 'Create Wallet', lang)
+              }
+              savingLabel={pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)}
+              className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+            />
           </div>
         </form>
       </div>

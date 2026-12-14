@@ -25,6 +25,7 @@ import { FinancialHealthCard } from './FinancialHealthCard';
 import { CurrentMonthBudgetSummaryCard } from './CurrentMonthBudgetSummaryCard';
 import { QuickAddCard } from './QuickAddCard';
 import { Toast } from './Toast';
+import { OdometerText } from './motion/OdometerText';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { computeDailyStreak } from '../features/achievements/badges';
@@ -628,7 +629,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
           className={`text-3xl sm:text-4xl font-black mt-1 tracking-tight leading-[1.4] flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer group text-left ${heroHealthText[heroHealth.tier]}`}
           title={heroBalanceHidden ? (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ', 'Tap for currency breakdown', lang)) : (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ • ', 'Tap for currency breakdown • ', lang)) + formatMMK(totalWalletBalance)}
         >
-          <span>{heroBalanceHidden ? '••••' : formatLakhs(totalWalletBalance, lang)}</span>
+          <span>
+            <OdometerText value={heroBalanceHidden ? '••••' : formatLakhs(totalWalletBalance, lang)} />
+          </span>
           <ChevronRight className="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
         </button>
         {/* [v7.5.57] Health badge + one-line advice; taps open the full health detail. */}
@@ -675,13 +678,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
         <div className="flex items-center gap-4 mt-1 text-xs flex-wrap">
           <span className="flex items-center gap-1 text-emerald-400 font-bold">
-            <ArrowDownLeft className="w-3.5 h-3.5" /><span title={heroBalanceHidden ? undefined : formatMMK(totalIncome)}>{heroBalanceHidden ? '••••' : `+${formatLakhs(totalIncome, lang)}`}</span>
+            <ArrowDownLeft className="w-3.5 h-3.5" /><span title={heroBalanceHidden ? undefined : formatMMK(totalIncome)}><OdometerText value={heroBalanceHidden ? '••••' : `+${formatLakhs(totalIncome, lang)}`} /></span>
           </span>
           <span className="flex items-center gap-1 text-rose-400 font-bold">
-            <ArrowUpRight className="w-3.5 h-3.5" /><span title={heroBalanceHidden ? undefined : formatMMK(totalExpense)}>{heroBalanceHidden ? '••••' : `-${formatLakhs(totalExpense, lang)}`}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" /><span title={heroBalanceHidden ? undefined : formatMMK(totalExpense)}><OdometerText value={heroBalanceHidden ? '••••' : `-${formatLakhs(totalExpense, lang)}`} /></span>
           </span>
           <span className={'font-bold ' + (netSavings >= 0 ? 'text-emerald-300' : 'text-rose-300')}>
-            {pick('အသားတင်', 'Net', lang)}: <span title={heroBalanceHidden ? undefined : formatMMK(netSavings)}>{heroBalanceHidden ? '••••' : `${netSavings >= 0 ? '+' : ''}${formatLakhs(netSavings, lang)}`}</span>
+            {pick('အသားတင်', 'Net', lang)}: <span title={heroBalanceHidden ? undefined : formatMMK(netSavings)}><OdometerText value={heroBalanceHidden ? '••••' : `${netSavings >= 0 ? '+' : ''}${formatLakhs(netSavings, lang)}`} /></span>
           </span>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { shouldIgnoreGlobalScriptError } from './utils/startupErrorGuard';
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import { LazyMotion, domAnimation } from 'motion/react';
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import App from './App.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { PreferencesProvider } from './context/PreferencesContext.tsx';
@@ -216,11 +216,13 @@ if (rootElement) {
         <StrictMode>
           <ErrorBoundary>
             <LazyMotion features={domAnimation}>
-              <AuthProvider>
-                <PreferencesProvider>
-                  <App />
-                </PreferencesProvider>
-              </AuthProvider>
+              <MotionConfig reducedMotion="user">
+                <AuthProvider>
+                  <PreferencesProvider>
+                    <App />
+                  </PreferencesProvider>
+                </AuthProvider>
+              </MotionConfig>
             </LazyMotion>
           </ErrorBoundary>
         </StrictMode>,

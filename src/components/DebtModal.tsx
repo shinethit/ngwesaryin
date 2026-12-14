@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { m, useReducedMotion } from 'motion/react';
+import { POP_SPRING, REDUCED_TWEEN } from './motion/motionPresets';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { HandCoins, ArrowDownLeft, ArrowUpRight, Phone, Wallet } from 'lucide-react';
 import { Debt, DebtType, Wallet as WalletType } from '../types';
@@ -10,6 +12,8 @@ import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 import { debtDirectionFill, debtDirectionText } from '../utils/debtDirectionColor';
+import { SegmentedPill } from './motion/SegmentedPill';
+import { SaveMorphButton } from './motion/SaveMorphButton';
 
 interface DebtModalProps {
   isOpen: boolean;
@@ -39,6 +43,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
   initialWalletId,
 }) => {
   const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
+  const prefersReduced = useReducedMotion();
   const [type, setType] = useState<DebtType>('receivable');
   const [personName, setPersonName] = useState('');
   const [phone, setPhone] = useState('');
@@ -217,32 +222,41 @@ export const DebtModal: React.FC<DebtModalProps> = ({
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden space-y-4 flex-1 min-h-0 text-base sm:text-sm overscroll-contain touch-pan-y scroll-smooth [webkit-overflow-scrolling:touch]">
           {/* Debt Type Toggle: ရရန်ရှိ vs ပေးရန်ရှိ */}
-          <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-            <button
-              type="button"
-              onClick={() => setType('receivable')}
-              className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all ${
-                type === 'receivable'
-                  ? debtDirectionFill('receivable') + ' text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <ArrowDownLeft className="w-4 h-4 shrink-0" />
-              <span>{pick('သူများဆီက ရရန်ရှိ', 'Receivable (Lent)', lang)}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setType('payable')}
-              className={`py-2 px-3 rounded-lg font-bold flex items-center justify-center gap-1.5 transition-all ${
-                type === 'payable'
-                  ? 'bg-rose-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <ArrowUpRight className="w-4 h-4 shrink-0" />
-              <span>{pick('သူများကို ပေးရန်ရှိ', 'Payable (Borrowed)', lang)}</span>
-            </button>
-          </div>
+          <SegmentedPill<'receivable' | 'payable'>
+            ariaLabel={pick('အကြွေးအမျိုးအစား', 'Debt type', lang)}
+            containerClassName="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl"
+            pillRadiusClassName="rounded-lg"
+            value={type}
+            onChange={(next) => setType(next)}
+            options={[
+              {
+                id: 'receivable',
+                activePillClassName: debtDirectionFill('receivable') + ' shadow-xs',
+                activeTextClassName: 'text-white',
+                inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                buttonClassName: 'py-2 px-3 font-bold flex items-center justify-center gap-1.5',
+                label: (
+                  <>
+                    <ArrowDownLeft className="w-4 h-4 shrink-0" />
+                    <span>{pick('သူများဆီက ရရန်ရှိ', 'Receivable (Lent)', lang)}</span>
+                  </>
+                ),
+              },
+              {
+                id: 'payable',
+                activePillClassName: 'bg-rose-700 shadow-xs',
+                activeTextClassName: 'text-white',
+                inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                buttonClassName: 'py-2 px-3 font-bold flex items-center justify-center gap-1.5',
+                label: (
+                  <>
+                    <ArrowUpRight className="w-4 h-4 shrink-0" />
+                    <span>{pick('သူများကို ပေးရန်ရှိ', 'Payable (Borrowed)', lang)}</span>
+                  </>
+                ),
+              },
+            ]}
+          />
 
           {/* Amount Input */}
           <div>
@@ -277,11 +291,13 @@ export const DebtModal: React.FC<DebtModalProps> = ({
             {/* Quick Lakhs Converter Helper */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
               <span className="text-[11px] font-semibold text-slate-500">{pick('မြန်ဆန် သက်သာ:', 'Quick:', lang)}</span>
-              <button
+              <m.button
                 type="button"
+                whileTap={!lakhConverted && !prefersReduced ? { scale: 0.94 } : undefined}
+                transition={prefersReduced ? REDUCED_TWEEN : POP_SPRING}
                 onClick={handleMultiplyLakh}
                 disabled={lakhConverted}
-                className={`px-2.5 py-1 border rounded-lg text-xs font-bold transition-all active:scale-95 shadow-2xs ${
+                className={`px-2.5 py-1 border rounded-lg text-xs font-bold transition-all shadow-2xs ${
                   lakhConverted
                     ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
                     : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 cursor-pointer'
@@ -289,14 +305,16 @@ export const DebtModal: React.FC<DebtModalProps> = ({
                 title={pick('ရိုက်ထည့်ထားသော ဂဏန်း (သိန်း) အား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်', 'Multiply the typed number (in lakhs) by 100,000 — works once per edit', lang)}
               >
                 ✨ သိန်း (x100,000)
-              </button>
-              <button
+              </m.button>
+              <m.button
                 type="button"
+                whileTap={!prefersReduced ? { scale: 0.94 } : undefined}
+                transition={prefersReduced ? REDUCED_TWEEN : POP_SPRING}
                 onClick={handleAddOneLakh}
-                className="px-2 py-0.5 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-lg text-xs font-bold cursor-pointer active:scale-95"
+                className="px-2 py-0.5 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-lg text-xs font-bold cursor-pointer"
               >
                 +1 သိန်း
-              </button>
+              </m.button>
             </div>
           </div>
 
@@ -411,29 +429,23 @@ export const DebtModal: React.FC<DebtModalProps> = ({
             >
               {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
-            <button
+            <SaveMorphButton
               id="debt-submit-btn"
               type="submit"
               disabled={isSubmitting}
+              isSaving={isSubmitting}
+              idleLabel={
+                isEditing
+                  ? pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang)
+                  : pick('အကြွေးမှတ်မည်', 'Save Debt Record', lang)
+              }
+              savingLabel={pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)}
               className={`px-6 py-2.5 rounded-xl text-white font-bold shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 whitespace-nowrap ${
                 isSubmitting
                   ? 'bg-violet-400 cursor-not-allowed'
-                  : 'bg-violet-600 hover:bg-violet-700 active:scale-95 cursor-pointer'
+                  : 'bg-violet-600 hover:bg-violet-700 cursor-pointer'
               }`}
-            >
-              {isSubmitting ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>{pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)}</span>
-                </>
-              ) : (
-                <span>
-                  {isEditing
-                    ? (pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang))
-                    : (pick('အကြွေးမှတ်မည်', 'Save Debt Record', lang))}
-                </span>
-              )}
-            </button>
+            />
           </div>
         </form>
       </div>

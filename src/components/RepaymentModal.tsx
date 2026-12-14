@@ -9,6 +9,8 @@ import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 import { debtDirectionChip, debtDirectionText } from '../utils/debtDirectionColor';
+import { useModalDismiss } from '../hooks/useModalDismiss';
+import { SaveMorphButton } from './motion/SaveMorphButton';
 
 interface RepaymentModalProps {
   isOpen: boolean;
@@ -46,6 +48,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
   // the field holds kyat (converted, or an edited repayment's stored
   // total). A manual edit clears it.
   const [lakhConverted, setLakhConverted] = useState(false);
+  const { backdropProps } = useModalDismiss(onClose, isOpen && !!debt);
 
   React.useEffect(() => {
     if (isOpen && debt) {
@@ -75,7 +78,8 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
       setError('');
       setIsSubmitting(false);
     }
-  }, [isOpen, debt, editingRepayment, wallets, initialWalletId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, debt?.id, editingRepayment?.id, initialWalletId]);
 
   if (!isOpen || !debt) return null;
 
@@ -142,7 +146,12 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden">
+    <div
+      {...backdropProps}
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden"
+    >
       <div className="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[95vh] flex flex-col">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
@@ -333,25 +342,19 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
             >
               {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
             </button>
-            <button
+            <SaveMorphButton
               id="repayment-submit-btn"
               type="submit"
               disabled={isSubmitting}
+              isSaving={isSubmitting}
+              idleLabel={isEditing ? pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang) : pick('ငွေဆပ်မှတ်မည်', 'Save Repayment', lang)}
+              savingLabel={pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)}
               className={`px-6 py-2.5 rounded-xl text-white font-bold shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 whitespace-nowrap ${
                 isSubmitting
                   ? 'bg-violet-400 cursor-not-allowed'
-                  : 'bg-violet-600 hover:bg-violet-700 active:scale-95 cursor-pointer'
+                  : 'bg-violet-600 hover:bg-violet-700 cursor-pointer'
               }`}
-            >
-              {isSubmitting ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>{pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)}</span>
-                </>
-              ) : (
-                <span>{isEditing ? (pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Save Changes', lang)) : (pick('ငွေဆပ်မှတ်မည်', 'Save Repayment', lang))}</span>
-              )}
-            </button>
+            />
           </div>
         </form>
       </div>

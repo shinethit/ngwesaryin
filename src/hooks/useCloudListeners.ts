@@ -10,6 +10,7 @@ import {
   isQuotaExhausted,
 } from '../lib/firebase';
 import { safeGetItem, safeSetItem } from '../utils/storage';
+import { normalizeDebtList, normalizeDebtRecord } from '../utils/debtNormalize';
 import { syncQueue } from '../lib/syncQueue';
 import { areArraysEqual } from '../utils/syncGuards';
 import { detectConflicts } from '../utils/conflictResolver';
@@ -284,7 +285,7 @@ export function useCloudListeners({
             confirmedTxIdsRef.current = nextIds;
             setCloudTxIds(nextIds);
           }
-          if (Array.isArray(state.debts)) setDebts(state.debts);
+          if (Array.isArray(state.debts)) setDebts(normalizeDebtList(state.debts));
           if (Array.isArray(state.categories) && state.categories.length > 0) setCategories(state.categories);
           if (Array.isArray(state.budgets)) setBudgets(state.budgets);
           if (Array.isArray(state.shops)) setShops(state.shops);
@@ -641,10 +642,12 @@ export function useCloudListeners({
             const prunedPrev = pruneConfirmedMissing(prevLocal.filter((d)=>!isEntityTombstoned('debts',d.id)), debtSnapshotIds, confirmedIdsRef.current.debts, (d) => d.id, (d) => syncQueue.isEntityPending('debts', d.id) || syncQueue.isEntityInDeadLetter('debts', d.id), snap.metadata.fromCache);
             // [v6.3.3] Skip cloud entries for IDs we just wrote locally (cloud lag protection)
             const now = Date.now();
-            const filtered = cloudDebts.filter((d) => {
-              const ts = debtLocalWriteRef.current.get(d.id);
-              return !(ts && (now - ts) < 20000) && !syncQueue.isDeleteBlocked('debts', d.id);
-            });
+            const filtered = cloudDebts
+              .filter((d) => {
+                const ts = debtLocalWriteRef.current.get(d.id);
+                return !(ts && (now - ts) < 20000) && !syncQueue.isDeleteBlocked('debts', d.id);
+              })
+              .map((d) => normalizeDebtRecord(d as any));
             // GC expired entries
             Array.from(debtLocalWriteRef.current.entries()).forEach(([id, ts]) => {
               if (now - ts > 20000) debtLocalWriteRef.current.delete(id);

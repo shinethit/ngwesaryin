@@ -33,6 +33,7 @@
 // [v7.7.3] Service Worker byte bump for the big-screen column layout.
 // [v7.7.3+pg-prod] Service Worker byte bump so PWA clients refresh PostgreSQL 17.6 + AES-256-GCM IndexedDB vault chunks atomically.
 // [v7.7.5] Service Worker byte bump for WiseFlow batch 2.
+// [v7.7.5+debt-motion-a] Service Worker byte bump so PWA clients refresh Debt Receivable/Payable sync fix & Motion UI Phase A chunks atomically.
 const APP_VERSION = 'v7.7.5';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.

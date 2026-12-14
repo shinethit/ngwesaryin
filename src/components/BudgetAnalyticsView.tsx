@@ -18,6 +18,8 @@ import { getLocalDateString } from '../utils/dateUtils';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames } from '../utils/monthLabels';
+import { OdometerText } from './motion/OdometerText';
+import { SegmentedPill } from './motion/SegmentedPill';
 // [v7.6.95] Budget pace + affordability: pace is computed from the
 // budgetCalculations windows below; the affordability inputs come
 // from AnalyticsView (scoped debts + scoped wallet balance) and
@@ -500,41 +502,39 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             {/* Month selector & Add budget button */}
             <div className="flex items-center gap-2.5 flex-wrap">
               {hasExcludedWallets && (
-                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setWalletScope('included')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                      walletScope === 'included'
-                        ? 'bg-violet-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-violet-700'
-                    }`}
-                  >
-                    📊 {pick('ရောထားသည်', 'Included', lang)}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setWalletScope('separate')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                      walletScope === 'separate'
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    🚫 {pick('သီးသန့်', 'Separate', lang)}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setWalletScope('all')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                      walletScope === 'all'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    🌟 {pick('အားလုံး', 'All', lang)}
-                  </button>
-                </div>
+                <SegmentedPill<'included' | 'separate' | 'all'>
+                  ariaLabel={pick('ပိုက်ဆံအိတ် စစ်ထုတ်မှု', 'Budget wallet scope', lang)}
+                  containerClassName="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80 text-xs"
+                  pillRadiusClassName="rounded-lg"
+                  value={walletScope}
+                  onChange={(next) => setWalletScope(next)}
+                  options={[
+                    {
+                      id: 'included',
+                      activePillClassName: 'bg-violet-600 shadow-xs',
+                      activeTextClassName: 'text-white',
+                      inactiveTextClassName: 'text-slate-600 hover:text-violet-700',
+                      buttonClassName: 'px-2.5 py-1 font-bold',
+                      label: `📊 ${pick('ရောထားသည်', 'Included', lang)}`,
+                    },
+                    {
+                      id: 'separate',
+                      activePillClassName: 'bg-slate-900 shadow-xs',
+                      activeTextClassName: 'text-white',
+                      inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                      buttonClassName: 'px-2.5 py-1 font-bold',
+                      label: `🚫 ${pick('သီးသန့်', 'Separate', lang)}`,
+                    },
+                    {
+                      id: 'all',
+                      activePillClassName: 'bg-white shadow-xs',
+                      activeTextClassName: 'text-slate-900',
+                      inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+                      buttonClassName: 'px-2.5 py-1 font-bold',
+                      label: `🌟 ${pick('အားလုံး', 'All', lang)}`,
+                    },
+                  ]}
+                />
               )}
 
               <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
@@ -642,7 +642,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             <Percent className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-bold text-emerald-700 mt-1" title={formatMMK(monthlyIncome)}>
-            {formatLakhs(monthlyIncome, lang)}
+            <OdometerText value={formatLakhs(monthlyIncome, lang)} />
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
             {pick('ရောထားသော ပိုက်ဆံအိတ်များ၏ ဝင်ငွေသာ — သီးသန့်ပိုက်ဆံအိတ်နှင့် ချိတ်ထားသော % ဘတ်ဂျက်များသည် ထိုပိုက်ဆံအိတ်၏ ဝင်ငွေကို အခြေခံသည် (ဘတ်ဂျက်ကတ်တစ်ခုချင်းစီတွင် ဖော်ပြထားသည်)', 'Included-wallets income only — a % budget on a Separate wallet uses that wallet’s own income as its base (shown on each budget card)', lang)}
@@ -656,7 +656,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             <PieChart className="w-4 h-4 text-violet-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1" title={formatMMK(totalBudgetLimit)}>
-            {formatLakhs(totalBudgetLimit, lang)}
+            <OdometerText value={formatLakhs(totalBudgetLimit, lang)} />
           </div>
         </div>
 
@@ -667,7 +667,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             <TrendingDown className="w-4 h-4 text-rose-700" />
           </div>
           <div className="text-2xl font-bold text-rose-700 mt-1" title={formatMMK(totalBudgetSpent)}>
-            {formatLakhs(totalBudgetSpent, lang)}
+            <OdometerText value={formatLakhs(totalBudgetSpent, lang)} />
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
             {totalBudgetLimit > 0

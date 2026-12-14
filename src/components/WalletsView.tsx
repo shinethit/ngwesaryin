@@ -18,6 +18,8 @@ import { balanceToneClassLight } from '../utils/balanceTone'; // [v7.6.75 PENDIN
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { buildWalletDeleteWarning } from '../utils/walletDeleteWarning';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
+import { OdometerText } from './motion/OdometerText';
+import { SegmentedPill } from './motion/SegmentedPill';
 import { ShareWalletModal } from './ShareWalletModal';
 import { WalletModal } from './WalletModal';
 // [v7.6.89] Wallet-side send-to-pot reads the one stored pots list
@@ -657,7 +659,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 the exact kyat value is the title tooltip.
                 [v7.5.68 R8] leading loosened — same descender clipping as the Dashboard hero. */}
             <div className="text-3xl sm:text-4xl font-black mt-1 tracking-tight leading-[1.4]" title={hideBalances ? undefined : formatMMK(totalIncludedMMK)}>
-              {hideBalances ? '••••' : formatLakhs(totalIncludedMMK, lang)}
+              <OdometerText value={hideBalances ? '••••' : formatLakhs(totalIncludedMMK, lang)} />
             </div>
 
             {/* [v7.5.56] "Of which shared" line on the banner total. */}
@@ -896,47 +898,53 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           📊/🚫 glyphs are dropped so the Burmese labels fit their
           thirds; labels, counts and active colours unchanged. */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-full sm:w-fit flex-nowrap">
-          <button
-            type="button"
-            onClick={() => setWalletFilter('all')}
-            className={`flex-1 min-w-0 flex items-center justify-center whitespace-nowrap px-0.5 py-2.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
-              walletFilter === 'all'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {pick('အကောင့်အားလုံး', 'All Wallets', lang)} ({wallets.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setWalletFilter('included')}
-            className={`flex-1 min-w-0 px-0.5 py-2.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center justify-center whitespace-nowrap gap-0.5 ${
-              walletFilter === 'included'
-                ? 'bg-violet-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-violet-700'
-            }`}
-          >
-            <span>{pick('စုစုပေါင်းထဲ ရောမည်', 'In Totals', lang)}</span>
-            <span className={`text-[10px] font-black px-0.5 py-0.2 rounded-full ${walletFilter === 'included' ? 'bg-white/20' : 'bg-slate-200 text-slate-700'}`}>
-              {includedWallets.length}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setWalletFilter('excluded')}
-            className={`flex-1 min-w-0 px-0.5 py-2.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center justify-center whitespace-nowrap gap-0.5 ${
-              walletFilter === 'excluded'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <span>{pick('သီးသန့် မရောပါ', 'Separate', lang)}</span>
-            <span className={`text-[10px] font-black px-0.5 py-0.2 rounded-full ${walletFilter === 'excluded' ? 'bg-white/20' : 'bg-slate-200 text-slate-700'}`}>
-              {excludedWallets.length}
-            </span>
-          </button>
-        </div>
+        <SegmentedPill<'all' | 'included' | 'excluded'>
+          ariaLabel={pick('ပိုက်ဆံအိတ် စစ်ထုတ်မှု', 'Wallet filter', lang)}
+          containerClassName="flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-full sm:w-fit flex-nowrap"
+          pillRadiusClassName="rounded-lg"
+          value={walletFilter}
+          onChange={(next) => setWalletFilter(next)}
+          options={[
+            {
+              id: 'all',
+              activePillClassName: 'bg-white shadow-xs',
+              activeTextClassName: 'text-slate-900',
+              inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+              buttonClassName: 'flex-1 min-w-0 flex items-center justify-center whitespace-nowrap px-0.5 py-2.5 text-[10px] font-bold',
+              label: `${pick('အကောင့်အားလုံး', 'All Wallets', lang)} (${wallets.length})`,
+            },
+            {
+              id: 'included',
+              activePillClassName: 'bg-violet-600 shadow-xs',
+              activeTextClassName: 'text-white',
+              inactiveTextClassName: 'text-slate-600 hover:text-violet-700',
+              buttonClassName: 'flex-1 min-w-0 px-0.5 py-2.5 text-[10px] font-bold flex items-center justify-center whitespace-nowrap gap-0.5',
+              label: (
+                <>
+                  <span>{pick('စုစုပေါင်းထဲ ရောမည်', 'In Totals', lang)}</span>
+                  <span className={`text-[10px] font-black px-0.5 py-0.2 rounded-full ${walletFilter === 'included' ? 'bg-white/20' : 'bg-slate-200 text-slate-700'}`}>
+                    {includedWallets.length}
+                  </span>
+                </>
+              ),
+            },
+            {
+              id: 'excluded',
+              activePillClassName: 'bg-slate-900 shadow-xs',
+              activeTextClassName: 'text-white',
+              inactiveTextClassName: 'text-slate-600 hover:text-slate-900',
+              buttonClassName: 'flex-1 min-w-0 px-0.5 py-2.5 text-[10px] font-bold flex items-center justify-center whitespace-nowrap gap-0.5',
+              label: (
+                <>
+                  <span>{pick('သီးသန့် မရောပါ', 'Separate', lang)}</span>
+                  <span className={`text-[10px] font-black px-0.5 py-0.2 rounded-full ${walletFilter === 'excluded' ? 'bg-white/20' : 'bg-slate-200 text-slate-700'}`}>
+                    {excludedWallets.length}
+                  </span>
+                </>
+              ),
+            },
+          ]}
+        />
 
         <SmartDismissibleTip
           tipId="wallet_totals_toggle"

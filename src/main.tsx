@@ -6,6 +6,7 @@ import { LazyMotion, domAnimation } from 'motion/react';
 import App from './App.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { PreferencesProvider } from './context/PreferencesContext.tsx';
+import { hydrateEncryptedStorageVault } from './utils/storage';
 import './index.css';
 
 // Global error catcher for any unhandled startup errors
@@ -208,33 +209,36 @@ if (typeof window !== 'undefined') {
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
-  try {
-    const root = createRoot(rootElement);
-    root.render(
-      <StrictMode>
-        <ErrorBoundary>
-          <LazyMotion features={domAnimation}>
-            <AuthProvider>
-              <PreferencesProvider>
-                <App />
-              </PreferencesProvider>
-            </AuthProvider>
-          </LazyMotion>
-        </ErrorBoundary>
-      </StrictMode>,
-    );
-    (window as any).__ngweAppMounted = true;
-    if ((window as any).__ngweStartupErrorHandler) {
-      window.removeEventListener('error', (window as any).__ngweStartupErrorHandler);
-    }
-  } catch (err: any) {
-    console.error('Failed to createRoot:', err);
-    if (rootElement) {
-      rootElement.innerHTML = `<div style="padding: 24px; font-family: sans-serif; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; margin: 20px; border-radius: 12px; max-width: 600px; margin: 40px auto; text-align: center;">
+  const mountApp = () => {
+    try {
+      const root = createRoot(rootElement);
+      root.render(
+        <StrictMode>
+          <ErrorBoundary>
+            <LazyMotion features={domAnimation}>
+              <AuthProvider>
+                <PreferencesProvider>
+                  <App />
+                </PreferencesProvider>
+              </AuthProvider>
+            </LazyMotion>
+          </ErrorBoundary>
+        </StrictMode>,
+      );
+      (window as any).__ngweAppMounted = true;
+      if ((window as any).__ngweStartupErrorHandler) {
+        window.removeEventListener('error', (window as any).__ngweStartupErrorHandler);
+      }
+    } catch (err: any) {
+      console.error('Failed to createRoot:', err);
+      if (rootElement) {
+        rootElement.innerHTML = `<div style="padding: 24px; font-family: sans-serif; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; margin: 20px; border-radius: 12px; max-width: 600px; margin: 40px auto; text-align: center;">
         <h3 style="margin-top:0; font-size: 18px; font-weight: bold;">Rendering Error</h3>
         <p style="font-size: 14px; color: #475569;">${err?.message || 'Error mounting React root'}</p>
         <button onclick="window.location.reload()" style="margin-top: 12px; padding: 8px 16px; background: #8806CE; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Reload Application</button>
       </div>`;
+      }
     }
-  }
+  };
+  void hydrateEncryptedStorageVault().catch(() => {}).finally(mountApp);
 }

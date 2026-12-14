@@ -21,6 +21,8 @@ import { getLocalDateString } from '../utils/dateUtils';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { apiGetMe } from '../lib/postgresApiClient';
+import { usePgCloud } from '../lib/postgresSyncBridge';
 
 interface DailySpendingLimitCardProps {
   transactions: Transaction[];
@@ -77,6 +79,49 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
     lastWrittenRef.current = null; // [v7.6.101 R3]
     firstSnapshotRef.current = false;
     setCloudState('loading');
+    if (usePgCloud()) {
+      let cancelled = false;
+      const applyPgPrefs = (prefs: Record<string, unknown> | null | undefined) => {
+        if (!prefs || cancelled) return;
+        firstSnapshotRef.current = true;
+        const saved = safeGetItem('ngwe_daily_spending_limit');
+        const decision = decideScalarSnapshot<number>({
+          cloudValue: prefs.dailySpendingLimit,
+          parse: parseNonNegativeNumber,
+          localValue: saved !== null && !Number.isNaN(Number(saved)) ? Number(saved) : null,
+          lastWrittenJson: lastWrittenRef.current,
+          ownWritePending: isUserDocWritePending(uid, 'dailySpendingLimit'),
+          migrationDone: migrationDoneRef.current,
+        });
+        if (decision.action === 'adopt') {
+          setDailyLimit(decision.value);
+          safeSetItem('ngwe_daily_spending_limit', String(decision.value));
+          if (!isEditingRef.current) setInputLimit(String(decision.value));
+        } else if (decision.action === 'migrate') {
+          migrationDoneRef.current = true;
+          lastWrittenRef.current = JSON.stringify(decision.value);
+          writeUserDocFields(uid, 'dailySpendingLimit', {
+            dailySpendingLimit: decision.value,
+          });
+        } else if (decision.reason === 'malformed') {
+          setCloudState('error');
+          return;
+        }
+        if (isUserDocWriteFailed(uid, 'dailySpendingLimit')) setCloudState('error');
+        else if (!isUserDocWritePending(uid, 'dailySpendingLimit')) setCloudState('synced');
+      };
+      const onPrefs = (e: Event) => applyPgPrefs((e as CustomEvent<Record<string, unknown>>).detail);
+      window.addEventListener('ngwe:pg-account-prefs-hydrated', onPrefs);
+      apiGetMe()
+        .then(({ user: apiUser }) => applyPgPrefs(apiUser as unknown as Record<string, unknown>))
+        .catch(() => {
+          if (!cancelled) setCloudState('error');
+        });
+      return () => {
+        cancelled = true;
+        window.removeEventListener('ngwe:pg-account-prefs-hydrated', onPrefs);
+      };
+    }
     const unsubscribe = onSnapshot(
       doc(db, 'users', uid),
       { includeMetadataChanges: true },
@@ -127,6 +172,19 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
       else if (firstSnapshotRef.current) setCloudState('synced');
     });
   }, [user]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onLimitChanged = (e: Event) => {
+      const next = (e as CustomEvent<number>).detail;
+      if (typeof next === 'number' && Number.isFinite(next) && next >= 0) {
+        setDailyLimit(next);
+        if (!isEditingRef.current) setInputLimit(String(next));
+      }
+    };
+    window.addEventListener('ngwe:daily-limit-changed', onLimitChanged);
+    return () => window.removeEventListener('ngwe:daily-limit-changed', onLimitChanged);
+  }, []);
 
   // Calculate today's total expenses (exclude transfers), converted to
   // MMK like every other Analytics figure — raw amounts would mix wallet

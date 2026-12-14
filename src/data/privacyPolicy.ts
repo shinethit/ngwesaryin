@@ -74,9 +74,10 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         title: '၃။ အကောင့်ဝင်ရောက်မှု၊ Passkey နှင့် Session လုံခြုံရေး',
         summary: 'ခေတ်မီ Cryptographic စံနှုန်းများဖြင့် အကောင့်နှင့် Session များကို ကာကွယ်ထားပါသည်။',
         items: [
-          'အကောင့်ဝင်ရောက်မှုနှင့် စကားဝှက်လုံခြုံရေးကို Google Cloud Firebase Authentication စနစ်ဖြင့် စီမံကာကွယ်ထားပါသည်။',
+          'စကားဝှက်များကို Argon2id (PostgreSQL backend) သို့မဟုတ် Firebase Auth စနစ်ဖြင့် လုံခြုံစွာ Hash ပြုလုပ်သိမ်းဆည်းပါသည်။',
+          'Session Access Token များကို Ed25519 လက်မှတ်ဖြင့် ထုတ်ပေးပြီး Browser RAM အတွင်း၌သာ ထားရှိပါသည် (localStorage တွင် Token မသိမ်းဆည်းပါ)။ Refresh Token များကို HttpOnly; Secure; SameSite=Strict Cookie ဖြင့် Rotate လုပ်ကာ Redis token family reuse detection ဖြင့် ကာကွယ်ထားပါသည်။',
           'WebAuthn / FIDO2 Passkeys (Face ID / Touch ID): သင်၏ ဇီဝလက္ခဏာများသည် စက်ပစ္စည်း OS အတွင်း၌သာ ရှိနေပါသည်။ ဆာဗာသို့ Public Key, Credential ID, Signature Counter နှင့် စက်အမည် (Label) ကိုသာ ပေးပို့သိမ်းဆည်းပါသည်။',
-          'App PIN Lock (ရွေးချယ်နိုင်သည်): သင်သတ်မှတ်ထားသော PIN ကို PBKDF2 hash ဖြင့် စက်ပစ္စည်းအတွင်း၌သာ စစ်ဆေးအသုံးပြုပါသည်။',
+          'App PIN Lock (ရွေးချယ်နိုင်သည်): သင်သတ်မှတ်ထားသော PIN ကို Argon2id / PBKDF2 hash ဖြင့် ကာကွယ်စစ်ဆေးပါသည်။',
         ],
       },
       {
@@ -85,8 +86,9 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         title: '၄။ သိမ်းဆည်းမှုပုံစံနှင့် Encryption နည်းပညာ',
         summary: 'Guest Mode နှင့် Cloud Sync စနစ်နှစ်မျိုးလုံးတွင် Data Isolation နှင့် Encryption များ ထည့်သွင်းထားပါသည်။',
         items: [
-          'Guest Mode (အကောင့်မဝင်ဘဲ အသုံးပြုခြင်း): ဒေတာအားလုံးကို သင့်စက်ပစ္စည်းပေါ် (localStorage နှင့် non-extractable WebCrypto AES-256-GCM IndexedDB vault) တွင်သာ သိမ်းဆည်းပါသည်။ Cloud ဆာဗာသို့ မတင်ပို့ပါ။',
-          'Cloud Sync Mode: Google Cloud Firebase Firestore တွင် UID-isolated Firebase Security Rules ဖြင့် သီးသန့်ခွဲခြား သိမ်းဆည်းပါသည်။',
+          'Guest Mode (အကောင့်မဝင်ဘဲ အသုံးပြုခြင်း): ငွေစာရင်းဒေတာများကို non-extractable WebCrypto AES-256-GCM IndexedDB vault (ngwesaryin_vault_v2) ဖြင့် သင့်စက်ပစ္စည်းအတွင်း၌သာ Encrypt ပြုလုပ်သိမ်းဆည်းပြီး Cloud ဆာဗာသို့ မတင်ပို့ပါ။',
+          'Cloud Sync Mode: PostgreSQL 17.6 (FORCE ROW LEVEL SECURITY tenant isolation) နှင့် Google Cloud Firebase Auth / Firestore Security Rules စနစ်ဖြင့် သီးသန့်ခွဲခြား သိမ်းဆည်းပါသည်။',
+          'Cloud Encryption & Integrity: အသုံးပြုသူ PII နှင့် Daily Notes များကို AES-256-GCM envelope encryption (per-owner DEK + Vault KEK) နှင့် HMAC-SHA256 blind index ဖြင့် ကာကွယ်ထားပြီး ငွေစာရင်းပြောင်းလဲမှုများကို Immutable audit trail / Ed25519 Merkle anchoring ဖြင့် စစ်ဆေးနိုင်ပါသည်။',
           'E2EE Backup (ရွေးချယ်နိုင်သည်): ကိုယ်ပိုင်စကားဝှက်ဖြင့် Backup ထုတ်ယူရာတွင် PBKDF2-SHA256 (310,000 iterations) နှင့် AES-256-GCM ဖြင့် Client-side တွင် Encrypt ပြုလုပ်ပေးပါသည်။',
         ],
       },
@@ -175,9 +177,10 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         title: '3. Authentication, Passkeys & Session Security',
         summary: 'Authentication and sessions are enforced using modern cryptographic primitives.',
         items: [
-          'Sign-in credentials and session tokens are managed securely by Firebase Authentication.',
+          'Passwords are hashed using Argon2id on our PostgreSQL backend alongside Google Cloud Firebase Authentication for Google Sign-In.',
+          'Access tokens are short-lived Ed25519 JWTs kept strictly in RAM (never written to localStorage), paired with rotating HttpOnly; Secure; SameSite=Strict refresh cookies backed by Redis reuse-family revocation.',
           'WebAuthn / FIDO2 Passkeys (Face ID / Touch ID): Biometric templates stay exclusively inside your device OS secure enclave. Servers store only the public key, credential ID, signature counter, and optional label.',
-          'Optional App PIN Lock is stored and verified locally on your device using PBKDF2 hashing.',
+          'Optional App PIN Lock is protected via Argon2id / PBKDF2 hashing.',
         ],
       },
       {
@@ -186,8 +189,9 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         title: '4. Storage Architecture & Encryption',
         summary: 'Clear separation between local-only Guest Mode and tenant-isolated Cloud Sync.',
         items: [
-          'Guest Mode: All financial records stay locally on your device (localStorage plus a non-extractable WebCrypto AES-256-GCM IndexedDB key vault) and are never uploaded unless you explicitly sign in and import.',
-          'Signed-In Cloud Sync: Stored securely in Google Cloud Firebase Firestore enforced by strict UID-isolated Security Rules and private per-user Daily Notes rules.',
+          'Guest Mode: Scoped financial records stay locally on your device inside a non-extractable WebCrypto AES-256-GCM IndexedDB vault (ngwesaryin_vault_v2) with plaintext scrubbed from localStorage, and are never uploaded unless you explicitly sign in and import.',
+          'Signed-In Cloud Sync: Stored securely in PostgreSQL 17.6 with mandatory FORCE ROW LEVEL SECURITY tenant isolation and Google Cloud Firebase Auth / Firestore Security Rules compatibility.',
+          'Cloud Encryption & Integrity: Account PII (email, displayName, photoURL) and Daily Notes use AES-256-GCM envelope encryption (per-owner DEK wrapped by a Vault KEK) and HMAC-SHA256 blind indexes, alongside immutable audit logs / Ed25519 Merkle anchoring.',
           'End-to-End Encrypted Backups (optional): User-initiated encrypted backups derive keys with PBKDF2-SHA256 (310,000 iterations) and encrypt payloads client-side with AES-256-GCM.',
         ],
       },

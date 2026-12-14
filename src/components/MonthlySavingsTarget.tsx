@@ -22,6 +22,8 @@ import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
 import { getMonthNames } from '../utils/monthLabels';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
+import { apiGetMe } from '../lib/postgresApiClient';
+import { usePgCloud } from '../lib/postgresSyncBridge';
 
 interface MonthlySavingsTargetProps {
   income: number;
@@ -182,6 +184,79 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
     lastWrittenRef.current = { defaultJson: null, enabledJson: null }; // [v7.6.101 R3]
     firstSnapshotRef.current = false;
     setCloudState('loading');
+    if (usePgCloud()) {
+      let cancelled = false;
+      const applyPgPrefs = (prefs: Record<string, unknown> | null | undefined) => {
+        if (!prefs || cancelled) return;
+        firstSnapshotRef.current = true;
+        const pending = isUserDocWritePending(uid, 'savingsTarget');
+        const savedDefault = safeGetItem('ngwe_savings_target_default');
+        const defaultDecision = decideScalarSnapshot<number>({
+          cloudValue: prefs.savingsTargetDefault ?? prefs.monthlySavingsTarget,
+          parse: parseNonNegativeNumber,
+          localValue:
+            savedDefault !== null && !Number.isNaN(Number(savedDefault))
+              ? Number(savedDefault)
+              : null,
+          lastWrittenJson: lastWrittenRef.current.defaultJson,
+          ownWritePending: pending,
+          migrationDone: migrationDoneRef.current.default,
+        });
+        if (defaultDecision.action === 'adopt') {
+          setTargetAmount(defaultDecision.value);
+          safeSetItem(storageKey, String(defaultDecision.value));
+          safeSetItem('ngwe_savings_target_default', String(defaultDecision.value));
+        } else if (defaultDecision.action === 'migrate') {
+          migrationDoneRef.current.default = true;
+          lastWrittenRef.current.defaultJson = JSON.stringify(defaultDecision.value);
+          writeUserDocFields(uid, 'savingsTarget', {
+            savingsTargetDefault: defaultDecision.value,
+          });
+        }
+        const savedEnabled = safeGetItem('ngwe_savings_target_enabled');
+        const enabledDecision = decideScalarSnapshot<boolean>({
+          cloudValue: prefs.savingsTargetEnabled,
+          parse: parseBoolean,
+          localValue: savedEnabled !== null ? savedEnabled === 'true' : null,
+          lastWrittenJson: lastWrittenRef.current.enabledJson,
+          ownWritePending: pending,
+          migrationDone: migrationDoneRef.current.enabled,
+        });
+        if (enabledDecision.action === 'adopt') {
+          setIsEnabled(enabledDecision.value);
+          safeSetItem(
+            'ngwe_savings_target_enabled',
+            enabledDecision.value ? 'true' : 'false',
+          );
+        } else if (enabledDecision.action === 'migrate') {
+          migrationDoneRef.current.enabled = true;
+          lastWrittenRef.current.enabledJson = JSON.stringify(enabledDecision.value);
+          writeUserDocFields(uid, 'savingsTarget', {
+            savingsTargetEnabled: enabledDecision.value,
+          });
+        }
+        if (
+          (defaultDecision.action === 'ignore' && defaultDecision.reason === 'malformed') ||
+          (enabledDecision.action === 'ignore' && enabledDecision.reason === 'malformed')
+        ) {
+          setCloudState('error');
+          return;
+        }
+        if (isUserDocWriteFailed(uid, 'savingsTarget')) setCloudState('error');
+        else if (!isUserDocWritePending(uid, 'savingsTarget')) setCloudState('synced');
+      };
+      const onPrefs = (e: Event) => applyPgPrefs((e as CustomEvent<Record<string, unknown>>).detail);
+      window.addEventListener('ngwe:pg-account-prefs-hydrated', onPrefs);
+      apiGetMe()
+        .then(({ user: apiUser }) => applyPgPrefs(apiUser as unknown as Record<string, unknown>))
+        .catch(() => {
+          if (!cancelled) setCloudState('error');
+        });
+      return () => {
+        cancelled = true;
+        window.removeEventListener('ngwe:pg-account-prefs-hydrated', onPrefs);
+      };
+    }
     const unsubscribe = onSnapshot(
       doc(db, 'users', uid),
       { includeMetadataChanges: true },

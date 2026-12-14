@@ -14,6 +14,8 @@ import { safeGetItem, safeSetItem } from '../../utils/storage';
 import { t, type Lang } from '../../utils/i18n';
 import { AmountDisplaySelector } from './AmountDisplaySelector';
 import { SettingsActionRow, SettingsCardGroup } from './SettingsPrimitives';
+import { apiGetMe } from '../../lib/postgresApiClient';
+import { usePgCloud } from '../../lib/postgresSyncBridge';
 
 interface ConfigurationSectionProps {
   lang: Lang;
@@ -49,6 +51,20 @@ export const ConfigurationSection: React.FC<ConfigurationSectionProps> = ({
   useEffect(() => {
     if (!user?.uid) return;
     let cancelled = false;
+    if (usePgCloud()) {
+      apiGetMe()
+        .then(({ user: apiUser }) => {
+          if (cancelled) return;
+          const val = apiUser.dailySpendingLimit;
+          if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+            setLimitInput(String(val));
+          }
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }
     getDoc(doc(db, 'users', user.uid))
       .then((snap) => {
         if (cancelled) return;

@@ -14,10 +14,13 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '@/firebase-applet-config.json';
 import { generateEntityId } from '../utils/identity';
+import { isPostgresEngine } from './dbEngine';
+import { getInMemoryAccessToken } from './postgresApiClient';
 
 export const FIRST_PARTY_AUTH_HOSTS = new Set([
   'www.ngwesaryin.cc.cd',
   'ngwesaryin.cc.cd',
+  'app.ngwesaryin.cc.cd',
   'ngwesaryin.pages.dev',
 ]);
 
@@ -462,6 +465,17 @@ export async function safeSetDoc(
   data: any,
   options?: any
 ): Promise<boolean> {
+  if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
+    try {
+      const { canRouteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
+      if (canRouteDocToPostgres()) {
+        const routed = await routeSetDocToPostgres(docRef.path, data || {});
+        if (routed) return true;
+      }
+    } catch {
+      // fall through
+    }
+  }
   const path = docRef?.path || null;
   const parts = path ? path.split('/') : [];
   const targetUid = parts.length === 4 && parts[0] === 'users' ? parts[1] : undefined;
@@ -552,6 +566,17 @@ export async function safeSetDoc(
 }
 
 export async function safeDeleteDoc(docRef: any): Promise<boolean> {
+  if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
+    try {
+      const { canRouteDocToPostgres, routeDeleteDocToPostgres } = await import('./postgresDocRouter');
+      if (canRouteDocToPostgres()) {
+        const routed = await routeDeleteDocToPostgres(docRef.path);
+        if (routed) return true;
+      }
+    } catch {
+      // fall through
+    }
+  }
   const path = docRef?.path || null;
   const parts = path ? path.split('/') : [];
   const targetUid = parts.length === 4 && parts[0] === 'users' ? parts[1] : undefined;
@@ -671,6 +696,17 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
 
 
 export async function safeUpdateDoc(docRef: any, data: any): Promise<boolean> {
+  if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
+    try {
+      const { canRouteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
+      if (canRouteDocToPostgres()) {
+        const routed = await routeSetDocToPostgres(docRef.path, data || {});
+        if (routed) return true;
+      }
+    } catch {
+      // fall through
+    }
+  }
   // Guard against quota exhaustion in safeUpdateDoc
   if (isQuotaExhausted()) {
     return false;

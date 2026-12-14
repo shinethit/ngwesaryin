@@ -27,6 +27,7 @@ import {
 } from '../data/initialData';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { usePgCloud } from '../lib/postgresSyncBridge';
 
 interface UseSyncOperationsParams {
   user: { uid: string } | null;
@@ -251,7 +252,7 @@ export function useSyncOperations({
       // FIX: [4]c Direct REST HTTP push backup ONLY for transactions still pending in syncQueue
       const remainingPendingTxs = txsToPush.filter((t) => syncQueue.isEntityPending('transactions', t.id));
 
-      if (remainingPendingTxs.length > 0 && !isQuotaExhausted()) {
+      if (remainingPendingTxs.length > 0 && !isQuotaExhausted() && !usePgCloud()) {
         try {
           const { pushTransactionsDirectHttp } = await import('../lib/directFirestoreHttp');
           const httpRes = await pushTransactionsDirectHttp(remainingPendingTxs, targetUid);
@@ -360,7 +361,9 @@ export function useSyncOperations({
     const targetUid = overrideWorkspaceId || activeWorkspaceId || user.uid;
     const opId = recordSyncOperationStart('pull', 'Pull and merge records from Cloud Firestore', 0, targetUid);
     try {
-      await fetchEntityTombstones(targetUid); // [v7.6.101 A-D2] learn deletes before union merge
+      if (!usePgCloud()) {
+        await fetchEntityTombstones(targetUid); // [v7.6.101 A-D2] learn deletes before union merge
+      }
       const cloudData: any = await pullDataFromCloud(overrideWorkspaceId);
       if (cloudData) {
         let totalReceived = 0;

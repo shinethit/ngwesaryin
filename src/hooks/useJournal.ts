@@ -14,6 +14,9 @@ import {
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { syncQueue } from '../lib/syncQueue';
+import { isPostgresEngine } from '../lib/dbEngine';
+import { getInMemoryAccessToken } from '../lib/postgresApiClient';
+import { pgFetchJournalEntries } from '../lib/postgresSyncBridge';
 import type { JournalEntry, JournalTombstone } from '../types';
 import { generateEntityId } from '../utils/identity';
 import {
@@ -273,6 +276,42 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
     if (!shouldSubscribeJournal(enabled, uid) || isGuest) return;
     const ownerUid = uid as string;
     const range = journalMonthRange(monthKey);
+    if (isPostgresEngine() && getInMemoryAccessToken()) {
+      let cancelled = false;
+      const runPgFetch = async () => {
+        try {
+          const { entries: rows, tombstones: tombstoneIds } = await pgFetchJournalEntries({
+            startDate: range.start,
+            endDate: range.end,
+          });
+          if (cancelled || scopeRef.current !== ownerUid || !enabledRef.current) return;
+          if (Array.isArray(tombstoneIds) && tombstoneIds.length > 0) {
+            let changed = false;
+            for (const tid of tombstoneIds) {
+              if (!deletedIdsRef.current.has(tid)) {
+                deletedIdsRef.current.add(tid);
+                changed = true;
+              }
+              cloudKnownRef.current.delete(tid);
+              pendingBaseRef.current.delete(tid);
+            }
+            if (changed) writeLocalJournalDeletedIds(deletedIdsRef.current);
+          }
+          mergeCloudEntries(rows, range);
+        } catch {
+          // Offline / cached entries stay usable.
+        }
+      };
+      void runPgFetch();
+      const onRefresh = () => { void runPgFetch(); };
+      window.addEventListener('online', onRefresh);
+      window.addEventListener('ngwe:pg-sync-request', onRefresh);
+      return () => {
+        cancelled = true;
+        window.removeEventListener('online', onRefresh);
+        window.removeEventListener('ngwe:pg-sync-request', onRefresh);
+      };
+    }
     const monthQuery = query(
       collection(db, 'users', ownerUid, 'journalEntries'),
       where('date', '>=', range.start),
@@ -299,6 +338,7 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
   // entry here and blocks any local re-push.
   useEffect(() => {
     if (!shouldSubscribeJournal(enabled, uid) || isGuest) return;
+    if (isPostgresEngine() && getInMemoryAccessToken()) return;
     const ownerUid = uid as string;
     const unsubscribe = onSnapshot(
       collection(db, 'users', ownerUid, 'journalTombstones'),
@@ -333,6 +373,17 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
     setLoadingMore(true);
     try {
       const ownerUid = uidRef.current;
+      if (isPostgresEngine() && getInMemoryAccessToken()) {
+        const { entries: rows, tombstones: tombstoneIds } = await pgFetchJournalEntries();
+        if (scopeRef.current !== ownerUid || !enabledRef.current) return;
+        for (const tid of tombstoneIds || []) {
+          deletedIdsRef.current.add(tid);
+        }
+        listStartedRef.current = true;
+        setHasMore(false);
+        mergeCloudEntries(rows);
+        return;
+      }
       const base = collection(db, 'users', ownerUid, 'journalEntries');
       const pageQuery = listCursorRef.current
         ? query(base, orderBy('date', 'desc'), startAfter(listCursorRef.current), limit(JOURNAL_PAGE_SIZE))
@@ -358,6 +409,17 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
     setSearchingAll(true);
     try {
       const ownerUid = uidRef.current;
+      if (isPostgresEngine() && getInMemoryAccessToken()) {
+        const { entries: rows, tombstones: tombstoneIds } = await pgFetchJournalEntries();
+        if (scopeRef.current !== ownerUid || !enabledRef.current) return;
+        for (const tid of tombstoneIds || []) {
+          deletedIdsRef.current.add(tid);
+        }
+        mergeCloudEntries(rows);
+        setSearchedAll(true);
+        setHasMore(false);
+        return;
+      }
       const snapshot = await getDocs(collection(db, 'users', ownerUid, 'journalEntries'));
       if (scopeRef.current !== ownerUid || !enabledRef.current) return;
       mergeCloudEntries(
@@ -461,6 +523,15 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
     const ids = new Set<string>(deletedIdsRef.current);
     const ownerUid = uidRef.current;
     if (!ownerUid || isGuestRef.current) return ids;
+    if (isPostgresEngine() && getInMemoryAccessToken()) {
+      try {
+        const { tombstones: tombstoneIds } = await pgFetchJournalEntries();
+        for (const tid of tombstoneIds || []) ids.add(tid);
+      } catch {
+        // Local markers still apply.
+      }
+      return ids;
+    }
     try {
       const snapshot = await getDocs(collection(db, 'users', ownerUid, 'journalTombstones'));
       for (const docSnapshot of snapshot.docs) {
@@ -512,25 +583,40 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
     let complete = true;
     const ownerUid = uidRef.current;
     if (ownerUid && !isGuestRef.current) {
-      try {
-        const [entriesSnapshot, tombstonesSnapshot] = await Promise.all([
-          getDocs(collection(db, 'users', ownerUid, 'journalEntries')),
-          getDocs(collection(db, 'users', ownerUid, 'journalTombstones')),
-        ]);
-        const tombstoned = new Set<string>();
-        for (const docSnapshot of tombstonesSnapshot.docs) {
-          const tombstone = normalizeJournalTombstone(docSnapshot.data());
-          if (tombstone && tombstone.userId === ownerUid) tombstoned.add(tombstone.id);
-        }
-        for (const docSnapshot of entriesSnapshot.docs) {
-          const entry = entryFromDoc(docSnapshot);
-          if (entry && entry.userId === ownerUid && !tombstoned.has(entry.id)) {
-            byId.set(entry.id, entry);
+      if (isPostgresEngine() && getInMemoryAccessToken()) {
+        try {
+          const { entries: rows, tombstones: tombstoneIds } = await pgFetchJournalEntries();
+          const tombstoned = new Set<string>(tombstoneIds || []);
+          for (const entry of rows) {
+            if (entry && entry.userId === ownerUid && !tombstoned.has(entry.id)) {
+              byId.set(entry.id, entry);
+            }
           }
+          for (const id of tombstoned) byId.delete(id);
+        } catch {
+          complete = false;
         }
-        for (const id of tombstoned) byId.delete(id);
-      } catch {
-        complete = false;
+      } else {
+        try {
+          const [entriesSnapshot, tombstonesSnapshot] = await Promise.all([
+            getDocs(collection(db, 'users', ownerUid, 'journalEntries')),
+            getDocs(collection(db, 'users', ownerUid, 'journalTombstones')),
+          ]);
+          const tombstoned = new Set<string>();
+          for (const docSnapshot of tombstonesSnapshot.docs) {
+            const tombstone = normalizeJournalTombstone(docSnapshot.data());
+            if (tombstone && tombstone.userId === ownerUid) tombstoned.add(tombstone.id);
+          }
+          for (const docSnapshot of entriesSnapshot.docs) {
+            const entry = entryFromDoc(docSnapshot);
+            if (entry && entry.userId === ownerUid && !tombstoned.has(entry.id)) {
+              byId.set(entry.id, entry);
+            }
+          }
+          for (const id of tombstoned) byId.delete(id);
+        } catch {
+          complete = false;
+        }
       }
     }
     for (const id of deletedIdsRef.current) byId.delete(id);

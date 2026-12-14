@@ -58,6 +58,7 @@ import {
   loadLocalSavingsPots,
 } from '../utils/savingsPots';
 import { decidePotsSnapshot } from '../utils/userDocSync';
+import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
 
 interface UseCloudListenersParams {
   user: { uid: string } | null;
@@ -265,6 +266,92 @@ export function useCloudListeners({
     if (!user) {
       setIsCloudLoaded(false);
       return;
+    }
+
+    if (usePgCloud()) {
+      let cancelled = false;
+      const runPgHydrate = async () => {
+        try {
+          const { state } = await pgHydrateLedgerState(user.uid, activeWorkspaceId);
+          if (cancelled) return;
+          isRemoteUpdateRef.current = true;
+          if (Array.isArray(state.wallets) && state.wallets.length > 0) {
+            setWallets(state.wallets);
+          }
+          if (Array.isArray(state.transactions)) {
+            setTransactions(state.transactions);
+            const nextIds = new Set(state.transactions.map((t: any) => t.id));
+            confirmedTxIdsRef.current = nextIds;
+            setCloudTxIds(nextIds);
+          }
+          if (Array.isArray(state.debts)) setDebts(state.debts);
+          if (Array.isArray(state.categories) && state.categories.length > 0) setCategories(state.categories);
+          if (Array.isArray(state.budgets)) setBudgets(state.budgets);
+          if (Array.isArray(state.shops)) setShops(state.shops);
+          if (Array.isArray(state.vehicles)) setVehicles(state.vehicles);
+          if (Array.isArray(state.fuelLogs)) setFuelLogs(state.fuelLogs);
+          if (Array.isArray(state.vehicleMaintenance)) setVehicleMaintenance(state.vehicleMaintenance);
+          if (Array.isArray(state.tirePressureLogs)) setTirePressureLogs(state.tirePressureLogs);
+          if (Array.isArray(state.savingsPots)) {
+            const json = JSON.stringify(state.savingsPots);
+            if (safeGetItem(SAVINGS_POTS_STORAGE_KEY) !== json) {
+              safeSetItem(SAVINGS_POTS_STORAGE_KEY, json);
+              try {
+                window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT));
+              } catch {}
+            }
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('ngwe:pg-savings-hydrated', { detail: state.savingsPots }));
+            }
+          }
+          if (state.accountPrefs && typeof window !== 'undefined') {
+            if (Array.isArray(state.accountPrefs.deletedCategoryIds)) {
+              const dead = adoptDeletedCategoryIds(
+                state.accountPrefs.deletedCategoryIds,
+                syncQueue.isEntityPending('deletedCategories', user.uid),
+              );
+              setCategories((prev) => {
+                const n = prev.filter((c) => !dead.has(c.id));
+                if (n.length !== prev.length) safeSetItem('ngwe_categories', JSON.stringify(n));
+                return n;
+              });
+            }
+            if (Array.isArray(state.accountPrefs.deletedBudgetIds)) {
+              const dead = adoptDeletedBudgetIds(
+                state.accountPrefs.deletedBudgetIds,
+                syncQueue.isEntityPending('deletedBudgets', user.uid),
+              );
+              setBudgets((prev) => {
+                const n = prev.filter((b) => !dead.has(b.categoryId));
+                if (n.length !== prev.length) safeSetItem('ngwe_budgets', JSON.stringify(n));
+                return n;
+              });
+            }
+            window.dispatchEvent(
+              new CustomEvent('ngwe:pg-account-prefs-hydrated', { detail: state.accountPrefs }),
+            );
+          }
+          setIsCloudLoaded(true);
+        } catch (err) {
+          console.warn('[useCloudListeners] PG hydrate notice:', err);
+          if (!cancelled) setIsCloudLoaded(true);
+        }
+      };
+
+      void runPgHydrate();
+      const onOnline = () => {
+        void flushOfflineMutationsV2(activeWorkspaceId || user.uid).then(() => runPgHydrate());
+      };
+      const onSyncReq = () => {
+        void runPgHydrate();
+      };
+      window.addEventListener('online', onOnline);
+      window.addEventListener('ngwe:pg-sync-request', onSyncReq);
+      return () => {
+        cancelled = true;
+        window.removeEventListener('online', onOnline);
+        window.removeEventListener('ngwe:pg-sync-request', onSyncReq);
+      };
     }
 
     const targetUid = activeWorkspaceId || user.uid;

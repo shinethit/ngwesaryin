@@ -14,6 +14,7 @@ import { isUserDocWritePending, writeUserDocFields } from '../lib/userDocSync';
 import { useAuth } from '../context/AuthContext';
 import { usePersistedState } from './usePersistedState';
 import { decideScalarSnapshot, parseStringList } from '../utils/userDocSync';
+import { usePgCloud } from '../lib/postgresSyncBridge';
 
 export const CUSTOM_GAS_STATIONS_KEY = 'ngwe_custom_gas_stations';
 export const CUSTOM_GAS_STATIONS_FIELD = 'customGasStations';
@@ -34,6 +35,38 @@ export function useSyncedCustomGasStations(): [
     const uid = user.uid;
     migrationDoneRef.current = false;
     lastWrittenRef.current = null; // [v7.6.101 R3] echo guard is per-account
+    if (usePgCloud()) {
+      const applyPrefs = (prefs: Record<string, unknown> | null | undefined) => {
+        if (!prefs) return;
+        const local = stationsRef.current;
+        const decision = decideScalarSnapshot<string[]>({
+          cloudValue: prefs[CUSTOM_GAS_STATIONS_FIELD],
+          parse: parseStringList,
+          localValue: local.length > 0 ? local : null,
+          lastWrittenJson: lastWrittenRef.current,
+          ownWritePending: isUserDocWritePending(uid, 'customGasStations'),
+          migrationDone: migrationDoneRef.current,
+        });
+        if (decision.action === 'adopt') {
+          if (JSON.stringify(decision.value) !== JSON.stringify(stationsRef.current)) {
+            setStations(decision.value);
+          }
+        } else if (decision.action === 'migrate') {
+          migrationDoneRef.current = true;
+          lastWrittenRef.current = JSON.stringify(decision.value);
+          writeUserDocFields(uid, 'customGasStations', {
+            [CUSTOM_GAS_STATIONS_FIELD]: decision.value,
+          });
+        }
+      };
+      const onPrefs = (evt: Event) => {
+        applyPrefs((evt as CustomEvent<Record<string, unknown>>).detail);
+      };
+      window.addEventListener('ngwe:pg-account-prefs-hydrated', onPrefs);
+      return () => {
+        window.removeEventListener('ngwe:pg-account-prefs-hydrated', onPrefs);
+      };
+    }
     const unsubscribe = onSnapshot(
       doc(db, 'users', uid),
       { includeMetadataChanges: true },

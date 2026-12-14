@@ -299,7 +299,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
             <div className="py-20 text-center text-slate-400 space-y-3">
               <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-500" />
               <p className="text-sm font-bold text-slate-800">
-                {pick('ချိတ်ဆက်မှု အားလုံး ပြီးပြည့်စုံပါသည် (All Synced)', 'All items successfully synced to Cloud DB!', lang)}
+                {pick('ချိတ်ဆက်မှု အားလုံး ပြီးပြည့်စုံပါသည်', 'All items successfully synced to Cloud DB!', lang)}
               </p>
               <p className="text-xs text-slate-500 max-w-xs mx-auto">
                 {pick('စက်တွင်းရှိ မှတ်တမ်းအားလုံးသည် Google Cloud Firestore Database သို့ အပြည့်အဝ ရောက်ရှိပြီး ဖြစ်ပါသည်။', 'All local records are fully confirmed and stored in the remote cloud database.', lang)}
@@ -320,7 +320,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                     className="px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-                    <span>{pick('အားလုံး ထပ်မံကြိုးစားမည် (Retry All)', 'Retry All', lang)}</span>
+                    <span>{pick('အားလုံး ထပ်မံကြိုးစားမည်', 'Retry All', lang)}</span>
                   </button>
                 </div>
 
@@ -346,7 +346,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           </span>
                         </div>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/80 border text-slate-600 font-semibold shrink-0">
-                          {isFailed ? (pick('❌ မအောင်မြင် (Failed)', 'Failed', lang)) : (pick('⏳ စောင့်ဆိုင်းဆဲ', 'Pending', lang))}
+                          {isFailed ? (pick('❌ မအောင်မြင်', 'Failed', lang)) : (pick('⏳ စောင့်ဆိုင်းဆဲ', 'Pending', lang))}
                         </span>
                       </div>
 
@@ -418,7 +418,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                       className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-700 text-white hover:bg-rose-800 transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-                      <span>{pick('အားလုံး ထပ်မံကြိုးစားမည် (Retry All)', 'Retry All Failed', lang)}</span>
+                      <span>{pick('အားလုံး ထပ်မံကြိုးစားမည်', 'Retry All Failed', lang)}</span>
                     </button>
                   </div>
                   {failedItems.map((item) => {
@@ -435,7 +435,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                             </span>
                           </div>
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/80 border text-rose-700 font-semibold shrink-0">
-                            {pick('❌ မအောင်မြင် (Failed)', 'Failed', lang)}
+                            {pick('❌ မအောင်မြင်', 'Failed', lang)}
                           </span>
                         </div>
                         {txData && (

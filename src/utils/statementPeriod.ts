@@ -43,7 +43,10 @@ export function statementPeriodReadout(
   bounds: StatementBounds,
   lang: Lang,
 ): string {
-  if (period === 'all' || !bounds.start) return pick('အချိန်အားလုံး', 'All time', lang);
+  if (period === 'all' || (!bounds.start && !bounds.end)) return pick('အချိန်အားလုံး', 'All time', lang);
+  // [v7.7.2 E-02] One cleared custom bound is unbounded on that side,
+  // never "All time" while the other bound still applies.
+  if (!bounds.start) return `… – ${bounds.end}`;
   if (period === 'thisMonth' || period === 'lastMonth') {
     return formatMonthPrefixLabel(bounds.start.slice(0, 7), lang);
   }
@@ -64,7 +67,10 @@ export function statementPeriodBounds(
   if (period === 'lastMonth') {
     return monthBounds(new Date(now.getFullYear(), now.getMonth() - 1, 1));
   }
-  if (period === 'custom') return { start: custom.start, end: custom.end };
+  // [v7.7.2 E-02] A cleared custom date input is '' — normalise to
+  // null (unbounded) so MlReport, the summary, the statement and
+  // the readout all agree instead of empty-vs-all-time.
+  if (period === 'custom') return { start: custom.start || null, end: custom.end || null };
   if (period === 'day') {
     const today = getLocalDateString(now);
     return { start: today, end: today };

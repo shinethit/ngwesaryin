@@ -61,7 +61,9 @@ import {
   type SmartUnitMode,
 } from './utils/formatters';
 import { applyAppUpdate, applyUpdateFallback, updateAlreadyAttempted } from './lib/applyAppUpdate';
-import { isReconcileTransaction } from './utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in the budget badge/modal math; S-32 changes identically so badge and modal agree.
+import { isReconcileTransaction } from './utils/financialHealth';
+import { decideBackAction, shouldRearmSentinel } from './utils/backNavigation';
+import { validateImportPayload } from './utils/backupImportValidation'; // [v7.6.73] Reconcile lines are visible but never counted in the budget badge/modal math; S-32 changes identically so badge and modal agree.
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
@@ -120,9 +122,12 @@ import {
   SAVINGS_POTS_STORAGE_KEY,
   buildPotTransferTransaction,
   loadLocalSavingsPots,
+  sanitizeSavingsPots,
   newSavingsPotContributionId,
   withPotContribution,
 } from './utils/savingsPots';
+// [v7.6.101] Queued root-document writes (savings pots sync fix).
+import { writeUserDocFields } from './lib/userDocSync';
 // [v7.6.64 repair] The bell badge reads the same in-app-alerts
 // preference as NotificationModal's toggle (shared helper).
 import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled } from './utils/inAppAlerts';
@@ -233,40 +238,8 @@ const getTodayLocalStr = (): string => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 
-// [v6.7f] Validates JSON import payload structure
-const validateImportPayload = (parsed: any): { valid: boolean; error?: string } => {
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { valid: false, error: 'not an object' };
-  }
-  const arrayFields = ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries'];
-  for (const field of arrayFields) {
-    if (parsed[field] !== undefined && !Array.isArray(parsed[field])) {
-      return { valid: false, error: 'field "' + field + '" must be an array' };
-    }
-    // [v7.5.55 E4] {"transactions": [null, 42, "x"]} used to pass.
-    if (Array.isArray(parsed[field])) {
-      for (const item of parsed[field]) {
-        if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id) {
-          return { valid: false, error: 'field "' + field + '" must contain objects with an "id"' };
-        }
-      }
-    }
-  }
-  // [v7.4.0] Now accepts 4 languages.
-  // [v7.5.60 G-M7] zh/th are no longer offered — a backup carrying
-  // them still validates, but restores as English (what the app
-  // actually showed for zh/th).
-  if (
-    parsed.lang !== undefined &&
-    parsed.lang !== 'my' &&
-    parsed.lang !== 'en' &&
-    parsed.lang !== 'zh' &&
-    parsed.lang !== 'th'
-  ) {
-    return { valid: false, error: 'lang must be "my", "en", "zh", or "th"' };
-  }
-  return { valid: true };
-};
+// [v7.7.2 E-07] Import validation lives in utils/backupImportValidation
+// (pure, unit-tested): empty payloads and bad rows are rejected.
 
 // 🔧 One-time migration: legacy raw string ('my'/'en') → JSON format
 if (typeof window !== 'undefined') {
@@ -503,12 +476,25 @@ export default function App() {
   const tabScrollRef = useRef<Record<string, number>>({});
   const visitedTabsRef = useRef<Set<string>>(new Set(['dashboard', defaultStartTab || 'dashboard']));
   const prevTabRef = useRef<string>(defaultStartTab || 'dashboard');
+  const activeTabRef = useRef<string>(defaultStartTab || 'dashboard');
+  activeTabRef.current = activeTab;
+  // [v7.7.2 F-01] Save the scroll position CONTINUOUSLY for the
+  // current tab. The old effect saved window.scrollY for the
+  // previous tab AFTER the new (shorter) tab rendered, when the
+  // browser had already clamped scrollY to 0 — every return to a
+  // tab landed at the top.
+  useEffect(() => {
+    const onScroll = () => {
+      tabScrollRef.current[activeTabRef.current] = window.scrollY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   useEffect(() => {
     setActiveTopicHint(activeTab);
     setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
     const prev = prevTabRef.current;
     if (prev === activeTab) return;
-    tabScrollRef.current[prev] = window.scrollY;
     const savedY = tabScrollRef.current[activeTab];
     if (visitedTabsRef.current.has(activeTab) && typeof savedY === 'number') {
       requestAnimationFrame(() => window.scrollTo(0, savedY));
@@ -653,6 +639,7 @@ export default function App() {
   // [v7.5.55 E1] Forgot-PIN recovery: stays locked until a FRESH
   // sign-in succeeds (the login modal is shown non-dismissible).
   const [isForgotPinRecovery, setIsForgotPinRecovery] = useState(false);
+  const forgotPinWasGuestRef = useRef(false); // [v7.7.2 B-02]
   const [guestMigrationSummary, setGuestMigrationSummary] = useState<GuestMigrationSummary | null>(null);
   const [isMigratingGuestData, setIsMigratingGuestData] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
@@ -1691,6 +1678,86 @@ export default function App() {
     if (journalEditor?.entryId === entry.id) setJournalEditor(null);
     showToast(lang === 'my' ? 'မှတ်စု ဖျက်ပြီးပါပြီ' : 'Note deleted');
   };
+  // [v7.7.2 F-02] Browser/Android back: close the top modal, else
+  // return to the dashboard tab, else leave the app. One sentinel
+  // history entry is kept armed (see utils/backNavigation). The
+  // latest state rides in a ref so the listener subscribes once.
+  const backStateRef = useRef<{ openModals: string[]; activeTab: string; blocking: boolean }>({
+    openModals: [],
+    activeTab: 'dashboard',
+    blocking: false,
+  });
+  backStateRef.current = {
+    // TOPMOST first.
+    openModals: [
+      journalEditor && 'journalEditor',
+      isSearchModalOpen && 'search',
+      isTxModalOpen && 'tx',
+      isRepaymentModalOpen && 'repayment',
+      isDebtModalOpen && 'debt',
+      isReconcileModalOpen && 'reconcile',
+      isPinSetupModalOpen && 'pinSetup',
+      isAccountModalOpen && 'account',
+      isPremiumModalOpen && 'premium',
+      isNotificationModalOpen && 'notification',
+      isUserGuideModalOpen && 'guide',
+      isPrivacyModalOpen && 'privacy',
+      isShareAppModalOpen && 'share',
+      isVersionHistoryModalOpen && 'versionHistory',
+      isAuthModalOpen && 'auth',
+      isAdminPanelOpen && 'admin',
+      isDatabaseTrackerOpen && 'databaseTracker',
+      isSyncHealthModalOpen && 'syncHealth',
+      isSyncStatusDrawerOpen && 'syncStatusDrawer',
+      isSidebarOpen && 'sidebar',
+    ].filter(Boolean) as string[],
+    activeTab,
+    // Back must never clear a PIN (forgot-PIN recovery) or dismiss
+    // the guest-migration choice / version-update notice.
+    blocking: isLocked || isForgotPinRecovery || !!guestMigrationSummary || showWhatsNew,
+  };
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const closers: Record<string, () => void> = {
+      journalEditor: () => setJournalEditor(null),
+      search: () => setIsSearchModalOpen(false),
+      tx: () => setIsTxModalOpen(false),
+      repayment: () => setIsRepaymentModalOpen(false),
+      debt: () => setIsDebtModalOpen(false),
+      reconcile: () => setIsReconcileModalOpen(false),
+      pinSetup: () => setIsPinSetupModalOpen(false),
+      account: () => setIsAccountModalOpen(false),
+      premium: () => setIsPremiumModalOpen(false),
+      notification: () => setIsNotificationModalOpen(false),
+      guide: () => setIsUserGuideModalOpen(false),
+      privacy: () => setIsPrivacyModalOpen(false),
+      share: () => setIsShareAppModalOpen(false),
+      versionHistory: () => setIsVersionHistoryModalOpen(false),
+      auth: () => setIsAuthModalOpen(false),
+      admin: () => setIsAdminPanelOpen(false),
+      databaseTracker: () => setIsDatabaseTrackerOpen(false),
+      syncHealth: () => setIsSyncHealthModalOpen(false),
+      syncStatusDrawer: () => setIsSyncStatusDrawerOpen(false),
+      sidebar: () => setIsSidebarOpen(false),
+    };
+    const arm = () => {
+      try { window.history.pushState({ ngweBackSentinel: true }, ''); } catch { /* non-browser */ }
+    };
+    arm();
+    const onPopState = () => {
+      const action = decideBackAction(backStateRef.current);
+      if (shouldRearmSentinel(action)) arm();
+      if (action.type === 'close-modal') closers[action.id]?.();
+      else if (action.type === 'tab') setActiveTab(action.tab);
+      else if (action.type === 'exit') {
+        // The sentinel was consumed; one more back actually leaves.
+        try { window.history.back(); } catch { /* already leaving */ }
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const showUndoToast = (msg: string, onUndo: () => void, duration = 6000) => {
     const id = `undo_toast_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -1996,7 +2063,7 @@ export default function App() {
       safeSetItem('ngwe_vehicle_maintenance', JSON.stringify(merged.vehicleMaintenance));
       setTirePressureLogs(merged.tirePressureLogs);
       safeSetItem('ngwe_tire_logs', JSON.stringify(merged.tirePressureLogs));
-      migrateGuestSavingsToUid(guestMigrationSummary.snapshot, uid);
+      const savingsResult = migrateGuestSavingsToUid(guestMigrationSummary.snapshot, uid);
 
       const batchOps: Array<{
         entityType: any;
@@ -2049,10 +2116,10 @@ export default function App() {
         syncQueue.enqueueBatch(batchOps);
       }
 
-      clearGuestMigratedData({ keepJournal: !journalEnabled });
-      setGuestMigrationSummary(null);
-
-      await syncDataToCloud(
+      // [v7.7.2 B-05] The guest copy is cleared only after the cloud
+      // sync attempt, and the toast tells the truth about its result:
+      // merged-and-uploaded vs merged-locally-and-queued.
+      const cloudOk = await syncDataToCloud(
         merged.transactions,
         merged.debts,
         merged.wallets.filter((w) => !w.isSharedFromOther && !w.id.startsWith('shared_')),
@@ -2069,10 +2136,22 @@ export default function App() {
         cloudTxIds
       );
 
+      clearGuestMigratedData({ keepJournal: !journalEnabled }); // [v7.7.0] journal off: guest notes stay
+      setGuestMigrationSummary(null);
+      const savingsNote = savingsResult.keptAccountKeys.length > 0
+        ? (lang === 'my'
+            ? '\n⚠️ Guest စုငွေအချို့ အကောင့်ထဲရှိ စုငွေနှင့် မတူသဖြင့် အကောင့်ထဲကဟာကိုသာ ထားခဲ့ပါသည်'
+            : '\n⚠️ Some guest savings differed from your account savings — the account version was kept')
+        : '';
       showToast(
-        lang === 'my'
-          ? '✓ Guest ဒေတာများကို အကောင့်ထဲသို့ အောင်မြင်စွာ ပေါင်းထည့်ပြီးပါပြီ'
-          : '✓ Guest records merged into your account'
+        (cloudOk
+          ? (lang === 'my'
+              ? '✓ Guest ဒေတာများကို အကောင့်ထဲသို့ အောင်မြင်စွာ ပေါင်းထည့်ပြီးပါပြီ'
+              : '✓ Guest records merged into your account')
+          : (lang === 'my'
+              ? 'Guest ဒေတာများကို စက်ထဲတွင် ပေါင်းထည့်ပြီးပါပြီ — Cloud သို့ တင်ရန် စောင့်ဆိုင်းနေပါသည် (အင်တာနက် ရလျှင် အလိုအလျောက် တင်ပါမည်)'
+              : 'Guest records merged on this device — cloud upload is queued and will finish when you are back online')) + savingsNote,
+        cloudOk && !savingsNote ? undefined : 'warning'
       );
     } catch (err) {
       console.error('Guest migration failed:', err);
@@ -2698,7 +2777,11 @@ export default function App() {
         }
       }
     } catch { /* ignore */ }
-    return { savingsTargets, deletedMarkers };
+    // [v7.6.101 E-01] Pots + custom units/gas stations + daily limit.
+    const readList = (k:string) => { try { const v=safeGetItem(k); const p=v?JSON.parse(v):[]; return Array.isArray(p)?p.filter((x:any)=>typeof x==='string'&&x.trim()):[]; } catch { return []; } };
+    const dailyRaw = safeGetItem('ngwe_daily_spending_limit');
+    const dailySpendingLimit = dailyRaw!==null && Number.isFinite(Number(dailyRaw)) ? Number(dailyRaw) : undefined;
+    return { savingsTargets, deletedMarkers, savingsPots: loadLocalSavingsPots(), customUnits: readList('ngwe_custom_units'), customGasStations: readList('ngwe_custom_gas_stations'), ...(dailySpendingLimit!==undefined?{dailySpendingLimit}:{}) };
   };
 
   const handleClearAllData = async (force = false) => {
@@ -2800,6 +2883,12 @@ export default function App() {
       safeSetItem('ngwe_fuel_logs', JSON.stringify([]));
       safeSetItem('ngwe_vehicle_maintenance', JSON.stringify([]));
       safeSetItem('ngwe_tire_logs', JSON.stringify([]));
+      // [v7.6.101 E-01] Clear pots/lists/limit locally too (cloud via clearAllCloudData queue).
+      safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify([]));
+      safeSetItem('ngwe_custom_units', JSON.stringify([]));
+      safeSetItem('ngwe_custom_gas_stations', JSON.stringify([]));
+      safeRemoveItem('ngwe_daily_spending_limit');
+      try { window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT)); } catch {}
 
       // [v7.7.0] Local journal cache/markers/queue payloads go
       // too (cloud leg is in clearAllCloudData, uid-only).
@@ -2949,7 +3038,7 @@ export default function App() {
     // [v7.5.55 E4] Include monthly savings targets + deletion markers
     // (previously lost on export); NEVER include the PIN.
     // Full JSON backup is available to every user for data safety.
-    const { savingsTargets, deletedMarkers } = collectBackupExtras();
+    const { savingsTargets, deletedMarkers, savingsPots, customUnits, customGasStations, dailySpendingLimit } = collectBackupExtras();
     // [v7.7.0] JSON export includes Daily Notes (Premium export
     // only; no free journal-only export). CSV/XLSX/statement/PDF
     // never include journal text.
@@ -2966,6 +3055,7 @@ export default function App() {
       journalBackup.complete,
       journalBackup.entries.length,
     );
+
     const data = {
       transactions,
       debts,
@@ -2980,6 +3070,10 @@ export default function App() {
       savingsTargets,
       deletedMarkers,
       journalEntries: journalBackup.entries,
+      savingsPots,
+      customUnits,
+      customGasStations,
+      dailySpendingLimit,
       plan,
       lang,
     };
@@ -3048,7 +3142,7 @@ export default function App() {
           const v = (parsed as any)[f];
           if (Array.isArray(v)) countParts.push(`${f}: ${v.length}`);
         };
-        ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries'].forEach(countArray);
+        ['transactions', 'debts', 'wallets', 'categories', 'budgets', 'shops', 'vehicles', 'fuelLogs', 'vehicleMaintenance', 'tirePressureLogs', 'journalEntries', 'savingsPots', 'customUnits', 'customGasStations'].forEach(countArray);
         const countObj = (f: string) => {
           const v = (parsed as any)[f];
           if (v && typeof v === 'object' && !Array.isArray(v)) countParts.push(`${f}: ${Object.keys(v).length}`);
@@ -3087,6 +3181,20 @@ export default function App() {
               if (typeof k === 'string' && k.startsWith('ngwe_deleted_') && Array.isArray(v)) safeSetItem(k, JSON.stringify(v));
             });
           } catch { /* ignore */ }
+        }
+        // [v7.6.101 E-01] Restore pots/lists/limit (sanitized; guest-gated pots like savings).
+        if (Array.isArray(parsed.savingsPots) && allowSavings) {
+          const pots = sanitizeSavingsPots(parsed.savingsPots);
+          safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(pots));
+          if (user) writeUserDocFields(user.uid, 'savingsPots', { [SAVINGS_POTS_CLOUD_FIELD]: pots });
+          try { window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT)); } catch {}
+        }
+        const restoreList = (v:any, key:string, group:any, field:string) => { if(!Array.isArray(v)) return; const list=v.filter((x:any)=>typeof x==='string'&&x.trim()); safeSetItem(key, JSON.stringify(list)); if(user&&group) writeUserDocFields(user.uid, group, { [field]: list }); };
+        restoreList(parsed.customUnits, 'ngwe_custom_units', null, '');
+        restoreList(parsed.customGasStations, 'ngwe_custom_gas_stations', 'customGasStations', 'customGasStations');
+        if (typeof parsed.dailySpendingLimit === 'number' && Number.isFinite(parsed.dailySpendingLimit) && parsed.dailySpendingLimit >= 0) {
+          safeSetItem('ngwe_daily_spending_limit', String(parsed.dailySpendingLimit));
+          if (user) writeUserDocFields(user.uid, 'dailySpendingLimit', { dailySpendingLimit: parsed.dailySpendingLimit });
         }
         if (parsed.lang) setLangRaw(isLang(parsed.lang) ? parsed.lang : 'my');
         // [v7.7.0] Journal restore: validated, tombstoned ids
@@ -3163,7 +3271,7 @@ export default function App() {
         // present in the file but skipped for the guest plan.
         const droppedGuest: string[] = [];
         if (!allowBudgets && parsed.budgets) droppedGuest.push(pick('ဘတ်ဂျက်', 'budgets', lang));
-        if (!allowSavings && parsed.savingsTargets) droppedGuest.push(pick('စုငွေပစ်မှတ်', 'savings targets', lang));
+        if (!allowSavings && (parsed.savingsTargets || parsed.savingsPots)) droppedGuest.push(pick('စုငွေပစ်မှတ်', 'savings targets', lang));
         if (droppedGuest.length > 0) {
           showToast(
             pickTpl('Guest Mode တွင် {0} ပြန်ထည့်၍ မရပါ — ကျော်သွားပါမည်', '{1} were not imported in Guest Mode — skipped', lang, droppedGuest.join('၊ '), droppedGuest.join(' and ')),
@@ -3400,7 +3508,9 @@ export default function App() {
     });
     safeSetItem(SAVINGS_POTS_STORAGE_KEY, JSON.stringify(next));
     if (user) {
-      safeSetDoc(doc(db, 'users', user.uid), { [SAVINGS_POTS_CLOUD_FIELD]: next }, { merge: true }).catch(() => {});
+      // [v7.6.101] Same queued path as SavingsPots.persist — durable,
+      // retried, failure surfaced; never an unqueued swallowed write.
+      writeUserDocFields(user.uid, 'savingsPots', { [SAVINGS_POTS_CLOUD_FIELD]: next });
     }
     try {
       window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT));
@@ -3681,7 +3791,11 @@ export default function App() {
         isEnabled: true,
         pin: pinHash,
         pinSalt: salt,
-        requireOnStart: pinSettings.requireOnStart ?? true,
+        // [v7.7.2 B-10] A legacy PIN only ever existed to lock the
+        // app; the initial settings carry requireOnStart:false (not
+        // nullish), so `?? true` never fired and the migrated PIN
+        // never locked on relaunch.
+        requireOnStart: true,
       };
       setPinSettings(migrated);
       safeSetItem('ngwe_pin', JSON.stringify(migrated));
@@ -3705,7 +3819,10 @@ export default function App() {
       isEnabled: true,
       pin: pinHash,
       pinSalt: pinSalt,
-      requireOnStart: pinSettings.requireOnStart ?? true,
+      // [v7.7.2 B-10] Setting a PIN from the Lock button must lock on
+      // relaunch too (AccountModal already saves true). The initial
+      // requireOnStart:false is not nullish, so `?? true` saved false.
+      requireOnStart: true,
     };
     setPinSettings(updatedSettings);
     safeSetItem('ngwe_pin', JSON.stringify(updatedSettings));
@@ -3793,6 +3910,12 @@ export default function App() {
                 ? 'PIN ပြန်လည်သတ်မှတ်ရန် ယခုအကောင့်ဖြင့် ပြန်လည်အတည်ပြုဝင်ရောက်ရန် လိုအပ်ပါသည်။ App ကို လော့ခ်ဖွင့်ရန် အကောင့် ပြန်ဝင်ရပါမည်။ ဝင်ပြီးလျှင် PIN အဟောင်းကို ဖျက်ပေးပါမည် — အကောင့်ထဲမှာ PIN အသစ် ပြန်သတ်မှတ်နိုင်ပါသည်။\n\nဆက်လုပ်မလား?'
                 : 'PIN recovery requires re-authenticating your current account. The app stays locked until verification succeeds. After verifying, the forgotten PIN is cleared — you can set a new PIN in Account.\n\nContinue?');
             if (!window.confirm(msg)) return;
+            // [v7.7.2 B-02] Capture the guest scope BEFORE sign-in
+            // changes it: recovery succeeds by signing in, so by the
+            // time onClose runs `user` is non-null and the forgotten
+            // GUEST pin was never cleared (sign out -> guest -> still
+            // locked with the same forgotten PIN).
+            forgotPinWasGuestRef.current = isGuestSession && !user;
             setIsForgotPinRecovery(true);
           }}
         />
@@ -3816,10 +3939,11 @@ export default function App() {
                   setPinSettings(clearedSettings);
                   safeSetItem('ngwe_pin', JSON.stringify(clearedSettings));
                   safeRemoveItem('ngwe_pin_lockout');
-                  if (!user) {
+                  if (!user || forgotPinWasGuestRef.current) {
                     removeScopedRawItem('guest', 'ngwe_pin');
                     removeScopedRawItem('guest', 'ngwe_pin_lockout');
                   }
+                  forgotPinWasGuestRef.current = false;
                   setIsForgotPinRecovery(false);
                   setIsLocked(false);
                   setShowLoginModal(false);
@@ -4528,7 +4652,7 @@ export default function App() {
                       <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'Wallet အကန့်အသတ်မဲ့ + မျှဝေခြင်း' : 'Unlimited Wallets & Sharing'}</li>
                       <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'စုငွေ ပန်းတိုင် အပြည့်အဝ' : 'Full Savings Target'}</li>
                       <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'ဘတ်ဂျက် အကန့်အသတ်မဲ့' : 'Unlimited Budgets'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'ယာဉ်စီမံခန့်ခွဲမှု အကန့်အသတ်မဲ့ (Unlimited Fleet)' : 'Unlimited Vehicles & Fleet'}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'ယာဉ်စီမံခန့်ခွဲမှု အကန့်အသတ်မဲ့' : 'Unlimited Vehicles & Fleet'}</li>
                       <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'Custom Categories စိတ်ကြိုက်' : 'Custom Categories'}</li>
                       <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'Excel / CSV ဒေတာ ထုတ်ယူခြင်း' : 'Excel / CSV Export'}</li>
                     </ul>
@@ -4684,7 +4808,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <div>
-            <span className="font-semibold text-slate-700">ငွေစာရင်း (NgweSarYin)</span> —{' '}
+            <span className="font-semibold text-slate-700">{pick('ငွေစာရင်း', 'NgweSarYin', lang)}</span> —{' '}
             {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Income, Expense & Debt Manager', lang)}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400">

@@ -229,10 +229,10 @@ describe('Price Compare split slices (v7.6.79) — helpers the branch is built f
   });
 
   it('version pins agree: v7.6.84 / build 398', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.0");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.2");
   });
 });

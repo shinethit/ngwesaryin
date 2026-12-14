@@ -124,7 +124,7 @@ describe('statement vehicle detail labels (v7.6.45 Part B)', () => {
   it('note-less maintenance record shows vehicle, service type, title and workshop', () => {
     const t = tx({ id: 'tx2', amount: 45000 });
     const label = labelFor(t, [], [maintLog({ id: 'm1', transactionId: 'tx2' })]);
-    expect(label).toBe('Starex — အင်ဂျင်ဝိုင် (Engine Oil) — Oil change (Workshop A)');
+    expect(label).toBe('Starex — အင်ဂျင်ဝိုင် — Oil change (Workshop A)');
   });
 
   it('maintenance label uses the English service label in English', () => {
@@ -136,7 +136,7 @@ describe('statement vehicle detail labels (v7.6.45 Part B)', () => {
   it('resolves maintenance by the synthetic tx_maint_ id', () => {
     const t = tx({ id: 'tx_maint_m1', amount: 45000 });
     const label = labelFor(t, [], [maintLog({ id: 'm1' })]);
-    expect(label).toBe('Starex — အင်ဂျင်ဝိုင် (Engine Oil) — Oil change (Workshop A)');
+    expect(label).toBe('Starex — အင်ဂျင်ဝိုင် — Oil change (Workshop A)');
   });
 
   it('a stale "Starex ()" name saved before the empty-plate guard is cleaned at display time', () => {
@@ -217,17 +217,17 @@ describe('vehicle display names (v7.6.45 Part B)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.0");
-    expect(top.buildNumber).toBe(414);
+    expect(top.version).toBe("v7.7.2");
+    expect(top.buildNumber).toBe(416);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(10);
-    expect(top.changesEn.length).toBe(10);
+    expect(top.changesMy.length).toBe(8);
+    expect(top.changesEn.length).toBe(8);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

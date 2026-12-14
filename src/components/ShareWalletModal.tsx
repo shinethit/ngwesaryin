@@ -527,7 +527,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{pick('ပြင်ဆင်ခွင့် (Edit)', 'Edit Income', lang)}</span>
+                                  <span>{pick('ပြင်ဆင်ခွင့်', 'Edit Income', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canEditIncome}
@@ -536,7 +536,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{pick('ဖျက်ပိုင်ခွင့် (Delete)', 'Delete Income', lang)}</span>
+                                  <span>{pick('ဖျက်ပိုင်ခွင့်', 'Delete Income', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canDeleteIncome}
@@ -564,7 +564,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{pick('ပြင်ဆင်ခွင့် (Edit)', 'Edit Expense', lang)}</span>
+                                  <span>{pick('ပြင်ဆင်ခွင့်', 'Edit Expense', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canEditExpense}
@@ -573,7 +573,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                                   />
                                 </label>
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
-                                  <span>{pick('ဖျက်ပိုင်ခွင့် (Delete)', 'Delete Expense', lang)}</span>
+                                  <span>{pick('ဖျက်ပိုင်ခွင့်', 'Delete Expense', lang)}</span>
                                   <input
                                     type="checkbox"
                                     checked={perms.canDeleteExpense}

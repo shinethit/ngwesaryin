@@ -285,12 +285,15 @@ describe('persistence wiring — same code path reads and writes (v7.6.09)', () 
     expect(COMPONENT_SRC).toContain('SAVINGS_POTS_STORAGE_KEY');
   });
 
-  it('component syncs through the user-document field with merge:true', () => {
-    expect(COMPONENT_SRC).toContain('getDoc(doc(db, \'users\', user.uid))');
+  it('component syncs through the user-document field (v7.6.101 listener + queued write)', () => {
+    // [v7.6.101] One-shot getDoc + unqueued safeSetDoc replaced by an
+    // onSnapshot cloud-truth listener and the durable queue; the
+    // merge write itself lives in syncTransport (merge:true).
+    expect(COMPONENT_SRC).toContain('onSnapshot(');
     expect(COMPONENT_SRC).toContain('data[SAVINGS_POTS_CLOUD_FIELD]');
     expect(COMPONENT_SRC).toContain('{ [SAVINGS_POTS_CLOUD_FIELD]:');
-    expect(COMPONENT_SRC).toContain('{ merge: true }');
-    expect(COMPONENT_SRC).toContain('safeSetDoc(doc(db, \'users\', user.uid)');
+    expect(COMPONENT_SRC).toContain("writeUserDocFields(user.uid, 'savingsPots'");
+    expect(COMPONENT_SRC).not.toContain('getDoc(');
   });
 
   it('no rules change is needed: the root update rule allows ordinary fields', () => {
@@ -301,8 +304,8 @@ describe('persistence wiring — same code path reads and writes (v7.6.09)', () 
     expect(RULES_SRC).not.toContain('savingsTargetDefault');
   });
 
-  it('component mirrors the monthly-target cloud pattern (load, adopt, migrate)', () => {
-    expect(COMPONENT_SRC).toContain('cloudReadyRef');
+  it('component mirrors the monthly-target cloud pattern (listen, adopt, migrate)', () => {
+    expect(COMPONENT_SRC).toContain('decidePotsSnapshot');
     expect(COMPONENT_SRC).toContain("setCloudState('synced')");
   });
 });
@@ -341,8 +344,8 @@ describe('guest availability — no gate on the pots path (v7.6.09)', () => {
 
   it('the monthly target keeps its own lock, untouched', () => {
     expect(TARGET_SRC).toContain("if (plan === 'guest')");
-    expect(TARGET_SRC).not.toContain('SavingsPots');
-    expect(TARGET_SRC).not.toContain('savingsPots');
+    expect(TARGET_SRC).not.toContain("from './SavingsPots'");
+    expect(TARGET_SRC).not.toContain('<SavingsPots');
   });
 });
 
@@ -392,16 +395,16 @@ describe('placement and UI wiring (v7.6.09)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.0");
-    expect(entry.buildNumber).toBe(414);
-    expect(entry.releaseDate).toBe('2026-12-13');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Smart Calendar ခလုတ်များနှင့် နေ့စဉ်မှတ်စု (Daily Notes)");
+    expect(entry.version).toBe("v7.7.2");
+    expect(entry.buildNumber).toBe(416);
+    expect(entry.releaseDate).toBe('2026-12-14');
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("အမှားငယ်များ ရှင်းလင်းပြင်ဆင်မှု — PIN၊ ပိုက်ဆံအိတ်ဖျက် သတိပေးချက်နှင့် Back ခလုတ်");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(VERSION_JSON.changesMy).toEqual(entry.changesMy);

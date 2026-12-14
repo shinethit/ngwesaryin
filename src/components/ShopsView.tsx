@@ -2441,7 +2441,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             </span>
             <div className="min-w-0">
               <span className="text-xs font-bold text-slate-800">
-                {pick('ပြည်သူ့လမ်းညွှန်၏ မူဝါဒနှင့် လမ်းညွှန်ချက်များ (Usage Policy & Guidelines)', 'Community Directory Policy & Guidelines', lang)}
+                {pick('ပြည်သူ့လမ်းညွှန်၏ မူဝါဒနှင့် လမ်းညွှန်ချက်များ', 'Community Directory Policy & Guidelines', lang)}
               </span>
               <p className="text-[10px] text-slate-500 font-medium mt-0.5">
                 {pick('လုံခြုံစိတ်ချစွာ အတူတကွ အသုံးပြုနိုင်ရန် စည်းကမ်းချက်များနှင့် တာဝန်ယူမှု ရှင်းလင်းချက်', 'Read community rules and disclaimers', lang)}

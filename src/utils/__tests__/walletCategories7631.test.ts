@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.0");
-    expect(entry.buildNumber).toBe(414);
+    expect(entry.version).toBe("v7.7.2");
+    expect(entry.buildNumber).toBe(416);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar တွင် ဝင်ငွေ/ထွက်ငွေသာ မြင်ရပြီး ဈေးနေ့၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များအတွက် သီးခြားပြက္ခဒိန် ဖွင့်ရခဲ့သလို၊ နေ့တိုင်းအဖြစ်အပျက်များကို ရက်စွဲနဲ့တကွ မှတ်ထားစရာနေရာလည်း မရှိခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — The Smart Calendar showed only income and expenses, so market days, Myanmar dates and public holidays meant opening a separate calendar, and there was nowhere to keep dated daily notes.");
+    expect(entry.changesMy).toHaveLength(8);
+    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Guest PIN မေ့ပြီး ပြန်ဝင်ရင် PIN အဟောင်း မပျက်ဘဲ ကျန်နေတာ၊ Lock ခလုတ်က PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်ချိန်မှာ မသော့ခတ်တာ စတဲ့ အကောင့်ပိုင်း အမှားငယ်တွေ ရှိခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — Small account faults: a forgotten guest PIN survived recovery, a PIN set from the Lock button never locked on relaunch, and similar honesty gaps.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

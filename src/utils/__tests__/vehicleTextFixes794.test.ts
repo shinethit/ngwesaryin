@@ -200,25 +200,25 @@ describe('Tire-pressure tiles stay visible (v7.5.94 Fix E)', () => {
     expect(MODAL_SRC).toContain(
       'const handleSwitchModel = (newModel: EntryModel) => {',
     );
-    expect(MODAL_SRC).toContain("pick('လေချိန် (PSI)', 'Tire Pressure (PSI)', lang)");
+    expect(MODAL_SRC).toContain("pick('လေချိန်', 'Tire Pressure (PSI)', lang)");
   });
 });
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe("v7.7.0");
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe("v7.7.2");
+    expect(VERSION_JSON.buildNumber).toBe(416);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.0");
-    expect(entry.buildNumber).toBe(414);
-    expect(entry.releaseDate).toBe('2026-12-13');
-    expect(entry.tag).toBe('feature');
+    expect(entry.version).toBe("v7.7.2");
+    expect(entry.buildNumber).toBe(416);
+    expect(entry.releaseDate).toBe('2026-12-14');
+    expect(entry.tag).toBe('fix');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy).toHaveLength(8);
+    expect(entry.changesEn).toHaveLength(8);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

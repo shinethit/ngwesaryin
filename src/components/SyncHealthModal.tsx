@@ -115,7 +115,7 @@ Code: ${err.errorCode || 'N/A'}`;
     if (score === 100) {
       return {
         level: 'perfect',
-        badge: pick('၁၀၀% ပြည့်စုံ (Perfect)', '100% Perfect', lang),
+        badge: pick('၁၀၀% ပြည့်စုံ', '100% Perfect', lang),
         title: pick('Cloud နှင့် Local အပြည့်အဝ တူညီနေပါသည်', 'Fully Consistent & Synchronized', lang),
         desc: pick('စက်တွင်းရှိ စာရင်းအားလုံး Cloud Database ပေါ်သို့ အောင်မြင်စွာ ရောက်ရှိပြီး အခြားစက်များတွင်ပါ တပြိုင်နက် ရရှိနိုင်ပါပြီ။', 'All local records are confirmed in Firestore. Your data is 100% consistent across all devices.', lang),
         bgColor: 'bg-emerald-600',
@@ -128,7 +128,7 @@ Code: ${err.errorCode || 'N/A'}`;
     if (score >= 85) {
       return {
         level: 'good',
-        badge: pick('ကောင်းမွန် (Optimal Sync)', 'Optimal Sync', lang),
+        badge: pick('ကောင်းမွန်', 'Optimal Sync', lang),
         title: pick('စာရင်း အနည်းငယ် နောက်ခံမှ ပို့ဆောင်နေပါသည်', 'Minor Pending Changes in Queue', lang),
         desc: pickTpl('စာရင်း ({0}/{1}) ခု ရောက်ရှိပြီးဖြစ်ပြီး ကျန် ({2}) ခုအား Background Queue မှ ဆက်လက် ပို့ဆောင်ပေးနေပါသည်။', '{0} of {1} records confirmed. Remaining {2} are processing smoothly in the retry queue.', lang, syncedTxsCount, totalLocalTxs, pendingTxsCount),
         bgColor: 'bg-teal-600',
@@ -141,7 +141,7 @@ Code: ${err.errorCode || 'N/A'}`;
     if (score >= 60) {
       return {
         level: 'moderate',
-        badge: pick('စောင့်ဆိုင်းဆဲ (Retrying Queue)', 'Active Retrying', lang),
+        badge: pick('စောင့်ဆိုင်းဆဲ', 'Active Retrying', lang),
         title: pick('စာရင်းအချို့ Retry ပြုလုပ်နေဆဲ ဖြစ်ပါသည်', 'Some Records Retrying With Backoff', lang),
         desc: pick('အင်တာနက် လိုင်းမငြိမ်မှုကြောင့် အချို့စာရင်းများကို Exponential Backoff စနစ်ဖြင့် ထပ်ခါတလဲလဲ ပို့ဆောင်နေပါသည်။', 'Some records encountered transient network blips and are actively retrying with exponential backoff.', lang),
         bgColor: 'bg-amber-700',
@@ -153,7 +153,7 @@ Code: ${err.errorCode || 'N/A'}`;
     }
     return {
       level: 'attention',
-      badge: pick('စစ်ဆေးရန် လိုအပ် (Action Needed)', 'Action Needed', lang),
+      badge: pick('စစ်ဆေးရန် လိုအပ်', 'Action Needed', lang),
       title: pick('အင်တာနက် သို့မဟုတ် အကောင့်ဝင်ရန် လိုအပ်ပါသည်', 'Sync Paused or Offline', lang),
       desc: pick('စက်တွင်း ဒေတာများ လုံခြုံစွာ ရှိနေသော်လည်း Cloud သို့ ပို့ဆောင်နိုင်ရန် အင်တာနက်လိုင်း ချိတ်ဆက်ရန် လိုအပ်နေပါသည်။', 'Local data is safe on your device. Please check your internet connection or login to resume syncing.', lang),
       bgColor: 'bg-rose-700',
@@ -393,7 +393,7 @@ Code: ${err.errorCode || 'N/A'}`;
             <div className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-1">
               <div className="flex items-center justify-between text-slate-500">
                 <span className="text-[11px] font-bold uppercase tracking-wider">
-                  {pick('စက်တွင်း (Local)', 'Local Memory', lang)}
+                  {pick('စက်တွင်း', 'Local Memory', lang)}
                 </span>
                 <Smartphone className="w-4 h-4 text-slate-600" />
               </div>
@@ -409,7 +409,7 @@ Code: ${err.errorCode || 'N/A'}`;
             <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-2xl shadow-2xs space-y-1">
               <div className="flex items-center justify-between text-emerald-800">
                 <span className="text-[11px] font-bold uppercase tracking-wider">
-                  {pick('Cloud ရောက်ပြီး (In DB)', 'Confirmed in DB', lang)}
+                  {pick('Cloud ရောက်ပြီး', 'Confirmed in DB', lang)}
                 </span>
                 <Cloud className="w-4 h-4 text-emerald-600" />
               </div>
@@ -429,7 +429,7 @@ Code: ${err.errorCode || 'N/A'}`;
             }`}>
               <div className="flex items-center justify-between text-amber-800">
                 <span className="text-[11px] font-bold uppercase tracking-wider">
-                  {pick('ပို့ရန်ကျန် (Pending)', 'In Sync Queue', lang)}
+                  {pick('ပို့ရန်ကျန်', 'In Sync Queue', lang)}
                 </span>
                 <RotateCcw className={`w-4 h-4 text-amber-600 ${isQueueProcessing ? 'animate-spin' : ''}`} />
               </div>
@@ -742,7 +742,7 @@ Code: ${err.errorCode || 'N/A'}`;
                 <span>
                   {isRetrying
                     ? (pick('ပို့နေပါသည်...', 'Retrying...', lang))
-                    : (pick('ကျန်စာရင်းများ ပြန်ပို့မည် (Retry Failed Syncs)', 'Retry Failed Syncs', lang))}
+                    : (pick('ကျန်စာရင်းများ ပြန်ပို့မည်', 'Retry Failed Syncs', lang))}
                 </span>
                 {totalStuckOrMissingCount > 0 && (
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-white/25 text-white">

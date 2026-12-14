@@ -1077,7 +1077,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (otherAmt > 0) {
       rows.push({
         id: 'other-remainder',
-        label: 'အခြား / Other',
+        label: pick('အခြား', 'Other', lang),
         amount: otherAmt,
         pct: Math.round((otherAmt / totalExpense) * 100),
         color: 'from-slate-400 to-slate-500',
@@ -1166,7 +1166,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         const otherSubAmt = sortedSubs.slice(6).reduce((sum, [, amt]) => sum + amt, 0);
         if (otherSubAmt > 0) {
           const otherPct = grp.totalAmount > 0 ? Math.round((otherSubAmt / grp.totalAmount) * 100) : 0;
-          subcats.push({ name: 'အခြား / Other', amount: otherSubAmt, pct: otherPct, share: `${otherPct}%` });
+          subcats.push({ name: pick('အခြား', 'Other', lang), amount: otherSubAmt, pct: otherPct, share: `${otherPct}%` });
         }
 
         return {
@@ -1721,7 +1721,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         const expiresAt = new Date(baseMs + expDays * 24 * 60 * 60 * 1000).toISOString();
         const durationLabel =
           monthsDuration === 999
-            ? pick('တစ်သက်လုံး (Lifetime)', 'Lifetime', lang)
+            ? pick('တစ်သက်လုံး', 'Lifetime', lang)
             : monthsDuration >= 12
             ? `${Math.round(monthsDuration / 12)} နှစ်`
             : `${monthsDuration} လ`;
@@ -3294,7 +3294,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   {/* Currencies Distribution */}
                   <div className="space-y-2">
                     <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                      {pick('သုံးစွဲသော ငွေကြေးများ (Currencies)', 'Supported Currencies', lang)}
+                      {pick('သုံးစွဲသော ငွေကြေးများ', 'Supported Currencies', lang)}
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 text-center">
@@ -3317,7 +3317,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   {/* Device breakdown summary */}
                   <div className="space-y-2 pt-2 border-t border-slate-100">
                     <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                      {pick('စက်ပစ္စည်း ခွဲဝေမှု (Device Split)', 'Device Share', lang)}
+                      {pick('စက်ပစ္စည်း ခွဲဝေမှု', 'Device Share', lang)}
                     </div>
                     <div className="flex items-center justify-between text-xs text-slate-700">
                       <span className="flex items-center gap-1">📱 Mobile</span>
@@ -3355,7 +3355,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {/* Quick Navigation Shortcuts */}
             <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5">
               <h4 className="font-bold text-xs text-slate-700 uppercase tracking-wider">
-                {pick('⚡ စီမံခန့်ခွဲမှု အမြန်လမ်းကြောင်းများ (Quick Actions)', 'Quick Management Shortcuts', lang)}
+                {pick('⚡ စီမံခန့်ခွဲမှု အမြန်လမ်းကြောင်းများ', 'Quick Management Shortcuts', lang)}
               </h4>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -3906,7 +3906,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 >
                   <UserCheck className="w-3.5 h-3.5" />
                   <span>
-                    {pick('ဘယ်သူသုံးနေလဲ (Used)', 'Used Codes & Users', lang)} (
+                    {pick('ဘယ်သူသုံးနေလဲ', 'Used Codes & Users', lang)} (
                     {usedCodesCount})
                   </span>
                 </button>
@@ -3984,7 +3984,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <th className="py-3 px-4">Duration</th>
                         <th className="py-3 px-4">Status</th>
                         <th className="py-3 px-4">
-                          {pick('ဘယ်သူသုံးနေလဲ (Assigned User)', 'Used By (User Account)', lang)}
+                          {pick('ဘယ်သူသုံးနေလဲ', 'Used By (User Account)', lang)}
                         </th>
                         <th className="py-3 px-4">Activated / Expiry</th>
                         <th className="py-3 px-4 text-right sticky right-0 bg-slate-50">Actions</th>
@@ -4497,7 +4497,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                     disabled={isPurgingBatch}
                                     onClick={() => handleDeleteUserAccount(u.id, u.email || u.id)}
                                     className="px-2.5 py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-rose-700 text-white hover:bg-rose-800 shadow-2xs disabled:opacity-50 inline-flex items-center gap-1 whitespace-nowrap"
-                                    title={pick('အကောင့်တစ်ခုလုံး ဖျက်မည် (Delete Account)', 'Delete entire user account', lang)}
+                                    title={pick('အကောင့်တစ်ခုလုံး ဖျက်မည်', 'Delete entire user account', lang)}
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                     <span>{isPurgingBatch && busyUserId === u.id ? (pick('ဖျက်နေဆဲ…', 'Purging…', lang)) : (pick('အကောင့်ဖျက်မည်', 'Delete Account', lang))}</span>
@@ -4633,7 +4633,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             disabled={isPurgingBatch}
                             onClick={() => handleDeleteUserAccount(u.id, u.email || u.id)}
                             className="px-2.5 py-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors bg-rose-700 text-white hover:bg-rose-800 shadow-2xs disabled:opacity-50 inline-flex items-center gap-1 whitespace-nowrap"
-                            title={pick('အကောင့်တစ်ခုလုံး ဖျက်မည် (Delete Account)', 'Delete entire user account', lang)}
+                            title={pick('အကောင့်တစ်ခုလုံး ဖျက်မည်', 'Delete entire user account', lang)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>{isPurgingBatch && busyUserId === u.id ? (pick('ဖျက်နေဆဲ…', 'Purging…', lang)) : (pick('အကောင့်ဖျက်မည်', 'Delete Account', lang))}</span>
@@ -4692,8 +4692,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <Megaphone className="w-4 h-4 text-violet-600" />
                   <span>
                     {editingMsgId
-                      ? pick('ကြေညာချက် ပြင်ဆင်ရန် (Edit Broadcast)', 'Edit Broadcast Message', lang)
-                      : pick('ကြေညာချက် & စာတန်းပြေး အသစ်ထုတ်လွှင့်မည် (New Broadcast)', 'Publish New System Broadcast', lang)}
+                      ? pick('ကြေညာချက် ပြင်ဆင်ရန်', 'Edit Broadcast Message', lang)
+                      : pick('ကြေညာချက် & စာတန်းပြေး အသစ်ထုတ်လွှင့်မည်', 'Publish New System Broadcast', lang)}
                   </span>
                 </h4>
 
@@ -4713,7 +4713,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 {/* Title */}
                 <div className="sm:col-span-2 space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
-                    {pick('ခေါင်းစဉ် (Title / Alert Header)', 'Headline', lang)}
+                    {pick('ခေါင်းစဉ်', 'Headline', lang)}
                   </label>
                   <input
                     type="text"
@@ -4735,7 +4735,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 {/* Type Selection */}
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700">
-                    {pick('အမျိုးအစား (Type)', 'Message Type', lang)}
+                    {pick('အမျိုးအစား', 'Message Type', lang)}
                   </label>
                   <select
                     value={msgType}
@@ -4752,7 +4752,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {/* Content text */}
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-slate-700">
-                  {pick('အကြောင်းအရာ စာတန်း (Content / Message)', 'Message Content', lang)}
+                  {pick('အကြောင်းအရာ စာတန်း', 'Message Content', lang)}
                 </label>
                 <textarea
                   required
@@ -4796,7 +4796,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500"
                     />
                     <span className="text-xs font-bold text-slate-700">
-                      {pick('🟢 ချက်ချင်း ထုတ်လွှင့်မည် (Active)', 'Broadcast Immediately (Active)', lang)}
+                      {pick('🟢 ချက်ချင်း ထုတ်လွှင့်မည်', 'Broadcast Immediately (Active)', lang)}
                     </span>
                   </label>
                 </div>
@@ -4812,7 +4812,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       ? pick('ထုတ်လွှင့်နေသည်...', 'Publishing...', lang)
                       : editingMsgId
                       ? pick('ပြင်ဆင်ချက် သိမ်းမည်', 'Update Message', lang)
-                      : pick('ထုတ်လွှင့်မည် (Publish)', 'Publish Broadcast', lang)}
+                      : pick('ထုတ်လွှင့်မည်', 'Publish Broadcast', lang)}
                   </span>
                 </button>
               </div>
@@ -5353,7 +5353,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <h4 className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
                     <Globe className="w-4 h-4 text-violet-600" />
                     <span>
-                      {pick('🌐 ဝင်ရောက်ကြည့်ရှုသည့် နိုင်ငံများ (Visitors by Country)', 'Visitors by Country', lang)}
+                      {pick('🌐 ဝင်ရောက်ကြည့်ရှုသည့် နိုင်ငံများ', 'Visitors by Country', lang)}
                     </span>
                   </h4>
                   <span className="text-[10px] text-slate-400 font-mono">
@@ -5400,7 +5400,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <h4 className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
                     <Smartphone className="w-4 h-4 text-emerald-600" />
                     <span>
-                      {pick('📱 စက်ပစ္စည်း ခွဲဝေမှု (Device Breakdown)', 'Device Distribution', lang)}
+                      {pick('📱 စက်ပစ္စည်း ခွဲဝေမှု', 'Device Distribution', lang)}
                     </span>
                   </h4>
                 </div>
@@ -5469,7 +5469,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <h4 className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
                     <Globe className="w-4 h-4 text-violet-600" />
                     <span>
-                      {pick('🌐 ဘရောက်ဆာ ခွဲဝေမှု (Browser Breakdown)', 'Visitors by Browser', lang)}
+                      {pick('🌐 ဘရောက်ဆာ ခွဲဝေမှု', 'Visitors by Browser', lang)}
                     </span>
                   </h4>
                 </div>
@@ -5506,7 +5506,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div className="flex items-center gap-2">
                     <Globe className="w-4 h-4 text-violet-600" />
                     <h4 className="font-bold text-xs sm:text-sm text-slate-900">
-                      {pick('📜 ဝင်ရောက်ကြည့်ရှုခဲ့သူများ သမိုင်းကြောင်းမှတ်တမ်း (Visitor Historical Logs)', 'Visitor & Guest Historical Logs', lang)}
+                      {pick('📜 ဝင်ရောက်ကြည့်ရှုခဲ့သူများ သမိုင်းကြောင်းမှတ်တမ်း', 'Visitor & Guest Historical Logs', lang)}
                     </h4>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
@@ -5870,7 +5870,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 { months: 3, label: pick('၃ လ (3 Months)', '3 Months', lang), badge: '' },
                 { months: 6, label: pick('၆ လ (6 Months)', '6 Months', lang), badge: 'Popular' },
                 { months: 12, label: pick('၁ နှစ် (1 Year)', '1 Year', lang), badge: 'Best Value' },
-                { months: 999, label: pick('တစ်သက်လုံး (Lifetime)', 'Lifetime (99 yrs)', lang), badge: 'VIP' },
+                { months: 999, label: pick('တစ်သက်လုံး', 'Lifetime (99 yrs)', lang), badge: 'VIP' },
               ].map((opt) => (
                 <button
                   key={opt.months}
@@ -5899,7 +5899,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   className="w-full py-2.5 px-4 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span>{pick('Free Plan သို့ ပြန်လည် ရုပ်သိမ်းမည် (Revoke to Free)', 'Revoke Premium to Free', lang)}</span>
+                  <span>{pick('Free Plan သို့ ပြန်လည် ရုပ်သိမ်းမည်', 'Revoke Premium to Free', lang)}</span>
                 </button>
               </div>
             )}
@@ -5947,7 +5947,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onChange={(e) => setSelectedFilterCategory(e.target.value)}
                   className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
                 >
-                  <option value="all">{pick('ကဏ္ဍ အားလုံး (All Categories)', 'All Categories', lang)}</option>
+                  <option value="all">{pick('ကဏ္ဍ အားလုံး', 'All Categories', lang)}</option>
                   {allMergedCategories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name} {c.nameEn ? `(${c.nameEn})` : ''}
@@ -5976,7 +5976,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   onChange={(e) => setSelectedFilterUser(e.target.value)}
                   className="w-full text-base font-semibold px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
                 >
-                  <option value="all">{pick('အသုံးပြုသူ အားလုံး (All Users)', 'All Users', lang)}</option>
+                  <option value="all">{pick('အသုံးပြုသူ အားလုံး', 'All Users', lang)}</option>
                   {usersList.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.email || u.displayName || u.id}

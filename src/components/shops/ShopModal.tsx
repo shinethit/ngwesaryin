@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useModalDismiss } from '../../hooks/useModalDismiss';
 import { X, Store, Phone, MapPin, Plus, Globe, Lock, AlertTriangle, Check } from 'lucide-react';
 import { ShopContact, PublicShop } from '../../types';
 import { MYANMAR_REGIONS, PRESET_TAGS, SHOP_CATEGORIES, SHOP_CATEGORY_IDS, SUBCATEGORY_PARENT, collectCustomCategoryLabels } from './shopConstants';
@@ -75,6 +76,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   existingShops,
   onOpenExistingShop,
 }) => {
+  const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
   const [formDirectoryType, setFormDirectoryType] = useState<'public' | 'private' | 'both'>(directoryType);
   const [formName, setFormName] = useState('');
   // [v7.6.43] Two-step taxonomy: formCategory is the PARENT category,
@@ -520,7 +522,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto overflow-x-hidden animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto overflow-x-hidden animate-fade-in" {...backdropProps}>
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl w-full max-w-xl my-8 overflow-hidden">
         {/* MODAL HEADER */}
         <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
@@ -1166,7 +1168,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               onClick={handleUseGps}
               className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer"
             >
-              {pick('📍 ကိုယ့်နေရာ သုံးမည် (GPS)', '📍 Use my location (GPS)', lang)}
+              {pick('📍 ကိုယ့်နေရာ သုံးမည်', '📍 Use my location (GPS)', lang)}
             </button>
             {gpsMessage && <p className="text-[11px] text-slate-500">{gpsMessage}</p>}
             <p className="text-[11px] text-slate-500 leading-relaxed">

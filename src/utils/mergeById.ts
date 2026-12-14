@@ -95,9 +95,11 @@ export function unionSubCategories(
   local: readonly SubCategory[] | undefined,
   incoming: readonly SubCategory[] | undefined,
   incomingIsNewer: boolean,
+  deletedIds?: readonly string[],
 ): SubCategory[] | undefined {
-  const a = local || [];
-  const b = incoming || [];
+  const deleted = new Set(deletedIds || []);
+  const a = (local || []).filter((s) => s && !deleted.has(s.id));
+  const b = (incoming || []).filter((s) => s && !deleted.has(s.id));
   if (a.length === 0) return b.length > 0 ? [...b] : undefined;
   if (b.length === 0) return [...a];
   const byId = new Map<string, SubCategory>();
@@ -171,12 +173,20 @@ export function mergeCategoriesById(
           ? true
           : isNewerCategoryDoc(item, existing);
     const base = incomingWins ? { ...existing, ...item } : { ...item, ...existing };
+    // [v7.6.101 A-D1] Deleted sub ids union from BOTH docs and win over
+    // either side's list; explicit array merge-clears stale cloud copies.
+    const deletedSubCategoryIds = Array.from(new Set([
+      ...(existing.deletedSubCategoryIds || []),
+      ...(item.deletedSubCategoryIds || []),
+    ]));
     map.set(item.id, {
       ...base,
+      deletedSubCategoryIds,
       subCategories: unionSubCategories(
         existing.subCategories,
         item.subCategories,
         incomingWins,
+        deletedSubCategoryIds,
       ),
     });
   });

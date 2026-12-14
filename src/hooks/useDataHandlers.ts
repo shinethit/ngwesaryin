@@ -17,6 +17,8 @@ import type {
 } from '../types';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { markCategoryDeleted, unmarkCategoryDeleted, markBudgetDeleted, unmarkBudgetDeleted } from '../utils/deletedMarkers';
+import { writeUserDocFields } from '../lib/userDocSync';
 
 interface UseDataHandlersParams {
   user: { uid: string; email?: string | null } | null;
@@ -211,6 +213,18 @@ export function useDataHandlers({
   };
 
   const handleAddBudget = (config: BudgetConfig) => {
+    config = { ...config, categoryIds: config.categoryIds ?? [] }; // [v7.6.101 C-D1]
+    if (user?.uid) writeUserDocFields(user.uid, 'deletedBudgets', { deletedBudgetIds: unmarkBudgetDeleted(config.categoryId) }); else unmarkBudgetDeleted(config.categoryId);
+    // [v7.7.2 C-D5] Handler-level quota (defence in depth): a NEW
+    // budget beyond the plan cap is refused here too. Re-saving an
+    // existing categoryId (edit) is never quota-blocked.
+    const isNewBudget = !budgets.some((b) => b.categoryId === config.categoryId);
+    const maxBudgets = DEFAULT_PLAN_LIMITS[plan]?.maxBudgetCategories ?? 0;
+    if (isNewBudget && budgets.length >= maxBudgets) {
+      showToast(pick('⚠️ ဘတ်ဂျက် အရေအတွက် ကန့်သတ်ချက်သို့ ရောက်နေပါသည်', '⚠️ Budget limit reached for your plan', lang));
+      if (plan === 'free') setIsPremiumModalOpen(true);
+      return;
+    }
     setBudgets((prev) => {
       const filtered = prev.filter((b) => b.categoryId !== config.categoryId);
       return [...filtered, { ...config, updatedAt: Date.now(), version: 1, lastEditedBy: user?.uid || 'guest' }];
@@ -218,13 +232,15 @@ export function useDataHandlers({
     if (user?.uid) {
       const targetUid = activeWorkspaceId || user.uid;
       reportCloudWrite(safeSetDoc(doc(db, 'users', targetUid, 'budgets', config.categoryId), {
-        ...config,
+        ...config, updatedAt: Date.now(), version: (config.version || 0) + 1, lastEditedBy: user.uid,
         userId: targetUid,
       }, { merge: true }));
     }
   };
 
   const handleUpdateBudget = (config: BudgetConfig) => {
+    config = { ...config, categoryIds: config.categoryIds ?? [] }; // [v7.6.101 C-D1 explicit clear]
+    if (user?.uid) writeUserDocFields(user.uid, 'deletedBudgets', { deletedBudgetIds: unmarkBudgetDeleted(config.categoryId) }); else unmarkBudgetDeleted(config.categoryId);
     // [v7.5.55 D7] Upsert: if no budget with this categoryId exists yet
     // (e.g. "+ Add General Budget" pre-fills cat_general_unbudgeted),
     // insert it instead of silently changing nothing via a pure map().
@@ -238,13 +254,14 @@ export function useDataHandlers({
     if (user?.uid) {
       const targetUid = activeWorkspaceId || user.uid;
       reportCloudWrite(safeSetDoc(doc(db, 'users', targetUid, 'budgets', config.categoryId), {
-        ...config,
+        ...config, updatedAt: Date.now(), version: (config.version || 0) + 1, lastEditedBy: user.uid,
         userId: targetUid,
       }, { merge: true }));
     }
   };
 
   const handleDeleteBudget = (categoryId: string) => {
+    if (user?.uid) writeUserDocFields(user.uid, 'deletedBudgets', { deletedBudgetIds: markBudgetDeleted(categoryId) }); else markBudgetDeleted(categoryId);
     setBudgets((prev) => prev.filter((b) => b.categoryId !== categoryId));
     if (user?.uid) {
       const targetUid = activeWorkspaceId || user.uid;
@@ -264,6 +281,13 @@ export function useDataHandlers({
       version: 1,
       lastEditedBy: user?.uid || 'guest',
     };
+    // [v7.6.101 F1 repair] Unmark the REAL generated id (the old
+    // code unmarked (newCat).id || '' before the id existed — a
+    // no-op), plus a caller-supplied preset id when present, so a
+    // re-added category is not pruned by a stale deleted marker.
+    const suppliedCatId = (newCat as any).id;
+    if (typeof suppliedCatId === 'string' && suppliedCatId) unmarkCategoryDeleted(suppliedCatId);
+    if (user?.uid) writeUserDocFields(user.uid, 'deletedCategories', { deletedCategoryIds: unmarkCategoryDeleted(cat.id) }); else unmarkCategoryDeleted(cat.id);
     const nextCategories = [...categories, cat];
     setCategories(nextCategories);
     safeSetItem('ngwe_categories', JSON.stringify(nextCategories));
@@ -327,7 +351,7 @@ export function useDataHandlers({
 
        const nextTransactions = transactions.map((t) => {
          if (t.category === categoryId) {
-           return { ...t, category: fallbackId, categoryId: fallbackId, subCategoryId: undefined };
+           return { ...t, category: fallbackId, categoryId: fallbackId, subCategoryId: null };
          }
          return t;
        });
@@ -342,13 +366,14 @@ export function useDataHandlers({
              ...t,
              category: fallbackId,
              categoryId: fallbackId,
-             subCategoryId: undefined,
+             subCategoryId: null,
              userId: targetUid,
            }, { merge: true }));
          });
        }
     }
     
+    if (user?.uid) writeUserDocFields(user.uid, 'deletedCategories', { deletedCategoryIds: markCategoryDeleted(categoryId) }); else markCategoryDeleted(categoryId);
     const nextCategories = categories.filter((c) => c.id !== categoryId);
     setCategories(nextCategories);
     safeSetItem('ngwe_categories', JSON.stringify(nextCategories));
@@ -413,6 +438,7 @@ export function useDataHandlers({
           updatedParent = {
             ...c,
             subCategories: (c.subCategories || []).filter((s) => s.id !== subCategoryId),
+            deletedSubCategoryIds: Array.from(new Set([...(c.deletedSubCategoryIds || []), subCategoryId])), // [v7.6.101 A-D1]
             updatedAt: Date.now(),
             version: (c.version || 0) + 1,
             lastEditedBy: user?.uid || 'guest',
@@ -437,7 +463,7 @@ export function useDataHandlers({
     const affectedTxs = transactions.filter((t) => t.subCategoryId === subCategoryId);
     if (affectedTxs.length > 0) {
       const nextTransactions = transactions.map((t) =>
-        t.subCategoryId === subCategoryId ? { ...t, subCategoryId: undefined } : t
+        t.subCategoryId === subCategoryId ? { ...t, subCategoryId: null } : t
       );
       setTransactions(nextTransactions);
       safeSetItem('ngwe_transactions', JSON.stringify(nextTransactions));
@@ -446,7 +472,7 @@ export function useDataHandlers({
         affectedTxs.forEach((t) => {
           reportCloudWrite(safeSetDoc(doc(db, 'users', targetUid, 'transactions', t.id), {
             ...t,
-            subCategoryId: undefined,
+            subCategoryId: null,
             userId: targetUid,
           }, { merge: true }));
         });

@@ -9,6 +9,7 @@ import { doc, setDoc, waitForPendingWrites, writeBatch } from 'firebase/firestor
 import { db, cleanForFirestore, handleFirestoreError, OperationType, withTimeout, auth, isQuotaExhausted, isPermissionError } from './firebase';
 import { generateEntityId } from '../utils/identity';
 import { executeSyncTask } from './syncTransport';
+import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
 import {
   addTxTombstone,
   fetchTombstoneTxIds,
@@ -44,7 +45,17 @@ export type SyncEntityType =
   // its owner-only no-text tombstones. Always the auth uid, never a
   // workspace uid; never wallet-scoped.
   | 'journalEntries'
-  | 'journalTombstones';
+  | 'journalTombstones'
+  // [v7.7.1] Root-document fields: users/{uid} merge writes for the
+  // savingsPots array and the two scalar cards. entityId = uid,
+  // data = the field map (merged on re-enqueue, never id-stamped).
+  | 'savingsPots'
+  | 'savingsTarget'
+  | 'dailySpendingLimit'
+  | 'customGasStations'
+  | 'sharedWalletScope'
+  | 'deletedCategories'
+  | 'deletedBudgets';
 
 export type SyncOperationType = 'upsert' | 'delete';
 
@@ -97,6 +108,7 @@ export class SyncQueueManager {
   private processingPromise: Promise<ProcessQueueResult> | null = null;
   private listeners: Set<QueueListener> = new Set();
   private timer: any = null;
+  private scopeGeneration = 0; // [v7.6.101 B-07]
 
   constructor() {
     this.loadQueue();
@@ -161,6 +173,7 @@ export class SyncQueueManager {
   }
 
   public reloadForScope() {
+    this.scopeGeneration++;
     this.loadQueue();
     this.loadDeadLetter();
     this.notifyListeners();
@@ -473,7 +486,21 @@ export class SyncQueueManager {
       // walletId (shared doc id) — do NOT stamp the composite entityId /
       // userId onto them, or the rules (walletId == path walletId) deny
       // the write.
-      data: operation === 'upsert' ? (entityType === 'sharedWallets' ? { ...data } : { ...data, id: entityId, userId: targetUid }) : undefined,
+      // [v7.6.101] Root-document payloads merge with any queued field
+      // map and are never id/userId-stamped (they land on users/{uid}
+      // itself). sharedWallets payloads likewise keep their own shape.
+      data: operation === 'upsert'
+        ? isUserDocEntityType(entityType)
+          ? mergeUserDocQueueData(
+              existingIdx >= 0 && this.queue[existingIdx].operation === 'upsert'
+                ? this.queue[existingIdx].data
+                : undefined,
+              data ?? {},
+            )
+          : entityType === 'sharedWallets'
+            ? { ...data }
+            : { ...data, id: entityId, userId: targetUid }
+        : undefined,
       targetUid,
       timestamp: Date.now(),
       retryCount: 0,
@@ -603,7 +630,18 @@ export class SyncQueueManager {
         operation,
         // [v7.5.56] See enqueue(): sharedWallets payloads keep their own
         // id / walletId; never stamp the composite entityId onto them.
-        data: operation === 'upsert' ? (entityType === 'sharedWallets' ? { ...data } : { ...data, id: entityId, userId: targetUid }) : undefined,
+        data: operation === 'upsert'
+          ? isUserDocEntityType(entityType)
+            ? mergeUserDocQueueData(
+                existingIdx >= 0 && this.queue[existingIdx].operation === 'upsert'
+                  ? this.queue[existingIdx].data
+                  : undefined,
+                data ?? {},
+              )
+            : entityType === 'sharedWallets'
+              ? { ...data }
+              : { ...data, id: entityId, userId: targetUid }
+          : undefined,
         targetUid,
         timestamp: Date.now(),
         retryCount: 0,
@@ -669,6 +707,7 @@ export class SyncQueueManager {
    * Internal processing loop for transactional sync queue.
    */
   private async doProcessQueue(): Promise<ProcessQueueResult> {
+    const startGeneration = this.scopeGeneration; // [v7.6.101 B-07] capture scope
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       return { succeeded: 0, failed: 0, awaitingConfirmation: 0, succeededEntityIds: [], succeededTxIds: [] };
     }
@@ -751,6 +790,14 @@ export class SyncQueueManager {
           })
         );
 
+        if (this.scopeGeneration !== startGeneration) {
+          // [v7.6.101 B-07] Account scope changed mid-batch: this.queue now
+          // holds the NEW account's tasks. Applying old outcomes / saving
+          // would persist old-account tasks under the new scope. Abort;
+          // old-scope persisted queue still holds its tasks (in_progress
+          // resets on reload) for that account's next session.
+          break;
+        }
         for (const { task, result } of outcomes) {
           if (result.outcome === 'confirmed') {
             succeeded++;
@@ -793,11 +840,11 @@ export class SyncQueueManager {
           }
         }
 
-        this.saveQueue();
+        if (this.scopeGeneration === startGeneration) this.saveQueue();
       }
     } finally {
       this.isProcessing = false;
-      this.saveQueue();
+      if (this.scopeGeneration === startGeneration) this.saveQueue();
     }
 
     return { succeeded, failed, awaitingConfirmation, succeededEntityIds, succeededTxIds };

@@ -193,9 +193,8 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
         isExcluded: (tx) => {
           if (isTransferTransaction(tx)) return true;
           if (isReconcileTransaction(tx)) return true; // [v7.6.73] Reconcile lines are visible but never counted.
-          // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope).
-          const w = walletMap.get(tx.walletId) || wallets.find((wall) => isWalletMatch(wall, tx.walletId));
-          return !!w && !effectiveIncludeInTotals(w, sharedWalletScopeOverrides);
+          // [v7.7.2 E-04] Caller scope is authoritative (see donut).
+          return false;
         },
       });
 

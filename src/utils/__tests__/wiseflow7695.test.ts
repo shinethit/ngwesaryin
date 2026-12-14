@@ -32,37 +32,37 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.0');
-    expect(CURRENT_BUILD_NUMBER).toBe(414);
-    expect(VERSION_JSON.version).toBe('v7.7.0');
-    expect(VERSION_JSON.buildNumber).toBe(414);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.2');
+    expect(CURRENT_BUILD_NUMBER).toBe(416);
+    expect(VERSION_JSON.version).toBe('v7.7.2');
+    expect(VERSION_JSON.buildNumber).toBe(416);
     expect(VERSION_JSON.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.0');
-    expect(top.buildNumber).toBe(414);
-    expect(top.releaseDate).toBe('2026-12-13');
-    expect(top.tag).toBe('feature');
+    expect(top.version).toBe('v7.7.2');
+    expect(top.buildNumber).toBe(416);
+    expect(top.releaseDate).toBe('2026-12-14');
+    expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(10);
-    expect(top.changesEn).toHaveLength(10);
+    expect(top.changesMy).toHaveLength(8);
+    expect(top.changesEn).toHaveLength(8);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ')).toBe(true);
     expect(top.changesEn[0].startsWith('Root cause')).toBe(true);
-    expect(top.changesMy[9].startsWith('စမ်းသပ်စစ်ဆေးမှု ရလဒ်')).toBe(true);
-    expect(top.changesEn[9].startsWith('Verification')).toBe(true);
+    expect(top.changesMy[7].startsWith('စမ်းသပ်စစ်ဆေးမှု ရလဒ်')).toBe(true);
+    expect(top.changesEn[7].startsWith('Verification')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
     const second = VERSION_HISTORY[1];
-    expect(second.version).toBe('v7.6.99');
-    expect(second.buildNumber).toBe(413);
-    expect(second.titleEn).toBe('Gold + purple main colours, yellow debts, new guide topics and the negative-balance edit fix');
-    expect(second.changesMy).toHaveLength(6);
+    expect(second.version).toBe('v7.7.1');
+    expect(second.buildNumber).toBe(415);
+    expect(second.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');
+    expect(second.changesMy).toHaveLength(5);
     const third = VERSION_HISTORY[2];
-    expect(third.version).toBe('v7.6.98');
-    expect(third.buildNumber).toBe(412);
-    expect(third.titleEn).toBe('New colours — violet anchor #8806CE in a triadic scheme');
+    expect(third.version).toBe('v7.7.0');
+    expect(third.buildNumber).toBe(414);
+    expect(third.titleEn).toBe('Smart Calendar toggles and Daily Notes');
   });
 });
 

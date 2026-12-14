@@ -156,7 +156,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight">
-                {pick('လက်ကျန်ငွေ စာရင်းညှိခြင်း (Reconcile)', 'Balance Reconciliation', lang)}
+                {pick('လက်ကျန်ငွေ စာရင်းညှိခြင်း', 'Balance Reconciliation', lang)}
               </h2>
               <p className="text-xs text-violet-200 mt-0.5">
                 {pick('လက်ထဲရှိ အမှန်တကယ်ငွေနှင့် စာရင်းရှိငွေ ကွာဟချက်ကို ညှိယူပါ', 'Align your actual real-world money with recorded balances', lang)}

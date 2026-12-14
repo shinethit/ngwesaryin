@@ -266,7 +266,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
                 className="px-3.5 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer animate-bounce"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isResumingNetwork ? 'animate-spin' : ''}`} />
-                {pick('သော့ ပြန်ဖွင့်မည် (Resume)', 'Unlock Network', lang)}
+                {pick('သော့ ပြန်ဖွင့်မည်', 'Unlock Network', lang)}
               </button>
             )}
 
@@ -344,7 +344,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               </div>
               <div>
                 <h4 className="font-black text-sm text-slate-800">
-                  {pick('ဖတ်ရှုမှု (Reads)', 'Document Reads', lang)}
+                  {pick('ဖတ်ရှုမှု', 'Document Reads', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-500">
                   {pick('နေ့စဉ် ကန့်သတ်ချက်:', 'Daily Limit:', lang)} 50,000 / Day
@@ -395,7 +395,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               </div>
               <div>
                 <h4 className="font-black text-sm text-slate-800">
-                  {pick('ရေးသွင်းမှု (Writes)', 'Document Writes', lang)}
+                  {pick('ရေးသွင်းမှု', 'Document Writes', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-500">
                   {pick('နေ့စဉ် ကန့်သတ်ချက်:', 'Daily Limit:', lang)} 20,000 / Day
@@ -446,7 +446,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
               </div>
               <div>
                 <h4 className="font-black text-sm text-slate-800">
-                  {pick('ဖျက်ပစ်မှု (Deletes)', 'Document Deletes', lang)}
+                  {pick('ဖျက်ပစ်မှု', 'Document Deletes', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-500">
                   {pick('နေ့စဉ် ကန့်သတ်ချက်:', 'Daily Limit:', lang)} 20,000 / Day
@@ -686,7 +686,7 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-violet-600" />
             <h4 className="font-black text-sm text-slate-800">
-              {pick('ကဏ္ဍအလိုက် ယနေ့ လုပ်ဆောင်ချက်များ (Today Operations Breakdown)', 'Operations Breakdown by Collection', lang)}
+              {pick('ကဏ္ဍအလိုက် ယနေ့ လုပ်ဆောင်ချက်များ', 'Operations Breakdown by Collection', lang)}
             </h4>
           </div>
 
@@ -704,9 +704,9 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
             <thead>
               <tr className="border-b border-slate-100 text-slate-400 font-bold bg-slate-50/60">
                 <th className="py-2.5 px-3">{pick('Collection အမည်', 'Collection', lang)}</th>
-                <th className="py-2.5 px-3 text-right">{pick('ဖတ်ရှုမှု (Reads)', 'Reads', lang)}</th>
-                <th className="py-2.5 px-3 text-right">{pick('ရေးသွင်းမှု (Writes)', 'Writes', lang)}</th>
-                <th className="py-2.5 px-3 text-right">{pick('ဖျက်ပစ်မှု (Deletes)', 'Deletes', lang)}</th>
+                <th className="py-2.5 px-3 text-right">{pick('ဖတ်ရှုမှု', 'Reads', lang)}</th>
+                <th className="py-2.5 px-3 text-right">{pick('ရေးသွင်းမှု', 'Writes', lang)}</th>
+                <th className="py-2.5 px-3 text-right">{pick('ဖျက်ပစ်မှု', 'Deletes', lang)}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

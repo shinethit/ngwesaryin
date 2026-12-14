@@ -1976,7 +1976,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 </colgroup>
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
-                    <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{pick('ကဏ္ဍခွဲ (Sub-Category)', 'Sub-Category', lang)}</th>
+                    <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{pick('ကဏ္ဍခွဲ', 'Sub-Category', lang)}</th>
                     <th className="py-3 px-1 sm:px-3 text-right">
                       <span className="text-emerald-700">{pick('ကာလ (က)', 'Period A', lang)}</span>
                       <span className="block text-[9px] font-normal text-slate-400 truncate max-w-[80px] sm:max-w-[120px]">{labelA}</span>

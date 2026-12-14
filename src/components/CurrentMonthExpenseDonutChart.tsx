@@ -64,9 +64,9 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
       if (isTransferTransaction(t)) return false;
       if (isReconcileTransaction(t)) return false; // [v7.6.73] Reconcile lines are visible but never counted.
       if (!t.date || !t.date.startsWith(currentYearMonth)) return false;
-      // [v7.5.60 M-01] Separate wallets excluded (Dashboard scope).
-      const w = walletMap.get(t.walletId) || wallets.find((wall) => isWalletMatch(wall, t.walletId));
-      if (w && !effectiveIncludeInTotals(w, sharedWalletScopeOverrides)) return false;
+      // [v7.7.2 E-04] Trust the caller's scoped transactions: the
+      // inner Separate-wallet re-exclusion made an explicit pick of
+      // a Separate wallet show in totals but vanish from this chart.
       return true;
     });
   }, [transactions, currentYearMonth, sharedWalletScopeOverrides]);

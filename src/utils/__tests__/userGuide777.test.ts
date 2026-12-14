@@ -43,7 +43,7 @@ describe('User Guide v7.5.77 — matches the current app', () => {
     expect(GUIDE_SRC).not.toContain('1-Click Cloud Sync');
   });
   it('missing topics are now covered', () => {
-    expect(GUIDE_SRC).toContain('ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း (Compare Price)');
+    expect(GUIDE_SRC).toContain("pick('၄။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', '4. Compare Price', lang)");
     expect(GUIDE_SRC).toContain('ကဏ္ဍနှင့် ကဏ္ဍခွဲများ စီမံခန့်ခွဲခြင်း');
     expect(GUIDE_SRC).toContain('ယာဉ်၊ ဆီစာရင်းနှင့် ထိန်းသိမ်းမှု');
     expect(GUIDE_SRC).toContain('ဆိုင်လိပ်စာ ရှာဖွေခြင်းနှင့် သိမ်းဆည်းခြင်း');
@@ -62,7 +62,7 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
   it('all 15 new topics are present with exact titles; 49 topics total (v7.7.0 Daily Notes)', () => {
     for (const t of [
       'Dashboard ကို ဖတ်ရှုခြင်းနှင့် Smart Calendar အကျဉ်းချုပ်',
-      'စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း (Split)',
+      '၄။ စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း',
       'ပစ္စည်းအမည် အကြံပြုချက်နှင့် ယခင်ဈေး',
       'ဝင်ငွေ "ဘယ်ကရလဲ" နှင့် ဆိုင်အမည်',
       'စုငွေအိုး (Savings Pots) — ခွဲစုခြင်း',
@@ -78,7 +78,7 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
       'အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း',
       'ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း (Settings Hub)',
     ]) expect(GUIDE_SRC).toContain(t);
-    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(50); // 49 [v7.7.0] + Settings Hub topic
+    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(55); // [v7.7.2 F-05] 54 + Settings Hub topic
   });
   it('G-06 pills wording is v7.6.96-onward, never "after this version"', () => {
     expect(GUIDE_SRC).toContain('v7.6.96 မှ စတင်သော စာရင်းညှိချက် လိုင်းများတွင်သာ ပေါ်သည်');

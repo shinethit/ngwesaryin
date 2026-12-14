@@ -353,7 +353,10 @@ service cloud.firestore {
         && request.resource.data.lastActiveAt is number;
 
       allow get, list: if isAdmin();
-      allow delete: if isAdmin();
+      // [v7.7.2 B-13] The owner may delete their OWN visitor doc so
+      // account purge can remove it (admin delete unchanged).
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.get('userId', '') == request.auth.uid);
     }
 
     // =========================================================

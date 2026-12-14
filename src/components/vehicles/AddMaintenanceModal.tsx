@@ -705,17 +705,17 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
           <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
               <Shield className="w-4 h-4 text-violet-600" />
-              <span>{pick('ခန့်မှန်း သက်တမ်း သတ်မှတ်ချက် (Lifespan Estimate)', 'Expected Lifespan', lang)}</span>
+              <span>{pick('ခန့်မှန်း သက်တမ်း သတ်မှတ်ချက်', 'Expected Lifespan', lang)}</span>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">
               {!isLicenseRenewal && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">{pick('မိုင်/ကီလို သက်တမ်း (km)', 'Distance (km)', lang)}</label>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">{pick('မိုင်/ကီလို သက်တမ်း', 'Distance (km)', lang)}</label>
                   <input type="text" inputMode="decimal" value={expectedLifespanKm} onChange={(e) => setExpectedLifespanKm(handleNumberInput(e.target.value))} placeholder="5000" className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono" />
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">{pick('ရက်ပေါင်း သက်တမ်း (Days)', 'Duration (Days)', lang)}</label>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">{pick('ရက်ပေါင်း သက်တမ်း', 'Duration (Days)', lang)}</label>
                 <input type="text" inputMode="decimal" readOnly={isLicenseRenewal} value={expectedLifespanDays} onChange={(e) => handleLifespanDaysChange(e.target.value)} placeholder="180" className={`w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono ${isLicenseRenewal ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`} />
               </div>
             </div>

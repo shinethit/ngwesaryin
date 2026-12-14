@@ -33,7 +33,7 @@ export interface TransactionItem {
 // wallet currency, exactly like `Transaction.amount`.
 export interface TransactionSplit {
   categoryId: string;
-  subCategoryId?: string;
+  subCategoryId?: string | null;
   amount: number;
   note?: string;
   // [v7.6.41] Per-row shop: the shop this slice was bought at. Absent
@@ -61,7 +61,7 @@ export interface Transaction {
   type: TransactionType;
   amount: number;
   category: string;
-  subCategoryId?: string;
+  subCategoryId?: string | null;
   walletId: string;
   date: string; // YYYY-MM-DD
   note?: string;
@@ -69,8 +69,8 @@ export interface Transaction {
   // income came from. Optional, plain text, never a prefix of
   // `note`. Displayed only on note surfaces (§2.5). Never feeds
   // item learning, menus, or price history.
-  source?: string;
-  shopName?: string; // [v7.5.54] Shop where the item was bought (for shop price comparison)
+  source?: string | null;
+  shopName?: string | null; // [v7.5.54] Shop where the item was bought (for shop price comparison)
   items?: TransactionItem[]; // Shopping list items breakdown
   // [v7.6.07] Category splits: when present and non-empty, the
   // record's total `amount` is divided across these categories
@@ -86,8 +86,8 @@ export interface Transaction {
   // field untouched, so only the explicit empty array clears the
   // stored slices in Firestore. Absent and empty mean the same.
   splits?: TransactionSplit[];
-  unitPrice?: number;
-  quantity?: number;
+  unitPrice?: number | null;
+  quantity?: number | null;
   receiptUrl?: string; // Premium feature
   isFuelLog?: boolean;
   isMaintenanceLog?: boolean;
@@ -235,6 +235,8 @@ export interface Category {
   icon: string;
   color: string;
   subCategories?: SubCategory[];
+  // [v7.6.101 A-D1] Tombstone ids of deleted sub-categories: union merge must never resurrect them.
+  deletedSubCategoryIds?: string[];
   isCustom?: boolean;
   updatedAt?: number;
   version?: number;
@@ -352,7 +354,7 @@ export interface RecurringTransaction {
   type: TransactionType;
   amount: number;
   category: string;
-  subCategoryId?: string;
+  subCategoryId?: string | null;
   walletId: string;
   frequency: RecurringFrequency;
   dayOfMonth: number; // 1 to 31

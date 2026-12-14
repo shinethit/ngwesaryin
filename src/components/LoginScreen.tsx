@@ -271,14 +271,26 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       );
       return;
     }
+    // [v7.7.2 B-09] Validate the format first, and answer neutrally:
+    // the old success-vs-"no account" pair enumerated registered
+    // emails. user-not-found now gets the SAME neutral message.
+    const formatError = validateEmailAuthInput(email.trim(), 'reset-check', false);
+    if (formatError === 'auth/invalid-email') {
+      setErrorMsg(formatAuthError({ code: 'auth/invalid-email' }));
+      return;
+    }
+    const neutralMsg = () =>
+      pickTpl('ဤ Email ဖြင့် အကောင့်ရှိပါက စကားဝှက် ပြန်လည်သတ်မှတ်ရန် Email ကို {0} သို့ ပို့လိုက်ပါပြီ။ Email မရောက်လျှင် Spam / Junk Folder ကို စစ်ပါ၊ Email လိပ်စာ မှန်မမှန် ပြန်စစ်ပါ။', 'If an account exists for {0}, a password-reset email was sent. If it doesn\'t arrive, check your Spam / Junk folder and verify the email address.', lang, email.trim());
     setResetSending(true);
     try {
       await resetPassword(email.trim());
-      setResetMsg(
-        pickTpl('စကားဝှက် ပြန်လည်သတ်မှတ်ရန် Email ကို {0} သို့ ပို့လိုက်ပါပြီ။ Email မရောက်လျှင် Spam / Junk Folder ကို စစ်ပါ၊ Email လိပ်စာ မှန်မမှန် ပြန်စစ်ပါ။', 'A password-reset email was sent to {0}. If it doesn\'t arrive, check your Spam / Junk folder and verify the email address.', lang, email.trim()),
-      );
+      setResetMsg(neutralMsg());
     } catch (err: any) {
-      setErrorMsg(formatAuthError(err));
+      if (String(err?.code || '').includes('user-not-found')) {
+        setResetMsg(neutralMsg());
+      } else {
+        setErrorMsg(formatAuthError(err));
+      }
     } finally {
       setResetSending(false);
     }
@@ -322,7 +334,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               onClick={onToggleLang}
               className="px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 hover:bg-slate-100 bg-white border border-slate-200 transition-colors cursor-pointer active:scale-95 shadow-2xs min-h-[36px]"
             >
-              🌐 ဘာသာစကား / Language
+              🌐 {pick('ဘာသာစကား', 'Language', lang)}
             </button>
           )}
           {allowClose && onClose && (
@@ -504,7 +516,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             {isSignUp && (
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {pick('သင့်အမည် (Full Name)', 'Full Name', lang)}
+                  {pick('သင့်အမည်', 'Full Name', lang)}
                 </label>
                 <div className="relative">
                   <UserIcon className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -524,7 +536,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                {lang === 'my' ? 'အီးမေးလ်လိပ်စာ (Email)' : 'Email Address'}
+                {pick('အီးမေးလ်လိပ်စာ', 'Email Address', lang)}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -548,7 +560,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                {lang === 'my' ? 'စကားဝှက် (Password)' : 'Password'}
+                {pick('စကားဝှက်', 'Password', lang)}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -587,7 +599,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     className="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
                   />
                   <span>
-                    {lang === 'my' ? 'Login မှတ်ထားမည် (Save login)' : 'Keep me signed in (Save login)'}
+                    {pick('Login မှတ်ထားမည်', 'Keep me signed in', lang)}
                   </span>
                 </label>
 

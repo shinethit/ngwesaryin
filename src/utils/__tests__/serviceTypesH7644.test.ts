@@ -18,10 +18,10 @@ import type { Vehicle, VehicleMaintenance } from '../../types';
 const SRC = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 const EXPECTED = {
-  timing_belt: { labelMy: 'တိုင်မင်ကြိုး (Timing Belt)', labelEn: 'Timing Belt', km: 90000, days: 1825 },
-  fuel_filter: { labelMy: 'ဆီစစ် (Fuel Filter)', labelEn: 'Fuel Filter', km: 30000, days: 720 },
-  brake_fluid: { labelMy: 'ဘရိတ်ဆီ (Brake Fluid)', labelEn: 'Brake Fluid', km: 40000, days: 720 },
-  wiper_blades: { labelMy: 'ဝိုင်ပါ (Wiper Blades)', labelEn: 'Wiper Blades', km: 0, days: 365 },
+  timing_belt: { labelMy: 'တိုင်မင်ကြိုး', labelEn: 'Timing Belt', km: 90000, days: 1825 },
+  fuel_filter: { labelMy: 'ဆီစစ်', labelEn: 'Fuel Filter', km: 30000, days: 720 },
+  brake_fluid: { labelMy: 'ဘရိတ်ဆီ', labelEn: 'Brake Fluid', km: 40000, days: 720 },
+  wiper_blades: { labelMy: 'ဝိုင်ပါ', labelEn: 'Wiper Blades', km: 0, days: 365 },
 } as const;
 
 describe('four new service types: config (v7.6.44 Part H)', () => {

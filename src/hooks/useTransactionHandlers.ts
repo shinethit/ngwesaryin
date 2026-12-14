@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useRef } from 'react';
-import { deleteField, doc, updateDoc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import { db, safeSetDoc, safeDeleteDoc, isQuotaExhausted } from '../lib/firebase';
 import { safeSetItem } from '../utils/storage';
 import { generateEntityId } from '../utils/identity';
@@ -703,15 +703,20 @@ export function useTransactionHandlers({
           if (user?.uid) {
             const uid = activeWorkspaceId || user.uid;
             persistDoc(doc(db, 'users', uid, 'vehicleMaintenance', updatedMaint.id), { ...updatedMaint, userId: uid }, { merge: true });
-            // [v7.6.49] Clearing labor must actively delete the field
+            // [v7.6.49] Clearing labor must actively clear the field
             // in Firestore too: merge writes omit the dropped key
             // (cleanForFirestore), so the old value would resurrect
-            // on the next pull. Best-effort raw updateDoc +
-            // deleteField(), same pattern as useVehicleHandlers.
+            // on the next pull. [v7.6.101] Queued merge write of 0
+            // instead of a best-effort raw deleteField() whose
+            // failure was swallowed: every reader treats laborCost
+            // as (laborCost || 0), so 0 and absent are identical,
+            // and the 4-segment safeSetDoc queues/retries on failure.
             if ((linkedMaint.laborCost || 0) > 0 && !vehicleLinkData.laborCost) {
-              updateDoc(doc(db, 'users', uid, 'vehicleMaintenance', updatedMaint.id), {
-                laborCost: deleteField(),
-              }).catch(() => {});
+              void safeSetDoc(
+                doc(db, 'users', uid, 'vehicleMaintenance', updatedMaint.id),
+                { laborCost: 0 },
+                { merge: true },
+              );
             }
           }
           // [v7.5.93] Edit-down-to-zero-rows: the single-record update

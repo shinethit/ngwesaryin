@@ -77,8 +77,8 @@ describe('income save gates (v7.6.73)', () => {
   });
 
   it('edit-preserve payload consts exist and the modal never writes splits: []', () => {
-    expect(MODAL_SRC).toContain('const sourcePayload = isIncomeSave ? (sourceInput.trim() || undefined) : (isEditing ? editTransaction.source : undefined);');
-    expect(MODAL_SRC).toContain('const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || undefined);');
+    expect(MODAL_SRC).toContain("const sourcePayload = isIncomeSave ? (sourceInput.trim() || (isEditing ? '' : undefined)) : (isEditing ? editTransaction.source : undefined);");
+    expect(MODAL_SRC).toContain("const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || (isEditing ? '' : undefined));");
     expect(MODAL_SRC).toContain('const payloadUnitPrice = isIncomeSave ? editTransaction?.unitPrice :');
     expect(MODAL_SRC).toContain('const payloadQuantity = isIncomeSave ? editTransaction?.quantity :');
     expect(MODAL_SRC).toContain('...(validSplits ? { splits: validSplits } : {})');

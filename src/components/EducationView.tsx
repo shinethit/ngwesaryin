@@ -426,7 +426,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
               <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-2xl p-4 sm:p-5 space-y-2">
                 <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
                   <Sparkles className="w-4 h-4 text-amber-600" />
-                  <span>{pick('အဓိက မှတ်သားဖွယ်ရာများ (Key Takeaways)', 'Key Takeaways', lang)}</span>
+                  <span>{pick('အဓိက မှတ်သားဖွယ်ရာများ', 'Key Takeaways', lang)}</span>
                 </div>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-amber-950">
                   {(lang === 'my' ? activeArticle.keyTakeawaysMy : activeArticle.keyTakeawaysEn).map(

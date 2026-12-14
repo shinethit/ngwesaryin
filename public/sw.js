@@ -26,10 +26,11 @@
 // [v7.6.96] Service Worker byte bump for the entry-form savings-pot picker and reconcile direction pill release.
 // [v7.6.97] Service Worker byte bump for the bar pinning root fix release.
 // [v7.7.0] Service Worker byte bump for the Smart Calendar overlays and opt-in Daily Notes release.
+// [v7.7.2] Service Worker byte bump for the cleanup release (auth honesty, wallet-delete warning, back button, single-language labels).
 // [phase8] Unwrapped Passkey errors, stale asset prune, and modular localization.
 // [phase9-phase10] SettingsView 4-tab hub, auto locale, role-separated onboarding & help.
 // [phase12-phase14] Royal Violet & Gold design system, Smart Myanmar Units, Flow UX upgrades & /privacy passthrough.
-const APP_VERSION = 'v7.7.0';
+const APP_VERSION = 'v7.7.2';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

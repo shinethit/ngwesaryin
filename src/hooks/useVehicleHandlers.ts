@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { deleteField, doc, updateDoc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import { db, safeSetDoc, safeDeleteDoc } from '../lib/firebase';
 import { safeSetItem } from '../utils/storage';
 import { generateEntityId } from '../utils/identity';
@@ -268,7 +268,10 @@ export function useVehicleHandlers({
           : buildFuelAutoNote({ vehicleName, liters: log.liters, pricePerLiter: log.pricePerLiter, gasStation: log.gasStation }) || `[ဆီထည့်စရိတ်] ${vehicleName}`,
         createdAt: log.createdAt || Date.now(),
         updatedAt: Date.now(),
-        version: 1,
+        // [v7.7.2 D-4] Increment from the existing linked tx so
+        // cross-device conflict detection can fire (was version:1
+        // on every edit).
+        version: (transactions.find((t) => t.id === txId)?.version || 0) + 1,
         lastEditedBy: user?.uid || 'guest',
       };
 
@@ -429,7 +432,8 @@ export function useVehicleHandlers({
             : {}),
         createdAt: maint.createdAt || Date.now(),
         updatedAt: Date.now(),
-        version: 1,
+        // [v7.7.2 D-4] See fuel linked tx.
+        version: (prevTx?.version || 0) + 1,
         lastEditedBy: user?.uid || 'guest',
       };
 
@@ -544,19 +548,22 @@ export function useVehicleHandlers({
       recalculateVehicleOdometer(maint.vehicleId, fuelLogs, nextMaint, tirePressureLogs);
     }
 
-    // [v7.6.49] Clearing labor must actively delete the field: merge
+    // [v7.6.49] Clearing labor must actively clear the field: merge
     // writes omit undefined keys (cleanForFirestore), so a dropped
     // laborCost would resurrect from Firestore on the next pull.
     // Only the re-saved single record can carry a stale value — the
     // multi-row branch deletes every old record and recreates fresh
-    // ones. Best-effort raw updateDoc + deleteField(), the same
-    // pattern as AdminPanel's code unmark (never safeUpdateDoc —
-    // cleanForFirestore mangles the sentinel).
+    // ones. [v7.6.101] Queued merge write of 0 instead of a
+    // best-effort raw deleteField() whose failure was swallowed:
+    // every reader treats laborCost as (laborCost || 0), so 0 and
+    // absent are identical, and safeSetDoc queues/retries on failure.
     if (!hasRows && (vehicleMaintenance.find((m) => m.id === maintId)?.laborCost || 0) > 0 && labor === 0 && user?.uid) {
       const targetUid = activeWorkspaceId || user.uid;
-      updateDoc(doc(db, 'users', targetUid, 'vehicleMaintenance', maintId), {
-        laborCost: deleteField(),
-      }).catch(() => {});
+      void safeSetDoc(
+        doc(db, 'users', targetUid, 'vehicleMaintenance', maintId),
+        { laborCost: 0 },
+        { merge: true },
+      );
     }
 
     showToast(pick('ပြုပြင်ထိန်းသိမ်းမှု မှတ်တမ်း သိမ်းဆည်းပြီးပါပြီ ✓', 'Maintenance record saved ✓', lang));
@@ -664,6 +671,9 @@ export function useVehicleHandlers({
         note: `[တာယာလေထိုး/စစ်ဆေးခ] ${vehicleName} - ${log.note || 'လေချိန်စစ်ဆေးခြင်း'}`,
         createdAt: log.createdAt || Date.now(),
         updatedAt: Date.now(),
+        // [v7.7.2 D-4] Tire linked tx carried no version at all.
+        version: (transactions.find((t) => t.id === txId)?.version || 0) + 1,
+        lastEditedBy: user?.uid || 'guest',
       };
 
       setTransactions((prev) => {

@@ -173,7 +173,7 @@ export function buildXlsxBytes(data: CsvExportData): Uint8Array {
       `<c r="C${r}" t="s"><v>${shared(categoryLabel)}</v></c>`,
       `<c r="D${r}" t="s"><v>${shared(subLabel)}</v></c>`,
       `<c r="E${r}" t="s"><v>${shared(walletLabel)}</v></c>`,
-      `<c r="F${r}"><v>${Number(t.amount) || 0}</v></c>`,
+      `<c r="F${r}"><v>${Math.round((Number(t.amount) || 0) * ((data.walletRates||{})[t.walletId] || 1))}</v></c>`,
       `<c r="G${r}" t="s"><v>${shared(note)}</v></c>`,
     ].join('');
     rowsXml.push(`<row r="${r}">${cells}</row>`);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import { getAmountDisplayMode } from '../utils/formatters';
 import {
   Check,
@@ -73,6 +74,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
   lang,
   categories = [],
 }) => {
+  const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
   const [name, setName] = useState('');
   // [v7.6.64] Heading explanation behind an info icon.
   const walletFormInfo = useHeadingInfo();
@@ -311,7 +313,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 touch-none overscroll-none animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 touch-none overscroll-none animate-fadeIn" {...backdropProps}>
       <div
         role="dialog"
         aria-modal="true"
@@ -465,7 +467,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                     className="w-4 h-4 accent-violet-600 cursor-pointer"
                   />
                   <span className="text-xs font-bold text-slate-800">
-                    {pick('ငွေလဲနှုန်း ကိုယ်တိုင် သတ်မှတ်မည် (Override)', 'Override exchange rate manually', lang)}
+                    {pick('ငွေလဲနှုန်း ကိုယ်တိုင် သတ်မှတ်မည်', 'Override exchange rate manually', lang)}
                   </span>
                 </label>
 

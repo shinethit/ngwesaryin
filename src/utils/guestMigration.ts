@@ -11,7 +11,7 @@ import type {
   VehicleMaintenance,
   Wallet,
 } from '../types';
-import { INITIAL_WALLETS } from '../data/initialData';
+import { INITIAL_BUDGETS, INITIAL_CATEGORIES, INITIAL_WALLETS } from '../data/initialData';
 import { mergeById, mergeByKey } from './mergeById';
 import { mergeJournalEntries, normalizeJournalEntry } from './journal';
 import {
@@ -46,6 +46,8 @@ export interface GuestMigrationSummary {
   shopCount: number;
   vehicleCount: number;
   journalCount: number;
+  categoryCount: number;
+  budgetCount: number;
   otherCount: number;
   snapshot: GuestSnapshot;
 }
@@ -118,9 +120,21 @@ export function readGuestSnapshot(): GuestSnapshot {
   };
 }
 
+// [v7.7.2 B-03] Categories/budgets the guest actually customised:
+// entries that differ from the seeded defaults (or are new). The
+// untouched seeded lists are not meaningful guest data.
+export function countCustomisedCategories(categories: Category[]): number {
+  const initialById = new Map(INITIAL_CATEGORIES.map((c) => [c.id, JSON.stringify(c)]));
+  return categories.filter((c) => initialById.get(c.id) !== JSON.stringify(c)).length;
+}
+export function countCustomisedBudgets(budgets: BudgetConfig[]): number {
+  const initialById = new Map(INITIAL_BUDGETS.map((b) => [b.categoryId, JSON.stringify(b)]));
+  return budgets.filter((b) => initialById.get(b.categoryId) !== JSON.stringify(b)).length;
+}
+
 export function computeGuestSnapshotSignature(snapshot: GuestSnapshot): string {
   const walletMark = isUntouchedDefaultCashWallet(snapshot.wallets) ? 0 : snapshot.wallets.length;
-  return [
+  const counts = [
     snapshot.transactions.length,
     snapshot.debts.length,
     walletMark,
@@ -134,7 +148,34 @@ export function computeGuestSnapshotSignature(snapshot: GuestSnapshot): string {
     // keep-separate dismissal covers the notes too, and writing a
     // new guest note re-prompts.
     (snapshot.journalEntries || []).length,
+    countCustomisedCategories(snapshot.categories),
+    countCustomisedBudgets(snapshot.budgets),
   ].join(':');
+  // [v7.7.2 B-04] Count-only signatures never re-asked after an
+  // edit/delete+re-add with identical counts. Fold entity ids,
+  // stamps and savings values into a small stable hash so any
+  // content change produces a new signature.
+  const stamp = (rows: Array<Record<string, unknown>>) =>
+    rows.map((r) => [r.id, r.updatedAt, r.createdAt, r.version].join('@')).join(',');
+  const material = [
+    stamp(snapshot.transactions as never[]),
+    stamp(snapshot.debts as never[]),
+    stamp(snapshot.wallets as never[]),
+    stamp(snapshot.categories as never[]),
+    stamp(snapshot.budgets as never[]),
+    stamp(snapshot.shops as never[]),
+    stamp(snapshot.vehicles as never[]),
+    stamp(snapshot.fuelLogs as never[]),
+    stamp(snapshot.vehicleMaintenance as never[]),
+    stamp(snapshot.tirePressureLogs as never[]),
+    stamp((snapshot.journalEntries || []) as never[]),
+    snapshot.savingsKeys.map((k) => k.key + '=' + k.value).join(','),
+  ].join('|');
+  let hash = 5381;
+  for (let i = 0; i < material.length; i++) {
+    hash = ((hash << 5) + hash + material.charCodeAt(i)) >>> 0;
+  }
+  return counts + ':' + hash.toString(16);
 }
 
 export function inspectGuestMigrationData(uid: string): GuestMigrationSummary | null {
@@ -147,6 +188,10 @@ export function inspectGuestMigrationData(uid: string): GuestMigrationSummary | 
     snapshot.vehicleMaintenance.length +
     snapshot.tirePressureLogs.length +
     snapshot.savingsKeys.length;
+  // [v7.7.2 B-03] Customised categories/budgets are meaningful guest
+  // data — a guest who only customised those must be offered migration.
+  const categoryCount = countCustomisedCategories(snapshot.categories);
+  const budgetCount = countCustomisedBudgets(snapshot.budgets);
 
   const journalCount = (snapshot.journalEntries || []).length;
   const totalMeaningful =
@@ -156,6 +201,8 @@ export function inspectGuestMigrationData(uid: string): GuestMigrationSummary | 
     snapshot.shops.length +
     snapshot.vehicles.length +
     journalCount +
+    categoryCount +
+    budgetCount +
     otherCount;
 
   if (totalMeaningful === 0) return null;
@@ -172,6 +219,8 @@ export function inspectGuestMigrationData(uid: string): GuestMigrationSummary | 
     shopCount: snapshot.shops.length,
     vehicleCount: snapshot.vehicles.length,
     journalCount,
+    categoryCount,
+    budgetCount,
     otherCount,
     snapshot,
   };
@@ -325,10 +374,51 @@ export function mergeGuestSnapshotIntoAccount(
   };
 }
 
-export function migrateGuestSavingsToUid(snapshot: GuestSnapshot, uid: string): void {
+export interface GuestSavingsMigrationResult {
+  /** Guest pots merged into the account list (new ids only). */
+  mergedPots: number;
+  /** Savings keys where the account value was kept over a differing
+   *  guest value — the caller must tell the user, never drop silently. */
+  keptAccountKeys: string[];
+}
+
+// [v7.7.2 B-06] Guest savings were silently dropped when the account
+// already had savings keys. Pots now merge by id (account wins on a
+// same-id conflict, guest-only pots survive); a differing savings
+// target keeps the account value but is REPORTED to the caller.
+export function migrateGuestSavingsToUid(
+  snapshot: GuestSnapshot,
+  uid: string,
+): GuestSavingsMigrationResult {
+  const result: GuestSavingsMigrationResult = { mergedPots: 0, keptAccountKeys: [] };
   for (const item of snapshot.savingsKeys) {
-    if (readScopedRawItem(uid, item.key) === null) {
+    const existing = readScopedRawItem(uid, item.key);
+    if (existing === null) {
       writeScopedRawItem(uid, item.key, item.value);
+      continue;
     }
+    if (existing === item.value) continue;
+    if (item.key === 'ngwe_savings_pots') {
+      try {
+        const accountPots = JSON.parse(existing);
+        const guestPots = JSON.parse(item.value);
+        if (Array.isArray(accountPots) && Array.isArray(guestPots)) {
+          const accountIds = new Set(accountPots.map((p) => p && p.id));
+          const guestOnly = guestPots.filter((p) => p && p.id && !accountIds.has(p.id));
+          if (guestOnly.length > 0) {
+            writeScopedRawItem(uid, item.key, JSON.stringify([...accountPots, ...guestOnly]));
+            result.mergedPots += guestOnly.length;
+          }
+          const conflicted = guestPots.some(
+            (p) => p && accountIds.has(p.id) &&
+              JSON.stringify(accountPots.find((a) => a && a.id === p.id)) !== JSON.stringify(p),
+          );
+          if (conflicted) result.keptAccountKeys.push(item.key);
+          continue;
+        }
+      } catch { /* fall through to kept-account report */ }
+    }
+    result.keptAccountKeys.push(item.key);
   }
+  return result;
 }

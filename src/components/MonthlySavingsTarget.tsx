@@ -1,6 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db, safeSetDoc } from '../lib/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import {
+  isUserDocWritePending,
+  isUserDocWriteFailed,
+  subscribeUserDocWriteState,
+  writeUserDocFields,
+} from '../lib/userDocSync';
+import {
+  decideScalarSnapshot,
+  parseBoolean,
+  parseNonNegativeNumber,
+} from '../utils/userDocSync';
 import { useAuth } from '../context/AuthContext';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { Target, TrendingUp, AlertTriangle, CheckCircle2, Edit3, Calendar, X, Power, Lock } from 'lucide-react';
@@ -10,6 +21,7 @@ import { PlanType } from '../types';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
 import { getMonthNames } from '../utils/monthLabels';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface MonthlySavingsTargetProps {
   income: number;
@@ -29,6 +41,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
   // [v7.5.60 S10] Called before the guest early-return below so the hook
   // order stays stable (the guest branch returns before the other hooks).
   const { user } = useAuth();
+  const savingsGoalInfo = useHeadingInfo(); // [v7.7.2] explanation behind info icon
   // Lock feature for Guest Mode
   if (plan === 'guest') {
     return (
@@ -76,13 +89,21 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
   // (user-doc fields savingsTargetDefault / savingsTargetEnabled).
   // 'local' = guest / no account (this device only).
   const [cloudState, setCloudState] = useState<'local' | 'loading' | 'synced' | 'error'>('local');
-  const cloudReadyRef = useRef(false);
+  // [v7.6.101] Echo guard per field (see SavingsPots): last value this
+  // device wrote; a differing snapshot after it confirms is remote.
+  const lastWrittenRef = useRef<{ defaultJson: string | null; enabledJson: string | null }>({
+    defaultJson: null,
+    enabledJson: null,
+  });
+  const migrationDoneRef = useRef({ default: false, enabled: false });
+  const firstSnapshotRef = useRef(false);
 
   const handleToggleEnabled = (enabled: boolean) => {
     setIsEnabled(enabled);
     safeSetItem('ngwe_savings_target_enabled', enabled ? 'true' : 'false');
-    if (user && cloudReadyRef.current) {
-      safeSetDoc(doc(db, 'users', user.uid), { savingsTargetEnabled: enabled }, { merge: true }).catch(() => {});
+    if (user) {
+      lastWrittenRef.current.enabledJson = JSON.stringify(enabled);
+      writeUserDocFields(user.uid, 'savingsTarget', { savingsTargetEnabled: enabled });
     }
   };
 
@@ -127,8 +148,9 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
     safeSetItem('ngwe_savings_target_default', sanitized.toString());
     // [v7.5.60 S10] Push the default to the user doc (the per-month key
     // stays local; the default is what the next device falls back to).
-    if (user && cloudReadyRef.current) {
-      safeSetDoc(doc(db, 'users', user.uid), { savingsTargetDefault: sanitized }, { merge: true }).catch(() => {});
+    if (user) {
+      lastWrittenRef.current.defaultJson = JSON.stringify(sanitized);
+      writeUserDocFields(user.uid, 'savingsTarget', { savingsTargetDefault: sanitized });
     }
     setIsEditing(false);
   };
@@ -142,57 +164,103 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
     }
   };
 
-  // [v7.5.60 S10] Load the cloud values on mount; migrate the local
-  // values up when the cloud fields are empty.
+  // [v7.6.101] Cloud sync: onSnapshot adopts remote target/enabled
+  // changes live (the old one-shot getDoc left this card stale until
+  // remount, and a month-local value won over the cloud). The cloud
+  // default IS the target the user set on another device, so it
+  // adopts into state + month key + default key together. Migration
+  // upload only when a field is ABSENT; guest stays local-only
+  // (locked card above). Writes queue durably — failure surfaces in
+  // the sync state, never a swallowed catch.
   useEffect(() => {
     if (!user) {
-      cloudReadyRef.current = true;
       setCloudState('local');
       return;
     }
-    let cancelled = false;
+    const uid = user.uid;
+    migrationDoneRef.current = { default: false, enabled: false };
+    lastWrittenRef.current = { defaultJson: null, enabledJson: null }; // [v7.6.101 R3]
+    firstSnapshotRef.current = false;
     setCloudState('loading');
-    getDoc(doc(db, 'users', user.uid))
-      .then((snap) => {
-        if (cancelled) return;
-        const data = snap.exists() ? (snap.data() as { savingsTargetDefault?: unknown; savingsTargetEnabled?: unknown }) : {};
-        const cloudDefault = data.savingsTargetDefault;
-        const cloudEnabled = data.savingsTargetEnabled;
-        if (typeof cloudDefault === 'number' && Number.isFinite(cloudDefault) && cloudDefault >= 0) {
-          // A month-specific local value wins; otherwise the cloud default
-          // is this month's target on a new device.
-          if (safeGetItem(storageKey) === null) {
-            setTargetAmount(cloudDefault);
-            safeSetItem(storageKey, String(cloudDefault));
-          }
-          safeSetItem('ngwe_savings_target_default', String(cloudDefault));
-        } else {
-          const savedDefault = safeGetItem('ngwe_savings_target_default');
-          if (savedDefault !== null && !Number.isNaN(Number(savedDefault))) {
-            safeSetDoc(doc(db, 'users', user.uid), { savingsTargetDefault: Number(savedDefault) }, { merge: true }).catch(() => {});
-          }
+    const unsubscribe = onSnapshot(
+      doc(db, 'users', uid),
+      { includeMetadataChanges: true },
+      (snap) => {
+        firstSnapshotRef.current = true;
+        const data = snap.exists()
+          ? (snap.data() as { savingsTargetDefault?: unknown; savingsTargetEnabled?: unknown })
+          : {};
+        const pending = isUserDocWritePending(uid, 'savingsTarget');
+        const savedDefault = safeGetItem('ngwe_savings_target_default');
+        const defaultDecision = decideScalarSnapshot<number>({
+          cloudValue: data.savingsTargetDefault,
+          parse: parseNonNegativeNumber,
+          localValue:
+            savedDefault !== null && !Number.isNaN(Number(savedDefault))
+              ? Number(savedDefault)
+              : null,
+          lastWrittenJson: lastWrittenRef.current.defaultJson,
+          ownWritePending: pending,
+          migrationDone: migrationDoneRef.current.default,
+        });
+        if (defaultDecision.action === 'adopt') {
+          setTargetAmount(defaultDecision.value);
+          safeSetItem(storageKey, String(defaultDecision.value));
+          safeSetItem('ngwe_savings_target_default', String(defaultDecision.value));
+        } else if (defaultDecision.action === 'migrate') {
+          migrationDoneRef.current.default = true;
+          lastWrittenRef.current.defaultJson = JSON.stringify(defaultDecision.value);
+          writeUserDocFields(uid, 'savingsTarget', {
+            savingsTargetDefault: defaultDecision.value,
+          });
         }
-        if (typeof cloudEnabled === 'boolean') {
-          setIsEnabled(cloudEnabled);
-          safeSetItem('ngwe_savings_target_enabled', cloudEnabled ? 'true' : 'false');
-        } else {
-          const savedEnabled = safeGetItem('ngwe_savings_target_enabled');
-          if (savedEnabled !== null) {
-            safeSetDoc(doc(db, 'users', user.uid), { savingsTargetEnabled: savedEnabled === 'true' }, { merge: true }).catch(() => {});
-          }
+        const savedEnabled = safeGetItem('ngwe_savings_target_enabled');
+        const enabledDecision = decideScalarSnapshot<boolean>({
+          cloudValue: data.savingsTargetEnabled,
+          parse: parseBoolean,
+          localValue: savedEnabled !== null ? savedEnabled === 'true' : null,
+          lastWrittenJson: lastWrittenRef.current.enabledJson,
+          ownWritePending: pending,
+          migrationDone: migrationDoneRef.current.enabled,
+        });
+        if (enabledDecision.action === 'adopt') {
+          setIsEnabled(enabledDecision.value);
+          safeSetItem(
+            'ngwe_savings_target_enabled',
+            enabledDecision.value ? 'true' : 'false',
+          );
+        } else if (enabledDecision.action === 'migrate') {
+          migrationDoneRef.current.enabled = true;
+          lastWrittenRef.current.enabledJson = JSON.stringify(enabledDecision.value);
+          writeUserDocFields(uid, 'savingsTarget', {
+            savingsTargetEnabled: enabledDecision.value,
+          });
         }
-        cloudReadyRef.current = true;
-        setCloudState('synced');
-      })
-      .catch(() => {
-        if (cancelled) return;
-        cloudReadyRef.current = true;
+        if (
+          (defaultDecision.action === 'ignore' && defaultDecision.reason === 'malformed') ||
+          (enabledDecision.action === 'ignore' && enabledDecision.reason === 'malformed')
+        ) {
+          setCloudState('error');
+          return;
+        }
+        if (isUserDocWriteFailed(uid, 'savingsTarget')) setCloudState('error'); // [v7.6.101 R1]
+        else if (!isUserDocWritePending(uid, 'savingsTarget')) setCloudState('synced');
+      },
+      () => {
         setCloudState('error');
-      });
-    return () => {
-      cancelled = true;
-    };
+      },
+    );
+    return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    return subscribeUserDocWriteState(user.uid, 'savingsTarget', (state) => {
+      if (state === 'failed') setCloudState('error');
+      else if (state === 'pending') setCloudState('loading');
+      else if (firstSnapshotRef.current) setCloudState('synced');
+    });
   }, [user]);
 
   // Compact Minimal Bar when Disabled
@@ -204,12 +272,17 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             <Target className="w-5 h-5 text-violet-600" />
           </div>
           <div>
-            <h4 className="text-xs sm:text-sm font-bold text-slate-800">
-              {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်လိုပါသလား?', 'Want to set a Monthly Savings Goal?', lang)}
-            </h4>
+            <div className="flex items-center gap-1">
+              <h4 className="text-xs sm:text-sm font-bold text-slate-800">
+                {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ်လိုပါသလား?', 'Want to set a Monthly Savings Goal?', lang)}
+              </h4>
+              <HeadingInfoButton info={savingsGoalInfo} lang={lang} />
+            </div>
+            {savingsGoalInfo.open && (
             <p className="text-[11px] text-slate-500">
               {pick('မိမိ လစဉ် စုဆောင်းလိုသော ပမာဏကို သတ်မှတ်ပြီး တိုးတက်မှုကို အနီးကပ် တွက်ချက်စောင့်ကြည့်နိုင်ပါသည်', 'Set a target savings amount to monitor your monthly financial pace', lang)}
             </p>
+            )}
           </div>
         </div>
         <button
@@ -299,7 +372,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           {/* Target Amount */}
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
-              {pick('သတ်မှတ်ပန်းတိုင် (Target)', 'Target Amount', lang)}
+              {pick('သတ်မှတ်ပန်းတိုင်', 'Target Amount', lang)}
             </span>
             <div className="text-base sm:text-lg font-black text-white tracking-tight" title={targetAmount > 0 ? formatMMK(targetAmount) : undefined}>
               {targetAmount > 0 ? (
@@ -348,7 +421,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           {/* Savings Rate % */}
           <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
-              {pick('စုဆောင်းမှုနှုန်း (Savings Rate)', 'Savings Rate', lang)}
+              {pick('စုဆောင်းမှုနှုန်း', 'Savings Rate', lang)}
             </span>
             <div className="flex items-center gap-1.5 text-base sm:text-lg font-black text-white tracking-tight">
               <span className={savingsRate >= 20 ? 'text-teal-300' : savingsRate > 0 ? 'text-amber-300' : 'text-violet-300'}>

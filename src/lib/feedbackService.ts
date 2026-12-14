@@ -146,7 +146,7 @@ export async function replyToFeedback(
   feedbackId: string,
   adminReply: string,
   status: 'reviewed' | 'resolved' = 'reviewed'
-): Promise<void> {
+): Promise<boolean> {
   const updates = {
     adminReply: adminReply.trim(),
     adminRepliedAt: new Date().toISOString(),
@@ -154,13 +154,15 @@ export async function replyToFeedback(
   };
 
   const docRef = doc(db, 'feedbacks', feedbackId);
-  await safeUpdateDoc(docRef, updates);
+  // [v7.6.101] Return the truth — the caller used to close the reply
+  // box as if it had landed even when the write was denied.
+  return safeUpdateDoc(docRef, updates);
 }
 
 /**
  * Delete a Feedback (Admin or Creator)
  */
-export async function deleteFeedback(feedbackId: string): Promise<void> {
+export async function deleteFeedback(feedbackId: string): Promise<boolean> {
   const docRef = doc(db, 'feedbacks', feedbackId);
-  await safeDeleteDoc(docRef);
+  return safeDeleteDoc(docRef);
 }

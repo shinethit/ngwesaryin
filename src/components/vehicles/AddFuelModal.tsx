@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Fuel, Gauge, CheckCircle2, Save, Trash2, Building2, TrendingUp, TrendingDown } from 'lucide-react';
 import { FuelLog, Vehicle, Wallet } from '../../types';
-import { usePersistedState } from '../../hooks/usePersistedState';
+import { useSyncedCustomGasStations } from '../../hooks/useSyncedCustomGasStations';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 import type { Lang } from '../../utils/i18n';
@@ -52,7 +52,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
   const [gasStation, setGasStation] = useState('Denko');
   const [customGasStation, setCustomGasStation] = useState('');
 
-  const [customStations, setCustomStations] = usePersistedState<string[]>('ngwe_custom_gas_stations', []);
+  const [customStations, setCustomStations] = useSyncedCustomGasStations();
   const [showStationManager, setShowStationManager] = useState(false);
   const [newStationName, setNewStationName] = useState('');
 
@@ -447,7 +447,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
                 <input type="checkbox" checked={isFullTank} onChange={(e) => setIsFullTank(e.target.checked)} className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500 cursor-pointer" />
                 <div>
                   <span className="text-xs font-bold text-slate-800 block">
-                    {pick('ဆီအပြည့်ထည့်ခြင်း (Full Tank)', 'Full Tank Fill-up', lang)}
+                    {pick('ဆီအပြည့်ထည့်ခြင်း', 'Full Tank Fill-up', lang)}
                   </span>
                 </div>
               </label>

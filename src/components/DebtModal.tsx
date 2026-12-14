@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import { HandCoins, ArrowDownLeft, ArrowUpRight, Phone, Wallet } from 'lucide-react';
 import { Debt, DebtType, Wallet as WalletType } from '../types';
 import { formatCurrency } from '../utils/currency';
@@ -37,6 +38,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
   onUpdate,
   initialWalletId,
 }) => {
+  const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
   const [type, setType] = useState<DebtType>('receivable');
   const [personName, setPersonName] = useState('');
   const [phone, setPhone] = useState('');
@@ -192,7 +194,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 touch-none overscroll-none animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 touch-none overscroll-none animate-fadeIn" {...backdropProps}>
       <div className="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] sm:max-h-[88vh] flex flex-col pointer-events-auto animate-scaleUp">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white z-10">
@@ -226,7 +228,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               }`}
             >
               <ArrowDownLeft className="w-4 h-4 shrink-0" />
-              <span>{pick('သူများဆီက ရရန်ရှိ (Lent)', 'Receivable (Lent)', lang)}</span>
+              <span>{pick('သူများဆီက ရရန်ရှိ', 'Receivable (Lent)', lang)}</span>
             </button>
             <button
               type="button"
@@ -238,7 +240,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               }`}
             >
               <ArrowUpRight className="w-4 h-4 shrink-0" />
-              <span>{pick('သူများကို ပေးရန်ရှိ (Debt)', 'Payable (Borrowed)', lang)}</span>
+              <span>{pick('သူများကို ပေးရန်ရှိ', 'Payable (Borrowed)', lang)}</span>
             </button>
           </div>
 

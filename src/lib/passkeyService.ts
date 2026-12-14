@@ -6,8 +6,8 @@ import {
   type PublicKeyCredentialRequestOptionsJSON,
 } from '@simplewebauthn/browser';
 import type { User } from 'firebase/auth';
-import { collection, doc, getDocs, updateDoc } from 'firebase/firestore';
-import { db } from './firebase';
+import { collection, doc, getDocs } from 'firebase/firestore';
+import { db, safeUpdateDoc } from './firebase';
 
 export interface UserPasskeyRecord {
   credId: string;
@@ -149,10 +149,12 @@ export async function listUserPasskeys(uid: string): Promise<UserPasskeyRecord[]
     .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 }
 
-export async function renameUserPasskey(uid: string, credId: string, deviceLabel: string): Promise<void> {
+export async function renameUserPasskey(uid: string, credId: string, deviceLabel: string): Promise<boolean> {
   const clean = deviceLabel.trim().slice(0, 80);
-  if (!clean) return;
-  await updateDoc(doc(db, 'users', uid, 'passkeys', credId), {
+  if (!clean) return false;
+  // [v7.6.101] safeUpdateDoc (bounded + error-recorded) instead of a
+  // raw updateDoc; the boolean is the truth for the caller.
+  return safeUpdateDoc(doc(db, 'users', uid, 'passkeys', credId), {
     deviceLabel: clean,
     updatedAt: new Date().toISOString(),
   });

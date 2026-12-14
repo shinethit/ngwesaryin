@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import { ArrowDownLeft, ArrowUpRight, Calendar, Wallet, User, Tag, FileText, Lock, Sparkles, Check, History, TrendingUp, TrendingDown, Minus, ShoppingCart, Trash2, X, Car, Fuel, Wrench, Gauge, ChevronDown, ChevronUp, HelpCircle, Store, Calculator, Delete, ChevronLeft, ChevronRight, PiggyBank } from 'lucide-react';
 import {
   Category,
@@ -73,6 +74,7 @@ import {
   type SplitFormRow,
 } from '../utils/transactionSplits';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSyncedCustomGasStations } from '../hooks/useSyncedCustomGasStations';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 // [v7.6.96] Entry-form savings-pot picker: the pots list is read
 // live on every render (the WalletsView/AnalyticsView pattern), and
@@ -185,6 +187,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   vehicleMaintenance = [],
   tirePressureLogs = [],
 }) => {
+  useModalDismiss(onClose); // [v7.7.2 F-03] Escape closes like backdrop tap
   // [v7.5.55] Deactivated vehicles (isActive === false) are hidden from
   // every vehicle selector/default; undefined counts as active.
   const activeVehicles = useMemo(() => vehicles.filter((v) => v.isActive !== false), [vehicles]);
@@ -350,7 +353,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [fuelGasStation, setFuelGasStation] = useState<string>('Denko');
   const [customGasStation, setCustomGasStation] = useState<string>('');
   const [fuelIsFullTank, setFuelIsFullTank] = useState<boolean>(true);
-  const [customStations, setCustomStations] = usePersistedState<string[]>('ngwe_custom_gas_stations', []);
+  const [customStations, setCustomStations] = useSyncedCustomGasStations();
   // [v7.5.95 U2] Custom units typed via 'အခြား', shared with
   // ShopCard / AddMaintenanceModal (same storage key).
   const [customUnits, setCustomUnits] = usePersistedState<string[]>('ngwe_custom_units', []);
@@ -2600,8 +2603,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // unitPrice and quantity are PRESERVED from the stored record
       // for income (never read from hidden state); for non-income
       // saves they follow today's derivation exactly.
-      const sourcePayload = isIncomeSave ? (sourceInput.trim() || undefined) : (isEditing ? editTransaction.source : undefined);
-      const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || undefined);
+      const sourcePayload = isIncomeSave ? (sourceInput.trim() || (isEditing ? '' : undefined)) : (isEditing ? editTransaction.source : undefined); // [v7.6.101 C-D2 explicit clear]
+      const payloadShopName = isIncomeSave ? (editTransaction?.shopName || undefined) : (derivedShopName || (isEditing ? '' : undefined)); // [v7.6.101 C-D2]
       const payloadUnitPrice = isIncomeSave ? editTransaction?.unitPrice : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].price > 0 ? validItems[0].price : undefined);
       const payloadQuantity = isIncomeSave ? editTransaction?.quantity : (entryModel === 'general' && !isTransferTx && !splitSaveActive && validItems.length === 1 && validItems[0].quantity > 0 ? validItems[0].quantity : undefined);
 
@@ -2609,7 +2612,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         type: entryModel === 'fuel' || entryModel === 'vehicle_service' ? 'expense' : type,
         amount: finalAmount,
         category: targetCategory,
-        subCategoryId: targetSubCategory,
+        subCategoryId: targetSubCategory ?? (isEditing ? null : undefined), // [v7.6.101 A-D4/C-D2]
         walletId: walletId,
         date,
         note: finalNote,
@@ -2631,8 +2634,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         // [v7.6.64] Split-on saves never take these from the parked
         // shopping rows — a split record renders through its
         // splits, not a single-item unitPrice row.
-        unitPrice: payloadUnitPrice,
-        quantity: payloadQuantity,
+        unitPrice: payloadUnitPrice ?? (isEditing ? null : undefined),
+        quantity: payloadQuantity ?? (isEditing ? null : undefined),
       }, vehicleLinkPayload);
       // [v7.5.55] Close ONLY on a successful save. Validation returns
       // above (backfill cancel / double-entry / missing fields) keep the
@@ -2692,7 +2695,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               {isEditing ? (pick('စာရင်းပြင်ဆင်ခြင်း', 'Edit Transaction', lang)) : (pick('စာရင်းအသစ်', 'New Transaction', lang))}
             </h2>
             <button type="submit" disabled={isSubmitting || !isActionAllowed} className="bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0">
-              {isSubmitting ? (pick('သိမ်းနေသည်...', 'Saving...', lang)) : (<><Check className="w-4 h-4 shrink-0" strokeWidth={3} /><span>{lang === 'my' ? 'သိမ်းမည်' : 'Save'}</span></>)}
+              {isSubmitting ? (pick('သိမ်းနေသည်...', 'Saving...', lang)) : (<><Check className="w-4 h-4 shrink-0" strokeWidth={3} /><span>{pick('သိမ်းမည်', 'Save', lang)}</span></>)}
             </button>
           </div>
 
@@ -2737,7 +2740,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       <Car className="w-4 h-4" /><span>{pick('တာယာ လဲလှယ်', 'Tire Replacement', lang)}</span>{entryModel === "vehicle_service" && maintServiceType === "tires" && <Check className="w-3.5 h-3.5 ml-auto text-amber-600" strokeWidth={3} />}
                     </button>
                     <button type="button" onClick={() => { setHasUnsavedChanges(true); handleSwitchModel("tire_pressure"); setMoreOpen(false); autoSelectedRef.current = false; autoSelectDoneRef.current = true; }} className={"w-full flex items-center gap-2 px-3 py-2 text-xs font-bold transition-colors " + (entryModel === "tire_pressure" ? "bg-teal-50 text-teal-800" : "text-slate-700 hover:bg-slate-50")}>
-                      <Gauge className="w-4 h-4" /><span>{pick('လေချိန် (PSI)', 'Tire Pressure (PSI)', lang)}</span>{entryModel === "tire_pressure" && <Check className="w-3.5 h-3.5 ml-auto text-teal-600" strokeWidth={3} />}
+                      <Gauge className="w-4 h-4" /><span>{pick('လေချိန်', 'Tire Pressure (PSI)', lang)}</span>{entryModel === "tire_pressure" && <Check className="w-3.5 h-3.5 ml-auto text-teal-600" strokeWidth={3} />}
                     </button>
                   </>
                 )}
@@ -3078,7 +3081,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0"><span className="text-amber-600 font-black text-lg">K</span></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{pick('၁ လီတာ ဈေး (Ks)', 'Price per Liter (Ks)', lang)}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('၁ လီတာ ဈေး', 'Price per Liter (Ks)', lang)}</div>
                     <input type="text" inputMode="decimal" value={fuelPricePerLiter} onChange={(e) => {
                       setFuelPricePerLiter(e.target.value);
                       const numPpl = parseMyanmarNumber(e.target.value) || 0;
@@ -3128,7 +3131,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-slate-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ (km)', 'Odometer (km)', lang)}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ', 'Odometer (km)', lang)}</div>
                     <input type="text" inputMode="decimal" value={vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                   </div>
                 </div>
@@ -3157,7 +3160,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   </select>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100">
-                  <div className="text-xs font-bold text-slate-500 mb-1">{pick('တာယာ လေပေါင်ချိန် (PSI)', 'Tire Pressure (PSI)', lang)}</div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{pick('တာယာ လေပေါင်ချိန်', 'Tire Pressure (PSI)', lang)}</div>
                   {currentVehicle?.type === 'motorcycle' ? (
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
@@ -3172,19 +3175,19 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   ) : (
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{pick('ရှေ့ ဘယ် (FL)', 'Front Left (FL)', lang)}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('ရှေ့ ဘယ်', 'Front Left (FL)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireFL} onChange={(e) => setTireFL(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{pick('ရှေ့ ညာ (FR)', 'Front Right (FR)', lang)}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('ရှေ့ ညာ', 'Front Right (FR)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireFR} onChange={(e) => setTireFR(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{pick('နောက် ဘယ် (RL)', 'Rear Left (RL)', lang)}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('နောက် ဘယ်', 'Rear Left (RL)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireRL} onChange={(e) => setTireRL(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 min-w-0">
-                        <div className="text-[10px] font-bold text-slate-500">{pick('နောက် ညာ (RR)', 'Rear Right (RR)', lang)}</div>
+                        <div className="text-[10px] font-bold text-slate-500">{pick('နောက် ညာ', 'Rear Right (RR)', lang)}</div>
                         <input type="text" inputMode="decimal" min={10} max={80} value={tireRR} onChange={(e) => setTireRR(e.target.value)} placeholder="32" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                     </div>
@@ -3193,7 +3196,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-slate-600" /></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ (km)', 'Odometer (km)', lang)}</div>
+                    <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ', 'Odometer (km)', lang)}</div>
                     <input type="text" inputMode="decimal" value={vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                   </div>
                 </div>
@@ -3299,8 +3302,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                               )}
                               <div className="grid grid-cols-3 gap-1.5">
                                 <input type="text" inputMode="decimal" value={item.price || ''} onChange={(e) => updateShoppingItem(item.id || '', 'price', e.target.value)} placeholder={pick('ဈေး', 'Price', lang)} className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono" />
-                                <input type="text" inputMode="decimal" value={item.quantity || ''} onChange={(e) => updateShoppingItem(item.id || '', 'quantity', e.target.value)} placeholder="Qty" className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center" />
-                                <input type="text" inputMode="decimal" value={item.amount || ''} onChange={(e) => updateShoppingItem(item.id || '', 'amount', e.target.value)} placeholder="Total" className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right" />
+                                <input type="text" inputMode="decimal" value={item.quantity || ''} onChange={(e) => updateShoppingItem(item.id || '', 'quantity', e.target.value)} placeholder={pick('အရေအတွက်', 'Qty', lang)} className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center" />
+                                <input type="text" inputMode="decimal" value={item.amount || ''} onChange={(e) => updateShoppingItem(item.id || '', 'amount', e.target.value)} placeholder={pick('စုစုပေါင်း', 'Total', lang)} className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right" />
                               </div>
                               <div className="flex items-center gap-2">
                                 <span className="text-[11px] font-bold text-slate-500 shrink-0">{pick('ယူနစ်', 'Unit', lang)}</span>
@@ -3358,7 +3361,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-slate-600" /></div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ (km)', 'Odometer (km)', lang)}</div>
+                        <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ', 'Odometer (km)', lang)}</div>
                         <input type="text" inputMode="decimal" value={vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                       </div>
                     </div>
@@ -3389,7 +3392,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0"><Calendar className="w-5 h-5 text-blue-600" /></div>
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-bold text-slate-500">{pick('နေ့ရက်', 'Date', lang)}</div>
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5" />
+                <input type="date" lang={lang === 'my' ? 'my-MM' : lang} aria-label={pick('ရက်စွဲ', 'Date', lang)} value={date} onChange={(e) => setDate(e.target.value)} className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5" />
               </div>
               {/* [v7.6.57] Date stepper — move the entry date by exactly
                   one day per tap; the date input itself is untouched. */}
@@ -3429,6 +3432,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 that is silently discarded. The typed value stays
                 in state, never cleared — switching back to a
                 non-transfer category shows it again intact. */}
+            {/* [Flow UX] Shop Name is grouped inside the "Add more details" accordion below to keep the primary form compact. */}
             <div className="px-4 py-3 border-b border-slate-100">
               <button type="button" onClick={() => setNoteExpanded(!noteExpanded)} className="w-full flex items-center gap-3 text-left">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><FileText className="w-5 h-5 text-slate-600" /></div>
@@ -3555,7 +3559,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       <Store className="w-5 h-5 text-emerald-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-slate-500">{pick('ဆိုင်အမည် (Shop Name)', 'Shop Name', lang)}</div>
+                      <div className="text-xs font-bold text-slate-500">{pick('ဆိုင်အမည်', 'Shop Name', lang)}</div>
                       <input
                         type="text"
                         list="shop-suggestions"

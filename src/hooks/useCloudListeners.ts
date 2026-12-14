@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Dispatch, SetStateAction, MutableRefObject } from 'react';
-import { doc, collection, onSnapshot } from 'firebase/firestore';
+import { doc, collection, onSnapshot, getDocs } from 'firebase/firestore';
 import {
   db,
   safeSetDoc,
@@ -25,6 +25,15 @@ import {
   isVehicleLogDeleted,
   getTombstonedTxIds,
   setTombstonedTxIds,
+  parseTombstoneIds,
+  getTombstonedEntityKeys,
+  setTombstonedEntityKeys,
+  fetchEntityTombstones,
+  isEntityTombstoned,
+  adoptDeletedCategoryIds,
+  adoptDeletedBudgetIds,
+  getDeletedCategoryIds,
+  getDeletedBudgetIds,
   type VehicleLogKind,
 } from '../utils/deletedMarkers';
 import type {
@@ -42,6 +51,13 @@ import type {
 } from '../types';
 
 import { INITIAL_WALLETS } from '../data/initialData';
+import {
+  SAVINGS_POTS_CHANGED_EVENT,
+  SAVINGS_POTS_CLOUD_FIELD,
+  SAVINGS_POTS_STORAGE_KEY,
+  loadLocalSavingsPots,
+} from '../utils/savingsPots';
+import { decidePotsSnapshot } from '../utils/userDocSync';
 
 interface UseCloudListenersParams {
   user: { uid: string } | null;
@@ -116,6 +132,11 @@ function reconcileCloudList<T extends { id: string }>(
   const filteredCloud = cloudDocs.filter((d) => {
     if (!d || !d.id) return false;
     if (isLogKind && isVehicleLogDeleted(kind as VehicleLogKind, d.id)) return false;
+    // [v7.6.101 R4] Composite tombstone vetoes the cloud copy too:
+    // a stale device re-uploading a deleted vehicle/log doc must
+    // not merge it back (prevLocal was already tombstone-filtered;
+    // cloudDocs were not, inside this function).
+    if (isEntityTombstoned(kind, d.id)) return false;
     return true;
   });
   // A cloud doc that exists again was re-created — clear any stale marker.
@@ -126,6 +147,7 @@ function reconcileCloudList<T extends { id: string }>(
   const map = new Map<string, T>();
   prevLocal.forEach((item) => {
     if (!item || !item.id) return;
+    if (isEntityTombstoned(kind, item.id)) return; // [v7.6.101 A-D2]
     const inCloud = cloudIds.has(item.id);
     const wasConfirmed = confirmed.has(item.id) && !inCloud;
     const pending = syncQueue.isEntityPending(kind as any, item.id);
@@ -425,10 +447,19 @@ export function useCloudListeners({
         unsubscribers.push(onSnapshot(collection(db, 'users', targetUid, 'tombstones'), (snap) => {
           const ids = snap.docs.map((d) => d.id);
           if (ids.length === 0) return;
-          setTombstonedTxIds([...new Set([...getTombstonedTxIds(), ...ids])]);
-          ids.forEach((id) => markTxDeleted(id));
+          // [v7.6.101 A-D2] Composite entity tombstones: update entity cache
+          // and prune every matching local list (ghost-after-reload fix).
+          const parsed = parseTombstoneIds(ids);
+          if (parsed.entityKeys.length) setTombstonedEntityKeys([...new Set([...getTombstonedEntityKeys(), ...parsed.entityKeys])]);
+          const prune = (setter:any, type:string, key:string) => { const dead=new Set(parsed.byType[type]||[]); if(!dead.size) return; setter((prev:any[])=>{ const next=prev.filter((x:any)=>x&&!dead.has(x.id)); if(next.length!==prev.length) safeSetItem(key,JSON.stringify(next)); return next; }); };
+          prune(setDebts,'debts','ngwe_debts'); prune(setWallets,'wallets','ngwe_wallets'); prune(setShops,'shops','ngwe_shops');
+          prune(setVehicles,'vehicles','ngwe_vehicles'); prune(setFuelLogs,'fuelLogs','ngwe_fuel_logs');
+          prune(setVehicleMaintenance,'vehicleMaintenance','ngwe_vehicle_maintenance'); prune(setTirePressureLogs,'tirePressureLogs','ngwe_tire_logs');
+          (parsed.byType['wallets']||[]).forEach((id)=>markWalletDeleted(id));
+          setTombstonedTxIds([...new Set([...getTombstonedTxIds(), ...parsed.txIds])]);
+          parsed.txIds.forEach((id) => markTxDeleted(id));
           setTransactions((prev) => {
-            const pruned = prev.filter((t) => t && t.id && !ids.includes(t.id));
+            const pruned = prev.filter((t) => t && t.id && !parsed.txIds.includes(t.id));
             if (pruned.length !== prev.length) {
               ids.forEach((id) => sharedTxsRef.current.delete(id));
               safeSetItem('ngwe_transactions', JSON.stringify(pruned));
@@ -480,9 +511,13 @@ export function useCloudListeners({
           });
 
           if (unpushedWallets.length > 0 && targetUid && !isQuotaExhausted()) {
-            unpushedWallets.forEach((w) => {
-              safeSetDoc(doc(db, 'users', targetUid, 'wallets', w.id), { ...w, userId: targetUid }, { merge: true }).catch(() => {});
-            });
+            // [v7.6.101 A-D5] Fetch server tombstones BEFORE repair-push so a
+            // wallet deleted while this device was closed is never re-uploaded.
+            fetchEntityTombstones(targetUid).then(() => {
+              unpushedWallets.filter((w) => !isEntityTombstoned('wallets', w.id)).forEach((w) => {
+                safeSetDoc(doc(db, 'users', targetUid, 'wallets', w.id), { ...w, userId: targetUid }, { merge: true }).then((ok) => { if (!ok) console.warn('[v7.6.101] wallet repair write queued/failed for', w.id); });
+              });
+            }).catch(()=>{});
           }
 
           setWallets((prevLocal) => {
@@ -516,7 +551,7 @@ export function useCloudListeners({
             // [v7.6.56] Prune debts deleted elsewhere (reload hole)
             // BEFORE the merge — debts with outstanding work are
             // never pruned.
-            const prunedPrev = pruneConfirmedMissing(prevLocal, debtSnapshotIds, confirmedIdsRef.current.debts, (d) => d.id, (d) => syncQueue.isEntityPending('debts', d.id) || syncQueue.isEntityInDeadLetter('debts', d.id), snap.metadata.fromCache);
+            const prunedPrev = pruneConfirmedMissing(prevLocal.filter((d)=>!isEntityTombstoned('debts',d.id)), debtSnapshotIds, confirmedIdsRef.current.debts, (d) => d.id, (d) => syncQueue.isEntityPending('debts', d.id) || syncQueue.isEntityInDeadLetter('debts', d.id), snap.metadata.fromCache);
             // [v6.3.3] Skip cloud entries for IDs we just wrote locally (cloud lag protection)
             const now = Date.now();
             const filtered = cloudDebts.filter((d) => {
@@ -548,12 +583,12 @@ export function useCloudListeners({
           // [v7.0.6 SAFE] filter out deprecated custom category from cloud
           const cloudCats = snap.docs
             .map((d) => ({ id: d.id, ...d.data() } as Category))
-            .filter((c) => c.id !== 'cat_custom_1789797767607' && !syncQueue.isDeleteBlocked('categories', c.id));
+            .filter((c) => c.id !== 'cat_custom_1789797767607' && !getDeletedCategoryIds().has(c.id) && !syncQueue.isDeleteBlocked('categories', c.id));
           setCategories((prevLocal) => {
             detectConflicts('categories', prevLocal, cloudCats, user?.uid);
             // [v7.6.56] Prune categories deleted elsewhere (reload
             // hole) BEFORE the merge.
-            const prunedPrev = pruneConfirmedMissing(prevLocal, categorySnapshotIds, confirmedIdsRef.current.categories, (c) => c.id, (c) => syncQueue.isEntityPending('categories', c.id) || syncQueue.isEntityInDeadLetter('categories', c.id), snap.metadata.fromCache);
+            const prunedPrev = pruneConfirmedMissing(prevLocal.filter((c)=>!getDeletedCategoryIds().has(c.id)), categorySnapshotIds, confirmedIdsRef.current.categories, (c) => c.id, (c) => syncQueue.isEntityPending('categories', c.id) || syncQueue.isEntityInDeadLetter('categories', c.id), snap.metadata.fromCache);
             // [v7.6.89] Categories merge by UNION, not replacement:
             // mergeById's `{...existing, ...item}` let a stale cloud
             // doc erase a locally added sub-category in every queue
@@ -583,12 +618,12 @@ export function useCloudListeners({
           if (!snap.metadata.fromCache) {
             budgetSnapshotKeys.forEach((k) => confirmedIdsRef.current.budgets.add(k));
           }
-          const cloudBudgets = snap.docs.map((d) => ({ id: d.id, ...d.data() } as unknown as BudgetConfig)).filter((b) => !syncQueue.isDeleteBlocked('budgets', b.id));
+          const cloudBudgets = snap.docs.map((d) => ({ id: d.id, ...d.data() } as unknown as BudgetConfig)).filter((b) => !getDeletedBudgetIds().has(b.categoryId||b.id) && !syncQueue.isDeleteBlocked('budgets', b.id));
           setBudgets((prevLocal) => {
             detectConflicts('budgets', prevLocal, cloudBudgets, user?.uid);
             // [v7.6.56] Prune budgets deleted elsewhere (reload hole)
             // BEFORE the mergeByKey — keyed by categoryId.
-            const prunedPrev = pruneConfirmedMissing(prevLocal, budgetSnapshotKeys, confirmedIdsRef.current.budgets, (b) => b.categoryId || b.id, (b) => syncQueue.isEntityPending('budgets', b.categoryId || b.id) || syncQueue.isEntityInDeadLetter('budgets', b.categoryId || b.id), snap.metadata.fromCache);
+            const prunedPrev = pruneConfirmedMissing(prevLocal.filter((b)=>!getDeletedBudgetIds().has(b.categoryId||b.id)), budgetSnapshotKeys, confirmedIdsRef.current.budgets, (b) => b.categoryId || b.id, (b) => syncQueue.isEntityPending('budgets', b.categoryId || b.id) || syncQueue.isEntityInDeadLetter('budgets', b.categoryId || b.id), snap.metadata.fromCache);
             const merged = mergeByKey(prunedPrev, cloudBudgets);
             if (areArraysEqual(prevLocal, merged)) return prevLocal;
             safeSetItem('ngwe_budgets', JSON.stringify(merged));
@@ -613,7 +648,7 @@ export function useCloudListeners({
             // [v7.6.56] Prune shops deleted elsewhere (reload hole)
             // BEFORE the merge — shops with outstanding work are
             // never pruned.
-            const prunedPrev = pruneConfirmedMissing(prevLocal, shopSnapshotIds, confirmedIdsRef.current.shops, (s) => s.id, (s) => syncQueue.isEntityPending('shops', s.id) || syncQueue.isEntityInDeadLetter('shops', s.id), snap.metadata.fromCache);
+            const prunedPrev = pruneConfirmedMissing(prevLocal.filter((s)=>!isEntityTombstoned('shops',s.id)), shopSnapshotIds, confirmedIdsRef.current.shops, (s) => s.id, (s) => syncQueue.isEntityPending('shops', s.id) || syncQueue.isEntityInDeadLetter('shops', s.id), snap.metadata.fromCache);
             prunedPrev.forEach((s) => { if (s && s.id) map.set(s.id, s); });
             cloudShops.forEach((s) => { if (s && s.id) map.set(s.id, { ...map.get(s.id), ...s }); });
             const merged = Array.from(map.values());
@@ -697,6 +732,71 @@ export function useCloudListeners({
           });
         }, (err) => handleFirestoreError(err, OperationType.LIST, `users/${targetUid}/tirePressureLogs`)));
       }, 1800));
+
+      // 11. [v7.6.101] Savings pots (root-document array on the AUTH
+      // user's own doc — never workspace-scoped). Adopt-only here so
+      // the stored list is current even when the Budget tab (and its
+      // SavingsPots listener) was never opened this session: the
+      // wallet send-to-pot and entry-form paths read this same local
+      // list, and a stale list there would resurrect a pot deleted
+      // on another device. Migration upload stays in SavingsPots.
+      unsubscribers.push(onSnapshot(doc(db, 'users', user.uid), { includeMetadataChanges: true }, (snap) => {
+        const data = snap.exists() ? (snap.data() as Record<string, unknown>) : {};
+        // [v7.6.101 A-D6 + F1 repair] Adopt deleted category/budget
+        // markers as cloud truth (replace; own-write-pending guard
+        // inside adopt), prune lists. When adopt REMOVES a marker
+        // (entity re-created on another device), the entity doc may
+        // already have been filtered out by its collection listener
+        // before this root snapshot arrived — nothing would
+        // re-trigger that listener, so fetch the just-unmarked docs
+        // once and merge them back. If the doc lands after this
+        // fetch instead, its listener fires with the marker already
+        // gone. Both orders end visible.
+        if (Array.isArray(data.deletedCategoryIds)) {
+          const before = getDeletedCategoryIds();
+          const dead = adoptDeletedCategoryIds(data.deletedCategoryIds as string[], syncQueue.isEntityPending('deletedCategories', user.uid));
+          setCategories((prev) => { const n = prev.filter((c) => !dead.has(c.id)); if (n.length !== prev.length) safeSetItem('ngwe_categories', JSON.stringify(n)); return n; });
+          const unmarked = [...before].filter((id) => !dead.has(id));
+          if (unmarked.length > 0) {
+            getDocs(collection(db, 'users', targetUid, 'categories')).then((snap) => {
+              const back = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Category))
+                .filter((c) => unmarked.includes(c.id) && !getDeletedCategoryIds().has(c.id) && !syncQueue.isDeleteBlocked('categories', c.id));
+              if (back.length === 0) return;
+              setCategories((prev) => { const merged = mergeCategoriesById(prev, back); safeSetItem('ngwe_categories', JSON.stringify(merged)); return merged; });
+            }).catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${targetUid}/categories`));
+          }
+        }
+        if (Array.isArray(data.deletedBudgetIds)) {
+          const before = getDeletedBudgetIds();
+          const dead = adoptDeletedBudgetIds(data.deletedBudgetIds as string[], syncQueue.isEntityPending('deletedBudgets', user.uid));
+          setBudgets((prev) => { const n = prev.filter((b) => !dead.has(b.categoryId)); if (n.length !== prev.length) safeSetItem('ngwe_budgets', JSON.stringify(n)); return n; });
+          const unmarked = [...before].filter((id) => !dead.has(id));
+          if (unmarked.length > 0) {
+            getDocs(collection(db, 'users', targetUid, 'budgets')).then((snap) => {
+              const back = snap.docs.map((d) => ({ id: d.id, ...d.data() } as unknown as BudgetConfig))
+                .filter((b) => unmarked.includes(b.categoryId || b.id) && !getDeletedBudgetIds().has(b.categoryId || b.id) && !syncQueue.isDeleteBlocked('budgets', b.id));
+              if (back.length === 0) return;
+              setBudgets((prev) => { const merged = mergeByKey(prev, back); safeSetItem('ngwe_budgets', JSON.stringify(merged)); return merged; });
+            }).catch((err) => handleFirestoreError(err, OperationType.LIST, `users/${targetUid}/budgets`));
+          }
+        }
+        const decision = decidePotsSnapshot({
+          cloudValue: data[SAVINGS_POTS_CLOUD_FIELD],
+          localPots: loadLocalSavingsPots(),
+          lastWrittenJson: null,
+          ownWritePending: syncQueue.isEntityPending('savingsPots', user.uid),
+          migrationDone: true,
+        });
+        if (decision.action !== 'adopt') return;
+        const json = JSON.stringify(decision.pots);
+        if (safeGetItem(SAVINGS_POTS_STORAGE_KEY) === json) return;
+        safeSetItem(SAVINGS_POTS_STORAGE_KEY, json);
+        try {
+          window.dispatchEvent(new CustomEvent(SAVINGS_POTS_CHANGED_EVENT));
+        } catch {
+          /* ignore */
+        }
+      }, (err) => handleFirestoreError(err, OperationType.LIST, `users/${user.uid}`)));
     return () => {
       timers.forEach(clearTimeout);
       unsubscribers.forEach(unsub => unsub());

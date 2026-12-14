@@ -157,7 +157,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs transition-opacity animate-fadeIn"
+          className="fixed inset-0 z-[45] bg-slate-900/60 backdrop-blur-xs transition-opacity animate-fadeIn"
           aria-hidden="true"
         />
       )}
@@ -479,7 +479,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="flex-1 py-2 px-3 text-xs font-bold rounded-xl text-slate-700 hover:bg-white bg-slate-200/70 border border-slate-300/60 transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
               <Globe className="w-3.5 h-3.5 text-violet-700 shrink-0" />
-              <span>ဘာသာစကား / Language</span>
+              <span>{pick('ဘာသာစကား', 'Language', lang)}</span>
             </button>
 
             {isAdmin && onOpenAdminPanel && (
@@ -558,9 +558,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onOpenUserGuide();
                   onClose();
                 }}
-                className="w-full text-center py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-2 border border-violet-200/80"
+                className="w-full text-center py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-2 border border-violet-200/80"
               >
-                <BookOpen className="w-4 h-4 text-violet-600" />
+                <BookOpen className="w-4 h-4 text-violet-700" />
                 <span>
                   {pick('အသုံးပြုပုံ လမ်းညွှန်', 'User Guide & Features', lang)}
                 </span>

@@ -243,7 +243,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
         const codeData = codeSnap.data();
         if (codeData.isUsed) {
           setPromoError(
-            pick('ဤကုဒ်ကို အသုံးပြုပြီး ဖြစ်ပါသည် (Code already used)', 'This activation code has already been redeemed.', lang)
+            pick('ဤကုဒ်ကို အသုံးပြုပြီး ဖြစ်ပါသည်', 'This activation code has already been redeemed.', lang)
           );
         } else if (codeData.expiresAt && new Date(codeData.expiresAt).getTime() < Date.now()) {
           // [v7.5.55 E6/E30] Expired activation code — reject, do not burn.

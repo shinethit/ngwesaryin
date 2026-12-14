@@ -101,7 +101,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
   const handleAdminReplySubmit = async (feedbackId: string) => {
     if (!adminReplyText.trim()) return;
     try {
-      await replyToFeedback(feedbackId, adminReplyText, adminReplyStatus);
+      const ok = await replyToFeedback(feedbackId, adminReplyText, adminReplyStatus);
+      if (!ok) throw new Error('reply write rejected');
       setReplyingFeedbackId(null);
       setAdminReplyText('');
     } catch (e) {
@@ -120,7 +121,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
     // [v7.5.60 N-47] A failed delete used to vanish silently — surface it.
     setDeleteError(null);
     try {
-      await deleteFeedback(targetId);
+      const ok = await deleteFeedback(targetId);
+      if (!ok) throw new Error('delete rejected');
     } catch (e) {
       console.error('Error deleting feedback:', e);
       setDeleteError(

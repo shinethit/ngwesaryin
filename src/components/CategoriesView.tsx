@@ -585,7 +585,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             </div>
             <div>
               <h4 className="font-bold text-sm text-amber-950">
-                {pick('Custom ကဏ္ဍများနှင့် ပတ်သက်၍ အသိပေးချက် (Data Lossless Guarantee)', 'Custom Categories Notice (Lossless Data Guarantee)', lang)}
+                {pick('Custom ကဏ္ဍများနှင့် ပတ်သက်၍ အသိပေးချက်', 'Custom Categories Notice (Lossless Data Guarantee)', lang)}
               </h4>
               <p className="text-xs text-amber-800 mt-1 leading-relaxed max-w-2xl">
                 {pick('Free Plan တွင် စနစ်မှ ပေးထားသော အခြေခံ ကဏ္ဍ ၁၆ ခုနှင့် ၎င်းတို့၏ ကဏ္ဍခွဲများကို အခမဲ့ သုံးစွဲနိုင်ပါသည်။ ယခင် Premium ဝယ်ယူစဉ်က ဖန်တီးခဲ့သော Custom ကဏ္ဍနှင့် ကဏ္ဍခွဲများကို စာရင်းဟောင်းများ မပျက်စေရန် အပြည့်အဝ ထိန်းသိမ်းထားရှိပါသည်။ Custom ကဏ္ဍများ စာရင်းသစ်တွင် ပြန်လည်အသုံးပြုရန် သို့မဟုတ် အသစ်ထပ်တိုး/ပြင်ဆင်ရန် Premium (၂,၀၀၀ Ks / လ) သို့ အဆင့်မြှင့်တင်နိုင်ပါသည်။', 'Free plan includes all 16 standard categories. Any custom categories created during a past Premium subscription are 100% preserved safely without data loss. Upgrade/Renew Premium (2,000 Ks/mo) to unlock, edit, and use them in new records.', lang)}
@@ -825,7 +825,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
                     <span className="flex items-center gap-1.5">
                       <Tag className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{pick('ကဏ္ဍခွဲများ (Sub-Categories)', 'Sub-Categories', lang)}</span>
+                      <span>{pick('ကဏ္ဍခွဲများ', 'Sub-Categories', lang)}</span>
                       <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-1.5 rounded-full">
                         {subCats.length}
                       </span>
@@ -1070,7 +1070,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       }`}
                     >
                       <ArrowUpRight className="w-4 h-4" />
-                      <span>{pick('ထွက်ငွေ (Expense)', 'Expense', lang)}</span>
+                      <span>{pick('ထွက်ငွေ', 'Expense', lang)}</span>
                     </button>
                     <button
                       type="button"
@@ -1085,7 +1085,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       }`}
                     >
                       <ArrowDownLeft className="w-4 h-4" />
-                      <span>{pick('ဝင်ငွေ (Income)', 'Income', lang)}</span>
+                      <span>{pick('ဝင်ငွေ', 'Income', lang)}</span>
                     </button>
                   </div>
                 </div>

@@ -22,7 +22,7 @@ export function getTransactionSyncStatus(
   if (!isOnline) {
     return {
       state: 'offline',
-      labelMy: '📴 အင်တာနက်မရှိ (Offline)',
+      labelMy: '📴 အင်တာနက်မရှိ',
       labelEn: '📴 Offline',
       badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
       iconName: 'WifiOff',

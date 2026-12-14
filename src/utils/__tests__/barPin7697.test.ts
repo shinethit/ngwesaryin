@@ -117,19 +117,19 @@ describe('bottom bar byte-unchanged (v7.6.97)', () => {
 });
 
 describe('version agreement (v7.6.97)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.8 / build 419', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.9 / build 419', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.8');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.8');
+    expect(PKG.version).toBe('7.7.9');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.9');
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VJ.version).toBe('v7.7.8');
+    expect(VJ.version).toBe('v7.7.9');
     expect(VJ.buildNumber).toBe(419);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.8';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.9';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.8');
+    expect(top.version).toBe('v7.7.9');
     expect(top.buildNumber).toBe(419);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);

@@ -161,12 +161,12 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.8");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.9");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.8");
+    expect(VERSION_JSON.version).toBe("v7.7.9");
     expect(VERSION_JSON.buildNumber).toBe(419);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.8");
+    expect(top.version).toBe("v7.7.9");
     expect(top.buildNumber).toBe(419);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
@@ -182,12 +182,12 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.8");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.9");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.8");
+    expect(VERSION_JSON.version).toBe("v7.7.9");
     expect(VERSION_JSON.buildNumber).toBe(419);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.8");
+    expect(entry.version).toBe("v7.7.9");
     expect(entry.buildNumber).toBe(419);
     expect(entry.releaseDate).toBe('2026-12-14');
     expect(entry.tag).toBe('feature');

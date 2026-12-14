@@ -794,9 +794,19 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
       )}
 
       {activePots.length === 0 && archivedPots.length === 0 ? (
-        <p className="text-xs text-slate-500 py-2 text-center">
-          {pick('စုငွေအိုး မရှိသေးပါ — အိုးအသစ် ဖန်တီးပြီး ပန်းတိုင်ထားစုပါ', 'No savings pots yet — create a pot and start saving toward a goal.', lang)}
-        </p>
+        <div className="py-2 text-center">
+          {/* [Motion Phase B] Owl-family piggy-bank mascot. Decorative. */}
+          <img
+            src="/mascots/owls.png"
+            alt=""
+            aria-hidden="true"
+            className="mx-auto w-28 h-28 object-contain"
+            loading="lazy"
+          />
+          <p className="text-xs text-slate-500">
+            {pick('စုငွေအိုး မရှိသေးပါ — အိုးအသစ် ဖန်တီးပြီး ပန်းတိုင်ထားစုပါ', 'No savings pots yet — create a pot and start saving toward a goal.', lang)}
+          </p>
+        </div>
       ) : (
         <div className="space-y-3">{activePots.map(renderPotCard)}</div>
       )}

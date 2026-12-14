@@ -9,6 +9,10 @@ export interface ConfirmDialogProps {
   confirmLabel: string;
   cancelLabel: string;
   variant?: 'danger' | 'primary';
+  // [Motion Phase B] Opt-in: confirm fires only after a 900ms
+  // press-and-hold (pointer or Enter/Space) with a fill sweep.
+  // For irreversible destructive actions only.
+  holdToConfirm?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -20,6 +24,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   confirmLabel,
   cancelLabel,
   variant = 'danger',
+  holdToConfirm = false,
   onConfirm,
   onCancel,
 }) => {
@@ -31,6 +36,29 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   if (!isOpen) return null;
 
   const isPrimary = variant === 'primary';
+
+  // Hold-to-confirm state (see prop doc). Fill is a CSS width
+  // transition; releasing early cancels and drains it.
+  const HOLD_MS = 900;
+  const [holding, setHolding] = React.useState(false);
+  const holdTimerRef = React.useRef<number | null>(null);
+  const startHold = () => {
+    if (!holdToConfirm || holdTimerRef.current !== null) return;
+    setHolding(true);
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
+      setHolding(false);
+      onConfirm();
+    }, HOLD_MS);
+  };
+  const cancelHold = () => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    setHolding(false);
+  };
+  React.useEffect(() => cancelHold, []);
 
   return (
     <div
@@ -77,15 +105,44 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </button>
           <button
             type="button"
-            onClick={onConfirm}
-            className={`px-4 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer ${
+            onClick={holdToConfirm ? undefined : onConfirm}
+            onPointerDown={holdToConfirm ? startHold : undefined}
+            onPointerUp={holdToConfirm ? cancelHold : undefined}
+            onPointerLeave={holdToConfirm ? cancelHold : undefined}
+            onKeyDown={
+              holdToConfirm
+                ? (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+                      e.preventDefault();
+                      startHold();
+                    }
+                  }
+                : undefined
+            }
+            onKeyUp={holdToConfirm ? cancelHold : undefined}
+            aria-label={holdToConfirm ? `${confirmLabel} (press and hold)` : undefined}
+            className={`relative overflow-hidden px-4 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer select-none touch-none ${
               isPrimary
                 ? 'bg-violet-600 hover:bg-violet-700'
                 : 'bg-rose-700 hover:bg-rose-800'
             }`}
           >
-            {isPrimary ? <LogIn className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
-            <span>{confirmLabel}</span>
+            {holdToConfirm && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 left-0 bg-white/30"
+                style={{
+                  width: holding ? '100%' : '0%',
+                  transition: holding
+                    ? `width ${HOLD_MS}ms linear`
+                    : 'width 150ms ease-out',
+                }}
+              />
+            )}
+            <span className="relative flex items-center gap-1.5">
+              {isPrimary ? <LogIn className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
+              <span>{confirmLabel}</span>
+            </span>
           </button>
         </div>
       </div>

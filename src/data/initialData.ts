@@ -84,9 +84,9 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Briefcase',
     color: '#10B981',
     subCategories: [
-      { id: 'sub_sal_base', name: 'အခြေခံလစာ', nameEn: 'Base Salary', nameTh: 'เงินเดือนพื้นฐาน', nameZh: '基本工资', icon: 'pic:dollar-bills' },
-      { id: 'sub_sal_ot', name: 'အချိန်ပိုကြေး (OT)', nameEn: 'Overtime Pay', nameTh: 'ค่าล่วงเวลา (OT)', nameZh: '加班费', icon: 'pic:alarm-clock' },
-      { id: 'sub_sal_allowance', name: 'စရိတ်ထောက်ပံ့ကြေး', nameEn: 'Allowances', nameTh: 'เงินช่วยเหลือ/เบี้ยเลี้ยง', nameZh: '津贴', icon: 'pic:red-envelope' },
+      { id: 'sub_sal_base', name: 'အခြေခံလစာ', nameEn: 'Base Salary', nameTh: 'เงินเดือนพื้นฐาน', nameZh: '基本工资', icon: 'Banknote' },
+      { id: 'sub_sal_ot', name: 'အချိန်ပိုကြေး (OT)', nameEn: 'Overtime Pay', nameTh: 'ค่าล่วงเวลา (OT)', nameZh: '加班费', icon: 'AlarmClock' },
+      { id: 'sub_sal_allowance', name: 'စရိတ်ထောက်ပံ့ကြေး', nameEn: 'Allowances', nameTh: 'เงินช่วยเหลือ/เบี้ยเลี้ยง', nameZh: '津贴', icon: 'Mail' },
     ],
   },
   {
@@ -97,9 +97,9 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Store',
     color: '#059669',
     subCategories: [
-      { id: 'sub_biz_retail', name: 'လက်လီရောင်းရငွေ', nameEn: 'Retail Sales', nameTh: 'ขายปลีก', nameZh: '零售收入', icon: 'pic:cash-register' },
-      { id: 'sub_biz_wholesale', name: 'လက်ကားရောင်းရငွေ', nameEn: 'Wholesale Sales', nameTh: 'ขายส่ง', nameZh: '批发收入', icon: 'pic:delivery-truck' },
-      { id: 'sub_biz_online', name: 'Online Shop ရောင်းရငွေ', nameEn: 'Online Orders', nameTh: 'ยอดขายร้านค้าออนไลน์', nameZh: '网店订单收入', icon: 'pic:browser-window' },
+      { id: 'sub_biz_retail', name: 'လက်လီရောင်းရငွေ', nameEn: 'Retail Sales', nameTh: 'ขายปลีก', nameZh: '零售收入', icon: 'Banknote' },
+      { id: 'sub_biz_wholesale', name: 'လက်ကားရောင်းရငွေ', nameEn: 'Wholesale Sales', nameTh: 'ขายส่ง', nameZh: '批发收入', icon: 'Truck' },
+      { id: 'sub_biz_online', name: 'Online Shop ရောင်းရငွေ', nameEn: 'Online Orders', nameTh: 'ยอดขายร้านค้าออนไลน์', nameZh: '网店订单收入', icon: 'Globe' },
     ],
   },
   {
@@ -110,8 +110,8 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Laptop',
     color: '#0D9488',
     subCategories: [
-      { id: 'sub_free_project', name: 'ပရောဂျက်လုပ်ခ', nameEn: 'Project Work', nameTh: 'งานโครงการ', nameZh: '项目工作', icon: 'pic:presentation-board' },
-      { id: 'sub_free_consult', name: 'အကြံပေးခ / သင်တန်းကြေး', nameEn: 'Consulting & Teaching', nameTh: 'ค่าที่ปรึกษา / ค่าสอน', nameZh: '咨询与教学费', icon: 'pic:graduation-cap' },
+      { id: 'sub_free_project', name: 'ပရောဂျက်လုပ်ခ', nameEn: 'Project Work', nameTh: 'งานโครงการ', nameZh: '项目工作', icon: 'Presentation' },
+      { id: 'sub_free_consult', name: 'အကြံပေးခ / သင်တန်းကြေး', nameEn: 'Consulting & Teaching', nameTh: 'ค่าที่ปรึกษา / ค่าสอน', nameZh: '咨询与教学费', icon: 'GraduationCap' },
     ],
   },
   {
@@ -122,8 +122,8 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Gift',
     color: '#14B8A6',
     subCategories: [
-      { id: 'sub_bon_perf', name: 'နှစ်ကုန်ဆုကြေး / Performance', nameEn: 'Bonus', nameTh: 'โบนัสสิ้นปี / ผลงาน', nameZh: '年终奖 / 绩效奖金', icon: 'pic:trophy' },
-      { id: 'sub_bon_gift', name: 'မုန့်ဖိုး / လက်ဆောင်ငွေ', nameEn: 'Gift Money', nameTh: 'เงินค่าขนม / เงินของขวัญ', nameZh: '零花钱 / 礼金', icon: 'pic:gift-boxes' },
+      { id: 'sub_bon_perf', name: 'နှစ်ကုန်ဆုကြေး / Performance', nameEn: 'Bonus', nameTh: 'โบนัสสิ้นปี / ผลงาน', nameZh: '年终奖 / 绩效奖金', icon: 'Trophy' },
+      { id: 'sub_bon_gift', name: 'မုန့်ဖိုး / လက်ဆောင်ငွေ', nameEn: 'Gift Money', nameTh: 'เงินค่าขนม / เงินของขวัญ', nameZh: '零花钱 / 礼金', icon: 'Gift' },
     ],
   },
   {
@@ -134,8 +134,8 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'TrendingUp',
     color: '#047857',
     subCategories: [
-      { id: 'sub_inv_interest', name: 'ဘဏ်အပ်ငွေအတိုး', nameEn: 'Bank Interest', nameTh: 'ดอกเบี้ยเงินฝากธนาคาร', nameZh: '银行存款利息', icon: 'pic:piggy-bank' },
-      { id: 'sub_inv_dividend', name: 'အစုရှယ်ယာအမြတ်', nameEn: 'Dividends & Profit Share', nameTh: 'เงินปันผลและส่วนแบ่งกำไร', nameZh: '股息与利润分成', icon: 'pic:line-chart' },
+      { id: 'sub_inv_interest', name: 'ဘဏ်အပ်ငွေအတိုး', nameEn: 'Bank Interest', nameTh: 'ดอกเบี้ยเงินฝากธนาคาร', nameZh: '银行存款利息', icon: 'PiggyBank' },
+      { id: 'sub_inv_dividend', name: 'အစုရှယ်ယာအမြတ်', nameEn: 'Dividends & Profit Share', nameTh: 'เงินปันผลและส่วนแบ่งกำไร', nameZh: '股息与利润分成', icon: 'ChartLine' },
     ],
   },
   {
@@ -146,7 +146,7 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'PlusCircle',
     color: '#15803D',
     subCategories: [
-      { id: 'sub_inc_misc', name: 'အထွေထွေဝင်ငွေ', nameEn: 'Miscellaneous', nameTh: 'รายรับเบ็ดเตล็ด', nameZh: '杂项收入', icon: 'pic:coins' },
+      { id: 'sub_inc_misc', name: 'အထွေထွေဝင်ငွေ', nameEn: 'Miscellaneous', nameTh: 'รายรับเบ็ดเตล็ด', nameZh: '杂项收入', icon: 'Coins' },
     ],
   },
   {
@@ -175,8 +175,8 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Scale',
     color: '#64748B',
     subCategories: [
-      { id: 'sub_rec_surplus', name: 'ပိုငွေညှိချက်', nameEn: 'Surplus Adjustment', nameTh: 'ปรับยอดส่วนเกิน', nameZh: '盈余调整', icon: 'pic:calculator' },
-      { id: 'sub_rec_deficit', name: 'လိုငွေညှိချက်', nameEn: 'Deficit Adjustment', nameTh: 'ปรับยอดส่วนขาด', nameZh: '赤字调整', icon: 'pic:receipt' },
+      { id: 'sub_rec_surplus', name: 'ပိုငွေညှိချက်', nameEn: 'Surplus Adjustment', nameTh: 'ปรับยอดส่วนเกิน', nameZh: '盈余调整', icon: 'Calculator' },
+      { id: 'sub_rec_deficit', name: 'လိုငွေညှိချက်', nameEn: 'Deficit Adjustment', nameTh: 'ปรับยอดส่วนขาด', nameZh: '赤字调整', icon: 'Receipt' },
     ],
   },
 
@@ -189,14 +189,14 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Utensils',
     color: '#EF4444',
     subCategories: [
-      { id: 'sub_food_breakfast', name: 'မနက်စာ', nameEn: 'Breakfast', nameTh: 'อาหารเช้า', nameZh: '早餐', icon: 'pic:fried-egg' },
-      { id: 'sub_food_lunch', name: 'နေ့လယ်စာ', nameEn: 'Lunch', nameTh: 'อาหารกลางวัน', nameZh: '午餐', icon: 'pic:rice-bowl' },
-      { id: 'sub_food_dinner', name: 'ညနေစာ', nameEn: 'Dinner', nameTh: 'อาหารเย็น', nameZh: '晚餐', icon: 'pic:soup-bowl' },
-      { id: 'sub_groc_market', name: 'စည်ပင်ဈေးဝယ် / ကုန်စုံ', nameEn: 'Fresh Market & Groceries', nameTh: 'ตลาดสดและของชำ', nameZh: '生鲜市场与杂货', icon: 'pic:fish' },
-      { id: 'sub_groc_super', name: 'စူပါမားကတ်', nameEn: 'Supermarket', nameTh: 'ซูเปอร์มาร์เก็ต', nameZh: '超市', icon: 'pic:tin-can' },
-      { id: 'sub_groc_kitchen', name: 'မီးဖိုချောင်သုံးကုန်', nameEn: 'Kitchen Supplies', nameTh: 'ของใช้ในครัว', nameZh: '厨房用品', icon: 'pic:oil-vinegar' },
-      { id: 'sub_food_coffee', name: 'ကော်ဖီနှင့် မုန့်ဖိုး', nameEn: 'Coffee & Snacks', nameTh: 'กาแฟและของว่าง', nameZh: '咖啡与小吃', icon: 'pic:coffee-cup' },
-      { id: 'sub_food_delivery', name: 'Food Delivery အရောက်ပို့', nameEn: 'Food Delivery', nameTh: 'สั่งอาหารเดลิเวอรี', nameZh: '外卖', icon: 'pic:pizza' },
+      { id: 'sub_food_breakfast', name: 'မနက်စာ', nameEn: 'Breakfast', nameTh: 'อาหารเช้า', nameZh: '早餐', icon: 'Egg' },
+      { id: 'sub_food_lunch', name: 'နေ့လယ်စာ', nameEn: 'Lunch', nameTh: 'อาหารกลางวัน', nameZh: '午餐', icon: 'Utensils' },
+      { id: 'sub_food_dinner', name: 'ညနေစာ', nameEn: 'Dinner', nameTh: 'อาหารเย็น', nameZh: '晚餐', icon: 'Soup' },
+      { id: 'sub_groc_market', name: 'စည်ပင်ဈေးဝယ် / ကုန်စုံ', nameEn: 'Fresh Market & Groceries', nameTh: 'ตลาดสดและของชำ', nameZh: '生鲜市场与杂货', icon: 'Fish' },
+      { id: 'sub_groc_super', name: 'စူပါမားကတ်', nameEn: 'Supermarket', nameTh: 'ซูเปอร์มาร์เก็ต', nameZh: '超市', icon: 'Package' },
+      { id: 'sub_groc_kitchen', name: 'မီးဖိုချောင်သုံးကုန်', nameEn: 'Kitchen Supplies', nameTh: 'ของใช้ในครัว', nameZh: '厨房用品', icon: 'Droplets' },
+      { id: 'sub_food_coffee', name: 'ကော်ဖီနှင့် မုန့်ဖိုး', nameEn: 'Coffee & Snacks', nameTh: 'กาแฟและของว่าง', nameZh: '咖啡与小吃', icon: 'Coffee' },
+      { id: 'sub_food_delivery', name: 'Food Delivery အရောက်ပို့', nameEn: 'Food Delivery', nameTh: 'สั่งอาหารเดลิเวอรี', nameZh: '外卖', icon: 'Pizza' },
     ],
   },
   {
@@ -207,11 +207,11 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Bus',
     color: '#EAB308',
     subCategories: [
-      { id: 'sub_trans_taxi', name: 'တက္ကစီ / Grab', nameEn: 'Taxi / Rideshare', nameTh: 'แท็กซี่ / เรียกรถ', nameZh: '出租车 / 网约车', icon: 'pic:taxi' },
-      { id: 'sub_trans_bus', name: 'ဘတ်စကား / ရထား', nameEn: 'Bus & Public Transit', nameTh: 'รถบัสและขนส่งสาธารณะ', nameZh: '公交与公共交通', icon: 'pic:tram' },
-      { id: 'sub_trans_flight', name: 'လေယာဉ် / အဝေးပြေးကား', nameEn: 'Flight & Long-distance Coach', nameTh: 'เครื่องบินและรถโดยสารทางไกล', nameZh: '飞机与长途客车', icon: 'pic:airplane' },
-      { id: 'sub_trans_ferry', name: 'ဖယ်ရီ / သင်္ဘော', nameEn: 'Ferry & Water Transit', nameTh: 'เรือเฟอร์รีและขนส่งทางน้ำ', nameZh: '渡轮与水上交通', icon: 'pic:sailboat' },
-      { id: 'sub_trans_toll', name: 'တံတားကြေး / လမ်းကြေး / Gate ကြေး', nameEn: 'Toll & Gate Fees', nameTh: 'ค่าผ่านสะพาน / ค่าผ่านทาง / ค่าประตู', nameZh: '过桥费 / 过路费 / 门费', icon: 'pic:ticket' },
+      { id: 'sub_trans_taxi', name: 'တက္ကစီ / Grab', nameEn: 'Taxi / Rideshare', nameTh: 'แท็กซี่ / เรียกรถ', nameZh: '出租车 / 网约车', icon: 'CarTaxiFront' },
+      { id: 'sub_trans_bus', name: 'ဘတ်စကား / ရထား', nameEn: 'Bus & Public Transit', nameTh: 'รถบัสและขนส่งสาธารณะ', nameZh: '公交与公共交通', icon: 'TrainFront' },
+      { id: 'sub_trans_flight', name: 'လေယာဉ် / အဝေးပြေးကား', nameEn: 'Flight & Long-distance Coach', nameTh: 'เครื่องบินและรถโดยสารทางไกล', nameZh: '飞机与长途客车', icon: 'Plane' },
+      { id: 'sub_trans_ferry', name: 'ဖယ်ရီ / သင်္ဘော', nameEn: 'Ferry & Water Transit', nameTh: 'เรือเฟอร์รีและขนส่งทางน้ำ', nameZh: '渡轮与水上交通', icon: 'Ship' },
+      { id: 'sub_trans_toll', name: 'တံတားကြေး / လမ်းကြေး / Gate ကြေး', nameEn: 'Toll & Gate Fees', nameTh: 'ค่าผ่านสะพาน / ค่าผ่านทาง / ค่าประตู', nameZh: '过桥费 / 过路费 / 门费', icon: 'Ticket' },
     ],
   },
   {
@@ -222,12 +222,12 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Car',
     color: '#0284C7',
     subCategories: [
-      { id: 'sub_veh_fuel', name: 'စက်သုံးဆီ (ဓာတ်ဆီ/ဒီဇယ်)', nameEn: 'Fuel & Petrol', nameTh: 'น้ำมันเชื้อเพลิง (เบนซิน/ดีเซล)', nameZh: '燃油（汽油/柴油）', icon: 'pic:petrol-pump' },
-      { id: 'sub_veh_maintenance', name: 'ပြုပြင်ထိန်းသိမ်းမှု / ဝန်ဆောင်ခ', nameEn: 'Maintenance & Service', nameTh: 'ซ่อมบำรุง / บริการ', nameZh: '维修保养 / 服务', icon: 'pic:wrench' },
-      { id: 'sub_veh_parts', name: 'အပိုပစ္စည်းနှင့် ဆီလဲလှယ်ခြင်း', nameEn: 'Spare Parts & Engine Oil', nameTh: 'อะไหล่และน้ำมันเครื่อง', nameZh: '零部件与机油', icon: 'pic:bolt' },
+      { id: 'sub_veh_fuel', name: 'စက်သုံးဆီ (ဓာတ်ဆီ/ဒီဇယ်)', nameEn: 'Fuel & Petrol', nameTh: 'น้ำมันเชื้อเพลิง (เบนซิน/ดีเซล)', nameZh: '燃油（汽油/柴油）', icon: 'Fuel' },
+      { id: 'sub_veh_maintenance', name: 'ပြုပြင်ထိန်းသိမ်းမှု / ဝန်ဆောင်ခ', nameEn: 'Maintenance & Service', nameTh: 'ซ่อมบำรุง / บริการ', nameZh: '维修保养 / 服务', icon: 'Wrench' },
+      { id: 'sub_veh_parts', name: 'အပိုပစ္စည်းနှင့် ဆီလဲလှယ်ခြင်း', nameEn: 'Spare Parts & Engine Oil', nameTh: 'อะไหล่และน้ำมันเครื่อง', nameZh: '零部件与机油', icon: 'Zap' },
       { id: 'sub_veh_tire', name: 'တာယာနှင့် လေဖိအား', nameEn: 'Tires & Wheel Alignment', nameTh: 'ยางและตั้งศูนย์ล้อ', nameZh: '轮胎与四轮定位' },
-      { id: 'sub_veh_wash', name: 'ကားဆေး / သန့်ရှင်းရေး', nameEn: 'Car Wash & Detailing', nameTh: 'ล้างรถ / ทำความสะอาด', nameZh: '洗车 / 清洁', icon: 'pic:car-wash' },
-      { id: 'sub_veh_license', name: 'လိုင်စင် / အခွန်နှင့် အာမခံ', nameEn: 'License, Tax & Insurance', nameTh: 'ใบอนุญาต / ภาษีและประกันภัย', nameZh: '牌照 / 税费与保险', icon: 'pic:certificate' },
+      { id: 'sub_veh_wash', name: 'ကားဆေး / သန့်ရှင်းရေး', nameEn: 'Car Wash & Detailing', nameTh: 'ล้างรถ / ทำความสะอาด', nameZh: '洗车 / 清洁', icon: 'Car' },
+      { id: 'sub_veh_license', name: 'လိုင်စင် / အခွန်နှင့် အာမခံ', nameEn: 'License, Tax & Insurance', nameTh: 'ใบอนุญาต / ภาษีและประกันภัย', nameZh: '牌照 / 税费与保险', icon: 'Award' },
     ],
   },
   {
@@ -238,11 +238,11 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Home',
     color: '#8B5CF6',
     subCategories: [
-      { id: 'sub_util_rent', name: 'အိမ်ငှားခ', nameEn: 'House Rent', nameTh: 'ค่าเช่าบ้าน', nameZh: '房租', icon: 'pic:building' },
-      { id: 'sub_util_elec', name: 'လျှပ်စစ်မီတာခ', nameEn: 'Electricity Bill', nameTh: 'ค่าไฟฟ้า', nameZh: '电费', icon: 'pic:electricity-bill' },
-      { id: 'sub_net_mobile', name: 'ဖုန်းဘေလ်ငွေဖြည့် / ဒေတာ', nameEn: 'Mobile Data / Topup', nameTh: 'เติมเงินมือถือ / ดาต้า', nameZh: '手机话费 / 流量充值', icon: 'pic:smartphone' },
-      { id: 'sub_net_fiber', name: 'အိမ်သုံး Wifi လစဉ်ကြေး', nameEn: 'Home Fiber Wifi', nameTh: 'WiFi ไฟเบอร์บ้านรายเดือน', nameZh: '家庭光纤宽带月费', icon: 'pic:globe' },
-      { id: 'sub_util_water', name: 'ရေဖိုး / သန့်ရှင်းရေး', nameEn: 'Water & Maintenance', nameTh: 'ค่าน้ำ / ค่าทำความสะอาด', nameZh: '水费与维护费', icon: 'pic:water-bill' },
+      { id: 'sub_util_rent', name: 'အိမ်ငှားခ', nameEn: 'House Rent', nameTh: 'ค่าเช่าบ้าน', nameZh: '房租', icon: 'Building2' },
+      { id: 'sub_util_elec', name: 'လျှပ်စစ်မီတာခ', nameEn: 'Electricity Bill', nameTh: 'ค่าไฟฟ้า', nameZh: '电费', icon: 'Zap' },
+      { id: 'sub_net_mobile', name: 'ဖုန်းဘေလ်ငွေဖြည့် / ဒေတာ', nameEn: 'Mobile Data / Topup', nameTh: 'เติมเงินมือถือ / ดาต้า', nameZh: '手机话费 / 流量充值', icon: 'Smartphone' },
+      { id: 'sub_net_fiber', name: 'အိမ်သုံး Wifi လစဉ်ကြေး', nameEn: 'Home Fiber Wifi', nameTh: 'WiFi ไฟเบอร์บ้านรายเดือน', nameZh: '家庭光纤宽带月费', icon: 'Globe' },
+      { id: 'sub_util_water', name: 'ရေဖိုး / သန့်ရှင်းရေး', nameEn: 'Water & Maintenance', nameTh: 'ค่าน้ำ / ค่าทำความสะอาด', nameZh: '水费与维护费', icon: 'Droplets' },
     ],
   },
   {
@@ -253,9 +253,9 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'ShoppingCart',
     color: '#EC4899',
     subCategories: [
-      { id: 'sub_shop_clothes', name: 'အဝတ်အထည်နှင့် ဖိနပ်', nameEn: 'Clothes & Footwear', nameTh: 'เสื้อผ้าและรองเท้า', nameZh: '服装与鞋类', icon: 'pic:dress' },
-      { id: 'sub_shop_electronics', name: 'အီလက်ထရောနစ် / ဖုန်းဆက်စပ်', nameEn: 'Gadgets & Electronics', nameTh: 'อุปกรณ์อิเล็กทรอนิกส์ / อุปกรณ์เสริมโทรศัพท์', nameZh: '电子产品 / 手机配件', icon: 'pic:computer' },
-      { id: 'sub_shop_personal', name: 'ကိုယ်ရေးကိုယ်တာ သုံးကုန်', nameEn: 'Personal Care', nameTh: 'ของใช้ส่วนตัว', nameZh: '个人护理用品', icon: 'pic:soap-dispenser' },
+      { id: 'sub_shop_clothes', name: 'အဝတ်အထည်နှင့် ဖိနပ်', nameEn: 'Clothes & Footwear', nameTh: 'เสื้อผ้าและรองเท้า', nameZh: '服装与鞋类', icon: 'Shirt' },
+      { id: 'sub_shop_electronics', name: 'အီလက်ထရောနစ် / ဖုန်းဆက်စပ်', nameEn: 'Gadgets & Electronics', nameTh: 'อุปกรณ์อิเล็กทรอนิกส์ / อุปกรณ์เสริมโทรศัพท์', nameZh: '电子产品 / 手机配件', icon: 'Laptop' },
+      { id: 'sub_shop_personal', name: 'ကိုယ်ရေးကိုယ်တာ သုံးကုန်', nameEn: 'Personal Care', nameTh: 'ของใช้ส่วนตัว', nameZh: '个人护理用品', icon: 'Sparkles' },
     ],
   },
   {
@@ -266,9 +266,9 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'HeartPulse',
     color: '#F43F5E',
     subCategories: [
-      { id: 'sub_med_pharmacy', name: 'ဆေးဝါးဝယ်ယူစရိတ်', nameEn: 'Medicines', nameTh: 'ค่ายา', nameZh: '药品费用', icon: 'pic:capsule' },
-      { id: 'sub_med_doctor', name: 'ဆေးခန်း / ဆရာဝန်ပြစရိတ်', nameEn: 'Clinic & Doctor', nameTh: 'คลินิก / ค่าพบแพทย์', nameZh: '诊所 / 医生诊费', icon: 'pic:stethoscope' },
-      { id: 'sub_med_fitness', name: 'အားကစား / Gym', nameEn: 'Fitness & Sports', nameTh: 'กีฬา / ฟิตเนส', nameZh: '运动 / 健身', icon: 'pic:soccer-ball' },
+      { id: 'sub_med_pharmacy', name: 'ဆေးဝါးဝယ်ယူစရိတ်', nameEn: 'Medicines', nameTh: 'ค่ายา', nameZh: '药品费用', icon: 'Pill' },
+      { id: 'sub_med_doctor', name: 'ဆေးခန်း / ဆရာဝန်ပြစရိတ်', nameEn: 'Clinic & Doctor', nameTh: 'คลินิก / ค่าพบแพทย์', nameZh: '诊所 / 医生诊费', icon: 'Stethoscope' },
+      { id: 'sub_med_fitness', name: 'အားကစား / Gym', nameEn: 'Fitness & Sports', nameTh: 'กีฬา / ฟิตเนส', nameZh: '运动 / 健身', icon: 'Dumbbell' },
     ],
   },
   {
@@ -279,9 +279,9 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'HeartHandshake',
     color: '#D97706',
     subCategories: [
-      { id: 'sub_cha_religious', name: 'ဘုန်းကြီးကျောင်း / ဆွမ်း', nameEn: 'Religious & Merit', nameTh: 'วัด / ทำบุญ', nameZh: '寺庙 / 布施', icon: 'pic:oil-lamp' },
-      { id: 'sub_cha_social', name: 'မင်္ဂလာဆောင် / လူမှုရေး', nameEn: 'Social Events & Gifts', nameTh: 'งานแต่งงาน / งานสังคม', nameZh: '婚礼 / 社交活动', icon: 'pic:balloons' },
-      { id: 'sub_cha_family', name: 'မိဘထောက်ပံ့ကန်တော့ငွေ', nameEn: 'Family Support', nameTh: 'เงินสนับสนุนพ่อแม่', nameZh: '赡养父母费用', icon: 'pic:heart-gift' },
+      { id: 'sub_cha_religious', name: 'ဘုန်းကြီးကျောင်း / ဆွမ်း', nameEn: 'Religious & Merit', nameTh: 'วัด / ทำบุญ', nameZh: '寺庙 / 布施', icon: 'Flame' },
+      { id: 'sub_cha_social', name: 'မင်္ဂလာဆောင် / လူမှုရေး', nameEn: 'Social Events & Gifts', nameTh: 'งานแต่งงาน / งานสังคม', nameZh: '婚礼 / 社交活动', icon: 'PartyPopper' },
+      { id: 'sub_cha_family', name: 'မိဘထောက်ပံ့ကန်တော့ငွေ', nameEn: 'Family Support', nameTh: 'เงินสนับสนุนพ่อแม่', nameZh: '赡养父母费用', icon: 'Heart' },
     ],
   },
   {
@@ -292,9 +292,9 @@ export const INITIAL_CATEGORIES: Category[] = [
     icon: 'Film',
     color: '#A855F7',
     subCategories: [
-      { id: 'sub_ent_movie', name: 'ရုပ်ရှင် / ပွဲလမ်း', nameEn: 'Movies & Outings', nameTh: 'ภาพยนตร์ / เที่ยวเล่น', nameZh: '电影与外出游玩', icon: 'pic:cd-disc' },
-      { id: 'sub_ent_sub', name: 'Netflix / Spotify Subscriptions', nameEn: 'Digital Subscriptions', nameTh: 'สมัครสมาชิก Netflix / Spotify', nameZh: 'Netflix / Spotify 订阅', icon: 'pic:music-note' },
-      { id: 'sub_ent_travel', name: 'ခရီးသွား / အပန်းဖြေ', nameEn: 'Travel & Trips', nameTh: 'ท่องเที่ยว / พักผ่อน', nameZh: '旅行 / 度假', icon: 'pic:suitcase' },
+      { id: 'sub_ent_movie', name: 'ရုပ်ရှင် / ပွဲလမ်း', nameEn: 'Movies & Outings', nameTh: 'ภาพยนตร์ / เที่ยวเล่น', nameZh: '电影与外出游玩', icon: 'Disc3' },
+      { id: 'sub_ent_sub', name: 'Netflix / Spotify Subscriptions', nameEn: 'Digital Subscriptions', nameTh: 'สมัครสมาชิก Netflix / Spotify', nameZh: 'Netflix / Spotify 订阅', icon: 'Music' },
+      { id: 'sub_ent_travel', name: 'ခရီးသွား / အပန်းဖြေ', nameEn: 'Travel & Trips', nameTh: 'ท่องเที่ยว / พักผ่อน', nameZh: '旅行 / 度假', icon: 'Luggage' },
     ],
   },
   {

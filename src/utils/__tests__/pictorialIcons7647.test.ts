@@ -134,11 +134,13 @@ describe('pictorial icon groups (v7.6.48)', () => {
 });
 
 describe('pictorial wiring pins (v7.6.48)', () => {
-  it('CategoryIcon renders pictorials and exports the shared CategoryTile', () => {
+  // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
+  it('CategoryIcon renders Lucide only and exports the shared CategoryTile', () => {
     const src = SRC('../../components/CategoryIcon.tsx');
-    expect(src).toContain('resolvePictorialIcon');
+    expect(src).toContain('resolveLucideCategoryIcon');
+    expect(src).toContain('LEGACY_CATEGORY_ICON_MAP');
     expect(src).toContain('CategoryTile');
-    expect(src).toContain('rounded-full object-cover');
+    expect(src).not.toContain('pictorialIconUrl');
     expect(src).toContain("categoryId?: string | null");
   });
 
@@ -153,25 +155,21 @@ describe('pictorial wiring pins (v7.6.48)', () => {
     expect(SRC('../../components/CurrentMonthExpenseDonutChart.tsx')).toContain('<CategoryTile');
   });
 
-  it('the picker shows the pictorial packs first and gates selection, never stored data', () => {
+  // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
+  it('the picker offers Lucide groups only, no pictorial packs or gating', () => {
     const src = SRC('../../components/CategoriesView.tsx');
-    expect(src).toContain('PICTORIAL_ICON_GROUPS');
-    expect(src).toContain('isPictorialLocked');
-    expect(src).toContain('onOpenUpgradeModal');
-    expect(src).toContain('pictorialIconUrl');
+    expect(src).toContain('CATEGORY_ICON_GROUPS');
+    expect(src).not.toContain('PICTORIAL_ICON_GROUPS');
+    expect(src).not.toContain('isPictorialLocked');
+    expect(src).not.toContain('pictorialIconUrl');
   });
 
   // [v7.6.94] Tabs add no gating: the lock helper is still called
   // exactly once, inside the Color branch of the picker.
-  it('the tabbed picker still calls the lock helper exactly once', () => {
+  // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
+  it('the picker never calls the pictorial lock helper', () => {
     const src = SRC('../../components/CategoriesView.tsx');
-    expect(src.match(/isPictorialLocked\(entry\.key, plan\)/g)).toHaveLength(1);
-    expect(src.indexOf('isPictorialLocked(entry.key, plan)')).toBeGreaterThan(
-      src.indexOf("activeTab === 'color'"),
-    );
-    expect(src.indexOf('isPictorialLocked(entry.key, plan)')).toBeLessThan(
-      src.indexOf("activeTab === 'mono'"),
-    );
+    expect(src).not.toContain('isPictorialLocked');
   });
 
   it('rendering never gates on the plan: only the picker references the lock helper', () => {

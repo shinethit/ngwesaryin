@@ -78,8 +78,11 @@ describe('chart palette and tile remaps (v7.7.0)', () => {
 });
 
 describe('bars and brand surfaces (v7.7.0)', () => {
+  // [Motion Phase B] Active tab is the violet-600 lit pill in
+  // PlayfulBottomNav; bar geometry/pinning unchanged.
   it('the bottom bar active tab is violet-600 and the bar geometry is unchanged', () => {
-    expect(APP).toContain("'text-violet-600 font-semibold'");
+    const nav = src('../../components/motion/PlayfulBottomNav.tsx');
+    expect(nav).toContain('bg-violet-600');
     expect(APP).not.toContain("'text-emerald-700 font-semibold'");
     expect(APP).toContain('fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bar-pin-bottom');
     expect(APP).toContain('<div aria-hidden="true" className="h-[57px] sm:h-[73px] shrink-0" />');

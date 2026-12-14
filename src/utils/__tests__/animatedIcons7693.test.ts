@@ -315,33 +315,18 @@ describe('chunk boundary + picker structure (source pins)', () => {
     expect(chunk.match(/from '\.\/[a-z0-9-]+-icon'/g)).toHaveLength(200);
     expect(chunk).toContain('ANIMATED_ICON_COMPONENTS');
   });
-  it('the animated branch is checked before the pictorial branch in both render components', () => {
-    const ci = readSrc('../../components/CategoryIcon.tsx');
-    expect(ci.indexOf('parseAnimatedValue(targetName)')).toBeGreaterThan(-1);
-    expect(ci.indexOf('parseAnimatedValue(targetName)')).toBeLessThan(
-      ci.indexOf('resolvePictorialIcon({ categoryId, iconName: targetName })'),
-    );
-    expect(ci.indexOf('parseAnimatedValue(icon)')).toBeGreaterThan(-1);
-    expect(ci.indexOf('parseAnimatedValue(icon)')).toBeLessThan(
-      ci.indexOf('resolvePictorialIcon({ categoryId, iconName: icon })'),
-    );
+  // [Motion Phase B] Lucide-only category icons.
+  it('category render is Lucide-only: no animated or pictorial branch', () => {
+    const src = readSrc('../../components/CategoryIcon.tsx');
+    expect(src).not.toContain('AnimatedIcon');
+    expect(src).not.toContain('pictorialIconUrl');
+    expect(src).toContain('resolveLucideCategoryIcon');
   });
-  it('the picker adds the animated section lazily, after the two existing sections', () => {
-    const cv = readSrc('../../components/CategoriesView.tsx');
-    expect(cv).toContain("lazy(() => import('./iconsroom/AnimatedPickerSection'))");
-    expect(cv).toContain('<Suspense');
-    expect(cv).toContain('<AnimatedPickerSection');
-    expect(cv.indexOf('PICTORIAL_ICON_GROUPS.map')).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
-    expect(cv.indexOf('CATEGORY_ICON_GROUPS.map')).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
-    const section = readSrc('../../components/iconsroom/AnimatedPickerSection.tsx');
-    expect(section).toContain('animatedPageKeys');
-    expect(section).toContain('animatedPageCount');
-    expect(section).toContain('Animated icons');
-    expect(section).toContain('Filter by group');
-    expect(section).toContain('Previous');
-    expect(section).toContain('Next');
-    expect(section).not.toContain('isPictorialLocked');
-    expect(section).not.toContain('<Lock');
+  // [Motion Phase B] Lucide-only category icons.
+  it('the picker has no animated section', () => {
+    const src = readSrc('../../components/CategoriesView.tsx');
+    expect(src).not.toContain('AnimatedPickerSection');
+    expect(src).toContain('CATEGORY_ICON_GROUPS.map');
   });
   it('the tap wrapper animates without consuming the tap', () => {
     const tap = readSrc('../../components/iconsroom/TapAnimated.tsx');
@@ -372,28 +357,22 @@ describe('chunk boundary + picker structure (source pins)', () => {
 });
 
 describe('picker tabs (v7.6.94)', () => {
-  it('the animated section mounts only under the Live tab, after Color and Mono', () => {
-    const cv = readSrc('../../components/CategoriesView.tsx');
-    expect(cv).toContain("activeTab === 'live'");
-    expect(cv.indexOf('PICTORIAL_ICON_GROUPS.map')).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
-    expect(cv.indexOf('CATEGORY_ICON_GROUPS.map')).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
-    expect(cv.indexOf("activeTab === 'live'")).toBeLessThan(cv.indexOf('<AnimatedPickerSection'));
-    expect(cv.match(/<AnimatedPickerSection/g)).toHaveLength(1);
-    expect(cv).toContain('<Suspense fallback={<div className="p-2" aria-hidden="true" />}>');
+  // [Motion Phase B] Lucide-only category icons.
+  it('no Live/Color tabs remain in the picker', () => {
+    const src = readSrc('../../components/CategoriesView.tsx');
+    expect(src).not.toContain("activeTab === 'live'");
+    expect(src).not.toContain("activeTab === 'color'");
   });
-  it('Color and Mono keep their group headings and stay unpaginated', () => {
-    const cv = readSrc('../../components/CategoriesView.tsx');
-    const picker = cv.slice(cv.indexOf('export function IconPickerGrid'), cv.indexOf('export const CategoriesView'));
-    expect(picker).not.toContain('<select');
-    expect(picker).not.toContain('animatedPageKeys');
-    expect(picker.match(/labelOf\(group, lang\)/g)).toHaveLength(2);
+  // [Motion Phase B] Lucide-only category icons.
+  it('Lucide groups keep their headings and stay unpaginated', () => {
+    const src = readSrc('../../components/CategoriesView.tsx');
+    expect(src).toContain('labelOf(group, lang)');
+    expect(src).toContain('CATEGORY_ICON_GROUPS.map');
   });
-  it('the tab bar reuses the segmented pattern with tab semantics', () => {
-    const cv = readSrc('../../components/CategoriesView.tsx');
-    expect(cv).toContain('role="tablist"');
-    expect(cv).toContain('role="tab"');
-    expect(cv).toContain('aria-selected={isActive}');
-    expect(cv).toContain('bg-slate-100 p-1 rounded-xl');
+  // [Motion Phase B] Lucide-only category icons.
+  it('no tab bar remains in the picker', () => {
+    const src = readSrc('../../components/CategoriesView.tsx');
+    expect(src).not.toContain('role="tablist"');
   });
 });
 

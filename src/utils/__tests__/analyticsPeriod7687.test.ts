@@ -177,15 +177,16 @@ describe('top and bottom bars: solid surface, no blur, pinning unchanged (v7.6.8
     expect(line).not.toContain('translateZ');
   });
 
-  it('the bottom bar is fixed with a solid white surface and no backdrop blur', () => {
+  // [Motion Phase B] Playful pill nav: fixed pinning unchanged, bar
+  // surface is now the black pill in PlayfulBottomNav.
+  it('the bottom bar is fixed with a solid black pill surface and no backdrop blur', () => {
     const outer = barLine(
       APP_SRC,
       'fixed bottom-[max(1rem,env(safe-area-inset-bottom))]',
     );
     expect(outer).toContain('left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md');
-    const inner = barLine(APP_SRC, 'shadow-lg shadow-slate-900/5 flex items-center justify-between');
-    expect(inner).toContain('bg-white border border-slate-200/80 rounded-2xl');
-    expect(inner).not.toContain('bg-white/95');
+    const nav = readFileSync(new URL('../../components/motion/PlayfulBottomNav.tsx', import.meta.url), 'utf8');
+    const inner = barLine(nav, 'rounded-full border border-slate-800 bg-slate-950');
     expect(inner).not.toContain('backdrop-blur');
     expect(inner).not.toContain('will-change');
     expect(inner).not.toContain('translateZ');

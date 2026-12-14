@@ -128,14 +128,10 @@ describe('every icon renders a real glyph', () => {
     expect(PICKER_SRC).not.toContain('AVAILABLE_CATEGORY_ICONS.map');
   });
 
-  // [v7.6.94] The picker is tabbed: one tab bar above one scroll box.
-  it('the picker has one tab bar above one scroll box', () => {
-    expect(PICKER_SRC).toContain('role="tablist"');
-    expect(PICKER_SRC).toContain('PICKER_TABS');
+  // [Motion Phase B] Lucide-only picker: no tab bar, one scroll box.
+  it('the picker has no tab bar, one scroll box', () => {
+    expect(PICKER_SRC).not.toContain('role="tablist"');
     expect(PICKER_SRC.match(/max-h-72/g)).toHaveLength(1);
-    expect(PICKER_SRC.indexOf('role="tablist"')).toBeLessThan(
-      PICKER_SRC.indexOf('max-h-72'),
-    );
   });
 });
 

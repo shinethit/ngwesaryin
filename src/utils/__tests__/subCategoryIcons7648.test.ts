@@ -117,11 +117,11 @@ describe('DEFAULT_SUBCATEGORY_ICONS consistency with seed data', () => {
     }
   });
 
-  it('every seeded sub-category icon equals its map entry', () => {
+  // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
+  it('every seeded sub-category icon is a Lucide name (legacy map resolves to it)', () => {
     const seeded = INITIAL_CATEGORIES.flatMap((c) => c.subCategories || []);
     for (const sub of seeded) {
-      const mapped = DEFAULT_SUBCATEGORY_ICONS[sub.id];
-      if (mapped) expect(sub.icon).toBe(mapped);
+      if (sub.icon) expect(sub.icon).toMatch(/^[A-Z][A-Za-z0-9]*$/);
     }
   });
 
@@ -156,11 +156,12 @@ describe('sub-category icon wiring in components', () => {
   // [v7.6.94] The shared picker carries exactly one tab bar: every
   // call site (category form, sub modal, picker modal) gets tabs
   // from the same component, with per-instance tab state.
-  it('the shared picker defines exactly one tab bar for all call sites', () => {
+  // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
+  it('the shared picker is Lucide-only with no tab bar', () => {
     const src = SRC('../../components/CategoriesView.tsx');
-    expect(src.match(/role="tablist"/g)).toHaveLength(1);
-    expect(src).toContain('useState<IconPickerTab>');
-    expect(src).toContain('initialIconPickerTab(selectedValue)');
+    expect(src).not.toContain('role="tablist"');
+    expect(src).toContain('CATEGORY_ICON_GROUPS.map');
+    expect(src).not.toContain('PICTORIAL_ICON_GROUPS');
   });
 
   it('clearing the sub icon drops the stored key so the fallback applies', () => {

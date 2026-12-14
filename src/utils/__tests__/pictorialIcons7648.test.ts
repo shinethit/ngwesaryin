@@ -173,14 +173,11 @@ describe('pictorial precache + files (v7.6.48)', () => {
 
   // [v7.6.94] All 463 keys stay reachable: the pictorial section
   // mounts whole under the Color tab, unpaginated, with its groups.
-  it('the pictorial section mounts whole under the Color tab', () => {
+  // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
+  it('the picker mounts the Lucide groups whole, unpaginated', () => {
     const src = SRC('../../components/CategoriesView.tsx');
-    expect(src.indexOf('PICTORIAL_ICON_GROUPS.map')).toBeGreaterThan(
-      src.indexOf("activeTab === 'color'"),
-    );
-    expect(src.indexOf('PICTORIAL_ICON_GROUPS.map')).toBeLessThan(
-      src.indexOf("activeTab === 'mono'"),
-    );
+    expect(src).toContain('CATEGORY_ICON_GROUPS.map');
     expect(src).toContain('labelOf(group, lang)');
+    expect(src).not.toContain("activeTab === 'color'");
   });
 });

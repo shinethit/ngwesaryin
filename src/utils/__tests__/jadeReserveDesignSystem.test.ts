@@ -133,7 +133,9 @@ describe('Royal Violet & Gold shell, Dashboard & views integration (phase12/v7.7
     expect(TXNS_VIEW).toContain('<JadeEmptyStateArt variant="records"');
     expect(DEBTS_VIEW).toContain('<JadeEmptyStateArt variant="debts"');
 
-    expect(CATEGORY_ICON).toContain('rounded-full object-cover shrink-0 ring-1');
+    // [Motion Phase B] Lucide-only tile: no pictorial full-bleed image.
+    expect(CATEGORY_ICON).not.toContain('rounded-full object-cover');
+    expect(CATEGORY_ICON).toContain('resolveLucideCategoryIcon');
     expect(CATEGORY_ICON).toContain('radial-gradient(circle at 28% 22%');
     expect(SW_JS).toContain('[phase12-phase14]');
   });

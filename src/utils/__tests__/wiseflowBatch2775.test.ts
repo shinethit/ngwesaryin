@@ -1,4 +1,4 @@
-// [v7.7.9] WiseFlow batch 2 pins: smart categorisation
+// [v7.7.10] WiseFlow batch 2 pins: smart categorisation
 // (suggestion only), PWA shortcut parsing, minimal mode key,
 // habit stats, emergency-fund estimate, small leaks, CSV scope,
 // plus wiring pins and the Windows backslash-path case.

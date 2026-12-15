@@ -323,7 +323,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {isPublicHomepage && (
             <a
               href="/privacy"
-              className="px-3 py-2 text-xs font-semibold rounded-lg text-violet-800 hover:bg-violet-50 bg-white border border-violet-200 transition-colors min-h-[36px] inline-flex items-center"
+              className="hidden sm:inline-flex px-3 py-2 text-xs font-semibold rounded-lg text-violet-800 hover:bg-violet-50 bg-white border border-violet-200 transition-colors min-h-[36px] items-center"
             >
               {pick('Privacy Policy', 'Privacy Policy', lang)}
             </a>

@@ -113,7 +113,7 @@ describe('version history for v7.6.72', () => {
   // [v7.7.0] The wallet-persistence entry is now at [28]. Constants roll; the entry
   // lookup moves with each release; the entry's own pins are unchanged.
   it('is the current version with the wallet-persistence entry', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.9");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
     expect(CURRENT_BUILD_NUMBER).toBe(419);
     const entry = VERSION_HISTORY[33];
     expect(entry.version).toBe('v7.6.72');

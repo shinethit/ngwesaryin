@@ -375,7 +375,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <div className="inline-flex p-2.5 rounded-2xl bg-violet-50 text-violet-700 mb-2.5 border border-violet-200">
               <FortuneLogo size="md" style={logoStyle} />
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900">
               {pick('NgweSarYin (ငွေစာရင်း) သို့ ဝင်ရောက်ပါ', 'Welcome to NgweSarYin', lang)}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal leading-relaxed">
@@ -408,7 +408,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {savedCookieHint && (
             <div className="px-3.5 py-2.5 rounded-2xl bg-violet-50/70 border border-violet-200/80 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
-                <div className="text-[10px] font-bold text-violet-700 uppercase tracking-wider">
+                <div className="text-[10px] font-bold text-violet-700">
                   {lang === 'my' ? 'သိမ်းဆည်းထားသော အကောင့်' : 'Saved Account'}
                 </div>
                 <div className="font-semibold text-slate-800 truncate">{savedCookieHint.email}</div>

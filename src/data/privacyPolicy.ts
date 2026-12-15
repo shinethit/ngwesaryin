@@ -54,7 +54,7 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
           'ငွေစာရင်း (NgweSarYin) သည် သင်၏ ဝင်ငွေ၊ ထွက်ငွေ၊ အကြွေးစာရင်းနှင့် ဘတ်ဂျက်အချက်အလက်များကို သင့်ကိုယ်ပိုင် ပိုင်ဆိုင်မှုအဖြစ် သတ်မှတ်ကာကွယ်ပေးပါသည်။',
         items: [
           'သင်၏ ကိုယ်ရေးအချက်အလက်နှင့် ငွေစာရင်းမှတ်တမ်းများကို ပြင်ပကုမ္ပဏီများထံ ရောင်းချခြင်း၊ ငှားရမ်းခြင်း သို့မဟုတ် ကြော်ငြာအတွက် မျှဝေခြင်း လုံးဝမပြုလုပ်ပါ။',
-          'App အတွင်းရှိ Premium ကတ်သည် App ၏ ဝန်ဆောင်မှုအချက်အလက်သာ ဖြစ်ပြီး ပြင်ပကြော်ငြာကွန်ရက် (Third-party Ad Networks / Ad SDK) များ ထည့်သွင်းထားခြင်း မရှိပါ။',
+          'အက်ပ်အတွင်းရှိ Premium ကတ်သည် အက်ပ်၏ ဝန်ဆောင်မှုအချက်အလက်သာ ဖြစ်ပြီး ပြင်ပကြော်ငြာကွန်ရက် (Third-party Ad Networks / Ad SDK) များ ထည့်သွင်းထားခြင်း မရှိပါ။',
         ],
       },
       {
@@ -77,16 +77,16 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
           'စကားဝှက်များကို Argon2id (PostgreSQL backend) သို့မဟုတ် Firebase Auth စနစ်ဖြင့် လုံခြုံစွာ Hash ပြုလုပ်သိမ်းဆည်းပါသည်။',
           'Session Access Token များကို Ed25519 လက်မှတ်ဖြင့် ထုတ်ပေးပြီး Browser RAM အတွင်း၌သာ ထားရှိပါသည် (localStorage တွင် Token မသိမ်းဆည်းပါ)။ Refresh Token များကို HttpOnly; Secure; SameSite=Strict Cookie ဖြင့် Rotate လုပ်ကာ Redis token family reuse detection ဖြင့် ကာကွယ်ထားပါသည်။',
           'WebAuthn / FIDO2 Passkeys (Face ID / Touch ID): သင်၏ ဇီဝလက္ခဏာများသည် စက်ပစ္စည်း OS အတွင်း၌သာ ရှိနေပါသည်။ ဆာဗာသို့ Public Key, Credential ID, Signature Counter နှင့် စက်အမည် (Label) ကိုသာ ပေးပို့သိမ်းဆည်းပါသည်။',
-          'App PIN Lock (ရွေးချယ်နိုင်သည်): သင်သတ်မှတ်ထားသော PIN ကို Argon2id / PBKDF2 hash ဖြင့် ကာကွယ်စစ်ဆေးပါသည်။',
+          'အက်ပ် PIN Lock (ရွေးချယ်နိုင်သည်): သင်သတ်မှတ်ထားသော PIN ကို Argon2id / PBKDF2 hash ဖြင့် ကာကွယ်စစ်ဆေးပါသည်။',
         ],
       },
       {
         id: 'storage-modes',
         icon: 'lock',
         title: '၄။ သိမ်းဆည်းမှုပုံစံနှင့် Encryption နည်းပညာ',
-        summary: 'Guest Mode နှင့် Cloud Sync စနစ်နှစ်မျိုးလုံးတွင် Data Isolation နှင့် Encryption များ ထည့်သွင်းထားပါသည်။',
+        summary: 'ဧည့်သည်စနစ်နှင့် Cloud Sync စနစ်နှစ်မျိုးလုံးတွင် Data Isolation နှင့် Encryption များ ထည့်သွင်းထားပါသည်။',
         items: [
-          'Guest Mode (အကောင့်မဝင်ဘဲ အသုံးပြုခြင်း): ငွေစာရင်းဒေတာများကို non-extractable WebCrypto AES-256-GCM IndexedDB vault (ngwesaryin_vault_v2) ဖြင့် သင့်စက်ပစ္စည်းအတွင်း၌သာ Encrypt ပြုလုပ်သိမ်းဆည်းပြီး Cloud ဆာဗာသို့ မတင်ပို့ပါ။',
+          'ဧည့်သည်စနစ် (အကောင့်မဝင်ဘဲ အသုံးပြုခြင်း): ငွေစာရင်းဒေတာများကို non-extractable WebCrypto AES-256-GCM IndexedDB vault (ngwesaryin_vault_v2) ဖြင့် သင့်စက်ပစ္စည်းအတွင်း၌သာ Encrypt ပြုလုပ်သိမ်းဆည်းပြီး Cloud ဆာဗာသို့ မတင်ပို့ပါ။',
           'Cloud Sync Mode: PostgreSQL 17.6 (FORCE ROW LEVEL SECURITY tenant isolation) နှင့် Google Cloud Firebase Auth / Firestore Security Rules စနစ်ဖြင့် သီးသန့်ခွဲခြား သိမ်းဆည်းပါသည်။',
           'Cloud Encryption & Integrity: အသုံးပြုသူ PII နှင့် Daily Notes များကို AES-256-GCM envelope encryption (per-owner DEK + Vault KEK) နှင့် HMAC-SHA256 blind index ဖြင့် ကာကွယ်ထားပြီး ငွေစာရင်းပြောင်းလဲမှုများကို Immutable audit trail / Ed25519 Merkle anchoring ဖြင့် စစ်ဆေးနိုင်ပါသည်။',
           'E2EE Backup (ရွေးချယ်နိုင်သည်): ကိုယ်ပိုင်စကားဝှက်ဖြင့် Backup ထုတ်ယူရာတွင် PBKDF2-SHA256 (310,000 iterations) နှင့် AES-256-GCM ဖြင့် Client-side တွင် Encrypt ပြုလုပ်ပေးပါသည်။',
@@ -100,8 +100,8 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         items: [
           'ပိတ်ပင်ထားသော ခွင့်ပြုချက်များ: HTTP Permissions-Policy ဖြင့် Camera, Microphone, Geolocation (GPS), Payment API နှင့် USB တို့ကို အလိုအလျောက် ပိတ်ထားပါသည် (WebAuthn Passkey ကိုသာ first-party self ခွင့်ပြုထားသည်)။',
           'ငွေလဲနှုန်း (FX Rate): USD/MMK ငွေလဲနှုန်း ပြသရန် open.er-api.com သို့ ကိုယ်ရေးအချက်အလက်မပါဘဲ Public API ခေါ်ယူပါသည်။',
-          'Web Push Notifications (သင်ဖွင့်မှသာ): သတိပေးချက် (Notification) ဖွင့်ထားပါက Push Endpoint နှင့် p256dh/auth Key များကို သိမ်းဆည်းပြီး Notification ပိတ်ချိန် သို့မဟုတ် 404/410 တုံ့ပြန်ချိန်တွင် အလိုအလျောက် ဖျက်သိမ်းပါသည်။',
-          'QR Code နှင့် Hosting: App မျှဝေသည့် QR Code အတွက် api.qrserver.com သို့ App ၏ Public URL ကိုသာ ပေးပို့ပါသည်။ Static Hosting နှင့် ယေဘုယျ Traffic တိုင်းတာမှုကို Cloudflare Pages / Cloudflare Web Analytics ဖြင့် ဆောင်ရွက်ပါသည်။',
+          'Web Push အသိပေးချက် (သင်ဖွင့်မှသာ): အသိပေးချက် ဖွင့်ထားပါက Push Endpoint နှင့် p256dh/auth Key များကို သိမ်းဆည်းပြီး အသိပေးချက် ပိတ်ချိန် သို့မဟုတ် 404/410 တုံ့ပြန်ချိန်တွင် အလိုအလျောက် ဖျက်သိမ်းပါသည်။',
+          'QR Code နှင့် Hosting: အက်ပ် မျှဝေသည့် QR Code အတွက် api.qrserver.com သို့ အက်ပ်၏ Public URL ကိုသာ ပေးပို့ပါသည်။ Static Hosting နှင့် ယေဘုယျ Traffic တိုင်းတာမှုကို Cloudflare Pages / Cloudflare Web Analytics ဖြင့် ဆောင်ရွက်ပါသည်။',
         ],
       },
       {
@@ -132,8 +132,8 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
         summary: 'သင်၏ ဒေတာအပေါ် ထိန်းချုပ်ခွင့် အပြည့်အဝ ရှိပါသည်။',
         items: [
           'အချိန်မရွေး CSV, Excel, JSON သို့မဟုတ် E2EE Encrypted Backup ဖြင့် ဒေတာထုတ်ယူသိမ်းဆည်းခွင့် ရှိပါသည်။',
-          'အကောင့်အချက်အလက် ပြင်ဆင်ခြင်း၊ Push Notification ပိတ်ခြင်းနှင့် အကောင့်ဖျက်သိမ်းခြင်းတို့ကို App အတွင်းမှ တိုက်ရိုက်ဆောင်ရွက်နိုင်ပါသည်။',
-          `ကိုယ်ရေးအချက်အလက်နှင့် ပတ်သက်၍ မေးမြန်းလိုပါက Telegram (${DEFAULT_CONTACT_INFO.telegramUsername} — ${DEFAULT_CONTACT_INFO.telegramUrl}) သို့မဟုတ် App အတွင်းရှိ Feedback / Account Management မှတစ်ဆင့် ဆက်သွယ်နိုင်ပါသည်။`,
+          'အကောင့်အချက်အလက် ပြင်ဆင်ခြင်း၊ Push အသိပေးချက် ပိတ်ခြင်းနှင့် အကောင့်ဖျက်သိမ်းခြင်းတို့ကို အက်ပ်အတွင်းမှ တိုက်ရိုက်ဆောင်ရွက်နိုင်ပါသည်။',
+          `ကိုယ်ရေးအချက်အလက်နှင့် ပတ်သက်၍ မေးမြန်းလိုပါက Telegram (${DEFAULT_CONTACT_INFO.telegramUsername} — ${DEFAULT_CONTACT_INFO.telegramUrl}) သို့မဟုတ် အက်ပ်အတွင်းရှိ Feedback / Account Management မှတစ်ဆင့် ဆက်သွယ်နိုင်ပါသည်။`,
         ],
       },
     ],

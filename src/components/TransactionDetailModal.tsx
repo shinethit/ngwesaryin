@@ -389,12 +389,12 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               className="flex-1 min-h-11 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Edit2 className="w-4 h-4" />
-              {pick('ပြင်ဆင်မည်', 'Edit', lang)}
+              {pick('ပြင်မည်', 'Edit', lang)}
             </button>
           ) : (
             <span className="flex-1 min-h-11 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 font-semibold text-xs flex items-center justify-center gap-1.5">
               <Lock className="w-3.5 h-3.5" />
-              {pick('Wallet ပိုင်ရှင်မှ ပြင်ဆင်ခွင့် ပိတ်ထားပါသည်', 'Edit disabled by the wallet owner', lang)}
+              {pick('ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ပြင်ဆင်ခွင့် ပိတ်ထားပါသည်', 'Edit disabled by the wallet owner', lang)}
             </span>
           )}
         </div>

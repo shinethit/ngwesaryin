@@ -358,17 +358,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe("v7.7.23");
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe("v7.7.24");
+    expect(VERSION_JSON.buildNumber).toBe(433);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.23");
-    expect(entry.buildNumber).toBe(432);
+    expect(entry.version).toBe("v7.7.24");
+    expect(entry.buildNumber).toBe(433);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Localization bug ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Localization bug fixes");
+    expect(entry.titleMy).toBe("Localization အဆင့်ဆင့် ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Localization overhaul");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

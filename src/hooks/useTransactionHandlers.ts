@@ -213,7 +213,7 @@ export function useTransactionHandlers({
   };
   const denyEditMsg = (type: TransactionType) =>
     lang === 'my'
-      ? `⚠️ ဤ Wallet ပိုင်ရှင်မှ ${type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} ပြင်ဆင်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)`
+      ? `⚠️ ဤ ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ${type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} ပြင်ဆင်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)`
       : 'Permission denied: wallet owner has disabled transaction editing (or this is not a record you created)';
 
   // [v7.5.56 A9] Shared-write retry via the queue worker's helpers
@@ -341,7 +341,7 @@ export function useTransactionHandlers({
     const monthTxCount = countCalendarMonthTransactions(transactions);
 
     if (plan === 'guest' && monthTxCount >= limits.maxTransactions) {
-      const msg = pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ သို့မဟုတ် Premium သို့ တိုးမြှင့်ပါ', 'Guest Mode allows up to {0} transactions this month. Please Sign In with Google or Upgrade.', lang, limits.maxTransactions);
+      const msg = pickTpl('ဧည့်သည်စနစ်တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ သို့မဟုတ် Premium သို့ တိုးမြှင့်ပါ', 'Guest Mode allows up to {0} transactions this month. Please Sign In with Google or Upgrade.', lang, limits.maxTransactions);
       if (onPromptGuestSignIn) {
         onPromptGuestSignIn(msg);
       } else {
@@ -385,7 +385,7 @@ export function useTransactionHandlers({
 
   const handleOpenAddDebt = () => {
     if (!limits.hasDebts || plan === 'guest') {
-      const msg = pick('Guest Mode တွင် အကြွေးစာရင်း သုံးစွဲ၍ မရပါခင်ဗျာ။ စာရင်းမှတ်တမ်းတင်ရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Debts feature is not available in Guest mode. Please Sign In with Google.', lang);
+      const msg = pick('ဧည့်သည်စနစ်တွင် အကြွေးစာရင်း သုံးစွဲ၍ မရပါခင်ဗျာ။ စာရင်းမှတ်တမ်းတင်ရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Debts feature is not available in Guest mode. Please Sign In with Google.', lang);
       if (onPromptGuestSignIn) {
         onPromptGuestSignIn(msg);
       } else {
@@ -804,7 +804,7 @@ export function useTransactionHandlers({
     if (!canAdd) {
       showToast(
         lang === 'my'
-          ? `⚠️ ဤ Wallet ပိုင်ရှင်မှ ${sanitizedTx.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} အသစ်ထည့်သွင်းခွင့် ပိတ်ထားပါသည်`
+          ? `⚠️ ဤ ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ${sanitizedTx.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} အသစ်ထည့်သွင်းခွင့် ပိတ်ထားပါသည်`
           : 'Permission denied: wallet owner has disabled adding transactions'
       );
       return false;
@@ -813,7 +813,7 @@ export function useTransactionHandlers({
     if (plan === 'guest') {
       // [v7.5.55] Calendar-month re-check (same rule as handleOpenAddTx).
       if (countCalendarMonthTransactions(transactions) >= limits.maxTransactions) {
-        const msg = pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month. Please Sign In with Google.', lang, limits.maxTransactions);
+        const msg = pickTpl('ဧည့်သည်စနစ်တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month. Please Sign In with Google.', lang, limits.maxTransactions);
         if (onPromptGuestSignIn) {
           onPromptGuestSignIn(msg);
         } else {
@@ -1317,7 +1317,7 @@ export function useTransactionHandlers({
       if (!opts.suppressToast) {
         showToast(
           lang === 'my'
-            ? `⚠️ ဤ Wallet ပိုင်ရှင်မှ ${txToDelete.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} မှတ်တမ်းဖျက်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)`
+            ? `⚠️ ဤ ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ${txToDelete.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ'} မှတ်တမ်းဖျက်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)`
             : 'Permission denied: wallet owner has disabled deleting transactions (or this is not a record you created)'
         );
       }
@@ -1465,7 +1465,7 @@ export function useTransactionHandlers({
     if (eligibleIds.length === 0) {
       if (!bulk && deniedCount > 0) {
         showToast(lang === 'my'
-          ? '⚠️ Wallet ပိုင်ရှင်မှ ဤမှတ်တမ်းကို ဖျက်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)'
+          ? '⚠️ ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ဤမှတ်တမ်းကို ဖျက်ခွင့် ပိတ်ထားပါသည် (သို့မဟုတ် သင်ဖန်တီးထားသော မှတ်တမ်းမဟုတ်ပါ)'
           : 'Permission denied: you cannot delete this transaction');
       }
       return;

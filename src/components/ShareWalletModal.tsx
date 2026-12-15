@@ -178,7 +178,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
       setUnsharedEmails((prev) => prev.filter((e) => e !== email));
     }
     setSuccessMsg(
-      pickTpl('{0} အား ဤ Wallet သို့ အောင်မြင်စွာ ဖိတ်ခေါ်ပြီးပါပြီ', 'Successfully invited {0} to this wallet', lang, email)
+      pickTpl('{0} အား ဤ ပိုက်ဆံအိတ်သို့ အောင်မြင်စွာ ဖိတ်ခေါ်ပြီးပါပြီ', 'Successfully invited {0} to this wallet', lang, email)
     );
     setTimeout(() => setSuccessMsg(''), 3500);
   };
@@ -214,7 +214,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                {pick('Wallet မျှဝေခြင်းနှင့် လုပ်ပိုင်ခွင့် သတ်မှတ်ခြင်း', 'Share access and customize rights', lang)}
+                {pick('ပိုက်ဆံအိတ် မျှဝေခြင်းနှင့် လုပ်ပိုင်ခွင့် သတ်မှတ်ခြင်း', 'Share access and customize rights', lang)}
               </p>
             </div>
           </div>
@@ -237,10 +237,10 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
             </div>
             <div className="text-[11px] leading-relaxed text-amber-900 space-y-1">
               <p>
-                {pick('• မူရင်းပိုင်ရှင် (Owner) သာလျှင် ဤ Wallet ကို အပြီးတိုင် ဖျက်ပိုင်ခွင့် (Delete Wallet) ရှိပြီး ဖျက်လိုက်ပါက အဖွဲ့ဝင်အားလုံးထံမှလည်း အလိုအလျောက် ပျက်သွားမည် ဖြစ်ပါသည်။', '• Only the Owner can permanently delete this wallet (which removes it for all collaborators).', lang)}
+                {pick('• မူရင်းပိုင်ရှင် (Owner) သာလျှင် ဤ ပိုက်ဆံအိတ်ကို အပြီးတိုင် ဖျက်ပိုင်ခွင့် ရှိပြီး ဖျက်လိုက်ပါက အဖွဲ့ဝင်အားလုံးထံမှလည်း အလိုအလျောက် ပျက်သွားမည် ဖြစ်ပါသည်။', '• Only the Owner can permanently delete this wallet (which removes it for all collaborators).', lang)}
               </p>
               <p>
-                {pick('• ဖိတ်ခေါ်ခံရသူ (Collaborator) သည် Wallet ကို ဖျက်ခွင့် လုံးဝမရှိဘဲ၊ ထွက်ခွာခြင်း (Leave Shared Wallet) သာ ပြုလုပ်နိုင်ပါသည်။', '• Collaborators cannot delete this wallet; they can only choose to leave.', lang)}
+                {pick('• ဖိတ်ခေါ်ခံရသူ (Collaborator) သည် ပိုက်ဆံအိတ်ကို ဖျက်ခွင့် လုံးဝမရှိဘဲ၊ ထွက်ခွာခြင်းသာ ပြုလုပ်နိုင်ပါသည်။', '• Collaborators cannot delete this wallet; they can only choose to leave.', lang)}
               </p>
               <p>
                 {pick('• ဖိတ်ခေါ်ထားသူတစ်ဦးချင်းစီအလိုက် ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်ခွင့်များကို အောက်တွင် အသေးစိတ် သတ်မှတ်နိုင်ပါသည်။', '• Granular permissions (Add/Edit/Delete for Income/Expense) can be configured below per collaborator.', lang)}
@@ -253,10 +253,10 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
           {plan === 'guest' ? (
             <div className="p-4 rounded-2xl bg-violet-50 border border-violet-200 text-center space-y-2">
               <p className="text-xs font-bold text-violet-900">
-                {pick('Guest Mode တွင် Wallet မျှဝေခြင်း မရရှိနိုင်ပါ', 'Wallet sharing is not available in Guest mode', lang)}
+                {pick('ဧည့်သည်စနစ်တွင် ပိုက်ဆံအိတ် မျှဝေခြင်း မရရှိနိုင်ပါ', 'Wallet sharing is not available in Guest mode', lang)}
               </p>
               <p className="text-[11px] text-violet-800 leading-relaxed">
-                {pick('Wallet မျှဝေရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Please sign in with Google to share this wallet', lang)}
+                {pick('ပိုက်ဆံအိတ် မျှဝေရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Please sign in with Google to share this wallet', lang)}
               </p>
               {onOpenSignIn && (
                 <button
@@ -329,7 +329,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                   <span className="font-bold text-slate-900 break-words">{nameOf(wallet, lang)}</span>
                 </p>
                 <p className="text-[11px] text-slate-600">
-                  {pick('ဖိတ်ခေါ်ခံရသူသည် ဤ Wallet ၏ လက်ကျန်ငွေ၊ ဝင်ငွေ/ထွက်ငွေ စာရင်းများကို မြင်ရမည်။ ခွင့်ပြုချက် (အပြည့်အဝ): ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်နိုင်သည်။ ခွင့်ပြုချက်များကို အောက်တွင် နောက်မှ ပြင်ဆင်နိုင်ပါသည်။', 'The invitee will see this wallet\'s balance and income/expense records. Default access (Full): they can add, edit and delete income and expense. You can change the permissions below afterwards.', lang)}
+                  {pick('ဖိတ်ခေါ်ခံရသူသည် ဤ ပိုက်ဆံအိတ်၏ လက်ကျန်ငွေ၊ ဝင်ငွေ/ထွက်ငွေ စာရင်းများကို မြင်ရမည်။ ခွင့်ပြုချက် (အပြည့်အဝ): ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်နိုင်သည်။ ခွင့်ပြုချက်များကို အောက်တွင် နောက်မှ ပြင်ဆင်နိုင်ပါသည်။', 'The invitee will see this wallet\'s balance and income/expense records. Default access (Full): they can add, edit and delete income and expense. You can change the permissions below afterwards.', lang)}
                 </p>
               </div>
               <div className="flex items-center justify-end gap-2 pt-1">
@@ -365,7 +365,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
 
             {sharedList.length === 0 ? (
               <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
-                {pick('ဤ Wallet ကို အခြားသူများနှင့် မျှဝေထားခြင်း မရှိသေးပါ', 'This wallet is not shared with anyone yet', lang)}
+                {pick('ဤ ပိုက်ဆံအိတ်ကို အခြားသူများနှင့် မျှဝေထားခြင်း မရှိသေးပါ', 'This wallet is not shared with anyone yet', lang)}
               </div>
             ) : (
               <div className="space-y-3">
@@ -443,7 +443,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                       {pendingUnshareEmail === email && (
                         <div className="p-3 border-t border-rose-200 bg-rose-50 space-y-2">
                           <p className="text-xs font-semibold text-rose-900 leading-relaxed">
-                            {pickTpl('“{0}” ရဲ့ မျှဝေမှုကို ဖြုတ်မလား? သူ့ရဲ့ ခွင့်ပြုချက်တွေ ပျက်သွားပြီး ဤ Wallet ကို မြင်ရ/သုံးရ တော့မည် မဟုတ်ပါ။', 'Remove sharing for “{0}”? Their permissions will be revoked and they will no longer see or use this wallet.', lang, email)}
+                            {pickTpl('“{0}” ရဲ့ မျှဝေမှုကို ဖြုတ်မလား? သူ့ရဲ့ ခွင့်ပြုချက်တွေ ပျက်သွားပြီး ဤ ပိုက်ဆံအိတ်ကို မြင်ရ/သုံးရ တော့မည် မဟုတ်ပါ။', 'Remove sharing for “{0}”? Their permissions will be revoked and they will no longer see or use this wallet.', lang, email)}
                           </p>
                           <div className="flex items-center gap-2">
                             <button

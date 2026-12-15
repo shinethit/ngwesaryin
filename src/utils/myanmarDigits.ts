@@ -4,7 +4,7 @@
 // All parse paths should normalise through these helpers instead of raw
 // parseFloat/Number, which silently return NaN for Myanmar digits.
 
-const MYANMAR_ZERO = '၀'.charCodeAt(0); // U+1000
+const MYANMAR_ZERO = '၀'.charCodeAt(0); // U+1040
 const LATIN_ZERO = '0'.charCodeAt(0);
 
 /** Convert Myanmar digits (၀-၉) in a value to Latin digits (0-9). */
@@ -51,3 +51,17 @@ export function parseMyanmarNumber(value: string | number | null | undefined): n
   return parseFloat(cleaned);
 }
 
+
+/**
+ * Numeral policy (localization audit §8): money / percent / chart /
+ * export / version / PIN are Latin tabular always; prose counts and
+ * dates in Myanmar UI are Myanmar digits. fmtCount is the prose-count
+ * route — grouped, Myanmar digits for lang 'my', Latin otherwise
+ * (th/zh/en). Passing fmtCount(n, lang) as a template arg keeps
+ * template keys unchanged.
+ */
+export function fmtCount(n: number, lang: string = 'my'): string {
+  if (!Number.isFinite(n)) return '—';
+  const grouped = n.toLocaleString('en-US');
+  return lang === 'my' ? toMyanmarDigits(grouped) : grouped;
+}

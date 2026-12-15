@@ -379,7 +379,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         {/* Popular searches suggestions (shown when query is empty) */}
         {!query && (
           <div className="p-4 bg-slate-50/50 border-b border-slate-100">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+            <span className="text-[11px] font-semibold text-slate-400 block mb-2">
               {pick('အမြန်ရှာဖွေရန် အကြံပြုချက်များ', 'Quick Suggestions', lang)}
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -415,7 +415,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {(activeFilter === 'all' || activeFilter === 'transactions') && results.transactions.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                   <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600" />
                   {/* [v7.5.60 N4] With no query yet these 5 are the most
                       recent records, not search results — label them so. */}
@@ -487,7 +487,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
                       <div className="text-right shrink-0">
                         <div
-                          className={`font-bold text-xs sm:text-sm tracking-tight ${
+                          className={`font-bold text-xs sm:text-sm tracking-tight tabular-nums ${
                             isIncome ? 'text-emerald-600' : 'text-slate-900'
                           }`}
                         >
@@ -507,7 +507,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {(activeFilter === 'all' || activeFilter === 'debts') && results.debts.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                   <HandCoins className="w-3.5 h-3.5 text-amber-600" />
                   {pick('အကြွေးစာရင်းများ (ရရန်/ပေးရန်)', 'Debts & Loans', lang)} ({results.totals.debts})
                 </span>
@@ -588,7 +588,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {/* Section 3: Wallets */}
           {(activeFilter === 'all' || activeFilter === 'wallets') && results.wallets.length > 0 && (
             <div className="space-y-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                 <Wallet className="w-3.5 h-3.5 text-blue-600" />
                 {pick('ပိုက်ဆံအိတ်များ', 'Wallets', lang)} ({results.totals.wallets})
               </span>
@@ -636,7 +636,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {/* Section 4: Categories */}
           {(activeFilter === 'all' || activeFilter === 'categories') && results.categories.length > 0 && (
             <div className="space-y-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-violet-600" />
                 {pick('ကဏ္ဍများနှင့် ကဏ္ဍခွဲများ', 'Categories & Sub-Categories', lang)} ({results.totals.categories})
               </span>
@@ -686,7 +686,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {(activeFilter === 'all' || activeFilter === 'shops') && results.shops.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                   <Store className="w-3.5 h-3.5 text-teal-600" />
                   {pick('ဆိုင်များ', 'Shops', lang)} ({results.totals.shops})
                 </span>
@@ -736,7 +736,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {(activeFilter === 'all' || activeFilter === 'vehicles') && results.vehicles.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
                   <Car className="w-3.5 h-3.5 text-sky-600" />
                   {pick('ယာဉ်များ', 'Vehicles', lang)} ({results.totals.vehicles})
                 </span>
@@ -774,7 +774,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         </div>
                       </div>
                       <span className="text-xs font-bold text-slate-700 shrink-0">
-                        {v.currentOdometer.toLocaleString()} {v.odometerUnit || 'km'}
+                        {v.currentOdometer.toLocaleString('en-US')} {v.odometerUnit || 'km'}
                       </span>
                     </div>
                   );

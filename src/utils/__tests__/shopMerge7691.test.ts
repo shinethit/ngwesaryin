@@ -62,7 +62,7 @@ describe('v7.6.91 merge-all explanation strings', () => {
     expect(textOf(SHOP_MERGE_STRINGS.scanFirstHint, 'en')).toContain('Merge all');
   });
   it('0-groups wording never claims no duplicates were found', () => {
-    expect(textOf(SHOP_MERGE_STRINGS.noneSameType, 'my')).toContain('နာမည်တူ + အမျိုးအစားတူ');
+    expect(textOf(SHOP_MERGE_STRINGS.noneSameType, 'my')).toContain('နာမည်တူ + ကဏ္ဍတူ');
     expect(textOf(SHOP_MERGE_STRINGS.noneSameType, 'my')).not.toBe(
       textOf(SHOP_MERGE_STRINGS.none, 'my'),
     );

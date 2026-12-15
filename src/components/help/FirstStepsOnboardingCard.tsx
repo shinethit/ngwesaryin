@@ -3,6 +3,7 @@ import { CheckCircle2, Circle, Compass, Plus, Sparkles, Wallet, X } from 'lucide
 import { usePreferences } from '../../context/PreferencesContext';
 import type { Lang } from '../../utils/i18n';
 import { pick, pickTpl } from '../../utils/i18nText';
+import { fmtCount } from '../../utils/myanmarDigits';
 
 interface FirstStepsOnboardingCardProps {
   lang: Lang;
@@ -48,7 +49,7 @@ export const FirstStepsOnboardingCard: React.FC<FirstStepsOnboardingCardProps> =
                 {pick('စတင်အသုံးပြုရန် အဆင့် ၃ ဆင့်', 'Getting Started in 3 Simple Steps', lang)}
               </h3>
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-violet-800 border border-violet-200">
-                {pickTpl('{0}/3 ပြီးစီး', '{0}/3 Done', lang, completedCount)}
+                {pickTpl('{0}/၃ ပြီးစီး', '{0}/3 Done', lang, fmtCount(completedCount, lang))}
               </span>
             </div>
             <p className="text-[11px] text-violet-800/90 font-medium mt-0.5">
@@ -107,7 +108,7 @@ export const FirstStepsOnboardingCard: React.FC<FirstStepsOnboardingCardProps> =
             )}
             <span className="text-xs font-semibold text-slate-800 leading-snug">
               {firstRecordDone
-                ? pickTpl('၂။ ပထမဆုံး စာရင်း မှတ်ပြီး ({0}/3 ခု)', '2. First entry logged ({0}/3 toward steady habit)', lang, transactionsCount)
+                ? pickTpl('၂။ ပထမဆုံး စာရင်း မှတ်ပြီး ({0}/၃ ခု)', '2. First entry logged ({0}/3 toward steady habit)', lang, fmtCount(transactionsCount, lang))
                 : pick('၂။ ပထမဆုံး ဝင်ငွေ / ထွက်ငွေ မှတ်တမ်း ထည့်ပါ', '2. Log your first income or expense', lang)}
             </span>
           </div>

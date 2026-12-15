@@ -18,9 +18,10 @@ const WALLETS_SRC = readFileSync(
 describe('Add Wallet button shows a single plus (3-F2)', () => {
   it('label branches contain no leading plus prefix', () => {
     expect(WALLETS_SRC).toContain(
-      "{pick('အကောင့်သစ်', 'Add Wallet', lang)}",
+      "{pick('ပိုက်ဆံအိတ်အသစ်', 'Add Wallet', lang)}",
     );
-    expect(WALLETS_SRC).not.toContain("'+ အကောင့်သစ်'");
+    expect(WALLETS_SRC).not.toContain("'+ ပိုက်ဆံအိတ်အသစ်'");
+    expect(WALLETS_SRC).not.toContain("{pick('အကောင့်သစ်', 'Add Wallet', lang)}");
     expect(WALLETS_SRC).not.toContain("'+ Add Wallet'");
   });
 

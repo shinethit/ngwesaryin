@@ -3,7 +3,7 @@ import { Award, Sparkles, Plus, ShieldCheck, CheckCircle2, Lock } from 'lucide-r
 import { JadeBadgeEmblem, JadeStreakFlame, JadeTrophyEmblem } from './icons/JadeReserveIcons';
 import { BudgetConfig, Debt, Transaction, Wallet } from '../types';
 import type { Lang } from '../utils/i18n';
-import { pick } from '../utils/i18nText';
+import { pick, pickTpl } from '../utils/i18nText';
 import { evaluateAchievements, type EvaluatedBadge } from '../features/achievements/badges';
 
 interface BadgesViewProps {
@@ -79,10 +79,8 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
               <JadeTrophyEmblem className="w-3.5 h-3.5 text-amber-300" />
               <span>{pick('နေ့စဉ် ငွေကြေးအလေ့အထ ဆုတံဆိပ်များ', 'Daily Habit & Milestone Badges', lang)}</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              {lang === 'my'
-                ? `ဆုတံဆိပ် ${report.unlockedCount} / ${report.totalCount} ခု ရရှိပြီး`
-                : `${report.unlockedCount} of ${report.totalCount} Badges Earned`}
+            <h1 className="text-xl sm:text-2xl font-extrabold">
+              {pickTpl('ဆုတံဆိပ် {0} / {1} ခု ရရှိပြီး', '{0} of {1} Badges Earned', lang, report.unlockedCount, report.totalCount)}
             </h1>
             <p className="text-xs text-slate-300 leading-relaxed max-w-xl">
               {pick(
@@ -108,7 +106,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                 <JadeStreakFlame className="w-5 h-5" />
                 <span>{report.streak.currentStreak}</span>
               </div>
-              <div className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mt-0.5">
+              <div className="text-[10px] font-bold text-slate-300 mt-0.5">
                 {pick('လက်ရှိ ရက်ဆက်', 'Day Streak', lang)}
               </div>
             </div>
@@ -118,7 +116,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                 <Sparkles className="w-5 h-5 text-amber-300" />
                 <span>{report.streak.bestStreak}</span>
               </div>
-              <div className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mt-0.5">
+              <div className="text-[10px] font-bold text-slate-300 mt-0.5">
                 {pick('အများဆုံး စံချိန်', 'Best Streak', lang)}
               </div>
             </div>
@@ -197,7 +195,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-bold text-sm text-slate-900 truncate">
-                        {lang === 'my' ? badge.def.titleMy : badge.def.titleEn}
+                        {pick(badge.def.titleMy, badge.def.titleEn, lang)}
                       </h3>
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full mt-0.5 ${
@@ -224,12 +222,8 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
 
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {badge.unlocked
-                    ? lang === 'my'
-                      ? badge.def.descMy
-                      : badge.def.descEn
-                    : lang === 'my'
-                      ? badge.def.tipMy
-                      : badge.def.tipEn}
+                    ? pick(badge.def.descMy, badge.def.descEn, lang)
+                    : pick(badge.def.tipMy, badge.def.tipEn, lang)}
                 </p>
               </div>
 

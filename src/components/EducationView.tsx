@@ -151,7 +151,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
             </span>
           </div>
           <div className="flex items-center gap-1">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-black text-white min-w-0">
               {pick('ငွေကြေး၊ အကြွေးနှင့် ဘဝတက်လမ်း လမ်းညွှန်များ', 'Financial Literacy, Debt Wisdom & Career Mastery', lang)}
             </h1>
             {/* [v7.6.64] Heading explanation behind an info icon. */}
@@ -193,7 +193,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
-              pick('ခေါင်းစဉ်၊ အကြွေး၊ ဘေဘီလုံ ရှာရန်...', 'Search articles, debt, babylon, power 48...', lang)
+              pick('ခေါင်းစဉ်၊ အကြွေး၊ ဘေဘီလုံ ရှာဖွေရန်...', 'Search articles, debt, babylon, power 48...', lang)
             }
             className="w-full pl-10 pr-10 py-2.5 bg-white rounded-2xl border border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 shadow-xs transition-all"
           />
@@ -479,7 +479,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
                     <div className="bg-white p-3 rounded-xl border border-emerald-200 space-y-1">
-                      <div className="font-bold text-emerald-700">၅၀% (Needs)</div>
+                      <div className="font-bold text-emerald-700">50% (Needs)</div>
                       <div className="text-slate-500">{pick('မဖြစ်မနေ လိုအပ်ချက်', 'Essentials', lang)}</div>
                       <div className="font-black text-emerald-900 text-sm" title={formatMMK(calcIncome * 0.5)}>
                         {formatLakhs(calcIncome * 0.5, lang)}
@@ -487,7 +487,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                       <div className="text-[10px] text-slate-400 font-mono">{formatMMK(calcIncome * 0.5)}</div>
                     </div>
                     <div className="bg-white p-3 rounded-xl border border-blue-200 space-y-1">
-                      <div className="font-bold text-blue-700">၃၀% (Wants)</div>
+                      <div className="font-bold text-blue-700">30% (Wants)</div>
                       <div className="text-slate-500">{pick('လိုချင်ချက်စရိတ်', 'Lifestyle', lang)}</div>
                       <div className="font-black text-blue-900 text-sm" title={formatMMK(calcIncome * 0.3)}>
                         {formatLakhs(calcIncome * 0.3, lang)}
@@ -495,7 +495,7 @@ export const EducationView: React.FC<EducationViewProps> = ({ lang }) => {
                       <div className="text-[10px] text-slate-400 font-mono">{formatMMK(calcIncome * 0.3)}</div>
                     </div>
                     <div className="bg-white p-3 rounded-xl border border-violet-200 space-y-1">
-                      <div className="font-bold text-violet-700">၂၀% (Savings)</div>
+                      <div className="font-bold text-violet-700">20% (Savings)</div>
                       <div className="text-slate-500">{pick('မဖြစ်မနေ စုဆောင်း', 'Savings', lang)}</div>
                       <div className="font-black text-violet-900 text-sm" title={formatMMK(calcIncome * 0.2)}>
                         {formatLakhs(calcIncome * 0.2, lang)}

@@ -156,7 +156,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
       mLogs.filter((m) => m.syncToExpense !== false).reduce((s, m) => s + (Number(m.cost) || 0), 0) +
       tLogs.filter((t) => t.syncToExpense !== false).reduce((s, t) => s + (Number(t.cost) || 0), 0);
     // [v7.5.60 D-S1] Linked expense shown in lakhs, exact kyat in brackets.
-    const linkedExpenseText = `${formatLakhs(linkedExpenseTotal, lang)} (${linkedExpenseTotal.toLocaleString()} MMK)`;
+    const linkedExpenseText = `${formatLakhs(linkedExpenseTotal, lang)} (${linkedExpenseTotal.toLocaleString('en-US')} MMK)`;
     const impactMsg =
       lang === 'my'
         ? `"${target.name}" ကို အပြီးဖျက်မည် — ပြန်မရပါ။\n• ဆီမှတ်တမ်း: ${fLogs.length} ကြိမ်\n• ပြုပြင်မှတ်တမ်း: ${mLogs.length} ကြိမ်\n• တာယာမှတ်တမ်း: ${tLogs.length} ကြိမ်\n• ဆက်စပ်ထွက်ငွေစာရင်း: ${linkedExpenseText} ပါ ဖျက်မည် (ငွေစာရင်းစုစုပေါင်းမှ နုတ်မည်)\n\nသေချာပါသလား? ယာယီပိတ်ထားရုံ (Deactivate) ဆိုရင် မှတ်တမ်းများ အားလုံး ကျန်ရှိနေပါမည်။`
@@ -373,7 +373,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 <span className="font-bold text-sm text-slate-800 block break-words">{v.name}</span>
                 <span className="text-[11px] text-slate-500">
                   {v.plateNumber ? `${v.plateNumber} · ` : ''}
-                  {v.currentOdometer?.toLocaleString()} {v.odometerUnit || 'km'}
+                  {v.currentOdometer?.toLocaleString('en-US')} {v.odometerUnit || 'km'}
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -490,7 +490,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             </div>
             {tireFeatureInfo.open && (
             <p className="text-xs text-slate-500">
-              {pick('ကား ၄ ဘီး / ဆိုင်ကယ် ၂ ဘီး လေပေါင်ချိန် အခြေအနေနှင့် ရက်သတ္တပတ်အလိုက် စစ်ဆေးရန် သတိပေးချက်။', 'Monitor individual tire PSI readings and regular maintenance checks.', lang)}
+              {pick('ကား ၄ ဘီး / ဆိုင်ကယ် ၂ ဘီး လေပေါင်ချိန် အခြေအနေနှင့် ရက်သတ္တပတ်အလိုက် စစ်ဆေးရန် အသိပေးချက်။', 'Monitor individual tire PSI readings and regular maintenance checks.', lang)}
             </p>
             )}
           </div>
@@ -613,7 +613,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
           <div className="text-[11px] text-slate-500 flex items-center gap-1 flex-wrap">
             <span>{currentVehicle?.fuelType}</span>
             <span>·</span>
-            <span className="font-mono text-slate-700">{currentVehicle?.currentOdometer?.toLocaleString()} {currentVehicle?.odometerUnit || 'km'}</span>
+            <span className="font-mono text-slate-700">{currentVehicle?.currentOdometer?.toLocaleString('en-US')} {currentVehicle?.odometerUnit || 'km'}</span>
             {currentVehicle?.plateNumber && (
               <>
                 <span>·</span>
@@ -731,7 +731,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <Fuel className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
+            <div className="text-[11px] font-bold text-slate-400 truncate">
               {pick('ဆီစားနှုန်း', 'Efficiency', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
@@ -749,12 +749,12 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <DollarSign className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
+            <div className="text-[11px] font-bold text-slate-400 truncate">
               {pick('ဆီဈေး', 'Fuel Price', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
               <span className="text-base font-black font-mono text-slate-900 leading-none">
-                {fuelStats.latestPricePerLiter > 0 ? fuelStats.latestPricePerLiter.toLocaleString() : '--'}
+                {fuelStats.latestPricePerLiter > 0 ? fuelStats.latestPricePerLiter.toLocaleString('en-US') : '--'}
               </span>
               <span className="text-[11px] font-bold text-orange-600">Ks/L</span>
             </div>
@@ -767,7 +767,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             <Gauge className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
+            <div className="text-[11px] font-bold text-slate-400 truncate">
               {pick('ဆီဖိုး', 'Fuel Cost', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
@@ -777,7 +777,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                   cost-summary values (unit stays visible). */}
               <span
                 className="text-base font-black font-mono text-emerald-800 leading-tight break-words"
-                title={rangedFuelLogs.length > 0 ? `${fuelStats.totalSpent.toLocaleString()} MMK` : undefined}
+                title={rangedFuelLogs.length > 0 ? `${fuelStats.totalSpent.toLocaleString('en-US')} MMK` : undefined}
               >
                 {rangedFuelLogs.length === 0 ? '--' : formatLakhs(fuelStats.totalSpent, lang)}
               </span>
@@ -791,8 +791,8 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
             {alertCount > 0 ? <ShieldAlert className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">
-              {pick('သတိပေးချက်', 'Alerts', lang)}
+            <div className="text-[11px] font-bold text-slate-400 truncate">
+              {pick('အသိပေးချက်', 'Alerts', lang)}
             </div>
             <div className="flex items-baseline gap-0.5">
               <span className={'text-base font-black font-mono leading-none ' + (alertCount > 0 ? 'text-rose-700' : 'text-slate-900')}>
@@ -937,11 +937,11 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           <span>{formatShortDate(log.date)}</span>
                           <span>•</span>
                           <span className="font-mono text-slate-700 font-medium">
-                            {log.odometer?.toLocaleString()} {currentVehicle?.odometerUnit || 'km'}
+                            {log.odometer?.toLocaleString('en-US')} {currentVehicle?.odometerUnit || 'km'}
                           </span>
                           <span>•</span>
                           <span className="font-mono text-slate-700 font-medium">
-                            {Number(log.pricePerLiter).toLocaleString()} MMK / L
+                            {Number(log.pricePerLiter).toLocaleString('en-US')} MMK / L
                           </span>
                         </div>
 
@@ -986,7 +986,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                         {/* [v7.5.60 D-S1] Lakh display, exact kyat in tooltip. */}
                         <span
                           className="font-mono font-bold text-base text-slate-900 block"
-                          title={`${log.totalCost.toLocaleString()} MMK`}
+                          title={`${log.totalCost.toLocaleString('en-US')} MMK`}
                         >
                           {formatLakhs(Number(log.totalCost) || 0, lang)}
                         </span>
@@ -1070,8 +1070,8 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                 const daysLimiting = daysRatio <= kmRatio;
                 const kmPart =
                   item.remainingKm > 0
-                    ? `${item.remainingKm.toLocaleString()} km`
-                    : `${Math.abs(item.remainingKm).toLocaleString()} km ${pick('ကျော်', 'overdue', lang)}`;
+                    ? `${item.remainingKm.toLocaleString('en-US')} km`
+                    : `${Math.abs(item.remainingKm).toLocaleString('en-US')} km ${pick('ကျော်', 'overdue', lang)}`;
                 const daysPart =
                   item.remainingDays > 0
                     ? `${item.remainingDays} ${pick('ရက်', 'days', lang)}`
@@ -1101,7 +1101,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                         </span>
                         <span className="text-[10px] text-slate-400">
                           {item.lastServiceDate
-                            ? `${formatShortDate(item.lastServiceDate)} (${item.lastServiceOdometer?.toLocaleString()} km)`
+                            ? `${formatShortDate(item.lastServiceDate)} (${item.lastServiceOdometer?.toLocaleString('en-US')} km)`
                             : pick('မှတ်တမ်း မရှိသေးပါ', 'No service recorded', lang)}
                         </span>
                       </div>
@@ -1273,7 +1273,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           <span>{formatShortDate(log.date)}</span>
                           <span>•</span>
                           <span className="font-mono text-slate-700">
-                            {log.odometer?.toLocaleString()} km
+                            {log.odometer?.toLocaleString('en-US')} km
                           </span>
                           {log.workshopName && (
                             <>
@@ -1289,7 +1289,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                             <Clock className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                             <span>
                               {pick('အသုံးပြုခဲ့ရသည့် သက်တမ်း:', 'Duration used:', lang)}{' '}
-                              <strong>{log.kmUsed ? `${log.kmUsed.toLocaleString()} km` : ''}</strong>
+                              <strong>{log.kmUsed ? `${log.kmUsed.toLocaleString('en-US')} km` : ''}</strong>
                               {log.kmUsed && log.daysUsed ? ' / ' : ''}
                               <strong>
                                 {log.daysUsed ? formatDurationDays(log.daysUsed, lang) : ''}
@@ -1307,7 +1307,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                         {/* [v7.5.60 D-S1] Lakh display, exact kyat in tooltip. */}
                         <span
                           className="font-mono font-bold text-base text-slate-900 block"
-                          title={`${log.cost.toLocaleString()} MMK`}
+                          title={`${log.cost.toLocaleString('en-US')} MMK`}
                         >
                           {formatLakhs(Number(log.cost) || 0, lang)}
                         </span>
@@ -1321,7 +1321,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                             render exactly as before. */}
                         {(log.laborCost || 0) > 0 && (
                           <span className="text-[11px] font-bold text-violet-700 block">
-                            {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1}', 'Parts {0} + labor {1}', lang, (Number(log.cost) - (log.laborCost || 0)).toLocaleString(), (log.laborCost || 0).toLocaleString())}
+                            {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1}', 'Parts {0} + labor {1}', lang, (Number(log.cost) - (log.laborCost || 0)).toLocaleString('en-US'), (log.laborCost || 0).toLocaleString('en-US'))}
                           </span>
                         )}
                       </div>

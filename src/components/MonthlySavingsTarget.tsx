@@ -54,7 +54,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           </div>
           <div>
             <h4 className="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-1.5">
-              <span>{pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် (Guest Mode တွင် မရရှိပါ)', 'Savings Target (Locked in Guest Mode)', lang)}</span>
+              <span>{pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင် (ဧည့်သည်စနစ်တွင် မရရှိပါ)', 'Savings Target (Locked in Guest Mode)', lang)}</span>
             </h4>
             <p className="text-[11px] text-amber-800 mt-0.5">
               {pick('စုဆောင်းငွေ ပန်းတိုင် သတ်မှတ် စောင့်ကြည့်နိုင်ရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ (သို့မဟုတ်) Premium သို့ တိုးမြှင့်ပါ', 'Sign in with Google or upgrade to Premium to enable monthly savings goal tracking.', lang)}
@@ -396,7 +396,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-black text-lg sm:text-xl text-white tracking-tight">
+                <h3 className="font-black text-lg sm:text-xl text-white">
                   {pick('လစဉ် စုဆောင်းငွေ ပန်းတိုင်', 'Monthly Savings Goal', lang)}
                 </h3>
                 <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-violet-100 shadow-2xs">
@@ -449,7 +449,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
               {pick('သတ်မှတ်ပန်းတိုင်', 'Target Amount', lang)}
             </span>
-            <div className="text-base sm:text-lg font-black text-white tracking-tight" title={targetAmount > 0 ? formatMMK(targetAmount) : undefined}>
+            <div className="text-base sm:text-lg font-black text-white" title={targetAmount > 0 ? formatMMK(targetAmount) : undefined}>
               {targetAmount > 0 ? (
                 formatLakhs(targetAmount, lang)
               ) : (
@@ -466,7 +466,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
               {pick('လက်တွေ့စုဆောင်းရငွေ', 'Actual Net Saved', lang)}
             </span>
             <div
-              className={`text-base sm:text-lg font-black tracking-tight ${
+              className={`text-base sm:text-lg font-black ${
                 isDeficit ? 'text-rose-300' : 'text-teal-300'
               }`}
               title={formatMMK(actualSavings)}
@@ -484,7 +484,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
                 ? pick('ပန်းတိုင်ထက် ပိုလျှံငွေ', 'Surplus Saved', lang)
                 : pick('ပန်းတိုင်ရောက်ရန် လိုငွေ', 'Needed to Reach Goal', lang)}
             </span>
-            <div className="text-base sm:text-lg font-black text-white tracking-tight" title={targetAmount === 0 ? undefined : formatMMK(isTargetAchieved ? actualSavings - targetAmount : remainingToGoal)}>
+            <div className="text-base sm:text-lg font-black text-white" title={targetAmount === 0 ? undefined : formatMMK(isTargetAchieved ? actualSavings - targetAmount : remainingToGoal)}>
               {targetAmount === 0
                 ? '-'
                 : isTargetAchieved
@@ -498,7 +498,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
               {pick('စုဆောင်းမှုနှုန်း', 'Savings Rate', lang)}
             </span>
-            <div className="flex items-center gap-1.5 text-base sm:text-lg font-black text-white tracking-tight">
+            <div className="flex items-center gap-1.5 text-base sm:text-lg font-black text-white">
               <span className={savingsRate >= 20 ? 'text-teal-300' : savingsRate > 0 ? 'text-amber-300' : 'text-violet-300'}>
                 {savingsRate}%
               </span>
@@ -743,7 +743,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
                 onClick={() => handleSaveTarget(parseMyanmarNumber(inputVal))}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-300 shadow-md shadow-emerald-500/20 transition-all active:scale-95 cursor-pointer"
               >
-                {pick('သိမ်းဆည်းမည်', 'Save Target', lang)}
+                {pick('သိမ်းမည်', 'Save Target', lang)}
               </button>
             </div>
           </div>

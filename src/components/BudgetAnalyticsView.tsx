@@ -611,7 +611,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-xs sm:text-sm font-bold tracking-tight ${healthResult.theme.titleColor}`}>
+              <span className={`text-xs sm:text-sm font-bold ${healthResult.theme.titleColor}`}>
                 {pick('ယခုလ ငွေကြေးကျန်းမာမှု အဆင့်', 'Monthly Financial Health', lang)}
               </span>
               <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${healthResult.theme.badgeBg} ${healthResult.theme.badgeText}`}>
@@ -637,7 +637,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {/* Income Reference */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>{pick('ယခုလ ဝင်ငွေ (ရောထားသော ပိုက်ဆံအိတ်များ)', 'Monthly Income (Included Wallets)', lang)}</span>
             <Percent className="w-4 h-4 text-emerald-500" />
           </div>
@@ -651,7 +651,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
 
         {/* Total Budget Limit */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>{pick('စုစုပေါင်း ဘတ်ဂျက်', 'Total Budget Cap', lang)}</span>
             <PieChart className="w-4 h-4 text-violet-500" />
           </div>
@@ -662,7 +662,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
 
         {/* Total Actual Spent */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>{pick('ဘတ်ဂျက်အတွင်း သုံးစွဲပြီး', 'Budgeted Spent', lang)}</span>
             <TrendingDown className="w-4 h-4 text-rose-700" />
           </div>
@@ -678,7 +678,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
 
         {/* Budget Balance */}
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>{pick('ဘတ်ဂျက် လက်ကျန်ငွေ', 'Budget Remaining', lang)}</span>
             {totalBudgetLimit - totalBudgetSpent >= 0 ? (
               <CheckCircle className="w-4 h-4 text-emerald-500" />
@@ -723,7 +723,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
               {pickTpl('ဘတ်ဂျက်စုစုပေါင်းက လစဉ်ဝင်ငွေထက် များနေပါသည် ({0}%)', 'Total budgets exceed monthly income ({0}%)', lang, totalPercentBudgets)}
             </span>
             <p className="text-[11px] text-amber-800/80 mt-0.5">
-              {pick('ရာခိုင်နှုန်း (%) ဘတ်ဂျက်များ ပေါင်းလိုက်ရင် ၁၀၀% ကျော်နေပါသည် — ဘတ်ဂျက်တစ်ခုချင်းစီကို ပြန်စစ်ပြီး လျှော့ချပါ။', 'Your % budgets add up to more than 100% of income — review and lower one of them.', lang)}
+              {pick('ရာခိုင်နှုန်း (%) ဘတ်ဂျက်များ ပေါင်းလိုက်ရင် 100% ကျော်နေပါသည် — ဘတ်ဂျက်တစ်ခုချင်းစီကို ပြန်စစ်ပြီး လျှော့ချပါ။', 'Your % budgets add up to more than 100% of income — review and lower one of them.', lang)}
             </p>
           </div>
         </div>
@@ -958,7 +958,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                           ) : isNear ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
                               <AlertTriangle className="w-3.5 h-3.5" />
-                              <span>{pick('၈၀% ရောက်ရှိ', 'Near Limit', lang)}</span>
+                              <span>{pick('80% ရောက်ရှိ', 'Near Limit', lang)}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -1165,7 +1165,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                           className="px-2.5 py-2.5 rounded-lg text-xs font-semibold text-violet-600 hover:bg-violet-50 flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3 h-3" />
-                          <span>{pick('ပြင်ဆင်မည်', 'Edit', lang)}</span>
+                          <span>{pick('ပြင်မည်', 'Edit', lang)}</span>
                         </button>
                         <button
                           onClick={() => setConfirmDeleteCategoryId(budget.categoryId)}

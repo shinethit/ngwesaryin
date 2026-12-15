@@ -433,7 +433,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       {/* Category report donuts */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
         <h2 className="font-bold text-sm text-slate-900">
-          {pick('အမျိုးအစား အစီရင်ခံစာ', 'Category Report', lang)}
+          {pick('ကဏ္ဍ အစီရင်ခံစာ', 'Category Report', lang)}
         </h2>
         <div className="grid grid-cols-2 gap-2.5 mt-2.5">
           <div className="rounded-2xl border border-slate-200 p-3 text-left">
@@ -466,7 +466,7 @@ export const MlReportBlock: React.FC<MlReportBlockProps> = ({
       {/* Most-used categories */}
       <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
         <h2 className="font-bold text-sm text-slate-900">
-          {pick('အသုံးအများဆုံး အမျိုးအစားများ', 'Most-Used Categories', lang)}
+          {pick('အသုံးအများဆုံး ကဏ္ဍများ', 'Most-Used Categories', lang)}
         </h2>
         {categoryTotals.expense.length === 0 ? (
           <p className="text-xs text-slate-400 py-3 text-center">

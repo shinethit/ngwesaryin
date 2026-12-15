@@ -150,8 +150,11 @@ export const AmountDisplaySelector: React.FC<AmountDisplaySelectorProps> = ({
 
           {activeSmartMode !== 'off' && (
             <div className="flex items-center justify-between gap-2 pt-1">
-              <span className="text-[11px] font-semibold text-slate-600">
-                {pick('ဂဏန်းဖော်မတ်', 'Numeral format', lang)}
+              <span className="text-[11px] font-semibold text-slate-600 min-w-0">
+                {pick('အဆင့်လိုက် ယူနစ် ဂဏန်းဖော်မတ်', 'Smart-unit numerals', lang)}
+                <span className="block text-[10px] font-normal text-slate-400">
+                  {pick('သိန်း/သောင်း ပြပုံသာ — ငွေပမာဏ အပြည့်အစုံ 0-9 အတိုင်း', 'Smart သိန်း/သောင်း display only — full amounts stay 0-9', lang)}
+                </span>
               </span>
               <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
                 <button

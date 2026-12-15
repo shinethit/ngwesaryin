@@ -457,7 +457,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 {pick('Custom ကဏ္ဍများနှင့် ပတ်သက်၍ အသိပေးချက်', 'Custom Categories Notice (Lossless Data Guarantee)', lang)}
               </h4>
               <p className="text-xs text-amber-800 mt-1 leading-relaxed max-w-2xl">
-                {pick('Free Plan တွင် စနစ်မှ ပေးထားသော အခြေခံ ကဏ္ဍ ၁၆ ခုနှင့် ၎င်းတို့၏ ကဏ္ဍခွဲများကို အခမဲ့ သုံးစွဲနိုင်ပါသည်။ ယခင် Premium ဝယ်ယူစဉ်က ဖန်တီးခဲ့သော Custom ကဏ္ဍနှင့် ကဏ္ဍခွဲများကို စာရင်းဟောင်းများ မပျက်စေရန် အပြည့်အဝ ထိန်းသိမ်းထားရှိပါသည်။ Custom ကဏ္ဍများ စာရင်းသစ်တွင် ပြန်လည်အသုံးပြုရန် သို့မဟုတ် အသစ်ထပ်တိုး/ပြင်ဆင်ရန် Premium (၂,၀၀၀ Ks / လ) သို့ အဆင့်မြှင့်တင်နိုင်ပါသည်။', 'Free plan includes all 16 standard categories. Any custom categories created during a past Premium subscription are 100% preserved safely without data loss. Upgrade/Renew Premium (2,000 Ks/mo) to unlock, edit, and use them in new records.', lang)}
+                {pick('Free Plan တွင် စနစ်မှ ပေးထားသော အခြေခံ ကဏ္ဍ ၁၆ ခုနှင့် ၎င်းတို့၏ ကဏ္ဍခွဲများကို အခမဲ့ သုံးစွဲနိုင်ပါသည်။ ယခင် Premium ဝယ်ယူစဉ်က ဖန်တီးခဲ့သော Custom ကဏ္ဍနှင့် ကဏ္ဍခွဲများကို စာရင်းဟောင်းများ မပျက်စေရန် အပြည့်အဝ ထိန်းသိမ်းထားရှိပါသည်။ Custom ကဏ္ဍများ စာရင်းသစ်တွင် ပြန်လည်အသုံးပြုရန် သို့မဟုတ် အသစ်ထပ်တိုး/ပြင်ဆင်ရန် Premium (2,000 Ks / လ) သို့ အဆင့်မြှင့်တင်နိုင်ပါသည်။', 'Free plan includes all 16 standard categories. Any custom categories created during a past Premium subscription are 100% preserved safely without data loss. Upgrade/Renew Premium (2,000 Ks/mo) to unlock, edit, and use them in new records.', lang)}
               </p>
             </div>
           </div>
@@ -763,7 +763,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                                 type="button"
                                 onClick={() => openEditSubModal(category, sub)}
                                 className="p-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-100 rounded transition-colors"
-                                title={pick('ပြင်ဆင်မည်', 'Edit Sub-Category', lang)}
+                                title={pick('ပြင်မည်', 'Edit Sub-Category', lang)}
                               >
                                 <Edit2 className="w-4 h-4" />
                               </button>
@@ -1099,7 +1099,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   className="w-full py-3 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-xl shadow-md shadow-violet-600/20 active:scale-98 transition-all cursor-pointer"
                 >
                   {editingCategory
-                    ? (pick('ပြင်ဆင်မှု သိမ်းဆည်းမည်', 'Save Changes', lang))
+                    ? (pick('ပြင်ဆင်မှု သိမ်းမည်', 'Save Changes', lang))
                     : (pick('ကဏ္ဍအသစ် တည်ဆောက်မည်', 'Create Category', lang))}
                 </button>
               </div>

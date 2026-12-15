@@ -58,14 +58,14 @@ const VISIBLE = [CASH, BANK, SHARED];
 describe('wallet selection label (v7.6.19)', () => {
   it('empty selection shows all visible wallets (MY + EN)', () => {
     expect(getWalletSelectionLabel(VISIBLE, [], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
     expect(getWalletSelectionLabel(VISIBLE, [], 'all', 'en')).toBe('All Wallets (3)');
   });
 
   it('an explicit Select All shows the all-wallets wording', () => {
     expect(getWalletSelectionLabel(VISIBLE, ['w1', 'w2', 'w3'], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
   });
 
@@ -120,25 +120,25 @@ describe('wallet selection label (v7.6.19)', () => {
       'မျှဝေအိတ် (မောင်မောင်)',
     );
     expect(getWalletSelectionLabel(VISIBLE, [], 'nope', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
   });
 
   it('unknown ids resolve to the visible subset; none resolving means all', () => {
     expect(getWalletSelectionLabel(VISIBLE, ['w1', 'ghost'], 'all', 'my')).toBe('ငွေသား');
     expect(getWalletSelectionLabel(VISIBLE, ['ghost'], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
   });
 
   it('zero visible wallets shows the all-wallets wording with 0', () => {
-    expect(getWalletSelectionLabel([], [], 'all', 'my')).toBe('Wallet အားလုံးပေါင်း (0 ခု)');
+    expect(getWalletSelectionLabel([], [], 'all', 'my')).toBe('ပိုက်ဆံအိတ် အားလုံးပေါင်း (0 ခု)');
     expect(getWalletSelectionLabel([], [], 'all', 'en')).toBe('All Wallets (0)');
   });
 
   it('a one-wallet scope shows that wallet in the all-wallets wording', () => {
     expect(getWalletSelectionLabel([CASH], [], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (1 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (1 ခု)',
     );
   });
 });
@@ -165,7 +165,7 @@ describe('Records reads the global pick; the old reporting is gone (v7.6.69)', (
 
   it('MultiWalletSelector rendering is untouched by the chip', () => {
     expect(SELECTOR_SRC).toContain('getTriggerLabel');
-    expect(SELECTOR_SRC).toContain('Wallet အားလုံးပေါင်း ({0} ခု)');
+    expect(SELECTOR_SRC).toContain('ပိုက်ဆံအိတ် အားလုံးပေါင်း ({0} ခု)');
     expect(SELECTOR_SRC).not.toContain('walletSelectionLabel');
     expect(SELECTOR_SRC).not.toContain('getWalletSelectionLabel');
   });
@@ -173,23 +173,23 @@ describe('Records reads the global pick; the old reporting is gone (v7.6.69)', (
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe("v7.7.23");
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe("v7.7.24");
+    expect(VERSION_JSON.buildNumber).toBe(433);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.23");
-    expect(entry.buildNumber).toBe(432);
+    expect(entry.version).toBe("v7.7.24");
+    expect(entry.buildNumber).toBe(433);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Localization bug ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Localization bug fixes");
+    expect(entry.titleMy).toBe("Localization အဆင့်ဆင့် ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Localization overhaul");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ရှာဖွေမှုမှာ မြန်မာဂဏန်း ရိုက်ရှာလို့ ရသွားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Search now matches Myanmar digits.");
+    expect(entry.changesMy[0]).toBe("ဝေါဟာရ တစ်သမတ်တည်း — အသိပေးချက်၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍ။");
+    expect(entry.changesEn[0]).toBe("Consistent terms — notifications, wallets, categories.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

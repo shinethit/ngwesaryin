@@ -21,12 +21,12 @@ export interface WalletDeleteWarningInput {
 
 export function buildWalletDeleteWarning(input: WalletDeleteWarningInput): string {
   const { walletName, fallbackName, initialBalance, currency, relatedTxCount, budgetCount, isShared, lang } = input;
-  const amount = Math.abs(initialBalance).toLocaleString();
+  const amount = Math.abs(initialBalance).toLocaleString('en-US');
   const lines: string[] = [];
   if (lang === 'my') {
     lines.push(`ဤအကောင့် (${walletName}) ကို ဖျက်ရန် သေချာပါသလား?`);
     if (isShared) {
-      lines.push('⚠️ ဤ Wallet ကို ပိုင်ရှင်မှ ဖျက်လိုက်ပါက မျှဝေထားသော သူများအားလုံးထံမှလည်း အပြီးတိုင် ပျက်သွားပါမည်။');
+      lines.push('⚠️ ဤ ပိုက်ဆံအိတ်ကို ပိုင်ရှင်မှ ဖျက်လိုက်ပါက မျှဝေထားသော သူများအားလုံးထံမှလည်း အပြီးတိုင် ပျက်သွားပါမည်။');
     }
     if (relatedTxCount > 0) {
       lines.push(`ရှိပြီးသား စာရင်းမှတ်တမ်း ${relatedTxCount} ခုကို '${fallbackName}' သို့ အလိုအလျောက် ပြောင်းရွှေ့ပေးပါမည်။`);

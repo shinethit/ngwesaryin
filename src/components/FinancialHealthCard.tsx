@@ -43,7 +43,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
         </div>
 
         <span
-          className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap tracking-wide border ${showNoData ? 'bg-slate-500 text-white border-slate-400' : `${theme.badgeBg} ${theme.badgeText}`}`}
+          className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap border ${showNoData ? 'bg-slate-500 text-white border-slate-400' : `${theme.badgeBg} ${theme.badgeText}`}`}
         >
           {showNoData
             ? (pick('ဒေတာ မလုံလောက်သေးပါ', 'Not enough data yet', lang))
@@ -59,7 +59,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
               theme.isDarkTheme ? 'text-rose-400' : 'text-slate-500'
             }`}
           />
-          <h4 className={`font-bold text-xs sm:text-sm tracking-tight ${theme.titleColor}`}>
+          <h4 className={`font-bold text-xs sm:text-sm ${theme.titleColor}`}>
             {pick('ငွေကြေး ကျန်းမာမှု', 'Financial Health', lang)}
           </h4>
         </div>

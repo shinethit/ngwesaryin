@@ -9,7 +9,7 @@ import { getDoc, doc } from 'firebase/firestore';
 import { db, safeUpdateDoc, safeSetDoc } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 import { DEFAULT_PLAN_LIMITS } from '../data/initialData';
-import { toMyanmarDigits } from '../utils/myanmarDigits';
+import { fmtCount } from '../utils/myanmarDigits';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl, textOf } from '../utils/i18nText';
 
@@ -351,25 +351,25 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     {
       titleMy: 'ဝင်ငွေ/ထွက်ငွေ မှတ်တမ်း',
       titleEn: 'Transactions Recording',
-      free: pickTpl('{0} ခု/လ', '{1} / month', lang, toMyanmarDigits(freeLimits.maxTransactions), freeLimits.maxTransactions),
+      free: pickTpl('{0} ခု/လ', '{1} / month', lang, fmtCount(freeLimits.maxTransactions, 'my'), fmtCount(freeLimits.maxTransactions, 'en')),
       premium: pick('မကန့်သတ်', 'Unlimited', lang),
     },
     {
       titleMy: 'အကြွေးစာရင်း (ပေးရန်/ရရန်)',
       titleEn: 'Debt & Loan Tracking',
-      free: pickTpl('အများဆုံး {0} ခု', 'Up to {1} active', lang, toMyanmarDigits(freeLimits.maxDebts), freeLimits.maxDebts),
+      free: pickTpl('အများဆုံး {0} ခု', 'Up to {1} active', lang, fmtCount(freeLimits.maxDebts, 'my'), fmtCount(freeLimits.maxDebts, 'en')),
       premium: pick('မကန့်သတ် + အရစ်ကျ', 'Unlimited + Installments', lang),
     },
     {
       titleMy: 'ပိုက်ဆံအိတ်နှင့် ဘဏ်အကောင့်များ',
       titleEn: 'Wallets & Bank Accounts',
-      free: pickTpl('{0} ခု အထိ', 'Up to {1} accounts', lang, toMyanmarDigits(freeLimits.maxWallets), freeLimits.maxWallets),
+      free: pickTpl('{0} ခု အထိ', 'Up to {1} accounts', lang, fmtCount(freeLimits.maxWallets, 'my'), fmtCount(freeLimits.maxWallets, 'en')),
       premium: pick('စိတ်ကြိုက် အကန့်အသတ်မဲ့', 'Unlimited accounts', lang),
     },
     {
       titleMy: 'ဘတ်ဂျက်နှင့် ကဏ္ဍခွဲများ',
       titleEn: 'Custom Categories & Sub-categories',
-      free: pickTpl('ကဏ္ဍ {0} ခု', '{1} categories', lang, toMyanmarDigits(freeLimits.maxBudgetCategories), freeLimits.maxBudgetCategories),
+      free: pickTpl('ကဏ္ဍ {0} ခု', '{1} categories', lang, fmtCount(freeLimits.maxBudgetCategories, 'my'), fmtCount(freeLimits.maxBudgetCategories, 'en')),
       premium: pick('စိတ်ကြိုက်ကဏ္ဍ/ကဏ္ဍခွဲ ထပ်တိုးနိုင်', 'Unlimited custom categories', lang),
     },
     {
@@ -381,7 +381,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     {
       titleMy: 'အဖွဲ့ဝင်/မိသားစု တွဲဖက်သုံးစွဲခြင်း (Collaborators)',
       titleEn: 'Collaborators / Workspace Sharing',
-      free: pickTpl('{0} ယောက် အထိ', 'Up to {1} members', lang, toMyanmarDigits(freeLimits.maxCollaborators), freeLimits.maxCollaborators),
+      free: pickTpl('{0} ယောက် အထိ', 'Up to {1} members', lang, fmtCount(freeLimits.maxCollaborators, 'my'), fmtCount(freeLimits.maxCollaborators, 'en')),
       premium: pick('စိတ်ကြိုက် အကန့်အသတ်မဲ့', 'Unlimited members', lang),
     },
     {
@@ -393,7 +393,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     {
       titleMy: 'ယာဉ်စီမံခန့်ခွဲမှု (ဆီစားနှုန်း၊ ပြုပြင်စရိတ်နှင့် တာယာလေပေါင်)',
       titleEn: 'Vehicle & Fleet Management (Fuel km/L, Maintenance & Tires)',
-      free: pickTpl('ယာဉ် {0} စီး', '{1} vehicle', lang, toMyanmarDigits(freeLimits.maxVehicles), freeLimits.maxVehicles),
+      free: pickTpl('ယာဉ် {0} စီး', '{1} vehicle', lang, fmtCount(freeLimits.maxVehicles, 'my'), fmtCount(freeLimits.maxVehicles, 'en')),
       premium: pick('အကန့်အသတ်မဲ့', 'Unlimited', lang),
     },
     {
@@ -421,7 +421,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             <Crown className="w-7 h-7 fill-white text-white" />
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-black">
             {pick('ငွေစာရင်း Premium ဝန်ဆောင်မှု', 'NgweSarYin Premium Membership', lang)}
           </h2>
           <p className="text-xs sm:text-sm text-white/90 max-w-md mx-auto mt-1">
@@ -442,7 +442,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-300/40 text-emerald-100 text-xs font-bold backdrop-blur-xs">
                 <Clock className="w-3.5 h-3.5 text-amber-300" />
                 <span>
-                  {pickTpl('ကျန်ရှိသောရက်: {0} ရက်', 'Days Left: {0} days', lang, daysLeft)}
+                  {pickTpl('ကျန်ရှိသောရက်: {0} ရက်', 'Days Left: {0} days', lang, fmtCount(daysLeft, lang))}
                 </span>
               </div>
             )}
@@ -453,7 +453,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             opened because the Free transaction limit was reached. */}
         {showTxLimitNotice && (
           <div className="px-4 sm:px-6 py-3 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm font-medium leading-relaxed shrink-0">
-            {pickTpl('ဒီလ အတွင်း မှတ်တမ်း {0} ပြည့်သွားပါပြီ — နောက်လ ၁ ရက်နေ့မှာ ပြန်စလို့ ရပါမယ်', 'You\'ve reached {1} records this month — you can add records again on the 1st of next month.', lang, toMyanmarDigits(freeLimits.maxTransactions), freeLimits.maxTransactions)}
+            {pickTpl('ဒီလ အတွင်း မှတ်တမ်း {0} ပြည့်သွားပါပြီ — နောက်လ ၁ ရက်နေ့မှာ ပြန်စလို့ ရပါမယ်', 'You\'ve reached {1} records this month — you can add records again on the 1st of next month.', lang, fmtCount(freeLimits.maxTransactions, 'my'), fmtCount(freeLimits.maxTransactions, 'en'))}
           </div>
         )}
 
@@ -530,7 +530,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                               {pick('ကျန်ရှိသော သက်တမ်း', 'Subscription Time Left', lang)}
                             </div>
                             <div className="text-lg font-black text-emerald-900">
-                              {pickTpl('{0} ရက် ကျန်ရှိ', '{0} Days Left', lang, daysLeft)}
+                              {pickTpl('{0} ရက် ကျန်ရှိ', '{0} Days Left', lang, fmtCount(daysLeft, lang))}
                             </div>
                           </div>
                         </div>
@@ -562,7 +562,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                         placeholder="ဥပမာ - AB12-CD34"
                         value={promoCode}
                         onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                        className="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono text-xs tracking-wider uppercase font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500"
+                        className="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono text-xs tracking-wider uppercase font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 placeholder:tracking-normal placeholder:normal-case"
                       />
                       <button
                         type="submit"
@@ -742,7 +742,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           placeholder="ဥပမာ - AB12-CD34"
                           value={promoCode}
                           onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                          className="flex-1 min-w-0 px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl font-mono text-sm tracking-wider uppercase font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"
+                          className="flex-1 min-w-0 px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl font-mono text-sm tracking-wider uppercase font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all placeholder:tracking-normal placeholder:normal-case"
                         />
                         <button
                           type="submit"
@@ -932,7 +932,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
           {activeTab === 'features' && (
             <div className="space-y-4">
               <div className="border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-100 text-xs sm:text-sm">
-                <div className="grid grid-cols-12 gap-2 bg-slate-50 p-3 font-bold text-slate-600 uppercase text-[11px] tracking-wider">
+                <div className="grid grid-cols-12 gap-2 bg-slate-50 p-3 font-bold text-slate-600 text-[11px]">
                   <div className="col-span-5">{pick('ဝန်ဆောင်မှု အင်္ဂါရပ်', 'Features', lang)}</div>
                   <div className="col-span-3 text-center">{pick('Free အခမဲ့', 'Free', lang)}</div>
                   <div className="col-span-4 text-center text-amber-700 font-extrabold flex items-center justify-center gap-1">

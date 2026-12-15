@@ -68,7 +68,7 @@ export const JournalLockGate: React.FC<JournalLockGateProps> = ({
       <p className="mx-auto mt-2 max-w-sm text-sm font-medium leading-relaxed text-slate-500">
         {textOf(
           {
-            my: 'ကြည့်ရန် App PIN ကို ထည့်ပါ။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။',
+            my: 'ကြည့်ရန် အက်ပ် PIN ကို ထည့်ပါ။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။',
             en: 'Enter your app PIN to view. Only you can see these notes.',
           },
           lang,

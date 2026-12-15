@@ -209,11 +209,11 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
           </div>
         </div>
 
-        <h2 className="mt-5 text-xl sm:text-2xl font-bold text-white tracking-tight">
+        <h2 className="mt-5 text-xl sm:text-2xl font-bold text-white">
           {pick('လျှို့ဝှက်နံပါတ် ရိုက်ထည့်ပါ', 'Enter Security PIN', lang)}
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-slate-400 text-center">
-          {pick('ငွေစာရင်း လုံခြုံရေးအတွက် App ကို လော့ခ်ချထားပါသည်', 'App is locked to protect your personal financial privacy', lang)}
+          {pick('ငွေစာရင်း လုံခြုံရေးအတွက် အက်ပ်ကို လော့ခ်ချထားပါသည်', 'App is locked to protect your personal financial privacy', lang)}
         </p>
 
         {/* PIN Dots */}
@@ -274,7 +274,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
                 type="button"
                 onClick={onForgotPin}
                 className="text-sm text-slate-300 hover:text-white text-center underline font-medium px-3 py-2 min-h-11"
-                title="Forgot PIN"
+                title={pick('PIN မေ့သွားပြီ', 'Forgot PIN', lang)}
               >
                 {pick('မေ့သွားပြီ', 'Forgot?', lang)}
               </button>
@@ -292,6 +292,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
             type="button"
             disabled={isLockedOut}
             onClick={handleDelete}
+            aria-label={pick('ဖျက်မည်', 'Delete', lang)}
             className="w-18 h-18 sm:w-20 sm:h-20 mx-auto rounded-full flex items-center justify-center text-slate-400 bg-slate-900/50 hover:bg-slate-800 active:bg-slate-700 active:scale-95 transition-all shadow-md border border-slate-800/80 cursor-pointer disabled:opacity-40"
           >
             <Delete className="w-6 h-6" />

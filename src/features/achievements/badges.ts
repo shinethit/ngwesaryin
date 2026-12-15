@@ -251,7 +251,7 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
     tier: 'guardian',
     titleMy: 'လုံခြုံရေး ဂရုစိုက်သူ',
     titleEn: 'Security Guardian',
-    descMy: 'App PIN Lock သို့မဟုတ် Cloud Backup ဖြင့် ဒေတာကို ကာကွယ်ထားသူ',
+    descMy: 'အက်ပ် PIN Lock သို့မဟုတ် Cloud Backup ဖြင့် ဒေတာကို ကာကွယ်ထားသူ',
     descEn: 'Protected your records with PIN lock or Cloud backup',
     tipMy: 'Google/Email ဖြင့် Cloud Backup ချိတ်ဆက်ပါ သို့မဟုတ် PIN Lock ဖွင့်ပါ',
     tipEn: 'Enable PIN Lock or connect an account for Cloud Backup',

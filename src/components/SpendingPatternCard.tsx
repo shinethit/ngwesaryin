@@ -61,7 +61,7 @@ const T: Record<string, DictFields> = {
   recordsWord: { my: 'မှတ်တမ်း', en: 'records' },
   creepHeading: { my: 'တိုးလာတဲ့ သုံးစွဲမှု', en: 'Spending that crept up' },
   creepNone: {
-    my: 'လွန်ခဲ့တဲ့ လနဲ့ နှိုင်းယှဉ်ရင် ၂၀% ကျော် တိုးလာတဲ့ ဆိုင် မတွေ့ပါ။',
+    my: 'လွန်ခဲ့တဲ့ လနဲ့ နှိုင်းယှဉ်ရင် 20% ကျော် တိုးလာတဲ့ ဆိုင် မတွေ့ပါ။',
     en: 'No shop rose more than 20% compared with last month.',
   },
   creepLineSuffix: { my: 'တိုးလာသည်', en: 'up' },
@@ -73,7 +73,7 @@ const T: Record<string, DictFields> = {
   leakTimes: { my: 'ကြိမ်', en: 'times' },
   leakTotal: { my: 'စုစုပေါင်း', en: 'total' },
   thresholdsNote: {
-    my: 'စည်းမျဉ်း — ညဉ့်နက်ပိုင်း ရှယ်ယာ ၂၅% ကျော် + မှတ်တမ်း ၃ ခု အနည်းဆုံး ရှိမှ သတိပေးချက် ပြပါတယ်။ ဆိုင်တိုးလာမှုက တစ်လကို ၂၀% + အနည်းဆုံး ၁၀,၀၀၀ ကျပ် တိုးမှ ပြပါတယ်။',
+    my: 'စည်းမျဉ်း — ညဉ့်နက်ပိုင်း ရှယ်ယာ 25% ကျော် + မှတ်တမ်း ၃ ခု အနည်းဆုံး ရှိမှ သတိပေးချက် ပြပါတယ်။ ဆိုင်တိုးလာမှုက တစ်လကို 20% + အနည်းဆုံး 10,000 ကျပ် တိုးမှ ပြပါတယ်။',
     en: 'Thresholds — the late-night note needs a 25% share and at least 3 timed records. Creep needs +20% in a month and at least 10,000 MMK more.',
   },
 };

@@ -124,12 +124,12 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
                 {priceDiff > 0 ? (
                   <>
                     <TrendingUp className="w-3 h-3" />
-                    +{priceDiff.toLocaleString()} Ks
+                    +{priceDiff.toLocaleString('en-US')} Ks
                   </>
                 ) : (
                   <>
                     <TrendingDown className="w-3 h-3" />
-                    {priceDiff.toLocaleString()} Ks
+                    {priceDiff.toLocaleString('en-US')} Ks
                   </>
                 )}
               </span>
@@ -178,17 +178,17 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
         <div className="flex items-center gap-3 text-xs bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200/60 self-start sm:self-auto">
           <div>
             <span className="text-slate-400 block text-[10px]">{pick('အနိမ့်ဆုံး', 'Min Price', lang)}</span>
-            <span className="font-mono font-bold text-slate-700">{minPrice.toLocaleString()} Ks</span>
+            <span className="font-mono font-bold text-slate-700">{minPrice.toLocaleString('en-US')} Ks</span>
           </div>
           <div className="h-6 w-px bg-slate-200" />
           <div>
             <span className="text-slate-400 block text-[10px]">{pick('လက်ရှိ/နောက်ဆုံး', 'Latest', lang)}</span>
-            <span className="font-mono font-bold text-amber-700">{latestPrice.toLocaleString()} Ks</span>
+            <span className="font-mono font-bold text-amber-700">{latestPrice.toLocaleString('en-US')} Ks</span>
           </div>
           <div className="h-6 w-px bg-slate-200" />
           <div>
             <span className="text-slate-400 block text-[10px]">{pick('အမြင့်ဆုံး', 'Max Price', lang)}</span>
-            <span className="font-mono font-bold text-slate-700">{maxPrice.toLocaleString()} Ks</span>
+            <span className="font-mono font-bold text-slate-700">{maxPrice.toLocaleString('en-US')} Ks</span>
           </div>
         </div>
       </div>
@@ -239,7 +239,7 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
                             />
                             {String(p.dataKey)}:
                           </span>
-                          <span className="font-mono font-bold text-amber-400">{Number(p.value).toLocaleString()} Ks/L</span>
+                          <span className="font-mono font-bold text-amber-400">{Number(p.value).toLocaleString('en-US')} Ks/L</span>
                         </p>
                       ))}
                       <p className="flex justify-between gap-4">
@@ -251,7 +251,7 @@ export const FuelPriceChart: React.FC<FuelPriceChartProps> = ({ logs, lang }) =>
                         {/* [v7.5.60 D-S1] Display in lakhs, exact kyat in tooltip. */}
                         <span
                           className="font-mono font-bold text-emerald-400"
-                          title={`${Number(data.totalCost).toLocaleString()} MMK`}
+                          title={`${Number(data.totalCost).toLocaleString('en-US')} MMK`}
                         >
                           {formatLakhs(Number(data.totalCost), lang)}
                         </span>

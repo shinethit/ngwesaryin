@@ -86,7 +86,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
             </p>
             <p className="text-[11px] text-amber-800 leading-relaxed mt-0.5">
               {lang === 'my'
-                ? 'Shared Wallet (ပူးတွဲစာရင်း) များအသုံးပြုရန်နှင့် အကောင့်လုံခြုံရေးအတွက် သင့် Email ကို အတည်ပြုထားရန် လိုအပ်ပါသည်။'
+                ? 'မျှဝေထားသော ပိုက်ဆံအိတ် (ပူးတွဲစာရင်း) များအသုံးပြုရန်နှင့် အကောင့်လုံခြုံရေးအတွက် သင့် Email ကို အတည်ပြုထားရန် လိုအပ်ပါသည်။'
                 : 'Email verification is required to protect your account and access shared wallets.'}
             </p>
           </div>
@@ -136,7 +136,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
           <Mail className="w-4 h-4 text-amber-700 shrink-0" />
           <span className="font-medium truncate sm:whitespace-normal">
             {lang === 'my'
-              ? `Shared Wallet များ သုံးနိုင်ရန် ${user.email} ကို အတည်ပြုပေးပါ။`
+              ? `မျှဝေထားသော ပိုက်ဆံအိတ်များ သုံးနိုင်ရန် ${user.email} ကို အတည်ပြုပေးပါ။`
               : `Please verify ${user.email} to unlock shared wallet collaboration.`}
           </span>
         </div>

@@ -268,7 +268,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
       {/* Spending Summary & Limit Edit Trigger */}
       <div className="flex items-center justify-between gap-3 bg-white/80 p-3 rounded-2xl border border-slate-200/80">
         <div>
-          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="text-[10px] font-bold text-slate-400">
             {pick('ယနေ့ သုံးစွဲပြီး / ကန့်သတ်ချက်', 'Today Spent / Limit', lang)}
           </div>
           <div className="flex items-baseline gap-1.5 font-mono">
@@ -395,7 +395,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
                 type="submit"
                 className="flex-1 min-h-11 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
               >
-                {pick('သိမ်းဆည်းမည်', 'Save Limit', lang)}
+                {pick('သိမ်းမည်', 'Save Limit', lang)}
               </button>
               <button
                 type="button"

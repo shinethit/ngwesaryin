@@ -138,7 +138,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     // [v7.5.55] Empty set: leave the selection unchanged and say so
     // (was: silently selecting ALL wallets).
     if (personalIds.length === 0) {
-      setPresetNotice(pick('ကိုယ်ပိုင် Wallet မရှိပါ', 'No personal wallets', lang));
+      setPresetNotice(pick('ကိုယ်ပိုင် ပိုက်ဆံအိတ် မရှိပါ', 'No personal wallets', lang));
       return;
     }
     setPresetNotice(null);
@@ -153,7 +153,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     // [v7.5.55] Empty set: leave the selection unchanged and say so
     // (was: silently selecting ALL wallets).
     if (sharedIds.length === 0) {
-      setPresetNotice(pick('Shared Wallet မရှိပါ', 'No shared wallets', lang));
+      setPresetNotice(pick('မျှဝေထားသော ပိုက်ဆံအိတ် မရှိပါ', 'No shared wallets', lang));
       return;
     }
     setPresetNotice(null);
@@ -166,7 +166,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
     // [v7.5.55] Empty set: leave the selection unchanged and say so
     // (was: silently selecting ALL wallets).
     if (includedIds.length === 0) {
-      setPresetNotice(pick('ပါဝင်သည့် Wallet မရှိပါ', 'No included wallets', lang));
+      setPresetNotice(pick('ပါဝင်သည့် ပိုက်ဆံအိတ် မရှိပါ', 'No included wallets', lang));
       return;
     }
     setPresetNotice(null);
@@ -183,10 +183,10 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
       if (separateCount > 0) {
         return pickTpl('🌟 ပါဝင်သည့် အိတ် {0} ခု (ခွဲထား {1} ခု မပါ)', '🌟 {0} included wallets ({1} separate excluded)', lang, includedCount, separateCount);
       }
-      return pickTpl('🌟 Wallet အားလုံးပေါင်း ({0} ခု)', '🌟 All Wallets ({0})', lang, wallets.length);
+      return pickTpl('🌟 ပိုက်ဆံအိတ် အားလုံးပေါင်း ({0} ခု)', '🌟 All Wallets ({0})', lang, wallets.length);
     }
     if (isExplicitAllSelected) {
-      return pickTpl('🌟 Wallet အားလုံးပေါင်း ({0} ခု)', '🌟 All Wallets ({0})', lang, wallets.length);
+      return pickTpl('🌟 ပိုက်ဆံအိတ် အားလုံးပေါင်း ({0} ခု)', '🌟 All Wallets ({0})', lang, wallets.length);
     }
 
     const selectedWallets = wallets.filter((w) => selectedWalletIds.includes(w.id));
@@ -208,7 +208,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
         : `${sharedMark}${names}${remaining > 0 ? ` +${remaining}` : ''} (${selectedWallets.length} selected)`;
     }
 
-    return pick('Wallet ရွေးချယ်ရန်', 'Select Wallets', lang);
+    return pick('ပိုက်ဆံအိတ် ရွေးချယ်ရန်', 'Select Wallets', lang);
   };
 
   const filteredWallets = wallets.filter((w) => {
@@ -273,7 +273,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 min-w-0">
               <WalletIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="truncate">{pick('Wallet များ စိတ်ကြိုက် တွဲဖက် ရွေးရန်', 'Multi-Wallet Selector', lang)}</span>
+              <span className="truncate">{pick('ပိုက်ဆံအိတ်များ စိတ်ကြိုက် တွဲဖက် ရွေးရန်', 'Multi-Wallet Selector', lang)}</span>
             </div>
             <button
               type="button"
@@ -342,7 +342,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder={pick('Wallet အမည်ဖြင့် ရှာရန်...', 'Search wallet...', lang)}
+                placeholder={pick('ပိုက်ဆံအိတ် အမည်ဖြင့် ရှာဖွေရန်...', 'Search wallet...', lang)}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-8 pr-2.5 py-2 text-base bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-violet-500"

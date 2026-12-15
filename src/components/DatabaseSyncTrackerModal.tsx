@@ -318,7 +318,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
 
       if (isSuccess) {
         setActionNotice(
-          pickTpl('✅ စာရင်း ({0}) ခုလုံး Cloud Database ထဲသို့ ၁၀၀% အောင်မြင်စွာ ရောက်ရှိပြီးပါပြီ!', '✅ All {0} records successfully pushed to Cloud Database!', lang, totalLocalTxs)
+          pickTpl('✅ စာရင်း ({0}) ခုလုံး Cloud Database ထဲသို့ 100% အောင်မြင်စွာ ရောက်ရှိပြီးပါပြီ!', '✅ All {0} records successfully pushed to Cloud Database!', lang, totalLocalTxs)
         );
       } else {
         setActionNotice(
@@ -440,7 +440,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="font-extrabold text-base sm:text-lg tracking-tight truncate min-w-0">
+                <h2 className="font-extrabold text-base sm:text-lg truncate min-w-0">
                   {pick('Database ရောက်/မရောက် စောင့်ကြည့် Tracker', 'Cloud Database Delivery Tracker', lang)}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">
@@ -519,7 +519,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 ) : (
                   <span className="text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded border border-amber-300 flex items-center gap-1">
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
-                    <span>{pick('Guest (အကောင့်မဝင်ရသေးပါ)', 'Guest Mode (Not Logged In)', lang)}</span>
+                    <span>{pick('ဧည့်သည် (အကောင့်မဝင်ရသေးပါ)', 'Guest Mode (Not Logged In)', lang)}</span>
                   </span>
                 )}
               </div>
@@ -587,7 +587,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                 {totalLocalTxs === 0
                   ? (pick('မှတ်တမ်း မရှိသေးပါ', 'No records yet', lang))
                   : syncSummary.isFullySynced
-                  ? (pick('၁၀၀% တပြေးညီ ✓', '100% In-Sync ✓', lang))
+                  ? (pick('100% တပြေးညီ ✓', '100% In-Sync ✓', lang))
                   : pendingTxsCount === 0
                   ? (pickTpl('{0}/{1} (Queue တွင် ကျန်)', '{0}/{1} (Queue Pending)', lang, syncedTxsCount, totalLocalTxs))
                   : (pickTpl('{0}/{1} စာရင်းဝင်ပြီး', '{0}/{1} Synced', lang, syncedTxsCount, totalLocalTxs))}
@@ -885,7 +885,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder={pick('မှတ်တမ်း ID၊ ရက်စွဲ၊ မှတ်ချက် သို့မဟုတ် ပမာဏ ရှာရန်...', 'Search by ID, note, amount, date...', lang)}
+                    placeholder={pick('မှတ်တမ်း ID၊ ရက်စွဲ၊ မှတ်ချက် သို့မဟုတ် ပမာဏ ရှာဖွေရန်...', 'Search by ID, note, amount, date...', lang)}
                     className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white"
                   />
                 </div>

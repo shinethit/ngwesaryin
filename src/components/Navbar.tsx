@@ -281,7 +281,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <div className="min-w-0 flex-1 flex items-center gap-1 sm:gap-2 overflow-hidden">
               <span
-                className="hidden min-[400px]:inline font-extrabold text-xs sm:text-lg text-slate-900 tracking-tight whitespace-nowrap truncate cursor-pointer"
+                className="hidden min-[400px]:inline font-extrabold text-xs sm:text-lg text-slate-900 whitespace-nowrap truncate cursor-pointer"
                 onClick={() => setActiveTab('dashboard')}
                 title={pick('ပင်မ စာမျက်နှာ ပြန်ရန်', 'Go to Dashboard', lang)}
               >
@@ -553,7 +553,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
                           <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-sky-500"></span>
                         </span>
-                        <span className="hidden xl:inline text-[9px] font-extrabold uppercase tracking-wider text-sky-600 animate-pulse">
+                        <span className="hidden xl:inline text-[9px] font-extrabold text-sky-600 animate-pulse">
                           {pick('ချိတ်ဆက်နေ...', 'Syncing', lang)}
                         </span>
                       </span>

@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe("v7.7.23");
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe("v7.7.24");
+    expect(VERSION_JSON.buildNumber).toBe(433);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.23");
-    expect(entry.buildNumber).toBe(432);
+    expect(entry.version).toBe("v7.7.24");
+    expect(entry.buildNumber).toBe(433);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Localization bug ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Localization bug fixes");
+    expect(entry.titleMy).toBe("Localization အဆင့်ဆင့် ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Localization overhaul");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });
@@ -263,7 +263,7 @@ describe('Budget density and removed duplicates (v7.6.35)', () => {
   it('budget cards, amounts and footer are compact; Edit/Delete stay', () => {
     expect(BUDGET_SRC).not.toContain('space-y-6');
     expect(BUDGET_SRC).toContain('bg-white p-3.5 rounded-2xl border');
-    expect(BUDGET_SRC).toContain('ပြင်ဆင်မည်');
+    expect(BUDGET_SRC).toContain('ပြင်မည်');
     expect(BUDGET_SRC).toContain('ဖျက်မည်');
   });
 });
@@ -286,7 +286,7 @@ describe('Analytics chart-card headers (v7.6.35)', () => {
     expect(DONUT_SRC).not.toContain('Visual breakdown of where your money');
     expect(DONUT_SRC).toContain('py-4 text-center');
     expect(TREND_SRC).toContain('6-Month Spending Trends Across Categories');
-    expect(TREND_SRC).toContain('လွန်ခဲ့သော ၆ လအတွင်း အမျိုးအစားအလိုက် ထွက်ငွေ Trends');
+    expect(TREND_SRC).toContain('လွန်ခဲ့သော ၆ လအတွင်း ကဏ္ဍအလိုက် ထွက်ငွေ Trends');
     expect(TREND_SRC).not.toContain(
       'Visualize financial growth or decline over the last 6 months',
     );

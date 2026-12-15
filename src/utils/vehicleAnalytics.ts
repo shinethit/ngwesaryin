@@ -677,8 +677,8 @@ export function getMaintenanceAlerts(
             : '🔧 ' + vehicle.name + ' — ' + log.title + ' is OVERDUE',
         message:
           lang === 'my'
-            ? 'ကျော်လွန်: ' + Math.abs(remainingKm).toLocaleString() + ' km — အမြန်ဆုံး လဲလှယ်ပါ'
-            : 'Overdue by ' + Math.abs(remainingKm).toLocaleString() + ' km — replace ASAP',
+            ? 'ကျော်လွန်: ' + Math.abs(remainingKm).toLocaleString('en-US') + ' km — အမြန်ဆုံး လဲလှယ်ပါ'
+            : 'Overdue by ' + Math.abs(remainingKm).toLocaleString('en-US') + ' km — replace ASAP',
         severity: 'danger',
         createdAt: todayMs,
         milestone: 'overdue',
@@ -708,8 +708,8 @@ export function getMaintenanceAlerts(
             : '🔧 ' + vehicle.name + ' — ' + log.title + ' (' + milestone + ')',
         message:
           lang === 'my'
-            ? 'ကျန်ရှိ ' + remainingKm.toLocaleString() + ' km (' + Math.round(pctUsed) + '% သုံးပြီး)'
-            : remainingKm.toLocaleString() + ' km remaining (' + Math.round(pctUsed) + '% used)',
+            ? 'ကျန်ရှိ ' + remainingKm.toLocaleString('en-US') + ' km (' + Math.round(pctUsed) + '% သုံးပြီး)'
+            : remainingKm.toLocaleString('en-US') + ' km remaining (' + Math.round(pctUsed) + '% used)',
         severity: sev,
         createdAt: todayMs,
         milestone,

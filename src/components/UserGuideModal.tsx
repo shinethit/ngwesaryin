@@ -86,7 +86,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       id: 'getting_started',
       icon: BookOpen,
       title: pick('စတင်အသုံးပြုပုံ', 'Getting Started', lang),
-      desc: pick('Google Sign-In နှင့် Guest Mode သုံးစွဲပုံ', 'Google Auth & Guest Mode', lang),
+      desc: pick('Google Sign-In နှင့် ဧည့်သည်စနစ် သုံးစွဲပုံ', 'Google Auth & Guest Mode', lang),
     },
     {
       id: 'cashflow',
@@ -109,7 +109,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     {
       id: 'shared_wallets',
       icon: Users,
-      title: pick('Shared Wallet & ခွင့်ပြုချက်များ', 'Shared Wallets & Permissions', lang),
+      title: pick('မျှဝေထားသော ပိုက်ဆံအိတ်နှင့် ခွင့်ပြုချက်များ', 'Shared Wallets & Permissions', lang),
       desc: pick('ပိုက်ဆံအိတ် မျှဝေခြင်းနှင့် လုပ်ပိုင်ခွင့် သတ်မှတ်ခြင်း', 'Sharing wallets & granular access control', lang),
     },
     {
@@ -122,7 +122,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       id: 'plans',
       icon: Crown,
       title: pick('အစီအစဉ် & Premium', 'Plans & Premium', lang),
-      desc: pick('Guest/Free ကန့်သတ်ချက်နှင့် Premium', 'Plan limits & Premium', lang),
+      desc: pick('ဧည့်သည်/Free ကန့်သတ်ချက်နှင့် Premium', 'Plan limits & Premium', lang),
     },
     {
       id: 'categories',
@@ -183,12 +183,12 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   const guideTopics: { categoryId: string; title: string; icon: React.ComponentType<{ className?: string }>; steps: string[]; noJump?: boolean }[] = [
     {
       categoryId: 'getting_started',
-      title: pick('၁။ Google, Email, Passkey သို့မဟုတ် Guest Mode ရွေးချယ်ခြင်း', '1. Choosing Sign-In or Guest Mode', lang),
+      title: pick('၁။ Google, Email, Passkey သို့မဟုတ် ဧည့်သည်စနစ် ရွေးချယ်ခြင်း', '1. Choosing Sign-In or Guest Mode', lang),
       icon: Sparkles,
       steps: lang === 'my' ? [
-        'အက်ပလီကေးရှင်း စတင်ဖွင့်ချိန်တွင် Google, Email/Password, Passkey သို့မဟုတ် Guest Mode ကို ရွေးချယ်နိုင်ပါသည်။',
+        'အက်ပလီကေးရှင်း စတင်ဖွင့်ချိန်တွင် Google, Email/Password, Passkey သို့မဟုတ် ဧည့်သည်စနစ်ကို ရွေးချယ်နိုင်ပါသည်။',
         'Google / Email / Passkey ဖြင့် ဝင်ထားပါက အင်တာနက်ရှိချိန်တွင် စာရင်းဒေတာများကို Cloud ပေါ်သို့ Sync လုပ်သိမ်းဆည်းပေးသဖြင့် စက်ပြောင်းသုံးသည့်အခါ ပြန်လည်ရယူနိုင်ပါသည်။',
-        'Guest Mode: အကောင့်ဖွင့်ရန် မလိုဘဲ စက်ထဲ၌သာ အလွယ်တကူ စမ်းသုံးနိုင်ပါသည်။ Guest အဖြစ် သုံးထားသော စာရင်းများသည် စက်ထဲမှာသာ ရှိပြီး၊ နောက်မှ Google/Email အကောင့်ဖြင့် ဝင်လိုက်လျှင် အကောင့်အသစ်သို့ ပြောင်းသွားကာ Guest စာရင်းများ ထိုအကောင့်မှာ မပေါ်ပါ (Guest အဖြစ် ပြန်ဝင်လျှင် ပြန်မြင်ရပါမည်)။',
+        'ဧည့်သည်စနစ်: အကောင့်ဖွင့်ရန် မလိုဘဲ စက်ထဲ၌သာ အလွယ်တကူ စမ်းသုံးနိုင်ပါသည်။ ဧည့်သည်အဖြစ် သုံးထားသော စာရင်းများသည် စက်ထဲမှာသာ ရှိပြီး၊ နောက်မှ Google/Email အကောင့်ဖြင့် ဝင်လိုက်လျှင် အကောင့်အသစ်သို့ ပြောင်းသွားကာ ဧည့်သည်စာရင်းများ ထိုအကောင့်မှာ မပေါ်ပါ (ဧည့်သည်အဖြစ် ပြန်ဝင်လျှင် ပြန်မြင်ရပါမည်)။',
       ] : [
         'Choose between Google Sign-In, Email/Password, Passkey, or Guest Mode on launch.',
         'Signed-in Accounts: Entries save on-device immediately and sync to your cloud account when internet is available so you can restore on another device.',
@@ -197,15 +197,15 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'getting_started',
-      title: pick('၂။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲ App အဖြစ် ထည့်သွင်းခြင်း', '2. Installing as App (PWA Installation)', lang),
+      title: pick('၂။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာထဲ အက်ပ်အဖြစ် ထည့်သွင်းခြင်း', '2. Installing as App (PWA Installation)', lang),
       icon: Smartphone,
       steps: lang === 'my' ? [
         'Browser မလိုအပ်ဘဲ ဖုန်း HomeScreen သို့မဟုတ် Desktop တွင် သီးသန့် အက်ပလီကေးရှင်းအဖြစ် ထည့်သွင်း သုံးစွဲနိုင်ပါသည်။',
-        'Mobile Sidebar အပေါ်ကတ်ဘေးရှိ "App သွင်းမည်" ခလုတ် (သို့မဟုတ် Settings -> အဆင့်မြင့် -> Install App) ကို နှိပ်ပါ။',
+        'Mobile Sidebar အပေါ်ကတ်ဘေးရှိ "အက်ပ်သွင်းမည်" ခလုတ် (သို့မဟုတ် ဆက်တင် -> အဆင့်မြင့် -> အက်ပ်သွင်းမည်) ကို နှိပ်ပါ။',
         'အင်တာနက် မရှိသည့် အချိန်များတွင်လည်း စာရင်းမှတ်ခြင်းနှင့် ကြည့်ရှုခြင်းများကို Offline သုံးနိုင်ပြီး Cloud Sync နှင့် ငွေလဲနှုန်း စသည့် ဝန်ဆောင်မှုများအတွက် အင်တာနက် လိုအပ်ပါသည်။',
       ] : [
         'Install NgweSarYin directly to your Phone or Computer home screen as a standalone PWA app.',
-        'Tap "App သွင်းမည်" (Install) next to your account card in the Mobile Sidebar — or use Install App under Settings -> Advanced.',
+        'Tap "အက်ပ်သွင်းမည်" (Install) next to your account card in the Mobile Sidebar — or use Install App under Settings -> Advanced.',
         'Record logging and browsing work offline on cached data; Cloud Sync, sign-in, and currency rate updates require an internet connection.',
       ],
     },
@@ -217,7 +217,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         'Dashboard တွင် ဝင်ငွေ၊ ထွက်ငွေ၊ လက်ကျန်နှင့် Quick Access ခလုတ်များ (ပညာပေး၊ အကြံပြုချက် စသည်) ကို တစ်နေရာတည်း မြင်ရသည်။',
         'Smart Calendar အကျဉ်းချုပ်တွင် ရက်စွဲတစ်ခုချင်းစီ၏ ဝင်ငွေ၊ ထွက်ငွေ၊ အသားတင် (ကျန်) ငွေကို ပြသည် — သိန်းဂဏန်းဖြင့် ပြထားပြီး၊ ပမာဏကို နှိပ်လျှင် ကျပ်အတိအကျ မြင်ရသည်။',
         'လကို ပြောင်းကြည့်နိုင်သည်။ ရက်စွဲတစ်ခုကို နှိပ်လျှင် ထိုနေ့၏ စာရင်းအားလုံး ပေါ်လာသည်။',
-        'မျှဝေထားသော Wallet မှ စာရင်းများလည်း သီးသန့် အမှတ်အသားဖြင့် ပါဝင်သည်။',
+        'မျှဝေထားသော ပိုက်ဆံအိတ်မှ စာရင်းများလည်း သီးသန့် အမှတ်အသားဖြင့် ပါဝင်သည်။',
         'ပြက္ခဒိန်အပေါ်က ခလုတ် သုံးခုဖြင့် ဈေးနေ့ (ရွှေညောင်→ညောင်ရွှေ→ဟိုပုံး→တောင်ကြီး→တောင်နီ ၅ ရက် အလှည့်ကျ)၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များကို ဖွင့်/ပိတ် ကြည့်နိုင်သည်။ ရုံးပိတ်ရက်များသည် တရားဝင် ကြေညာချက်အတိုင်း ဖြစ်ပြီး၊ ကြေညာထားသော နှစ်များတွင်သာ အပိုပိတ်ရက်များ ပါဝင်သည်။',
       ] : [
         'The Dashboard shows income, expenses, balance, and Quick Access buttons (Learn, Feedback, and more) in one place.',
@@ -234,12 +234,12 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: lang === 'my' ? '၄။ နေ့စဉ်မှတ်စု ရေးခြင်း' : '4. Writing Daily Notes',
       icon: NotebookPen,
       steps: lang === 'my' ? [
-        'နေ့စဉ်မှတ်စုသည် မူလအားဖြင့် ပိတ်ထားပါသည်။ သုံးလိုလျှင် Settings (အကောင့်) ထဲရှိ "နေ့စဉ်မှတ်စု သုံးမည်" ခလုတ်ကို ဖွင့်ပါ။ ပိတ်ထားချိန်တွင် မှတ်စု ဘာမျှ မပေါ်ပါ။',
+        'နေ့စဉ်မှတ်စုသည် မူလအားဖြင့် ပိတ်ထားပါသည်။ သုံးလိုလျှင် ဆက်တင်ထဲရှိ "နေ့စဉ်မှတ်စု သုံးမည်" ခလုတ်ကို ဖွင့်ပါ။ ပိတ်ထားချိန်တွင် မှတ်စု ဘာမျှ မပေါ်ပါ။',
         'ဖွင့်ပြီးလျှင် ပြက္ခဒိန်ချုပ် အောက်ရှိ "ဒီနေ့မှတ်စု" နေရာတွင် ရွေးထားသောနေ့အတွက် မှတ်စု ရေးနိုင်သည်။ တစ်နေ့တည်းတွင် မှတ်စု အများကြီး ရေးနိုင်ပြီး မှတ်စုရှိသောနေ့တွင် ခဲတံပုံ အမှတ်အသား ပေါ်သည်။ မျက်စိခလုတ်ဖြင့် ထိုနေရာကို ဝှက်/ပြ နိုင်သည်။',
         'မှတ်စုရေးချိန်တွင် စိတ်အခြေအနေ ရွေးနိုင်ပြီး #အမှတ်အသား (tag) များ ထည့်နိုင်သည် — ဥပမာ #မိသားစု။ မှတ်စုစာရင်းတွင် စိတ်အခြေအနေနှင့် tag အလိုက် စစ်ထုတ်နိုင်ပြီး ဆက်တိုက်ရေးထားသော ရက်အရေအတွက်နှင့် ယခင်နှစ်များက ဒီနေ့မှတ်စုများကိုလည်း ပြပေးသည်။',
         'Sidebar ရှိ "၈ - နေ့စဉ်မှတ်စု" တွင် မှတ်စုအားလုံးကို ရက်စွဲအလိုက် ကြည့်နိုင်ပြီး စာသားဖြင့် ရှာနိုင်သည်။',
-        '🔒 ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။ မှတ်စုများသည် ကိုယ့်အကောင့်ဖြင့်သာ ဖွင့်၍ ရပါသည်။',
-        'Guest အဖြစ် ရေးထားသော မှတ်စုများသည် ဒီစက်ထဲမှာသာ ရှိပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်ရန် ရွေးချယ်မှ Cloud မှာ သိမ်းပါမည်။',
+        '🔒 ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။ မှတ်စုများသည် ကိုယ့်အကောင့်ဖြင့်သာ ဖွင့်၍ ရပါသည်။',
+        'ဧည့်သည်အဖြစ် ရေးထားသော မှတ်စုများသည် ဒီစက်ထဲမှာသာ ရှိပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်ရန် ရွေးချယ်မှ Cloud မှာ သိမ်းပါမည်။',
         'ပိတ်လိုက်လျှင် မှတ်စုများ မပျက်ပါ — ပြန်ဖွင့်လျှင် ပြန်မြင်ရပါမည်။ Backup (JSON) ဖိုင်ထဲတွင် နေ့စဉ်မှတ်စုများလည်း ပါဝင်သောကြောင့် ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။',
       ] : [
         'Daily Notes is off by default. To use it, open Settings (Account) and turn on "Use Daily Notes". While it is off, no notes appear anywhere.',
@@ -272,7 +272,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       steps: lang === 'my' ? [
         'အောက်ခြေ အလယ်က "+" ခလုတ်၊ Dashboard ပေါ်က "ဝင်ငွေ" / "ထွက်ငွေ" ခလုတ်၊ Desktop ဘေးဘားရှိ "+ မှတ်တမ်းသစ်" (သို့) စာရင်း စာမျက်နှာက "ထည့်မည်" ခလုတ်ကို နှိပ်ပါ။',
         'ဝင်ငွေ (Income) သို့မဟုတ် ထွက်ငွေ (Expense) အမျိုးအစားကို ရွေးပါ။',
-        'ပမာဏ၊ အကြောင်းအရာ၊ ကဏ္ဍ (Category) နှင့် အသုံးပြုသည့် ပိုက်ဆံအိတ် (Wallet) တို့ကို ရွေးချယ်ပါ။',
+        'ပမာဏ၊ အကြောင်းအရာ၊ ကဏ္ဍနှင့် အသုံးပြုသည့် ပိုက်ဆံအိတ်တို့ကို ရွေးချယ်ပါ။',
         'လိုအပ်ပါက ရက်စွဲပြောင်းခြင်း၊ မှတ်စုရေးခြင်းနှင့် ကဏ္ဍခွဲများ (Subcategories) ကို ထည့်သွင်းနိုင်ပါသည်။',
       ] : [
         'Tap the green "+" button in the bottom bar, the "Income" / "Expense" buttons on Home, "+ New Record" in the Desktop rail, or "Add" on the Records page.',
@@ -297,12 +297,12 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cashflow',
-      title: pick('၃။ Shared Wallet အတွင်း သော့ခတ်ထားသော ခွင့်ပြုချက်များ', '3. Permission Locks in Shared Wallets', lang),
+      title: pick('၃။ မျှဝေထားသော ပိုက်ဆံအိတ်အတွင်း သော့ခတ်ထားသော ခွင့်ပြုချက်များ', '3. Permission Locks in Shared Wallets', lang),
       icon: Lock,
       steps: lang === 'my' ? [
-        'အခြားသူတစ်ဦး၏ Shared Wallet တွင် ပိုင်ရှင်မှ သင့်အတွက် ဝင်ငွေ သို့မဟုတ် ထွက်ငွေ ဆိုင်ရာ လုပ်ပိုင်ခွင့်များ ကန့်သတ်ထားပါက သော့ခတ် (Lock 🔒) သင်္ကေတဖြင့် ပေါ်နေမည်ဖြစ်ပါသည်။',
+        'အခြားသူတစ်ဦး၏ မျှဝေထားသော ပိုက်ဆံအိတ်တွင် ပိုင်ရှင်မှ သင့်အတွက် ဝင်ငွေ သို့မဟုတ် ထွက်ငွေ ဆိုင်ရာ လုပ်ပိုင်ခွင့်များ ကန့်သတ်ထားပါက သော့ခတ် (Lock 🔒) သင်္ကေတဖြင့် ပေါ်နေမည်ဖြစ်ပါသည်။',
         'ခွင့်ပြုချက်မရှိသော လုပ်ဆောင်ချက်များ (ဥပမာ- ထွက်ငွေထည့်ခွင့်၊ ပြင်ဆင်ခွင့်၊ ဖျက်ခွင့်) ကို မတော်တဆ စာရင်းမမှားစေရန် စနစ်မှ အလိုအလျောက် ပိတ်ပင်ကာကွယ်ပေးထားပါသည်။',
-        'လုပ်ပိုင်ခွင့်များ ပြောင်းလဲလိုပါက ထို Wallet ၏ မူရင်းပိုင်ရှင် (Owner) ထံ တောင်းဆိုနိုင်ပါသည်။',
+        'လုပ်ပိုင်ခွင့်များ ပြောင်းလဲလိုပါက ထို ပိုက်ဆံအိတ်၏ မူရင်းပိုင်ရှင် (Owner) ထံ တောင်းဆိုနိုင်ပါသည်။',
       ] : [
         'If a wallet owner has restricted your permissions on a shared wallet, lock icons (🔒) and warnings will indicate unavailable actions.',
         'Actions without permission (such as adding, editing, or deleting expenses/incomes) are safely disabled by the system.',
@@ -358,7 +358,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၁။ ရရန်ရှိ / ပေးရန်ရှိ အကြွေးစာရင်း ရေးသွင်းပုံ', '1. Managing Receivables & Payables', lang),
       icon: HandCoins,
       steps: lang === 'my' ? [
-        '"အကြွေးစာရင်း" Menu သို့ သွား၍ "ရရန်ရှိအကြွေး" (ငွေထုတ်ချေးထားခြင်း) သို့မဟုတ် "ပေးရန်ရှိအကြွေး" (ငွေချေးယူထားခြင်း) ထည့်သွင်းပါ။',
+        '"အကြွေးစာရင်း" မီနူးသို့ သွား၍ "ရရန်ရှိအကြွေး" (ငွေထုတ်ချေးထားခြင်း) သို့မဟုတ် "ပေးရန်ရှိအကြွေး" (ငွေချေးယူထားခြင်း) ထည့်သွင်းပါ။',
         'အကြွေးရှင်/အကြွေးယူသူ အမည်၊ ပမာဏ၊ တောင်းဆိုရမည့်/ဆပ်ရမည့် ရက်စွဲ (Due Date) နှင့် မှတ်စုတို့ကို သတ်မှတ်နိုင်သည်။',
         'ရက်လွန်နေသည့် အကြွေးများကို စနစ်မှ Red Alert သတိပေးချက်များဖြင့် ပေါ်လွင်စွာ ပြသပေးပါသည်။',
       ] : [
@@ -373,7 +373,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: CheckCircle2,
       steps: lang === 'my' ? [
         'အကြွေးကဒ်ပေါ်ရှိ "+ ငွေဆပ်မည်" (ရရန်ရှိအကြွေးဆိုလျှင် "+ ငွေပြန်လက်ခံမည်") ခလုတ်ကို နှိပ်ပါ။',
-        'ပြန်ဆပ်သည့် ပမာဏနှင့် လက်ခံရရှိသည့်/ပေးချေသည့် ပိုက်ဆံအိတ် (Wallet) ကို ရွေးပါ။',
+        'ပြန်ဆပ်သည့် ပမာဏနှင့် လက်ခံရရှိသည့်/ပေးချေသည့် ပိုက်ဆံအိတ်ကို ရွေးပါ။',
         'အကြွေးကျန် ပမာဏ အလိုအလျောက် လျော့နည်းသွားမည်ဖြစ်ပြီး ပိုက်ဆံအိတ်ထဲသို့ ငွေစာရင်း အလိုအလျောက် ဝင်/ထွက် သွားမည် ဖြစ်ပါသည်။',
       ] : [
         'Click "+ Make Payment" (or "+ Receive Payment" for a receivable) on any debt record.',
@@ -409,11 +409,11 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'wallets',
-      title: pick('၃။ မိသားစု/မိတ်ဆွေများနှင့် အတူသုံးရန် Shared Wallet အဖြစ် ပြောင်းလဲခြင်း', '3. Transforming into Shared Wallets for Collaboration', lang),
+      title: pick('၃။ မိသားစု/မိတ်ဆွေများနှင့် အတူသုံးရန် မျှဝေထားသော ပိုက်ဆံအိတ်အဖြစ် ပြောင်းလဲခြင်း', '3. Transforming into Shared Wallets for Collaboration', lang),
       icon: Users,
       steps: lang === 'my' ? [
         'မိမိ ပိုင်ဆိုင်သော မည်သည့် ပိုက်ဆံအိတ်မဆို ကတ်ပေါ်ရှိ "UserPlus (+လူပုံ)" ခလုတ်ကို နှိပ်၍ အခြားသူ၏ Google Gmail ထည့်သွင်းကာ မျှဝေသုံးစွဲနိုင်ပါသည်။',
-        'အသေးစိတ် လုပ်ဆောင်ပုံများနှင့် အခွင့်အရေး ကန့်သတ်ပုံများကို "Shared Wallet & ခွင့်ပြုချက်များ" ကဏ္ဍတွင် အပြည့်အစုံ ကြည့်ရှုနိုင်ပါသည်။',
+        'အသေးစိတ် လုပ်ဆောင်ပုံများနှင့် အခွင့်အရေး ကန့်သတ်ပုံများကို "မျှဝေထားသော ပိုက်ဆံအိတ်နှင့် ခွင့်ပြုချက်များ" ကဏ္ဍတွင် အပြည့်အစုံ ကြည့်ရှုနိုင်ပါသည်။',
       ] : [
         'Click the UserPlus (+Person) icon on any wallet card to invite partners via their Google Gmail address.',
         'See the dedicated "Shared Wallets & Permissions" tab for complete access control and deletion rules.',
@@ -424,9 +424,9 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၄။ စုစုပေါင်းထဲ ရောပြမည် / မရောပါ (သီးသန့်) သတ်မှတ်ခြင်း', '4. Include in Net Totals vs Separate Isolated Wallets', lang),
       icon: Layers,
       steps: lang === 'my' ? [
-        'Wallet တစ်ခုချင်းစီတွင် "စုစုပေါင်းထဲ ရောပြမည် (In Totals)" သို့မဟုတ် "စုစုပေါင်းထဲ မရောပါ (သီးသန့် - Separate)" ကို လွတ်လပ်စွာ သတ်မှတ်နိုင်ပါသည်။',
-        'Wallet ကတ်ပေါ်ရှိ "📊 စုစုပေါင်းထဲ ရောမည်" သို့မဟုတ် "🚫 စုစုပေါင်းထဲ မရောပါ" Badge လေးကို တစ်ချက်နှိပ်ရုံဖြင့် အလွယ်တကူ ပြောင်းလဲနိုင်ပါသည်။',
-        'သီးသန့်ခွဲထားသော Wallet များ၏ ငွေပမာဏကို ပင်မ Dashboard ရှိ စုစုပေါင်းထဲတွင် မရောနှောဘဲ သီးခြားခွဲထုတ် တွက်ချက်ပြသပေးပါသည်။',
+        'ပိုက်ဆံအိတ် တစ်ခုချင်းစီတွင် "စုစုပေါင်းထဲ ရောပြမည် (In Totals)" သို့မဟုတ် "စုစုပေါင်းထဲ မရောပါ (သီးသန့် - Separate)" ကို လွတ်လပ်စွာ သတ်မှတ်နိုင်ပါသည်။',
+        'ပိုက်ဆံအိတ် ကတ်ပေါ်ရှိ "📊 စုစုပေါင်းထဲ ရောမည်" သို့မဟုတ် "🚫 စုစုပေါင်းထဲ မရောပါ" Badge လေးကို တစ်ချက်နှိပ်ရုံဖြင့် အလွယ်တကူ ပြောင်းလဲနိုင်ပါသည်။',
+        'သီးသန့်ခွဲထားသော ပိုက်ဆံအိတ်များ၏ ငွေပမာဏကို ပင်မ Dashboard ရှိ စုစုပေါင်းထဲတွင် မရောနှောဘဲ သီးခြားခွဲထုတ် တွက်ချက်ပြသပေးပါသည်။',
         'ပိုက်ဆံအိတ်များ စာမျက်နှာထိပ်ရှိ "📊 စုစုပေါင်းထဲ ရောမည်" / "🚫 သီးသန့် မရောပါ" ခလုတ်များဖြင့် ရောထားသော အိတ်များ သို့မဟုတ် သီးသန့်အိတ်များကိုသာ ရွေးကြည့်နိုင်ပါသည်။',
       ] : [
         'Configure each wallet individually as "Include in Net Totals" or "Separate (Isolated from Net Balance)".',
@@ -469,12 +469,12 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shared_wallets',
-      title: pick('၁။ Shared Wallet ဖန်တီးခြင်းနှင့် အဖွဲ့ဝင်များ ဖိတ်ခေါ်ခြင်း', '1. Creating Shared Wallets & Inviting Members', lang),
+      title: pick('၁။ မျှဝေထားသော ပိုက်ဆံအိတ် ဖန်တီးခြင်းနှင့် အဖွဲ့ဝင်များ ဖိတ်ခေါ်ခြင်း', '1. Creating Shared Wallets & Inviting Members', lang),
       icon: UserPlus,
       steps: lang === 'my' ? [
-        'ပိုက်ဆံအိတ်များ (Wallets) စာမျက်နှာတွင် မိမိမျှဝေလိုသော Wallet ကတ်ပေါ်ရှိ "UserPlus (+လူပုံ)" ခလုတ်ကို နှိပ်ပါ။',
+        'ပိုက်ဆံအိတ်များ စာမျက်နှာတွင် မိမိမျှဝေလိုသော ပိုက်ဆံအိတ် ကတ်ပေါ်ရှိ "UserPlus (+လူပုံ)" ခလုတ်ကို နှိပ်ပါ။',
         'ဖိတ်ခေါ်လိုသော မိသားစုဝင်၊ မိတ်ဆွေ သို့မဟုတ် စီးပွားရေးလုပ်ဖော်ကိုင်ဖက်၏ Google အကောင့် Gmail လိပ်စာ (ဥပမာ- partner@gmail.com) ကို ရိုက်ထည့်၍ "ဖိတ်ခေါ်မည်" ကို နှိပ်ပါ။',
-        'ဖိတ်ခေါ်ခံရသူသည် ၎င်း၏ Google အကောင့်ဖြင့် အက်ပ်အတွင်း Sign-In ဝင်ထားပါက ၎င်း၏ ပိုက်ဆံအိတ်စာရင်းတွင် ထို Shared Wallet ပေါ်လာမည်ဖြစ်ပါသည်။',
+        'ဖိတ်ခေါ်ခံရသူသည် ၎င်း၏ Google အကောင့်ဖြင့် အက်ပ်အတွင်း Sign-In ဝင်ထားပါက ၎င်း၏ ပိုက်ဆံအိတ်စာရင်းတွင် ထို မျှဝေထားသော ပိုက်ဆံအိတ် ပေါ်လာမည်ဖြစ်ပါသည်။',
         'အွန်လိုင်း ချိတ်ဆက်ထားချိန်တွင် စာရင်းသွင်းမှုများနှင့် လက်ကျန်ငွေများသည် Cloud Sync စနစ်ဖြင့် အဖွဲ့ဝင်များထံ Update ဖြစ်ပေါ်ပါမည်။',
       ] : [
         'On the Wallets view, click the UserPlus (+Person) icon on any wallet card you wish to share.',
@@ -488,7 +488,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၂။ အဖွဲ့ဝင်တစ်ဦးချင်းစီအလိုက် ခွင့်ပြုချက်များ သတ်မှတ်ခြင်း', '2. Granular Permissions per Collaborator', lang),
       icon: KeyRound,
       steps: lang === 'my' ? [
-        'Wallet ပိုင်ရှင် (Owner) သည် ဖိတ်ခေါ်ထားသော အီးမေးလ်တစ်ခုချင်းစီအတွက် လုပ်ပိုင်ခွင့် (၆) မျိုးကို စိတ်ကြိုက် On/Off သတ်မှတ်နိုင်ပါသည်:',
+        'ပိုက်ဆံအိတ် ပိုင်ရှင် (Owner) သည် ဖိတ်ခေါ်ထားသော အီးမေးလ်တစ်ခုချင်းစီအတွက် လုပ်ပိုင်ခွင့် (၆) မျိုးကို စိတ်ကြိုက် On/Off သတ်မှတ်နိုင်ပါသည်:',
         '• ဝင်ငွေ (Income) ဆိုင်ရာ: အသစ်ထည့်ခွင့် (Add) ၊ ပြင်ဆင်ခွင့် (Edit) ၊ ဖျက်ခွင့် (Delete)',
         '• ထွက်ငွေ (Expense) ဆိုင်ရာ: အသစ်ထည့်ခွင့် (Add) ၊ ပြင်ဆင်ခွင့် (Edit) ၊ ဖျက်ခွင့် (Delete)',
         'လျင်မြန်စွာ ရွေးချယ်နိုင်ရန် "အပြည့်အဝခွင့်ပြု (Full Access)", "ထည့်ခွင့်သာ (Add Only)", "ဖတ်ရှုသာ (Read Only)" အသင့်သုံးခလုတ်များကိုလည်း အသုံးပြုနိုင်ပါသည်။',
@@ -503,13 +503,13 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shared_wallets',
-      title: pick('၃။ Shared Wallet ဖျက်ပိုင်ခွင့်နှင့် ထွက်ခွာခြင်း စည်းမျဉ်းများ', '3. Owner Deletion & Collaborator Leaving Rules', lang),
+      title: pick('၃။ မျှဝေထားသော ပိုက်ဆံအိတ် ဖျက်ပိုင်ခွင့်နှင့် ထွက်ခွာခြင်း စည်းမျဉ်းများ', '3. Owner Deletion & Collaborator Leaving Rules', lang),
       icon: LogOut,
       steps: lang === 'my' ? [
-        'မူရင်းပိုင်ရှင် (Owner) သာ ဖျက်ပိုင်ခွင့်ရှိခြင်း: ပိုင်ရှင်သာလျှင် မိမိ၏ Wallet ကတ်ပေါ်ရှိ အမှိုက်ပုံးပုံ (Delete Wallet) ခလုတ်ဖြင့် ထို Wallet အား အပြီးတိုင် ဖျက်ပိုင်ခွင့် ရှိပါသည်။',
-        'ပိုင်ရှင်မှ ဖျက်လိုက်ပါက မျှဝေထားသော အဖွဲ့ဝင်အားလုံးထံမှလည်း ထို Wallet အလိုအလျောက် ပျက်သွားမည်ဖြစ်ပြီး၊ ထို Wallet တွင် ရှိခဲ့သော မှတ်တမ်းများကို ပိုင်ရှင်၏ အခြား Wallet သို့ လုံခြုံစွာ အလိုအလျောက် ပြောင်းရွှေ့ပေးပါသည်။',
-        'ဖိတ်ခေါ်ခံရသူ (Collaborator) သည် Wallet ကို ဖျက်ခွင့်မရှိပါ: Share ခံထားရသူများအတွက် Wallet ဖျက်ခွင့် လုံးဝ မရှိစေရန် ပိတ်ပင်ထားပါသည်။',
-        'Shared Wallet မှ ထွက်ခွာခြင်း (Leave Shared Wallet): ဖိတ်ခေါ်ခံရသူသည် ထို Wallet ကို မသုံးလိုတော့ပါက Wallet ကတ်ပေါ်ရှိ "Shared Wallet မှ ထွက်ခွာမည်" (အဝါရောင် LogOut သင်္ကေတ) ကို နှိပ်၍ မိမိအကောင့်ကို အဖွဲ့ဝင်စာရင်းမှ အလွယ်တကူ ဖယ်ရှားထွက်ခွာနိုင်ပါသည်။ ပိုင်ရှင်၏ မူရင်း Wallet မှာ မပျက်စီးဘဲ ဆက်လက်တည်ရှိနေမည်ဖြစ်ပါသည်။',
+        'မူရင်းပိုင်ရှင် (Owner) သာ ဖျက်ပိုင်ခွင့်ရှိခြင်း: ပိုင်ရှင်သာလျှင် မိမိ၏ ပိုက်ဆံအိတ် ကတ်ပေါ်ရှိ အမှိုက်ပုံးပုံ ခလုတ်ဖြင့် ထို ပိုက်ဆံအိတ် အား အပြီးတိုင် ဖျက်ပိုင်ခွင့် ရှိပါသည်။',
+        'ပိုင်ရှင်မှ ဖျက်လိုက်ပါက မျှဝေထားသော အဖွဲ့ဝင်အားလုံးထံမှလည်း ထို ပိုက်ဆံအိတ် အလိုအလျောက် ပျက်သွားမည်ဖြစ်ပြီး၊ ထို ပိုက်ဆံအိတ်တွင် ရှိခဲ့သော မှတ်တမ်းများကို ပိုင်ရှင်၏ အခြား ပိုက်ဆံအိတ်သို့ လုံခြုံစွာ အလိုအလျောက် ပြောင်းရွှေ့ပေးပါသည်။',
+        'ဖိတ်ခေါ်ခံရသူ (Collaborator) သည် ပိုက်ဆံအိတ်ကို ဖျက်ခွင့်မရှိပါ: Share ခံထားရသူများအတွက် ပိုက်ဆံအိတ် ဖျက်ခွင့် လုံးဝ မရှိစေရန် ပိတ်ပင်ထားပါသည်။',
+        'မျှဝေထားသော ပိုက်ဆံအိတ်မှ ထွက်ခွာခြင်း: ဖိတ်ခေါ်ခံရသူသည် ထို ပိုက်ဆံအိတ်ကို မသုံးလိုတော့ပါက ပိုက်ဆံအိတ် ကတ်ပေါ်ရှိ "မျှဝေထားသော ပိုက်ဆံအိတ်မှ ထွက်ခွာမည်" (အဝါရောင် LogOut သင်္ကေတ) ကို နှိပ်၍ မိမိအကောင့်ကို အဖွဲ့ဝင်စာရင်းမှ အလွယ်တကူ ဖယ်ရှားထွက်ခွာနိုင်ပါသည်။ ပိုင်ရှင်၏ မူရင်း ပိုက်ဆံအိတ်မှာ မပျက်စီးဘဲ ဆက်လက်တည်ရှိနေမည်ဖြစ်ပါသည်။',
       ] : [
         'Only the Owner can delete the wallet: The owner has exclusive rights to delete the wallet via the Trash icon.',
         'When deleted by the owner, it is permanently removed for all collaborators as well, and remaining transactions are safely reassigned to the owner\'s other wallet.',
@@ -524,7 +524,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       steps: lang === 'my' ? [
         '"ဘတ်ဂျက်" Tab တွင် ဘတ်ဂျက်အသစ် ဖန်တီး၍ ကဏ္ဍ တစ်ခုထက်ပို၍ ရွေးနိုင်သည် — ရွေးထားသော ကဏ္ဍအားလုံး၏ သုံးစွဲမှုကို ပေါင်း၍ ဘတ်ဂျက်တစ်ခုတည်းဖြင့် ထိန်းချုပ်ပါမည်။ ကဏ္ဍတစ်ခုသည် ဘတ်ဂျက်တစ်ခုတွင်သာ ပါဝင်နိုင်သည်။',
         'ဘတ်ဂျက်ကို ငွေပမာဏ အတိအကျ (သို့မဟုတ်) လဝင်ငွေ၏ ရာခိုင်နှုန်း အဖြစ် သတ်မှတ်နိုင်သည်။',
-        'သုံးစွဲမှု ၈၀% ရောက်လျှင် "၈၀% ရောက်ရှိ" (Near Limit) သတိပေးချက် ပေါ်ပြီး၊ ၁၀၀% ကျော်လျှင် "ဘတ်ဂျက်ကျော်လွန်" (Over Budget) ဖြစ်သွားပါမည်။',
+        'သုံးစွဲမှု 80% ရောက်လျှင် "80% ရောက်ရှိ" (Near Limit) သတိပေးချက် ပေါ်ပြီး၊ 100% ကျော်လျှင် "ဘတ်ဂျက်ကျော်လွန်" (Over Budget) ဖြစ်သွားပါမည်။',
       ] : [
         'Open the "Budget" tab and create a budget — you can pick MORE than one category for a single budget; spending across all selected categories is controlled by that one budget. Each category can belong to only one budget.',
         'Set a budget as a fixed amount or as a percentage of monthly income.',
@@ -550,11 +550,11 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       steps: lang === 'my' ? [
         'လစဉ် ဘတ်ဂျက် စာမျက်နှာတွင် မိမိ၏ ဝင်ငွေ၊ ထွက်ငွေနှင့် စုဆောင်းငွေ အချိုးအစားအပေါ် အခြေခံ၍ ငွေကြေးကျန်းမာမှု ရမှတ် (Score) ကို အဆင့် ၇ ဆင့်ဖြင့် အလိုအလျောက် သုံးသပ်ပြသပေးပါသည်။',
         '🌟 ခရမ်းရောင် (Violet Glow): စုဆောင်းငွေ ပန်းတိုင်ထက် အဆမတန် ကျော်လွန်အောင်မြင်နေချိန် (Super Surplus)',
-        '🟢 အစိမ်းရောင် (Emerald): ၁၀၀% ပန်းတိုင်ပြည့်မီပြီး အလွန်ကောင်းမွန်သော အခြေအနေ (Optimal Health)',
-        '🌿 စိမ်းဖျော့ရောင် (Light Green): ၈၀% – ၉၉% အခြေအနေတည်ငြိမ်ကောင်းမွန်ချိန် (Stable Health)',
-        '🟡 အဝါရောင် (Amber/Yellow): ၆၀% – ၇၉% အသုံးစရိတ် သတိထားသင့်သော အခြေအနေ (Moderate)',
-        '🟠 လိမ္မော်ရောင် (Orange): ၄၀% – ၅၉% သုံးစွဲမှု များပြားနေ၍ ချွေတာရန် လိုအပ်ချိန် (Warning Alert)',
-        '🔴 အနီရောင် (Red): ၄၀% အောက် အသုံးစရိတ် အန္တရာယ်ရှိနေချိန် (Critical Alert)',
+        '🟢 အစိမ်းရောင် (Emerald): 100% ပန်းတိုင်ပြည့်မီပြီး အလွန်ကောင်းမွန်သော အခြေအနေ (Optimal Health)',
+        '🌿 စိမ်းဖျော့ရောင် (Light Green): 80% – 99% အခြေအနေတည်ငြိမ်ကောင်းမွန်ချိန် (Stable Health)',
+        '🟡 အဝါရောင် (Amber/Yellow): 60% – 79% အသုံးစရိတ် သတိထားသင့်သော အခြေအနေ (Moderate)',
+        '🟠 လိမ္မော်ရောင် (Orange): 40% – 59% သုံးစွဲမှု များပြားနေ၍ ချွေတာရန် လိုအပ်ချိန် (Warning Alert)',
+        '🔴 အနီရောင် (Red): 40% အောက် အသုံးစရိတ် အန္တရာယ်ရှိနေချိန် (Critical Alert)',
         '⬛🔴 အနက်နှင့် အနီရောင် (Dark Crimson/Black): အသုံးစရိတ်က ဝင်ငွေထက် ကျော်လွန်၍ အနှုတ်ပြနေချိန် (Severe Deficit Alert)',
         'ငွေကြေးကျန်းမာမှု ကတ် (Banner) ကို နှိပ်၍ အဆင့် ၇ ဆင့် ဇယားနှင့် ကျန်းမာရေးမြှင့်တင်ရန် အကြံပြုချက်များကို အပြည့်အစုံ ကြည့်ရှုနိုင်ပါသည်။ စာရင်း မရှိသေးလျှင် အဆင့်အစား မီးခိုးရောင် "ဒေတာ မရှိသေးပါ" အဖြစ် ပြသပါမည်။',
       ] : [
@@ -576,7 +576,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       steps: lang === 'my' ? [
         '"ဈေးနှုန်း နှိုင်းယှဉ်" (Compare Price) Tab တွင် ပစ္စည်းတစ်ခုချင်းစီ၏ ဈေးအနိမ့်ဆုံး ဆိုင်နှင့် ဈေးနှုန်း သမိုင်းကို ကြည့်နိုင်သည်။',
         'ပစ္စည်းအမည်ကို အမြဲ တစ်ပုံစံတည်း ရေးပါ — စာလုံးကွဲရင် ပစ္စည်းကွဲအဖြစ် မှတ်ပါတယ် (အရေအတွက်နဲ့ ယူနစ် ကွာတာတော့ စနစ်က သူ့အလိုလို ညှိပေးပါတယ်)။',
-        'ဈေးနှုန်း နှိုင်းယှဉ်ခြင်းသည် Guest Mode တွင် သုံးလို့ မရပါ — Google/Email အကောင့်ဖြင့် ဝင်ရန် လိုအပ်ပါသည်။',
+        'ဈေးနှုန်း နှိုင်းယှဉ်ခြင်းသည် ဧည့်သည်စနစ်တွင် သုံးလို့ မရပါ — Google/Email အကောင့်ဖြင့် ဝင်ရန် လိုအပ်ပါသည်။',
       ] : [
         'In the "Compare Price" tab, see the cheapest shop for each item and its price history.',
         'Always write an item name the same way — a different spelling is treated as a different item (quantities and units are normalized automatically).',
@@ -633,7 +633,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၁။ အစီအစဉ် ကန့်သတ်ချက်များ', '1. Plan Limits (Guest / Free / Premium)', lang),
       icon: ShieldCheck,
       steps: lang === 'my' ? [
-        'Guest: တစ်လ စာရင်း ၁၅ ခု အထိသာ ရေးသွင်းနိုင်သည်။ အကြွေးစာရင်း၊ ဘတ်ဂျက်၊ စုဆောင်းငွေ၊ Export တို့ကို သုံးလို့ မရပါ။ ပိုက်ဆံအိတ် ၁ ခုသာ ထားနိုင်သည်။',
+        'ဧည့်သည်: တစ်လ စာရင်း ၁၅ ခု အထိသာ ရေးသွင်းနိုင်သည်။ အကြွေးစာရင်း၊ ဘတ်ဂျက်၊ စုဆောင်းငွေ၊ Export တို့ကို သုံးလို့ မရပါ။ ပိုက်ဆံအိတ် ၁ ခုသာ ထားနိုင်သည်။',
         'Free (Google/Email အကောင့်ဖြင့် ဝင်ထားသူ): တစ်လ စာရင်း ၁၅၀ အထိ ရေးသွင်းနိုင်သည်။ အကြွေး ၅ ခု၊ ပိုက်ဆံအိတ် ၂ ခု၊ ဘတ်ဂျက် ကဏ္ဍ ၅ ခု အထိ ရသည်။ Export (Excel/JSON) မရပါ။',
         'စာရင်း ကန့်သတ်ချက်သည် ပြက္ခဒိန် တစ်လချင်း ဖြစ်ပြီး လ၏ ၁ ရက်နေ့တွင် ပြန်စပါသည်။',
         'Premium: ကန့်သတ်ချက် မရှိပါ — စာရင်းအကန့်အသတ်မရှိ၊ Export ရသည်၊ ကိုယ်ပိုင် ကဏ္ဍ ထည့်နိုင်သည်။',
@@ -664,7 +664,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: Tags,
       steps: lang === 'my' ? [
         'Sidebar ရှိ "ကဏ္ဍနှင့် ကဏ္ဍခွဲများ" တွင် ဝင်ငွေ/ထွက်ငွေ ကဏ္ဍများနှင့် ကဏ္ဍခွဲများကို ကြည့်ရှုနိုင်သည်။',
-        'ကဏ္ဍအသစ် ထည့်ခြင်း၊ အမည်ပြောင်းခြင်း၊ ဖျက်ခြင်း တို့ကို ပြုလုပ်နိုင်သည် — ကိုယ်ပိုင် ကဏ္ဍ (Custom Category) အသစ် ထပ်တိုးခြင်းသည် Premium အတွက်သာ ဖြစ်ပါသည်။',
+        'ကဏ္ဍအသစ် ထည့်ခြင်း၊ အမည်ပြောင်းခြင်း၊ ဖျက်ခြင်း တို့ကို ပြုလုပ်နိုင်သည် — ကိုယ်ပိုင် ကဏ္ဍ အသစ် ထပ်တိုးခြင်းသည် Premium အတွက်သာ ဖြစ်ပါသည်။',
         'စာရင်း ရေးသွင်းချိန်တွင် ကဏ္ဍနှင့် ကဏ္ဍခွဲကို ရွေးချယ်ပေးရမည် — အစီရင်ခံစာနှင့် ဘတ်ဂျက်တို့သည် ကဏ္ဍအပေါ် အခြေခံ၍ တွက်ချက်ပါသည်။',
       ] : [
         'Open "Categories & Subcategories" in the Sidebar to see all income/expense categories and subcategories.',
@@ -693,7 +693,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၁။ ယာဉ်၊ ဆီစာရင်းနှင့် ထိန်းသိမ်းမှု', '1. Vehicles, Fuel Logs & Maintenance', lang),
       icon: Car,
       steps: lang === 'my' ? [
-        'Sidebar ရှိ "ယာဉ်စီမံခန့်ခွဲမှု" တွင် မိမိ၏ ယာဉ် (ကား/ဆိုင်ကယ်) များကို ထည့်သွင်းနိုင်သည် — Guest/Free အကောင့်တွင် ၁ စီးသာ ရသည်။',
+        'Sidebar ရှိ "ယာဉ်စီမံခန့်ခွဲမှု" တွင် မိမိ၏ ယာဉ် (ကား/ဆိုင်ကယ်) များကို ထည့်သွင်းနိုင်သည် — ဧည့်သည်/Free အကောင့်တွင် ၁ စီးသာ ရသည်။',
         '"ဆီဖြည့်မည်" ဖြင့် ဆီဖြည့်တိုင်း ရက်စွဲ၊ ဆီပမာဏ၊ ဈေးနှုန်းနှင့် ကီလိုမီတာ မှတ်နိုင်ပြီး ဆီစားနှုန်းနှင့် ဆီဈေး ပြောင်းလဲမှုကို ဂရပ်ဖြင့် ကြည့်နိုင်သည်။',
         'ထိန်းသိမ်းမှု မှတ်တမ်းများ (ဥပမာ အင်ဂျင်ဝိုင် လဲခြင်း) နှင့် တာယာ လေပေါင်ကိုလည်း မှတ်နိုင်သည်။',
       ] : [
@@ -721,10 +721,10 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၂။ ထပ်နေသော ဆိုင်များ ပေါင်းခြင်း', '2. Merging Duplicate Shops', lang),
       icon: Store,
       steps: lang === 'my' ? [
-        'ဆိုင်လိပ်စာ စာမျက်နှာတွင် "ထပ်နေသော ဆိုင်များ ရှာမည်" ကို နှိပ်လျှင် နာမည်တူ + အမျိုးအစားတူ ပြည်သူ့ဆိုင်များကို ရှာပေးသည်။',
-        'တွေ့သော အတွဲတစ်ခုချင်းစီကို အစမ်းကြည့် (preview) ဖြင့် ပြပြီး အတည်ပြုမှသာ ပေါင်းသည် — ထားမည့်မှတ်တမ်းကို ရွေးနိုင်ပြီး နှစ်ဖက်စလုံးရဲ့ Menu များ ပေါင်းသွားကာ ဘာတစ်ခုမှ မပျောက်ပါ။',
+        'ဆိုင်လိပ်စာ စာမျက်နှာတွင် "ထပ်နေသော ဆိုင်များ ရှာမည်" ကို နှိပ်လျှင် နာမည်တူ + ကဏ္ဍတူ ပြည်သူ့ဆိုင်များကို ရှာပေးသည်။',
+        'တွေ့သော အတွဲတစ်ခုချင်းစီကို အစမ်းကြည့် (preview) ဖြင့် ပြပြီး အတည်ပြုမှသာ ပေါင်းသည် — ထားမည့်မှတ်တမ်းကို ရွေးနိုင်ပြီး နှစ်ဖက်စလုံးရဲ့ မီနူးများ ပေါင်းသွားကာ ဘာတစ်ခုမှ မပျောက်ပါ။',
         'အတွဲအားလုံးကို တစ်ခါတည်း ပေါင်းလိုလျှင် "အားလုံး ပေါင်းမည်" (Merge All) ကို သုံးနိုင်သည် — အကျဉ်းချုပ် စာရင်းကို အရင်ပြ၍ အတည်ပြုပြီးမှ ပေါင်းသည်။',
-        'နာမည်တူသော်လည်း အမျိုးအစားမတူသော ဆိုင်များကို ထပ်နေသည်ဟု မသတ်မှတ်ပါ။',
+        'နာမည်တူသော်လည်း ကဏ္ဍမတူသော ဆိုင်များကို ထပ်နေသည်ဟု မသတ်မှတ်ပါ။',
       ] : [
         'On the Shops page, "Find duplicate shops" looks for public shops with the same name and the same category.',
         'Each pair found is shown as a preview and merged only after your confirmation — you pick the record to keep, both menus are united, and nothing is lost.',
@@ -734,13 +734,13 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'shops',
-      title: pick('၃။ ဆိုင် Menu ဈေးနှုန်း အသစ် တင်ခြင်း', '3. Refreshing Shop Menu Prices', lang),
+      title: pick('၃။ ဆိုင် မီနူး ဈေးနှုန်း အသစ် တင်ခြင်း', '3. Refreshing Shop Menu Prices', lang),
       icon: RefreshCw,
       steps: lang === 'my' ? [
-        'ဝယ်ဖူးသော ဆိုင်များ၏ ဈေးနှုန်း အသစ်များ ရှိလာလျှင် ဆိုင်အားလုံးရဲ့ Menu ကို တစ်ခါတည်း အသစ် တင်ပေးရန် အကြောင်းကြားချက် ပေါ်လာသည်။',
+        'ဝယ်ဖူးသော ဆိုင်များ၏ ဈေးနှုန်း အသစ်များ ရှိလာလျှင် ဆိုင်အားလုံးရဲ့ မီနူးကို တစ်ခါတည်း အသစ် တင်ပေးရန် အကြောင်းကြားချက် ပေါ်လာသည်။',
         'ပြောင်းလဲမှု တစ်ခုချင်းစီကို အတန်းလိုက် ပြထားသည် — အတန်းများသည် အစတွင် အမှန်ခြစ်ထား၍ မလိုသော အတန်းကို အမှန်ခြစ် ဖြုတ်ထားနိုင်သည်။',
         'ဈေးကွာခြားမှု အလွန်ကြီးသော အတန်းတွင် ယူနစ် မှန်မမှန် ပြန်စစ်ရန် သတိပေးချက် ပါသည် — ဈေးတင်ခြင်း မပြုမီ ယူနစ်ကို သေချာကြည့်ပါ။',
-        'မလုပ်လိုလျှင် "မလုပ်တော့" (Skip) ကို နှိပ်နိုင်သည် — Menu အဟောင်းအတိုင်း ဆက်ရှိမည်။',
+        'မလုပ်လိုလျှင် "မလုပ်တော့" (Skip) ကို နှိပ်နိုင်သည် — မီနူး အဟောင်းအတိုင်း ဆက်ရှိမည်။',
       ] : [
         'When newer prices exist for shops you bought from, one prompt offers to refresh all shop menus at once.',
         'Each change is shown as a row — rows start checked, and you can untick any row to exclude it.',
@@ -754,7 +754,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: GraduationCap,
       steps: lang === 'my' ? [
         'Desktop ဘေးဘား (သို့) Mobile မီနူးမှ "ပညာပေး" ကို ဖွင့်လျှင် ငွေကြေး ပညာပေး ဆောင်းပါးများကို ဖတ်နိုင်သည်။',
-        'ဆောင်းပါးများကို အမျိုးအစားအလိုက် ရွေးဖတ်နိုင်ပြီး၊ ရှာဖွေနိုင်ကာ၊ ကြိုက်သော ဆောင်းပါးကို Bookmark သိမ်းထားနိုင်သည်။',
+        'ဆောင်းပါးများကို ကဏ္ဍအလိုက် ရွေးဖတ်နိုင်ပြီး၊ ရှာဖွေနိုင်ကာ၊ ကြိုက်သော ဆောင်းပါးကို Bookmark သိမ်းထားနိုင်သည်။',
         'ဆောင်းပါးတိုင်းတွင် အဓိက မှတ်သားဖွယ်ရာများ (Key Takeaways) ပါဝင်သည်။',
       ] : [
         'Open "Learn" from the Desktop navigation rail or Mobile menu to read financial literacy articles.',
@@ -769,7 +769,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       steps: lang === 'my' ? [
         'ပညာပေး စာမျက်နှာတွင် ဆောင်းပါးအသစ် ၅ ပုဒ် ထပ်ထည့်ထားသည် — "ငွေကို မဆုံးရှုံးအောင် ကာကွယ်ခြင်း"၊ "ဝင်ငွေရတာနဲ့ အရင်ဆုံး စုပါ"၊ "ငွေစီးဆင်းမှုနှင့် ဘတ်ဂျက် အခြေခံ"၊ "ငွေဖောင်းပွမှုနှင့် အရေးပေါ် ငွေ"၊ "ငွေကြေးတည်ငြိမ်မှုနှင့် အတူတူ တိုးတက်ခြင်း"။',
         'ဆောင်းပါးတိုင်းတွင် အက်ပ်နှင့် ချိတ်ဆက်ပုံ ပါဝင်သည် — စာရင်းနှင့် ဘတ်ဂျက်ကို သုံး၍ အဲဒီအချက်ကို လက်တွေ့ ဘယ်လို လုပ်နိုင်သည်ကို ပြထားသည်။',
-        'ဆောင်းပါးများကို အမျိုးအစားအလိုက် ရွေးဖတ်နိုင်ပြီး၊ ရှာဖွေနိုင်ကာ၊ Bookmark သိမ်းထားနိုင်သည် — ဖတ်ပြီး ဆောင်းပါးများကို Bookmark ဖြင့်သာ ပြန်ကြည့်နိုင်သည်။',
+        'ဆောင်းပါးများကို ကဏ္ဍအလိုက် ရွေးဖတ်နိုင်ပြီး၊ ရှာဖွေနိုင်ကာ၊ Bookmark သိမ်းထားနိုင်သည် — ဖတ်ပြီး ဆောင်းပါးများကို Bookmark ဖြင့်သာ ပြန်ကြည့်နိုင်သည်။',
       ] : [
         'The Learn page has 5 new articles — protecting money from loss, paying yourself first, cash-flow and budgeting basics, inflation and the safety net, and financial stability and growing together.',
         'Every article ends with how the app helps in practice — how records and budgets let you actually do that point.',
@@ -782,7 +782,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: MessageCircle,
       steps: lang === 'my' ? [
         'Desktop ဘေးဘား (သို့) Mobile မီနူးမှ "အကြံပြုချက်" ကို ဖွင့်လျှင် အက်ပ်အပေါ် အကြံပြုချက် ပေးနိုင်သည်။',
-        'ကြယ် (Star) ၁–၅ လုံးဖြင့် အဆင့်သတ်မှတ်ပြီး၊ အမျိုးအစားရွေးကာ၊ စာဖြင့် အကြံပြုချက် ရေးပို့နိုင်သည်။',
+        'ကြယ် (Star) ၁–၅ လုံးဖြင့် အဆင့်သတ်မှတ်ပြီး၊ ကဏ္ဍရွေးကာ၊ စာဖြင့် အကြံပြုချက် ရေးပို့နိုင်သည်။',
         'ပေးပို့ပြီးသော အကြံပြုချက်များနှင့် Admin ၏ အကြောင်းပြန်ချက်များကို ထိုစာမျက်နှာတွင် ပြန်ကြည့်နိုင်သည်။',
       ] : [
         'Open "Feedback" from the Desktop navigation rail or Mobile menu to share feedback about the app.',
@@ -792,10 +792,10 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'settings',
-      title: pick('၁။ ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း (Settings Hub)', '1. Organized 4-Tab Settings Hub', lang),
+      title: pick('၁။ ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း', '1. Organized 4-Tab Settings Hub', lang),
       icon: Settings,
       steps: lang === 'my' ? [
-        'အထွေထွေ (General): စက်ဘာသာစကား Auto/Manual ပြောင်းခြင်း၊ နေ့စဉ် သတိပေးချက်နှင့် PIN လုံခြုံရေးများ ထားရှိပါသည်။',
+        'အထွေထွေ (General): စက်ဘာသာစကား Auto/Manual ပြောင်းခြင်း၊ နေ့စဉ် အသိပေးချက်နှင့် PIN လုံခြုံရေးများ ထားရှိပါသည်။',
         'စိတ်ကြိုက် (Customize): Light/Dark Mode၊ စတင်ဖွင့်မည့် စာမျက်နှာ၊ Quick Entry ပုံသေအမျိုးအစား၊ Lucky Logo နှင့် Vehicles/Shops module ဖွင့်/ပိတ်တို့ ပါဝင်သည်။',
         'ချိန်ညှိမှု (Configuration) & အဆင့်မြင့် (Advanced): သိန်း/ကျပ် ပြသပုံ (Lakh/Kyat)၊ နေ့စဉ်သုံးစွဲမှု ကန့်သတ်ချက်၊ Sync Health၊ Backup Export/Import နှင့် Tour ပြန်ကြည့်ခြင်းတို့ ပါဝင်သည်။',
       ] : [
@@ -810,7 +810,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: FileSpreadsheet,
       steps: lang === 'my' ? [
         'Google, Email သို့မဟုတ် Passkey ဖြင့် ဝင်ထားသူများ၏ စာရင်းများသည် အင်တာနက် ရှိချိန်တွင် Cloud ပေါ်သို့ အလိုအလျောက် Sync လုပ်သိမ်းဆည်းပေးပါသည်။',
-        '"ဒေတာ စီမံခန့်ခွဲမှု" (Data Management / Settings -> Advanced) ထဲရှိ CSV / Excel Export (Excel / CSV ထုတ်ယူမည်) ခလုတ်ဖြင့် စာရင်းများကို CSV သို့မဟုတ် .xlsx Excel ဖိုင်အဖြစ် ထုတ်ယူနိုင်သည် — Premium အသုံးပြုသူများသာ ရပါသည်။',
+        '"ဒေတာ စီမံခန့်ခွဲမှု" (ဆက်တင် -> အဆင့်မြင့်) ထဲရှိ CSV / Excel Export (Excel / CSV ထုတ်ယူမည်) ခလုတ်ဖြင့် စာရင်းများကို CSV သို့မဟုတ် .xlsx Excel ဖိုင်အဖြစ် ထုတ်ယူနိုင်သည် — Premium အသုံးပြုသူများသာ ရပါသည်။',
         '"အစီရင်ခံစာ" (Reports) စာမျက်နှာတွင် လစဉ် စာရင်းရှင်းတမ်း PDF ထုတ်ယူနိုင်ပြီး "ဒေတာ စီမံခန့်ခွဲမှု" ထဲတွင် "JSON Backup သိမ်းမည်" (Premium အသုံးပြုသူများသာ) ပြုလုပ်နိုင်ပါသည်။',
       ] : [
         'Data saves locally first and auto-syncs in the background when signed in and connected to the internet.',
@@ -824,8 +824,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: Lock,
       steps: lang === 'my' ? [
         'အက်ပလီကေးရှင်း စဖွင့်ချိန်တွင် သူတစ်ပါး မမြင်ရစေရန် ၄-လုံးပါ PIN Code သော့ ခတ်ထားနိုင်ပါသည်။',
-        'အကောင့် (Account) စာမျက်နှာ သို့မဟုတ် Settings -> အထွေထွေ ထဲရှိ "လျှို့ဝှက်နံပါတ် ဖွင့်မည်" (App PIN Lock) တွင် အချိန်မရွေး ဖွင့်/ပိတ်/ပြောင်းလဲနိုင်ပါသည်။',
-        'PIN Lock ဖွင့်ထားပါက App ပြောင်းထွက်ချိန်တွင် Privacy Curtain ဖုံးအုပ်ပေးပြီး ၂ မိနစ်ကျော်ကြာပါက အလိုအလျောက် Lock ချပေးပါသည် — ချက်ချင်း Lock ချလိုပါက အပေါ်ဘား သို့မဟုတ် Sidebar ရှိ သော့ပုံခလုတ် ("အက်ပ်ကို လော့ခ်ချမည်") ကို နှိပ်နိုင်ပါသည်။',
+        'အကောင့် (Account) စာမျက်နှာ သို့မဟုတ် ဆက်တင် -> အထွေထွေ ထဲရှိ "လျှို့ဝှက်နံပါတ် ဖွင့်မည်" (အက်ပ် PIN Lock) တွင် အချိန်မရွေး ဖွင့်/ပိတ်/ပြောင်းလဲနိုင်ပါသည်။',
+        'PIN Lock ဖွင့်ထားပါက အက်ပ် ပြောင်းထွက်ချိန်တွင် Privacy Curtain ဖုံးအုပ်ပေးပြီး ၂ မိနစ်ကျော်ကြာပါက အလိုအလျောက် Lock ချပေးပါသည် — ချက်ချင်း Lock ချလိုပါက အပေါ်ဘား သို့မဟုတ် Sidebar ရှိ သော့ပုံခလုတ် ("အက်ပ်ကို လော့ခ်ချမည်") ကို နှိပ်နိုင်ပါသည်။',
       ] : [
         'Protect app privacy with a 4-digit PIN lock on app startup.',
         'Enable, update, or disable the PIN in Account or Settings -> General under "App PIN Lock".',
@@ -851,7 +851,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၁။ Cloud Reconciliation စနစ် (ဖျက်ထားသော စာရင်းများ ပြန်မပေါ်လာစေခြင်း)', '1. Cloud Reconciliation & Permanent Deletion', lang),
       icon: RefreshCw,
       steps: lang === 'my' ? [
-        'NgweSarYin ၏ Cloud Sync စနစ်သည် "Reconcile-and-Purge" နည်းပညာကို အသုံးပြုထားသဖြင့် ဖျက်ပစ်လိုက်သော စာရင်းများ၊ အကြွေးမှတ်တမ်းများနှင့် Wallet အဟောင်းများ Cloud မှ ပြန်လည် ပေါ်လာခြင်း မရှိစေရန် အလိုအလျောက် သန့်စင်ပေးပါသည်။',
+        'NgweSarYin ၏ Cloud Sync စနစ်သည် "Reconcile-and-Purge" နည်းပညာကို အသုံးပြုထားသဖြင့် ဖျက်ပစ်လိုက်သော စာရင်းများ၊ အကြွေးမှတ်တမ်းများနှင့် ပိုက်ဆံအိတ် အဟောင်းများ Cloud မှ ပြန်လည် ပေါ်လာခြင်း မရှိစေရန် အလိုအလျောက် သန့်စင်ပေးပါသည်။',
         'ငွေစာရင်း သို့မဟုတ် အကြွေးစာရင်းတစ်ခုခုကို ဖျက်လိုက်သည့်အခါ သင့်ဖုန်း/စက်တွင်းမှ ချက်ချင်း ဖယ်ရှားပေးပြီး အွန်လိုင်းရှိချိန်တွင် Firestore Cloud မှပါ Sync ဖျက်သိမ်းပေးပါသည်။',
         'အခြား စက် သို့မဟုတ် Browser တစ်ခုခုမှ အကောင့်ပြန်ဖွင့်ချိန်တွင်လည်း Cloud နှင့် Sync ပြီးသားဖြစ်ပါက ဖျက်ပြီးသား စာရင်းဟောင်းများ ပြန်လည် မပေါ်လာစေရန် ထိန်းသိမ်းပေးပါသည်။',
       ] : [
@@ -866,7 +866,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: Database,
       steps: lang === 'my' ? [
         'စမ်းသပ်ထားသော စာရင်းမှတ်တမ်းအားလုံးကို ရှင်းလင်းပြီး စာရင်းအသစ် စတင်လိုပါက Sidebar ရှိ "ဒေတာ စီမံခန့်ခွဲမှု" (Data Management) သို့ သွားပါ။',
-        '"ဒေတာအားလုံး ဖျက်မည် (Clear All Data)" ခလုတ်ကို နှိပ်ပါက စက်တွင်းရှိ စာရင်းများအပြင် Google Cloud ပေါ်ရှိ Transactions, Debts, Custom Wallets, Budgets စာရင်းများကိုပါ အပြီးတိုင် သန့်ရှင်းပေးပါမည်။',
+        '"ဒေတာအားလုံး ဖျက်မည် (Clear All Data)" ခလုတ်ကို နှိပ်ပါက စက်တွင်းရှိ စာရင်းများအပြင် Google Cloud ပေါ်ရှိ Transactions, Debts, စိတ်ကြိုက် ပိုက်ဆံအိတ်များ, Budgets စာရင်းများကိုပါ အပြီးတိုင် သန့်ရှင်းပေးပါမည်။',
         'သန့်ရှင်းရေး ပြီးဆုံးပါက မူလ အခြေခံ "ငွေသား (Cash)" ပိုက်ဆံအိတ်တစ်ခုသာ ကျန်ရှိစေမည်ဖြစ်ပြီး လက်ကျန်ငွေ 0 ဖြင့် စိတ်သန့်သန့် အသစ်ပြန်လည် စတင်နိုင်ပါသည်။',
       ] : [
         'To reset your entire dataset and begin anew, navigate to "Data Management" in the sidebar.',
@@ -881,7 +881,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       steps: lang === 'my' ? [
         '"ဒေတာ စီမံခန့်ခွဲမှု" ကဏ္ဍတွင် "JSON Backup သိမ်းမည်" (Export Backup) ကို နှိပ်၍ မိမိ၏ စာရင်းဒေတာအားလုံးကို ဖိုင်အဖြစ် ကွန်ပျူတာ သို့မဟုတ် ဖုန်းထဲသို့ ဒေါင်းလုဒ်ဆွဲထားနိုင်ပါသည်။',
         'နောင်တစ်ချိန်တွင် ထိုဒေတာများကို ပြန်လည်အသုံးပြုလိုပါက "JSON Backup ထည့်မည်" (Import Backup) ကို နှိပ်ပြီး ယခင်သိမ်းထားသော .json ဖိုင်ကို ရွေးချယ်ပေးရုံဖြင့် စာရင်းအားလုံး ချက်ချင်း ပြန်လည်ရောက်ရှိလာမည် ဖြစ်ပါသည်။',
-        'JSON Backup ဖိုင်ထုတ်ယူခြင်းကို ဒေတာလုံခြုံရေးအတွက် အသုံးပြုသူတိုင်း (Free နှင့် Guest အပါအဝင်) အခမဲ့ အသုံးပြုနိုင်ပြီး Export ပြုလုပ်ထားသည့် မှတ်တမ်းအချိန်ကိုလည်း ကြည့်ရှုနိုင်ပါသည်။',
+        'JSON Backup ဖိုင်ထုတ်ယူခြင်းကို ဒေတာလုံခြုံရေးအတွက် အသုံးပြုသူတိုင်း (Free နှင့် ဧည့်သည်အပါအဝင်) အခမဲ့ အသုံးပြုနိုင်ပြီး Export ပြုလုပ်ထားသည့် မှတ်တမ်းအချိန်ကိုလည်း ကြည့်ရှုနိုင်ပါသည်။',
       ] : [
         'Click "Export JSON backup" in Data Management to download your complete financial records into a local JSON file.',
         'To restore on any device, click "Import JSON backup" and select your previously saved .json file to recover all records seamlessly.',
@@ -962,11 +962,11 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'cloud_security',
-      title: pick('နေ့စဉ် သတိပေးချက် အချိန် သတ်မှတ်ခြင်း', 'Daily Reminder Time', lang),
+      title: pick('နေ့စဉ် အသိပေးချက် အချိန် သတ်မှတ်ခြင်း', 'Daily Reminder Time', lang),
       icon: Zap,
       steps: lang === 'my' ? [
-        'အကောင့်စာမျက်နှာ (Account) ရှိ သတိပေးချက်များ အပိုင်းတွင် နေ့စဉ် စာရင်းမှတ်ရန် သတိပေးမည့် အချိန်ကို ကိုယ်တိုင် ရွေးထားနိုင်ပါသည်။',
-        'ဒီနေ့ စာရင်းသွင်းပြီးပါက သတိပေးချက်ကို ကျော်ရန် (Skip if already logged today) ကိုလည်း ဖွင့်ထားနိုင်ပါသည်။',
+        'အကောင့်စာမျက်နှာ (Account) ရှိ အသိပေးချက်များ အပိုင်းတွင် နေ့စဉ် စာရင်းမှတ်ရန် သတိပေးမည့် အချိန်ကို ကိုယ်တိုင် ရွေးထားနိုင်ပါသည်။',
+        'ဒီနေ့ စာရင်းသွင်းပြီးပါက အသိပေးချက်ကို ကျော်ရန် (Skip if already logged today) ကိုလည်း ဖွင့်ထားနိုင်ပါသည်။',
       ] : [
         'In Account, under Reminders, choose the time of day for your daily record-keeping reminder.',
         'You can also enable "Skip if already logged today" so it stays quiet once you have recorded.',
@@ -1086,7 +1086,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setSelectedTopic(null); }}
-                placeholder={pick('လမ်းညွှန် ရှာရန်...', 'Search guide...', lang)}
+                placeholder={pick('လမ်းညွှန် ရှာဖွေရန်...', 'Search guide...', lang)}
                 className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white/10 text-white placeholder-slate-400 text-xs border border-white/20 focus:outline-none focus:ring-2 focus:ring-violet-400"
               />
               {searchQuery && (

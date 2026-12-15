@@ -24,9 +24,9 @@ const STORAGE = src('../storage.ts');
 
 describe('overlay toggles (v7.7.0)', () => {
   it('three switch chips with the exact MY/EN labels, default ON via storage', () => {
-    expect(CARD).toContain("label: isMy ? 'ဈေးနေ့' : 'Market day'");
-    expect(CARD).toContain("label: isMy ? 'မြန်မာပြက္ခဒိန်' : 'Myanmar calendar'");
-    expect(CARD).toContain("label: isMy ? 'ရုံးပိတ်ရက်' : 'Public holidays'");
+    expect(CARD).toContain("label: pick('ဈေးနေ့', 'Market day', lang)"); // Phase 4: pick() for th/zh
+    expect(CARD).toContain("label: pick('မြန်မာပြက္ခဒိန်', 'Myanmar calendar', lang)");
+    expect(CARD).toContain("label: pick('ရုံးပိတ်ရက်', 'Public holidays', lang)");
     expect(CARD).toContain('role="switch"');
     expect(CARD).toContain('aria-checked={on}');
     expect(CARD).toContain('min-h-11');
@@ -57,11 +57,11 @@ describe('overlay toggles (v7.7.0)', () => {
 
   it('subtitle, legend, panel lines and aria facts are wired', () => {
     expect(CARD).toContain('myanmarMonthSubtitle(year, month, isMy)');
-    expect(CARD).toContain("{isMy ? 'တောင်ကြီးဈေးနေ့' : 'Taunggyi market'}");
-    expect(CARD).toContain("{isMy ? 'အခြားဈေးနေ့' : 'Other market'}");
-    expect(CARD).toContain("{isMy ? 'လပြည့်' : 'Full moon'}");
-    expect(CARD).toContain("{isMy ? 'လကွယ်' : 'New moon'}");
-    expect(CARD).toContain("{isMy ? 'ရုံးပိတ်ရက်' : 'Public holiday'}");
+    expect(CARD).toContain("{pick('တောင်ကြီးဈေးနေ့', 'Taunggyi market', lang)}"); // Phase 4
+    expect(CARD).toContain("{pick('အခြားဈေးနေ့', 'Other market', lang)}");
+    expect(CARD).toContain("{pick('လပြည့်', 'Full moon', lang)}");
+    expect(CARD).toContain("{pick('လကွယ်', 'New moon', lang)}");
+    expect(CARD).toContain("{pick('ရုံးပိတ်ရက်', 'Public holiday', lang)}");
     expect(CARD).toContain("panelMarket.panelMy");
     expect(CARD).toContain('formatMyanmarDate(panelMyanmar, isMy)');
     expect(CARD).toContain('panelHoliday.nameMy');
@@ -95,7 +95,7 @@ describe('guide step + attribution (v7.7.0)', () => {
 });
 
 describe('i18n census (v7.7.0)', () => {
-  it('all template pairs match the verified Flow UX + v7.7.0 census count (384)', () => {
+  it('all template pairs match the verified Flow UX + v7.7.0 census count (397)', () => {
     // Needle built dynamically so this test file does not add to it.
     const needle = 'pick' + 'Tpl(';
     const root = new URL('../../', import.meta.url);
@@ -113,7 +113,7 @@ describe('i18n census (v7.7.0)', () => {
       }
     };
     walk(root);
-    expect(count).toBe(384);
+    expect(count).toBe(397); // Phase 4: +12 converted ternary/JSX pickTpl calls; Phase 5: +1 guest wallet-limit message
   }, 30000); // [v7.7.2] whole-src walk: 5s default times out under load
 
   it('Windows backslash paths normalise to slash paths', () => {

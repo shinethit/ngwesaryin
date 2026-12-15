@@ -17,7 +17,7 @@ import { isWalletMatch, effectiveIncludeInTotals, isSharedWallet } from '../util
 import { balanceToneClassLight } from '../utils/balanceTone'; // [v7.6.75 PENDING-A] Light-surface tone for the white card balance.
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { buildWalletDeleteWarning } from '../utils/walletDeleteWarning';
-import { parseMyanmarNumber } from '../utils/myanmarDigits';
+import { fmtCount, parseMyanmarNumber } from '../utils/myanmarDigits';
 import { OdometerText } from './motion/OdometerText';
 import { SegmentedPill } from './motion/SegmentedPill';
 import { ShareWalletModal } from './ShareWalletModal';
@@ -343,7 +343,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
       setDeleteConfirm({
         wallet,
         message: lang === 'my'
-          ? `ဤ Shared Wallet (${wallet.name}) မှ ထွက်ခွာမည်မှာ သေချာပါသလား?\n(မှတ်ချက် — Shared Wallet ကို ပိုင်ရှင်သာ ဖျက်ပိုင်ခွင့်ရှိပြီး၊ ဖိတ်ခေါ်ခံထားရသူသည် ထွက်ခွာခြင်းသာ ပြုလုပ်နိုင်ပါသည်)`
+          ? `ဤ မျှဝေထားသော ပိုက်ဆံအိတ် (${wallet.name}) မှ ထွက်ခွာမည်မှာ သေချာပါသလား?\n(မှတ်ချက် — မျှဝေထားသော ပိုက်ဆံအိတ်ကို ပိုင်ရှင်သာ ဖျက်ပိုင်ခွင့်ရှိပြီး၊ ဖိတ်ခေါ်ခံထားရသူသည် ထွက်ခွာခြင်းသာ ပြုလုပ်နိုင်ပါသည်)`
           : `Are you sure you want to leave this shared wallet (${wallet.nameEn || wallet.name})?`,
       });
       return;
@@ -510,11 +510,17 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   };
 
   const handleOpenAddWallet = () => {
-    // [v7.5.55] Free at the limit goes to the upgrade modal. Guest at the
-    // limit still opens the modal — the App-level handler enforces the
-    // guest limit with the sign-in prompt (this view has no auth opener).
+    // [Phase 5] The create entry is never hidden at the limit — it
+    // explains instead: Free goes to the upgrade modal, Guest goes
+    // straight to sign-in (before filling a form the save would
+    // refuse). Without an auth opener the guest falls through to
+    // the modal and the App handler enforces the limit on save.
     if (isAtLimit && plan === 'free') {
       onOpenUpgradeModal();
+      return;
+    }
+    if (isAtLimit && plan === 'guest' && onOpenSignIn) {
+      onOpenSignIn();
       return;
     }
     setWalletToEdit(null);
@@ -539,14 +545,14 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 
   // Mini Currency Converter calculation
   const calcRateNumber = useMemo(() => {
-    if (calcCustomRate && parseFloat(calcCustomRate) > 0) {
-      return parseFloat(calcCustomRate);
+    if (calcCustomRate && parseMyanmarNumber(calcCustomRate) > 0) {
+      return parseMyanmarNumber(calcCustomRate);
     }
     return getCurrencyInfo(calcCurrency).defaultRateToMMK;
   }, [calcCurrency, calcCustomRate, ratesSnapshot.updatedAt]);
 
   const calcResultMMK = useMemo(() => {
-    const amt = parseFloat(calcAmount) || 0;
+    const amt = parseMyanmarNumber(calcAmount) || 0;
     return amt * calcRateNumber;
   }, [calcAmount, calcRateNumber]);
 
@@ -556,7 +562,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
       {/* Header — compact single row [v7.6.33] */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2.5 sm:px-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900">
             {pick('ပိုက်ဆံအိတ်များနှင့် ဘဏ်အကောင့်များ', 'Wallets & Bank Accounts', lang)}
           </h1>
           {/* [v7.5.60 S-43] Usage is ALWAYS visible, not only at the
@@ -564,17 +570,17 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               Shared-from-other wallets don't count toward the limit. */}
           <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
             {plan === 'premium'
-              ? (pickTpl('ပိုက်ဆံအိတ် {0} ခု', '{0} wallets', lang, wallets.filter((w) => !w.isSharedFromOther).length))
-              : (pickTpl('ပိုက်ဆံအိတ် {0}/{1} ခု', 'Wallets {0}/{1}', lang, wallets.filter((w) => !w.isSharedFromOther).length, maxFreeWallets))}
+              ? (pickTpl('ပိုက်ဆံအိတ် {0} ခု', '{0} wallets', lang, fmtCount(wallets.filter((w) => !w.isSharedFromOther).length, lang)))
+              : (pickTpl('ပိုက်ဆံအိတ် {0}/{1} ခု', 'Wallets {0}/{1}', lang, fmtCount(wallets.filter((w) => !w.isSharedFromOther).length, lang), fmtCount(maxFreeWallets, lang)))}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           {/* Exchange Rates Toggle */}
           <button
             type="button"
             onClick={() => setShowExchangeRatesPanel(!showExchangeRatesPanel)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer active:scale-95 shadow-2xs ${
+            className={`inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 px-3.5 min-h-11 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer active:scale-95 shadow-2xs ${
               showExchangeRatesPanel
                 ? 'bg-violet-600 text-white border-violet-600'
                 : 'bg-violet-50 hover:bg-violet-100/80 text-violet-900 border-violet-200'
@@ -594,13 +600,16 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               banner below (they were duplicated here and there) — the
               header keeps just Rates + Add Wallet. */}
 
-          {/* Add Wallet Button */}
+          {/* Add Wallet Button — [Phase 5] labelled ပိုက်ဆံအိတ်အသစ်
+              (was အကောင့်သစ်, which reads as sign-up); the one primary
+              action of the header, full share of the mobile row. */}
           <button
+            type="button"
             onClick={handleOpenAddWallet}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 shadow-xs active:scale-95 transition-all cursor-pointer"
+            className="inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 px-4 min-h-11 rounded-xl text-sm font-semibold whitespace-nowrap text-white bg-violet-600 hover:bg-violet-700 shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4 text-white stroke-[2.5]" />
-            <span>{pick('အကောင့်သစ်', 'Add Wallet', lang)}</span>
+            <span>{pick('ပိုက်ဆံအိတ်အသစ်', 'Add Wallet', lang)}</span>
             {isAtLimit && <Lock className="w-3 h-3 text-amber-200" />}
           </button>
         </div>
@@ -622,14 +631,17 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           <div className="flex items-center gap-2 text-xs sm:text-sm text-amber-900 font-medium min-w-0">
             <Lock className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
-              {pickTpl('{0} တွင် ပိုက်ဆံအိတ် အများဆုံး {1} ခုသာ ထည့်သွင်းခွင့်ပြုထားသည်။ စိတ်ကြိုက်အကောင့်များ ထည့်သွင်းရန် Premium သို့ အဆင့်မြှင့်ပါ။', '{0} allows up to {1} wallets. Upgrade to Premium to create unlimited custom bank accounts and digital wallets.', lang, plan === 'guest' ? 'Guest Mode' : 'Free Plan', maxFreeWallets)}
+              {plan === 'guest'
+                ? pickTpl('{0} တွင် ပိုက်ဆံအိတ် အများဆုံး {1} ခုသာ ထည့်နိုင်ပါသည်။ ပိုက်ဆံအိတ် ထပ်ထည့်ရန် Sign in လုပ်ပါ။', '{0} allows up to {1} wallet. Sign in to add more wallets.', lang, pick('ဧည့်သည်စနစ်', 'Guest Mode', lang), fmtCount(maxFreeWallets, lang))
+                : pickTpl('{0} တွင် ပိုက်ဆံအိတ် အများဆုံး {1} ခုသာ ထည့်သွင်းခွင့်ပြုထားသည်။ စိတ်ကြိုက်အကောင့်များ ထည့်သွင်းရန် Premium သို့ အဆင့်မြှင့်ပါ။', '{0} allows up to {1} wallets. Upgrade to Premium to create unlimited custom bank accounts and digital wallets.', lang, 'Free Plan', maxFreeWallets)}
             </span>
           </div>
           <button
-            onClick={onOpenUpgradeModal}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 whitespace-nowrap"
+            type="button"
+            onClick={plan === 'guest' && onOpenSignIn ? onOpenSignIn : onOpenUpgradeModal}
+            className="px-3 min-h-11 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 whitespace-nowrap cursor-pointer"
           >
-            {pick('အဆင့်မြှင့်မည်', 'Upgrade', lang)}
+            {plan === 'guest' ? pick('Sign in လုပ်မည်', 'Sign In', lang) : pick('အဆင့်မြှင့်မည်', 'Upgrade', lang)}
           </button>
         </div>
       )}
@@ -639,7 +651,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
         <div className="relative z-10 flex flex-col sm:flex-row lg:flex-col lg:items-start xl:flex-row xl:items-center justify-between gap-2.5">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs uppercase tracking-wider font-semibold text-amber-300">
+              <span className="text-xs font-semibold text-amber-300">
                 {lang === 'my'
                   ? excludedWallets.length > 0
                     ? 'စုစုပေါင်းထဲ ရောထားသော လက်ကျန် (ကျပ်ဖြင့်)'
@@ -658,7 +670,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
                 the exact kyat value is the title tooltip.
                 [v7.5.68 R8] leading loosened — same descender clipping as the Dashboard hero. */}
-            <div className="text-3xl sm:text-4xl font-black mt-1 tracking-tight leading-[1.4]" title={hideBalances ? undefined : formatMMK(totalIncludedMMK)}>
+            <div className="text-3xl sm:text-4xl font-black mt-1 leading-[1.4]" title={hideBalances ? undefined : formatMMK(totalIncludedMMK)}>
               <OdometerText value={hideBalances ? '••••' : formatLakhs(totalIncludedMMK, lang)} />
             </div>
 
@@ -748,7 +760,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 </div>
                 {exchangeRatesInfo.open && (
                 <p className="text-[11px] text-slate-500">
-                  {pick('လက်ရှိ ခန့်မှန်း ပေါက်ဈေးများဖြစ်ပြီး Wallet တစ်ခုချင်းစီတွင် စိတ်ကြိုက် ပြင်ဆင်နိုင်ပါသည်', 'Estimated reference rates. Can be customized for each individual wallet.', lang)}
+                  {pick('လက်ရှိ ခန့်မှန်း ပေါက်ဈေးများဖြစ်ပြီး ပိုက်ဆံအိတ် တစ်ခုချင်းစီတွင် စိတ်ကြိုက် ပြင်ဆင်နိုင်ပါသည်', 'Estimated reference rates. Can be customized for each individual wallet.', lang)}
                 </p>
                 )}
               </div>
@@ -774,7 +786,8 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.4fr)] gap-2 w-full flex-1 min-w-0">
               <div className="relative min-w-0">
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   value={calcAmount}
                   onChange={(e) => setCalcAmount(e.target.value)}
                   placeholder="100"
@@ -795,7 +808,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     const effectiveRate = getCurrencyInfo(curr.code).defaultRateToMMK;
                     return (
                       <option key={curr.code} value={curr.code}>
-                        {curr.flag} {curr.code} (1 = {effectiveRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} Ks)
+                        {curr.flag} {curr.code} (1 = {effectiveRate.toLocaleString('en-US', { maximumFractionDigits: 2 })} Ks)
                       </option>
                     );
                   })}
@@ -803,9 +816,9 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               </div>
 
               <div className="p-2 bg-violet-600 text-white rounded-lg flex items-center justify-between min-w-0 flex-wrap gap-x-2 gap-y-0.5 font-bold text-xs shadow-2xs">
-                <span className="break-words">≈ {calcResultMMK.toLocaleString(undefined, { maximumFractionDigits: 2 })} MMK</span>
+                <span className="break-words">≈ {calcResultMMK.toLocaleString('en-US', { maximumFractionDigits: 2 })} MMK</span>
                 <span className="text-[10px] text-amber-200 shrink-0">
-                  (@ {calcRateNumber.toLocaleString(undefined, { maximumFractionDigits: 2 })})
+                  (@ {calcRateNumber.toLocaleString('en-US', { maximumFractionDigits: 2 })})
                 </span>
               </div>
             </div>
@@ -875,7 +888,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       <span className="text-xs font-black text-slate-900">{curr.code}</span>
                     </div>
                     <div className="text-xs font-bold text-violet-900">
-                      1 {curr.code} ≈ {liveCurrRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} Ks
+                      1 {curr.code} ≈ {liveCurrRate.toLocaleString('en-US', { maximumFractionDigits: 2 })} Ks
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">
                       {assignedWallets.length > 0
@@ -963,9 +976,20 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           <JadeEmptyStateArt variant="wallets" className="w-20 h-20 mx-auto mb-2" />
           <p className="text-sm font-semibold text-slate-500">
             {walletFilter === 'excluded'
-              ? (pick('စုစုပေါင်းထဲ မရောဘဲ သီးသန့်ထားသော အကောင့် မရှိသေးပါ', 'No wallets excluded from totals', lang))
-              : (pick('အကောင့်များ မရှိသေးပါ', 'No wallets found', lang))}
+              ? (pick('စုစုပေါင်းထဲ မရောဘဲ သီးသန့်ထားသော ပိုက်ဆံအိတ် မရှိသေးပါ', 'No wallets excluded from totals', lang))
+              : (pick('ပိုက်ဆံအိတ် မရှိသေးပါ', 'No wallets yet', lang))}
           </p>
+          {/* [Phase 5] Empty state carries the same create entry as
+              the header — never a dead end. */}
+          <button
+            type="button"
+            onClick={handleOpenAddWallet}
+            className="mt-3 inline-flex items-center gap-1.5 px-4 min-h-11 rounded-xl text-sm font-semibold whitespace-nowrap text-white bg-violet-600 hover:bg-violet-700 shadow-xs active:scale-95 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4 text-white stroke-[2.5]" />
+            <span>{pick('ပိုက်ဆံအိတ်အသစ်', 'Add Wallet', lang)}</span>
+            {isAtLimit && <Lock className="w-3 h-3 text-amber-200" />}
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-3">
@@ -1028,7 +1052,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       </span>
                     </div>
 
-                    <h3 className="font-bold text-base text-slate-900 tracking-tight break-words min-w-0 flex-1">
+                    <h3 className="font-bold text-base text-slate-900 break-words min-w-0 flex-1">
                       {nameOf(wallet, lang)}
                     </h3>
 
@@ -1099,7 +1123,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                           <button
                             onClick={() => requestDeleteWallet(wallet)}
                             className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-amber-50 cursor-pointer transition-colors flex items-center justify-center"
-                            title={pick('Shared Wallet မှ ထွက်ခွာမည်', 'Leave Shared Wallet', lang)}
+                            title={pick('မျှဝေထားသော ပိုက်ဆံအိတ်မှ ထွက်ခွာမည်', 'Leave Shared Wallet', lang)}
                           >
                             <LogOut className="w-4 h-4 text-amber-600" />
                           </button>
@@ -1114,7 +1138,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                                   ? 'text-violet-600 bg-violet-50 hover:bg-violet-100'
                                   : 'text-slate-400 hover:text-violet-600 hover:bg-violet-50'
                               }`}
-                              title={pick('Wallet မျှဝေမည် နှင့် ခွင့်ပြုချက်များ သတ်မှတ်မည်', 'Share Wallet & Set Rights', lang)}
+                              title={pick('ပိုက်ဆံအိတ် မျှဝေမည် နှင့် ခွင့်ပြုချက်များ သတ်မှတ်မည်', 'Share Wallet & Set Rights', lang)}
                             >
                               <UserPlus className="w-4 h-4" />
                             </button>
@@ -1123,7 +1147,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                             <button
                               onClick={() => handleOpenEditWallet(wallet)}
                               className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer transition-colors flex items-center justify-center"
-                              title={pick('အကောင့် ပြင်ဆင်မည်', 'Edit Wallet', lang)}
+                              title={pick('အကောင့် ပြင်မည်', 'Edit Wallet', lang)}
                             >
                               <Edit2 className="w-4 h-4 text-slate-600" />
                             </button>
@@ -1134,7 +1158,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                               className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-rose-700 rounded-lg hover:bg-rose-50 cursor-pointer transition-colors flex items-center justify-center"
                               title={
                                 wallet.sharedWith && wallet.sharedWith.length > 0
-                                  ? (pick('Shared Wallet အပြီးဖျက်မည်', 'Delete Shared Wallet', lang))
+                                  ? (pick('မျှဝေထားသော ပိုက်ဆံအိတ် အပြီးဖျက်မည်', 'Delete Shared Wallet', lang))
                                   : (pick('အကောင့် ဖျက်မည်', 'Delete Wallet', lang))
                               }
                             >
@@ -1208,7 +1232,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       full kyat); exact kyat is the title tooltip. Foreign
                       wallets keep their own currency format. */}
                   <div
-                    className={`text-xl font-black tracking-tight leading-tight ${balanceToneClassLight(convertToMMK(wallet.balance, wallet.currency, wallet.exchangeRate))}`}
+                    className={`text-xl font-black leading-tight ${balanceToneClassLight(convertToMMK(wallet.balance, wallet.currency, wallet.exchangeRate))}`}
                     title={!hideBalances && (wallet.currency || 'MMK') === 'MMK' ? formatMMK(wallet.balance) : undefined}
                   >
                     {hideBalances
@@ -1272,10 +1296,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 {isForeign && (
                   <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                     <TrendingUp className="w-3.5 h-3.5 text-violet-600 shrink-0" />
-                    <span>1 {wallet.currency} = {effectiveRate.toLocaleString()} Ks</span>
+                    <span>1 {wallet.currency} = {effectiveRate.toLocaleString('en-US')} Ks</span>
                     <span className="text-slate-300">·</span>
                     <span className="font-bold text-emerald-700">
-                      ≈ {convertedBalance.toLocaleString()} MMK
+                      ≈ {convertedBalance.toLocaleString('en-US')} MMK
                     </span>
                   </div>
                 )}
@@ -1435,8 +1459,8 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   {pick('လွှဲပြောင်းမည့် ပမာဏ:', 'Transfer Amount:', lang)}
                 </label>
                 <input
-                  type="number"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   required
                   placeholder="50000"
                   value={transferAmount}
@@ -1714,10 +1738,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               {pick('ပိုင်ဆိုင်မှု လွှဲပြောင်းမည်', 'Transfer ownership', lang)}
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {pickTpl('“{0}” ၏ ပိုင်ဆိုင်မှုကို လွှဲပြောင်းမည့် အဖွဲ့ဝင်၏ Email ကို ထည့်ပါ။ (ဤ Wallet ၏ လက်ရှိ အဖွဲ့ဝင် ဖြစ်ရပါမည်)', 'Enter the email of the member to transfer ownership of "{1}" to. (They must already be a member of this wallet.)', lang, transferOwnerWallet.name, transferOwnerWallet.nameEn || transferOwnerWallet.name)}
+              {pickTpl('“{0}” ၏ ပိုင်ဆိုင်မှုကို လွှဲပြောင်းမည့် အဖွဲ့ဝင်၏ Email ကို ထည့်ပါ။ (ဤ ပိုက်ဆံအိတ်၏ လက်ရှိ အဖွဲ့ဝင် ဖြစ်ရပါမည်)', 'Enter the email of the member to transfer ownership of "{1}" to. (They must already be a member of this wallet.)', lang, transferOwnerWallet.name, transferOwnerWallet.nameEn || transferOwnerWallet.name)}
             </p>
             <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-              {pick('⚠️ လွှဲပြောင်းပြီးနောက် သင်သည် ပိုင်ရှင် မဟုတ်တော့ပါ။ Wallet ကို ဖျက်ခြင်း/မျှဝေခြင်း လုပ်ပိုင်ခွင့်များသည် ပိုင်ရှင်အသစ်ထံသို့ ရောက်သွားပါမည်။', '⚠️ After the transfer you will no longer be the owner. Delete/share rights move to the new owner.', lang)}
+              {pick('⚠️ လွှဲပြောင်းပြီးနောက် သင်သည် ပိုင်ရှင် မဟုတ်တော့ပါ။ ပိုက်ဆံအိတ်ကို ဖျက်ခြင်း/မျှဝေခြင်း လုပ်ပိုင်ခွင့်များသည် ပိုင်ရှင်အသစ်ထံသို့ ရောက်သွားပါမည်။', '⚠️ After the transfer you will no longer be the owner. Delete/share rights move to the new owner.', lang)}
             </p>
             <div>
               <input

@@ -58,7 +58,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     {
       id: 'app_review',
       icon: Star,
-      labelMy: '⭐ App သုံးသပ်ချက်',
+      labelMy: '⭐ အက်ပ်သုံးသပ်ချက်',
       labelEn: 'App Review', labelTh: '⭐ รีวิวแอป', labelZh: '⭐ 应用评价',
       color: 'bg-amber-500/10 text-amber-700 border-amber-200',
     },
@@ -219,7 +219,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             {/* Category Chips Selector */}
             <div>
               <label className="block text-slate-700 font-bold mb-1.5">
-                {pick('အမျိုးအစား ရွေးချယ်ပါ:', 'Feedback Category:', lang)}
+                {pick('ကဏ္ဍ ရွေးချယ်ပါ:', 'Feedback Category:', lang)}
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {categoriesConfig.map((cat) => {

@@ -62,7 +62,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
           bg: 'bg-gradient-to-r from-amber-600 via-amber-700 to-orange-700 text-amber-50',
           badgeBg: 'bg-amber-900/60 text-amber-200 border-amber-500/40',
           border: 'border-amber-500/40',
-          labelMy: 'သတိပေးချက်',
+          labelMy: 'အသိပေးချက်',
           labelEn: 'Notice',
           labelTh: 'ประกาศแจ้งเตือน',
           labelZh: '通知',
@@ -220,7 +220,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                     </span>
                   )}
                 </div>
-                <h3 className="text-lg sm:text-xl font-black text-white pt-1 tracking-tight break-words">
+                <h3 className="text-lg sm:text-xl font-black text-white pt-1 break-words">
                   {selectedMessage.title}
                 </h3>
               </div>
@@ -271,7 +271,7 @@ export const AdminBroadcastBanner: React.FC<AdminBroadcastBannerProps> = ({ lang
                 }}
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
               >
-                {pick('သတိပေးချက် ဖျောက်ထားမည်', 'Dismiss Banner', lang)}
+                {pick('အသိပေးချက် ဖျောက်ထားမည်', 'Dismiss Banner', lang)}
               </button>
               <button
                 type="button"

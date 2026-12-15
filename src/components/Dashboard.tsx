@@ -535,7 +535,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* HEADER */}
       <div className="flex items-center justify-between gap-1.5">
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-bold tracking-tight text-slate-900 truncate">{todayStr}</div>
+          <div className="text-sm font-bold text-slate-900 truncate">{todayStr}</div>
         </div>
         <div className="shrink-0 min-w-0 max-w-[42%] sm:max-w-none sm:w-auto sm:min-w-[180px]">
           <MultiWalletSelector
@@ -581,7 +581,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* HERO (Royal Violet & Gold) */}
       <div className="bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-200/90 font-bold min-w-0 truncate">
+          <div className="text-[10px] sm:text-[11px] text-amber-200/90 font-bold min-w-0 truncate">
             {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -614,7 +614,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   ))}
                   <div className="border-t border-slate-100 my-1.5" />
                   <div className="px-2 pb-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <div className="text-[10px] font-bold text-slate-500 mb-1.5">
                       {pick('စိတ်ကြိုက်', 'Custom', lang)}
                     </div>
                     <input type="date" value={tempFrom} onChange={(e) => setTempFrom(e.target.value)}
@@ -654,7 +654,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <button
           type="button"
           onClick={() => { if (!heroBalanceHidden) setShowCurrencyBreakdown(true); }}
-          className={`text-3xl sm:text-4xl font-black mt-1 tracking-tight leading-[1.4] flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer group text-left ${heroHealthText[heroHealth.tier]}`}
+          className={`text-3xl sm:text-4xl font-black mt-1 leading-[1.4] flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer group text-left ${heroHealthText[heroHealth.tier]}`}
           title={heroBalanceHidden ? (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ', 'Tap for currency breakdown', lang)) : (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ • ', 'Tap for currency breakdown • ', lang)) + formatMMK(totalWalletBalance)}
         >
           <span>
@@ -1028,7 +1028,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4 text-amber-600" />
-              {pick('အကြွေး သတိပေးချက်', 'Debt Reminders', lang)}
+              {pick('အကြွေး အသိပေးချက်', 'Debt Reminders', lang)}
             </h3>
             <button type="button" onClick={() => onSelectTab('debts')}
               className="text-xs font-semibold text-violet-600 hover:underline cursor-pointer">
@@ -1157,7 +1157,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <div className="min-w-0">
                         <div className="font-bold text-sm text-slate-900">{row.code}</div>
                         <div className="text-[10px] text-slate-500">
-                          {row.count} {pick('အကောင့်', 'wallets', lang)}
+                          {row.count} {pick('ပိုက်ဆံအိတ်', 'wallets', lang)}
                         </div>
                         {/* [v7.5.56] Shared wallets in this currency, with owner (findings 24/25). */}
                         {row.sharedNames.length > 0 && (

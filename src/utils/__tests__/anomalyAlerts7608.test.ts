@@ -617,7 +617,7 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
     expect(MODAL_SRC).toContain('renderAnomalyRow');
     expect(MODAL_SRC).toContain('hasAnomalyNotifications');
     expect(MODAL_SRC).toContain('anomalyTotalCount');
-    expect(MODAL_SRC).toContain('ပုံမှန်ထက် အသုံးများခြင်း သတိပေးချက်များ');
+    expect(MODAL_SRC).toContain('ပုံမှန်ထက် အသုံးများခြင်း အသိပေးချက်များ');
     expect(MODAL_SRC).toContain('Unusually High Spending Alerts');
     // 2x wording, verbatim spec sentence shape (amounts formatted
     // at render through formatLakhs, multiple to 1 decimal).
@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe("v7.7.23");
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe("v7.7.24");
+    expect(VERSION_JSON.buildNumber).toBe(433);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.23");
-    expect(top.buildNumber).toBe(432);
+    expect(top.version).toBe("v7.7.24");
+    expect(top.buildNumber).toBe(433);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Localization bug ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Localization bug fixes");
+    expect(top.titleMy).toBe("Localization အဆင့်ဆင့် ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Localization overhaul");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

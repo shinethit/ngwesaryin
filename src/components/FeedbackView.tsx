@@ -173,7 +173,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               <span>{pick('ပြည်သူ့ အသံနှင့် သုံးသပ်ချက်များ', 'User Reviews & Feedback', lang)}</span>
             </div>
             <div className="flex items-center gap-1">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-extrabold min-w-0">
                 {pick('သုံးသပ်ချက်နှင့် အကြံပြုချက် ကဏ္ဍ', 'Reviews, Feedback & Comments', lang)}
               </h1>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
@@ -200,7 +200,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       {!user && (
         <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
           {lang === 'my'
-            ? '💡 Guest Mode တွင် အသုံးပြုနေပါသည် — သုံးသပ်ချက်အသစ်များ ကြည့်ရှုရန်နှင့် ပေးပို့ရန် အကောင့်ဝင်ရောက်ပါ။'
+            ? '💡 ဧည့်သည်စနစ်တွင် အသုံးပြုနေပါသည် — သုံးသပ်ချက်အသစ်များ ကြည့်ရှုရန်နှင့် ပေးပို့ရန် အကောင့်ဝင်ရောက်ပါ။'
             : '💡 You are browsing in Guest Mode — sign in to load live community reviews and submit feedback.'}
         </div>
       )}
@@ -209,7 +209,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12 gap-4">
         {/* Rating Score Card */}
         <div className="md:col-span-4 lg:col-span-1 xl:col-span-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col items-center justify-center text-center space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <span className="text-xs font-bold text-slate-500">
             {pick('ပျမ်းမျှ အမှတ်ပေး အဆင့်', 'Average User Rating', lang)}
           </span>
           <div className="flex items-baseline gap-2">
@@ -309,7 +309,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <input
               type="text"
               placeholder={
-                pick('အကြောင်းအရာ၊ နာမည် ရှာရန်...', 'Search reviews or comments...', lang)
+                pick('အကြောင်းအရာ၊ နာမည် ရှာဖွေရန်...', 'Search reviews or comments...', lang)
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -371,7 +371,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               {pick('မိမိပေးပို့ထားတာတွေ ကြည့်ဖို့ အကောင့်ဝင်ပါ', 'Sign in to see your feedback', lang)}
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {pick('Guest အနေဖြင့် မိမိပေးပို့ထားသော အကြံပြုချက်များကိုသာ ကြည့်ရှုနိုင်ရန် အကောင့်ဝင်ရန် လိုအပ်ပါသည်။', 'Please sign in to view only the feedback you submitted.', lang)}
+              {pick('ဧည့်သည်အနေဖြင့် မိမိပေးပို့ထားသော အကြံပြုချက်များကိုသာ ကြည့်ရှုနိုင်ရန် အကောင့်ဝင်ရန် လိုအပ်ပါသည်။', 'Please sign in to view only the feedback you submitted.', lang)}
             </p>
           </div>
         ) : filteredFeedbacks.length === 0 ? (
@@ -406,7 +406,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 {/* Card Top Header: User Name, Plan Badge, Stars, Category Badge */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-violet-500 to-amber-600 text-white font-bold flex items-center justify-center text-sm shadow-xs uppercase shrink-0">
+                    <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-violet-500 to-amber-600 text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
                       {item.userName.charAt(0)}
                     </div>
                     <div className="min-w-0">
@@ -583,7 +583,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                         onClick={() => handleAdminReplySubmit(item.id)}
                         className="px-4 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-xs cursor-pointer"
                       >
-                        {pick('ပြန်ကြားချက် သိမ်းဆည်းမည်', 'Save Reply', lang)}
+                        {pick('ပြန်ကြားချက် သိမ်းမည်', 'Save Reply', lang)}
                       </button>
                     </div>
                   </div>

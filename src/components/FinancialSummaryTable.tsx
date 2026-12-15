@@ -7,6 +7,7 @@ import { buildWalletMap, isWalletMatch, isTransferTransaction } from '../utils/w
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted; the opening-from-balance identity holds only because S-02 agrees.
 import type { Lang } from '../utils/i18n';
 import { pick } from '../utils/i18nText';
+import { fmtCount } from '../utils/myanmarDigits';
 
 interface FinancialSummaryTableProps {
   income: number;
@@ -88,10 +89,10 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
         title={tip}
       >
         {/* [v7.5.68 R6] Relaxed leading: label + value are truncate/overflow-hidden, so tight leading cut Burmese descenders. */}
-        <div className="text-[9px] font-bold uppercase tracking-wide opacity-70 leading-[1.5] mb-1 truncate">
+        <div className="text-[9px] font-bold opacity-70 leading-[1.5] mb-1 truncate">
           {label}
         </div>
-        <div className="text-[11px] font-black font-mono truncate leading-[1.5]" title={tip}>
+        <div className="text-[11px] font-black font-mono tabular-nums truncate leading-[1.5]" title={tip}>
           {value}
         </div>
       </button>
@@ -134,14 +135,14 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
                   title={it.tip}
                 >
                   <span className="text-[10px] font-medium text-slate-500">{it.label}:</span>
-                  <span className="font-mono">{it.value}</span>
+                  <span className="font-mono tabular-nums">{it.value}</span>
                 </button>
               </span>
             ))}
             <span className="flex items-center gap-2 shrink-0">
               <span className="text-slate-300">•</span>
               <span className="text-[10px] font-semibold text-slate-500">
-                {transactions.length} {pick('ခု', 'records', lang)}
+                {fmtCount(transactions.length, lang)} {pick('ခု', 'records', lang)}
               </span>
             </span>
           </div>

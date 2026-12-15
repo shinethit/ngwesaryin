@@ -61,10 +61,10 @@ describe('Vehicle cost values never truncate (v7.5.94 Fix A)', () => {
   });
 
   it('exact-kyat tooltips and lakh formatting are untouched', () => {
-    expect(SUMMARY_SRC).toContain('title={`${fuelTotal.toLocaleString()} MMK`}');
-    expect(SUMMARY_SRC).toContain('title={`${maintTotal.toLocaleString()} MMK`}');
-    expect(SUMMARY_SRC).toContain('title={`${tireTotal.toLocaleString()} MMK`}');
-    expect(SUMMARY_SRC).toContain('title={`${grandTotal.toLocaleString()} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${fuelTotal.toLocaleString(\'en-US\')} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${maintTotal.toLocaleString(\'en-US\')} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${tireTotal.toLocaleString(\'en-US\')} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${grandTotal.toLocaleString(\'en-US\')} MMK`}');
     expect(SUMMARY_SRC).toContain('formatLakhs(fuelTotal, lang)');
     expect(SUMMARY_SRC).toContain('formatLakhs(grandTotal, lang)');
   });
@@ -134,7 +134,7 @@ describe('Vehicle action buttons and tabs fit 390px (v7.5.94 Fixes B/C)', () => 
 
 describe('Smart Calendar detail rows (v7.5.94 Fix D)', () => {
   it('header names sub-category and details', () => {
-    expect(CALENDAR_SRC).toContain('အမျိုးအစားခွဲ / အသေးစိတ်');
+    expect(CALENDAR_SRC).toContain('ကဏ္ဍခွဲ / အသေးစိတ်');
     expect(CALENDAR_SRC).toContain('Sub-category / Details');
     expect(CALENDAR_SRC).not.toContain('အမျိုးအစား / မှတ်ချက်');
     expect(CALENDAR_SRC).not.toContain('Category / Note');
@@ -206,13 +206,13 @@ describe('Tire-pressure tiles stay visible (v7.5.94 Fix E)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe("v7.7.23");
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe("v7.7.24");
+    expect(VERSION_JSON.buildNumber).toBe(433);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.23");
-    expect(entry.buildNumber).toBe(432);
+    expect(entry.version).toBe("v7.7.24");
+    expect(entry.buildNumber).toBe(433);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

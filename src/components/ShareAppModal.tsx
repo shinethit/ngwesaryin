@@ -28,11 +28,11 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
   // the live site.
   const officialUrl = getOfficialAppUrl();
   
-  const shareText = `📱 NgweSarYin (ငွေစာရင်း) App
+  const shareText = `📱 NgweSarYin (ငွေစာရင်း) အက်ပ်
 ✨ ကိုယ်ပိုင်/မိသားစု ငွေစာရင်း၊ အကြွေးနှင့် ယာဉ်စီမံခန့်ခွဲမှု အားလုံးကို တစ်နေရာတည်းမှာ စီမံနိုင်ပါပြီ။
 ✅ ဝင်ငွေ/ထွက်ငွေ မှတ်တမ်း (ငွေကြေး ၁၁ မျိုး)
 ✅ အကြွေး ရရန်/ပေးရန် စာရင်း
-✅ ကားနှင့် ဆိုင်ကယ်များ၏ ဆီဖိုး၊ ပြုပြင်စရိတ်နှင့် သက်တမ်းသတိပေးချက်များ
+✅ ကားနှင့် ဆိုင်ကယ်များ၏ ဆီဖိုး၊ ပြုပြင်စရိတ်နှင့် သက်တမ်းအသိပေးချက်များ
 ✅ ဖုန်း၊ တက်ဘလက်၊ ကွန်ပျူတာများအကြား Real-time Sync
 🔗 အက်ပ်အသုံးပြုရန် - ${officialUrl}`;
 
@@ -173,7 +173,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 min-w-0">
                 <FileText className="w-3.5 h-3.5 text-violet-600 shrink-0" />
-                <span className="truncate">{pick('App အကြောင်း အတိုချုပ်', 'App Summary', lang)}</span>
+                <span className="truncate">{pick('အက်ပ်အကြောင်း အတိုချုပ်', 'App Summary', lang)}</span>
               </label>
               <button
                 type="button"
@@ -195,7 +195,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
           <div className="p-4 bg-emerald-50/50 border border-emerald-200 rounded-2xl space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-emerald-900">
               <Download className="w-4 h-4 text-emerald-600" />
-              {pick('ဖုန်းတွင် App အဖြစ် သွင်းယူရန်', 'Install as App', lang)}
+              {pick('ဖုန်းတွင် အက်ပ်အဖြစ် သွင်းယူရန်', 'Install as App', lang)}
             </div>
             
             <div className="space-y-3">

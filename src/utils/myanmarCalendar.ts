@@ -8,6 +8,7 @@
 // turns, watat years). Naming follows the algorithm: the late-month
 // prefix is နှောင်း only (no ဦး prefix after the year turn).
 
+import { toMyanmarDigits as toMyanmarDigitsCentral } from './myanmarDigits';
 const SY = 1577917828 / 4320000; // solar year
 const LM = 1577917828 / 53433336; // lunar month
 const MO = 1954168.050623; // beginning of 0 ME
@@ -173,10 +174,9 @@ export function thingyanYearTurn(gregorianYear: number): string {
   throw new Error(`thingyanYearTurn: no year turn found in April ${gregorianYear}`);
 }
 
-const MY_DIGITS = '၀၁၂၃၄၅၆၇၈၉';
-
+// Digit conversion lives in myanmarDigits.ts (single source).
 export function toMyanmarDigits(n: number): string {
-  return String(n).replace(/\d/g, (c) => MY_DIGITS[Number(c)]);
+  return toMyanmarDigitsCentral(n);
 }
 
 export function myanmarMonthName(md: MyanmarDate, isMy: boolean): string {
@@ -241,7 +241,7 @@ export function myanmarMonthSubtitle(
         ? toMyanmarDigits(years[0])
         : String(years[0])
       : isMy
-        ? `${toMyanmarDigits(years[0])}–${String(years[years.length - 1] % 100).padStart(2, '0').replace(/\d/g, (c) => MY_DIGITS[Number(c)])}`
+        ? `${toMyanmarDigits(years[0])}–${toMyanmarDigitsCentral(String(years[years.length - 1] % 100).padStart(2, '0'))}`
         : `${years[0]}–${String(years[years.length - 1] % 100).padStart(2, '0')}`;
   return `${isMy ? 'မြန်မာ' : 'Myanmar'} ${yearLabel} · ${months.join(' / ')}`;
 }

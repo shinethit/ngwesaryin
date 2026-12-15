@@ -153,7 +153,7 @@ describe('global button + combined modal wiring (v7.6.44)', () => {
   it('ShopsView renders the global button with the approved labels', () => {
     const src = SRC('../../components/ShopsView.tsx');
     expect(src).toContain('onReapplyAllShopMenus');
-    expect(src).toContain('Menu အားလုံး ပြန် Update');
+    expect(src).toContain('မီနူးအားလုံး ပြန် Update');
     expect(src).toContain('Refresh All Menus');
     expect(src).toContain('RefreshCw');
   });
@@ -195,21 +195,21 @@ describe('global button + combined modal wiring (v7.6.44)', () => {
     expect(app).toContain('onReapplyShopMenu={handleReapplyShopMenu}');
     expect(hookSrc).toContain('collectLatestItemsByShop(transactions, suggestions, vehicleMaintenance, fuelLogs)');
     const card = SRC('../../components/shops/ShopCard.tsx');
-    expect(card).toContain('Menu ပြန် Update');
+    expect(card).toContain('မီနူး ပြန် Update');
     expect(card).toContain('onReapplyMenu');
-    expect(card).toContain('Menu ကိုက်ညီနေပါပြီ');
+    expect(card).toContain('မီနူးကိုက်ညီနေပါပြီ');
   });
 });
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe("v7.7.23");
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe("v7.7.24");
+    expect(VERSION_JSON.buildNumber).toBe(433);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.23");
-    expect(top.buildNumber).toBe(432);
+    expect(top.version).toBe("v7.7.24");
+    expect(top.buildNumber).toBe(433);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(5);

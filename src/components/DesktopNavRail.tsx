@@ -131,7 +131,7 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
       <div className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 space-y-4">
         <div className="space-y-1">
           {!collapsed && (
-            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="px-2.5 pb-1 text-[10px] font-bold text-slate-400">
               {t('nav.dailyEssentials', lang)}
             </div>
           )}
@@ -177,7 +177,7 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
         <div className="space-y-1 pt-2 border-t border-slate-100">
           {!collapsed && (
             <div className="px-2.5 pb-1 flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] font-bold text-slate-400">
                 {t('nav.extraModules', lang)}
               </span>
               <button
@@ -281,7 +281,7 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
         {/* Setup & Community */}
         <div className="space-y-1 pt-2 border-t border-slate-100">
           {!collapsed && (
-            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="px-2.5 pb-1 text-[10px] font-bold text-slate-400">
               {t('nav.setupAndMore', lang)}
             </div>
           )}

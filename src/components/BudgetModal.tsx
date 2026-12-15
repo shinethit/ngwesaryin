@@ -567,7 +567,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           </div>
           {carryOver && (
             <p className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-[13px] leading-relaxed text-slate-700">
-              {pickTpl('ဥပမာ — ပြီးခဲ့တဲ့ ကာလ ကျန် ၂၀,၀၀၀ ရှိရင် ဒီကာလ ကန့်သတ် = {0} + ၂၀,၀၀၀', 'Example — with 20,000 left from the last period, this period\'s limit = {0} + 20,000', lang, formatMMK(calculatedMMK))}
+              {pickTpl('ဥပမာ — ပြီးခဲ့တဲ့ ကာလ ကျန် 20,000 ရှိရင် ဒီကာလ ကန့်သတ် = {0} + 20,000', 'Example — with 20,000 left from the last period, this period\'s limit = {0} + 20,000', lang, formatMMK(calculatedMMK))}
             </p>
           )}
 

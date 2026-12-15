@@ -180,7 +180,7 @@ describe('custom parent form + display wiring (v7.6.71)', () => {
   });
 
   it('ShopModal blocks an empty custom parent instead of swallowing it into Other', () => {
-    expect(MODAL_SRC).toContain('စိတ်ကြိုက် ဆိုင်အမျိုးအစားကို ထည့်သွင်းပေးပါ');
+    expect(MODAL_SRC).toContain('စိတ်ကြိုက် ဆိုင်ကဏ္ဍကို ထည့်သွင်းပေးပါ');
     expect(MODAL_SRC).toContain('Please enter a custom shop type');
     expect(MODAL_SRC).toContain("scrollToField('custom-category')");
   });

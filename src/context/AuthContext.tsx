@@ -1103,7 +1103,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (code.includes('network') || code.includes('fetch-failed')) {
           setSyncError('အင်တာနက် သို့မဟုတ် VPN ချိတ်ဆက်မှု အဆင်မပြေပါသဖြင့် Google Sign-in မရပါ။ VPN/အင်တာနက် စစ်ဆေးပြီး ပြန်လည်ကြိုးစားပါ သို့မဟုတ် Email/Password ဖြင့် ဝင်ရောက်ပါ။');
         } else if (code) {
-          setSyncError('Google Sign-in ဝင်ရောက်ရာတွင် အဆင်မပြေပါ။ ပြန်လည်ကြိုးစားပါ သို့မဟုတ် Email/Password / Guest Mode ဖြင့် ဝင်ရောက်ပါ။');
+          setSyncError('Google Sign-in ဝင်ရောက်ရာတွင် အဆင်မပြေပါ။ ပြန်လည်ကြိုးစားပါ သို့မဟုတ် Email/Password / ဧည့်သည်စနစ်ဖြင့် ဝင်ရောက်ပါ။');
         }
       });
 
@@ -1229,7 +1229,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       } else if (errCode.includes('unauthorized-domain')) {
         setSyncError(`Google Auth ခွင့်မပြုထားသော Domain (Domain: ${window.location.hostname}) ဖြစ်နေပါသည်။ Firebase Console -> Authentication -> Settings -> Authorized Domains တွင် '${window.location.hostname}' ကို Add Domain ပြုလုပ်ပေးပါ။ သို့မဟုတ် Email/Password ဖြင့် Sign In ဝင်ရောက်နိုင်ပါသည်။`);
       } else {
-        setSyncError('Google Sign-in ဝင်ရောက်ရာတွင် အဆင်မပြေပါ။ Browser တွင် Pop-up ခွင့်ပြုထားခြင်း ရှိမရှိ စစ်ဆေးပါ သို့မဟုတ် Email/Password / Guest Mode ဖြင့် ဝင်ရောက်ပါ။');
+        setSyncError('Google Sign-in ဝင်ရောက်ရာတွင် အဆင်မပြေပါ။ Browser တွင် Pop-up ခွင့်ပြုထားခြင်း ရှိမရှိ စစ်ဆေးပါ သို့မဟုတ် Email/Password / ဧည့်သည်စနစ်ဖြင့် ဝင်ရောက်ပါ။');
       }
       throw error;
     } finally {

@@ -185,9 +185,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       writeSavedLoginPreference({ email: user.email || undefined, hasPasskey: true });
       setPasskeyMsg({
         type: 'success',
-        text: lang === 'my'
-          ? '✓ Passkey (Face ID / Touch ID) ကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ။ နောက်တစ်ကြိမ် စကားဝှက်မလိုဘဲ ဝင်နိုင်ပါပြီ။'
-          : '✓ Passkey added! You can now sign in with Face ID, Touch ID, or Security Key without a password.',
+        text: pick('✓ Passkey (Face ID / Touch ID) ကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ။ နောက်တစ်ကြိမ် စကားဝှက်မလိုဘဲ ဝင်နိုင်ပါပြီ။', '✓ Passkey added! You can now sign in with Face ID, Touch ID, or Security Key without a password.', lang),
       });
     } catch (err: any) {
       const code = normalizePasskeyClientErrorCode(err);
@@ -204,9 +202,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     if (!user) return;
     if (
       !window.confirm(
-        lang === 'my'
-          ? 'ဤ Passkey ကို ဖျက်သိမ်းမည်လား? ဤစက်မှ Biometric ဖြင့် ဝင်ရောက်၍ ရတော့မည် မဟုတ်ပါ။'
-          : 'Remove this passkey? You will no longer be able to sign in with it on this device.',
+        pick('ဤ Passkey ကို ဖျက်သိမ်းမည်လား? ဤစက်မှ Biometric ဖြင့် ဝင်ရောက်၍ ရတော့မည် မဟုတ်ပါ။', 'Remove this passkey? You will no longer be able to sign in with it on this device.', lang),
       )
     ) {
       return;
@@ -218,12 +214,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       setUserPasskeys((prev) => prev.filter((p) => p.credId !== credId));
       setPasskeyMsg({
         type: 'success',
-        text: lang === 'my' ? '✓ Passkey ကို ဖယ်ရှားပြီးပါပြီ။' : '✓ Passkey removed.',
+        text: pick('✓ Passkey ကို ဖယ်ရှားပြီးပါပြီ။', '✓ Passkey removed.', lang),
       });
     } catch (err: any) {
       setPasskeyMsg({
         type: 'error',
-        text: lang === 'my' ? '⚠️ Passkey ဖယ်ရှား၍ မရပါ။' : `⚠️ Could not remove passkey: ${err?.message || ''}`,
+        text: pickTpl('⚠️ Passkey ဖယ်ရှား၍ မရပါ။{0}', '⚠️ Could not remove passkey: {1}', lang, '', err?.message || ''),
       });
     } finally {
       setPasskeyBusy(false);
@@ -318,9 +314,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           : '';
         setDeleteMsg({
           type: 'success',
-          text: lang === 'my'
-            ? `✓ အကောင့်ကို ယာယီပိတ်သိမ်း (Deactivated) ပြီးပါပြီ။ ရက်ပေါင်း ၉၀ အတွင်း (${dateStr} မတိုင်မီ) ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်ပါသည် — ရက် ၉၀ ပြည့်ပါက အပြီးတိုင် ဖျက်သိမ်းပါမည်။`
-            : `✓ Account deactivated for 90-day hold. Log back in before ${dateStr || '90 days'} to restore, otherwise it will be permanently purged.`,
+          text: pickTpl('✓ အကောင့်ကို ယာယီပိတ်သိမ်း (Deactivated) ပြီးပါပြီ။ ရက်ပေါင်း ၉၀ အတွင်း ({0} မတိုင်မီ) ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်ပါသည် — ရက် ၉၀ ပြည့်ပါက အပြီးတိုင် ဖျက်သိမ်းပါမည်။', '✓ Account deactivated for 90-day hold. Log back in before {1} to restore, otherwise it will be permanently purged.', lang, dateStr, dateStr || '90 days'),
         });
         return;
       }
@@ -330,18 +324,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         const names = list.join(', ');
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? `⛔ အကောင့်မဖျက်မီ အောက်ပါ Shared Ledger များအတွက် စီမံခန့်ခွဲခွင့် (Ownership) ကို အခြားသူထံ ဦးစွာ လွှဲပြောင်းပေးပါ (${names})။`
-            : `⛔ Before deleting your account, please transfer Ownership of the following shared ledgers to another member (${names}).`,
+          text: pickTpl('⛔ အကောင့်မဖျက်မီ အောက်ပါ Shared Ledger များအတွက် စီမံခန့်ခွဲခွင့် (Ownership) ကို အခြားသူထံ ဦးစွာ လွှဲပြောင်းပေးပါ ({0})။', '⛔ Before deleting your account, please transfer Ownership of the following shared ledgers to another member ({0}).', lang, names),
         });
       } else if (res.error === 'SOLO_SHARED_WALLETS_CONFIRM') {
         const soloList = res.soloSharedWallets || [];
         setSoloSharedWalletsConfirmList(soloList);
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? `⚠️ သင်တစ်ဦးတည်းသာ ပါဝင်သော Shared Ledger (${soloList.join(', ')}) ကိုပါ တစ်ပါတည်း အပြီးတိုင် ဖျက်သိမ်းရန် အောက်ပါခလုတ်ဖြင့် အတည်ပြုပါ။`
-            : `⚠️ Confirm deleting your solo shared workspace(s) (${soloList.join(', ')}) together with your account.`,
+          text: pickTpl('⚠️ သင်တစ်ဦးတည်းသာ ပါဝင်သော Shared Ledger ({0}) ကိုပါ တစ်ပါတည်း အပြီးတိုင် ဖျက်သိမ်းရန် အောက်ပါခလုတ်ဖြင့် အတည်ပြုပါ။', '⚠️ Confirm deleting your solo shared workspace(s) ({0}) together with your account.', lang, soloList.join(', ')),
         });
       } else if (res.error === 'WRONG_PASSWORD') {
         setDeleteMsg({
@@ -371,9 +361,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       } else {
         setDeleteMsg({
           type: 'error',
-          text: lang === 'my'
-            ? `⚠️ အကောင့်ဖျက်ခြင်း မအောင်မြင်ပါ${res.error ? ` (${res.error})` : ''}။ အင်တာနက် စစ်ပြီး ပြန်ကြိုးစားပါ။`
-            : `⚠️ Could not delete your account${res.error ? ` (${res.error})` : ''}. Check your connection and try again.`,
+          text: pickTpl('⚠️ အကောင့်ဖျက်ခြင်း မအောင်မြင်ပါ{0}။ အင်တာနက် စစ်ပြီး ပြန်ကြိုးစားပါ။', '⚠️ Could not delete your account{0}. Check your connection and try again.', lang, res.error ? ` (${res.error})` : ''),
         });
       }
     } finally {
@@ -385,7 +373,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setDeleteMsg({ type: '', text: '' });
     if (
       !window.confirm(
-        pick('အကောင့်ကို ဖျက်ရန် တောင်းဆိုမည်လား?\n\nအကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်းမည်ဖြစ်ပြီး ရက် ၉၀ အတွင်း ပြန်ဝင်လျှင် ပြန်ဖွင့်နိုင်ပါသည်။ ရက် ၉၀ ပြည့်ပြီးနောက် ပြန်ဝင်ချိန်တွင် သင့်စာရင်းမှတ်တမ်းများ၊ အကြွေးများ၊ ပိုက်ဆံအိတ်များ၊ ဘတ်ဂျက်များနှင့် Cloud ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် — ထိုအချိန်မှ ပြန်လည်ရယူ၍ မရတော့ပါ။\n\nမျှဝေထားသော Wallet များကို သင်ပိုင်ဆိုင်နေသေးပါက အကောင့် ဖျက်၍မရပါ — အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးရပါမည်။', 'Request account deletion?\n\nYour account is deactivated immediately and can be restored by signing back in within 90 days. After the 90 days, signing in permanently erases all of your transactions, debts, wallets, budgets and Cloud data — from that point it cannot be recovered.\n\nIf you still own any shared wallets, the account cannot be deleted until you transfer their ownership first.', lang)
+        pick('အကောင့်ကို ဖျက်ရန် တောင်းဆိုမည်လား?\n\nအကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်းမည်ဖြစ်ပြီး ရက် ၉၀ အတွင်း ပြန်ဝင်လျှင် ပြန်ဖွင့်နိုင်ပါသည်။ ရက် ၉၀ ပြည့်ပြီးနောက် ပြန်ဝင်ချိန်တွင် သင့်စာရင်းမှတ်တမ်းများ၊ အကြွေးများ၊ ပိုက်ဆံအိတ်များ၊ ဘတ်ဂျက်များနှင့် Cloud ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် — ထိုအချိန်မှ ပြန်လည်ရယူ၍ မရတော့ပါ။\n\nမျှဝေထားသော ပိုက်ဆံအိတ်များကို သင်ပိုင်ဆိုင်နေသေးပါက အကောင့် ဖျက်၍မရပါ — အရင် ပိုင်ဆိုင်မှု လွှဲပြောင်းပေးရပါမည်။', 'Request account deletion?\n\nYour account is deactivated immediately and can be restored by signing back in within 90 days. After the 90 days, signing in permanently erases all of your transactions, debts, wallets, budgets and Cloud data — from that point it cannot be recovered.\n\nIf you still own any shared wallets, the account cannot be deleted until you transfer their ownership first.', lang)
       )
     ) {
       return;
@@ -466,7 +454,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       } else if (res.error === 'NETWORK_ERROR') {
         setSetPasswordMsg({
           type: 'error',
-          text: lang === 'my' ? `⚠️ ${VPN_ADVICE_MY}` : `⚠️ ${VPN_ADVICE_EN}`,
+          text: `⚠️ ${pick(VPN_ADVICE_MY, VPN_ADVICE_EN, lang)}`,
         });
       } else if (res.error === 'NOT_LOGGED_IN') {
         setSetPasswordMsg({
@@ -576,7 +564,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1">
-              <h2 className="text-lg font-bold text-slate-900 tracking-tight min-w-0">
+              <h2 className="text-lg font-bold text-slate-900 min-w-0">
                 {pick('အကောင့်နှင့် Cloud Sync', 'Account & Cloud Sync', lang)}
               </h2>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
@@ -638,7 +626,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                       {(user.providerData || []).some((p) => p.providerId === 'google.com') &&
                       (user.providerData || []).some((p) => p.providerId === 'password')
-                        ? (lang === 'my' ? 'Google + Password ချိတ်ဆက်ပြီး' : 'Google + Password Linked')
+                        ? (pick('Google + Password ချိတ်ဆက်ပြီး', 'Google + Password Linked', lang))
                         : (user.providerData || []).some((p) => p.providerId === 'google.com')
                         ? 'Google SSO'
                         : 'Email / Password'}
@@ -759,13 +747,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <div className="mb-3 p-2.5 rounded-xl bg-violet-50/90 border border-violet-200/80 text-[11px] text-violet-950 leading-relaxed font-medium flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-violet-600 shrink-0" />
                 <span>
-                  {pick('💡 Wallet အလိုက် သီးသန့် မျှဝေလိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Wallet ကဒ်တစ်ခုချင်းစီ၏ Share ခလုတ်ကို နှိပ်၍ အီးမေးလ်ဖြင့် ဖိတ်ခေါ်နိုင်ပါသည်!', '💡 To share specific individual wallets, go to the "Wallets" page and click the Share button on each wallet card!', lang)}
+                  {pick('💡 ပိုက်ဆံအိတ် အလိုက် သီးသန့် မျှဝေလိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ ပိုက်ဆံအိတ် ကဒ်တစ်ခုချင်းစီ၏ Share ခလုတ်ကို နှိပ်၍ အီးမေးလ်ဖြင့် ဖိတ်ခေါ်နိုင်ပါသည်!', '💡 To share specific individual wallets, go to the "Wallets" page and click the Share button on each wallet card!', lang)}
                 </span>
               </div>
               
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <label className="text-[10px] font-semibold text-slate-500">
                     {pick('သင့် Workspace ID (အခြားသူသို့ပေးရန်)', 'Your Workspace ID', lang)}
                   </label>
                   <div className="flex items-center gap-2">
@@ -780,7 +768,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     each wallet card (Wallets page, Share button). The old
                     root array is no longer written and grants nothing. */}
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                  {pick('💡 ပူးပေါင်းအသုံးပြုသူများကို Wallet တစ်ခုချင်းစီတွင် ကြည့်နိုင်ပါသည် — "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Share ခလုတ်မှ ဖိတ်ခေါ်ထားသူများကို စစ်ဆေးပါ။', '💡 Collaborators are listed per wallet — check the Share button on each wallet card on the "Wallets" page.', lang)}
+                  {pick('💡 ပူးပေါင်းအသုံးပြုသူများကို ပိုက်ဆံအိတ် တစ်ခုချင်းစီတွင် ကြည့်နိုင်ပါသည် — "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Share ခလုတ်မှ ဖိတ်ခေါ်ထားသူများကို စစ်ဆေးပါ။', '💡 Collaborators are listed per wallet — check the Share button on each wallet card on the "Wallets" page.', lang)}
                 </div>
 
                 {/* [v7.5.56] No add-collaborator box here any more: it
@@ -789,14 +777,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     card in WalletsView). Direct users there instead of
                     leaving a dead input that implies it adds someone. */}
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                  {pick('💡 ပူးပေါင်းအသုံးပြုသူ ထည့်လိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာတွင် Wallet တစ်ခုချင်းစီ၏ Share ခလုတ်မှ ဖိတ်ခေါ်ပါ — ဤနေရာမှ တိုက်ရိုက် ထည့်၍မရပါ။', '💡 To invite a collaborator, share a wallet from the "Wallets" page using its Share button — collaborators can no longer be added from here.', lang)}
+                  {pick('💡 ပူးပေါင်းအသုံးပြုသူ ထည့်လိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာတွင် ပိုက်ဆံအိတ် တစ်ခုချင်းစီ၏ Share ခလုတ်မှ ဖိတ်ခေါ်ပါ — ဤနေရာမှ တိုက်ရိုက် ထည့်၍မရပါ။', '💡 To invite a collaborator, share a wallet from the "Wallets" page using its Share button — collaborators can no longer be added from here.', lang)}
                 </div>
 
                 <hr className="border-slate-100" />
 
                 {invitedWorkspaces && invitedWorkspaces.length > 0 && (
                   <div className="space-y-2">
-                    <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <label className="text-[10px] font-semibold text-slate-500">
                       {pick('သင့်ထံ မျှဝေဖိတ်ခေါ်ထားသော Workspace များ', 'Workspaces Invited To You', lang)}
                     </label>
                     <div className="space-y-2">
@@ -863,7 +851,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 )}
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <label className="text-[10px] font-semibold text-slate-500">
                     {pick('အခြား Workspace သို့ ချိတ်ဆက်ရန် (ID ထည့်ပါ)', 'Join Workspace (Enter ID)', lang)}
                   </label>
                   <div className="flex gap-2">
@@ -944,7 +932,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </div>
                 {showVpnHint && (
                   <p className="text-[11px] text-rose-800 pl-6">
-                    {lang === 'my' ? VPN_ADVICE_MY : VPN_ADVICE_EN}
+                    {pick(VPN_ADVICE_MY, VPN_ADVICE_EN, lang)}
                   </p>
                 )}
               </div>
@@ -1063,19 +1051,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="flex items-center gap-1.5 mb-3">
             <NotebookPen className="w-4 h-4 text-slate-500" />
             <h3 className="text-xs font-bold text-slate-700">
-              {lang === 'my' ? 'နေ့စဉ်မှတ်စု' : 'Daily Notes'}
+              {pick('နေ့စဉ်မှတ်စု', 'Daily Notes', lang)}
             </h3>
           </div>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="font-semibold text-sm text-slate-900">
-                  {lang === 'my' ? 'နေ့စဉ်မှတ်စု သုံးမည်' : 'Use Daily Notes'}
+                  {pick('နေ့စဉ်မှတ်စု သုံးမည်', 'Use Daily Notes', lang)}
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                  {lang === 'my'
-                    ? '#အမှတ်အသား၊ အရောင်၊ စိတ်အခြေအနေ၊ နေရာ၊ ပုံစံ၊ ပြက္ခဒိန်ပုံစံ၊ ဆက်တိုက်ရက်၊ ရှာဖွေမှု၊ ထုတ်ယူမှုနှင့် PIN လော့ခ် အပြည့်ပါသော ကိုယ်ပိုင်ဒိုင်ယာရီ။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပြီး Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။ ပိတ်ထားလျှင် မှတ်စုများ မပျက်ပါ။'
-                    : 'A full private journal: #tags, colours, mood, place, templates, calendar view, streaks, search, export and a PIN lock. Only you can see it; shared-wallet members cannot. Turning this off keeps every note.'}
+                  {pick('#အမှတ်အသား၊ အရောင်၊ စိတ်အခြေအနေ၊ နေရာ၊ ပုံစံ၊ ပြက္ခဒိန်ပုံစံ၊ ဆက်တိုက်ရက်၊ ရှာဖွေမှု၊ ထုတ်ယူမှုနှင့် PIN လော့ခ် အပြည့်ပါသော ကိုယ်ပိုင်ဒိုင်ယာရီ။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပြီး မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။ ပိတ်ထားလျှင် မှတ်စုများ မပျက်ပါ။', 'A full private journal: #tags, colours, mood, place, templates, calendar view, streaks, search, export and a PIN lock. Only you can see it; shared-wallet members cannot. Turning this off keeps every note.', lang)}
                 </div>
               </div>
               <button
@@ -1083,7 +1069,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 type="button"
                 role="switch"
                 aria-checked={journalEnabled}
-                aria-label={lang === 'my' ? 'နေ့စဉ်မှတ်စု သုံးမည်' : 'Use Daily Notes'}
+                aria-label={pick('နေ့စဉ်မှတ်စု သုံးမည်', 'Use Daily Notes', lang)}
                 data-journal-toggle="true"
                 onClick={() => onSetJournalEnabled?.(!journalEnabled)}
                 className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
@@ -1321,25 +1307,21 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   <div className="flex items-center gap-2 min-w-0">
                     <Fingerprint className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span className="font-bold text-sm text-slate-900">
-                      {lang === 'my' ? 'Passkeys (Face ID / လက်ဗွေဖြင့် ဝင်ရောက်ခြင်း)' : 'Passkeys (Biometric Sign-In)'}
+                      {pick('Passkeys (Face ID / လက်ဗွေဖြင့် ဝင်ရောက်ခြင်း)', 'Passkeys (Biometric Sign-In)', lang)}
                     </span>
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
-                    {userPasskeys.length} {lang === 'my' ? 'ခု' : 'saved'}
+                    {userPasskeys.length} {pick('ခု', 'saved', lang)}
                   </span>
                 </div>
 
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  {lang === 'my'
-                    ? 'စကားဝှက် သို့မဟုတ် Google Popup မလိုဘဲ Face ID / Touch ID / Device PIN ဖြင့် လုံခြုံမြန်ဆန်စွာ ဝင်ရောက်နိုင်ရန် Passkey ထည့်သွင်းထားနိုင်ပါသည်။'
-                    : 'Sign in quickly without passwords or popups using Face ID, Touch ID, Windows Hello, or a hardware key.'}
+                  {pick('စကားဝှက် သို့မဟုတ် Google Popup မလိုဘဲ Face ID / Touch ID / Device PIN ဖြင့် လုံခြုံမြန်ဆန်စွာ ဝင်ရောက်နိုင်ရန် Passkey ထည့်သွင်းထားနိုင်ပါသည်။', 'Sign in quickly without passwords or popups using Face ID, Touch ID, Windows Hello, or a hardware key.', lang)}
                 </p>
 
                 {!passkeySupportedHere ? (
                   <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                    {lang === 'my'
-                      ? 'Passkey ကို https://www.ngwesaryin.cc.cd (သို့မဟုတ် https://ngwesaryin.cc.cd) တွင်သာ ဖွင့်သုံးနိုင်ပါသည်။'
-                      : 'Passkeys require https://www.ngwesaryin.cc.cd or https://ngwesaryin.cc.cd in a WebAuthn-capable browser.'}
+                    {pick('Passkey ကို https://www.ngwesaryin.cc.cd (သို့မဟုတ် https://ngwesaryin.cc.cd) တွင်သာ ဖွင့်သုံးနိုင်ပါသည်။', 'Passkeys require https://www.ngwesaryin.cc.cd or https://ngwesaryin.cc.cd in a WebAuthn-capable browser.', lang)}
                   </div>
                 ) : (
                   <div className="space-y-2.5">
@@ -1349,7 +1331,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         value={passkeyDeviceLabel}
                         onChange={(e) => setPasskeyDeviceLabel(e.target.value)}
                         maxLength={80}
-                        placeholder={lang === 'my' ? 'စက်အမည် (ဥပမာ - My iPhone)' : 'Device label (e.g. My iPhone)'}
+                        placeholder={pick('စက်အမည် (ဥပမာ - My iPhone)', 'Device label (e.g. My iPhone)', lang)}
                         className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                       />
                       <button
@@ -1362,15 +1344,15 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         <KeyRound className="w-3.5 h-3.5" />
                         <span>
                           {passkeyBusy
-                            ? (lang === 'my' ? 'စစ်ဆေးနေသည်...' : 'Working...')
-                            : (lang === 'my' ? 'Passkey အသစ် ထည့်မည်' : 'Add Passkey')}
+                            ? (pick('စစ်ဆေးနေသည်...', 'Working...', lang))
+                            : (pick('Passkey အသစ် ထည့်မည်', 'Add Passkey', lang))}
                         </span>
                       </button>
                     </div>
 
                     {passkeysLoading ? (
                       <div className="text-[11px] text-slate-400">
-                        {lang === 'my' ? 'Passkeys များ ဖတ်နေသည်...' : 'Loading passkeys...'}
+                        {pick('Passkeys များ ဖတ်နေသည်...', 'Loading passkeys...', lang)}
                       </div>
                     ) : userPasskeys.length > 0 ? (
                       <div className="space-y-1.5">
@@ -1390,7 +1372,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                               </div>
                               <div className="text-[10px] text-slate-400">
                                 {pk.lastUsedAt
-                                  ? `${lang === 'my' ? 'နောက်ဆုံးသုံး' : 'Last used'}: ${new Date(pk.lastUsedAt).toLocaleDateString('en-GB')}`
+                                  ? `${pick('နောက်ဆုံးသုံး', 'Last used', lang)}: ${new Date(pk.lastUsedAt).toLocaleDateString('en-GB')}`
                                   : ''}
                               </div>
                             </div>
@@ -1538,7 +1520,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="mt-6 pt-5 border-t border-slate-200">
             <div className="flex items-center gap-2 mb-3">
               <Trash2 className="w-4 h-4 text-rose-700" />
-              <h3 className="text-xs font-bold text-rose-700 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-rose-700">
                 {pick('ဒေတာ စီမံခန့်ခွဲမှု', 'Data Management (Danger Zone)', lang)}
               </h3>
             </div>
@@ -1586,9 +1568,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       </span>
                     </div>
                     <div className="text-xs text-slate-600 mt-1 leading-relaxed max-w-xs">
-                      {lang === 'my'
-                        ? 'အတည်ပြုပြီးသည်နှင့် အကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်း (Deactivate) မည်ဖြစ်ပြီး ၉၀ ရက် စောင့်ဆိုင်းကာလ ပြည့်မြောက်မှသာ ကိုယ်ပိုင်ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် (၉၀ ရက်အတွင်း ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်သည်)။'
-                        : 'Deactivates your account immediately for a 90-day grace period before permanent erasure (log back in within 90 days to restore). Transfer shared ledgers with active members first.'}
+                      {pick('အတည်ပြုပြီးသည်နှင့် အကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်း (Deactivate) မည်ဖြစ်ပြီး ၉၀ ရက် စောင့်ဆိုင်းကာလ ပြည့်မြောက်မှသာ ကိုယ်ပိုင်ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် (၉၀ ရက်အတွင်း ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်သည်)။', 'Deactivates your account immediately for a 90-day grace period before permanent erasure (log back in within 90 days to restore). Transfer shared ledgers with active members first.', lang)}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       {onOpenPrivacy && (
@@ -1601,7 +1581,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                           }}
                           className="text-[11px] font-bold text-rose-700 hover:text-rose-900 underline cursor-pointer"
                         >
-                          {lang === 'my' ? 'အကောင့်ဖျက်သိမ်းခြင်း မူဝါဒ ဖတ်ရန်' : 'Read Account Deletion Policy'}
+                          {pick('အကောင့်ဖျက်သိမ်းခြင်း မူဝါဒ ဖတ်ရန်', 'Read Account Deletion Policy', lang)}
                         </button>
                       )}
                       {onExportJson && (
@@ -1610,7 +1590,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                           onClick={onExportJson}
                           className="text-[11px] font-semibold text-slate-700 hover:text-slate-900 underline cursor-pointer"
                         >
-                          {lang === 'my' ? 'မဖျက်မီ JSON Export ကူးမည်' : 'Export JSON Backup First'}
+                          {pick('မဖျက်မီ JSON Export ကူးမည်', 'Export JSON Backup First', lang)}
                         </button>
                       )}
                     </div>
@@ -1635,9 +1615,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       onClick={() => {
                         if (
                           window.confirm(
-                            lang === 'my'
-                              ? 'Passkey (Face ID / Touch ID) ဖြင့် အတည်ပြု၍ အကောင့်ကို ၉၀ ရက် Deactivate လုပ်မည်လား?'
-                              : 'Confirm with your Passkey (Face ID / Touch ID) to deactivate your account for the 90-day hold?',
+                            pick('Passkey (Face ID / Touch ID) ဖြင့် အတည်ပြု၍ အကောင့်ကို ၉၀ ရက် Deactivate လုပ်မည်လား?', 'Confirm with your Passkey (Face ID / Touch ID) to deactivate your account for the 90-day hold?', lang),
                           )
                         ) {
                           void handleDeleteAccount(undefined, soloSharedWalletsConfirmList.length > 0, true);
@@ -1646,13 +1624,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       className="text-[11px] font-bold text-rose-700 hover:text-rose-900 underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                     >
                       <Fingerprint className="w-3.5 h-3.5" />
-                      <span>{lang === 'my' ? 'Google Popup မရပါက Passkey ဖြင့် အတည်ပြုဖျက်မည်' : 'Confirm deletion using Passkey instead'}</span>
+                      <span>{pick('Google Popup မရပါက Passkey ဖြင့် အတည်ပြုဖျက်မည်', 'Confirm deletion using Passkey instead', lang)}</span>
                     </button>
                   </div>
                 )}
                 {showDeletePassword && (
                   <div className="mt-3 pt-3 border-t border-rose-200 space-y-2">
-                    <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <label className="text-[10px] font-semibold text-slate-500">
                       {pick('အတည်ပြုရန် သင့်စကားဝှက် ရိုက်ထည့်ပါ', 'Enter your password to confirm', lang)}
                     </label>
                     <div className="flex gap-2">
@@ -1690,7 +1668,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         }}
                         className="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                       >
-                        {lang === 'my' ? 'ပိုင်ဆိုင်မှု လွှဲပြောင်းရန် ပိုက်ဆံအိတ်များသို့ သွားမည် →' : 'Go to Wallets to Transfer Ownership →'}
+                        {pick('ပိုင်ဆိုင်မှု လွှဲပြောင်းရန် ပိုက်ဆံအိတ်များသို့ သွားမည် →', 'Go to Wallets to Transfer Ownership →', lang)}
                       </button>
                     )}
                     {soloSharedWalletsConfirmList.length > 0 && (
@@ -1707,9 +1685,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         }}
                         className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold cursor-pointer disabled:opacity-60"
                       >
-                        {lang === 'my'
-                          ? 'Solo Shared Ledger များကိုပါ ဖျက်သိမ်းပြီး အကောင့်ပိတ်မည်'
-                          : 'Confirm Delete Solo Workspaces & Deactivate Account'}
+                        {pick('Solo Shared Ledger များကိုပါ ဖျက်သိမ်းပြီး အကောင့်ပိတ်မည်', 'Confirm Delete Solo Workspaces & Deactivate Account', lang)}
                       </button>
                     )}
                   </div>

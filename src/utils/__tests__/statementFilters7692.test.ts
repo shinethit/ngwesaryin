@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.23');
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe('v7.7.23');
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.24');
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe('v7.7.24');
+    expect(VERSION_JSON.buildNumber).toBe(433);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.23');
-    expect(entry.buildNumber).toBe(432);
+    expect(entry.version).toBe('v7.7.24');
+    expect(entry.buildNumber).toBe(433);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Localization bug ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Localization bug fixes");
+    expect(entry.titleMy).toBe("Localization အဆင့်ဆင့် ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Localization overhaul");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toContain('ရှာဖွေမှုမှာ');
-    expect(entry.changesEn[0]).toContain('Search now matches');
-    expect(entry.changesMy[4]).toContain('စာရင်းအချက်အလက်');
-    expect(entry.changesEn[4]).toContain('Your data');
+    expect(entry.changesMy[0]).toContain('ဝေါဟာရ တစ်သမတ်တည်း');
+    expect(entry.changesEn[0]).toContain('Consistent terms');
+    expect(entry.changesMy[4]).toContain('ပိုက်ဆံအိတ်အသစ်');
+    expect(entry.changesEn[4]).toContain('The Add Wallet');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[27];
+    const prev = VERSION_HISTORY[28];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

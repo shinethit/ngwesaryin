@@ -56,7 +56,7 @@ export const ShopDetailsPromptModal: React.FC<ShopDetailsPromptModalProps> = ({
               {pickTpl('“{0}” ဆိုင်အတွက် ဖုန်း၊ လိပ်စာ အစရှိတဲ့ အသေးစိတ် မရှိသေးပါဘူး။', '“{0}” has no phone, address or other details saved yet.', lang, shopName)}
             </p>
             <p className="text-[11px] text-slate-400 leading-relaxed mt-1">
-              {pick('နောက်မှ ဖြည့်မည် ဆိုရင် သတိပေးချက် (Notifications) မှာ ပြန်ပေါ်လာပါမယ်။', 'If you choose Later, a reminder will appear in Notifications.', lang)}
+              {pick('နောက်မှ ဖြည့်မည် ဆိုရင် အသိပေးချက်မှာ ပြန်ပေါ်လာပါမယ်။', 'If you choose Later, a reminder will appear in Notifications.', lang)}
             </p>
           </div>
         </div>

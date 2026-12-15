@@ -152,7 +152,7 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
       <SettingsCardGroup
         icon={<Palette className="w-4 h-4" />}
         title={pick('အဓိကအရောင်', 'Accent color', lang)}
-        subtitle={pick('App ရဲ့ အဓိကအရောင်ကို ရွေးပါ', 'Choose the app accent color', lang)}
+        subtitle={pick('အက်ပ်ရဲ့ အဓိကအရောင်ကို ရွေးပါ', 'Choose the app accent color', lang)}
       >
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {accentOptions.map((opt) => (

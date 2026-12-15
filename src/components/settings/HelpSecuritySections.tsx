@@ -93,7 +93,7 @@ export const HelpLinksSection: React.FC<{
     {
       id: 'settings-open-pwa-install',
       icon: <Smartphone className="w-4 h-4 text-violet-600" />,
-      title: pick('App အဖြစ် ထည့်သွင်းမည် (PWA)', 'Install App (PWA)', lang),
+      title: pick('အက်ပ်အဖြစ် ထည့်သွင်းမည် (PWA)', 'Install App (PWA)', lang),
       onClick: () => window.dispatchEvent(new CustomEvent('open-pwa-install')),
     },
     {

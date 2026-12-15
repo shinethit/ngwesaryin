@@ -58,7 +58,7 @@ export function formatPasskeyActionError(
         : '⚠️ Passkey setup was cancelled.';
     }
     return isMy
-      ? '⚠️ Passkey အတည်ပြုမှု ပယ်ဖျက်လိုက်ပါသည် (သို့မဟုတ် ဤစက်တွင် Passkey မရှိသေးပါ)။ Email သို့မဟုတ် Google ဖြင့် ဝင်ပြီး Account Settings ထဲတွင် Passkey ထည့်ထားနိုင်ပါသည်။'
+      ? '⚠️ Passkey အတည်ပြုမှု ပယ်ဖျက်လိုက်ပါသည် (သို့မဟုတ် ဤစက်တွင် Passkey မရှိသေးပါ)။ Email သို့မဟုတ် Google ဖြင့် ဝင်ပြီး အကောင့် ဆက်တင် ထဲတွင် Passkey ထည့်ထားနိုင်ပါသည်။'
       : '⚠️ Passkey verification was cancelled (or no passkey is saved for this site on this device yet). Sign in with Email or Google and register a passkey in Account Settings.';
   }
 

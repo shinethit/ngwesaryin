@@ -82,7 +82,7 @@ describe('in-app alerts gating wiring', () => {
     expect(MODAL_SRC).toContain('disabled={isTestSending || !inAppAlertsOn}');
     expect(MODAL_SRC).toContain('if (!inAppAlertsOn) return;');
     expect(MODAL_SRC).toContain('In-app alerts are off');
-    expect(MODAL_SRC).toContain('App အတွင်း သတိပေးချက်များ ပိတ်ထားပါသည်');
+    expect(MODAL_SRC).toContain('အက်ပ်အတွင်း အသိပေးချက်များ ပိတ်ထားပါသည်');
   });
 
   it('App bell badge reads the same helper and returns zero when off', () => {

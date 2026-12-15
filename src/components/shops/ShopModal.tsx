@@ -452,7 +452,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     // into the 'အခြား' label. That silent swallow is the exact
     // complaint: the real type could never be entered.
     if (formCategory === 'custom' && !formCustomCategory.trim()) {
-      setFormError(pick('စိတ်ကြိုက် ဆိုင်အမျိုးအစားကို ထည့်သွင်းပေးပါ', 'Please enter a custom shop type', lang));
+      setFormError(pick('စိတ်ကြိုက် ဆိုင်ကဏ္ဍကို ထည့်သွင်းပေးပါ', 'Please enter a custom shop type', lang));
       scrollToField('custom-category');
       return;
     }
@@ -543,7 +543,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   ? pick('ပြည်သူလူထု အတူတကွ ရှာဖွေနိုင်ရန် ဝိုင်းဝန်းဖြည့်သွင်းပေးပါ', 'Share shop details with the community', lang)
                   : formDirectoryType === 'both'
                   ? pick('နှစ်နေရာလုံးမှာ တစ်ပုံစံတည်း သိမ်းမယ်', 'Save identically in both places', lang)
-                  : pick('သင်တစ်ဦးတည်းသာ မြင်တွေ့နိုင်မည့် သီးသန့်စာရင်းတွင် သိမ်းဆည်းမည်', 'Save privately for your personal reference', lang)}
+                  : pick('သင်တစ်ဦးတည်းသာ မြင်တွေ့နိုင်မည့် သီးသန့်စာရင်းတွင် သိမ်းမည်', 'Save privately for your personal reference', lang)}
               </p>
             </div>
           </div>
@@ -570,7 +570,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               and each card stays well over the 44px tap target. */}
           {(
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-slate-700">
                 {pick('သိမ်းဆည်းမည့် နေရာရွေးချယ်ရန် *', 'Save Location *', lang)}
               </label>
               {editingShop && !editingShop.id.startsWith('__prefill_') && (
@@ -717,7 +717,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
           {/* SECTION 1: BASIC INFO */}
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <Store className="w-3.5 h-3.5 text-emerald-600" />
                 <span>{pick('အခြေခံ အချက်အလက်', 'Basic Information', lang)}</span>
               </span>
@@ -746,7 +746,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             {/* [v7.6.43] Step 1: parent Category chips */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {pick('ဆိုင်အမျိုးအစား *', 'Shop Type *', lang)}
+                {pick('ဆိုင်ကဏ္ဍ *', 'Shop Type *', lang)}
               </label>
               <div className="flex items-center gap-2 flex-wrap" data-testid="shop-category-picker">
                 {SHOP_CATEGORIES.map((cat) => {
@@ -835,7 +835,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   no preset fits). */}
               <div className="mt-3">
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  {pick('အမျိုးအစားခွဲ *', 'Subcategory *', lang)}
+                  {pick('ကဏ္ဍခွဲ *', 'Subcategory *', lang)}
                 </label>
                 <div className="flex items-center gap-2 flex-wrap" data-testid="shop-subcategory-picker">
                   {/* [v7.6.71] A custom parent groups under 'other',
@@ -890,7 +890,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             {/* Sub Category (Optional) */}
             <div className="mt-3">
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {pick('အမျိုးအစားခွဲ (ဥပမာ - bank, atm)', 'Sub Category (e.g. bank, atm)', lang)}
+                {pick('ကဏ္ဍခွဲ (ဥပမာ - bank, atm)', 'Sub Category (e.g. bank, atm)', lang)}
               </label>
               <input
                 type="text"
@@ -906,7 +906,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
           {/* SECTION 2: LOCATION */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                 <span>{pick('တည်နေရာ အချက်အလက်များ', 'Location Details', lang)}</span>
               </span>
@@ -1031,7 +1031,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
           {/* SECTION 3: CONTACT & PAYMENT */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-emerald-600" />
                 <span>{pick('ဆက်သွယ်ရန်နှင့် ငွေပေးချေမှု', 'Contact & Payment', lang)}</span>
               </span>
@@ -1222,8 +1222,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 {isSubmitting
                   ? pick('သိမ်းဆည်းနေပါသည်...', 'Saving...', lang)
                   : editingShop
-                  ? pick('ပြင်ဆင်မှု သိမ်းဆည်းမည်', 'Update Shop', lang)
-                  : pick('ဆိုင်အချက်အလက် သိမ်းဆည်းမည်', 'Save Shop', lang)}
+                  ? pick('ပြင်ဆင်မှု သိမ်းမည်', 'Update Shop', lang)
+                  : pick('ဆိုင်အချက်အလက် သိမ်းမည်', 'Save Shop', lang)}
               </span>
             </button>
             </div>

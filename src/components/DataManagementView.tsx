@@ -680,7 +680,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
                     <tr key={row.rowNumber} className="border-t border-slate-100">
                       <td className="py-1.5 pr-2">{row.date}</td>
                       <td className="py-1.5 pr-2">{(cat ? nameOf(cat, lang) : undefined)}</td>
-                      <td className="py-1.5 pr-2 text-right font-bold">{row.amount.toLocaleString()}</td>
+                      <td className="py-1.5 pr-2 text-right font-bold">{row.amount.toLocaleString('en-US')}</td>
                       <td className="py-1.5 text-emerald-700 font-bold">✓ {pick('ရမယ်', 'OK', lang)}</td>
                     </tr>
                   );

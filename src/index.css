@@ -2,7 +2,7 @@
 @import "./styles/tokens.css";
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, 'Pyidaungsu', 'Padauk', sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, 'Pyidaungsu', 'Noto Sans Myanmar', 'Myanmar Text', 'Padauk', sans-serif;
   /* [v7.6.98] Violet tonal scale built in CIELCh at the anchor hue;
      step 600 is pinned exactly to #8806CE. Overrides Tailwind's
      stock violet ramp; indigo/purple families are retired. */
@@ -249,7 +249,7 @@ html[data-theme='dark'][data-accent="espresso"] .text-violet-600 {
   font-display: swap;
 }
 .balance-card-font {
-  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
+  font-family: 'Pyidaungsu', 'Noto Sans Myanmar', 'Myanmar Text', 'Padauk', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
   font-synthesis: none;
 }
 
@@ -289,7 +289,7 @@ html[data-theme='dark'][data-accent="espresso"] .text-violet-600 {
   body {
     background-color: #F8FAFC;
     color: #0F172A;
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, 'Pyidaungsu', 'Padauk', sans-serif;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, 'Pyidaungsu', 'Noto Sans Myanmar', 'Myanmar Text', 'Padauk', sans-serif;
     min-height: 100vh;
     min-height: 100dvh;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -303,6 +303,22 @@ html[data-theme='dark'][data-accent="espresso"] .text-violet-600 {
        This is overscroll-behavior, NOT overflow — the v7.6.97
        no-root-overflow rule above still stands. */
     overscroll-behavior-y: none;
+  }
+
+  /* [Phase 2 typography] Myanmar needs taller lines (kinzi/upper
+     vowels above, subscripts/lower vowels below) and must not
+     break between a base consonant and its combining marks.
+     Scoped to html[lang="my"] (App sets documentElement.lang from
+     the UI language; index.html defaults to "my") so Latin/Thai/
+     Chinese layouts keep their current leading. Elements with
+     their own leading-*/text-* line-height (buttons, nav, badges)
+     still override this inherited body value. overflow-wrap:
+     break-word on body above is retained, so a genuinely
+     unbreakable long string still wraps instead of overflowing. */
+  html[lang="my"] body {
+    line-height: 1.7;
+    word-break: keep-all;
+    hyphens: manual;
   }
 
   /* Prevent mobile browsers (iOS Safari / Chrome) from auto-zooming when focusing inputs */
@@ -788,7 +804,7 @@ label,
    Tailwind font utilities inside the area; emoji/SVG icons are
    unaffected. Colours and leading untouched. */
 .records-area-font, .records-area-font * {
-  font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
+  font-family: 'Pyidaungsu', 'Noto Sans Myanmar', 'Myanmar Text', 'Padauk', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
   font-synthesis: none;
 }
 

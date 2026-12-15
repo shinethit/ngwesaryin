@@ -12,8 +12,8 @@ const GUIDE_SRC = readFileSync(
 describe('User Guide v7.5.77 — matches the current app', () => {
   it('budget model is multi-category with an 80% warning (no 75%)', () => {
     expect(GUIDE_SRC).toContain('ကဏ္ဍ တစ်ခုထက်ပို၍ ရွေးနိုင်သည်');
-    expect(GUIDE_SRC).toContain('၈၀% ရောက်ရှိ');
-    expect(GUIDE_SRC).not.toContain('၇၅%');
+    expect(GUIDE_SRC).toContain('80% ရောက်ရှိ');
+    expect(GUIDE_SRC).not.toContain('75%');
     expect(GUIDE_SRC).not.toContain('ဘတ်ဂျက်နှင့် စာရင်းဇယား');
   });
   it('plan limits are stated (Guest 15 / Free 150 per month)', () => {
@@ -72,11 +72,11 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
       'စာရင်းရှင်းတမ်း (Statement) နှင့် Smart Filters',
       'အိုင်ကွန် ရွေးခြင်း — Live / အရောင် / အဖြူအမည်း',
       'ထပ်နေသော ဆိုင်များ ပေါင်းခြင်း',
-      'ဆိုင် Menu ဈေးနှုန်း အသစ် တင်ခြင်း',
+      'ဆိုင် မီနူး ဈေးနှုန်း အသစ် တင်ခြင်း',
       'ဆောင်းပါးအသစ်များ — ငွေကို ကာကွယ်ခြင်း၊ ငွေစီးဆင်းမှု၊ တည်ငြိမ်မှု',
       'ဗားရှင်းအသစ် ရရှိလျှင် Update လုပ်ပုံ',
       'အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း',
-      'ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း (Settings Hub)',
+      'ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း',
     ]) expect(GUIDE_SRC).toContain(t);
     expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(58); // [v7.7.4] 55 + bills / things-to-do / quick-add topics
   });

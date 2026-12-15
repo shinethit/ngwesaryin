@@ -154,7 +154,7 @@ export const CategorySpendingTrendLineChart: React.FC<CategorySpendingTrendLineC
           </div>
           <div>
             <h3 className="font-bold text-xs sm:text-sm text-slate-900">
-              {pick('လွန်ခဲ့သော ၆ လအတွင်း အမျိုးအစားအလိုက် ထွက်ငွေ Trends', '6-Month Spending Trends Across Categories', lang)}
+              {pick('လွန်ခဲ့သော ၆ လအတွင်း ကဏ္ဍအလိုက် ထွက်ငွေ Trends', '6-Month Spending Trends Across Categories', lang)}
             </h3>
           </div>
         </div>

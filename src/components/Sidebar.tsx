@@ -257,7 +257,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className="flex items-center gap-1 text-[10px] font-bold text-violet-700 hover:text-violet-800 bg-white border border-violet-300 px-2 py-0.5 rounded-md shadow-2xs cursor-pointer active:scale-95"
                 >
                   <Download className="w-2.5 h-2.5 text-violet-600" />
-                  <span>{pick('App သွင်းမည်', 'Install', lang)}</span>
+                  <span>{pick('အက်ပ်သွင်းမည်', 'Install', lang)}</span>
                 </button>
               )}
             </div>
@@ -378,7 +378,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Navigation Items — order and visibility come from the shared registry. */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-2">
-          <div className="px-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="px-3 pb-1 text-[10px] font-bold text-slate-400">
             {pick('စာရင်း စီမံခန့်ခွဲမှု ကဏ္ဍများ', 'Navigation Menu', lang)}
           </div>
 

@@ -385,9 +385,9 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              aria-label={pick('ပစ္စည်း ဈေးနှုန်း ရှာရန်', 'Search item prices', lang)}
+              aria-label={pick('ပစ္စည်း ဈေးနှုန်း ရှာဖွေရန်', 'Search item prices', lang)}
               placeholder={
-                pick('ပစ္စည်း သို့မဟုတ် ကဏ္ဍခွဲ အမည်ဖြင့် ရှာရန်...', 'Search by item name or category...', lang)
+                pick('ပစ္စည်း သို့မဟုတ် ကဏ္ဍခွဲ အမည်ဖြင့် ရှာဖွေရန်...', 'Search by item name or category...', lang)
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -424,7 +424,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                 {pick('ပစ္စည်းဝယ်ယူမှု မှတ်တမ်း မတွေ့ပါ', 'No item purchase histories found.', lang)}
               </p>
               <p className="text-xs text-slate-400 max-w-md mx-auto">
-                {pick('ငွေထွက်စာရင်း သွင်းသည့်အခါ ကဏ္ဍခွဲ (Sub-Category) သို့မဟုတ် မှတ်ချက် (Note) တွင် ပစ္စည်းအမည် ထည့်သွင်းထားပါက ဈေးနှုန်းပြောင်းလဲမှုများကို ဤနေရာတွင် စနစ်တကျ တွေ့မြင်ရမည်ဖြစ်ပါသည်။', 'Record expenses with Sub-Categories or item notes to automatically track price changes over time.', lang)}
+                {pick('ငွေထွက်စာရင်း သွင်းသည့်အခါ ကဏ္ဍခွဲ သို့မဟုတ် မှတ်ချက် (Note) တွင် ပစ္စည်းအမည် ထည့်သွင်းထားပါက ဈေးနှုန်းပြောင်းလဲမှုများကို ဤနေရာတွင် စနစ်တကျ တွေ့မြင်ရမည်ဖြစ်ပါသည်။', 'Record expenses with Sub-Categories or item notes to automatically track price changes over time.', lang)}
               </p>
             </div>
           ) : (

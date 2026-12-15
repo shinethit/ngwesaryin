@@ -70,6 +70,5 @@ describe('lakh scaling (§4.7)', () => {
   });
   it('formatMMK is unchanged (no language parameter)', () => {
     expect(formatMMK(1507502)).toBe('1,507,502 MMK');
-    expect(formatMMK(1507502, true)).toBe('၁,၅၀၇,၅၀၂ ကျပ်');
   });
 });

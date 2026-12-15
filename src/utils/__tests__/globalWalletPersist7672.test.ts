@@ -113,9 +113,9 @@ describe('version history for v7.6.72', () => {
   // [v7.7.0] The wallet-persistence entry is now at [28]. Constants roll; the entry
   // lookup moves with each release; the entry's own pins are unchanged.
   it('is the current version with the wallet-persistence entry', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    const entry = VERSION_HISTORY[46];
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    const entry = VERSION_HISTORY[47];
     expect(entry.version).toBe('v7.6.72');
     expect(entry.buildNumber).toBe(386);
     expect(entry.changesMy.join(' ')).toContain('ပိုက်ဆံအိတ်');
@@ -138,7 +138,7 @@ describe('version history for v7.6.72', () => {
 
   it('covers all seven changes, including the card search button, the reconcile-health exclusion, and the iPhone print fix', () => {
     // [v7.7.0] The 72 entry moved to [28]; its seven changes are unchanged.
-    const entry = VERSION_HISTORY[46];
+    const entry = VERSION_HISTORY[47];
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[4]).toContain('ရှာရန်');
@@ -219,7 +219,7 @@ describe('filter sheet items 2, 3, 4 + card search button (v7.6.72)', () => {
     expect(TX_VIEW_SRC.indexOf('data-filter-button')).toBeLessThan(
       TX_VIEW_SRC.indexOf('data-search-button'),
     );
-    expect(TX_VIEW_SRC).toContain("{pick('ရှာရန်', 'Search', lang)}");
+    expect(TX_VIEW_SRC).toContain("{pick('ရှာဖွေရန်', 'Search', lang)}");
     expect(TX_VIEW_SRC).toContain('<Search className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />');
     expect(TX_VIEW_SRC).toContain('focusSearchOnOpenRef');
     expect(TX_VIEW_SRC).toContain('inputRef={searchInputRef}');

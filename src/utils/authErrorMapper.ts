@@ -167,7 +167,7 @@ export function getAuthErrorDetails(error: any, lang: Lang): AuthErrorDetails {
     case 'auth/user-disabled':
       return {
         title: pick('အကောင့် ပိတ်ထားပါသည်', 'Account disabled', lang),
-        message: pick('ဤအကောင့်ကို ပိတ်ထားပါသည်။ အကူအညီ လိုအပ်ပါက App စီမံခန့်ခွဲသူကို ဆက်သွယ်ပါ။', 'This account has been disabled. Please contact the app administrator for help.', lang),
+        message: pick('ဤအကောင့်ကို ပိတ်ထားပါသည်။ အကူအညီ လိုအပ်ပါက အက်ပ် စီမံခန့်ခွဲသူကို ဆက်သွယ်ပါ။', 'This account has been disabled. Please contact the app administrator for help.', lang),
       };
     case 'auth/account-exists-with-different-credential':
       return {

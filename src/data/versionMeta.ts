@@ -22,34 +22,34 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.24';
-export const CURRENT_BUILD_NUMBER = 433;
+export const CURRENT_APP_VERSION = 'v7.7.25';
+export const CURRENT_BUILD_NUMBER = 434;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.24',
-  buildNumber: 433,
+  version: 'v7.7.25',
+  buildNumber: 434,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "Localization အဆင့်ဆင့် ပြင်ဆင်ချက်",
-  titleEn: "Localization overhaul",
+  titleMy: "Label စာသား ပြင်ဆင်ချက်",
+  titleEn: "Label wording fix",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "ဝေါဟာရ၊ typography၊ ဂဏန်းစနစ်၊ ဘာသာပြန် coverage နှင့် ပိုက်ဆံအိတ်အသစ် ခလုတ် ပြင်ထားပါတယ်။",
-  descriptionEn: "Terminology, typography, numeral policy, translation coverage and Add Wallet entry fixed.",
+  descriptionMy: "Optional အကွက်တွေကို (မထည့်လည်းရ) လို့ တစ်သမတ်တည်း ပြင်ထားပါတယ်။",
+  descriptionEn: "Optional fields use one clear Myanmar marker.",
   changesMy: [
-    "ဝေါဟာရ တစ်သမတ်တည်း — အသိပေးချက်၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍ။",
-    "မြန်မာစာ line-height နှင့် စာလုံးအကွာအဝေး ပြင်ထားပါတယ်။",
-    "ငွေပမာဏ Latin ဂဏန်း၊ ရက်စွဲနှင့် အရေအတွက် မြန်မာဂဏန်း စနစ်။",
-    "ထိုင်း/တရုတ် ဘာသာပြန် အပြည့်အစုံ ပါလာပါတယ်။",
-    "ပိုက်ဆံအိတ်အသစ် ခလုတ် ထင်ရှားလာပါတယ်။",
+    "မထည့်မနေရ မဟုတ်တဲ့ အကွက်တွေ (မထည့်လည်းရ) လို့ ရှင်းရှင်း ပြပါတယ်။",
+    "ရွေးချယ်ရန် ဆိုတာ ရွေးရတဲ့နေရာမှာပဲ ကျန်ပါတယ်။",
+    "Label တွေ တိုပြီး လိုရင်းရောက်သွားပါတယ်။",
+    "ထိုင်း/တရုတ် ဘာသာပြန် မပျောက်ပါဘူး။",
+    "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။",
   ],
   changesEn: [
-    "Consistent terms — notifications, wallets, categories.",
-    "Myanmar line-height and letter-spacing fixed.",
-    "Money in Latin digits, dates and counts in Myanmar digits.",
-    "Full Thai and Chinese translation coverage.",
-    "The Add Wallet button is now clear and reachable.",
+    "Optional fields now clearly say (optional) in Myanmar.",
+    "Select wording stays only where you actually select.",
+    "Labels are shorter and to the point.",
+    "Thai and Chinese coverage kept.",
+    "No other behaviour changed.",
   ],
   changesTh: [],
   changesZh: [],

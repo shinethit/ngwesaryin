@@ -4,6 +4,7 @@ import { usePgCloud } from './lib/postgresSyncBridge';
 import { normalizeDebtRecord } from './utils/debtNormalize';
 import { buildDemoData, isDemoId, stripDemo } from './utils/demoData';
 import { versionText } from './utils/versionText';
+import { fmtCount } from './utils/myanmarDigits';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
 import { deleteTagInText, renameTagInText, toggleBookmarkInText } from './utils/journalInsights';
@@ -1744,23 +1745,17 @@ export default function App() {
   const handleJournalNotice = useCallback((kind: JournalNoticeKind, count?: number) => {
     if (kind === 'conflict-kept-both') {
       showToast(
-        lang === 'my'
-          ? 'မှတ်စု နှစ်နေရာမှာ ပြင်ထားသောကြောင့် နှစ်ခုလုံး သိမ်းထားပါသည်'
-          : 'This note was edited in two places — both copies were kept',
+        pick('မှတ်စု နှစ်နေရာမှာ ပြင်ထားသောကြောင့် နှစ်ခုလုံး သိမ်းထားပါသည်', 'This note was edited in two places — both copies were kept', lang),
         'warning',
       );
     } else if (kind === 'sync-failed') {
       showToast(
-        lang === 'my'
-          ? 'မှတ်စု Cloud သို့ မပို့နိုင်သေးပါ — စက်ထဲမှာ သိမ်းထားပါသည်'
-          : 'Note not synced yet — saved on this device',
+        pick('မှတ်စု Cloud သို့ မပို့နိုင်သေးပါ — စက်ထဲမှာ သိမ်းထားပါသည်', 'Note not synced yet — saved on this device', lang),
         'warning',
       );
     } else if (kind === 'import-skipped-deleted') {
       showToast(
-        lang === 'my'
-          ? `ဖျက်ပြီးသား မှတ်စု ${count || 0} ခုကို ပြန်မထည့်ဘဲ ကျော်သွားပါသည်`
-          : `Skipped ${count || 0} previously deleted note(s) — they were not restored`,
+        pickTpl('ဖျက်ပြီးသား မှတ်စု {0} ခုကို ပြန်မထည့်ဘဲ ကျော်သွားပါသည်', 'Skipped {0} previously deleted note(s) — they were not restored', lang, count || 0),
         'warning',
       );
     }
@@ -1858,13 +1853,11 @@ export default function App() {
   };
   const handleDeleteJournalEntry = (entry: JournalEntry) => {
     const dateLabel = formatJournalDateLabel(entry.date, lang);
-    const message = lang === 'my'
-      ? `${dateLabel} နေ့က မှတ်စုကို ဖျက်မလား? ပြန်ယူ၍ မရပါ။`
-      : `Delete the note from ${dateLabel}? This cannot be undone.`;
+    const message = pickTpl('{0} နေ့က မှတ်စုကို ဖျက်မလား? ပြန်ယူ၍ မရပါ။', 'Delete the note from {0}? This cannot be undone.', lang, dateLabel);
     if (!window.confirm(message)) return;
     journal.deleteEntry(entry.id);
     if (journalEditor?.entryId === entry.id) setJournalEditor(null);
-    showToast(lang === 'my' ? 'မှတ်စု ဖျက်ပြီးပါပြီ' : 'Note deleted');
+    showToast(pick('မှတ်စု ဖျက်ပြီးပါပြီ', 'Note deleted', lang));
   };
   // [v7.7.2 F-02] Browser/Android back: close the top modal, else
   // return to the dashboard tab, else leave the app. One sentinel
@@ -2327,26 +2320,18 @@ export default function App() {
       clearGuestMigratedData({ keepJournal: !journalEnabled }); // [v7.7.0] journal off: guest notes stay
       setGuestMigrationSummary(null);
       const savingsNote = savingsResult.keptAccountKeys.length > 0
-        ? (lang === 'my'
-            ? '\n⚠️ Guest စုငွေအချို့ အကောင့်ထဲရှိ စုငွေနှင့် မတူသဖြင့် အကောင့်ထဲကဟာကိုသာ ထားခဲ့ပါသည်'
-            : '\n⚠️ Some guest savings differed from your account savings — the account version was kept')
+        ? (pick('\n⚠️ ဧည့်သည်စုငွေအချို့ အကောင့်ထဲရှိ စုငွေနှင့် မတူသဖြင့် အကောင့်ထဲကဟာကိုသာ ထားခဲ့ပါသည်', '\n⚠️ Some guest savings differed from your account savings — the account version was kept', lang))
         : '';
       showToast(
         (cloudOk
-          ? (lang === 'my'
-              ? '✓ Guest ဒေတာများကို အကောင့်ထဲသို့ အောင်မြင်စွာ ပေါင်းထည့်ပြီးပါပြီ'
-              : '✓ Guest records merged into your account')
-          : (lang === 'my'
-              ? 'Guest ဒေတာများကို စက်ထဲတွင် ပေါင်းထည့်ပြီးပါပြီ — Cloud သို့ တင်ရန် စောင့်ဆိုင်းနေပါသည် (အင်တာနက် ရလျှင် အလိုအလျောက် တင်ပါမည်)'
-              : 'Guest records merged on this device — cloud upload is queued and will finish when you are back online')) + savingsNote,
+          ? (pick('✓ ဧည့်သည်ဒေတာများကို အကောင့်ထဲသို့ အောင်မြင်စွာ ပေါင်းထည့်ပြီးပါပြီ', '✓ Guest records merged into your account', lang))
+          : (pick('ဧည့်သည်ဒေတာများကို စက်ထဲတွင် ပေါင်းထည့်ပြီးပါပြီ — Cloud သို့ တင်ရန် စောင့်ဆိုင်းနေပါသည် (အင်တာနက် ရလျှင် အလိုအလျောက် တင်ပါမည်)', 'Guest records merged on this device — cloud upload is queued and will finish when you are back online', lang))) + savingsNote,
         cloudOk && !savingsNote ? undefined : 'warning'
       );
     } catch (err) {
       console.error('Guest migration failed:', err);
       showToast(
-        lang === 'my'
-          ? '⚠️ ဒေတာပေါင်းထည့်ရာတွင် အမှားရှိပါသည် — စက်ထဲတွင် မပျောက်ဘဲ ကျန်နေသေးပါသည်'
-          : '⚠️ Could not complete merge — your guest records are still safe on this device',
+        pick('⚠️ ဒေတာပေါင်းထည့်ရာတွင် အမှားရှိပါသည် — စက်ထဲတွင် မပျောက်ဘဲ ကျန်နေသေးပါသည်', '⚠️ Could not complete merge — your guest records are still safe on this device', lang),
         'error'
       );
     } finally {
@@ -2907,14 +2892,14 @@ export default function App() {
     const planLabel = plan === 'guest' ? (pick('ဧည့်သည်', 'Guest', lang)) : plan === 'premium' ? 'Premium' : 'Free';
     const txPart =
       plan === 'premium'
-        ? (pickTpl('မှတ်တမ်း {0}', 'Records {0}', lang, usedTx))
-        : (pickTpl('မှတ်တမ်း {0}/{1}', 'Records {0}/{1}', lang, usedTx, limits.maxTransactions));
+        ? (pickTpl('မှတ်တမ်း {0}', 'Records {0}', lang, fmtCount(usedTx, lang)))
+        : (pickTpl('မှတ်တမ်း {0}/{1}', 'Records {0}/{1}', lang, fmtCount(usedTx, lang), fmtCount(limits.maxTransactions, lang)));
     const debtPart =
       limits.maxDebts <= 0
         ? ''
         : plan === 'premium'
-          ? (pickTpl('အကြွေး {0}', 'Debts {0}', lang, activeDebtCount))
-          : (pickTpl('အကြွေး {0}/{1}', 'Debts {0}/{1}', lang, activeDebtCount, limits.maxDebts));
+          ? (pickTpl('အကြွေး {0}', 'Debts {0}', lang, fmtCount(activeDebtCount, lang)))
+          : (pickTpl('အကြွေး {0}/{1}', 'Debts {0}/{1}', lang, fmtCount(activeDebtCount, lang), fmtCount(limits.maxDebts, lang)));
     return [planLabel, txPart, debtPart].filter(Boolean).join(' · ');
   }, [transactions, debts, wallets, computedWallets, user?.uid, plan, limits, lang]);
 
@@ -3023,9 +3008,7 @@ export default function App() {
       // window.confirm pattern as import (below).
       if (!journalBackup.complete) {
         const confirmed = window.confirm(
-          lang === 'my'
-            ? 'Cloud ရှိ နေ့စဉ်မှတ်စုများကို မယူနိုင်ခဲ့သောကြောင့် အလိုအလျောက် Backup ဖိုင်ထဲတွင် မှတ်စုအချို့ မပါနိုင်ပါ။ ဆက်လုပ်လျှင် ဒီစက်ရှိ ဒေတာအားလုံး ဖျက်ပါမည်။ အင်တာနက်ချိတ်ဆက်မှု ကောင်းမှ ပြန်လုပ်တာ ပိုစိတ်ချရပါတယ်။ ဆက်ဖျက်မှာ သေချာပါသလား?'
-            : 'Your Daily Notes in the cloud could not be fetched, so some notes may be missing from the automatic backup file. Continuing will delete all data on this device. It is safer to try again when your connection is working. Delete anyway?',
+          pick('Cloud ရှိ နေ့စဉ်မှတ်စုများကို မယူနိုင်ခဲ့သောကြောင့် အလိုအလျောက် Backup ဖိုင်ထဲတွင် မှတ်စုအချို့ မပါနိုင်ပါ။ ဆက်လုပ်လျှင် ဒီစက်ရှိ ဒေတာအားလုံး ဖျက်ပါမည်။ အင်တာနက်ချိတ်ဆက်မှု ကောင်းမှ ပြန်လုပ်တာ ပိုစိတ်ချရပါတယ်။ ဆက်ဖျက်မှာ သေချာပါသလား?', 'Your Daily Notes in the cloud could not be fetched, so some notes may be missing from the automatic backup file. Continuing will delete all data on this device. It is safer to try again when your connection is working. Delete anyway?', lang),
         );
         if (!shouldProceedAfterIncompleteBackup(journalBackup.complete, confirmed)) {
           showToast(t('toast.deleteCancelled', lang));
@@ -3107,9 +3090,7 @@ export default function App() {
         showToast(
           t('toast.allDataCleared', lang) +
             ' ' +
-            (lang === 'my'
-              ? 'Backup ဖိုင်ထဲမှာ နေ့စဉ်မှတ်စုများလည်း ပါဝင်ပါသည်။ ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။'
-              : 'The backup file also contains your Daily Notes. Keep the file private.'),
+            (pick('Backup ဖိုင်ထဲမှာ နေ့စဉ်မှတ်စုများလည်း ပါဝင်ပါသည်။ ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။', 'The backup file also contains your Daily Notes. Keep the file private.', lang)),
           'warning',
         );
       } else {
@@ -3186,7 +3167,7 @@ export default function App() {
       if (!isNotificationApiSupported()) {
         showToastRef.current(
           langRef.current === 'my'
-            ? 'ဤ Browser တွင် Notification မထောက်ပံ့ပါ — iOS Safari ဖြစ်ပါက Share → Add to Home Screen ပြုလုပ်ပါ။'
+            ? 'ဤ Browser တွင် အသိပေးချက် မထောက်ပံ့ပါ — iOS Safari ဖြစ်ပါက Share → Add to Home Screen ပြုလုပ်ပါ။'
             : 'Notifications unsupported here — on iOS Safari, Share → Add to Home Screen first.',
           'warning',
         );
@@ -3197,7 +3178,7 @@ export default function App() {
         runCheckAndSchedule(false).catch(() => {});
         syncExistingPushScheduleIfSubscribed(langRef.current).catch(() => {});
         showToastRef.current(
-          langRef.current === 'my' ? '✅ Reminder များ ဖွင့်ပြီးဖြစ်ပါသည်။' : '✅ Reminders are enabled.',
+          langRef.current === 'my' ? '✅ အသိပေးချက်များ ဖွင့်ပြီးဖြစ်ပါသည်။' : '✅ Reminders are enabled.',
           'success',
         );
         return;
@@ -3205,7 +3186,7 @@ export default function App() {
       if (perm === 'denied') {
         showToastRef.current(
           langRef.current === 'my'
-            ? '⚠️ Notification ကို Browser မှာ ပိတ်ထားပါသည်။ Browser Settings မှာ ပြန်ဖွင့်ပါ။'
+            ? '⚠️ အသိပေးချက်ကို Browser မှာ ပိတ်ထားပါသည်။ Browser Settings မှာ ပြန်ဖွင့်ပါ။'
             : '⚠️ Notifications are blocked. Please re-enable in your browser settings.',
           'warning',
         );
@@ -3217,7 +3198,7 @@ export default function App() {
           runCheckAndSchedule(false).catch(() => {});
           syncExistingPushScheduleIfSubscribed(langRef.current).catch(() => {});
           showToastRef.current(
-            langRef.current === 'my' ? '✅ သတိပေးချက်များ ဖွင့်ပြီးပါပြီ။' : '✅ Reminders enabled successfully.',
+            langRef.current === 'my' ? '✅ အသိပေးချက်များ ဖွင့်ပြီးပါပြီ။' : '✅ Reminders enabled successfully.',
             'success',
           );
         }
@@ -3300,22 +3281,15 @@ export default function App() {
     recordExportHistory('json');
     if (backupNotice === 'incomplete') {
       showToast(
-        lang === 'my'
-          ? 'Cloud ရှိ နေ့စဉ်မှတ်စုများကို မယူနိုင်ခဲ့ပါ — ဒီ Backup ဖိုင်ထဲတွင် မှတ်စုအချို့ မပါနိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး Backup ကို ထပ်ထုတ်ပါ။' +
-              (journalBackup.entries.length > 0
-                ? ' ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။'
-                : '')
-          : 'Your Daily Notes in the cloud could not be fetched — some notes may be missing from this backup file. Check your connection and export the backup again.' +
-              (journalBackup.entries.length > 0
-                ? ' Keep the file private.'
-                : ''),
+        pick('Cloud ရှိ နေ့စဉ်မှတ်စုများကို မယူနိုင်ခဲ့ပါ — ဒီ Backup ဖိုင်ထဲတွင် မှတ်စုအချို့ မပါနိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး Backup ကို ထပ်ထုတ်ပါ။', 'Your Daily Notes in the cloud could not be fetched — some notes may be missing from this backup file. Check your connection and export the backup again.', lang) +
+          (journalBackup.entries.length > 0
+            ? pick(' ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။', ' Keep the file private.', lang)
+            : ''),
         'warning',
       );
     } else if (backupNotice === 'contains-notes') {
       showToast(
-        lang === 'my'
-          ? 'Backup ဖိုင်ထဲမှာ နေ့စဉ်မှတ်စုများလည်း ပါဝင်ပါသည်။ ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။'
-          : 'The backup file also contains your Daily Notes. Keep the file private.',
+        pick('Backup ဖိုင်ထဲမှာ နေ့စဉ်မှတ်စုများလည်း ပါဝင်ပါသည်။ ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။', 'The backup file also contains your Daily Notes. Keep the file private.', lang),
         'warning',
       );
     } else {
@@ -3414,9 +3388,7 @@ export default function App() {
             void journal.importEntries(parsed.journalEntries);
           } else {
             showToast(
-              lang === 'my'
-                ? 'နေ့စဉ်မှတ်စု ပိတ်ထားသောကြောင့် မှတ်စုများကို မထည့်ပါ။ Settings တွင် ဖွင့်ပြီး ဖိုင်ကို ထပ်ထည့်ပါ။'
-                : 'Daily Notes is off, so notes in this file were not imported. Enable it in Settings and import the file again.',
+              pick('နေ့စဉ်မှတ်စု ပိတ်ထားသောကြောင့် မှတ်စုများကို မထည့်ပါ။ ဆက်တင်တွင် ဖွင့်ပြီး ဖိုင်ကို ထပ်ထည့်ပါ။', 'Daily Notes is off, so notes in this file were not imported. Enable it in Settings and import the file again.', lang),
               'warning',
             );
           }
@@ -3468,7 +3440,7 @@ export default function App() {
           });
         }
         if (!allowDebts && parsed.debts) {
-          showToast(pick('Guest Mode တွင် အကြွေးစာရင်း ပြန်ထည့်၍ မရပါ', 'Debts were not imported in Guest Mode', lang), 'warning');
+          showToast(pick('ဧည့်သည်စနစ်တွင် အကြွေးစာရင်း ပြန်ထည့်၍ မရပါ', 'Debts were not imported in Guest Mode', lang), 'warning');
         } else {
           showToast(t('toast.backupRestored', lang));
         }
@@ -3480,7 +3452,7 @@ export default function App() {
         if (!allowSavings && (parsed.savingsTargets || parsed.savingsPots)) droppedGuest.push(pick('စုငွေပစ်မှတ်', 'savings targets', lang));
         if (droppedGuest.length > 0) {
           showToast(
-            pickTpl('Guest Mode တွင် {0} ပြန်ထည့်၍ မရပါ — ကျော်သွားပါမည်', '{1} were not imported in Guest Mode — skipped', lang, droppedGuest.join('၊ '), droppedGuest.join(' and ')),
+            pickTpl('ဧည့်သည်စနစ်တွင် {0} ပြန်ထည့်၍ မရပါ — ကျော်သွားပါမည်', '{1} were not imported in Guest Mode — skipped', lang, droppedGuest.join('၊ '), droppedGuest.join(' and ')),
             'warning'
           );
         }
@@ -3932,7 +3904,7 @@ export default function App() {
     }
     if (report.newlyUnlocked.length > 0) {
       const first = report.newlyUnlocked[0];
-      const badgeTitle = lang === 'my' ? first.def.titleMy : first.def.titleEn;
+      const badgeTitle = pick(first.def.titleMy, first.def.titleEn, lang);
       showToastRef.current(
         `${first.def.emoji} ${pick('ဆုတံဆိပ်သစ် ရရှိပြီ:', 'New Badge Unlocked:', lang)} ${badgeTitle}`,
         'success'
@@ -4162,10 +4134,8 @@ export default function App() {
             // new account; the guest data stays on the device and
             // comes back by signing out and continuing as guest.
             const msg = isGuestSession
-              ? (pick('ဧည့်သည်အဖြစ် သုံးနေပါသည် — အကောင့် မရှိသဖြင့် PIN ကို Email ဖြင့် ပြန်ယူ၍ မရပါ။\n\nGoogle/Email အကောင့်ဖြင့် ဝင်လိုက်လျှင် အကောင့်အသစ်သို့ ပြောင်းသွားပြီး ယခု Guest ဒေတာကို ဒီအကောင့်မှာ မမြင်ရပါ (ဒေတာက စက်ထဲမှာ ကျန်နေသေးပြီး အကောင့်ထွက်ပြီး Guest အဖြစ် ပြန်ဝင်လျှင် ပြန်မြင်ရပါမည်)။ PIN အဟောင်းကို ဖျက်ပြီး အက်ပ်ကို ဖွင့်ပေးပါမည်။\n\nဆက်လုပ်မလား?', 'You are using Guest Mode — there is no account, so the PIN cannot be reset by email.\n\nSigning in with Google/Email moves you to a new account and this guest data will not show there (it stays on the device — sign out and continue as guest to see it again). The forgotten PIN will be cleared and the app unlocked.\n\nContinue?', lang))
-              : (lang === 'my'
-                ? 'PIN ပြန်လည်သတ်မှတ်ရန် ယခုအကောင့်ဖြင့် ပြန်လည်အတည်ပြုဝင်ရောက်ရန် လိုအပ်ပါသည်။ App ကို လော့ခ်ဖွင့်ရန် အကောင့် ပြန်ဝင်ရပါမည်။ ဝင်ပြီးလျှင် PIN အဟောင်းကို ဖျက်ပေးပါမည် — အကောင့်ထဲမှာ PIN အသစ် ပြန်သတ်မှတ်နိုင်ပါသည်။\n\nဆက်လုပ်မလား?'
-                : 'PIN recovery requires re-authenticating your current account. The app stays locked until verification succeeds. After verifying, the forgotten PIN is cleared — you can set a new PIN in Account.\n\nContinue?');
+              ? (pick('ဧည့်သည်အဖြစ် သုံးနေပါသည် — အကောင့် မရှိသဖြင့် PIN ကို Email ဖြင့် ပြန်ယူ၍ မရပါ။\n\nGoogle/Email အကောင့်ဖြင့် ဝင်လိုက်လျှင် အကောင့်အသစ်သို့ ပြောင်းသွားပြီး ယခု ဧည့်သည်ဒေတာကို ဒီအကောင့်မှာ မမြင်ရပါ (ဒေတာက စက်ထဲမှာ ကျန်နေသေးပြီး အကောင့်ထွက်ပြီး ဧည့်သည်အဖြစ် ပြန်ဝင်လျှင် ပြန်မြင်ရပါမည်)။ PIN အဟောင်းကို ဖျက်ပြီး အက်ပ်ကို ဖွင့်ပေးပါမည်။\n\nဆက်လုပ်မလား?', 'You are using Guest Mode — there is no account, so the PIN cannot be reset by email.\n\nSigning in with Google/Email moves you to a new account and this guest data will not show there (it stays on the device — sign out and continue as guest to see it again). The forgotten PIN will be cleared and the app unlocked.\n\nContinue?', lang))
+              : (pick('PIN ပြန်လည်သတ်မှတ်ရန် ယခုအကောင့်ဖြင့် ပြန်လည်အတည်ပြုဝင်ရောက်ရန် လိုအပ်ပါသည်။ အက်ပ်ကို လော့ခ်ဖွင့်ရန် အကောင့် ပြန်ဝင်ရပါမည်။ ဝင်ပြီးလျှင် PIN အဟောင်းကို ဖျက်ပေးပါမည် — အကောင့်ထဲမှာ PIN အသစ် ပြန်သတ်မှတ်နိုင်ပါသည်။\n\nဆက်လုပ်မလား?', 'PIN recovery requires re-authenticating your current account. The app stays locked until verification succeeds. After verifying, the forgotten PIN is cleared — you can set a new PIN in Account.\n\nContinue?', lang));
             if (!window.confirm(msg)) return;
             // [v7.7.2 B-02] Capture the guest scope BEFORE sign-in
             // changes it: recovery succeeds by signing in, so by the
@@ -4302,9 +4272,7 @@ export default function App() {
           <div key={inv.docId} className="max-w-7xl lg:max-w-none w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
             <div className="bg-violet-50 border border-violet-300 rounded-2xl px-4 py-2.5 text-xs font-bold text-violet-900 flex items-center justify-between gap-3">
               <span className="min-w-0 break-words">
-                {lang === 'my'
-                  ? `${ownerLabel} မှ ${inv.walletName ? `“${inv.walletName}” ` : ''}မျှဝေထားသည် — လက်ခံမည် / ငြင်းပယ်မည်`
-                  : `${ownerLabel} shared ${inv.walletName ? `“${inv.walletName}” ` : ''}with you — Accept / Decline`}
+                {pickTpl('{0} မှ {1}မျှဝေထားသည် — လက်ခံမည် / ငြင်းပယ်မည်', '{0} shared {1}with you — Accept / Decline', lang, ownerLabel, inv.walletName ? `“${inv.walletName}” ` : '')}
               </span>
               <span className="flex gap-2 shrink-0">
                 <button
@@ -4594,7 +4562,7 @@ export default function App() {
                     {pick('အကြွေး စာရင်း', 'Debt Tracking', lang)}
                   </h2>
                   <p className="text-xs font-semibold text-amber-700 mt-1">
-                    {pick('Guest Mode တွင် မရရှိနိုင်ပါ', 'Locked in Guest Mode', lang)}
+                    {pick('ဧည့်သည်စနစ်တွင် မရရှိနိုင်ပါ', 'Locked in Guest Mode', lang)}
                   </p>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1.5 leading-relaxed">
                     {pick('အကြွေးနှင့် အရစ်ကျ မှတ်တမ်းများ ထည့်သွင်းရန် Google Account ဖြင့် အခမဲ့ Sign in ပြုလုပ်ပါ — Free အစီအစဉ်နဲ့ပင် ရပါသည် (Premium မလိုပါ)', 'To track debts and repayments, please Sign in with Google for free — even on the Free plan, no Premium needed.', lang)}
@@ -4720,7 +4688,7 @@ export default function App() {
                       'analytics' alias — a guest sees this identical
                       lock on every one of them. */}
                   <h2 className="text-lg font-bold text-slate-900">
-                    {pick('Analysis၊ ဈေးနှုန်း နှိုင်းယှဉ် နှင့် ဘတ်ဂျက် (Guest Mode တွင် မရရှိနိုင်ပါ)', 'Analysis, Compare Price & Budgets Locked in Guest Mode', lang)}
+                    {pick('Analysis၊ ဈေးနှုန်း နှိုင်းယှဉ် နှင့် ဘတ်ဂျက် (ဧည့်သည်စနစ်တွင် မရရှိနိုင်ပါ)', 'Analysis, Compare Price & Budgets Locked in Guest Mode', lang)}
                   </h2>
                   <ul className="text-xs text-slate-500 max-w-sm mx-auto mt-2 space-y-1 text-left list-none">
                     <li>🔒 {pick('Analysis — ဝင်ငွေ/ထွက်ငွေ အစီရင်ခံစာနှင့် ဇယားများ', 'Analysis — income/expense reports and charts', lang)}</li>
@@ -4820,7 +4788,7 @@ export default function App() {
               <div className="text-center max-w-xl mx-auto mb-8">
                 <div className="flex items-center justify-center gap-1">
                   <h1 className="text-2xl sm:text-3xl font-black text-slate-900 min-w-0">
-                    {pick('Guest / Free / Premium ဝန်ဆောင်မှု အဆင့်များ', 'Guest vs Free vs Premium Membership Plans', lang)}
+                    {pick('ဧည့်သည် / Free / Premium ဝန်ဆောင်မှု အဆင့်များ', 'Guest vs Free vs Premium Membership Plans', lang)}
                   </h1>
                   {/* [v7.6.64] Heading explanation behind an info icon. */}
                   <HeadingInfoButton info={plansInfo} lang={lang} />
@@ -4840,7 +4808,7 @@ export default function App() {
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-base text-slate-900">Guest Mode</h3>
+                      <h3 className="font-bold text-base text-slate-900">{pick('ဧည့်သည်စနစ်', 'Guest Mode', lang)}</h3>
                       {plan === 'guest' && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-white">
                           {pick('လက်ရှိသုံးနေသည်', 'Current', lang)}
@@ -4848,16 +4816,16 @@ export default function App() {
                       )}
                     </div>
                     <div className="text-xl font-black text-slate-900 mt-2">
-                      0 MMK <span className="text-xs font-normal text-slate-500">/ {lang === 'my' ? 'Account မလို' : 'No account needed'}</span>
+                      0 MMK <span className="text-xs font-normal text-slate-500">/ {pick('Account မလို', 'No account needed', lang)}</span>
                     </div>
 
                     <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                      <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, guestLimits.maxTransactions)}</li>
-                      <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('Wallet {0} ခုသာ (Cash)', '{0} Wallet only', lang, guestLimits.maxWallets)}</li>
+                      <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, fmtCount(guestLimits.maxTransactions, lang))}</li>
+                      <li className="flex items-center gap-1.5 font-medium">✓ {pickTpl('ပိုက်ဆံအိတ် {0} ခုသာ (Cash)', '{0} Wallet only', lang, fmtCount(guestLimits.maxWallets, lang))}</li>
                       <li className="flex items-center gap-1.5 text-rose-700 font-medium">✕ {pick('အကြွေး စာရင်း (မရပါ)', 'No Debt Tracking', lang)}</li>
                       <li className="flex items-center gap-1.5 text-rose-700 font-medium">✕ {pick('စုငွေ ပန်းတိုင် (မရပါ)', 'No Savings Target', lang)}</li>
                       <li className="flex items-center gap-1.5 text-rose-700 font-medium">✕ {pick('ဘတ်ဂျက် စီမံခြင်း (မရပါ)', 'No Budgeting', lang)}</li>
-                      <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Wallet မျှဝေခြင်း (မရပါ)', 'No Wallet Sharing', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('ပိုက်ဆံအိတ် မျှဝေခြင်း (မရပါ)', 'No Wallet Sharing', lang)}</li>
                       <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Cloud Auto-Sync (မပါ)', 'No Cloud Sync', lang)}</li>
                     </ul>
                   </div>
@@ -4873,7 +4841,7 @@ export default function App() {
                         : 'border border-slate-300 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    {plan === 'guest' ? (pick('လက်ရှိသုံးနေသည်', 'Active Plan', lang)) : (pick('Guest အဆင့်', 'Guest Tier', lang))}
+                    {plan === 'guest' ? (pick('လက်ရှိသုံးနေသည်', 'Active Plan', lang)) : (pick('ဧည့်သည်အဆင့်', 'Guest Tier', lang))}
                   </button>
                 </div>
 
@@ -4884,7 +4852,7 @@ export default function App() {
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-base text-slate-900">Free Plan</h3>
+                      <h3 className="font-bold text-base text-slate-900">{pick('အခြေခံအဆင့်', 'Free Plan', lang)}</h3>
                       {plan === 'free' && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                           {pick('လက်ရှိသုံးနေသည်', 'Current', lang)}
@@ -4896,14 +4864,14 @@ export default function App() {
                     </div>
 
                     <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, freeLimits.maxTransactions)}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('အကြွေးစာရင်း {0} ခု', 'Up to {0} Debts', lang, freeLimits.maxDebts)}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('Wallet {0} ခု', '{0} Wallets', lang, freeLimits.maxWallets)}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-violet-700">✓ {pickTpl('Wallet မျှဝေခြင်း ({0} ယောက်)', 'Share Wallet ({0} members)', lang, freeLimits.maxCollaborators)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('တစ်လ အတွင်း မှတ်တမ်း {0} ခု', '{0} tx / calendar month', lang, fmtCount(freeLimits.maxTransactions, lang))}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('အကြွေးစာရင်း {0} ခု', 'Up to {0} Debts', lang, fmtCount(freeLimits.maxDebts, lang))}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ပိုက်ဆံအိတ် {0} ခု', '{0} Wallets', lang, fmtCount(freeLimits.maxWallets, lang))}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-violet-700">✓ {pickTpl('ပိုက်ဆံအိတ် မျှဝေခြင်း ({0} ယောက်)', 'Share Wallet ({0} members)', lang, fmtCount(freeLimits.maxCollaborators, lang))}</li>
                       <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pick('စုငွေ ပန်းတိုင် ရရှိမည်', 'Savings Target', lang)}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ဘတ်ဂျက် ကဏ္ဍ {0} ခု', '{0} Budget Categories', lang, freeLimits.maxBudgetCategories)}</li>
-                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ယာဉ်စီမံခန့်ခွဲမှု (ယာဉ် {0} စီး)', 'Vehicle Tracking ({0} Vehicle)', lang, freeLimits.maxVehicles)}</li>
-                      <li className="flex items-center gap-1.5 text-slate-500">✕ {pick('Custom Categories (မပါ)', 'No Custom Categories', lang)}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ဘတ်ဂျက် ကဏ္ဍ {0} ခု', '{0} Budget Categories', lang, fmtCount(freeLimits.maxBudgetCategories, lang))}</li>
+                      <li className="flex items-center gap-1.5 font-semibold text-emerald-800">✓ {pickTpl('ယာဉ်စီမံခန့်ခွဲမှု (ယာဉ် {0} စီး)', 'Vehicle Tracking ({0} Vehicle)', lang, fmtCount(freeLimits.maxVehicles, lang))}</li>
+                      <li className="flex items-center gap-1.5 text-slate-500">✕ {pick('စိတ်ကြိုက် ကဏ္ဍများ (မပါ)', 'No Custom Categories', lang)}</li>
                       <li className="flex items-center gap-1.5 text-slate-400">✕ {pick('Excel Export (မပါ)', 'No Excel Export', lang)}</li>
                     </ul>
                   </div>
@@ -4952,22 +4920,22 @@ export default function App() {
                     <div className="text-xl font-black text-slate-900 mt-2">
                       2,000 MMK{' '}
                       <span className="text-[11px] font-normal text-slate-500">
-                        / လ {lang === 'my' ? '(၂၀,၀၀၀/နှစ်)' : '(20k/yr)'}
+                        / လ {pick('(၂၀,၀၀၀/နှစ်)', '(20k/yr)', lang)}
                       </span>
                     </div>
 
                     <ul className="mt-4 space-y-2 text-xs text-slate-700 font-medium">
                       <li className="flex items-center gap-1.5 text-emerald-700 font-black">
-                        ✓ {lang === 'my' ? '100% Ad-Free (ကြော်ငြာမပါ)' : '100% Ad-Free'}
+                        ✓ {pick('100% Ad-Free (ကြော်ငြာမပါ)', '100% Ad-Free', lang)}
                       </li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'မှတ်တမ်း အကန့်အသတ်မဲ့' : 'Unlimited Transactions'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'အကြွေး + အရစ်ကျ အကန့်အသတ်မဲ့' : 'Unlimited Debts'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'Wallet အကန့်အသတ်မဲ့ + မျှဝေခြင်း' : 'Unlimited Wallets & Sharing'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'စုငွေ ပန်းတိုင် အပြည့်အဝ' : 'Full Savings Target'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'ဘတ်ဂျက် အကန့်အသတ်မဲ့' : 'Unlimited Budgets'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'ယာဉ်စီမံခန့်ခွဲမှု အကန့်အသတ်မဲ့' : 'Unlimited Vehicles & Fleet'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'Custom Categories စိတ်ကြိုက်' : 'Custom Categories'}</li>
-                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {lang === 'my' ? 'Excel / CSV ဒေတာ ထုတ်ယူခြင်း' : 'Excel / CSV Export'}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('မှတ်တမ်း အကန့်အသတ်မဲ့', 'Unlimited Transactions', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('အကြွေး + အရစ်ကျ အကန့်အသတ်မဲ့', 'Unlimited Debts', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('ပိုက်ဆံအိတ် အကန့်အသတ်မဲ့ + မျှဝေခြင်း', 'Unlimited Wallets & Sharing', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('စုငွေ ပန်းတိုင် အပြည့်အဝ', 'Full Savings Target', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('ဘတ်ဂျက် အကန့်အသတ်မဲ့', 'Unlimited Budgets', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('ယာဉ်စီမံခန့်ခွဲမှု အကန့်အသတ်မဲ့', 'Unlimited Vehicles & Fleet', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('စိတ်ကြိုက် ကဏ္ဍများ', 'Custom Categories', lang)}</li>
+                      <li className="flex items-center gap-1.5 text-emerald-700 font-bold">✓ {pick('Excel / CSV ဒေတာ ထုတ်ယူခြင်း', 'Excel / CSV Export', lang)}</li>
                     </ul>
                   </div>
 
@@ -4977,7 +4945,7 @@ export default function App() {
                     }}
                     className="mt-6 w-full py-2 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xs active:scale-95 transition-all cursor-pointer"
                   >
-                    {plan === 'premium' ? (lang === 'my' ? 'Premium အဆင့် ရရှိပြီး' : 'Premium Active') : (lang === 'my' ? '✨ Premium ရယူရန် နှိပ်ပါ' : '✨ Upgrade to Premium')}
+                    {plan === 'premium' ? (pick('Premium အဆင့် ရရှိပြီး', 'Premium Active', lang)) : (pick('✨ Premium ရယူရန် နှိပ်ပါ', '✨ Upgrade to Premium', lang))}
                   </button>
                 </div>
               </div>
@@ -4987,7 +4955,7 @@ export default function App() {
                   <div>
                     <h3 className="font-bold text-sm text-amber-950 flex items-center gap-1.5">
                       <KeyRound className="w-4 h-4 text-amber-600" />
-                      <span>{lang === 'my' ? 'Activation Code ထည့်သွင်းရန် / ရယူရန်' : 'Activation Code & Payment'}</span>
+                      <span>{pick('Activation Code ထည့်သွင်းရန် / ရယူရန်', 'Activation Code & Payment', lang)}</span>
                     </h3>
                     <p className="text-xs text-amber-800 mt-1 leading-relaxed">
                       {pick('Admin ထံမှ ရရှိသော Activation Code ဖြင့် Premium ဖွင့်ရန် (သို့မဟုတ်) KBZPay/WavePay ဖြင့် ဝယ်ယူရန်', 'Redeem your activation code or view payment instructions to purchase Premium', lang)}
@@ -5514,9 +5482,9 @@ export default function App() {
       <ConfirmDialog
         isOpen={!!guestPromptMessage}
         variant="primary"
-        title={lang === 'my' ? 'Google Account ဖြင့် ဝင်ရောက်ပါ' : 'Sign In with Google'}
+        title={pick('Google Account ဖြင့် ဝင်ရောက်ပါ', 'Sign In with Google', lang)}
         message={guestPromptMessage || ''}
-        confirmLabel={lang === 'my' ? 'Sign in လုပ်မည်' : 'Sign In'}
+        confirmLabel={pick('Sign in လုပ်မည်', 'Sign In', lang)}
         cancelLabel={pick('နောက်မှ', 'Later', lang)}
         onConfirm={() => {
           setGuestPromptMessage(null);

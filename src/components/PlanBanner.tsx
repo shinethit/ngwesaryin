@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { safeGetItem } from '../utils/storage';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { fmtCount } from '../utils/myanmarDigits';
 
 interface PlanBannerProps {
   plan: PlanType;
@@ -53,7 +54,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
               GUEST MODE
             </span>
             <span className="text-slate-600 text-xs">
-              {pickTpl('၁ လ မှတ်တမ်း: {0}/30 ခု | Wallet ၁ ခု | စုငွေ၊ ဘတ်ဂျက်၊ အကြွေး (မရပါ)', 'Monthly: {0}/30 tx | 1 Wallet | Debts/Budgets locked', lang, transactionsCount)}
+              {pickTpl('၁ လ မှတ်တမ်း: {0}/၃၀ ခု | ပိုက်ဆံအိတ် ၁ ခု | စုငွေ၊ ဘတ်ဂျက်၊ အကြွေး (မရပါ)', 'Monthly: {0}/30 tx | 1 Wallet | Debts/Budgets locked', lang, fmtCount(transactionsCount, lang))}
             </span>
           </div>
 
@@ -91,7 +92,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
                 <span>
                   {daysLeft > 3650
                     ? (pick('တစ်သက်တာ', 'Lifetime Access', lang))
-                    : (pickTpl('လက်ကျန် {0} ရက်', '{0} Days Remaining', lang, daysLeft))}
+                    : (pickTpl('လက်ကျန် {0} ရက်', '{0} Days Remaining', lang, fmtCount(daysLeft, lang)))}
                 </span>
               </span>
             )}
@@ -124,7 +125,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({
             FREE PLAN
           </span>
           <span className="text-slate-600 text-xs">
-            {pickTpl('လစဉ်မှတ်တမ်း: {0}/{1} ခု | အကြွေး: {2}/{3} ခု', 'Monthly: {0}/{1} | Debts: {2}/{3}', lang, transactionsCount, maxTransactions, debtsCount, maxDebts)}
+            {pickTpl('လစဉ်မှတ်တမ်း: {0}/{1} ခု | အကြွေး: {2}/{3} ခု', 'Monthly: {0}/{1} | Debts: {2}/{3}', lang, fmtCount(transactionsCount, lang), fmtCount(maxTransactions, lang), fmtCount(debtsCount, lang), fmtCount(maxDebts, lang))}
           </span>
         </div>
 

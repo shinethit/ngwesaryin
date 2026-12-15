@@ -134,7 +134,7 @@ describe('menu re-apply button wiring (v7.6.41 B)', () => {
   it('ShopCard renders the button in both expanded views', () => {
     const src = SRC('../../components/shops/ShopCard.tsx');
     expect(src).toContain('onReapplyMenu');
-    expect(src).toContain('Menu ပြန် Update');
+    expect(src).toContain('မီနူး ပြန် Update');
     expect(src).toContain('Refresh Menu');
     expect(src).toContain('RefreshCw');
     expect(src).toContain('min-h-[44px]');

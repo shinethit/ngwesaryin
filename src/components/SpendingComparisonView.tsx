@@ -886,7 +886,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-2 font-bold text-amber-950">
-                  <span>{plan === 'guest' ? pick('Guest ကန့်သတ်ချက်', 'Guest Constraints', lang) : pick('Free Plan ကန့်သတ်ချက်', 'Free Plan Constraints', lang)}</span>
+                  <span>{plan === 'guest' ? pick('ဧည့်သည်ကန့်သတ်ချက်', 'Guest Constraints', lang) : pick('Free Plan ကန့်သတ်ချက်', 'Free Plan Constraints', lang)}</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200/80 text-amber-900">
                     {pick('၁ လစာ + Random ၂ ခုသာ', '1 Month + 2 Random Categories', lang)}
                   </span>
@@ -974,7 +974,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         <div className="mt-5 grid grid-cols-1 md:grid-cols-12 lg:grid-cols-1 xl:grid-cols-12 gap-3 items-center">
           {/* Mode Switch: Month vs Custom Range */}
           <div className="md:col-span-3 lg:col-span-1 xl:col-span-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold text-slate-500 mb-1.5">
               {pick('နှိုင်းယှဉ်မှု ပုံစံ', 'Comparison Type', lang)}
             </label>
             <div className="flex rounded-xl bg-slate-100 p-1">
@@ -1232,7 +1232,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold text-slate-500">
                 {pick('စုစုပေါင်း အသုံးစရိတ်', 'Total Expense', lang)}
               </span>
               <span
@@ -1285,7 +1285,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold text-slate-500">
                 {pick('စုစုပေါင်း ဝင်ငွေ', 'Total Income', lang)}
               </span>
               <span
@@ -1338,7 +1338,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold text-slate-500">
                 {pick('စုဆောင်းနိုင်ငွေ (လက်ကျန်)', 'Net Savings', lang)}
               </span>
               <span
@@ -1383,7 +1383,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         <div className="bg-gradient-to-br from-violet-50/60 to-violet-50/30 rounded-2xl border border-violet-100 shadow-xs p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-900">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-violet-900">
                 <Sparkles className="w-3.5 h-3.5 text-violet-600" />
                 <span>{pick('အဓိက သုံးသပ်ချက်', 'Key Highlights', lang)}</span>
               </div>
@@ -1650,8 +1650,8 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   plan !== 'premium'
                     ? pick('🔒 Free: Random ၂ ခုသာ (ရွေးခွင့်မရှိ)', '🔒 Free: 2 Random categories', lang)
                     : comparisonLevel === 'category'
-                    ? pick('ကဏ္ဍ အမည်ဖြင့် ရှာရန်...', 'Search category...', lang)
-                    : pick('ကဏ္ဍခွဲ အမည်ဖြင့် ရှာရန်...', 'Search sub-category...', lang)
+                    ? pick('ကဏ္ဍ အမည်ဖြင့် ရှာဖွေရန်...', 'Search category...', lang)
+                    : pick('ကဏ္ဍခွဲ အမည်ဖြင့် ရှာဖွေရန်...', 'Search sub-category...', lang)
                 }
                 className={`text-xs pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 ${
                   plan !== 'premium' ? 'cursor-not-allowed opacity-75' : ''
@@ -1707,7 +1707,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   <col className="hidden w-8 sm:table-column sm:w-11" />
                 </colgroup>
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
+                  <tr className="border-b border-slate-200 text-slate-500 font-bold text-[10px] bg-slate-50/50">
                     <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{pick('ကဏ္ဍ', 'Category', lang)}</th>
                     <th className="py-3 px-1 sm:px-3 text-right">
                       <span className="text-emerald-700">{pick('ကာလ (က)', 'Period A', lang)}</span>
@@ -1975,7 +1975,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                   <col className="hidden w-8 sm:table-column sm:w-11" />
                 </colgroup>
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
+                  <tr className="border-b border-slate-200 text-slate-500 font-bold text-[10px] bg-slate-50/50">
                     <th className="py-3 px-1.5 sm:px-3 rounded-l-lg">{pick('ကဏ္ဍခွဲ', 'Sub-Category', lang)}</th>
                     <th className="py-3 px-1 sm:px-3 text-right">
                       <span className="text-emerald-700">{pick('ကာလ (က)', 'Period A', lang)}</span>
@@ -2106,7 +2106,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-md active:scale-95 transition-all shrink-0"
               >
                 <Sparkles className="w-4 h-4 text-slate-950" />
-                <span>{pick('Premium သို့ အဆင့်မြှင့်မည် (၂,၀၀၀ MMK / လ)', 'Upgrade to Premium (2,000 Ks/mo)', lang)}</span>
+                <span>{pick('Premium သို့ အဆင့်မြှင့်မည် (2,000 MMK / လ)', 'Upgrade to Premium (2,000 Ks/mo)', lang)}</span>
               </button>
             </div>
           </div>

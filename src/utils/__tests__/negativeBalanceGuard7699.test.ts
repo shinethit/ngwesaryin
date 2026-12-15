@@ -170,7 +170,7 @@ describe('S-50 guard is create-only (v7.7.0)', () => {
     expect(WALLET_MODAL_SRC).toContain(
       'if (walletToEdit && (walletToEdit.isSharedFromOther || (walletToEdit.sharedWith && walletToEdit.sharedWith.length > 0))) {',
     );
-    expect(WALLET_MODAL_SRC).toContain('မျှဝေထားသော Wallet ကို ဤနေရာမှ');
+    expect(WALLET_MODAL_SRC).toContain('မျှဝေထားသော ပိုက်ဆံအိတ်ကို ဤနေရာမှ');
   });
 
   it('the comment states the limit is for opening balances only', () => {

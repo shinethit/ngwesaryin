@@ -21,7 +21,7 @@ import { resolveShopDetailReminder } from '../utils/shopDetailsReminders';
 import { useAuth } from '../context/AuthContext';
 import { AdminSystemMessage, AdminMessageType, ContactInfo, VisitorDoc, Transaction, Wallet, Category, PublicShop } from '../types';
 import { INITIAL_CATEGORIES } from '../data/initialData';
-import { parseMyanmarNumber } from '../utils/myanmarDigits';
+import { parseMyanmarNumber, toLatinDigits } from '../utils/myanmarDigits';
 import { generateSecureActivationCode } from '../utils/activationCode';
 // [v7.6.07] Admin benchmarks count each split slice under its own
 // category / sub-category (raw amounts, as before — no conversion).
@@ -76,7 +76,7 @@ interface AdminPanelProps {
 // the en branch shows the capitalised type key, via the CSS
 // `capitalize` class on the span below.
 const BROADCAST_TYPE_LABELS: Record<string, { my: string; en: string; th?: string; zh?: string }> = {
-  notice: { my: 'သတိပေးချက်', en: 'Notice', th: 'ประกาศแจ้งเตือน', zh: '通知' },
+  notice: { my: 'အသိပေးချက်', en: 'Notice', th: 'ประกาศแจ้งเตือน', zh: '通知' },
   note: { my: 'မှတ်ချက်', en: 'Note', th: 'หมายเหตุ', zh: '备注' },
   announcement: { my: 'ကြေညာချက်', en: 'Announcement', th: 'ประกาศ', zh: '公告' },
 };
@@ -135,7 +135,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [usersList, setUsersList] = useState<UserDoc[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [selectedMonths, setSelectedMonths] = useState<number>(1);
-  const [generateCount, setGenerateCount] = useState<number>(1);
+  const [generateCount, setGenerateCount] = useState<string>('1');
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [planFilter, setPlanFilter] = useState<'all' | 'premium' | 'free' | 'expired' | 'pending_deletion'>('all');
@@ -674,7 +674,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       setShopPriceAlertsLoading(false);
     }, (err) => {
       console.warn('Realtime shop price alerts sync notice:', err);
-      setShopPriceAlertsError(pick('ဈေးနှုန်း Alert များ ဆွဲယူ၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက်ကို စစ်ဆေးပါ', 'Could not load price alerts — check connection / permissions.', lang));
+      setShopPriceAlertsError(pick('ဈေးနှုန်း အသိပေးချက်များ ဆွဲယူ၍ မရပါ — အင်တာနက်/ခွင့်ပြုချက်ကို စစ်ဆေးပါ', 'Could not load price alerts — check connection / permissions.', lang));
       setShopPriceAlertsLoading(false);
     });
 
@@ -821,7 +821,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     try {
       const ok = await safeUpdateDoc(doc(db, SHOP_PRICE_ALERTS_COLLECTION, priceAlert.id), { status: 'dismissed' as ShopPriceAlertStatus });
       if (!ok) {
-        alert(pick('Alert ကို ပယ်ဖျက်၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not dismiss this alert — please try again.', lang));
+        alert(pick('အသိပေးချက်ကို ပယ်ဖျက်၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not dismiss this alert — please try again.', lang));
       }
     } finally {
       setActingReportId(null);
@@ -1344,10 +1344,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     // as separators (they do not count toward the digit total).
     // parseMyanmarNumber is NOT used here: it returns a float, which
     // would drop a leading zero and break the digit count.
-    const toAsciiDigits = (s: string) => s.replace(/[၀-၉]/g, (d) => String(d.charCodeAt(0) - '၀'.charCodeAt(0)));
     const phoneOk = (v?: string) => {
       if (!v) return true;
-      const digits = toAsciiDigits(v.trim()).replace(/[\s\-]/g, '');
+      const digits = toLatinDigits(v.trim()).replace(/[\s\-]/g, '');
       return /^\+?\d{9,15}$/.test(digits);
     };
     for (const [label, v] of [['Viber', contactForm.viberPhone], ['Direct Phone', contactForm.phone], ['KPay', contactForm.kpayPhone], ['Wave', contactForm.wavePhone]] as const) {
@@ -1461,7 +1460,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     // [v7.5.55 E5] Quantity was unvalidated: empty -> 0, 0/-5 -> "0 codes
     // generated", 1.5 -> 2 codes while the alert said 1.5, 200 bypassed
     // the supposed 50 cap. Must be an integer 1-50 (Myanmar digits OK).
-    const qty = parseMyanmarNumber(String(generateCount));
+    const qty = parseMyanmarNumber(generateCount);
     if (!Number.isInteger(qty) || qty < 1 || qty > 50) {
       alert(pick('ကုဒ် အရေအတွက် ၁ မှ ၅၀ အတွင်း ကိန်းပြည့်သာ ထည့်ပါ', 'Quantity must be a whole number from 1 to 50', lang));
       return;
@@ -2825,7 +2824,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {/* Total Registered Accounts */}
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-2xs space-y-1">
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">
+                  <span className="text-[11px] font-bold">
                     {pick('အသုံးပြုသူ စုစုပေါင်း', 'Total Registered', lang)}
                   </span>
                   <Users className="w-4 h-4 text-violet-600" />
@@ -2841,7 +2840,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {/* Premium Adoption Rate */}
               <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-2xs space-y-1">
                 <div className="flex items-center justify-between text-amber-800">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">
+                  <span className="text-[11px] font-bold">
                     {pick('Premium အချိုးအစား', 'Premium Share', lang)}
                   </span>
                   <Crown className="w-4 h-4 text-amber-600" />
@@ -2859,7 +2858,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               {/* Activation Codes Status */}
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-2xs space-y-1">
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">
+                  <span className="text-[11px] font-bold">
                     {pick('လိုင်စင် ကုဒ်များ', 'Activation Codes', lang)}
                   </span>
                   <Key className="w-4 h-4 text-emerald-600" />
@@ -2879,7 +2878,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   (falls back to the deduped latest-500 count while loading). */}
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-2xs space-y-1">
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">
+                  <span className="text-[11px] font-bold">
                     {pick('ဝင်ရောက်သူ စုစုပေါင်း', 'Unique Visitors', lang)}
                   </span>
                   <Activity className="w-4 h-4 text-violet-600" />
@@ -2983,7 +2982,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="overflow-x-auto hidden sm:block">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-extrabold text-[10px]">
+                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold text-[10px]">
                       <th className="py-2 px-3">User</th>
                       <th className="py-2 px-3 text-right">Income (သိန်း)</th>
                       <th className="py-2 px-3 text-right">Expense (သိန်း)</th>
@@ -3287,13 +3286,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </h4>
                     </div>
                     <span className="text-[10px] font-mono text-slate-400">
-                      {effectiveWallets.length} {pick('Cloud Wallet (Users အားလုံး)', 'Cloud Wallets (all users)', lang)}
+                      {effectiveWallets.length} {pick('Cloud ပိုက်ဆံအိတ် (Users အားလုံး)', 'Cloud Wallets (all users)', lang)}
                     </span>
                   </div>
 
                   {/* Currencies Distribution */}
                   <div className="space-y-2">
-                    <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                    <div className="text-[11px] font-bold text-slate-600">
                       {pick('သုံးစွဲသော ငွေကြေးများ', 'Supported Currencies', lang)}
                     </div>
 
@@ -3316,7 +3315,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                   {/* Device breakdown summary */}
                   <div className="space-y-2 pt-2 border-t border-slate-100">
-                    <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                    <div className="text-[11px] font-bold text-slate-600">
                       {pick('စက်ပစ္စည်း ခွဲဝေမှု', 'Device Share', lang)}
                     </div>
                     <div className="flex items-center justify-between text-xs text-slate-700">
@@ -3354,7 +3353,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
             {/* Quick Navigation Shortcuts */}
             <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5">
-              <h4 className="font-bold text-xs text-slate-700 uppercase tracking-wider">
+              <h4 className="font-bold text-xs text-slate-700">
                 {pick('⚡ စီမံခန့်ခွဲမှု အမြန်လမ်းကြောင်းများ', 'Quick Management Shortcuts', lang)}
               </h4>
 
@@ -3654,7 +3653,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="flex items-center gap-2 min-w-0">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <h3 className="font-bold text-sm text-slate-800 truncate">
-                    {pick('ဈေးနှုန်း Alert များ', 'Shop Price Alerts', lang)}
+                    {pick('ဈေးနှုန်း အသိပေးချက်များ', 'Shop Price Alerts', lang)}
                   </h3>
                 </div>
                 <span className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 border ${shopPriceAlerts.length > 0 ? 'bg-amber-100 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
@@ -3668,7 +3667,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </p>
               {shopPriceAlertsLoading ? (
                 <p className="text-xs text-slate-500 mt-3">
-                  {pick('Alert များ ဆွဲယူနေသည်...', 'Loading alerts...', lang)}
+                  {pick('အသိပေးချက်များ ဆွဲယူနေသည်...', 'Loading alerts...', lang)}
                 </p>
               ) : shopPriceAlertsError ? (
                 <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 flex items-start gap-2">
@@ -3677,7 +3676,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               ) : shopPriceAlerts.length === 0 ? (
                 <p className="text-xs text-slate-400 mt-3">
-                  {pick('ဈေးနှုန်း Alert မရှိသေးပါ', 'No price alerts.', lang)}
+                  {pick('ဈေးနှုန်း အသိပေးချက် မရှိသေးပါ', 'No price alerts.', lang)}
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
@@ -3784,14 +3783,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {/* Summary Metrics Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-center">
-                <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <div className="text-[11px] font-bold text-slate-500">
                   {pick('စုစုပေါင်း ကုဒ်များ', 'Total Codes', lang)}
                 </div>
                 <div className="text-xl font-black text-slate-800 mt-0.5">{totalCodesCount}</div>
               </div>
 
               <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3 text-center">
-                <div className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
+                <div className="text-[11px] font-bold text-emerald-700">
                   {pick('မသုံးရသေးသော ကုဒ်', 'Available Codes', lang)}
                 </div>
                 <div className="text-xl font-black text-emerald-700 mt-0.5">
@@ -3800,14 +3799,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
 
               <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-3 text-center">
-                <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wider">
+                <div className="text-[11px] font-bold text-amber-700">
                   {pick('အသုံးပြုပြီး ကုဒ်များ', 'Used Codes', lang)}
                 </div>
                 <div className="text-xl font-black text-amber-700 mt-0.5">{usedCodesCount}</div>
               </div>
 
               <div className="bg-violet-50/60 border border-violet-200 rounded-2xl p-3 text-center">
-                <div className="text-[11px] font-bold text-violet-700 uppercase tracking-wider">
+                <div className="text-[11px] font-bold text-violet-700">
                   {pick('Premium အသုံးပြုသူ', 'Premium Users', lang)}
                 </div>
                 <div className="text-xl font-black text-violet-700 mt-0.5">
@@ -3843,11 +3842,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   Quantity (အရေအတွက်)
                 </label>
                 <input
-                  type="number"
-                  min="1"
-                  max="50"
+                  type="text"
+                  inputMode="numeric"
                   value={generateCount}
-                  onChange={(e) => setGenerateCount(Number(e.target.value))}
+                  onChange={(e) => setGenerateCount(e.target.value)}
                   className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-violet-500 w-24"
                 />
               </div>
@@ -3979,7 +3977,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase tracking-wider font-extrabold">
+                      <tr className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-extrabold">
                         <th className="py-3 px-4">Activation Code</th>
                         <th className="py-3 px-4">Duration</th>
                         <th className="py-3 px-4">Status</th>
@@ -4688,7 +4686,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               className="bg-white p-4 sm:p-5 rounded-2xl border border-violet-200 shadow-xs space-y-3.5"
             >
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+                <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5 min-w-0">
                   <Megaphone className="w-4 h-4 text-violet-600" />
                   <span>
                     {editingMsgId
@@ -4703,7 +4701,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={handleCancelEdit}
                     className="text-xs text-rose-700 hover:underline font-bold cursor-pointer shrink-0"
                   >
-                    {pick('ပြင်ဆင်မှု ပယ်ဖျက်မည်', 'Cancel Edit', lang)}
+                    {pick('ပြင်တာ မလုပ်တော့ပါ', 'Cancel Edit', lang)}
                   </button>
                 )}
               </div>
@@ -4743,7 +4741,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:outline-none focus:border-violet-500 cursor-pointer"
                   >
                     <option value="announcement">📢 Announcement (ကြေညာချက်)</option>
-                    <option value="notice">⚠️ Notice (သတိပေးချက်)</option>
+                    <option value="notice">⚠️ Notice (အသိပေးချက်)</option>
                     <option value="note">📝 Note (အထူးမှတ်ချက်)</option>
                   </select>
                 </div>
@@ -4761,7 +4759,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   value={msgContent}
                   onChange={(e) => setMsgContent(e.target.value)}
                   placeholder={
-                    pick('အသုံးပြုသူများထံ ဖော်ပြလိုသော ကြေညာချက် သို့မဟုတ် သတိပေးချက်ကို ရိုက်ထည့်ပါ...', 'Enter announcement text to be broadcasted to users...', lang)
+                    pick('အသုံးပြုသူများထံ ဖော်ပြလိုသော ကြေညာချက် သို့မဟုတ် အသိပေးချက်ကို ရိုက်ထည့်ပါ...', 'Enter announcement text to be broadcasted to users...', lang)
                   }
                   className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-base font-normal focus:outline-none focus:border-violet-500"
                 />
@@ -4821,7 +4819,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {/* List of Existing Broadcasts */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-slate-700">
                   {pick('ထုတ်လွှင့်ထားသော မက်ဆေ့ခ်ျများ စာရင်း', 'Existing Broadcast Messages', lang)}{' '}
                   ({messages.length})
                 </h4>
@@ -5017,7 +5015,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     {pick('Contact Us & Payment Accounts စီမံခန့်ခွဲရန်', 'Manage Contact Us & Payment Accounts', lang)}
                   </h3>
                   <p className="text-xs text-sky-800 mt-0.5">
-                    {pick('ဤနေရာတွင် ပြင်ဆင်သော အချက်အလက်များကို App အတွင်းရှိ Premium ဝယ်ယူရန် စာမျက်နှာတွင် တိုက်ရိုက် ပြသပေးပါမည်။', 'Changes made here are dynamically displayed on the Premium purchase modal & Support links.', lang)}
+                    {pick('ဤနေရာတွင် ပြင်ဆင်သော အချက်အလက်များကို အက်ပ်အတွင်းရှိ Premium ဝယ်ယူရန် စာမျက်နှာတွင် တိုက်ရိုက် ပြသပေးပါမည်။', 'Changes made here are dynamically displayed on the Premium purchase modal & Support links.', lang)}
                   </p>
                 </div>
               </div>
@@ -5222,7 +5220,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <span>
                     {contactSaving
                       ? (pick('သိမ်းဆည်းနေသည်...', 'Saving Changes...', lang))
-                      : (pick('အပြောင်းအလဲများ သိမ်းဆည်းမည်', 'Save Changes', lang))}
+                      : (pick('အပြောင်းအလဲများ သိမ်းမည်', 'Save Changes', lang))}
                   </span>
                 </button>
                 {/* [v7.5.64 C-03] Never save over real data when the first load failed. */}
@@ -5277,7 +5275,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="bg-gradient-to-br from-violet-500 to-violet-700 text-white p-4 rounded-2xl shadow-sm space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-violet-100 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-violet-100">
                     {pick('ဝင်ကြည့်သူ စုစုပေါင်း', 'Total Visitors', lang)}
                   </span>
                   <Eye className="w-4 h-4 text-violet-200" />
@@ -5301,8 +5299,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <div className="bg-gradient-to-br from-amber-500 to-amber-600 text-white p-4 rounded-2xl shadow-sm space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-amber-100 uppercase tracking-wider">
-                    {pick('Guest ဝင်ကြည့်သူများ', 'Guest Visitors', lang)}
+                  <span className="text-[11px] font-bold text-amber-100">
+                    {pick('ဧည့်သည်ဝင်ကြည့်သူများ', 'Guest Visitors', lang)}
                   </span>
                   <Users className="w-4 h-4 text-amber-100" />
                 </div>
@@ -5316,7 +5314,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <div className="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-emerald-100 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-emerald-100">
                     {pick('အကောင့်ရှိ အသုံးပြုသူများ', 'Registered Users', lang)}
                   </span>
                   <UserCheck className="w-4 h-4 text-emerald-200" />
@@ -5331,7 +5329,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               <div className="bg-gradient-to-br from-violet-600 to-violet-700 text-white p-4 rounded-2xl shadow-sm space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-violet-100 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-violet-100">
                     {pick('နိုင်ငံပေါင်း', 'Countries', lang)}
                   </span>
                   <Globe className="w-4 h-4 text-violet-200" />
@@ -5510,7 +5508,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </h4>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    {pick('Guest နှင့် Member များ ဝင်ရောက်ကြည့်ရှုခဲ့သည့် သမိုင်းကြောင်း အချက်အလက်များကို သိမ်းဆည်းပြသပေးပါသည် (နောက်ဆုံး ၅၀၀ ခုသာ ပြသသည်)', 'Historical records of all guest visitors and registered users. (Showing latest 500 only.)', lang)}
+                    {pick('ဧည့်သည်နှင့် Member များ ဝင်ရောက်ကြည့်ရှုခဲ့သည့် သမိုင်းကြောင်း အချက်အလက်များကို သိမ်းဆည်းပြသပေးပါသည် (နောက်ဆုံး ၅၀၀ ခုသာ ပြသသည်)', 'Historical records of all guest visitors and registered users. (Showing latest 500 only.)', lang)}
                   </p>
                 </div>
 
@@ -5781,7 +5779,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 No search/pagination in this version (follow-on). */}
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+                <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5 min-w-0">
                   <ShieldCheck className="w-4 h-4 text-violet-600" />
                   <span className="truncate">{pick('Admin လုပ်ဆောင်ချက် မှတ်တမ်း', 'Admin Activity Log', lang)}</span>
                 </h4>
@@ -5939,7 +5937,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
               {/* Category Filter */}
               <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-xs font-extrabold text-slate-500 mb-1">
                   {pick('📁 ကဏ္ဍ ရွေးချယ်ရန်', 'Filter Category', lang)}
                 </label>
                 <select
@@ -5968,7 +5966,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               {/* User Filter */}
               <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-xs font-extrabold text-slate-500 mb-1">
                   {pick('👤 အသုံးပြုသူ ရွေးချယ်ရန်', 'Filter User', lang)}
                 </label>
                 <select
@@ -5987,7 +5985,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               {/* Sort Order Filter */}
               <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1 flex items-center justify-between">
+                <label className="block text-xs font-extrabold text-slate-500 mb-1 flex items-center justify-between">
                   <span>{pick('↕️ ရက်စွဲ / စီစဉ်ရန်', 'Sort Records', lang)}</span>
                   <span className="text-[9px] text-violet-600 font-bold">
                     {txSortOrder === 'desc' ? (pick('▼ အသစ်ဆုံး', '▼ Newest', lang)) : (pick('▲ အဟောင်းဆုံး', '▲ Oldest', lang))}
@@ -6013,7 +6011,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
               {/* Search Query */}
               <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-xs font-extrabold text-slate-500 mb-1">
                   {pick('🔍 ရှာဖွေရန် (အသုံးပြုသူ၊ ရက်စွဲ၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍ၊ မှတ်ချက်၊ ငွေပမာဏ)', 'Search User / Date / Wallet / Category / Note / Amount', lang)}
                 </label>
                 <div className="relative">
@@ -6138,7 +6136,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="overflow-y-auto overflow-x-auto flex-1 border border-slate-200 rounded-2xl hidden sm:block">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase tracking-wider font-extrabold sticky top-0 bg-slate-50 z-10">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-extrabold sticky top-0 bg-slate-50 z-10">
                     {/* Date Column Header with sort toggle */}
                     <th
                       onClick={() => {
@@ -6335,7 +6333,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={() => setModalVisibleCount((c) => c + 100)}
                     className="px-4 py-1.5 bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
                   >
-                    {pick('နောက်ထပ် 100 ပြမည်', 'Show 100 more', lang)}
+                    {pick('နောက်ထပ် ၁၀၀ ပြမည်', 'Show 100 more', lang)}
                   </button>
                 </div>
               )}
@@ -6404,7 +6402,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() => setModalVisibleCount((c) => c + 100)}
                       className="w-full px-4 py-2 bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
                     >
-                      {pick('နောက်ထပ် 100 ပြမည်', 'Show 100 more', lang)}
+                      {pick('နောက်ထပ် ၁၀၀ ပြမည်', 'Show 100 more', lang)}
                     </button>
                   )}
                 </div>

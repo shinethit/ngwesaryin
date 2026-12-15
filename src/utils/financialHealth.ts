@@ -1,10 +1,10 @@
 export type FinancialHealthTier =
   | 'no_data'       // [v7.5.55 D6] no records yet — no score, no congratulations
   | 'super_surplus' // + အများကြီးထွက်နေရင် (ခရမ်းရောင်)
-  | 'perfect'       // ၁၀၀% (အစိမ်း)
-  | 'good'          // ၈၀-၉၉% (စိမ်းဖျော့)
-  | 'moderate'      // ၆၀-၇၉% (အဝါ)
-  | 'caution'       // ၄၀-၅၉% (လိမ္မော်)
+  | 'perfect'       // 100% (အစိမ်း)
+  | 'good'          // 80-99% (စိမ်းဖျော့)
+  | 'moderate'      // 60-79% (အဝါ)
+  | 'caution'       // 40-59% (လိမ္မော်)
   | 'critical'      // ၄၀ အောက် (အနီ)
   | 'negative';     // အနှုတ်ထွက်နေရင် (အနက် နဲ့ အနီ)
 
@@ -75,25 +75,25 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
     colorDot: 'bg-violet-500',
     badgeClass: 'bg-violet-600 text-white border-violet-400',
     description: {
-      my: 'ဝင်ငွေထက် ပိုလျှံစုဆောင်းငွေ ၅၀% ကျော် အလွန်များပြားပြီး ငွေကြေးအင်အား အထူးတောင့်တင်းခြင်း',
+      my: 'ဝင်ငွေထက် ပိုလျှံစုဆောင်းငွေ 50% ကျော် အလွန်များပြားပြီး ငွေကြေးအင်အား အထူးတောင့်တင်းခြင်း',
       en: 'High surplus exceeding 50% savings rate with strong financial buffer',
     },
   },
   {
     tier: 'perfect',
-    rangeLabel: { my: '၁၀၀% ပြည့်ဝ', en: '100% Perfect' },
+    rangeLabel: { my: '100% ပြည့်ဝ', en: '100% Perfect' },
     colorName: { my: 'အစိမ်း', en: 'Green' },
     emoji: '🟢',
     colorDot: 'bg-emerald-500',
     badgeClass: 'bg-emerald-600 text-white border-emerald-400',
     description: {
-      my: '၁၀၀% စံပြငွေကြေးကျန်းမာမှု၊ ဝင်ငွေနှင့် စုဆောင်းမှု အလွန်မျှတပြီး အကြွေးဝန်ထုပ်ဝန်ပိုး ကင်းရှင်းခြင်း',
+      my: '100% စံပြငွေကြေးကျန်းမာမှု၊ ဝင်ငွေနှင့် စုဆောင်းမှု အလွန်မျှတပြီး အကြွေးဝန်ထုပ်ဝန်ပိုး ကင်းရှင်းခြင်း',
       en: '100% optimal health, well-balanced cashflow with solid savings',
     },
   },
   {
     tier: 'good',
-    rangeLabel: { my: '၈၀ - ၉၉%', en: '80 - 99%' },
+    rangeLabel: { my: '80 - 99%', en: '80 - 99%' },
     colorName: { my: 'စိမ်းဖျော့', en: 'Light Green' },
     emoji: '🍏',
     colorDot: 'bg-lime-500',
@@ -105,7 +105,7 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
   },
   {
     tier: 'moderate',
-    rangeLabel: { my: '၆၀ - ၇၉%', en: '60 - 79%' },
+    rangeLabel: { my: '60 - 79%', en: '60 - 79%' },
     colorName: { my: 'အဝါ', en: 'Yellow' },
     emoji: '🟡',
     colorDot: 'bg-amber-400',
@@ -117,7 +117,7 @@ export const FINANCIAL_HEALTH_TIERS: TierDefinition[] = [
   },
   {
     tier: 'caution',
-    rangeLabel: { my: '၄၀ - ၅၉%', en: '40 - 59%' },
+    rangeLabel: { my: '40 - 59%', en: '40 - 59%' },
     colorName: { my: 'လိမ္မော်', en: 'Orange' },
     emoji: '🟠',
     colorDot: 'bg-orange-500',
@@ -229,7 +229,7 @@ export function calculateFinancialHealth(
       score = 0;
       scoreDisplay = '—';
     } else {
-      tier = 'perfect'; // ၁၀၀% (အစိမ်း)
+      tier = 'perfect'; // 100% (အစိမ်း)
       score = 100;
       scoreDisplay = '100%';
     }
@@ -273,7 +273,7 @@ export function calculateFinancialHealth(
 
     // Map calculated score to requested brackets:
     if (score === 100) {
-      tier = 'perfect'; // ၁၀၀% -> အစိမ်း
+      tier = 'perfect'; // 100% -> အစိမ်း
     } else if (score >= 80) {
       tier = 'good'; // ၈၀ - ၉၉ -> စိမ်းဖျော့
     } else if (score >= 60) {
@@ -345,7 +345,7 @@ export function calculateFinancialHealth(
         badgeText: { my: 'ခရမ်းရောင် 💜 +အများကြီး', en: 'Violet 💜 Surplus' },
         shortTitle: { my: 'ပိုလျှံမှု အထူးကောင်း', en: 'Super Surplus' },
         summary: {
-          my: 'ဝင်ငွေ၏ ၅၀% ကျော်ကို အောင်မြင်စွာ စုဆောင်းနိုင်ခဲ့ပြီး အလွန်အားကောင်းသော ငွေကြေးအင်အား ရှိနေပါသည်!',
+          my: 'ဝင်ငွေ၏ 50% ကျော်ကို အောင်မြင်စွာ စုဆောင်းနိုင်ခဲ့ပြီး အလွန်အားကောင်းသော ငွေကြေးအင်အား ရှိနေပါသည်!',
           en: 'You are saving over 50% of your income with an exceptionally robust financial buffer!',
         },
         advice: {
@@ -384,10 +384,10 @@ export function calculateFinancialHealth(
         tier,
         colorName: { my: 'အစိမ်း', en: 'Green' },
         statusText: {
-          my: '၁၀၀% အပြည့်အဝ ကျန်းမာပါသည်',
+          my: '100% အပြည့်အဝ ကျန်းမာပါသည်',
           en: '100% Perfectly Healthy',
         },
-        badgeText: { my: 'အစိမ်း 🟢 ၁၀၀%', en: 'Green 🟢 100%' },
+        badgeText: { my: 'အစိမ်း 🟢 100%', en: 'Green 🟢 100%' },
         shortTitle: { my: 'စံပြ ကျန်းမာမှု', en: '100% Healthy' },
         summary: {
           my: 'ဝင်ငွေနှင့် စုဆောင်းငွေ အချိုးညီမျှပြီး ပေးရန်အကြွေး ဝန်ထုပ်ဝန်ပိုး ကင်းရှင်းပါသည်!',
@@ -439,7 +439,7 @@ export function calculateFinancialHealth(
           en: 'Your finances are well-managed with steady positive cashflow',
         },
         advice: {
-          my: 'မလိုလားအပ်သော အသေးစား ကုန်ကျစရိတ်များကို အနည်းငယ် ထပ်မံလျှော့ချပါက ၁၀၀% စံပြအဆင့်သို့ ရောက်ရှိပါမည်',
+          my: 'မလိုလားအပ်သော အသေးစား ကုန်ကျစရိတ်များကို အနည်းငယ် ထပ်မံလျှော့ချပါက 100% စံပြအဆင့်သို့ ရောက်ရှိပါမည်',
           en: 'Trimming small discretionary spends can push your health to a full 100%',
         },
         emoji: '🍏',

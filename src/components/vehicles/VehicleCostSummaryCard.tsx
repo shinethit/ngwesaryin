@@ -210,7 +210,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
               the title tooltip. */}
           <div
             className="mt-0.5 font-mono font-black text-amber-900 text-sm leading-tight break-words"
-            title={`${fuelTotal.toLocaleString()} MMK`}
+            title={`${fuelTotal.toLocaleString('en-US')} MMK`}
           >
             {formatLakhs(fuelTotal, lang)}
           </div>
@@ -229,7 +229,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           </div>
           <div
             className="mt-0.5 font-mono font-black text-blue-900 text-sm leading-tight break-words"
-            title={`${maintTotal.toLocaleString()} MMK`}
+            title={`${maintTotal.toLocaleString('en-US')} MMK`}
           >
             {formatLakhs(maintTotal, lang)}
           </div>
@@ -248,7 +248,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
           </div>
           <div
             className="mt-0.5 font-mono font-black text-teal-900 text-sm leading-tight break-words"
-            title={`${tireTotal.toLocaleString()} MMK`}
+            title={`${tireTotal.toLocaleString('en-US')} MMK`}
           >
             {formatLakhs(tireTotal, lang)}
           </div>
@@ -274,13 +274,13 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
         <div className="grid grid-cols-2 divide-x divide-violet-200/70">
           {/* Grand Total */}
           <div className="p-2.5 bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950 text-white">
-            <div className="text-[11px] font-bold text-violet-200 uppercase tracking-wider">
+            <div className="text-[11px] font-bold text-violet-200">
               {pick('💰 စုစုပေါင်း', '💰 Total', lang)}
             </div>
             <div className="mt-0.5 flex items-baseline gap-0.5">
               <span
                 className="font-mono font-black text-lg text-emerald-300 leading-tight break-words"
-                title={`${grandTotal.toLocaleString()} MMK`}
+                title={`${grandTotal.toLocaleString('en-US')} MMK`}
               >
                 {formatLakhs(grandTotal, lang)}
               </span>
@@ -292,7 +292,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
 
           {/* Cost per Km */}
           <div className="p-2.5 bg-gradient-to-br from-violet-50 to-emerald-50">
-            <div className="text-[11px] font-bold text-violet-900 uppercase tracking-wider flex items-center gap-1">
+            <div className="text-[11px] font-bold text-violet-900 flex items-center gap-1">
               <Gauge className="w-3 h-3" />
               {pick('⛽ /km', '⛽ per km', lang)}
             </div>
@@ -305,7 +305,7 @@ export const VehicleCostSummaryCard: React.FC<VehicleCostSummaryCardProps> = ({
                   <span className="text-[11px] font-bold text-violet-700">Ks/km</span>
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5 leading-tight break-words">
-                  {costPerKmData.totalDistance.toLocaleString()} km
+                  {costPerKmData.totalDistance.toLocaleString('en-US')} km
                 </div>
               </>
             ) : (

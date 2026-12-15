@@ -77,7 +77,7 @@ describe('Price Compare v7.5.88 — answer first, row tap opens the card', () =>
   });
 
   it('badge counts items, and the Top 3 button names the most-bought items', () => {
-    expect(COMPARE_SRC).toContain('{0} / 5 မျိုး');
+    expect(COMPARE_SRC).toContain('{0} / ၅ မျိုး');
     expect(COMPARE_SRC).toContain('{0} / 5 items');
     expect(COMPARE_SRC).not.toContain('{activeSelectedItems.length} / 5\n');
     expect(COMPARE_SRC).toContain('⚡ အဝယ်များဆုံး ၃ မျိုး ရွေးမည်');

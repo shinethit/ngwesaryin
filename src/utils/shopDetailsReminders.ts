@@ -14,6 +14,7 @@
 // node vitest environment (storage.ts touches bare `localStorage` at
 // import time).
 import { useEffect, useState } from 'react';
+import { toLatinDigits } from './myanmarDigits';
 
 export const SHOP_DETAIL_REMINDERS_KEY = 'ngwe_shop_detail_reminders';
 // [v7.5.91 D3] "Not now" dismissals — names the user asked never to be
@@ -82,23 +83,13 @@ export interface ShopDetailReminder {
   createdAt: number;
 }
 
-/** Myanmar digits → Latin, mirroring normalizeItemName
- *  (itemIntelligence.ts:25-28). Kept local — importing
- *  itemIntelligence would pull heavier deps into this tiny module,
- *  which must stay importable in the node vitest env. */
-const MYANMAR_DIGITS: Record<string, string> = {
-  '၀': '0', '၁': '1', '၂': '2', '၃': '3', '၄': '4',
-  '၅': '5', '၆': '6', '၇': '7', '၈': '8', '၉': '9',
-};
-
 /** The app's shop-name rule: trim, fold Myanmar digits to Latin,
  *  case-insensitive, internal whitespace runs collapsed to one space.
  *  [v7.5.89 A3] '၇' vs '7' and 'a  b' vs 'a b' are the SAME shop.
  *  (TransactionModal `isNewShopName` / ShopModal duplicate check use
  *  their own inline trim+lowercase — this is the shared util rule.) */
 export function normalizeShopName(name: string): string {
-  return (name || '')
-    .replace(/[၀-၉]/g, (d) => MYANMAR_DIGITS[d] ?? d)
+  return toLatinDigits(name || '')
     .trim()
     .toLowerCase()
     .replace(/\s+/g, ' ');

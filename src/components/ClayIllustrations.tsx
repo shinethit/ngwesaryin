@@ -59,7 +59,7 @@ export const FinancialInsightCard: React.FC<{
       </div>
 
       <div className="space-y-1">
-        <h4 className="font-bold text-xs sm:text-sm text-slate-800 tracking-tight">
+        <h4 className="font-bold text-xs sm:text-sm text-slate-800">
           {title}
         </h4>
         <div className="text-[11px] sm:text-xs font-semibold text-slate-600 truncate" title={subtitleTitle ?? subtitle}>

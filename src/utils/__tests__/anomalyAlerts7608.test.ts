@@ -617,7 +617,7 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
     expect(MODAL_SRC).toContain('renderAnomalyRow');
     expect(MODAL_SRC).toContain('hasAnomalyNotifications');
     expect(MODAL_SRC).toContain('anomalyTotalCount');
-    expect(MODAL_SRC).toContain('ပုံမှန်ထက် အသုံးများခြင်း သတိပေးချက်များ');
+    expect(MODAL_SRC).toContain('ပုံမှန်ထက် အသုံးများခြင်း အသိပေးချက်များ');
     expect(MODAL_SRC).toContain('Unusually High Spending Alerts');
     // 2x wording, verbatim spec sentence shape (amounts formatted
     // at render through formatLakhs, multiple to 1 decimal).

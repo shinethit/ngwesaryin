@@ -34,7 +34,7 @@ export function getWalletSelectionLabel(
   lang: Lang,
 ): string {
   const allLabel =
-    pickTpl('Wallet အားလုံးပေါင်း ({0} ခု)', 'All Wallets ({0})', lang, visibleWallets.length);
+    pickTpl('ပိုက်ဆံအိတ် အားလုံးပေါင်း ({0} ခု)', 'All Wallets ({0})', lang, visibleWallets.length);
   // A single-wallet pick (the legacy selectedWallet state) wins when set.
   if (selectedWallet !== 'all') {
     const single = visibleWallets.find((w) => w.id === selectedWallet);

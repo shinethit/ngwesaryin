@@ -61,10 +61,10 @@ describe('Vehicle cost values never truncate (v7.5.94 Fix A)', () => {
   });
 
   it('exact-kyat tooltips and lakh formatting are untouched', () => {
-    expect(SUMMARY_SRC).toContain('title={`${fuelTotal.toLocaleString()} MMK`}');
-    expect(SUMMARY_SRC).toContain('title={`${maintTotal.toLocaleString()} MMK`}');
-    expect(SUMMARY_SRC).toContain('title={`${tireTotal.toLocaleString()} MMK`}');
-    expect(SUMMARY_SRC).toContain('title={`${grandTotal.toLocaleString()} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${fuelTotal.toLocaleString(\'en-US\')} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${maintTotal.toLocaleString(\'en-US\')} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${tireTotal.toLocaleString(\'en-US\')} MMK`}');
+    expect(SUMMARY_SRC).toContain('title={`${grandTotal.toLocaleString(\'en-US\')} MMK`}');
     expect(SUMMARY_SRC).toContain('formatLakhs(fuelTotal, lang)');
     expect(SUMMARY_SRC).toContain('formatLakhs(grandTotal, lang)');
   });
@@ -134,7 +134,7 @@ describe('Vehicle action buttons and tabs fit 390px (v7.5.94 Fixes B/C)', () => 
 
 describe('Smart Calendar detail rows (v7.5.94 Fix D)', () => {
   it('header names sub-category and details', () => {
-    expect(CALENDAR_SRC).toContain('အမျိုးအစားခွဲ / အသေးစိတ်');
+    expect(CALENDAR_SRC).toContain('ကဏ္ဍခွဲ / အသေးစိတ်');
     expect(CALENDAR_SRC).toContain('Sub-category / Details');
     expect(CALENDAR_SRC).not.toContain('အမျိုးအစား / မှတ်ချက်');
     expect(CALENDAR_SRC).not.toContain('Category / Note');

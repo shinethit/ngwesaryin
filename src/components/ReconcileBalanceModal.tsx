@@ -155,7 +155,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
               <Scale className="w-5 h-5 text-violet-300" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight">
+              <h2 className="text-lg sm:text-xl font-bold">
                 {pick('လက်ကျန်ငွေ စာရင်းညှိခြင်း', 'Balance Reconciliation', lang)}
               </h2>
               <p className="text-xs text-violet-200 mt-0.5">
@@ -303,7 +303,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                 </button>
                 {actualBalance > 0 && getAmountDisplayMode() === 'lakh' && (
                   <span className="text-[11px] font-bold text-emerald-700 font-mono ml-auto">
-                    ≈ {(actualBalance / 100000).toLocaleString(undefined, { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
+                    ≈ {(actualBalance / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
                   </span>
                 )}
               </div>

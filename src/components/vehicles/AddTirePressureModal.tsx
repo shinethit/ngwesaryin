@@ -408,7 +408,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 >
                   {wallets.map((w) => (
                     <option key={w.id} value={w.id}>
-                      {nameOf(w, lang)} ({w.balance.toLocaleString()} MMK)
+                      {nameOf(w, lang)} ({w.balance.toLocaleString('en-US')} MMK)
                     </option>
                   ))}
                 </select>
@@ -460,7 +460,7 @@ export const AddTirePressureModal: React.FC<AddTirePressureModalProps> = ({
                 onClick={onClose}
                 className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer"
               >
-                {pick('ပယ်ဖျက်မည်', 'Cancel', lang)}
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
               </button>
               <button
                 type="submit"

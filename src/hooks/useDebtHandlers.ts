@@ -262,7 +262,7 @@ export function useDebtHandlers({
     if (used + needed > limits.maxTransactions) {
       if (plan === 'guest') {
         showToast(
-          pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month — this action needs {1} more. Please Sign in with Google.', lang, limits.maxTransactions, needed)
+          pickTpl('ဧည့်သည်စနစ်တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month — this action needs {1} more. Please Sign in with Google.', lang, limits.maxTransactions, needed)
         );
         setIsAuthModalOpen(true);
       } else {
@@ -379,7 +379,7 @@ export function useDebtHandlers({
       }
     }
 
-    showToast(pick('အကြွေးစာရင်းနှင့် Wallet ဝင်ငွေ/ထွက်ငွေ စာရင်း ချိတ်ဆက်ပြီးပါပြီ ✓', 'Debt record & wallet transaction synced ✓', lang));
+    showToast(pick('အကြွေးစာရင်းနှင့် ပိုက်ဆံအိတ် ဝင်ငွေ/ထွက်ငွေ စာရင်း ချိတ်ဆက်ပြီးပါပြီ ✓', 'Debt record & wallet transaction synced ✓', lang));
   };
 
   // [v7.5.56 B] Debt delete is cloud-first (like transaction delete):
@@ -908,7 +908,7 @@ export function useDebtHandlers({
         // path is a second line of defence only. Cap to the remaining
         // amount and say so clearly in a toast instead of asking.
         showToast(
-          pickTpl('ထည့်သွင်းမည့် ငွေပမာဏ ({0} Ks) သည် ပေးရန်ကျန်ငွေ ({1} Ks) ထက် {2} Ks ပိုလွန်နေသဖြင့် ကျန်ငွေ {3} Ks သာလျှင် သိမ်းဆည်းပါမည်', 'Amount ({0}) exceeds the remaining balance ({1}) — capped to {1}', lang, amount.toLocaleString(), remaining.toLocaleString(), overAmount.toLocaleString(), remaining.toLocaleString())
+          pickTpl('ထည့်သွင်းမည့် ငွေပမာဏ ({0} Ks) သည် ပေးရန်ကျန်ငွေ ({1} Ks) ထက် {2} Ks ပိုလွန်နေသဖြင့် ကျန်ငွေ {3} Ks သာလျှင် သိမ်းဆည်းပါမည်', 'Amount ({0}) exceeds the remaining balance ({1}) — capped to {1}', lang, amount.toLocaleString('en-US'), remaining.toLocaleString('en-US'), overAmount.toLocaleString('en-US'), remaining.toLocaleString('en-US'))
         );
         finalAmount = remaining; // [v6.9-phase2a-v2] cap to remaining
       }
@@ -1016,7 +1016,7 @@ export function useDebtHandlers({
       return next;
     });
 
-    showToast(pick('ငွေဆပ်မှတ်တမ်းနှင့် Wallet ငွေစာရင်း ထည့်သွင်းပြီးပါပြီ ✓', 'Repayment recorded & wallet synced ✓', lang));
+    showToast(pick('ငွေဆပ်မှတ်တမ်းနှင့် ပိုက်ဆံအိတ် ငွေစာရင်း ထည့်သွင်းပြီးပါပြီ ✓', 'Repayment recorded & wallet synced ✓', lang));
   };
 
   const handleEditRepayment = (

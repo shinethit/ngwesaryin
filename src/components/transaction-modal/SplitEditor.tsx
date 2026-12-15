@@ -95,7 +95,7 @@ export function SplitEditor(props: SplitEditorProps) {
                       onClick={() => toggleSplitSection(!splitEnabled)}
                       className="text-xs font-bold text-slate-700 text-left"
                     >
-                      {pick('အမျိုးအစားခွဲရေးခြင်း', 'Split across categories', lang)}
+                      {pick('ကဏ္ဍခွဲရေးခြင်း', 'Split across categories', lang)}
                     </button>
                     <HeadingInfoButton info={splitInfo} lang={lang} />
                   </div>
@@ -103,7 +103,7 @@ export function SplitEditor(props: SplitEditorProps) {
                     type="button"
                     onClick={() => toggleSplitSection(!splitEnabled)}
                     aria-pressed={splitEnabled}
-                    aria-label={pick('အမျိုးအစားခွဲရေးခြင်း', 'Split across categories', lang)}
+                    aria-label={pick('ကဏ္ဍခွဲရေးခြင်း', 'Split across categories', lang)}
                     className="shrink-0"
                   >
                     <span className={'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ' + (splitEnabled ? 'bg-violet-600' : 'bg-slate-300')}>
@@ -196,7 +196,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 inputMode="decimal"
                                 value={row.quantity}
                                 onChange={(e) => updateSplitRowNumeric(idx, 'quantity', e.target.value)}
-                                placeholder="Qty"
+                                placeholder={pick('အရေအတွက်', 'Qty', lang)}
                                 aria-label={pickTpl('တန်း {0} အရေအတွက်', 'Row {0} quantity', lang, idx + 1)}
                                 className="min-w-0 w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-center"
                               />
@@ -205,7 +205,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 inputMode="decimal"
                                 value={row.amount}
                                 onChange={(e) => updateSplitRowNumeric(idx, 'amount', e.target.value)}
-                                placeholder="Total"
+                                placeholder={pick('စုစုပေါင်း', 'Total', lang)}
                                 aria-label={pickTpl('ခွဲရေးပမာဏ {0}', 'Split amount {0}', lang, idx + 1)}
                                 className="min-w-0 w-full text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 focus:outline-none font-mono text-right"
                               />

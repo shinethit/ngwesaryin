@@ -290,7 +290,7 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
     // The lock card text precedes the AnalyticsView mount in App source:
     // guests never reach the donut, so the detail-view callback only
     // ever fires for signed-in users.
-    expect(APP_SRC.indexOf('Guest Mode တွင် မရရှိနိုင်ပါ')).toBeLessThan(
+    expect(APP_SRC.indexOf('ဧည့်သည်စနစ်တွင် မရရှိနိုင်ပါ')).toBeLessThan(
       APP_SRC.indexOf('<AnalyticsView'),
     );
     expect(DONUT_SRC).not.toContain('Guest Mode');

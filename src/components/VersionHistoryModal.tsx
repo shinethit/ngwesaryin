@@ -211,7 +211,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
               <History className="w-5 h-5 text-violet-200" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-black tracking-tight truncate flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black truncate flex items-center gap-2">
                 <span>{pick('ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ', 'Version History & Changelog', lang)}</span>
               </h2>
               <p className="text-xs text-emerald-100/90 font-medium">

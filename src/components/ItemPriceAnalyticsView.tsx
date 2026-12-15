@@ -17,6 +17,7 @@ import { DeferredChart } from './DeferredChart';
 import { SmartDismissibleTip } from './help/SmartDismissibleTip';
 import { Category, PlanType, Transaction, TransactionSplit, Wallet, ShopContact, PublicShop } from '../types';
 import { formatMMK, formatLakhs, formatDateDisplay } from '../utils/formatters';
+import { fmtCount } from '../utils/myanmarDigits';
 import { normalizeItemName, parseNoteAsItem } from '../utils/itemIntelligence';
 import { getCheapestMenuPrice, describeOwnVsShopDiff, type CheapestMenuPrice } from '../utils/shopItemSearch';
 import { buildAllMenuShopsList } from '../utils/myShops';
@@ -911,12 +912,12 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Package className="w-4 h-4 text-violet-600" />
-              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <span className="text-xs font-bold text-slate-800">
                 {pick('ပစ္စည်း ရွေးချယ်ရန်', 'Select Items to Compare', lang)}
               </span>
             </div>
             <span className="text-[11px] font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-lg border border-violet-100">
-              {pickTpl('{0} / 5 မျိုး', '{0} / 5 items', lang, activeSelectedItems.length)}
+              {pickTpl('{0} / ၅ မျိုး', '{0} / 5 items', lang, fmtCount(activeSelectedItems.length, lang))}
             </span>
           </div>
 
@@ -950,7 +951,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={
-                  pick('ပစ္စည်း အမည်ဖြင့် ရှာရန်...', 'Search item name...', lang)
+                  pick('ပစ္စည်း အမည်ဖြင့် ရှာဖွေရန်...', 'Search item name...', lang)
                 }
                 className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-violet-400 focus:outline-none transition-colors"
               />
@@ -986,7 +987,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
           {/* Currently Selected Active Badges */}
           <div className="space-y-1.5 pt-1">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-slate-400 block">
               {pick('လက်ရှိ Chart တွင် ပြသနေသည့် ပစ္စည်းများ:', 'Active on Chart:', lang)}
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -1084,7 +1085,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                           )}
                         </div>
                         <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
-                          <span>{item.totalPurchases} ကြိမ် ဝယ်ခဲ့</span>
+                          <span>{pickTpl('{0} ကြိမ် ဝယ်ခဲ့', 'Bought {0} times', lang, item.totalPurchases)}</span>
                           <span>•</span>
                           <span className="font-mono text-slate-600">
                             {formatLakhs(item.hasUnitPrices ? item.latestPrice : item.latestTotal, lang)}
@@ -1382,7 +1383,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                             <div className="bg-slate-900/95 text-white p-3 rounded-2xl shadow-xl text-xs space-y-1.5 border border-slate-700 max-w-[280px]">
                               <div className="text-[11px] text-slate-400 font-semibold border-b border-slate-800 pb-1 flex items-center justify-between gap-2">
                                 <span>{labelStr}</span>
-                                <span className="text-[10px] text-violet-400">📅 ဝယ်ယူမှုမှတ်တမ်း</span>
+                                <span className="text-[10px] text-violet-400">{pick('📅 ဝယ်ယူမှုမှတ်တမ်း', '📅 Purchase history', lang)}</span>
                               </div>
                               {payload.map((entry: any, i: number) => {
                                 const matchedItem = activeSelectedItems.find(
@@ -1466,17 +1467,17 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                               {data.name}
                             </span>
                             <div className="text-slate-300 flex justify-between gap-4">
-                              <span>ဝယ်ယူခဲ့သည့် အကြိမ်ရေ:</span>
-                              <span className="font-bold font-mono text-white">{data.purchases} ကြိမ်</span>
+                              <span>{pick('ဝယ်ယူခဲ့သည့် အကြိမ်ရေ:', 'Times purchased:', lang)}</span>
+                              <span className="font-bold font-mono text-white">{pickTpl('{0} ကြိမ်', '{0} times', lang, data.purchases)}</span>
                             </div>
                             <div className="text-slate-300 flex justify-between gap-4">
-                              <span>စုစုပေါင်း ကုန်ကျငွေ:</span>
+                              <span>{pick('စုစုပေါင်း ကုန်ကျငွေ:', 'Total spent:', lang)}</span>
                               <span className="font-bold font-mono text-emerald-300">
                                 {formatLakhs(data.totalSpent, lang)}
                               </span>
                             </div>
                             <div className="text-slate-300 flex justify-between gap-4">
-                              <span>ပျမ်းမျှ ဈေးနှုန်း:</span>
+                              <span>{pick('ပျမ်းမျှ ဈေးနှုန်း:', 'Average price:', lang)}</span>
                               <span className="font-bold font-mono text-amber-300">
                                 {formatLakhs(data.avgPrice, lang)}
                               </span>
@@ -1510,7 +1511,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4 text-violet-600" />
-                <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase tracking-wider">
+                <h3 className="font-bold text-xs sm:text-sm text-slate-900">
                   {pick('ရွေးချယ်ထားသော ပစ္စည်းများ၏ ဝယ်ယူမှုမှတ်တမ်း အသေးစိတ်', 'Detailed Purchase Log for Selected Items', lang)}
                 </h3>
               </div>
@@ -1595,7 +1596,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
                         </span>
                         {log.quantity > 1 && (
                           <span className="text-[10px] font-mono text-slate-400 block">
-                            (စုစုပေါင်း {formatLakhs(log.totalAmount, lang)})
+                            ({pick('စုစုပေါင်း', 'Total', lang)} {formatLakhs(log.totalAmount, lang)})
                           </span>
                         )}
                       </div>

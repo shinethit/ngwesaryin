@@ -58,14 +58,14 @@ const VISIBLE = [CASH, BANK, SHARED];
 describe('wallet selection label (v7.6.19)', () => {
   it('empty selection shows all visible wallets (MY + EN)', () => {
     expect(getWalletSelectionLabel(VISIBLE, [], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
     expect(getWalletSelectionLabel(VISIBLE, [], 'all', 'en')).toBe('All Wallets (3)');
   });
 
   it('an explicit Select All shows the all-wallets wording', () => {
     expect(getWalletSelectionLabel(VISIBLE, ['w1', 'w2', 'w3'], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
   });
 
@@ -120,25 +120,25 @@ describe('wallet selection label (v7.6.19)', () => {
       'မျှဝေအိတ် (မောင်မောင်)',
     );
     expect(getWalletSelectionLabel(VISIBLE, [], 'nope', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
   });
 
   it('unknown ids resolve to the visible subset; none resolving means all', () => {
     expect(getWalletSelectionLabel(VISIBLE, ['w1', 'ghost'], 'all', 'my')).toBe('ငွေသား');
     expect(getWalletSelectionLabel(VISIBLE, ['ghost'], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (3 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (3 ခု)',
     );
   });
 
   it('zero visible wallets shows the all-wallets wording with 0', () => {
-    expect(getWalletSelectionLabel([], [], 'all', 'my')).toBe('Wallet အားလုံးပေါင်း (0 ခု)');
+    expect(getWalletSelectionLabel([], [], 'all', 'my')).toBe('ပိုက်ဆံအိတ် အားလုံးပေါင်း (0 ခု)');
     expect(getWalletSelectionLabel([], [], 'all', 'en')).toBe('All Wallets (0)');
   });
 
   it('a one-wallet scope shows that wallet in the all-wallets wording', () => {
     expect(getWalletSelectionLabel([CASH], [], 'all', 'my')).toBe(
-      'Wallet အားလုံးပေါင်း (1 ခု)',
+      'ပိုက်ဆံအိတ် အားလုံးပေါင်း (1 ခု)',
     );
   });
 });
@@ -165,7 +165,7 @@ describe('Records reads the global pick; the old reporting is gone (v7.6.69)', (
 
   it('MultiWalletSelector rendering is untouched by the chip', () => {
     expect(SELECTOR_SRC).toContain('getTriggerLabel');
-    expect(SELECTOR_SRC).toContain('Wallet အားလုံးပေါင်း ({0} ခု)');
+    expect(SELECTOR_SRC).toContain('ပိုက်ဆံအိတ် အားလုံးပေါင်း ({0} ခု)');
     expect(SELECTOR_SRC).not.toContain('walletSelectionLabel');
     expect(SELECTOR_SRC).not.toContain('getWalletSelectionLabel');
   });

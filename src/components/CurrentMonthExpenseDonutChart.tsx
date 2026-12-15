@@ -188,7 +188,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
           </div>
           <div>
             <h3 className="font-bold text-xs sm:text-sm text-slate-900">
-              {pickTpl('ယခုလ ({0}) ထွက်ငွေ အမျိုးအစားခွဲ Donut ဇယား', 'Current Month ({0}) Expense Donut Chart', lang, currentMonthName)}
+              {pickTpl('ယခုလ ({0}) ထွက်ငွေ ကဏ္ဍအလိုက် Donut ဇယား', 'Current Month ({0}) Expense Donut Chart', lang, currentMonthName)}
             </h3>
           </div>
         </div>
@@ -284,7 +284,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
               </div>
               {/* Center Total Info */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{pick('စုစုပေါင်း', 'Total', lang)}</span>
+                <span className="text-[10px] font-bold text-slate-400">{pick('စုစုပေါင်း', 'Total', lang)}</span>
                 <button
                   type="button"
                   onClick={() => setShowExact((v) => !v)}
@@ -369,7 +369,7 @@ export const CurrentMonthExpenseDonutChart: React.FC<CurrentMonthExpenseDonutCha
                       ))}
                     </div>
                     <div className="space-y-1">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      <div className="text-[10px] font-bold text-slate-400">
                         {detail.records.length} {pick('မှတ်တမ်း', 'records', lang)}
                       </div>
                       {detail.records.map(({ tx, amount }) => {

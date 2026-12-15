@@ -332,7 +332,7 @@ export function useShopMenuPrompts({
       const result = await applyResolvedMenuUpdate(fresh, selectedRows, contributorName, store);
       if (result === 'failed') {
         setMenuPromptError(
-          pick('Menu Update မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ', 'Menu update failed — please try again', lang),
+          pick('မီနူး Update မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ', 'Menu update failed — please try again', lang),
         );
         return;
       }
@@ -354,7 +354,7 @@ export function useShopMenuPrompts({
           .catch((err) => console.warn('[shopMenuUpdate] price alert failed:', err));
       }
       showToast(
-        pick('ဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓', 'Shop menu updated with the new prices ✓', lang),
+        pick('ဆိုင်ရဲ့ မီနူးကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓', 'Shop menu updated with the new prices ✓', lang),
       );
       setMenuPrompt(null);
       menuPromptOpenRef.current = false;
@@ -399,7 +399,7 @@ export function useShopMenuPrompts({
     const diff = computeMenuDiff(resolved.shop.items || [], items);
     if (diff.length === 0) {
       showToast(
-        pick('ဆိုင်ရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓', 'This shop menu is already up to date ✓', lang),
+        pick('ဆိုင်ရဲ့ မီနူးက ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓', 'This shop menu is already up to date ✓', lang),
       );
       return;
     }
@@ -413,7 +413,7 @@ export function useShopMenuPrompts({
       })
     ) {
       showToast(
-        pick('အများပြင် ဆိုင်ရဲ့ Menu ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။', 'Sign in to update a public shop menu.', lang),
+        pick('အများပြင် ဆိုင်ရဲ့ မီနူးကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။', 'Sign in to update a public shop menu.', lang),
         'error',
       );
       return;
@@ -445,7 +445,7 @@ export function useShopMenuPrompts({
     if (globalMenuBuildRef.current) return;
     if (menuPromptOpenRef.current) {
       showToast(
-        pick('Menu prompt တစ်ခု ဖွင့်ထားပါတယ် — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။', 'A menu prompt is already open — finish it first, then try again.', lang),
+        pick('မီနူးပြင်ရန် အကြောင်းကြားချက် တစ်ခု ဖွင့်ထားပါတယ် — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။', 'A menu prompt is already open — finish it first, then try again.', lang),
         'error',
       );
       return;
@@ -472,7 +472,7 @@ export function useShopMenuPrompts({
       const built = buildGlobalMenuSections(entries, !!user);
       if (menuPromptOpenRef.current) {
         showToast(
-          pick('Menu prompt တစ်ခု ဖွင့်သွားပါပြီ — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။', 'A menu prompt just opened — finish it first, then try again.', lang),
+          pick('မီနူးပြင်ရန် အကြောင်းကြားချက် တစ်ခု ဖွင့်သွားပါပြီ — အဲဒါကို အရင်ပြီးမှ ပြန်နှိပ်ပါ။', 'A menu prompt just opened — finish it first, then try again.', lang),
           'error',
         );
         return;
@@ -480,12 +480,12 @@ export function useShopMenuPrompts({
       if (built.sections.length === 0) {
         if (built.skippedPublicCount > 0 && built.upToDateCount === 0 && built.checkedCount > 0) {
           showToast(
-            pick('အများပြင် ဆိုင်တွေရဲ့ Menu ကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။', 'Sign in to update public shop menus.', lang),
+            pick('အများပြင် ဆိုင်တွေရဲ့ မီနူးကို အကောင့်ဝင်ပြီးမှ ပြန် Update လုပ်နိုင်ပါတယ်။', 'Sign in to update public shop menus.', lang),
             'error',
           );
         } else {
           showToast(
-            pick('ဆိုင်အားလုံးရဲ့ Menu က ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓', 'All shop menus are already up to date ✓', lang),
+            pick('ဆိုင်အားလုံးရဲ့ မီနူးက ဈေးနှုန်း အသစ်နဲ့ ကိုက်ညီနေပါပြီ ✓', 'All shop menus are already up to date ✓', lang),
           );
         }
         return;
@@ -551,7 +551,7 @@ export function useShopMenuPrompts({
       }
       if (appliedIds.size > 0) {
         showToast(
-          pickTpl('ဆိုင် {0} ဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓', 'Updated menus for {0} {1} ✓', lang, appliedIds.size, appliedIds.size === 1 ? 'shop' : 'shops'),
+          pickTpl('ဆိုင် {0} ဆိုင်ရဲ့ မီနူးကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓', 'Updated menus for {0} {1} ✓', lang, appliedIds.size, appliedIds.size === 1 ? 'shop' : 'shops'),
         );
       }
       if (failures.length > 0) {

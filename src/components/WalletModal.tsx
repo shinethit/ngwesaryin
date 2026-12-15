@@ -178,7 +178,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
   };
 
   const parsedBalance = parseMyanmarNumber(balance) || 0;
-  const parsedRate = parseFloat(exchangeRate) || 1;
+  const parsedRate = parseMyanmarNumber(exchangeRate) || 1;
   const convertedMMK = convertToMMK(parsedBalance, currency, parsedRate);
   const selectedCurrInfo = getCurrencyInfo(currency);
 
@@ -214,7 +214,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
     // Owner fields live on the shared doc, the balance is
     // transaction-derived, and totals scope is per-viewer (card toggle).
     if (walletToEdit && (walletToEdit.isSharedFromOther || (walletToEdit.sharedWith && walletToEdit.sharedWith.length > 0))) {
-      setFormError(pick('မျှဝေထားသော Wallet ကို ဤနေရာမှ အမည်/လက်ကျန်ငွေ/စုစုပေါင်း ပြင်ဆင်၍ မရပါ — မျှဝေမှု ဖြုတ်ပြီးမှ ပြင်ဆင်နိုင်ပါသည်', 'A shared wallet cannot be renamed, re-balanced or flipped in/out of totals here — unshare it first, then edit', lang));
+      setFormError(pick('မျှဝေထားသော ပိုက်ဆံအိတ်ကို ဤနေရာမှ အမည်/လက်ကျန်ငွေ/စုစုပေါင်း ပြင်ဆင်၍ မရပါ — မျှဝေမှု ဖြုတ်ပြီးမှ ပြင်ဆင်နိုင်ပါသည်', 'A shared wallet cannot be renamed, re-balanced or flipped in/out of totals here — unshare it first, then edit', lang));
       return;
     }
     // [v7.5.55] A whitespace-only name no longer returns silently.
@@ -352,7 +352,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               modal is opened on a shared wallet; saving is refused. */}
           {walletToEdit && (walletToEdit.isSharedFromOther || (walletToEdit.sharedWith && walletToEdit.sharedWith.length > 0)) && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs font-semibold leading-relaxed">
-              {pick('⚠️ ဤ Wallet သည် မျှဝေထားသော Wallet ဖြစ်ပါသည် — အမည်၊ လက်ကျန်ငွေ၊ စုစုပေါင်းထဲ ရောမည်/မရောပါ တို့ကို ဤနေရာမှ ပြင်ဆင်၍ မရပါ။', '⚠️ This wallet is shared — its name, balance and totals setting cannot be changed here.', lang)}
+              {pick('⚠️ ဤ ပိုက်ဆံအိတ် သည် မျှဝေထားသော ပိုက်ဆံအိတ် ဖြစ်ပါသည် — အမည်၊ လက်ကျန်ငွေ၊ စုစုပေါင်းထဲ ရောမည်/မရောပါ တို့ကို ဤနေရာမှ ပြင်ဆင်၍ မရပါ။', '⚠️ This wallet is shared — its name, balance and totals setting cannot be changed here.', lang)}
             </div>
           )}
           {/* Wallet Name (MM & EN) */}
@@ -412,7 +412,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 <p className="text-[11px] text-amber-700 mt-1 flex items-start gap-1 font-medium">
                   <span>🔒</span>
                   <span>
-                    {pick('ငွေကြေး အမျိုးအစားကို ဖန်တီးပြီးနောက် ပြောင်းလဲ၍ မရပါ။ Wallet အသစ် ဖန်တီးပြီး ပြောင်းရွှေ့နိုင်ပါသည်။', 'Currency is locked after creation. Create a new wallet to use a different currency.', lang)}
+                    {pick('ငွေကြေး အမျိုးအစားကို ဖန်တီးပြီးနောက် ပြောင်းလဲ၍ မရပါ။ ပိုက်ဆံအိတ် အသစ် ဖန်တီးပြီး ပြောင်းရွှေ့နိုင်ပါသည်။', 'Currency is locked after creation. Create a new wallet to use a different currency.', lang)}
                   </span>
                 </p>
               )}
@@ -428,7 +428,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-xs font-bold text-slate-900">
-                          1 {currency} = {selectedCurrInfo.defaultRateToMMK.toLocaleString()} Ks
+                          1 {currency} = {selectedCurrInfo.defaultRateToMMK.toLocaleString('en-US')} Ks
                         </span>
                         {rateSnapshot.source === 'live' && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
@@ -475,8 +475,8 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 {overrideRate && (
                   <div className="relative">
                     <input
-                      type="number"
-                      step="any"
+                      type="text"
+                      inputMode="decimal"
                       required
                       value={exchangeRate}
                       onChange={(e) => setExchangeRate(e.target.value)}
@@ -490,7 +490,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 )}
 
                 <p className="text-[11px] text-slate-500">
-                  {pickTpl('* ၁ {0} = {1} ကျပ်နှုန်းဖြင့် စုစုပေါင်း ပိုင်ဆိုင်မှုတွင် ထည့်သွင်းတွက်ချက်ပါမည်။', '* Total net assets are calculated at 1 {0} = {1} MMK.', lang, currency, parsedRate.toLocaleString())}
+                  {pickTpl('* ၁ {0} = {1} ကျပ်နှုန်းဖြင့် စုစုပေါင်း ပိုင်ဆိုင်မှုတွင် ထည့်သွင်းတွက်ချက်ပါမည်။', '* Total net assets are calculated at 1 {0} = {1} MMK.', lang, currency, parsedRate.toLocaleString('en-US'))}
                 </p>
               </div>
             )}
@@ -504,7 +504,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               </label>
               {currency !== 'MMK' && parsedBalance > 0 && (
                 <span className="text-xs font-bold text-emerald-700 shrink-0">
-                  ≈ {convertedMMK.toLocaleString()} MMK
+                  ≈ {convertedMMK.toLocaleString('en-US')} MMK
                 </span>
               )}
             </div>
@@ -580,7 +580,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               </button>
               {parsedBalance > 0 && currency === 'MMK' && getAmountDisplayMode() === 'lakh' && (
                 <span className="text-[11px] font-bold text-emerald-700 font-mono ml-auto">
-                  ≈ {(parsedBalance / 100000).toLocaleString(undefined, { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
+                  ≈ {(parsedBalance / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
                 </span>
               )}
             </div>
@@ -729,10 +729,10 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-bold text-slate-800 text-xs sm:text-sm">
-                    {pick('ဒီ Wallet မှာ ပြမယ့် Category', 'Categories shown in this wallet', lang)}
+                    {pick('ဒီ ပိုက်ဆံအိတ်မှာ ပြမယ့် ကဏ္ဍ', 'Categories shown in this wallet', lang)}
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                    {pick('မလိုတဲ့ Category ကို ဖြုတ်ထားရင် ဒီ Wallet မှာ စာရင်းသွင်းတဲ့အခါ မပေါ်တော့ပါ။ ကဏ္ဍတွေက အမြဲရှိနေပါမယ်။ ကဏ္ဍခွဲ (Sub-category) တွေက မိခင် ကဏ္ဍအတိုင်း လိုက်ပါတယ်။', 'Uncheck a category to hide it when entering records for this wallet. Categories still exist globally. Sub-categories follow their parent category.', lang)}
+                    {pick('မလိုတဲ့ ကဏ္ဍကို ဖြုတ်ထားရင် ဒီ ပိုက်ဆံအိတ်မှာ စာရင်းသွင်းတဲ့အခါ မပေါ်တော့ပါ။ ကဏ္ဍတွေက အမြဲရှိနေပါမယ်။ ကဏ္ဍခွဲတွေက မိခင် ကဏ္ဍအတိုင်း လိုက်ပါတယ်။', 'Uncheck a category to hide it when entering records for this wallet. Categories still exist globally. Sub-categories follow their parent category.', lang)}
                   </p>
                 </div>
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0 whitespace-nowrap">
@@ -828,7 +828,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               </div>
               {currency !== 'MMK' && (
                 <div className="text-[11px] opacity-80">
-                  ≈ {convertedMMK.toLocaleString()} MMK
+                  ≈ {convertedMMK.toLocaleString('en-US')} MMK
                 </div>
               )}
             </div>

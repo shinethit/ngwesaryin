@@ -128,7 +128,7 @@ export function useWalletHandlers({
     if (used + needed > limits.maxTransactions) {
       if (plan === 'guest') {
         showToast(
-          pickTpl('Guest Mode တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month — this action needs {1} more. Please Sign in with Google.', lang, limits.maxTransactions, needed)
+          pickTpl('ဧည့်သည်စနစ်တွင် ဒီလ အတွင်း မှတ်တမ်း ({0}) ခုသာ ထည့်သွင်းနိုင်ပါသည် — ယခု လုပ်ဆောင်ချက်အတွက် မှတ်တမ်း ({1}) ခု လိုအပ်ပါသည်။ Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows up to {0} transactions this month — this action needs {1} more. Please Sign in with Google.', lang, limits.maxTransactions, needed)
         );
         setIsAuthModalOpen(true);
       } else {
@@ -167,7 +167,7 @@ export function useWalletHandlers({
       if (plan === 'guest') {
         // [v7.5.60 S-47] No native confirm — the sign-in prompt opens
         // directly (the user can dismiss it); the reason is toasted.
-        showToast(pick('Guest Mode တွင် Wallet (၁) ခုသာ အသုံးပြုနိုင်ပါသည် — အကောင့်သစ် ထပ်တိုးရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows 1 wallet only. Please Sign in with Google to add more wallets.', lang));
+        showToast(pick('ဧည့်သည်စနစ်တွင် ပိုက်ဆံအိတ် (၁) ခုသာ အသုံးပြုနိုင်ပါသည် — အကောင့်သစ် ထပ်တိုးရန် Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Guest Mode allows 1 wallet only. Please Sign in with Google to add more wallets.', lang));
         setIsAuthModalOpen(true);
         return;
       }
@@ -335,7 +335,7 @@ export function useWalletHandlers({
       // wallet can resurrect on the next sync; say so instead of
       // claiming success.
       if (left) {
-        showToast(pick('Shared Wallet မှ ထွက်ခွာပြီးပါပြီ', 'Left shared wallet', lang));
+        showToast(pick('မျှဝေထားသော ပိုက်ဆံအိတ်မှ ထွက်ခွာပြီးပါပြီ', 'Left shared wallet', lang));
       } else {
         showToast(cloudPendingMsg);
       }
@@ -346,7 +346,7 @@ export function useWalletHandlers({
     const ownWallets = wallets.filter((w) => !w.isSharedFromOther);
     if (ownWallets.length <= 1) {
       showToast(
-        pick('အနည်းဆုံး Wallet တစ်ခု ရှိရပါမည်။ ဤ Wallet ကို မဖျက်မီ အခြား Wallet တစ်ခု အရင်ထည့်သွင်းပါ', 'At least one wallet is required. Please add another wallet before deleting this one.', lang)
+        pick('အနည်းဆုံး ပိုက်ဆံအိတ် တစ်ခု ရှိရပါမည်။ ဤ ပိုက်ဆံအိတ်ကို မဖျက်မီ အခြား ပိုက်ဆံအိတ် တစ်ခု အရင်ထည့်သွင်းပါ', 'At least one wallet is required. Please add another wallet before deleting this one.', lang)
       );
       return;
     }
@@ -424,7 +424,7 @@ export function useWalletHandlers({
 
     showToast(
       lang === 'my'
-        ? (isShared ? 'Shared Wallet ကို အပြီးဖျက်လိုက်ပါပြီ' : 'အကောင့် ဖျက်လိုက်ပါပြီ')
+        ? (isShared ? 'မျှဝေထားသော ပိုက်ဆံအိတ်ကို အပြီးဖျက်လိုက်ပါပြီ' : 'အကောင့် ဖျက်လိုက်ပါပြီ')
         : 'Wallet deleted successfully'
     );
   };
@@ -625,7 +625,7 @@ export function useWalletHandlers({
     // [v7.5.60 S-47] No native confirm — the sign-in prompt opens
     // directly (dismissible); the reason is toasted.
     if (plan === 'guest' || !user?.uid || !limits.hasWalletSharing) {
-      showToast(pick('Guest Mode တွင် Wallet မျှဝေခြင်း မရရှိနိုင်ပါ — Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Wallet sharing is not available in Guest mode. Please Sign in with Google.', lang));
+      showToast(pick('ဧည့်သည်စနစ်တွင် ပိုက်ဆံအိတ် မျှဝေခြင်း မရရှိနိုင်ပါ — Google Account ဖြင့် Sign in ပြုလုပ်ပါ', 'Wallet sharing is not available in Guest mode. Please Sign in with Google.', lang));
       setIsAuthModalOpen(true);
       return false;
     }
@@ -636,7 +636,7 @@ export function useWalletHandlers({
 
     // Only the owner can invite collaborators.
     if (target.isSharedFromOther) {
-      showToast(pick('မျှဝေထားသော Wallet ကို သင်က ထပ်မျှဝေ၍ မရပါ — ပိုင်ရှင်သာ ဖိတ်ခေါ်နိုင်ပါသည်', 'Only the wallet owner can invite collaborators', lang));
+      showToast(pick('မျှဝေထားသော ပိုက်ဆံအိတ်ကို သင်က ထပ်မျှဝေ၍ မရပါ — ပိုင်ရှင်သာ ဖိတ်ခေါ်နိုင်ပါသည်', 'Only the wallet owner can invite collaborators', lang));
       return false;
     }
 
@@ -719,7 +719,7 @@ export function useWalletHandlers({
       showToast(cloudPendingMsg);
       return false;
     }
-    showToast(pickTpl('{0} သို့ Wallet မျှဝေလိုက်ပါပြီ ✓', 'Wallet shared with {0} ✓', lang, cleanEmail));
+    showToast(pickTpl('{0} သို့ ပိုက်ဆံအိတ် မျှဝေလိုက်ပါပြီ ✓', 'Wallet shared with {0} ✓', lang, cleanEmail));
     return true;
   };
 
@@ -1046,7 +1046,7 @@ export function useWalletHandlers({
     }
     const members = (wallet.sharedWith || []).map((e) => e.trim().toLowerCase());
     if (!members.includes(cleanEmail)) {
-      showToast(pick('ပိုင်ဆိုင်မှု လွှဲပြောင်းမည့်သူသည် ဤ Wallet ၏ လက်ရှိ အဖွဲ့ဝင် ဖြစ်ရပါမည်', 'The new owner must be a current member of this wallet', lang));
+      showToast(pick('ပိုင်ဆိုင်မှု လွှဲပြောင်းမည့်သူသည် ဤ ပိုက်ဆံအိတ်၏ လက်ရှိ အဖွဲ့ဝင် ဖြစ်ရပါမည်', 'The new owner must be a current member of this wallet', lang));
       return false;
     }
     if (user.email && cleanEmail === user.email.trim().toLowerCase()) {

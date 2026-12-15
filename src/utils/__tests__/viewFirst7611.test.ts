@@ -54,7 +54,7 @@ describe('view-first records (v7.6.11)', () => {
   });
 
   it('the detail view has one Edit button that opens the existing edit form', () => {
-    expect(DETAIL_SRC).toContain('ပြင်ဆင်မည်');
+    expect(DETAIL_SRC).toContain('ပြင်မည်');
     expect(DETAIL_SRC).toContain('onEdit(tx)');
     expect(DETAIL_SRC).toContain('onClose()');
     // The view shows the record's fields read-only: amount, date,

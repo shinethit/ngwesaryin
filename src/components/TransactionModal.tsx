@@ -1818,7 +1818,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const askBackfill = (odoNum: number, currentOdo: number): Promise<boolean> =>
     new Promise((resolve) => {
       setBackfillPrompt({
-        message: pickTpl('မိုင်တာ ({0}) သည် လက်ရှိ မိုင်တာ ({1}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Odometer ({0}) is lower than the current odometer ({1}). Is this a missed older entry?', lang, odoNum.toLocaleString(), currentOdo.toLocaleString()),
+        message: pickTpl('မိုင်တာ ({0}) သည် လက်ရှိ မိုင်တာ ({1}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Odometer ({0}) is lower than the current odometer ({1}). Is this a missed older entry?', lang, odoNum.toLocaleString('en-US'), currentOdo.toLocaleString('en-US')),
         resolve,
       });
     });
@@ -2489,7 +2489,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         if (splitError) {
           setFormError(
             splitError === 'missing-category'
-              ? (pick('ခွဲရေးတန်းတိုင်းတွင် ကဏ္ဍ ရွေးချယ်ပေးပါ (မခွဲလိုလျှင် အမျိုးအစားခွဲရေးခြင်းကို ပိတ်ပါ)', 'Please select a category for every split row (or switch splits off to save unsplit)', lang))
+              ? (pick('ခွဲရေးတန်းတိုင်းတွင် ကဏ္ဍ ရွေးချယ်ပေးပါ (မခွဲလိုလျှင် ကဏ္ဍခွဲရေးခြင်းကို ပိတ်ပါ)', 'Please select a category for every split row (or switch splits off to save unsplit)', lang))
               : splitError === 'non-positive-amount'
               ? (pick('ခွဲရေးပမာဏတိုင်းသည် ၀ ထက် ကြီးရပါမည်', 'Every split amount must be greater than 0', lang))
               : (pickTpl('ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏ ({0}) နှင့် အတိအကျ တူရပါမည်', 'Split amounts must add up exactly to the total ({0})', lang, formatMMK(numAmount)))
@@ -2510,7 +2510,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // [v7.5.55] A transfer with no destination wallet would leave a
       // one-legged transfer_out and the money would vanish from totals.
       if (isTransferTx && (!transferToWalletId || transferToWalletId === walletId)) {
-        setFormError(pick('ငွေလွှဲရန် အခြား Wallet ရွေးပေးပါ (Wallet တစ်ခုတည်းသာ ရှိသေးလျှင် Wallet အသစ် အရင်ထည့်ပါ)', 'Please select a destination wallet for the transfer (add another wallet first if you only have one)', lang));
+        setFormError(pick('ငွေလွှဲရန် အခြား ပိုက်ဆံအိတ် ရွေးပေးပါ (ပိုက်ဆံအိတ် တစ်ခုတည်းသာ ရှိသေးလျှင် ပိုက်ဆံအိတ် အသစ် အရင်ထည့်ပါ)', 'Please select a destination wallet for the transfer (add another wallet first if you only have one)', lang));
         setIsSubmitting(false);
         return;
       }
@@ -2986,12 +2986,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               )}
               {entryModel === 'vehicle_service' && lastMaintLogForComparison && lastMaintLogForComparison.cost > 0 && amount && (
                 <div className="text-[10px] text-center mt-1 flex items-center justify-center gap-1">
-                  <span className="text-slate-500">{pick('ယခင်ကုန်ကျစရိတ်:', 'Prev Cost:', lang)} {lastMaintLogForComparison.cost.toLocaleString()} Ks</span>
+                  <span className="text-slate-500">{pick('ယခင်ကုန်ကျစရိတ်:', 'Prev Cost:', lang)} {lastMaintLogForComparison.cost.toLocaleString('en-US')} Ks</span>
                   {Number(amount) > lastMaintLogForComparison.cost ? (
                     <span className="text-rose-700 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(amount) - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
                   ) : Number(amount) < lastMaintLogForComparison.cost ? (
                     <span className="text-emerald-600 font-bold flex items-center gap-0.5"><TrendingDown className="w-3 h-3" /> {Math.round(((Number(amount) - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
-                  ) : <span className="text-slate-400">(Same)</span>}
+                  ) : <span className="text-slate-400">{pick('(တူညီ)', '(Same)', lang)}</span>}
                 </div>
               )}
               {/* [v7.6.25] One form: the quick-add buttons bump only
@@ -3183,7 +3183,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     <div className="text-[10px] font-bold text-emerald-700 mb-0.5">{pick('သို့', 'To', lang)}</div>
                     <select value={transferToWalletId} onChange={(e) => setTransferToWalletId(e.target.value)} className="w-full text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">{wallets.filter((w) => w.id !== walletId).map((w) => (<option key={w.id} value={w.id}>{nameOf(w, lang)}</option>))}</select>
                     {wallets.filter((w) => w.id !== walletId).length === 0 && (
-                      <div className="text-[10px] font-bold text-rose-700 mt-1">{pick('ငွေလွှဲရန် အခြား Wallet မရှိသေးပါ — Wallet အသစ် အရင်ထည့်ပေးပါ', 'No other wallet to transfer to — add another wallet first', lang)}</div>
+                      <div className="text-[10px] font-bold text-rose-700 mt-1">{pick('ငွေလွှဲရန် အခြား ပိုက်ဆံအိတ် မရှိသေးပါ — ပိုက်ဆံအိတ် အသစ် အရင်ထည့်ပေးပါ', 'No other wallet to transfer to — add another wallet first', lang)}</div>
                     )}
                   </div>
                 </div>
@@ -3229,12 +3229,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     }} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
                     {lastFuelLogForComparison && lastFuelLogForComparison.pricePerLiter > 0 && fuelPricePerLiter && (
                       <div className="text-[10px] mt-1 flex items-center gap-1">
-                        <span className="text-slate-500">{pick('ယခင်ဈေး:', 'Prev:', lang)} {lastFuelLogForComparison.pricePerLiter.toLocaleString()} Ks</span>
+                        <span className="text-slate-500">{pick('ယခင်ဈေး:', 'Prev:', lang)} {lastFuelLogForComparison.pricePerLiter.toLocaleString('en-US')} Ks</span>
                         {Number(fuelPricePerLiter) > lastFuelLogForComparison.pricePerLiter ? (
                           <span className="text-rose-700 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((Number(fuelPricePerLiter) - lastFuelLogForComparison.pricePerLiter) / lastFuelLogForComparison.pricePerLiter) * 100)}%</span>
                         ) : Number(fuelPricePerLiter) < lastFuelLogForComparison.pricePerLiter ? (
                           <span className="text-emerald-600 font-bold flex items-center gap-0.5"><TrendingDown className="w-3 h-3" /> {Math.round(((Number(fuelPricePerLiter) - lastFuelLogForComparison.pricePerLiter) / lastFuelLogForComparison.pricePerLiter) * 100)}%</span>
-                        ) : <span className="text-slate-400">(Same)</span>}
+                        ) : <span className="text-slate-400">{pick('(တူညီ)', '(Same)', lang)}</span>}
                       </div>
                     )}
                   </div>
@@ -3493,7 +3493,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       </div>
                       {maintLaborNum > 0 && (
                         <p className="text-[11px] font-bold text-violet-700 mt-1">
-                          {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1} = စုစုပေါင်း {2} MMK', 'Parts {0} + labor {1} = total {2} MMK', lang, maintPartsTotal.toLocaleString(), maintLaborNum.toLocaleString(), (maintPartsTotal + maintLaborNum).toLocaleString())}
+                          {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1} = စုစုပေါင်း {2} MMK', 'Parts {0} + labor {1} = total {2} MMK', lang, maintPartsTotal.toLocaleString('en-US'), maintLaborNum.toLocaleString('en-US'), (maintPartsTotal + maintLaborNum).toLocaleString('en-US'))}
                         </p>
                       )}
                     </div>
@@ -3722,7 +3722,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             {!isActionAllowed && (
               <div className="mx-3 my-3 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2 text-amber-800 text-xs font-bold">
-                <Lock className="w-4 h-4 text-amber-600 shrink-0" /><span className="min-w-0">{pick('ဤ Wallet ပိုင်ရှင်မှ ခွင့်မပြုထားပါ', 'Permission denied by wallet owner', lang)}</span>
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" /><span className="min-w-0">{pick('ဤ ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ခွင့်မပြုထားပါ', 'Permission denied by wallet owner', lang)}</span>
               </div>
             )}
 
@@ -3781,7 +3781,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   {pick('မသိမ်းသေးပါ', 'Don\'t save yet', lang)}
                 </button>
                 <button type="button" onClick={() => { splitOffPrompt.resolve(true); setSplitOffPrompt(null); }} className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer">
-                  {pick('သိမ်းဆည်းမည်', 'Save anyway', lang)}
+                  {pick('သိမ်းမည်', 'Save anyway', lang)}
                 </button>
               </div>
             </div>

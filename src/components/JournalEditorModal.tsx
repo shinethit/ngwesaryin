@@ -191,7 +191,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
               {my
-                ? 'ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။'
+                ? 'ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။'
                 : 'Only you can see this. Shared-wallet members cannot.'}
             </span>
           </p>
@@ -361,8 +361,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             <span className="text-xs font-semibold text-slate-400">
               {textOf(
                 {
-                  my: `စကားလုံး ${journalWordCount(text)} · ${composedText.length.toLocaleString()} / ${JOURNAL_MAX_TEXT_LENGTH.toLocaleString()}`,
-                  en: `${journalWordCount(text)} words · ${composedText.length.toLocaleString()} / ${JOURNAL_MAX_TEXT_LENGTH.toLocaleString()}`,
+                  my: `စကားလုံး ${journalWordCount(text)} · ${composedText.length.toLocaleString('en-US')} / ${JOURNAL_MAX_TEXT_LENGTH.toLocaleString('en-US')}`,
+                  en: `${journalWordCount(text)} words · ${composedText.length.toLocaleString('en-US')} / ${JOURNAL_MAX_TEXT_LENGTH.toLocaleString('en-US')}`,
                 },
                 lang,
               )}
@@ -381,7 +381,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           {isGuest && (
             <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
               {my
-                ? 'Guest အဖြစ် ဒီစက်ထဲမှာသာ သိမ်းထားပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်မှ Cloud မှာ သိမ်းပါမည်။'
+                ? 'ဧည့်သည်အဖြစ် ဒီစက်ထဲမှာသာ သိမ်းထားပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်မှ Cloud မှာ သိမ်းပါမည်။'
                 : 'Guest notes stay on this device. Sign in and merge to keep them in the cloud.'}
             </p>
           )}

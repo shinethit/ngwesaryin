@@ -25,19 +25,19 @@ export const FxRateNotice: React.FC<FxRateNoticeProps> = ({
 
   const message = status === 'default'
     ? pick(
-        'Live ငွေလဲနှုန်း မရသေးပါ။ Wallet များတွင် သိမ်းထားသောနှုန်း (မရှိပါက အက်ပ်၏ ခန့်မှန်းနှုန်း) ကို သုံးနေသည်။ စုစုပေါင်းကို ပြန်စစ်ပါ။',
+        'Live ငွေလဲနှုန်း မရသေးပါ။ ပိုက်ဆံအိတ်များတွင် သိမ်းထားသောနှုန်း (မရှိပါက အက်ပ်၏ ခန့်မှန်းနှုန်း) ကို သုံးနေသည်။ စုစုပေါင်းကို ပြန်စစ်ပါ။',
         "Live exchange rates are unavailable. Wallets use their saved rate, or the app's fallback rate if none is saved. Review converted totals.",
         lang,
       )
       : status === 'stale'
       ? pick(
-          'Live ငွေလဲနှုန်း ဒေတာ ၂၄ နာရီကျော်နေပါသည်။ Wallet ၏ သိမ်းထားသောနှုန်းကို အလိုအလျောက် မပြောင်းပါ။ စုစုပေါင်းကို ပြန်စစ်ပါ။',
+          'Live ငွေလဲနှုန်း ဒေတာ ၂၄ နာရီကျော်နေပါသည်။ ပိုက်ဆံအိတ်၏ သိမ်းထားသောနှုန်းကို အလိုအလျောက် မပြောင်းပါ။ စုစုပေါင်းကို ပြန်စစ်ပါ။',
           'Live exchange rate data is over 24 hours old. Saved wallet rates are not refreshed automatically. Review converted totals.',
           lang,
         )
       : status === 'cached'
       ? pick(
-          'Live rate မရသေးပါ။ Wallet များတွင် သိမ်းထားသောနှုန်း (မရှိပါက cache rate) ကို သုံးနေသည်။ စုစုပေါင်းကို ပြန်စစ်ပါ။',
+          'Live rate မရသေးပါ။ ပိုက်ဆံအိတ်များတွင် သိမ်းထားသောနှုန်း (မရှိပါက cache rate) ကို သုံးနေသည်။ စုစုပေါင်းကို ပြန်စစ်ပါ။',
           'Live rates are unavailable. Wallets use saved rates, or cached rates if none is saved. Review converted totals.',
           lang,
         )

@@ -14,7 +14,7 @@ export const SHOP_MERGE_STRINGS: Record<string, MergeDict> = {
     zh: '合并重复的公共商店',
   },
   desc: {
-    my: 'နာမည်တူ + အမျိုးအစားတူ ဆိုင်တွေ ရှာပြီး တစ်စုံချင်း အစမ်းပြကြည့်ကာ အတည်ပြုမှ ပေါင်းပါတယ်။ Menu နှစ်ဖက်လုံး မပျောက်ဘဲ ပေါင်းပါတယ်။',
+    my: 'နာမည်တူ + ကဏ္ဍတူ ဆိုင်တွေ ရှာပြီး တစ်စုံချင်း အစမ်းပြကြည့်ကာ အတည်ပြုမှ ပေါင်းပါတယ်။ မီနူး နှစ်ဖက်လုံး မပျောက်ဘဲ ပေါင်းပါတယ်။',
     en: 'Find same-name, same-type shops and merge them one pair at a time, only after a preview and confirmation. Both menus are united — nothing is lost.',
     th: 'ค้นหาร้านค้าที่มีชื่อและประเภทเดียวกัน แล้วรวมทีละคู่หลังจากดูตัวอย่างและยืนยันแล้วเท่านั้น เมนูทั้งสองด้านจะถูกรวมเข้าด้วยกันโดยไม่สูญหาย',
     zh: '查找同名同类商店，预览并确认后逐对合并。两边的菜单都会合并，不会丢失。',
@@ -95,7 +95,7 @@ export const SHOP_MERGE_STRINGS: Record<string, MergeDict> = {
   addresses: { my: 'လိပ်စာ', en: 'Addresses', th: 'ที่อยู่', zh: '地址' },
   location: { my: 'တည်နေရာ', en: 'Location', th: 'ที่ตั้ง', zh: '位置' },
   subcategory: {
-    my: 'အမျိုးအစားခွဲ',
+    my: 'ကဏ္ဍခွဲ',
     en: 'Subcategory',
     th: 'ประเภทย่อย',
     zh: '子类别',
@@ -272,13 +272,13 @@ export const SHOP_MERGE_STRINGS: Record<string, MergeDict> = {
     zh: '尚未搜索重复商店 — 请先点按“查找重复商店”。只有搜索找到至少一对可合并的商店后，“全部合并”按钮才会启用。',
   },
   noneSameType: {
-    my: 'နာမည်တူ + အမျိုးအစားတူ ဆိုင်စုံ မတွေ့ပါ',
+    my: 'နာမည်တူ + ကဏ္ဍတူ ဆိုင်စုံ မတွေ့ပါ',
     en: 'No same-name, same-type shop pairs found',
     th: 'ไม่พบคู่ร้านค้าที่มีชื่อและประเภทเดียวกัน',
     zh: '未发现同名同类商店配对',
   },
   noneSameTypeWithSameName: {
-    my: 'နာမည်တူ + အမျိုးအစားတူ ဆိုင်စုံ မတွေ့ပါ — နာမည်တူ ဆိုင် {0} ခု တွေ့သော်လည်း အမျိုးအစား မတူသဖြင့် အုပ်စု မဖွဲ့ပါ',
+    my: 'နာမည်တူ + ကဏ္ဍတူ ဆိုင်စုံ မတွေ့ပါ — နာမည်တူ ဆိုင် {0} ခု တွေ့သော်လည်း ကဏ္ဍ မတူသဖြင့် အုပ်စု မဖွဲ့ပါ',
     en: 'No same-name, same-type pairs found — {0} same-name shops were found but their types differ, so they were not grouped',
     th: 'ไม่พบคู่ร้านค้าที่มีชื่อและประเภทเดียวกัน — พบร้านค้าชื่อเดียวกัน {0} ร้าน แต่ประเภทต่างกัน จึงไม่ได้จัดกลุ่ม',
     zh: '未发现同名同类商店配对 — 发现 {0} 家同名商店，但类型不同，因此未分组',

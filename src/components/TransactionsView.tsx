@@ -1098,20 +1098,20 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
         <div className="grid grid-cols-3 gap-2 max-[361px]:gap-1.5 text-[11px]">
           <div className="min-w-0">
             <div className="font-semibold leading-[1.7] max-[361px]:text-[9px] text-slate-300">{pick('လအစလက်ကျန်', 'Opening', lang)}</div>
-            <div className={`font-bold leading-[1.7] tracking-tight max-[361px]:text-[10px] ${balanceToneClass(monthBalance.opening)}`} title={formatMMK(monthBalance.opening)}>
+            <div className={`font-bold leading-[1.7] max-[361px]:text-[10px] ${balanceToneClass(monthBalance.opening)}`} title={formatMMK(monthBalance.opening)}>
               <OdometerText value={balanceHidden ? '••••' : formatLakhs(monthBalance.opening, lang)} />
             </div>
           </div>
           <div className="min-w-0">
             <div className="font-semibold leading-[1.7] max-[361px]:text-[9px] text-slate-300">{pick('လအဆုံးလက်ကျန်', 'Closing', lang)}</div>
-            <div className={`font-bold leading-[1.7] tracking-tight max-[361px]:text-[10px] ${balanceToneClass(monthBalance.closing)}`} title={formatMMK(monthBalance.closing)}>
+            <div className={`font-bold leading-[1.7] max-[361px]:text-[10px] ${balanceToneClass(monthBalance.closing)}`} title={formatMMK(monthBalance.closing)}>
               <OdometerText value={balanceHidden ? '••••' : formatLakhs(monthBalance.closing, lang)} />
             </div>
           </div>
           <div className="min-w-0">
             <div className="font-semibold leading-[1.7] max-[361px]:text-[9px] text-slate-300">{pick('အသားတင်', 'Net', lang)}</div>
             <div
-              className={`font-bold leading-[1.7] tracking-tight max-[361px]:text-[10px] ${monthBalance.net >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}
+              className={`font-bold leading-[1.7] max-[361px]:text-[10px] ${monthBalance.net >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}
               title={formatMMK(monthBalance.net)}
             >
               <OdometerText value={balanceHidden ? '••••' : `${monthBalance.net >= 0 ? '+' : ''}${formatLakhs(monthBalance.net, lang)}`} />
@@ -1193,7 +1193,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             aria-label={pick('ဒီ စာရင်းထဲမှ ရှာမည်', 'Search within this list', lang)}
           >
             <Search className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />
-            <span>{pick('ရှာရန်', 'Search', lang)}</span>
+            <span>{pick('ရှာဖွေရန်', 'Search', lang)}</span>
           </button>
         </div>
       </div>
@@ -1221,7 +1221,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             <span>
               {lang === 'my'
                 ? plan === 'guest'
-                  ? `Guest Mode ၏ ဒီလ အတွင်း ကန့်သတ်ချက် (${maxFreeTransactions} ခု) ပြည့်သွားပါပြီ။ ဆက်လက်မှတ်တမ်းတင်ရန် Premium သို့ အဆင့်မြှင့်ပါ။`
+                  ? `ဧည့်သည်စနစ်၏ ဒီလ အတွင်း ကန့်သတ်ချက် (${maxFreeTransactions} ခု) ပြည့်သွားပါပြီ။ ဆက်လက်မှတ်တမ်းတင်ရန် Premium သို့ အဆင့်မြှင့်ပါ။`
                   : `Free Plan ၏ ဒီလ အတွင်း ကန့်သတ်ချက် (${maxFreeTransactions} ခု) ပြည့်သွားပါပြီ။ နောက်လ ၁ ရက်နေ့မှာ ပြန်စလို့ ရပါမယ်။`
                 : plan === 'guest'
                   ? `You reached the Guest Mode limit of ${maxFreeTransactions} transactions this month. Upgrade to Premium for unlimited records.`
@@ -1426,7 +1426,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             onClick={exitSelectMode}
             className="px-3 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs cursor-pointer shrink-0"
           >
-            {pick('ပယ်ဖျက်မည်', 'Cancel', lang)}
+            {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
           </button>
           <button
             type="button"
@@ -1467,7 +1467,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             )}
             {transactions.length === 0 && (
               <p className="text-xs text-slate-400">
-                {pick('စာရင်းအသစ် ထည့်သွင်းရန် အောက်ခြေ Menu ရှိ "+" ခလုတ်ကို နှိပ်ပါ', 'Tap the "+" button in the bottom navigation to record your first entry.', lang)}
+                {pick('စာရင်းအသစ် ထည့်သွင်းရန် အောက်ခြေ မီနူးရှိ "+" ခလုတ်ကို နှိပ်ပါ', 'Tap the "+" button in the bottom navigation to record your first entry.', lang)}
               </p>
             )}
           </div>
@@ -1523,7 +1523,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className={`font-mono font-bold text-xs sm:text-sm ${group.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
+                        className={`font-mono tabular-nums font-bold text-xs sm:text-sm ${group.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
                         title={balanceHidden ? undefined : formatMMK(group.net)}
                       >
                         {balanceHidden ? '••••' : `${group.net >= 0 ? '+' : ''}${formatLakhs(group.net, lang)}`}
@@ -1713,7 +1713,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
 
                               {/* Line 2: Amount & Wallet */}
                               <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                                <span className={`font-mono font-extrabold text-[13px] sm:text-sm shrink-0 ${isIncome ? 'text-emerald-600' : 'text-rose-700'}`} title={balanceHidden ? undefined : formatMMK(amountMMK)}>
+                                <span className={`font-mono tabular-nums font-extrabold text-[13px] sm:text-sm shrink-0 ${isIncome ? 'text-emerald-600' : 'text-rose-700'}`} title={balanceHidden ? undefined : formatMMK(amountMMK)}>
                                   {balanceHidden ? '••••' : (isIncome ? `+${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}` : `-${isMMK ? formatLakhs(amountMMK, lang) : formatCurrency(attribution.amount, wallet?.currency)}`)}
                                 </span>
                                 {!balanceHidden && wallet && wallet.currency && wallet.currency !== 'MMK' && (
@@ -1929,14 +1929,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                     <button
                                       onClick={(e) => { e.stopPropagation(); onEditTransaction(t); }}
                                       className="p-2 sm:p-2.5 text-slate-500 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors cursor-pointer"
-                                      title={pick('မှတ်တမ်း ပြင်ဆင်မည်', 'Edit record', lang)}
+                                      title={pick('မှတ်တမ်း ပြင်မည်', 'Edit record', lang)}
                                     >
                                       <Edit2 className="w-4 h-4" />
                                     </button>
                                   ) : (
                                     <span
                                       className="p-2 sm:p-2.5 text-slate-200 cursor-not-allowed"
-                                      title={pick('Wallet ပိုင်ရှင်မှ ပြင်ဆင်ခွင့် ပိတ်ထားပါသည်', 'Edit disabled', lang)}
+                                      title={pick('ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ပြင်ဆင်ခွင့် ပိတ်ထားပါသည်', 'Edit disabled', lang)}
                                     >
                                       <Lock className="w-3.5 h-3.5" />
                                     </span>
@@ -1953,7 +1953,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                   ) : (
                                     <span
                                       className="p-2 sm:p-2.5 text-slate-200 cursor-not-allowed"
-                                      title={pick('Wallet ပိုင်ရှင်မှ ဖျက်ပိုင်ခွင့် ပိတ်ထားပါသည်', 'Delete disabled', lang)}
+                                      title={pick('ပိုက်ဆံအိတ် ပိုင်ရှင်မှ ဖျက်ပိုင်ခွင့် ပိတ်ထားပါသည်', 'Delete disabled', lang)}
                                     >
                                       <Lock className="w-3.5 h-3.5" />
                                     </span>
@@ -2019,7 +2019,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             onClick={() => setVisibleDays((d) => d + 30)}
             className="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer active:scale-95"
           >
-            {pick('📄 နောက်ထပ် ကြည့်မည် (+30 ရက်)', '📄 Load More (+30 days)', lang)}
+            {pick('📄 နောက်ထပ် ကြည့်မည် (+၃၀ ရက်)', '📄 Load More (+30 days)', lang)}
           </button>
           <div className="text-[10px] text-slate-400 mt-2">
             {groupedByDate.length - visibleDays} {pick('ရက် ကျန်ရှိပါသည်', 'more days', lang)}

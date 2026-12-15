@@ -3,19 +3,7 @@
 // Panel file picker reads a JSON file, these functions validate + map it,
 // and AdminPanel writes the mapped rows to public_shops in batches.
 import type { PublicShop } from '../types';
-
-export const MYANMAR_DIGITS: Record<string, string> = {
-  '၀': '0',
-  '၁': '1',
-  '၂': '2',
-  '၃': '3',
-  '၄': '4',
-  '၅': '5',
-  '၆': '6',
-  '၇': '7',
-  '၈': '8',
-  '၉': '9',
-};
+import { toLatinDigits } from '../utils/myanmarDigits';
 
 // A raw row from the import file. Only `name` is required; everything
 // else is optional and read defensively by mapShopRow.
@@ -42,7 +30,7 @@ export interface ShopImportPreview {
 // Normalize a phone to digits only (Myanmar digits 0-9 first), so
 // '09 123' and '၀၉၁၂၃' dedupe to the same key.
 export function normalizePhone(phone: string): string {
-  const latin = (phone || '').replace(/[၀-၉]/g, (d) => MYANMAR_DIGITS[d] || d);
+  const latin = toLatinDigits(phone || '');
   return latin.replace(/\D/g, '');
 }
 

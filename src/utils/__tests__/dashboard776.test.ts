@@ -169,7 +169,7 @@ describe('dashboard wiring (v7.7.11)', () => {
     expect(dayJournal).toContain('data-journal-panel');
     expect(dayJournal).toContain('data-journal-visibility-toggle');
     expect(dayJournal).toContain('data-journal-on-this-day');
-    expect(dayJournal).toContain('Shared Wallet');
+    expect(dayJournal).toContain('မျှဝေထားသော ပိုက်ဆံအိတ်');
     // The old in-panel journal section moved out of the calendar.
     expect(cal).not.toContain('data-journal-panel');
     expect(cal).toContain('data-journal-marker');

@@ -38,7 +38,7 @@ describe('Wallet cards are compact (v7.6.37)', () => {
     // [v7.6.40] Row A: the name moved up into the header row; the
     // stacked info block is gone.
     expect(CARD_BLOCK).toContain('<div className="flex items-start justify-between gap-3">');
-    expect(CARD_BLOCK).toContain('font-bold text-base text-slate-900 tracking-tight break-words min-w-0 flex-1');
+    expect(CARD_BLOCK).toContain('font-bold text-base text-slate-900 break-words min-w-0 flex-1');
     expect(CARD_BLOCK).toContain('flex-wrap mt-1">');
     expect(CARD_BLOCK).toContain('mt-2 pt-1.5 border-t border-slate-100');
     // [v7.6.40] Row B: balance + flow + Reconcile share one row.

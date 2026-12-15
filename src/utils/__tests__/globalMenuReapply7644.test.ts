@@ -153,7 +153,7 @@ describe('global button + combined modal wiring (v7.6.44)', () => {
   it('ShopsView renders the global button with the approved labels', () => {
     const src = SRC('../../components/ShopsView.tsx');
     expect(src).toContain('onReapplyAllShopMenus');
-    expect(src).toContain('Menu အားလုံး ပြန် Update');
+    expect(src).toContain('မီနူးအားလုံး ပြန် Update');
     expect(src).toContain('Refresh All Menus');
     expect(src).toContain('RefreshCw');
   });
@@ -195,9 +195,9 @@ describe('global button + combined modal wiring (v7.6.44)', () => {
     expect(app).toContain('onReapplyShopMenu={handleReapplyShopMenu}');
     expect(hookSrc).toContain('collectLatestItemsByShop(transactions, suggestions, vehicleMaintenance, fuelLogs)');
     const card = SRC('../../components/shops/ShopCard.tsx');
-    expect(card).toContain('Menu ပြန် Update');
+    expect(card).toContain('မီနူး ပြန် Update');
     expect(card).toContain('onReapplyMenu');
-    expect(card).toContain('Menu ကိုက်ညီနေပါပြီ');
+    expect(card).toContain('မီနူးကိုက်ညီနေပါပြီ');
   });
 });
 

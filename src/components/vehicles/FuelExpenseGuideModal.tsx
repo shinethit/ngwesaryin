@@ -73,7 +73,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
 
           {/* Visual Comparison: Option 1 vs Option 2 */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-slate-400 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-slate-500" />
               <span>{pick('ထည့်သွင်းနိုင်သော နည်းလမ်း (၂) ခု:', 'Two Easy Ways to Enter:', lang)}</span>
             </h4>
@@ -102,7 +102,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                       ပင်မမျက်နှာပြင်ရှိ <strong className="text-violet-900 font-bold">"+ ထွက်ငွေထည့်မည်"</strong> ကို နှိပ်ပြီး ကဏ္ဍတွင် <strong className="text-violet-900 font-bold">"ယာဉ်စီမံခန့်ခွဲမှု"</strong> (သို့) <strong className="text-violet-900 font-bold">"စက်သုံးဆီ"</strong> ရွေးချယ်ကာ <strong className="text-violet-900 font-bold">ကျသင့်ငွေ (Amount)</strong> တွင် ဆီဖိုး ရိုက်ထည့်ပြီး သိမ်းဆည်းရုံပါပဲ။
                     </>
                   ) : (
-                    'Tap "+ Add Expense" from main screen, choose "Vehicle/Fuel" category, enter the total fuel cost and save.'
+                    pick('ပင်မမျက်နှာပြင်ရှိ "+ ထွက်ငွေထည့်မည်" ကို နှိပ်ပြီး ကဏ္ဍတွင် "ယာဉ်စီမံခန့်ခွဲမှု" (သို့) "စက်သုံးဆီ" ရွေးချယ်ကာ ကျသင့်ငွေ (Amount) တွင် ဆီဖိုး ရိုက်ထည့်ပြီး သိမ်းဆည်းရုံပါပဲ။', 'Tap "+ Add Expense" from main screen, choose "Vehicle/Fuel" category, enter the total fuel cost and save.', lang)
                   )}
                 </p>
                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
@@ -138,7 +138,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                       <strong className="text-amber-900 font-bold">"ယာဉ်စီမံမှု"</strong> တက်ဘ်ရှိ <strong className="text-amber-900 font-bold">'+ ဆီထည့်စာရင်း'</strong> မှဖြစ်စေ၊ ပင်မ ထွက်ငွေဖြည့်သွင်းရာတွင် <strong className="text-amber-900 font-bold">'ဆီစားနှုန်းပါ တွက်မည်'</strong> ကို ရွေး၍ဖြစ်စေ ၁ လီတာဈေး၊ စုစုပေါင်းကျသင့်ငွေ (သို့မဟုတ်) ဆီလီတာ (Liters) နှင့် ဒိုင်ခွက်မိုင် (km) ပါ ထည့်သွင်းခြင်း ဖြစ်ပါသည်။ စုစုပေါင်းကျသင့်ငွေ ရိုက်လိုက်လျှင် လီတာကို အလိုအလျောက် တွက်ပေးပြီး၊ လီတာ ရိုက်လိုက်လျှင်လည်း စုစုပေါင်းကျသင့်ငွေကို အလိုအလျောက် တွက်ပေးပါသည်။
                     </>
                   ) : (
-                    'Enter via "+ Add Fuel" in Vehicle Management, or select "Calculate Mileage" in the main expense form. Provide liters and odometer.'
+                    pick("\"ယာဉ်စီမံမှု\" တက်ဘ်ရှိ '+ ဆီထည့်စာရင်း' မှဖြစ်စေ၊ ပင်မ ထွက်ငွေဖြည့်သွင်းရာတွင် 'ဆီစားနှုန်းပါ တွက်မည်' ကို ရွေး၍ဖြစ်စေ ၁ လီတာဈေး၊ စုစုပေါင်းကျသင့်ငွေ (သို့မဟုတ်) ဆီလီတာ (Liters) နှင့် ဒိုင်ခွက်မိုင် (km) ပါ ထည့်သွင်းခြင်း ဖြစ်ပါသည်။ စုစုပေါင်းကျသင့်ငွေ ရိုက်လိုက်လျှင် လီတာကို အလိုအလျောက် တွက်ပေးပြီး၊ လီတာ ရိုက်လိုက်လျှင်လည်း စုစုပေါင်းကျသင့်ငွေကို အလိုအလျောက် တွက်ပေးပါသည်။", 'Enter via "+ Add Fuel" in Vehicle Management, or select "Calculate Mileage" in the main expense form. Provide liters and odometer.', lang)
                   )}
                 </p>
                 <div className="p-2.5 bg-white rounded-xl border border-amber-200 text-xs text-slate-600 flex items-center gap-2">

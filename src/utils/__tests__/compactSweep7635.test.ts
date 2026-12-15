@@ -263,7 +263,7 @@ describe('Budget density and removed duplicates (v7.6.35)', () => {
   it('budget cards, amounts and footer are compact; Edit/Delete stay', () => {
     expect(BUDGET_SRC).not.toContain('space-y-6');
     expect(BUDGET_SRC).toContain('bg-white p-3.5 rounded-2xl border');
-    expect(BUDGET_SRC).toContain('ပြင်ဆင်မည်');
+    expect(BUDGET_SRC).toContain('ပြင်မည်');
     expect(BUDGET_SRC).toContain('ဖျက်မည်');
   });
 });
@@ -286,7 +286,7 @@ describe('Analytics chart-card headers (v7.6.35)', () => {
     expect(DONUT_SRC).not.toContain('Visual breakdown of where your money');
     expect(DONUT_SRC).toContain('py-4 text-center');
     expect(TREND_SRC).toContain('6-Month Spending Trends Across Categories');
-    expect(TREND_SRC).toContain('လွန်ခဲ့သော ၆ လအတွင်း အမျိုးအစားအလိုက် ထွက်ငွေ Trends');
+    expect(TREND_SRC).toContain('လွန်ခဲ့သော ၆ လအတွင်း ကဏ္ဍအလိုက် ထွက်ငွေ Trends');
     expect(TREND_SRC).not.toContain(
       'Visualize financial growth or decline over the last 6 months',
     );

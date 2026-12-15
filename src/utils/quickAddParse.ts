@@ -16,6 +16,7 @@
 // against the user's own category names (MY/EN). Income words
 // (လစာ/salary/income/ဝင်ငွေ) flip the type; default is expense.
 
+import { toLatinDigits } from './myanmarDigits';
 export interface QuickCategory {
   id: string;
   name: string;
@@ -33,10 +34,9 @@ export interface QuickAddProposal {
   reason: 'two-amounts' | 'no-amount' | 'check-amount' | null;
 }
 
-const MY_DIGITS = '၀၁၂၃၄၅၆၇၈၉';
-
+// Digit conversion lives in myanmarDigits.ts (single source).
 export function burmeseToAsciiDigits(s: string): string {
-  return s.replace(/[၀-၉]/g, (ch) => String(MY_DIGITS.indexOf(ch)));
+  return toLatinDigits(s);
 }
 
 const KEYWORDS: Array<{ words: string[]; categoryId: string }> = [

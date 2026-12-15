@@ -40,7 +40,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'my' ? 'Guest ဒေတာ ရွှေ့ပြောင်းရန်' : 'Migrate Guest Data'}
+      aria-label={lang === 'my' ? 'ဧည့်သည်ဒေတာ ရွှေ့ပြောင်းရန်' : 'Migrate Guest Data'}
       className="fixed inset-0 z-[120] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
     >
       <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
@@ -51,12 +51,12 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
               {lang === 'my'
-                ? 'စက်ထဲရှိ Guest ဒေတာများ တွေ့ရှိပါသည်'
+                ? 'စက်ထဲရှိ ဧည့်သည်ဒေတာများ တွေ့ရှိပါသည်'
                 : 'Guest Data Found on This Device'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {lang === 'my'
-                ? 'ယခုအကောင့်ထဲသို့ ပေါင်းထည့်သိမ်းဆည်းမည်လား?'
+                ? 'ယခုအကောင့်ထဲသို့ ပေါင်းထည့်သိမ်းမည်လား?'
                 : 'Would you like to merge these local records into your account?'}
             </p>
           </div>
@@ -82,7 +82,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
           ) : (
             <p className="text-xs text-slate-600">
               {lang === 'my'
-                ? `စက်ထဲတွင် သိမ်းဆည်းထားသော Guest မှတ်တမ်း (${summary.otherCount}) ခု ရှိနေပါသည်။`
+                ? `စက်ထဲတွင် သိမ်းဆည်းထားသော ဧည့်သည်မှတ်တမ်း (${summary.otherCount}) ခု ရှိနေပါသည်။`
                 : `${summary.otherCount} guest record(s) found on this device.`}
             </p>
           )}
@@ -92,7 +92,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
           <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <span>
             {lang === 'my'
-              ? 'ပေါင်းထည့်ပါက သင့် Cloud အကောင့်ထဲသို့ တစ်ပါတည်း သိမ်းဆည်းပေးမည်ဖြစ်ပြီး စက်ထဲရှိ Guest မိတ္တူကို ရှင်းလင်းပါမည်။'
+              ? 'ပေါင်းထည့်ပါက သင့် Cloud အကောင့်ထဲသို့ တစ်ပါတည်း သိမ်းဆည်းပေးမည်ဖြစ်ပြီး စက်ထဲရှိ ဧည့်သည်မိတ္တူကို ရှင်းလင်းပါမည်။'
               : 'Merging copies these records into your account, uploads them to Cloud, and clears the local Guest copy.'}
           </span>
         </div>
@@ -101,10 +101,10 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
           <p className="rounded-xl bg-violet-50 border border-violet-200 px-3 py-2 text-[11px] font-semibold text-violet-800 leading-relaxed">
             {journalEnabled
               ? (lang === 'my'
-                  ? 'နေ့စဉ်မှတ်စုများကိုလည်း ကိုယ့်အကောင့်ထဲသို့ ပေါင်းထည့်ပါမည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။'
+                  ? 'နေ့စဉ်မှတ်စုများကိုလည်း ကိုယ့်အကောင့်ထဲသို့ ပေါင်းထည့်ပါမည်။ မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။'
                   : 'Your Daily Notes will also merge into your own account. Shared-wallet members cannot see them.')
               : (lang === 'my'
-                  ? 'နေ့စဉ်မှတ်စု ပိတ်ထားသောကြောင့် မှတ်စုများကို ယခု မတင်ပါ။ Guest ထဲတွင် ဒီအတိုင်း ကျန်နေပါမည် — Settings တွင် ဖွင့်ပြီးမှ ပေါင်းထည့်နိုင်ပါသည်။'
+                  ? 'နေ့စဉ်မှတ်စု ပိတ်ထားသောကြောင့် မှတ်စုများကို ယခု မတင်ပါ။ ဧည့်သည်စနစ်ထဲတွင် ဒီအတိုင်း ကျန်နေပါမည် — ဆက်တင်တွင် ဖွင့်ပြီးမှ ပေါင်းထည့်နိုင်ပါသည်။'
                   : 'Daily Notes is off, so your notes will not be uploaded now. They stay as Guest notes on this device — enable Daily Notes in Settings to merge them later.')}
           </p>
         )}
@@ -137,7 +137,7 @@ export const GuestMigrationModal: React.FC<GuestMigrationModalProps> = ({
             <FolderGit2 className="w-4 h-4 text-slate-500" />
             <span>
               {lang === 'my'
-                ? 'သီးသန့် ခွဲထားမည် (Guest ထဲတွင်သာ ဆက်ထားမည်)'
+                ? 'သီးသန့် ခွဲထားမည် (ဧည့်သည်စနစ်ထဲတွင်သာ ဆက်ထားမည်)'
                 : 'Keep Separate on This Device'}
             </span>
           </button>

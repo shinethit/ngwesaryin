@@ -46,12 +46,12 @@ describe('Redesigned wallet cards (v7.6.40)', () => {
     // info block below it.
     expect(CARD_BLOCK).toContain('<div className="flex items-start justify-between gap-3">');
     expect(CARD_BLOCK).toContain(
-      '<h3 className="font-bold text-base text-slate-900 tracking-tight break-words min-w-0 flex-1">',
+      '<h3 className="font-bold text-base text-slate-900 break-words min-w-0 flex-1">',
     );
     expect(CARD_BLOCK).not.toContain('<div className="mt-2.5">');
     // The name wraps instead of truncating away: break-words, no truncate.
     const h3 = CARD_BLOCK.slice(CARD_BLOCK.indexOf('<h3 className="font-bold text-base'));
-    expect(h3.startsWith('<h3 className="font-bold text-base text-slate-900 tracking-tight break-words min-w-0 flex-1">')).toBe(true);
+    expect(h3.startsWith('<h3 className="font-bold text-base text-slate-900 break-words min-w-0 flex-1">')).toBe(true);
   });
 
   it('Row A order: icon group with flag, then name; badges then actions on the row beneath', () => {
@@ -72,7 +72,7 @@ describe('Redesigned wallet cards (v7.6.40)', () => {
     // [v7.6.75 PENDING-A] The balance carries the light-surface
     // tone (rose/amber/slate by MMK-converted balance) instead of
     // the hardcoded slate-900; size/weight/spacing unchanged.
-    expect(CARD_BLOCK).toContain('text-xl font-black tracking-tight leading-tight ${balanceToneClassLight(convertToMMK(wallet.balance, wallet.currency, wallet.exchangeRate))}');
+    expect(CARD_BLOCK).toContain('text-xl font-black leading-tight ${balanceToneClassLight(convertToMMK(wallet.balance, wallet.currency, wallet.exchangeRate))}');
     expect(CARD_BLOCK).toContain('ဒီလ');
     expect(CARD_BLOCK).toContain('This month');
     expect(CARD_BLOCK).toContain('onOpenReconcileModal(wallet.id)');
@@ -82,8 +82,8 @@ describe('Redesigned wallet cards (v7.6.40)', () => {
 
   it('the foreign-currency line is inline under Row B with the same text and values', () => {
     expect(CARD_BLOCK).toContain('mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500');
-    expect(CARD_BLOCK).toContain('1 {wallet.currency} = {effectiveRate.toLocaleString()} Ks');
-    expect(CARD_BLOCK).toContain('≈ {convertedBalance.toLocaleString()} MMK');
+    expect(CARD_BLOCK).toContain('1 {wallet.currency} = {effectiveRate.toLocaleString(\'en-US\')} Ks');
+    expect(CARD_BLOCK).toContain('≈ {convertedBalance.toLocaleString(\'en-US\')} MMK');
     expect(CARD_BLOCK).not.toContain('p-1.5 bg-slate-50 rounded-xl');
   });
 
@@ -113,7 +113,7 @@ describe('Redesigned shop cards (v7.6.40)', () => {
     // row: the header actions narrowed long names to 3 lines.
     expect(SHOP_SRC).not.toContain('{/* Shop Name */}');
     expect(SHOP_SRC).toContain(
-      '<h3 className="font-extrabold text-slate-900 text-base tracking-tight leading-normal break-words min-w-0">',
+      '<h3 className="font-extrabold text-slate-900 text-base leading-normal break-words min-w-0">',
     );
     expect(SHOP_SRC).toContain('<div className="p-3 pb-2">');
     expect(SHOP_SRC).toContain('Edit/delete moved here from the header row');

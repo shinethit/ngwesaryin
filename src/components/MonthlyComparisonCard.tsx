@@ -22,6 +22,7 @@ import { getSplitAttribution } from '../utils/transactionSplits';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
 import { getMonthNames } from '../utils/monthLabels';
+import { fmtCount } from '../utils/myanmarDigits';
 
 // [v7.6.75 4-F4] Split-aware month totals, extracted pure so the
 // attribution is unit-testable: each slice of a split record counts
@@ -350,7 +351,7 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight">
+              <h3 className="font-bold text-sm sm:text-base text-slate-900">
                 {pick('လအလိုက် အသုံးစရိတ် နှိုင်းယှဉ်ချက်', 'Monthly Spending Comparison', lang)}
               </h3>
               <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-50 text-violet-700 border border-violet-200/60">
@@ -387,9 +388,9 @@ export const MonthlyComparisonCard: React.FC<MonthlyComparisonCardProps> = ({
                   ? 'bg-white text-slate-900 shadow-2xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
-              title={pickTpl('ရက်စွဲ 1 မှ {0} အထိသာ နှိုင်းယှဉ်ချက်', 'Compare Day 1-{0} like-for-like', lang, currentDay)}
+              title={pickTpl('ရက်စွဲ ၁ မှ {0} အထိသာ နှိုင်းယှဉ်ချက်', 'Compare Day 1-{0} like-for-like', lang, fmtCount(currentDay, lang))}
             >
-              {pickTpl('1-{0} ရက်ထိ', 'To Date (D1-{0})', lang, currentDay)}
+              {pickTpl('၁-{0} ရက်ထိ', 'To Date (D1-{0})', lang, fmtCount(currentDay, lang))}
             </button>
             <button
               type="button"

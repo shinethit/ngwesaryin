@@ -421,7 +421,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
       // odometer. Ask instead of blocking — the vehicle odometer itself stays
       // at the highest reading (recalculation uses max), so this cannot lower it.
       const okBackfill = window.confirm(
-        pickTpl('မိုင်တာ ({0}) သည် လက်ရှိ မိုင်တာ ({1}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Odometer ({0}) is lower than the current odometer ({1}). Is this a missed older entry?', lang, Number(odometer).toLocaleString(), (currentVehicle.currentOdometer || 0).toLocaleString())
+        pickTpl('မိုင်တာ ({0}) သည် လက်ရှိ မိုင်တာ ({1}) ထက် နည်းနေပါသည်။ အဟောင်းမှတ်တမ်း ပြန်ဖြည့်တာလား?', 'Odometer ({0}) is lower than the current odometer ({1}). Is this a missed older entry?', lang, Number(odometer).toLocaleString('en-US'), (currentVehicle.currentOdometer || 0).toLocaleString('en-US'))
       );
       if (!okBackfill) return;
     }
@@ -529,7 +529,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
               }
             }} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium cursor-pointer">
               {vehicles.map((v) => (
-                <option key={v.id} value={v.id}>{v.name} {v.plateNumber ? `(${v.plateNumber})` : ''} - {v.currentOdometer?.toLocaleString()} {v.odometerUnit || 'km'}</option>
+                <option key={v.id} value={v.id}>{v.name} {v.plateNumber ? `(${v.plateNumber})` : ''} - {v.currentOdometer?.toLocaleString('en-US')} {v.odometerUnit || 'km'}</option>
               ))}
             </select>
           </div>
@@ -627,7 +627,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs font-semibold text-slate-700">{pick('လဲလှယ်ချိန် မိုင်/ကီလို *', 'Odometer at Service *', lang)}</label>
                   {currentVehicle && (
-                    <span className="text-[10px] text-slate-500">{pick('လက်ရှိ:', 'Curr:', lang)} {currentVehicle.currentOdometer?.toLocaleString()} {currentVehicle.odometerUnit || 'km'}</span>
+                    <span className="text-[10px] text-slate-500">{pick('လက်ရှိ:', 'Curr:', lang)} {currentVehicle.currentOdometer?.toLocaleString('en-US')} {currentVehicle.odometerUnit || 'km'}</span>
                   )}
                 </div>
                 <div className="relative">
@@ -659,14 +659,14 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                   <input type="text" inputMode="decimal" value={laborCost} onChange={(e) => setLaborCost(handleNumberInput(e.target.value))} placeholder="e.g. 20000" className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono font-bold text-blue-900" />
                   {laborNum > 0 && (
                     <p className="text-[11px] font-bold text-violet-700 mt-1">
-                      {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1} = စုစုပေါင်း {2} MMK', 'Parts {0} + labor {1} = total {2} MMK', lang, displayCost.toLocaleString(), laborNum.toLocaleString(), visitTotal.toLocaleString())}
+                      {pickTpl('ပစ္စည်းဖိုး {0} + ဝန်ဆောင်ခ {1} = စုစုပေါင်း {2} MMK', 'Parts {0} + labor {1} = total {2} MMK', lang, displayCost.toLocaleString('en-US'), laborNum.toLocaleString('en-US'), visitTotal.toLocaleString('en-US'))}
                     </p>
                   )}
                 </div>
               )}
               {lastMaintLogForComparison && lastMaintLogForComparison.cost > 0 && visitTotal > 0 && (
                 <div className="text-[10px] mt-1 flex items-center gap-1">
-                  <span className="text-slate-500">{pick('ယခင်ကုန်ကျစရိတ်:', 'Prev Cost:', lang)} {lastMaintLogForComparison.cost.toLocaleString()} Ks</span>
+                  <span className="text-slate-500">{pick('ယခင်ကုန်ကျစရိတ်:', 'Prev Cost:', lang)} {lastMaintLogForComparison.cost.toLocaleString('en-US')} Ks</span>
                   {visitTotal > lastMaintLogForComparison.cost ? (
                     <span className="text-rose-700 font-bold flex items-center gap-0.5"><TrendingUp className="w-3 h-3" /> +{Math.round(((visitTotal - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
                   ) : visitTotal < lastMaintLogForComparison.cost ? (
@@ -679,7 +679,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
               <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ငွေပေးချေသည့် ပိုက်ဆံအိတ် *', 'Payment Wallet *', lang)}</label>
               <select value={walletId} onChange={(e) => setWalletId(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
                 {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>{nameOf(w, lang)} ({w.balance.toLocaleString()} MMK)</option>
+                  <option key={w.id} value={w.id}>{nameOf(w, lang)} ({w.balance.toLocaleString('en-US')} MMK)</option>
                 ))}
               </select>
             </div>
@@ -742,7 +742,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
               </button>
             ) : <div />}
             <div className="flex items-center gap-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer">{pick('ပယ်ဖျက်မည်', 'Cancel', lang)}</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition-colors cursor-pointer">{pick('မလုပ်တော့ပါ', 'Cancel', lang)}</button>
               <button type="submit" className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95">
                 <Save className="w-3.5 h-3.5" /><span>{pick('မှတ်တမ်းသိမ်းမည်', 'Save Record', lang)}</span>
               </button>

@@ -358,7 +358,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           id: `notif_budget_exceeded_${budget.categoryId}_${currentMonthStr}`,
           type: 'budget',
           title:
-            pickTpl('🚨 {0} ဘတ်ဂျက် ၁၀၀% သုံးစွဲမိသွားပါပြီ', '🚨 {0} budget 100% EXCEEDED', lang, categoryName),
+            pickTpl('🚨 {0} ဘတ်ဂျက် 100% သုံးစွဲမိသွားပါပြီ', '🚨 {0} budget 100% EXCEEDED', lang, categoryName),
           message: `${pick('သုံးပြီး', 'Spent', lang)}: ${formatLakhs(spent, lang)} / ${formatLakhs(
             limit,
             lang
@@ -376,7 +376,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           id: `notif_budget_warning_${budget.categoryId}_${currentMonthStr}`,
           type: 'budget',
           title:
-            pickTpl('⚠️ {0} ဘတ်ဂျက် ၈၀% ကျော်လွန်နေပါပြီ', '⚠️ {0} budget reached 80%', lang, categoryName),
+            pickTpl('⚠️ {0} ဘတ်ဂျက် 80% ကျော်လွန်နေပါပြီ', '⚠️ {0} budget reached 80%', lang, categoryName),
           message: `${pick('သုံးပြီး', 'Spent', lang)}: ${formatLakhs(spent, lang)} / ${formatLakhs(
             limit,
             lang
@@ -465,7 +465,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       title:
         pickTpl('🏬 “{0}” ဆိုင်ရဲ့ အသေးစိတ် မဖြည့်ရသေးပါ', '🏬 “{0}” — shop details not filled yet', lang, r.shopName),
       message:
-        pick('ဖုန်း၊ လိပ်စာ အစရှိတဲ့ အသေးစိတ် ဖြည့်ရန် နှိပ်ပါ — ဖြည့်ပြီးမှ ဤသတိပေးချက် ပျောက်ပါမယ်။', 'Tap to fill in the phone, address and other details — this reminder clears once they are filled.', lang),
+        pick('ဖုန်း၊ လိပ်စာ အစရှိတဲ့ အသေးစိတ် ဖြည့်ရန် နှိပ်ပါ — ဖြည့်ပြီးမှ ဤအသိပေးချက် ပျောက်ပါမယ်။', 'Tap to fill in the phone, address and other details — this reminder clears once they are filled.', lang),
       severity: 'info',
       actionTab: 'shops',
       actionText: pick('အသေးစိတ် ဖြည့်မည်', 'Fill in details', lang),
@@ -696,7 +696,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         kind: 'info',
         text: iosNonStandalone
           ? lang === 'my'
-            ? 'iPhone/iPad Safari တွင် Share → Add to Home Screen ပြုလုပ်ပြီး App မှတစ်ဆင့် Notification ဖွင့်နိုင်ပါသည်။'
+            ? 'iPhone/iPad Safari တွင် Share → Add to Home Screen ပြုလုပ်ပြီး အက်ပ်မှတစ်ဆင့် အသိပေးချက် ဖွင့်နိုင်ပါသည်။'
             : 'On iPhone/iPad Safari, tap Share → Add to Home Screen first, then enable notifications from the installed app.'
           : lang === 'my'
           ? 'သင့် Browser တွင် Notification API မပါဝင်ပါ သို့မဟုတ် ကန့်သတ်ထားပါသည်။'
@@ -715,7 +715,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           {
             body:
               lang === 'my'
-                ? 'Browser Notification စနစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ။'
+                ? 'Browser အသိပေးချက်စနစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ။'
                 : 'Browser Notification system successfully enabled.',
             icon: '/pwa-192x192.png',
             tag: 'ngwe-perm-enabled',
@@ -727,14 +727,14 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         }
         setNotifFeedback({
           kind: 'ok',
-          text: lang === 'my' ? '✅ သတိပေးချက်စနစ် ဖွင့်ပြီးပါပြီ။' : '✅ Notifications enabled successfully.',
+          text: lang === 'my' ? '✅ အသိပေးချက်စနစ် ဖွင့်ပြီးပါပြီ။' : '✅ Notifications enabled successfully.',
         });
       } else if (perm === 'denied') {
         setNotifFeedback({
           kind: 'err',
           text:
             lang === 'my'
-              ? '⚠️ Browser Settings တွင် Notification ကို ပိတ်ထားပါသည်။ ပြန်ဖွင့်ပြီး စမ်းသပ်ပါ။'
+              ? '⚠️ Browser Settings တွင် အသိပေးချက်ကို ပိတ်ထားပါသည်။ ပြန်ဖွင့်ပြီး စမ်းသပ်ပါ။'
               : '⚠️ Notifications are blocked in Browser Settings. Re-enable them to continue.',
         });
       }
@@ -742,7 +742,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       console.warn('Error requesting notification permission:', err);
       setNotifFeedback({
         kind: 'err',
-        text: lang === 'my' ? '⚠️ Notification ခွင့်ပြုချက် တောင်းခံ၍ မရပါ။' : '⚠️ Could not request notification permission.',
+        text: lang === 'my' ? '⚠️ အသိပေးချက် ခွင့်ပြုချက် တောင်းခံ၍ မရပါ။' : '⚠️ Could not request notification permission.',
       });
     }
   };
@@ -753,7 +753,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         kind: 'info',
         text:
           lang === 'my'
-            ? 'Background Push (App ပိတ်ထားချိန်) ကို အကောင့်ဝင်ထားသူများသာ အသုံးပြုနိုင်ပါသည်။'
+            ? 'Background Push (အက်ပ် ပိတ်ထားချိန်) ကို အကောင့်ဝင်ထားသူများသာ အသုံးပြုနိုင်ပါသည်။'
             : 'Background Push while closed requires a signed-in account.',
       });
       return;
@@ -784,7 +784,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             kind: 'ok',
             text:
               lang === 'my'
-                ? '✅ App ပိတ်ထားချိန် Background Push ဖွင့်ပြီးပါပြီ။'
+                ? '✅ အက်ပ် ပိတ်ထားချိန် Background Push ဖွင့်ပြီးပါပြီ။'
                 : '✅ Background Push enabled for this device.',
           });
         } else {
@@ -829,12 +829,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     setNotifFeedback(null);
     try {
       const result = await showWebNotification(
-        lang === 'my' ? 'ငွေစာရင်း - စမ်းသပ်သတိပေးချက်' : 'NgweSarYin - Test Alert',
+        lang === 'my' ? 'ငွေစာရင်း - စမ်းသပ်အသိပေးချက်' : 'NgweSarYin - Test Alert',
         {
           body:
             unreadCount > 0
-              ? pickTpl('သင့်ထံတွင် သတိပေးချက် ({0}) ခု ရှိနေပါသည်။', 'You have ({0}) pending alerts in your account.', lang, unreadCount)
-              : pick('သင့်ထံတွင် ယခုအချိန်၌ စာရင်း သတိပေးချက် မရှိသေးပါ။', 'You have no pending alerts right now.', lang),
+              ? pickTpl('သင့်ထံတွင် အသိပေးချက် ({0}) ခု ရှိနေပါသည်။', 'You have ({0}) pending alerts in your account.', lang, unreadCount)
+              : pick('သင့်ထံတွင် ယခုအချိန်၌ စာရင်း အသိပေးချက် မရှိသေးပါ။', 'You have no pending alerts right now.', lang),
           icon: '/pwa-192x192.png',
           tag: `ngwe-local-test-${Date.now()}`,
         },
@@ -848,14 +848,14 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               kind: 'ok',
               text:
                 lang === 'my'
-                  ? '✅ စမ်းသပ်သတိပေးချက် ပေးပို့ပြီးပါပြီ။'
+                  ? '✅ စမ်းသပ်အသိပေးချက် ပေးပို့ပြီးပါပြီ။'
                   : '✅ Test alert delivered.',
             }
           : {
               kind: 'err',
               text:
                 lang === 'my'
-                  ? `⚠️ စမ်းသပ်သတိပေးချက် မပို့နိုင်ပါ (${result.reason || 'blocked'})`
+                  ? `⚠️ စမ်းသပ်အသိပေးချက် မပို့နိုင်ပါ (${result.reason || 'blocked'})`
                   : `⚠️ Could not deliver test alert (${result.reason || 'blocked'})`,
             },
       );
@@ -1128,7 +1128,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               </div>
               {notificationsInfo.open && (
                 <p className="text-xs text-emerald-100/90 font-medium">
-                  {pick('အကြွေး၊ ဘတ်ဂျက်၊ ယာဉ် သတိပေးချက်များ', 'Debt, budget and vehicle alerts', lang)}
+                  {pick('အကြွေး၊ ဘတ်ဂျက်၊ ယာဉ် အသိပေးချက်များ', 'Debt, budget and vehicle alerts', lang)}
                 </p>
               )}
             </div>
@@ -1160,7 +1160,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         <div className="px-3 pb-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-900">
-              {pick('App အတွင်း သတိပေးချက်များ', 'In-app alerts', lang)}
+              {pick('အက်ပ်အတွင်း အသိပေးချက်များ', 'In-app alerts', lang)}
             </span>
             <button
               type="button"
@@ -1211,12 +1211,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <div className="min-w-0">
                 <p className="text-xs font-bold text-emerald-950">
                   {pushSubscribed
-                    ? (lang === 'my' ? '🟢 App ပိတ်ထားချိန် Push ဖွင့်ထားသည်' : '🟢 Background Push Active')
-                    : (lang === 'my' ? '📲 App ပိတ်ထားချိန် Push ဖွင့်မည်' : '📲 Enable Closed-App Push Alerts')}
+                    ? (lang === 'my' ? '🟢 အက်ပ် ပိတ်ထားချိန် Push ဖွင့်ထားသည်' : '🟢 Background Push Active')
+                    : (lang === 'my' ? '📲 အက်ပ် ပိတ်ထားချိန် Push ဖွင့်မည်' : '📲 Enable Closed-App Push Alerts')}
                 </p>
                 <p className="text-[11px] text-emerald-800/80 leading-snug">
                   {lang === 'my'
-                    ? 'App ပိတ်ထားချိန်တွင်ပါ ပို့ပေးပါမည်။'
+                    ? 'အက်ပ် ပိတ်ထားချိန်တွင်ပါ ပို့ပေးပါမည်။'
                     : 'Alerts even when the app is closed.'}
                 </p>
               </div>
@@ -1243,7 +1243,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 ? lang === 'my'
                   ? '📱 Push အတွက် Safari → Share → "Add to Home Screen" မှ ဖွင့်ပါ။'
                   : '📱 For push: Share → "Add to Home Screen", then open the app.'
-                : pick('App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။', 'Alerts work only while the app is open.', lang)}
+                : pick('အက်ပ် ဖွင့်ထားချိန်မှာပဲ အသိပေးချက် ရပါမယ်။', 'Alerts work only while the app is open.', lang)}
             </p>
           )}
           {notifFeedback && (
@@ -1280,7 +1280,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           </div>
           {!inAppAlertsOn && (
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              {pick('App အတွင်း သတိပေးချက်များ ပိတ်ထားပါသည်။', 'In-app alerts are off.', lang)}
+              {pick('အက်ပ်အတွင်း အသိပေးချက်များ ပိတ်ထားပါသည်။', 'In-app alerts are off.', lang)}
             </p>
           )}
         </div>
@@ -1340,7 +1340,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 min-w-0">
                   <span className="shrink-0">⚠️</span>
                   <span className="truncate">
-                    {pick('ပုံမှန်ထက် အသုံးများခြင်း သတိပေးချက်များ', 'Unusually High Spending Alerts', lang)}
+                    {pick('ပုံမှန်ထက် အသုံးများခြင်း အသိပေးချက်များ', 'Unusually High Spending Alerts', lang)}
                   </span>
                 </h4>
                 <span className="px-2 py-0.5 text-xs font-black bg-amber-500 text-white rounded-full shadow-xs shrink-0">
@@ -1363,10 +1363,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <CheckCircle2 className="w-8 h-8 text-emerald-500" />
               </div>
               <p className="text-sm font-bold text-slate-700">
-                {pick('သတိပေးချက် မရှိသေးပါ', 'No notifications right now', lang)}
+                {pick('အသိပေးချက် မရှိသေးပါ', 'No notifications right now', lang)}
               </p>
               <p className="text-xs text-slate-500 max-w-xs mt-1">
-                {pick('သတိပေးချက်များ ဤနေရာတွင် ပေါ်လာမည်။', 'Alerts will appear here.', lang)}
+                {pick('အသိပေးချက်များ ဤနေရာတွင် ပေါ်လာမည်။', 'Alerts will appear here.', lang)}
               </p>
             </div>
           ) : (
@@ -1504,7 +1504,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         {/* Modal Footer */}
         <div className="px-3 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <span>
-            {pick('စုစုပေါင်း သတိပေးချက်:', 'Total Notifications:', lang)}{' '}
+            {pick('စုစုပေါင်း အသိပေးချက်:', 'Total Notifications:', lang)}{' '}
             <strong className="text-slate-800">{shownNotifications.length}</strong>
           </span>
 

@@ -1,4 +1,5 @@
 import { formatCurrency } from './currency';
+import { toMyanmarDigits } from './myanmarDigits';
 import type { Lang } from './i18n';
 import { nameOf, pick, textOf } from './i18nText';
 import { getMonthNames } from './monthLabels';
@@ -34,15 +35,10 @@ export {
   type SmartUnitSubStyle,
 };
 
-export const formatMMK = (amount: number, useBurmeseNumerals = false): string => {
+// Numeral policy (audit §8): money is Latin tabular always. The old
+// useBurmeseNumerals branch had zero callers passing true — removed.
+export const formatMMK = (amount: number): string => {
   const formattedNumber = Math.abs(amount).toLocaleString('en-US');
-  
-  if (useBurmeseNumerals) {
-    const burmeseDigits = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
-    const myanmarNum = formattedNumber.replace(/[0-9]/g, (w) => burmeseDigits[+w]);
-    return `${amount < 0 ? '-' : ''}${myanmarNum} ကျပ်`;
-  }
-  
   return `${amount < 0 ? '-' : ''}${formattedNumber} MMK`;
 };
 
@@ -190,7 +186,8 @@ export const formatLakhs = (amount: number, lang: Lang = 'my'): string => {
 };
 
 // [v7.6.85] M22 long-form date (spec 4.6, filed patterns, Gregorian
-// year in all four languages — Q4). my/en branches byte-identical.
+// year in all four languages — Q4). Numeral policy (audit §8): prose
+// dates in Myanmar UI use Myanmar digits; short DD/MM/YYYY stays Latin.
 export const formatDateDisplay = (dateString: string, lang: Lang = 'my'): string => {
   if (!dateString) return '';
   const parts = dateString.split('-');
@@ -204,7 +201,7 @@ export const formatDateDisplay = (dateString: string, lang: Lang = 'my'): string
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return `${dNum} ${months[mIdx]} ${year}`;
   }
-  return `${year} ခုနှစ်၊ ${parseInt(month)} လ၊ ${dNum} ရက်`;
+  return `${toMyanmarDigits(year)} ခုနှစ်၊ ${toMyanmarDigits(parseInt(month))} လ၊ ${toMyanmarDigits(dNum)} ရက်`;
 };
 
 // [v7.5.55 D23] Short DD/MM/YYYY date (the app-wide date format chosen in

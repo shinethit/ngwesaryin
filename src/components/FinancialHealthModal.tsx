@@ -72,14 +72,14 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
 
             <div className="space-y-1 pr-6 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
+                <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
                   {textOf(health.colorName, lang)}
                 </span>
                 <span className="text-xs font-bold text-white/80">
                   {pick('ငွေကြေးကျန်းမာမှု အဆင့်', 'Health Score Tier', lang)}
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
                 <span>{textOf(health.statusText, lang)}</span>
               </h2>
               <p className="text-xs sm:text-sm text-white/80 leading-relaxed font-medium">
@@ -94,7 +94,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
           {/* Real-time Financial Metrics Grid — [v7.5.60 S5] lakh display
               with exact kyat in the title tooltip. */}
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <h3 className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-violet-600" />
               <span>{pick('လက်ရှိ ငွေကြေးအခြေအနေ စာရင်းအင်းများ', 'Current Financial Standing', lang)}</span>
             </h3>
@@ -162,7 +162,7 @@ export const FinancialHealthModal: React.FC<FinancialHealthModalProps> = ({
           {/* Gamified 7-Color Tier Spectrum Guide (စိတ်လှုပ်ရှားဖွယ် အရောင် ၇ မျိုး သတ်မှတ်ချက်) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-amber-500" />
                 <span>
                   {pick('ငွေကြေးကျန်းမာမှု အရောင် ၇ မျိုး သတ်မှတ်ချက်', 'The 7-Color Health Tier Spectrum', lang)}

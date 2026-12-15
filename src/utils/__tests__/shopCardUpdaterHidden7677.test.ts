@@ -38,7 +38,7 @@ describe('updater name hidden on shop cards (v7.6.77)', () => {
   });
 
   it('keeps prices rendering on the item tiles', () => {
-    expect(SHOPCARD_SRC).toContain('{item.price.toLocaleString()} Ks');
+    expect(SHOPCARD_SRC).toContain('{item.price.toLocaleString(\'en-US\')} Ks');
   });
 
   it('keeps the addedByUid ownership logic untouched', () => {

@@ -440,9 +440,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           public holidays, overlaid on this calendar. */}
       <div className="flex flex-wrap @[320px]:flex-nowrap gap-1.5">
         {([
-          { key: 'market', label: isMy ? 'ဈေးနေ့' : 'Market day' },
-          { key: 'myanmar', label: isMy ? 'မြန်မာပြက္ခဒိန်' : 'Myanmar calendar' },
-          { key: 'holidays', label: isMy ? 'ရုံးပိတ်ရက်' : 'Public holidays' },
+          { key: 'market', label: pick('ဈေးနေ့', 'Market day', lang) },
+          { key: 'myanmar', label: pick('မြန်မာပြက္ခဒိန်', 'Myanmar calendar', lang) },
+          { key: 'holidays', label: pick('ရုံးပိတ်ရက်', 'Public holidays', lang) },
         ] as { key: keyof CalendarOverlays; label: string }[]).map(({ key, label }) => {
           const on = overlays[key];
           return (
@@ -519,10 +519,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             const holiday = overlays.holidays ? holidayOn(slot.dateStr) : null;
             const journalCount = journalEnabled ? journalCounts.get(slot.dateStr) || 0 : 0;
             const overlayAria = [
-              marketTown ? `${isMy ? 'ဈေးနေ့' : 'Market day'}: ${isMy ? marketTown.panelMy : marketTown.panelEn}` : null,
-              myanmarDate ? `${isMy ? 'မြန်မာရက်' : 'Myanmar date'}: ${formatMyanmarDate(myanmarDate, isMy)}` : null,
-              holiday ? `${isMy ? 'ရုံးပိတ်ရက်' : 'Public holiday'}: ${isMy ? holiday.nameMy : holiday.nameEn}` : null,
-              journalCount > 0 ? (isMy ? `မှတ်စု ${journalCount} ခု` : `${journalCount} note${journalCount === 1 ? '' : 's'}`) : null,
+              marketTown ? `${pick('ဈေးနေ့', 'Market day', lang)}: ${isMy ? marketTown.panelMy : marketTown.panelEn}` : null,
+              myanmarDate ? `${pick('မြန်မာရက်', 'Myanmar date', lang)}: ${formatMyanmarDate(myanmarDate, isMy)}` : null,
+              holiday ? `${pick('ရုံးပိတ်ရက်', 'Public holiday', lang)}: ${isMy ? holiday.nameMy : holiday.nameEn}` : null,
+              journalCount > 0 ? pickTpl('မှတ်စု {0} ခု', '{1}', lang, journalCount, `${journalCount} note${journalCount === 1 ? '' : 's'}`) : null,
             ].filter(Boolean).join(' — ');
 
             return (
@@ -531,7 +531,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 type="button"
                 onClick={() => { setSelectedDayStr(slot.dateStr); setDetailDayStr(slot.dateStr); }}
                 aria-pressed={isSelected}
-                aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${lang === 'my' ? 'ဝင်ငွေ' : 'income'} ${formatMMK(metrics.income)}, ${lang === 'my' ? 'ထွက်ငွေ' : 'expense'} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
+                aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${pick('ဝင်ငွေ', 'income', lang)} ${formatMMK(metrics.income)}, ${pick('ထွက်ငွေ', 'expense', lang)} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
                 className={`${cellBg} ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} min-w-0 p-1 @[400px]:p-1.5 flex flex-col justify-between gap-0.5 transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
                   isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
@@ -625,11 +625,11 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             <>
               <span className="flex items-center gap-1">
                 <span className="inline-block w-3.5 h-[9px] rounded-[3px] bg-amber-500" />
-                {isMy ? 'တောင်ကြီးဈေးနေ့' : 'Taunggyi market'}
+                {pick('တောင်ကြီးဈေးနေ့', 'Taunggyi market', lang)}
               </span>
               <span className="flex items-center gap-1">
                 <span className="inline-block w-3.5 h-[9px] rounded-[3px] bg-violet-100 border border-violet-200" />
-                {isMy ? 'အခြားဈေးနေ့' : 'Other market'}
+                {pick('အခြားဈေးနေ့', 'Other market', lang)}
               </span>
             </>
           )}
@@ -637,24 +637,24 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             <>
               <span className="flex items-center gap-1">
                 <span className="inline-block w-[7px] h-[7px] rounded-full bg-amber-500" />
-                {isMy ? 'လပြည့်' : 'Full moon'}
+                {pick('လပြည့်', 'Full moon', lang)}
               </span>
               <span className="flex items-center gap-1">
                 <span className="inline-block w-[7px] h-[7px] rounded-full border-[1.5px] border-slate-400" />
-                {isMy ? 'လကွယ်' : 'New moon'}
+                {pick('လကွယ်', 'New moon', lang)}
               </span>
             </>
           )}
           {overlays.holidays && (
             <span className="flex items-center gap-1">
               <span className="inline-block w-[7px] h-[7px] rounded-full bg-rose-600" />
-              {isMy ? 'ရုံးပိတ်ရက်' : 'Public holiday'}
+              {pick('ရုံးပိတ်ရက်', 'Public holiday', lang)}
             </span>
           )}
           {journalMonthHasNotes && (
             <span className="flex items-center gap-1">
               <NotebookPen className="w-3 h-3 text-violet-600" />
-              {isMy ? 'မှတ်စုရှိသည်' : 'Has a note'}
+              {pick('မှတ်စုရှိသည်', 'Has a note', lang)}
             </span>
           )}
         </div>
@@ -695,13 +695,13 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               <div className="space-y-1 text-[11px] text-slate-700">
                 {panelMarket && (
                   <div>
-                    <span className="font-bold text-violet-900">{isMy ? 'ဈေးနေ့' : 'Market day'}:</span>{' '}
+                    <span className="font-bold text-violet-900">{pick('ဈေးနေ့', 'Market day', lang)}:</span>{' '}
                     {isMy ? panelMarket.panelMy : panelMarket.panelEn}
                   </div>
                 )}
                 {panelMyanmar && (
                   <div>
-                    <span className="font-bold text-violet-900">{isMy ? 'မြန်မာရက်' : 'Myanmar date'}:</span>{' '}
+                    <span className="font-bold text-violet-900">{pick('မြန်မာရက်', 'Myanmar date', lang)}:</span>{' '}
                     {formatMyanmarDate(panelMyanmar, isMy)}
                   </div>
                 )}
@@ -758,7 +758,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               <table className="w-full table-fixed text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold text-[11px]">
-                    <th className="py-2.5 px-3">{pick('အမျိုးအစားခွဲ / အသေးစိတ်', 'Sub-category / Details', lang)}</th>
+                    <th className="py-2.5 px-3">{pick('ကဏ္ဍခွဲ / အသေးစိတ်', 'Sub-category / Details', lang)}</th>
                     <th className="py-2.5 px-3 text-right w-24">{isKyatMode ? pick('ပမာဏ (ကျပ်)', 'Amount (kyat)', lang) : pick('ပမာဏ (သိန်း)', 'Amount (lakh)', lang)}</th>
                   </tr>
                 </thead>

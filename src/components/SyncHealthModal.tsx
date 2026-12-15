@@ -115,7 +115,7 @@ Code: ${err.errorCode || 'N/A'}`;
     if (score === 100) {
       return {
         level: 'perfect',
-        badge: pick('၁၀၀% ပြည့်စုံ', '100% Perfect', lang),
+        badge: pick('100% ပြည့်စုံ', '100% Perfect', lang),
         title: pick('Cloud နှင့် Local အပြည့်အဝ တူညီနေပါသည်', 'Fully Consistent & Synchronized', lang),
         desc: pick('စက်တွင်းရှိ စာရင်းအားလုံး Cloud Database ပေါ်သို့ အောင်မြင်စွာ ရောက်ရှိပြီး အခြားစက်များတွင်ပါ တပြိုင်နက် ရရှိနိုင်ပါပြီ။', 'All local records are confirmed in Firestore. Your data is 100% consistent across all devices.', lang),
         bgColor: 'bg-emerald-600',
@@ -304,7 +304,7 @@ Code: ${err.errorCode || 'N/A'}`;
 
             <div className="space-y-1 pr-8">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
+                <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
                   {displayTier.badge}
                 </span>
                 <span className="text-xs font-medium text-white/80 flex items-center gap-1">
@@ -322,7 +322,7 @@ Code: ${err.errorCode || 'N/A'}`;
                 </span>
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              <h2 className="text-xl sm:text-2xl font-black text-white">
                 {pick('Database Sync Health စစ်ဆေးချက်', 'Database Sync Health Monitor', lang)}
               </h2>
               <p className="text-xs sm:text-sm text-white/90 font-medium leading-relaxed">
@@ -345,7 +345,7 @@ Code: ${err.errorCode || 'N/A'}`;
           <div className="p-5 bg-gradient-to-br from-slate-50 to-violet-50/40 border border-slate-200 rounded-3xl space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <span className="text-xs font-bold text-slate-500">
                   {pick('စင့်ခ်ကျန်းမာရေး ရမှတ်', 'Overall Sync Health Score', lang)}
                 </span>
                 <div className="flex items-baseline gap-2">
@@ -392,7 +392,7 @@ Code: ${err.errorCode || 'N/A'}`;
             {/* Local Documents */}
             <div className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-1">
               <div className="flex items-center justify-between text-slate-500">
-                <span className="text-[11px] font-bold uppercase tracking-wider">
+                <span className="text-[11px] font-bold">
                   {pick('စက်တွင်း', 'Local Memory', lang)}
                 </span>
                 <Smartphone className="w-4 h-4 text-slate-600" />
@@ -408,7 +408,7 @@ Code: ${err.errorCode || 'N/A'}`;
             {/* Confirmed in Cloud Database */}
             <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-2xl shadow-2xs space-y-1">
               <div className="flex items-center justify-between text-emerald-800">
-                <span className="text-[11px] font-bold uppercase tracking-wider">
+                <span className="text-[11px] font-bold">
                   {pick('Cloud ရောက်ပြီး', 'Confirmed in DB', lang)}
                 </span>
                 <Cloud className="w-4 h-4 text-emerald-600" />
@@ -428,7 +428,7 @@ Code: ${err.errorCode || 'N/A'}`;
                 : 'bg-slate-50 border border-slate-200'
             }`}>
               <div className="flex items-center justify-between text-amber-800">
-                <span className="text-[11px] font-bold uppercase tracking-wider">
+                <span className="text-[11px] font-bold">
                   {pick('ပို့ရန်ကျန်', 'In Sync Queue', lang)}
                 </span>
                 <RotateCcw className={`w-4 h-4 text-amber-600 ${isQueueProcessing ? 'animate-spin' : ''}`} />
@@ -482,7 +482,7 @@ Code: ${err.errorCode || 'N/A'}`;
                   <span>{pick('Mobile Sleep & Battery Saver', 'Mobile Background Sleep', lang)}</span>
                 </div>
                 <p>
-                  {pick('iPhone Safari သို့မဟုတ် Android အိပ်စက်ချိန်တွင် Network ခေတ္တ ရပ်နားထားပြီး App ပြန်ဖွင့်ချိန်တွင် ချက်ချင်း Auto-Sync လုပ်ပေးပါသည်။', 'Mobile browsers suspend background tasks; sync automatically resumes when app is reopened.', lang)}
+                  {pick('iPhone Safari သို့မဟုတ် Android အိပ်စက်ချိန်တွင် Network ခေတ္တ ရပ်နားထားပြီး အက်ပ် ပြန်ဖွင့်ချိန်တွင် ချက်ချင်း Auto-Sync လုပ်ပေးပါသည်။', 'Mobile browsers suspend background tasks; sync automatically resumes when app is reopened.', lang)}
                 </p>
               </div>
 

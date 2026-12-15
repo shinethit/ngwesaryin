@@ -148,11 +148,10 @@ describe('wiring pins (v7.6.95)', () => {
       expect(src).not.toMatch(/OCR|VAPID|pushSubscription|receiptUrl|serviceWorker/i);
     }
   });
-  it('i18nTables.ts carries no new 7.6.95 strings (EN fallback, no regeneration)', () => {
+  it('i18nTables.ts carries the 7.6.95 strings since Phase 4 coverage (th/zh, no EN fallback)', () => {
     const src = readSrc('../../data/i18nTables.ts');
-    expect(src).not.toContain('Period summary');
-    expect(src).not.toContain('Resilience Score');
-    expect(src).not.toContain('Can I afford this?');
+    expect(src).toContain('Resilience Score, Period Summary');
+    expect(src).toContain('Can I Afford This?');
   });
   it('forbidden icon/auth/sync files carry no 7.6.95 marker', () => {
     for (const rel of [

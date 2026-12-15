@@ -171,7 +171,7 @@ export const PinSetupModal: React.FC<PinSetupModalProps> = ({
         </h3>
 
         <p className="text-xs text-slate-400 text-center mt-1">
-          {pick('App ကို လော့ခ်ချပြီး ပြန်ဖွင့်တိုင်း ဤ PIN နံပါတ်ကို အသုံးပြုရမည်ဖြစ်သည်', 'Use this PIN to quickly unlock your financial dashboard', lang)}
+          {pick('အက်ပ်ကို လော့ခ်ချပြီး ပြန်ဖွင့်တိုင်း ဤ PIN နံပါတ်ကို အသုံးပြုရမည်ဖြစ်သည်', 'Use this PIN to quickly unlock your financial dashboard', lang)}
         </p>
 
         {/* [v7.5.60 G-M2/M-25] Guest warning, right where the PIN is

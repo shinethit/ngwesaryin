@@ -1654,8 +1654,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     // controls are hidden, so the input is full-width and
                     // the longer item placeholder fits.
                     searchMode === 'item'
-                      ? (pick('ပစ္စည်းအမည် ရှာရန်...', 'Search items...', lang))
-                      : pick('ဆိုင်ရှာရန်...', 'Search...', lang)
+                      ? (pick('ပစ္စည်းအမည် ရှာဖွေရန်...', 'Search items...', lang))
+                      : pick('ဆိုင်ရှာဖွေရန်...', 'Search...', lang)
                   }
                   className="w-full pl-9 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
                 />
@@ -1691,8 +1691,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   type="button"
                   onClick={onReapplyAllShopMenus}
                   disabled={menuUpToDate}
-                  aria-label={pick('Menu အားလုံး ပြန် Update', 'Refresh All Menus', lang)}
-                  title={pick('ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဆိုင်အားလုံးရဲ့ Menu ကို ပြန် Update လုပ်မည်', 'Re-check all shop menus against my own purchase history', lang)}
+                  aria-label={pick('မီနူးအားလုံး ပြန် Update', 'Refresh All Menus', lang)}
+                  title={pick('ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဆိုင်အားလုံးရဲ့ မီနူးကို ပြန် Update လုပ်မည်', 'Re-check all shop menus against my own purchase history', lang)}
                   className={`h-11 min-h-[44px] px-2.5 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all shrink-0 ${menuUpToDate ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default' : 'bg-violet-600 border-violet-700 text-white hover:bg-violet-700 cursor-pointer active:scale-[0.99] shadow-md'}`}
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" />
@@ -1809,7 +1809,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     setSelectedSubTypeFilter('all');
                   }}
                   className="w-full appearance-none pl-3 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer"
-                  title={pick('ဆိုင်အမျိုးအစား ရွေးရန်', 'Choose a shop category', lang)}
+                  title={pick('ဆိုင်ကဏ္ဍ ရွေးရန်', 'Choose a shop category', lang)}
                 >
                   <option value="all">{pick('အားလုံး', 'All Types', lang)}</option>
                   {SHOP_CATEGORIES.map((cat) => (
@@ -1865,7 +1865,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     value={selectedSubTypeFilter}
                     onChange={(e) => setSelectedSubTypeFilter(e.target.value)}
                     className="w-full appearance-none pl-3 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none cursor-pointer"
-                    title={pick('အမျိုးအစားခွဲ ရွေးရန်', 'Choose a shop sub-type', lang)}
+                    title={pick('ကဏ္ဍခွဲ ရွေးရန်', 'Choose a shop sub-type', lang)}
                   >
                     <option value="all">{pick('အားလုံး', 'All', lang)}</option>
                     {(SHOP_CATEGORIES.find((c) => c.id === selectedCategoryFilter) || SHOP_CATEGORIES[0]).subTypes.map((subValue) => {
@@ -2137,7 +2137,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     {pick('ပစ္စည်းအမည်နဲ့ ရှာမယ်', 'Search by item name', lang)}
                   </h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    {pick('ဆိုင်တိုင်းရဲ့ Menu ထဲက ပစ္စည်းဈေးတွေ ရှာပေးမယ် — စျေးအသက်သာဆုံးက အရင် ပြမယ်။ ဆိုင်ကို နှိပ်ရင် အဲဒီဆိုင်ကို ဖွင့်ပြမယ်။', 'Searches every shop’s menu — cheapest first. Tap a row to open that shop.', lang)}
+                    {pick('ဆိုင်တိုင်းရဲ့ မီနူးထဲက ပစ္စည်းဈေးတွေ ရှာပေးမယ် — စျေးအသက်သာဆုံးက အရင် ပြမယ်။ ဆိုင်ကို နှိပ်ရင် အဲဒီဆိုင်ကို ဖွင့်ပြမယ်။', 'Searches every shop’s menu — cheapest first. Tap a row to open that shop.', lang)}
                   </p>
                 </div>
               ) : itemResults.length === 0 ? (
@@ -2173,7 +2173,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       </span>
                       <span className="shrink-0 flex flex-col items-end gap-0.5">
                         <span className="font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 text-xs">
-                          {row.price.toLocaleString()} Ks
+                          {row.price.toLocaleString('en-US')} Ks
                         </span>
                         {i === 0 && (
                           <span className="text-[10px] font-bold text-emerald-700">
@@ -2189,7 +2189,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       onClick={() => setItemVisibleCount((c) => c + 20)}
                       className="w-full min-h-[48px] py-3 px-4 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-xs active:scale-[0.99] transition-all cursor-pointer"
                     >
-                      {pick('ပိုပြမည် (နောက် 20 ခု)', 'Load more (next 20)', lang)}
+                      {pick('ပိုပြမည် (နောက် ၂၀ ခု)', 'Load more (next 20)', lang)}
                     </button>
                   ) : itemResults.length > 20 ? (
                     <p className="text-center text-[11px] font-bold text-slate-500 py-2">
@@ -2226,7 +2226,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   ? pendingDetailReminders.length > 0
                     ? (pick('အထက်တွင် ပြထားသော ဆိုင်အမည်များအတွက် အသေးစိတ် ဖြည့်နိုင်ပါသည် — ဆိုင်မှတ်တမ်း မရှိသေးပါ။', 'Fill in details for the shop names listed above — no shop record exists for them yet.', lang))
                     : (pick('ဒီစာရင်းထဲက ဆိုင်တိုင်းမှာ ဖုန်း သို့မဟုတ် လိပ်စာ ရှိနေပါပြီ။', 'Every shop in this list already has a phone or an address.', lang))
-                  : (pick('အခြားမြို့နယ် သို့မဟုတ် ဆိုင်အမျိုးအစား ပြောင်းလဲရှာဖွေပါ၊ သို့မဟုတ် ဆိုင်အချက်အလက် အသစ် ထည့်သွင်းပေးနိုင်ပါသည်။', 'Try adjusting your search criteria or contribute this shop to the directory.', lang))}
+                  : (pick('အခြားမြို့နယ် သို့မဟုတ် ဆိုင်ကဏ္ဍ ပြောင်းလဲရှာဖွေပါ၊ သို့မဟုတ် ဆိုင်အချက်အလက် အသစ် ထည့်သွင်းပေးနိုင်ပါသည်။', 'Try adjusting your search criteria or contribute this shop to the directory.', lang))}
               </p>
               <div className="flex items-center justify-center gap-2 pt-2">
                 {hasActiveFilters && (
@@ -2465,71 +2465,54 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
 
         {isPolicyOpen && (
           <div className="p-5 border-t border-slate-100 bg-white/70 text-slate-700 text-xs space-y-4 leading-relaxed animate-fade-in">
-            {lang === 'my' ? (
-              <div className="space-y-4">
+            <div className="space-y-4">
                 <div className="space-y-1.5">
                   <h4 className="font-extrabold text-slate-900 text-xs text-violet-700">
-                    ၁။ အခြေခံ မူဝါဒ (Core Policy)
+                    {pick('၁။ အခြေခံ မူဝါဒ (Core Policy)', '1. Core Usage Policy', lang)}
                   </h4>
                   <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
                     <li>
-                      <strong>အများပြည်သူအတွက်သာ:</strong> ဤလမ်းညွှန်ရှိ ဆိုင်အချက်အလက်အားလုံးသည် အများပြည်သူ အလွယ်တကူ ဆက်သွယ်အသုံးပြုနိုင်ရန်အတွက်သာ ဖြစ်ပြီး အလွဲသုံးစားပြုလုပ်ရန် လုံးဝခွင့်မပြုပါ။
+                      <strong>{pick('အများပြည်သူအတွက်သာ:', 'Public Directory Only:', lang)}</strong>{' '}
+                      {pick('ဤလမ်းညွှန်ရှိ ဆိုင်အချက်အလက်အားလုံးသည် အများပြည်သူ အလွယ်တကူ ဆက်သွယ်အသုံးပြုနိုင်ရန်အတွက်သာ ဖြစ်ပြီး အလွဲသုံးစားပြုလုပ်ရန် လုံးဝခွင့်မပြုပါ။', 'All information shared here is exclusively for public contact and convenience. Spam and harassment are strictly forbidden.', lang)}
                     </li>
                     <li>
-                      <strong>တာဝန်ယူမှု ရှင်းလင်းချက်:</strong> အချက်အလက်များကို ပြည်သူများမှ ဝိုင်းဝန်းပြင်ဆင်နိုင်သော (Wiki Style) ဖြစ်သောကြောင့် သတင်းအချက်အလက်နှင့် ဈေးနှုန်းများအတွက် ဆော့ဖ်ဝဲလ်မှ တာဝန်ယူမည်မဟုတ်ပါ။
+                      <strong>{pick('တာဝန်ယူမှု ရှင်းလင်းချက်:', 'Accuracy Disclaimer:', lang)}</strong>{' '}
+                      {pick('အချက်အလက်များကို ပြည်သူများမှ ဝိုင်းဝန်းပြင်ဆင်နိုင်သော (Wiki Style) ဖြစ်သောကြောင့် သတင်းအချက်အလက်နှင့် ဈေးနှုန်းများအတွက် ဆော့ဖ်ဝဲလ်မှ တာဝန်ယူမည်မဟုတ်ပါ။', 'Community Wiki directory. We do not assume liability for incorrect pricing or vendor errors.', lang)}
                     </li>
                     <li>
-                      <strong>တရားဝင်မှု:</strong> တရားမဝင်သော ပစ္စည်းများ ရောင်းချသည့်ဆိုင်များနှင့် လှည့်ဖြားသည့် ဖုန်းနံပါတ်များ တင်ခြင်းကို လုံးဝခွင့်မပြုပါ။
+                      <strong>{pick('တရားဝင်မှု:', 'Legality:', lang)}</strong>{' '}
+                      {pick('တရားမဝင်သော ပစ္စည်းများ ရောင်းချသည့်ဆိုင်များနှင့် လှည့်ဖြားသည့် ဖုန်းနံပါတ်များ တင်ခြင်းကို လုံးဝခွင့်မပြုပါ။', 'Shops selling illegal goods and deceptive phone numbers must not be posted.', lang)}
                     </li>
                   </ul>
                 </div>
 
                 <div className="space-y-1.5">
                   <h4 className="font-extrabold text-slate-900 text-xs text-emerald-700">
-                    ၂။ မျှဝေခြင်း လမ်းညွှန်ချက်များ (Contribution Guidelines)
+                    {pick('၂။ မျှဝေခြင်း လမ်းညွှန်ချက်များ (Contribution Guidelines)', '2. Contribution Guidelines', lang)}
                   </h4>
                   <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
                     <li>
-                      <strong>တိကျစွာ ဖြည့်စွက်ပါ:</strong> ဆိုင်အမည်၊ ဖုန်းနံပါတ်မျိုးစုံ၊ KPay နှင့် သက်ဆိုင်ရာ မြို့နယ်၊ ရပ်ကွက်ကို စနစ်တကျ မှန်ကန်စွာ ဖြည့်သွင်းပါ။
+                      <strong>{pick('တိကျစွာ ဖြည့်စွက်ပါ:', 'Fill in accurately:', lang)}</strong>{' '}
+                      {pick('ဆိုင်အမည်၊ ဖုန်းနံပါတ်မျိုးစုံ၊ KPay နှင့် သက်ဆိုင်ရာ မြို့နယ်၊ ရပ်ကွက်ကို စနစ်တကျ မှန်ကန်စွာ ဖြည့်သွင်းပါ။', 'Enter the shop name, phone numbers, KPay, township and ward correctly and systematically.', lang)}
                     </li>
                     <li>
-                      <strong>ဝိုင်းဝန်းတည်းဖြတ်ပါ:</strong> အကယ်၍ ဆိုင်ဖုန်းနံပါတ် မှားယွင်းနေခြင်း သို့မဟုတ် ဆိုင်ပိတ်သွားခြင်းများ တွေ့ရှိပါက အကောင့်ဝင်၍ ပြင်ဆင်တည်းဖြတ်ပေးနိုင်ပါသည်။
+                      <strong>{pick('ဝိုင်းဝန်းတည်းဖြတ်ပါ:', 'Edit together:', lang)}</strong>{' '}
+                      {pick('အကယ်၍ ဆိုင်ဖုန်းနံပါတ် မှားယွင်းနေခြင်း သို့မဟုတ် ဆိုင်ပိတ်သွားခြင်းများ တွေ့ရှိပါက အကောင့်ဝင်၍ ပြင်ဆင်တည်းဖြတ်ပေးနိုင်ပါသည်။', 'If a shop phone number is wrong or the shop has closed, sign in and edit it to help others.', lang)}
                     </li>
                     <li>
-                      <strong>ထောက်ခံမဲပေးပါ:</strong> ဆိုင်အချက်အလက် မှန်ကန်ပါက <strong className="text-emerald-700">"👍 မဲပေးမည်"</strong> ခလုတ်ကို နှိပ်ပေးခြင်းဖြင့် အခြားသူများကို ကူညီပါ။
+                      <strong>{pick('ထောက်ခံမဲပေးပါ:', 'Vote to confirm:', lang)}</strong>{' '}
+                      {pick('ဆိုင်အချက်အလက် မှန်ကန်ပါက "👍 မဲပေးမည်" ခလုတ်ကို နှိပ်ပေးခြင်းဖြင့် အခြားသူများကို ကူညီပါ။', 'If the shop information is correct, help others by tapping the "👍 Vote" button.', lang)}
                     </li>
                   </ul>
                 </div>
 
                 <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900 space-y-2">
                   <div>
-                    ⚠️ <strong>သတိပြုရန်:</strong> ပြည်သူ့လမ်းညွှန်တွင် မိမိမျှဝေလိုက်သော အချက်အလက်များကို အခြားအသုံးပြုသူများအားလုံး မြင်တွေ့နိုင်မည်ဖြစ်ပြီး ဝိုင်းဝန်းပြင်ဆင်နိုင်မည် ဖြစ်သည်။ လျှို့ဝှက်သော သို့မဟုတ် ကိုယ်ပိုင်သီးသန့် သိမ်းဆည်းလိုသော ဆိုင်များကို <strong>"ကိုယ်ပိုင်ဆိုင်များ"</strong> tab တွင်သာ သိမ်းဆည်းရန် တိုက်တွန်းအပ်ပါသည်။
+                    ⚠️ <strong>{pick('သတိပြုရန်:', 'Privacy Note:', lang)}</strong>{' '}
+                    {pick('ပြည်သူ့လမ်းညွှန်တွင် မိမိမျှဝေလိုက်သော အချက်အလက်များကို အခြားအသုံးပြုသူများအားလုံး မြင်တွေ့နိုင်မည်ဖြစ်ပြီး ဝိုင်းဝန်းပြင်ဆင်နိုင်မည် ဖြစ်သည်။ လျှို့ဝှက်သော သို့မဟုတ် ကိုယ်ပိုင်သီးသန့် သိမ်းဆည်းလိုသော ဆိုင်များကို "ကိုယ်ပိုင်ဆိုင်များ" tab တွင်သာ သိမ်းဆည်းရန် တိုက်တွန်းအပ်ပါသည်။', 'Public shop listings are visible to and editable by all users. Keep sensitive contacts in your Private List.', lang)}
                   </div>
                 </div>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <h4 className="font-extrabold text-slate-900 text-xs text-violet-700">
-                    1. Core Usage Policy
-                  </h4>
-                  <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
-                    <li>
-                      <strong>Public Directory Only:</strong> All information shared here is exclusively for public contact and convenience. Spam and harassment are strictly forbidden.
-                    </li>
-                    <li>
-                      <strong>Accuracy Disclaimer:</strong> Community Wiki directory. We do not assume liability for incorrect pricing or vendor errors.
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900 space-y-2">
-                  <div>
-                    ⚠️ <strong>Privacy Note:</strong> Public shop listings are visible to and editable by all users. Keep sensitive contacts in your Private List.
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>

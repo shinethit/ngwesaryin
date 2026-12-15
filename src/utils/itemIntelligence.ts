@@ -1,4 +1,5 @@
 import { Category, Transaction } from '../types';
+import { toLatinDigits } from './myanmarDigits';
 
 export interface UnifiedItemInfo {
   name: string;
@@ -22,11 +23,6 @@ export interface UnifiedItemInfo {
 //    "10လုံး", "350ml") and returns it as the unit, so the same item in
 //    different pack sizes still groups together, while different units
 //    (kg vs ပြည်) stay separate and are never averaged together.
-const MYANMAR_DIGITS: Record<string, string> = {
-  '၀': '0', '၁': '1', '၂': '2', '၃': '3', '၄': '4',
-  '၅': '5', '၆': '6', '၇': '7', '၈': '8', '၉': '9',
-};
-
 const ITEM_UNIT_WORDS = new Set([
   // Myanmar units
   'ပြည်', 'လုံး', 'ကီလို', 'ကီလိုဂရမ်', 'ဂရမ်', 'ထုပ်', 'ဘူး', 'ပုလင်း',
@@ -63,7 +59,7 @@ export interface NormalizedItemName {
 export function normalizeItemName(rawName: string): NormalizedItemName {
   const empty = { key: '', display: '', unit: '' };
   if (!rawName) return empty;
-  const converted = rawName.replace(/[၀-၉]/g, (d) => MYANMAR_DIGITS[d] ?? d);
+  const converted = toLatinDigits(rawName);
   // [v7.5.55 C14b] Strip trailing punctuation FIRST — "ဆန် 1 ပြည်။" must
   // strip its unit exactly like "ဆန် 1 ပြည်".
   const collapsed = converted.trim().replace(/\s+/g, ' ').replace(/[။.,;:!?]+$/, '').trim();

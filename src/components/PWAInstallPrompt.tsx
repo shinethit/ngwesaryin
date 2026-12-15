@@ -108,7 +108,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
         );
       } else {
         alert(
-          pick('Browser ၏ Address bar ညာဘက်ရှိ Install သင်္ကေတ (သို့မဟုတ် Browser Menu) မှတစ်ဆင့် ကွန်ပျူတာ/ဖုန်းထဲသို့ Install ပြုလုပ်နိုင်ပါသည်', 'Click the install icon in your browser address bar to install this app', lang)
+          pick('Browser ၏ Address bar ညာဘက်ရှိ Install သင်္ကေတ (သို့မဟုတ် Browser မီနူး) မှတစ်ဆင့် ကွန်ပျူတာ/ဖုန်းထဲသို့ Install ပြုလုပ်နိုင်ပါသည်', 'Click the install icon in your browser address bar to install this app', lang)
         );
       }
     }
@@ -176,7 +176,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                   <Smartphone className="w-3 h-3" />
                 </div>
                 <span>
-                  {pick('ဖုန်း Home Screen ပေါ်တွင် Native App ကဲ့သို့ မျက်နှာပြင်အပြည့် အသုံးပြုနိုင်ခြင်း', 'Runs in standalone fullscreen mode right from home screen', lang)}
+                  {pick('ဖုန်း Home Screen ပေါ်တွင် Native အက်ပ် ကဲ့သို့ မျက်နှာပြင်အပြည့် အသုံးပြုနိုင်ခြင်း', 'Runs in standalone fullscreen mode right from home screen', lang)}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -226,7 +226,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
               </div>
               <div className="min-w-0">
                 <h4 className="text-xs sm:text-sm font-bold truncate">
-                  {pick('ငွေစာရင်း App ကို Install လုပ်မည်', 'Install Ngwe Sar Yin App', lang)}
+                  {pick('ငွေစာရင်း အက်ပ်ကို Install လုပ်မည်', 'Install Ngwe Sar Yin App', lang)}
                 </h4>
                 <p className="text-[11px] text-slate-300 truncate">
                   {pick('ဖုန်း Home Screen ပေါ်တွင် အမြန်ဖွင့်နိုင်ရန် ထည့်သွင်းပါ', 'Add to home screen for 1-tap fast access', lang)}
@@ -320,7 +320,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
                     {pick('ညာဘက်အပေါ်ရှိ "Add" ကို နှိပ်ပါ', 'Tap "Add" on Top-Right', lang)}
                   </span>
                   <span className="text-slate-500 text-xs">
-                    {pick('သင့်ဖုန်း Screen ပေါ်တွင် အခြား App များကဲ့သို့ တန်းရောက်သွားပါမည်!', 'The app icon will now appear on your iPhone home screen!', lang)}
+                    {pick('သင့်ဖုန်း Screen ပေါ်တွင် အခြား အက်ပ်များကဲ့သို့ တန်းရောက်သွားပါမည်!', 'The app icon will now appear on your iPhone home screen!', lang)}
                   </span>
                 </div>
               </div>

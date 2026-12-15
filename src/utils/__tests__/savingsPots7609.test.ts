@@ -336,7 +336,7 @@ describe('guest availability — no gate on the pots path (v7.6.09)', () => {
     expect(APP_SRC).toContain("plan === 'guest' || !limits.hasBudgets");
     expect(APP_SRC).toContain('const SavingsPots = lazyWithRetry(');
     expect(APP_SRC).toContain('<SavingsPots lang={lang} wallets={computedWallets} categories={categories} onCreatePotTransfer={handleCreatePotTransfer} />');
-    const lockAt = APP_SRC.indexOf('Guest Mode တွင် မရရှိနိုင်ပါ');
+    const lockAt = APP_SRC.indexOf('ဧည့်သည်စနစ်တွင် မရရှိနိုင်ပါ');
     const potsAt = APP_SRC.indexOf('<SavingsPots');
     expect(lockAt).toBeGreaterThan(-1);
     expect(potsAt).toBeGreaterThan(lockAt);

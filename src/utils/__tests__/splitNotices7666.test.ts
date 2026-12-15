@@ -74,7 +74,7 @@ describe('Notice B2-red — split-off confirm at Save (v7.6.66)', () => {
     expect(MODAL).toContain('The {0} of the unnamed row will not be saved and will be lost.');
     expect(MODAL).toContain('မသိမ်းသေးပါ');
     expect(MODAL).toContain("Don\\'t save yet");
-    expect(MODAL).toContain('သိမ်းဆည်းမည်');
+    expect(MODAL).toContain('သိမ်းမည်');
     expect(MODAL).toContain('Save anyway');
   });
 

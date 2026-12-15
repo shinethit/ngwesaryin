@@ -219,7 +219,7 @@ describe('filter sheet items 2, 3, 4 + card search button (v7.6.72)', () => {
     expect(TX_VIEW_SRC.indexOf('data-filter-button')).toBeLessThan(
       TX_VIEW_SRC.indexOf('data-search-button'),
     );
-    expect(TX_VIEW_SRC).toContain("{pick('ရှာရန်', 'Search', lang)}");
+    expect(TX_VIEW_SRC).toContain("{pick('ရှာဖွေရန်', 'Search', lang)}");
     expect(TX_VIEW_SRC).toContain('<Search className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />');
     expect(TX_VIEW_SRC).toContain('focusSearchOnOpenRef');
     expect(TX_VIEW_SRC).toContain('inputRef={searchInputRef}');

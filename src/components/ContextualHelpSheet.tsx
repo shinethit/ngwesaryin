@@ -161,9 +161,9 @@ const HELP_TOPICS: HelpTopicContent[] = [
     summaryMy: 'တစ်လချင်း ဘယ်ကဏ္ဍမှာ ငွေအများဆုံးကုန်နေလဲ ဇယားများဖြင့် ရှင်းရှင်းလင်းလင်း မြင်နိုင်သည်။',
     summaryEn: 'Understand top spending categories and stay on track with monthly budgets.',
     stepsMy: [
-      'ဘတ်ဂျက်တစ်ခု သတ်မှတ်ထားလျှင် ၈၀% ရောက်ချိန်တွင် အဝါရောင်နှင့် ၁၀၀% ကျော်လျှင် အနီရောင်ဘားဖြင့် သတိပြုနိုင်အောင် ပြပေးပါမည်။',
+      'ဘတ်ဂျက်တစ်ခု သတ်မှတ်ထားလျှင် 80% ရောက်ချိန်တွင် အဝါရောင်နှင့် 100% ကျော်လျှင် အနီရောင်ဘားဖြင့် သတိပြုနိုင်အောင် ပြပေးပါမည်။',
       'အစီရင်ခံစာ စာမျက်နှာတွင် ဝင်ငွေ/ထွက်ငွေ နှိုင်းယှဉ်ဇယားနှင့် PDF ထုတ်ယူမှု ရနိုင်သည်။',
-      'Guest Mode တွင်လည်း ယခုလ အခြေခံ အကျဉ်းချုပ်ကို တိုက်ရိုက် ကြည့်နိုင်ပါသည်။',
+      'ဧည့်သည်စနစ်တွင်လည်း ယခုလ အခြေခံ အကျဉ်းချုပ်ကို တိုက်ရိုက် ကြည့်နိုင်ပါသည်။',
     ],
     stepsEn: [
       'Set monthly limits per category — bars turn amber at 80% and red above 100% so you spot overspending quickly.',
@@ -209,7 +209,7 @@ const HELP_TOPICS: HelpTopicContent[] = [
     summaryMy: 'ဘာသာစကား၊ အသွင်အပြင် (Dark/Light)၊ စာရင်းပြသပုံနှင့် Backup/Sync များကို တစ်နေရာတည်းတွင် ရှာဖွေနိုင်ပါသည်။',
     summaryEn: 'Manage language, theme, default entry habits, spending limits, and backups in one structured hub.',
     stepsMy: [
-      'အထွေထွေ (General): စက်ဘာသာစကား Auto/Manual ပြောင်းခြင်း၊ နေ့စဉ် သတိပေးချက်နှင့် PIN လုံခြုံရေး ချိန်ညှိနိုင်သည်။',
+      'အထွေထွေ (General): စက်ဘာသာစကား Auto/Manual ပြောင်းခြင်း၊ နေ့စဉ် အသိပေးချက်နှင့် PIN လုံခြုံရေး ချိန်ညှိနိုင်သည်။',
       'စိတ်ကြိုက် (Customize): Dark Mode၊ ငွေပမာဏ ဝှက်ထားမှု၊ Lucky Logo နှင့် Vehicles/Shops module ဖွင့်/ပိတ် လုပ်နိုင်သည်။',
       'ချိန်ညှိမှု (Config) & အဆင့်မြင့် (Advanced): သိန်း/ကျပ် ပြသပုံ၊ နေ့စဉ်သုံးစွဲမှု ကန့်သတ်ချက်၊ Backup Export/Import နှင့် Tour ပြန်ကြည့်ခြင်းတို့ ပါဝင်သည်။',
     ],
@@ -218,9 +218,9 @@ const HELP_TOPICS: HelpTopicContent[] = [
       'Customize: Set Dark/Light theme, start screen, quick-entry default type, Lucky Logo, and optional Vehicles/Shops modules.',
       'Config & Advanced: Choose Lakh/Kyat format, daily spending limit, Sync Health, Backups, or replay the starter tour.',
     ],
-    exampleMy: 'ဥပမာ — Dark Mode ပြောင်းလိုပါက Settings -> စိတ်ကြိုက် (Customize) တွင် ချက်ချင်း ဖွင့်နိုင်ပါသည်။',
+    exampleMy: 'ဥပမာ — Dark Mode ပြောင်းလိုပါက ဆက်တင် -> စိတ်ကြိုက် (Customize) တွင် ချက်ချင်း ဖွင့်နိုင်ပါသည်။',
     exampleEn: 'Example: Toggle Dark Mode or enable/hide Shops & Vehicles under Settings -> Customize.',
-    tipMy: '💡 စတင်နည်း Tour သို့မဟုတ် ပိတ်ထားသော Tip များကို ပြန်ကြည့်လိုပါက Settings -> အဆင့်မြင့် မှ ပြန်ဖော်နိုင်ပါသည်။',
+    tipMy: '💡 စတင်နည်း Tour သို့မဟုတ် ပိတ်ထားသော Tip များကို ပြန်ကြည့်လိုပါက ဆက်တင် -> အဆင့်မြင့် မှ ပြန်ဖော်နိုင်ပါသည်။',
     tipEn: '💡 You can replay the starter tour or restore hidden inline tips anytime in Settings -> Advanced.',
   },
   {
@@ -234,7 +234,7 @@ const HELP_TOPICS: HelpTopicContent[] = [
     summaryEn: 'Keep sensitive numbers hidden in public and back up signed-in data cleanly to the cloud.',
     stepsMy: [
       'အများရှေ့တွင် သုံးနေစဉ် အပေါ်ဘားရှိ 👁️ ခလုတ်နှိပ်၍ ပမာဏအားလုံးကို •••• အဖြစ် ဝှက်ထားပါ။',
-      'Account သို့မဟုတ် Settings -> အထွေထွေ မှတဆင့် ဂဏန်း ၄ လုံး PIN Lock ဖွင့်ထားပါ (App စဖွင့်ချိန် PIN တောင်းမည်ဖြစ်ပြီး App ပြောင်းထွက်လျှင် ၂ မိနစ်ကျော်ပါက အလိုအလျောက် Lock ချပေးပါသည်)။',
+      'အကောင့် သို့မဟုတ် ဆက်တင် -> အထွေထွေ မှတဆင့် ဂဏန်း ၄ လုံး PIN Lock ဖွင့်ထားပါ (အက်ပ် စဖွင့်ချိန် PIN တောင်းမည်ဖြစ်ပြီး အက်ပ် ပြောင်းထွက်လျှင် ၂ မိနစ်ကျော်ပါက အလိုအလျောက် Lock ချပေးပါသည်)။',
       'Google သို့မဟုတ် Email အကောင့်ဖြင့် ဝင်ထားပါက အင်တာနက်ရှိချိန်တွင် Cloud သို့ Sync လုပ်ပေးသဖြင့် စက်ပြောင်းသုံးသည့်အခါ ပြန်လည်ရယူနိုင်ပါသည်။',
     ],
     stepsEn: [

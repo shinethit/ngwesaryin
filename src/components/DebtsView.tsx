@@ -274,7 +274,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
               {pick('အကြွေး စာရင်းများ (ပေးရန် / ရရန်)', 'Debt & Loan Manager', lang)}
             </h1>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
@@ -336,7 +336,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <CreditCard className="w-4 h-4 text-amber-600" />
-            <span>{pick('အကောင့်အလိုက် အကြွေးကြည့်ရန် (Filter Debts by Wallet):', 'Filter Debts by Wallet:', lang)}</span>
+            <span>{pick('ပိုက်ဆံအိတ်အလိုက် အကြွေးကြည့်ရန်:', 'Filter Debts by Wallet:', lang)}</span>
           </label>
           {selectedWalletFilter !== 'all' && (
             <button
@@ -404,7 +404,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 <ArrowDownLeft className="w-5 h-5 stroke-[2.5]" />
               </div>
               <div>
-                <h3 className={`text-xs font-semibold uppercase tracking-wider ${debtDirectionHeading('receivable')}`}>
+                <h3 className={`text-xs font-semibold ${debtDirectionHeading('receivable')}`}>
                   {pick('သူများဆီက ရရန်ရှိငွေ', 'Money Owed to You', lang)}
                 </h3>
                 {receivableInfo.open && (
@@ -420,7 +420,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           <div className="mt-4">
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
                 the exact kyat value is the title tooltip. */}
-            <div className={`text-2xl sm:text-3xl font-bold tracking-tight ${debtDirectionText('receivable')}`} title={hideBalances ? undefined : formatMMK(totalReceivable)}>
+            <div className={`text-2xl sm:text-3xl font-bold ${debtDirectionText('receivable')}`} title={hideBalances ? undefined : formatMMK(totalReceivable)}>
               <OdometerText value={hideBalances ? '••••' : formatLakhs(totalReceivable, lang)} />
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">
@@ -438,7 +438,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 <ArrowUpRight className="w-5 h-5 stroke-[2.5]" />
               </div>
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-rose-800">
+                <h3 className="text-xs font-semibold text-rose-800">
                   {pick('သူများကို ပေးရန်ရှိငွေ', 'Debts You Owe', lang)}
                 </h3>
                 {payableInfo.open && (
@@ -454,7 +454,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           <div className="mt-4">
             {/* [v7.5.60 S-40] DISPLAY in lakhs (input stays full kyat);
                 the exact kyat value is the title tooltip. */}
-            <div className="text-2xl sm:text-3xl font-bold text-rose-700 tracking-tight" title={hideBalances ? undefined : formatMMK(totalPayable)}>
+            <div className="text-2xl sm:text-3xl font-bold text-rose-700" title={hideBalances ? undefined : formatMMK(totalPayable)}>
               <OdometerText value={hideBalances ? '••••' : formatLakhs(totalPayable, lang)} />
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">
@@ -744,7 +744,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                           type="button"
                           onClick={() => onEditDebt(debt)}
                           className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors flex items-center justify-center"
-                          title={pick('အကြွေး ပြင်ဆင်မည်', 'Edit debt', lang)}
+                          title={pick('အကြွေး ပြင်မည်', 'Edit debt', lang)}
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -791,7 +791,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                 {/* Expanded Repayment History Accordion */}
                 {isExpanded && (
                   <div className="bg-slate-50/90 border-t border-slate-200/80 p-3.5 space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <h4 className="text-xs font-bold text-slate-500">
                       {pick('အရစ်ကျ ပြန်ဆပ်ထားသော မှတ်တမ်းများ', 'Installment Repayment History', lang)}
                     </h4>
 
@@ -851,7 +851,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                                       type="button"
                                       onClick={() => onEditRepayment(debt, rep)}
                                       className="min-w-9 min-h-9 p-2.5 text-slate-400 hover:text-violet-600 rounded hover:bg-slate-100 transition-colors cursor-pointer flex items-center justify-center"
-                                      title={pick('ငွေဆပ်မှတ်တမ်း ပြင်ဆင်မည်', 'Edit repayment', lang)}
+                                      title={pick('ငွေဆပ်မှတ်တမ်း ပြင်မည်', 'Edit repayment', lang)}
                                     >
                                       <Pencil className="w-3.5 h-3.5" />
                                     </button>

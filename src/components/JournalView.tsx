@@ -225,14 +225,14 @@ export const JournalView: React.FC<JournalViewProps> = ({
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
           {my
-            ? 'ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။'
+            ? 'ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။'
             : 'Only you can see this. Shared-wallet members cannot.'}
         </span>
       </p>
       {isGuest && (
         <p className="mb-3 rounded-2xl bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-800">
           {my
-            ? 'Guest အဖြစ် ဒီစက်ထဲမှာသာ သိမ်းထားပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်မှ Cloud မှာ သိမ်းပါမည်။'
+            ? 'ဧည့်သည်အဖြစ် ဒီစက်ထဲမှာသာ သိမ်းထားပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်မှ Cloud မှာ သိမ်းပါမည်။'
             : 'Guest notes stay on this device. Sign in and merge to keep them in the cloud.'}
         </p>
       )}
@@ -382,7 +382,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
           <input type="password" inputMode="numeric" autoComplete="off" value={pinDraft}
             onChange={(e) => setPinDraft(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
             placeholder={my ? 'PIN အသစ်' : 'New PIN'} aria-label={my ? 'မှတ်စု PIN အသစ်' : 'New journal PIN'}
-            className="min-h-11 w-36 rounded-full border border-slate-200 bg-slate-50 px-4 text-center text-sm font-black tracking-[0.3em] outline-none focus:border-violet-400"
+            className="min-h-11 w-36 rounded-full border border-slate-200 bg-slate-50 px-4 text-center text-sm font-black tracking-[0.3em] outline-none focus:border-violet-400 placeholder:tracking-normal"
             data-journal-pin-new="true" />
           <button type="button" data-journal-pin-set="true" disabled={!isValidJournalPin(pinDraft)}
             onClick={async () => {
@@ -554,7 +554,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={my ? 'မှတ်စုထဲမှာ ရှာရန်…' : 'Search your notes…'}
+          placeholder={my ? 'မှတ်စုထဲမှာ ရှာဖွေရန်…' : 'Search your notes…'}
           className="min-h-11 w-full rounded-full border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
           data-journal-search="true"
         />
@@ -654,7 +654,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
         <div className="space-y-5">
           {groups.map((group) => (
             <section key={group.date}>
-              <h2 className="mb-2 px-1 text-xs font-black uppercase tracking-wide text-slate-400">
+              <h2 className="mb-2 px-1 text-xs font-black text-slate-400">
                 {formatJournalDateLabel(group.date, lang)}
               </h2>
               <div className="space-y-2">

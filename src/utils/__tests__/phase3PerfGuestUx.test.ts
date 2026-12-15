@@ -61,7 +61,7 @@ describe('Phase 3: First-Login Modal Stacking & Myanmar Font Fallback', () => {
   it('includes self-hosted Pyidaungsu and Padauk in body fallback and Tailwind --font-sans', () => {
     const cssSrc = readSrc('src/index.css');
     expect(cssSrc).toContain("--font-sans:");
-    expect(cssSrc).toContain("'Pyidaungsu', 'Padauk', sans-serif");
+    expect(cssSrc).toContain("'Pyidaungsu', 'Noto Sans Myanmar', 'Myanmar Text', 'Padauk', sans-serif");
   });
 
   it('closes auth modal on sign-in and avoids blocking loginWithEmail/Google on Firestore getDoc', () => {

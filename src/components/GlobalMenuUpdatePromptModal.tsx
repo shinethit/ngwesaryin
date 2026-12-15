@@ -94,7 +94,7 @@ export const GlobalMenuUpdatePromptModal: React.FC<GlobalMenuUpdatePromptModalPr
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-base text-slate-900 leading-snug">
-              {pick('ဆိုင်အားလုံးရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးမလား?', 'Update all shop menus with the new prices?', lang)}
+              {pick('ဆိုင်အားလုံးရဲ့ မီနူးကို ဈေးနှုန်း အသစ် တင်ပေးမလား?', 'Update all shop menus with the new prices?', lang)}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed mt-1 break-words">
               {pickTpl('ဝယ်ခဲ့သည့် ဆိုင် {0} ဆိုင် စစ်ပြီး — {1} ဆိုင်မှာ ဈေးပြောင်းစရာ ရှိပါတယ်။ မလိုတဲ့ အတန်းကို အမှန်ခြစ် ဖြုတ်ထားလို့ ရပါတယ်။', 'Checked {0} shops with purchase history — {1} have price changes. Untick any line you don’t want to apply.', lang, checkedCount, sections.length)}

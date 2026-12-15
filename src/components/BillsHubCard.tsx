@@ -52,7 +52,7 @@ const T: Record<string, DictFields> = {
     en: 'Two bills share this name — check you are not paying the same thing twice.',
   },
   leakPriceUp: {
-    my: 'နောက်ဆုံးအကြိမ်က အရင်ထက် ၂၀% ကျော် ပိုများနေသည် — ဈေးတက်သွားသလား စစ်ပါ။',
+    my: 'နောက်ဆုံးအကြိမ်က အရင်ထက် 20% ကျော် ပိုများနေသည် — ဈေးတက်သွားသလား စစ်ပါ။',
     en: 'The latest payment is over 20% higher than before — check whether the price went up.',
   },
   leakStale: {
@@ -116,7 +116,7 @@ export const BillsHubCard: React.FC<BillsHubCardProps> = ({
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-xs font-black text-slate-900">{formatMMK(b.amountMMK)}</p>
+                  <p className="text-xs font-black text-slate-900 tabular-nums">{formatMMK(b.amountMMK)}</p>
                   <p
                     className={
                       'text-[11px] font-bold ' +

@@ -89,7 +89,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
           >
             <Crown className="w-3.5 h-3.5 shrink-0 text-amber-400" />
             <span>
-              {pick('ကြော်ငြာဖယ်ရှားရန် (၂,၀၀၀ Ks/လ)', 'Remove Ads (2,000 Ks/mo)', lang)}
+              {pick('ကြော်ငြာဖယ်ရှားရန် (2,000 Ks/လ)', 'Remove Ads (2,000 Ks/mo)', lang)}
             </span>
           </button>
 

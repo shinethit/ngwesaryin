@@ -34,9 +34,9 @@ const FEATURES = [
   {
     icon: Wallet,
     accent: 'text-sky-600 bg-sky-50 border-sky-100',
-    titleMy: 'Wallet စီမံခန့်ခွဲမှုနှင့် ဘတ်ဂျက်',
+    titleMy: 'ပိုက်ဆံအိတ် စီမံခန့်ခွဲမှုနှင့် ဘတ်ဂျက်',
     titleEn: 'Multi-Wallet, Budgets & Savings Goals',
-    descMy: 'ငွေသား၊ ဘဏ်နှင့် Mobile Pay Wallet များအကြား ငွေလွှဲခြင်း၊ ဘတ်ဂျက်ကန့်သတ်ချက်နှင့် စုငွေပန်းတိုင်များ ထိန်းချုပ်နိုင်ပါသည်။',
+    descMy: 'ငွေသား၊ ဘဏ်နှင့် Mobile Pay ပိုက်ဆံအိတ်များအကြား ငွေလွှဲခြင်း၊ ဘတ်ဂျက်ကန့်သတ်ချက်နှင့် စုငွေပန်းတိုင်များ ထိန်းချုပ်နိုင်ပါသည်။',
     descEn: 'Manage cash, bank, and mobile wallets with balance reconciliation, category budgets, and savings pots.',
   },
   {
@@ -44,7 +44,7 @@ const FEATURES = [
     accent: 'text-amber-600 bg-amber-50 border-amber-100',
     titleMy: 'အကြွေး (ပေးရန်/ရရန်) နှင့် ပြန်ဆပ်မှု',
     titleEn: 'Debt, Receivable & Repayment Ledger',
-    descMy: 'ချေးငွေ၊ ရရန်ငွေနှင့် အရစ်ကျ ပြန်ဆပ်မှုများကို သတိပေးချက်များနှင့်တကွ တိကျစွာ ခြေရာခံနိုင်ပါသည်။',
+    descMy: 'ချေးငွေ၊ ရရန်ငွေနှင့် အရစ်ကျ ပြန်ဆပ်မှုများကို အသိပေးချက်များနှင့်တကွ တိကျစွာ ခြေရာခံနိုင်ပါသည်။',
     descEn: 'Track money owed or lent, partial repayments, due-date reminders, and clear counterparty summaries.',
   },
   {
@@ -76,12 +76,12 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
             <span>NgweSarYin — Income, Expense &amp; Debt Manager</span>
           </span>
           <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
-            {pick('အကောင့်မလိုဘဲ Guest Mode ဖြင့် စမ်းသုံးနိုင်သည်', 'Free Offline Guest Mode Available', lang)}
+            {pick('အကောင့်မလိုဘဲ ဧည့်သည်စနစ်ဖြင့် စမ်းသုံးနိုင်သည်', 'Free Offline Guest Mode Available', lang)}
           </span>
         </div>
 
         <div className="space-y-2.5">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">
             NgweSarYin (ငွေစာရင်း)
             <span className="block text-base sm:text-lg font-bold text-violet-700 mt-1">
               {pick(
@@ -94,7 +94,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
 
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             {pick(
-              'NgweSarYin (ငွေစာရင်း) သည် တစ်ဦးချင်း၊ မိသားစုနှင့် အသေးစား လုပ်ငန်းများအတွက် နေ့စဉ် ဝင်ငွေ/ထွက်ငွေ မှတ်တမ်းတင်ခြင်း၊ Wallet လက်ကျန်စစ်ဆေးခြင်း၊ အကြွေး/ပြန်ဆပ်မှု ခြေရာခံခြင်းနှင့် လစဉ်ဘတ်ဂျက် စီမံခန့်ခွဲခြင်းတို့ကို လွယ်ကူစွာ ပြုလုပ်နိုင်ရန် ဖန်တီးထားသော ဘဏ္ဍာရေး စာရင်းကိုင် Web Application ဖြစ်ပါသည်။',
+              'NgweSarYin (ငွေစာရင်း) သည် တစ်ဦးချင်း၊ မိသားစုနှင့် အသေးစား လုပ်ငန်းများအတွက် နေ့စဉ် ဝင်ငွေ/ထွက်ငွေ မှတ်တမ်းတင်ခြင်း၊ ပိုက်ဆံအိတ် လက်ကျန်စစ်ဆေးခြင်း၊ အကြွေး/ပြန်ဆပ်မှု ခြေရာခံခြင်းနှင့် လစဉ်ဘတ်ဂျက် စီမံခန့်ခွဲခြင်းတို့ကို လွယ်ကူစွာ ပြုလုပ်နိုင်ရန် ဖန်တီးထားသော ဘဏ္ဍာရေး စာရင်းကိုင် ဝဘ်အက်ပ် ဖြစ်ပါသည်။',
               'NgweSarYin is a personal and collaborative bookkeeping application built to help individuals, families, and small shops track daily income and expenses, reconcile cash and digital wallets, manage debts and repayments, monitor monthly budgets, and share ledgers securely across devices.',
               lang,
             )}
@@ -109,7 +109,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
               onClick={onContinueAsGuest}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-98"
             >
-              <span>{pick('Guest အဖြစ် ချက်ချင်းစမ်းသုံးမည်', 'Try Without Account (Guest Mode)', lang)}</span>
+              <span>{pick('ဧည့်သည်အဖြစ် ချက်ချင်းစမ်းသုံးမည်', 'Try Without Account (Guest Mode)', lang)}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -189,7 +189,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
             <span>
               <strong>Encryption &amp; Local Mode:</strong>{' '}
               {pick(
-                'Guest Mode တွင် WebCrypto AES-256-GCM IndexedDB Vault ဖြင့် စက်တွင်း၌သာ Encrypt သိမ်းဆည်းပြီး Cloud Sync တွင် PostgreSQL FORCE Row-Level Security + AES-256-GCM Envelope Encryption (Firebase Auth SSO တွဲဖက်) တို့ဖြင့် သီးသန့်ကာကွယ်ထားပါသည်။',
+                'ဧည့်သည်စနစ်တွင် WebCrypto AES-256-GCM IndexedDB Vault ဖြင့် စက်တွင်း၌သာ Encrypt သိမ်းဆည်းပြီး Cloud Sync တွင် PostgreSQL FORCE Row-Level Security + AES-256-GCM Envelope Encryption (Firebase Auth SSO တွဲဖက်) တို့ဖြင့် သီးသန့်ကာကွယ်ထားပါသည်။',
                 'Guest Mode encrypts local data on-device inside a WebCrypto AES-256-GCM IndexedDB vault, while Cloud Sync enforces strict tenant isolation on PostgreSQL 17.6 (FORCE RLS + AES-256-GCM envelope encryption) alongside Firebase Auth.',
                 lang,
               )}

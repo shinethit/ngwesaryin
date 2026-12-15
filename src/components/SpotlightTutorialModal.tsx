@@ -63,7 +63,7 @@ const STEPS = [
     descEn:
       'Tap the Eye icon in the top bar anytime someone sits nearby to mask balances across Home, Records, Wallets, and Debts.',
     highlightMy:
-      '🔒 Settings / Account တွင် 4-Digit PIN ဖွင့်ထားပါက App စဖွင့်ချိန်တွင် PIN တောင်းမည်ဖြစ်ပြီး App ပြောင်းထွက်ချိန်တွင် Screen Privacy Curtain ကာကွယ်ကာ ၂ မိနစ်ကျော်ကြာပါက အလိုအလျောက် Lock ချပေးပါသည်။',
+      '🔒 ဆက်တင် / အကောင့်တွင် 4-Digit PIN ဖွင့်ထားပါက အက်ပ် စဖွင့်ချိန်တွင် PIN တောင်းမည်ဖြစ်ပြီး အက်ပ် ပြောင်းထွက်ချိန်တွင် Screen Privacy Curtain ကာကွယ်ကာ ၂ မိနစ်ကျော်ကြာပါက အလိုအလျောက် Lock ချပေးပါသည်။',
     highlightEn:
       '🔒 Enabling PIN Lock secures app launch, places a privacy curtain when switching apps, and auto-locks after 2 minutes away (or tap Lock anytime).',
   },

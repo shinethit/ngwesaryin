@@ -74,10 +74,10 @@ export const ShopMenuUpdatePromptModal: React.FC<ShopMenuUpdatePromptModalProps>
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-base text-slate-900 leading-snug">
-              {pick('ဒီဆိုင်ရဲ့ Menu ကို ဈေးနှုန်း အသစ် တင်ပေးမလား?', 'Update this shop’s menu with the new prices?', lang)}
+              {pick('ဒီဆိုင်ရဲ့ မီနူးကို ဈေးနှုန်း အသစ် တင်ပေးမလား?', 'Update this shop’s menu with the new prices?', lang)}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed mt-1 break-words">
-              {pickTpl('“{0}” ဆိုင်ရဲ့ Menu မှာ အောက်က ဈေးနှုန်းတွေ ပြောင်းပါမယ်။ မလိုတဲ့ အတန်းကို အမှန်ခြစ် ဖြုတ်ထားလို့ ရပါတယ်။', 'The prices below will change on “{0}”’s menu. Untick any line you don’t want to apply.', lang, shopName)}
+              {pickTpl('“{0}” ဆိုင်ရဲ့ မီနူးမှာ အောက်က ဈေးနှုန်းတွေ ပြောင်းပါမယ်။ မလိုတဲ့ အတန်းကို အမှန်ခြစ် ဖြုတ်ထားလို့ ရပါတယ်။', 'The prices below will change on “{0}”’s menu. Untick any line you don’t want to apply.', lang, shopName)}
             </p>
           </div>
         </div>

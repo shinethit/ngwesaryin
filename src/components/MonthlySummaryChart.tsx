@@ -480,7 +480,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
           {/* Mini Stat Summaries for Cashflow */}
           <div className="grid grid-cols-3 gap-3 pt-1">
             <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-left">
-              <span className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider block">
+              <span className="text-[10px] font-semibold text-emerald-800 block">
                 {pick('ကာလတွင်း ဝင်ငွေစုစုပေါင်း', 'Total Inflow', lang)}
               </span>
               <span className="text-xs sm:text-sm font-bold text-emerald-900 font-mono mt-0.5 block truncate" title={formatMMK(totalPeriodIncome)}>
@@ -489,7 +489,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             </div>
 
             <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-100 text-left">
-              <span className="text-[10px] font-semibold text-rose-800 uppercase tracking-wider block">
+              <span className="text-[10px] font-semibold text-rose-800 block">
                 {pick('ကာလတွင်း ထွက်ငွေစုစုပေါင်း', 'Total Outflow', lang)}
               </span>
               <span className="text-xs sm:text-sm font-bold text-rose-900 font-mono mt-0.5 block truncate" title={formatMMK(totalPeriodExpense)}>
@@ -498,7 +498,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left">
-              <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider block">
+              <span className="text-[10px] font-semibold text-slate-600 block">
                 {pick('အသားတင် ပိုငွေ/လိုငွေ', 'Net Surplus', lang)}
               </span>
               <span
@@ -629,7 +629,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
           {/* Mini Stat Summaries for Category Average Cost */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div className="p-3 rounded-xl bg-violet-50/70 border border-violet-100 text-left">
-              <span className="text-[10px] font-semibold text-violet-800 uppercase tracking-wider block">
+              <span className="text-[10px] font-semibold text-violet-800 block">
                 {pickTpl('{0} လတာ ပျမ်းမျှ ကုန်ကျစရိတ်', '{0}-Month Average Cost', lang, monthRange)}
               </span>
               <span className="text-xs sm:text-sm font-bold text-violet-950 font-mono mt-0.5 block truncate" title={formatMMK(categoryCostStats.overallAvgCost)}>
@@ -639,7 +639,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider">
+                <span className="text-[10px] font-semibold text-slate-600">
                   {pick('ယခုလ ပျမ်းမျှစရိတ်', 'Current Month Avg', lang)}
                 </span>
                 {categoryCostStats.deltaPercent !== 0 && (
@@ -661,7 +661,7 @@ export const MonthlySummaryChart: React.FC<MonthlySummaryChartProps> = ({
             </div>
 
             <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-left">
-              <span className="text-[10px] font-semibold text-amber-800 uppercase tracking-wider block">
+              <span className="text-[10px] font-semibold text-amber-800 block">
                 {pick('ဈေးနှုန်း အတက်အကျ အခြေအနေ', 'Price Trend Indication', lang)}
               </span>
               <span className="text-xs font-bold text-amber-950 mt-0.5 block">

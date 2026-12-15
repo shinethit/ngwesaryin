@@ -86,7 +86,7 @@ describe('Wallets compact header + tightened banner (v7.6.33)', () => {
     expect(head).toContain('Wallets & Bank Accounts');
     expect(head).toContain('ပိုက်ဆံအိတ်');
     expect(head).toContain('ငွေလဲနှုန်းများ');
-    expect(head).toContain('အကောင့်သစ်');
+    expect(head).toContain('ပိုက်ဆံအိတ်အသစ်');
     expect(head).not.toContain('ငွေသား၊ KPay');
     expect(head).not.toContain('p-5 sm:p-6');
   });

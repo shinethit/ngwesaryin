@@ -68,7 +68,7 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-sm text-slate-900 flex items-center gap-1.5">
             <Bell className="w-4 h-4 text-violet-600 shrink-0" />
-            <span>{pick('နေ့စဉ် စာရင်းသွင်း သတိပေးချက်', 'Daily Entry Reminder', lang)}</span>
+            <span>{pick('နေ့စဉ် စာရင်းသွင်း အသိပေးချက်', 'Daily Entry Reminder', lang)}</span>
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
             {lang === 'my'
@@ -152,7 +152,7 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/70">
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold text-slate-800">
-            {pick('စက်တွင်း Notification ခွင့်ပြုချက်', 'Device Notification Permission', lang)}
+            {pick('စက်တွင်း အသိပေးချက် ခွင့်ပြုချက်', 'Device Notification Permission', lang)}
           </div>
           <div className="mt-1">
             {!notifApiSupported && (
@@ -189,7 +189,7 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
               if (notifPerm === 'granted') {
                 window.dispatchEvent(new Event('ngwe:request-notification'));
                 const r = await showWebNotification(
-                  pick('ငွေစာရင်း — စမ်းသပ်သတိပေးချက်', 'NgweSarYin — Test Reminder', lang),
+                  pick('ငွေစာရင်း — စမ်းသပ်အသိပေးချက်', 'NgweSarYin — Test Reminder', lang),
                   {
                     body:
                       lang === 'my'
@@ -200,7 +200,7 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
                 );
                 setReminderFeedback(
                   r.shown
-                    ? { kind: 'ok', text: pick('✅ စမ်းသပ်သတိပေးချက် ပို့ပြီးပါပြီ။', '✅ Test notification sent.', lang) }
+                    ? { kind: 'ok', text: pick('✅ စမ်းသပ်အသိပေးချက် ပို့ပြီးပါပြီ။', '✅ Test notification sent.', lang) }
                     : { kind: 'err', text: lang === 'my' ? `⚠️ မပို့နိုင်ပါ (${r.reason || 'blocked'})` : `⚠️ Failed (${r.reason || 'blocked'})` },
                 );
               } else {
@@ -223,12 +223,12 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
         <div className="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold text-slate-800">
-              {pick('App ပိတ်ထားချိန် Background Push', 'Closed-App Background Push', lang)}
+              {pick('အက်ပ် ပိတ်ထားချိန် Background Push', 'Closed-App Background Push', lang)}
             </div>
             <div className="text-[10px] text-slate-500">
               {pushSubscribed
                 ? pick('🟢 ဤစက်ကို Background Push ချိတ်ဆက်ထားပြီးပါပြီ', '🟢 Subscribed on this device', lang)
-                : pick('App ပိတ်ထားချိန်တွင်ပါ ညစဉ် Reminder နှင့် အရေးကြီး Alert ရယူရန်', 'Receive reminders & alerts even when app is closed', lang)}
+                : pick('အက်ပ် ပိတ်ထားချိန်တွင်ပါ ညစဉ် အသိပေးချက်နှင့် အရေးကြီး သတိပေးချက် ရယူရန်', 'Receive reminders & alerts even when app is closed', lang)}
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -294,7 +294,7 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
       {iosNonStandalone && (
         <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-snug">
           {pick(
-            '📱 iPhone/iPad Safari တွင် Lock Screen Notification များ ရရှိရန် Safari အောက်ခြေ Share ခလုတ် → "Add to Home Screen" ပြုလုပ်ပြီး Home Screen App မှ ဖွင့်ပါ။',
+            '📱 iPhone/iPad Safari တွင် Lock Screen အသိပေးချက်များ ရရှိရန် Safari အောက်ခြေ Share ခလုတ် → "Add to Home Screen" ပြုလုပ်ပြီး Home Screen အက်ပ်မှ ဖွင့်ပါ။',
             '📱 On iPhone/iPad Safari, tap Share → "Add to Home Screen" and open the Home Screen app to enable OS & closed-app push notifications.',
             lang,
           )}

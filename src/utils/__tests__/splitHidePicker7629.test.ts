@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.28");
-    expect(CURRENT_BUILD_NUMBER).toBe(437);
-    expect(VERSION_JSON.version).toBe("v7.7.28");
-    expect(VERSION_JSON.buildNumber).toBe(437);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
+    expect(CURRENT_BUILD_NUMBER).toBe(438);
+    expect(VERSION_JSON.version).toBe("v7.7.29");
+    expect(VERSION_JSON.buildNumber).toBe(438);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.28");
-    expect(entry.buildNumber).toBe(437);
-    expect(entry.changesMy[0]).toBe("Version အသစ် dialog မှာ လာဘ်ခေါ်ကြောင် animate ပါလာပါတယ်။");
+    expect(entry.version).toBe("v7.7.29");
+    expect(entry.buildNumber).toBe(438);
+    expect(entry.changesMy[0]).toBe("အသိပေးချက် ဆက်တင် row မှာ မီးအရောင်နဲ့ Push အခြေအနေ ပြပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

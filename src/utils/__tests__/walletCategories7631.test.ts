@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.28");
-    expect(CURRENT_BUILD_NUMBER).toBe(437);
-    expect(VERSION_JSON.version).toBe("v7.7.28");
-    expect(VERSION_JSON.buildNumber).toBe(437);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
+    expect(CURRENT_BUILD_NUMBER).toBe(438);
+    expect(VERSION_JSON.version).toBe("v7.7.29");
+    expect(VERSION_JSON.buildNumber).toBe(438);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.28");
-    expect(entry.buildNumber).toBe(437);
+    expect(entry.version).toBe("v7.7.29");
+    expect(entry.buildNumber).toBe(438);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("Version အသစ် dialog မှာ လာဘ်ခေါ်ကြောင် animate ပါလာပါတယ်။");
-    expect(entry.changesEn[0]).toBe("The update dialog now has an animated lucky cat.");
+    expect(entry.changesMy[0]).toBe("အသိပေးချက် ဆက်တင် row မှာ မီးအရောင်နဲ့ Push အခြေအနေ ပြပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Push status now shows as a light in the settings row.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

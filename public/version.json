@@ -1,20 +1,20 @@
 {
-  "version": "v7.7.28",
-  "buildNumber": 437,
+  "version": "v7.7.29",
+  "buildNumber": 438,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "Version အသစ် dialog မှာ လာဘ်ခေါ်ကြောင် animate ပါလာပါတယ်။",
-    "Update လုပ်နေတုန်း progress ပြပြီး ခလုတ် နှိပ်မရအောင် ကာကွယ်ထားပါတယ်။",
-    "မအောင်မြင်ရင် အကြောင်းပြပြီး Retry ခလုတ် ပေါ်ပါတယ်။",
-    "Offline ဖြစ်ရင် စာရင်း မပျောက်ကြောင်း အာမခံပါတယ်။",
-    "အမိန့်ပေး စာသားတွေ ဖယ်ထားပါတယ်။"
+    "အသိပေးချက် ဆက်တင် row မှာ မီးအရောင်နဲ့ Push အခြေအနေ ပြပါတယ်။",
+    "Push ဖွင့်/ပိတ် switch ကို row ထဲမှာပဲ ထည့်ထားပါတယ်။",
+    "Gear နှိပ်ရင် ဆက်တင် အပြည့် ပွင့်ပါတယ်။",
+    "စာရှည် သေးသေးလေးတွေ ဖယ်ထားပါတယ်။",
+    "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။"
   ],
   "changesEn": [
-    "The update dialog now has an animated lucky cat.",
-    "Progress shows during update; buttons are safely disabled.",
-    "On failure you see the reason and a Retry button.",
-    "Offline never loses your data.",
-    "No more commanding warning text."
+    "Push status now shows as a light in the settings row.",
+    "The push on/off switch sits right in the row.",
+    "Tap the gear for full settings.",
+    "Long small text removed.",
+    "No other behaviour changed."
   ],
   "changesTh": [],
   "changesZh": []

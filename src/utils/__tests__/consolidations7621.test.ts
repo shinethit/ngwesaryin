@@ -321,23 +321,23 @@ describe('consolidation source pins (v7.6.21)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.28");
-    expect(CURRENT_BUILD_NUMBER).toBe(437);
-    expect(VERSION_JSON.version).toBe("v7.7.28");
-    expect(VERSION_JSON.buildNumber).toBe(437);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
+    expect(CURRENT_BUILD_NUMBER).toBe(438);
+    expect(VERSION_JSON.version).toBe("v7.7.29");
+    expect(VERSION_JSON.buildNumber).toBe(438);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.28");
-    expect(entry.buildNumber).toBe(437);
+    expect(entry.version).toBe("v7.7.29");
+    expect(entry.buildNumber).toBe(438);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Update dialog အသစ်");
-    expect(entry.titleEn).toBe("New update dialog");
+    expect(entry.titleMy).toBe("အသိပေးချက် ဆက်တင် row");
+    expect(entry.titleEn).toBe("Notification settings row");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("Version အသစ် dialog မှာ လာဘ်ခေါ်ကြောင် animate ပါလာပါတယ်။");
-    expect(entry.changesEn[0]).toBe("The update dialog now has an animated lucky cat.");
+    expect(entry.changesMy[0]).toBe("အသိပေးချက် ဆက်တင် row မှာ မီးအရောင်နဲ့ Push အခြေအနေ ပြပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Push status now shows as a light in the settings row.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

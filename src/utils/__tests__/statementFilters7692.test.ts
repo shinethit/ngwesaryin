@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.28');
-    expect(CURRENT_BUILD_NUMBER).toBe(437);
-    expect(VERSION_JSON.version).toBe('v7.7.28');
-    expect(VERSION_JSON.buildNumber).toBe(437);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.29');
+    expect(CURRENT_BUILD_NUMBER).toBe(438);
+    expect(VERSION_JSON.version).toBe('v7.7.29');
+    expect(VERSION_JSON.buildNumber).toBe(438);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.28');
-    expect(entry.buildNumber).toBe(437);
+    expect(entry.version).toBe('v7.7.29');
+    expect(entry.buildNumber).toBe(438);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Update dialog အသစ်");
-    expect(entry.titleEn).toBe("New update dialog");
+    expect(entry.titleMy).toBe("အသိပေးချက် ဆက်တင် row");
+    expect(entry.titleEn).toBe("Notification settings row");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toContain('Version အသစ် dialog မှာ');
-    expect(entry.changesEn[0]).toContain('The update dialog now has');
-    expect(entry.changesMy[4]).toContain('အမိန့်ပေး စာသားတွေ');
-    expect(entry.changesEn[4]).toContain('No more commanding');
+    expect(entry.changesMy[0]).toContain('အသိပေးချက် ဆက်တင် row မှာ');
+    expect(entry.changesEn[0]).toContain('Push status now');
+    expect(entry.changesMy[4]).toContain('တခြား လုပ်ဆောင်ချက်');
+    expect(entry.changesEn[4]).toContain('No other behaviour');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[32];
+    const prev = VERSION_HISTORY[33];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

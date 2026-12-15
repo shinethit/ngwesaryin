@@ -178,7 +178,7 @@ const UI_PAIR_ADDITIONS: ReadonlyArray<readonly [string, string, string, string]
   ["ဆက်တင်", "Settings", "การตั้งค่า", "设置"],
   ["Push ဖွင့်ထားသည်", "Push on", "เปิด Push", "推送已开启"],
   ["Push ပိတ်ထားသည်", "Push off", "ปิด Push", "推送已关闭"],
-  ["ဖွင့်ကြည့်ရန် နှိပ်ပါ", "Tap to expand", "แตะเพื่อขยาย", "点按展开"],
+  ["Browser Settings မှာ ပိတ်ပါ", "Turn off in browser settings", "ปิดในการตั้งค่าเบราว์เซอร์", "在浏览器设置中关闭"],
   ["အမျိုးအစား", "Types", "ประเภท", "类型"],
   ["အက်ပ် ဖွင့်ထားချိန်မှာပဲ အသိပေးချက် ရပါမယ်။", "Alerts work only while the app is open.", "การแจ้งเตือนทำงานเฉพาะขณะเปิดแอปเท่านั้น", "提醒仅在应用打开时有效。"],
   ["Push ဖွင့်မည်", "Enable push", "เปิด Push", "启用推送"],

@@ -196,7 +196,7 @@ describe('dashboard wiring (v7.7.11)', () => {
     const modal = read('../../components/TransactionModal.tsx');
     expect(modal).toContain('syncRowsToTypedTotal');
     expect(modal).toContain('syncRowsToTypedTotal(numAmt)');
-    expect(modal).toContain('syncRowsToTypedTotal(next)');
+    expect(modal).not.toContain('handleAddAmount');
     // audit D1: distribution across all rows, never anchor-clamp;
     // an emptied field is not a typed 0
     expect(modal).toContain('distributeTypedTotal(');

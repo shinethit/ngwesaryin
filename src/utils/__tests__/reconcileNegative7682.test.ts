@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.26");
-    expect(CURRENT_BUILD_NUMBER).toBe(435);
-    expect(VERSION_JSON.version).toBe("v7.7.26");
-    expect(VERSION_JSON.buildNumber).toBe(435);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.27");
+    expect(CURRENT_BUILD_NUMBER).toBe(436);
+    expect(VERSION_JSON.version).toBe("v7.7.27");
+    expect(VERSION_JSON.buildNumber).toBe(436);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.26");
-    expect(top.buildNumber).toBe(435);
+    expect(top.version).toBe("v7.7.27");
+    expect(top.buildNumber).toBe(436);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("နှစ်ဘာသာ ကွင်းစာ ရှင်းလင်းချက်");
-    expect(top.titleEn).toBe("Bilingual label cleanup");
+    expect(top.titleMy).toBe("ပမာဏ ရိုက်ထည့်မှု ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Amount input cleanup");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("မြန်မာစာသားထဲ မလိုတဲ့ English ကွင်းစာ ဖယ်ထားပါတယ်။");
-    expect(top.changesEn[0]).toBe("Removed unnecessary English parentheticals from Myanmar text.");
+    expect(top.changesMy[0]).toBe("ပမာဏ အကွက်တွေအောက်က quick chip တွေ ဖယ်ထားပါတယ်။");
+    expect(top.changesEn[0]).toBe("Removed quick amount chips under amount fields.");
   });
 });

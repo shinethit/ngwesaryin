@@ -5091,7 +5091,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {pick('Viber / ဆက်သွယ်ရန် ဖုန်းနံပါတ်', 'Viber / Contact Phone Number', lang)}
                     </label>
                     <input
-                      type="text"
+                      type="tel"
                       value={contactForm.viberPhone || ''}
                       onChange={(e) => setContactForm({ ...contactForm, viberPhone: e.target.value })}
                       placeholder="09777123456"
@@ -5132,7 +5132,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {pick('KPay အကောင့် (ဖုန်း & အမည်)', 'KPay Account (Phone & Name)', lang)}
                     </label>
                     <input
-                      type="text"
+                      type="tel"
                       value={contactForm.kpayPhone || ''}
                       onChange={(e) => setContactForm({ ...contactForm, kpayPhone: e.target.value })}
                       placeholder="09777123456"
@@ -5154,7 +5154,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {pick('WavePay အကောင့် (ဖုန်း & အမည်)', 'WavePay Account (Phone & Name)', lang)}
                     </label>
                     <input
-                      type="text"
+                      type="tel"
                       value={contactForm.wavePhone || ''}
                       onChange={(e) => setContactForm({ ...contactForm, wavePhone: e.target.value })}
                       placeholder="09777123456"

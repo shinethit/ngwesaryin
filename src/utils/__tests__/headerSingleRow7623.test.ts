@@ -70,23 +70,23 @@ describe('Records card button row (v7.6.67)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.26");
-    expect(CURRENT_BUILD_NUMBER).toBe(435);
-    expect(VERSION_JSON.version).toBe("v7.7.26");
-    expect(VERSION_JSON.buildNumber).toBe(435);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.27");
+    expect(CURRENT_BUILD_NUMBER).toBe(436);
+    expect(VERSION_JSON.version).toBe("v7.7.27");
+    expect(VERSION_JSON.buildNumber).toBe(436);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.26");
-    expect(entry.buildNumber).toBe(435);
+    expect(entry.version).toBe("v7.7.27");
+    expect(entry.buildNumber).toBe(436);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("နှစ်ဘာသာ ကွင်းစာ ရှင်းလင်းချက်");
-    expect(entry.titleEn).toBe("Bilingual label cleanup");
+    expect(entry.titleMy).toBe("ပမာဏ ရိုက်ထည့်မှု ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Amount input cleanup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("မြန်မာစာသားထဲ မလိုတဲ့ English ကွင်းစာ ဖယ်ထားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Removed unnecessary English parentheticals from Myanmar text.");
+    expect(entry.changesMy[0]).toBe("ပမာဏ အကွက်တွေအောက်က quick chip တွေ ဖယ်ထားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Removed quick amount chips under amount fields.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

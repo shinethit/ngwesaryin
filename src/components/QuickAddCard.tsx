@@ -210,9 +210,11 @@ export const QuickAddCard: React.FC<QuickAddCardProps> = ({
           <label className="block space-y-1">
             <span className="text-[11px] font-bold text-slate-600">{quickAddAmountLabel(wallet?.currency, lang)}</span>
             <input
+              type="text"
               value={amountText}
               onChange={(e) => setAmountText(e.target.value)}
-              inputMode="numeric"
+              inputMode="decimal"
+              autoComplete="off"
               className="w-full min-h-[44px] border border-slate-200 rounded-xl px-3 text-sm focus:outline-none focus:border-violet-400 bg-white"
             />
           </label>

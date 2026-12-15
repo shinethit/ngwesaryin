@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.26');
-    expect(CURRENT_BUILD_NUMBER).toBe(435);
-    expect(VERSION_JSON.version).toBe('v7.7.26');
-    expect(VERSION_JSON.buildNumber).toBe(435);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.27');
+    expect(CURRENT_BUILD_NUMBER).toBe(436);
+    expect(VERSION_JSON.version).toBe('v7.7.27');
+    expect(VERSION_JSON.buildNumber).toBe(436);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.26');
-    expect(top.buildNumber).toBe(435);
+    expect(top.version).toBe('v7.7.27');
+    expect(top.buildNumber).toBe(436);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,18 +51,18 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('မြန်မာစာသားထဲ')).toBe(true);
-    expect(top.changesEn[0].startsWith('Removed unnecessary')).toBe(true);
+    expect(top.changesMy[0].startsWith('ပမာဏ အကွက်တွေအောက်က')).toBe(true);
+    expect(top.changesEn[0].startsWith('Removed quick amount')).toBe(true);
     expect(top.changesMy[4].startsWith('တခြား လုပ်ဆောင်ချက်')).toBe(true);
     expect(top.changesEn[4].startsWith('No other behaviour')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[19];
+    const second = VERSION_HISTORY[20];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[20];
+    const third = VERSION_HISTORY[21];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

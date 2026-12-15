@@ -22,33 +22,33 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.26';
-export const CURRENT_BUILD_NUMBER = 435;
+export const CURRENT_APP_VERSION = 'v7.7.27';
+export const CURRENT_BUILD_NUMBER = 436;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.26',
-  buildNumber: 435,
+  version: 'v7.7.27',
+  buildNumber: 436,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "နှစ်ဘာသာ ကွင်းစာ ရှင်းလင်းချက်",
-  titleEn: "Bilingual label cleanup",
+  titleMy: "ပမာဏ ရိုက်ထည့်မှု ပြင်ဆင်ချက်",
+  titleEn: "Amount input cleanup",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "မလိုအပ်တဲ့ English ကွင်းစာတွေ ဖယ်ပြီး label ရှင်းထားပါတယ်။",
-  descriptionEn: "Unnecessary English parentheticals removed from Myanmar labels.",
+  descriptionMy: "Quick chip ဖယ်ပြီး နံပါတ် keyboard စနစ်တကျ ပြင်ထားပါတယ်။",
+  descriptionEn: "Quick chips removed, numeric keyboards fixed.",
   changesMy: [
-    "မြန်မာစာသားထဲ မလိုတဲ့ English ကွင်းစာ ဖယ်ထားပါတယ်။",
-    "နည်းပညာစကားလုံးနဲ့ unit တွေမှာ ကွင်းစာ ကျန်ပါတယ်။",
-    "Label တွေ တိုပြီး ရှင်းသွားပါတယ်။",
-    "ထိုင်း/တရုတ် ဘာသာပြန် မပျောက်ပါဘူး။",
+    "ပမာဏ အကွက်တွေအောက်က quick chip တွေ ဖယ်ထားပါတယ်။",
+    "ပမာဏ ရိုက်ရင် နံပါတ် keyboard တန်းပေါ်ပါတယ်။",
+    "ဖုန်းအကွက်တွေမှာ နံပါတ် keyboard ပေါ်ပါတယ်။",
+    "မြန်မာဂဏန်း ရိုက်ထည့်လို့ ရဆဲပါ။",
     "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။",
   ],
   changesEn: [
-    "Removed unnecessary English parentheticals from Myanmar text.",
-    "Technical terms and units keep their parentheticals.",
-    "Labels are shorter and clearer.",
-    "Thai and Chinese coverage kept.",
+    "Removed quick amount chips under amount fields.",
+    "Amount fields bring up the numeric keyboard.",
+    "Phone fields bring up the numeric keyboard.",
+    "Myanmar digits still accepted.",
     "No other behaviour changed.",
   ],
   changesTh: [],

@@ -40,14 +40,14 @@ const VERSION_JSON = JSON.parse(
 describe('anomaly trigger wording (v7.6.12)', () => {
   it('the anomaly section states alerts start at exactly twice and continue above it, in both languages', () => {
     // ONE consistent phrasing everywhere: the user's own words.
-    expect(MODAL_SRC).toContain('၂ ဆ တိတိကနေ စပြီး သတိပေးသည်');
+    expect(MODAL_SRC).toContain('ပုံမှန် ပျမ်းမျှထက် ၂ ဆနှင့်အထက် သတိပေးသည်');
     expect(MODAL_SRC).toContain(
-      'Alerts start at exactly twice the usual weekly average and continue above it',
+      'Alerts at 2× the usual average and above.',
     );
     // The clarifying line names the multiples above 2x too, so it
     // cannot be read as "only at 2x".
-    expect(MODAL_SRC).toContain('၂ ဆ၊ ၃ ဆ၊ ၄ ဆ ဖြစ်လျှင်လည်း သတိပေးသည်');
-    expect(MODAL_SRC).toContain('2×, 3×, 4× all alert');
+    expect(MODAL_SRC).toContain('၂ ဆနှင့်အထက်');
+    expect(MODAL_SRC).toContain('2× the usual average and above');
   });
 
   it('the row wording stating the ACTUAL multiple is untouched', () => {

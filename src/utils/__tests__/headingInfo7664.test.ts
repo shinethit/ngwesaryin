@@ -165,8 +165,8 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
 
   it('explanation strings stay verbatim (my+en ternaries, existing style)', () => {
     const verbatim: Array<[string, string]> = [
-      ['../../components/NotificationModal.tsx', 'အကြွေး ရက်လွန်၊ ဘတ်ဂျက် လွန်နှင့် ယာဉ်ထိန်းသိမ်းမှု သတိပေးချက်များ'],
-      ['../../components/NotificationModal.tsx', 'Debts, Budget Limits, and Maintenance Alerts'],
+      ['../../components/NotificationModal.tsx', 'အကြွေး၊ ဘတ်ဂျက်၊ ယာဉ် သတိပေးချက်များ'],
+      ['../../components/NotificationModal.tsx', 'Debt, budget and vehicle alerts'],
       ['../../components/ItemPriceHistoryModal.tsx', 'အရင်ဝယ်ခဲ့သည့် ရက်စွဲ၊ ဈေးနှုန်းများနှင့် ဈေးတက်/ကျ နှိုင်းယှဉ်ချက်များကို ကြည့်ရှုပါ'],
       ['../../components/SmartCalendarCard.tsx', 'ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — ကျပ်ဂဏန်း အပြည့်အစုံ'],
       ['../../components/SmartCalendarCard.tsx', 'ရက်စွဲအလိုက် ဝင်၊ ထွက်၊ ကျန် — သိန်းဂဏန်းဖြင့် (×100,000)'],

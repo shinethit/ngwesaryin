@@ -1098,11 +1098,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
   return (
     <div data-no-swipe role="dialog" aria-modal="true" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn overscroll-none touch-none">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90dvh]">
+      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[94dvh] max-h-[94dvh] sm:h-auto sm:max-h-[90dvh]">
         {/* Top Header */}
-        <div className="px-3 py-3 bg-gradient-to-r from-violet-700 via-violet-800 to-violet-900 text-white flex items-center justify-between shrink-0">
+        <div className="px-3 py-2 bg-gradient-to-r from-violet-700 via-violet-800 to-violet-900 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
+            <div className="w-8 h-8 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
               <Bell className="w-5 h-5 text-amber-300 animate-bounce" />
             </div>
             <div className="min-w-0">
@@ -1127,9 +1127,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <HeadingInfoButton info={notificationsInfo} lang={lang} tone="dark" />
               </div>
               {notificationsInfo.open && (
-              <p className="text-xs text-emerald-100/90 font-medium">
-                {pick('အကြွေး ရက်လွန်၊ ဘတ်ဂျက် လွန်နှင့် ယာဉ်ထိန်းသိမ်းမှု သတိပေးချက်များ', 'Debts, Budget Limits, and Maintenance Alerts', lang)}
-              </p>
+                <p className="text-xs text-emerald-100/90 font-medium">
+                  {pick('အကြွေး၊ ဘတ်ဂျက်၊ ယာဉ် သတိပေးချက်များ', 'Debt, budget and vehicle alerts', lang)}
+                </p>
               )}
             </div>
           </div>
@@ -1143,45 +1143,21 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           </button>
         </div>
 
-        {/* Browser Push Notification Permission Banner */}
-        <div className="bg-amber-50/90 border-b border-amber-200 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-2 text-xs text-amber-950 font-medium min-w-0">
-            <Volume2 className="w-4 h-4 text-amber-600 shrink-0" />
-            <span className="truncate">
-              {browserPermission === 'granted'
-                ? pick('Browser Push Notification စနစ် ဖွင့်ထားပါသည်', 'Browser Notifications Enabled', lang)
-                : pick('စက်တွင်း Push Notification သတိပေးချက်များ ရယူလိုပါက ဖွင့်ပါ', 'Enable Browser Notifications for timely alerts', lang)}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {browserPermission !== 'granted' ? (
-              <button
-                type="button"
-                onClick={handleRequestPermission}
-                className="px-2.5 py-1 text-xs font-bold text-amber-900 bg-amber-200 hover:bg-amber-300 rounded-lg transition-colors cursor-pointer shadow-2xs"
-              >
-                {pick('ဖွင့်မည်', 'Enable', lang)}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleTestBrowserNotification}
-                disabled={isTestSending || !inAppAlertsOn}
-                className="px-2.5 py-1 text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition-colors cursor-pointer flex items-center gap-1 disabled:opacity-50"
-              >
-                <Sparkles className="w-3 h-3 text-emerald-600" />
-                <span>{pick('စမ်းသပ်မည်', 'Test Alert', lang)}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
         {/* [v7.6.64] In-app alerts toggle + push honesty note
             (design3): closed-app push is NOT in this version — it
             needs a server + VAPID key. No push subscription is
             registered anywhere in this app. */}
-        <div className="px-4 py-3 bg-white border-b border-slate-200 space-y-2 shrink-0">
+        <details className="bg-white border-b border-slate-200 shrink-0 group">
+          <summary className="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer list-none text-xs font-bold text-slate-700">
+            <span>{pick('ဆက်တင်', 'Settings', lang)}</span>
+            <span className="text-[11px] font-medium text-slate-500">
+              {browserPermission === 'granted'
+                ? pick('Push ဖွင့်ထားသည်', 'Push on', lang)
+                : pick('Push ပိတ်ထားသည်', 'Push off', lang)}
+              {' · '}{pick('ဖွင့်ကြည့်ရန် နှိပ်ပါ', 'Tap to expand', lang)}
+            </span>
+          </summary>
+        <div className="px-3 pb-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-900">
               {pick('App အတွင်း သတိပေးချက်များ', 'In-app alerts', lang)}
@@ -1240,8 +1216,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 </p>
                 <p className="text-[11px] text-emerald-800/80 leading-snug">
                   {lang === 'my'
-                    ? 'ညစဉ် Reminder နှင့် အရေးကြီးအကြွေး/သက်တမ်းကုန် Alert များကို App ပိတ်ထားချိန်တွင်ပါ ပို့ပေးပါမည်။'
-                    : 'Receive daily reminders & urgent expiry alerts even when the app is closed.'}
+                    ? 'App ပိတ်ထားချိန်တွင်ပါ ပို့ပေးပါမည်။'
+                    : 'Alerts even when the app is closed.'}
                 </p>
               </div>
               <button
@@ -1265,9 +1241,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <p className="text-[11px] text-slate-500 leading-relaxed">
               {iosNonStandalone
                 ? lang === 'my'
-                  ? '📱 iPhone/iPad တွင် App ပိတ်ထားချိန် Push ရရှိရန် Safari → Share → "Add to Home Screen" ပြုလုပ်ပြီး App မှ ဖွင့်ပါ။'
-                  : '📱 On iPhone/iPad, tap Share → "Add to Home Screen" in Safari and open the installed app to enable closed-app push.'
-                : pick('App ပိတ်ထားချိန်မှာ push သတိပေးချက် မရသေးပါ — အဲဒါက server နဲ့ VAPID key လိုအပ်လို့ ဖြစ်ပြီး၊ ဒီ version မှာ မပါသေးပါ။ App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။', 'Push alerts while the app is closed are not in this version — they need a server and a VAPID key. Alerts work only while the app is open.', lang)}
+                  ? '📱 Push အတွက် Safari → Share → "Add to Home Screen" မှ ဖွင့်ပါ။'
+                  : '📱 For push: Share → "Add to Home Screen", then open the app.'
+                : pick('App ဖွင့်ထားချိန်မှာပဲ သတိပေးချက် ရပါမယ်။', 'Alerts work only while the app is open.', lang)}
             </p>
           )}
           {notifFeedback && (
@@ -1283,143 +1259,32 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               {notifFeedback.text}
             </p>
           )}
+          <div className="flex items-center gap-2">
+          {browserPermission !== 'granted' && (
+            <button
+              type="button"
+              onClick={handleRequestPermission}
+              className="px-3 py-2 rounded-xl bg-violet-600 text-white font-bold text-xs cursor-pointer"
+            >
+              {pick('Push ဖွင့်မည်', 'Enable push', lang)}
+            </button>
+          )}
           <button
             type="button"
             onClick={handleTestBrowserNotification}
             disabled={isTestSending || !inAppAlertsOn}
             className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs cursor-pointer disabled:opacity-50"
           >
-            {pick('စမ်းသပ်မည်', 'Send a test alert (browser notification)', lang)}
+            {pick('စမ်းသပ်မည်', 'Test alert', lang)}
           </button>
+          </div>
           {!inAppAlertsOn && (
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              {pick('App အတွင်း သတိပေးချက်များ ပိတ်ထားပါသည် — ဖွင့်မှ စမ်းသပ်သတိပေးချက် ပေးပို့နိုင်ပါသည်။', 'In-app alerts are off — turn them on to send a test alert.', lang)}
+              {pick('App အတွင်း သတိပေးချက်များ ပိတ်ထားပါသည်။', 'In-app alerts are off.', lang)}
             </p>
           )}
         </div>
-
-
-        {/* Category Tabs & Filter — [v7.6.38] wrap so every chip is visible; never horizontal-scroll */}
-        <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setFilterTab('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                filterTab === 'all'
-                  ? 'bg-violet-600 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              {pick('အားလုံး', 'All', lang)} ({shownNotifications.length})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterTab('debt')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                filterTab === 'debt'
-                  ? 'bg-rose-700 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              💸 {pick('အကြွေးများ', 'Debts', lang)}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterTab('budget')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                filterTab === 'budget'
-                  ? 'bg-amber-700 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              📊 {pick('ဘတ်ဂျက်', 'Budgets', lang)}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterTab('vehicle')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                filterTab === 'vehicle'
-                  ? 'bg-sky-600 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              🚗 {pick('ယာဉ်စနစ်', 'Vehicles', lang)}
-            </button>
-
-
-            {hasBroadcastItems && (
-              <button
-                type="button"
-                onClick={() => setFilterTab('system')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  filterTab === 'system'
-                    ? 'bg-violet-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                📢 {lang === 'my' ? 'ကြေညာချက်' : 'Announcements'}
-              </button>
-            )}
-
-            {hasShopNotifications && (
-              <button
-                type="button"
-                onClick={() => setFilterTab('shop')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  filterTab === 'shop'
-                    ? 'bg-violet-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                🏬 {pick('ဆိုင်များ', 'Shops', lang)}
-              </button>
-            )}
-
-            {hasExpiryNotifications && (
-              <button
-                type="button"
-                onClick={() => setFilterTab('expiry')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  filterTab === 'expiry'
-                    ? 'bg-rose-700 text-white shadow-xs'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                ⏰ {pick('သက်တမ်းကုန်', 'Expiring', lang)} ({expiryTotalCount})
-              </button>
-            )}
-
-            {hasAnomalyNotifications && (
-              <button
-                type="button"
-                onClick={() => setFilterTab('anomaly')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  filterTab === 'anomaly'
-                    ? 'bg-amber-700 text-white shadow-xs'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                ⚠️ {pick('အသုံးများခြင်း', 'High Spending', lang)} ({anomalyTotalCount})
-              </button>
-            )}
-          </div>
-
-          {unreadCount > 0 && (
-            <button
-              type="button"
-              onClick={onMarkAllAsRead}
-              className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1 shrink-0"
-              title={pick('အားလုံး ဖတ်ပြီးကြောင်း မှတ်သားမည်', 'Mark all as read', lang)}
-            >
-              <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="hidden sm:inline">{pick('အားလုံးဖတ်ပြီး', 'Mark All Read', lang)}</span>
-            </button>
-          )}
-        </div>
+        </details>
 
         {/* Notification List Container */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-2.5 overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
@@ -1487,7 +1352,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   above it — the heading alone read as if only 2x
                   alerts. The threshold itself is unchanged. */}
               <p className="px-4 pt-3 pb-1 text-xs text-slate-500 leading-relaxed">
-                {pick('၂ ဆ တိတိကနေ စပြီး သတိပေးသည် — ပုံမှန်အပတ်စဉ် ပျမ်းမျှထက် ၂ ဆ၊ ၃ ဆ၊ ၄ ဆ ဖြစ်လျှင်လည်း သတိပေးသည်။', 'Alerts start at exactly twice the usual weekly average and continue above it — 2×, 3×, 4× all alert.', lang)}
+                {pick('ပုံမှန် ပျမ်းမျှထက် ၂ ဆနှင့်အထက် သတိပေးသည်။', 'Alerts at 2× the usual average and above.', lang)}
               </p>
               <div className="p-3 space-y-3">{anomalyItems.map(renderAnomalyRow)}</div>
             </div>
@@ -1501,7 +1366,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 {pick('သတိပေးချက် မရှိသေးပါ', 'No notifications right now', lang)}
               </p>
               <p className="text-xs text-slate-500 max-w-xs mt-1">
-                {pick('အကြွေး ရက်လွန်ခြင်း၊ ဘတ်ဂျက် ကန့်သတ်ချက် ပြည့်ခြင်းများ ရှိပါက ဤနေရာတွင် ပေါ်လာမည်ဖြစ်ပါသည်။', 'Overdue debts, budget threshold warnings, and vehicle maintenance alerts will appear here.', lang)}
+                {pick('သတိပေးချက်များ ဤနေရာတွင် ပေါ်လာမည်။', 'Alerts will appear here.', lang)}
               </p>
             </div>
           ) : (
@@ -1637,19 +1502,22 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
+        <div className="px-3 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <span>
             {pick('စုစုပေါင်း သတိပေးချက်:', 'Total Notifications:', lang)}{' '}
             <strong className="text-slate-800">{shownNotifications.length}</strong>
           </span>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-colors cursor-pointer"
-          >
-            {pick('ပိတ်မည်', 'Close', lang)}
-          </button>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={onMarkAllAsRead}
+              className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+            >
+              <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span>{pick('အားလုံးဖတ်ပြီး', 'Mark all read', lang)}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

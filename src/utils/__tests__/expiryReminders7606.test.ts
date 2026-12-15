@@ -318,7 +318,7 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
   it('NotificationModal gains the grouped section and Expiry tab, nothing else moves', () => {
     expect(MODAL_SRC).toContain("type: 'debt' | 'budget' | 'vehicle' | 'recurring' | 'system' | 'shop' | 'expiry'");
-    expect(MODAL_SRC).toContain("setFilterTab('expiry')");
+    expect(MODAL_SRC).not.toContain("setFilterTab('expiry')"); // filter tabs deduped into per-type toggles
     expect(MODAL_SRC).toContain('renderExpiryRow');
     expect(MODAL_SRC).toContain('သက်တမ်းလွန်ပြီး');
     expect(MODAL_SRC).toContain('မကြာမီ ကုန်ဆုံးမည်');

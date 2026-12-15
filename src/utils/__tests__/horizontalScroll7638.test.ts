@@ -14,14 +14,16 @@ function count(src: string, needle: string): number {
 
 describe('Notification filter chips never horizontal-scroll (v7.6.38)', () => {
   it('the chips row wraps and has no horizontal scroller', () => {
-    expect(NOTIF_SRC).toContain('flex flex-wrap items-center justify-between');
+    // Filter chips deduped into per-type toggles (settings); the
+    // type-toggle row still wraps, no horizontal scroller.
     expect(NOTIF_SRC).toContain('flex flex-wrap items-center gap-1.5');
+    expect(NOTIF_SRC).not.toContain("setFilterTab('");
     expect(NOTIF_SRC).not.toContain('scrollbar-none');
     expect(NOTIF_SRC).not.toContain('overflow-x-auto');
   });
 
   it('every filter chip and the mark-all-read control stay', () => {
-    for (const label of ['အားလုံး', 'အကြွေးများ', 'ဘတ်ဂျက်', 'ယာဉ်စနစ်', 'ဆိုင်များ', 'သက်တမ်းကုန်', 'အသုံးများခြင်း']) {
+    for (const label of ['အကြွေး', 'ဘတ်ဂျက်', 'ယာဉ်', 'ဆိုင်', 'သက်တမ်းကုန်', 'အသုံးများ']) {
       expect(NOTIF_SRC).toContain(label);
     }
     expect(NOTIF_SRC).toContain('အားလုံးဖတ်ပြီး');

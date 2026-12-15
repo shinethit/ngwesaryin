@@ -75,7 +75,7 @@ describe('in-app alerts gating wiring', () => {
       'const shownNotifications = inAppAlertsOn',
     );
     expect(MODAL_SRC).toContain('const unreadCount = shownNotifications.filter');
-    expect(MODAL_SRC).toContain('({shownNotifications.length})');
+    expect(MODAL_SRC).toContain('{shownNotifications.length}');
   });
 
   it('NotificationModal disables the test buttons when the toggle is off', () => {

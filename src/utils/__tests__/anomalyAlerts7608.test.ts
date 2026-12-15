@@ -613,7 +613,7 @@ describe('sorting, ids and converter (v7.6.08)', () => {
 describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
   it('NotificationModal gains the grouped section and Anomaly tab, with the honest spec wording', () => {
     expect(MODAL_SRC).toContain("type: 'debt' | 'budget' | 'vehicle' | 'recurring' | 'system' | 'shop' | 'expiry' | 'anomaly'");
-    expect(MODAL_SRC).toContain("setFilterTab('anomaly')");
+    expect(MODAL_SRC).not.toContain("setFilterTab('anomaly')"); // filter tabs deduped into per-type toggles
     expect(MODAL_SRC).toContain('renderAnomalyRow');
     expect(MODAL_SRC).toContain('hasAnomalyNotifications');
     expect(MODAL_SRC).toContain('anomalyTotalCount');

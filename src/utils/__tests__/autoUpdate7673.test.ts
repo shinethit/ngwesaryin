@@ -16,6 +16,7 @@ const APP_SRC = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8').
 const MAIN_SRC = readFileSync(new URL('../../main.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const HELPER_SRC = readFileSync(new URL('../../lib/applyAppUpdate.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const SW_SRC = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const DIALOG_SRC = readFileSync(new URL('../../components/UpdateDialog.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 function countOccurrences(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
@@ -88,20 +89,21 @@ describe('attemptAutoUpdate editing deferral (v7.6.73)', () => {
 
 describe('deferred state + flight banner (v7.6.73)', () => {
   it('deferred is in the phase union with amber styling and the Update routing', () => {
-    expect(APP_SRC).toContain("| 'deferred'>('idle')");
-    expect(APP_SRC).toContain("updatePhase === 'ready' || updatePhase === 'deferred'");
-    expect(APP_SRC).toContain("onClick={updatePhase === 'deferred' ? handleUpdateNow :");
+    expect(DIALOG_SRC).toContain("'idle' | 'updating' | 'ready' | 'failed' | 'deferred'");
+    expect(APP_SRC).toContain('useState<UpdatePhase>');
+    expect(DIALOG_SRC).toContain("phase === 'ready' || phase === 'deferred'");
+    expect(APP_SRC).toContain("onPrimary={updatePhase === 'deferred' ? handleUpdateNow :");
   });
 
   it('deferred status text is verbatim in both languages', () => {
-    expect(APP_SRC).toContain('ဗားရှင်းအသစ် ရောက်နေပါပြီ။ အခု စာရိုက်နေလို့ / ဖောင်ဖြည့်နေလို့ ရိုက်ထားတာ မပျောက်အောင် အလိုအလျောက် မယူသေးပါ။ ပြီးရင် "Update လုပ်မည်" ကို နှိပ်ပါ။');
-    expect(APP_SRC).toContain('A new version is available. It has not been applied automatically because a form is being edited, to protect what was typed. Tap "Update" when finished.');
+    expect(DIALOG_SRC).toContain('ဗားရှင်းအသစ် ရောက်နေပါပြီ။ ရိုက်ထားတာ လုံခြုံအောင် အခုအချိန်မှာ စောင့်ထားပါတယ်။');
+    expect(DIALOG_SRC).toContain('A new version has arrived. Applying it is waiting so nothing typed is lost.');
   });
 
   it('the flight banner renders only while updating without the modal, with no focus steal', () => {
     expect(APP_SRC).toContain('{updatePhase === \'updating\' && !updateAvailable && (');
-    expect(APP_SRC).toContain('အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။');
-    expect(APP_SRC).toContain('Fetching the new version… Please wait a moment.');
+    expect(APP_SRC).toContain('ပိုကောင်းလာနေပါပြီ…');
+    expect(APP_SRC).toContain('Getting better…');
     expect(APP_SRC).toContain('fixed bottom-4 inset-x-4 z-[150]');
     const bannerIdx = APP_SRC.indexOf("{updatePhase === 'updating' && !updateAvailable && (");
     const bannerSlice = APP_SRC.slice(bannerIdx, bannerIdx + 500);

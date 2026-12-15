@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, X, CheckCheck, AlertTriangle, HandCoins, Car, Clock, Volume2, CheckCircle2, Megaphone, ChevronRight, Sparkles, Store } from 'lucide-react';
+import { Bell, X, CheckCheck, AlertTriangle, HandCoins, Car, Clock, Volume2, CheckCircle2, Megaphone, ChevronRight, ChevronDown, Settings as SettingsIcon, Sparkles, Store } from 'lucide-react';
 import {
   Debt,
   BudgetConfig,
@@ -150,6 +150,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   const [pushConfigured, setPushConfigured] = useState(false);
   const [pushSubscribed, setPushSubscribed] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [notifFeedback, setNotifFeedback] = useState<{ kind: 'ok' | 'err' | 'info'; text: string } | null>(null);
   const iosNonStandalone = isIOSNonStandalone();
   const notifApiSupported = isNotificationApiSupported();
@@ -864,6 +865,40 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     }
   };
 
+  // Settings summary row: bell + status light + push switch + gear.
+  // Push state is the background subscription when that route exists
+  // (supported + configured + signed in); otherwise it is the browser
+  // permission. The switch reuses the same enable/disable logic as
+  // the expanded panel — no second implementation.
+  const pushRouteAvailable = webPushSupported && pushConfigured && Boolean(user) && !isGuest;
+  const pushOn = pushRouteAvailable ? pushSubscribed : browserPermission === 'granted';
+  // Disabled only when tapping cannot change anything: busy, API
+  // unsupported, permission granted with no subscription route to
+  // revoke (browser settings own that), or enabling while in-app
+  // alerts are off. Turning off is always allowed when subscribed.
+  const pushSwitchDisabled =
+    pushBusy ||
+    !notifApiSupported ||
+    (pushOn && !pushRouteAvailable) ||
+    (!pushOn && !inAppAlertsOn);
+  const pushSwitchReason = !notifApiSupported
+    ? iosNonStandalone
+      ? pick('iOS: Add to Home Screen အရင်လုပ်ပါ', 'iOS: Add to Home Screen first', lang)
+      : pick('Browser Notification API မရရှိနိုင်ပါ။', 'Notification API unavailable.', lang)
+    : pushOn && !pushRouteAvailable
+    ? pick('Browser Settings မှာ ပိတ်ပါ', 'Turn off in browser settings', lang)
+    : !pushOn && !inAppAlertsOn
+    ? pick('အက်ပ်အတွင်း အသိပေးချက်များ ပိတ်ထားပါသည်။', 'In-app alerts are off.', lang)
+    : undefined;
+  const handleRowPushSwitch = () => {
+    if (pushSwitchDisabled) return;
+    if (pushRouteAvailable) {
+      void handleToggleBackgroundPush();
+    } else {
+      void handleRequestPermission();
+    }
+  };
+
   // [v7.6.06] One expiry-reminder row — mirrors the generic card
   // below (same severity colours, same View + mark-as-read
   // actions) but grouped under its band heading. Read-only v1:
@@ -1147,16 +1182,57 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             (design3): closed-app push is NOT in this version — it
             needs a server + VAPID key. No push subscription is
             registered anywhere in this app. */}
-        <details className="bg-white border-b border-slate-200 shrink-0 group">
-          <summary className="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer list-none text-xs font-bold text-slate-700">
-            <span>{pick('ဆက်တင်', 'Settings', lang)}</span>
-            <span className="text-[11px] font-medium text-slate-500">
-              {browserPermission === 'granted'
-                ? pick('Push ဖွင့်ထားသည်', 'Push on', lang)
-                : pick('Push ပိတ်ထားသည်', 'Push off', lang)}
-              {' · '}{pick('ဖွင့်ကြည့်ရန် နှိပ်ပါ', 'Tap to expand', lang)}
+        <div className="bg-white border-b border-slate-200 shrink-0">
+          {/* Status at a glance: bell + light (green = push on,
+              grey = off), switch acts inline, gear expands the
+              full settings below. No sentence to read. */}
+          <div className="px-3 min-h-[52px] flex items-center gap-2">
+            <span className="relative w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center shrink-0" aria-hidden="true">
+              <Bell className={`w-5 h-5 ${pushOn ? 'text-violet-700' : 'text-slate-400'}`} />
+              <span className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${pushOn ? 'bg-emerald-500' : 'bg-slate-300'}`} />
             </span>
-          </summary>
+            <span className="text-sm font-bold text-slate-900">{pick('Push', 'Push', lang)}</span>
+            <span className="flex-1" />
+            <button
+              type="button"
+              role="switch"
+              aria-checked={pushOn}
+              aria-label={pushOn ? pick('Push ဖွင့်ထားသည်', 'Push on', lang) : pick('Push ပိတ်ထားသည်', 'Push off', lang)}
+              title={pushSwitchReason}
+              disabled={pushSwitchDisabled}
+              onClick={handleRowPushSwitch}
+              className="min-w-[52px] min-h-[44px] flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span className={`relative w-11 h-6 rounded-full transition-colors ${pushOn ? 'bg-emerald-500' : 'bg-slate-300'}`}>
+                <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${pushOn ? 'left-[22px]' : 'left-0.5'}`} />
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-expanded={settingsOpen}
+              aria-label={pick('ဆက်တင်', 'Settings', lang)}
+              onClick={() => setSettingsOpen((open) => !open)}
+              className="min-h-[44px] px-2 flex items-center gap-1.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <SettingsIcon className="w-5 h-5" />
+              <span>{pick('ဆက်တင်', 'Settings', lang)}</span>
+              <ChevronDown className={`w-4 h-4 transition-transform ${settingsOpen ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
+          {notifFeedback && (
+            <p
+              className={`mx-3 mb-2 text-[11px] font-medium px-2.5 py-1.5 rounded-lg border ${
+                notifFeedback.kind === 'ok'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : notifFeedback.kind === 'err'
+                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : 'bg-sky-50 text-sky-800 border-sky-200'
+              }`}
+            >
+              {notifFeedback.text}
+            </p>
+          )}
+        {settingsOpen && (
         <div className="px-3 pb-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-900">
@@ -1246,19 +1322,6 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 : pick('အက်ပ် ဖွင့်ထားချိန်မှာပဲ အသိပေးချက် ရပါမယ်။', 'Alerts work only while the app is open.', lang)}
             </p>
           )}
-          {notifFeedback && (
-            <p
-              className={`text-[11px] font-medium px-2.5 py-1.5 rounded-lg border ${
-                notifFeedback.kind === 'ok'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : notifFeedback.kind === 'err'
-                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                  : 'bg-sky-50 text-sky-800 border-sky-200'
-              }`}
-            >
-              {notifFeedback.text}
-            </p>
-          )}
           <div className="flex items-center gap-2">
           {browserPermission !== 'granted' && (
             <button
@@ -1284,7 +1347,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             </p>
           )}
         </div>
-        </details>
+        )}
+        </div>
 
         {/* Notification List Container */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-2.5 overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">

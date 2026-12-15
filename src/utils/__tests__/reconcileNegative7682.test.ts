@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.19");
-    expect(CURRENT_BUILD_NUMBER).toBe(428);
-    expect(VERSION_JSON.version).toBe("v7.7.19");
-    expect(VERSION_JSON.buildNumber).toBe(428);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.20");
+    expect(CURRENT_BUILD_NUMBER).toBe(429);
+    expect(VERSION_JSON.version).toBe("v7.7.20");
+    expect(VERSION_JSON.buildNumber).toBe(429);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.19");
-    expect(top.buildNumber).toBe(428);
+    expect(top.version).toBe("v7.7.20");
+    expect(top.buildNumber).toBe(429);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Changelog စာသား ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Changelog text correction");
+    expect(top.titleMy).toBe("အရောင် 60-30-10 စနစ်");
+    expect(top.titleEn).toBe("60-30-10 color discipline");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("Settings tab ၅ ခု — အထွေထွေ / အသိပေးချက် / ငွေကြေး / လုံခြုံရေး / အဆင့်မြင့်။ မလိုအပ်တာတွေ ဖယ်ထားပြီး လုပ်ဆောင်ချက် မပျောက်ပါဘူး။");
-    expect(top.changesEn[0]).toBe("Five Settings tabs — General / Notifications / Money / Security / Advanced. Clutter removed, no feature lost.");
+    expect(top.changesMy[0]).toBe("Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။");
+    expect(top.changesEn[0]).toBe("Neutrals are tinted with 4% of the accent hue, so screens feel intentionally warm.");
   });
 });

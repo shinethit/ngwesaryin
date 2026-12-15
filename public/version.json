@@ -1,20 +1,20 @@
 {
-  "version": "v7.7.19",
-  "buildNumber": 428,
+  "version": "v7.7.20",
+  "buildNumber": 429,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "Settings tab ၅ ခု — အထွေထွေ / အသိပေးချက် / ငွေကြေး / လုံခြုံရေး / အဆင့်မြင့်။ မလိုအပ်တာတွေ ဖယ်ထားပြီး လုပ်ဆောင်ချက် မပျောက်ပါဘူး။",
-    "Main menu များကြား ဘယ်/ညာ slide လုပ်ပြီး သွားလို့ရပါတယ်။",
-    "Getting Started ကတ် အသေ ဖယ်ပြီး အကောင့်သစ်ကိုသာ တစ်ဆင့်ချင်း tutorial dialog ပြပါတယ်၊ ပြီးရင် ထပ်မပေါ်ဘဲ Settings ကနေ ပြန်ခေါ်လို့ရပါတယ်။",
-    "Home ထိပ်မှာ Safe to Spend — ဒီနေ့ သုံးလို့ရတဲ့ ပမာဏ ဂဏန်းကြီး တစ်လုံး။",
-    "Budget 80% မှာ သတိပေး၊ 100% မှာ အနီပြပါတယ်။ Demo data နှင့် အရောင် theme ရွေးချယ်မှုလည်း ပါပါတယ်။"
+    "Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။",
+    "ဝင်ငွေ/ထွက်ငွေ အရောင်က ဂဏန်းနှင့် အမှတ်အသားမှာပဲ ကျန်ပြီး card နောက်ခံတွေ neutral ဖြစ်သွားပါတယ်။",
+    "Amber အပြည့်အရောင်က VIP/Premium အတွက်သာ ကျန်ပြီး warning တွေ neutral ဖြစ်သွားပါတယ်။",
+    "Gradient တွေ single-hue ဖြစ်သွားလို့ screen တစ်ခုမှာ အဓိက action ထင်ရှားလာပါတယ်။",
+    "Dark mode မှာလည်း pastel surface တွေ neutral ဖြစ်သွားပါတယ်။"
   ],
   "changesEn": [
-    "Five Settings tabs — General / Notifications / Money / Security / Advanced. Clutter removed, no feature lost.",
-    "Swipe left/right between the main menus.",
-    "The fixed Getting Started card is gone; new accounts get a step-by-step tutorial dialog that does not reappear, and can be replayed from Settings.",
-    "Safe to Spend at the top of Home — one big number for what you can spend today.",
-    "Budget warnings at 80% and 100%, plus demo data and colour themes."
+    "Neutrals are tinted with 4% of the accent hue, so screens feel intentionally warm.",
+    "Income/expense colour now lives on the number and marker only; card surfaces are neutral.",
+    "Full amber is reserved for VIP/Premium; warnings are neutral.",
+    "Gradients are single-hue, so the primary action stands out on every screen.",
+    "Dark-mode pastel surfaces are neutralised too."
   ],
   "changesTh": [],
   "changesZh": []

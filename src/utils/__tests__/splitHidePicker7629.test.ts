@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.19");
-    expect(CURRENT_BUILD_NUMBER).toBe(428);
-    expect(VERSION_JSON.version).toBe("v7.7.19");
-    expect(VERSION_JSON.buildNumber).toBe(428);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.20");
+    expect(CURRENT_BUILD_NUMBER).toBe(429);
+    expect(VERSION_JSON.version).toBe("v7.7.20");
+    expect(VERSION_JSON.buildNumber).toBe(429);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.19");
-    expect(entry.buildNumber).toBe(428);
-    expect(entry.changesMy[0]).toBe("Settings tab ၅ ခု — အထွေထွေ / အသိပေးချက် / ငွေကြေး / လုံခြုံရေး / အဆင့်မြင့်။ မလိုအပ်တာတွေ ဖယ်ထားပြီး လုပ်ဆောင်ချက် မပျောက်ပါဘူး။");
+    expect(entry.version).toBe("v7.7.20");
+    expect(entry.buildNumber).toBe(429);
+    expect(entry.changesMy[0]).toBe("Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

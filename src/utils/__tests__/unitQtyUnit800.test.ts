@@ -348,10 +348,10 @@ describe('version identity 7.6.02 — fix-script guard is raw string equality (r
   });
 
   it('the shipped identity is 7.6.26 in every version surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.17");
-    expect(CURRENT_BUILD_NUMBER).toBe(426);
-    expect(VERSION_JSON.version).toBe("v7.7.17");
-    expect(VERSION_JSON.buildNumber).toBe(426);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.18");
+    expect(CURRENT_BUILD_NUMBER).toBe(427);
+    expect(VERSION_JSON.version).toBe("v7.7.18");
+    expect(VERSION_JSON.buildNumber).toBe(427);
   });
 });
 
@@ -389,17 +389,17 @@ describe('app update check detects 7.6.01 over 7.5.99 (renumber)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.17");
-    expect(CURRENT_BUILD_NUMBER).toBe(426);
-    expect(VERSION_JSON.version).toBe("v7.7.17");
-    expect(VERSION_JSON.buildNumber).toBe(426);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.18");
+    expect(CURRENT_BUILD_NUMBER).toBe(427);
+    expect(VERSION_JSON.version).toBe("v7.7.18");
+    expect(VERSION_JSON.buildNumber).toBe(427);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.17");
-    expect(entry.buildNumber).toBe(426);
+    expect(entry.version).toBe("v7.7.18");
+    expect(entry.buildNumber).toBe(427);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အသိပေးချက်စနစ် အဆင့်မြှင့်တင်မှု");
-    expect(entry.titleEn).toBe("Notification system upgrade");
+    expect(entry.titleMy).toBe("Settings အသစ်၊ Swipe နှင့် Safe to Spend");
+    expect(entry.titleEn).toBe("New Settings, swipe navigation and Safe to Spend");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

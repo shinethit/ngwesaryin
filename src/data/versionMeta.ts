@@ -22,16 +22,16 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.17';
-export const CURRENT_BUILD_NUMBER = 426;
+export const CURRENT_APP_VERSION = 'v7.7.18';
+export const CURRENT_BUILD_NUMBER = 427;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.17',
-  buildNumber: 426,
+  version: 'v7.7.18',
+  buildNumber: 427,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "အသိပေးချက်စနစ် အဆင့်မြှင့်တင်မှု",
-  titleEn: "Notification system upgrade",
+  titleMy: "Settings အသစ်၊ Swipe နှင့် Safe to Spend",
+  titleEn: "New Settings, swipe navigation and Safe to Spend",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',

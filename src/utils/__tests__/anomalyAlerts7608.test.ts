@@ -566,7 +566,7 @@ describe('sorting, ids and converter (v7.6.08)', () => {
     expect(list[0].weekStart).toBe(WEEK_START);
     // The modal renders the helper's own ids (same ids App counts).
     expect(MODAL_SRC).toContain('id: a.id,');
-    expect(APP_SRC).toContain('if (!readNotificationIds.includes(a.id)) count++;');
+    expect(APP_SRC).toContain("if (!readNotificationIds.includes(a.id) && visible(a.id, 'anomaly')) count++;");
   });
 
   it('the optional converter is applied per slice, so foreign-currency wallets compare in MMK', () => {
@@ -637,7 +637,7 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
     expect(MODAL_SRC.toLowerCase()).not.toContain('probability');
     // Read-only v1: no snooze anywhere in the modal, and no
     // dismiss control inside the anomaly row renderer.
-    expect(MODAL_SRC.toLowerCase()).not.toContain('snooze');
+    expect(MODAL_SRC.toLowerCase()).toContain('snooze'); // dismiss/snooze upgrade
     const rowStart = MODAL_SRC.indexOf('const renderAnomalyRow');
     // The component's own `return (` (2-space indent) ends the
     // renderer; the row's own `return (` is indented 4 spaces.

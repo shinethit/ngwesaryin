@@ -145,6 +145,7 @@ import { writeUserDocFields } from './lib/userDocSync';
 // preference as NotificationModal's toggle (shared helper).
 import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled } from './utils/inAppAlerts';
 import { pruneReadNotificationIds } from './utils/notificationReadState';
+import { NOTIF_PREFS_CHANGED_EVENT, isNotificationVisible, readNotificationVisibility } from './utils/notificationPrefs';
 import { getPremiumDaysLeft, resolvePremiumExpiryIso } from './utils/premiumExpiry';
 import {
   DAILY_REMINDER_CHANGED_EVENT,
@@ -796,11 +797,13 @@ export default function App() {
       if (document.visibilityState === 'visible') checkDay();
     };
     window.addEventListener(IN_APP_ALERTS_CHANGED_EVENT, bumpAlerts);
+    window.addEventListener(NOTIF_PREFS_CHANGED_EVENT, bumpAlerts);
     window.addEventListener(STORAGE_SCOPE_CHANGED_EVENT, bumpAlerts);
     document.addEventListener('visibilitychange', onVisibility);
     const dayTimer = window.setInterval(checkDay, 60_000);
     return () => {
       window.removeEventListener(IN_APP_ALERTS_CHANGED_EVENT, bumpAlerts);
+      window.removeEventListener(NOTIF_PREFS_CHANGED_EVENT, bumpAlerts);
       window.removeEventListener(STORAGE_SCOPE_CHANGED_EVENT, bumpAlerts);
       document.removeEventListener('visibilitychange', onVisibility);
       window.clearInterval(dayTimer);
@@ -834,7 +837,11 @@ export default function App() {
       const onSwMessage = (event: MessageEvent) => {
         const data = event.data;
         if (!data || typeof data !== 'object') return;
-        if (data.type === 'NGWE_PUSH_OPEN') {
+        if (data.type === 'NGWE_PUSH_RECEIVED') {
+          // Push arrived while open: refresh badge counts; reading
+          // in the modal clears via readNotificationIds as usual.
+          setAlertsRevision((n) => n + 1);
+        } else if (data.type === 'NGWE_PUSH_OPEN') {
           if (data.openNotifications) setIsNotificationModalOpen(true);
           if (typeof data.actionTab === 'string' && data.actionTab) {
             setActiveTab(data.actionTab);
@@ -854,6 +861,8 @@ export default function App() {
     setPendingShopFormName(name);
     setActiveTab('shops');
   };
+  // Pending one-time version changelog notification (never auto-open).
+  const [pendingVersionNotif, setPendingVersionNotif] = useState<string | null>(() => safeGetItem('ngwe_version_notif'));
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>(() => {
     try {
       const saved = safeGetItem('ngwe_read_notifications');
@@ -917,10 +926,6 @@ export default function App() {
     // user closes the What's New modal.
     const bootParams = new URLSearchParams(window.location.search);
     const hasUpdatedParam = bootParams.has('_updated');
-    let justUpdated = hasUpdatedParam;
-    try {
-      if (window.sessionStorage && window.sessionStorage.getItem('ngwe_just_updated') === '1') justUpdated = true;
-    } catch { /* ignore */ }
     if (hasUpdatedParam) {
       bootParams.delete('_updated');
       const nextSearch = bootParams.toString();
@@ -933,7 +938,7 @@ export default function App() {
     // [v7.6.64] A flag left over from an update that did not change
     // the bundle (stale reload) must not linger: it would make a
     // later, unrelated version change show "What's New" without
-    // an update tap. justUpdated was already read above, so
+    // an update tap.
     // removing it here cannot lose this boot's modal.
     if (savedVersion === CURRENT_APP_VERSION) {
       try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ }
@@ -944,18 +949,12 @@ export default function App() {
       // modal instead of the full Version History auto-open, so the user
       // never sees two stacked modals. A plain version change (no update
       // tap) still auto-opens Version History exactly as before.
-      if (justUpdated) {
-        // If this bundle has no matching entry the modal can never
-        // render — drop the stale flag instead of re-triggering forever.
-        const wnEntry = LATEST_VERSION_ENTRY;
-        if (!wnEntry || wnEntry.version !== CURRENT_APP_VERSION) {
-          try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ }
-        }
-        setShowWhatsNew(true);
-      } else if (savedVersion) {
-        // [phase3] Auto-open Version History only when upgrading from a
-        // previously recorded version, never on brand-new first login.
-        setIsVersionHistoryModalOpen(true);
+      // Changelog never auto-opens: record a one-time notification
+      // instead. First-ever install (no savedVersion) gets none.
+      try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ }
+      if (savedVersion) {
+        safeSetItem('ngwe_version_notif', CURRENT_APP_VERSION);
+        setPendingVersionNotif(CURRENT_APP_VERSION);
       }
       safeSetItem('ngwe_app_version', CURRENT_APP_VERSION);
     }
@@ -1315,6 +1314,12 @@ export default function App() {
     // [phase7] Broadcasts
     activeBroadcasts.forEach((m) => ids.push(`notif_system_${m.id}`));
 
+    if (pendingVersionNotif) {
+      ids.push(`notif_version_${pendingVersionNotif}`);
+      safeRemoveItem('ngwe_version_notif');
+      setPendingVersionNotif(null);
+    }
+
     const cleanedIds = pruneReadNotificationIds(ids);
     setReadNotificationIds(cleanedIds);
     safeSetItem('ngwe_read_notifications', JSON.stringify(cleanedIds));
@@ -1329,6 +1334,9 @@ export default function App() {
     // stored value after a flip (localStorage alone does not
     // re-render App).
     if (!readInAppAlertsEnabled()) return 0;
+    const notifVis = readNotificationVisibility();
+    const visible = (id: string, type: Parameters<typeof isNotificationVisible>[2]) =>
+      isNotificationVisible(notifVis, id, type);
     const todayStr = localTodayKey || getTodayLocalStr();
     const currentMonthStr = todayStr.substring(0, 7);
     let count = 0;
@@ -1341,7 +1349,7 @@ export default function App() {
     const expiryDebtIds = new Set(expiryReminders.filter((r) => r.kind === 'debt').map((r) => r.recordId));
     const expiryMaintIds = new Set(expiryReminders.filter((r) => r.kind === 'maintenance').map((r) => r.recordId));
     expiryReminders.forEach((r) => {
-      if (!readNotificationIds.includes(r.id)) count++;
+      if (!readNotificationIds.includes(r.id) && visible(r.id, 'expiry')) count++;
     });
 
     // Active debts due/overdue (fallback only when not already covered by Expiry Reminders)
@@ -1355,7 +1363,7 @@ export default function App() {
 
         if (isOverdue || isDueToday || (diffDays >= 0 && diffDays <= 3)) {
           const id = `notif_debt_${debt.id}_${debt.dueDate}`;
-          if (!readNotificationIds.includes(id)) count++;
+          if (!readNotificationIds.includes(id) && visible(id, 'debt')) count++;
         }
       }
     });
@@ -1415,10 +1423,10 @@ export default function App() {
         const percentage = (spent / limit) * 100;
         if (percentage >= 100) {
           const id = `notif_budget_exceeded_${budget.categoryId}_${currentMonthStr}`;
-          if (!readNotificationIds.includes(id)) count++;
+          if (!readNotificationIds.includes(id) && visible(id, 'budget')) count++;
         } else if (percentage >= 80) {
           const id = `notif_budget_warning_${budget.categoryId}_${currentMonthStr}`;
-          if (!readNotificationIds.includes(id)) count++;
+          if (!readNotificationIds.includes(id) && visible(id, 'budget')) count++;
         }
       }
     });
@@ -1427,7 +1435,7 @@ export default function App() {
     tirePressureLogs.forEach((log) => {
       if (log.nextCheckDate && log.nextCheckDate <= todayStr) {
         const id = `notif_tire_${log.id}_${log.nextCheckDate}`;
-        if (!readNotificationIds.includes(id)) count++;
+        if (!readNotificationIds.includes(id) && visible(id, 'vehicle')) count++;
       }
     });
 
@@ -1439,21 +1447,21 @@ export default function App() {
           a.milestone !== '90d' &&
           a.id.startsWith('notif_license_') &&
           Array.from(expiryMaintIds).some((rid) => a.id.startsWith(`notif_license_${rid}_`));
-        if (!coveredByExpiry && !readNotificationIds.includes(a.id)) count++;
+        if (!coveredByExpiry && !readNotificationIds.includes(a.id) && visible(a.id, 'vehicle')) count++;
       });
     });
 
     // [v7.5.78 C] Shop-details reminders — one unread count per shop
     // that still needs its details filled.
     shopDetailReminders.forEach((r) => {
-      if (!readNotificationIds.includes(shopReminderId(r.key))) count++;
+      if (!readNotificationIds.includes(shopReminderId(r.key)) && visible(shopReminderId(r.key), 'shop')) count++;
     });
 
     // [v7.6.64] Insurance reminders — same helper and ids the
     // NotificationModal renders, so the bell badge and the modal
     // agree (vehicles must be in the memo deps, as they already are).
     getInsuranceReminders(vehicles, todayStr).forEach((r) => {
-      if (!readNotificationIds.includes(r.id)) count++;
+      if (!readNotificationIds.includes(r.id) && visible(r.id, 'vehicle')) count++;
     });
 
     // [v7.6.08] Anomaly alerts — the same helper, ids and MMK
@@ -1462,17 +1470,19 @@ export default function App() {
     // included. (badgeConvertTx is in scope above, built the same
     // way as the modal's converter.)
     getAnomalyAlerts(transactions, todayStr, badgeConvertTx).forEach((a) => {
-      if (!readNotificationIds.includes(a.id)) count++;
+      if (!readNotificationIds.includes(a.id) && visible(a.id, 'anomaly')) count++;
     });
 
     // [phase7] Live broadcasts
     activeBroadcasts.forEach((m) => {
       const id = `notif_system_${m.id}`;
-      if (!readNotificationIds.includes(id)) count++;
+      if (!readNotificationIds.includes(id) && visible(id, 'system')) count++;
     });
 
+    if (pendingVersionNotif && !readNotificationIds.includes(`notif_version_${pendingVersionNotif}`) && visible(`notif_version_${pendingVersionNotif}`, 'system')) count++;
+
     return count;
-  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, activeBroadcasts, alertsRevision, localTodayKey, shopDetailReminders, isNotificationModalOpen]);
+  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, activeBroadcasts, alertsRevision, localTodayKey, shopDetailReminders, isNotificationModalOpen, pendingVersionNotif]);
 
     const [pinSettings, setPinSettings] = useState<PinLockSettings>(readPinSettingsFromStorage);
     const pinScopeRef = useRef<string | null>(readActiveScope());
@@ -5428,6 +5438,11 @@ export default function App() {
               openShopFormForName(shopName);
             }}
             wallets={computedWallets}
+            onOpenVersionHistory={() => {
+              setIsNotificationModalOpen(false);
+              setIsVersionHistoryModalOpen(true);
+            }}
+            onClearVersionNotif={() => setPendingVersionNotif(null)}
           />
         )}
 

@@ -327,7 +327,7 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
     expect(MODAL_SRC).toContain('expiryOverdueItems');
     expect(MODAL_SRC).toContain('expirySoonItems');
     // Read-only v1: no snooze anywhere in the modal.
-    expect(MODAL_SRC.toLowerCase()).not.toContain('snooze');
+    expect(MODAL_SRC.toLowerCase()).toContain('snooze'); // dismiss/snooze upgrade
     // The existing sections are untouched: shop + tire + maintenance
     // alert wiring still present, badge behaviour for shop reminders
     // unchanged.
@@ -339,7 +339,7 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
   it('App counts expiry reminders in the bell badge and clears them on mark-all-read, via the same helper', () => {
     // Exactly two call sites: mark-all-read + badge count.
     expect(APP_SRC.match(/getExpiryReminders\(vehicleMaintenance, debts, todayStr\)/g)).toHaveLength(2);
-    expect(APP_SRC).toContain('if (!readNotificationIds.includes(r.id)) count++;');
+    expect(APP_SRC).toContain("visible(r.id, 'expiry')) count++;");
     // The existing counting mechanism is extended, not replaced:
     // shop reminders still count through the same badge.
     expect(APP_SRC).toContain('shopDetailReminders.forEach');

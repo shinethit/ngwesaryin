@@ -482,7 +482,7 @@ self.addEventListener('notificationclick', (event) => {
           client.postMessage({
             type: 'NGWE_PUSH_OPEN',
             actionTab: data.actionTab || null,
-            openNotifications: Boolean(data.openNotifications),
+            openNotifications: Boolean(data.openNotifications) || !data.actionTab,
           });
           if (typeof client.focus === 'function') return client.focus();
         }

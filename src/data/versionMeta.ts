@@ -22,34 +22,34 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.23';
-export const CURRENT_BUILD_NUMBER = 432;
+export const CURRENT_APP_VERSION = 'v7.7.24';
+export const CURRENT_BUILD_NUMBER = 433;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.23',
-  buildNumber: 432,
+  version: 'v7.7.24',
+  buildNumber: 433,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "Localization bug ပြင်ဆင်ချက်",
-  titleEn: "Localization bug fixes",
+  titleMy: "Localization အဆင့်ဆင့် ပြင်ဆင်ချက်",
+  titleEn: "Localization overhaul",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "မြန်မာဂဏန်း search နှင့် စုဆောင်းအိုး ဘာသာပြန် bug နှစ်ခု ပြင်ထားပါတယ်။",
-  descriptionEn: "Fixed Myanmar-digit search and savings-pot translation bugs.",
+  descriptionMy: "ဝေါဟာရ၊ typography၊ ဂဏန်းစနစ်၊ ဘာသာပြန် coverage နှင့် ပိုက်ဆံအိတ်အသစ် ခလုတ် ပြင်ထားပါတယ်။",
+  descriptionEn: "Terminology, typography, numeral policy, translation coverage and Add Wallet entry fixed.",
   changesMy: [
-    "ရှာဖွေမှုမှာ မြန်မာဂဏန်း ရိုက်ရှာလို့ ရသွားပါတယ်။",
-    "စုဆောင်းအိုး စာသားမှာ ဘာသာစကား ၄ မျိုးလုံး မှန်သွားပါတယ်။",
-    "Localization audit က တွေ့တဲ့ bug ၂ ခု ပြင်ထားပါတယ်။",
-    "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။",
-    "စာရင်းအချက်အလက် မထိခိုက်ပါဘူး။",
+    "ဝေါဟာရ တစ်သမတ်တည်း — အသိပေးချက်၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍ။",
+    "မြန်မာစာ line-height နှင့် စာလုံးအကွာအဝေး ပြင်ထားပါတယ်။",
+    "ငွေပမာဏ Latin ဂဏန်း၊ ရက်စွဲနှင့် အရေအတွက် မြန်မာဂဏန်း စနစ်။",
+    "ထိုင်း/တရုတ် ဘာသာပြန် အပြည့်အစုံ ပါလာပါတယ်။",
+    "ပိုက်ဆံအိတ်အသစ် ခလုတ် ထင်ရှားလာပါတယ်။",
   ],
   changesEn: [
-    "Search now matches Myanmar digits.",
-    "Savings pot text is correct in all four languages.",
-    "Two bugs from the localization audit fixed.",
-    "No other behaviour changed.",
-    "Your data is untouched.",
+    "Consistent terms — notifications, wallets, categories.",
+    "Myanmar line-height and letter-spacing fixed.",
+    "Money in Latin digits, dates and counts in Myanmar digits.",
+    "Full Thai and Chinese translation coverage.",
+    "The Add Wallet button is now clear and reachable.",
   ],
   changesTh: [],
   changesZh: [],

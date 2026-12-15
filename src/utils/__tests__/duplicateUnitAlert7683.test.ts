@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
-    expect(CURRENT_BUILD_NUMBER).toBe(432);
-    expect(VERSION_JSON.version).toBe("v7.7.23");
-    expect(VERSION_JSON.buildNumber).toBe(432);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
+    expect(CURRENT_BUILD_NUMBER).toBe(433);
+    expect(VERSION_JSON.version).toBe("v7.7.24");
+    expect(VERSION_JSON.buildNumber).toBe(433);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.23");
-    expect(top.buildNumber).toBe(432);
+    expect(top.version).toBe("v7.7.24");
+    expect(top.buildNumber).toBe(433);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Localization bug ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Localization bug fixes");
+    expect(top.titleMy).toBe("Localization အဆင့်ဆင့် ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Localization overhaul");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ရှာဖွေမှုမှာ မြန်မာဂဏန်း ရိုက်ရှာလို့ ရသွားပါတယ်။");
-    expect(top.changesEn[0]).toBe("Search now matches Myanmar digits.");
+    expect(top.changesMy[0]).toBe("ဝေါဟာရ တစ်သမတ်တည်း — အသိပေးချက်၊ ပိုက်ဆံအိတ်၊ ကဏ္ဍ။");
+    expect(top.changesEn[0]).toBe("Consistent terms — notifications, wallets, categories.");
   });
 });

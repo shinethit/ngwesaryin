@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.20");
-    expect(CURRENT_BUILD_NUMBER).toBe(429);
-    expect(VERSION_JSON.version).toBe("v7.7.20");
-    expect(VERSION_JSON.buildNumber).toBe(429);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.21");
+    expect(CURRENT_BUILD_NUMBER).toBe(430);
+    expect(VERSION_JSON.version).toBe("v7.7.21");
+    expect(VERSION_JSON.buildNumber).toBe(430);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.20");
-    expect(top.buildNumber).toBe(429);
+    expect(top.version).toBe("v7.7.21");
+    expect(top.buildNumber).toBe(430);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အရောင် 60-30-10 စနစ်");
-    expect(top.titleEn).toBe("60-30-10 color discipline");
+    expect(top.titleMy).toBe("အသိပေးချက် scroll ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Notification scroll fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။");
-    expect(top.changesEn[0]).toBe("Neutrals are tinted with 4% of the accent hue, so screens feel intentionally warm.");
+    expect(top.changesMy[0]).toBe("အသိပေးချက် list ကို အောက်ဆုံးထိ ပွတ်ပြီး ပြန်တက်လို့ရအောင် ပြင်ထားပါတယ်။");
+    expect(top.changesEn[0]).toBe("The notification list now scrolls back up after reaching the bottom.");
   });
 });

@@ -1,20 +1,20 @@
 {
-  "version": "v7.7.20",
-  "buildNumber": 429,
+  "version": "v7.7.21",
+  "buildNumber": 430,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။",
-    "ဝင်ငွေ/ထွက်ငွေ အရောင်က ဂဏန်းနှင့် အမှတ်အသားမှာပဲ ကျန်ပြီး card နောက်ခံတွေ neutral ဖြစ်သွားပါတယ်။",
-    "Amber အပြည့်အရောင်က VIP/Premium အတွက်သာ ကျန်ပြီး warning တွေ neutral ဖြစ်သွားပါတယ်။",
-    "Gradient တွေ single-hue ဖြစ်သွားလို့ screen တစ်ခုမှာ အဓိက action ထင်ရှားလာပါတယ်။",
-    "Dark mode မှာလည်း pastel surface တွေ neutral ဖြစ်သွားပါတယ်။"
+    "အသိပေးချက် list ကို အောက်ဆုံးထိ ပွတ်ပြီး ပြန်တက်လို့ရအောင် ပြင်ထားပါတယ်။",
+    "iPhone မှာ scroll က နောက်က page ဆီ ကူးသွားတဲ့ ပြဿနာ ကာကွယ်ထားပါတယ်။",
+    "Modal အမြင့်ကို iOS address bar နဲ့ မခုန်အောင် ညှိထားပါတယ်။",
+    "အသိပေးချက် dismiss/snooze/grouping အလုပ်လုပ်ပုံ မပြောင်းပါဘူး။",
+    "တခြား modal တွေနဲ့ scroll အပြုအမူ တူညီသွားပါတယ်။"
   ],
   "changesEn": [
-    "Neutrals are tinted with 4% of the accent hue, so screens feel intentionally warm.",
-    "Income/expense colour now lives on the number and marker only; card surfaces are neutral.",
-    "Full amber is reserved for VIP/Premium; warnings are neutral.",
-    "Gradients are single-hue, so the primary action stands out on every screen.",
-    "Dark-mode pastel surfaces are neutralised too."
+    "The notification list now scrolls back up after reaching the bottom.",
+    "Fixed iOS scroll chaining from the modal to the page behind it.",
+    "Modal height no longer jumps with the iOS address bar.",
+    "Dismiss, snooze and grouping behaviour is unchanged.",
+    "Scroll behaviour now matches the other modals."
   ],
   "changesTh": [],
   "changesZh": []

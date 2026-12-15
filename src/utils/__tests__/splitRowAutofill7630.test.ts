@@ -135,19 +135,19 @@ describe('addSplitRow wiring (v7.6.30)', () => {
 
 describe('Version bump to v7.6.30 (build 344)', () => {
   it('version surfaces agree on v7.6.30 / build 344', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.20");
-    expect(CURRENT_BUILD_NUMBER).toBe(429);
-    expect(VERSION_JSON.version).toBe("v7.7.20");
-    expect(VERSION_JSON.buildNumber).toBe(429);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.21");
+    expect(CURRENT_BUILD_NUMBER).toBe(430);
+    expect(VERSION_JSON.version).toBe("v7.7.21");
+    expect(VERSION_JSON.buildNumber).toBe(430);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.20");
-    expect(entry.buildNumber).toBe(429);
+    expect(entry.version).toBe("v7.7.21");
+    expect(entry.buildNumber).toBe(430);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Neutrals are tinted with 4% of the accent hue, so screens feel intentionally warm.");
+    expect(entry.changesMy[0]).toBe("အသိပေးချက် list ကို အောက်ဆုံးထိ ပွတ်ပြီး ပြန်တက်လို့ရအောင် ပြင်ထားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("The notification list now scrolls back up after reaching the bottom.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -1471,7 +1471,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {pick('မှတ်ချက် (ရွေးချယ်ရန်):', 'Note (Optional):', lang)}
+                  {pick('မှတ်ချက် (မထည့်လည်းရ):', 'Note (Optional):', lang)}
                 </label>
                 <input
                   type="text"
@@ -1571,7 +1571,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               </div>
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {pick('မှတ်ချက် (မဖြစ်မနေ မဟုတ်):', 'Note (optional):', lang)}
+                  {pick('မှတ်ချက် (မထည့်လည်းရ):', 'Note (optional):', lang)}
                 </label>
                 <input
                   type="text"

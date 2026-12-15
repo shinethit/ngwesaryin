@@ -264,7 +264,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {pick('အီးမေးလ် (ရွေးချယ်ရန်):', 'Email (Optional):', lang)}
+                  {pick('အီးမေးလ် (မထည့်လည်းရ):', 'Email (Optional):', lang)}
                 </label>
                 <input
                   type="email"

@@ -400,7 +400,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               30 days before it. */}
           <div className="border border-slate-200 rounded-2xl p-3 space-y-3">
             <h3 className="text-xs font-bold text-slate-700">
-              {pick('အာမခံ (မဖြစ်မနေ မဟုတ်)', 'Insurance (optional)', lang)}
+              {pick('အာမခံ (မထည့်လည်းရ)', 'Insurance (optional)', lang)}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>

@@ -35,9 +35,9 @@ export interface AffordabilityCardProps {
 
 const T: Record<string, DictFields> = {
   title: { my: 'ဒါကို ဝယ်လို့ ရနိုင်မလား?', en: 'Can I afford this?' },
-  amountLabel: { my: 'ပမာဏ (မဖြည့်လဲ ရသည်)', en: 'Amount (optional)' },
+  amountLabel: { my: 'ပမာဏ (မထည့်လည်းရ)', en: 'Amount (optional)' },
   amountPlaceholder: { my: 'ဥပမာ ၅၀၀၀၀', en: 'e.g. 50000' },
-  categoryLabel: { my: 'ကဏ္ဍ (မရွေးလဲ ရသည်)', en: 'Category (optional)' },
+  categoryLabel: { my: 'ကဏ္ဍ (မထည့်လည်းရ)', en: 'Category (optional)' },
   anyCategory: { my: 'ကဏ္ဍ အားလုံး', en: 'Any category' },
   breakdownTitle: { my: 'တွက်ချက်မှု', en: 'Breakdown' },
   balanceLabel: { my: 'လက်ကျန်', en: 'Wallet balance' },

@@ -336,7 +336,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
 
             <div className="min-w-0">
               <label className="block text-slate-700 font-semibold mb-1">
-                {pick('ဖုန်းနံပါတ် (ရွေးချယ်ရန်):', 'Phone Number (Optional):', lang)}
+                {pick('ဖုန်းနံပါတ် (မထည့်လည်းရ):', 'Phone Number (Optional):', lang)}
               </label>
               <input
                 type="tel"
@@ -364,7 +364,7 @@ export const DebtModal: React.FC<DebtModalProps> = ({
 
             <div className="min-w-0">
               <label className="block text-slate-700 font-semibold mb-1">
-                {pick('ပြန်ဆပ်ရမည့်ရက် (Due Date):', 'Due Date (Optional):', lang)}
+                {pick('ပြန်ဆပ်ရက် (မထည့်လည်းရ):', 'Due Date (Optional):', lang)}
               </label>
               <input
                 type="date"

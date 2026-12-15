@@ -307,7 +307,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
           <label className="mb-2 block">
             <span className="mb-1 block text-xs font-bold text-slate-500">
-              {textOf({ my: 'နေရာ (ရွေးချယ်နိုင်)', en: 'Place (optional)' }, lang)}
+              {textOf({ my: 'နေရာ (မထည့်လည်းရ)', en: 'Place (optional)' }, lang)}
             </span>
             <input
               type="text"

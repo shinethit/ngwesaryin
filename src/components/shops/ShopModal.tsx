@@ -1041,7 +1041,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div data-field="phone" className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-slate-700">
-                  {pick('ဖုန်းနံပါတ်များ (ရွေးချယ်)', 'Phone Numbers (Optional)', lang)}
+                  {pick('ဖုန်းနံပါတ်များ (မထည့်လည်းရ)', 'Phone Numbers (Optional)', lang)}
                 </label>
                 <button
                   type="button"
@@ -1143,7 +1143,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               location — no coordinates means the plain fallback. */}
           <div className="space-y-2 pt-2">
             <label className="block text-xs font-semibold text-slate-700">
-              {pick('ဆိုင်တည်နေရာ (မဖြစ်မနေ မဟုတ်)', 'Shop location (optional)', lang)}
+              {pick('ဆိုင်တည်နေရာ (မထည့်လည်းရ)', 'Shop location (optional)', lang)}
             </label>
             <div className="grid grid-cols-2 gap-3">
               <input

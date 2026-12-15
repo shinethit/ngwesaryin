@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.12");
-    expect(CURRENT_BUILD_NUMBER).toBe(421);
-    expect(VERSION_JSON.version).toBe("v7.7.12");
-    expect(VERSION_JSON.buildNumber).toBe(421);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
+    expect(CURRENT_BUILD_NUMBER).toBe(422);
+    expect(VERSION_JSON.version).toBe("v7.7.13");
+    expect(VERSION_JSON.buildNumber).toBe(422);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.12");
-    expect(entry.buildNumber).toBe(421);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကွန်ပျူတာ မျက်နှာပြင် ကြီးလာသော်လည်း ဘေးကော်လံများက အကျယ် ပုံသေ (ဘယ် 240px၊ ညာ 380px) ဖြစ်နေပြီး ပြက္ခဒိန် ရက်ကွက်ထဲက ပမာဏဂဏန်း အလယ်က ပြတ်ကျကာ ဈေးနေ့စာသား ဖြတ်ခံရပြီး၊ iPhone တွင် အပေါ်/အောက် bar များ နေရာမငြိမ်ဘဲ ရွေ့နေခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.7.13");
+    expect(entry.buildNumber).toBe(422);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နေ့စဉ်မှတ်စုက ပိတ်ထားလျှင် ဘယ်နေရာမှာမှ မမြင်ရဘဲ ဖွင့်ထားလျှင်လည်း အရောင်၊ ပုံစံ၊ အမှတ်အသား စီမံမှုတို့ မရှိသဖြင့် ဗလာနီးပါး ခံစားရပြီး၊ ပြက္ခဒိန်တွင် ရက်အမည်အပြည့်အစား အတိုကောက်အပိုင်းအစများသာ ပြကာ ဈေးနေ့အမည်များ ဖြတ်ခံနေရပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -17,8 +17,10 @@ import {
   journalOnThisDay,
   journalPlaceOf,
   journalStreak,
+  journalColorOf,
   journalTagsOf,
 } from '../utils/journalInsights';
+import { JournalRichText } from './JournalRichText';
 import { JournalLockGate } from './JournalLockGate';
 
 // [v7.7.11] Day Journal directly BELOW the calendar summary (user
@@ -195,7 +197,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
               {dayEntries.map((entry) => (
                 <article
                   key={entry.id}
-                  className="rounded-xl bg-violet-50/60 p-3"
+                  className={`rounded-xl p-3 ring-1 ${journalColorOf(entry)?.card || 'bg-violet-50/60 ring-transparent'}`}
                   data-journal-entry-id={entry.id}
                 >
                   {journalPlaceOf(entry) && (
@@ -204,9 +206,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
                       {journalPlaceOf(entry)}
                     </p>
                   )}
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">
-                    {journalBodyText(entry)}
-                  </p>
+                  <JournalRichText entry={entry} className="text-sm leading-relaxed text-slate-800" />
                   {entryChips(entry)}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="text-[11px] font-semibold text-slate-400">

@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.12");
-    expect(CURRENT_BUILD_NUMBER).toBe(421);
-    expect(VERSION_JSON.version).toBe("v7.7.12");
-    expect(VERSION_JSON.buildNumber).toBe(421);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
+    expect(CURRENT_BUILD_NUMBER).toBe(422);
+    expect(VERSION_JSON.version).toBe("v7.7.13");
+    expect(VERSION_JSON.buildNumber).toBe(422);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.12");
-    expect(top.buildNumber).toBe(421);
+    expect(top.version).toBe("v7.7.13");
+    expect(top.buildNumber).toBe(422);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ကော်လံကျယ်၊ ပြက္ခဒိန်စာသား အပြည့်နှင့် နေ့စဉ်မှတ်စု အပြည့်အစုံ");
-    expect(top.titleEn).toBe("Wider side columns, full calendar text and a fuller Daily Notes");
+    expect(top.titleMy).toBe("နေ့စဉ်မှတ်စု အပြည့်အစုံနှင့် ပြက္ခဒိန် ရက်အမည် အပြည့်");
+    expect(top.titleEn).toBe("Complete Daily Notes and full calendar weekday names");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(12);
     expect(top.changesEn).toHaveLength(12);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကွန်ပျူတာ မျက်နှာပြင် ကြီးလာသော်လည်း ဘေးကော်လံများက အကျယ် ပုံသေ (ဘယ် 240px၊ ညာ 380px) ဖြစ်နေပြီး ပြက္ခဒိန် ရက်ကွက်ထဲက ပမာဏဂဏန်း အလယ်က ပြတ်ကျကာ ဈေးနေ့စာသား ဖြတ်ခံရပြီး၊ iPhone တွင် အပေါ်/အောက် bar များ နေရာမငြိမ်ဘဲ ရွေ့နေခဲ့ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — On wide screens the side columns stayed fixed (left 240px, right 380px), so calendar day-cell amounts broke mid-number and market-day names were clipped, and on iPhone the top and bottom bars would not stay pinned.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နေ့စဉ်မှတ်စုက ပိတ်ထားလျှင် ဘယ်နေရာမှာမှ မမြင်ရဘဲ ဖွင့်ထားလျှင်လည်း အရောင်၊ ပုံစံ၊ အမှတ်အသား စီမံမှုတို့ မရှိသဖြင့် ဗလာနီးပါး ခံစားရပြီး၊ ပြက္ခဒိန်တွင် ရက်အမည်အပြည့်အစား အတိုကောက်အပိုင်းအစများသာ ပြကာ ဈေးနေ့အမည်များ ဖြတ်ခံနေရပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — Daily Notes were invisible while off and felt empty while on (no colours, templates or tag management), and the calendar showed weekday fragments instead of full names while market-day names were clipped.");
   });
 });

@@ -42,7 +42,7 @@
 // worker controlled the page left them uncached and offline
 // boot died on a 408); a manifest/icon failure no longer kills
 // the whole install (offline shell must survive one bad asset).
-const APP_VERSION = 'v7.7.12';
+const APP_VERSION = 'v7.7.13';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

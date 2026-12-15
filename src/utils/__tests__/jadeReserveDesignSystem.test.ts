@@ -141,7 +141,7 @@ describe('Royal Violet & Gold shell, Dashboard & views integration (phase12/v7.7
   });
 
   it('Smart Calendar day cells size to the card width on desktop side columns', () => {
-    expect(CALENDAR_CARD).toContain("const calendarCellSizeClass = 'min-h-[60px] @[400px]:min-h-[72px] @[560px]:min-h-[88px]';"); // [v7.7.12]
+    expect(CALENDAR_CARD).toContain("const calendarCellSizeClass = 'min-h-[60px] @[400px]:min-h-[72px] @[560px]:min-h-[88px]';"); // [v7.7.13]
     expect(CALENDAR_CARD.match(/:\s*calendarCellSizeClass\b/g)).toHaveLength(2);
     expect(CALENDAR_CARD).not.toContain('sm:min-h-[88px]');
     expect(CALENDAR_CARD).toContain('controlledSelectedDayStr ?? internalSelectedDayStr'); // [v7.7.11] Dashboard owns the selected day

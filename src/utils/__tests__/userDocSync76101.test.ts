@@ -246,6 +246,7 @@ describe('queue payload shape', () => {
       'sharedWalletScope',
       'deletedCategories',
       'deletedBudgets',
+      'journalEnabled',
     ]);
     expect(isUserDocEntityType('savingsPots')).toBe(true);
     expect(isUserDocEntityType('transactions')).toBe(false);

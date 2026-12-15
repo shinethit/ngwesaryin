@@ -12,6 +12,7 @@ import { safeGetItem, safeRemoveItem, safeSetItem } from './storage';
 // stops listeners/writes, but never deletes an entry.
 
 export const JOURNAL_ENABLED_KEY = 'ngwe_journal_enabled';
+export const JOURNAL_ENABLED_AT_KEY = 'ngwe_journal_enabled_at';
 export const JOURNAL_ENTRIES_KEY = 'ngwe_journal_entries';
 export const JOURNAL_DELETED_IDS_KEY = 'ngwe_journal_deleted_ids';
 export const JOURNAL_MAX_TEXT_LENGTH = 20000;
@@ -54,6 +55,42 @@ export function saveJournalEnabled(
     // A failed preference write must not break the app; the in-memory
     // state still reflects the user's choice for this session.
   }
+}
+
+export function loadJournalEnabledAt(storage: JournalStorageAdapter = defaultStorage): number {
+  try { const n = Number(storage.getItem(JOURNAL_ENABLED_AT_KEY)); return Number.isFinite(n) && n > 0 ? n : 0; } catch { return 0; }
+}
+export function saveJournalEnabledAt(at: number, storage: JournalStorageAdapter = defaultStorage): void {
+  try { storage.setItem(JOURNAL_ENABLED_AT_KEY, String(at)); } catch { /* preference only */ }
+}
+/**
+ * [v7.7.13] Journal on/off sync decision. Root cause of the bug:
+ * the flag was per-device localStorage only, so Windows ON never
+ * reached iOS. Now users/{uid}.journalEnabled (+UpdatedAt) is
+ * cloud truth via onSnapshot, writes are queued (writeUserDocFields),
+ * conflict is last-writer-wins by timestamp. Guest stays local.
+ */
+export type JournalEnabledDecision =
+  | { action: 'adopt'; enabled: boolean; at: number }
+  | { action: 'upload-local'; enabled: boolean; at: number }
+  | { action: 'ignore'; reason: string };
+export function decideJournalEnabledSnapshot(input: {
+  cloudValue: unknown; cloudAt: unknown;
+  localEnabled: boolean; localAt: number; ownWritePending: boolean;
+}): JournalEnabledDecision {
+  const cloudAt = typeof input.cloudAt === 'number' && Number.isFinite(input.cloudAt) ? input.cloudAt : 0;
+  if (typeof input.cloudValue === 'boolean') {
+    if (input.ownWritePending && input.localAt >= cloudAt) return { action: 'ignore', reason: 'own-write-pending' };
+    if (cloudAt > input.localAt) return { action: 'adopt', enabled: input.cloudValue, at: cloudAt };
+    if (cloudAt === input.localAt && input.cloudValue === input.localEnabled) return { action: 'ignore', reason: 'echo' };
+    if (input.localAt > cloudAt) return { action: 'upload-local', enabled: input.localEnabled, at: input.localAt };
+    return { action: 'adopt', enabled: input.cloudValue, at: cloudAt };
+  }
+  if (input.cloudValue !== undefined) return { action: 'ignore', reason: 'malformed' };
+  // Field absent: a device that already turned it ON migrates up;
+  // OFF/absent everywhere stays off (opt-in default preserved).
+  if (input.localEnabled) return { action: 'upload-local', enabled: true, at: input.localAt || Date.now() };
+  return { action: 'ignore', reason: 'absent' };
 }
 
 /**

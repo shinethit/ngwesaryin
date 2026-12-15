@@ -165,21 +165,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.12");
-    expect(CURRENT_BUILD_NUMBER).toBe(421);
-    expect(VERSION_JSON.version).toBe("v7.7.12");
-    expect(VERSION_JSON.buildNumber).toBe(421);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
+    expect(CURRENT_BUILD_NUMBER).toBe(422);
+    expect(VERSION_JSON.version).toBe("v7.7.13");
+    expect(VERSION_JSON.buildNumber).toBe(422);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.12");
-    expect(top.buildNumber).toBe(421);
+    expect(top.version).toBe("v7.7.13");
+    expect(top.buildNumber).toBe(422);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ကော်လံကျယ်၊ ပြက္ခဒိန်စာသား အပြည့်နှင့် နေ့စဉ်မှတ်စု အပြည့်အစုံ");
-    expect(top.titleEn).toBe("Wider side columns, full calendar text and a fuller Daily Notes");
+    expect(top.titleMy).toBe("နေ့စဉ်မှတ်စု အပြည့်အစုံနှင့် ပြက္ခဒိန် ရက်အမည် အပြည့်");
+    expect(top.titleEn).toBe("Complete Daily Notes and full calendar weekday names");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

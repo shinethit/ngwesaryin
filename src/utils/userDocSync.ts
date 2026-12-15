@@ -40,6 +40,7 @@ export const USER_DOC_ENTITY_TYPES = [
   'sharedWalletScope',
   'deletedCategories',
   'deletedBudgets',
+  'journalEnabled',
 ] as const;
 
 export type UserDocEntityType = (typeof USER_DOC_ENTITY_TYPES)[number];

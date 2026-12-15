@@ -1074,8 +1074,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
                   {lang === 'my'
-                    ? 'မှတ်စုများသည် ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။ ပိတ်ထားလျှင် မှတ်စုများ မပျက်ပါ — ပြန်ဖွင့်လျှင် ပြန်မြင်ရပါမည်။'
-                    : 'Your notes are private — only you can see them; shared-wallet members cannot. Turning this off keeps every note; turn it back on to see them again.'}
+                    ? '#အမှတ်အသား၊ အရောင်၊ စိတ်အခြေအနေ၊ နေရာ၊ ပုံစံ၊ ပြက္ခဒိန်ပုံစံ၊ ဆက်တိုက်ရက်၊ ရှာဖွေမှု၊ ထုတ်ယူမှုနှင့် PIN လော့ခ် အပြည့်ပါသော ကိုယ်ပိုင်ဒိုင်ယာရီ။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပြီး Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။ ပိတ်ထားလျှင် မှတ်စုများ မပျက်ပါ။'
+                    : 'A full private journal: #tags, colours, mood, place, templates, calendar view, streaks, search, export and a PIN lock. Only you can see it; shared-wallet members cannot. Turning this off keeps every note.'}
                 </div>
               </div>
               <button

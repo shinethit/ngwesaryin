@@ -5,14 +5,19 @@ import { normalizeDebtRecord } from './utils/debtNormalize';
 import { versionText } from './utils/versionText';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
-import { toggleBookmarkInText } from './utils/journalInsights';
+import { deleteTagInText, renameTagInText, toggleBookmarkInText } from './utils/journalInsights';
+import { loadJournalPin } from './utils/journalPin';
+import { isUserDocWritePending } from './lib/userDocSync';
 import { JournalEditorModal } from './components/JournalEditorModal';
 import { useJournal, type JournalNoticeKind } from './hooks/useJournal';
 import {
   formatJournalDateLabel,
   journalBackupNotice,
+  decideJournalEnabledSnapshot,
   loadJournalEnabled,
+  loadJournalEnabledAt,
   saveJournalEnabled,
+  saveJournalEnabledAt,
   shouldProceedAfterIncompleteBackup,
 } from './utils/journal';
 import { PendingDeletionModal } from './components/PendingDeletionModal';
@@ -1675,7 +1680,24 @@ export default function App() {
   // [v7.7.12] Journal app-PIN lock: locked each session while an
   // app PIN is enabled; unlocking once opens list + day panel.
   const [journalUnlocked, setJournalUnlocked] = useState(false);
-  const journalLocked = Boolean(pinSettings.isEnabled && pinSettings.pin) && !journalUnlocked;
+  // [v7.7.13] Journal-only PIN takes precedence when set; else the
+  // app PIN gates as before. Lock again on leaving the journal tab
+  // and after 5 minutes unlocked (timeout), and when tab hidden.
+  const [journalPinRecord, setJournalPinRecord] = useState(() => loadJournalPin());
+  const journalPinHash = journalPinRecord?.hash || pinSettings.pin;
+  const journalPinSalt = journalPinRecord?.salt || pinSettings.pinSalt || '';
+  const journalHasPin = Boolean(journalPinRecord) || Boolean(pinSettings.isEnabled && pinSettings.pin);
+  const journalLocked = journalHasPin && !journalUnlocked;
+  useEffect(() => {
+    if (!journalUnlocked) return;
+    const timer = window.setTimeout(() => setJournalUnlocked(false), 5 * 60 * 1000);
+    const onVis = () => { if (document.hidden) setJournalUnlocked(false); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); };
+  }, [journalUnlocked]);
+  useEffect(() => {
+    if (activeTab !== 'journal') setJournalUnlocked(false);
+  }, [activeTab]);
   const handleJournalNotice = useCallback((kind: JournalNoticeKind, count?: number) => {
     if (kind === 'conflict-kept-both') {
       showToast(
@@ -1708,13 +1730,52 @@ export default function App() {
     onNotice: handleJournalNotice,
   });
   const handleSetJournalEnabled = (next: boolean) => {
+    const at = Date.now();
     saveJournalEnabled(next);
+    saveJournalEnabledAt(at);
     setJournalEnabled(next);
+    // [v7.7.13] Sync the on/off flag itself: queued root-doc write
+    // (offline-safe, retries) for signed-in users; guest local-only.
+    if (user?.uid && !isGuestSession) {
+      writeUserDocFields(user.uid, 'journalEnabled', {
+        journalEnabled: next,
+        journalEnabledUpdatedAt: at,
+      });
+    }
     if (!next) {
       setJournalEditor(null);
       if (activeTab === 'journal') setActiveTab('dashboard');
     }
   };
+  // [v7.7.13] Adopt the cloud journal on/off flag live (no reload):
+  // onSnapshot on users/{uid}, LWW by timestamp, cloud truth.
+  useEffect(() => {
+    if (!user?.uid || isGuestSession) return;
+    const uid = user.uid;
+    const unsub = onSnapshot(doc(db, 'users', uid), (snap) => {
+      const data = snap.exists() ? (snap.data() as Record<string, unknown>) : {};
+      const decision = decideJournalEnabledSnapshot({
+        cloudValue: data.journalEnabled,
+        cloudAt: data.journalEnabledUpdatedAt,
+        localEnabled: loadJournalEnabled(),
+        localAt: loadJournalEnabledAt(),
+        ownWritePending: isUserDocWritePending(uid, 'journalEnabled'),
+      });
+      if (decision.action === 'adopt') {
+        saveJournalEnabled(decision.enabled);
+        saveJournalEnabledAt(decision.at);
+        setJournalEnabled(decision.enabled);
+        if (!decision.enabled) setJournalEditor(null);
+      } else if (decision.action === 'upload-local') {
+        saveJournalEnabledAt(decision.at);
+        writeUserDocFields(uid, 'journalEnabled', {
+          journalEnabled: decision.enabled,
+          journalEnabledUpdatedAt: decision.at,
+        });
+      }
+    }, () => { /* offline: local flag stands, queue retries writes */ });
+    return unsub;
+  }, [user?.uid, isGuestSession]);
   // Journal tab exists only while enabled.
   useEffect(() => {
     if (!journalEnabled && activeTab === 'journal') setActiveTab('dashboard');
@@ -1737,6 +1798,20 @@ export default function App() {
       { date: entry.date, text: toggleBookmarkInText(entry.text) },
       entry.revision,
     );
+  };
+  // [v7.7.13] Tag rename/delete rewrite the tag token in every
+  // affected entry through the normal revision-checked update path.
+  const handleRenameJournalTag = (from: string, to: string) => {
+    for (const entry of journal.entries) {
+      const next = renameTagInText(entry.text, from, to);
+      if (next !== entry.text) journal.updateEntry(entry.id, { date: entry.date, text: next }, entry.revision);
+    }
+  };
+  const handleDeleteJournalTag = (tag: string) => {
+    for (const entry of journal.entries) {
+      const next = deleteTagInText(entry.text, tag);
+      if (next !== entry.text && next.trim()) journal.updateEntry(entry.id, { date: entry.date, text: next }, entry.revision);
+    }
   };
   const handleDeleteJournalEntry = (entry: JournalEntry) => {
     const dateLabel = formatJournalDateLabel(entry.date, lang);
@@ -4294,9 +4369,10 @@ export default function App() {
               onEditJournal={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
               onDeleteJournal={handleDeleteJournalEntry}
               journalLocked={journalLocked}
-              journalPinHash={pinSettings.pin}
-              journalPinSalt={pinSettings.pinSalt || ''}
+              journalPinHash={journalPinHash}
+              journalPinSalt={journalPinSalt}
               onUnlockJournal={() => setJournalUnlocked(true)}
+              onEnableJournal={() => { handleSetJournalEnabled(true); setActiveTab('journal'); }}
               onQuickAddTransaction={handleCreatePotTransfer}
             />
             <AdBanner
@@ -4328,15 +4404,17 @@ export default function App() {
                 setJournalEditor({ date: getTodayLocalStr(), initialText: promptText + '\n\n' })
               }
               onToggleBookmark={handleToggleJournalBookmark}
-              locked={journalLocked}
-              pinHash={pinSettings.pin}
-              pinSalt={pinSettings.pinSalt || ''}
-              onUnlock={() => setJournalUnlocked(true)}
-              onLock={
-                pinSettings.isEnabled && pinSettings.pin
-                  ? () => setJournalUnlocked(false)
-                  : undefined
+              onRenameTag={handleRenameJournalTag}
+              onDeleteTag={handleDeleteJournalTag}
+              onAddWithTemplate={(body) =>
+                setJournalEditor({ date: getTodayLocalStr(), initialText: body })
               }
+              onJournalPinChanged={() => setJournalPinRecord(loadJournalPin())}
+              locked={journalLocked}
+              pinHash={journalPinHash}
+              pinSalt={journalPinSalt}
+              onUnlock={() => setJournalUnlocked(true)}
+              onLock={journalHasPin ? () => setJournalUnlocked(false) : undefined}
             />
           </div>
         )}
@@ -5370,6 +5448,7 @@ export default function App() {
           onUpdate={journal.updateEntry}
           onSaveAsSeparate={journal.saveDraftAsSeparate}
           onDeleteRequest={handleDeleteJournalEntry}
+          allEntries={journal.entries}
         />
       )}
       {user && pendingDeletionInfo && (

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, Download, Flame, History, List, Lock, MapPin, NotebookPen, PenLine, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, Download, Flame, Hash, History, LayoutTemplate, List, Lock, MapPin, NotebookPen, Palette, PenLine, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
 import type { JournalSyncState } from '../hooks/useJournal';
@@ -24,8 +24,21 @@ import {
   journalTagCounts,
   journalTagsOf,
   journalWordCount,
+  JOURNAL_COLORS,
+  JOURNAL_PROMPTS,
+  JOURNAL_TEMPLATES,
+  buildJournalExportJson,
+  buildJournalExportMarkdown,
+  journalColorCounts,
+  journalColorOf,
+  journalLongestStreak,
+  journalMoodCounts,
+  journalTotalWords,
+  type JournalColorId,
   type JournalMood,
 } from '../utils/journalInsights';
+import { JournalRichText } from './JournalRichText';
+import { clearJournalPin, isValidJournalPin, loadJournalPin, setJournalPin, verifyJournalPin } from '../utils/journalPin';
 import { JournalLockGate } from './JournalLockGate';
 import { getLocalDateString } from '../utils/dateUtils';
 import { textOf } from '../utils/i18nText';
@@ -58,6 +71,11 @@ interface JournalViewProps {
   pinSalt?: string;
   onUnlock?: () => void;
   onLock?: () => void;
+  // [v7.7.13] Tag rename/delete + template start + journal PIN.
+  onRenameTag?: (from: string, to: string) => void;
+  onDeleteTag?: (tag: string) => void;
+  onAddWithTemplate?: (body: string) => void;
+  onJournalPinChanged?: () => void;
 }
 
 export const JournalView: React.FC<JournalViewProps> = ({
@@ -81,6 +99,10 @@ export const JournalView: React.FC<JournalViewProps> = ({
   pinSalt = '',
   onUnlock,
   onLock,
+  onRenameTag,
+  onDeleteTag,
+  onAddWithTemplate,
+  onJournalPinChanged,
 }) => {
   const my = lang === 'my';
   const [query, setQuery] = useState('');
@@ -92,6 +114,11 @@ export const JournalView: React.FC<JournalViewProps> = ({
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [dateFilter, setDateFilter] = useState<string | null>(null);
+  const [colorFilter, setColorFilter] = useState<JournalColorId | null>(null);
+  const [promptOffset, setPromptOffset] = useState(0);
+  const [pinRecord, setPinRecord] = useState(() => loadJournalPin());
+  const [pinDraft, setPinDraft] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
   const todayStr = getLocalDateString(new Date());
   const [calCursor, setCalCursor] = useState(() => {
     const now = new Date();
@@ -105,8 +132,9 @@ export const JournalView: React.FC<JournalViewProps> = ({
         mood: moodFilter,
         bookmarkedOnly,
         date: dateFilter,
+        color: colorFilter,
       }),
-    [entries, query, tagFilter, moodFilter, bookmarkedOnly, dateFilter],
+    [entries, query, tagFilter, moodFilter, bookmarkedOnly, dateFilter, colorFilter],
   );
   const stats = useMemo(() => journalStats(entries, todayStr), [entries, todayStr]);
   const prompt = useMemo(() => journalPromptForDate(todayStr), [todayStr]);
@@ -115,14 +143,14 @@ export const JournalView: React.FC<JournalViewProps> = ({
     () => journalCalendarMonth(entries, calCursor.year, calCursor.month),
     [entries, calCursor],
   );
-  const exportNotes = () => {
-    const blob = new Blob([buildJournalExportText(entries)], {
-      type: 'text/plain;charset=utf-8',
-    });
+  const exportNotes = (format: 'txt' | 'md' | 'json' = 'txt') => {
+    const content = format === 'md' ? buildJournalExportMarkdown(entries)
+      : format === 'json' ? buildJournalExportJson(entries) : buildJournalExportText(entries);
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ngwesaryin-daily-notes-${todayStr}.txt`;
+    a.download = `ngwesaryin-daily-notes-${todayStr}.${format}`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -151,7 +179,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
 
   return (
     <div className="mx-auto w-full max-w-3xl px-3 pb-24 pt-3 sm:px-4" data-journal-view="true">
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h1 className="flex items-center gap-2 text-lg font-black text-slate-900">
           <NotebookPen className="h-5 w-5 text-violet-600" />
           {my ? 'နေ့စဉ်မှတ်စု' : 'Daily Notes'}
@@ -160,8 +188,8 @@ export const JournalView: React.FC<JournalViewProps> = ({
           {!locked && entries.length > 0 && (
             <button
               type="button"
-              onClick={exportNotes}
-              className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-50 px-3.5 text-sm font-black text-violet-700"
+              onClick={() => exportNotes()}
+              className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700"
               data-journal-export="true"
             >
               <Download className="h-4 w-4" />
@@ -183,7 +211,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
             <button
               type="button"
               onClick={onAddToday}
-              className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-600 px-4 text-sm font-black text-white shadow-sm"
+              className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-violet-600 px-3.5 text-xs font-black text-white shadow-sm"
               data-journal-add-today="true"
             >
               <Plus className="h-4 w-4" />
@@ -241,6 +269,146 @@ export const JournalView: React.FC<JournalViewProps> = ({
         >
           {my ? 'ဒီအကြောင်း ရေးမည်' : 'Write about this'}
         </button>
+      </section>
+
+      <section className="mb-3 rounded-3xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-100" data-journal-templates="true">
+        <h2 className="flex items-center gap-1.5 text-xs font-black text-violet-950">
+          <LayoutTemplate className="h-3.5 w-3.5 text-violet-600" />
+          {my ? 'ပုံစံဖြင့် စရေးမည်' : 'Start from a template'}
+        </h2>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {JOURNAL_TEMPLATES.map((tpl) => (
+            <button key={tpl.id} type="button" data-journal-template={tpl.id}
+              onClick={() => onAddWithTemplate?.(my ? tpl.bodyMy : tpl.bodyEn)}
+              className="min-h-11 rounded-full bg-violet-50 px-3.5 text-xs font-black text-violet-700 ring-1 ring-violet-100">
+              {my ? tpl.my : tpl.en}
+            </button>
+          ))}
+        </div>
+        <h2 className="mt-3 flex items-center gap-1.5 text-xs font-black text-violet-950">
+          <Sparkles className="h-3.5 w-3.5 text-violet-600" />
+          {my ? 'ရေးစရာ အကြံပြုချက်များ' : 'Writing suggestions'}
+        </h2>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {[0, 1, 2].map((i) => {
+            const pr = JOURNAL_PROMPTS[(promptOffset + i) % JOURNAL_PROMPTS.length];
+            return (
+              <button key={i} type="button" data-journal-prompt-chip="true"
+                onClick={() => onAddWithPrompt?.(textOf({ my: pr.my, en: pr.en }, lang))}
+                className="min-h-11 rounded-full bg-amber-50 px-3.5 text-left text-xs font-bold text-amber-900 ring-1 ring-amber-100">
+                {textOf({ my: pr.my, en: pr.en }, lang)}
+              </button>
+            );
+          })}
+          <button type="button" data-journal-prompt-more="true" onClick={() => setPromptOffset((o) => o + 3)}
+            className="min-h-11 rounded-full bg-slate-100 px-3.5 text-xs font-black text-slate-700">
+            {my ? 'နောက်ထပ် အကြံပြုချက်' : 'More suggestions'}
+          </button>
+        </div>
+      </section>
+
+      {entries.length > 0 && (
+        <section className="mb-3 rounded-3xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-100" data-journal-stats-panel="true">
+          <h2 className="text-xs font-black text-violet-950">{my ? 'မှတ်စု အနှစ်ချုပ်' : 'Journal stats'}</h2>
+          <p className="mt-1 text-xs font-bold leading-relaxed text-slate-600">
+            {textOf({
+              my: `စုစုပေါင်း ${stats.totalEntries} ခု · စကားလုံး ${journalTotalWords(entries)} · အရှည်ဆုံး ဆက်တိုက်ရက် ${journalLongestStreak(entries)} ရက် · ဒီလ ${stats.thisMonthEntries} ခု`,
+              en: `${stats.totalEntries} entries · ${journalTotalWords(entries)} words · longest streak ${journalLongestStreak(entries)} days · ${stats.thisMonthEntries} this month`,
+            }, lang)}
+          </p>
+          {journalMoodCounts(entries).length > 0 && (
+            <p className="mt-1 text-xs font-bold text-slate-600" data-journal-mood-stats="true">
+              {journalMoodCounts(entries).map(({ mood, count }) => {
+                const label = JOURNAL_MOODS.find((m) => m.id === mood);
+                return `${label ? textOf({ my: label.my, en: label.en }, lang) : mood} ${count}`;
+              }).join(' · ')}
+            </p>
+          )}
+          {tagCounts.length > 0 && (
+            <div className="mt-2" data-journal-tag-cloud="true">
+              <h3 className="flex items-center gap-1 text-[11px] font-black text-slate-500"><Hash className="h-3 w-3" />{my ? 'အမှတ်အသားများ (နှိပ်ရင် စစ်ထုတ်မည်)' : 'Tags (tap to filter)'}</h3>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {tagCounts.map(({ tag, count }) => (
+                  <span key={tag} className="inline-flex items-center gap-0.5">
+                    <button type="button" data-journal-tag-cloud-item={tag} aria-pressed={tagFilter === tag}
+                      onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
+                      className={`min-h-11 rounded-full px-3 text-xs font-black ${tagFilter === tag ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'}`}
+                      style={{ fontSize: count >= 5 ? 14 : count >= 3 ? 13 : 12 }}>
+                      #{tag} · {count}
+                    </button>
+                    <button type="button" data-journal-tag-rename={tag} aria-label={my ? `#${tag} အမည်ပြောင်းမည်` : `Rename #${tag}`}
+                      onClick={() => { const next = window.prompt(my ? `#${tag} ကို အမည်အသစ် ထည့်ပါ` : `New name for #${tag}`, tag); if (next && next.trim() && next.trim() !== tag) onRenameTag?.(tag, next.trim()); }}
+                      className="min-h-11 rounded-full bg-slate-100 px-2 text-[11px] font-black text-slate-600">{my ? 'ပြင်' : 'Edit'}</button>
+                    <button type="button" data-journal-tag-delete={tag} aria-label={my ? `#${tag} ဖျက်မည်` : `Delete #${tag}`}
+                      onClick={() => { if (window.confirm(my ? `#${tag} အမှတ်အသားကို မှတ်စုအားလုံးက ဖယ်မလား? မှတ်စုစာသား မပျက်ပါ။` : `Remove #${tag} from all notes? Note text stays.`)) onDeleteTag?.(tag); }}
+                      className="min-h-11 rounded-full bg-rose-50 px-2 text-[11px] font-black text-rose-700">{my ? 'ဖျက်' : 'Del'}</button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {journalColorCounts(entries).length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5" data-journal-color-filter="true">
+              <Palette className="h-3.5 w-3.5 text-violet-600" />
+              {journalColorCounts(entries).map(({ color, count }) => (
+                <button key={color.id} type="button" data-journal-color-filter-item={color.id} aria-pressed={colorFilter === color.id}
+                  onClick={() => setColorFilter(colorFilter === color.id ? null : color.id)}
+                  className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-black ring-1 ${colorFilter === color.id ? 'bg-violet-600 text-white ring-violet-600' : `${color.chip} ring-slate-200`}`}>
+                  <span className="h-3 w-3 rounded-full" style={{ background: color.dot }} />
+                  {my ? color.my : color.en} · {count}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-1.5" data-journal-export-formats="true">
+            {(['txt', 'md', 'json'] as const).map((fmt) => (
+              <button key={fmt} type="button" data-journal-export-format={fmt} onClick={() => exportNotes(fmt)}
+                className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-50 px-3.5 text-xs font-black text-violet-700">
+                <Download className="h-3.5 w-3.5" />{fmt.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mb-3 rounded-3xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-100" data-journal-pin-settings="true">
+        <h2 className="flex items-center gap-1.5 text-xs font-black text-violet-950"><Lock className="h-3.5 w-3.5 text-violet-600" />{my ? 'မှတ်စု PIN လော့ခ်' : 'Journal PIN lock'}</h2>
+        <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500">
+          {pinRecord
+            ? (my ? 'PIN ဖွင့်ထားသည် — မှတ်စုမျက်နှာပြင်က ထွက်လျှင်/ခဏကြာလျှင် အလိုအလျောက် လော့ခ်ကျပါမည်။' : 'PIN is on — leaving this section or waiting locks it again.')
+            : (my ? 'မှတ်စုအတွက်သာ သီးသန့် PIN (ဂဏန်း ၄–၈ လုံး) ထားနိုင်ပါသည်။ PIN ကို လျှို့ဝှက်ကုဒ်ဖြင့်သာ သိမ်းပါသည်။' : 'Set a PIN just for your journal (4–8 digits). It is stored only as a secure hash.')}
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <input type="password" inputMode="numeric" autoComplete="off" value={pinDraft}
+            onChange={(e) => setPinDraft(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
+            placeholder={my ? 'PIN အသစ်' : 'New PIN'} aria-label={my ? 'မှတ်စု PIN အသစ်' : 'New journal PIN'}
+            className="min-h-11 w-36 rounded-full border border-slate-200 bg-slate-50 px-4 text-center text-sm font-black tracking-[0.3em] outline-none focus:border-violet-400"
+            data-journal-pin-new="true" />
+          <button type="button" data-journal-pin-set="true" disabled={!isValidJournalPin(pinDraft)}
+            onClick={async () => {
+              if (pinRecord) {
+                const cur = window.prompt(my ? 'လက်ရှိ PIN ကို ထည့်ပါ' : 'Enter current PIN') || '';
+                if (!(await verifyJournalPin(cur, pinRecord))) { setPinMsg(my ? 'လက်ရှိ PIN မှားနေပါသည်' : 'Current PIN is wrong'); return; }
+              }
+              const rec = await setJournalPin(pinDraft); setPinRecord(rec); setPinDraft('');
+              setPinMsg(my ? 'PIN သိမ်းပြီးပါပြီ' : 'PIN saved'); onJournalPinChanged?.();
+            }}
+            className="min-h-11 rounded-full bg-violet-600 px-4 text-xs font-black text-white disabled:opacity-40">
+            {pinRecord ? (my ? 'PIN ပြောင်းမည်' : 'Change PIN') : (my ? 'PIN ထားမည်' : 'Set PIN')}
+          </button>
+          {pinRecord && (
+            <button type="button" data-journal-pin-remove="true"
+              onClick={async () => {
+                const cur = window.prompt(my ? 'ဖယ်ရန် လက်ရှိ PIN ကို ထည့်ပါ' : 'Enter current PIN to remove') || '';
+                if (!(await verifyJournalPin(cur, pinRecord))) { setPinMsg(my ? 'PIN မှားနေပါသည်' : 'Wrong PIN'); return; }
+                clearJournalPin(); setPinRecord(null); setPinMsg(my ? 'PIN ဖယ်ပြီးပါပြီ' : 'PIN removed'); onJournalPinChanged?.();
+              }}
+              className="min-h-11 rounded-full bg-rose-50 px-4 text-xs font-black text-rose-700">
+              {my ? 'PIN ဖယ်မည်' : 'Remove PIN'}
+            </button>
+          )}
+        </div>
+        {pinMsg && <p className="mt-1.5 text-xs font-black text-violet-700" data-journal-pin-msg="true">{pinMsg}</p>}
       </section>
 
       {onThisDay.length > 0 && (
@@ -338,6 +506,14 @@ export const JournalView: React.FC<JournalViewProps> = ({
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
+          <div className="mb-1 grid grid-cols-7 gap-1 text-center" data-journal-calendar-weekdays="true">
+            {(my
+              ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
+              : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+            ).map((d) => (
+              <span key={d} data-journal-weekday={d} className="min-w-0 break-words text-[8.5px] font-black leading-[1.6] text-slate-500 [overflow-wrap:anywhere]">{d}</span>
+            ))}
+          </div>
           <div className="grid grid-cols-7 gap-1">
             {calendarCells.map((cell, idx) =>
               cell === null ? (
@@ -358,7 +534,9 @@ export const JournalView: React.FC<JournalViewProps> = ({
                   <span>{cell.dayNum}</span>
                   {cell.count > 0 && (
                     <span className="flex items-center gap-0.5 text-[10px] font-black">
-                      <span className={`h-1.5 w-1.5 rounded-full ${dateFilter === cell.date ? 'bg-white' : 'bg-violet-600'}`} />
+                      {(cell.colors && cell.colors.length > 0 ? cell.colors.slice(0, 3) : ['#7c3aed']).map((dot) => (
+                        <span key={dot} data-journal-calendar-dot={dot} className="h-1.5 w-1.5 rounded-full" style={{ background: dateFilter === cell.date ? '#ffffff' : dot }} />
+                      ))}
                       {cell.count}
                       {cell.bookmarked && <Bookmark className="h-3 w-3" />}
                     </span>
@@ -455,8 +633,8 @@ export const JournalView: React.FC<JournalViewProps> = ({
           </h2>
           <p className="mx-auto mt-2 max-w-sm text-sm font-medium leading-relaxed text-slate-500">
             {my
-              ? 'နေ့တိုင်း ဖြစ်ခဲ့တာတွေ၊ အတွေးတွေနဲ့ မမေ့ချင်တာတွေကို ရက်စွဲနဲ့တကွ ရေးထားနိုင်ပါသည်။'
-              : 'Write what happened each day, your thoughts, and anything you do not want to forget — kept with its date.'}
+              ? 'နေ့တိုင်း ဖြစ်ခဲ့တာတွေကို #အမှတ်အသား၊ အရောင်၊ စိတ်အခြေအနေ၊ နေရာတို့နဲ့တကွ ရေးထားနိုင်ပါသည်။ အပေါ်က ပုံစံ/အကြံပြုချက်တစ်ခုကို နှိပ်ပြီး စရေးပါ။'
+              : 'Write each day with #tags, colours, mood and place. Tap a template or suggestion above to start.'}
           </p>
           <button
             type="button"
@@ -483,8 +661,9 @@ export const JournalView: React.FC<JournalViewProps> = ({
                 {group.entries.map((entry) => (
                   <article
                     key={entry.id}
-                    className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100"
+                    className={`rounded-3xl p-4 shadow-sm ring-1 ${journalColorOf(entry)?.card || 'bg-white ring-slate-100'}`}
                     data-journal-entry-id={entry.id}
+                    data-journal-entry-color={journalColorOf(entry)?.id || 'none'}
                   >
                     {journalPlaceOf(entry) && (
                       <p className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-800" data-journal-place="true">
@@ -492,25 +671,30 @@ export const JournalView: React.FC<JournalViewProps> = ({
                         {journalPlaceOf(entry)}
                       </p>
                     )}
-                    <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-800">
-                      {journalBodyText(entry)}
-                    </p>
+                    <JournalRichText entry={entry} className="text-[15px] leading-relaxed text-slate-800" />
                     {(() => {
                       const mood = journalMoodOf(entry);
                       const moodLabel = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
                       const tags = journalTagsOf(entry);
-                      if (!moodLabel && tags.length === 0) return null;
+                      const color = journalColorOf(entry); if (!moodLabel && tags.length === 0 && !color) return null;
                       return (
                         <div className="mt-2 flex flex-wrap gap-1.5">
+                          {color && (
+                            <button type="button" data-journal-color-chip={color.id} onClick={() => setColorFilter(color.id)}
+                              className={`flex min-h-11 items-center gap-1 rounded-full px-2.5 text-[11px] font-black ${color.chip}`}>
+                              <span className="h-2.5 w-2.5 rounded-full" style={{ background: color.dot }} />{my ? color.my : color.en}
+                            </button>
+                          )}
                           {moodLabel && (
                             <span data-journal-mood={mood} className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-800">
                               {textOf({ my: `စိတ်အခြေအနေ — ${moodLabel.my}`, en: `Mood — ${moodLabel.en}` }, lang)}
                             </span>
                           )}
                           {tags.map((tag) => (
-                            <span key={tag} data-journal-tag={tag} className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800">
+                            <button key={tag} type="button" data-journal-tag={tag} onClick={() => setTagFilter(tag)}
+                              className="min-h-11 rounded-full bg-violet-100 px-2.5 text-[11px] font-black text-violet-800">
                               #{tag}
-                            </span>
+                            </button>
                           ))}
                         </div>
                       );
@@ -543,7 +727,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onEdit(entry)}
-                        className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-50 px-3.5 text-sm font-black text-violet-700"
+                        className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700"
                       >
                         <PenLine className="h-4 w-4" />
                         {my ? 'ပြင်မည်' : 'Edit'}

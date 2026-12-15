@@ -39,7 +39,7 @@ describe('overlay toggles (v7.7.0)', () => {
   });
 
   it('cell height scales via container queries for both overlay states', () => {
-    expect(CARD).toContain("const calendarCellSizeClass = 'min-h-[60px] @[400px]:min-h-[72px] @[560px]:min-h-[88px]';"); // [v7.7.12]
+    expect(CARD).toContain("const calendarCellSizeClass = 'min-h-[60px] @[400px]:min-h-[72px] @[560px]:min-h-[88px]';"); // [v7.7.13]
     expect(
       CARD.match(/anyOverlayOn \? calendarOverlayCellClass : calendarCellSizeClass/g),
     ).toHaveLength(2);

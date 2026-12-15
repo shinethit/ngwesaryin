@@ -40,7 +40,7 @@ import { safeSetItem } from '../utils/storage';
 import { CategoryTile } from './CategoryIcon';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
-import { getMonthNames, getWeekdayNames, getWeekdayShortNames } from '../utils/monthLabels';
+import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 
 export type RecordsCalendarMode = 'both' | 'net';
 
@@ -175,7 +175,11 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
   while (cells.length % 7 !== 0) cells.push(null);
 
   const months = getMonthNames(lang);
-  const days = getWeekdayShortNames(lang);
+  const days = lang === 'my'
+    ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
+    : lang === 'en'
+      ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+      : getWeekdayNames(lang); // [v7.7.13] full names, wrap — never fragments
   // [v7.6.64] The header note states the unit so cells can stay bare
   // numbers. Read at render time, the same way formatLakhs reads it.
   const isKyatMode = getAmountDisplayMode() === 'kyat';
@@ -233,7 +237,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
       {/* Weekday header */}
       <div className="grid grid-cols-7 gap-1 text-center">
         {days.map((d) => (
-          <span key={d} className="text-[10px] font-bold text-slate-400 py-0.5">
+          <span key={d} data-records-weekday={d} className="min-w-0 break-words px-0 text-[8.5px] font-bold leading-[1.6] text-slate-400 py-0.5 [overflow-wrap:anywhere]">
             {d}
           </span>
         ))}

@@ -9,14 +9,22 @@ import {
   isValidJournalDate,
 } from '../utils/journal';
 import {
+  JOURNAL_COLORS,
   JOURNAL_MOODS,
+  JOURNAL_TEMPLATES,
+  completeJournalTag,
   composeJournalText,
   journalBodyText,
+  journalColorOf,
   journalMoodOf,
+  journalPartialTag,
   journalPlaceOf,
+  journalTagSuggestions,
   journalWordCount,
+  toggleColorInText,
   toggleMoodInText,
 } from '../utils/journalInsights';
+import { JournalRichText } from './JournalRichText';
 import { textOf } from '../utils/i18nText';
 
 // [v7.7.0] Daily Notes editor. Plain text only — rendered with
@@ -43,6 +51,8 @@ interface JournalEditorModalProps {
   ) => { status: 'saved'; entry: JournalEntry } | { status: 'conflict'; current: JournalEntry } | { status: 'missing' };
   onSaveAsSeparate: (date: string, text: string) => JournalEntry | null;
   onDeleteRequest: (entry: JournalEntry) => void;
+  // [v7.7.13] Existing entries for hashtag autocomplete.
+  allEntries?: JournalEntry[];
 }
 
 export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
@@ -58,6 +68,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   onUpdate,
   onSaveAsSeparate,
   onDeleteRequest,
+  allEntries = [],
 }) => {
   const my = lang === 'my';
   const [date, setDate] = useState(initialDate);
@@ -68,6 +79,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const [baseRevision, setBaseRevision] = useState(0);
   const [conflict, setConflict] = useState<JournalEntry | null>(null);
   const [showTooLong, setShowTooLong] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const openedForRef = useRef<string>('');
 
   useEffect(() => {
@@ -235,6 +248,63 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             </p>
           </div>
 
+          <div className="mb-2" data-journal-color-picker="true">
+            <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'အရောင်' : 'Colour'}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {JOURNAL_COLORS.map((color) => {
+                const active = journalColorOf({ text })?.id === color.id;
+                return (
+                  <button key={color.id} type="button" aria-pressed={active} data-journal-color-option={color.id}
+                    onClick={() => setText(toggleColorInText(text, active ? null : color.id))}
+                    className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-black ring-1 ${active ? 'bg-violet-600 text-white ring-violet-600' : `${color.chip} ring-slate-200`}`}>
+                    <span className="h-3.5 w-3.5 rounded-full ring-1 ring-white" style={{ background: color.dot }} />
+                    {my ? color.my : color.en}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {!entry && (
+            <div className="mb-2" data-journal-editor-templates="true">
+              <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'ပုံစံ' : 'Template'}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {JOURNAL_TEMPLATES.map((tpl) => (
+                  <button key={tpl.id} type="button" data-journal-editor-template={tpl.id}
+                    onClick={() => setText((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${my ? tpl.bodyMy : tpl.bodyEn}` : (my ? tpl.bodyMy : tpl.bodyEn)))}
+                    className="min-h-11 rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100">
+                    {my ? tpl.my : tpl.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mb-1.5 flex flex-wrap gap-1.5" data-journal-format-toolbar="true">
+            {([
+              { id: 'bold', label: my ? 'စာလုံးထူ' : 'Bold', wrap: (sel: string) => `**${sel || (my ? 'စာသား' : 'text')}**` },
+              { id: 'italic', label: my ? 'စာလုံးစောင်း' : 'Italic', wrap: (sel: string) => `*${sel || (my ? 'စာသား' : 'text')}*` },
+              { id: 'heading', label: my ? 'ခေါင်းစဉ်' : 'Heading', wrap: (sel: string) => `# ${sel || (my ? 'ခေါင်းစဉ်' : 'Heading')}` },
+              { id: 'list', label: my ? 'စာရင်း' : 'List', wrap: (sel: string) => `- ${sel || (my ? 'အချက်' : 'item')}` },
+            ]).map((tool) => (
+              <button key={tool.id} type="button" data-journal-format={tool.id}
+                onClick={() => {
+                  const ta = textareaRef.current;
+                  const start = ta?.selectionStart ?? text.length;
+                  const end = ta?.selectionEnd ?? text.length;
+                  setText(text.slice(0, start) + tool.wrap(text.slice(start, end)) + text.slice(end));
+                }}
+                className="min-h-11 rounded-full bg-slate-100 px-3.5 text-xs font-black text-slate-700">
+                {tool.label}
+              </button>
+            ))}
+            <button type="button" data-journal-preview-toggle="true" aria-pressed={showPreview}
+              onClick={() => setShowPreview(!showPreview)}
+              className={`min-h-11 rounded-full px-3.5 text-xs font-black ${showPreview ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}>
+              {my ? 'အစမ်းကြည့်မည်' : 'Preview'}
+            </button>
+          </div>
+
           <label className="mb-2 block">
             <span className="mb-1 block text-xs font-bold text-slate-500">
               {textOf({ my: 'နေရာ (ရွေးချယ်နိုင်)', en: 'Place (optional)' }, lang)}
@@ -250,6 +320,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           </label>
 
           <textarea
+            ref={textareaRef}
             value={text}
             onChange={(event) => {
               setText(event.target.value);
@@ -264,6 +335,28 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-violet-400"
             data-journal-textarea="true"
           />
+          {(() => {
+            const partial = journalPartialTag(text);
+            if (partial === null) return null;
+            const suggestions = journalTagSuggestions(allEntries, partial);
+            if (suggestions.length === 0) return null;
+            return (
+              <div className="mt-1.5 flex flex-wrap gap-1.5" data-journal-tag-autocomplete="true">
+                {suggestions.map((tag) => (
+                  <button key={tag} type="button" data-journal-tag-suggestion={tag}
+                    onClick={() => setText(completeJournalTag(text, tag))}
+                    className="min-h-11 rounded-full bg-violet-600 px-3.5 text-xs font-black text-white">
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
+          {showPreview && (
+            <div className="mt-2 rounded-2xl bg-violet-50 px-3 py-2.5 ring-1 ring-violet-100" data-journal-preview="true">
+              <JournalRichText entry={{ text }} className="text-[15px] leading-relaxed text-slate-800" />
+            </div>
+          )}
           <div className="mt-1 flex items-center justify-between gap-3">
             <span className="text-xs font-semibold text-slate-400">
               {textOf(

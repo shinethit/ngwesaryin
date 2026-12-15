@@ -92,6 +92,8 @@ interface DashboardProps {
   journalPinHash?: string;
   journalPinSalt?: string;
   onUnlockJournal?: () => void;
+  // [v7.7.13] Discoverable opt-in entry (explains, never forces).
+  onEnableJournal?: () => void;
   // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
   // path (App threads handleCreatePotTransfer, which is the
   // generic validated create). Absent = card hidden.
@@ -115,7 +117,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal,
-  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal,
+  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onEnableJournal,
   onQuickAddTransaction,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
@@ -866,6 +868,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* [v7.7.11] Day Journal directly below the calendar,
               travelling with it into the desktop rail. Only while
               Daily Notes is enabled; while off, nothing renders. */}
+          {/* [v7.7.13] While OFF, one clear discoverable card
+              explains Daily Notes and offers to turn it on —
+              never forced, no entries/listener while off. */}
+          {!journalEnabled && onEnableJournal && (
+            <section className="rounded-3xl bg-violet-50 p-4 ring-1 ring-violet-100" data-journal-discover="true">
+              <h3 className="text-sm font-black text-violet-950">
+                {textOf({ my: 'နေ့စဉ်မှတ်စု — ကိုယ်ပိုင် ဒိုင်ယာရီ', en: 'Daily Notes — your private journal' }, lang)}
+              </h3>
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-600">
+                {textOf({
+                  my: '#အမှတ်အသား၊ အရောင်၊ စိတ်အခြေအနေ၊ နေရာ၊ ပုံစံ၊ ပြက္ခဒိန်ပုံစံ၊ ဆက်တိုက်ရက်၊ ရှာဖွေမှုနှင့် PIN လော့ခ် အပြည့်ပါပါတယ်။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပြီး မူလအားဖြင့် ပိတ်ထားပါသည်။',
+                  en: 'Full journal: #tags, colours, mood, place, templates, calendar view, streaks, search and a PIN lock. Only you can see it; it is off by default.',
+                }, lang)}
+              </p>
+              <button type="button" data-journal-enable="true" onClick={onEnableJournal}
+                className="mt-2.5 min-h-11 rounded-full bg-violet-600 px-5 text-sm font-black text-white">
+                {textOf({ my: 'နေ့စဉ်မှတ်စု ဖွင့်မည်', en: 'Turn on Daily Notes' }, lang)}
+              </button>
+            </section>
+          )}
           {journalEnabled && (
             <DayJournalCard
               lang={lang}

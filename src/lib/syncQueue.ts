@@ -55,7 +55,8 @@ export type SyncEntityType =
   | 'customGasStations'
   | 'sharedWalletScope'
   | 'deletedCategories'
-  | 'deletedBudgets';
+  | 'deletedBudgets'
+  | 'journalEnabled';
 
 export type SyncOperationType = 'upsert' | 'delete';
 

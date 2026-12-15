@@ -53,6 +53,7 @@ export function journalTagsOf(entry: Pick<JournalEntry, 'text'>): string[] {
   return parseJournalTags(entry.text).filter(
     (tag) =>
       tag !== 'fav' &&
+      !/^color-(violet|rose|amber|emerald|sky|slate)$/.test(tag) &&
       !(tag.startsWith(MOOD_TAG_PREFIX) && isJournalMood(tag.slice(MOOD_TAG_PREFIX.length))),
   );
 }
@@ -244,6 +245,7 @@ export interface JournalCalendarDay {
   dayNum: number;
   count: number;
   bookmarked: boolean;
+  colors?: string[];
 }
 
 /**
@@ -255,11 +257,13 @@ export function journalCalendarMonth(
   year: number,
   monthIndex: number,
 ): (JournalCalendarDay | null)[] {
-  const counts = new Map<string, { count: number; bookmarked: boolean }>();
+  const counts = new Map<string, { count: number; bookmarked: boolean; colors: string[] }>();
   for (const entry of entries) {
-    const cur = counts.get(entry.date) || { count: 0, bookmarked: false };
+    const cur = counts.get(entry.date) || { count: 0, bookmarked: false, colors: [] };
     cur.count += 1;
     if (journalIsBookmarked(entry)) cur.bookmarked = true;
+    const col = journalColorOf(entry);
+    if (col && !cur.colors.includes(col.dot)) cur.colors.push(col.dot);
     counts.set(entry.date, cur);
   }
   const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
@@ -274,6 +278,7 @@ export function journalCalendarMonth(
       dayNum: day,
       count: found ? found.count : 0,
       bookmarked: found ? found.bookmarked : false,
+      colors: found ? found.colors : [],
     });
   }
   while (cells.length % 7 !== 0) cells.push(null);
@@ -303,6 +308,7 @@ export interface JournalFilter {
   mood?: JournalMood | null;
   bookmarkedOnly?: boolean;
   date?: string | null;
+  color?: JournalColorId | null;
 }
 
 /** Search text/date, then narrow by tag and/or mood. Latest first. */
@@ -324,5 +330,148 @@ export function filterJournalEntries(
   if (filter.date) {
     visible = visible.filter((entry) => entry.date === filter.date);
   }
+  if (filter.color) {
+    visible = visible.filter((entry) => journalColorOf(entry)?.id === filter.color);
+  }
   return visible;
+}
+
+// [v7.7.13] Journal-complete: colours, templates, tag management,
+// markdown-lite, richer stats/export — still schema-safe. Colour
+// lives in the text as a reserved #color-<id> tag (like mood/fav),
+// so Firestore exact-key shape, tombstones, backup and conflict
+// keep-both are untouched. No photo/OCR, no GPS, no push.
+
+export type JournalColorId = 'violet' | 'rose' | 'amber' | 'emerald' | 'sky' | 'slate';
+export interface JournalColor { id: JournalColorId; my: string; en: string; dot: string; card: string; chip: string; }
+export const JOURNAL_COLORS: JournalColor[] = [
+  { id: 'violet', my: 'ခရမ်း', en: 'Violet', dot: '#7c3aed', card: 'bg-violet-50 ring-violet-200', chip: 'bg-violet-100 text-violet-800' },
+  { id: 'rose', my: 'နှင်းဆီ', en: 'Rose', dot: '#e11d48', card: 'bg-rose-50 ring-rose-200', chip: 'bg-rose-100 text-rose-800' },
+  { id: 'amber', my: 'ပယင်း', en: 'Amber', dot: '#d97706', card: 'bg-amber-50 ring-amber-200', chip: 'bg-amber-100 text-amber-800' },
+  { id: 'emerald', my: 'မြ', en: 'Emerald', dot: '#059669', card: 'bg-emerald-50 ring-emerald-200', chip: 'bg-emerald-100 text-emerald-800' },
+  { id: 'sky', my: 'ကောင်းကင်', en: 'Sky', dot: '#0284c7', card: 'bg-sky-50 ring-sky-200', chip: 'bg-sky-100 text-sky-800' },
+  { id: 'slate', my: 'မီးခိုး', en: 'Slate', dot: '#475569', card: 'bg-slate-50 ring-slate-200', chip: 'bg-slate-200 text-slate-800' },
+];
+const COLOR_TAG_PREFIX = 'color-';
+export function journalColorOf(entry: Pick<JournalEntry, 'text'>): JournalColor | null {
+  for (const tag of parseJournalTags(entry.text)) {
+    if (tag.startsWith(COLOR_TAG_PREFIX)) {
+      const found = JOURNAL_COLORS.find((c) => c.id === tag.slice(COLOR_TAG_PREFIX.length));
+      if (found) return found;
+    }
+  }
+  return null;
+}
+export function toggleColorInText(text: string, color: JournalColorId | null): string {
+  const without = text.replace(/#color-(violet|rose|amber|emerald|sky|slate)\b/giu, '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trimEnd();
+  if (!color) return without;
+  const tag = `#${COLOR_TAG_PREFIX}${color}`;
+  return without.trim() ? `${without} ${tag}` : tag;
+}
+
+/** Strip reserved tokens (#mood-*, #fav, #color-*) for display/export body. */
+export function journalDisplayText(entry: Pick<JournalEntry, 'text'>): string {
+  return journalBodyText(entry)
+    .replace(/#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|fav)\b/giu, '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+export interface JournalTemplate { id: string; my: string; en: string; bodyMy: string; bodyEn: string; }
+export const JOURNAL_TEMPLATES: JournalTemplate[] = [
+  { id: 'daily', my: 'နေ့စဉ် ပြန်သုံးသပ်မှု', en: 'Daily reflection', bodyMy: '# ဒီနေ့\n\n- ဖြစ်ခဲ့တာ — \n- ခံစားရတာ — \n- သင်ယူလိုက်ရတာ — \n- မနက်ဖြန် — ', bodyEn: '# Today\n\n- What happened — \n- How I felt — \n- What I learned — \n- Tomorrow — ' },
+  { id: 'gratitude', my: 'ကျေးဇူးတင်စရာ', en: 'Gratitude', bodyMy: '# ကျေးဇူးတင်စရာများ\n\n- \n- \n- ', bodyEn: '# Grateful for\n\n- \n- \n- ' },
+  { id: 'travel', my: 'ခရီးသွား မှတ်စု', en: 'Travel log', bodyMy: '# ခရီး\n\n- ရောက်ခဲ့တဲ့နေရာ — \n- စားခဲ့တာ — \n- အမှတ်ရစရာ — \n- ကုန်ကျစရိတ် — ', bodyEn: '# Trip\n\n- Places — \n- Food — \n- Best moment — \n- Spent — ' },
+  { id: 'work', my: 'အလုပ် မှတ်တမ်း', en: 'Work log', bodyMy: '# အလုပ်\n\n- ပြီးခဲ့တာ — \n- ဆုံးဖြတ်ချက် — \n- နောက်ထပ် လုပ်စရာ — ', bodyEn: '# Work\n\n- Done — \n- Decisions — \n- Next — ' },
+  { id: 'money', my: 'ငွေကြေး မှတ်စု', en: 'Money note', bodyMy: '# ငွေကြေး\n\n- ဝင်ငွေ/ထွက်ငွေ — \n- သတိထားမိတာ — \n- နောက်လ ရည်မှန်းချက် — ', bodyEn: '# Money\n\n- In / out — \n- Noticed — \n- Next month goal — ' },
+  { id: 'health', my: 'ကျန်းမာရေး မှတ်စု', en: 'Health note', bodyMy: '# ကျန်းမာရေး\n\n- အိပ်ချိန် — \n- စားသောက် — \n- လေ့ကျင့်ခန်း — \n- ခံစားရတာ — ', bodyEn: '# Health\n\n- Sleep — \n- Food — \n- Exercise — \n- How I feel — ' },
+];
+
+/** Hashtag autocomplete: existing tags matching the partial after #. */
+export function journalTagSuggestions(entries: JournalEntry[], partial: string, limit = 8): string[] {
+  const needle = partial.toLowerCase().replace(/^#/, '');
+  return journalTagCounts(entries).map((t) => t.tag)
+    .filter((tag) => tag !== needle && tag.startsWith(needle)).slice(0, limit);
+}
+/** The partial hashtag being typed at the end of text, if any. */
+export function journalPartialTag(text: string): string | null {
+  const match = /(?:^|\s)#([\p{L}\p{M}\p{N}_-]*)$/u.exec(text);
+  return match ? match[1] : null;
+}
+export function completeJournalTag(text: string, tag: string): string {
+  return text.replace(/#([\p{L}\p{M}\p{N}_-]*)$/u, `#${tag} `);
+}
+/** Rename a tag inside one entry text (whole-tag, case-insensitive). */
+export function renameTagInText(text: string, from: string, to: string): string {
+  const cleanTo = to.trim().replace(/^#/, '').replace(/\s+/g, '-');
+  if (!cleanTo) return text;
+  return text.replace(new RegExp(`#${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}_-])`, 'giu'), `#${cleanTo}`);
+}
+export function deleteTagInText(text: string, tag: string): string {
+  return text.replace(new RegExp(`#${tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}_-])`, 'giu'), '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trimEnd();
+}
+
+export function journalMoodCounts(entries: JournalEntry[]): { mood: JournalMood; count: number }[] {
+  return JOURNAL_MOODS.map((m) => ({ mood: m.id, count: entries.filter((e) => journalMoodOf(e) === m.id).length }))
+    .filter((r) => r.count > 0).sort((a, b) => b.count - a.count);
+}
+export function journalColorCounts(entries: JournalEntry[]): { color: JournalColor; count: number }[] {
+  return JOURNAL_COLORS.map((color) => ({ color, count: entries.filter((e) => journalColorOf(e)?.id === color.id).length }))
+    .filter((r) => r.count > 0);
+}
+export function journalTotalWords(entries: JournalEntry[]): number {
+  return entries.reduce((sum, e) => sum + journalWordCount(e.text), 0);
+}
+/** Longest streak ever (derived from dates). */
+export function journalLongestStreak(entries: JournalEntry[]): number {
+  const days = [...new Set(entries.map((e) => e.date))].sort();
+  let best = 0; let run = 0; let prev = '';
+  for (const day of days) { run = prev && shiftDate(prev, 1) === day ? run + 1 : 1; best = Math.max(best, run); prev = day; }
+  return best;
+}
+
+export function buildJournalExportMarkdown(entries: JournalEntry[]): string {
+  const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+  const lines = ['# NgweSarYin — Daily Notes', ''];
+  for (const e of sorted) {
+    lines.push(`## ${e.date}`);
+    const place = journalPlaceOf(e); if (place) lines.push(`📍 ${place}`);
+    const mood = journalMoodOf(e); if (mood) lines.push(`Mood: ${mood}`);
+    const color = journalColorOf(e); if (color) lines.push(`Colour: ${color.en}`);
+    const tags = journalTagsOf(e); if (tags.length) lines.push(tags.map((t) => `#${t}`).join(' '));
+    lines.push('', journalDisplayText(e), '');
+  }
+  return lines.join('\n');
+}
+export function buildJournalExportJson(entries: JournalEntry[]): string {
+  const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+  return JSON.stringify(sorted.map((e) => ({
+    id: e.id, date: e.date, place: journalPlaceOf(e), mood: journalMoodOf(e),
+    colour: journalColorOf(e)?.id ?? null, tags: journalTagsOf(e),
+    bookmarked: journalIsBookmarked(e), text: journalDisplayText(e),
+    createdAt: e.createdAt, updatedAt: e.updatedAt,
+  })), null, 2);
+}
+
+// Markdown-lite: headings (#, ##), **bold**, *italic*, - lists.
+// Parsed to tokens and rendered as React nodes — never HTML, no XSS.
+export interface JournalMdLine { kind: 'h1' | 'h2' | 'li' | 'p' | 'blank'; spans: { text: string; bold?: boolean; italic?: boolean }[]; }
+export function parseJournalMarkdown(text: string): JournalMdLine[] {
+  return text.split('\n').map((raw) => {
+    if (!raw.trim()) return { kind: 'blank' as const, spans: [] };
+    let kind: JournalMdLine['kind'] = 'p'; let body = raw;
+    if (/^#\s+/.test(raw)) { kind = 'h1'; body = raw.replace(/^#\s+/, ''); }
+    else if (/^##\s+/.test(raw)) { kind = 'h2'; body = raw.replace(/^##\s+/, ''); }
+    else if (/^\s*[-*]\s+/.test(raw)) { kind = 'li'; body = raw.replace(/^\s*[-*]\s+/, ''); }
+    const spans: JournalMdLine['spans'] = [];
+    const re = /\*\*([^*]+)\*\*|\*([^*]+)\*/g; let last = 0; let m: RegExpExecArray | null;
+    while ((m = re.exec(body)) !== null) {
+      if (m.index > last) spans.push({ text: body.slice(last, m.index) });
+      spans.push(m[1] !== undefined ? { text: m[1], bold: true } : { text: m[2], italic: true });
+      last = m.index + m[0].length;
+    }
+    if (last < body.length) spans.push({ text: body.slice(last) });
+    return { kind, spans: spans.length ? spans : [{ text: body }] };
+  });
 }

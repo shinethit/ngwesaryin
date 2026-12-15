@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.12");
-    expect(CURRENT_BUILD_NUMBER).toBe(421);
-    expect(VERSION_JSON.version).toBe("v7.7.12");
-    expect(VERSION_JSON.buildNumber).toBe(421);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
+    expect(CURRENT_BUILD_NUMBER).toBe(422);
+    expect(VERSION_JSON.version).toBe("v7.7.13");
+    expect(VERSION_JSON.buildNumber).toBe(422);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.12");
-    expect(entry.buildNumber).toBe(421);
+    expect(entry.version).toBe("v7.7.13");
+    expect(entry.buildNumber).toBe(422);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကော်လံကျယ်၊ ပြက္ခဒိန်စာသား အပြည့်နှင့် နေ့စဉ်မှတ်စု အပြည့်အစုံ");
-    expect(entry.titleEn).toBe("Wider side columns, full calendar text and a fuller Daily Notes");
+    expect(entry.titleMy).toBe("နေ့စဉ်မှတ်စု အပြည့်အစုံနှင့် ပြက္ခဒိန် ရက်အမည် အပြည့်");
+    expect(entry.titleEn).toBe("Complete Daily Notes and full calendar weekday names");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(12);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.12';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.13';");
   });
 });

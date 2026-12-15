@@ -1,4 +1,4 @@
-// [v7.7.12] Regression fix pins: wider side columns, calendar cell
+// [v7.7.13] Regression fix pins: wider side columns, calendar cell
 // text in full, iOS bars pinned, fuller Daily Notes (calendar view,
 // prompts, bookmarks, place, export, PIN lock) — all derived, no
 // schema change. Sources read via new URL(..., import.meta.url);
@@ -61,7 +61,7 @@ function entry(id: string, date: string, text: string): JournalEntry {
   };
 }
 
-describe('wider side columns (v7.7.12)', () => {
+describe('wider side columns (v7.7.13)', () => {
   it('left rail grows 240 -> 280 -> 300, right rail 320 -> 480', () => {
     expect(leftRailPxForWidth(1024)).toBe(240);
     expect(leftRailPxForWidth(1440)).toBe(280);
@@ -88,7 +88,7 @@ describe('wider side columns (v7.7.12)', () => {
   });
 });
 
-describe('calendar cell text in full (v7.7.12)', () => {
+describe('calendar cell text in full (v7.7.13)', () => {
   it('no truncate/ellipsis anywhere in the dashboard calendar cells', () => {
     expect(CALENDAR).not.toContain('truncate');
     expect(CALENDAR).not.toContain('text-ellipsis');
@@ -98,7 +98,7 @@ describe('calendar cell text in full (v7.7.12)', () => {
     expect(CALENDAR).toContain('@[400px]:text-[10.5px]');
     expect(CALENDAR).toContain('@[560px]:text-xs');
     expect(CALENDAR).toContain('leading-[1.55]');
-    expect(CALENDAR).not.toContain('text-[8.5px]');
+    expect(CALENDAR).toContain('data-calendar-market-pill'); // v7.7.13: 8.5px wrap pill, full market names
     expect(CALENDAR).toContain('calendarOverlayCellClass');
   });
   it('records calendar amounts wrap in full instead of truncating', () => {
@@ -107,7 +107,7 @@ describe('calendar cell text in full (v7.7.12)', () => {
   });
 });
 
-describe('iOS bars pinned (v7.7.12)', () => {
+describe('iOS bars pinned (v7.7.13)', () => {
   it('viewport-fit=cover makes safe-area insets real on iOS', () => {
     expect(INDEX_HTML).toContain('viewport-fit=cover');
   });
@@ -130,7 +130,7 @@ describe('iOS bars pinned (v7.7.12)', () => {
   });
 });
 
-describe('fuller Daily Notes, derived only (v7.7.12)', () => {
+describe('fuller Daily Notes, derived only (v7.7.13)', () => {
   const entries = [
     entry('a', '2026-12-15', '📍 တောင်ကြီး\nဒီနေ့ ဈေးသွားခဲ့သည် #mood-good #fav'),
     entry('b', '2026-12-14', 'Yesterday #work'),
@@ -197,7 +197,7 @@ describe('fuller Daily Notes, derived only (v7.7.12)', () => {
   });
 });
 
-describe('offline shell (v7.7.12)', () => {
+describe('offline shell (v7.7.13)', () => {
   const SW = src('../../../public/sw.js');
   const MAIN = src('../../main.tsx');
   it('precaches every chunk with no i18nTables/versionHistory exclusion', () => {
@@ -226,33 +226,36 @@ describe('offline shell (v7.7.12)', () => {
   });
 });
 
-describe('version agreement (v7.7.12)', () => {
-  it('package, version.json, sw.js stamp and history agree: 7.7.12 / build 421', () => {
+describe('version agreement (v7.7.13)', () => {
+  it('package, version.json, sw.js stamp and history agree: 7.7.13 / build 422', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.12');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.12');
-    expect(CURRENT_BUILD_NUMBER).toBe(421);
-    expect(VJ.version).toBe('v7.7.12');
-    expect(VJ.buildNumber).toBe(421);
-    expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.12';");
+    expect(PKG.version).toBe('7.7.13');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.13');
+    expect(CURRENT_BUILD_NUMBER).toBe(422);
+    expect(VJ.version).toBe('v7.7.13');
+    expect(VJ.buildNumber).toBe(422);
+    // releasedAt is per-machine dynamic: presence + valid ISO only.
+    expect(typeof VJ.releasedAt).toBe('string');
+    expect(VJ.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
+    expect(Number.isNaN(Date.parse(VJ.releasedAt))).toBe(false);
+    expect(SW).toContain("const APP_VERSION = 'v7.7.13';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.12');
-    expect(top.buildNumber).toBe(421);
+    expect(top.version).toBe('v7.7.13');
+    expect(top.buildNumber).toBe(422);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(top.changesMy).toHaveLength(12);
     expect(top.changesEn).toHaveLength(12);
     expect(JSON.stringify(top)).not.toContain('Admin');
-    const prev = VERSION_HISTORY[1];
+    const prev = VERSION_HISTORY[2];
     expect(prev.version).toBe('v7.7.11');
     expect(prev.buildNumber).toBe(420);
   });
 });
 
-describe('Windows paths (v7.7.12)', () => {
+describe('Windows paths (v7.7.13)', () => {
   it('backslash paths normalise to slash paths', () => {
     expect(normalizeTestPath('src\\components\\JournalView.tsx')).toBe(
       'src/components/JournalView.tsx',

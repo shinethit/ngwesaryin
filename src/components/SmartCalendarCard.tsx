@@ -19,7 +19,7 @@ import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
-import { getMonthNames, getWeekdayMediumNames, getWeekdayNames, getWeekdayShortNamesAlt } from '../utils/monthLabels';
+import { getMonthNames, getWeekdayMediumNames, getWeekdayNames } from '../utils/monthLabels';
 import {
   formatMyanmarDate,
   myanmarCellLabel,
@@ -345,9 +345,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
   const weekDays = getWeekdayMediumNames(lang);
 
-  // [v7.5.60 S18] Full names ("ကြာသပတေး") wrap to 2 lines in a ~49px
-  // phone cell — one-syllable short names on small screens.
-  const weekDaysShort = getWeekdayShortNamesAlt(lang);
+  // [v7.7.13] Short weekday fragments removed — full names wrap.
 
   // [v7.5.55] Localized selected-day label with hardcoded Myanmar names
   // (some phone browsers lack the Intl 'my-MM' locale) — was raw ISO.
@@ -471,11 +469,20 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
       {/* Calendar Grid */}
       <div className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
         {/* Weekdays Header */}
-        <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[10px] @[400px]:text-xs @[560px]:text-[13px] leading-[1.5] font-bold text-slate-600 py-1.5">
-          {weekDays.map((w, idx) => (
-            <div key={idx} className={`min-w-0 break-words leading-tight ${idx === 0 || idx === 6 ? 'text-rose-700' : ''}`}>
-              <span className="@[500px]:hidden">{weekDaysShort[idx]}</span>
-              <span className="hidden @[500px]:inline">{w}</span>
+        {/* [v7.7.13] Full weekday names at EVERY width (user
+            screenshot 2026-12-15: fragments only). The short-name
+            swap below 500px container is removed; full names wrap
+            (overflow-wrap anywhere) at a smaller phone size with
+            glyph-safe leading — never clipped, never ellipsised. */}
+        <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[8.5px] @[400px]:text-[10px] @[560px]:text-xs leading-[1.6] font-bold text-slate-600 py-1.5" data-calendar-weekdays="true">
+          {(lang === 'my'
+            ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
+            : lang === 'en'
+              ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+              : weekDays
+          ).map((w, idx) => (
+            <div key={idx} data-calendar-weekday={w} className={`min-w-0 break-words px-0 leading-[1.6] [overflow-wrap:anywhere] ${idx === 0 || idx === 6 ? 'text-rose-700' : ''}`}>
+              {w}
             </div>
           ))}
         </div>
@@ -599,7 +606,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
                 {/* [v7.7.0] Market-day pill (amber for တောင်ကြီး). */}
                 {marketTown && (
-                  <div className={`mt-0.5 text-[9px] @[400px]:text-[10px] @[560px]:text-[11px] leading-[1.55] font-bold text-center rounded-md px-0.5 py-0.5 break-words whitespace-normal ${
+                  <div data-calendar-market-pill={isMy ? marketTown.nameMy : marketTown.nameEn} className={`mt-0.5 w-full min-w-0 text-[8.5px] @[400px]:text-[10px] @[560px]:text-[11px] leading-[1.6] font-bold text-center rounded-md px-0 py-0.5 break-words whitespace-normal [overflow-wrap:anywhere] ${
                     marketTown.isTaunggyi ? 'bg-amber-500 text-slate-900' : 'bg-violet-100 text-violet-900'
                   }`}>
                     {isMy ? marketTown.nameMy : marketTown.nameEn}

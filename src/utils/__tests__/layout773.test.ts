@@ -85,10 +85,10 @@ describe('layout bands (v7.7.3)', () => {
     expect(centreWidthForViewport(768)).toBe(480);
     expect(centreWidthForViewport(1023)).toBe(735);
     expect(centreWidthForViewport(1024)).toBe(380);
-    expect(centreWidthForViewport(1280)).toBe(576); // [v7.7.12] xl right rail 380
-    expect(centreWidthForViewport(1440)).toBe(656); // [v7.7.12] left 280 + right 420
+    expect(centreWidthForViewport(1280)).toBe(576); // [v7.7.13] xl right rail 380
+    expect(centreWidthForViewport(1440)).toBe(656); // [v7.7.13] left 280 + right 420
     // [v7.7.4] No container cap: 1920 fills the screen.
-    expect(centreWidthForViewport(1920)).toBe(1920 - 300 - 64 - 480 - 20); // [v7.7.12] wider rails
+    expect(centreWidthForViewport(1920)).toBe(1920 - 300 - 64 - 480 - 20); // [v7.7.13] wider rails
     // The shell really carries that padding.
     expect(APP).toContain('px-4 sm:px-6 lg:px-8 py-4');
   });
@@ -178,7 +178,7 @@ describe('shell classes (v7.7.3)', () => {
       'min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1fr)_320px] min-[1280px]:grid-cols-[minmax(0,1fr)_380px] min-[1440px]:grid-cols-[minmax(0,1fr)_420px] min-[1600px]:grid-cols-[minmax(0,1fr)_460px] min-[1920px]:grid-cols-[minmax(0,1fr)_480px] lg:gap-5',
     );
     // PR DesktopNavRail is the left rail: md+ flex, w-60 (240px),
-    // growing to 280/300px on wide screens [v7.7.12].
+    // growing to 280/300px on wide screens [v7.7.13].
     expect(NAVRAIL).toContain('hidden md:flex');
     expect(NAVRAIL).toContain("collapsed ? 'w-[74px]' : 'w-60 min-[1440px]:w-[280px] min-[1600px]:w-[300px]'");
     expect(APP).toContain('<DesktopNavRail');
@@ -300,7 +300,7 @@ describe('audit repairs D3/D5/D7 (v7.7.3)', () => {
 
 describe('1024 centre + rail repairs (v7.7.3)', () => {
   it('dashboard inner split waits for xl (1024 centre is one column)', () => {
-    expect(DASHBOARD).toContain('grid grid-cols-1 min-[1800px]:grid-cols-12'); // [v7.7.12] split waits for a truly wide centre
+    expect(DASHBOARD).toContain('grid grid-cols-1 min-[1800px]:grid-cols-12'); // [v7.7.13] split waits for a truly wide centre
     expect(DASHBOARD).toContain('min-[1800px]:col-span-7');
     expect(DASHBOARD).toContain('min-[1800px]:col-span-5');
     expect(DASHBOARD).not.toContain('lg:grid-cols-12');

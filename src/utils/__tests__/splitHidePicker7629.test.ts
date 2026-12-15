@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.26");
-    expect(CURRENT_BUILD_NUMBER).toBe(435);
-    expect(VERSION_JSON.version).toBe("v7.7.26");
-    expect(VERSION_JSON.buildNumber).toBe(435);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.27");
+    expect(CURRENT_BUILD_NUMBER).toBe(436);
+    expect(VERSION_JSON.version).toBe("v7.7.27");
+    expect(VERSION_JSON.buildNumber).toBe(436);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.26");
-    expect(entry.buildNumber).toBe(435);
-    expect(entry.changesMy[0]).toBe("မြန်မာစာသားထဲ မလိုတဲ့ English ကွင်းစာ ဖယ်ထားပါတယ်။");
+    expect(entry.version).toBe("v7.7.27");
+    expect(entry.buildNumber).toBe(436);
+    expect(entry.changesMy[0]).toBe("ပမာဏ အကွက်တွေအောက်က quick chip တွေ ဖယ်ထားပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

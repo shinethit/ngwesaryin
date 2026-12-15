@@ -30,7 +30,7 @@ function amountBlock(): string {
   // prefix, not the old inline body.
   const start = MODAL_SRC.indexOf('value={amount} onChange=');
   expect(start).toBeGreaterThan(-1);
-  const end = MODAL_SRC.indexOf('handleAddAmount(1000)', start);
+  const end = MODAL_SRC.indexOf('getAmountDisplayMode', start);
   expect(end).toBeGreaterThan(start);
   return MODAL_SRC.slice(start, end);
 }
@@ -104,10 +104,9 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
     );
   });
 
-  it('the quick-add buttons are hidden for general non-transfer entries', () => {
-    expect(MODAL_SRC).toContain(
-      '!(entryModel === "general" && !isTransferCategory) && (',
-    );
+  it('the quick-add buttons are removed', () => {
+    expect(MODAL_SRC).not.toContain('handleAddAmount');
+    expect(MODAL_SRC).not.toContain('+1K');
   });
 
   it('the shared amount input is entryMode-independent and renders for transfers', () => {
@@ -165,21 +164,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.26");
-    expect(CURRENT_BUILD_NUMBER).toBe(435);
-    expect(VERSION_JSON.version).toBe("v7.7.26");
-    expect(VERSION_JSON.buildNumber).toBe(435);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.27");
+    expect(CURRENT_BUILD_NUMBER).toBe(436);
+    expect(VERSION_JSON.version).toBe("v7.7.27");
+    expect(VERSION_JSON.buildNumber).toBe(436);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.26");
-    expect(top.buildNumber).toBe(435);
+    expect(top.version).toBe("v7.7.27");
+    expect(top.buildNumber).toBe(436);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("နှစ်ဘာသာ ကွင်းစာ ရှင်းလင်းချက်");
-    expect(top.titleEn).toBe("Bilingual label cleanup");
+    expect(top.titleMy).toBe("ပမာဏ ရိုက်ထည့်မှု ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Amount input cleanup");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

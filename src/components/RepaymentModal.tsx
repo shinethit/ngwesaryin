@@ -5,7 +5,6 @@ import { formatMMK, formatLakhs, getAmountDisplayMode } from '../utils/formatter
 import { formatCurrency } from '../utils/currency';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { getLocalDateString } from '../utils/dateUtils';
-import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 import { debtDirectionChip, debtDirectionText } from '../utils/debtDirectionColor';
@@ -44,10 +43,6 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  // [v7.5.60 S-41] Same idempotent lakh guard as DebtModal: true once
-  // the field holds kyat (converted, or an edited repayment's stored
-  // total). A manual edit clears it.
-  const [lakhConverted, setLakhConverted] = useState(false);
   const { backdropProps } = useModalDismiss(onClose, isOpen && !!debt);
 
   React.useEffect(() => {
@@ -61,14 +56,12 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
           : null;
       if (editingRepayment) {
         setAmount(editingRepayment.amount.toString());
-        setLakhConverted(true);
         setDate(editingRepayment.date ? getLocalDateString(editingRepayment.date) : getLocalDateString());
         setWalletId(pickedWalletId || editingRepayment.walletId || wallets[0]?.id || 'cash');
         setNote(editingRepayment.note || '');
       } else {
         const rem = Math.max(0, debt.totalAmount - debt.paidAmount);
         setAmount(rem.toString());
-        setLakhConverted(true);
         setDate(getLocalDateString());
         // [v7.5.55 D12] Default to the debt's own wallet so the repayment
         // uses the same currency as the debt.
@@ -94,28 +87,8 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
     !!selectedWallet?.currency && selectedWallet.currency !== debtCurrency;
   const parsedAmount = parseMyanmarNumber(amount);
 
-  // [v7.5.60 S-41] Lakh helpers — same contract as DebtModal: the
-  // multiply button works once per manual edit and refuses kyat-scale
-  // values (>= 100,000); "+1 သိန်း" adds 1 lakh while the field holds
-  // lakhs, 100,000 kyat once it holds kyat.
   const handleAmountChange = (v: string) => {
     setAmount(v);
-    setLakhConverted(false);
-  };
-  const handleMultiplyLakh = () => {
-    const res = lakhMultiplyGuard(amount, lakhConverted, lang);
-    if (res.kind === 'refused') {
-      setError(res.message);
-      return;
-    }
-    if (res.kind !== 'ok') return;
-    setError('');
-    setAmount(res.value);
-    setLakhConverted(true);
-  };
-  const handleAddOneLakh = () => {
-    const val = parseMyanmarNumber(amount) || 0;
-    setAmount(String(lakhConverted ? val + 100000 : val + 1));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -216,37 +189,12 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
               onChange={(e) => handleAmountChange(e.target.value)}
               className="w-full text-xl font-bold py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
-            {/* [v7.5.60 S-41] Live lakh preview + lakh buttons (DebtModal
-                parity). Preview is MMK-only; the buttons work in the
-                debt's currency units like DebtModal's. */}
+            {/* Live lakh preview (display-only). */}
             {debtCurrency === 'MMK' && getAmountDisplayMode() === 'lakh' && !isNaN(parsedAmount) && parsedAmount > 0 && (
               <p className={`text-[11px] font-bold mt-1 ${debtDirectionText(isReceivable ? 'receivable' : 'payable')}`}>
                 ≈ {formatLakhs(parsedAmount, lang)}
               </p>
             )}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-              <span className="text-[11px] font-semibold text-slate-500">{pick('မြန်ဆန် သက်သာ:', 'Quick:', lang)}</span>
-              <button
-                type="button"
-                onClick={handleMultiplyLakh}
-                disabled={lakhConverted}
-                className={`px-2.5 py-1 border rounded-lg text-xs font-bold transition-all active:scale-95 shadow-2xs ${
-                  lakhConverted
-                    ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                    : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 cursor-pointer'
-                }`}
-                title={pick('ရိုက်ထည့်ထားသော ဂဏန်း (သိန်း) အား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်', 'Multiply the typed number (in lakhs) by 100,000 — works once per edit', lang)}
-              >
-                ✨ သိန်း (x100,000)
-              </button>
-              <button
-                type="button"
-                onClick={handleAddOneLakh}
-                className="px-2 py-0.5 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg text-xs font-bold cursor-pointer active:scale-95"
-              >
-                +1 သိန်း
-              </button>
-            </div>
             {!isNaN(parsedAmount) && parsedAmount > maxAllowedAmount && (
               <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1">
                 {pickTpl('ကျန်ငွေ {0} ထက် ပိုမဆပ်နိုင်ပါ — အများဆုံးပမာဏအထိသာ မှတ်တမ်းတင်ပါမည်', 'You cannot pay more than the remaining {0}', lang, formatCurrency(maxAllowedAmount, debtCurrency))}
@@ -263,7 +211,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
             <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
               <button
                 type="button"
-                onClick={() => { setAmount(remaining.toString()); setLakhConverted(true); }}
+                onClick={() => setAmount(remaining.toString())}
                 className={`${debtDirectionText(isReceivable ? 'receivable' : 'payable')} hover:underline font-semibold`}
               >
                 {pick('အကြွေးအားလုံးဆပ်မည်', 'Pay full balance', lang)}
@@ -272,7 +220,7 @@ export const RepaymentModal: React.FC<RepaymentModalProps> = ({
                   hidden for small debts (remaining <= 50000) with no reason given. */}
               <button
                 type="button"
-                onClick={() => { setAmount((Math.round(remaining / 2)).toString()); setLakhConverted(true); }}
+                onClick={() => setAmount((Math.round(remaining / 2)).toString())}
                 className="text-slate-600 hover:underline"
               >
                 {pick('တစ်ဝက်ဆပ်မည် (50%)', 'Pay 50%', lang)}

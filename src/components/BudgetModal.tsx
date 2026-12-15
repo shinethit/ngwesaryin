@@ -165,11 +165,6 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       ? Math.round((monthlyIncome * numValue) / 100)
       : numValue;
 
-  const handleQuickAddMMK = (add: number) => {
-    const curr = parseMyanmarNumber(value) || 0;
-    setValue((curr + add).toString());
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // [v7.5.55] Validation failures show a message — never silently return.
@@ -435,25 +430,6 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 </span>
               </div>
 
-              {/* Quick Percentage Presets */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                <span className="text-[11px] text-slate-400">{pick('ရွေးချယ်ရန်:', 'Quick select:', lang)}</span>
-                {[5, 10, 15, 20, 25, 30].map((pct) => (
-                  <button
-                    key={pct}
-                    type="button"
-                    onClick={() => setValue(pct.toString())}
-                    className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
-                      numValue === pct
-                        ? 'bg-violet-600 text-white'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {pct}%
-                  </button>
-                ))}
-              </div>
-
               {/* Dynamic Calculation Helper */}
               <div className="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200 text-xs text-emerald-900 space-y-1">
                 <div className="flex items-center justify-between font-semibold">
@@ -495,20 +471,6 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                 </span>
               </div>
 
-              {/* Quick MMK Presets */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                <span className="text-[11px] text-slate-400">{pick('ဖြည့်စွက်:', 'Quick add:', lang)}</span>
-                {[50000, 100000, 200000, 500000].map((val) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => handleQuickAddMMK(val)}
-                    className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
-                  >
-                    +{val >= 100000 ? `${val / 100000} သိန်း` : `${val / 1000}k`}
-                  </button>
-                ))}
-              </div>
             </div>
           )}
 

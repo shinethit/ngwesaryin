@@ -3,7 +3,6 @@ import { Scale, X, ArrowUpRight, ArrowDownRight, Check, Wallet as WalletIcon, Ca
 import { Wallet, Transaction } from '../types';
 import { formatMMK, getAmountDisplayMode } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
-import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import { isWalletMatch } from '../utils/walletBalance';
 import { getLocalDateString } from '../utils/dateUtils'; // [v7.6.84] The adjustment date defaults to the LOCAL calendar date (never UTC).
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] The "From Records" autofill excludes reconcile lines: the absorb lives in initialBalance, so counting a line would double-count it.
@@ -45,9 +44,6 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
   );
   const [actualBalanceInput, setActualBalanceInput] = useState<string>('');
   const [note, setNote] = useState<string>('');
-  // [v7.5.60 M-11] One-shot lakh guard (same pattern as DebtModal):
-  // the "သိန်း (x100,000)" button multiplies once per edit, never twice.
-  const [lakhConverted, setLakhConverted] = useState(false);
   const [error, setError] = useState('');
   // [v7.6.84] Adjustment date: the date the visible reconcile line
   // carries. Defaults to today (LOCAL calendar date, never UTC);
@@ -84,7 +80,6 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
   useEffect(() => {
     if (currentWallet && isOpen) {
       setActualBalanceInput(currentWallet.balance.toString());
-      setLakhConverted(false);
       setError('');
       setAdjustmentDate(getLocalDateString());
       setNote(pick('လက်ကျန်ငွေ စာရင်းညှိခြင်း', 'Balance reconciliation', lang));
@@ -104,22 +99,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
 
   const handleAmountChange = (v: string) => {
     setActualBalanceInput(v);
-    setLakhConverted(false);
     setError('');
-  };
-
-  // [v7.5.60 M-11] Idempotent lakh multiply (DebtModal pattern): a second
-  // tap does nothing, and a value already at kyat scale (>= 100,000) is
-  // refused with a message instead of exploding to billions.
-  const handleMultiplyLakh = () => {
-    const res = lakhMultiplyGuard(actualBalanceInput, lakhConverted, lang);
-    if (res.kind === 'refused') {
-      setError(res.message);
-      return;
-    }
-    if (res.kind !== 'ok') return;
-    setActualBalanceInput(res.value);
-    setLakhConverted(true);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -191,8 +171,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                     onClick={() => {
                       setSelectedWalletId(w.id);
                       setActualBalanceInput(w.balance.toString());
-                      setLakhConverted(false);
-                      setError('');
+                                      setError('');
                     }}
                     className={`p-2.5 rounded-xl text-left border transition-all flex flex-col justify-between min-w-0 cursor-pointer active:scale-95 ${
                       isSelected
@@ -237,7 +216,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                 </label>
                 <button
                   type="button"
-                  onClick={() => { setActualBalanceInput(calculatedBalanceFromTxs.toString()); setLakhConverted(false); setError(''); }}
+                  onClick={() => { setActualBalanceInput(calculatedBalanceFromTxs.toString()); setError(''); }}
                   className="text-[11px] font-bold text-violet-600 hover:text-violet-800 flex items-center gap-1 cursor-pointer bg-violet-50 hover:bg-violet-100 px-2 py-0.5 rounded-md transition-colors min-w-0"
                   title={pick('မှတ်တမ်းများအရ တွက်ချက်ထားသော လက်ကျန်ငွေဖြင့် အစားထိုးထည့်မည်', 'Autofill calculated sum of transactions', lang)}
                 >
@@ -262,51 +241,13 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
                 </span>
               </div>
 
-              {/* Quick Presets & Lakhs Converter Helper */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-2">
-                <button
-                  type="button"
-                  onClick={handleMultiplyLakh}
-                  disabled={lakhConverted}
-                  className={`px-2.5 py-1 text-xs font-bold border rounded-lg transition-all active:scale-95 shadow-2xs ${lakhConverted ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 cursor-pointer'}`}
-                  title={pick('ရိုက်ထည့်ထားသော ဂဏန်းအား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်', 'Multiply by 1 Lakh (x100,000) — works once per edit', lang)}
-                >
-                  ✨ {pick('သိန်း (x100,000)', 'Lakhs (x100k)', lang)}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActualBalanceInput('0')}
-                  className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-                >
-                  {pick('၀ ကျပ်', '0 MMK', lang)}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActualBalanceInput('100000')}
-                  className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-                >
-                  {pick('၁ သိန်း', '1 Lakh', lang)}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActualBalanceInput('500000')}
-                  className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-                >
-                  {pick('၅ သိန်း', '5 Lakhs', lang)}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActualBalanceInput('1000000')}
-                  className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-                >
-                  {pick('၁၀ သိန်း', '10 Lakhs', lang)}
-                </button>
-                {actualBalance > 0 && getAmountDisplayMode() === 'lakh' && (
-                  <span className="text-[11px] font-bold text-emerald-700 font-mono ml-auto">
+              {actualBalance > 0 && getAmountDisplayMode() === 'lakh' && (
+                <div className="text-right pt-1.5">
+                  <span className="text-[11px] font-bold text-emerald-700 font-mono">
                     ≈ {(actualBalance / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
                   </span>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Difference / Discrepancy Indicator */}
@@ -395,7 +336,6 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             />
           </div>
 
-          {/* [v7.5.60 M-11] Lakh-button refusal message (already-kyat value). */}
           {error && (
             <p className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
               ⚠️ {error}

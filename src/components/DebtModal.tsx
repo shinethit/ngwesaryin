@@ -8,7 +8,6 @@ import { formatCurrency } from '../utils/currency';
 import { formatLakhs, getAmountDisplayMode } from '../utils/formatters';
 import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import { getLocalDateString } from '../utils/dateUtils';
-import { lakhMultiplyGuard } from '../utils/lakhMultiply';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 import { debtDirectionFill, debtDirectionText } from '../utils/debtDirectionColor';
@@ -54,11 +53,6 @@ export const DebtModal: React.FC<DebtModalProps> = ({
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  // [v7.5.55 D31] True once the amount field has been converted to kyat
-  // (by the "x100,000" button or by "+1 သိန်း"). While true the multiply
-  // button is a no-op, so a double-tap can never multiply twice. Only a
-  // manual edit of the amount field clears it.
-  const [lakhConverted, setLakhConverted] = useState(false);
 
   // [v7.5.55 D8] Reset ALL fields on every open (the modal stays mounted, so
   // the old code re-opened pre-filled with the previous debt). The wallet is
@@ -75,10 +69,6 @@ export const DebtModal: React.FC<DebtModalProps> = ({
         ? initialWalletId
         : null;
     if (editingDebt) {
-      // [v7.5.55 D31] The pre-filled total is stored kyat, not lakhs —
-      // start converted so the multiply button is disabled and "+1 သိန်း"
-      // adds kyat. A manual edit of the field clears it (handleAmountChange).
-      setLakhConverted(true);
       setType(editingDebt.type);
       setPersonName(editingDebt.personName);
       setPhone(editingDebt.phone || '');
@@ -93,7 +83,6 @@ export const DebtModal: React.FC<DebtModalProps> = ({
       );
       setNote(editingDebt.note || '');
     } else {
-      setLakhConverted(false);
       setType('receivable');
       setPersonName('');
       setPhone('');
@@ -122,26 +111,6 @@ export const DebtModal: React.FC<DebtModalProps> = ({
 
   const handleAmountChange = (v: string) => {
     setTotalAmount(v);
-    setLakhConverted(false);
-  };
-
-  const handleMultiplyLakh = () => {
-    const res = lakhMultiplyGuard(totalAmount, lakhConverted, lang);
-    if (res.kind === 'refused') {
-      setError(res.message);
-      return;
-    }
-    if (res.kind !== 'ok') return;
-    setTotalAmount(res.value);
-    setLakhConverted(true);
-  };
-
-  const handleAddOneLakh = () => {
-    const val = parseMyanmarNumber(totalAmount) || 0;
-    // [v7.5.55 D31] Both quick buttons must agree on units: while the field
-    // still holds lakhs, "+1 သိန်း" adds 1 (lakh); once it holds kyat
-    // (converted, or an edited debt's stored total) it adds 100,000 kyat.
-    setTotalAmount(String(lakhConverted ? val + 100000 : val + 1));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -288,34 +257,6 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               ) : null;
             })()}
 
-            {/* Quick Lakhs Converter Helper */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-              <span className="text-[11px] font-semibold text-slate-500">{pick('မြန်ဆန် သက်သာ:', 'Quick:', lang)}</span>
-              <m.button
-                type="button"
-                whileTap={!lakhConverted && !prefersReduced ? { scale: 0.94 } : undefined}
-                transition={prefersReduced ? REDUCED_TWEEN : POP_SPRING}
-                onClick={handleMultiplyLakh}
-                disabled={lakhConverted}
-                className={`px-2.5 py-1 border rounded-lg text-xs font-bold transition-all shadow-2xs ${
-                  lakhConverted
-                    ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                    : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 cursor-pointer'
-                }`}
-                title={pick('ရိုက်ထည့်ထားသော ဂဏန်း (သိန်း) အား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည် — တစ်ကြိမ်သာ အလုပ်လုပ်ပါသည်', 'Multiply the typed number (in lakhs) by 100,000 — works once per edit', lang)}
-              >
-                ✨ သိန်း (x100,000)
-              </m.button>
-              <m.button
-                type="button"
-                whileTap={!prefersReduced ? { scale: 0.94 } : undefined}
-                transition={prefersReduced ? REDUCED_TWEEN : POP_SPRING}
-                onClick={handleAddOneLakh}
-                className="px-2 py-0.5 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-lg text-xs font-bold cursor-pointer"
-              >
-                +1 သိန်း
-              </m.button>
-            </div>
           </div>
 
           {/* Person Name & Phone */}

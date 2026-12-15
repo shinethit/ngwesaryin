@@ -1732,14 +1732,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     });
   };
 
-  const handleAddAmount = (add: number) => {
-    setHasUnsavedChanges(true);
-    const current = parseMyanmarNumber(amount) || 0;
-    const next = current + add;
-    setAmount(next.toString());
-    syncRowsToTypedTotal(next);
-  };
-
   // [v7.6.57] Single amount-text entry point: the typed input, the
   // keypad and the quick-amount chips ALL go through here, so the
   // value, parsing and the fuel-liters derivation are identical no
@@ -2992,18 +2984,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   ) : Number(amount) < lastMaintLogForComparison.cost ? (
                     <span className="text-emerald-600 font-bold flex items-center gap-0.5"><TrendingDown className="w-3 h-3" /> {Math.round(((Number(amount) - lastMaintLogForComparison.cost) / lastMaintLogForComparison.cost) * 100)}%</span>
                   ) : <span className="text-slate-400">{pick('(တူညီ)', '(Same)', lang)}</span>}
-                </div>
-              )}
-              {/* [v7.6.25] One form: the quick-add buttons bump only
-                  the shared amount state, which the row sum
-                  overwrites at save time — so they are hidden for
-                  general non-transfer entries (transfers and
-                  vehicle models keep them). */}
-              {!(entryModel === "fuel" && vehicleId) && !(entryModel === "general" && !isTransferCategory) && (
-                <div className="flex justify-center gap-1.5 mt-2 flex-wrap">
-                  <button type="button" onClick={() => handleAddAmount(1000)} className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[11px] font-bold text-slate-600">+1K</button>
-                  <button type="button" onClick={() => handleAddAmount(10000)} className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[11px] font-bold text-slate-600">+10K</button>
-                  <button type="button" onClick={() => handleAddAmount(100000)} className="px-2 py-0.5 bg-violet-50 hover:bg-violet-100 rounded text-[11px] font-bold text-violet-700">+100K</button>
                 </div>
               )}
               {/* [v7.5.60 N1] Live lakh preview while typing the amount

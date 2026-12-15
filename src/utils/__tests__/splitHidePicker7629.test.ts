@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.18");
-    expect(CURRENT_BUILD_NUMBER).toBe(427);
-    expect(VERSION_JSON.version).toBe("v7.7.18");
-    expect(VERSION_JSON.buildNumber).toBe(427);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.19");
+    expect(CURRENT_BUILD_NUMBER).toBe(428);
+    expect(VERSION_JSON.version).toBe("v7.7.19");
+    expect(VERSION_JSON.buildNumber).toBe(428);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.18");
-    expect(entry.buildNumber).toBe(427);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် မရှိချိန် သို့မဟုတ် ဆာဗာနဲ့ ချိတ်မရချိန်တွင် App မပွင့်ခဲ့ပါ။ App ဖိုင်များ ကြိုသိမ်းရာတွင် ဖိုင်တစ်ခု ပျက်ကွက်/ကြာမြင့်လျှင် သိမ်းဆည်းမှုတစ်ခုလုံး ပျက်ပြီး offline ပုံစံ မရှိတော့ဘဲ၊ စတင်ချိန်တွင်လည်း ကွန်ရက်ကို စောင့်နေရသဖြင့် စက်ထဲက ဒေတာ ရှိပါလျက် မျက်နှာပြင် မပေါ်ခဲ့ပါ။");
+    expect(entry.version).toBe("v7.7.19");
+    expect(entry.buildNumber).toBe(428);
+    expect(entry.changesMy[0]).toBe("Settings tab ၅ ခု — အထွေထွေ / အသိပေးချက် / ငွေကြေး / လုံခြုံရေး / အဆင့်မြင့်။ မလိုအပ်တာတွေ ဖယ်ထားပြီး လုပ်ဆောင်ချက် မပျောက်ပါဘူး။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

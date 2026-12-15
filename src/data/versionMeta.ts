@@ -22,34 +22,34 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.18';
-export const CURRENT_BUILD_NUMBER = 427;
+export const CURRENT_APP_VERSION = 'v7.7.19';
+export const CURRENT_BUILD_NUMBER = 428;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.18',
-  buildNumber: 427,
+  version: 'v7.7.19',
+  buildNumber: 428,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "Settings အသစ်၊ Swipe နှင့် Safe to Spend",
-  titleEn: "New Settings, swipe navigation and Safe to Spend",
+  titleMy: "Changelog စာသား ပြင်ဆင်ချက်",
+  titleEn: "Changelog text correction",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "အသိပေးခေါင်းလောင်း အမှတ်အသား ပြတ်နေမှု၊ စတင်လမ်းညွှန် စာသား ဖြတ်ခံရမှု၊ ဘတ်ဂျက် tab icon ထပ်နေမှုနှင့် အကြွေး စစ်ထုတ်မှု tab များ အောက်ဆင်းသွားမှုတို့ကို ပြင်ထားပါတယ်။",
-  descriptionEn: "Fixes the clipped notification badge, truncated Getting Started labels, duplicate Budget tab icons, and wrapping debt filter tabs.",
+  descriptionMy: "Settings ကို အုပ်စု ၅ ခု ပြန်ဖွဲ့ပြီး swipe navigation၊ အကောင့်သစ်အတွက် tutorial dialog နှင့် Flow ပုံစံ Safe to Spend၊ budget သတိပေးချက်၊ demo data၊ theme များ ထည့်ထားပါတယ်။",
+  descriptionEn: "Settings regrouped into five tabs, plus swipe navigation, a new-account tutorial dialog, and Flow-style Safe to Spend, budget warnings, demo data, and themes.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် မရှိချိန် သို့မဟုတ် ဆာဗာနဲ့ ချိတ်မရချိန်တွင် App မပွင့်ခဲ့ပါ။ App ဖိုင်များ ကြိုသိမ်းရာတွင် ဖိုင်တစ်ခု ပျက်ကွက်/ကြာမြင့်လျှင် သိမ်းဆည်းမှုတစ်ခုလုံး ပျက်ပြီး offline ပုံစံ မရှိတော့ဘဲ၊ စတင်ချိန်တွင်လည်း ကွန်ရက်ကို စောင့်နေရသဖြင့် စက်ထဲက ဒေတာ ရှိပါလျက် မျက်နှာပြင် မပေါ်ခဲ့ပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — App ဖိုင်များကို တစ်ခုချင်းစီ အချိန်ကန့်သတ်ချက်ဖြင့် ကြိုသိမ်းတော့ပြီး ဖိုင်တစ်ခု ပျက်ကွက်လျှင်လည်း offline ပုံစံ ဆက်ရှိနေကာ ပျက်ကွက်သောဖိုင်ကို နောက်တစ်ကြိမ် အင်တာနက်ရချိန် အလိုအလျောက် ဖြည့်ပါမည်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — App ဖွင့်လိုက်သည်နှင့် စက်ထဲက ဒေတာဖြင့် ပင်မမျက်နှာပြင် တန်းပေါ်လာပြီး အကောင့်/ဆာဗာ စစ်ဆေးမှုက နောက်ကွယ်မှာ ဆက်လုပ်ကာ ရလာလျှင် အလိုအလျောက် မွမ်းမံပါမည် — ကွန်ရက်ကို စောင့်နေစရာ မလိုတော့ပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ဆာဗာနဲ့ ချိတ်မရချိန်တွင် ရှင်းလင်းသော အသိပေးစာတန်း ပေါ်လာပြီး စက်ထဲက ဒေတာဖြင့် ဆက်သုံးနိုင်ကာ မှတ်တမ်းအသစ်များလည်း သိမ်းထားပြီး ချိတ်မိလျှင် အလိုအလျောက် Sync လုပ်ပါမည်။ အခြားလိပ်စာဖြင့် ဖွင့်ရန် လင့်ခ်လည်း ပါပါတယ်။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အင်တာနက် လုံးဝပိတ်ထားချိန် ပြန်ဖွင့်ခြင်း၊ ဆာဗာ ချိတ်မရချိန် ဖွင့်ခြင်း၊ ဖိုင်တစ်ခု ပျက်ကွက်ချိန် ကြိုသိမ်းခြင်းတို့ကို အလိုအလျောက် စမ်းသပ်မှုများနှင့် မျက်နှာပြင် စစ်ဆေးမှုများဖြင့် စစ်ထားပါတယ် — ဖုန်းပေါ်မှာ တိုက်ရိုက် စစ်ဆေးရန် ကျန်နေပါသေးတယ်။",
+    "Settings tab ၅ ခု — အထွေထွေ / အသိပေးချက် / ငွေကြေး / လုံခြုံရေး / အဆင့်မြင့်။ မလိုအပ်တာတွေ ဖယ်ထားပြီး လုပ်ဆောင်ချက် မပျောက်ပါဘူး။",
+    "Main menu များကြား ဘယ်/ညာ slide လုပ်ပြီး သွားလို့ရပါတယ်။",
+    "Getting Started ကတ် အသေ ဖယ်ပြီး အကောင့်သစ်ကိုသာ တစ်ဆင့်ချင်း tutorial dialog ပြပါတယ်၊ ပြီးရင် ထပ်မပေါ်ဘဲ Settings ကနေ ပြန်ခေါ်လို့ရပါတယ်။",
+    "Home ထိပ်မှာ Safe to Spend — ဒီနေ့ သုံးလို့ရတဲ့ ပမာဏ ဂဏန်းကြီး တစ်လုံး။",
+    "Budget 80% မှာ သတိပေး၊ 100% မှာ အနီပြပါတယ်။ Demo data နှင့် အရောင် theme ရွေးချယ်မှုလည်း ပါပါတယ်။",
   ],
   changesEn: [
-    "Root cause — The app would not open offline or when the server could not be reached. Pre-caching the app files was all-or-nothing, so one failed or hanging file destroyed the whole offline copy, and startup waited on the network even though your data was already on the device.",
-    "How it was fixed — App files are now pre-cached one by one with time limits; one failed file no longer breaks offline mode, and the missing file is filled in automatically the next time you are online.",
-    "How it was fixed — The app now opens straight onto your on-device data; account and server checks continue in the background and update the screen when they arrive — no more waiting on the network to start.",
-    "How it was fixed — When the server cannot be reached, a clear notice appears: you can keep using and adding records on this device, they sync automatically once connected, and a link to the other app address is included.",
-    "Verification — Reopening with the network fully off, opening while the server is unreachable, and pre-caching with one file failing were checked with automated tests and screen checks — a direct check on a phone is still owed.",
+    "Five Settings tabs — General / Notifications / Money / Security / Advanced. Clutter removed, no feature lost.",
+    "Swipe left/right between the main menus.",
+    "The fixed Getting Started card is gone; new accounts get a step-by-step tutorial dialog that does not reappear, and can be replayed from Settings.",
+    "Safe to Spend at the top of Home — one big number for what you can spend today.",
+    "Budget warnings at 80% and 100%, plus demo data and colour themes.",
   ],
   changesTh: [],
   changesZh: [],

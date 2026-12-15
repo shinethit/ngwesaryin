@@ -469,23 +469,23 @@ describe('splits cleared on edit (D1: merge writes keep an omitted field)', () =
 });
 
 describe('Version bump to v7.6.27 (build 342)', () => {  it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.18");
-    expect(CURRENT_BUILD_NUMBER).toBe(427);
-    expect(VERSION_JSON.version).toBe("v7.7.18");
-    expect(VERSION_JSON.buildNumber).toBe(427);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.19");
+    expect(CURRENT_BUILD_NUMBER).toBe(428);
+    expect(VERSION_JSON.version).toBe("v7.7.19");
+    expect(VERSION_JSON.buildNumber).toBe(428);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.18");
-    expect(entry.buildNumber).toBe(427);
+    expect(entry.version).toBe("v7.7.19");
+    expect(entry.buildNumber).toBe(428);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Settings အသစ်၊ Swipe နှင့် Safe to Spend");
-    expect(entry.titleEn).toBe("New Settings, swipe navigation and Safe to Spend");
+    expect(entry.titleMy).toBe("Changelog စာသား ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Changelog text correction");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် မရှိချိန် သို့မဟုတ် ဆာဗာနဲ့ ချိတ်မရချိန်တွင် App မပွင့်ခဲ့ပါ။ App ဖိုင်များ ကြိုသိမ်းရာတွင် ဖိုင်တစ်ခု ပျက်ကွက်/ကြာမြင့်လျှင် သိမ်းဆည်းမှုတစ်ခုလုံး ပျက်ပြီး offline ပုံစံ မရှိတော့ဘဲ၊ စတင်ချိန်တွင်လည်း ကွန်ရက်ကို စောင့်နေရသဖြင့် စက်ထဲက ဒေတာ ရှိပါလျက် မျက်နှာပြင် မပေါ်ခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — The app would not open offline or when the server could not be reached. Pre-caching the app files was all-or-nothing, so one failed or hanging file destroyed the whole offline copy, and startup waited on the network even though your data was already on the device.");
+    expect(entry.changesMy[0]).toBe("Settings tab ၅ ခု — အထွေထွေ / အသိပေးချက် / ငွေကြေး / လုံခြုံရေး / အဆင့်မြင့်။ မလိုအပ်တာတွေ ဖယ်ထားပြီး လုပ်ဆောင်ချက် မပျောက်ပါဘူး။");
+    expect(entry.changesEn[0]).toBe("Five Settings tabs — General / Notifications / Money / Security / Advanced. Clutter removed, no feature lost.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

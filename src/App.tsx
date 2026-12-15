@@ -4053,7 +4053,7 @@ export default function App() {
     const t0 = e.touches[0];
     const el = e.target as HTMLElement;
     const ignore = Boolean(
-      el.closest('input, textarea, select, [contenteditable], [data-no-swipe], .overflow-x-auto, .overflow-x-scroll, canvas, svg'),
+      el.closest('input, textarea, select, [contenteditable], [data-no-swipe], [role="dialog"], .overflow-x-auto, .overflow-x-scroll, canvas, svg'),
     ) || isSidebarOpen || tutorialOpen || isTxModalOpen || isNotificationModalOpen || isVersionHistoryModalOpen;
     swipeStartRef.current = { x: t0.clientX, y: t0.clientY, ignore };
   };

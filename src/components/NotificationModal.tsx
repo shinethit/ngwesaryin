@@ -1097,7 +1097,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
+    <div data-no-swipe role="dialog" aria-modal="true" onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Top Header */}
         <div className="px-3 py-3 bg-gradient-to-r from-violet-700 via-violet-800 to-violet-900 text-white flex items-center justify-between shrink-0">
@@ -1422,7 +1422,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         </div>
 
         {/* Notification List Container */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 space-y-2.5 min-h-[250px]">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-2.5">
           {/* [v7.6.06] Expiry-reminder section — overdue first (red),
               then expiring soon (amber), in helper order. Shown on
               the All tab and the Expiry tab; hidden under the other

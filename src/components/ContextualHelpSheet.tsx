@@ -89,7 +89,7 @@ const HELP_TOPICS: HelpTopicContent[] = [
     summaryMy: 'နေ့စွဲအလိုက် စာရင်းများကို စုစည်းပြသပေးပြီး လ/ကဏ္ဍ/စကားလုံးဖြင့် အလွယ်တကူ ရှာနိုင်ပါသည်။',
     summaryEn: 'View records grouped cleanly by day and filter by month, category, or search.',
     stepsMy: [
-      'အပေါ်ကတ်တွင် လ (Month) သို့မဟုတ် ကဏ္ဍကို နှိပ်၍ လိုချင်သောစာရင်းသာ စစ်ကြည့်ပါ။',
+      'အပေါ်ကတ်တွင် လ သို့မဟုတ် ကဏ္ဍကို နှိပ်၍ လိုချင်သောစာရင်းသာ စစ်ကြည့်ပါ။',
       'စာရင်းတစ်ခုကို နှိပ်ပြီး အသေးစိတ်ကြည့်ခြင်း၊ ပြင်ဆင်ခြင်း၊ ဖျက်ခြင်း ပြုလုပ်နိုင်သည်။',
       'Cloud Backup အခြေအနေ သိလိုပါက စာရင်းဘေးရှိ တိမ်တိုက်အိုင်ကွန်လေးကို နှိပ်ကြည့်ပါ။',
     ],
@@ -206,19 +206,19 @@ const HELP_TOPICS: HelpTopicContent[] = [
     labelEn: 'Settings',
     titleMy: 'ဆက်တင် ၄ မျိုး ခွဲခြားထားပုံ',
     titleEn: 'Organized 4-Tab Settings Hub',
-    summaryMy: 'ဘာသာစကား၊ အသွင်အပြင် (Dark/Light)၊ စာရင်းပြသပုံနှင့် Backup/Sync များကို တစ်နေရာတည်းတွင် ရှာဖွေနိုင်ပါသည်။',
+    summaryMy: 'ဘာသာစကား၊ အသွင်အပြင်၊ စာရင်းပြသပုံနှင့် Backup/Sync များကို တစ်နေရာတည်းတွင် ရှာဖွေနိုင်ပါသည်။',
     summaryEn: 'Manage language, theme, default entry habits, spending limits, and backups in one structured hub.',
     stepsMy: [
-      'အထွေထွေ (General): စက်ဘာသာစကား Auto/Manual ပြောင်းခြင်း၊ နေ့စဉ် အသိပေးချက်နှင့် PIN လုံခြုံရေး ချိန်ညှိနိုင်သည်။',
-      'စိတ်ကြိုက် (Customize): Dark Mode၊ ငွေပမာဏ ဝှက်ထားမှု၊ Lucky Logo နှင့် Vehicles/Shops module ဖွင့်/ပိတ် လုပ်နိုင်သည်။',
-      'ချိန်ညှိမှု (Config) & အဆင့်မြင့် (Advanced): သိန်း/ကျပ် ပြသပုံ၊ နေ့စဉ်သုံးစွဲမှု ကန့်သတ်ချက်၊ Backup Export/Import နှင့် Tour ပြန်ကြည့်ခြင်းတို့ ပါဝင်သည်။',
+      'အထွေထွေ: စက်ဘာသာစကား Auto/Manual ပြောင်းခြင်း၊ နေ့စဉ် အသိပေးချက်နှင့် PIN လုံခြုံရေး ချိန်ညှိနိုင်သည်။',
+      'စိတ်ကြိုက်: Dark Mode၊ ငွေပမာဏ ဝှက်ထားမှု၊ Lucky Logo နှင့် Vehicles/Shops module ဖွင့်/ပိတ် လုပ်နိုင်သည်။',
+      'ချိန်ညှိမှု & အဆင့်မြင့်: သိန်း/ကျပ် ပြသပုံ၊ နေ့စဉ်သုံးစွဲမှု ကန့်သတ်ချက်၊ Backup Export/Import နှင့် Tour ပြန်ကြည့်ခြင်းတို့ ပါဝင်သည်။',
     ],
     stepsEn: [
       'General: Switch between device auto-detected or manual language, daily reminders, and PIN shortcuts.',
       'Customize: Set Dark/Light theme, start screen, quick-entry default type, Lucky Logo, and optional Vehicles/Shops modules.',
       'Config & Advanced: Choose Lakh/Kyat format, daily spending limit, Sync Health, Backups, or replay the starter tour.',
     ],
-    exampleMy: 'ဥပမာ — Dark Mode ပြောင်းလိုပါက ဆက်တင် -> စိတ်ကြိုက် (Customize) တွင် ချက်ချင်း ဖွင့်နိုင်ပါသည်။',
+    exampleMy: 'ဥပမာ — Dark Mode ပြောင်းလိုပါက ဆက်တင် -> စိတ်ကြိုက် တွင် ချက်ချင်း ဖွင့်နိုင်ပါသည်။',
     exampleEn: 'Example: Toggle Dark Mode or enable/hide Shops & Vehicles under Settings -> Customize.',
     tipMy: '💡 စတင်နည်း Tour သို့မဟုတ် ပိတ်ထားသော Tip များကို ပြန်ကြည့်လိုပါက ဆက်တင် -> အဆင့်မြင့် မှ ပြန်ဖော်နိုင်ပါသည်။',
     tipEn: '💡 You can replay the starter tour or restore hidden inline tips anytime in Settings -> Advanced.',
@@ -356,7 +356,7 @@ export const ContextualHelpSheet: React.FC<ContextualHelpSheetProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="font-bold text-sm sm:text-base text-slate-900 truncate">
-                {pick('လွယ်ကူ အကူအညီ (Quick Help)', 'Quick Help Center', lang)}
+                {pick('လွယ်ကူ အကူအညီ', 'Quick Help Center', lang)}
               </h2>
               <p className="text-[11px] text-violet-800 truncate">
                 {pick('ရိုးရှင်းတိုတောင်းသော လက်တွေ့လမ်းညွှန်', 'Clear & practical steps for everyday use', lang)}

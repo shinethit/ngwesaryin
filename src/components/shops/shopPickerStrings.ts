@@ -26,7 +26,7 @@ export const SHOP_PICKER_STRINGS: Record<string, PickerDict> = {
     zh: '在公共目录中',
   },
   crossTabIgnoresFilter: {
-    my: 'ဤရလဒ်များသည် စစ်ထုတ်မှု (filter) ကို ထည့်မတွက်ပါ — အမည်တူသည်ကို ပြခြင်းဖြစ်သည်',
+    my: 'ဤရလဒ်များသည် စစ်ထုတ်မှု ကို ထည့်မတွက်ပါ — အမည်တူသည်ကို ပြခြင်းဖြစ်သည်',
     en: 'These matches ignore the active filters — shown by name only',
     th: 'ผลลัพธ์เหล่านี้ไม่สนใจตัวกรองที่ใช้งานอยู่ — แสดงตามชื่อเท่านั้น',
     zh: '这些匹配项忽略当前筛选器 — 仅按名称显示',

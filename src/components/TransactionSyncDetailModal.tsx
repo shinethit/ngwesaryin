@@ -144,7 +144,7 @@ export const TransactionSyncDetailModal: React.FC<TransactionSyncDetailModalProp
             </p>
             <details className="pt-1">
               <summary className="text-[10px] font-semibold text-amber-700 cursor-pointer hover:underline">
-                {pick('စက်ပိုင်းဆိုင်ရာ အသေးစိတ် (Technical Detail)', 'Technical Detail', lang)}
+                {pick('စက်ပိုင်းဆိုင်ရာ အသေးစိတ်', 'Technical Detail', lang)}
               </summary>
               <p className="mt-1.5 font-mono text-[10px] bg-white/90 p-2 rounded-xl border border-amber-200 text-slate-700 break-all">
                 {syncInfo.errorMessage}

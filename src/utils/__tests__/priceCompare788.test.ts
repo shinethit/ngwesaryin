@@ -113,8 +113,8 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
   });
 
   it('User Guide names the renamed Plans page', () => {
-    expect(GUIDE_SRC).toContain('"Premium ဈေးနှုန်း" (Plans)');
-    expect(GUIDE_SRC).not.toContain('"ဈေးနှုန်း" (Plans)');
+    expect(GUIDE_SRC).toContain('"Premium ဈေးနှုန်း" စာမျက်နှာ');
+    expect(GUIDE_SRC).not.toContain('(Plans)');
   });
 
   it('Analytics tab bar labels stay on one line (v7.7.15 mobile audit)', () => {

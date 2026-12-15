@@ -178,7 +178,7 @@ export function mergeAndCleanCategories(
 
   if (!hasVehicleCat) {
     finalCategories.push({ ...DEFAULT_VEHICLE_CATEGORY });
-    mergedDetails.push('သီးသန့် "ယာဉ်စီမံခန့်ခွဲမှု" (Vehicle Management) ကဏ္ဍ အသစ်ကို ထည့်သွင်းပေးပြီးပါပြီ');
+    mergedDetails.push('သီးသန့် "ယာဉ်စီမံခန့်ခွဲမှု" ကဏ္ဍ အသစ်ကို ထည့်သွင်းပေးပြီးပါပြီ');
   }
 
   // Update Transport category to be strictly separate from vehicle management

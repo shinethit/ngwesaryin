@@ -171,7 +171,7 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
       {/* 5. Danger Zone */}
       <SettingsCardGroup
         icon={<Trash2 className="w-4 h-4" />}
-        title={pick('အန္တရာယ်ဇုန် (Danger Zone)', 'Danger Zone', lang)}
+        title={pick('အန္တရာယ်ဇုန်', 'Danger Zone', lang)}
         subtitle={pick('ဒေတာအားလုံး ရှင်းလင်းခြင်းနှင့် အကောင့်ဖျက်ခြင်း', 'Reset local/cloud records or delete account', lang)}
         danger
       >

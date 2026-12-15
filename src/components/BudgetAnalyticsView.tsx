@@ -739,7 +739,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 {pickTpl('သီးသန့်ဘတ်ဂျက် မရှိသေးသော အခြားကဏ္ဍများတွင် သုံးစွဲငွေ: {0}', 'Spent in unbudgeted categories: {0}', lang, formatLakhs(unbudgetedSpentWithoutGeneral, lang))}
               </span>
               <p className="text-[11px] text-amber-800/80 mt-0.5">
-                {pick('အခြားကဏ္ဍများ၏ အသုံးစရိတ်များကို စုစည်းထိန်းချုပ်ရန် "အထွေထွေ (General)" ဘတ်ဂျက် ထည့်သွင်းနိုင်ပါသည်', 'Add a "General / Others" budget to monitor and cap unbudgeted spending collectively.', lang)}
+                {pick('အခြားကဏ္ဍများ၏ အသုံးစရိတ်များကို စုစည်းထိန်းချုပ်ရန် "အထွေထွေ" ဘတ်ဂျက် ထည့်သွင်းနိုင်ပါသည်', 'Add a "General / Others" budget to monitor and cap unbudgeted spending collectively.', lang)}
               </p>
             </div>
           </div>

@@ -237,10 +237,10 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
             </div>
             <div className="text-[11px] leading-relaxed text-amber-900 space-y-1">
               <p>
-                {pick('• မူရင်းပိုင်ရှင် (Owner) သာလျှင် ဤ ပိုက်ဆံအိတ်ကို အပြီးတိုင် ဖျက်ပိုင်ခွင့် ရှိပြီး ဖျက်လိုက်ပါက အဖွဲ့ဝင်အားလုံးထံမှလည်း အလိုအလျောက် ပျက်သွားမည် ဖြစ်ပါသည်။', '• Only the Owner can permanently delete this wallet (which removes it for all collaborators).', lang)}
+                {pick('• မူရင်းပိုင်ရှင် သာလျှင် ဤ ပိုက်ဆံအိတ်ကို အပြီးတိုင် ဖျက်ပိုင်ခွင့် ရှိပြီး ဖျက်လိုက်ပါက အဖွဲ့ဝင်အားလုံးထံမှလည်း အလိုအလျောက် ပျက်သွားမည် ဖြစ်ပါသည်။', '• Only the Owner can permanently delete this wallet (which removes it for all collaborators).', lang)}
               </p>
               <p>
-                {pick('• ဖိတ်ခေါ်ခံရသူ (Collaborator) သည် ပိုက်ဆံအိတ်ကို ဖျက်ခွင့် လုံးဝမရှိဘဲ၊ ထွက်ခွာခြင်းသာ ပြုလုပ်နိုင်ပါသည်။', '• Collaborators cannot delete this wallet; they can only choose to leave.', lang)}
+                {pick('• ဖိတ်ခေါ်ခံရသူ သည် ပိုက်ဆံအိတ်ကို ဖျက်ခွင့် လုံးဝမရှိဘဲ၊ ထွက်ခွာခြင်းသာ ပြုလုပ်နိုင်ပါသည်။', '• Collaborators cannot delete this wallet; they can only choose to leave.', lang)}
               </p>
               <p>
                 {pick('• ဖိတ်ခေါ်ထားသူတစ်ဦးချင်းစီအလိုက် ဝင်ငွေ/ထွက်ငွေ ထည့်၊ ပြင်၊ ဖျက်ခွင့်များကို အောက်တွင် အသေးစိတ် သတ်မှတ်နိုင်ပါသည်။', '• Granular permissions (Add/Edit/Delete for Income/Expense) can be configured below per collaborator.', lang)}
@@ -514,7 +514,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             <div className="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
                               <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 border-b border-emerald-200/60 pb-1.5">
                                 <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>{pick('ဝင်ငွေ (Income) ခွင့်ပြုချက်', 'Income Rights', lang)}</span>
+                                <span>{pick('ဝင်ငွေ ခွင့်ပြုချက်', 'Income Rights', lang)}</span>
                               </div>
                               <div className="space-y-1.5">
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">
@@ -551,7 +551,7 @@ export const ShareWalletModal: React.FC<ShareWalletModalProps> = ({
                             <div className="p-2.5 rounded-xl bg-rose-50/80 border border-rose-200 space-y-2">
                               <div className="flex items-center gap-1.5 text-xs font-bold text-rose-900 border-b border-rose-200/60 pb-1.5">
                                 <TrendingDown className="w-3.5 h-3.5 text-rose-700" />
-                                <span>{pick('ထွက်ငွေ (Expense) ခွင့်ပြုချက်', 'Expense Rights', lang)}</span>
+                                <span>{pick('ထွက်ငွေ ခွင့်ပြုချက်', 'Expense Rights', lang)}</span>
                               </div>
                               <div className="space-y-1.5">
                                 <label className="flex items-center justify-between text-xs text-slate-700 cursor-pointer hover:text-slate-900">

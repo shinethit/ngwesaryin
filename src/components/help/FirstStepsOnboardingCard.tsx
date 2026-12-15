@@ -130,7 +130,7 @@ export const FirstStepsOnboardingCard: React.FC<FirstStepsOnboardingCardProps> =
               <Circle className="w-4 h-4 text-amber-500 shrink-0" />
             )}
             <span className="text-xs font-semibold text-slate-800 leading-snug">
-              {pick('၃။ အခြေခံ ၄ ချက် လမ်းညွှန် (Tour) ကြည့်ရှုပါ', '3. Optional 4-step walkthrough tour', lang)}
+              {pick('၃။ အခြေခံ ၄ ချက် လမ်းညွှန် ကြည့်ရှုပါ', '3. Optional 4-step walkthrough tour', lang)}
             </span>
           </div>
           <button

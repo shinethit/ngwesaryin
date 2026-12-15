@@ -3379,7 +3379,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><Calendar className="w-5 h-5 text-violet-600" /></div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-slate-500">{pick('ကုန်ဆုံးမည့်ရက်စွဲ (Expiry Date) *', 'Expiry Date *', lang)}</div>
+                      <div className="text-xs font-bold text-slate-500">{pick('ကုန်ဆုံးမည့်ရက်စွဲ *', 'Expiry Date *', lang)}</div>
                       <input type="date" value={maintExpiryDate} onChange={(e) => {
                         setMaintExpiryDate(e.target.value);
                         if (e.target.value && date) {
@@ -3711,7 +3711,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       {isNewShopName && (
                         <label className="flex items-start gap-2 mt-2 cursor-pointer select-none">
                           <input type="checkbox" checked={publishShopOptIn} onChange={(e) => setPublishShopOptIn(e.target.checked)} className="w-4 h-4 accent-violet-600 mt-0.5 shrink-0" />
-                          <span className="text-[11px] font-semibold text-slate-600">{pick('ဤဆိုင်အမည်ကို အများပြင် ဆိုင်လမ်းညွှန် (public directory) တွင် ထည့်သွင်းမည်', 'Add this shop to the public shop directory', lang)}</span>
+                          <span className="text-[11px] font-semibold text-slate-600">{pick('ဤဆိုင်အမည်ကို အများပြင် ဆိုင်လမ်းညွှန် တွင် ထည့်သွင်းမည်', 'Add this shop to the public shop directory', lang)}</span>
                         </label>
                       )}
                     </div>

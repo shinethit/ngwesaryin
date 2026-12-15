@@ -159,7 +159,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
     const linkedExpenseText = `${formatLakhs(linkedExpenseTotal, lang)} (${linkedExpenseTotal.toLocaleString('en-US')} MMK)`;
     const impactMsg =
       lang === 'my'
-        ? `"${target.name}" ကို အပြီးဖျက်မည် — ပြန်မရပါ။\n• ဆီမှတ်တမ်း: ${fLogs.length} ကြိမ်\n• ပြုပြင်မှတ်တမ်း: ${mLogs.length} ကြိမ်\n• တာယာမှတ်တမ်း: ${tLogs.length} ကြိမ်\n• ဆက်စပ်ထွက်ငွေစာရင်း: ${linkedExpenseText} ပါ ဖျက်မည် (ငွေစာရင်းစုစုပေါင်းမှ နုတ်မည်)\n\nသေချာပါသလား? ယာယီပိတ်ထားရုံ (Deactivate) ဆိုရင် မှတ်တမ်းများ အားလုံး ကျန်ရှိနေပါမည်။`
+        ? `"${target.name}" ကို အပြီးဖျက်မည် — ပြန်မရပါ။\n• ဆီမှတ်တမ်း: ${fLogs.length} ကြိမ်\n• ပြုပြင်မှတ်တမ်း: ${mLogs.length} ကြိမ်\n• တာယာမှတ်တမ်း: ${tLogs.length} ကြိမ်\n• ဆက်စပ်ထွက်ငွေစာရင်း: ${linkedExpenseText} ပါ ဖျက်မည် (ငွေစာရင်းစုစုပေါင်းမှ နုတ်မည်)\n\nသေချာပါသလား? ယာယီပိတ်ထားရုံ ဆိုရင် မှတ်တမ်းများ အားလုံး ကျန်ရှိနေပါမည်။`
         : `Permanently delete "${target.name}"? This cannot be undone.\n• Fuel logs: ${fLogs.length}\n• Maintenance logs: ${mLogs.length}\n• Tire logs: ${tLogs.length}\n• Linked expenses: ${linkedExpenseText} will also be removed from totals\n\nAre you sure? Deactivating instead keeps all records.`;
     if (!confirm(impactMsg)) return false;
     onDeleteVehicle(vehicleId);

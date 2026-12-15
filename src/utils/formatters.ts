@@ -276,7 +276,7 @@ export const buildCsvContent = (
   const q = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const rows = transactions.map((t) => [
     t.date,
-    t.type === 'income' ? 'ဝင်ငွေ (Income)' : 'ထွက်ငွေ (Expense)',
+    t.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ',
     categoriesMap[t.category] || t.category,
     (t.subCategoryId && subCategoriesMap[t.subCategoryId]) || '-',
     walletsMap[t.walletId] || t.walletId,

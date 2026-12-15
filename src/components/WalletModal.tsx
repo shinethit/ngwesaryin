@@ -389,7 +389,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
             <div>
               <label className="block text-slate-900 font-bold mb-1.5 flex items-center justify-between">
-                <span className="min-w-0">{pick('ငွေကြေး အမျိုးအစား (Currency):', 'Wallet Currency:', lang)}</span>
+                <span className="min-w-0">{pick('ငွေကြေး အမျိုးအစား:', 'Wallet Currency:', lang)}</span>
                 <span className="text-[11px] font-semibold text-emerald-700 shrink-0">
                   {selectedCurrInfo.flag} {selectedCurrInfo.code} ({selectedCurrInfo.symbol})
                 </span>
@@ -641,7 +641,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             {/* Icon */}
             <div className="min-w-0">
               <label className="block text-slate-700 font-bold mb-1.5">
-                {pick('ပုံစံ သင်္ကေတ (Icon):', 'Account Icon:', lang)}
+                {pick('ပုံစံ သင်္ကေတ:', 'Account Icon:', lang)}
               </label>
               <div className="flex items-center gap-2 flex-wrap">
                 {WALLET_ICONS.map((item) => {

@@ -162,7 +162,7 @@ export function buildXlsxBytes(data: CsvExportData): Uint8Array {
 
   data.rows.forEach((t, rowIdx) => {
     const r = rowIdx + 2;
-    const typeLabel = t.type === 'income' ? 'ဝင်ငွေ (Income)' : 'ထွက်ငွေ (Expense)';
+    const typeLabel = t.type === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ';
     const categoryLabel = data.catLabels[t.category] || t.category;
     const subLabel = (t.subCategoryId && data.subCatLabels[t.subCategoryId]) || '-';
     const walletLabel = data.walletLabels[t.walletId] || t.walletId;

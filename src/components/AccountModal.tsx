@@ -314,7 +314,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           : '';
         setDeleteMsg({
           type: 'success',
-          text: pickTpl('✓ အကောင့်ကို ယာယီပိတ်သိမ်း (Deactivated) ပြီးပါပြီ။ ရက်ပေါင်း ၉၀ အတွင်း ({0} မတိုင်မီ) ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်ပါသည် — ရက် ၉၀ ပြည့်ပါက အပြီးတိုင် ဖျက်သိမ်းပါမည်။', '✓ Account deactivated for 90-day hold. Log back in before {1} to restore, otherwise it will be permanently purged.', lang, dateStr, dateStr || '90 days'),
+          text: pickTpl('✓ အကောင့်ကို ယာယီပိတ်သိမ်း ပြီးပါပြီ။ ရက်ပေါင်း ၉၀ အတွင်း ({0} မတိုင်မီ) ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်ပါသည် — ရက် ၉၀ ပြည့်ပါက အပြီးတိုင် ဖျက်သိမ်းပါမည်။', '✓ Account deactivated for 90-day hold. Log back in before {1} to restore, otherwise it will be permanently purged.', lang, dateStr, dateStr || '90 days'),
         });
         return;
       }
@@ -324,7 +324,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         const names = list.join(', ');
         setDeleteMsg({
           type: 'error',
-          text: pickTpl('⛔ အကောင့်မဖျက်မီ အောက်ပါ Shared Ledger များအတွက် စီမံခန့်ခွဲခွင့် (Ownership) ကို အခြားသူထံ ဦးစွာ လွှဲပြောင်းပေးပါ ({0})။', '⛔ Before deleting your account, please transfer Ownership of the following shared ledgers to another member ({0}).', lang, names),
+          text: pickTpl('⛔ အကောင့်မဖျက်မီ အောက်ပါ Shared Ledger များအတွက် စီမံခန့်ခွဲခွင့် ကို အခြားသူထံ ဦးစွာ လွှဲပြောင်းပေးပါ ({0})။', '⛔ Before deleting your account, please transfer Ownership of the following shared ledgers to another member ({0}).', lang, names),
         });
       } else if (res.error === 'SOLO_SHARED_WALLETS_CONFIRM') {
         const soloList = res.soloSharedWallets || [];
@@ -1568,7 +1568,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       </span>
                     </div>
                     <div className="text-xs text-slate-600 mt-1 leading-relaxed max-w-xs">
-                      {pick('အတည်ပြုပြီးသည်နှင့် အကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်း (Deactivate) မည်ဖြစ်ပြီး ၉၀ ရက် စောင့်ဆိုင်းကာလ ပြည့်မြောက်မှသာ ကိုယ်ပိုင်ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် (၉၀ ရက်အတွင်း ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်သည်)။', 'Deactivates your account immediately for a 90-day grace period before permanent erasure (log back in within 90 days to restore). Transfer shared ledgers with active members first.', lang)}
+                      {pick('အတည်ပြုပြီးသည်နှင့် အကောင့်ကို ချက်ချင်း ယာယီပိတ်သိမ်း မည်ဖြစ်ပြီး ၉၀ ရက် စောင့်ဆိုင်းကာလ ပြည့်မြောက်မှသာ ကိုယ်ပိုင်ဒေတာအားလုံး အပြီးတိုင် ဖျက်သိမ်းပါမည် (၉၀ ရက်အတွင်း ပြန်လည်ဝင်ရောက်၍ ပြန်ဖွင့်နိုင်သည်)။', 'Deactivates your account immediately for a 90-day grace period before permanent erasure (log back in within 90 days to restore). Transfer shared ledgers with active members first.', lang)}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       {onOpenPrivacy && (

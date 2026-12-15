@@ -243,7 +243,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         {/* Rating Distribution Progress Bars */}
         <div className="md:col-span-8 lg:col-span-1 xl:col-span-8 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-col justify-center space-y-2">
           <span className="text-xs font-bold text-slate-700 mb-1">
-            {pick('ကြယ်ပွင့် ခွဲဝေမှု (Star Distribution):', 'Rating Breakdown:', lang)}
+            {pick('ကြယ်ပွင့် ခွဲဝေမှု:', 'Rating Breakdown:', lang)}
           </span>
           {[5, 4, 3, 2, 1].map((starIndex) => {
             const countForStar = stats.starsCount[starIndex - 1] || 0;
@@ -467,7 +467,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-violet-950 flex items-center gap-1.5">
                         <Crown className="w-4 h-4 text-amber-500 fill-amber-400" />
-                        <span>{pick('👑 Admin တုံ့ပြန်ချက် (Admin Reply):', '👑 Admin Reply:', lang)}</span>
+                        <span>{pick('👑 Admin တုံ့ပြန်ချက်:', '👑 Admin Reply:', lang)}</span>
                       </span>
                       <span className="flex items-center gap-1.5">
                         {/* [v7.5.60 S-90] Show whether this reply is resolved. */}

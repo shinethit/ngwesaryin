@@ -11,7 +11,7 @@ export const myMessages: LocaleMessages = {
     backupRestored: 'Backup ကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ ✓',
     deleteCancelled: 'ဖျက်ခြင်း ပယ်ဖျက်လိုက်ပါပြီ',
     guestMode: 'ဧည့်သည်စနစ်အဖြစ် အသုံးပြုနေပါသည်',
-    freePlanActive: 'အခမဲ့အဆင့် (Free Plan) အဖြစ် အသုံးပြုနေပါသည်',
+    freePlanActive: 'အခမဲ့အဆင့် အဖြစ် အသုံးပြုနေပါသည်',
     pinSet: 'လုံခြုံရေး PIN သတ်မှတ်၍ အက်ပ်ကို လော့ခ်ချလိုက်ပါပြီ 🔒',
   },
   loading: {
@@ -100,10 +100,10 @@ export const myMessages: LocaleMessages = {
     customize: {
       title: 'ပုံစံနှင့် စိတ်ကြိုက်ပြင်ဆင်မှု',
       themeTitle: 'မျက်နှာပြင် အရောင်အသွေး',
-      themeDesc: 'အလင်းပုံစံ (Daylight) သို့မဟုတ် အမှောင်ပုံစံ (Night) ရွေးချယ်ပါ',
+      themeDesc: 'အလင်းပုံစံ သို့မဟုတ် အမှောင်ပုံစံ ရွေးချယ်ပါ',
       themeLightDesc: 'ကြည်လင်အေးချမ်းသော နေ့ဘက်မြင်ကွင်း',
       themeDarkDesc: 'မျက်စိသက်သာသော ညဘက်အမှောင်မြင်ကွင်း',
-      privacyTitle: 'လက်ကျန်ငွေ ဝှက်ထားမှု (Privacy)',
+      privacyTitle: 'လက်ကျန်ငွေ ဝှက်ထားမှု',
       privacyDesc: 'အများရှေ့တွင် ငွေပမာဏများကို ***** အဖြစ် ကာကွယ်ဝှက်ထားပါ',
       logoTitle: 'လာဘ်ရွှင်စေသော Logo ပုံစံ',
       logoDesc: 'အက်ပ်ထိပ်ပိုင်းတွင် ပြသမည့် အဆောင်ပုံစံကို ရွေးချယ်ပါ',
@@ -193,7 +193,7 @@ export const myMessages: LocaleMessages = {
     importFromFile: 'ဖိုင်မှ ပြန်ထည့်မည်',
     adminCenter: 'Admin စီမံခန့်ခွဲမှု စင်တာ',
     signInOrUpgrade: 'ဝင်မည် / အဆင့်မြှင့်',
-    languageSection: 'ဘာသာစကား (Language)',
+    languageSection: 'ဘာသာစကား',
   },
   sync: {
     queueAndFailed: 'Cloud ပို့ရန် စောင့်ဆိုင်းနေသည့် စာရင်းများ',

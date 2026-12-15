@@ -598,7 +598,7 @@ Code: ${err.errorCode || 'N/A'}`;
                     )}
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    {pick('Cloud သို့ ပို့ဆောင်စဉ် တန့်နေရသည့် အကြောင်းရင်း (Error Message & Time) နောက်ဆုံး ၁၀ ခု', 'Last 10 failed operations with specific error messages, entity IDs, and timestamps', lang)}
+                    {pick('Cloud သို့ ပို့ဆောင်စဉ် တန့်နေရသည့် အကြောင်းရင်း နောက်ဆုံး ၁၀ ခု', 'Last 10 failed operations with specific error messages, entity IDs, and timestamps', lang)}
                   </p>
                 </div>
               </div>

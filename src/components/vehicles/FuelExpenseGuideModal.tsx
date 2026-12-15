@@ -64,7 +64,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
           <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl shadow-2xs space-y-1.5">
             <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-              <span>{pick('အဓိက အရေးကြီးဆုံး စိတ်ချရချက် (Golden Rule):', 'Golden Rule:', lang)}</span>
+              <span>{pick('အဓိက အရေးကြီးဆုံး စိတ်ချရချက်:', 'Golden Rule:', lang)}</span>
             </div>
             <p className="text-emerald-950 font-medium leading-relaxed pl-7">
               {pick('နေရာ (၂) ခုစလုံးသည် နောက်ကွယ်တွင် တစ်ခုတည်း ချိတ်ဆက်ထားသဖြင့် မိမိအဆင်ပြေရာ (၁) နေရာတည်းတွင်သာ ထည့်ရပါမည်။ ဘယ်နေရာက ထည့်ထည့် ပိုက်ဆံအိတ်ထဲမှ ငွေနုတ်ယူပေးပြီး ပင်မထွက်ငွေစာရင်းထဲ ရောက်ရှိမည်ဖြစ်၍ ၂ ခါ လုံးဝ ထပ်ထည့်ရန် မလိုပါ!', 'Both places are synchronized to the exact same database. Enter in ONE place only. It automatically records to your expenses and deducts from your wallet!', lang)}
@@ -102,7 +102,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
                       ပင်မမျက်နှာပြင်ရှိ <strong className="text-violet-900 font-bold">"+ ထွက်ငွေထည့်မည်"</strong> ကို နှိပ်ပြီး ကဏ္ဍတွင် <strong className="text-violet-900 font-bold">"ယာဉ်စီမံခန့်ခွဲမှု"</strong> (သို့) <strong className="text-violet-900 font-bold">"စက်သုံးဆီ"</strong> ရွေးချယ်ကာ <strong className="text-violet-900 font-bold">ကျသင့်ငွေ (Amount)</strong> တွင် ဆီဖိုး ရိုက်ထည့်ပြီး သိမ်းဆည်းရုံပါပဲ။
                     </>
                   ) : (
-                    pick('ပင်မမျက်နှာပြင်ရှိ "+ ထွက်ငွေထည့်မည်" ကို နှိပ်ပြီး ကဏ္ဍတွင် "ယာဉ်စီမံခန့်ခွဲမှု" (သို့) "စက်သုံးဆီ" ရွေးချယ်ကာ ကျသင့်ငွေ (Amount) တွင် ဆီဖိုး ရိုက်ထည့်ပြီး သိမ်းဆည်းရုံပါပဲ။', 'Tap "+ Add Expense" from main screen, choose "Vehicle/Fuel" category, enter the total fuel cost and save.', lang)
+                    pick('ပင်မမျက်နှာပြင်ရှိ "+ ထွက်ငွေထည့်မည်" ကို နှိပ်ပြီး ကဏ္ဍတွင် "ယာဉ်စီမံခန့်ခွဲမှု" (သို့) "စက်သုံးဆီ" ရွေးချယ်ကာ ကျသင့်ငွေ တွင် ဆီဖိုး ရိုက်ထည့်ပြီး သိမ်းဆည်းရုံပါပဲ။', 'Tap "+ Add Expense" from main screen, choose "Vehicle/Fuel" category, enter the total fuel cost and save.', lang)
                   )}
                 </p>
                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
@@ -154,7 +154,7 @@ export const FuelExpenseGuideModal: React.FC<FuelExpenseGuideModalProps> = ({
           {/* Quick FAQ / Summary Table */}
           <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
             <div className="bg-slate-100/90 px-3.5 py-2 font-bold text-xs text-slate-700">
-              {pick('အမေးများသော မေးခွန်းများ (FAQ):', 'Frequently Asked Questions:', lang)}
+              {pick('အမေးများသော မေးခွန်းများ:', 'Frequently Asked Questions:', lang)}
             </div>
             <div className="divide-y divide-slate-100 text-xs">
               <div className="p-3 bg-white space-y-1">

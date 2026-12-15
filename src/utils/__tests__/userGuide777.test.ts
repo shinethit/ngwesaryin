@@ -65,17 +65,17 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
       '၄။ စာရင်းတစ်ခုကို ကဏ္ဍအလိုက် ခွဲရေးခြင်း',
       'ပစ္စည်းအမည် အကြံပြုချက်နှင့် ယခင်ဈေး',
       'ဝင်ငွေ "ဘယ်ကရလဲ" နှင့် ဆိုင်အမည်',
-      'စုငွေအိုး (Savings Pots) — ခွဲစုခြင်း',
+      'စုငွေအိုး — ခွဲစုခြင်း',
       'စာရင်းညှိချက် လိုင်းများ — ပိုငွေ / လိုငွေ',
       'ဘတ်ဂျက် အရှိန်နှင့် "ဒါကို ဝယ်လို့ ရနိုင်မလား"',
       'ခံနိုင်ရည်အမှတ်၊ ကာလအကျဉ်းချုပ်နှင့် သုံးစွဲမှုပုံစံ',
-      'စာရင်းရှင်းတမ်း (Statement) နှင့် Smart Filters',
+      'စာရင်းရှင်းတမ်း နှင့် Smart Filters',
       'အိုင်ကွန် ရွေးခြင်း — Live / အရောင် / အဖြူအမည်း',
       'ထပ်နေသော ဆိုင်များ ပေါင်းခြင်း',
       'ဆိုင် မီနူး ဈေးနှုန်း အသစ် တင်ခြင်း',
       'ဆောင်းပါးအသစ်များ — ငွေကို ကာကွယ်ခြင်း၊ ငွေစီးဆင်းမှု၊ တည်ငြိမ်မှု',
       'ဗားရှင်းအသစ် ရရှိလျှင် Update လုပ်ပုံ',
-      'အသိပေးချက် ခေါင်းလောင်း (Bell) ကို ကြည့်ခြင်း',
+      'အသိပေးချက် ခေါင်းလောင်း ကို ကြည့်ခြင်း',
       'ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း',
     ]) expect(GUIDE_SRC).toContain(t);
     expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(58); // [v7.7.4] 55 + bills / things-to-do / quick-add topics
@@ -89,7 +89,7 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
     expect(GUIDE_SRC.match(/noJump: true/g)?.length).toBe(1);
     expect(GUIDE_SRC).toContain('!openTopic.noJump');
     expect(GUIDE_SRC).toContain('noJump?: boolean');
-    expect(GUIDE_SRC).toContain('စာရင်းရှင်းတမ်း (Statement) နှင့် Smart Filters');
+    expect(GUIDE_SRC).toContain('စာရင်းရှင်းတမ်း နှင့် Smart Filters');
   });
   it('5 new Learn articles exist with the spec ids; 18 articles total', () => {
     for (const id of ['art_protect_money', 'art_pay_yourself_first', 'art_cashflow_basics', 'art_inflation_safety_net', 'art_stability_growing_together']) {

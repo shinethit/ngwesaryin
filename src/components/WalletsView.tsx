@@ -1399,7 +1399,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             <form onSubmit={handleTransferSubmit} className="space-y-3 text-base sm:text-sm">
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {pick('ငွေထုတ်ယူမည့် အကောင့် (From):', 'From Wallet:', lang)}
+                  {pick('ငွေထုတ်ယူမည့် အကောင့်:', 'From Wallet:', lang)}
                 </label>
                 <select
                   value={transferFrom}
@@ -1437,7 +1437,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {pick('ငွေထည့်သွင်းမည့် အကောင့် (To):', 'To Wallet:', lang)}
+                  {pick('ငွေထည့်သွင်းမည့် အကောင့်:', 'To Wallet:', lang)}
                 </label>
                 <select
                   value={transferTo}

@@ -22,21 +22,21 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.14';
-export const CURRENT_BUILD_NUMBER = 423;
+export const CURRENT_APP_VERSION = 'v7.7.15';
+export const CURRENT_BUILD_NUMBER = 424;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.14',
-  buildNumber: 423,
+  version: 'v7.7.15',
+  buildNumber: 424,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "အင်တာနက်မရှိဘဲ ဖွင့်နိုင်မှုနှင့် ဆာဗာချိတ်မရချိန် အသိပေးချက်",
-  titleEn: "Opens offline and a clear notice when the server is unreachable",
+  titleMy: "ဖုန်းမျက်နှာပြင် အမှားများ ပြင်ဆင်ချက်",
+  titleEn: "Mobile layout fixes",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "App ဖိုင်များ ကြိုသိမ်းမှုက ဖိုင်တစ်ခုပျက်ကွက်လျှင်လည်း မပျက်တော့ဘဲ စတင်ချိန်တွင် စက်ထဲက ဒေတာဖြင့် တန်းပေါ်လာကာ ဆာဗာချိတ်မရချိန် ရှင်းလင်းသော အသိပေးစာတန်းနှင့် အခြားလိပ်စာ လင့်ခ် ပေါ်လာပါတယ်။",
-  descriptionEn: "Pre-caching survives one failed file, startup renders on-device data immediately, and an unreachable server shows a clear notice with a link to the other app address.",
+  descriptionMy: "အသိပေးခေါင်းလောင်း အမှတ်အသား ပြတ်နေမှု၊ စတင်လမ်းညွှန် စာသား ဖြတ်ခံရမှု၊ ဘတ်ဂျက် tab icon ထပ်နေမှုနှင့် အကြွေး စစ်ထုတ်မှု tab များ အောက်ဆင်းသွားမှုတို့ကို ပြင်ထားပါတယ်။",
+  descriptionEn: "Fixes the clipped notification badge, truncated Getting Started labels, duplicate Budget tab icons, and wrapping debt filter tabs.",
   changesMy: [
     "ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် မရှိချိန် သို့မဟုတ် ဆာဗာနဲ့ ချိတ်မရချိန်တွင် App မပွင့်ခဲ့ပါ။ App ဖိုင်များ ကြိုသိမ်းရာတွင် ဖိုင်တစ်ခု ပျက်ကွက်/ကြာမြင့်လျှင် သိမ်းဆည်းမှုတစ်ခုလုံး ပျက်ပြီး offline ပုံစံ မရှိတော့ဘဲ၊ စတင်ချိန်တွင်လည်း ကွန်ရက်ကို စောင့်နေရသဖြင့် စက်ထဲက ဒေတာ ရှိပါလျက် မျက်နှာပြင် မပေါ်ခဲ့ပါ။",
     "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — App ဖိုင်များကို တစ်ခုချင်းစီ အချိန်ကန့်သတ်ချက်ဖြင့် ကြိုသိမ်းတော့ပြီး ဖိုင်တစ်ခု ပျက်ကွက်လျှင်လည်း offline ပုံစံ ဆက်ရှိနေကာ ပျက်ကွက်သောဖိုင်ကို နောက်တစ်ကြိမ် အင်တာနက်ရချိန် အလိုအလျောက် ဖြည့်ပါမည်။",

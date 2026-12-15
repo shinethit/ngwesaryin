@@ -82,7 +82,7 @@ export const FirstStepsOnboardingCard: React.FC<FirstStepsOnboardingCardProps> =
             ) : (
               <Circle className="w-4 h-4 text-slate-300 shrink-0" />
             )}
-            <span className="text-xs font-semibold text-slate-800 truncate">
+            <span className="text-xs font-semibold text-slate-800 leading-snug">
               {walletReady
                 ? pick('၁။ ပိုက်ဆံအိတ် အသင့်ရှိပြီး (Cash / KPay ထပ်ထည့်နိုင်)', '1. Wallet ready (you can add Cash, KPay, or Bank)', lang)
                 : pick('၁။ ပိုက်ဆံအိတ် တစ်ခု ထည့်ပါ', '1. Add your first wallet', lang)}
@@ -105,7 +105,7 @@ export const FirstStepsOnboardingCard: React.FC<FirstStepsOnboardingCardProps> =
             ) : (
               <Circle className="w-4 h-4 text-violet-500 shrink-0" />
             )}
-            <span className="text-xs font-semibold text-slate-800 truncate">
+            <span className="text-xs font-semibold text-slate-800 leading-snug">
               {firstRecordDone
                 ? pickTpl('၂။ ပထမဆုံး စာရင်း မှတ်ပြီး ({0}/3 ခု)', '2. First entry logged ({0}/3 toward steady habit)', lang, transactionsCount)
                 : pick('၂။ ပထမဆုံး ဝင်ငွေ / ထွက်ငွေ မှတ်တမ်း ထည့်ပါ', '2. Log your first income or expense', lang)}
@@ -128,7 +128,7 @@ export const FirstStepsOnboardingCard: React.FC<FirstStepsOnboardingCardProps> =
             ) : (
               <Circle className="w-4 h-4 text-amber-500 shrink-0" />
             )}
-            <span className="text-xs font-semibold text-slate-800 truncate">
+            <span className="text-xs font-semibold text-slate-800 leading-snug">
               {pick('၃။ အခြေခံ ၄ ချက် လမ်းညွှန် (Tour) ကြည့်ရှုပါ', '3. Optional 4-step walkthrough tour', lang)}
             </span>
           </div>

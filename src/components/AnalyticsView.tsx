@@ -730,11 +730,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             activePillClassName: 'bg-violet-600 shadow-sm',
             activeTextClassName: 'text-white',
             inactiveTextClassName: 'text-slate-600 hover:bg-slate-50/70',
-            buttonClassName: 'flex-1 py-2 font-bold text-sm flex items-center justify-center gap-2',
+            buttonClassName: 'flex-1 py-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap',
             label: (
               <>
                 <BarChart3 className="w-4 h-4" />
-                {pick('📊 အစီရင်ခံစာ', '📊 Reports', lang)}
+                {pick('အစီရင်ခံစာ', 'Reports', lang)}
               </>
             ),
           },
@@ -744,11 +744,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             activePillClassName: 'bg-violet-600 shadow-sm',
             activeTextClassName: 'text-white',
             inactiveTextClassName: 'text-slate-600 hover:bg-slate-50/70',
-            buttonClassName: 'flex-1 py-2 font-bold text-sm flex items-center justify-center gap-2',
+            buttonClassName: 'flex-1 py-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap',
             label: (
               <>
                 <Wallet className="w-4 h-4" />
-                {pick('💰 ဘတ်ဂျက်', '💰 Budget', lang)}
+                {pick('ဘတ်ဂျက်', 'Budget', lang)}
               </>
             ),
           },
@@ -758,11 +758,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             activePillClassName: 'bg-amber-600 shadow-sm',
             activeTextClassName: 'text-white',
             inactiveTextClassName: 'text-slate-600 hover:bg-slate-50/70',
-            buttonClassName: 'flex-1 py-2 font-bold text-sm flex items-center justify-center gap-2',
+            buttonClassName: 'flex-1 py-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap',
             label: (
               <>
                 <ShoppingBag className="w-4 h-4" />
-                {pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}
+                {pick('ဈေးနှိုင်းယှဉ်', 'Compare', lang)}
               </>
             ),
           },

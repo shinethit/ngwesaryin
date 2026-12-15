@@ -161,13 +161,13 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.20");
-    expect(CURRENT_BUILD_NUMBER).toBe(429);
-    expect(VERSION_JSON.version).toBe("v7.7.20");
-    expect(VERSION_JSON.buildNumber).toBe(429);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.21");
+    expect(CURRENT_BUILD_NUMBER).toBe(430);
+    expect(VERSION_JSON.version).toBe("v7.7.21");
+    expect(VERSION_JSON.buildNumber).toBe(430);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.20");
-    expect(top.buildNumber).toBe(429);
+    expect(top.version).toBe("v7.7.21");
+    expect(top.buildNumber).toBe(430);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(5);
@@ -182,23 +182,23 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.20");
-    expect(CURRENT_BUILD_NUMBER).toBe(429);
-    expect(VERSION_JSON.version).toBe("v7.7.20");
-    expect(VERSION_JSON.buildNumber).toBe(429);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.21");
+    expect(CURRENT_BUILD_NUMBER).toBe(430);
+    expect(VERSION_JSON.version).toBe("v7.7.21");
+    expect(VERSION_JSON.buildNumber).toBe(430);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.20");
-    expect(entry.buildNumber).toBe(429);
+    expect(entry.version).toBe("v7.7.21");
+    expect(entry.buildNumber).toBe(430);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အရောင် 60-30-10 စနစ်");
-    expect(entry.titleEn).toBe("60-30-10 color discipline");
+    expect(entry.titleMy).toBe("အသိပေးချက် scroll ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Notification scroll fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Neutrals are tinted with 4% of the accent hue, so screens feel intentionally warm.");
+    expect(entry.changesMy[0]).toBe("အသိပေးချက် list ကို အောက်ဆုံးထိ ပွတ်ပြီး ပြန်တက်လို့ရအောင် ပြင်ထားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("The notification list now scrolls back up after reaching the bottom.");
   });
 });
 

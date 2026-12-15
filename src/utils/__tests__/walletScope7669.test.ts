@@ -308,17 +308,17 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.20");
-    expect(CURRENT_BUILD_NUMBER).toBe(429);
-    expect(VERSION_JSON.version).toBe("v7.7.20");
-    expect(VERSION_JSON.buildNumber).toBe(429);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.21");
+    expect(CURRENT_BUILD_NUMBER).toBe(430);
+    expect(VERSION_JSON.version).toBe("v7.7.21");
+    expect(VERSION_JSON.buildNumber).toBe(430);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.20");
-    expect(entry.buildNumber).toBe(429);
+    expect(entry.version).toBe("v7.7.21");
+    expect(entry.buildNumber).toBe(430);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အရောင် 60-30-10 စနစ်");
-    expect(entry.titleEn).toBe("60-30-10 color discipline");
+    expect(entry.titleMy).toBe("အသိပေးချက် scroll ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Notification scroll fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.20';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.21';");
   });
 });

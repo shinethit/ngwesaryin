@@ -22,34 +22,34 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.20';
-export const CURRENT_BUILD_NUMBER = 429;
+export const CURRENT_APP_VERSION = 'v7.7.21';
+export const CURRENT_BUILD_NUMBER = 430;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.20',
-  buildNumber: 429,
+  version: 'v7.7.21',
+  buildNumber: 430,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "အရောင် 60-30-10 စနစ်",
-  titleEn: "60-30-10 color discipline",
+  titleMy: "အသိပေးချက် scroll ပြင်ဆင်ချက်",
+  titleEn: "Notification scroll fix",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "အရောင်စနစ်ကို 60-30-10 စည်းကမ်းနဲ့ ပြန်ညှိထားပါတယ် — neutral 60%၊ secondary 30%၊ accent 10% က အဓိက action အတွက်သာ။",
-  descriptionEn: "Colour system retuned to the 60-30-10 rule — 60% neutral, 30% secondary, 10% accent for the one primary action.",
+  descriptionMy: "အသိပေးချက် list အောက်ဆုံးရောက်ပြီး ပြန်တက်မရတဲ့ iPhone scroll ပြဿနာ ပြင်ထားပါတယ်။",
+  descriptionEn: "Fixed the iPhone notification list getting stuck after scrolling to the bottom.",
   changesMy: [
-    "Neutral အရောင်တွေကို accent hue 4% tint လုပ်ထားလို့ screen က ရည်ရွယ်ချက်ရှိရှိ နွေးလာပါတယ်။",
-    "ဝင်ငွေ/ထွက်ငွေ အရောင်က ဂဏန်းနှင့် အမှတ်အသားမှာပဲ ကျန်ပြီး card နောက်ခံတွေ neutral ဖြစ်သွားပါတယ်။",
-    "Amber အပြည့်အရောင်က VIP/Premium အတွက်သာ ကျန်ပြီး warning တွေ neutral ဖြစ်သွားပါတယ်။",
-    "Gradient တွေ single-hue ဖြစ်သွားလို့ screen တစ်ခုမှာ အဓိက action ထင်ရှားလာပါတယ်။",
-    "Dark mode မှာလည်း pastel surface တွေ neutral ဖြစ်သွားပါတယ်။",
+    "အသိပေးချက် list ကို အောက်ဆုံးထိ ပွတ်ပြီး ပြန်တက်လို့ရအောင် ပြင်ထားပါတယ်။",
+    "iPhone မှာ scroll က နောက်က page ဆီ ကူးသွားတဲ့ ပြဿနာ ကာကွယ်ထားပါတယ်။",
+    "Modal အမြင့်ကို iOS address bar နဲ့ မခုန်အောင် ညှိထားပါတယ်။",
+    "အသိပေးချက် dismiss/snooze/grouping အလုပ်လုပ်ပုံ မပြောင်းပါဘူး။",
+    "တခြား modal တွေနဲ့ scroll အပြုအမူ တူညီသွားပါတယ်။",
   ],
   changesEn: [
-    "Neutrals are tinted with 4% of the accent hue, so screens feel intentionally warm.",
-    "Income/expense colour now lives on the number and marker only; card surfaces are neutral.",
-    "Full amber is reserved for VIP/Premium; warnings are neutral.",
-    "Gradients are single-hue, so the primary action stands out on every screen.",
-    "Dark-mode pastel surfaces are neutralised too.",
+    "The notification list now scrolls back up after reaching the bottom.",
+    "Fixed iOS scroll chaining from the modal to the page behind it.",
+    "Modal height no longer jumps with the iOS address bar.",
+    "Dismiss, snooze and grouping behaviour is unchanged.",
+    "Scroll behaviour now matches the other modals.",
   ],
   changesTh: [],
   changesZh: [],

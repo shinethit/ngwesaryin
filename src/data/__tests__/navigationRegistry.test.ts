@@ -20,7 +20,9 @@ describe('shared navigation registry', () => {
   it('drives both desktop and mobile navigation and removes the duplicate analytics switcher', () => {
     expect(DESKTOP_SRC).toContain("from '../data/navigationRegistry'");
     expect(SIDEBAR_SRC).toContain("from '../data/navigationRegistry'");
-    expect(ANALYTICS_SRC).not.toContain("pick('အစီရင်ခံစာ', 'Reports', lang)");
-    expect(ANALYTICS_SRC).not.toContain("pick('ဈေးနှုန်း နှိုင်းယှဉ်', 'Compare Price', lang)");
+    // [v7.7.15] Mobile audit: tab labels are icon + plain text, no
+    // duplicate emoji beside the Lucide icon.
+    expect(ANALYTICS_SRC).not.toContain('📊');
+    expect(ANALYTICS_SRC).not.toContain('🛒');
   });
 });

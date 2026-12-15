@@ -1529,7 +1529,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                         {balanceHidden ? '••••' : `${group.net >= 0 ? '+' : ''}${formatLakhs(group.net, lang)}`}
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-900">
-                        {group.transactions.length} {pick('ခု', 'items', lang)}
+                        {group.transactions.length} {pick('ခု', group.transactions.length === 1 ? 'item' : 'items', lang)}
                       </span>
                     </div>
                   </div>

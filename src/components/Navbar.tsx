@@ -396,7 +396,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {pick('အသိပေးချက်', 'Alerts', lang)}
                 </span>
                 {unreadNotificationCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-4 px-1 flex items-center justify-center rounded-full bg-rose-700 text-[10px] font-black text-white shadow-xs animate-pulse border border-white">
+                  <span className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 min-w-[18px] h-4 px-1 flex items-center justify-center rounded-full bg-rose-700 text-[10px] font-black text-white shadow-xs animate-pulse border border-white">
                     {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
                   </span>
                 )}

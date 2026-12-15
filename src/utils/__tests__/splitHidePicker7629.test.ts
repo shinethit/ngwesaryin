@@ -112,13 +112,13 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.14");
-    expect(CURRENT_BUILD_NUMBER).toBe(423);
-    expect(VERSION_JSON.version).toBe("v7.7.14");
-    expect(VERSION_JSON.buildNumber).toBe(423);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.15");
+    expect(CURRENT_BUILD_NUMBER).toBe(424);
+    expect(VERSION_JSON.version).toBe("v7.7.15");
+    expect(VERSION_JSON.buildNumber).toBe(424);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.14");
-    expect(entry.buildNumber).toBe(423);
+    expect(entry.version).toBe("v7.7.15");
+    expect(entry.buildNumber).toBe(424);
     expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် မရှိချိန် သို့မဟုတ် ဆာဗာနဲ့ ချိတ်မရချိန်တွင် App မပွင့်ခဲ့ပါ။ App ဖိုင်များ ကြိုသိမ်းရာတွင် ဖိုင်တစ်ခု ပျက်ကွက်/ကြာမြင့်လျှင် သိမ်းဆည်းမှုတစ်ခုလုံး ပျက်ပြီး offline ပုံစံ မရှိတော့ဘဲ၊ စတင်ချိန်တွင်လည်း ကွန်ရက်ကို စောင့်နေရသဖြင့် စက်ထဲက ဒေတာ ရှိပါလျက် မျက်နှာပြင် မပေါ်ခဲ့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');

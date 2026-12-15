@@ -938,7 +938,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         const rawQ = searchTxQuery.trim().toLowerCase();
         // Numeric form of the query (Myanmar digits converted) for amount
         // matching; only when the query is purely numeric.
-        const qNum = /^[\d.,\u1000-\u1009]+$/.test(rawQ) ? parseMyanmarNumber(rawQ) : NaN;
+        const qNum = /^[\d.,\u1040-\u1049]+$/.test(rawQ) ? parseMyanmarNumber(rawQ) : NaN;
         const q = Number.isFinite(qNum) ? String(qNum) : rawQ;
         const uId = (tx as any)._userId || tx.userId;
         const matchedUser = usersList.find((u) => u.id === uId);

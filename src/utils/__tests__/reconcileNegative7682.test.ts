@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.28");
-    expect(CURRENT_BUILD_NUMBER).toBe(437);
-    expect(VERSION_JSON.version).toBe("v7.7.28");
-    expect(VERSION_JSON.buildNumber).toBe(437);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
+    expect(CURRENT_BUILD_NUMBER).toBe(438);
+    expect(VERSION_JSON.version).toBe("v7.7.29");
+    expect(VERSION_JSON.buildNumber).toBe(438);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.28");
-    expect(top.buildNumber).toBe(437);
+    expect(top.version).toBe("v7.7.29");
+    expect(top.buildNumber).toBe(438);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Update dialog အသစ်");
-    expect(top.titleEn).toBe("New update dialog");
+    expect(top.titleMy).toBe("အသိပေးချက် ဆက်တင် row");
+    expect(top.titleEn).toBe("Notification settings row");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("Version အသစ် dialog မှာ လာဘ်ခေါ်ကြောင် animate ပါလာပါတယ်။");
-    expect(top.changesEn[0]).toBe("The update dialog now has an animated lucky cat.");
+    expect(top.changesMy[0]).toBe("အသိပေးချက် ဆက်တင် row မှာ မီးအရောင်နဲ့ Push အခြေအနေ ပြပါတယ်။");
+    expect(top.changesEn[0]).toBe("Push status now shows as a light in the settings row.");
   });
 });

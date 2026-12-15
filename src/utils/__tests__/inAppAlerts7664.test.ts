@@ -72,7 +72,7 @@ describe('in-app alerts gating wiring', () => {
 
   it('NotificationModal shows nothing when the toggle is off', () => {
     expect(MODAL_SRC).toContain(
-      'const shownNotifications = inAppAlertsOn ? generatedNotifications : [];',
+      'const shownNotifications = inAppAlertsOn',
     );
     expect(MODAL_SRC).toContain('const unreadCount = shownNotifications.filter');
     expect(MODAL_SRC).toContain('({shownNotifications.length})');
@@ -90,6 +90,6 @@ describe('in-app alerts gating wiring', () => {
     expect(APP_SRC).toContain('if (!readInAppAlertsEnabled()) return 0;');
     // The badge re-reads after the modal closes (the toggle flips
     // inside the modal, which does not otherwise re-run this memo).
-    expect(APP_SRC).toContain('shopDetailReminders, isNotificationModalOpen]');
+    expect(APP_SRC).toContain('shopDetailReminders, isNotificationModalOpen, pendingVersionNotif]');
   });
 });

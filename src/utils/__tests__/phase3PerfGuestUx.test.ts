@@ -50,9 +50,11 @@ describe('Phase 3: Guest Mode Feedbacks Permission Guard', () => {
 });
 
 describe('Phase 3: First-Login Modal Stacking & Myanmar Font Fallback', () => {
-  it('does not auto-open VersionHistoryModal when savedVersion is null on brand-new launch', () => {
+  it('never auto-opens changelog; version change records a one-time notification', () => {
     const appSrc = readSrc('src/App.tsx');
-    expect(appSrc).toContain('} else if (savedVersion) {');
+    expect(appSrc).not.toContain('setShowWhatsNew(true)');
+    expect(appSrc).toContain("safeSetItem('ngwe_version_notif', CURRENT_APP_VERSION)");
+    expect(appSrc).toContain('if (savedVersion) {');
     expect(appSrc).toContain('if (pwaPromptReady || (!user && !isGuestSession)) return;');
   });
 

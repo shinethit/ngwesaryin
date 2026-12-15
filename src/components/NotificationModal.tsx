@@ -40,6 +40,18 @@ import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled, writeInAppAlertsEn
 import type { Lang } from '../utils/i18n';
 import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 import { useActiveSystemMessages } from '../lib/adminBroadcastService';
+import { safeGetItem, safeRemoveItem } from '../utils/storage';
+import {
+  NOTIFICATION_TYPES,
+  NOTIF_PREFS_CHANGED_EVENT,
+  dismissNotification,
+  isNotificationVisible,
+  readNotificationVisibility,
+  snoozeNotification,
+  writeNotificationTypePref,
+  type NotificationType,
+} from '../utils/notificationPrefs';
+import { LATEST_VERSION_ENTRY } from '../data/versionMeta';
 import { useAuth } from '../context/AuthContext';
 import {
   getNotificationPermissionSafe,
@@ -70,6 +82,7 @@ export interface NotificationItem {
   // [v7.5.78 C] Shop name for 'shop' reminders — the action opens the
   // ShopModal pre-filled with this name.
   shopName?: string;
+  versionNotif?: boolean;
   // [v7.5.60 G-M5] Exact kyat value, shown as a tooltip on the
   // message — DISPLAY is lakh, exact kyat is one tap/hover away.
   exactAmount?: string;
@@ -103,6 +116,8 @@ interface NotificationModalProps {
   // opens the form). Optional: without it the action navigates to the
   // Shops tab and fires the `ngwe:open-shop-form` event.
   onOpenShopReminder?: (shopName: string) => void;
+  onOpenVersionHistory?: () => void;
+  onClearVersionNotif?: () => void;
 }
 
 export const NotificationModal: React.FC<NotificationModalProps> = ({
@@ -122,6 +137,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   onMarkAsRead,
   onMarkAllAsRead,
   onOpenShopReminder,
+  onOpenVersionHistory,
+  onClearVersionNotif,
 }) => {
   const { user, isGuest } = useAuth();
   const [filterTab, setFilterTab] = useState<'all' | 'debt' | 'budget' | 'vehicle' | 'system' | 'shop' | 'expiry' | 'anomaly'>('all');
@@ -155,6 +172,13 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   // shop name, from localStorage) — derived like every other entry in
   // this modal; there is no stored notification table to write to.
   const shopReminders = useShopDetailReminders();
+  // Dismiss/snooze/type-pref changes re-render list + badge.
+  const [, setPrefsRevision] = useState(0);
+  useEffect(() => {
+    const bump = () => setPrefsRevision((n) => n + 1);
+    window.addEventListener(NOTIF_PREFS_CHANGED_EVENT, bump);
+    return () => window.removeEventListener(NOTIF_PREFS_CHANGED_EVENT, bump);
+  }, []);
 
   useEffect(() => {
     const syncPerm = () => {
@@ -189,6 +213,21 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   const currentDayNum = new Date().getDate();
 
   const generatedNotifications: NotificationItem[] = [];
+  // One-time version changelog notification (set on version change,
+  // cleared on view/dismiss/mark-all; never auto-opens the modal).
+  const pendingVersion = safeGetItem('ngwe_version_notif');
+  if (pendingVersion) {
+    generatedNotifications.push({
+      id: `notif_version_${pendingVersion}`,
+      type: 'system',
+      versionNotif: true,
+      title: `🆕 ${pendingVersion} — ${pick(LATEST_VERSION_ENTRY.titleMy, LATEST_VERSION_ENTRY.titleEn, lang)}`,
+      message: pick(LATEST_VERSION_ENTRY.descriptionMy, LATEST_VERSION_ENTRY.descriptionEn, lang),
+      severity: 'info',
+      actionText: pick('ကြည့်မည်', 'View', lang),
+      createdAt: Date.now(),
+    });
+  }
   const expiryReminders = getExpiryReminders(maintenanceLogs, debts, todayStr);
   const expiryDebtRecordIds = new Set(
     expiryReminders.filter((r) => r.kind === 'debt').map((r) => r.recordId),
@@ -597,7 +636,22 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   // list, tab count, badge count inside this modal and the empty
   // state below read shownNotifications, never the raw list.
   // When ON this is exactly the generated list, as before.
-  const shownNotifications = inAppAlertsOn ? generatedNotifications : [];
+  const notifVisibility = readNotificationVisibility();
+  const typeOrder = new Map(NOTIFICATION_TYPES.map((t, i) => [t, i]));
+  const sortNotifications = (list: NotificationItem[]) =>
+    [...list].sort((a, b) => {
+      const aRead = readNotificationIds.includes(a.id) ? 1 : 0;
+      const bRead = readNotificationIds.includes(b.id) ? 1 : 0;
+      if (aRead !== bRead) return aRead - bRead;
+      const byType = (typeOrder.get(a.type) ?? 99) - (typeOrder.get(b.type) ?? 99);
+      if (byType !== 0) return byType;
+      return b.createdAt - a.createdAt;
+    });
+  const shownNotifications = inAppAlertsOn
+    ? sortNotifications(
+        generatedNotifications.filter((n) => isNotificationVisible(notifVisibility, n.id, n.type)),
+      )
+    : [];
 
   // Filter based on selected tab
   const filteredNotifications = shownNotifications.filter((n) => {
@@ -815,6 +869,76 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   // actions) but grouped under its band heading. Read-only v1:
   // deliberately NO dismiss button here; tapping View
   // navigates to the record via the existing navigation paths.
+
+  // Tap row or action button: mark read + navigate where present.
+  const activateNotification = (notif: NotificationItem) => {
+    if (notif.versionNotif) {
+      onMarkAsRead(notif.id);
+      safeRemoveItem('ngwe_version_notif');
+      onClearVersionNotif?.();
+      if (onOpenVersionHistory) onOpenVersionHistory();
+      else onClose();
+      return;
+    }
+    if (notif.type === 'shop' && notif.shopName) {
+      onMarkAsRead(notif.id);
+      if (onOpenShopReminder) onOpenShopReminder(notif.shopName);
+      else {
+        onNavigateTab('shops');
+        dispatchOpenShopForm(notif.shopName);
+      }
+      onClose();
+      return;
+    }
+    onMarkAsRead(notif.id);
+    if (notif.actionTab) {
+      onNavigateTab(notif.actionTab);
+      onClose();
+    }
+  };
+
+  const dismissOne = (notif: NotificationItem) => {
+    if (notif.versionNotif) {
+      onMarkAsRead(notif.id);
+      safeRemoveItem('ngwe_version_notif');
+      onClearVersionNotif?.();
+      return;
+    }
+    dismissNotification(notif.id);
+  };
+
+  // Dismiss (X) + snooze 1 day / 1 week, on every row.
+  const renderDismissSnooze = (notif: NotificationItem) => (
+    <>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); snoozeNotification(notif.id, 1); }}
+        className="px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-500 hover:bg-slate-100 text-[11px] font-bold transition-colors cursor-pointer min-h-[36px]"
+        title={pick('၁ ရက် ရွှေ့မည်', 'Snooze 1 day', lang)}
+      >
+        {pick('၁ရက်', '1d', lang)}
+      </button>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); snoozeNotification(notif.id, 7); }}
+        className="px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-500 hover:bg-slate-100 text-[11px] font-bold transition-colors cursor-pointer min-h-[36px]"
+        title={pick('၁ ပတ် ရွှေ့မည်', 'Snooze 1 week', lang)}
+      >
+        {pick('၁ပတ်', '1w', lang)}
+      </button>
+      {!(notif.type === 'shop' && notif.shopName) && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); dismissOne(notif); }}
+          className="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+          title={pick('ပိတ်မည် — ထပ်မပြတော့ပါ', 'Dismiss — do not show again', lang)}
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+    </>
+  );
+
   const renderExpiryRow = (notif: NotificationItem) => {
     const isRead = readNotificationIds.includes(notif.id);
     const isOverdue = notif.expiry?.band === 'overdue';
@@ -828,7 +952,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     return (
       <div
         key={notif.id}
-        className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${bgColor} ${
+        onClick={() => activateNotification(notif)}
+        className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer ${bgColor} ${
           isRead ? 'opacity-70' : 'opacity-100 font-medium'
         }`}
       >
@@ -869,11 +994,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           {notif.actionTab && (
             <button
               type="button"
-              onClick={() => {
-                onMarkAsRead(notif.id);
-                onNavigateTab(notif.actionTab!);
-                onClose();
-              }}
+              onClick={(e) => { e.stopPropagation(); activateNotification(notif); }}
               className="px-3 py-1.5 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
             >
               <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
@@ -882,7 +1003,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           )}
           <button
             type="button"
-            onClick={() => onMarkAsRead(notif.id)}
+            onClick={(e) => { e.stopPropagation(); onMarkAsRead(notif.id); }}
             className={`p-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center ${
               isRead
                 ? 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200'
@@ -892,6 +1013,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           >
             <CheckCircle2 className={`w-4 h-4 ${isRead ? 'text-emerald-500' : 'text-slate-400'}`} />
           </button>
+          {renderDismissSnooze(notif)}
         </div>
       </div>
     );
@@ -913,7 +1035,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     return (
       <div
         key={notif.id}
-        className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${bgColor} ${
+        onClick={() => activateNotification(notif)}
+        className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer ${bgColor} ${
           isRead ? 'opacity-70' : 'opacity-100 font-medium'
         }`}
       >
@@ -948,11 +1071,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           {notif.actionTab && (
             <button
               type="button"
-              onClick={() => {
-                onMarkAsRead(notif.id);
-                onNavigateTab(notif.actionTab!);
-                onClose();
-              }}
+              onClick={(e) => { e.stopPropagation(); activateNotification(notif); }}
               className="px-3 py-1.5 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
             >
               <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
@@ -961,7 +1080,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           )}
           <button
             type="button"
-            onClick={() => onMarkAsRead(notif.id)}
+            onClick={(e) => { e.stopPropagation(); onMarkAsRead(notif.id); }}
             className={`p-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center ${
               isRead
                 ? 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200'
@@ -971,6 +1090,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           >
             <CheckCircle2 className={`w-4 h-4 ${isRead ? 'text-emerald-500' : 'text-slate-400'}`} />
           </button>
+          {renderDismissSnooze(notif)}
         </div>
       </div>
     );
@@ -1075,6 +1195,40 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             >
               <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${inAppAlertsOn ? 'left-[22px]' : 'left-0.5'}`} />
             </button>
+          </div>
+          {/* Per-type on/off: disabled types hidden here + badge. */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold text-slate-500">
+              {pick('အမျိုးအစား', 'Types', lang)}:
+            </span>
+            {([
+              ['debt', 'အကြွေး', 'Debts'],
+              ['budget', 'ဘတ်ဂျက်', 'Budgets'],
+              ['vehicle', 'ယာဉ်', 'Vehicles'],
+              ['recurring', 'ပုံမှန်', 'Recurring'],
+              ['system', 'ကြေညာချက်', 'Announcements'],
+              ['shop', 'ဆိုင်', 'Shops'],
+              ['expiry', 'သက်တမ်းကုန်', 'Expiring'],
+              ['anomaly', 'အသုံးများ', 'High Spending'],
+            ] as [NotificationType, string, string][]).map(([type, my, en]) => {
+              const on = notifVisibility.typePrefs[type] !== false;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  onClick={() => writeNotificationTypePref(type, !on)}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                    on
+                      ? 'bg-violet-600 text-white border-violet-600'
+                      : 'bg-white text-slate-400 border-slate-200 line-through'
+                  }`}
+                >
+                  {pick(my, en, lang)}
+                </button>
+              );
+            })}
           </div>
           {webPushSupported && pushConfigured && user && !isGuest ? (
             <div className="flex items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2">
@@ -1371,7 +1525,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               return (
                 <div
                   key={notif.id}
-                  className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${bgColor} ${
+                  onClick={() => activateNotification(notif)}
+                  className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer ${bgColor} ${
                     isRead ? 'opacity-70' : 'opacity-100 font-medium'
                   }`}
                 >
@@ -1432,29 +1587,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   </div>
 
                   <div className="flex items-center justify-end gap-2 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-200/60">
-                    {notif.actionTab && (
+                    {(notif.actionTab || notif.versionNotif) && (
                       <button
                         type="button"
-                        onClick={() => {
-                          // [v7.5.78 C] A shop reminder opens the shop
-                          // form pre-filled with that shop's name — not
-                          // just the Shops list. Marking it read only
-                          // dims it; the reminder itself clears when the
-                          // details are filled.
-                          if (notif.type === 'shop' && notif.shopName) {
-                            onMarkAsRead(notif.id);
-                            if (onOpenShopReminder) onOpenShopReminder(notif.shopName);
-                            else {
-                              onNavigateTab('shops');
-                              dispatchOpenShopForm(notif.shopName);
-                            }
-                            onClose();
-                            return;
-                          }
-                          onMarkAsRead(notif.id);
-                          onNavigateTab(notif.actionTab!);
-                          onClose();
-                        }}
+                        onClick={(e) => { e.stopPropagation(); activateNotification(notif); }}
                         className="px-3 py-1.5 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
                       >
                         <span>{notif.actionText || (pick('ကြည့်မည်', 'View', lang))}</span>
@@ -1464,7 +1600,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => onMarkAsRead(notif.id)}
+                      onClick={(e) => { e.stopPropagation(); onMarkAsRead(notif.id); }}
                       className={`p-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center ${
                         isRead
                           ? 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200'
@@ -1481,10 +1617,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                         read (which only dims), this really clears it.
                         The shop stays findable via the needs-details
                         filter in the Shops tab. */}
+                    {renderDismissSnooze(notif)}
                     {notif.type === 'shop' && notif.shopName && (
                       <button
                         type="button"
-                        onClick={() => dismissShopDetailReminder(notif.shopName!)}
+                        onClick={(e) => { e.stopPropagation(); dismissShopDetailReminder(notif.shopName!); }}
                         className="p-2.5 rounded-xl border border-slate-300 bg-white text-slate-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center gap-1"
                         title={pick('လောလောဆယ် မဖြည့်သေးပါ — ထပ်မမေးတော့ပါ', 'Not now — do not ask again', lang)}
                       >

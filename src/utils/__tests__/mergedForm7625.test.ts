@@ -165,21 +165,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
-    expect(CURRENT_BUILD_NUMBER).toBe(425);
-    expect(VERSION_JSON.version).toBe("v7.7.16");
-    expect(VERSION_JSON.buildNumber).toBe(425);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.17");
+    expect(CURRENT_BUILD_NUMBER).toBe(426);
+    expect(VERSION_JSON.version).toBe("v7.7.17");
+    expect(VERSION_JSON.buildNumber).toBe(426);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.16");
-    expect(top.buildNumber).toBe(425);
+    expect(top.version).toBe("v7.7.17");
+    expect(top.buildNumber).toBe(426);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("More mobile layout cleanup");
+    expect(top.titleMy).toBe("အသိပေးချက်စနစ် အဆင့်မြှင့်တင်မှု");
+    expect(top.titleEn).toBe("Notification system upgrade");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

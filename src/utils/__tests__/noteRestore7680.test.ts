@@ -181,11 +181,11 @@ describe('edit-form note restore (v7.6.80) — branch mirror', () => {
   });
 
   it('version pins agree: v7.6.84 / build 398', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
-    expect(CURRENT_BUILD_NUMBER).toBe(425);
-    expect(VERSION_JSON.version).toBe("v7.7.16");
-    expect(VERSION_JSON.buildNumber).toBe(425);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.16");
+    expect(CURRENT_APP_VERSION).toBe("v7.7.17");
+    expect(CURRENT_BUILD_NUMBER).toBe(426);
+    expect(VERSION_JSON.version).toBe("v7.7.17");
+    expect(VERSION_JSON.buildNumber).toBe(426);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.17");
     expect(VERSION_HISTORY[0].changesMy).toHaveLength(5);
     expect(VERSION_HISTORY[0].changesEn).toHaveLength(5);
   });

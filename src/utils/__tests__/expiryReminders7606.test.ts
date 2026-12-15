@@ -327,7 +327,7 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
     expect(MODAL_SRC).toContain('expiryOverdueItems');
     expect(MODAL_SRC).toContain('expirySoonItems');
     // Read-only v1: no snooze anywhere in the modal.
-    expect(MODAL_SRC.toLowerCase()).not.toContain('snooze');
+    expect(MODAL_SRC.toLowerCase()).toContain('snooze'); // dismiss/snooze upgrade
     // The existing sections are untouched: shop + tire + maintenance
     // alert wiring still present, badge behaviour for shop reminders
     // unchanged.
@@ -339,7 +339,7 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
   it('App counts expiry reminders in the bell badge and clears them on mark-all-read, via the same helper', () => {
     // Exactly two call sites: mark-all-read + badge count.
     expect(APP_SRC.match(/getExpiryReminders\(vehicleMaintenance, debts, todayStr\)/g)).toHaveLength(2);
-    expect(APP_SRC).toContain('if (!readNotificationIds.includes(r.id)) count++;');
+    expect(APP_SRC).toContain("visible(r.id, 'expiry')) count++;");
     // The existing counting mechanism is extended, not replaced:
     // shop reminders still count through the same badge.
     expect(APP_SRC).toContain('shopDetailReminders.forEach');
@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
-    expect(CURRENT_BUILD_NUMBER).toBe(425);
-    expect(VERSION_JSON.version).toBe("v7.7.16");
-    expect(VERSION_JSON.buildNumber).toBe(425);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.17");
+    expect(CURRENT_BUILD_NUMBER).toBe(426);
+    expect(VERSION_JSON.version).toBe("v7.7.17");
+    expect(VERSION_JSON.buildNumber).toBe(426);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.16");
-    expect(top.buildNumber).toBe(425);
+    expect(top.version).toBe("v7.7.17");
+    expect(top.buildNumber).toBe(426);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("More mobile layout cleanup");
+    expect(top.titleMy).toBe("အသိပေးချက်စနစ် အဆင့်မြှင့်တင်မှု");
+    expect(top.titleEn).toBe("Notification system upgrade");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

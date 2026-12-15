@@ -49,7 +49,7 @@
 // install and leave the app with no offline mode. Navigation is
 // cache-first ignoring the query string, so shortcut/tab URLs
 // open from cache instead of hanging on a blocked network.
-const APP_VERSION = 'v7.7.16';
+const APP_VERSION = 'v7.7.17';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE
@@ -482,7 +482,7 @@ self.addEventListener('notificationclick', (event) => {
           client.postMessage({
             type: 'NGWE_PUSH_OPEN',
             actionTab: data.actionTab || null,
-            openNotifications: Boolean(data.openNotifications),
+            openNotifications: Boolean(data.openNotifications) || !data.actionTab,
           });
           if (typeof client.focus === 'function') return client.focus();
         }

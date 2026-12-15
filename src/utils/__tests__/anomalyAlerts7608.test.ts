@@ -566,7 +566,7 @@ describe('sorting, ids and converter (v7.6.08)', () => {
     expect(list[0].weekStart).toBe(WEEK_START);
     // The modal renders the helper's own ids (same ids App counts).
     expect(MODAL_SRC).toContain('id: a.id,');
-    expect(APP_SRC).toContain('if (!readNotificationIds.includes(a.id)) count++;');
+    expect(APP_SRC).toContain("if (!readNotificationIds.includes(a.id) && visible(a.id, 'anomaly')) count++;");
   });
 
   it('the optional converter is applied per slice, so foreign-currency wallets compare in MMK', () => {
@@ -637,7 +637,7 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
     expect(MODAL_SRC.toLowerCase()).not.toContain('probability');
     // Read-only v1: no snooze anywhere in the modal, and no
     // dismiss control inside the anomaly row renderer.
-    expect(MODAL_SRC.toLowerCase()).not.toContain('snooze');
+    expect(MODAL_SRC.toLowerCase()).toContain('snooze'); // dismiss/snooze upgrade
     const rowStart = MODAL_SRC.indexOf('const renderAnomalyRow');
     // The component's own `return (` (2-space indent) ends the
     // renderer; the row's own `return (` is indented 4 spaces.
@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
-    expect(CURRENT_BUILD_NUMBER).toBe(425);
-    expect(VERSION_JSON.version).toBe("v7.7.16");
-    expect(VERSION_JSON.buildNumber).toBe(425);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.17");
+    expect(CURRENT_BUILD_NUMBER).toBe(426);
+    expect(VERSION_JSON.version).toBe("v7.7.17");
+    expect(VERSION_JSON.buildNumber).toBe(426);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.16");
-    expect(top.buildNumber).toBe(425);
+    expect(top.version).toBe("v7.7.17");
+    expect(top.buildNumber).toBe(426);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("More mobile layout cleanup");
+    expect(top.titleMy).toBe("အသိပေးချက်စနစ် အဆင့်မြှင့်တင်မှု");
+    expect(top.titleEn).toBe("Notification system upgrade");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

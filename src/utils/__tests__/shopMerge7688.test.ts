@@ -464,9 +464,9 @@ describe('version history pins', () => {
     // v7.7.0 demoted v7.6.99 to index 1, v7.6.98 to index 2 and v7.6.97 to index 3; this test's pins
     // moved with it (computed literals stay unrewritable).
     const prevVersion = 'v7.6.' + '91';
-    const prevBuild = CURRENT_BUILD_NUMBER - 20;
+    const prevBuild = CURRENT_BUILD_NUMBER - 21;
     const prevDate = '2026-12-' + '09';
-    const entry = VERSION_HISTORY[20];
+    const entry = VERSION_HISTORY[21];
     expect(entry.version).toBe(prevVersion);
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
@@ -486,9 +486,9 @@ describe('version history pins', () => {
     // Computed literals below: never a verbatim previous-version
     // string, so the script roll cannot rewrite this pin on re-run.
     const prevVersion = 'v7.6.' + '90';
-    const prevBuild = CURRENT_BUILD_NUMBER - 21;
+    const prevBuild = CURRENT_BUILD_NUMBER - 22;
     const prevDate = '2026-12-' + '09';
-    const entry = VERSION_HISTORY[21];
+    const entry = VERSION_HISTORY[22];
     expect(entry.version).toBe(prevVersion);
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
@@ -506,8 +506,8 @@ describe('version history pins', () => {
 
   it('history order is new, previous, then the version before that', () => {
     expect(VERSION_HISTORY[0].version).toBe(CURRENT_APP_VERSION);
-    expect(VERSION_HISTORY[1].version).toBe('v7.7.' + '15');
-    expect(VERSION_HISTORY[2].version).toBe('v7.7.' + '14');
+    expect(VERSION_HISTORY[1].version).toBe('v7.7.' + '16');
+    expect(VERSION_HISTORY[2].version).toBe('v7.7.' + '15');
     expect(VERSION_HISTORY[0].buildNumber).toBe(CURRENT_BUILD_NUMBER);
     expect(VERSION_HISTORY[1].buildNumber).toBe(CURRENT_BUILD_NUMBER - 1);
     expect(VERSION_HISTORY[2].buildNumber).toBe(CURRENT_BUILD_NUMBER - 2);

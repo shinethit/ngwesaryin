@@ -432,8 +432,11 @@ describe('v7.7.0 Daily Notes — privacy wiring pins', () => {
     expect(read('src/components/Sidebar.tsx')).toContain('နေ့စဉ်မှတ်စု');
     const calendar = read('src/components/SmartCalendarCard.tsx');
     expect(calendar).toContain('data-journal-marker');
-    expect(calendar).toContain('data-journal-panel');
     expect(calendar).toContain('journalEnabled &&');
+    // [v7.7.11] The day-journal panel moved below the calendar
+    // into DayJournalCard, mounted by Dashboard only while enabled.
+    expect(read('src/components/DayJournalCard.tsx')).toContain('data-journal-panel');
+    expect(read('src/components/Dashboard.tsx')).toContain('<DayJournalCard');
     const account = read('src/components/AccountModal.tsx');
     expect(account).toContain('data-journal-toggle');
     expect(account).toContain('နေ့စဉ်မှတ်စု သုံးမည်');

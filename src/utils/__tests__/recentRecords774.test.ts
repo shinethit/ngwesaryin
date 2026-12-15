@@ -51,9 +51,9 @@ describe('recent records icon + names (v7.7.4)', () => {
     ).toBe('Coffee');
   });
 
-  it('calendar summary sits above recent records', () => {
+  it('calendar summary sits above the selected-day records', () => {
     const cal = DASH.indexOf('SMART CALENDAR');
-    const recent = DASH.indexOf('RECENT TRANSACTIONS');
+    const recent = DASH.indexOf('SELECTED-DAY RECORDS'); // [v7.7.11]
     expect(cal).toBeGreaterThan(-1);
     expect(recent).toBeGreaterThan(cal);
   });

@@ -144,6 +144,6 @@ describe('Royal Violet & Gold shell, Dashboard & views integration (phase12/v7.7
     expect(CALENDAR_CARD).toContain("const calendarCellSizeClass = 'min-h-[56px] @[500px]:min-h-[76px]';");
     expect(CALENDAR_CARD.match(/:\s*calendarCellSizeClass\b/g)).toHaveLength(2);
     expect(CALENDAR_CARD).not.toContain('sm:min-h-[88px]');
-    expect(CALENDAR_CARD).toContain('const [selectedDayStr, setSelectedDayStr] = useState<string | null>(null);');
+    expect(CALENDAR_CARD).toContain('controlledSelectedDayStr ?? internalSelectedDayStr'); // [v7.7.11] Dashboard owns the selected day
   });
 });

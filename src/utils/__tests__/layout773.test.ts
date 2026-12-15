@@ -236,8 +236,11 @@ describe('single-slot moved cards: no duplicate mount (v7.7.3)', () => {
     const heroAt = DASHBOARD.indexOf('HERO (Royal Violet');
     const budgetAt = DASHBOARD.indexOf('<CurrentMonthBudgetSummaryCard');
     const quickAt = DASHBOARD.indexOf('QUICK ACTIONS');
-    expect(budgetAt).toBeGreaterThan(heroAt);
-    expect(budgetAt).toBeLessThan(quickAt);
+    // [v7.7.11] Add buttons directly under Hero, Budget after them;
+    // the Financial Health card left Home entirely.
+    expect(quickAt).toBeGreaterThan(heroAt);
+    expect(budgetAt).toBeGreaterThan(quickAt);
+    expect(DASHBOARD).not.toContain('FinancialHealthCard');
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-period' : null}");
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-health' : null}");
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-budget' : null}");
@@ -252,7 +255,7 @@ describe('single-slot moved cards: no duplicate mount (v7.7.3)', () => {
   });
 
   it('rail-only cards mount only at desktop-up (phone/tablet stack unchanged)', () => {
-    expect(count(DASHBOARD, '{isDesktopUp && (')).toBe(2);
+    expect(count(DASHBOARD, '{isDesktopUp && (')).toBe(1); // [v7.7.11] Budget only; health card removed
   });
 });
 

@@ -9,8 +9,10 @@ const APP_SRC = read('../../App.tsx');
 const HANDLERS_SRC = read('../../hooks/useTransactionHandlers.ts');
 
 describe('recent transaction duplicate flow', () => {
-  it('shows five latest scoped transactions on Dashboard with one-tap duplicate actions', () => {
-    expect(DASHBOARD_SRC).toContain('.slice(0, 5)');
+  it('shows the selected day scoped transactions on Dashboard with one-tap duplicate actions', () => {
+    // [v7.7.11] Selected-day records replace the latest-five list.
+    expect(DASHBOARD_SRC).toContain('t.date === selectedDayStr');
+    expect(DASHBOARD_SRC).not.toContain('.slice(0, 5)');
     expect(DASHBOARD_SRC).toContain('onOpenTransaction?.(transaction)');
     expect(DASHBOARD_SRC).toContain('onDuplicateTransaction(transaction)');
   });

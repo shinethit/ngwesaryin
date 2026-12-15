@@ -93,3 +93,47 @@ export function deriveShoppingItem(
   }
   return { values: next, order, derivedField: target };
 }
+
+// [v7.7.11 EDIT FIX, audit D1] Distribute a typed big total across
+// the named rows so the rows ALWAYS sum exactly to that total.
+// The first cut put the whole difference on the largest row and
+// clamped it at 0: rows [60000, 40000] with a typed total of
+// 30000 saved 40000 — the same silent-wrong-amount failure the
+// edit fix exists to kill. Proportional scaling with a
+// largest-remainder pass keeps every row >= 0 and the sum exact
+// in whole kyat when the inputs are whole kyat (MMK integers);
+// decimal inputs distribute in hundredths so a decimal typed
+// total is also exact to 2dp. All-zero rows cannot scale, so
+// the first row takes the whole target. A negative or
+// non-finite target is treated as 0.
+export function distributeTypedTotal(amounts: number[], target: number): number[] {
+  if (amounts.length === 0) return [];
+  const safeTarget = Number.isFinite(target) ? Math.max(0, target) : 0;
+  const weights = amounts.map((a) => (Number.isFinite(a) ? Math.max(0, a) : 0));
+  const wholeKyat =
+    Number.isInteger(safeTarget) && weights.every((w) => Number.isInteger(w));
+  const scale = wholeKyat ? 1 : 100;
+  const targetUnits = Math.round(safeTarget * scale);
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  if (totalWeight <= 0) {
+    return amounts.map((_, idx) => (idx === 0 ? targetUnits / scale : 0));
+  }
+  const shares = weights.map((w) => (w / totalWeight) * targetUnits);
+  const units = shares.map((s) => Math.floor(s));
+  let remainder = targetUnits - units.reduce((sum, u) => sum + u, 0);
+  const byFraction = shares
+    .map((s, idx) => ({ idx, frac: s - Math.floor(s) }))
+    .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+  for (const { idx } of byFraction) {
+    if (remainder <= 0) break;
+    units[idx] += 1;
+    remainder -= 1;
+  }
+  return units.map((u) => u / scale);
+}
+
+/** Unit price consistent with a row amount at its quantity (2dp). */
+export function unitPriceForAmount(amount: number, quantity: number): number {
+  if (!(quantity > 0) || !Number.isFinite(amount)) return 0;
+  return round2(amount / quantity);
+}

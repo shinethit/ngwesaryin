@@ -65,6 +65,20 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose, selectedTopic]);
 
+  // [v7.7.11] Scroll-lock (user order 2026-12-14): while the guide
+  // is open the page behind it must not scroll — body overflow is
+  // locked and restored exactly on close/unmount, and the popup's
+  // own scroller contains overscroll (class below) so reaching
+  // its end never chains into the page.
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const categories = [
@@ -221,14 +235,16 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       icon: NotebookPen,
       steps: lang === 'my' ? [
         'နေ့စဉ်မှတ်စုသည် မူလအားဖြင့် ပိတ်ထားပါသည်။ သုံးလိုလျှင် Settings (အကောင့်) ထဲရှိ "နေ့စဉ်မှတ်စု သုံးမည်" ခလုတ်ကို ဖွင့်ပါ။ ပိတ်ထားချိန်တွင် မှတ်စု ဘာမျှ မပေါ်ပါ။',
-        'ဖွင့်ပြီးလျှင် Smart Calendar တွင် ရက်စွဲတစ်ခုကို နှိပ်ပြီး ထိုနေ့အတွက် မှတ်စု ရေးနိုင်သည်။ တစ်နေ့တည်းတွင် မှတ်စု အများကြီး ရေးနိုင်ပြီး မှတ်စုရှိသောနေ့တွင် ခဲတံပုံ အမှတ်အသား ပေါ်သည်။',
+        'ဖွင့်ပြီးလျှင် ပြက္ခဒိန်ချုပ် အောက်ရှိ "ဒီနေ့မှတ်စု" နေရာတွင် ရွေးထားသောနေ့အတွက် မှတ်စု ရေးနိုင်သည်။ တစ်နေ့တည်းတွင် မှတ်စု အများကြီး ရေးနိုင်ပြီး မှတ်စုရှိသောနေ့တွင် ခဲတံပုံ အမှတ်အသား ပေါ်သည်။ မျက်စိခလုတ်ဖြင့် ထိုနေရာကို ဝှက်/ပြ နိုင်သည်။',
+        'မှတ်စုရေးချိန်တွင် စိတ်အခြေအနေ ရွေးနိုင်ပြီး #အမှတ်အသား (tag) များ ထည့်နိုင်သည် — ဥပမာ #မိသားစု။ မှတ်စုစာရင်းတွင် စိတ်အခြေအနေနှင့် tag အလိုက် စစ်ထုတ်နိုင်ပြီး ဆက်တိုက်ရေးထားသော ရက်အရေအတွက်နှင့် ယခင်နှစ်များက ဒီနေ့မှတ်စုများကိုလည်း ပြပေးသည်။',
         'Sidebar ရှိ "၈ - နေ့စဉ်မှတ်စု" တွင် မှတ်စုအားလုံးကို ရက်စွဲအလိုက် ကြည့်နိုင်ပြီး စာသားဖြင့် ရှာနိုင်သည်။',
         '🔒 ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။ မှတ်စုများသည် ကိုယ့်အကောင့်ဖြင့်သာ ဖွင့်၍ ရပါသည်။',
         'Guest အဖြစ် ရေးထားသော မှတ်စုများသည် ဒီစက်ထဲမှာသာ ရှိပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်ရန် ရွေးချယ်မှ Cloud မှာ သိမ်းပါမည်။',
         'ပိတ်လိုက်လျှင် မှတ်စုများ မပျက်ပါ — ပြန်ဖွင့်လျှင် ပြန်မြင်ရပါမည်။ Backup (JSON) ဖိုင်ထဲတွင် နေ့စဉ်မှတ်စုများလည်း ပါဝင်သောကြောင့် ဖိုင်ကို သူများ မမြင်အောင် သိမ်းပါ။',
       ] : [
         'Daily Notes is off by default. To use it, open Settings (Account) and turn on "Use Daily Notes". While it is off, no notes appear anywhere.',
-        'Once enabled, tap a date in the Smart Calendar to write notes for that day. You can write several notes on one day; days with notes show a pen marker.',
+        'Once enabled, write notes for the selected day in the "Journal for this day" section below the calendar summary. You can write several notes on one day; days with notes show a pen marker, and the eye button shows or hides that section.',
+        'While writing you can pick a mood and add #tags (for example #family). The notes list can filter by mood and tag, and shows your writing streak and notes from this day in past years.',
         'Open "8 - Daily Notes" in the Sidebar to see all your notes grouped by date and search their text.',
         '🔒 Only you can see this. Shared-wallet members cannot. Your notes open only with your own account in the app.',
         'Guest notes stay on this device. Sign in and choose to merge them to keep them in the cloud.',
@@ -1037,7 +1053,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   const openTopic = selectedTopic !== null ? guideTopics[selectedTopic] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-fade-in" {...backdropProps}>
+    <div data-user-guide className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-fade-in overscroll-none" {...backdropProps}>
       <div
         role="dialog"
         aria-modal="true"
@@ -1096,7 +1112,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             every topic heading, grouped by category, full width.
             Tapping a heading opens that one topic on its own page
             below; Back returns to this list. */}
-        <div className="p-5 sm:p-6 overflow-y-auto overflow-x-hidden space-y-6 flex-1 text-slate-700 w-full">
+        <div data-guide-scroll className="p-5 sm:p-6 overflow-y-auto overflow-x-hidden overscroll-contain space-y-6 flex-1 text-slate-700 w-full min-h-0">
           {openTopic ? (
             <div data-guide-topic-page className="w-full space-y-4">
               <button
@@ -1216,7 +1232,14 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
+            data-guide-got-it
+            onClick={() => {
+              // [v7.7.11] From a topic page, နားလည်ပါပြီ returns to
+              // the headings list only — it must not exit the
+              // guide. On the headings list it closes as before.
+              if (selectedTopic !== null) setSelectedTopic(null);
+              else onClose();
+            }}
             className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-xs text-center"
           >
             {pick('နားလည်ပါပြီ', 'Got It', lang)}

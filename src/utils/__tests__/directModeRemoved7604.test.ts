@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
-    expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.10");
-    expect(VERSION_JSON.buildNumber).toBe(419);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.11");
+    expect(CURRENT_BUILD_NUMBER).toBe(420);
+    expect(VERSION_JSON.version).toBe("v7.7.11");
+    expect(VERSION_JSON.buildNumber).toBe(420);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.10");
-    expect(top.buildNumber).toBe(419);
+    expect(top.version).toBe("v7.7.11");
+    expect(top.buildNumber).toBe(420);
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု");
-    expect(top.titleEn).toBe("Category suggestions, habit card, emergency-fund estimate and CSV period choice");
+    expect(top.titleMy).toBe("ပြက္ခဒိန်ချုပ် အပြည့်ပြသမှု၊ ရွေးထားသောနေ့ မှတ်တမ်းနှင့် နေ့စဉ်မှတ်စု တိုးချဲ့မှု");
+    expect(top.titleEn).toBe("Full calendar text, selected-day records and a fuller day journal");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

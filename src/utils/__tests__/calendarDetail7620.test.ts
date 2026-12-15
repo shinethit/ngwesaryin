@@ -243,7 +243,7 @@ describe('calendar wiring (v7.6.20)', () => {
 
   it('the note fallback keeps its quotes and italics', () => {
     expect(CAL_SRC).toContain('"{t.note}"');
-    expect(CAL_SRC).toContain('truncate italic');
+    expect(CAL_SRC).toContain('break-words italic');
   });
 
   it('calendar cells and amounts are untouched', () => {
@@ -261,23 +261,23 @@ describe('calendar wiring (v7.6.20)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
-    expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.10");
-    expect(VERSION_JSON.buildNumber).toBe(419);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.11");
+    expect(CURRENT_BUILD_NUMBER).toBe(420);
+    expect(VERSION_JSON.version).toBe("v7.7.11");
+    expect(VERSION_JSON.buildNumber).toBe(420);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.10");
-    expect(entry.buildNumber).toBe(419);
-    expect(entry.releaseDate).toBe('2026-12-14');
+    expect(entry.version).toBe("v7.7.11");
+    expect(entry.buildNumber).toBe(420);
+    expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု");
-    expect(entry.titleEn).toBe("Category suggestions, habit card, emergency-fund estimate and CSV period choice");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန်ချုပ် အပြည့်ပြသမှု၊ ရွေးထားသောနေ့ မှတ်တမ်းနှင့် နေ့စဉ်မှတ်စု တိုးချဲ့မှု");
+    expect(entry.titleEn).toBe("Full calendar text, selected-day records and a fuller day journal");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(8);
-    expect(entry.changesEn).toHaveLength(8);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကဏ္ဍကို ကိုယ့်မှတ်တမ်းအရ အကြံပြုတာ မရှိခဲ့ပါ၊ အရေးပေါ် ရန်ပုံငွေ ပစ်မှတ်ကို ကိုယ့်သုံးစွဲမှုအရ ခန့်မှန်းတာ မရှိခဲ့ပါ၊ မှတ်တမ်းတင်တဲ့ အလေ့အထကို အေးအေးဆေးဆေး ပြတာ မရှိခဲ့ပါ၊ CSV ထုတ်ရာမှာ ကာလ ရွေးလို့ မရခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — There was no category suggestion from your own records, no emergency-fund target estimated from your own spending, no calm view of your recording habit, and CSV export could not be limited to a period.");
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်ချုပ်က ရနိုင်တဲ့နေရာကို အပြည့်မသုံးဘဲ ရက်ကွက်ထဲက ပမာဏနှင့် ဈေးနေ့စာသားတွေ ပြတ်တောက်နေခဲ့ပြီး၊ အောက်ကစာရင်းက ရွေးထားသောနေ့အစား နောက်ဆုံးမှတ်တမ်းတွေကိုသာ ပြနေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — The calendar summary did not use its full space and day-cell amounts and market-day names were cut off, while the list below showed the latest records instead of the selected day.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

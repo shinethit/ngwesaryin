@@ -341,10 +341,10 @@ describe('auto-select wiring (v7.6.03)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
-    expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.10");
-    expect(VERSION_JSON.buildNumber).toBe(419);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.11");
+    expect(CURRENT_BUILD_NUMBER).toBe(420);
+    expect(VERSION_JSON.version).toBe("v7.7.11");
+    expect(VERSION_JSON.buildNumber).toBe(420);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -353,11 +353,11 @@ describe('Version bump to v7.6.27 (build 342)', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.10");
-    expect(entry.buildNumber).toBe(419);
-    expect(entry.releaseDate).toBe('2026-12-14');
+    expect(entry.version).toBe("v7.7.11");
+    expect(entry.buildNumber).toBe(420);
+    expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန်ချုပ် အပြည့်ပြသမှု၊ ရွေးထားသောနေ့ မှတ်တမ်းနှင့် နေ့စဉ်မှတ်စု တိုးချဲ့မှု");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

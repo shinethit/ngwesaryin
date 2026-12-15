@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.10");
-    expect(CURRENT_BUILD_NUMBER).toBe(419);
-    expect(VERSION_JSON.version).toBe("v7.7.10");
-    expect(VERSION_JSON.buildNumber).toBe(419);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.11");
+    expect(CURRENT_BUILD_NUMBER).toBe(420);
+    expect(VERSION_JSON.version).toBe("v7.7.11");
+    expect(VERSION_JSON.buildNumber).toBe(420);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.10");
-    expect(top.buildNumber).toBe(419);
-    expect(top.releaseDate).toBe('2026-12-14');
+    expect(top.version).toBe("v7.7.11");
+    expect(top.buildNumber).toBe(420);
+    expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("ကဏ္ဍ အကြံပြုချက်၊ အလေ့အထ ကတ်၊ အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်နှင့် CSV ကာလ ရွေးချယ်မှု");
-    expect(top.titleEn).toBe("Category suggestions, habit card, emergency-fund estimate and CSV period choice");
+    expect(top.titleMy).toBe("ပြက္ခဒိန်ချုပ် အပြည့်ပြသမှု၊ ရွေးထားသောနေ့ မှတ်တမ်းနှင့် နေ့စဉ်မှတ်စု တိုးချဲ့မှု");
+    expect(top.titleEn).toBe("Full calendar text, selected-day records and a fuller day journal");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(8);
-    expect(top.changesEn).toHaveLength(8);
+    expect(top.changesMy).toHaveLength(10);
+    expect(top.changesEn).toHaveLength(10);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကဏ္ဍကို ကိုယ့်မှတ်တမ်းအရ အကြံပြုတာ မရှိခဲ့ပါ၊ အရေးပေါ် ရန်ပုံငွေ ပစ်မှတ်ကို ကိုယ့်သုံးစွဲမှုအရ ခန့်မှန်းတာ မရှိခဲ့ပါ၊ မှတ်တမ်းတင်တဲ့ အလေ့အထကို အေးအေးဆေးဆေး ပြတာ မရှိခဲ့ပါ၊ CSV ထုတ်ရာမှာ ကာလ ရွေးလို့ မရခဲ့ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — There was no category suggestion from your own records, no emergency-fund target estimated from your own spending, no calm view of your recording habit, and CSV export could not be limited to a period.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်ချုပ်က ရနိုင်တဲ့နေရာကို အပြည့်မသုံးဘဲ ရက်ကွက်ထဲက ပမာဏနှင့် ဈေးနေ့စာသားတွေ ပြတ်တောက်နေခဲ့ပြီး၊ အောက်ကစာရင်းက ရွေးထားသောနေ့အစား နောက်ဆုံးမှတ်တမ်းတွေကိုသာ ပြနေခဲ့ပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — The calendar summary did not use its full space and day-cell amounts and market-day names were cut off, while the list below showed the latest records instead of the selected day.");
   });
 });

@@ -30,7 +30,9 @@ import { parseMyanmarNumber } from '../utils/myanmarDigits';
 import {
   defaultShoppingEditOrder,
   deriveShoppingItem,
+  distributeTypedTotal,
   restoredShoppingEditOrder,
+  unitPriceForAmount,
   type ShoppingCalcField,
 } from '../utils/shoppingItemMath';
 import { keypadPress, type KeypadKey } from '../utils/amountKeypad';
@@ -1681,10 +1683,61 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
   if (!isOpen) return null;
 
+  // [v7.7.11 EDIT FIX] The big amount input must drive the rows.
+  // Save recomputes a general-expense / vehicle-service total
+  // from the shopping rows (isMultiRow in handleSubmit), so a
+  // typed big amount that never reached the rows was silently
+  // discarded on save — expense amount edits showed the success
+  // toast but kept the old amount (user report 2026-12-14,
+  // reproduced on v7.7.5). Typing the total now syncs the rows:
+  // the named rows are rescaled to the typed total, so the typed
+  // total is always the saved total. Vehicle service: the
+  // typed total includes labor, rows take the remainder.
+  // [Audit D1] The difference is distributed across ALL named
+  // rows (distributeTypedTotal), never dumped on the largest
+  // row clamped at 0 — rows [60000, 40000] typed down to 30000
+  // must save 30000, not 40000. Every changed row re-derives
+  // its unit price at its own quantity, so price x qty stays
+  // consistent with the amount even when qty > 1. A typed 0
+  // zeroes the rows; an emptied field does not sync at all
+  // (applyAmountText), so clear-and-retype keeps the row split.
+  const syncRowsToTypedTotal = (typedTotal: number) => {
+    const rowsDriveTotal =
+      (entryModel === 'general' && type === 'expense' && !splitEnabled) ||
+      (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal');
+    if (!rowsDriveTotal || !Number.isFinite(typedTotal) || typedTotal < 0) return;
+    const labor = entryModel === 'vehicle_service' ? maintLaborNum : 0;
+    const rowsTarget = Math.max(0, typedTotal - labor);
+    setShoppingItems((prev) => {
+      const named = prev.filter((i) => i.name.trim() && (parseMyanmarNumber(i.quantity as any) || 0) > 0);
+      if (named.length === 0) return prev;
+      const nextAmounts = distributeTypedTotal(
+        named.map((i) => parseMyanmarNumber(i.amount as any) || 0),
+        rowsTarget,
+      );
+      const nextByRow = new Map(named.map((row, idx) => [row, nextAmounts[idx]]));
+      let changed = false;
+      const next = prev.map((i) => {
+        if (!nextByRow.has(i)) return i;
+        const amount = nextByRow.get(i) as number;
+        // Only rows whose amount actually moves are rewritten
+        // (with their unit price re-derived); an untouched row
+        // keeps exactly what it had.
+        if ((parseMyanmarNumber(i.amount as any) || 0) === amount) return i;
+        const qty = parseMyanmarNumber(i.quantity as any) || 0;
+        changed = true;
+        return { ...i, amount, price: unitPriceForAmount(amount, qty) };
+      });
+      return changed ? next : prev;
+    });
+  };
+
   const handleAddAmount = (add: number) => {
     setHasUnsavedChanges(true);
     const current = parseMyanmarNumber(amount) || 0;
-    setAmount((current + add).toString());
+    const next = current + add;
+    setAmount(next.toString());
+    syncRowsToTypedTotal(next);
   };
 
   // [v7.6.57] Single amount-text entry point: the typed input, the
@@ -1700,6 +1753,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     if (entryModel === 'fuel' && numAmt > 0 && numPpl > 0) {
       setFuelLiters(String(Number((numAmt / numPpl).toFixed(2))));
     }
+    // An emptied amount field is not a typed 0: skip the row
+    // sync so clear-and-retype keeps the existing row split.
+    // Typing an explicit 0 still zeroes the rows.
+    if (next.trim() !== '') syncRowsToTypedTotal(numAmt);
   };
 
   // [v7.6.57] Date stepper: move the entry date by exactly one day.

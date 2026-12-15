@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Lock, NotebookPen, PenLine, Store, Tag, Trash2, Users, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, NotebookPen, Store, Tag, Users, X } from 'lucide-react';
 import { JadeCalendarEmblem } from './icons/JadeReserveIcons';
 import { Transaction, Category, Wallet, FuelLog, type JournalEntry } from '../types';
 import { formatMMK, getAmountDisplayMode, formatAbsoluteKyats, getCategoryDisplayName } from '../utils/formatters';
@@ -33,12 +33,7 @@ import {
   saveCalendarOverlays,
   type CalendarOverlays,
 } from '../utils/calendarOverlays';
-import {
-  formatJournalTime,
-  journalCountByDate,
-  journalEntriesForDate,
-} from '../utils/journal';
-import type { JournalSyncState } from '../hooks/useJournal';
+import { journalCountByDate } from '../utils/journal';
 
 interface SmartCalendarCardProps {
   transactions: Transaction[];
@@ -53,12 +48,13 @@ interface SmartCalendarCardProps {
   // section. Entries are the owner's only; never wallet-scoped.
   journalEnabled?: boolean;
   journalEntries?: JournalEntry[];
-  journalSyncStateById?: Map<string, JournalSyncState>;
-  journalIsGuest?: boolean;
   onJournalMonthChange?: (monthKey: string) => void;
-  onAddJournal?: (date: string) => void;
-  onEditJournal?: (entry: JournalEntry) => void;
-  onDeleteJournal?: (entry: JournalEntry) => void;
+  // [v7.7.11] Controlled selected day: Dashboard owns it so the
+  // day-records list and the Day Journal below the calendar always
+  // show the same day the calendar has selected. Absent = the
+  // calendar keeps its own selection as before.
+  selectedDayStr?: string;
+  onSelectedDayChange?: (date: string) => void;
 }
 
 // [v7.6.46] Smart Calendar cell tint by day net (MMK): a big positive
@@ -107,20 +103,25 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   fuelLogs = [],
   journalEnabled = false,
   journalEntries = [],
-  journalSyncStateById,
-  journalIsGuest = false,
   onJournalMonthChange,
-  onAddJournal,
-  onEditJournal,
-  onDeleteJournal,
+  selectedDayStr: controlledSelectedDayStr,
+  onSelectedDayChange,
 }) => {
   const todayStr = getLocalDateString(new Date());
   const [viewDate, setViewDate] = useState(() => new Date());
   // [v7.6.64] Heading explanation behind an info icon.
   const smartCalendarInfo = useHeadingInfo();
-  // Keep the monthly overview compact on first load. Users open a day's
-  // detail panel by selecting a date; today remains highlighted in the grid.
-  const [selectedDayStr, setSelectedDayStr] = useState<string | null>(null);
+  // [v7.7.11] The selected day defaults to today (Dashboard passes
+  // it controlled) so the day-records list and Day Journal have a
+  // day from first load. The detail panel below still opens only
+  // when a day cell is tapped, keeping the overview compact.
+  const [internalSelectedDayStr, setInternalSelectedDayStr] = useState<string>(todayStr);
+  const selectedDayStr = controlledSelectedDayStr ?? internalSelectedDayStr;
+  const [detailDayStr, setDetailDayStr] = useState<string | null>(null);
+  const setSelectedDayStr = (date: string) => {
+    setInternalSelectedDayStr(date);
+    onSelectedDayChange?.(date);
+  };
 
   // [v7.7.0] Calendar overlays (market day / Myanmar calendar /
   // public holidays): three toggles overlaid on this calendar, all
@@ -138,9 +139,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   const anyOverlayOn = overlays.market || overlays.myanmar || overlays.holidays;
   const isMy = lang === 'my';
 
-  // [v7.5.99 top-up] Kyat mode: day-cell/tile figures wrap instead of
-  // truncating (full kyat numbers must stay legible); lakh mode keeps
-  // the existing truncate rendering byte-identical.
+  // [v7.5.99 top-up] Kyat mode: day-cell/tile figures wrap in
+  // full. [v7.7.11] Lakh mode wraps in full too — cell text is
+  // never cut off at any width.
   const isKyatMode = getAmountDisplayMode() === 'kyat';
 
   // [v7.6.55] No local wallet picker: the calendar follows the Hero
@@ -178,14 +179,6 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     () => journalEnabled && journalEntries.some((entry) => entry.date.startsWith(monthKey)),
     [journalEnabled, journalEntries, monthKey],
   );
-  const selectedDayJournal = useMemo(
-    () =>
-      journalEnabled && selectedDayStr
-        ? journalEntriesForDate(journalEntries, selectedDayStr)
-        : [],
-    [journalEnabled, journalEntries, selectedDayStr],
-  );
-
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
   const monthNameMy = [
@@ -214,14 +207,14 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     setViewDate(next);
     // [v7.5.60 S21] The selected day belongs to the old month — pick the
     // matching day in the new month (today if it is this month, else the 1st).
-    if (selectedDayStr) {
-      const nextKey = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
-      if (selectedDayStr.slice(0, 7) !== nextKey) {
-        const today = new Date();
-        const isCurrentMonth =
-          next.getFullYear() === today.getFullYear() && next.getMonth() === today.getMonth();
-        setSelectedDayStr(isCurrentMonth ? getLocalDateString(today) : `${nextKey}-01`);
-      }
+    const nextKey = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+    if (selectedDayStr.slice(0, 7) !== nextKey) {
+      const today = new Date();
+      const isCurrentMonth =
+        next.getFullYear() === today.getFullYear() && next.getMonth() === today.getMonth();
+      const nextSelected = isCurrentMonth ? getLocalDateString(today) : `${nextKey}-01`;
+      setSelectedDayStr(nextSelected);
+      if (detailDayStr) setDetailDayStr(nextSelected);
     }
   };
 
@@ -369,7 +362,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   return (
     // [v7.5.75] Tighter outer padding/gaps; day cells also scale with the
     // card width so the Home side column does not stretch the calendar.
-    <div className="@container bg-white rounded-3xl border border-slate-200/90 shadow-xs p-3 sm:p-3.5 space-y-2.5">
+    <div data-calendar-summary className="@container w-full min-w-0 bg-white rounded-3xl border border-slate-200/90 shadow-xs p-2.5 sm:p-3.5 space-y-2.5">
       {/* Header & Month Navigator */}
       <div className="flex flex-col @[460px]:flex-row @[460px]:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -473,7 +466,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         {/* Weekdays Header */}
         <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[10px] sm:text-xs font-bold text-slate-600 py-1.5">
           {weekDays.map((w, idx) => (
-            <div key={idx} className={idx === 0 || idx === 6 ? 'text-rose-700' : ''}>
+            <div key={idx} className={`min-w-0 break-words leading-tight ${idx === 0 || idx === 6 ? 'text-rose-700' : ''}`}>
               <span className="@[500px]:hidden">{weekDaysShort[idx]}</span>
               <span className="hidden @[500px]:inline">{w}</span>
             </div>
@@ -481,7 +474,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         </div>
 
         {/* Days Matrix */}
-        <div className="grid grid-cols-7 gap-px bg-slate-200">
+        <div className="grid w-full grid-cols-7 gap-px bg-slate-200">
           {calendarGrid.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
               return <div key={idx} className={`bg-white/60 ${anyOverlayOn ? 'min-h-[82px] @[500px]:min-h-[104px]' : calendarCellSizeClass} p-1 opacity-40`} />;
@@ -522,15 +515,15 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               <button
                 key={idx}
                 type="button"
-                onClick={() => setSelectedDayStr(slot.dateStr)}
+                onClick={() => { setSelectedDayStr(slot.dateStr); setDetailDayStr(slot.dateStr); }}
                 aria-pressed={isSelected}
                 aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${lang === 'my' ? 'ဝင်ငွေ' : 'income'} ${formatMMK(metrics.income)}, ${lang === 'my' ? 'ထွက်ငွေ' : 'expense'} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
-                className={`${cellBg} ${anyOverlayOn ? 'min-h-[82px] @[500px]:min-h-[104px]' : calendarCellSizeClass} p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
+                className={`${cellBg} ${anyOverlayOn ? 'min-h-[82px] @[500px]:min-h-[104px]' : calendarCellSizeClass} min-w-0 p-1 sm:p-1.5 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
                   isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className={`relative w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold font-mono ${
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-0.5">
+                  <span className={`relative h-[18px] w-[18px] shrink-0 @[500px]:h-5 @[500px]:w-5 rounded-full flex items-center justify-center text-[10px] @[500px]:text-[11px] font-bold font-mono ${
                     isToday ? (isNavyCell ? 'bg-amber-300 text-slate-900' : 'bg-violet-600 text-white') : isNavyCell ? 'text-amber-200' : 'text-slate-800'
                   }`}>
                     {slot.dayNum}
@@ -547,7 +540,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                       />
                     )}
                     {metrics && metrics.count > 0 && (
-                      <span className={`text-[9px] font-mono font-bold px-1 rounded ${isNavyCell ? 'bg-white/15 text-amber-200' : 'bg-slate-100 text-slate-600'}`}>
+                      <span className={`text-[9px] font-mono font-bold px-0.5 rounded ${isNavyCell ? 'bg-white/15 text-amber-200' : 'bg-slate-100 text-slate-600'}`}>
                         {metrics.count}
                       </span>
                     )}
@@ -556,14 +549,14 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
                 {/* [v7.7.0] Myanmar day numeral / full-new moon word. */}
                 {myanmarDate && (
-                  <div className={`flex items-center gap-1 text-[9px] leading-tight font-medium ${isNavyCell ? 'text-amber-200' : 'text-slate-500'}`}>
+                  <div className={`flex min-w-0 items-start gap-1 text-[9px] leading-tight font-medium ${isNavyCell ? 'text-amber-200' : 'text-slate-500'}`}>
                     {myanmarDate.phase === 'full' && (
                       <span className="w-[7px] h-[7px] rounded-full bg-amber-500 shrink-0" />
                     )}
                     {myanmarDate.phase === 'new' && (
                       <span className={`w-[7px] h-[7px] rounded-full border-[1.5px] shrink-0 ${isNavyCell ? 'border-amber-200' : 'border-slate-400'}`} />
                     )}
-                    <span>{myanmarCellLabel(myanmarDate, isMy)}</span>
+                    <span className="min-w-0 break-words">{myanmarCellLabel(myanmarDate, isMy)}</span>
                   </div>
                 )}
 
@@ -573,19 +566,19 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 {metrics ? (
                   <div className="space-y-0.5 text-[9px] font-mono">
                     {metrics.income > 0 && (
-                      <div className={`${isNavyCell ? 'text-amber-200' : 'text-emerald-700'} font-bold ${isKyatMode ? 'break-all leading-tight' : 'truncate'}`} title={`In: +${formatMMK(metrics.income)}`}>
+                      <div className={`${isNavyCell ? 'text-amber-200' : 'text-emerald-700'} font-bold break-all leading-tight`} title={`In: +${formatMMK(metrics.income)}`}>
                         <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">+{fmtCell(metrics.income)}</span>
                       </div>
                     )}
                     {metrics.expense > 0 && (
-                      <div className={`${isNavyCell ? 'text-amber-200' : 'text-rose-700'} font-bold ${isKyatMode ? 'break-all leading-tight' : 'truncate'}`} title={`Out: -${formatMMK(metrics.expense)}`}>
+                      <div className={`${isNavyCell ? 'text-amber-200' : 'text-rose-700'} font-bold break-all leading-tight`} title={`Out: -${formatMMK(metrics.expense)}`}>
                         <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">-{fmtCell(metrics.expense)}</span>
                       </div>
                     )}
                     {/* [v7.5.55] Net row: the header promises ဝင်/ထွက်/ကျန်
                         but cells only showed income/expense. */}
                     {(metrics.income > 0 || metrics.expense > 0) && (
-                      <div className={`${isNavyCell ? 'text-amber-300' : 'text-violet-700'} font-bold ${isKyatMode ? 'break-all leading-tight' : 'truncate'}`} title={`Net: ${metrics.net >= 0 ? '+' : ''}${formatMMK(metrics.net)}`}>
+                      <div className={`${isNavyCell ? 'text-amber-300' : 'text-violet-700'} font-bold break-all leading-tight`} title={`Net: ${metrics.net >= 0 ? '+' : ''}${formatMMK(metrics.net)}`}>
                         <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">{metrics.net >= 0 ? '+' : '-'}{fmtCell(metrics.net)}</span>
                       </div>
                     )}
@@ -599,7 +592,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
                 {/* [v7.7.0] Market-day pill (amber for တောင်ကြီး). */}
                 {marketTown && (
-                  <div className={`mt-0.5 text-[8.5px] leading-tight font-bold text-center rounded-md px-0.5 py-px truncate ${
+                  <div className={`mt-0.5 text-[8.5px] leading-tight font-bold text-center rounded-md px-0.5 py-px break-words whitespace-normal ${
                     marketTown.isTaunggyi ? 'bg-amber-500 text-slate-900' : 'bg-violet-100 text-violet-900'
                   }`}>
                     {isMy ? marketTown.nameMy : marketTown.nameEn}
@@ -653,8 +646,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         </div>
       )}
 
-      {/* Selected Day Details Card with Clean Structured Table */}
-      {selectedDayStr && (
+      {/* Selected Day Details Card with Clean Structured Table —
+          opens on a day-cell tap; closing it keeps the selection
+          (the day list + journal below still show that day). */}
+      {detailDayStr && detailDayStr === selectedDayStr && (
         <div className="bg-gradient-to-br from-violet-50/60 via-white to-amber-50/30 rounded-2xl p-3.5 border border-violet-200/90 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-100 pb-2.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -668,7 +663,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => setSelectedDayStr(null)}
+              onClick={() => setDetailDayStr(null)}
               className="text-slate-500 hover:text-slate-700 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5 shrink-0" />
@@ -711,15 +706,15 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           <div className="grid grid-cols-3 gap-2.5 text-xs font-mono font-bold">
             <div className="p-2.5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-center shadow-2xs">
               <div className="text-[10px] font-sans font-semibold text-emerald-700">{pick('ဝင်ငွေ', 'Income', lang)}</div>
-              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`+${formatMMK(selectedDaySummary.income)}`}>+{fmtCell(selectedDaySummary.income)}</button>
+              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`+${formatMMK(selectedDaySummary.income)}`}>+{fmtCell(selectedDaySummary.income)}</button>
             </div>
             <div className="p-2.5 rounded-2xl bg-rose-50 text-rose-900 border border-rose-200 text-center shadow-2xs">
               <div className="text-[10px] font-sans font-semibold text-rose-700">{pick('ထွက်ငွေ', 'Expense', lang)}</div>
-              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`-${formatMMK(selectedDaySummary.expense)}`}>-{fmtCell(selectedDaySummary.expense)}</button>
+              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`-${formatMMK(selectedDaySummary.expense)}`}>-{fmtCell(selectedDaySummary.expense)}</button>
             </div>
             <div className={`p-2.5 rounded-2xl border text-center shadow-2xs ${selectedDaySummary.net >= 0 ? 'bg-violet-50 text-violet-950 border-violet-200' : 'bg-rose-50 text-rose-950 border-rose-200'}`}>
               <div className="text-[10px] font-sans font-semibold opacity-85">{pick('အသားတင်', 'Net', lang)}</div>
-              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full ${isKyatMode ? 'break-all leading-tight' : 'truncate'} text-xs sm:text-sm font-black cursor-pointer`} title={`${selectedDaySummary.net >= 0 ? '+' : ''}${formatMMK(selectedDaySummary.net)}`}>{selectedDaySummary.net < 0 ? '-' : '+'}{fmtCell(selectedDaySummary.net)}</button>
+              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`${selectedDaySummary.net >= 0 ? '+' : ''}${formatMMK(selectedDaySummary.net)}`}>{selectedDaySummary.net < 0 ? '-' : '+'}{fmtCell(selectedDaySummary.net)}</button>
             </div>
           </div>
 
@@ -733,72 +728,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             </div>
           )}
 
-          {/* [v7.7.0] Daily Notes for the selected day (opt-in;
-              absent entirely when disabled). Plain text only. */}
-          {journalEnabled && (
-            <div className="rounded-2xl border border-violet-200 bg-white p-3" data-journal-panel="true">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="flex items-center gap-1.5 text-xs font-black text-violet-950">
-                  <NotebookPen className="w-4 h-4 text-violet-600" />
-                  {isMy ? 'ဒီနေ့မှတ်စုများ' : 'Notes for this day'}
-                </h4>
-                <button
-                  type="button"
-                  onClick={() => onAddJournal?.(selectedDayStr)}
-                  className="min-h-11 rounded-full bg-violet-600 px-3.5 text-xs font-black text-white"
-                  data-journal-add="true"
-                >
-                  {isMy ? '+ မှတ်စုအသစ်ရေးမည်' : '+ Write a new note'}
-                </button>
-              </div>
-              <p className="mt-1 flex items-start gap-1 text-[11px] font-semibold text-violet-700">
-                <Lock className="mt-0.5 w-3 h-3 shrink-0" />
-                <span>{isMy ? 'ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ Shared Wallet အဖွဲ့ဝင်များ မမြင်ရပါ။' : 'Only you can see this. Shared-wallet members cannot.'}</span>
-              </p>
-              {journalIsGuest && (
-                <p className="mt-1.5 rounded-xl bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
-                  {isMy ? 'Guest အဖြစ် ဒီစက်ထဲမှာသာ သိမ်းထားပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်မှ Cloud မှာ သိမ်းပါမည်။' : 'Guest notes stay on this device. Sign in and merge to keep them in the cloud.'}
-                </p>
-              )}
-              {selectedDayJournal.length === 0 ? (
-                <p className="py-3 text-center text-xs font-semibold text-slate-400">
-                  {isMy ? 'ဒီနေ့အတွက် မှတ်စု မရှိသေးပါ' : 'No notes for this day yet'}
-                </p>
-              ) : (
-                <div className="mt-2 space-y-2">
-                  {selectedDayJournal.map((entry) => {
-                    const syncState = journalSyncStateById?.get(entry.id);
-                    return (
-                      <article key={entry.id} className="rounded-xl bg-violet-50/60 p-3" data-journal-entry-id={entry.id}>
-                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">{entry.text}</p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <span className="text-[11px] font-semibold text-slate-400">{formatJournalTime(entry.createdAt)}</span>
-                          <span className="text-[11px] font-bold text-slate-400">
-                            {syncState === 'guest'
-                              ? (isMy ? 'စက်ထဲမှာ သိမ်းပြီး' : 'Saved on this device')
-                              : syncState === 'syncing'
-                                ? (isMy ? 'Cloud သို့ ပို့နေသည်…' : 'Syncing…')
-                                : syncState === 'failed'
-                                  ? (isMy ? 'Cloud သို့ မပို့နိုင်သေးပါ — စက်ထဲမှာ သိမ်းထားပါသည်' : 'Not synced yet — saved on this device')
-                                  : (isMy ? '✓ သိမ်းပြီး' : '✓ Saved')}
-                          </span>
-                          <span className="flex-1" />
-                          <button type="button" onClick={() => onEditJournal?.(entry)} className="flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100">
-                            <PenLine className="w-3.5 h-3.5" />
-                            {isMy ? 'ပြင်မည်' : 'Edit'}
-                          </button>
-                          <button type="button" onClick={() => onDeleteJournal?.(entry)} className="flex min-h-11 items-center gap-1 rounded-full bg-rose-50 px-3 text-xs font-black text-rose-700">
-                            <Trash2 className="w-3.5 h-3.5" />
-                            {isMy ? 'ဖျက်မည်' : 'Delete'}
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+          {/* [v7.7.11] Daily Notes for the selected day now live in
+              the Day Journal section directly below this calendar
+              (DayJournalCard), not inside the detail panel. */}
 
           {/* Transactions Structured Table for Selected Day */}
           {selectedDayTxs.length === 0 ? (
@@ -875,12 +807,12 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                               {detailItemsLine ? (
                                 <div className="text-[11px] text-slate-500 break-words">{detailItemsLine}</div>
                               ) : t.note ? (
-                                <div className="text-[11px] text-slate-500 truncate italic">"{t.note}"</div>
+                                <div className="text-[11px] text-slate-500 break-words italic">"{t.note}"</div>
                               ) : null}
                               {shopLine ? (
-                                <div className="text-[11px] text-slate-500 truncate flex items-center gap-1">
-                                  <Store className="w-3 h-3 text-emerald-700 shrink-0" />
-                                  <span className="truncate">{shopLine}</span>
+                                <div className="text-[11px] text-slate-500 flex items-start gap-1">
+                                  <Store className="w-3 h-3 text-emerald-700 shrink-0 mt-0.5" />
+                                  <span className="break-words">{shopLine}</span>
                                 </div>
                               ) : null}
                             </div>
@@ -888,7 +820,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                         </td>
                         <td className="py-3 px-3 text-right shrink-0 whitespace-nowrap">
                           <button type="button" onClick={toggleExactAmounts}
-                            className={`inline-block max-w-full truncate font-mono font-bold text-xs sm:text-sm cursor-pointer ${isInc ? 'text-emerald-700' : 'text-rose-700'}`}
+                            className={`inline-block max-w-full break-all leading-tight font-mono font-bold text-xs sm:text-sm cursor-pointer ${isInc ? 'text-emerald-700' : 'text-rose-700'}`}
                             title={isInc ? `+${formatMMK(t.amount)}` : `-${formatMMK(t.amount)}`}>
                             {isInc ? `+${fmtCell(t.amount)}` : `-${fmtCell(t.amount)}`}
                           </button>

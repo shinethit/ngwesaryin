@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Lock, NotebookPen, PenLine, Plus, Search, Trash2 } from 'lucide-react';
+import { Flame, Lock, NotebookPen, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
 import type { JournalSyncState } from '../hooks/useJournal';
@@ -7,8 +7,18 @@ import {
   formatJournalDateLabel,
   formatJournalTime,
   groupJournalEntriesByDate,
-  searchJournalEntries,
 } from '../utils/journal';
+import {
+  JOURNAL_MOODS,
+  filterJournalEntries,
+  journalMoodOf,
+  journalStreak,
+  journalTagCounts,
+  journalTagsOf,
+  type JournalMood,
+} from '../utils/journalInsights';
+import { getLocalDateString } from '../utils/dateUtils';
+import { textOf } from '../utils/i18nText';
 
 // [v7.7.0] Daily Notes list (Sidebar item 8, enabled state only).
 // Plain text rendering only. Search covers loaded entries; the
@@ -48,8 +58,24 @@ export const JournalView: React.FC<JournalViewProps> = ({
 }) => {
   const my = lang === 'my';
   const [query, setQuery] = useState('');
-  const visible = useMemo(() => searchJournalEntries(entries, query), [entries, query]);
+  // [v7.7.11] Mood + tag filters (derived from entry text; the
+  // stored shape is unchanged) and a calm writing streak.
+  const [moodFilter, setMoodFilter] = useState<JournalMood | null>(null);
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const visible = useMemo(
+    () => filterJournalEntries(entries, { query, tag: tagFilter, mood: moodFilter }),
+    [entries, query, tagFilter, moodFilter],
+  );
   const groups = useMemo(() => groupJournalEntriesByDate(visible), [visible]);
+  const tagCounts = useMemo(() => journalTagCounts(entries), [entries]);
+  const moodsPresent = useMemo(
+    () => JOURNAL_MOODS.filter((mood) => entries.some((e) => journalMoodOf(e) === mood.id)),
+    [entries],
+  );
+  const streak = useMemo(
+    () => journalStreak(entries, getLocalDateString(new Date())),
+    [entries],
+  );
 
   const syncLabel = (entry: JournalEntry): string => {
     const state = syncStateById.get(entry.id);
@@ -125,6 +151,55 @@ export const JournalView: React.FC<JournalViewProps> = ({
         </button>
       )}
 
+      {streak > 0 && (
+        <p
+          data-journal-streak={streak}
+          className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-800"
+        >
+          <Flame className="h-3.5 w-3.5" />
+          {textOf(
+            { my: `${streak} ရက်ဆက်တိုက် မှတ်စုရေးထားသည်`, en: `${streak}-day writing streak` },
+            lang,
+          )}
+        </p>
+      )}
+      {(moodsPresent.length > 0 || tagCounts.length > 0) && (
+        <div className="mb-3 flex flex-wrap gap-1.5" data-journal-filters="true">
+          {moodsPresent.map((mood) => (
+            <button
+              key={mood.id}
+              type="button"
+              aria-pressed={moodFilter === mood.id}
+              data-journal-mood-filter={mood.id}
+              onClick={() => setMoodFilter(moodFilter === mood.id ? null : mood.id)}
+              className={`min-h-11 rounded-full px-3 text-xs font-black ${
+                moodFilter === mood.id
+                  ? 'bg-amber-500 text-white'
+                  : 'bg-amber-50 text-amber-800 ring-1 ring-amber-100'
+              }`}
+            >
+              {textOf({ my: mood.my, en: mood.en }, lang)}
+            </button>
+          ))}
+          {tagCounts.map(({ tag, count }) => (
+            <button
+              key={tag}
+              type="button"
+              aria-pressed={tagFilter === tag}
+              data-journal-tag-filter={tag}
+              onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
+              className={`min-h-11 rounded-full px-3 text-xs font-black ${
+                tagFilter === tag
+                  ? 'bg-violet-600 text-white'
+                  : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'
+              }`}
+            >
+              #{tag} · {count}
+            </button>
+          ))}
+        </div>
+      )}
+
       {entries.length === 0 ? (
         <div className="rounded-3xl bg-white px-5 py-10 text-center shadow-sm ring-1 ring-slate-100">
           <NotebookPen className="mx-auto mb-3 h-10 w-10 text-violet-300" />
@@ -167,6 +242,26 @@ export const JournalView: React.FC<JournalViewProps> = ({
                     <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-800">
                       {entry.text}
                     </p>
+                    {(() => {
+                      const mood = journalMoodOf(entry);
+                      const moodLabel = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
+                      const tags = journalTagsOf(entry);
+                      if (!moodLabel && tags.length === 0) return null;
+                      return (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {moodLabel && (
+                            <span data-journal-mood={mood} className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-800">
+                              {textOf({ my: `စိတ်အခြေအနေ — ${moodLabel.my}`, en: `Mood — ${moodLabel.en}` }, lang)}
+                            </span>
+                          )}
+                          {tags.map((tag) => (
+                            <span key={tag} data-journal-tag={tag} className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800">
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
+                      );
+                    })()}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <span className="text-xs font-semibold text-slate-400">
                         {formatJournalTime(entry.createdAt)}

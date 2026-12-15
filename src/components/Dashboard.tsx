@@ -21,7 +21,8 @@ import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { MovableCard } from './layout/LayoutSlots';
 import { useIsDesktopUp } from '../hooks/useMediaQuery';
-import { FinancialHealthCard } from './FinancialHealthCard';
+import { DayJournalCard } from './DayJournalCard';
+import { getLocalDateString } from '../utils/dateUtils';
 import { CurrentMonthBudgetSummaryCard } from './CurrentMonthBudgetSummaryCard';
 import { QuickAddCard } from './QuickAddCard';
 import { Toast } from './Toast';
@@ -143,6 +144,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
       return !prev;
     });
   };
+  // [v7.7.11] ONE selected day shared by the calendar summary, the
+  // day-records list and the Day Journal below the calendar.
+  // Defaults to today; tapping a calendar day moves all three.
+  const [selectedDayStr, setSelectedDayStr] = useState<string>(() => getLocalDateString(new Date()));
   const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
   const [isPeriodDropdownOpen, setIsPeriodDropdownOpen] = useState(false);
   const [tempFrom, setTempFrom] = useState('');
@@ -448,11 +453,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
     .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
     .slice(0, 3);
 
-  const recentTransactions = useMemo(
-    () => [...scopedTransactions]
-      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt || b.id.localeCompare(a.id))
-      .slice(0, 5),
-    [scopedTransactions],
+  // [v7.7.11] The list under the calendar shows the SELECTED
+  // day's records (user order 2026-12-14), not the latest few.
+  // Same wallet scope as the calendar; newest first within the day.
+  const dayTransactions = useMemo(
+    () => scopedTransactions
+      .filter((t) => t.date === selectedDayStr)
+      .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id)),
+    [scopedTransactions, selectedDayStr],
   );
 
   // [v7.5.55] Hardcoded Myanmar/English names: some phone browsers lack the
@@ -689,22 +697,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </div>
 
-      {/* [v7.7.4] Budget card directly BELOW the Hero (user order
-          2026-12-14) at centre-column width — no longer squeezed
-          into the right rail. Desktop only, as before. */}
-      {isDesktopUp && (
-        <CurrentMonthBudgetSummaryCard
-          budgets={(budgets ?? []) as any}
-          categories={categories}
-          transactions={transactions}
-          wallets={wallets}
-          lang={lang}
-          onSetBudget={() => onSelectTab('budget')}
-        />
-      )}
-
-      {/* QUICK ACTIONS */}
-      <div className="grid grid-cols-3 gap-2">
+      {/* QUICK ACTIONS — [v7.7.11] directly under the Hero at every
+          width (user order 2026-12-14); Budget follows below. */}
+      <div data-quick-actions className="grid grid-cols-3 gap-2">
         <button type="button" onClick={() => onAddTransaction('income')}
           className="min-h-10 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
           <ArrowDownLeft className="w-4 h-4" />{pick('ဝင်ငွေ', 'Income', lang)}
@@ -718,6 +713,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <HandCoins className="w-4 h-4" />{pick('အကြွေး', 'Debt', lang)}
         </button>
       </div>
+
+      {/* [v7.7.4] Budget card below the Hero at centre-column width;
+          [v7.7.11] the three add buttons sit between Hero and
+          Budget. Desktop only, as before. */}
+      {isDesktopUp && (
+        <CurrentMonthBudgetSummaryCard
+          budgets={(budgets ?? []) as any}
+          categories={categories}
+          transactions={transactions}
+          wallets={wallets}
+          lang={lang}
+          onSetBudget={() => onSelectTab('budget')}
+        />
+      )}
 
       {/* Quick Access Grid — accounting-first shortcuts (no Pricing/Plans clutter);
           [v7.7.5] hidden in minimal mode */}
@@ -832,40 +841,59 @@ export const Dashboard: React.FC<DashboardProps> = ({
           order 2026-12-14). SMART CALENDAR — [v7.5.55] scoped transactions/wallets so the
           calendar respects the same wallet scope as the rest of Dashboard. */}
       <MovableCard slot={isDesktopUp ? 'rail-calendar' : null}>
-        <SmartCalendarCard
-          transactions={scopedTransactions}
-          categories={categories}
-          wallets={scopedWallets}
-          lang={lang}
-          fuelLogs={fuelLogs}
-          journalEnabled={journalEnabled}
-          journalEntries={journalEntries}
-          journalSyncStateById={journalSyncStateById}
-          journalIsGuest={journalIsGuest}
-          onJournalMonthChange={onJournalMonthChange}
-          onAddJournal={onAddJournal}
-          onEditJournal={onEditJournal}
-          onDeleteJournal={onDeleteJournal}
-        />
+        <div className="w-full min-w-0 space-y-2.5">
+          <SmartCalendarCard
+            transactions={scopedTransactions}
+            categories={categories}
+            wallets={scopedWallets}
+            lang={lang}
+            fuelLogs={fuelLogs}
+            journalEnabled={journalEnabled}
+            journalEntries={journalEntries}
+            onJournalMonthChange={onJournalMonthChange}
+            selectedDayStr={selectedDayStr}
+            onSelectedDayChange={setSelectedDayStr}
+          />
+          {/* [v7.7.11] Day Journal directly below the calendar,
+              travelling with it into the desktop rail. Only while
+              Daily Notes is enabled; while off, nothing renders. */}
+          {journalEnabled && (
+            <DayJournalCard
+              lang={lang}
+              date={selectedDayStr}
+              entries={journalEntries ?? []}
+              syncStateById={journalSyncStateById}
+              isGuest={journalIsGuest}
+              onAdd={onAddJournal}
+              onEdit={onEditJournal}
+              onDelete={onDeleteJournal}
+            />
+          )}
+        </div>
       </MovableCard>
-      {/* RECENT TRANSACTIONS — short home list; full records stay one tap away. */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
+      {/* [v7.7.11] SELECTED-DAY RECORDS — the calendar's selected
+          day, named in the heading; full records stay one tap away. */}
+      <section data-day-records={selectedDayStr} className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <h3 id="dashboard-recent-transactions-title" className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-            <Clock3 className="w-4 h-4 text-violet-700" />
-            {pick('နောက်ဆုံးမှတ်တမ်းများ', 'Recent transactions', lang)}
+          <h3 id="dashboard-recent-transactions-title" className="font-bold text-sm text-slate-900 flex items-center gap-1.5 min-w-0">
+            <Clock3 className="w-4 h-4 text-violet-700 shrink-0" />
+            <span className="break-words">
+              {textOf({ my: 'ရွေးထားသောနေ့ မှတ်တမ်းများ', en: 'Records for the selected day' }, lang)}
+              {' · '}
+              {formatShortDate(selectedDayStr)}
+            </span>
           </h3>
           <button type="button" onClick={() => onSelectTab('transactions')} className="text-xs font-semibold text-violet-700 hover:underline cursor-pointer">
             {pick('အားလုံး', 'See all', lang)}
           </button>
         </div>
-        {recentTransactions.length === 0 ? (
+        {dayTransactions.length === 0 ? (
           <p className="py-3 text-center text-xs text-slate-500">
-            {pick('မှတ်တမ်း မရှိသေးပါ', 'No transactions yet', lang)}
+            {textOf({ my: 'ဒီနေ့အတွက် မှတ်တမ်း မရှိပါ', en: 'No records for this day' }, lang)}
           </p>
         ) : (
           <div className="divide-y divide-slate-100">
-            {recentTransactions.map((transaction) => {
+            {dayTransactions.map((transaction) => {
               const category = catMap.get(transaction.category);
               const subCategory = category?.subCategories?.find((sub) => sub.id === transaction.subCategoryId);
               const wallet = wallets.find((item) => isWalletMatch(item, transaction.walletId));
@@ -935,15 +963,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </section>
 
 
-      {/* [v7.7.4] Financial Health in the centre column (desktop
-          only; calendar keeps its own column, user order). */}
-      {isDesktopUp && (
-        <FinancialHealthCard
-          health={heroHealth}
-          lang={lang}
-          onClick={() => setIsHealthModalOpen(true)}
-        />
-      )}
+      {/* [v7.7.11] The Financial Health card is removed from Home
+          (user order 2026-12-14). The health calculation, the Hero
+          badge/modal and the Analytics/Budget health views stay. */}
 
       {/* [v7.7.4] WiseFlow #5 typed Quick Add — parser proposes,
           user confirms/edits, only then saves. */}

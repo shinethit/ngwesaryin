@@ -8,6 +8,12 @@ import {
   formatJournalDateLabel,
   isValidJournalDate,
 } from '../utils/journal';
+import {
+  JOURNAL_MOODS,
+  journalMoodOf,
+  toggleMoodInText,
+} from '../utils/journalInsights';
+import { textOf } from '../utils/i18nText';
 
 // [v7.7.0] Daily Notes editor. Plain text only — rendered with
 // white-space: pre-wrap everywhere, never as HTML. Explicit Save;
@@ -177,6 +183,45 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           <p className="mb-3 text-xs font-semibold text-slate-500">
             {formatJournalDateLabel(date, lang)}
           </p>
+
+          {/* [v7.7.11] Mood picker: stored as a reserved #mood-*
+              tag inside the text itself — no schema change. Tap
+              the chosen mood again to clear it. */}
+          <div className="mb-2" data-journal-mood-picker="true">
+            <span className="mb-1 block text-xs font-bold text-slate-500">
+              {textOf({ my: 'စိတ်အခြေအနေ', en: 'Mood' }, lang)}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {JOURNAL_MOODS.map((mood) => {
+                const active = journalMoodOf({ text }) === mood.id;
+                return (
+                  <button
+                    key={mood.id}
+                    type="button"
+                    aria-pressed={active}
+                    data-journal-mood-option={mood.id}
+                    onClick={() => setText(toggleMoodInText(text, active ? null : mood.id))}
+                    className={`min-h-11 rounded-full px-3 text-xs font-black ${
+                      active
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-amber-50 text-amber-800 ring-1 ring-amber-100'
+                    }`}
+                  >
+                    {textOf({ my: mood.my, en: mood.en }, lang)}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1 text-[11px] font-semibold text-slate-400">
+              {textOf(
+                {
+                  my: '#အမှတ်အသား ရေးထည့်လျှင် နောက်ပိုင်း အမျိုးအစားအလိုက် ပြန်ရှာနိုင်သည် — ဥပမာ #မိသားစု',
+                  en: 'Add #tags in your note to find it by topic later — for example #family',
+                },
+                lang,
+              )}
+            </p>
+          </div>
 
           <textarea
             value={text}

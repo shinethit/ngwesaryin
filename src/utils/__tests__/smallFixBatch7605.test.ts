@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.22");
-    expect(CURRENT_BUILD_NUMBER).toBe(431);
-    expect(VERSION_JSON.version).toBe("v7.7.22");
-    expect(VERSION_JSON.buildNumber).toBe(431);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.23");
+    expect(CURRENT_BUILD_NUMBER).toBe(432);
+    expect(VERSION_JSON.version).toBe("v7.7.23");
+    expect(VERSION_JSON.buildNumber).toBe(432);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.22");
-    expect(top.buildNumber).toBe(431);
+    expect(top.version).toBe("v7.7.23");
+    expect(top.buildNumber).toBe(432);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အသိပေးချက် UI ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Notification UI cleanup");
+    expect(top.titleMy).toBe("Localization bug ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Localization bug fixes");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

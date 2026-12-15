@@ -22,34 +22,34 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.22';
-export const CURRENT_BUILD_NUMBER = 431;
+export const CURRENT_APP_VERSION = 'v7.7.23';
+export const CURRENT_BUILD_NUMBER = 432;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.22',
-  buildNumber: 431,
+  version: 'v7.7.23',
+  buildNumber: 432,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "အသိပေးချက် UI ပြင်ဆင်ချက်",
-  titleEn: "Notification UI cleanup",
+  titleMy: "Localization bug ပြင်ဆင်ချက်",
+  titleEn: "Localization bug fixes",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "အသိပေးချက် modal မှာ ထပ်နေတဲ့ ခလုတ်တွေ ဖယ်၊ စာသားချုံ့ပြီး list နေရာ ချဲ့ထားပါတယ်။",
-  descriptionEn: "Notification modal deduped and trimmed, with the list given most of the screen.",
+  descriptionMy: "မြန်မာဂဏန်း search နှင့် စုဆောင်းအိုး ဘာသာပြန် bug နှစ်ခု ပြင်ထားပါတယ်။",
+  descriptionEn: "Fixed Myanmar-digit search and savings-pot translation bugs.",
   changesMy: [
-    "အသိပေးချက် list က screen ရဲ့ ၈၀% လောက် ရသွားပါတယ်။",
-    "စမ်းသပ်မည် ခလုတ်နှင့် အမျိုးအစား ရွေးချယ်မှု ထပ်နေတာ ဖယ်ထားပါတယ်။",
-    "ရှင်းလင်းချက်စာသားတွေ တစ်ကြောင်းစီ ချုံ့ထားပါတယ်။",
-    "Push/test/per-type ဆက်တင်တွေ ခေါက်သိမ်းထားပြီး လိုမှ ဖွင့်ကြည့်လို့ရပါတယ်။",
-    "Dismiss/snooze/grouping အလုပ်လုပ်ပုံ မပြောင်းပါဘူး။",
+    "ရှာဖွေမှုမှာ မြန်မာဂဏန်း ရိုက်ရှာလို့ ရသွားပါတယ်။",
+    "စုဆောင်းအိုး စာသားမှာ ဘာသာစကား ၄ မျိုးလုံး မှန်သွားပါတယ်။",
+    "Localization audit က တွေ့တဲ့ bug ၂ ခု ပြင်ထားပါတယ်။",
+    "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။",
+    "စာရင်းအချက်အလက် မထိခိုက်ပါဘူး။",
   ],
   changesEn: [
-    "The notification list now gets about 80% of the screen.",
-    "Removed the duplicated Test button and type selection.",
-    "Explanatory text trimmed to one line each.",
-    "Push, test and per-type settings are collapsed until needed.",
-    "Dismiss, snooze and grouping behaviour is unchanged.",
+    "Search now matches Myanmar digits.",
+    "Savings pot text is correct in all four languages.",
+    "Two bugs from the localization audit fixed.",
+    "No other behaviour changed.",
+    "Your data is untouched.",
   ],
   changesTh: [],
   changesZh: [],

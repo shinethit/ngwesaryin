@@ -202,7 +202,7 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
   it('Notification modal header and body are tightened; chips row untouched', () => {
     // [v7.6.75 1-F4] Header re-balanced (px-3) so the full MY title
     // fits at 390/361px; gradient, py-3, body and chips unchanged.
-    expect(NOTIF_SRC).toContain('px-3 py-3 bg-gradient-to-r from-violet-700');
+    expect(NOTIF_SRC).toContain('px-3 py-2 bg-gradient-to-r from-violet-700');
     expect(NOTIF_SRC).toContain('min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-2.5');
     expect(NOTIF_SRC).toContain('flex-wrap');
   });
@@ -210,13 +210,13 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.21");
-    expect(CURRENT_BUILD_NUMBER).toBe(430);
-    expect(VERSION_JSON.version).toBe("v7.7.21");
-    expect(VERSION_JSON.buildNumber).toBe(430);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.22");
+    expect(CURRENT_BUILD_NUMBER).toBe(431);
+    expect(VERSION_JSON.version).toBe("v7.7.22");
+    expect(VERSION_JSON.buildNumber).toBe(431);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.21");
-    expect(top.buildNumber).toBe(430);
+    expect(top.version).toBe("v7.7.22");
+    expect(top.buildNumber).toBe(431);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(5);

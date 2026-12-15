@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.18");
-    expect(CURRENT_BUILD_NUMBER).toBe(427);
-    expect(VERSION_JSON.version).toBe("v7.7.18");
-    expect(VERSION_JSON.buildNumber).toBe(427);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.19");
+    expect(CURRENT_BUILD_NUMBER).toBe(428);
+    expect(VERSION_JSON.version).toBe("v7.7.19");
+    expect(VERSION_JSON.buildNumber).toBe(428);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.18");
-    expect(top.buildNumber).toBe(427);
+    expect(top.version).toBe("v7.7.19");
+    expect(top.buildNumber).toBe(428);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Settings အသစ်၊ Swipe နှင့် Safe to Spend");
-    expect(top.titleEn).toBe("New Settings, swipe navigation and Safe to Spend");
+    expect(top.titleMy).toBe("Changelog စာသား ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Changelog text correction");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် မရှိချိန် သို့မဟုတ် ဆာဗာနဲ့ ချိတ်မရချိန်တွင် App မပွင့်ခဲ့ပါ။ App ဖိုင်များ ကြိုသိမ်းရာတွင် ဖိုင်တစ်ခု ပျက်ကွက်/ကြာမြင့်လျှင် သိမ်းဆည်းမှုတစ်ခုလုံး ပျက်ပြီး offline ပုံစံ မရှိတော့ဘဲ၊ စတင်ချိန်တွင်လည်း ကွန်ရက်ကို စောင့်နေရသဖြင့် စက်ထဲက ဒေတာ ရှိပါလျက် မျက်နှာပြင် မပေါ်ခဲ့ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — The app would not open offline or when the server could not be reached. Pre-caching the app files was all-or-nothing, so one failed or hanging file destroyed the whole offline copy, and startup waited on the network even though your data was already on the device.");
+    expect(top.changesMy[0]).toBe("Settings tab ၅ ခု — အထွေထွေ / အသိပေးချက် / ငွေကြေး / လုံခြုံရေး / အဆင့်မြင့်။ မလိုအပ်တာတွေ ဖယ်ထားပြီး လုပ်ဆောင်ချက် မပျောက်ပါဘူး။");
+    expect(top.changesEn[0]).toBe("Five Settings tabs — General / Notifications / Money / Security / Advanced. Clutter removed, no feature lost.");
   });
 });

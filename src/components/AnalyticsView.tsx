@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { BarChart3, Wallet, ShoppingBag } from 'lucide-react';
 import { SegmentedPill } from './motion/SegmentedPill';
@@ -156,6 +156,35 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     if (onSelectTab) onSelectTab(t);
     else setSubTab(t);
   };
+
+  // Swipe between Reports / Budget / Compare. stopPropagation keeps
+  // the App main-menu swipe from also firing; clamped at both ends.
+  const subSwipeRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
+  const handleSubTouchStart = (e: React.TouchEvent) => {
+    e.stopPropagation();
+    const t0 = e.touches[0];
+    const el = e.target as HTMLElement;
+    const ignore = Boolean(
+      el.closest('input, textarea, select, [contenteditable], [data-no-swipe], [role="dialog"], .overflow-x-auto, .overflow-x-scroll, canvas, svg'),
+    );
+    subSwipeRef.current = { x: t0.clientX, y: t0.clientY, ignore };
+  };
+  const handleSubTouchEnd = (e: React.TouchEvent) => {
+    e.stopPropagation();
+    const start = subSwipeRef.current;
+    subSwipeRef.current = null;
+    if (!start || start.ignore) return;
+    const t0 = e.changedTouches[0];
+    const dx = t0.clientX - start.x;
+    const dy = t0.clientY - start.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    const order: SubTab[] = ['reports', 'budget', 'compare'];
+    const idx = order.indexOf(subTab);
+    const next = dx < 0 ? idx + 1 : idx - 1;
+    if (next < 0 || next >= order.length) return;
+    goToSubTab(order[next]);
+  };
+
   const [isHealthModalOpen, setIsHealthModalOpen] = useState(false);
   // [v7.5.60 A-S12] Financial-system toggle for the summary table
   // (Opening/Closing <-> Inflow/Outflow) — the table already supports
@@ -714,7 +743,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" onTouchStart={handleSubTouchStart} onTouchEnd={handleSubTouchEnd}>
       {/* [v7.5.75] Mobile-only switcher (desktop uses DesktopNavRail). */}
       <SegmentedPill<'reports' | 'budget' | 'compare'>
         role="tablist"

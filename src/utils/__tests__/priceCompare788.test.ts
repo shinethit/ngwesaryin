@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.18");
-    expect(CURRENT_BUILD_NUMBER).toBe(427);
-    expect(VERSION_JSON.version).toBe("v7.7.18");
-    expect(VERSION_JSON.buildNumber).toBe(427);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.19");
+    expect(CURRENT_BUILD_NUMBER).toBe(428);
+    expect(VERSION_JSON.version).toBe("v7.7.19");
+    expect(VERSION_JSON.buildNumber).toBe(428);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,14 +138,14 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.18");
-    expect(entry.buildNumber).toBe(427);
+    expect(entry.version).toBe("v7.7.19");
+    expect(entry.buildNumber).toBe(428);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('ပြင်ဆင်ချက်');
     expect(entry.tagLabelEn).toBe('Fix');
-    expect(entry.titleMy).toBe("Settings အသစ်၊ Swipe နှင့် Safe to Spend");
-    expect(entry.titleEn).toBe("New Settings, swipe navigation and Safe to Spend");
+    expect(entry.titleMy).toBe("Changelog စာသား ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Changelog text correction");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

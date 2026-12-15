@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { safeGetItem, safeSetItem } from '../utils/storage';
 
 export type ThemeMode = 'light' | 'dark';
+export type AccentTheme = 'violet' | 'mint' | 'graphite' | 'espresso';
 export type DefaultStartTab = 'dashboard' | 'transactions' | 'reports';
 export type QuickEntryDefaultType = 'expense' | 'income';
 export type NavLabelMode = 'icon-text' | 'icon-only';
@@ -31,6 +32,8 @@ interface PreferencesContextValue {
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
   toggleThemeMode: () => void;
+  accentTheme: AccentTheme;
+  setAccentTheme: (accent: AccentTheme) => void;
   powerModules: PowerModulesConfig;
   togglePowerModule: (key: keyof PowerModulesConfig) => void;
   setPowerModule: (key: keyof PowerModulesConfig, enabled: boolean) => void;
@@ -64,8 +67,10 @@ interface PreferencesContextValue {
 
 const HIDE_BALANCES_KEY = 'ngwe_hide_balances';
 const THEME_MODE_KEY = 'ngwe_ui_mode';
+const ACCENT_THEME_KEY = 'ngwe_accent_theme';
 const POWER_MODULES_KEY = 'ngwe_power_modules';
-const TUTORIAL_SEEN_KEY = 'ngwe_tutorial_v8_seen';
+const TUTORIAL_SEEN_KEY = 'ngwe_tutorial_done';
+const TUTORIAL_LEGACY_KEY = 'ngwe_tutorial_v8_seen';
 const DISMISSED_TIPS_KEY = 'ngwe_dismissed_tips';
 const DEFAULT_TAB_KEY = 'ngwe_default_tab';
 const QUICK_ENTRY_DEFAULT_KEY = 'ngwe_quick_entry_default';
@@ -141,6 +146,19 @@ function readThemeMode(): ThemeMode {
   }
 }
 
+function readAccentTheme(): AccentTheme {
+  try {
+    const raw = safeGetItem(ACCENT_THEME_KEY);
+    if (!raw) return 'violet';
+    const parsed = raw.startsWith('"') ? JSON.parse(raw) : raw;
+    return parsed === 'mint' || parsed === 'graphite' || parsed === 'espresso'
+      ? parsed
+      : 'violet';
+  } catch {
+    return 'violet';
+  }
+}
+
 function readPowerModules(): PowerModulesConfig {
   try {
     const raw = safeGetItem(POWER_MODULES_KEY);
@@ -162,6 +180,8 @@ const PreferencesContext = createContext<PreferencesContextValue>({
   themeMode: 'light',
   setThemeMode: () => {},
   toggleThemeMode: () => {},
+  accentTheme: 'violet',
+  setAccentTheme: () => {},
   powerModules: DEFAULT_POWER_MODULES,
   togglePowerModule: () => {},
   setPowerModule: () => {},
@@ -194,12 +214,13 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     readBoolStorage(HIDE_BALANCES_KEY, false)
   );
   const [themeMode, setThemeModeState] = useState<ThemeMode>(readThemeMode);
+  const [accentTheme, setAccentThemeState] = useState<AccentTheme>(readAccentTheme);
   const [powerModules, setPowerModules] = useState<PowerModulesConfig>(readPowerModules);
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTopic, setHelpTopic] = useState<HelpTopicId>('overview');
   const [activeTabTopic, setActiveTabTopic] = useState<HelpTopicId>('overview');
   const [hasSeenTutorial, setHasSeenTutorial] = useState<boolean>(() =>
-    readBoolStorage(TUTORIAL_SEEN_KEY, false)
+    readBoolStorage(TUTORIAL_SEEN_KEY, false) || readBoolStorage(TUTORIAL_LEGACY_KEY, false)
   );
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [dismissedTips, setDismissedTips] = useState<string[]>(readDismissedTips);
@@ -217,6 +238,16 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     }
   }, [themeMode]);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      if (accentTheme === 'violet') {
+        document.documentElement.removeAttribute('data-accent');
+      } else {
+        document.documentElement.setAttribute('data-accent', accentTheme);
+      }
+    }
+  }, [accentTheme]);
 
   const setHideBalances = useCallback((hidden: boolean) => {
     setHideBalancesState(hidden);
@@ -242,6 +273,11 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
       safeSetItem(THEME_MODE_KEY, JSON.stringify(next));
       return next;
     });
+  }, []);
+
+  const setAccentTheme = useCallback((accent: AccentTheme) => {
+    setAccentThemeState(accent);
+    safeSetItem(ACCENT_THEME_KEY, JSON.stringify(accent));
   }, []);
 
   const setPowerModule = useCallback((key: keyof PowerModulesConfig, enabled: boolean) => {
@@ -348,6 +384,8 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const resetUiPreferences = useCallback(() => {
     setThemeModeState('light');
     safeSetItem(THEME_MODE_KEY, JSON.stringify('light'));
+    setAccentThemeState('violet');
+    safeSetItem(ACCENT_THEME_KEY, JSON.stringify('violet'));
     setHideBalancesState(false);
     safeSetItem(HIDE_BALANCES_KEY, JSON.stringify(false));
     setPowerModules(DEFAULT_POWER_MODULES);
@@ -369,6 +407,8 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
         themeMode,
         setThemeMode,
         toggleThemeMode,
+        accentTheme,
+        setAccentTheme,
         powerModules,
         togglePowerModule,
         setPowerModule,

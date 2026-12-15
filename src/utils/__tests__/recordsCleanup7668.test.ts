@@ -212,17 +212,17 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.17");
-    expect(CURRENT_BUILD_NUMBER).toBe(426);
-    expect(VERSION_JSON.version).toBe("v7.7.17");
-    expect(VERSION_JSON.buildNumber).toBe(426);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.18");
+    expect(CURRENT_BUILD_NUMBER).toBe(427);
+    expect(VERSION_JSON.version).toBe("v7.7.18");
+    expect(VERSION_JSON.buildNumber).toBe(427);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.17");
-    expect(entry.buildNumber).toBe(426);
+    expect(entry.version).toBe("v7.7.18");
+    expect(entry.buildNumber).toBe(427);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အသိပေးချက်စနစ် အဆင့်မြှင့်တင်မှု");
-    expect(entry.titleEn).toBe("Notification system upgrade");
+    expect(entry.titleMy).toBe("Settings အသစ်၊ Swipe နှင့် Safe to Spend");
+    expect(entry.titleEn).toBe("New Settings, swipe navigation and Safe to Spend");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

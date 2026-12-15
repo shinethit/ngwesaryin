@@ -6,12 +6,14 @@ import {
   EyeOff,
   LayoutGrid,
   Moon,
+  Palette,
   Sparkles,
   Store,
   Sun,
 } from 'lucide-react';
 import {
   usePreferences,
+  type AccentTheme,
   type DefaultStartTab,
   type QuickEntryDefaultType,
 } from '../../context/PreferencesContext';
@@ -34,6 +36,8 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
   const {
     themeMode,
     setThemeMode,
+    accentTheme,
+    setAccentTheme,
     hideBalances,
     toggleHideBalances,
     powerModules,
@@ -72,6 +76,13 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
     { id: 'dashboard', label: t('nav.home', lang) },
     { id: 'transactions', label: t('nav.records', lang) },
     { id: 'reports', label: t('nav.reports', lang) },
+  ];
+
+  const accentOptions: Array<{ id: AccentTheme; label: string; swatch: string }> = [
+    { id: 'violet', label: pick('ခရမ်း', 'Violet', lang), swatch: '#8806CE' },
+    { id: 'mint', label: pick('ပူစီနံ', 'Mint', lang), swatch: '#0F766E' },
+    { id: 'graphite', label: pick('မီးခိုး', 'Graphite', lang), swatch: '#334155' },
+    { id: 'espresso', label: pick('ကော်ဖီ', 'Espresso', lang), swatch: '#7C4A2D' },
   ];
 
   const entryTypeOptions: Array<{ id: QuickEntryDefaultType; label: string }> = [
@@ -137,6 +148,37 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
       </SettingsCardGroup>
 
 
+      {/* Accent color */}
+      <SettingsCardGroup
+        icon={<Palette className="w-4 h-4" />}
+        title={pick('အဓိကအရောင်', 'Accent color', lang)}
+        subtitle={pick('App ရဲ့ အဓိကအရောင်ကို ရွေးပါ', 'Choose the app accent color', lang)}
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {accentOptions.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              id={`settings-accent-${opt.id}`}
+              aria-pressed={accentTheme === opt.id}
+              onClick={() => setAccentTheme(opt.id)}
+              className={`min-h-11 p-3 rounded-xl border-2 text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                accentTheme === opt.id
+                  ? 'border-violet-500 bg-violet-50/70 shadow-2xs'
+                  : 'border-slate-200 hover:border-violet-300 bg-slate-50/70'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="w-6 h-6 rounded-full shrink-0 border border-black/10"
+                style={{ backgroundColor: opt.swatch }}
+              />
+              <span className="text-sm font-bold text-slate-900">{opt.label}</span>
+            </button>
+          ))}
+        </div>
+      </SettingsCardGroup>
+
       {/* Bottom nav label mode: icon+text vs icon only */}
       <SettingsCardGroup
         icon={<LayoutGrid className="w-4 h-4" />}
@@ -176,7 +218,7 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
           id="settings-privacy-toggle"
           icon={hideBalances ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           title={hideBalances ? t('privacy.showAll', lang) : t('privacy.hideAll', lang)}
-          subtitle={t('settings.customize.privacyDesc', lang)}
+          subtitle={pick('ပမာဏများ •••• ဖြင့် ဝှက်ထားမည်', 'Mask amounts as ••••', lang)}
           checked={hideBalances}
           onToggle={toggleHideBalances}
         />

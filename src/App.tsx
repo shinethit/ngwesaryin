@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
 import { usePgCloud } from './lib/postgresSyncBridge';
 import { normalizeDebtRecord } from './utils/debtNormalize';
+import { buildDemoData, isDemoId, stripDemo } from './utils/demoData';
 import { versionText } from './utils/versionText';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
@@ -582,6 +583,25 @@ export default function App() {
   
   const [categories, setCategories] = usePersistedState<Category[]>('ngwe_categories', INITIAL_CATEGORIES);
   const [budgets, setBudgets] = usePersistedState<BudgetConfig[]>('ngwe_budgets', INITIAL_BUDGETS);
+
+  // [Flow-inspired] Demo data: only for empty accounts; every demo id
+  // is `demo_`-prefixed so clearing never touches real records.
+  const demoActive = transactions.some((t) => isDemoId(t.id));
+  const handleLoadDemoData = () => {
+    if (transactions.length > 0) return;
+    if (!window.confirm('နမူနာ data ထည့်မလား? အချိန်မရွေး ပြန်ဖျက်နိုင်သည်။ / Load demo data? You can clear it anytime.')) return;
+    const demo = buildDemoData();
+    setWallets((prev) => [...prev, ...demo.wallets]);
+    setTransactions(demo.transactions);
+    setBudgets((prev) => [...prev, ...demo.budgets]);
+    setDebts((prev) => [...prev, ...demo.debts]);
+  };
+  const handleClearDemoData = () => {
+    setTransactions((prev) => stripDemo(prev));
+    setWallets((prev) => stripDemo(prev));
+    setBudgets((prev) => stripDemo(prev));
+    setDebts((prev) => stripDemo(prev));
+  };
 
   useEffect(() => {
     syncPowerModulesFromExistingData({
@@ -4026,6 +4046,35 @@ export default function App() {
     setActiveTab(tab);
   };
 
+  // Swipe between main bottom-nav destinations (touch only).
+  // Left = next, right = previous; last stop opens the Menu drawer.
+  const swipeStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
+  const handleMainTouchStart = (e: React.TouchEvent) => {
+    const t0 = e.touches[0];
+    const el = e.target as HTMLElement;
+    const ignore = Boolean(
+      el.closest('input, textarea, select, [contenteditable], [data-no-swipe], .overflow-x-auto, .overflow-x-scroll, canvas, svg'),
+    ) || isSidebarOpen || tutorialOpen || isTxModalOpen || isNotificationModalOpen || isVersionHistoryModalOpen;
+    swipeStartRef.current = { x: t0.clientX, y: t0.clientY, ignore };
+  };
+  const handleMainTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || start.ignore) return;
+    const t0 = e.changedTouches[0];
+    const dx = t0.clientX - start.x;
+    const dy = t0.clientY - start.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    const order = ['dashboard', 'transactions', (powerModules.shops || shopDetailReminders.length > 0) ? 'shops' : 'budget', 'menu'];
+    const current = activeTab === 'budgets' ? 'budget' : activeTab;
+    const idx = order.indexOf(current);
+    if (idx === -1) return;
+    const next = dx < 0 ? idx + 1 : idx - 1;
+    if (next < 0 || next >= order.length) return;
+    if (order[next] === 'menu') setIsSidebarOpen(true);
+    else setActiveTab(order[next]);
+  };
+
   // [v7.7.14] Shared offline/host-unreachable notice: main shell
   // and the landing/login screen both show it.
   const offlineBanner = shouldShowOfflineBanner({ isOnline, hostUnreachable }) ? (
@@ -4350,7 +4399,7 @@ export default function App() {
         />
 
         <div className="flex-1 min-w-0">
-      <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4" onTouchStart={handleMainTouchStart} onTouchEnd={handleMainTouchEnd}>
         <LayoutSlotsProvider>
           {/* [v7.7.12] Right rail grows with the screen: 320/380/420/
               460/480px. One min-[...] variant family for every tier —
@@ -4386,6 +4435,9 @@ export default function App() {
               lang={lang}
               onAddTransaction={(type) => handleOpenAddTx(type, globalSingleWalletId)}
               onAddDebt={handleOpenAddDebt}
+              demoActive={demoActive}
+              onLoadDemoData={handleLoadDemoData}
+              onClearDemoData={handleClearDemoData}
               onSelectTab={setActiveTab}
               onOpenTransaction={setViewingTransaction}
               onDuplicateTransaction={(tx) => handleOpenAddTx(tx.type, globalSingleWalletId || tx.walletId, 'general', tx)}
@@ -5829,6 +5881,8 @@ export default function App() {
           <SpotlightTutorialModal
             lang={lang}
             onStartQuickRecord={() => handleOpenAddTx('expense', globalSingleWalletId)}
+            onOpenWallets={() => setActiveTab('wallets')}
+            onExplore={() => setIsSidebarOpen(true)}
           />
         )}
       </React.Suspense>

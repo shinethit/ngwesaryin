@@ -34,13 +34,13 @@ import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as
 import { calculateFinancialHealth, isReconcileTransaction, type FinancialHealthTier } from '../utils/financialHealth';
 import { FinancialHealthModal } from './FinancialHealthModal';
 import { TrialStrip } from './TrialStrip';
-import { FirstStepsOnboardingCard } from './help/FirstStepsOnboardingCard';
 import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 import type { JournalSyncState } from '../hooks/useJournal';
 import { useExchangeRateSnapshot } from '../hooks/useExchangeRateSnapshot';
 import { FxRateNotice } from './FxRateNotice';
+import { SafeToSpendCard } from './SafeToSpendCard';
 import { canDuplicateTransaction } from '../utils/transactionDuplicate';
 import { loadMinimalMode, saveMinimalMode } from '../utils/wiseflowBatch2';
 
@@ -98,6 +98,10 @@ interface DashboardProps {
   // path (App threads handleCreatePotTransfer, which is the
   // generic validated create). Absent = card hidden.
   onQuickAddTransaction?: (tx: Omit<Transaction, 'id' | 'createdAt'>) => string | null;
+  // [Flow-inspired] Demo data entry points (empty account / demo active).
+  demoActive?: boolean;
+  onLoadDemoData?: () => void;
+  onClearDemoData?: () => void;
   // [v7.5.56] Per-viewer Separate choice for shared wallets, keyed by
   // shared wallet doc id (sharedDocId, else wallet id). Loaded/saved by
   // the owner of the user doc; when absent, the wallet's own
@@ -118,7 +122,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal,
   journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onEnableJournal,
-  onQuickAddTransaction,
+  onQuickAddTransaction, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   const ratesSnapshot = useExchangeRateSnapshot();
@@ -516,6 +520,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
           Premium offer is visible the moment Home loads. Renders null
           for Premium / claimed / over-30-day accounts. */}
       <TrialStrip plan={plan} lang={lang} onOpenUpgrade={onOpenUpgrade} />
+      {demoActive && onClearDemoData ? (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2">
+          <span className="text-xs font-bold text-amber-800">{pick('နမူနာ data ပြနေသည်', 'Showing demo data', lang)}</span>
+          <button type="button" onClick={onClearDemoData} className="min-h-[36px] px-3 rounded-full bg-amber-600 text-white text-xs font-bold cursor-pointer">
+            {pick('နမူနာ ဖျက်မည်', 'Clear demo', lang)}
+          </button>
+        </div>
+      ) : transactions.length === 0 && onLoadDemoData ? (
+        <button type="button" onClick={onLoadDemoData} className="w-full min-h-[44px] rounded-2xl border border-dashed border-violet-300 bg-violet-50 text-violet-700 text-sm font-bold cursor-pointer">
+          {pick('နမူနာ data နဲ့ စမ်းကြည့်မည်', 'Try demo data', lang)}
+        </button>
+      ) : null}
       {/* HEADER */}
       <div className="flex items-center justify-between gap-1.5">
         <div className="min-w-0 flex-1">
@@ -532,6 +548,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           />
         </div>
       </div>
+
+      <SafeToSpendCard transactions={scopedTransactions} lang={lang} hideBalances={heroBalanceHidden} />
 
       <FxRateNotice wallets={scopedWallets} snapshot={ratesSnapshot} lang={lang} />
 
@@ -559,15 +577,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="grid grid-cols-1 min-[1800px]:grid-cols-12 gap-3 min-[1800px]:gap-5 items-start">
       <div className="min-[1800px]:col-span-7 space-y-2.5 min-w-0">
 
-      {/* Progressive first-time onboarding guide — automatically retires once
-          user records 3+ entries or manually hides it, keeping daily UX calm. */}
-      <FirstStepsOnboardingCard
-        lang={lang}
-        walletsCount={wallets.length}
-        transactionsCount={transactions.length}
-        onAddWallet={() => onSelectTab('wallets')}
-        onAddFirstRecord={() => onAddTransaction('expense')}
-      />
 
       {/* HERO (Royal Violet & Gold) */}
       <div className="bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">

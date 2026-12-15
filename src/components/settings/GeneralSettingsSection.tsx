@@ -1,17 +1,13 @@
 import React from 'react';
-import { Bell, Globe, Lock, RefreshCw, ShieldCheck } from 'lucide-react';
-import { PinLockSettings } from '../../types';
+import { Globe, RefreshCw } from 'lucide-react';
 import { getLocaleMeta, t, type Lang } from '../../utils/i18n';
-import { NotificationSettingsCard } from './NotificationSettingsCard';
-import { SettingsActionRow, SettingsCardGroup } from './SettingsPrimitives';
+import { SettingsCardGroup } from './SettingsPrimitives';
 
 interface GeneralSettingsSectionProps {
   lang: Lang;
   langMode: 'auto' | 'manual';
   onToggleLang: () => void;
   onResetLangToAuto: () => void;
-  pinSettings?: PinLockSettings;
-  onOpenAccountModal: () => void;
 }
 
 export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
@@ -19,11 +15,8 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
   langMode,
   onToggleLang,
   onResetLangToAuto,
-  pinSettings,
-  onOpenAccountModal,
 }) => {
   const localeMeta = getLocaleMeta(lang);
-  const pinEnabled = Boolean(pinSettings?.isEnabled && pinSettings?.pin);
 
   return (
     <div className="space-y-4">
@@ -89,44 +82,6 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
         </div>
       </SettingsCardGroup>
 
-      {/* 2. Daily Reminders & Web Push */}
-      <SettingsCardGroup
-        icon={<Bell className="w-4 h-4" />}
-        title={t('settings.general.notificationsTitle', lang)}
-        subtitle={t('settings.general.notificationsDesc', lang)}
-      >
-        <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/90">
-          <NotificationSettingsCard lang={lang} isActive />
-        </div>
-      </SettingsCardGroup>
-
-      {/* 3. App Lock & Identity Security Shortcut */}
-      <SettingsCardGroup
-        icon={<Lock className="w-4 h-4" />}
-        title={t('settings.general.securityTitle', lang)}
-        subtitle={t('settings.general.securityDesc', lang)}
-        badge={
-          <span
-            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-              pinEnabled
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-slate-100 text-slate-600 border-slate-200'
-            }`}
-          >
-            {pinEnabled
-              ? t('settings.general.pinActive', lang)
-              : t('settings.general.pinInactive', lang)}
-          </span>
-        }
-      >
-        <SettingsActionRow
-          id="settings-security-account-btn"
-          icon={<ShieldCheck className="w-4 h-4 text-violet-600" />}
-          title={t('settings.general.manageAccountSecurity', lang)}
-          subtitle={t('settings.general.securityDesc', lang)}
-          onClick={onOpenAccountModal}
-        />
-      </SettingsCardGroup>
     </div>
   );
 };

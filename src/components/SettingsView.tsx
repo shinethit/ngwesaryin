@@ -1,6 +1,6 @@
 import React from 'react';
 import { m, useReducedMotion } from 'motion/react';
-import { Palette, Settings, Sliders, Wrench } from 'lucide-react';
+import { Bell, Lock, Settings, Wallet, Wrench } from 'lucide-react';
 import { PinLockSettings } from '../types';
 import type {
   AmountDisplayMode,
@@ -8,15 +8,17 @@ import type {
   SmartUnitMode,
 } from '../utils/formatters';
 import { t, type Lang } from '../utils/i18n';
+import { pick } from '../utils/i18nText';
 import type { LogoStyle } from './FortuneLogo';
 import { GeneralSettingsSection } from './settings/GeneralSettingsSection';
 import { CustomizationSection } from './settings/CustomizationSection';
 import { ConfigurationSection } from './settings/ConfigurationSection';
 import { AdvancedSettingsSection } from './settings/AdvancedSettingsSection';
+import { HelpLinksSection, NotificationsSettingsSection, SecuritySettingsSection } from './settings/HelpSecuritySections';
 import { DOCK_SPRING, REDUCED_TWEEN } from './motion/motionPresets';
 import { SlidingPillBackdrop, useSegmentedPillRect } from './motion/SegmentedPill';
 
-export type SettingsTabId = 'general' | 'customize' | 'config' | 'advanced';
+export type SettingsTabId = 'general' | 'notifications' | 'money' | 'security' | 'advanced';
 
 interface SettingsViewProps {
   lang: Lang;
@@ -81,10 +83,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onClearAllData,
 }) => {
   const tabs: Array<{ id: SettingsTabId; label: string; icon: React.FC<{ className?: string }> }> = [
-    { id: 'general', label: t('settings.tabs.general', lang), icon: Settings },
-    { id: 'customize', label: t('settings.tabs.customize', lang), icon: Palette },
-    { id: 'config', label: t('settings.tabs.config', lang), icon: Sliders },
-    { id: 'advanced', label: t('settings.tabs.advanced', lang), icon: Wrench },
+    { id: 'general', label: pick('အထွေထွေ', 'General', lang), icon: Settings },
+    { id: 'notifications', label: pick('အသိပေးချက်', 'Notifications', lang), icon: Bell },
+    { id: 'money', label: pick('ငွေကြေး', 'Money', lang), icon: Wallet },
+    { id: 'security', label: pick('လုံခြုံရေး', 'Security', lang), icon: Lock },
+    { id: 'advanced', label: pick('အဆင့်မြင့်', 'Advanced', lang), icon: Wrench },
   ];
 
   const prefersReduced = useReducedMotion();
@@ -112,7 +115,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         ref={containerRef}
         role="tablist"
         aria-label={t('settings.pageTitle', lang)}
-        className="relative grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs"
+        className="relative grid grid-cols-3 sm:grid-cols-5 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs"
       >
         <SlidingPillBackdrop
           rect={rect}
@@ -149,25 +152,32 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Active Section */}
       {activeSubTab === 'general' && (
-        <GeneralSettingsSection
-          lang={lang}
-          langMode={langMode}
-          onToggleLang={onToggleLang}
-          onResetLangToAuto={onResetLangToAuto}
-          pinSettings={pinSettings}
-          onOpenAccountModal={onOpenAccountModal}
-        />
+        <div className="space-y-4">
+          <GeneralSettingsSection
+            lang={lang}
+            langMode={langMode}
+            onToggleLang={onToggleLang}
+            onResetLangToAuto={onResetLangToAuto}
+          />
+          <CustomizationSection
+            lang={lang}
+            logoStyle={logoStyle}
+            onSelectLogoStyle={onSelectLogoStyle}
+          />
+          <HelpLinksSection
+            lang={lang}
+            onOpenUserGuide={onOpenUserGuide}
+            onOpenPrivacy={onOpenPrivacy}
+            onOpenVersionHistory={onOpenVersionHistory}
+          />
+        </div>
       )}
 
-      {activeSubTab === 'customize' && (
-        <CustomizationSection
-          lang={lang}
-          logoStyle={logoStyle}
-          onSelectLogoStyle={onSelectLogoStyle}
-        />
+      {activeSubTab === 'notifications' && (
+        <NotificationsSettingsSection lang={lang} />
       )}
 
-      {activeSubTab === 'config' && (
+      {activeSubTab === 'money' && (
         <ConfigurationSection
           lang={lang}
           amountDisplayMode={amountDisplayMode}
@@ -180,6 +190,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         />
       )}
 
+      {activeSubTab === 'security' && (
+        <SecuritySettingsSection
+          lang={lang}
+          pinSettings={pinSettings}
+          onOpenAccountModal={onOpenAccountModal}
+        />
+      )}
+
       {activeSubTab === 'advanced' && (
         <AdvancedSettingsSection
           lang={lang}
@@ -187,12 +205,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           onOpenSyncHealth={onOpenSyncHealth}
           onOpenSyncTracker={onOpenSyncTracker}
           onOpenQuotaDashboard={onOpenQuotaDashboard}
-          onOpenUserGuide={onOpenUserGuide}
-          onOpenPrivacy={onOpenPrivacy}
-          onOpenVersionHistory={onOpenVersionHistory}
           onOpenAdminPanel={onOpenAdminPanel}
           onClearAllData={onClearAllData}
-          onOpenAccountModal={onOpenAccountModal}
         />
       )}
     </div>

@@ -104,7 +104,7 @@ describe('fixed header + spacer (v7.6.97)', () => {
     // [v7.7.4] the wrapper fills the screen width (no 1440 cap) and carries the
     // left rail; main itself is full-width inside it, padding untouched.
     expect(APP).toContain('<div className="flex-1 w-full flex items-start">');
-    expect(APP).toContain('<main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">');
+    expect(APP).toContain('<main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4" onTouchStart={handleMainTouchStart} onTouchEnd={handleMainTouchEnd}>');
   });
 });
 
@@ -121,19 +121,19 @@ describe('version agreement (v7.6.97)', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.17');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.17');
-    expect(CURRENT_BUILD_NUMBER).toBe(426);
-    expect(VJ.version).toBe('v7.7.17');
-    expect(VJ.buildNumber).toBe(426);
+    expect(PKG.version).toBe('7.7.18');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.18');
+    expect(CURRENT_BUILD_NUMBER).toBe(427);
+    expect(VJ.version).toBe('v7.7.18');
+    expect(VJ.buildNumber).toBe(427);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VJ.releasedAt).toBe('string');
     expect(VJ.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VJ.releasedAt))).toBe(false);
-    expect(SW).toContain("const APP_VERSION = 'v7.7.17';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.18';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.17');
-    expect(top.buildNumber).toBe(426);
+    expect(top.version).toBe('v7.7.18');
+    expect(top.buildNumber).toBe(427);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(top.changesMy).toHaveLength(5);
@@ -143,7 +143,7 @@ describe('version agreement (v7.6.97)', () => {
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
   it('the demoted v7.6.96 entry keeps its bullets verbatim at index 5', () => {
-    const prev = VERSION_HISTORY[10];
+    const prev = VERSION_HISTORY[11];
     expect(prev.version).toBe('v7.7.2');
     expect(prev.buildNumber).toBe(416);
     expect(prev.releaseDate).toBe('2026-12-14');

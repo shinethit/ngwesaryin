@@ -1,20 +1,20 @@
 {
-  "version": "v7.7.27",
-  "buildNumber": 436,
+  "version": "v7.7.28",
+  "buildNumber": 437,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ပမာဏ အကွက်တွေအောက်က quick chip တွေ ဖယ်ထားပါတယ်။",
-    "ပမာဏ ရိုက်ရင် နံပါတ် keyboard တန်းပေါ်ပါတယ်။",
-    "ဖုန်းအကွက်တွေမှာ နံပါတ် keyboard ပေါ်ပါတယ်။",
-    "မြန်မာဂဏန်း ရိုက်ထည့်လို့ ရဆဲပါ။",
-    "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။"
+    "Version အသစ် dialog မှာ လာဘ်ခေါ်ကြောင် animate ပါလာပါတယ်။",
+    "Update လုပ်နေတုန်း progress ပြပြီး ခလုတ် နှိပ်မရအောင် ကာကွယ်ထားပါတယ်။",
+    "မအောင်မြင်ရင် အကြောင်းပြပြီး Retry ခလုတ် ပေါ်ပါတယ်။",
+    "Offline ဖြစ်ရင် စာရင်း မပျောက်ကြောင်း အာမခံပါတယ်။",
+    "အမိန့်ပေး စာသားတွေ ဖယ်ထားပါတယ်။"
   ],
   "changesEn": [
-    "Removed quick amount chips under amount fields.",
-    "Amount fields bring up the numeric keyboard.",
-    "Phone fields bring up the numeric keyboard.",
-    "Myanmar digits still accepted.",
-    "No other behaviour changed."
+    "The update dialog now has an animated lucky cat.",
+    "Progress shows during update; buttons are safely disabled.",
+    "On failure you see the reason and a Retry button.",
+    "Offline never loses your data.",
+    "No more commanding warning text."
   ],
   "changesTh": [],
   "changesZh": []

@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { m, useReducedMotion } from 'motion/react';
+import { UpdateMascot, UpdateProgressBar, type UpdateFailReason } from './UpdateDialog';
 import { X, Sparkles, History, Calendar, Clock, CheckCircle2, ShieldCheck, RefreshCw, Zap, Award } from 'lucide-react';
 import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, LATEST_VERSION_ENTRY, type VersionItem } from '../data/versionMeta';
 import { applyAppUpdate, applyUpdateFallback } from '../lib/applyAppUpdate';
@@ -17,18 +19,22 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
   onClose,
   lang,
 }) => {
+  const prefersReduced = useReducedMotion();
   const [filter, setFilter] = useState<'all' | 'major' | 'security' | 'feature'>('all');
   const [checkingUpdate, setCheckingUpdate] = useState(false);
-  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+  // Upgrade state machine: every state has calm, positive copy and
+  // a recovery action; nothing commands the user. While 'updating'
+  // the whole modal locks (disabled + pointer-events-none,
+  // non-dismissible backdrop/Escape) so tapping is impossible.
+  const [updateKind, setUpdateKind] = useState<'idle' | 'checking' | 'available' | 'latest' | 'updating' | 'failed'>('idle');
+  const [failReason, setFailReason] = useState<UpdateFailReason>('slow');
+  const [fallbackProgress, setFallbackProgress] = useState(false);
+  const [onlineHint, setOnlineHint] = useState(false);
   // [v7.5.4] Real update check state
   const [pendingUpdate, setPendingUpdate] = useState<{ version: string; buildNumber: number } | null>(null);
-  // [v7.5.55 E28] A failed check must not render in green success styling.
-  const [updateError, setUpdateError] = useState(false);
-  // [v7.6.64] Force-update progress: the shared update path reports
-  // through updateMsg, like the check does — no confirm dialog,
-  // no cache wipe (see handleForceUpdate).
   const [forcingUpdate, setForcingUpdate] = useState(false);
   const [forceFailed, setForceFailed] = useState(false);
+  const forceAttemptRef = useRef(0);
   const [historyList, setHistoryList] = useState<VersionItem[]>(() => [LATEST_VERSION_ENTRY]);
 
   useEffect(() => {
@@ -46,6 +52,27 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
     };
   }, [isOpen, historyList.length]);
 
+  // Connection returned after an offline failure: retry hint.
+  useEffect(() => {
+    if (!isOpen) return;
+    // Rendered only in the failed-offline state; reset on retry.
+    const onOnline = () => setOnlineHint(true);
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [isOpen]);
+
+  // Escape closes only when no update is applying.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if (!forcingUpdate) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, forcingUpdate, onClose]);
+
   if (!isOpen) return null;
 
   const filteredVersions = historyList.filter((item) => {
@@ -58,12 +85,22 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
 
   // [v7.5.4] Real update check — fetches /version.json and compares.
   // [iosupd-fix] Bulletproof version check — 5s timeout, no SW call.
+  // Offline at tap goes straight to the calm offline state; every
+  // failure is reason-aware (offline / timeout / slow) and the
+  // check button stays as the recovery action.
   const handleCheckUpdate = async () => {
+    if (checkingUpdate || forcingUpdate) return;
+    setOnlineHint(false);
+    setForceFailed(false);
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setPendingUpdate(null);
+      setFailReason('offline');
+      setUpdateKind('failed');
+      return;
+    }
     setCheckingUpdate(true);
-    setUpdateMsg(null);
-    setUpdateError(false);
-    // (pendingUpdate declared in v7.5.4; add guarded set)
-    try { if (typeof (setPendingUpdate as any) === 'function') (setPendingUpdate as any)(null); } catch {}
+    setUpdateKind('checking');
+    setPendingUpdate(null);
 
     const fetchCheck = (async () => {
       const res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -83,27 +120,20 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
       // [v7.5.55 E28] A same-version hotfix (higher build number) is
       // an update too — the old && required a version change as well.
       if (cloudV !== CURRENT_APP_VERSION || cloudB > CURRENT_BUILD_NUMBER) {
-        try { if (typeof (setPendingUpdate as any) === 'function') (setPendingUpdate as any)({ version: cloudV, buildNumber: cloudB }); } catch {}
-        setUpdateMsg(
-          (lang as any) === 'my'
-            ? `🎉 ဗားရှင်းအသစ် (${cloudV}) ရရှိပါပြီ — Update လုပ်ရန် နှိပ်ပါ`
-            : `🎉 New version (${cloudV}) available — tap Update Now`
-        );
+        setPendingUpdate({ version: cloudV, buildNumber: cloudB });
+        setUpdateKind('available');
       } else {
-        setUpdateMsg(
-          (lang as any) === 'my'
-            ? `✨ အက်ပ်သည် နောက်ဆုံးပေါ် ဗားရှင်း (${CURRENT_APP_VERSION}) ဖြစ်ပါသည်။`
-            : `✨ Latest version (${CURRENT_APP_VERSION}) — up to date.`
-        );
+        setUpdateKind('latest');
       }
     } catch (e: any) {
-      const msg = e?.message === 'timeout' ? 'Network timeout (5s)' : (e?.message || 'Error');
-      setUpdateError(true);
-      setUpdateMsg(
-        (lang as any) === 'my'
-          ? `⚠️ ဗားရှင်း စစ်ဆေး၍ မရပါ: ${msg}`
-          : `⚠️ Check failed: ${msg}`
+      setFailReason(
+        typeof navigator !== 'undefined' && !navigator.onLine
+          ? 'offline'
+          : e?.message === 'timeout'
+            ? 'timeout'
+            : 'slow',
       );
+      setUpdateKind('failed');
     } finally {
       setCheckingUpdate(false);
     }
@@ -119,39 +149,57 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
   // never a plain reload into the cached old shell ([v7.6.66]).
   // A second attempt in this session runs that fallback too
   // (see applyAppUpdate), and the prompt will not loop.
+  // Offline at tap never starts a doomed attempt (the fallback
+  // clears caches, so offline it could strand the shell), and a
+  // 30s watchdog surfaces the failed state if applying hangs.
   const handleForceUpdate = async () => {
-    if (forceFailed || !pendingUpdate) {
+    if (forcingUpdate) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setFailReason('offline');
+      setOnlineHint(false);
+      setForceFailed(true);
+      setUpdateKind('failed');
+      return;
+    }
+    if ((forceFailed && failReason !== 'offline') || !pendingUpdate) {
       // [v7.6.66] The Reload button after a failed attempt: the
       // shared fallback, never a plain reload — a plain reload
       // re-serves the cached old shell (the v7.6.64 trap).
+      setForcingUpdate(true);
+      setFallbackProgress(true);
+      setUpdateKind('updating');
       await applyUpdateFallback();
       return;
     }
-    if (forcingUpdate) return;
+    const attempt = ++forceAttemptRef.current;
     setForcingUpdate(true);
-    setUpdateError(false);
-    setUpdateMsg(
-      pick('အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။', 'Fetching the new version… Please wait a moment.', lang)
-    );
+    setForceFailed(false);
+    setOnlineHint(false);
+    setFallbackProgress(false);
+    setUpdateKind('updating');
     try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
+    const watchdog = setTimeout(() => {
+      if (forceAttemptRef.current !== attempt) return;
+      forceAttemptRef.current += 1; // stale resolution must not override
+      setForcingUpdate(false);
+      setForceFailed(true);
+      setFailReason(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'timeout');
+      setUpdateKind('failed');
+    }, 30000);
     const result = await applyAppUpdate({
       version: pendingUpdate.version,
       // [v7.6.66] Progress stays visible through the fallback:
       // when no worker activates, the message swaps to the
       // clearing-old-files line instead of going silent.
-      onFallback: () => {
-        setUpdateMsg(
-          pick('အသစ်ယူတာ ကြာနေလို့ အဟောင်းဖိုင်တွေ ရှင်းပြီး ပြန်ဖွင့်နေပါသည်…', 'The update is taking a while — clearing the old files and reloading…', lang)
-        );
-      },
+      onFallback: () => setFallbackProgress(true),
     });
+    clearTimeout(watchdog);
+    if (forceAttemptRef.current !== attempt) return;
     setForcingUpdate(false);
     if (result === 'reloading') return;
     setForceFailed(true);
-    setUpdateError(true);
-    setUpdateMsg(
-      pick('အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။', 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.', lang)
-    );
+    setFailReason(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'slow');
+    setUpdateKind('failed');
   };
 
   const getTagBadge = (item: VersionItem) => {
@@ -195,14 +243,42 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
     }
   };
 
+  const locked = forcingUpdate;
+  const statusText =
+    updateKind === 'checking'
+      ? pick('ဗားရှင်းအသစ် ရှိမရှိ ကြည့်နေပါတယ်…', 'Looking for a newer version…', lang)
+      : updateKind === 'available' && pendingUpdate
+        ? pickTpl('🎉 ဗားရှင်းအသစ် ({0}) ရရှိပါပြီ', '🎉 New version ({0}) is here', lang, pendingUpdate.version)
+        : updateKind === 'latest'
+          ? pickTpl('✨ နောက်ဆုံးပေါ် ဗားရှင်း ({0}) ဖြစ်နေပါပြီ။', '✨ Up to date on {0}.', lang, CURRENT_APP_VERSION)
+          : updateKind === 'updating'
+            ? fallbackProgress
+              ? pick('အသစ်ယူတာ ကြာနေလို့ အဟောင်းဖိုင်တွေ ရှင်းပြီး ပြန်ဖွင့်နေပါသည်…', 'The update is taking a while — clearing the old files and reloading…', lang)
+              : pick('ပိုကောင်းလာနေပါပြီ…', 'Getting better…', lang)
+            : updateKind === 'failed'
+              ? failReason === 'offline'
+                ? pick('အင်တာနက် ပြတ်နေလို့ အသစ်မယူရသေးပါ။ စာရင်းတွေ လုံခြုံပါတယ်။ လိုင်းပြန်ရရင် ထပ်စမ်းနိုင်ပါတယ်။', 'The connection dropped, so the new version is not in yet. Your records are safe, and retrying is ready when the connection returns.', lang)
+                : failReason === 'timeout'
+                  ? pick('အချိန်ကြာနေလို့ ဒီတစ်ခါ မပြီးသေးပါ။ စာရင်းတွေ လုံခြုံပါတယ်။', 'This is taking longer than usual, so it has not finished yet. Your records are safe.', lang)
+                  : pendingUpdate
+                    ? pick('အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ စာရင်းတွေ မပျောက်ပါ။', 'The connection is slow, so the new version could not be fetched yet. Your records are safe.', lang)
+                    : pick('ဗားရှင်း စစ်ဆေးတာ မပြီးသေးပါ။ စာရင်းတွေ လုံခြုံပါတယ်။', 'The version check has not finished yet. Your records are safe.', lang)
+              : null;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn"
-      onClick={onClose}
+      onClick={() => { if (!locked) onClose(); }}
     >
-      <div
+      <m.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={pick('ဗားရှင်းမှတ်တမ်းနှင့် ပြင်ဆင်မှုများ', 'Version History & Changelog', lang)}
         className="relative w-full max-w-2xl max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
+        initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={prefersReduced ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 24 }}
       >
         {/* Header */}
         <div className="p-4 sm:p-5 bg-gradient-to-r from-violet-700 via-violet-800 to-slate-900 text-white flex items-center justify-between shrink-0 shadow-md">
@@ -222,7 +298,9 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+            disabled={locked}
+            aria-disabled={locked}
+            className={`p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer ${locked ? 'opacity-50 pointer-events-none' : ''}`}
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -249,46 +327,72 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
           <button
             type="button"
             onClick={handleCheckUpdate}
-            disabled={checkingUpdate}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900 bg-white hover:bg-emerald-100 border border-emerald-300 shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0"
+            disabled={checkingUpdate || locked}
+            aria-disabled={checkingUpdate || locked}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900 bg-white hover:bg-emerald-100 border border-emerald-300 shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0 ${locked ? 'opacity-50 pointer-events-none' : ''}`}
           >
             <RefreshCw className={`w-3.5 h-3.5 text-emerald-700 ${checkingUpdate ? 'animate-spin' : ''}`} />
             <span>{checkingUpdate ? (pick('စစ်ဆေးနေသည်...', 'Checking...', lang)) : (pick('Update စစ်ဆေးမည်', 'Check Updates', lang))}</span>
           </button>
         </div>
 
-        {updateMsg && (
-          <div className={`px-4 py-2 text-xs font-bold text-center border-b animate-fadeIn ${
-            updateError
-              ? 'bg-rose-100 text-rose-900 border-rose-300'
-              : pendingUpdate
-              ? 'bg-amber-100 text-amber-900 border-amber-300'
-              : 'bg-emerald-100 text-emerald-900 border-emerald-200'
-          }`}>
+        {statusText && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`px-4 py-2.5 text-xs font-bold border-b animate-fadeIn ${
+              updateKind === 'failed'
+                ? 'bg-rose-100 text-rose-900 border-rose-300'
+                : updateKind === 'available'
+                  ? 'bg-amber-100 text-amber-900 border-amber-300'
+                  : updateKind === 'latest'
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                    : 'bg-sky-100 text-sky-900 border-sky-200'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span>{updateMsg}</span>
-              {pendingUpdate && (
+              <UpdateMascot
+                mood={updateKind === 'updating' || updateKind === 'checking' ? 'working' : updateKind === 'failed' ? 'calm' : updateKind === 'latest' ? 'celebrate' : 'idle'}
+                className="w-9 h-9"
+              />
+              <span className="min-w-0">{statusText}</span>
+              {/* Failed always keeps a visible Retry: it re-runs the
+                  flow from the step that did not finish (check when
+                  no update is pending, apply/fallback otherwise).
+                  Buttons disable only while installing, never hide. */}
+              {(pendingUpdate || updateKind === 'failed') && updateKind !== 'latest' && updateKind !== 'checking' && (
                 <button
                   type="button"
-                  onClick={handleForceUpdate}
-                  disabled={forcingUpdate}
-                  className={`px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shadow-xs active:scale-95 cursor-pointer ${forcingUpdate ? 'opacity-70' : ''}`}
+                  onClick={pendingUpdate ? handleForceUpdate : handleCheckUpdate}
+                  disabled={locked}
+                  aria-disabled={locked}
+                  className={`px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs shadow-xs active:scale-95 cursor-pointer ${locked ? 'opacity-70 pointer-events-none' : ''}`}
                 >
-                  {forcingUpdate
-                    ? (pick('အသစ်ယူနေပါသည်…', 'Updating…', lang))
-                    : forceFailed
-                    ? (pick('ပြန်ဖွင့်မည်', 'Reload', lang))
-                    : (pick('✨ Update လုပ်မည်', '✨ Update Now', lang))}
+                  {locked
+                    ? pick('ပိုကောင်းလာနေပါပြီ…', 'Getting better…', lang)
+                    : updateKind === 'failed'
+                      ? pick('ထပ်စမ်းမည်', 'Retry', lang)
+                      : pick('✨ Update လုပ်မည်', '✨ Update Now', lang)}
                 </button>
               )}
             </div>
+            {updateKind === 'updating' && (
+              <UpdateProgressBar state="updating" lang={lang} className="mt-2" />
+            )}
+            {updateKind === 'failed' && failReason === 'offline' && onlineHint && (
+              <p role="status" aria-live="polite" className="mt-2 text-center text-emerald-900">
+                {pick('လိုင်း ပြန်ရပါပြီ။ အသစ်ယူဖို့ အဆင်သင့်ဖြစ်ပါပြီ။', 'Connection is back. The update is ready to retry.', lang)}
+              </p>
+            )}
           </div>
         )}
 
         {/* Filter chips */}
-        <div className="px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className={`px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center gap-1.5 shrink-0 ${locked ? 'opacity-60 pointer-events-none' : ''}`}>
           <button
             type="button"
+            disabled={locked}
+            aria-disabled={locked}
             onClick={() => setFilter('all')}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               filter === 'all'
@@ -300,6 +404,8 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
           </button>
           <button
             type="button"
+            disabled={locked}
+            aria-disabled={locked}
             onClick={() => setFilter('major')}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               filter === 'major'
@@ -311,6 +417,8 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
           </button>
           <button
             type="button"
+            disabled={locked}
+            aria-disabled={locked}
             onClick={() => setFilter('security')}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               filter === 'security'
@@ -322,6 +430,8 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
           </button>
           <button
             type="button"
+            disabled={locked}
+            aria-disabled={locked}
             onClick={() => setFilter('feature')}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               filter === 'feature'
@@ -433,12 +543,14 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl font-bold text-slate-700 hover:bg-slate-200/80 bg-white border border-slate-200 transition-colors cursor-pointer shadow-2xs"
+            disabled={locked}
+            aria-disabled={locked}
+            className={`px-4 py-1.5 rounded-xl font-bold text-slate-700 hover:bg-slate-200/80 bg-white border border-slate-200 transition-colors cursor-pointer shadow-2xs ${locked ? 'opacity-50 pointer-events-none' : ''}`}
           >
             {pick('ပိတ်မည်', 'Close', lang)}
           </button>
         </div>
-      </div>
+      </m.div>
     </div>
   );
 };

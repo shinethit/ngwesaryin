@@ -103,8 +103,10 @@ describe('Update fallback wiring (v7.6.66)', () => {
 
   it('the App update modal routes failed Reload through the fallback and keeps plain reload for ready', () => {
     expect(APP).toContain('handleUpdateFallbackReload');
+    // Failed Retry: offline re-runs the apply, other failures run
+    // the bounded fallback reload — Retry is always visible.
     expect(APP).toContain(
-      "updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow",
+      "updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' && updateFailReason === 'offline' ? handleUpdateNow : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow",
     );
     expect(APP.split('window.location.reload()').length - 1).toBe(1);
   });

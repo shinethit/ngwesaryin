@@ -71,6 +71,7 @@ import {
   type SmartUnitMode,
 } from './utils/formatters';
 import { applyAppUpdate, applyUpdateFallback, updateAlreadyAttempted } from './lib/applyAppUpdate';
+import { UpdateDialog, WhatsNewDialog, UpdateMascot, UpdateProgressBar, type UpdatePhase, type UpdateFailReason } from './components/UpdateDialog';
 import { isReconcileTransaction } from './utils/financialHealth';
 import { decideBackAction, shouldRearmSentinel } from './utils/backNavigation';
 import { validateImportPayload } from './utils/backupImportValidation'; // [v7.6.73] Reconcile lines are visible but never counted in the budget badge/modal math; S-32 changes identically so badge and modal agree.
@@ -735,7 +736,14 @@ export default function App() {
   // modal shows (unless snoozed) with the Update label routing to
   // handleUpdateNow — no worker has taken over yet, so a plain
   // reload would re-serve the old shell.
-  const [updatePhase, setUpdatePhase] = useState<'idle' | 'updating' | 'ready' | 'failed' | 'deferred'>('idle');
+  const [updatePhase, setUpdatePhase] = useState<UpdatePhase>('idle');
+  // Upgrade-dialog state detail: why an attempt did not finish
+  // (offline / watchdog timeout / slow-or-SW), whether the bounded
+  // fallback is running, and whether the connection has returned
+  // after an offline failure (retry hint).
+  const [updateFailReason, setUpdateFailReason] = useState<UpdateFailReason>('slow');
+  const [updateFallbackProgress, setUpdateFallbackProgress] = useState(false);
+  const [updateOnlineHint, setUpdateOnlineHint] = useState(false);
   const [cloudTxIds, setCloudTxIds] = useState<Set<string>>(() => {
     try {
       const saved = safeGetItem('ngwe_cloud_tx_ids');
@@ -999,6 +1007,10 @@ export default function App() {
   const updatePhaseRef = useRef(updatePhase);
   useEffect(() => { updatePhaseRef.current = updatePhase; }, [updatePhase]);
   const autoUpdateInFlightRef = useRef(false);
+  // Watchdog context: which version is applying and whether its
+  // prompt was snoozed, so a stuck 'updating' can surface the
+  // dialog (unless snoozed) instead of spinning forever.
+  const updateWatchdogInfoRef = useRef<{ version: string; buildNumber: number; changesMy?: string[]; changesEn?: string[]; changesTh?: string[]; changesZh?: string[]; snoozed: boolean } | null>(null);
   const pendingAutoVersionRef = useRef<{ version: string; buildNumber: number; changesMy?: string[]; changesEn?: string[]; changesTh?: string[]; changesZh?: string[] } | null>(null);
 
   // True while the user is typing in a field or a data-entry modal
@@ -1036,11 +1048,13 @@ export default function App() {
       return;
     }
     autoUpdateInFlightRef.current = true;
+    updateWatchdogInfoRef.current = { version, buildNumber, changesMy, changesEn, changesTh, changesZh, snoozed };
     // Same one-shot flag as handleUpdateNow, so the What's New
     // modal survives the reload that follows this one.
     try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
+    setUpdateFallbackProgress(false);
     setUpdatePhase('updating');
-    const result = await applyAppUpdate({ version, timeoutMs: 15000, deferFallbackWhileEditing: () => isEditingNow() });
+    const result = await applyAppUpdate({ version, timeoutMs: 15000, deferFallbackWhileEditing: () => isEditingNow(), onFallback: () => setUpdateFallbackProgress(true) });
     autoUpdateInFlightRef.current = false;
     if (result === 'reloading') {
       pendingAutoVersionRef.current = null;
@@ -1061,6 +1075,8 @@ export default function App() {
     }
     if (!snoozed) {
       setUpdateAvailable({ version, buildNumber, changesMy, changesEn, changesTh, changesZh });
+      setUpdateFailReason(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'slow');
+      setUpdateOnlineHint(false);
       setUpdatePhase('failed');
     }
   }, [isEditingNow]);
@@ -1170,6 +1186,36 @@ export default function App() {
     if (pendingAutoVersionRef.current) { void checkForUpdate(); }
   }, [isTxModalOpen, isDebtModalOpen, isRepaymentModalOpen, isReconcileModalOpen, checkForUpdate]);
 
+  // Watchdog: the dialog must never sit in 'updating' forever.
+  // applyAppUpdate is bounded (15s activation wait + 3s fallback
+  // cleanup + reload), so 30s still updating means it is stuck
+  // (stale worker, hung cache clear). Surface the failed state
+  // with a retry; a late resolution/reload still wins if it lands.
+  useEffect(() => {
+    if (updatePhase !== 'updating') return;
+    const timer = setTimeout(() => {
+      if (updatePhaseRef.current !== 'updating') return;
+      const info = updateWatchdogInfoRef.current;
+      if (info && !info.snoozed) {
+        setUpdateAvailable({ version: info.version, buildNumber: info.buildNumber, changesMy: info.changesMy, changesEn: info.changesEn, changesTh: info.changesTh, changesZh: info.changesZh });
+      }
+      setUpdateFailReason(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'timeout');
+      setUpdateOnlineHint(false);
+      setUpdatePhase('failed');
+    }, 30000);
+    return () => clearTimeout(timer);
+  }, [updatePhase]);
+
+  // Connection returned after an offline failure: show the retry
+  // hint in the dialog (the retry itself stays a tap).
+  useEffect(() => {
+    const onOnlineHint = () => {
+      if (updatePhaseRef.current === 'failed') setUpdateOnlineHint(true);
+    };
+    window.addEventListener('online', onOnlineHint);
+    return () => window.removeEventListener('online', onOnlineHint);
+  }, []);
+
   // [v7.6.64] When the new worker has taken over but the reload
   // was deferred because the user is typing (main.tsx), show the
   // update modal in its "ready" state so the user can reload by
@@ -1182,12 +1228,26 @@ export default function App() {
 
   const handleUpdateNow = async () => {
     if (updatePhase === 'updating') return;
+    // Offline at tap: an update fetch cannot succeed, so go
+    // straight to the calm offline state with a retry instead of
+    // starting a doomed attempt.
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setUpdateFailReason('offline');
+      setUpdateOnlineHint(false);
+      setUpdatePhase('failed');
+      return;
+    }
     // [v7.5.76] One-shot flag so the What's New modal survives the
     // reload that follows this one. sessionStorage is per-tab and
     // is NOT touched by the scoped localStorage wrapper in
     // utils/storage.ts. Cleared when the user closes the What's
     // New modal (or on a boot where the version did not change).
     try { window.sessionStorage.setItem('ngwe_just_updated', '1'); } catch { /* ignore */ }
+    if (updateAvailable) {
+      updateWatchdogInfoRef.current = { ...updateAvailable, snoozed: false };
+    }
+    setUpdateFallbackProgress(false);
+    setUpdateOnlineHint(false);
     setUpdatePhase('updating');
     // [v7.6.64] No cache wipe, no unregister, no replace: wait for
     // the new worker to activate; the controllerchange reload in
@@ -1195,8 +1255,12 @@ export default function App() {
     // stays open in its "failed" state with a Reload button that
     // runs the shared bounded fallback (see
     // handleUpdateFallbackReload).
-    const result = await applyAppUpdate({ version: updateAvailable?.version ?? CURRENT_APP_VERSION });
+    const result = await applyAppUpdate({
+      version: updateAvailable?.version ?? CURRENT_APP_VERSION,
+      onFallback: () => setUpdateFallbackProgress(true),
+    });
     if (result !== 'reloading') {
+      setUpdateFailReason(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'slow');
       setUpdatePhase('failed');
     }
   };
@@ -1215,6 +1279,18 @@ export default function App() {
   // will not re-prompt this version in this tab session
   // (see applyAppUpdate).
   const handleUpdateFallbackReload = async () => {
+    if (updatePhase === 'updating') return;
+    // The fallback clears caches and reloads from the network —
+    // offline that could strand the shell, so it waits for a
+    // connection like the update itself.
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setUpdateFailReason('offline');
+      setUpdateOnlineHint(false);
+      setUpdatePhase('failed');
+      return;
+    }
+    setUpdateFallbackProgress(true);
+    setUpdatePhase('updating');
     await applyUpdateFallback();
   };
 
@@ -1228,6 +1304,8 @@ export default function App() {
     // blocks the background path).
     pendingAutoVersionRef.current = null;
     setUpdateAvailable(null);
+    setUpdateOnlineHint(false);
+    setUpdateFallbackProgress(false);
     setUpdatePhase('idle');
   };
 
@@ -5669,90 +5747,18 @@ export default function App() {
       </React.Suspense>
 
       {updateAvailable && (
-        <div className="fixed inset-0 z-[200] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-2xl shrink-0">✨</div>
-              <div className="min-w-0">
-                <h2 className="font-bold text-lg text-slate-900 leading-tight">
-                  {pick('ဗားရှင်းအသစ် ရရှိပါပြီ', 'New Version Available', lang)}
-                </h2>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  {pick('အသစ်', 'New', lang)}: <span className="font-mono font-bold text-violet-700">{updateAvailable.version}</span>
-                  <span className="text-slate-300"> • </span>
-                  <span className="font-mono">{pick('လက်ရှိ', 'Current', lang)}: {CURRENT_APP_VERSION}</span>
-                </p>
-              </div>
-            </div>
-            {/* [v7.5.76] Full change log from version.json, all at once.
-                Falls back to the generic one-liner when version.json has no
-                changes — never an empty list. */}
-            {updateChanges.length > 0 ? (
-              <div>
-                <p className="text-sm font-bold text-slate-900 mb-2">
-                  {pick('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့', 'What\'s new in this version', lang)}
-                </p>
-                <div className="max-h-56 overflow-y-auto space-y-1.5 bg-slate-50/80 rounded-xl p-3 border border-slate-100">
-                  {updateChanges.map((change, cIdx) => (
-                    <div key={cIdx} className="flex items-start gap-2 text-xs text-slate-700">
-                      <span className="text-violet-600 mt-0.5 shrink-0">•</span>
-                      <span className="leading-snug min-w-0 break-words">{change}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-slate-700 leading-relaxed">
-                {pick('ပိုမိုကောင်းမွန်သော ဗားရှင်းအသစ် ထွက်ရှိပါပြီ။ Update လုပ်ရန် နှိပ်ပါ။', 'A newer version has been released. Tap Update to load the latest.', lang)}
-              </p>
-            )}
-            {/* [v7.6.64] Update progress states (design-as-shown):
-                only this short status line and the button state
-                change; the heading, version lines and full change
-                log above are untouched. */}
-            {updatePhase !== 'idle' && (
-              <p
-                className={`rounded-xl border px-3 py-2.5 text-sm leading-relaxed ${
-                  updatePhase === 'updating'
-                    ? 'bg-sky-50 border-sky-200 text-sky-900'
-                    : updatePhase === 'ready' || updatePhase === 'deferred'
-                    ? 'bg-amber-50 border-amber-200 text-amber-900'
-                    : 'bg-rose-50 border-rose-200 text-rose-900'
-                }`}
-              >
-                {updatePhase === 'updating'
-                  ? (pick('အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။ ခလုတ်ကို ထပ်မနှိပ်ပါနှင့်။', 'Fetching the new version… Please wait a moment. Please do not tap again.', lang))
-                  : updatePhase === 'ready'
-                  ? (pick('ဗားရှင်းအသစ် အသင့်ဖြစ်နေပါပြီ။ စာရိုက်နေတဲ့ အကွက် ရှိနေလို့ ရိုက်ထားတာ မပျောက်အောင် အခု ပြန်မဖွင့်သေးပါ။ ရိုက်ပြီးရင် "ပြန်ဖွင့်မည်" ကို နှိပ်ပါ။', 'The new version is ready. A form field is still being edited, so the app has not reloaded yet to protect what was typed. Tap "Reload" when finished.', lang))
-                  : updatePhase === 'deferred'
-                  ? (pick('ဗားရှင်းအသစ် ရောက်နေပါပြီ။ အခု စာရိုက်နေလို့ / ဖောင်ဖြည့်နေလို့ ရိုက်ထားတာ မပျောက်အောင် အလိုအလျောက် မယူသေးပါ။ ပြီးရင် "Update လုပ်မည်" ကို နှိပ်ပါ။', 'A new version is available. It has not been applied automatically because a form is being edited, to protect what was typed. Tap "Update" when finished.', lang))
-                  : (pick('အင်တာနက် နှေးနေလို့ အသစ်ယူတာ မပြီးသေးပါ။ "ပြန်ဖွင့်မည်" ကို နှိပ်ပြီး ထပ်စမ်းပါ။ စာရင်းတွေ မပျောက်ပါ။', 'The connection is slow, so the new version could not be fetched yet. Tap "Reload" to try again. Your records are safe.', lang))}
-              </p>
-            )}
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={handleUpdateLater}
-                disabled={updatePhase === 'updating'}
-                className={`flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors cursor-pointer ${updatePhase === 'updating' ? 'opacity-55' : ''}`}
-              >
-                {pick('နောက်မှ', 'Later', lang)}
-              </button>
-              <button
-                type="button"
-                onClick={updatePhase === 'deferred' ? handleUpdateNow : updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow}
-                disabled={updatePhase === 'updating'}
-                className={`flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer ${updatePhase === 'updating' ? 'opacity-70' : ''}`}
-              >
-                {updatePhase === 'updating'
-                  ? (pick('အသစ်ယူနေပါသည်…', 'Updating…', lang))
-                  : updatePhase === 'ready' || updatePhase === 'failed'
-                  ? (pick('ပြန်ဖွင့်မည်', 'Reload', lang))
-                  : (pick('✨ Update လုပ်မည်', '✨ Update Now', lang))}
-              </button>
-            </div>
-          </div>
-        </div>
+        <UpdateDialog
+          lang={lang}
+          version={updateAvailable.version}
+          currentVersion={CURRENT_APP_VERSION}
+          changes={updateChanges}
+          phase={updatePhase}
+          failReason={updateFailReason}
+          fallbackProgress={updateFallbackProgress}
+          onlineHint={updateOnlineHint}
+          onLater={handleUpdateLater}
+          onPrimary={updatePhase === 'deferred' ? handleUpdateNow : updatePhase === 'ready' ? handleUpdateReload : updatePhase === 'failed' && updateFailReason === 'offline' ? handleUpdateNow : updatePhase === 'failed' ? handleUpdateFallbackReload : handleUpdateNow}
+        />
       )}
 
       {/* [v7.6.73] Auto-apply flight banner: shown while the new
@@ -5761,8 +5767,16 @@ export default function App() {
           focus steal — the page reloads when the new worker takes
           over (main.tsx), or the modal appears if it fails. */}
       {updatePhase === 'updating' && !updateAvailable && (
-        <div className="fixed bottom-4 inset-x-4 z-[150] bg-sky-50 border border-sky-200 text-sky-900 rounded-xl px-3 py-2.5 text-sm">
-          {pick('အသစ်ယူနေပါသည်… ခဏစောင့်ပါ။', 'Fetching the new version… Please wait a moment.', lang)}
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 inset-x-4 z-[150] bg-sky-50 border border-sky-200 text-sky-900 rounded-xl px-3 py-2.5 text-sm flex items-center gap-3 shadow-lg"
+        >
+          <UpdateMascot mood="working" className="w-9 h-9" />
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div>{pick('ပိုကောင်းလာနေပါပြီ…', 'Getting better…', lang)}</div>
+            <UpdateProgressBar state="updating" lang={lang} />
+          </div>
         </div>
       )}
 
@@ -5771,38 +5785,12 @@ export default function App() {
           never re-shows it). Full change log of the CURRENT version from
           VERSION_HISTORY[0]; renders only when the list is non-empty. */}
       {showWhatsNew && whatsNewChanges.length > 0 && (
-        <div className="fixed inset-0 z-[200] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-2xl shrink-0">✨</div>
-              <div className="min-w-0">
-                <h2 className="font-bold text-lg text-slate-900 leading-tight">
-                  {pickTpl('{0} မှာ ဘာတွေ အသစ်ပါလဲ', 'What\'s new in {0}', lang, CURRENT_APP_VERSION)}
-                </h2>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  {pick('အသစ်', 'New', lang)}: <span className="font-mono font-bold text-violet-700">{CURRENT_APP_VERSION}</span>
-                </p>
-              </div>
-            </div>
-            <div className="max-h-64 overflow-y-auto space-y-1.5 bg-slate-50/80 rounded-xl p-3 border border-slate-100">
-              {whatsNewChanges.map((change, cIdx) => (
-                <div key={cIdx} className="flex items-start gap-2 text-xs text-slate-700">
-                  <span className="text-violet-600 mt-0.5 shrink-0">•</span>
-                  <span className="leading-snug min-w-0 break-words">{change}</span>
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => { try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ } setShowWhatsNew(false); }}
-                className="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-xs active:scale-95 transition-all cursor-pointer"
-              >
-                {pick('ပိတ်မည်', 'Close', lang)}
-              </button>
-            </div>
-          </div>
-        </div>
+        <WhatsNewDialog
+          lang={lang}
+          version={CURRENT_APP_VERSION}
+          changes={whatsNewChanges}
+          onClose={() => { try { window.sessionStorage.removeItem('ngwe_just_updated'); } catch { /* ignore */ } setShowWhatsNew(false); }}
+        />
       )}
 
       {/* [v7.5.95 E2] The modal child carries m-auto (not wrapper

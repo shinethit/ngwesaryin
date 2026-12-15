@@ -1083,7 +1083,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               </label>
               <div className="relative">
                 <input
-                  type="text"
+                  type="tel"
                   value={formKpayNumber}
                   onChange={(e) => {
                     // [v7.5.79] Clear the error as soon as the user starts fixing the field.

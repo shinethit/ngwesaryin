@@ -94,14 +94,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
   // [v7.5.1] Live rate + manual override state.
   const [rateSnapshot, setRateSnapshot] = useState<RateSnapshot>(getRateSnapshot());
   const [overrideRate, setOverrideRate] = useState<boolean>(false);
-  // [v7.5.55] Validation message (B18) + idempotent lakh multiply (D3):
-  // the last multiplied result is remembered so a repeat tap on the same
-  // value does not multiply again.
   const [formError, setFormError] = useState('');
-  const [lastLakhResult, setLastLakhResult] = useState<string | null>(null);
-  // [v7.5.55 D31] Message when the multiply button is refused because the
-  // field already holds a kyat-scale value (see the guard below).
-  const [lakhMsg, setLakhMsg] = useState('');
   // [v7.6.84] Balance-change date, edit-only: the date the visible
   // adjustment line carries when the balance changes. Always shown
   // on edit (never conditional on the balance differing); ignored
@@ -136,8 +129,6 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         setIncludeInTotals(walletToEdit.includeInTotals !== false);
         setHiddenCategoryIds([...(walletToEdit.hiddenCategoryIds || [])]);
         setFormError('');
-        setLastLakhResult(null);
-        setLakhMsg('');
         setAdjustmentDate(getLocalDateString());
       } else {
         setName('');
@@ -150,8 +141,6 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         setIncludeInTotals(true);
         setHiddenCategoryIds([]);
         setFormError('');
-        setLastLakhResult(null);
-        setLakhMsg('');
         setAdjustmentDate(getLocalDateString());
         setOverrideRate(false); // [v7.5.1] New wallet: default to live rate
       }
@@ -474,6 +463,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                     <input
                       type="text"
                       inputMode="decimal"
+                      autoComplete="off"
                       required
                       value={exchangeRate}
                       onChange={(e) => setExchangeRate(e.target.value)}
@@ -509,10 +499,11 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               <input
                 type="text"
                 inputMode="decimal"
+                autoComplete="off"
                 required
                 placeholder="0"
                 value={balance}
-                onChange={(e) => { setBalance(e.target.value); setLakhMsg(''); }}
+                onChange={(e) => setBalance(e.target.value)}
                 className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 pr-16 focus:ring-2 focus:ring-violet-500 focus:outline-none"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
@@ -520,69 +511,10 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               </span>
             </div>
 
-            {/* Quick Presets & Lakhs Converter Helper */}
-            <div className="flex items-center gap-1.5 flex-wrap pt-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  // [v7.5.55] Idempotent: a repeat tap on the same value
-                  // must not multiply again.
-                  if (lastLakhResult !== null && balance === lastLakhResult) return;
-                  const num = parseMyanmarNumber(balance) || 0;
-                  // [v7.5.55 D31] A value already at kyat scale (a preset
-                  // like 100,000, or an edited wallet's stored balance)
-                  // must not be multiplied — one tap would turn 2,500,000
-                  // into 250,000,000,000. 100,000+ in this field is kyat.
-                  if (num >= 100000) {
-                    setLakhMsg(pick('ဒီပမာဏက ကျပ်နဲ့ ရိုက်ထားပြီးသား ဖြစ်ပါတယ် — သိန်းနဲ့ ထပ်မြှောက်စရာ မလိုပါဘူး', 'This amount is already in kyat — no need to multiply by 100,000', lang));
-                    return;
-                  }
-                  setLakhMsg('');
-                  const result = String(Math.round(num * 100000));
-                  setBalance(result);
-                  setLastLakhResult(result);
-                }}
-                className="px-2.5 py-1 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg transition-all active:scale-95 cursor-pointer shadow-2xs"
-                title={pick('ရိုက်ထည့်ထားသော ဂဏန်းအား ၁ သိန်း (x 100,000) ဖြင့် မြှောက်မည်', 'Multiply by 1 Lakh (x100,000)', lang)}
-              >
-                ✨ {pick('သိန်း (x100,000)', 'Lakhs (x100k)', lang)}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBalance('0')}
-                className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-              >
-                {pick('၀ ကျပ်', '0 MMK', lang)}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBalance('100000')}
-                className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-              >
-                {pick('၁ သိန်း', '1 Lakh', lang)}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBalance('500000')}
-                className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-              >
-                {pick('၅ သိန်း', '5 Lakhs', lang)}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBalance('1000000')}
-                className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all cursor-pointer"
-              >
-                {pick('၁၀ သိန်း', '10 Lakhs', lang)}
-              </button>
-              {parsedBalance > 0 && currency === 'MMK' && getAmountDisplayMode() === 'lakh' && (
-                <span className="text-[11px] font-bold text-emerald-700 font-mono ml-auto">
-                  ≈ {(parsedBalance / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
-                </span>
-              )}
-            </div>
-            {lakhMsg && (
-              <p className="text-[11px] font-semibold text-amber-700 pt-1">{lakhMsg}</p>
+            {parsedBalance > 0 && currency === 'MMK' && getAmountDisplayMode() === 'lakh' && (
+              <p className="text-[11px] font-bold text-emerald-700 font-mono pt-1 text-right">
+                ≈ {(parsedBalance / 100000).toLocaleString('en-US', { maximumFractionDigits: 4 })} {pick('သိန်း', 'Lakhs', lang)}
+              </p>
             )}
           </div>
 

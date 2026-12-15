@@ -119,7 +119,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       >
         <SlidingPillBackdrop
           rect={rect}
-          className="rounded-xl bg-violet-600 shadow-xs ring-1 ring-amber-400/35"
+          className="rounded-xl bg-violet-600 shadow-xs"
         />
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -139,7 +139,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onClick={() => onChangeSubTab(tab.id)}
               className={`relative z-10 min-h-11 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 active
-                  ? `text-white ${!rect.ready ? 'bg-violet-600 shadow-xs ring-1 ring-amber-400/35' : ''}`
+                  ? `text-white ${!rect.ready ? 'bg-violet-600 shadow-xs' : ''}`
                   : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900'
               }`.trim()}
             >

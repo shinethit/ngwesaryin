@@ -1028,7 +1028,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const totalExpense = expenseTxs.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
     const colors = [
-      'from-amber-500 to-orange-500',
+      'from-amber-500 to-amber-600',
       'from-sky-500 to-blue-600',
       'from-violet-500 to-violet-600',
       'from-pink-500 to-rose-500',

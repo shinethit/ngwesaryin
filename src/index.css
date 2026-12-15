@@ -17,6 +17,46 @@
   --color-violet-800: #530081;
   --color-violet-900: #3A005D;
   --color-violet-950: #230039;
+  /* [60-30-10] Neutrals tinted ~4% toward accent hue #8806CE so
+     the 60% zone reads intentional, not stock grey. Contrast kept:
+     slate-700 on slate-50 = 9.3:1, slate-500 on white = 4.9:1. */
+  --color-slate-50: #F4F0FA;
+  --color-slate-100: #EDEBF7;
+  --color-slate-200: #DEDFEF;
+  --color-slate-300: #C8CDE0;
+  --color-slate-400: #949DB9;
+  --color-slate-500: #65708E;
+  --color-slate-600: #4A526D;
+  --color-slate-700: #363F5A;
+  --color-slate-800: #222841;
+  --color-slate-900: #141631;
+  --color-slate-950: #07061E;
+  /* [60-30-10] Semantic families shrunk to signal only: 50/100/200
+     surfaces/borders neutralized toward tinted slate (35-45% of the
+     stock tint kept as a faint hint). Amount text at 600/700 and
+     small dots/icons keep full color, so income/expense/warning
+     stay readable without competing with the violet accent. */
+  --color-emerald-50: #F1F5F8;
+  --color-emerald-100: #E3F0F1;
+  --color-emerald-200: #C5E8E1;
+  --color-rose-50: #F8F0F7;
+  --color-rose-100: #F3E9F1;
+  --color-rose-200: #ECD7E2;
+  --color-amber-50: #F8F4F5;
+  --color-amber-100: #F3EEE6;
+  --color-amber-200: #ECE2C2;
+  --color-teal-50: #F3F5FA;
+  --color-teal-100: #E1F1F5;
+  --color-teal-200: #BFE9EA;
+  --color-sky-50: #F3F3FC;
+  --color-sky-100: #E8EDF9;
+  --color-sky-200: #CEE2F5;
+  --color-blue-50: #F2F2FC;
+  --color-blue-100: #E7EBF9;
+  --color-blue-200: #D0DDF6;
+  --color-orange-50: #F8F2F5;
+  --color-orange-100: #F3ECEB;
+  --color-orange-200: #ECDBD0;
 }
 
 /* Accent themes: remap the violet ramp (all accent classes use

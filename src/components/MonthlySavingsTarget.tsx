@@ -560,7 +560,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
                   : progressPercent >= 70
                   ? 'bg-gradient-to-r from-emerald-600 to-emerald-400'
                   : progressPercent >= 40
-                  ? 'bg-gradient-to-r from-amber-500 to-emerald-400'
+                  ? 'bg-gradient-to-r from-violet-500 to-violet-600'
                   : isDeficit
                   ? 'bg-rose-500 w-2'
                   : 'bg-gradient-to-r from-slate-500 to-amber-400'

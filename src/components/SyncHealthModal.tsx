@@ -375,7 +375,7 @@ Code: ${err.errorCode || 'N/A'}`;
                     : healthScore >= 80
                     ? 'bg-gradient-to-r from-teal-500 to-cyan-500'
                     : healthScore >= 60
-                    ? 'bg-gradient-to-r from-amber-500 to-orange-500'
+                    ? 'bg-gradient-to-r from-amber-500 to-amber-600'
                     : 'bg-gradient-to-r from-rose-500 to-rose-500'
                 }`}
                 style={{ width: `${hasAnyData ? healthScore : 0}%` }}

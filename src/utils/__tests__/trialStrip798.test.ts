@@ -264,20 +264,20 @@ describe('Left alone: PlanBanner unmounted, Navbar chip untouched (v7.5.98)', ()
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
-    expect(CURRENT_BUILD_NUMBER).toBe(422);
-    expect(VERSION_JSON.version).toBe("v7.7.13");
-    expect(VERSION_JSON.buildNumber).toBe(422);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.14");
+    expect(CURRENT_BUILD_NUMBER).toBe(423);
+    expect(VERSION_JSON.version).toBe("v7.7.14");
+    expect(VERSION_JSON.buildNumber).toBe(423);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.13");
-    expect(entry.buildNumber).toBe(422);
+    expect(entry.version).toBe("v7.7.14");
+    expect(entry.buildNumber).toBe(423);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("နေ့စဉ်မှတ်စု အပြည့်အစုံနှင့် ပြက္ခဒိန် ရက်အမည် အပြည့်");
+    expect(entry.titleMy).toBe("အင်တာနက်မရှိဘဲ ဖွင့်နိုင်မှုနှင့် ဆာဗာချိတ်မရချိန် အသိပေးချက်");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(12);
-    expect(entry.changesEn).toHaveLength(12);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

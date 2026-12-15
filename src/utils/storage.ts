@@ -243,6 +243,20 @@ export async function hydrateEncryptedStorageVault(): Promise<boolean> {
     }
 
     __vaultActive = true;
+    // [v7.7.14] main.tsx no longer waits for hydration before
+    // mounting (1.5s race), so the app may already be on screen
+    // with pre-vault reads. Re-broadcast the (unchanged) scope so
+    // persisted-state hooks re-read the decrypted values in place.
+    // Before mount there are no listeners — harmless.
+    if (typeof window !== 'undefined') {
+      try {
+        window.dispatchEvent(
+          new CustomEvent(STORAGE_SCOPE_CHANGED_EVENT, {
+            detail: { prevScope: __storageScope, nextScope: __storageScope },
+          })
+        );
+      } catch { /* ignore */ }
+    }
     return true;
   })().catch(() => false);
   return __vaultHydratePromise;

@@ -835,6 +835,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const scopedLastSynced = safeGetItem('ngwe_last_synced');
         setLastSyncedAt(scopedLastSynced ? new Date(scopedLastSynced) : null);
         setActiveWorkspaceIdState(safeGetItem('ngwe_active_workspace'));
+        // [v7.7.14] Release the loading gate as soon as the user is
+        // known: cached profile + local data render immediately and
+        // the cloud profile sync below continues in the background,
+        // updating the UI when it lands. Before this, content waited
+        // on sequential Firestore fetches (10s timeout each) even
+        // though everything needed to render was already on device —
+        // on a blocked/slow connection that was a spinner, not data.
+        setLoading(false);
+        clearTimeout(failSafeTimer);
         if (currentUser) {
           console.log('AuthContext: User authenticated');
           setIsGuestSession(false);

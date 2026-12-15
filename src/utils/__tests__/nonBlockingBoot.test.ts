@@ -21,10 +21,12 @@ describe('Non-Blocking Mobile & iOS Standalone PWA Boot', () => {
     expect(swSrc).toContain('[phase6.3]');
     expect(swSrc).toContain("allUrls.filter((u) => !u.startsWith('/icons/'))");
     expect(swSrc).toContain('const BATCH_SIZE = 16;');
-    // [v7.7.13] Priority code/shell assets stay batched+atomic;
-    // icons are best-effort per file so one bad icon cannot kill
-    // the offline install.
-    expect(swSrc).toContain('await cache.addAll(priorityUrls.slice(i, i + BATCH_SIZE));');
+    // [v7.7.14] Precache is per-asset with timeouts (no atomic
+    // addAll): one failed/hanging asset cannot kill the offline
+    // install; only the entry shell is install-critical.
+    expect(swSrc).not.toContain('cache.addAll');
+    expect(swSrc).toContain('async function precacheOne(url)');
+    expect(swSrc).toContain('fetchWithTimeout');
     expect(swSrc).toContain('Icons are best-effort per file');
   });
 });

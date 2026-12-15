@@ -114,8 +114,13 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.met
   };
   navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdate);
 
-  window.addEventListener('load', () => {
-    setTimeout(() => {
+  // [v7.7.14] Register early, NOT on window 'load' + 2.5s: a
+  // hanging subresource on a blocked/slow connection delays the
+  // load event indefinitely, so the worker never registered and
+  // offline mode never installed that session. Module scripts run
+  // after HTML parse, so registering now (small delay so first
+  // paint wins the bandwidth) is safe and non-blocking.
+  setTimeout(() => {
     navigator.serviceWorker
       .register('/sw.js')
       .then((reg) => {
@@ -169,8 +174,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !import.met
       });
       if (updatePending) reloadForUpdate();
     });
-    }, 2500);
-  });
+  }, 500);
 }   // ← ⭐ FIX: SW if ကို ဒီမှာ ပိတ်လိုက်ပြီ (အရင် ဖိုင်အဆုံးမှာ ရောက်နေခဲ့တယ်)
 
 // Auto Zoom-Out & Viewport Reset when typing finishes (input blur)
@@ -242,5 +246,17 @@ if (rootElement) {
       }
     }
   };
-  void hydrateEncryptedStorageVault().catch(() => {}).finally(mountApp);
+  // [v7.7.14] Never gate first paint on IndexedDB: a hanging vault
+  // hydration (known iOS Safari/PWA IDB stalls) left the static
+  // loading screen up forever. Race it against 1.5s; if hydration
+  // finishes after mount, storage.ts re-broadcasts the scope event
+  // so persisted state re-reads the decrypted values in place.
+  let mounted = false;
+  const mountOnce = () => {
+    if (mounted) return;
+    mounted = true;
+    mountApp();
+  };
+  void hydrateEncryptedStorageVault().catch(() => {}).finally(mountOnce);
+  setTimeout(mountOnce, 1500);
 }

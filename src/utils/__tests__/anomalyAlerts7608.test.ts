@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
-    expect(CURRENT_BUILD_NUMBER).toBe(422);
-    expect(VERSION_JSON.version).toBe("v7.7.13");
-    expect(VERSION_JSON.buildNumber).toBe(422);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.14");
+    expect(CURRENT_BUILD_NUMBER).toBe(423);
+    expect(VERSION_JSON.version).toBe("v7.7.14");
+    expect(VERSION_JSON.buildNumber).toBe(423);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.13");
-    expect(top.buildNumber).toBe(422);
+    expect(top.version).toBe("v7.7.14");
+    expect(top.buildNumber).toBe(423);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("နေ့စဉ်မှတ်စု အပြည့်အစုံနှင့် ပြက္ခဒိန် ရက်အမည် အပြည့်");
-    expect(top.titleEn).toBe("Complete Daily Notes and full calendar weekday names");
+    expect(top.titleMy).toBe("အင်တာနက်မရှိဘဲ ဖွင့်နိုင်မှုနှင့် ဆာဗာချိတ်မရချိန် အသိပေးချက်");
+    expect(top.titleEn).toBe("Opens offline and a clear notice when the server is unreachable");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -527,23 +527,23 @@ describe('iOS print fallback detection (v7.6.36)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
-    expect(CURRENT_BUILD_NUMBER).toBe(422);
-    expect(VERSION_JSON.version).toBe("v7.7.13");
-    expect(VERSION_JSON.buildNumber).toBe(422);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.14");
+    expect(CURRENT_BUILD_NUMBER).toBe(423);
+    expect(VERSION_JSON.version).toBe("v7.7.14");
+    expect(VERSION_JSON.buildNumber).toBe(423);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.13");
-    expect(entry.buildNumber).toBe(422);
+    expect(entry.version).toBe("v7.7.14");
+    expect(entry.buildNumber).toBe(423);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("နေ့စဉ်မှတ်စု အပြည့်အစုံနှင့် ပြက္ခဒိန် ရက်အမည် အပြည့်");
-    expect(entry.titleEn).toBe("Complete Daily Notes and full calendar weekday names");
+    expect(entry.titleMy).toBe("အင်တာနက်မရှိဘဲ ဖွင့်နိုင်မှုနှင့် ဆာဗာချိတ်မရချိန် အသိပေးချက်");
+    expect(entry.titleEn).toBe("Opens offline and a clear notice when the server is unreachable");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(12);
-    expect(entry.changesEn).toHaveLength(12);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နေ့စဉ်မှတ်စုက ပိတ်ထားလျှင် ဘယ်နေရာမှာမှ မမြင်ရဘဲ ဖွင့်ထားလျှင်လည်း အရောင်၊ ပုံစံ၊ အမှတ်အသား စီမံမှုတို့ မရှိသဖြင့် ဗလာနီးပါး ခံစားရပြီး၊ ပြက္ခဒိန်တွင် ရက်အမည်အပြည့်အစား အတိုကောက်အပိုင်းအစများသာ ပြကာ ဈေးနေ့အမည်များ ဖြတ်ခံနေရပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — Daily Notes were invisible while off and felt empty while on (no colours, templates or tag management), and the calendar showed weekday fragments instead of full names while market-day names were clipped.");
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် မရှိချိန် သို့မဟုတ် ဆာဗာနဲ့ ချိတ်မရချိန်တွင် App မပွင့်ခဲ့ပါ။ App ဖိုင်များ ကြိုသိမ်းရာတွင် ဖိုင်တစ်ခု ပျက်ကွက်/ကြာမြင့်လျှင် သိမ်းဆည်းမှုတစ်ခုလုံး ပျက်ပြီး offline ပုံစံ မရှိတော့ဘဲ၊ စတင်ချိန်တွင်လည်း ကွန်ရက်ကို စောင့်နေရသဖြင့် စက်ထဲက ဒေတာ ရှိပါလျက် မျက်နှာပြင် မပေါ်ခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — The app would not open offline or when the server could not be reached. Pre-caching the app files was all-or-nothing, so one failed or hanging file destroyed the whole offline copy, and startup waited on the network even though your data was already on the device.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

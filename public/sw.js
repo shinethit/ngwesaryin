@@ -42,7 +42,14 @@
 // worker controlled the page left them uncached and offline
 // boot died on a 408); a manifest/icon failure no longer kills
 // the whole install (offline shell must survive one bad asset).
-const APP_VERSION = 'v7.7.13';
+// [v7.7.14] Offline/VPN fix: precache is per-asset with timeouts.
+// Only the entry shell (index.html + the JS/CSS it references) is
+// install-critical; every other asset is best-effort with one
+// retry, so one failed/hanging file can no longer kill the whole
+// install and leave the app with no offline mode. Navigation is
+// cache-first ignoring the query string, so shortcut/tab URLs
+// open from cache instead of hanging on a blocked network.
+const APP_VERSION = 'v7.7.14';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE
@@ -95,6 +102,17 @@ const PRECACHE_ASSETS = [
   '/icons/expense-other.webp',
 ];
 
+// [v7.7.14] Every install fetch is time-bounded. A blocked
+// connection usually HANGS instead of failing, so an unbounded
+// fetch/addAll left the worker stuck in "installing" forever and
+// offline mode never activated.
+function fetchWithTimeout(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { cache: 'no-store', signal: controller.signal })
+    .finally(() => clearTimeout(timer));
+}
+
 self.addEventListener('install', (event) => {
   // Do NOT skipWaiting() up front: this generation must be
   // complete before it can take over. Any failure rejects the
@@ -103,7 +121,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const res = await fetch('/index.html', { cache: 'no-store' });
+      const res = await fetchWithTimeout('/index.html', 10000);
       if (!res || !res.ok) {
         throw new Error('Precache: index.html fetch failed');
       }
@@ -115,6 +133,7 @@ self.addEventListener('install', (event) => {
       const htmlRes = res.clone();
       const html = await res.text();
       const urls = new Set(PRECACHE_ASSETS);
+      const entryUrls = new Set(['/index.html']);
       // Every hashed asset this build's index.html references.
       const re = /(?:src|href)="([^"]+)"/g;
       let m;
@@ -124,6 +143,7 @@ self.addEventListener('install', (event) => {
         const p = raw.split('?')[0].split('#')[0];
         if (p.startsWith('/assets/') && (p.endsWith('.js') || p.endsWith('.css'))) {
           urls.add(p);
+          entryUrls.add(p);
         }
       }
       urls.add('/index.html');
@@ -138,7 +158,7 @@ self.addEventListener('install', (event) => {
       // index.html instead of failing the whole install and
       // leaving the app with no offline mode at all.
       try {
-        const manifestRes = await fetch('/asset-manifest.json', { cache: 'no-store' });
+        const manifestRes = await fetchWithTimeout('/asset-manifest.json', 6000);
         if (manifestRes && manifestRes.ok) {
           const manifest = await manifestRes.json();
           if (Array.isArray(manifest)) {
@@ -156,24 +176,56 @@ self.addEventListener('install', (event) => {
           }
         }
       } catch (e) { /* entry shell below still precaches */ }
-      // addAll is all-or-nothing: one failed asset fails the whole
-      // install, so a half-cached generation can never activate.
+      // [v7.7.14] Per-asset precache with timeouts, replacing the
+      // atomic addAll batches: one failed or hanging asset used to
+      // reject the WHOLE install (and delete the partial cache),
+      // leaving no offline shell at all. Now only the entry shell
+      // (index.html + the JS/CSS it references) is install-critical
+      // — without it the cached page cannot boot, so its failure
+      // still fails the install and the previous generation keeps
+      // serving. Everything else (lazy chunks, fonts, manifest,
+      // PWA images, icons) is best-effort with one retry; a miss
+      // is filled by the runtime cache on the next online visit.
       const allUrls = [...urls];
       const priorityUrls = allUrls.filter((u) => !u.startsWith('/icons/'));
       const iconUrls = allUrls.filter((u) => u.startsWith('/icons/'));
       const BATCH_SIZE = 16;
-      // Code/shell assets stay all-or-nothing (atomic generation).
-      for (let i = 0; i < priorityUrls.length; i += BATCH_SIZE) {
-        await cache.addAll(priorityUrls.slice(i, i + BATCH_SIZE));
+      async function precacheOne(url) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const assetRes = await fetchWithTimeout(url, 12000);
+            if (assetRes && assetRes.ok) {
+              await cache.put(url, assetRes);
+              return true;
+            }
+          } catch (e) { /* retry once, then give up on this asset */ }
+        }
+        return false;
       }
-      // [v7.7.12] Icons are best-effort per file: one missing icon
+      let precacheMisses = 0;
+      for (let i = 0; i < priorityUrls.length; i += BATCH_SIZE) {
+        const batch = priorityUrls.slice(i, i + BATCH_SIZE);
+        const results = await Promise.all(batch.map(precacheOne));
+        batch.forEach((url, idx) => {
+          if (results[idx]) return;
+          precacheMisses += 1;
+          if (entryUrls.has(url)) {
+            throw new Error('Precache: entry asset failed: ' + url);
+          }
+        });
+      }
+      // Icons are best-effort per file: one missing icon
       // on a host must not kill the offline shell install.
       for (const iconUrl of iconUrls) {
-        try { await cache.add(iconUrl); } catch (e) { /* skip icon */ }
+        if (!(await precacheOne(iconUrl))) precacheMisses += 1;
+      }
+      if (precacheMisses > 0) {
+        console.warn('Precache: ' + precacheMisses +
+          ' non-entry asset(s) skipped; runtime cache will fill them online.');
       }
       await Promise.all([
         cache.put('/index.html', htmlRes),
-        fetch('/', { cache: 'no-store' })
+        fetchWithTimeout('/', 8000)
           .then((rootRes) => (rootRes && rootRes.ok ? cache.put('/', rootRes) : undefined))
           .catch(() => {}),
       ]);
@@ -291,7 +343,11 @@ self.addEventListener('fetch', (event) => {
 
   if (isCodeOrHtml) {
     event.respondWith(
-      caches.match(request).then((cachedResponse) => {
+      // [v7.7.14] Navigations match the cached shell ignoring the
+      // query string (/?action=add-expense, /?tab=..., /?_updated=):
+      // an exact-URL miss used to go to the network first and hang
+      // there on a blocked connection despite a complete cache.
+      caches.match(request, isHtml ? { ignoreSearch: true } : undefined).then((cachedResponse) => {
         if (cachedResponse) {
           return cachedResponse;
         }

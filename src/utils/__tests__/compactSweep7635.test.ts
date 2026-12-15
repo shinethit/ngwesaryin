@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.13");
-    expect(CURRENT_BUILD_NUMBER).toBe(422);
-    expect(VERSION_JSON.version).toBe("v7.7.13");
-    expect(VERSION_JSON.buildNumber).toBe(422);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.14");
+    expect(CURRENT_BUILD_NUMBER).toBe(423);
+    expect(VERSION_JSON.version).toBe("v7.7.14");
+    expect(VERSION_JSON.buildNumber).toBe(423);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.13");
-    expect(entry.buildNumber).toBe(422);
+    expect(entry.version).toBe("v7.7.14");
+    expect(entry.buildNumber).toBe(423);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("နေ့စဉ်မှတ်စု အပြည့်အစုံနှင့် ပြက္ခဒိန် ရက်အမည် အပြည့်");
-    expect(entry.titleEn).toBe("Complete Daily Notes and full calendar weekday names");
+    expect(entry.titleMy).toBe("အင်တာနက်မရှိဘဲ ဖွင့်နိုင်မှုနှင့် ဆာဗာချိတ်မရချိန် အသိပေးချက်");
+    expect(entry.titleEn).toBe("Opens offline and a clear notice when the server is unreachable");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

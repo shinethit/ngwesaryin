@@ -207,6 +207,7 @@ import {
   isWalletDeleted,
 } from './utils/deletedMarkers';
 import { pick, pickTpl, ensureLocaleTablesLoaded, subscribeLocaleTablesReady } from './utils/i18nText';
+import { alternateHostUrl, shouldShowOfflineBanner } from './utils/hostReachability';
 import { parseShortcutAction } from './utils/wiseflowBatch2';
 
 // Lazy loaded heavy/secondary components
@@ -877,6 +878,10 @@ export default function App() {
   // [v7.5.68] Offline indicator — no navigator.onLine handling existed
   // anywhere before this.
   const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  // [v7.7.14] Online-but-host-unreachable (blocked/blackholed host,
+  // shell served from cache): navigator.onLine stays true, so the
+  // version.json probe in checkForUpdate sets this instead.
+  const [hostUnreachable, setHostUnreachable] = useState<boolean>(false);
   useEffect(() => {
     const goOnline = () => setIsOnline(true);
     const goOffline = () => setIsOnline(false);
@@ -1056,7 +1061,11 @@ export default function App() {
       } finally {
         clearTimeout(timer);
       }
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (typeof navigator === 'undefined' || navigator.onLine) setHostUnreachable(true);
+        return;
+      }
+      setHostUnreachable(false);
       const data = (await res.json()) as { version?: string; buildNumber?: number; changesMy?: unknown; changesEn?: unknown; changesTh?: unknown; changesZh?: unknown };
       const cloudVersion = (data.version || '').trim();
       const cloudBuild = Number(data.buildNumber) || 0;
@@ -1095,7 +1104,11 @@ export default function App() {
       }
       await attemptAutoUpdate(cloudVersion, cloudBuild, changesMy, changesEn, changesTh, changesZh, snoozed);
     } catch (e) {
-      // Network or missing file — silent skip
+      // [v7.7.14] Host unreachable while the device is online: show
+      // the calm offline notice (with the alternate host link)
+      // instead of failing silently. Truly offline is covered by
+      // the isOnline banner, so only flag it when onLine.
+      if (typeof navigator === 'undefined' || navigator.onLine) setHostUnreachable(true);
     }
   }, [attemptAutoUpdate]);
 
@@ -4003,6 +4016,27 @@ export default function App() {
     setActiveTab(tab);
   };
 
+  // [v7.7.14] Shared offline/host-unreachable notice: main shell
+  // and the landing/login screen both show it.
+  const offlineBanner = shouldShowOfflineBanner({ isOnline, hostUnreachable }) ? (
+      <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-semibold text-amber-900">
+        {!isOnline
+          ? pick('📶 အင်တာနက် မရှိပါ — စက်ထဲက ဒေတာဖြင့် သုံးနေပါသည်။ အင်တာနက် ပြန်ရလျှင် အလိုအလျောက် Sync လုပ်ပါမည်။', '📶 You are offline — using data stored on this device. It will sync automatically when you are back online.', lang)
+          : pick('📶 ဆာဗာနဲ့ ချိတ်လို့ မရသေးပါ — စက်ထဲက ဒေတာဖြင့် ဆက်သုံးနိုင်ပါတယ်။ ချိတ်မိလျှင် အလိုအလျောက် Sync လုပ်ပါမည်။', '📶 Cannot reach the server yet — you can keep using the data on this device. It will sync automatically once connected.', lang)}
+        {isOnline && hostUnreachable && alternateHostUrl() && (
+          <>
+            {' '}
+            <a
+              href={alternateHostUrl() as string}
+              className="underline underline-offset-2 font-bold"
+            >
+              {pick('အခြားလိပ်စာဖြင့် ဖွင့်ရန်', 'Open the other address', lang)}
+            </a>
+          </>
+        )}
+      </div>
+  ) : null;
+
   // Loading screen
   if (loading) {
     return (
@@ -4035,6 +4069,7 @@ export default function App() {
             />
           </div>
         )}
+        {offlineBanner}
         <LoginScreen
           lang={lang}
           onToggleLang={handleToggleLang}
@@ -4161,11 +4196,7 @@ export default function App() {
       )}
       <QuotaExceededNotificationBanner lang={lang} onOpenSyncStatus={() => setIsSyncStatusDrawerOpen(true)} />
       <ConflictBanner lang={lang} />
-      {!isOnline && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-semibold text-amber-900">
-          {pick('📶 အင်တာနက် မရှိပါ — စက်ထဲက ဒေတာဖြင့် သုံးနေပါသည်။ အင်တာနက် ပြန်ရလျှင် အလိုအလျောက် Sync လုပ်ပါမည်။', '📶 You are offline — using data stored on this device. It will sync automatically when you are back online.', lang)}
-        </div>
-      )}
+      {offlineBanner}
       {pwaPromptReady &&
         !overlayPickerOpen &&
         !isAccountModalOpen &&

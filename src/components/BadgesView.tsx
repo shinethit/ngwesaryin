@@ -177,7 +177,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
           return (
             <div
               key={badge.def.id}
-              className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all ${
+              className={`rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3 transition-all ${
                 badge.unlocked
                   ? 'bg-white border-violet-200 shadow-xs'
                   : 'bg-slate-50/70 border-slate-200 opacity-90'
@@ -185,7 +185,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
             >
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div
                       className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                         badge.unlocked
@@ -195,7 +195,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                     >
                       <JadeBadgeEmblem badgeId={badge.def.id} unlocked={badge.unlocked} className="w-6 h-6" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <h3 className="font-bold text-sm text-slate-900 truncate">
                         {lang === 'my' ? badge.def.titleMy : badge.def.titleEn}
                       </h3>

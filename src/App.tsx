@@ -4172,7 +4172,7 @@ export default function App() {
     : [];
 
   return (
-    <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-36 md:pb-6 relative">
+    <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-6 relative">
       {/* [v7.6.97] Header spacer: the Navbar is `fixed` (out of flow),
           so this spacer — first in the shell, BEFORE the banners, which
           sit above the Navbar in flow and would otherwise be covered by
@@ -5087,8 +5087,8 @@ export default function App() {
       </div>
 
       <footer className="border-t border-slate-200 bg-white py-4 mt-auto">
-        <div className="max-w-7xl lg:max-w-none mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <div>
+        <div className="max-w-7xl lg:max-w-none mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-xs text-slate-500 text-center sm:text-left">
+          <div className="leading-[1.8]">
             <span className="font-semibold text-slate-700">{pick('ငွေစာရင်း', 'NgweSarYin', lang)}</span> —{' '}
             {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Income, Expense & Debt Manager', lang)}
           </div>
@@ -5109,7 +5109,7 @@ export default function App() {
               className="text-slate-400 hover:text-violet-700 font-medium hover:underline"
               title={pick('ကိုယ်ရေးအချက်အလက် မူဝါဒ စာမျက်နှာသီးသန့် ဖွင့်ရန်', 'Open standalone Privacy Policy page', lang)}
             >
-              (/privacy)
+              {pick('အပြည့်အစုံ ↗', 'Full page ↗', lang)}
             </a>
             <span>•</span>
             <button

@@ -226,7 +226,7 @@ describe('fuel guide close no longer closes the entry form (v7.6.15)', () => {
 
   it('the entry-form backdrop close routes through its unsaved-changes guard', () => {
     expect(MODAL_SRC).toContain(
-      '<div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4" onClick={requestClose}>',
+      '<div className="fixed inset-0 z-[60] bg-slate-900/75 flex items-center justify-center p-3 sm:p-4" onClick={requestClose}>',
     );
     expect(MODAL_SRC).toContain('onClick={(e) => e.stopPropagation()}');
   });

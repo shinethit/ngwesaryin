@@ -19,7 +19,7 @@ const PICKER_SRC = readFileSync(
 describe('category picker dialog (v7.6.74)', () => {
   it('renders the overlay as a centered flex container with padding', () => {
     const lines = PICKER_SRC.split('\n');
-    const overlayIdx = lines.findIndex((l) => l.includes('fixed inset-0 z-50'));
+    const overlayIdx = lines.findIndex((l) => l.includes('fixed inset-0 z-[60]'));
     expect(overlayIdx).toBeGreaterThan(-1);
     const overlay = lines[overlayIdx];
     expect(overlay).toContain('items-center');
@@ -30,7 +30,7 @@ describe('category picker dialog (v7.6.74)', () => {
 
   it('renders the card fully rounded with a viewport cap below full height', () => {
     const lines = PICKER_SRC.split('\n');
-    const overlayIdx = lines.findIndex((l) => l.includes('fixed inset-0 z-50'));
+    const overlayIdx = lines.findIndex((l) => l.includes('fixed inset-0 z-[60]'));
     const card = lines[overlayIdx + 1];
     expect(card).toContain('rounded-3xl');
     expect(card).toContain('sm:max-w-md');

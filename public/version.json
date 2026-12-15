@@ -1,20 +1,20 @@
 {
-  "version": "v7.7.21",
-  "buildNumber": 430,
+  "version": "v7.7.22",
+  "buildNumber": 431,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "အသိပေးချက် list ကို အောက်ဆုံးထိ ပွတ်ပြီး ပြန်တက်လို့ရအောင် ပြင်ထားပါတယ်။",
-    "iPhone မှာ scroll က နောက်က page ဆီ ကူးသွားတဲ့ ပြဿနာ ကာကွယ်ထားပါတယ်။",
-    "Modal အမြင့်ကို iOS address bar နဲ့ မခုန်အောင် ညှိထားပါတယ်။",
-    "အသိပေးချက် dismiss/snooze/grouping အလုပ်လုပ်ပုံ မပြောင်းပါဘူး။",
-    "တခြား modal တွေနဲ့ scroll အပြုအမူ တူညီသွားပါတယ်။"
+    "အသိပေးချက် list က screen ရဲ့ ၈၀% လောက် ရသွားပါတယ်။",
+    "စမ်းသပ်မည် ခလုတ်နှင့် အမျိုးအစား ရွေးချယ်မှု ထပ်နေတာ ဖယ်ထားပါတယ်။",
+    "ရှင်းလင်းချက်စာသားတွေ တစ်ကြောင်းစီ ချုံ့ထားပါတယ်။",
+    "Push/test/per-type ဆက်တင်တွေ ခေါက်သိမ်းထားပြီး လိုမှ ဖွင့်ကြည့်လို့ရပါတယ်။",
+    "Dismiss/snooze/grouping အလုပ်လုပ်ပုံ မပြောင်းပါဘူး။"
   ],
   "changesEn": [
-    "The notification list now scrolls back up after reaching the bottom.",
-    "Fixed iOS scroll chaining from the modal to the page behind it.",
-    "Modal height no longer jumps with the iOS address bar.",
-    "Dismiss, snooze and grouping behaviour is unchanged.",
-    "Scroll behaviour now matches the other modals."
+    "The notification list now gets about 80% of the screen.",
+    "Removed the duplicated Test button and type selection.",
+    "Explanatory text trimmed to one line each.",
+    "Push, test and per-type settings are collapsed until needed.",
+    "Dismiss, snooze and grouping behaviour is unchanged."
   ],
   "changesTh": [],
   "changesZh": []

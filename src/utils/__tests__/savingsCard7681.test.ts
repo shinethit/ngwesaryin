@@ -329,17 +329,17 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.15");
-    expect(CURRENT_BUILD_NUMBER).toBe(424);
-    expect(VERSION_JSON.version).toBe("v7.7.15");
-    expect(VERSION_JSON.buildNumber).toBe(424);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
+    expect(CURRENT_BUILD_NUMBER).toBe(425);
+    expect(VERSION_JSON.version).toBe("v7.7.16");
+    expect(VERSION_JSON.buildNumber).toBe(425);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.15");
-    expect(top.buildNumber).toBe(424);
+    expect(top.version).toBe("v7.7.16");
+    expect(top.buildNumber).toBe(425);
     expect(top.releaseDate).toBe('2026-12-15');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဖုန်းမျက်နှာပြင် အမှားများ ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Mobile layout fixes");
+    expect(top.titleMy).toBe("ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("More mobile layout cleanup");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);

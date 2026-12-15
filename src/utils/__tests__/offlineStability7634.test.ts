@@ -210,17 +210,17 @@ describe('offline writes queue and flush on reconnect (v7.6.34)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.15");
-    expect(CURRENT_BUILD_NUMBER).toBe(424);
-    expect(VERSION_JSON.version).toBe("v7.7.15");
-    expect(VERSION_JSON.buildNumber).toBe(424);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
+    expect(CURRENT_BUILD_NUMBER).toBe(425);
+    expect(VERSION_JSON.version).toBe("v7.7.16");
+    expect(VERSION_JSON.buildNumber).toBe(425);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.15");
-    expect(entry.buildNumber).toBe(424);
+    expect(entry.version).toBe("v7.7.16");
+    expect(entry.buildNumber).toBe(425);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဖုန်းမျက်နှာပြင် အမှားများ ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Mobile layout fixes");
+    expect(entry.titleMy).toBe("ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("More mobile layout cleanup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

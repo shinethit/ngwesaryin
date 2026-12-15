@@ -22,16 +22,16 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.15';
-export const CURRENT_BUILD_NUMBER = 424;
+export const CURRENT_APP_VERSION = 'v7.7.16';
+export const CURRENT_BUILD_NUMBER = 425;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.15',
-  buildNumber: 424,
+  version: 'v7.7.16',
+  buildNumber: 425,
   releaseDate: '2026-12-15',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "ဖုန်းမျက်နှာပြင် အမှားများ ပြင်ဆင်ချက်",
-  titleEn: "Mobile layout fixes",
+  titleMy: "ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်",
+  titleEn: "More mobile layout cleanup",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',

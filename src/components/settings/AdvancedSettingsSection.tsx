@@ -28,12 +28,8 @@ interface AdvancedSettingsSectionProps {
   onOpenSyncHealth: () => void;
   onOpenSyncTracker: () => void;
   onOpenQuotaDashboard?: () => void;
-  onOpenUserGuide: () => void;
-  onOpenPrivacy: () => void;
-  onOpenVersionHistory: () => void;
   onOpenAdminPanel?: () => void;
   onClearAllData: () => void;
-  onOpenAccountModal: () => void;
 }
 
 export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = ({
@@ -42,12 +38,8 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
   onOpenSyncHealth,
   onOpenSyncTracker,
   onOpenQuotaDashboard,
-  onOpenUserGuide,
-  onOpenPrivacy,
-  onOpenVersionHistory,
   onOpenAdminPanel,
   onClearAllData,
-  onOpenAccountModal,
 }) => {
   const { isAdmin, isGuest } = useAuth();
   const { resetUiPreferences, openTutorial, resetOnboardingTips } = usePreferences();
@@ -120,7 +112,7 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
           id="settings-goto-data-mgmt"
           icon={<Database className="w-4 h-4 text-violet-600" />}
           title={t('settings.advanced.openBackupView', lang)}
-          subtitle={t('settings.advanced.dataBackupDesc', lang)}
+          subtitle={pick('Backup ထုတ်/သွင်း စီမံရန်', 'Export and import backups', lang)}
           onClick={() => onNavigateTab('data_management')}
         />
       </SettingsCardGroup>
@@ -137,20 +129,11 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
         }
       >
         <div className="space-y-2.5">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-            <span>
-              {pick('စက်တွင်း Keys', 'Local keys', lang)}: <strong className="text-slate-900">{storageCount}</strong>
-            </span>
-            <span className="font-mono text-[11px] text-slate-500 truncate max-w-[180px]">
-              scope: {activeScope}
-            </span>
-          </div>
-
           <SettingsActionRow
             id="settings-refresh-cache"
             icon={<RefreshCw className="w-4 h-4 text-sky-600" />}
             title={t('settings.advanced.refreshUiCache', lang)}
-            subtitle={t('settings.advanced.cacheDesc', lang)}
+            subtitle={pick('Cache ရှင်းပြီး ပြန်ဖွင့်မည်', 'Clear cache and reload', lang)}
             onClick={handleRefreshUiCache}
           />
 
@@ -173,65 +156,17 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
         </div>
       </SettingsCardGroup>
 
-      {/* 4. Help, Legal, Install & Admin */}
-      <SettingsCardGroup
-        icon={<BookOpen className="w-4 h-4" />}
-        title={t('settings.advanced.infoLegalTitle', lang)}
-      >
-        <div className="space-y-2">
+      {isAdmin && onOpenAdminPanel && (
+        <SettingsCardGroup icon={<ShieldCheck className="w-4 h-4" />} title={t('account.adminCenter', lang)}>
           <SettingsActionRow
-            id="settings-open-pwa-install"
-            icon={<Smartphone className="w-4 h-4 text-violet-600" />}
-            title={pick('App အဖြစ် ထည့်သွင်းမည် (PWA)', 'Install App (PWA)', lang)}
-            subtitle={pick('ဖုန်း/ကွန်ပျူတာ Home Screen မှ ၁ ချက်တည်း ဖွင့်ရန်', 'Add app icon for fast offline access', lang)}
-            onClick={() => {
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('open-pwa-install'));
-              }
-            }}
+            id="settings-open-admin"
+            icon={<ShieldCheck className="w-4 h-4 text-purple-700" />}
+            title={t('account.adminCenter', lang)}
+            subtitle={pick('Quota metrics, activation codes နှင့် Broadcast', 'Quota metrics, activation codes & broadcast', lang)}
+            onClick={onOpenAdminPanel}
           />
-          <SettingsActionRow
-            id="settings-replay-tour-tips"
-            icon={<Sparkles className="w-4 h-4 text-amber-500" />}
-            title={pick('စတင်နည်း Tour နှင့် Tips ပြန်ဖော်မည်', 'Replay Starter Tour & Tips', lang)}
-            subtitle={pick('ပထမအကြိမ် လမ်းညွှန်နှင့် ပိတ်ထားသော အကြံပြုချက်များ ပြန်ကြည့်ရန်', 'Reopen the 4-step tour and restore hidden inline tips', lang)}
-            onClick={() => {
-              resetOnboardingTips();
-              openTutorial();
-            }}
-          />
-          <SettingsActionRow
-            id="settings-open-user-guide"
-            icon={<BookOpen className="w-4 h-4 text-violet-600" />}
-            title={pick('အသုံးပြုပုံ လမ်းညွှန်', 'User Guide & Features', lang)}
-            subtitle={pick('လုပ်ဆောင်ချက်များအား အသေးစိတ် ဖတ်ရှုရန်', 'Learn how every screen and tool works', lang)}
-            onClick={onOpenUserGuide}
-          />
-          <SettingsActionRow
-            id="settings-open-privacy"
-            icon={<ShieldCheck className="w-4 h-4 text-slate-700" />}
-            title={pick('ဒေတာ လုံခြုံရေးနှင့် သီးသန့်မူဝါဒ', 'Privacy Policy & Disclaimer', lang)}
-            subtitle={pick('Cloud encryption နှင့် မူဝါဒ အချက်အလက်များ', 'Data privacy rights and disclaimers', lang)}
-            onClick={onOpenPrivacy}
-          />
-          <SettingsActionRow
-            id="settings-open-changelog"
-            icon={<History className="w-4 h-4 text-violet-700" />}
-            title={pick('ဗားရှင်းမှတ်တမ်း (Changelog)', 'Version History & Changelog', lang)}
-            subtitle={`${t('common.version', lang)} ${CURRENT_APP_VERSION}`}
-            onClick={onOpenVersionHistory}
-          />
-          {isAdmin && onOpenAdminPanel && (
-            <SettingsActionRow
-              id="settings-open-admin"
-              icon={<ShieldCheck className="w-4 h-4 text-purple-700" />}
-              title={t('account.adminCenter', lang)}
-              subtitle={pick('Quota metrics, activation codes နှင့် Broadcast', 'Quota metrics, activation codes & broadcast', lang)}
-              onClick={onOpenAdminPanel}
-            />
-          )}
-        </div>
-      </SettingsCardGroup>
+        </SettingsCardGroup>
+      )}
 
       {/* 5. Danger Zone */}
       <SettingsCardGroup
@@ -249,16 +184,6 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
             onClick={onClearAllData}
             danger
           />
-          {!isGuest && (
-            <SettingsActionRow
-              id="settings-account-delete-link"
-              icon={<ShieldCheck className="w-4 h-4 text-rose-600" />}
-              title={pick('အကောင့် အပြီးတိုင် ဖျက်မည်', 'Delete Account', lang)}
-              subtitle={pick('အကောင့်နှင့် Cloud ဒေတာများ ဖျက်ရန် Account စာမျက်နှာသို့ သွားမည်', 'Open Account Security to delete account permanently', lang)}
-              onClick={onOpenAccountModal}
-              danger
-            />
-          )}
         </div>
       </SettingsCardGroup>
     </div>

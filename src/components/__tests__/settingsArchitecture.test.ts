@@ -5,13 +5,14 @@ import { join } from 'node:path';
 const readComp = (rel: string) =>
   readFileSync(join(__dirname, '..', '..', rel), 'utf8');
 
-describe('Four-pillar Settings architecture & UX separation (phase9)', () => {
-  it('provides SettingsView with all 4 categorized tabs', () => {
+describe('Five-group Settings architecture (general/notifications/money/security/advanced)', () => {
+  it('provides SettingsView with all 5 categorized tabs', () => {
     const view = readComp('components/SettingsView.tsx');
     expect(view).toContain('id={`settings-tab-${tab.id}`}');
     expect(view).toContain("id: 'general'");
-    expect(view).toContain("id: 'customize'");
-    expect(view).toContain("id: 'config'");
+    expect(view).toContain("id: 'notifications'");
+    expect(view).toContain("id: 'money'");
+    expect(view).toContain("id: 'security'");
     expect(view).toContain("id: 'advanced'");
     expect(view).toContain('<GeneralSettingsSection');
     expect(view).toContain('<CustomizationSection');

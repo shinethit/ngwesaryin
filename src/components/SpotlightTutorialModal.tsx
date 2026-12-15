@@ -18,6 +18,8 @@ import { pick } from '../utils/i18nText';
 interface SpotlightTutorialModalProps {
   lang: Lang;
   onStartQuickRecord?: () => void;
+  onOpenWallets?: () => void;
+  onExplore?: () => void;
 }
 
 const STEPS = [
@@ -81,9 +83,14 @@ const STEPS = [
   },
 ];
 
+// Follow-along flow: wallet -> first record -> explore.
+const FLOW_STEPS = [STEPS[1], STEPS[0], STEPS[3]];
+
 export const SpotlightTutorialModal: React.FC<SpotlightTutorialModalProps> = ({
   lang,
   onStartQuickRecord,
+  onOpenWallets,
+  onExplore,
 }) => {
   const { tutorialOpen, closeTutorial } = usePreferences();
   const [stepIdx, setStepIdx] = useState(0);
@@ -107,9 +114,9 @@ export const SpotlightTutorialModal: React.FC<SpotlightTutorialModalProps> = ({
 
   if (!tutorialOpen) return null;
 
-  const current = STEPS[stepIdx];
+  const current = FLOW_STEPS[stepIdx];
   const Icon = current.icon;
-  const isLast = stepIdx === STEPS.length - 1;
+  const isLast = stepIdx === FLOW_STEPS.length - 1;
 
   return (
     <div
@@ -130,7 +137,7 @@ export const SpotlightTutorialModal: React.FC<SpotlightTutorialModalProps> = ({
         <div className="px-5 pt-4 pb-2 flex items-center justify-between">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
             <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>{lang === 'my' ? current.badgeMy : current.badgeEn}</span>
+            <span>{pick(`အဆင့် ${stepIdx + 1} / ${FLOW_STEPS.length}`, `Step ${stepIdx + 1} of ${FLOW_STEPS.length}`, lang)}</span>
           </div>
           <button
             type="button"
@@ -174,7 +181,7 @@ export const SpotlightTutorialModal: React.FC<SpotlightTutorialModalProps> = ({
 
           {/* Progress Dots */}
           <div className="flex items-center justify-center gap-2 pt-5">
-            {STEPS.map((_, idx) => (
+            {FLOW_STEPS.map((_, idx) => (
               <button
                 key={idx}
                 type="button"
@@ -213,13 +220,28 @@ export const SpotlightTutorialModal: React.FC<SpotlightTutorialModalProps> = ({
                 {pick('+ စာရင်း စမှတ်မည်', '+ Add 1st Record', lang)}
               </button>
             )}
+            {stepIdx === 0 && onOpenWallets && (
+              <button type="button" onClick={() => { handleClose(); onOpenWallets(); }} className="min-h-10 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 text-xs font-bold cursor-pointer">
+                {pick('ပိုက်ဆံအိတ် ကြည့်မည်', 'Open wallets', lang)}
+              </button>
+            )}
+            {stepIdx === 1 && onStartQuickRecord && (
+              <button type="button" onClick={() => { handleClose(); onStartQuickRecord(); }} className="min-h-10 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 text-xs font-bold cursor-pointer">
+                {pick('+ စာရင်း စမှတ်မည်', '+ Add 1st Record', lang)}
+              </button>
+            )}
+            {isLast && onExplore && (
+              <button type="button" onClick={() => { handleClose(); onExplore(); }} className="min-h-10 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 text-xs font-bold cursor-pointer">
+                {pick('ဆက်လက် လေ့လာမည်', 'Explore', lang)}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 if (isLast) {
                   handleClose();
                 } else {
-                  setStepIdx((i) => Math.min(STEPS.length - 1, i + 1));
+                  setStepIdx((i) => Math.min(FLOW_STEPS.length - 1, i + 1));
                 }
               }}
               className="min-h-10 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors"

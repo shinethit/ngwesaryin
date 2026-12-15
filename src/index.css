@@ -19,6 +19,150 @@
   --color-violet-950: #230039;
 }
 
+/* Accent themes: remap the violet ramp (all accent classes use
+   violet-*) per data-accent; violet is the default (no attribute).
+   html[data-accent] outranks the @theme :root vars. The dark blocks
+   below re-tint the soft bg/border/text that tokens.css hardcodes
+   purple for dark mode, so accent + dark combine. */
+html[data-accent="mint"] {
+  --color-violet-50: #F0FDFA;
+  --color-violet-100: #CCFBF1;
+  --color-violet-200: #99F6E4;
+  --color-violet-300: #5EEAD4;
+  --color-violet-400: #2DD4BF;
+  --color-violet-500: #14B8A6;
+  --color-violet-600: #0F766E;
+  --color-violet-700: #115E59;
+  --color-violet-800: #134E4A;
+  --color-violet-900: #0B3B37;
+  --color-violet-950: #042F2E;
+}
+html[data-accent="graphite"] {
+  --color-violet-50: #F1F5F9;
+  --color-violet-100: #E2E8F0;
+  --color-violet-200: #CBD5E1;
+  --color-violet-300: #94A3B8;
+  --color-violet-400: #64748B;
+  --color-violet-500: #475569;
+  --color-violet-600: #334155;
+  --color-violet-700: #1E293B;
+  --color-violet-800: #0F172A;
+  --color-violet-900: #0B1220;
+  --color-violet-950: #020617;
+}
+html[data-accent="espresso"] {
+  --color-violet-50: #FAF5F0;
+  --color-violet-100: #F3E7DB;
+  --color-violet-200: #E6CFB8;
+  --color-violet-300: #D4AE8C;
+  --color-violet-400: #BC8760;
+  --color-violet-500: #9C6642;
+  --color-violet-600: #7C4A2D;
+  --color-violet-700: #653C24;
+  --color-violet-800: #4E2E1D;
+  --color-violet-900: #372015;
+  --color-violet-950: #21130B;
+}
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/20,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/30,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/40,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/50,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/60,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/70,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/80,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/85,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-50\/90,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-100,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-100\/60,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-100\/70,
+html[data-theme='dark'][data-accent="mint"] .bg-violet-100\/80,
+html[data-theme='dark'][data-accent="mint"] .from-violet-50.via-violet-50.to-slate-50 {
+  background-color: #0C2B26 !important;
+}
+html[data-theme='dark'][data-accent="mint"] .border-violet-100,
+html[data-theme='dark'][data-accent="mint"] .border-violet-200,
+html[data-theme='dark'][data-accent="mint"] .border-violet-200\/60,
+html[data-theme='dark'][data-accent="mint"] .border-violet-200\/70,
+html[data-theme='dark'][data-accent="mint"] .border-violet-200\/80,
+html[data-theme='dark'][data-accent="mint"] .border-violet-200\/90,
+html[data-theme='dark'][data-accent="mint"] .border-violet-300 {
+  border-color: #1F5A4E !important;
+}
+html[data-theme='dark'][data-accent="mint"] .text-violet-950,
+html[data-theme='dark'][data-accent="mint"] .text-violet-900,
+html[data-theme='dark'][data-accent="mint"] .text-violet-800,
+html[data-theme='dark'][data-accent="mint"] .text-violet-700,
+html[data-theme='dark'][data-accent="mint"] .text-violet-600 {
+  color: #99F6E4 !important;
+}
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/20,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/30,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/40,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/50,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/60,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/70,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/80,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/85,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-50\/90,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-100,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-100\/60,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-100\/70,
+html[data-theme='dark'][data-accent="graphite"] .bg-violet-100\/80,
+html[data-theme='dark'][data-accent="graphite"] .from-violet-50.via-violet-50.to-slate-50 {
+  background-color: #1E293B !important;
+}
+html[data-theme='dark'][data-accent="graphite"] .border-violet-100,
+html[data-theme='dark'][data-accent="graphite"] .border-violet-200,
+html[data-theme='dark'][data-accent="graphite"] .border-violet-200\/60,
+html[data-theme='dark'][data-accent="graphite"] .border-violet-200\/70,
+html[data-theme='dark'][data-accent="graphite"] .border-violet-200\/80,
+html[data-theme='dark'][data-accent="graphite"] .border-violet-200\/90,
+html[data-theme='dark'][data-accent="graphite"] .border-violet-300 {
+  border-color: #475569 !important;
+}
+html[data-theme='dark'][data-accent="graphite"] .text-violet-950,
+html[data-theme='dark'][data-accent="graphite"] .text-violet-900,
+html[data-theme='dark'][data-accent="graphite"] .text-violet-800,
+html[data-theme='dark'][data-accent="graphite"] .text-violet-700,
+html[data-theme='dark'][data-accent="graphite"] .text-violet-600 {
+  color: #E2E8F0 !important;
+}
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/20,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/30,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/40,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/50,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/60,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/70,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/80,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/85,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-50\/90,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-100,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-100\/60,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-100\/70,
+html[data-theme='dark'][data-accent="espresso"] .bg-violet-100\/80,
+html[data-theme='dark'][data-accent="espresso"] .from-violet-50.via-violet-50.to-slate-50 {
+  background-color: #2B1D12 !important;
+}
+html[data-theme='dark'][data-accent="espresso"] .border-violet-100,
+html[data-theme='dark'][data-accent="espresso"] .border-violet-200,
+html[data-theme='dark'][data-accent="espresso"] .border-violet-200\/60,
+html[data-theme='dark'][data-accent="espresso"] .border-violet-200\/70,
+html[data-theme='dark'][data-accent="espresso"] .border-violet-200\/80,
+html[data-theme='dark'][data-accent="espresso"] .border-violet-200\/90,
+html[data-theme='dark'][data-accent="espresso"] .border-violet-300 {
+  border-color: #6B4A2F !important;
+}
+html[data-theme='dark'][data-accent="espresso"] .text-violet-950,
+html[data-theme='dark'][data-accent="espresso"] .text-violet-900,
+html[data-theme='dark'][data-accent="espresso"] .text-violet-800,
+html[data-theme='dark'][data-accent="espresso"] .text-violet-700,
+html[data-theme='dark'][data-accent="espresso"] .text-violet-600 {
+  color: #E6CFB8 !important;
+}
+
 /* [v7.6.63] Self-hosted Padauk (SIL OFL 1.1, full files — NO
    unicode-range splitting, NO variable subsets): the Records
    balance card uses this face via .balance-card-font. Two static

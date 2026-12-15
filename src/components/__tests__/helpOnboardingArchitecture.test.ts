@@ -26,17 +26,14 @@ describe('Help, Guide, Tips & Tutorial architecture (Phase 10)', () => {
     expect(appSrc).toContain('transactions.length > 0 || debts.length > 0 || budgets.length > 0;');
     expect(appSrc).toContain('markTutorialSeen();');
 
-    const onboardingSrc = readSrc('src/components/help/FirstStepsOnboardingCard.tsx');
-    expect(onboardingSrc).toContain('transactionsCount >= 3');
-    expect(onboardingSrc).toContain("isTipDismissed('dashboard_onboarding')");
-    expect(onboardingSrc).toContain("dismissTip('dashboard_onboarding')");
-
+    // No permanent Getting Started card on Home; tutorial dialog only.
     const dashSrc = readSrc('src/components/Dashboard.tsx');
-    expect(dashSrc).toContain('<FirstStepsOnboardingCard');
-    expect(dashSrc).toContain('transactions.length < 3 &&');
+    expect(dashSrc).not.toContain('FirstStepsOnboardingCard');
+    const prefSrc = readSrc('src/context/PreferencesContext.tsx');
+    expect(prefSrc).toContain("'ngwe_tutorial_done'");
   });
 
-  it('uses dismissible SmartDismissibleTip for inline feature hints and exposes replay in Advanced Settings', () => {
+  it('uses dismissible SmartDismissibleTip for inline feature hints and exposes replay in Settings Help', () => {
     for (const rel of [
       'src/components/WalletsView.tsx',
       'src/components/BudgetModal.tsx',
@@ -46,8 +43,8 @@ describe('Help, Guide, Tips & Tutorial architecture (Phase 10)', () => {
       expect(readSrc(rel)).toContain('<SmartDismissibleTip');
     }
 
-    const advSrc = readSrc('src/components/settings/AdvancedSettingsSection.tsx');
-    expect(advSrc).toContain('id="settings-replay-tour-tips"');
+    const advSrc = readSrc('src/components/settings/HelpSecuritySections.tsx');
+    expect(advSrc).toContain("'settings-replay-tour-tips'");
     expect(advSrc).toContain('resetOnboardingTips()');
     expect(advSrc).toContain('openTutorial()');
 

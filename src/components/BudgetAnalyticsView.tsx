@@ -999,7 +999,18 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                       {/* Progress Bar */}
                       <div className="mt-3 space-y-1">
                         <div className="flex items-center justify-between text-xs text-slate-500">
-                          <span className="font-semibold">{percent === null ? '—' : `${percent}% ${pick('သုံးစွဲပြီး', 'used', lang)}`}</span>
+                          <span className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold">{percent === null ? '—' : `${percent}% ${pick('သုံးစွဲပြီး', 'used', lang)}`}</span>
+                            {isOver ? (
+                              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                                {pick('ဘတ်ဂျက် ကျော်ပြီ', 'Over budget', lang)}
+                              </span>
+                            ) : isNear ? (
+                              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                {pick('80% ကျော်ပြီ သတိထား', 'Near limit', lang)}
+                              </span>
+                            ) : null}
+                          </span>
                           <span>
                             {isOver ? (
                               <span className="text-rose-700 font-bold" title={formatMMK(overAmount)}>

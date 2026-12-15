@@ -38,7 +38,7 @@ interface AccountModalProps {
   onClose: () => void;
   lang: Lang;
   onToggleLang?: () => void;
-  onOpenSettings?: (tab?: 'general' | 'customize' | 'config' | 'advanced') => void;
+  onOpenSettings?: (tab?: 'general' | 'notifications' | 'money' | 'security' | 'advanced') => void;
   onManualSyncUp: () => Promise<void>;
   onManualSyncDown: (overrideWorkspaceId?: string) => Promise<void>;
   onOpenLoginScreen?: () => void;

@@ -104,7 +104,7 @@ describe('fixed header + spacer (v7.6.97)', () => {
     // [v7.7.4] the wrapper fills the screen width (no 1440 cap) and carries the
     // left rail; main itself is full-width inside it, padding untouched.
     expect(APP).toContain('<div className="flex-1 w-full flex items-start">');
-    expect(APP).toContain('<main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">');
+    expect(APP).toContain('<main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4" onTouchStart={handleMainTouchStart} onTouchEnd={handleMainTouchEnd}>');
   });
 });
 

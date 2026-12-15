@@ -12,6 +12,7 @@ import {
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { safeGetItem, safeSetItem } from '../../utils/storage';
 import { t, type Lang } from '../../utils/i18n';
+import { pick } from '../../utils/i18nText';
 import { AmountDisplaySelector } from './AmountDisplaySelector';
 import { SettingsActionRow, SettingsCardGroup } from './SettingsPrimitives';
 import { apiGetMe } from '../../lib/postgresApiClient';
@@ -145,7 +146,9 @@ export const ConfigurationSection: React.FC<ConfigurationSectionProps> = ({
               onChange={(e) => setLimitInput(e.target.value)}
               className="flex-1 min-h-11 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
               placeholder="20000"
+              aria-label={pick('နေ့စဉ် ကန့်သတ်ချက် (MMK)', 'Daily limit (MMK)', lang)}
             />
+            <span className="self-center text-xs font-bold text-slate-500 shrink-0">MMK</span>
             <button
               type="button"
               id="settings-daily-limit-save"

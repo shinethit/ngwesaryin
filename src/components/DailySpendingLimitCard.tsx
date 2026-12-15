@@ -202,6 +202,7 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
   const isOverBudget = todaySpent > dailyLimit;
   // [v7.5.74] percentage is null when the daily limit is 0 and spending > 0 — no % exists, so none is shown (never a fabricated 150% or a contradictory "0% used" next to the Over Budget badge). No 150 cap when the limit > 0.
   const percentage: number | null = dailyLimit > 0 ? Math.round((todaySpent / dailyLimit) * 100) : (todaySpent > 0 ? null : 0);
+  const isNearLimit = !isOverBudget && percentage !== null && percentage >= 80;
 
   const handleSaveLimit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -308,8 +309,19 @@ export const DailySpendingLimitCard: React.FC<DailySpendingLimitCardProps> = ({
       {/* Progress Bar */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px] font-mono font-bold">
-          <span className={isOverBudget ? 'text-rose-700' : 'text-emerald-700'}>
-            {percentage === null ? '—' : `${percentage}% ${pick('သုံးစွဲပြီး', 'used', lang)}`}
+          <span className="flex items-center gap-1.5 flex-wrap">
+            <span className={isOverBudget ? 'text-rose-700' : isNearLimit ? 'text-amber-700' : 'text-emerald-700'}>
+              {percentage === null ? '—' : `${percentage}% ${pick('သုံးစွဲပြီး', 'used', lang)}`}
+            </span>
+            {isOverBudget ? (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                {pick('ဘတ်ဂျက် ကျော်ပြီ', 'Over budget', lang)}
+              </span>
+            ) : isNearLimit ? (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                {pick('80% ကျော်ပြီ သတိထား', 'Near limit', lang)}
+              </span>
+            ) : null}
           </span>
           <span className="text-slate-500" title={isOverBudget ? formatMMK(todaySpent - dailyLimit) : formatMMK(dailyLimit - todaySpent)}>
             {isOverBudget

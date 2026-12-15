@@ -298,10 +298,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     ) : null;
 
   const popularSearches = [
-    { label: 'လစာ (Salary)', query: 'လစာ' },
+    { label: 'လစာ', query: 'လစာ' },
     { label: 'KPay', query: 'kpay' },
-    { label: 'အကြွေး (Debts)', query: 'အကြွေး' },
-    { label: 'အစားအသောက် (Food)', query: 'အစား' },
+    { label: 'အကြွေး', query: 'အကြွေး' },
+    { label: 'အစားအသောက်', query: 'အစား' },
     { label: 'ဈေးဖိုး', query: 'ဈေး' },
     { label: 'ဆေးဖိုး', query: 'ဆေး' },
   ];

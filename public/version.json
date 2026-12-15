@@ -1,18 +1,18 @@
 {
-  "version": "v7.7.25",
-  "buildNumber": 434,
+  "version": "v7.7.26",
+  "buildNumber": 435,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "မထည့်မနေရ မဟုတ်တဲ့ အကွက်တွေ (မထည့်လည်းရ) လို့ ရှင်းရှင်း ပြပါတယ်။",
-    "ရွေးချယ်ရန် ဆိုတာ ရွေးရတဲ့နေရာမှာပဲ ကျန်ပါတယ်။",
-    "Label တွေ တိုပြီး လိုရင်းရောက်သွားပါတယ်။",
+    "မြန်မာစာသားထဲ မလိုတဲ့ English ကွင်းစာ ဖယ်ထားပါတယ်။",
+    "နည်းပညာစကားလုံးနဲ့ unit တွေမှာ ကွင်းစာ ကျန်ပါတယ်။",
+    "Label တွေ တိုပြီး ရှင်းသွားပါတယ်။",
     "ထိုင်း/တရုတ် ဘာသာပြန် မပျောက်ပါဘူး။",
     "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။"
   ],
   "changesEn": [
-    "Optional fields now clearly say (optional) in Myanmar.",
-    "Select wording stays only where you actually select.",
-    "Labels are shorter and to the point.",
+    "Removed unnecessary English parentheticals from Myanmar text.",
+    "Technical terms and units keep their parentheticals.",
+    "Labels are shorter and clearer.",
     "Thai and Chinese coverage kept.",
     "No other behaviour changed."
   ],

@@ -3134,7 +3134,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-[11px] text-slate-500">
-                        {pickTpl('စနစ်တစ်ခုလုံးရှိ သုံးစွဲသူ အားလုံး ({0} Accounts) ၏ မှတ်တမ်းပေါင်း {1} ခုမှ ပင်မ ကဏ္ဍအလိုက် အသုံးစရိတ် ပမာဏနှင့် ခွဲဝေမှုနှုန်း (Live System Data) -', 'Live aggregated distribution across all {0} accounts ({1} total records) -', lang, usersList.length, effectiveTransactions.length)}
+                        {pickTpl('စနစ်တစ်ခုလုံးရှိ သုံးစွဲသူ အားလုံး ({0} Accounts) ၏ မှတ်တမ်းပေါင်း {1} ခုမှ ပင်မ ကဏ္ဍအလိုက် အသုံးစရိတ် ပမာဏနှင့် ခွဲဝေမှုနှုန်း -', 'Live aggregated distribution across all {0} accounts ({1} total records) -', lang, usersList.length, effectiveTransactions.length)}
                       </p>
                       <div className="flex items-center gap-2">
                         <button
@@ -3206,7 +3206,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-[11px] text-slate-500">
-                        {pick('စနစ်တစ်ခုလုံးရှိ သုံးစွဲသူ အားလုံး၏ ကဏ္ဍခွဲများအလိုက် အမှန်တကယ် သုံးစွဲမှုနှုန်း (All Users Live Data) -', 'Granular live sub-category share breakdown across all users:', lang)}
+                        {pick('စနစ်တစ်ခုလုံးရှိ သုံးစွဲသူ အားလုံး၏ ကဏ္ဍခွဲများအလိုက် အမှန်တကယ် သုံးစွဲမှုနှုန်း -', 'Granular live sub-category share breakdown across all users:', lang)}
                       </p>
 
                       {/* Parent Filter */}
@@ -4781,7 +4781,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500"
                     />
                     <span className="text-xs font-bold text-slate-700">
-                      {pick('🏃 စာတန်းပြေး (Marquee) ဖွင့်မည်', 'Enable Marquee (Scrolling Ticker)', lang)}
+                      {pick('🏃 စာတန်းပြေး ဖွင့်မည်', 'Enable Marquee (Scrolling Ticker)', lang)}
                     </span>
                   </label>
 
@@ -5519,7 +5519,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       type="text"
                       value={visitorSearch}
                       onChange={(e) => setVisitorSearch(e.target.value)}
-                      placeholder={pick('ရှာဖွေရန် (Country, Device)...', 'Search country, device...', lang)}
+                      placeholder={pick('ရှာဖွေရန်...', 'Search country, device...', lang)}
                       className="w-full pl-8 pr-3 py-1.5 bg-white text-base border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
                     />
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />

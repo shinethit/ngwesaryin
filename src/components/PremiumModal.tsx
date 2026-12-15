@@ -379,7 +379,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
       premium: true,
     },
     {
-      titleMy: 'အဖွဲ့ဝင်/မိသားစု တွဲဖက်သုံးစွဲခြင်း (Collaborators)',
+      titleMy: 'အဖွဲ့ဝင်/မိသားစု တွဲဖက်သုံးစွဲခြင်း',
       titleEn: 'Collaborators / Workspace Sharing',
       free: pickTpl('{0} ယောက် အထိ', 'Up to {1} members', lang, fmtCount(freeLimits.maxCollaborators, 'my'), fmtCount(freeLimits.maxCollaborators, 'en')),
       premium: pick('စိတ်ကြိုက် အကန့်အသတ်မဲ့', 'Unlimited members', lang),
@@ -662,7 +662,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                             <>
                               <Sparkles className="w-4 h-4 fill-white" />
                               <span>
-                                {pick('✨ ၃ လ အခမဲ့ Premium ရယူမည် (Get Free Trial 3 Months)', '✨ Claim 3 Months Free Premium Trial', lang)}
+                                {pick('✨ ၃ လ အခမဲ့ Premium ရယူမည်', '✨ Claim 3 Months Free Premium Trial', lang)}
                               </span>
                             </>
                           )}

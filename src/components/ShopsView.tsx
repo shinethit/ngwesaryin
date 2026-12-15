@@ -2468,7 +2468,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             <div className="space-y-4">
                 <div className="space-y-1.5">
                   <h4 className="font-extrabold text-slate-900 text-xs text-violet-700">
-                    {pick('၁။ အခြေခံ မူဝါဒ (Core Policy)', '1. Core Usage Policy', lang)}
+                    {pick('၁။ အခြေခံ မူဝါဒ', '1. Core Usage Policy', lang)}
                   </h4>
                   <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
                     <li>
@@ -2477,7 +2477,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                     </li>
                     <li>
                       <strong>{pick('တာဝန်ယူမှု ရှင်းလင်းချက်:', 'Accuracy Disclaimer:', lang)}</strong>{' '}
-                      {pick('အချက်အလက်များကို ပြည်သူများမှ ဝိုင်းဝန်းပြင်ဆင်နိုင်သော (Wiki Style) ဖြစ်သောကြောင့် သတင်းအချက်အလက်နှင့် ဈေးနှုန်းများအတွက် ဆော့ဖ်ဝဲလ်မှ တာဝန်ယူမည်မဟုတ်ပါ။', 'Community Wiki directory. We do not assume liability for incorrect pricing or vendor errors.', lang)}
+                      {pick('အချက်အလက်များကို ပြည်သူများမှ ဝိုင်းဝန်းပြင်ဆင်နိုင်သော ဖြစ်သောကြောင့် သတင်းအချက်အလက်နှင့် ဈေးနှုန်းများအတွက် ဆော့ဖ်ဝဲလ်မှ တာဝန်ယူမည်မဟုတ်ပါ။', 'Community Wiki directory. We do not assume liability for incorrect pricing or vendor errors.', lang)}
                     </li>
                     <li>
                       <strong>{pick('တရားဝင်မှု:', 'Legality:', lang)}</strong>{' '}
@@ -2488,7 +2488,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
 
                 <div className="space-y-1.5">
                   <h4 className="font-extrabold text-slate-900 text-xs text-emerald-700">
-                    {pick('၂။ မျှဝေခြင်း လမ်းညွှန်ချက်များ (Contribution Guidelines)', '2. Contribution Guidelines', lang)}
+                    {pick('၂။ မျှဝေခြင်း လမ်းညွှန်ချက်များ', '2. Contribution Guidelines', lang)}
                   </h4>
                   <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
                     <li>

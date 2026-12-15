@@ -326,8 +326,8 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             <div className="flex items-center gap-1">
               <h3 className="font-bold text-base sm:text-lg text-slate-900 min-w-0">
                 {walletToEdit
-                  ? pick('အကောင့် အချက်အလက် ပြင်ဆင်ခြင်း', 'Edit Wallet Information', lang)
-                  : pick('အကောင့် / ပိုက်ဆံအိတ် အသစ်ထည့်သွင်းခြင်း', 'Add New Wallet / Account', lang)}
+                  ? pick('ပိုက်ဆံအိတ် ပြင်မည်', 'Edit Wallet', lang)
+                  : pick('ပိုက်ဆံအိတ်အသစ်', 'Add Wallet', lang)}
               </h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
               <HeadingInfoButton info={walletFormInfo} lang={lang} />
@@ -388,11 +388,8 @@ export const WalletModal: React.FC<WalletModalProps> = ({
           {/* Currency Selection & Exchange Rate Row */}
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3">
             <div>
-              <label className="block text-slate-900 font-bold mb-1.5 flex items-center justify-between">
-                <span className="min-w-0">{pick('ငွေကြေး အမျိုးအစား (Currency):', 'Wallet Currency:', lang)}</span>
-                <span className="text-[11px] font-semibold text-emerald-700 shrink-0">
-                  {selectedCurrInfo.flag} {selectedCurrInfo.code} ({selectedCurrInfo.symbol})
-                </span>
+              <label className="block text-slate-900 font-bold mb-1.5">
+                {pick('ငွေကြေး အမျိုးအစား:', 'Wallet Currency:', lang)}
               </label>
               <select
                 value={currency}
@@ -404,7 +401,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               >
                 {SUPPORTED_CURRENCIES.map((curr) => (
                   <option key={curr.code} value={curr.code}>
-                    {curr.flag} {curr.code} - {nameOf(curr, lang)}
+                    {curr.flag} {nameOf(curr, lang)}
                   </option>
                 ))}
               </select>
@@ -500,7 +497,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-slate-700 font-bold min-w-0">
-                {pickTpl('လက်ကျန်ငွေ ({0}):', 'Balance ({0}):', lang, selectedCurrInfo.code)}
+                {pick('ကနဦးလက်ကျန်:', 'Opening balance:', lang)}
               </label>
               {currency !== 'MMK' && parsedBalance > 0 && (
                 <span className="text-xs font-bold text-emerald-700 shrink-0">
@@ -641,7 +638,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             {/* Icon */}
             <div className="min-w-0">
               <label className="block text-slate-700 font-bold mb-1.5">
-                {pick('ပုံစံ သင်္ကေတ (Icon):', 'Account Icon:', lang)}
+                {pick('သင်္ကေတ:', 'Icon:', lang)}
               </label>
               <div className="flex items-center gap-2 flex-wrap">
                 {WALLET_ICONS.map((item) => {

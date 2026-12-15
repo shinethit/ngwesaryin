@@ -1108,7 +1108,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
                               <AlertCircle className="w-3.5 h-3.5 text-rose-700 shrink-0 mt-0.5" />
                               <div className="flex-1">
                                 <span className="font-bold text-rose-950">
-                                  {pick('ချို့ယွင်းချက် (Error): ', 'Error: ', lang)}
+                                  {pick('ချို့ယွင်းချက်: ', 'Error: ', lang)}
                                 </span>
                                 <span>{log.errorMessage}</span>
                               </div>

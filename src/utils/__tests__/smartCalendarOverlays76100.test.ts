@@ -113,7 +113,7 @@ describe('i18n census (v7.7.0)', () => {
       }
     };
     walk(root);
-    expect(count).toBe(397); // Phase 4: +12 converted ternary/JSX pickTpl calls; Phase 5: +1 guest wallet-limit message
+    expect(count).toBe(396); // Phase 4: +12 converted ternary/JSX pickTpl calls; Phase 5: +1 guest wallet-limit message; v7.7.26: -1 balance label pickTpl -> pick
   }, 30000); // [v7.7.2] whole-src walk: 5s default times out under load
 
   it('Windows backslash paths normalise to slash paths', () => {

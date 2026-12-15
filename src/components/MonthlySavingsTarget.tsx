@@ -681,7 +681,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
             {/* Quick Presets */}
             <div className="space-y-2">
               <span className="text-[11px] font-medium text-slate-400">
-                {pick('အမြန် သတ်မှတ်ချက်များ (Presets):', 'Quick Presets:', lang)}
+                {pick('အမြန် သတ်မှတ်ချက်များ:', 'Quick Presets:', lang)}
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <button

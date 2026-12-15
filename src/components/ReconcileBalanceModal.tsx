@@ -233,7 +233,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
             <div>
               <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-1 mb-1">
                 <label className="block text-xs font-bold text-slate-800 min-w-0">
-                  {pick('လက်ထဲရှိ အမှန်တကယ် လက်ကျန်ငွေ (Actual Amount):', 'Actual Real-World Cash / Bank Amount:', lang)}
+                  {pick('လက်ထဲရှိ အမှန်တကယ် လက်ကျန်ငွေ:', 'Actual Real-World Cash / Bank Amount:', lang)}
                 </label>
                 <button
                   type="button"
@@ -384,7 +384,7 @@ export const ReconcileBalanceModal: React.FC<ReconcileBalanceModalProps> = ({
               classes, label and placeholder as before. */}
           <div className="p-3 bg-violet-50/70 border border-violet-200 rounded-xl space-y-2 animate-fadeIn">
             <label className="block text-[11px] font-semibold text-slate-700">
-              {pick('မှတ်ချက် (Adjustment Note):', 'Adjustment Note:', lang)}
+              {pick('မှတ်ချက်:', 'Adjustment Note:', lang)}
             </label>
             <input
               type="text"

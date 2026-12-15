@@ -1262,7 +1262,7 @@ export function useTransactionHandlers({
       }
 
       showToast(
-        pick('ငွေစာရင်းနှင့် ယာဉ်မှတ်တမ်း (Vehicle Log) သို့ တစ်ပြိုင်တည်း ထည့်သွင်းပြီးပါပြီ ✓', 'Transaction & Vehicle record synced successfully ✓', lang)
+        pick('ငွေစာရင်းနှင့် ယာဉ်မှတ်တမ်း သို့ တစ်ပြိုင်တည်း ထည့်သွင်းပြီးပါပြီ ✓', 'Transaction & Vehicle record synced successfully ✓', lang)
       );
       // [v7.5.60 S2] Close only now that the record has landed.
       setIsTxModalOpen(false);

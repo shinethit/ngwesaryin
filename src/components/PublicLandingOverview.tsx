@@ -165,7 +165,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
           <Cloud className="w-4 h-4 text-violet-600 shrink-0" />
           <h3 className="text-xs sm:text-sm font-bold text-slate-900">
             {pick(
-              'Google Sign-In နှင့် ဒေတာ လုံခြုံရေး အသုံးပြုမှု (Data Usage & Privacy)',
+              'Google Sign-In နှင့် ဒေတာ လုံခြုံရေး အသုံးပြုမှု',
               'How NgweSarYin Uses Google Sign-In & Protects Your Data',
               lang,
             )}
@@ -209,7 +209,7 @@ export const PublicLandingOverview: React.FC<PublicLandingOverviewProps> = ({
             href="/privacy#account-deletion-policy"
             className="text-slate-600 hover:text-violet-700 hover:underline"
           >
-            {pick('အကောင့်ဖျက်သိမ်းခြင်း မူဝါဒ (Account Deletion Policy)', 'Account Deletion Policy', lang)}
+            {pick('အကောင့်ဖျက်သိမ်းခြင်း မူဝါဒ', 'Account Deletion Policy', lang)}
           </a>
           {onOpenPrivacy && (
             <button

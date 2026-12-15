@@ -530,18 +530,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (err?.code === 'TRIAL_ALREADY_CLAIMED') {
           return {
             success: false,
-            error: 'ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ စမ်းသုံးခွင့် ရယူပြီး ဖြစ်ပါသည် (Trial already claimed)',
+            error: 'ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ စမ်းသုံးခွင့် ရယူပြီး ဖြစ်ပါသည်',
           };
         }
         if (err?.code === 'TRIAL_WINDOW_EXPIRED') {
           return {
             success: false,
-            error: 'အကောင့်ဖွင့်ပြီး ၁ လ (ရက် ၃၀) အတွင်းသာ ၃ လ အခမဲ့ လက်ဆောင် ရယူနိုင်ပါသည် (Trial eligibility expired)',
+            error: 'အကောင့်ဖွင့်ပြီး ၁ လ (ရက် ၃၀) အတွင်းသာ ၃ လ အခမဲ့ လက်ဆောင် ရယူနိုင်ပါသည်',
           };
         }
         return {
           success: false,
-          error: err?.message || 'Cloud သို့ သိမ်းဆည်းမရပါ — အင်တာနက်/VPN စစ်ပြီး ပြန်ကြိုးစားပါ (Cloud write failed)',
+          error: err?.message || 'Cloud သို့ သိမ်းဆည်းမရပါ — အင်တာနက်/VPN စစ်ပြီး ပြန်ကြိုးစားပါ',
         };
       }
     }
@@ -562,14 +562,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const userSnap = await tx.get(userRef);
         const data = userSnap.exists() ? userSnap.data() : {};
         if (data.trialClaimed || userProfile?.trialClaimed) {
-          claimError = 'ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ စမ်းသုံးခွင့် ရယူပြီး ဖြစ်ပါသည် (Trial already claimed)';
+          claimError = 'ဤအကောင့်ဖြင့် ၃ လ အခမဲ့ စမ်းသုံးခွင့် ရယူပြီး ဖြစ်ပါသည်';
           return;
         }
         const rawCreatedAt = data.createdAt || auth.currentUser!.metadata.creationTime || now.toISOString();
         const diffDays = (nowTime - new Date(rawCreatedAt).getTime()) / (1000 * 60 * 60 * 24);
         // [v7.5.55 E30] Trial eligibility is 30 days everywhere.
         if (diffDays > 30) {
-          claimError = 'အကောင့်ဖွင့်ပြီး ၁ လ (ရက် ၃၀) အတွင်းသာ ၃ လ အခမဲ့ လက်ဆောင် ရယူနိုင်ပါသည် (Trial eligibility expired)';
+          claimError = 'အကောင့်ဖွင့်ပြီး ၁ လ (ရက် ၃၀) အတွင်းသာ ၃ လ အခမဲ့ လက်ဆောင် ရယူနိုင်ပါသည်';
           return;
         }
         // [v7.5.92] buildTrialProfileUpdate ALWAYS includes
@@ -591,7 +591,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }, { merge: true });
       });
       if (claimError || !updatedProfile) {
-        return { success: false, error: claimError || 'Cloud သို့ သိမ်းဆည်းမရပါ — အင်တာနက်/VPN စစ်ပြီး ပြန်ကြိုးစားပါ (Cloud write failed)' };
+        return { success: false, error: claimError || 'Cloud သို့ သိမ်းဆည်းမရပါ — အင်တာနက်/VPN စစ်ပြီး ပြန်ကြိုးစားပါ' };
       }
       const expiresAt = updatedProfile.premiumExpiresAt;
 

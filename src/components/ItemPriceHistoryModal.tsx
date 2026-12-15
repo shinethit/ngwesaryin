@@ -424,7 +424,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                 {pick('ပစ္စည်းဝယ်ယူမှု မှတ်တမ်း မတွေ့ပါ', 'No item purchase histories found.', lang)}
               </p>
               <p className="text-xs text-slate-400 max-w-md mx-auto">
-                {pick('ငွေထွက်စာရင်း သွင်းသည့်အခါ ကဏ္ဍခွဲ သို့မဟုတ် မှတ်ချက် (Note) တွင် ပစ္စည်းအမည် ထည့်သွင်းထားပါက ဈေးနှုန်းပြောင်းလဲမှုများကို ဤနေရာတွင် စနစ်တကျ တွေ့မြင်ရမည်ဖြစ်ပါသည်။', 'Record expenses with Sub-Categories or item notes to automatically track price changes over time.', lang)}
+                {pick('ငွေထွက်စာရင်း သွင်းသည့်အခါ ကဏ္ဍခွဲ သို့မဟုတ် မှတ်ချက် တွင် ပစ္စည်းအမည် ထည့်သွင်းထားပါက ဈေးနှုန်းပြောင်းလဲမှုများကို ဤနေရာတွင် စနစ်တကျ တွေ့မြင်ရမည်ဖြစ်ပါသည်။', 'Record expenses with Sub-Categories or item notes to automatically track price changes over time.', lang)}
               </p>
             </div>
           ) : (

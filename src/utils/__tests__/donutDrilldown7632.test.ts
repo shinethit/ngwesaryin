@@ -304,13 +304,13 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.15");
-    expect(CURRENT_BUILD_NUMBER).toBe(424);
-    expect(VERSION_JSON.version).toBe("v7.7.15");
-    expect(VERSION_JSON.buildNumber).toBe(424);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
+    expect(CURRENT_BUILD_NUMBER).toBe(425);
+    expect(VERSION_JSON.version).toBe("v7.7.16");
+    expect(VERSION_JSON.buildNumber).toBe(425);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.15");
-    expect(entry.buildNumber).toBe(424);
+    expect(entry.version).toBe("v7.7.16");
+    expect(entry.buildNumber).toBe(425);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

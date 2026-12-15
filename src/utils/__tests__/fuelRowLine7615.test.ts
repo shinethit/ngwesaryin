@@ -226,7 +226,7 @@ describe('fuel guide close no longer closes the entry form (v7.6.15)', () => {
 
   it('the entry-form backdrop close routes through its unsaved-changes guard', () => {
     expect(MODAL_SRC).toContain(
-      '<div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4" onClick={requestClose}>',
+      '<div className="fixed inset-0 z-[60] bg-slate-900/75 flex items-center justify-center p-3 sm:p-4" onClick={requestClose}>',
     );
     expect(MODAL_SRC).toContain('onClick={(e) => e.stopPropagation()}');
   });
@@ -270,17 +270,17 @@ describe('neutral form category icon and color (v7.6.15)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.15");
-    expect(CURRENT_BUILD_NUMBER).toBe(424);
-    expect(VERSION_JSON.version).toBe("v7.7.15");
-    expect(VERSION_JSON.buildNumber).toBe(424);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
+    expect(CURRENT_BUILD_NUMBER).toBe(425);
+    expect(VERSION_JSON.version).toBe("v7.7.16");
+    expect(VERSION_JSON.buildNumber).toBe(425);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.15");
-    expect(entry.buildNumber).toBe(424);
+    expect(entry.version).toBe("v7.7.16");
+    expect(entry.buildNumber).toBe(425);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဖုန်းမျက်နှာပြင် အမှားများ ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Mobile layout fixes");
+    expect(entry.titleMy).toBe("ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("More mobile layout cleanup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);

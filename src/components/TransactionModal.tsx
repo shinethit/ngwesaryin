@@ -2764,7 +2764,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4" onClick={requestClose}>
+    <div className="fixed inset-0 z-[60] bg-slate-900/75 flex items-center justify-center p-3 sm:p-4" onClick={requestClose}>
       <div
         ref={dialogRef}
         role="dialog"

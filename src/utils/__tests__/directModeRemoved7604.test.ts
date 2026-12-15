@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.15");
-    expect(CURRENT_BUILD_NUMBER).toBe(424);
-    expect(VERSION_JSON.version).toBe("v7.7.15");
-    expect(VERSION_JSON.buildNumber).toBe(424);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.16");
+    expect(CURRENT_BUILD_NUMBER).toBe(425);
+    expect(VERSION_JSON.version).toBe("v7.7.16");
+    expect(VERSION_JSON.buildNumber).toBe(425);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.15");
-    expect(top.buildNumber).toBe(424);
+    expect(top.version).toBe("v7.7.16");
+    expect(top.buildNumber).toBe(425);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဖုန်းမျက်နှာပြင် အမှားများ ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Mobile layout fixes");
+    expect(top.titleMy).toBe("ဖုန်းမျက်နှာပြင် ရှင်းလင်းမှု ထပ်မံပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("More mobile layout cleanup");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

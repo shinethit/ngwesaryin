@@ -121,7 +121,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4" onClick={(event) => { event.stopPropagation(); onClose(); }}>
+    <div className="fixed inset-0 z-[60] bg-slate-900/75 flex items-center justify-center p-3 sm:p-4" onClick={(event) => { event.stopPropagation(); onClose(); }}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={pick('ကဏ္ဍ ရွေးချယ်ရန်', 'Select category', lang)} className="bg-white w-full sm:max-w-md rounded-3xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
 
         <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -169,7 +169,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-2 space-y-2">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-2 space-y-1.5">
           {onManageCategories && (
             <button type="button"
               onClick={() => { onClose(); onManageCategories(); }}
@@ -203,14 +203,14 @@ export const CategoryPickerModal: React.FC<Props> = ({
                     if (hasSubs) toggleExpand(cat.id);
                     else handleSelectMainOnly(cat);
                   }}
-                  className={'w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-slate-50 ' +
+                  className={'w-full flex items-center gap-2.5 px-3 py-2.5 text-left transition-colors active:bg-slate-50 ' +
                     (isCatSelected ? 'bg-emerald-50/60' : 'hover:bg-slate-50')}>
 
                   <CategoryTile
                     categoryId={cat.id}
                     icon={cat.icon}
                     color={cat.color || '#10B981'}
-                    sizeClassName="w-10 h-10"
+                    sizeClassName="w-9 h-9"
                     roundedClassName="rounded-xl"
                     iconClassName="w-5 h-5"
                     extraClassName="text-white"
@@ -245,7 +245,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
                         in every category was noisy; "အထွေထွေ" says it. */}
                     <button type="button"
                       onClick={() => handleSelectMainOnly(cat)}
-                      className={'relative w-full flex items-center gap-3 pl-3 pr-3 py-2.5 rounded-xl text-left transition-colors ' +
+                      className={'relative w-full flex items-center gap-2.5 pl-3 pr-3 py-2 rounded-xl text-left transition-colors ' +
                         (isCatSelected ? 'bg-emerald-100/70' : 'hover:bg-slate-50')}>
                       <div className="absolute left-[-14px] top-1/2 w-3 h-px bg-slate-200" />
                       <CategoryTile
@@ -279,7 +279,7 @@ export const CategoryPickerModal: React.FC<Props> = ({
                       return (
                         <button key={sub.id} type="button"
                           onClick={() => handleSelectSub(cat, sub)}
-                          className={'relative w-full flex items-center gap-3 pl-3 pr-3 py-2.5 rounded-xl text-left transition-colors ' +
+                          className={'relative w-full flex items-center gap-2.5 pl-3 pr-3 py-2 rounded-xl text-left transition-colors ' +
                             (isSubSelected ? 'bg-emerald-100/70' : 'hover:bg-slate-50')}>
 
                           <div className="absolute left-[-14px] top-1/2 w-3 h-px bg-slate-200" />

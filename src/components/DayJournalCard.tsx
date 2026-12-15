@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Eye, EyeOff, Flame, History, Lock, NotebookPen, PenLine, Trash2 } from 'lucide-react';
+import { Bookmark, Eye, EyeOff, Flame, History, Lock, MapPin, NotebookPen, PenLine, Trash2 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
 import { textOf } from '../utils/i18nText';
@@ -11,11 +11,15 @@ import {
 } from '../utils/journal';
 import {
   JOURNAL_MOODS,
+  journalBodyText,
+  journalIsBookmarked,
   journalMoodOf,
   journalOnThisDay,
+  journalPlaceOf,
   journalStreak,
   journalTagsOf,
 } from '../utils/journalInsights';
+import { JournalLockGate } from './JournalLockGate';
 
 // [v7.7.11] Day Journal directly BELOW the calendar summary (user
 // order 2026-12-14). Rendered only while Daily Notes is enabled —
@@ -39,6 +43,12 @@ interface DayJournalCardProps {
   onAdd?: (date: string) => void;
   onEdit?: (entry: JournalEntry) => void;
   onDelete?: (entry: JournalEntry) => void;
+  // [v7.7.12] App-PIN journal lock: while locked the panel shows
+  // only the PIN gate — no entry text, no add/edit buttons.
+  locked?: boolean;
+  pinHash?: string;
+  pinSalt?: string;
+  onUnlock?: () => void;
 }
 
 export const DayJournalCard: React.FC<DayJournalCardProps> = ({
@@ -50,6 +60,10 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   onAdd,
   onEdit,
   onDelete,
+  locked = false,
+  pinHash = '',
+  pinSalt = '',
+  onUnlock,
 }) => {
   const my = lang === 'my';
   const [visible, setVisible] = useState(true);
@@ -73,7 +87,8 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
     const mood = journalMoodOf(entry);
     const moodLabel = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
     const tags = journalTagsOf(entry);
-    if (!moodLabel && tags.length === 0) return null;
+    const bookmarked = journalIsBookmarked(entry);
+    if (!moodLabel && tags.length === 0 && !bookmarked) return null;
     return (
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {moodLabel && (
@@ -93,6 +108,12 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
             #{tag}
           </span>
         ))}
+        {bookmarked && (
+          <span data-journal-bookmarked="true" className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-800">
+            <Bookmark className="h-3 w-3" />
+            {my ? 'အမှတ်အသား' : 'Bookmarked'}
+          </span>
+        )}
       </div>
     );
   };
@@ -126,7 +147,12 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
         </button>
       </div>
 
-      {visible && (
+      {visible && locked && (
+        <div className="mt-2">
+          <JournalLockGate lang={lang} pinHash={pinHash} pinSalt={pinSalt} onUnlock={() => onUnlock?.()} compact />
+        </div>
+      )}
+      {visible && !locked && (
         <div data-journal-day-body="true">
           <p className="mt-1 flex items-start gap-1 text-[11px] font-semibold text-violet-700">
             <Lock className="mt-0.5 h-3 w-3 shrink-0" />
@@ -172,8 +198,14 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
                   className="rounded-xl bg-violet-50/60 p-3"
                   data-journal-entry-id={entry.id}
                 >
+                  {journalPlaceOf(entry) && (
+                    <p className="mb-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-800" data-journal-place="true">
+                      <MapPin className="h-3 w-3" />
+                      {journalPlaceOf(entry)}
+                    </p>
+                  )}
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">
-                    {entry.text}
+                    {journalBodyText(entry)}
                   </p>
                   {entryChips(entry)}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -234,7 +266,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
                       {formatJournalDateLabel(entry.date, lang)}
                     </span>
                     <span className="mt-0.5 block whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
-                      {entry.text}
+                      {journalBodyText(entry)}
                     </span>
                     {entryChips(entry)}
                   </button>

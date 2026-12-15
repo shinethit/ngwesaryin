@@ -20,6 +20,23 @@ export const CONTAINER_MAX_PX = 0; // [v7.7.4] no cap: desktop fills the screen 
 export const LEFT_RAIL_PX = 240; // PR DesktopNavRail w-60
 export const RIGHT_RAIL_TABLET_PX = 0; // no right rail on tablet (see above)
 export const RIGHT_RAIL_DESKTOP_PX = 320;
+// [v7.7.12] Side columns grow on wide screens (user 2026-12-15:
+// rails too narrow, calendar cells tiny at 1920px). Left rail
+// 240 -> 280 (>=1440px) -> 300 (>=1600px); right rail 320 (lg)
+// -> 380 (xl) -> 420 (>=1440px) -> 460 (>=1600px) -> 480
+// (>=1920px). Shell classes in App.tsx/DesktopNavRail.tsx match.
+export function leftRailPxForWidth(widthPx: number): number {
+  if (widthPx >= 1600) return 300;
+  if (widthPx >= 1440) return 280;
+  return LEFT_RAIL_PX;
+}
+export function rightRailPxForWidth(widthPx: number): number {
+  if (widthPx >= 1920) return 480;
+  if (widthPx >= 1600) return 460;
+  if (widthPx >= 1440) return 420;
+  if (widthPx >= 1280) return 380;
+  return RIGHT_RAIL_DESKTOP_PX;
+}
 export const COLUMN_GAP_PX = 20;
 /** Header height at sm+ (73px, v7.6.97 spacer) + 20px breathing room. */
 export const RAIL_STICKY_TOP_PX = 93;
@@ -52,9 +69,9 @@ export function centreWidthForViewport(widthPx: number): number {
   if (band === 'tablet') return container - LEFT_RAIL_PX - padding;
   return (
     container -
-    LEFT_RAIL_PX -
+    leftRailPxForWidth(widthPx) -
     padding -
-    RIGHT_RAIL_DESKTOP_PX -
+    rightRailPxForWidth(widthPx) -
     COLUMN_GAP_PX
   );
 }

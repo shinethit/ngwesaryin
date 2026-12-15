@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.11");
-    expect(CURRENT_BUILD_NUMBER).toBe(420);
-    expect(VERSION_JSON.version).toBe("v7.7.11");
-    expect(VERSION_JSON.buildNumber).toBe(420);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.12");
+    expect(CURRENT_BUILD_NUMBER).toBe(421);
+    expect(VERSION_JSON.version).toBe("v7.7.12");
+    expect(VERSION_JSON.buildNumber).toBe(421);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.11");
-    expect(entry.buildNumber).toBe(420);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်ချုပ်က ရနိုင်တဲ့နေရာကို အပြည့်မသုံးဘဲ ရက်ကွက်ထဲက ပမာဏနှင့် ဈေးနေ့စာသားတွေ ပြတ်တောက်နေခဲ့ပြီး၊ အောက်ကစာရင်းက ရွေးထားသောနေ့အစား နောက်ဆုံးမှတ်တမ်းတွေကိုသာ ပြနေခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.7.12");
+    expect(entry.buildNumber).toBe(421);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကွန်ပျူတာ မျက်နှာပြင် ကြီးလာသော်လည်း ဘေးကော်လံများက အကျယ် ပုံသေ (ဘယ် 240px၊ ညာ 380px) ဖြစ်နေပြီး ပြက္ခဒိန် ရက်ကွက်ထဲက ပမာဏဂဏန်း အလယ်က ပြတ်ကျကာ ဈေးနေ့စာသား ဖြတ်ခံရပြီး၊ iPhone တွင် အပေါ်/အောက် bar များ နေရာမငြိမ်ဘဲ ရွေ့နေခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

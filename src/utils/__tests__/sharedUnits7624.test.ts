@@ -326,23 +326,23 @@ describe('shared-units wiring (v7.6.24)', () => {
 
 describe('Version bump to v7.6.72 (build 386)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.11");
-    expect(CURRENT_BUILD_NUMBER).toBe(420);
-    expect(VERSION_JSON.version).toBe("v7.7.11");
-    expect(VERSION_JSON.buildNumber).toBe(420);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.12");
+    expect(CURRENT_BUILD_NUMBER).toBe(421);
+    expect(VERSION_JSON.version).toBe("v7.7.12");
+    expect(VERSION_JSON.buildNumber).toBe(421);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.11");
-    expect(entry.buildNumber).toBe(420);
+    expect(entry.version).toBe("v7.7.12");
+    expect(entry.buildNumber).toBe(421);
     expect(entry.releaseDate).toBe('2026-12-15');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန်ချုပ် အပြည့်ပြသမှု၊ ရွေးထားသောနေ့ မှတ်တမ်းနှင့် နေ့စဉ်မှတ်စု တိုးချဲ့မှု");
-    expect(entry.titleEn).toBe("Full calendar text, selected-day records and a fuller day journal");
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ကော်လံကျယ်၊ ပြက္ခဒိန်စာသား အပြည့်နှင့် နေ့စဉ်မှတ်စု အပြည့်အစုံ");
+    expect(entry.titleEn).toBe("Wider side columns, full calendar text and a fuller Daily Notes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်ချုပ်က ရနိုင်တဲ့နေရာကို အပြည့်မသုံးဘဲ ရက်ကွက်ထဲက ပမာဏနှင့် ဈေးနေ့စာသားတွေ ပြတ်တောက်နေခဲ့ပြီး၊ အောက်ကစာရင်းက ရွေးထားသောနေ့အစား နောက်ဆုံးမှတ်တမ်းတွေကိုသာ ပြနေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — The calendar summary did not use its full space and day-cell amounts and market-day names were cut off, while the list below showed the latest records instead of the selected day.");
+    expect(entry.changesMy).toHaveLength(12);
+    expect(entry.changesEn).toHaveLength(12);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကွန်ပျူတာ မျက်နှာပြင် ကြီးလာသော်လည်း ဘေးကော်လံများက အကျယ် ပုံသေ (ဘယ် 240px၊ ညာ 380px) ဖြစ်နေပြီး ပြက္ခဒိန် ရက်ကွက်ထဲက ပမာဏဂဏန်း အလယ်က ပြတ်ကျကာ ဈေးနေ့စာသား ဖြတ်ခံရပြီး၊ iPhone တွင် အပေါ်/အောက် bar များ နေရာမငြိမ်ဘဲ ရွေ့နေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — On wide screens the side columns stayed fixed (left 240px, right 380px), so calendar day-cell amounts broke mid-number and market-day names were clipped, and on iPhone the top and bottom bars would not stay pinned.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

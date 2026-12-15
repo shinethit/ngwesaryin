@@ -37,7 +37,12 @@
 // [v7.7.5+motion-b-icons] Service Worker byte bump so PWA clients refresh Motion UI Phase B bottom nav, mascot icons & hold-to-confirm chunks atomically.
 // [v7.7.5+e2e-fix] Service Worker byte bump: debt type wire mapping, nav pill measure, FAB radial portal, category tile contrast, badges doll on mobile.
 // [v7.7.11] Service Worker byte bump for calendar/day-journal update.
-const APP_VERSION = 'v7.7.11';
+// [v7.7.12] Offline fix: precache EVERY chunk (i18nTables and
+// versionHistory were excluded, so a first load before the
+// worker controlled the page left them uncached and offline
+// boot died on a 408); a manifest/icon failure no longer kills
+// the whole install (offline shell must survive one bad asset).
+const APP_VERSION = 'v7.7.12';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE
@@ -102,6 +107,12 @@ self.addEventListener('install', (event) => {
       if (!res || !res.ok) {
         throw new Error('Precache: index.html fetch failed');
       }
+      // [v7.7.12] Clone BEFORE reading the body: res.text() disturbs
+      // it, so the old res.clone() at cache.put below threw a
+      // TypeError and EVERY fresh install rejected — the worker
+      // never activated, offline mode never existed, and the app
+      // needed live network (VPN) on every open.
+      const htmlRes = res.clone();
       const html = await res.text();
       const urls = new Set(PRECACHE_ASSETS);
       // Every hashed asset this build's index.html references.
@@ -122,37 +133,46 @@ self.addEventListener('install', (event) => {
       // index.html alone only references the entry chunks — without
       // the manifest, a lazy chunk never visited online would 408
       // offline and trip the ErrorBoundary on boot.
-      const manifestRes = await fetch('/asset-manifest.json', { cache: 'no-store' });
-      if (!manifestRes || !manifestRes.ok) {
-        throw new Error('Precache: asset-manifest.json fetch failed');
-      }
-      const manifest = await manifestRes.json();
-      if (!Array.isArray(manifest)) {
-        throw new Error('Precache: asset-manifest.json is not an array');
-      }
-      manifest.forEach((name) => {
-        if (
-          typeof name === 'string' &&
-          (name.endsWith('.js') || name.endsWith('.css')) &&
-          !name.includes('i18nTables') &&
-          !name.includes('versionHistory')
-        ) {
-          urls.add('/' + name.replace(/^\//, ''));
+      // [v7.7.12] Manifest is best-effort: if it cannot be fetched
+      // (blocked/slow host), still precache the entry shell from
+      // index.html instead of failing the whole install and
+      // leaving the app with no offline mode at all.
+      try {
+        const manifestRes = await fetch('/asset-manifest.json', { cache: 'no-store' });
+        if (manifestRes && manifestRes.ok) {
+          const manifest = await manifestRes.json();
+          if (Array.isArray(manifest)) {
+            manifest.forEach((name) => {
+              if (
+                typeof name === 'string' &&
+                (name.endsWith('.js') || name.endsWith('.css'))
+              ) {
+                // [v7.7.12] No chunk exclusions: i18nTables and
+                // versionHistory are imported on boot paths, so
+                // excluding them broke offline boot.
+                urls.add('/' + name.replace(/^\//, ''));
+              }
+            });
+          }
         }
-      });
+      } catch (e) { /* entry shell below still precaches */ }
       // addAll is all-or-nothing: one failed asset fails the whole
       // install, so a half-cached generation can never activate.
       const allUrls = [...urls];
       const priorityUrls = allUrls.filter((u) => !u.startsWith('/icons/'));
       const iconUrls = allUrls.filter((u) => u.startsWith('/icons/'));
       const BATCH_SIZE = 16;
-      for (const list of [priorityUrls, iconUrls]) {
-        for (let i = 0; i < list.length; i += BATCH_SIZE) {
-          await cache.addAll(list.slice(i, i + BATCH_SIZE));
-        }
+      // Code/shell assets stay all-or-nothing (atomic generation).
+      for (let i = 0; i < priorityUrls.length; i += BATCH_SIZE) {
+        await cache.addAll(priorityUrls.slice(i, i + BATCH_SIZE));
+      }
+      // [v7.7.12] Icons are best-effort per file: one missing icon
+      // on a host must not kill the offline shell install.
+      for (const iconUrl of iconUrls) {
+        try { await cache.add(iconUrl); } catch (e) { /* skip icon */ }
       }
       await Promise.all([
-        cache.put('/index.html', res.clone()),
+        cache.put('/index.html', htmlRes),
         fetch('/', { cache: 'no-store' })
           .then((rootRes) => (rootRes && rootRes.ok ? cache.put('/', rootRes) : undefined))
           .catch(() => {}),

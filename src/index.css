@@ -114,6 +114,11 @@
     text-size-adjust: 100%;
     overflow-wrap: break-word;
     line-break: strict;
+    /* [v7.7.12] iOS bars stay pinned: no rubber-band overscroll
+       dragging the page (and visually the fixed bars) around.
+       This is overscroll-behavior, NOT overflow — the v7.6.97
+       no-root-overflow rule above still stands. */
+    overscroll-behavior-y: none;
   }
 
   /* Prevent mobile browsers (iOS Safari / Chrome) from auto-zooming when focusing inputs */

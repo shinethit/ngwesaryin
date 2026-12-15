@@ -85,7 +85,7 @@ describe('bars and brand surfaces (v7.7.0)', () => {
     expect(nav).toContain('bg-violet-600');
     expect(APP).not.toContain("'text-emerald-700 font-semibold'");
     expect(APP).toContain('fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bar-pin-bottom');
-    expect(APP).toContain('<div aria-hidden="true" className="h-[57px] sm:h-[73px] shrink-0" />');
+    expect(APP).toContain('<div aria-hidden="true" className="h-[calc(57px+env(safe-area-inset-top))] sm:h-[calc(73px+env(safe-area-inset-top))] shrink-0" />');
   });
   it('the header keeps its fixed geometry; its active nav is violet', () => {
     expect(NAVBAR).toContain('fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top');

@@ -33,6 +33,10 @@ interface DesktopNavRailProps {
     badgesTotal?: number;
   };
   shopReminderCount?: number;
+  // [v7.7.12] Daily Notes opt-in: desktop rail had no journal
+  // entry at all (only the mobile drawer did), so the journal
+  // view was unreachable on wide screens.
+  journalEnabled?: boolean;
 }
 
 export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
@@ -43,6 +47,7 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
   lang,
   counts,
   shopReminderCount = 0,
+  journalEnabled = false,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [showModulesPopover, setShowModulesPopover] = useState(false);
@@ -72,7 +77,12 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
   });
   const byGroup = (group: NavigationGroup) =>
     NAVIGATION_REGISTRY.filter((item) => item.group === group).map(resolveItem);
-  const coreItems = byGroup('daily');
+  const coreItems = [
+    ...byGroup('daily'),
+    ...(journalEnabled
+      ? [{ id: 'journal', label: pick('နေ့စဉ်မှတ်စု', 'Daily Notes', lang), count: undefined, badgeText: undefined, alertCount: undefined }]
+      : []),
+  ];
   const setupItems = byGroup('setup');
   const optionalItems = NAVIGATION_REGISTRY
     .filter((item) => (item.group === 'vehicles' && powerModules.vehicles) || (item.group === 'shops' && powerModules.shops))
@@ -84,11 +94,14 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
     return activeTab === id;
   };
 
+  // [v7.7.12] Side columns were too narrow on wide screens (user
+  // 2026-12-15): left rail 240px -> 280px (>=1440px) -> 300px
+  // (>=1600px). Collapsed (74px) and tablet widths unchanged.
   return (
     <aside
       aria-label={pick('ပင်မလမ်းညွှန်', 'Desktop Navigation', lang)}
       className={`hidden md:flex flex-col shrink-0 sticky top-14 sm:top-18 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4.5rem)] bg-white border-r border-[#E5DDF2] transition-[width] duration-200 z-30 ${
-        collapsed ? 'w-[74px]' : 'w-60'
+        collapsed ? 'w-[74px]' : 'w-60 min-[1440px]:w-[280px] min-[1600px]:w-[300px]'
       }`}
     >
       {/* Top Action + Collapse */}

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Flame, Lock, NotebookPen, PenLine, Plus, Search, Trash2 } from 'lucide-react';
+import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, Download, Flame, History, List, Lock, MapPin, NotebookPen, PenLine, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
 import type { JournalSyncState } from '../hooks/useJournal';
@@ -10,13 +10,23 @@ import {
 } from '../utils/journal';
 import {
   JOURNAL_MOODS,
+  buildJournalExportText,
   filterJournalEntries,
+  journalBodyText,
+  journalCalendarMonth,
+  journalIsBookmarked,
   journalMoodOf,
+  journalOnThisDay,
+  journalPlaceOf,
+  journalPromptForDate,
+  journalStats,
   journalStreak,
   journalTagCounts,
   journalTagsOf,
+  journalWordCount,
   type JournalMood,
 } from '../utils/journalInsights';
+import { JournalLockGate } from './JournalLockGate';
 import { getLocalDateString } from '../utils/dateUtils';
 import { textOf } from '../utils/i18nText';
 
@@ -39,6 +49,15 @@ interface JournalViewProps {
   onDeleteRequest: (entry: JournalEntry) => void;
   onLoadMore: () => void;
   onSearchAll: () => void;
+  // [v7.7.12] Fuller journal: prompt writing, bookmark toggle and
+  // the app-PIN lock. All optional so older callers keep working.
+  onAddWithPrompt?: (promptText: string) => void;
+  onToggleBookmark?: (entry: JournalEntry) => void;
+  locked?: boolean;
+  pinHash?: string;
+  pinSalt?: string;
+  onUnlock?: () => void;
+  onLock?: () => void;
 }
 
 export const JournalView: React.FC<JournalViewProps> = ({
@@ -55,6 +74,13 @@ export const JournalView: React.FC<JournalViewProps> = ({
   onDeleteRequest,
   onLoadMore,
   onSearchAll,
+  onAddWithPrompt,
+  onToggleBookmark,
+  locked = false,
+  pinHash = '',
+  pinSalt = '',
+  onUnlock,
+  onLock,
 }) => {
   const my = lang === 'my';
   const [query, setQuery] = useState('');
@@ -62,10 +88,44 @@ export const JournalView: React.FC<JournalViewProps> = ({
   // stored shape is unchanged) and a calm writing streak.
   const [moodFilter, setMoodFilter] = useState<JournalMood | null>(null);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
+  // [v7.7.12] Calendar view + bookmark/date filters (derived).
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const [dateFilter, setDateFilter] = useState<string | null>(null);
+  const todayStr = getLocalDateString(new Date());
+  const [calCursor, setCalCursor] = useState(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
   const visible = useMemo(
-    () => filterJournalEntries(entries, { query, tag: tagFilter, mood: moodFilter }),
-    [entries, query, tagFilter, moodFilter],
+    () =>
+      filterJournalEntries(entries, {
+        query,
+        tag: tagFilter,
+        mood: moodFilter,
+        bookmarkedOnly,
+        date: dateFilter,
+      }),
+    [entries, query, tagFilter, moodFilter, bookmarkedOnly, dateFilter],
   );
+  const stats = useMemo(() => journalStats(entries, todayStr), [entries, todayStr]);
+  const prompt = useMemo(() => journalPromptForDate(todayStr), [todayStr]);
+  const onThisDay = useMemo(() => journalOnThisDay(entries, todayStr), [entries, todayStr]);
+  const calendarCells = useMemo(
+    () => journalCalendarMonth(entries, calCursor.year, calCursor.month),
+    [entries, calCursor],
+  );
+  const exportNotes = () => {
+    const blob = new Blob([buildJournalExportText(entries)], {
+      type: 'text/plain;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ngwesaryin-daily-notes-${todayStr}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   const groups = useMemo(() => groupJournalEntriesByDate(visible), [visible]);
   const tagCounts = useMemo(() => journalTagCounts(entries), [entries]);
   const moodsPresent = useMemo(
@@ -96,15 +156,41 @@ export const JournalView: React.FC<JournalViewProps> = ({
           <NotebookPen className="h-5 w-5 text-violet-600" />
           {my ? 'နေ့စဉ်မှတ်စု' : 'Daily Notes'}
         </h1>
-        <button
-          type="button"
-          onClick={onAddToday}
-          className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-600 px-4 text-sm font-black text-white shadow-sm"
-          data-journal-add-today="true"
-        >
-          <Plus className="h-4 w-4" />
-          {my ? 'ဒီနေ့မှတ်စု' : 'Today’s note'}
-        </button>
+        <span className="flex items-center gap-1.5">
+          {!locked && entries.length > 0 && (
+            <button
+              type="button"
+              onClick={exportNotes}
+              className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-50 px-3.5 text-sm font-black text-violet-700"
+              data-journal-export="true"
+            >
+              <Download className="h-4 w-4" />
+              {my ? 'ထုတ်ယူမည်' : 'Export'}
+            </button>
+          )}
+          {!locked && onLock && (
+            <button
+              type="button"
+              onClick={onLock}
+              className="flex min-h-11 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 text-sm font-black text-slate-700"
+              data-journal-lock-now="true"
+            >
+              <Lock className="h-4 w-4" />
+              {my ? 'လော့ခ်' : 'Lock'}
+            </button>
+          )}
+          {!locked && (
+            <button
+              type="button"
+              onClick={onAddToday}
+              className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-600 px-4 text-sm font-black text-white shadow-sm"
+              data-journal-add-today="true"
+            >
+              <Plus className="h-4 w-4" />
+              {my ? 'ဒီနေ့မှတ်စု' : 'Today’s note'}
+            </button>
+          )}
+        </span>
       </div>
 
       <p className="mb-3 flex items-start gap-1.5 text-xs font-semibold text-violet-700">
@@ -121,6 +207,167 @@ export const JournalView: React.FC<JournalViewProps> = ({
             ? 'Guest အဖြစ် ဒီစက်ထဲမှာသာ သိမ်းထားပါသည်။ အကောင့်ဝင်ပြီး ပေါင်းထည့်မှ Cloud မှာ သိမ်းပါမည်။'
             : 'Guest notes stay on this device. Sign in and merge to keep them in the cloud.'}
         </p>
+      )}
+
+      {locked ? (
+        <JournalLockGate lang={lang} pinHash={pinHash} pinSalt={pinSalt} onUnlock={() => onUnlock?.()} />
+      ) : (
+        <>
+      {entries.length > 0 && (
+        <p className="mb-3 text-xs font-bold text-slate-500" data-journal-stats="true">
+          {textOf(
+            {
+              my: `မှတ်စု ${stats.totalEntries} ခု · ရေးခဲ့သောရက် ${stats.daysWritten} ရက် · ဒီလ ${stats.thisMonthEntries} ခု · အမှတ်အသား ${stats.bookmarked} ခု`,
+              en: `${stats.totalEntries} notes · ${stats.daysWritten} days written · ${stats.thisMonthEntries} this month · ${stats.bookmarked} bookmarked`,
+            },
+            lang,
+          )}
+        </p>
+      )}
+
+      <section className="mb-3 rounded-3xl bg-violet-50 px-4 py-3 ring-1 ring-violet-100" data-journal-prompt="true">
+        <h2 className="flex items-center gap-1.5 text-xs font-black text-violet-800">
+          <Sparkles className="h-3.5 w-3.5" />
+          {my ? 'ဒီနေ့ ရေးစရာ အကြံပြုချက်' : 'Today’s writing prompt'}
+        </h2>
+        <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-800">
+          {textOf({ my: prompt.my, en: prompt.en }, lang)}
+        </p>
+        <button
+          type="button"
+          onClick={() => onAddWithPrompt?.(textOf({ my: prompt.my, en: prompt.en }, lang))}
+          className="mt-2 min-h-11 rounded-full bg-violet-600 px-4 text-sm font-black text-white"
+          data-journal-prompt-write="true"
+        >
+          {my ? 'ဒီအကြောင်း ရေးမည်' : 'Write about this'}
+        </button>
+      </section>
+
+      {onThisDay.length > 0 && (
+        <section className="mb-3 rounded-3xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-100" data-journal-on-this-day="true">
+          <h2 className="flex items-center gap-1.5 text-xs font-black text-violet-950">
+            <History className="h-3.5 w-3.5 text-violet-600" />
+            {textOf({ my: 'ယခင်နှစ်များက ဒီနေ့', en: 'On this day in past years' }, lang)}
+          </h2>
+          <div className="mt-2 space-y-1.5">
+            {onThisDay.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => onEdit(entry)}
+                className="block w-full rounded-xl bg-slate-50 p-2.5 text-left"
+                data-journal-on-this-day-entry={entry.id}
+              >
+                <span className="block text-[11px] font-black text-slate-500">
+                  {formatJournalDateLabel(entry.date, lang)}
+                </span>
+                <span className="mt-0.5 block whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
+                  {journalBodyText(entry)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="mb-3 flex flex-wrap items-center gap-1.5" data-journal-view-toggle="true">
+        <button
+          type="button"
+          aria-pressed={viewMode === 'list'}
+          onClick={() => setViewMode('list')}
+          className={`flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-black ${viewMode === 'list' ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}
+          data-journal-view-list="true"
+        >
+          <List className="h-3.5 w-3.5" />
+          {my ? 'စာရင်း' : 'List'}
+        </button>
+        <button
+          type="button"
+          aria-pressed={viewMode === 'calendar'}
+          onClick={() => setViewMode('calendar')}
+          className={`flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-black ${viewMode === 'calendar' ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}
+          data-journal-view-calendar="true"
+        >
+          <CalendarDays className="h-3.5 w-3.5" />
+          {my ? 'ပြက္ခဒိန်' : 'Calendar'}
+        </button>
+        {stats.bookmarked > 0 && (
+          <button
+            type="button"
+            aria-pressed={bookmarkedOnly}
+            onClick={() => setBookmarkedOnly(!bookmarkedOnly)}
+            className={`flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-black ${bookmarkedOnly ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 ring-1 ring-amber-100'}`}
+            data-journal-bookmarked-filter="true"
+          >
+            <Bookmark className="h-3.5 w-3.5" />
+            {my ? 'အမှတ်အသားများ' : 'Bookmarked'}
+          </button>
+        )}
+        {dateFilter && (
+          <button
+            type="button"
+            onClick={() => setDateFilter(null)}
+            className="min-h-11 rounded-full bg-violet-600 px-3.5 text-xs font-black text-white"
+            data-journal-date-filter-clear="true"
+          >
+            {formatJournalDateLabel(dateFilter, lang)} ✕
+          </button>
+        )}
+      </div>
+
+      {viewMode === 'calendar' && (
+        <section className="mb-3 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-slate-100" data-journal-calendar="true">
+          <div className="mb-2 flex items-center justify-between">
+            <button
+              type="button"
+              aria-label={my ? 'ယခင်လ' : 'Previous month'}
+              onClick={() => setCalCursor((c) => ({ year: c.month === 0 ? c.year - 1 : c.year, month: c.month === 0 ? 11 : c.month - 1 }))}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-50 text-violet-700"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <h2 className="text-sm font-black text-slate-900">
+              {formatJournalDateLabel(`${calCursor.year}-${String(calCursor.month + 1).padStart(2, '0')}-01`, lang).replace(/\s*1\s*,?/, ' ')}
+            </h2>
+            <button
+              type="button"
+              aria-label={my ? 'နောက်လ' : 'Next month'}
+              onClick={() => setCalCursor((c) => ({ year: c.month === 11 ? c.year + 1 : c.year, month: c.month === 11 ? 0 : c.month + 1 }))}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-50 text-violet-700"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {calendarCells.map((cell, idx) =>
+              cell === null ? (
+                <span key={`blank-${idx}`} />
+              ) : (
+                <button
+                  key={cell.date}
+                  type="button"
+                  aria-pressed={dateFilter === cell.date}
+                  onClick={() => {
+                    setDateFilter(dateFilter === cell.date ? null : cell.date);
+                    setViewMode('list');
+                  }}
+                  className={`flex min-h-11 flex-col items-center justify-center rounded-xl text-xs font-black ${dateFilter === cell.date ? 'bg-violet-600 text-white' : cell.date === todayStr ? 'bg-violet-100 text-violet-900' : 'bg-slate-50 text-slate-700'}`}
+                  data-journal-calendar-day={cell.date}
+                  data-journal-calendar-count={cell.count}
+                >
+                  <span>{cell.dayNum}</span>
+                  {cell.count > 0 && (
+                    <span className="flex items-center gap-0.5 text-[10px] font-black">
+                      <span className={`h-1.5 w-1.5 rounded-full ${dateFilter === cell.date ? 'bg-white' : 'bg-violet-600'}`} />
+                      {cell.count}
+                      {cell.bookmarked && <Bookmark className="h-3 w-3" />}
+                    </span>
+                  )}
+                </button>
+              ),
+            )}
+          </div>
+        </section>
       )}
 
       <div className="relative mb-3">
@@ -239,8 +486,14 @@ export const JournalView: React.FC<JournalViewProps> = ({
                     className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100"
                     data-journal-entry-id={entry.id}
                   >
+                    {journalPlaceOf(entry) && (
+                      <p className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-800" data-journal-place="true">
+                        <MapPin className="h-3 w-3" />
+                        {journalPlaceOf(entry)}
+                      </p>
+                    )}
                     <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-800">
-                      {entry.text}
+                      {journalBodyText(entry)}
                     </p>
                     {(() => {
                       const mood = journalMoodOf(entry);
@@ -267,7 +520,26 @@ export const JournalView: React.FC<JournalViewProps> = ({
                         {formatJournalTime(entry.createdAt)}
                       </span>
                       <span className="text-xs font-bold text-slate-400">{syncLabel(entry)}</span>
+                      <span className="text-xs font-semibold text-slate-400">
+                        {textOf(
+                          {
+                            my: `စကားလုံး ${journalWordCount(entry.text)}`,
+                            en: `${journalWordCount(entry.text)} words`,
+                          },
+                          lang,
+                        )}
+                      </span>
                       <span className="flex-1" />
+                      <button
+                        type="button"
+                        aria-pressed={journalIsBookmarked(entry)}
+                        onClick={() => onToggleBookmark?.(entry)}
+                        className={`flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-black ${journalIsBookmarked(entry) ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800'}`}
+                        data-journal-bookmark-toggle={entry.id}
+                      >
+                        <Bookmark className="h-4 w-4" />
+                        {my ? 'အမှတ်' : 'Bookmark'}
+                      </button>
                       <button
                         type="button"
                         onClick={() => onEdit(entry)}
@@ -308,6 +580,8 @@ export const JournalView: React.FC<JournalViewProps> = ({
               ? 'မှတ်စု ထပ်ဖတ်မည်'
               : 'Load more notes'}
         </button>
+      )}
+        </>
       )}
     </div>
   );

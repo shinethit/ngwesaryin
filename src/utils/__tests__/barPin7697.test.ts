@@ -80,7 +80,7 @@ describe('root overflow hazard removed (v7.6.97)', () => {
 
 describe('fixed header + spacer (v7.6.97)', () => {
   it('Navbar is fixed top-0 left-0 right-0 with z-50/bg-white/border/shadow unchanged', () => {
-    expect(NAVBAR).toContain('fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top');
+    expect(NAVBAR).toContain('fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top pt-[env(safe-area-inset-top)]');
     expect(NAVBAR).not.toContain('sticky top-0');
   });
   it('the shell spacer reserves exactly the measured header height, before the banners', () => {
@@ -88,12 +88,12 @@ describe('fixed header + spacer (v7.6.97)', () => {
     // 57px below sm, 73px at sm+ (header inner h-14/sm:h-18 + 1px border).
     // Explicit px: with Tailwind's border-box sizing, h-14 + border-b
     // would total 56px, 1px short of the header.
-    expect(APP).toContain('<div aria-hidden="true" className="h-[57px] sm:h-[73px] shrink-0" />');
+    expect(APP).toContain('<div aria-hidden="true" className="h-[calc(57px+env(safe-area-inset-top))] sm:h-[calc(73px+env(safe-area-inset-top))] shrink-0" />');
     // The spacer tracks the header's inner height classes + border.
     expect(NAVBAR).toContain('h-14 sm:h-18');
     // Spacer first in the shell, before the banners that sit above the
     // Navbar in flow — a fixed header would otherwise cover them.
-    const spacerAt = APP.indexOf('aria-hidden="true" className="h-[57px]');
+    const spacerAt = APP.indexOf('aria-hidden="true" className="h-[calc(57px+env(safe-area-inset-top))]');
     const bannerAt = APP.indexOf('<QuotaExceededNotificationBanner');
     const navbarAt = APP.indexOf('<Navbar');
     expect(spacerAt).toBeGreaterThan(0);
@@ -121,26 +121,26 @@ describe('version agreement (v7.6.97)', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.11');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.11');
-    expect(CURRENT_BUILD_NUMBER).toBe(420);
-    expect(VJ.version).toBe('v7.7.11');
-    expect(VJ.buildNumber).toBe(420);
+    expect(PKG.version).toBe('7.7.12');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.12');
+    expect(CURRENT_BUILD_NUMBER).toBe(421);
+    expect(VJ.version).toBe('v7.7.12');
+    expect(VJ.buildNumber).toBe(421);
     expect(VJ.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.11';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.12';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.11');
-    expect(top.buildNumber).toBe(420);
+    expect(top.version).toBe('v7.7.12');
+    expect(top.buildNumber).toBe(421);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
-    expect(top.changesMy).toHaveLength(10);
-    expect(top.changesEn).toHaveLength(10);
+    expect(top.changesMy).toHaveLength(12);
+    expect(top.changesEn).toHaveLength(12);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
-  it('the demoted v7.6.96 entry keeps its bullets verbatim at index 4', () => {
-    const prev = VERSION_HISTORY[4];
+  it('the demoted v7.6.96 entry keeps its bullets verbatim at index 5', () => {
+    const prev = VERSION_HISTORY[5];
     expect(prev.version).toBe('v7.7.2');
     expect(prev.buildNumber).toBe(416);
     expect(prev.releaseDate).toBe('2026-12-14');

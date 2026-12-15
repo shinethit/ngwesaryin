@@ -22,6 +22,9 @@
 //   day; this component only reports taps.
 // - The display mode persists in localStorage
 //   ('ngwe_records_calendar_mode') and is owned by this component.
+// [v7.7.12] Cell amounts show in FULL, never truncated (same rule
+// as the Dashboard calendar): break-all wraps a long amount inside
+// the cell instead of ellipsis-clipping it.
 // - Transfer records are excluded unless the caller says the list
 //   is single-wallet scoped (matching the day-group totals in
 //   TransactionsView, which include transfers only then).
@@ -281,12 +284,12 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
               {totals && mode === 'both' && (
                 <>
                   {totals.in > 0 && (
-                    <span className="text-[9px] leading-3 font-mono font-bold text-emerald-700 truncate max-w-full">
+                    <span className="text-[9px] leading-[1.45] font-mono font-bold break-all text-emerald-700 max-w-full">
                       +{formatCellAmount(totals.in, lang)}
                     </span>
                   )}
                   {totals.out > 0 && (
-                    <span className="text-[9px] leading-3 font-mono font-bold text-rose-700 truncate max-w-full">
+                    <span className="text-[9px] leading-[1.45] font-mono font-bold break-all text-rose-700 max-w-full">
                       -{formatCellAmount(totals.out, lang)}
                     </span>
                   )}
@@ -294,7 +297,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                       so 'both' cells show the net in indigo, the same
                       sign/colour convention as the Dashboard calendar. */}
                   {(totals.in > 0 || totals.out > 0) && (
-                    <span className="text-[9px] leading-3 font-mono font-bold text-violet-700 truncate max-w-full">
+                    <span className="text-[9px] leading-[1.45] font-mono font-bold break-all text-violet-700 max-w-full">
                       {net >= 0 ? '+' : ''}
                       {formatCellAmount(net, lang)}
                     </span>
@@ -303,7 +306,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
               )}
               {totals && mode === 'net' && (totals.in > 0 || totals.out > 0) && (
                 <span
-                  className={`text-[9px] leading-3 font-mono font-bold truncate max-w-full ${net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
+                  className={`text-[9px] leading-[1.45] font-mono font-bold break-all max-w-full ${net >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}
                 >
                   {net >= 0 ? '+' : ''}
                   {formatCellAmount(net, lang)}

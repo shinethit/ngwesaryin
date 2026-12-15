@@ -10,7 +10,11 @@ import {
 } from '../utils/journal';
 import {
   JOURNAL_MOODS,
+  composeJournalText,
+  journalBodyText,
   journalMoodOf,
+  journalPlaceOf,
+  journalWordCount,
   toggleMoodInText,
 } from '../utils/journalInsights';
 import { textOf } from '../utils/i18nText';
@@ -26,6 +30,8 @@ interface JournalEditorModalProps {
   isGuest: boolean;
   initialDate: string;
   entry: JournalEntry | null;
+  // [v7.7.12] Writing-prompt text prefilled for a new note.
+  initialText?: string;
   syncState?: JournalSyncState;
   onClose: () => void;
   onCreate: (date: string, text: string) => JournalEntry | null;
@@ -45,6 +51,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   isGuest,
   initialDate,
   entry,
+  initialText,
   syncState,
   onClose,
   onCreate,
@@ -55,6 +62,9 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const my = lang === 'my';
   const [date, setDate] = useState(initialDate);
   const [text, setText] = useState('');
+  // [v7.7.12] Place name (typed by the user; stored as the
+  // reserved first line — no GPS, no schema change).
+  const [place, setPlace] = useState('');
   const [baseRevision, setBaseRevision] = useState(0);
   const [conflict, setConflict] = useState<JournalEntry | null>(null);
   const [showTooLong, setShowTooLong] = useState(false);
@@ -66,7 +76,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     if (openedForRef.current === key) return;
     openedForRef.current = key;
     setDate(entry ? entry.date : initialDate);
-    setText(entry ? entry.text : '');
+    setText(entry ? journalBodyText(entry) : initialText || '');
+    setPlace(entry ? journalPlaceOf(entry) || '' : '');
     setBaseRevision(entry ? entry.revision : 0);
     setConflict(null);
     setShowTooLong(false);
@@ -78,10 +89,11 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
   if (!isOpen) return null;
 
+  const composedText = composeJournalText(place, text);
   const dirty = entry
-    ? date !== entry.date || text !== entry.text
-    : text.trim().length > 0;
-  const tooLong = text.length > JOURNAL_MAX_TEXT_LENGTH;
+    ? date !== entry.date || composedText !== entry.text
+    : text.trim().length > 0 || place.trim().length > 0;
+  const tooLong = composedText.length > JOURNAL_MAX_TEXT_LENGTH;
   const canSave = isValidJournalDate(date) && text.trim().length > 0 && !tooLong;
 
   const requestClose = () => {
@@ -101,10 +113,10 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     }
     if (!canSave) return;
     if (!entry) {
-      if (onCreate(date, text)) onClose();
+      if (onCreate(date, composedText)) onClose();
       return;
     }
-    const result = onUpdate(entry.id, { date, text }, baseRevision, forceReplace);
+    const result = onUpdate(entry.id, { date, text: composedText }, baseRevision, forceReplace);
     if (result.status === 'saved') {
       setConflict(null);
       onClose();
@@ -223,6 +235,20 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             </p>
           </div>
 
+          <label className="mb-2 block">
+            <span className="mb-1 block text-xs font-bold text-slate-500">
+              {textOf({ my: 'နေရာ (ရွေးချယ်နိုင်)', en: 'Place (optional)' }, lang)}
+            </span>
+            <input
+              type="text"
+              value={place}
+              onChange={(event) => setPlace(event.target.value)}
+              placeholder={my ? 'ဥပမာ — တောင်ကြီး၊ အိမ်' : 'e.g. Taunggyi, Home'}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
+              data-journal-place-input="true"
+            />
+          </label>
+
           <textarea
             value={text}
             onChange={(event) => {
@@ -240,7 +266,13 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           />
           <div className="mt-1 flex items-center justify-between gap-3">
             <span className="text-xs font-semibold text-slate-400">
-              {text.length.toLocaleString()} / {JOURNAL_MAX_TEXT_LENGTH.toLocaleString()}
+              {textOf(
+                {
+                  my: `စကားလုံး ${journalWordCount(text)} · ${composedText.length.toLocaleString()} / ${JOURNAL_MAX_TEXT_LENGTH.toLocaleString()}`,
+                  en: `${journalWordCount(text)} words · ${composedText.length.toLocaleString()} / ${JOURNAL_MAX_TEXT_LENGTH.toLocaleString()}`,
+                },
+                lang,
+              )}
             </span>
             {syncLabel ? (
               <span className="text-xs font-bold text-slate-500">{syncLabel}</span>
@@ -273,7 +305,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (onSaveAsSeparate(date, text)) onClose();
+                    if (onSaveAsSeparate(date, composedText)) onClose();
                   }}
                   className="min-h-11 rounded-xl bg-violet-600 px-3 text-sm font-black text-white"
                 >

@@ -5,6 +5,7 @@ import { normalizeDebtRecord } from './utils/debtNormalize';
 import { versionText } from './utils/versionText';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
+import { toggleBookmarkInText } from './utils/journalInsights';
 import { JournalEditorModal } from './components/JournalEditorModal';
 import { useJournal, type JournalNoticeKind } from './hooks/useJournal';
 import {
@@ -1656,8 +1657,25 @@ export default function App() {
   // listener and no journal write — only the Settings toggle.
   // Turning it off preserves every entry. Entries are always the
   // signed-in user's own (auth uid), never wallet/workspace scoped.
+  // [v7.7.12] iOS keyboard: the visual viewport shrinks and the
+  // fixed bottom bar floats up/moves with it. Track keyboard-open
+  // via visualViewport and hide the bottom bar only while typing;
+  // settled state (keyboard closed) is byte-identical pinning.
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onResize = () => setKeyboardOpen(vv.height < window.innerHeight * 0.75);
+    vv.addEventListener('resize', onResize);
+    onResize();
+    return () => vv.removeEventListener('resize', onResize);
+  }, []);
   const [journalEnabled, setJournalEnabled] = useState<boolean>(() => loadJournalEnabled());
-  const [journalEditor, setJournalEditor] = useState<{ date: string; entryId?: string } | null>(null);
+  const [journalEditor, setJournalEditor] = useState<{ date: string; entryId?: string; initialText?: string } | null>(null);
+  // [v7.7.12] Journal app-PIN lock: locked each session while an
+  // app PIN is enabled; unlocking once opens list + day panel.
+  const [journalUnlocked, setJournalUnlocked] = useState(false);
+  const journalLocked = Boolean(pinSettings.isEnabled && pinSettings.pin) && !journalUnlocked;
   const handleJournalNotice = useCallback((kind: JournalNoticeKind, count?: number) => {
     if (kind === 'conflict-kept-both') {
       showToast(
@@ -1710,6 +1728,16 @@ export default function App() {
   const journalEditorEntry: JournalEntry | null = journalEditor?.entryId
     ? journal.entries.find((entry) => entry.id === journalEditor.entryId) || null
     : null;
+  // [v7.7.12] Bookmark toggle edits the reserved #fav tag in the
+  // entry text through the normal update path (revision-checked,
+  // conflict keep-both unchanged).
+  const handleToggleJournalBookmark = (entry: JournalEntry) => {
+    journal.updateEntry(
+      entry.id,
+      { date: entry.date, text: toggleBookmarkInText(entry.text) },
+      entry.revision,
+    );
+  };
   const handleDeleteJournalEntry = (entry: JournalEntry) => {
     const dateLabel = formatJournalDateLabel(entry.date, lang);
     const message = lang === 'my'
@@ -4046,7 +4074,7 @@ export default function App() {
           would make h-14 + border-b total 56px, 1px short. If the
           header's height classes ever change, this spacer must change
           with them. */}
-      <div aria-hidden="true" className="h-[57px] sm:h-[73px] shrink-0" />
+      <div aria-hidden="true" className="h-[calc(57px+env(safe-area-inset-top))] sm:h-[calc(73px+env(safe-area-inset-top))] shrink-0" />
       {isPrivacyCurtainActive && (
         <div
           className="fixed inset-0 z-[9999] bg-[#120B1C]/95 backdrop-blur-xl flex flex-col items-center justify-center text-white p-6"
@@ -4202,12 +4230,18 @@ export default function App() {
             badgesTotal: achievementsSummary.totalCount,
           }}
           shopReminderCount={shopDetailReminders.length}
+          journalEnabled={journalEnabled}
         />
 
         <div className="flex-1 min-w-0">
       <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <LayoutSlotsProvider>
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] lg:gap-5 lg:items-start">
+          {/* [v7.7.12] Right rail grows with the screen: 320/380/420/
+              460/480px. One min-[...] variant family for every tier —
+              named lg:/xl: variants sort after arbitrary min-[] in
+              Tailwind's cascade and kept 380px winning at 1920px
+              (probe-proven). Centre stays minmax(0,1fr). */}
+          <div className="min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1fr)_320px] min-[1280px]:grid-cols-[minmax(0,1fr)_380px] min-[1440px]:grid-cols-[minmax(0,1fr)_420px] min-[1600px]:grid-cols-[minmax(0,1fr)_460px] min-[1920px]:grid-cols-[minmax(0,1fr)_480px] lg:gap-5 lg:items-start">
             <div
               className={
                 'lg:col-start-1 lg:row-start-1 lg:min-w-0' +
@@ -4259,6 +4293,10 @@ export default function App() {
               onAddJournal={(date) => setJournalEditor({ date })}
               onEditJournal={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
               onDeleteJournal={handleDeleteJournalEntry}
+              journalLocked={journalLocked}
+              journalPinHash={pinSettings.pin}
+              journalPinSalt={pinSettings.pinSalt || ''}
+              onUnlockJournal={() => setJournalUnlocked(true)}
               onQuickAddTransaction={handleCreatePotTransfer}
             />
             <AdBanner
@@ -4286,6 +4324,19 @@ export default function App() {
               onDeleteRequest={handleDeleteJournalEntry}
               onLoadMore={() => void journal.loadListPage()}
               onSearchAll={() => void journal.searchAllNotes()}
+              onAddWithPrompt={(promptText) =>
+                setJournalEditor({ date: getTodayLocalStr(), initialText: promptText + '\n\n' })
+              }
+              onToggleBookmark={handleToggleJournalBookmark}
+              locked={journalLocked}
+              pinHash={pinSettings.pin}
+              pinSalt={pinSettings.pinSalt || ''}
+              onUnlock={() => setJournalUnlocked(true)}
+              onLock={
+                pinSettings.isEnabled && pinSettings.pin
+                  ? () => setJournalUnlocked(false)
+                  : undefined
+              }
             />
           </div>
         )}
@@ -4966,7 +5017,7 @@ export default function App() {
       </footer>
 
       {/* [v7.5.68 R5] Bottom bar (Mobile only — Desktop/Tablet uses persistent DesktopNavRail): solid surface for fixed pinning */}
-      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bar-pin-bottom md:hidden">
+      <div className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bar-pin-bottom md:hidden ${keyboardOpen ? 'invisible pointer-events-none' : ''}`}>
         {/* [Motion Phase B] Playful pill nav: active item expands into
             a violet lit label, inactive icon-only, centre FAB opens
             radial Income/Expense/Debt. Same tabs/handlers as before;
@@ -5312,6 +5363,7 @@ export default function App() {
           isGuest={isGuestSession || !user}
           initialDate={journalEditor.date}
           entry={journalEditorEntry}
+          initialText={journalEditor.initialText}
           syncState={journalEditorEntry ? journal.syncStateById.get(journalEditorEntry.id) : undefined}
           onClose={() => setJournalEditor(null)}
           onCreate={journal.createEntry}

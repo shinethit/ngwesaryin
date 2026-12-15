@@ -87,6 +87,11 @@ interface DashboardProps {
   onAddJournal?: (date: string) => void;
   onEditJournal?: (entry: JournalEntry) => void;
   onDeleteJournal?: (entry: JournalEntry) => void;
+  // [v7.7.12] Journal app-PIN lock pass-through (day panel).
+  journalLocked?: boolean;
+  journalPinHash?: string;
+  journalPinSalt?: string;
+  onUnlockJournal?: () => void;
   // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
   // path (App threads handleCreatePotTransfer, which is the
   // generic validated create). Absent = card hidden.
@@ -110,6 +115,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal,
+  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal,
   onQuickAddTransaction,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
@@ -544,9 +550,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
 
 
-      {/* Desktop Adaptive 2-Column Workspace (1-column stack on Mobile/Portrait Tablet) */}
-      <div className="grid grid-cols-1 min-[1600px]:grid-cols-12 gap-3 min-[1600px]:gap-5 items-start">
-      <div className="min-[1600px]:col-span-7 space-y-2.5 min-w-0">
+      {/* Desktop Adaptive 2-Column Workspace (1-column stack on Mobile/Portrait Tablet).
+          [v7.7.12] Split moved 1600px -> 1800px viewport: with the wider
+          side rails the centre at 1600px is ~736px, and a 7/5 split there
+          crushed both columns and left dead space under the short one. */}
+      <div className="grid grid-cols-1 min-[1800px]:grid-cols-12 gap-3 min-[1800px]:gap-5 items-start">
+      <div className="min-[1800px]:col-span-7 space-y-2.5 min-w-0">
 
       {/* Progressive first-time onboarding guide — automatically retires once
           user records 3+ entries or manually hides it, keeping daily UX calm. */}
@@ -835,7 +844,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       )}
 
       </div>
-      <div className="min-[1600px]:col-span-5 space-y-2.5 min-w-0">
+      <div className="min-[1800px]:col-span-5 space-y-2.5 min-w-0">
 
       {/* [v7.7.4] Calendar summary sits ABOVE Recent records (user
           order 2026-12-14). SMART CALENDAR — [v7.5.55] scoped transactions/wallets so the
@@ -867,6 +876,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onAdd={onAddJournal}
               onEdit={onEditJournal}
               onDelete={onDeleteJournal}
+              locked={journalLocked}
+              pinHash={journalPinHash}
+              pinSalt={journalPinSalt}
+              onUnlock={onUnlockJournal}
             />
           )}
         </div>

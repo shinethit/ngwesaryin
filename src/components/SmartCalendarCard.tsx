@@ -67,7 +67,14 @@ export const PREMIUM_NET_THRESHOLD_MMK = 100000;
 // Calendar cells follow the card width, not the browser viewport. The Home
 // dashboard's right column is narrow on desktop, even when the viewport is
 // large, so viewport breakpoints made those cells needlessly tall.
-const calendarCellSizeClass = 'min-h-[56px] @[500px]:min-h-[76px]';
+// [v7.7.12] Cell text must show in FULL (user order 2026-12-14,
+// still cut off 2026-12-15): the rail was capped at 380px even
+// on a 1920px screen (49px cells), amounts broke mid-number and
+// the 8.5px/leading-tight market pill clipped Myanmar glyphs.
+// Cells now scale with the card (container queries) and Myanmar
+// lines carry glyph-safe leading; nothing is cut off or ellipsised.
+const calendarCellSizeClass = 'min-h-[60px] @[400px]:min-h-[72px] @[560px]:min-h-[88px]';
+const calendarOverlayCellClass = 'min-h-[88px] @[400px]:min-h-[100px] @[560px]:min-h-[116px]';
 
 export type SmartDayCellTone = 'navy' | 'green' | 'red' | 'plain';
 
@@ -464,7 +471,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
       {/* Calendar Grid */}
       <div className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
         {/* Weekdays Header */}
-        <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[10px] sm:text-xs font-bold text-slate-600 py-1.5">
+        <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[10px] @[400px]:text-xs @[560px]:text-[13px] leading-[1.5] font-bold text-slate-600 py-1.5">
           {weekDays.map((w, idx) => (
             <div key={idx} className={`min-w-0 break-words leading-tight ${idx === 0 || idx === 6 ? 'text-rose-700' : ''}`}>
               <span className="@[500px]:hidden">{weekDaysShort[idx]}</span>
@@ -477,7 +484,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         <div className="grid w-full grid-cols-7 gap-px bg-slate-200">
           {calendarGrid.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
-              return <div key={idx} className={`bg-white/60 ${anyOverlayOn ? 'min-h-[82px] @[500px]:min-h-[104px]' : calendarCellSizeClass} p-1 opacity-40`} />;
+              return <div key={idx} className={`bg-white/60 ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} p-1 opacity-40`} />;
             }
 
             const metrics = dailyMap.get(slot.dateStr);
@@ -518,12 +525,12 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 onClick={() => { setSelectedDayStr(slot.dateStr); setDetailDayStr(slot.dateStr); }}
                 aria-pressed={isSelected}
                 aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${lang === 'my' ? 'ဝင်ငွေ' : 'income'} ${formatMMK(metrics.income)}, ${lang === 'my' ? 'ထွက်ငွေ' : 'expense'} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
-                className={`${cellBg} ${anyOverlayOn ? 'min-h-[82px] @[500px]:min-h-[104px]' : calendarCellSizeClass} min-w-0 p-1 sm:p-1.5 flex flex-col justify-between transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
+                className={`${cellBg} ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} min-w-0 p-1 @[400px]:p-1.5 flex flex-col justify-between gap-0.5 transition-all cursor-pointer hover:bg-violet-50/40 relative text-left w-full ${
                   isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
               >
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-0.5">
-                  <span className={`relative h-[18px] w-[18px] shrink-0 @[500px]:h-5 @[500px]:w-5 rounded-full flex items-center justify-center text-[10px] @[500px]:text-[11px] font-bold font-mono ${
+                  <span className={`relative h-[18px] w-[18px] shrink-0 @[400px]:h-5 @[400px]:w-5 @[560px]:h-[22px] @[560px]:w-[22px] rounded-full flex items-center justify-center text-[10px] @[400px]:text-[11px] @[560px]:text-xs font-bold font-mono ${
                     isToday ? (isNavyCell ? 'bg-amber-300 text-slate-900' : 'bg-violet-600 text-white') : isNavyCell ? 'text-amber-200' : 'text-slate-800'
                   }`}>
                     {slot.dayNum}
@@ -540,7 +547,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                       />
                     )}
                     {metrics && metrics.count > 0 && (
-                      <span className={`text-[9px] font-mono font-bold px-0.5 rounded ${isNavyCell ? 'bg-white/15 text-amber-200' : 'bg-slate-100 text-slate-600'}`}>
+                      <span className={`text-[9px] @[400px]:text-[10px] font-mono font-bold px-0.5 rounded ${isNavyCell ? 'bg-white/15 text-amber-200' : 'bg-slate-100 text-slate-600'}`}>
                         {metrics.count}
                       </span>
                     )}
@@ -549,7 +556,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
                 {/* [v7.7.0] Myanmar day numeral / full-new moon word. */}
                 {myanmarDate && (
-                  <div className={`flex min-w-0 items-start gap-1 text-[9px] leading-tight font-medium ${isNavyCell ? 'text-amber-200' : 'text-slate-500'}`}>
+                  <div className={`flex min-w-0 items-start gap-1 text-[9px] @[400px]:text-[10.5px] @[560px]:text-[11.5px] leading-[1.55] font-medium ${isNavyCell ? 'text-amber-200' : 'text-slate-500'}`}>
                     {myanmarDate.phase === 'full' && (
                       <span className="w-[7px] h-[7px] rounded-full bg-amber-500 shrink-0" />
                     )}
@@ -564,7 +571,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     lakh ↔ exact kyat (S19); the tap must not re-select
                     the day, so it stops propagation. */}
                 {metrics ? (
-                  <div className="space-y-0.5 text-[9px] font-mono">
+                  <div className="space-y-0.5 text-[9px] @[400px]:text-[10.5px] @[560px]:text-xs font-mono">
                     {metrics.income > 0 && (
                       <div className={`${isNavyCell ? 'text-amber-200' : 'text-emerald-700'} font-bold break-all leading-tight`} title={`In: +${formatMMK(metrics.income)}`}>
                         <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">+{fmtCell(metrics.income)}</span>
@@ -592,7 +599,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
                 {/* [v7.7.0] Market-day pill (amber for တောင်ကြီး). */}
                 {marketTown && (
-                  <div className={`mt-0.5 text-[8.5px] leading-tight font-bold text-center rounded-md px-0.5 py-px break-words whitespace-normal ${
+                  <div className={`mt-0.5 text-[9px] @[400px]:text-[10px] @[560px]:text-[11px] leading-[1.55] font-bold text-center rounded-md px-0.5 py-0.5 break-words whitespace-normal ${
                     marketTown.isTaunggyi ? 'bg-amber-500 text-slate-900' : 'bg-violet-100 text-violet-900'
                   }`}>
                     {isMy ? marketTown.nameMy : marketTown.nameEn}

@@ -212,21 +212,21 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.11");
-    expect(CURRENT_BUILD_NUMBER).toBe(420);
-    expect(VERSION_JSON.version).toBe("v7.7.11");
-    expect(VERSION_JSON.buildNumber).toBe(420);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.12");
+    expect(CURRENT_BUILD_NUMBER).toBe(421);
+    expect(VERSION_JSON.version).toBe("v7.7.12");
+    expect(VERSION_JSON.buildNumber).toBe(421);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.11");
-    expect(entry.buildNumber).toBe(420);
+    expect(entry.version).toBe("v7.7.12");
+    expect(entry.buildNumber).toBe(421);
     expect(entry.releaseDate).toBe('2026-12-15');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန်ချုပ် အပြည့်ပြသမှု၊ ရွေးထားသောနေ့ မှတ်တမ်းနှင့် နေ့စဉ်မှတ်စု တိုးချဲ့မှု");
-    expect(entry.titleEn).toBe("Full calendar text, selected-day records and a fuller day journal");
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ကော်လံကျယ်၊ ပြက္ခဒိန်စာသား အပြည့်နှင့် နေ့စဉ်မှတ်စု အပြည့်အစုံ");
+    expect(entry.titleEn).toBe("Wider side columns, full calendar text and a fuller Daily Notes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy).toHaveLength(12);
+    expect(entry.changesEn).toHaveLength(12);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

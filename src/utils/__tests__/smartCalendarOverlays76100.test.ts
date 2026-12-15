@@ -39,9 +39,9 @@ describe('overlay toggles (v7.7.0)', () => {
   });
 
   it('cell height scales via container queries for both overlay states', () => {
-    expect(CARD).toContain("const calendarCellSizeClass = 'min-h-[56px] @[500px]:min-h-[76px]';");
+    expect(CARD).toContain("const calendarCellSizeClass = 'min-h-[60px] @[400px]:min-h-[72px] @[560px]:min-h-[88px]';"); // [v7.7.12]
     expect(
-      CARD.match(/anyOverlayOn \? 'min-h-\[82px\] @\[500px\]:min-h-\[104px\]' : calendarCellSizeClass/g),
+      CARD.match(/anyOverlayOn \? calendarOverlayCellClass : calendarCellSizeClass/g),
     ).toHaveLength(2);
   });
 

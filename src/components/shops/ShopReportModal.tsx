@@ -122,7 +122,7 @@ export const ShopReportModal: React.FC<ShopReportModalProps> = ({
           value={note}
           maxLength={200}
           onChange={(e) => setNote(e.target.value)}
-          placeholder={pick('အသေးစိတ် (မဖြစ်မနေ မဟုတ်)', 'Details (optional)', lang)}
+          placeholder={pick('အသေးစိတ် (မထည့်လည်းရ)', 'Details (optional)', lang)}
           className="w-full px-3 py-2.5 min-h-[44px] bg-slate-50 text-sm border border-slate-200 rounded-xl outline-none text-slate-800 focus:bg-white"
         />
 

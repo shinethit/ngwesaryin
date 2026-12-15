@@ -981,7 +981,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {/* Category Name (English) */}
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  {pick('ကဏ္ဍ အမည် (အင်္ဂလိပ် - Optional):', 'Category Name (English):', lang)}
+                  {pick('ကဏ္ဍ အမည် အင်္ဂလိပ် (မထည့်လည်းရ):', 'Category Name (English):', lang)}
                 </label>
                 <input
                   type="text"
@@ -1035,7 +1035,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               {!editingCategory && (
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">
-                    {pick('ကဏ္ဍခွဲများ ကြိုတင်ထည့်သွင်းရန် (Optional):', 'Initial Sub-Categories (Optional):', lang)}
+                    {pick('ကဏ္ဍခွဲများ ကြိုထည့် (မထည့်လည်းရ):', 'Initial Sub-Categories (Optional):', lang)}
                   </label>
                   <div className="flex items-center gap-1.5 mb-2">
                     <input
@@ -1173,7 +1173,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   {pick('ကဏ္ဍခွဲ အမည် (အင်္ဂလိပ်)', 'Sub-Category Name (English)', lang)}
                   <span className="text-slate-400 font-normal ml-1">
-                    ({pick('ရွေးချယ်ရန်', 'optional', lang)})
+                    ({pick('မထည့်လည်းရ', 'optional', lang)})
                   </span>
                 </label>
                 <input

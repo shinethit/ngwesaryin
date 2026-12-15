@@ -341,10 +341,10 @@ describe('auto-select wiring (v7.6.03)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.24");
-    expect(CURRENT_BUILD_NUMBER).toBe(433);
-    expect(VERSION_JSON.version).toBe("v7.7.24");
-    expect(VERSION_JSON.buildNumber).toBe(433);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.25");
+    expect(CURRENT_BUILD_NUMBER).toBe(434);
+    expect(VERSION_JSON.version).toBe("v7.7.25");
+    expect(VERSION_JSON.buildNumber).toBe(434);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -353,11 +353,11 @@ describe('Version bump to v7.6.27 (build 342)', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.24");
-    expect(entry.buildNumber).toBe(433);
+    expect(entry.version).toBe("v7.7.25");
+    expect(entry.buildNumber).toBe(434);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Localization အဆင့်ဆင့် ပြင်ဆင်ချက်");
+    expect(entry.titleMy).toBe("Label စာသား ပြင်ဆင်ချက်");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

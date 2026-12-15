@@ -588,7 +588,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-600">{pick('မှတ်ချက် (မဖြစ်မနေ မဟုတ်)', 'Note (optional)', lang)}</label>
+              <label className="text-xs font-semibold text-slate-600">{pick('မှတ်ချက် (မထည့်လည်းရ)', 'Note (optional)', lang)}</label>
               <input
                 type="text"
                 value={entryNote}

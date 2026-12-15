@@ -253,7 +253,7 @@ export function SplitEditor(props: SplitEditorProps) {
                               type="text"
                               value={row.note}
                               onChange={(e) => updateSplitRow(idx, { note: e.target.value })}
-                              placeholder={pick('မှတ်ချက် (ရွေးချယ်နိုင်)', 'Note (optional)', lang)}
+                              placeholder={pick('မှတ်ချက် (မထည့်လည်းရ)', 'Note (optional)', lang)}
                               className="w-full text-xs font-bold bg-white border border-slate-200 rounded-lg px-2 py-2 focus:outline-none"
                             />
                             {/* [v7.6.73] Income split rows show no

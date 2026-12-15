@@ -697,7 +697,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ကုန်ဆုံးမည့် ရက်စွဲ (Expiry Date) - ရွေးချယ်ရန်', 'Expiry Date (Optional)', lang)}</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">{pick('ကုန်ဆုံးရက် (မထည့်လည်းရ)', 'Expiry Date (Optional)', lang)}</label>
             <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" />
             <p className="text-[10px] text-slate-500 mt-1">{pick('* ရက်စွဲ ရွေးပါက အောက်တွင် သက်တမ်းကို အလိုအလျောက် တွက်ပြပါမည်', '* Days will auto-calculate based on the selected date.', lang)}</p>
           </div>

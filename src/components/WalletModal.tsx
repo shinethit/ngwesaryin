@@ -373,7 +373,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             </div>
             <div className="min-w-0">
               <label className="block text-slate-700 font-semibold mb-1">
-                {pick('အင်္ဂလိပ် အမည် (ရွေးချယ်ရန်):', 'English Name (Optional):', lang)}
+                {pick('အင်္ဂလိပ် အမည် (မထည့်လည်းရ):', 'English Name (Optional):', lang)}
               </label>
               <input
                 type="text"

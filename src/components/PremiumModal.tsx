@@ -408,7 +408,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={pick('ငွေစာရင်း Premium ဝန်ဆောင်မှု', 'NgweSarYin Premium Membership', lang)} className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overflow-x-hidden animate-fadeIn">
       <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="relative bg-gradient-to-r from-amber-500 via-amber-600 to-violet-600 text-white p-5 sm:p-6 text-center shrink-0">
+        <div className="relative bg-gradient-to-r from-violet-600 via-violet-700 to-violet-800 text-white p-5 sm:p-6 text-center shrink-0">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 flex items-center justify-center text-white transition-colors cursor-pointer"
@@ -654,7 +654,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                           type="button"
                           disabled={isClaimingTrial}
                           onClick={handleClaimTrial}
-                          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-violet-600 hover:from-amber-600 hover:to-violet-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-violet-700 to-violet-800 hover:from-amber-600 hover:to-violet-700 active:scale-95 text-white font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           {isClaimingTrial ? (
                             <span>{pick('စတင်အသက်သွင်းနေပါသည်...', 'Activating Trial...', lang)}</span>

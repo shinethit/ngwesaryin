@@ -743,7 +743,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
 
       {pots.length > 0 && (
         <p className="text-xs text-slate-600">
-          {pickTpl('အိုး {0} ခု · စုပြီးသား {1} / ပန်းတိုင် {2}', '{0} pot{3} · saved {1} / target {2}', lang, summary.potCount, formatLakhs(summary.totalSaved, lang), formatLakhs(summary.totalTarget, lang), summary.potCount === 1 ? '' : 's')}
+          {pickTpl('အိုး {0} ခု · စုပြီးသား {2} / ပန်းတိုင် {3}', '{0} pot{1} · saved {2} / target {3}', lang, summary.potCount, summary.potCount === 1 ? '' : 's', formatLakhs(summary.totalSaved, lang), formatLakhs(summary.totalTarget, lang))}
         </p>
       )}
 

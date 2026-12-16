@@ -336,8 +336,8 @@ export function subscribeVisitors(
  */
 export async function getVisitorsTotalCount(): Promise<number> {
   if (isPostgresEngine() && getInMemoryAccessToken()) {
-    const overview = await apiRequest<{ visitorsTotal?: number }>('/admin/overview', { method: 'GET' });
-    return Number(overview?.visitorsTotal || 0);
+    const overview = await apiRequest<{ stats?: { visitorsTotal?: number } }>('/admin/overview', { method: 'GET' });
+    return Number(overview?.stats?.visitorsTotal || 0);
   }
   const snapshot = await getCountFromServer(collection(db, 'visitors'));
   return snapshot.data().count;

@@ -45,6 +45,7 @@ import {
 import { publishSharedUnits } from '../utils/sharedUnits';
 import type { Lang } from '../utils/i18n';
 import { labelOf, pick, pickTpl, textOf } from '../utils/i18nText';
+import { useAuth } from '../context/AuthContext';
 
 interface ShopsViewProps {
   shops: ShopContact[];
@@ -107,6 +108,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   pendingShopFormName,
   onConsumePendingShopFormName,
 }) => {
+  const { isAdmin } = useAuth();
   // [v7.6.46] State-aware menu button: dimmed + disabled ONLY when
   // the sync derivation verified zero pending shops with no doubt;
   // coloured + badged whenever work may exist (or the state is
@@ -443,7 +445,6 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
     // shop (Firestore rules enforce this too) — stop here, not at save.
     if (isPublic) {
       const isOwner = auth.currentUser.uid === (shop as PublicShop).addedByUid;
-      const isAdmin = auth.currentUser.email === 'khunthanshwe@gmail.com';
       if (!isOwner && !isAdmin) {
         showNotice(
           pick('ဤဆိုင်ကို ထည့်သူနှင့် admin သာ ပြင်ဆင်နိုင်ပါသည်', 'Only the shop adder and admins can edit this shop', lang)

@@ -41,13 +41,10 @@ describe('i18nTables coverage (§6.2)', () => {
     const missing = calls.filter((c) => !TEMPLATE_TABLE.has(c.my + SEP + c.en));
     expect(missing).toEqual([]);
   });
-  it('the six placeholder-mismatch templates resolve and render th/zh in MY order', () => {
+  it('the placeholder-mismatch templates resolve and render th/zh in MY order', () => {
     const mys = [
-    "{0} ကို Premium ({1}) အောင်မြင်စွာ ပေးပြီးပါပြီ ✓",
     "ဒီအပတ် {0} {1} — ပုံမှန်အပတ်စဉ် ပျမ်းမျှ {2} ထက် {3} ဆ",
     "ထည့်သွင်းမည့် ငွေပမာဏ ({0} Ks) သည် ပေးရန်ကျန်ငွေ ({1} Ks) ထက် {2} Ks ပိုလွန်နေသဖြင့် ကျန်ငွေ {3} Ks သာလျှင် သိမ်းဆည်းပါမည်",
-    "ဤစာရင်းမှတ်တမ်း \"{0}\" ({1}) ကို Database ပေါ်မှ အပြီးတိုင် ဖျက်ပစ်ရန် သေချာပါသလား?",
-    "အကောင့် ({0}) ကို Database မှ အပြီးတိုင် ဖျက်ပစ်ပြီးပါပြီ။",
     "⚠️ {0} ခုထဲမှ {1} ခု မအောင်မြင်သေးပါ — နောက်တစ်ကြိမ် ကြိုးစားပါ",
     ];
     const calls = collectPickCalls();

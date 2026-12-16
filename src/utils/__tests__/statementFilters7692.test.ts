@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.36');
-    expect(CURRENT_BUILD_NUMBER).toBe(445);
-    expect(VERSION_JSON.version).toBe('v7.7.36');
-    expect(VERSION_JSON.buildNumber).toBe(445);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.37');
+    expect(CURRENT_BUILD_NUMBER).toBe(446);
+    expect(VERSION_JSON.version).toBe('v7.7.37');
+    expect(VERSION_JSON.buildNumber).toBe(446);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.36');
-    expect(entry.buildNumber).toBe(445);
+    expect(entry.version).toBe('v7.7.37');
+    expect(entry.buildNumber).toBe(446);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Device စာရင်း");
-    expect(entry.titleEn).toBe("Signed-in devices");
+    expect(entry.titleMy).toBe("Dashboard");
+    expect(entry.titleEn).toBe("Dashboard");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toContain('လုံခြုံရေး ဆက်တင်မှာ');
-    expect(entry.changesEn[0]).toContain('Security settings now');
+    expect(entry.changesMy[0]).toContain('Dashboard ကို');
+    expect(entry.changesEn[0]).toContain('Dashboard now');
     expect(entry.changesMy[4]).toContain('တခြား လုပ်ဆောင်ချက်');
     expect(entry.changesEn[4]).toContain('No other behaviour');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[40];
+    const prev = VERSION_HISTORY[41];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

@@ -205,9 +205,11 @@ describe('sum-site source pins (v7.6.73)', () => {
     expect(constructSlice).not.toContain('isReconcileTransaction');
   });
 
-  it('AdminPanel S-36 reconcile filter only, no transfer exclusion added', () => {
+  // Phase 2: AdminPanel benchmarks removed (metadata-only admin
+  // console, analytics is a Phase 3 placeholder) — no sum site there.
+  it('AdminPanel has no transaction sum sites', () => {
     const s = src('../../components/AdminPanel.tsx');
-    expect(countOccurrences(s, "t.type === 'expense' && !isReconcileTransaction(t)")).toBe(2);
-    expect(s).toContain('Reconcile filter ONLY: no transfer exclusion is added');
+    expect(s).not.toContain('isReconcileTransaction');
+    expect(s).not.toContain("t.type === 'expense'");
   });
 });

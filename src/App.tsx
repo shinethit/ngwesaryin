@@ -314,6 +314,7 @@ export default function App() {
     removeCollaborator,
     activeWorkspaceId,
     pendingDeletionInfo,
+    logout,
   } = useAuth();
 
   const {
@@ -342,6 +343,11 @@ export default function App() {
     }
   }, [user, isAuthModalOpen]);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
+  // Admin console host (dash.ngwesaryin.cc.cd): full-page AdminPanel
+  // instead of the consumer app. Normal hosts are unchanged and the
+  // ?admin=true modal path keeps working there.
+  const isDashHost =
+    typeof window !== 'undefined' && window.location.hostname.startsWith('dash.');
   const [isSyncStatusDrawerOpen, setIsSyncStatusDrawerOpen] = useState(false);
 
   const handleOpenAdminPanel = () => {
@@ -4344,6 +4350,65 @@ export default function App() {
   const updateChanges: string[] = updateAvailable
     ? versionText(updateAvailable, 'changes', lang)
     : [];
+
+  if (isDashHost) {
+    if (loading) {
+      return (
+        <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex items-center justify-center">
+          <div className="text-sm font-black text-slate-500">{pick('ဖတ်နေသည်…', 'Loading…', lang)}</div>
+        </div>
+      );
+    }
+    if (!user || isGuestSession) {
+      return (
+        <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex justify-center p-0 sm:p-4">
+          <div className="w-full sm:max-w-lg m-auto">
+            <LoginScreen
+              lang={lang}
+              onToggleLang={handleToggleLang}
+              allowClose={false}
+              hideGuestOption
+              logoStyle={logoStyle}
+              onOpenPrivacy={() => setIsPrivacyModalOpen(true)}
+              onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
+            />
+          </div>
+        </div>
+      );
+    }
+    if (!isAdmin) {
+      return (
+        <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-3xl shadow-sm p-6 max-w-sm w-full text-center space-y-3">
+            <div className="text-lg font-black text-slate-900">{pick('ခွင့်မရှိပါ', 'No access', lang)}</div>
+            <p className="text-sm font-bold text-slate-500">
+              {pick('ဤအကောင့်တွင် Admin ခွင့်ပြုချက် မရှိပါ။', 'This account does not have admin access.', lang)}
+            </p>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-bold hover:bg-violet-700 cursor-pointer"
+            >
+              {pick('အကောင့်ထွက်မည်', 'Sign out', lang)}
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="min-h-screen min-h-dvh bg-[#F8FAFC]">
+        <React.Suspense
+          fallback={
+            <div className="min-h-dvh flex items-center justify-center text-sm font-black text-slate-500">
+              {pick('ဖတ်နေသည်…', 'Loading…', lang)}
+            </div>
+          }
+        >
+          <AdminPanel isOpen onClose={() => undefined} lang={lang} categories={categories} fullPage />
+        </React.Suspense>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-6 relative">

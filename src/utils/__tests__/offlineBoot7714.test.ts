@@ -101,7 +101,7 @@ describe('service worker resilient precache (v7.7.14)', () => {
     expect(SW).toContain("if (url.pathname === '/version.json')");
   });
   it('stamp matches the release', () => {
-    expect(SW).toContain("const APP_VERSION = 'v7.7.36';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.37';");
   });
 });
 
@@ -142,21 +142,21 @@ describe('boot never waits on network/IDB (v7.7.14)', () => {
 
 describe('version agreement (v7.7.14)', () => {
   it('package, version.json, sw stamp and history agree: 7.7.14 / build 423', () => {
-    expect(PKG.version).toBe('7.7.36');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.36');
-    expect(CURRENT_BUILD_NUMBER).toBe(445);
-    expect(VJ.version).toBe('v7.7.36');
-    expect(VJ.buildNumber).toBe(445);
+    expect(PKG.version).toBe('7.7.37');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.37');
+    expect(CURRENT_BUILD_NUMBER).toBe(446);
+    expect(VJ.version).toBe('v7.7.37');
+    expect(VJ.buildNumber).toBe(446);
     expect(typeof VJ.releasedAt).toBe('string');
     expect(VJ.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.36');
-    expect(top.buildNumber).toBe(445);
+    expect(top.version).toBe('v7.7.37');
+    expect(top.buildNumber).toBe(446);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');
-    expect(VERSION_HISTORY[23].version).toBe('v7.7.13');
-    expect(VERSION_HISTORY[23].buildNumber).toBe(422);
+    expect(VERSION_HISTORY[24].version).toBe('v7.7.13');
+    expect(VERSION_HISTORY[24].buildNumber).toBe(422);
   });
 });
 

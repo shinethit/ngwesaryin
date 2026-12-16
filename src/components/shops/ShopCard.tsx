@@ -3,6 +3,7 @@ import { Store, Phone, MapPin, Edit2, Trash2, Copy, ExternalLink, Sparkles, Chec
 import { ShopContact, PublicShop } from '../../types';
 import { PRESET_TAGS, customCategoryLabel } from './shopConstants';
 import { auth } from '../../lib/firebase';
+import { useAuth } from '../../context/AuthContext';
 import { parseMyanmarNumber } from '../../utils/myanmarDigits';
 import { DEFAULT_MENU_UNIT, SHOP_MENU_UNITS, OTHER_MENU_UNIT, collectDuplicateCustomUnits, collectNewCustomUnits, menuUnitSelectOptions, normalizeMenuUnit, resolveSavedMenuUnit, type ShopMenuState } from '../../utils/shopMenuUpdate';
 import { mergeSharedUnits } from '../../utils/sharedUnits';
@@ -65,6 +66,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   menuItemNames = [],
   sharedUnits = [],
 }) => {
+  const { isAdmin: isShopAdmin } = useAuth();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [isItemsExpanded, setIsItemsExpanded] = useState(false);
@@ -307,7 +309,6 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   // sitting dead (phone tooltips never appear). Private shops are the
   // user's own list, so they are always manageable.
   const isShopOwner = isPublic && auth.currentUser?.uid === pub?.addedByUid;
-  const isShopAdmin = auth.currentUser?.email === 'khunthanshwe@gmail.com';
   const canManage = !isPublic || isShopOwner || isShopAdmin;
 
   // [v7.5.81] Report — PUBLIC shops only, and never for the adder or the
@@ -317,10 +318,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   // list, so there is nothing to report.
   const canReport = isPublic && !isShopOwner && !isShopAdmin;
 
-  const canDelete =
-    !isPublic ||
-    auth.currentUser?.uid === pub?.addedByUid ||
-    auth.currentUser?.email === 'khunthanshwe@gmail.com';
+  const canDelete = !isPublic || auth.currentUser?.uid === pub?.addedByUid || isShopAdmin;
 
   // ---------------------------------------------------------------------------
   // COMPACT LIST VIEW

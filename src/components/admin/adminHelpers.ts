@@ -34,8 +34,6 @@ export interface UserDoc {
   updatedAt?: string;
 }
 
-export const MASTER_ADMIN_EMAIL = 'khunthanshwe@gmail.com';
-
 export const sortUsersNewestFirst = (users: UserDoc[]): UserDoc[] =>
   [...users].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
@@ -92,7 +90,12 @@ const AUDIT_ACTION_LABELS: Record<string, [string, string]> = {
   purge_user: ['အသုံးပြုသူ မှတ်တမ်းများ ရှင်းလင်းခြင်း', 'Purged user records'],
   purge_category: ['ကဏ္ဍ မှတ်တမ်းများ ရှင်းလင်းခြင်း', 'Purged category records'],
   generate_codes: ['ကုဒ်များ ထုတ်ပေးခြင်း', 'Generated codes'],
+  create_broadcast: ['ကြေညာချက် ဖန်တီးခြင်း', 'Created broadcast'],
+  update_broadcast: ['ကြေညာချက် ပြင်ဆင်ခြင်း', 'Updated broadcast'],
   delete_broadcast: ['ကြေညာချက် ဖျက်ခြင်း', 'Deleted broadcast'],
+  redeem_activation_code: ['ကုဒ် သုံးခြင်း', 'Redeemed activation code'],
+  session_revoked: ['Session ထွက်စေခြင်း', 'Revoked session'],
+  sessions_revoked_others: ['အခြား Session များ ထွက်စေခြင်း', 'Revoked other sessions'],
   save_contact_info: ['ဆက်သွယ်ရန် အချက်အလက် ပြင်ဆင်ခြင်း', 'Updated contact info'],
 };
 

@@ -58,11 +58,14 @@ describe('ShopDuplicateMerge result + reason wiring (v7.6.90)', () => {
   });
 });
 
-describe('AdminPanel keeps the overview mounted (v7.6.90)', () => {
+describe('AdminPanel Phase 2 tabs (dash admin)', () => {
   const ap = src('../../components/AdminPanel.tsx');
-  it('renders the overview always, hidden when inactive', () => {
-    expect(ap).toContain("activeTab === 'overview' ? 'flex-1 overflow-y-auto overflow-x-hidden pt-3 space-y-4 pr-1' : 'hidden'");
-    expect(ap).not.toContain("{activeTab === 'overview' && (");
+  it('renders server-backed tabs; analytics is a Phase 3 placeholder', () => {
+    for (const tab of ['overview', 'users', 'audit', 'broadcast', 'codes', 'contact', 'analytics']) {
+      expect(ap).toContain(`activeTab === '${tab}'`);
+    }
+    expect(ap).toContain('Analytics — Phase 3');
+    expect(ap).not.toContain("from 'firebase/firestore'");
   });
 });
 

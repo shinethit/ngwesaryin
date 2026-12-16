@@ -60,13 +60,11 @@ describe('Phase 2: Cryptographic Activation Code Generation', () => {
     expect(seen.size).toBeGreaterThan(45);
   });
 
-  it('AdminPanel uses generateSecureActivationCode and records expiresAtMs without Math.random', () => {
+  it('AdminPanel uses generateSecureActivationCode and posts codes to the server (expiry set server-side)', () => {
     const adminSrc = readRepoFile('src/components/AdminPanel.tsx');
     expect(adminSrc).toContain('generateSecureActivationCode()');
-    expect(adminSrc).toContain('expiresAtMs:');
-    const fnStart = adminSrc.indexOf('const generateRandomCode');
-    const fnSlice = adminSrc.slice(fnStart, fnStart + 180);
-    expect(fnSlice).not.toContain('Math.random');
+    expect(adminSrc).toContain('apiAdminCreateCodes');
+    expect(adminSrc).not.toContain('Math.random');
   });
 });
 

@@ -99,6 +99,9 @@ describe('Account Deletion Policy & 90-Day Grace Period', () => {
 
     const adminSrc = readRepoFile('src/components/AdminPanel.tsx');
     expect(adminSrc).toContain("pending_deletion");
-    expect(adminSrc).toContain('deleteEmailRegistryForEmail');
+    // Phase 2: admin user list is server metadata (status filter),
+    // no client-side Firestore purge helpers.
+    expect(adminSrc).toContain('apiAdminUsers');
+    expect(adminSrc).not.toContain('deleteEmailRegistryForEmail');
   });
 });

@@ -366,7 +366,7 @@ describe('aggregation wiring (one assertion per routed site)', () => {
     ['App badge', '../../App.tsx'],
     ['SpendingComparisonView', '../../components/SpendingComparisonView.tsx'],
     ['MonthlySummaryChart', '../../components/MonthlySummaryChart.tsx'],
-    ['AdminPanel', '../../components/AdminPanel.tsx'],
+    // Phase 2: AdminPanel benchmarks removed (metadata-only console).
   ];
   it.each(sites)('%s routes split-aware amounts', (_name, rel) => {
     const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -469,23 +469,23 @@ describe('splits cleared on edit (D1: merge writes keep an omitted field)', () =
 });
 
 describe('Version bump to v7.6.27 (build 342)', () => {  it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.36");
-    expect(CURRENT_BUILD_NUMBER).toBe(445);
-    expect(VERSION_JSON.version).toBe("v7.7.36");
-    expect(VERSION_JSON.buildNumber).toBe(445);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
+    expect(CURRENT_BUILD_NUMBER).toBe(446);
+    expect(VERSION_JSON.version).toBe("v7.7.37");
+    expect(VERSION_JSON.buildNumber).toBe(446);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.36");
-    expect(entry.buildNumber).toBe(445);
+    expect(entry.version).toBe("v7.7.37");
+    expect(entry.buildNumber).toBe(446);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Device စာရင်း");
-    expect(entry.titleEn).toBe("Signed-in devices");
+    expect(entry.titleMy).toBe("Dashboard");
+    expect(entry.titleEn).toBe("Dashboard");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("လုံခြုံရေး ဆက်တင်မှာ ဝင်ထားသော device များ စာရင်း ပါလာပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Security settings now list your signed-in devices.");
+    expect(entry.changesMy[0]).toBe("Dashboard ကို dash လိပ်စာသီးခြားမှာ ထားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Dashboard now lives on the dash address.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

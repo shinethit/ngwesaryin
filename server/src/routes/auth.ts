@@ -22,6 +22,7 @@ import {
   withTenantTx,
 } from '../db.js';
 import { verifyFirebaseIdToken } from '../auth/firebaseVerify.js';
+import { parseUserAgent, truncateIp } from '../auth/deviceInfo.js';
 import {
   exchangeSupabaseAccessToken,
   normalizeSupportedLang,
@@ -51,6 +52,7 @@ export async function issueSessionTokens(
   },
   existingFamilyId?: string,
   userAgent?: string,
+  meta?: { loginMethod?: string },
 ): Promise<{ accessToken: string; familyId: string; expiresInSeconds: number }> {
   const cfg = getConfig();
   const r = getRedis();
@@ -61,17 +63,43 @@ export async function issueSessionTokens(
   const cookieValue = `${familyId}.${jti}.${rawSecret}`;
   const uaHash = sha256Hex(userAgent || '').slice(0, 24);
   const expiresAt = new Date(Date.now() + REFRESH_TTL_SECONDS * 1000);
+  const device = parseUserAgent(userAgent);
+  const ipTruncated = truncateIp(extractClientIp(c));
 
   await withTenantTx({ serviceBypass: true }, async (client) => {
     await client.query(
-      `INSERT INTO security.refresh_token_families (family_id, account_id, current_jti, user_agent_hash, expires_at)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO security.refresh_token_families
+         (family_id, account_id, current_jti, user_agent_hash, expires_at,
+          device_label, browser, os, login_method, last_active_at, ip_truncated)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now(), $10)
        ON CONFLICT (family_id) DO UPDATE
          SET current_jti = EXCLUDED.current_jti,
              expires_at = EXCLUDED.expires_at,
              revoked_at = NULL,
-             revoked_reason = NULL`,
-      [familyId, account.id, jti, uaHash, expiresAt.toISOString()],
+             revoked_reason = NULL,
+             device_label = EXCLUDED.device_label,
+             browser = EXCLUDED.browser,
+             os = EXCLUDED.os,
+             login_method = COALESCE(EXCLUDED.login_method, security.refresh_token_families.login_method),
+             ip_truncated = EXCLUDED.ip_truncated,
+             last_active_at = CASE
+               WHEN security.refresh_token_families.last_active_at IS NULL
+                 OR security.refresh_token_families.last_active_at < now() - interval '5 minutes'
+               THEN now()
+               ELSE security.refresh_token_families.last_active_at
+             END`,
+      [
+        familyId,
+        account.id,
+        jti,
+        uaHash,
+        expiresAt.toISOString(),
+        device.deviceLabel,
+        device.browser,
+        device.os,
+        meta?.loginMethod || null,
+        ipTruncated,
+      ],
     );
   });
 
@@ -256,6 +284,7 @@ authRoutes.post('/register', async (c) => {
       },
       undefined,
       c.req.header('user-agent'),
+      { loginMethod: 'password' },
     );
 
     return c.json(
@@ -357,6 +386,7 @@ authRoutes.post('/login', async (c) => {
     },
     undefined,
     c.req.header('user-agent'),
+    { loginMethod: 'password' },
   );
 
   return c.json({
@@ -490,6 +520,30 @@ async function exchangeVerifiedExternalIdentity(
     return { row, dek, providers: ids.rows.map((r) => r.provider), invitedWorkspaces: ws.rows };
   });
 
+  // Reuse the existing device family when the refresh cookie still points at a
+  // live family for this account — otherwise every app boot would mint a new
+  // "device" row. Revoked/expired/mismatched cookie -> fresh family.
+  let reuseFamilyId: string | undefined;
+  const cookieVal = readRefreshCookie(c);
+  if (cookieVal) {
+    const [cookieFamilyId] = cookieVal.split('.');
+    if (cookieFamilyId) {
+      const revokedFlag = await getRedis().get(`rt_revoked:${cookieFamilyId}`).catch(() => null);
+      if (!revokedFlag) {
+        const fam = await withTenantTx({ serviceBypass: true }, async (client) => {
+          const res = await client.query(
+            `SELECT family_id FROM security.refresh_token_families
+              WHERE family_id = $1 AND account_id = $2
+                AND revoked_at IS NULL AND expires_at > now()`,
+            [cookieFamilyId, result.row.id],
+          );
+          return res.rows[0];
+        }).catch(() => null);
+        if (fam) reuseFamilyId = cookieFamilyId;
+      }
+    }
+  }
+
   const session = await issueSessionTokens(
     c,
     {
@@ -499,8 +553,16 @@ async function exchangeVerifiedExternalIdentity(
       plan: result.row.plan,
       isAdmin: Boolean(result.row.is_admin),
     },
-    undefined,
+    reuseFamilyId,
     c.req.header('user-agent'),
+    {
+      loginMethod:
+        identity.identityProvider === 'google.com'
+          ? 'google'
+          : identity.identityProvider === 'supabase'
+            ? 'supabase'
+            : 'firebase',
+    },
   );
 
   return {
@@ -650,24 +712,116 @@ authRoutes.post('/refresh', async (c) => {
   });
 });
 
+async function revokeFamily(familyId: string, reason: string): Promise<void> {
+  const r = getRedis();
+  await r.del(`rt:${familyId}`);
+  await r.set(`rt_revoked:${familyId}`, '1', 'EX', REFRESH_TTL_SECONDS);
+  await withTenantTx({ serviceBypass: true }, async (client) => {
+    await client.query(
+      `UPDATE security.refresh_token_families
+          SET revoked_at = now(), revoked_reason = $2
+        WHERE family_id = $1 AND revoked_at IS NULL`,
+      [familyId, reason],
+    );
+  }).catch(() => {});
+}
+
 authRoutes.post('/logout', async (c) => {
   const cookieVal = readRefreshCookie(c);
   if (cookieVal) {
     const [familyId] = cookieVal.split('.');
-    if (familyId) {
-      const r = getRedis();
-      await r.del(`rt:${familyId}`);
-      await r.set(`rt_revoked:${familyId}`, '1', 'EX', REFRESH_TTL_SECONDS);
-      await withTenantTx({ serviceBypass: true }, async (client) => {
-        await client.query(
-          `UPDATE security.refresh_token_families SET revoked_at = now(), revoked_reason = 'user_logout' WHERE family_id = $1`,
-          [familyId],
-        );
-      }).catch(() => {});
-    }
+    if (familyId) await revokeFamily(familyId, 'user_logout');
   }
   deleteCookie(c, getRefreshCookieName(), { path: '/api/v2/auth' });
   return c.json({ ok: true });
+});
+
+// Device / session list for the signed-in account.
+authRoutes.get('/sessions', requireAuth, async (c) => {
+  const auth = c.get('auth')!;
+  const rows = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const res = await client.query(
+      `SELECT family_id, device_label, browser, os, login_method,
+              created_at, last_active_at, ip_truncated
+         FROM security.refresh_token_families
+        WHERE account_id = $1 AND revoked_at IS NULL AND expires_at > now()
+        ORDER BY last_active_at DESC NULLS LAST, created_at DESC`,
+      [auth.sub],
+    );
+    return res.rows;
+  });
+  return c.json({
+    sessions: rows.map((row: any) => ({
+      id: row.family_id,
+      deviceLabel: row.device_label || 'Device',
+      browser: row.browser || null,
+      os: row.os || null,
+      loginMethod: row.login_method || null,
+      createdAt: row.created_at,
+      lastActiveAt: row.last_active_at || row.created_at,
+      ipTruncated: row.ip_truncated || null,
+      isCurrent: row.family_id === auth.familyId,
+    })),
+  });
+});
+
+authRoutes.delete('/sessions/:familyId', requireAuth, async (c) => {
+  const auth = c.get('auth')!;
+  const familyId = c.req.param('familyId') || '';
+  const owned = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const res = await client.query(
+      `SELECT family_id FROM security.refresh_token_families
+        WHERE family_id = $1 AND account_id = $2 AND revoked_at IS NULL`,
+      [familyId, auth.sub],
+    );
+    return res.rows[0];
+  });
+  if (!owned) return c.json({ error: 'SESSION_NOT_FOUND' }, 404);
+
+  await revokeFamily(familyId, 'remote_signout');
+  await withTenantTx({ serviceBypass: true }, async (client) => {
+    await appendAuditLog(client, {
+      actorId: auth.sub,
+      action: 'session_revoked',
+      targetId: familyId,
+      result: 'success',
+      detailSummary: familyId === auth.familyId ? 'current device signed out' : 'remote device signed out',
+      ip: extractClientIp(c),
+    });
+  }).catch(() => {});
+  if (familyId === auth.familyId) {
+    deleteCookie(c, getRefreshCookieName(), { path: '/api/v2/auth' });
+  }
+  return c.json({ ok: true });
+});
+
+authRoutes.post('/sessions/revoke-others', requireAuth, async (c) => {
+  const auth = c.get('auth')!;
+  const rows = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const res = await client.query(
+      `SELECT family_id FROM security.refresh_token_families
+        WHERE account_id = $1 AND revoked_at IS NULL AND expires_at > now()
+          AND family_id <> $2`,
+      [auth.sub, auth.familyId || ''],
+    );
+    return res.rows;
+  });
+  for (const row of rows) {
+    await revokeFamily(row.family_id, 'remote_signout');
+  }
+  if (rows.length > 0) {
+    await withTenantTx({ serviceBypass: true }, async (client) => {
+      await appendAuditLog(client, {
+        actorId: auth.sub,
+        action: 'sessions_revoked_others',
+        targetId: auth.sub,
+        result: 'success',
+        detailSummary: `${rows.length} other device(s) signed out`,
+        ip: extractClientIp(c),
+      });
+    }).catch(() => {});
+  }
+  return c.json({ ok: true, revoked: rows.length });
 });
 
 authRoutes.get('/me', requireAuth, async (c) => {

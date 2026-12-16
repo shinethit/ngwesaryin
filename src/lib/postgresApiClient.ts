@@ -88,6 +88,17 @@ export async function apiRequest<T>(
     credentials: 'include',
   });
 
+  if (res.status === 401 && !options.skipAuth) {
+    const peek = await res.clone().json().catch(() => ({}));
+    if (peek?.error === 'SESSION_REVOKED') {
+      memoryAccessToken = null;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('ngwe:session-revoked'));
+      }
+      throw makeApiError(401, 'SESSION_REVOKED', peek.message, peek);
+    }
+  }
+
   if (res.status === 401 && !options.skipAuth && options.retryOn401 !== false) {
     const refreshed = await refreshAccessTokenSingleFlight();
     if (refreshed) {
@@ -98,6 +109,13 @@ export async function apiRequest<T>(
         credentials: 'include',
       });
       const retryJson = await retryRes.json().catch(() => ({}));
+      if (retryRes.status === 401 && retryJson?.error === 'SESSION_REVOKED') {
+        memoryAccessToken = null;
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('ngwe:session-revoked'));
+        }
+        throw makeApiError(401, 'SESSION_REVOKED', retryJson.message, retryJson);
+      }
       if (!retryRes.ok) {
         throw makeApiError(retryRes.status, retryJson.error || `HTTP_${retryRes.status}`, retryJson.message, retryJson);
       }
@@ -375,5 +393,34 @@ export async function apiRedeemActivationCode(code: string) {
   return apiRequest<{ ok: boolean; months: number; premiumExpiresAt: string }>('/public/activation-codes/redeem', {
     method: 'POST',
     body: JSON.stringify({ code }),
+  });
+}
+
+export interface ApiDeviceSession {
+  id: string;
+  deviceLabel: string;
+  browser: string | null;
+  os: string | null;
+  loginMethod: string | null;
+  createdAt: string;
+  lastActiveAt: string;
+  ipTruncated: string | null;
+  isCurrent: boolean;
+}
+
+export async function apiListSessions(): Promise<{ sessions: ApiDeviceSession[] }> {
+  return apiRequest<{ sessions: ApiDeviceSession[] }>('/auth/sessions');
+}
+
+export async function apiRevokeSession(familyId: string): Promise<{ ok: boolean }> {
+  return apiRequest<{ ok: boolean }>(`/auth/sessions/${encodeURIComponent(familyId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function apiRevokeOtherSessions(): Promise<{ ok: boolean; revoked: number }> {
+  return apiRequest<{ ok: boolean; revoked: number }>('/auth/sessions/revoke-others', {
+    method: 'POST',
+    body: '{}',
   });
 }

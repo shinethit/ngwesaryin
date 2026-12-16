@@ -36,9 +36,9 @@ function pickerSlice(): string {
   );
 }
 
-// [v7.7.30] The 3 icon groups (live/color/mono) are restored
+// [v7.7.31] The 3 icon groups (live/color/mono) are restored
 // exactly as v7.6.94; initial tab derives from the value family.
-describe('initial tab derivation (v7.7.30 restored)', () => {
+describe('initial tab derivation (v7.7.31 restored)', () => {
   it('anim opens live, pic/empty opens color, Lucide opens mono', () => {
     expect(initialIconPickerTab('anim:heart')).toBe('live');
     expect(initialIconPickerTab('pic:food')).toBe('color');
@@ -48,7 +48,7 @@ describe('initial tab derivation (v7.7.30 restored)', () => {
   });
 });
 
-describe('picker tabs (v7.7.30 restored)', () => {
+describe('picker tabs (v7.7.31 restored)', () => {
   it('has exactly three tabs: live, color, mono', () => {
     expect(PICKER_TABS.map((t) => t.key)).toEqual(['live', 'color', 'mono']);
   });
@@ -79,7 +79,7 @@ describe('picker render (source pins, Motion Phase B)', () => {
     expect(tabsBlock).not.toContain('pick(');
     expect(src.match(/labelMy: 'လှုပ်ရှားသော'/g)).toHaveLength(1);
   });
-  it('tab bar with all three groups restored (v7.7.30)', () => {
+  it('tab bar with all three groups restored (v7.7.31)', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
     expect(src).toContain('role="tablist"');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
@@ -111,13 +111,13 @@ describe('picker render (source pins, Motion Phase B)', () => {
 
 describe('version pins (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.30');
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
-    expect(VERSION_JSON.version).toBe('v7.7.30');
-    expect(VERSION_JSON.buildNumber).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.31');
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(VERSION_JSON.version).toBe('v7.7.31');
+    expect(VERSION_JSON.buildNumber).toBe(440);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.30');
-    expect(top.buildNumber).toBe(439);
+    expect(top.version).toBe('v7.7.31');
+    expect(top.buildNumber).toBe(440);
     expect(top.changesMy).toHaveLength(7);
     expect(top.changesEn).toHaveLength(7);
     expect(top.changesTh).toEqual([]);

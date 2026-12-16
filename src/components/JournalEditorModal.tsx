@@ -26,6 +26,9 @@ import {
   journalSectionOf,
   journalTagSuggestions,
   journalWordCount,
+  parseJournalTemplateBoxes,
+  composeJournalTemplateBoxes,
+  applyJournalTemplate,
   setSectionInText,
   toggleColorInText,
   toggleMoodInText,
@@ -34,6 +37,7 @@ import {
 import { JournalRichText } from './JournalRichText';
 import { JOURNAL_SECTION_ICONS } from './JournalView';
 import { textOf } from '../utils/i18nText';
+import { useSheetViewport } from '../hooks/useSheetViewport';
 
 // [v7.7.0] Daily Notes editor. Plain text only — rendered with
 // white-space: pre-wrap everywhere, never as HTML. Explicit Save;
@@ -97,6 +101,9 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const [conflict, setConflict] = useState<JournalEntry | null>(null);
   const [showTooLong, setShowTooLong] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  // [v7.7.31] Template boxes mode: each topic its own box.
+  const [boxesOn, setBoxesOn] = useState(false);
+  const sheetStyle = useSheetViewport(isOpen);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const openedForRef = useRef<string>('');
 
@@ -107,7 +114,9 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     openedForRef.current = key;
     setDate(entry ? entry.date : initialDate);
     // Section marker stays out of the textarea; re-applied on save.
-    setText(entry ? setSectionInText(journalBodyText(entry), 'daily') : initialText || '');
+    const startText = entry ? setSectionInText(journalBodyText(entry), 'daily') : initialText || '';
+    setText(startText);
+    setBoxesOn(parseJournalTemplateBoxes(startText) !== null);
     setSection(entry ? journalSectionOf(entry) : initialSection || 'daily');
     setPlace(entry ? journalPlaceOf(entry) || '' : '');
     setBaseRevision(entry ? entry.revision : 0);
@@ -126,7 +135,9 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     ? date !== entry.date || composedText !== entry.text
     : text.trim().length > 0 || place.trim().length > 0;
   const tooLong = composedText.length > JOURNAL_MAX_TEXT_LENGTH;
-  const canSave = isValidJournalDate(date) && text.trim().length > 0 && !tooLong;
+  const boxes = boxesOn ? parseJournalTemplateBoxes(text) : null;
+  const canSave = isValidJournalDate(date) && !tooLong &&
+    (boxes ? boxes.values.some((v) => v.trim().length > 0) : text.trim().length > 0);
 
   const requestClose = () => {
     if (dirty) {
@@ -190,12 +201,13 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4"
+      style={sheetStyle}
       role="dialog"
       aria-modal="true"
       aria-label={my ? 'နေ့စဉ်မှတ်စု' : 'Daily Notes'}
       data-journal-editor="true"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-3xl">
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
           <h2 className="text-base font-black text-slate-900">
             {entry
@@ -327,6 +339,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           </div>
 
           {/* [v7.7.23] Formatting toolbar: icons only. */}
+          {!boxes && (
           <div className="mb-1.5 flex flex-wrap gap-1.5" data-journal-format-toolbar="true">
             {formatTools.map((tool) => (
               <button key={tool.id} type="button" data-journal-format={tool.id}
@@ -352,6 +365,36 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             </button>
           </div>
 
+          )}
+          {boxes ? (
+            <div className="grid gap-2" data-journal-template-boxes={boxes.templateId}>
+              {(my
+                ? JOURNAL_TEMPLATES.find((tpl) => tpl.id === boxes.templateId)?.fieldsMy
+                : JOURNAL_TEMPLATES.find((tpl) => tpl.id === boxes.templateId)?.fieldsEn
+              )?.map((label, i) => (
+                <label key={label} className="block rounded-2xl border border-violet-100 bg-violet-50/60 p-2.5">
+                  <span className="mb-1 block text-xs font-black text-violet-900">{label}</span>
+                  <textarea
+                    value={boxes.values[i] || ''}
+                    rows={2}
+                    data-journal-template-box={i}
+                    aria-label={label}
+                    onChange={(event) => {
+                      const next = [...boxes.values];
+                      next[i] = event.target.value;
+                      setText(composeJournalTemplateBoxes(boxes.templateId, next, my ? 'my' : 'en', boxes.extra));
+                    }}
+                    className="w-full resize-y rounded-xl border border-violet-100 bg-white px-3 py-2.5 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-violet-400"
+                  />
+                </label>
+              ))}
+              <button type="button" data-journal-boxes-to-text="true"
+                onClick={() => setBoxesOn(false)}
+                className="min-h-11 justify-self-start rounded-full bg-slate-100 px-3.5 text-xs font-black text-slate-700">
+                {my ? 'စာသားအဖြစ် ပြင်မည်' : 'Edit as plain text'}
+              </button>
+            </div>
+          ) : (
           <textarea
             ref={textareaRef}
             value={text}
@@ -368,13 +411,19 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-violet-400"
             data-journal-textarea="true"
           />
+          )}
           {!entry && (
             <div className="mb-2" data-journal-editor-templates="true">
               <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'ပုံစံ' : 'Template'}</span>
               <div className="flex flex-wrap gap-1.5">
                 {JOURNAL_TEMPLATES.map((tpl) => (
                   <button key={tpl.id} type="button" data-journal-editor-template={tpl.id}
-                    onClick={() => setText((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${my ? tpl.bodyMy : tpl.bodyEn}` : (my ? tpl.bodyMy : tpl.bodyEn)))}
+                    onClick={() => {
+                      // [v7.7.31] Never replace typed text: it moves
+                      // into the first box (applyJournalTemplate).
+                      setText(applyJournalTemplate(text, tpl.id, my ? 'my' : 'en'));
+                      setBoxesOn(true);
+                    }}
                     className="min-h-11 rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100">
                     {my ? tpl.my : tpl.en}
                   </button>
@@ -486,7 +535,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-3">
+        <div className="flex items-center gap-2 border-t border-slate-100 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:pb-3">
           {entry && (
             <button
               type="button"

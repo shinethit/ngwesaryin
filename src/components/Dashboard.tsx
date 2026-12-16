@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  ArrowDownLeft, ArrowUpRight, HandCoins, AlertCircle,
+  ArrowDownLeft, ArrowUpRight, AlertCircle,
   Calendar, ChevronRight, ChevronDown, RefreshCw,
   Eye, EyeOff, HelpCircle, Users, Coins, AlertTriangle, X, Copy, Clock3,
 } from 'lucide-react';
@@ -56,8 +56,6 @@ interface DashboardProps {
   maintenanceLogs?: VehicleMaintenance[];
   plan: PlanType;
   lang: Lang;
-  onAddTransaction: (type: 'income' | 'expense') => void;
-  onAddDebt: () => void;
   onSelectTab: (tab: string) => void;
   onOpenTransaction?: (transaction: Transaction) => void;
   onDuplicateTransaction?: (transaction: Transaction) => void;
@@ -116,7 +114,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   fuelLogs,
   maintenanceLogs = [],
   lang,
-  onAddTransaction, onAddDebt, onSelectTab, onOpenUpgrade,
+  onSelectTab, onOpenUpgrade,
   onOpenTransaction, onDuplicateTransaction,
   selectedWalletId, selectedWalletIds, hasExplicitWalletSelection,
   onChangeSelectedWalletIds, onExplicitSelection,
@@ -550,8 +548,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </div>
 
-      <SafeToSpendCard transactions={scopedTransactions} lang={lang} hideBalances={heroBalanceHidden} />
-
       <FxRateNotice wallets={scopedWallets} snapshot={ratesSnapshot} lang={lang} />
 
       {/* [v7.7.23] The old full-line "ရိုးရှင်းစွာ ပြမည်" button is
@@ -705,24 +701,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {pick('အသားတင်', 'Net', lang)}: <span title={heroBalanceHidden ? undefined : formatMMK(netSavings)}><OdometerText value={heroBalanceHidden ? '••••' : `${netSavings >= 0 ? '+' : ''}${formatLakhs(netSavings, lang)}`} /></span>
           </span>
         </div>
+        {/* [v7.7.31] Safe-to-spend merged INTO the Hero (user
+            order); the separate card above the Hero is gone and
+            the figure appears exactly once, same calculation. */}
+        <SafeToSpendCard transactions={scopedTransactions} lang={lang} hideBalances={heroBalanceHidden} variant="hero" />
       </div>
 
-      {/* QUICK ACTIONS — [v7.7.11] directly under the Hero at every
-          width (user order 2026-12-14); Budget follows below. */}
-      <div data-quick-actions className="grid grid-cols-3 gap-2">
-        <button type="button" onClick={() => onAddTransaction('income')}
-          className="min-h-10 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
-          <ArrowDownLeft className="w-4 h-4" />{pick('ဝင်ငွေ', 'Income', lang)}
-        </button>
-        <button type="button" onClick={() => onAddTransaction('expense')}
-          className="min-h-10 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
-          <ArrowUpRight className="w-4 h-4" />{pick('ထွက်ငွေ', 'Expense', lang)}
-        </button>
-        <button type="button" onClick={onAddDebt}
-          className="min-h-10 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
-          <HandCoins className="w-4 h-4" />{pick('အကြွေး', 'Debt', lang)}
-        </button>
-      </div>
+      {/* [v7.7.31] Top Income/Expense/Debt buttons removed (user
+          order): the bottom + menu covers all three (plus Journal
+          and Savings), so Budget/Quick Access move up with no gap. */}
 
       {/* [v7.7.4] Budget card below the Hero at centre-column width;
           [v7.7.11] the three add buttons sit between Hero and

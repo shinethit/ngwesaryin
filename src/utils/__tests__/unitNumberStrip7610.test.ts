@@ -179,23 +179,23 @@ describe('select resolution for a stored တစ်- custom (v7.6.10)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
-    expect(VERSION_JSON.version).toBe("v7.7.30");
-    expect(VERSION_JSON.buildNumber).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(VERSION_JSON.version).toBe("v7.7.31");
+    expect(VERSION_JSON.buildNumber).toBe(440);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.30");
-    expect(entry.buildNumber).toBe(439);
-    expect(entry.releaseDate).toBe('2026-12-15');
+    expect(entry.version).toBe("v7.7.31");
+    expect(entry.buildNumber).toBe(440);
+    expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်တမ်းပမာဏ ပြင်ဆင်ချက်၊ မှတ်စု+အစီအစဉ်");
-    expect(entry.titleEn).toBe("Record amount fix, journal + planner");
+    expect(entry.titleMy).toBe("အစီအစဉ် tab၊ Hero ပေါင်းစည်းမှု");
+    expect(entry.titleEn).toBe("Planner tab, Hero merge");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စုမျက်နှာပြင် ဖွင့်လိုက်ရင် အကြံပြုချက်နဲ့ ပုံစံတွေက အပေါ်မှာ နေရာယူထားလို့ မှတ်စုစာရင်း မမြင်ရဘဲ၊ အရောင်အမည်တွေ စာသားနဲ့ ပြပြီး စာပုံစံချ ခလုတ်တွေလည်း စာသားများနေကာ အကြောင်းအရာအလိုက် အကန့် မရှိခဲ့ပါ။ ပင်မမျက်နှာပြင်မှာလည်း \"ရိုးရှင်းစွာ ပြမည်\" ခလုတ်က တစ်တန်းလုံး နေရာယူနေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — Opening Daily Notes showed prompts and templates first, so the entries themselves were below the fold; colour names were written out as text, formatting buttons were wordy, and there were no topic sections. On Home, the \"Minimal view\" button took a whole line by itself.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ် (Planner) ဝင်ပေါက်က မှတ်စု အကန့်ခွဲတွေနဲ့ ရှာဖွေမှုအောက်က ခလုတ်ငယ်တန်းထဲမှာ ပုံစံ/အနှစ်ချုပ်/PIN ခလုတ်တွေနဲ့ ရောပြီး မြှုပ်နေလို့ မတွေ့ရပါ။ မှတ်စုရေးတဲ့ sheet က နောက်ခံစာမျက်နှာကို မချုပ်ထားလို့ keyboard ပွင့်ရင် ရွေ့ပြီး ဖြတ်သွားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — The Planner entry was a small chip buried in the toggle row under the section tabs and search, mixed in with Templates/Stats/PIN, so it could not be found. The journal editor sheet also left the page behind it un-locked, so opening the keyboard shifted and clipped it.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

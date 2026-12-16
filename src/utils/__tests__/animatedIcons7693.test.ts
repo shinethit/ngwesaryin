@@ -315,7 +315,7 @@ describe('chunk boundary + picker structure (source pins)', () => {
     expect(chunk.match(/from '\.\/[a-z0-9-]+-icon'/g)).toHaveLength(200);
     expect(chunk).toContain('ANIMATED_ICON_COMPONENTS');
   });
-  // [v7.7.30] Animated + pictorial render branches restored.
+  // [v7.7.31] Animated + pictorial render branches restored.
   it('category render has animated and pictorial branches', () => {
     const src = readSrc('../../components/CategoryIcon.tsx');
     expect(src).toContain('AnimatedIcon');
@@ -356,7 +356,7 @@ describe('chunk boundary + picker structure (source pins)', () => {
 });
 
 describe('picker tabs (v7.6.94)', () => {
-  // [v7.7.30] Live/Color tabs restored as v7.6.94.
+  // [v7.7.31] Live/Color tabs restored as v7.6.94.
   it('Live/Color tabs are back in the picker', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
     expect(src).toContain("activeTab === 'live'");
@@ -368,7 +368,7 @@ describe('picker tabs (v7.6.94)', () => {
     expect(src).toContain('labelOf(group, lang)');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
   });
-  it('the tab bar is back in the picker (v7.7.30)', () => {
+  it('the tab bar is back in the picker (v7.7.31)', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
     expect(src).toContain('role="tablist"');
   });

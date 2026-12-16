@@ -4534,8 +4534,6 @@ export default function App() {
               maintenanceLogs={vehicleMaintenance}
               plan={plan}
               lang={lang}
-              onAddTransaction={(type) => handleOpenAddTx(type, globalSingleWalletId)}
-              onAddDebt={handleOpenAddDebt}
               demoActive={demoActive}
               onLoadDemoData={handleLoadDemoData}
               onClearDemoData={handleClearDemoData}

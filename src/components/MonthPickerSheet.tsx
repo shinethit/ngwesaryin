@@ -2,6 +2,7 @@ import React from 'react';
 import { getScopeLabels, formatMonthPrefixLabel } from '../utils/monthLabels';
 import type { Lang } from '../utils/i18n';
 import { pick } from '../utils/i18nText';
+import { useSheetViewport } from '../hooks/useSheetViewport';
 
 // [v7.6.68] Month picker sheet for the Records card's month drop
 // down (the month strip is gone — no horizontal scroll anywhere
@@ -61,6 +62,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
   onSelectRange,
   onClose,
 }) => {
+  const sheetStyle = useSheetViewport(open);
   if (!open) return null;
   const years = [...new Set(months.map((m) => m.slice(0, 4)))];
   const showYearHeaders = years.length > 1;
@@ -70,6 +72,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end justify-center"
+      style={sheetStyle}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -77,7 +80,7 @@ export const MonthPickerSheet: React.FC<MonthPickerSheetProps> = ({
     >
       <div
         data-month-picker-sheet
-        className="bg-white w-full max-w-md rounded-t-3xl shadow-2xl border border-slate-200 max-h-[80vh] flex flex-col"
+        className="bg-white w-full max-w-md rounded-t-3xl shadow-2xl border border-slate-200 max-h-[92%] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">

@@ -12,7 +12,7 @@ import {
 } from '../journalInsights';
 import type { JournalEntry } from '../../types';
 
-// [v7.7.30] Planner combined with Journal: a plan item is a journal
+// [v7.7.31] Planner combined with Journal: a plan item is a journal
 // entry carrying the reserved #plan marker (same schema-safe pattern
 // as #section-*), so storage/sync/tombstone/conflict/PIN/off rules
 // are inherited unchanged and no stored field is added.
@@ -21,7 +21,7 @@ const entry = (id: string, date: string, text: string): JournalEntry => ({
   id, userId: 'u1', date, text, createdAt: 1, updatedAt: 1, revision: 1,
 });
 
-describe('planner marker model (v7.7.30)', () => {
+describe('planner marker model (v7.7.31)', () => {
   it('builds and parses a plan: title first line, note optional', () => {
     const text = buildPlanText('ဆေးခန်း သွားရန်', 'မနက် ၉ နာရီ', false);
     const e = entry('p1', '2026-12-16', text);

@@ -13,6 +13,11 @@ interface SafeToSpendCardProps {
   transactions: Transaction[];
   lang: Lang;
   hideBalances?: boolean;
+  // [v7.7.31] 'hero' renders the same figure as a compact row
+  // INSIDE the Dashboard Hero (user order: merge the card into
+  // the Hero, no separate card, no duplicate figure). The
+  // calculation above is shared and unchanged.
+  variant?: 'card' | 'hero';
 }
 
 // Safe to spend today: this month's (income - expense) spread over
@@ -25,6 +30,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
   transactions,
   lang,
   hideBalances = false,
+  variant = 'card',
 }) => {
   const { safe, remainingDays, isDailyLimit } = useMemo(() => {
     const now = new Date();
@@ -62,6 +68,36 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
       isDailyLimit: false,
     };
   }, [transactions]);
+
+  if (variant === 'hero') {
+    return (
+      <div
+        data-testid="safe-to-spend-card"
+        data-safe-to-spend-hero="true"
+        className="mt-2.5 flex items-center gap-2.5 border-t border-white/15 pt-2.5"
+      >
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/90 text-white">
+          <PiggyBank className="h-4 w-4 stroke-[2.5]" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] font-bold text-emerald-200">
+            {pick('ဒီနေ့ သုံးလို့ရသည်', 'Safe to spend today', lang)}
+          </div>
+          <div className="text-[11px] font-semibold text-slate-300">
+            {isDailyLimit
+              ? `${remainingDays} ${pick('ရက် ကျန် · နေ့စဉ် ကန့်သတ်ချက်အရ', 'days left · based on daily limit', lang)}`
+              : `${remainingDays} ${pick('ရက် ကျန် · ယခုလ အစီအစဉ်အရ', 'days left · based on this month', lang)}`}
+          </div>
+        </div>
+        <div
+          className="shrink-0 text-xl font-black font-mono leading-tight text-emerald-300"
+          title={hideBalances ? undefined : formatMMK(safe)}
+        >
+          {hideBalances ? '••••' : formatMMK(safe)}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

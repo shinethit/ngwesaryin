@@ -102,7 +102,7 @@ describe('resolveSubCategoryIconValue', () => {
 });
 
 describe('DEFAULT_SUBCATEGORY_ICONS consistency with seed data', () => {
-  it('covers all 54 default sub-categories (v7.7.30 completed the last 4)', () => {
+  it('covers all 54 default sub-categories (v7.7.31 completed the last 4)', () => {
     const seeded = INITIAL_CATEGORIES.flatMap((c) => c.subCategories || []);
     expect(seeded).toHaveLength(54);
     const seededIds = seeded.map((s) => s.id);
@@ -157,7 +157,7 @@ describe('sub-category icon wiring in components', () => {
   // call site (category form, sub modal, picker modal) gets tabs
   // from the same component, with per-instance tab state.
   // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
-  it('the shared picker has the 3-group tab bar again (v7.7.30)', () => {
+  it('the shared picker has the 3-group tab bar again (v7.7.31)', () => {
     const src = SRC('../../components/CategoriesView.tsx');
     expect(src).toContain('role="tablist"');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');

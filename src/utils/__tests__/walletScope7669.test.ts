@@ -97,10 +97,10 @@ describe('App holds the ONE global pick (v7.6.69)', () => {
     expect(APP_SRC).not.toContain('onSingleWalletChange');
   });
 
-  it('the floating + and the Dashboard add use the global pick', () => {
+  it('the floating + menu uses the global pick (v7.7.31: Dashboard top buttons removed)', () => {
     expect(APP_SRC).toContain("handleOpenAddTx('expense', globalSingleWalletId)");
     expect(APP_SRC).toContain(
-      'onAddTransaction={(type) => handleOpenAddTx(type, globalSingleWalletId)}',
+      "onAddIncome={() => handleOpenAddTx('income', globalSingleWalletId)}",
     );
   });
 
@@ -308,17 +308,17 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
-    expect(VERSION_JSON.version).toBe("v7.7.30");
-    expect(VERSION_JSON.buildNumber).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(VERSION_JSON.version).toBe("v7.7.31");
+    expect(VERSION_JSON.buildNumber).toBe(440);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.30");
-    expect(entry.buildNumber).toBe(439);
-    expect(entry.releaseDate).toBe('2026-12-15');
+    expect(entry.version).toBe("v7.7.31");
+    expect(entry.buildNumber).toBe(440);
+    expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်တမ်းပမာဏ ပြင်ဆင်ချက်၊ မှတ်စု+အစီအစဉ်");
-    expect(entry.titleEn).toBe("Record amount fix, journal + planner");
+    expect(entry.titleMy).toBe("အစီအစဉ် tab၊ Hero ပေါင်းစည်းမှု");
+    expect(entry.titleEn).toBe("Planner tab, Hero merge");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(7);
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.30';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.31';");
   });
 });

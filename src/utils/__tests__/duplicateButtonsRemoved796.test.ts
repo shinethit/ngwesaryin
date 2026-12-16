@@ -140,9 +140,12 @@ describe('Records Add button removed, floating + kept (v7.5.96 Fix 3)', () => {
   // the WalletsView passthrough remains. Dashboard's own wiring is untouched.
   // [v7.6.69] Dashboard now passes the global pick; the bare
   // WalletsView passthrough is unchanged.
-  it('other views keep their onAddTransaction wiring; Dashboard passes the global pick (v7.6.69)', () => {
+  it('other views keep their onAddTransaction wiring; + menu uses the global pick (v7.7.31)', () => {
     expect(APP_SRC).toContain(
-      'onAddTransaction={(type) => handleOpenAddTx(type, globalSingleWalletId)}',
+      "onAddIncome={() => handleOpenAddTx('income', globalSingleWalletId)}",
+    );
+    expect(APP_SRC).toContain(
+      "onAddExpense={() => handleOpenAddTx('expense', globalSingleWalletId)}",
     );
     const passthroughs =
       APP_SRC.split('onAddTransaction={handleOpenAddTx}').length - 1;
@@ -153,14 +156,14 @@ describe('Records Add button removed, floating + kept (v7.5.96 Fix 3)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
-    expect(VERSION_JSON.version).toBe("v7.7.30");
-    expect(VERSION_JSON.buildNumber).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(VERSION_JSON.version).toBe("v7.7.31");
+    expect(VERSION_JSON.buildNumber).toBe(440);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.30");
-    expect(entry.buildNumber).toBe(439);
-    expect(entry.releaseDate).toBe('2026-12-15');
+    expect(entry.version).toBe("v7.7.31");
+    expect(entry.buildNumber).toBe(440);
+    expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);

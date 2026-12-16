@@ -395,16 +395,16 @@ describe('placement and UI wiring (v7.6.09)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
-    expect(VERSION_JSON.version).toBe("v7.7.30");
-    expect(VERSION_JSON.buildNumber).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(VERSION_JSON.version).toBe("v7.7.31");
+    expect(VERSION_JSON.buildNumber).toBe(440);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.30");
-    expect(entry.buildNumber).toBe(439);
-    expect(entry.releaseDate).toBe('2026-12-15');
+    expect(entry.version).toBe("v7.7.31");
+    expect(entry.buildNumber).toBe(440);
+    expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်တမ်းပမာဏ ပြင်ဆင်ချက်၊ မှတ်စု+အစီအစဉ်");
+    expect(entry.titleMy).toBe("အစီအစဉ် tab၊ Hero ပေါင်းစည်းမှု");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(VERSION_JSON.changesMy).toEqual(entry.changesMy);

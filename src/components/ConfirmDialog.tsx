@@ -33,10 +33,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   const messageId = React.useId();
   useDialogFocus(isOpen, dialogRef, onCancel);
 
-  if (!isOpen) return null;
-
-  const isPrimary = variant === 'primary';
-
+  // [v7.7.31] ALL hooks must run before the closed early-return
+  // below: the hold-to-confirm hooks used to sit after it, so the
+  // first open of an always-mounted dialog (e.g. the guest
+  // sign-in prompt behind + menu Debt) rendered more hooks than
+  // the closed render and crashed the whole app (React #310).
   // Hold-to-confirm state (see prop doc). Fill is a CSS width
   // transition; releasing early cancels and drains it.
   const HOLD_MS = 900;
@@ -59,6 +60,14 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     setHolding(false);
   };
   React.useEffect(() => cancelHold, []);
+  // A hold in progress must never fire after the dialog closes.
+  React.useEffect(() => {
+    if (!isOpen) cancelHold();
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const isPrimary = variant === 'primary';
 
   return (
     <div

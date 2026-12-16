@@ -142,13 +142,12 @@ describe('dashboard wiring (v7.7.11)', () => {
     expect(read('../../components/AnalyticsView.tsx')).toContain('FinancialHealthCard');
   });
 
-  it('three add buttons sit directly under the Hero, before Budget', () => {
+  it('top add buttons removed in v7.7.31; Budget follows the Hero', () => {
     const hero = dash.indexOf('HERO (Royal Violet');
-    const actions = dash.indexOf('data-quick-actions');
     const budget = dash.indexOf('<CurrentMonthBudgetSummaryCard');
     expect(hero).toBeGreaterThan(-1);
-    expect(actions).toBeGreaterThan(hero);
-    expect(budget).toBeGreaterThan(actions);
+    expect(dash).not.toContain('data-quick-actions');
+    expect(budget).toBeGreaterThan(hero);
   });
 
   it('selected day is shared: calendar, day records, day journal', () => {
@@ -204,7 +203,7 @@ describe('dashboard wiring (v7.7.11)', () => {
     expect(modal).toContain("if (next.trim() !== '') syncRowsToTypedTotal(numAmt);");
     expect(modal).not.toContain('anchorNext');
     // save still derives the multi-row total from rows — now synced
-    expect(modal).toContain('finalAmount = resolveSaveAmount('); // [v7.7.30] rows total, never zero over typed amount
+    expect(modal).toContain('finalAmount = resolveSaveAmount('); // [v7.7.31] rows total, never zero over typed amount
   });
 
   it('editor mood picker + list filters exist, schema untouched', () => {

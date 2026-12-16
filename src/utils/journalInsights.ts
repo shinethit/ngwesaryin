@@ -444,15 +444,136 @@ export function journalSectionCounts(
   }));
 }
 
-export interface JournalTemplate { id: string; my: string; en: string; bodyMy: string; bodyEn: string; }
+export interface JournalTemplate {
+  id: string; my: string; en: string; bodyMy: string; bodyEn: string;
+  // [v7.7.31] Each topic is its own box (label + input area)
+  // instead of "- label —" dash lines (user order). bodyMy/bodyEn
+  // stay for compatibility; boxes compose to readable plain text:
+  //   # Heading\n\n## Label\nvalue   (empty boxes omitted)
+  // and parse back on reopen. Old dash-template entries parse
+  // into the same boxes; free text never matches.
+  headingMy: string; headingEn: string;
+  fieldsMy: string[]; fieldsEn: string[];
+}
 export const JOURNAL_TEMPLATES: JournalTemplate[] = [
-  { id: 'daily', my: 'နေ့စဉ် ပြန်သုံးသပ်မှု', en: 'Daily reflection', bodyMy: '# ဒီနေ့\n\n- ဖြစ်ခဲ့တာ — \n- ခံစားရတာ — \n- သင်ယူလိုက်ရတာ — \n- မနက်ဖြန် — ', bodyEn: '# Today\n\n- What happened — \n- How I felt — \n- What I learned — \n- Tomorrow — ' },
-  { id: 'gratitude', my: 'ကျေးဇူးတင်စရာ', en: 'Gratitude', bodyMy: '# ကျေးဇူးတင်စရာများ\n\n- \n- \n- ', bodyEn: '# Grateful for\n\n- \n- \n- ' },
-  { id: 'travel', my: 'ခရီးသွား မှတ်စု', en: 'Travel log', bodyMy: '# ခရီး\n\n- ရောက်ခဲ့တဲ့နေရာ — \n- စားခဲ့တာ — \n- အမှတ်ရစရာ — \n- ကုန်ကျစရိတ် — ', bodyEn: '# Trip\n\n- Places — \n- Food — \n- Best moment — \n- Spent — ' },
-  { id: 'work', my: 'အလုပ် မှတ်တမ်း', en: 'Work log', bodyMy: '# အလုပ်\n\n- ပြီးခဲ့တာ — \n- ဆုံးဖြတ်ချက် — \n- နောက်ထပ် လုပ်စရာ — ', bodyEn: '# Work\n\n- Done — \n- Decisions — \n- Next — ' },
-  { id: 'money', my: 'ငွေကြေး မှတ်စု', en: 'Money note', bodyMy: '# ငွေကြေး\n\n- ဝင်ငွေ/ထွက်ငွေ — \n- သတိထားမိတာ — \n- နောက်လ ရည်မှန်းချက် — ', bodyEn: '# Money\n\n- In / out — \n- Noticed — \n- Next month goal — ' },
-  { id: 'health', my: 'ကျန်းမာရေး မှတ်စု', en: 'Health note', bodyMy: '# ကျန်းမာရေး\n\n- အိပ်ချိန် — \n- စားသောက် — \n- လေ့ကျင့်ခန်း — \n- ခံစားရတာ — ', bodyEn: '# Health\n\n- Sleep — \n- Food — \n- Exercise — \n- How I feel — ' },
+  { id: 'daily', my: 'နေ့စဉ် ပြန်သုံးသပ်မှု', en: 'Daily reflection', headingMy: 'ဒီနေ့', headingEn: 'Today', fieldsMy: ['ဖြစ်ခဲ့တာ', 'ခံစားရတာ', 'သင်ယူလိုက်ရတာ', 'မနက်ဖြန်'], fieldsEn: ['What happened', 'How I felt', 'What I learned', 'Tomorrow'], bodyMy: '# ဒီနေ့\n\n- ဖြစ်ခဲ့တာ — \n- ခံစားရတာ — \n- သင်ယူလိုက်ရတာ — \n- မနက်ဖြန် — ', bodyEn: '# Today\n\n- What happened — \n- How I felt — \n- What I learned — \n- Tomorrow — ' },
+  { id: 'gratitude', my: 'ကျေးဇူးတင်စရာ', en: 'Gratitude', headingMy: 'ကျေးဇူးတင်စရာများ', headingEn: 'Grateful for', fieldsMy: ['ကျေးဇူးတင်စရာ ၁', 'ကျေးဇူးတင်စရာ ၂', 'ကျေးဇူးတင်စရာ ၃'], fieldsEn: ['Grateful for 1', 'Grateful for 2', 'Grateful for 3'], bodyMy: '# ကျေးဇူးတင်စရာများ\n\n- \n- \n- ', bodyEn: '# Grateful for\n\n- \n- \n- ' },
+  { id: 'travel', my: 'ခရီးသွား မှတ်စု', en: 'Travel log', headingMy: 'ခရီး', headingEn: 'Trip', fieldsMy: ['ရောက်ခဲ့တဲ့နေရာ', 'စားခဲ့တာ', 'အမှတ်ရစရာ', 'ကုန်ကျစရိတ်'], fieldsEn: ['Places', 'Food', 'Best moment', 'Spent'], bodyMy: '# ခရီး\n\n- ရောက်ခဲ့တဲ့နေရာ — \n- စားခဲ့တာ — \n- အမှတ်ရစရာ — \n- ကုန်ကျစရိတ် — ', bodyEn: '# Trip\n\n- Places — \n- Food — \n- Best moment — \n- Spent — ' },
+  { id: 'work', my: 'အလုပ် မှတ်တမ်း', en: 'Work log', headingMy: 'အလုပ်', headingEn: 'Work', fieldsMy: ['ပြီးခဲ့တာ', 'ဆုံးဖြတ်ချက်', 'နောက်ထပ် လုပ်စရာ'], fieldsEn: ['Done', 'Decisions', 'Next'], bodyMy: '# အလုပ်\n\n- ပြီးခဲ့တာ — \n- ဆုံးဖြတ်ချက် — \n- နောက်ထပ် လုပ်စရာ — ', bodyEn: '# Work\n\n- Done — \n- Decisions — \n- Next — ' },
+  { id: 'money', my: 'ငွေကြေး မှတ်စု', en: 'Money note', headingMy: 'ငွေကြေး', headingEn: 'Money', fieldsMy: ['ဝင်ငွေ/ထွက်ငွေ', 'သတိထားမိတာ', 'နောက်လ ရည်မှန်းချက်'], fieldsEn: ['In / out', 'Noticed', 'Next month goal'], bodyMy: '# ငွေကြေး\n\n- ဝင်ငွေ/ထွက်ငွေ — \n- သတိထားမိတာ — \n- နောက်လ ရည်မှန်းချက် — ', bodyEn: '# Money\n\n- In / out — \n- Noticed — \n- Next month goal — ' },
+  { id: 'health', my: 'ကျန်းမာရေး မှတ်စု', en: 'Health note', headingMy: 'ကျန်းမာရေး', headingEn: 'Health', fieldsMy: ['အိပ်ချိန်', 'စားသောက်', 'လေ့ကျင့်ခန်း', 'ခံစားရတာ'], fieldsEn: ['Sleep', 'Food', 'Exercise', 'How I feel'], bodyMy: '# ကျန်းမာရေး\n\n- အိပ်ချိန် — \n- စားသောက် — \n- လေ့ကျင့်ခန်း — \n- ခံစားရတာ — ', bodyEn: '# Health\n\n- Sleep — \n- Food — \n- Exercise — \n- How I feel — ' },
 ];
+
+export interface JournalTemplateBoxes {
+  templateId: string;
+  values: string[];
+  // Non-box lines preserved verbatim (mood/colour/section tags).
+  extra: string;
+}
+
+const RESERVED_TAG_LINE = /^#(mood|color|section)-|^#fav\b/;
+
+export function composeJournalTemplateBoxes(
+  templateId: string,
+  values: string[],
+  lang: 'my' | 'en',
+  extra = '',
+): string {
+  const tpl = JOURNAL_TEMPLATES.find((t) => t.id === templateId);
+  if (!tpl) return values.filter((v) => v.trim()).join('\n\n');
+  const labels = lang === 'my' ? tpl.fieldsMy : tpl.fieldsEn;
+  const heading = lang === 'my' ? tpl.headingMy : tpl.headingEn;
+  const parts = [`# ${heading}`];
+  values.forEach((value, i) => {
+    if (value.trim()) parts.push(`## ${labels[i]}\n${value.trim()}`);
+  });
+  if (extra.trim()) parts.push(extra.trim());
+  return parts.join('\n\n');
+}
+
+/** Parse box-format or old dash-format template text; null for free text. */
+export function parseJournalTemplateBoxes(text: string): JournalTemplateBoxes | null {
+  const lines = text.split('\n');
+  const headingIdx = lines.findIndex((l) => l.trim() !== '' && !RESERVED_TAG_LINE.test(l.trim()));
+  if (headingIdx < 0) return null;
+  const heading = lines[headingIdx].trim().replace(/^#\s*/, '');
+  const tpl = JOURNAL_TEMPLATES.find((t) => t.headingMy === heading || t.headingEn === heading);
+  if (!tpl) return null;
+  const values = tpl.fieldsMy.map(() => '');
+  const extraLines: string[] = lines.slice(0, headingIdx).filter((l) => l.trim());
+  let matched = 0;
+  let current = -1;
+  for (const raw of lines.slice(headingIdx + 1)) {
+    const line = raw.trimEnd();
+    const trimmed = line.trim();
+    if (RESERVED_TAG_LINE.test(trimmed)) { extraLines.push(trimmed); current = -1; continue; }
+    const boxMatch = /^##\s+(.+)$/.exec(trimmed);
+    if (boxMatch) {
+      const label = boxMatch[1].trim();
+      const idx = tpl.fieldsMy.indexOf(label) >= 0 ? tpl.fieldsMy.indexOf(label) : tpl.fieldsEn.indexOf(label);
+      current = idx;
+      if (idx >= 0) matched += 1;
+      else extraLines.push(line);
+      continue;
+    }
+    const dashMatch = /^-\s+(.*)$/.exec(trimmed);
+    if (dashMatch && current < 0) {
+      const rest = dashMatch[1];
+      const sep = rest.indexOf(' — ');
+      const label = sep >= 0 ? rest.slice(0, sep).trim() : '';
+      const idx = label
+        ? (tpl.fieldsMy.indexOf(label) >= 0 ? tpl.fieldsMy.indexOf(label) : tpl.fieldsEn.indexOf(label))
+        : values.findIndex((v, i) => v === '' && i < tpl.fieldsMy.length);
+      if (idx >= 0 && (label || tpl.id === 'gratitude')) {
+        values[idx] = sep >= 0 ? rest.slice(sep + 3).trim() : rest.trim();
+        matched += 1;
+        continue;
+      }
+    }
+    if (current >= 0) {
+      values[current] = values[current] ? `${values[current]}\n${line}` : line;
+    } else if (trimmed) {
+      extraLines.push(line);
+    }
+  }
+  values.forEach((v, i) => { values[i] = v.trim(); });
+  // A bare heading (fresh template, nothing typed) still opens as boxes.
+  const onlyHeading = lines.slice(headingIdx + 1).every((l) => !l.trim() || RESERVED_TAG_LINE.test(l.trim()));
+  if (matched === 0 && !onlyHeading) return null;
+  return { templateId: tpl.id, values, extra: extraLines.join('\n') };
+}
+
+/** [v7.7.31] Apply a template WITHOUT losing typed text: free
+ * text already written moves into the first box (visible and
+ * editable, round-trips exactly); reserved mood/colour/section
+ * tag lines stay as extra. Tapping the same template again is a
+ * no-op; switching templates carries filled box values over. */
+export function applyJournalTemplate(
+  currentText: string,
+  templateId: string,
+  lang: 'my' | 'en',
+): string {
+  const tpl = JOURNAL_TEMPLATES.find((t) => t.id === templateId);
+  if (!tpl) return currentText;
+  const existing = parseJournalTemplateBoxes(currentText);
+  if (existing?.templateId === templateId) return currentText;
+  const values = tpl.fieldsMy.map(() => '');
+  let extra = '';
+  if (existing) {
+    values[0] = existing.values.filter((v) => v.trim()).join('\n\n');
+    extra = existing.extra;
+  } else if (currentText.trim()) {
+    const tagLines: string[] = [];
+    const bodyLines: string[] = [];
+    for (const line of currentText.split('\n')) {
+      if (RESERVED_TAG_LINE.test(line.trim())) tagLines.push(line.trim());
+      else bodyLines.push(line);
+    }
+    values[0] = bodyLines.join('\n').trim();
+    extra = tagLines.join('\n');
+  }
+  return composeJournalTemplateBoxes(templateId, values, lang, extra);
+}
 
 /** Hashtag autocomplete: existing tags matching the partial after #. */
 export function journalTagSuggestions(entries: JournalEntry[], partial: string, limit = 8): string[] {

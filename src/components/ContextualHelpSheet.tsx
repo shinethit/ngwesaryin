@@ -12,6 +12,7 @@ import {
 import { HelpTopicId, usePreferences } from '../context/PreferencesContext';
 import type { Lang } from '../utils/i18n';
 import { pick } from '../utils/i18nText';
+import { useSheetViewport } from '../hooks/useSheetViewport';
 
 interface HelpTopicContent {
   id: HelpTopicId;
@@ -308,6 +309,7 @@ export const ContextualHelpSheet: React.FC<ContextualHelpSheetProps> = ({
 }) => {
   const { helpOpen, helpTopic, openHelp, closeHelp, openTutorial } = usePreferences();
   const [searchQuery, setSearchQuery] = useState('');
+  const sheetStyle = useSheetViewport(helpOpen);
 
   useEffect(() => {
     if (!helpOpen) return;
@@ -339,13 +341,14 @@ export const ContextualHelpSheet: React.FC<ContextualHelpSheetProps> = ({
   return (
     <div
       className="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-stretch sm:justify-end"
+      style={sheetStyle}
       onClick={closeHelp}
       role="dialog"
       aria-modal="true"
       aria-label={pick('အကူအညီ စာမျက်နှာ', 'Contextual Help', lang)}
     >
       <div
-        className="w-full sm:w-[440px] max-h-[88dvh] sm:max-h-full bg-white rounded-t-3xl sm:rounded-none sm:rounded-l-3xl shadow-2xl border-t sm:border-l border-slate-200 flex flex-col overflow-hidden"
+        className="w-full sm:w-[440px] max-h-full sm:max-h-full bg-white rounded-t-3xl sm:rounded-none sm:rounded-l-3xl shadow-2xl border-t sm:border-l border-slate-200 flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

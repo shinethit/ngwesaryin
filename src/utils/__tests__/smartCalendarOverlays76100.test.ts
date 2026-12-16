@@ -113,7 +113,7 @@ describe('i18n census (v7.7.0)', () => {
       }
     };
     walk(root);
-    expect(count).toBe(400); // Phase 4: +12, Phase 5: +1; v7.7.26: -1 balance label pickTpl -> pick; v7.7.30 upgrade dialog: +3; v7.7.30: +1 planner delete-confirm pickTpl
+    expect(count).toBe(400); // Phase 4: +12, Phase 5: +1; v7.7.26: -1 balance label pickTpl -> pick; v7.7.31 upgrade dialog: +3; v7.7.31: +1 planner delete-confirm pickTpl
   }, 30000); // [v7.7.2] whole-src walk: 5s default times out under load
 
   it('Windows backslash paths normalise to slash paths', () => {

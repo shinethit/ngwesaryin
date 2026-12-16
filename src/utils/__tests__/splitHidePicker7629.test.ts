@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
-    expect(VERSION_JSON.version).toBe("v7.7.30");
-    expect(VERSION_JSON.buildNumber).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(VERSION_JSON.version).toBe("v7.7.31");
+    expect(VERSION_JSON.buildNumber).toBe(440);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.30");
-    expect(entry.buildNumber).toBe(439);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စုမျက်နှာပြင် ဖွင့်လိုက်ရင် အကြံပြုချက်နဲ့ ပုံစံတွေက အပေါ်မှာ နေရာယူထားလို့ မှတ်စုစာရင်း မမြင်ရဘဲ၊ အရောင်အမည်တွေ စာသားနဲ့ ပြပြီး စာပုံစံချ ခလုတ်တွေလည်း စာသားများနေကာ အကြောင်းအရာအလိုက် အကန့် မရှိခဲ့ပါ။ ပင်မမျက်နှာပြင်မှာလည်း \"ရိုးရှင်းစွာ ပြမည်\" ခလုတ်က တစ်တန်းလုံး နေရာယူနေခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.7.31");
+    expect(entry.buildNumber).toBe(440);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ် (Planner) ဝင်ပေါက်က မှတ်စု အကန့်ခွဲတွေနဲ့ ရှာဖွေမှုအောက်က ခလုတ်ငယ်တန်းထဲမှာ ပုံစံ/အနှစ်ချုပ်/PIN ခလုတ်တွေနဲ့ ရောပြီး မြှုပ်နေလို့ မတွေ့ရပါ။ မှတ်စုရေးတဲ့ sheet က နောက်ခံစာမျက်နှာကို မချုပ်ထားလို့ keyboard ပွင့်ရင် ရွေ့ပြီး ဖြတ်သွားပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -98,12 +98,11 @@ describe('bars and brand surfaces (v7.7.0)', () => {
     expect(APP).toContain('selection:bg-violet-600');
     expect(MANIFEST.theme_color).toBe('#8806CE');
   });
-  it('the centre FAB is violet and the income/expense quick buttons keep their meaning', () => {
+  it('the centre FAB is violet; top quick buttons removed in v7.7.31 (+ menu covers them)', () => {
     const fab = src('../../components/ClayIllustrations.tsx');
     expect(fab).toContain('bg-violet-600 hover:bg-violet-700');
     const dash = src('../../components/Dashboard.tsx');
-    expect(dash).toContain("bg-emerald-600 hover:bg-emerald-700");
-    expect(dash).toContain("bg-rose-700 hover:bg-rose-800");
+    expect(dash).not.toContain('data-quick-actions');
   });
   it('Windows backslash paths normalise to slash paths', () => {
     expect(normalizeTestPath('src\\utils\\categoryTileColor.ts')).toBe('src/utils/categoryTileColor.ts');

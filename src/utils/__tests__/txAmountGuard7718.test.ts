@@ -7,7 +7,7 @@ import {
   itemsTotal,
 } from '../txAmountGuard';
 
-// [v7.7.30 DATA LOSS] Report 2026-12-15: 15-20 newly entered/edited
+// [v7.7.31 DATA LOSS] Report 2026-12-15: 15-20 newly entered/edited
 // records kept category/sub-category/note but showed amount -0 L.
 // Root shape reproduced here: the entry form validates the typed
 // big amount (>0) but saves the item-rows total; named rows whose

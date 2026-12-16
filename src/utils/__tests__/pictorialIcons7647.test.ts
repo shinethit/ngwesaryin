@@ -156,7 +156,7 @@ describe('pictorial wiring pins (v7.6.48)', () => {
   });
 
   // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
-  it('the picker offers all three groups with pictorial gating (v7.7.30)', () => {
+  it('the picker offers all three groups with pictorial gating (v7.7.31)', () => {
     const src = SRC('../../components/CategoriesView.tsx');
     expect(src).toContain('CATEGORY_ICON_GROUPS');
     expect(src).toContain('PICTORIAL_ICON_GROUPS');
@@ -189,13 +189,13 @@ describe('pictorial wiring pins (v7.6.48)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
-    expect(VERSION_JSON.version).toBe("v7.7.30");
-    expect(VERSION_JSON.buildNumber).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(VERSION_JSON.version).toBe("v7.7.31");
+    expect(VERSION_JSON.buildNumber).toBe(440);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.30");
-    expect(top.buildNumber).toBe(439);
+    expect(top.version).toBe("v7.7.31");
+    expect(top.buildNumber).toBe(440);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(7);

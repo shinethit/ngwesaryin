@@ -32,7 +32,7 @@ const entries = [
   entry('work2', '2026-12-13', 'အစီရင်ခံစာ #အလုပ် #section-work'),
 ];
 
-describe('v7.7.30 journal sections', () => {
+describe('v7.7.31 journal sections', () => {
   it('fixed section set, legacy entries default to daily', () => {
     expect(JOURNAL_SECTIONS.map((s) => s.id)).toEqual(
       ['daily', 'work', 'health', 'family', 'thoughts', 'gratitude']);
@@ -72,7 +72,7 @@ describe('v7.7.30 journal sections', () => {
   });
 });
 
-describe('v7.7.30 markdown quote/checklist/link', () => {
+describe('v7.7.31 markdown quote/checklist/link', () => {
   it('parses quote, checklist and https link', () => {
     const lines = parseJournalMarkdown('> ကိုးကား\n- [ ] လုပ်စရာ\n- [x] ပြီးပြီ\n[လင့်ခ်](https://example.com) ကြည့်ပါ');
     expect(lines[0].kind).toBe('quote');
@@ -86,7 +86,7 @@ describe('v7.7.30 markdown quote/checklist/link', () => {
   });
 });
 
-describe('v7.7.30 journal simplify UI (source)', () => {
+describe('v7.7.31 journal simplify UI (source)', () => {
   const view = src('src/components/JournalView.tsx');
   const editor = src('src/components/JournalEditorModal.tsx');
   it('first viewport: section tabs + search before entries, panels disclosed', () => {
@@ -126,7 +126,7 @@ describe('v7.7.30 journal simplify UI (source)', () => {
   });
 });
 
-describe('v7.7.30 dashboard quick-access fold + calendar header (source)', () => {
+describe('v7.7.31 dashboard quick-access fold + calendar header (source)', () => {
   const dash = src('src/components/Dashboard.tsx');
   const cal = src('src/components/SmartCalendarCard.tsx');
   it('no full-line minimal button; toggle beside heading folds grid', () => {
@@ -155,7 +155,7 @@ describe('v7.7.30 dashboard quick-access fold + calendar header (source)', () =>
   });
 });
 
-describe('v7.7.30 radial journal + savings (source)', () => {
+describe('v7.7.31 radial journal + savings (source)', () => {
   const nav = src('src/components/motion/PlayfulBottomNav.tsx');
   const app = src('src/App.tsx');
   it('five radial actions incl. journal + savings', () => {
@@ -176,7 +176,7 @@ describe('v7.7.30 radial journal + savings (source)', () => {
   });
 });
 
-describe('v7.7.30 icon picker 3 groups restored', () => {
+describe('v7.7.31 icon picker 3 groups restored', () => {
   it('live / color / mono tabs exactly as v7.6.94', () => {
     expect(PICKER_TABS.map((t) => t.key)).toEqual(['live', 'color', 'mono']);
     expect(PICKER_TABS.map((t) => t.labelMy)).toEqual(['လှုပ်ရှားသော', 'အရောင်', 'အဖြူအမည်း']);
@@ -196,7 +196,7 @@ describe('v7.7.30 icon picker 3 groups restored', () => {
   });
 });
 
-describe('v7.7.30 default category icons reassigned, custom preserved', () => {
+describe('v7.7.31 default category icons reassigned, custom preserved', () => {
   it('every default category + sub-category has a pictorial default', () => {
     expect(Object.keys(DEFAULT_PICTORIAL_BY_CATEGORY)).toHaveLength(17);
     for (const cat of INITIAL_CATEGORIES) {
@@ -240,10 +240,10 @@ describe('v7.7.30 default category icons reassigned, custom preserved', () => {
   });
 });
 
-describe('v7.7.30 version + windows paths', () => {
+describe('v7.7.31 version + windows paths', () => {
   it('version lockstep', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.30');
-    expect(CURRENT_BUILD_NUMBER).toBe(439);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.31');
+    expect(CURRENT_BUILD_NUMBER).toBe(440);
   });
   it('path normalisation handles Windows backslashes', () => {
     expect(norm('src\\components\\JournalView.tsx')).toBe('src/components/JournalView.tsx');

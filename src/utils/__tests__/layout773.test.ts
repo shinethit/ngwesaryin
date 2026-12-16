@@ -236,11 +236,10 @@ describe('single-slot moved cards: no duplicate mount (v7.7.3)', () => {
     expect(DASHBOARD).not.toContain('dash-budget');
     const heroAt = DASHBOARD.indexOf('HERO (Royal Violet');
     const budgetAt = DASHBOARD.indexOf('<CurrentMonthBudgetSummaryCard');
-    const quickAt = DASHBOARD.indexOf('QUICK ACTIONS');
-    // [v7.7.11] Add buttons directly under Hero, Budget after them;
-    // the Financial Health card left Home entirely.
-    expect(quickAt).toBeGreaterThan(heroAt);
-    expect(budgetAt).toBeGreaterThan(quickAt);
+    // [v7.7.31] Top add buttons removed (+ menu covers them);
+    // Budget follows the Hero directly. Health card left Home.
+    expect(DASHBOARD).not.toContain('data-quick-actions');
+    expect(budgetAt).toBeGreaterThan(heroAt);
     expect(DASHBOARD).not.toContain('FinancialHealthCard');
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-period' : null}");
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-health' : null}");

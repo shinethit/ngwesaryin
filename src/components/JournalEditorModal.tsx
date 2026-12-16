@@ -74,6 +74,10 @@ interface JournalEditorModalProps {
   allEntries?: JournalEntry[];
 }
 
+// [v7.7.32] Editor inputs/textareas are 16px (text-base): iOS Safari
+// auto-zooms the visual viewport when a focused field is under 16px,
+// which scaled/panned the sheet ("shifting/clipped") despite the
+// viewport pin. Never drop these fields below 16px.
 export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   isOpen,
   lang,
@@ -272,7 +276,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             type="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            className="mb-1 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
+            className="mb-1 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-semibold text-slate-800 outline-none focus:border-violet-400"
           />
           <p className="mb-3 text-xs font-semibold text-slate-500">
             {formatJournalDateLabel(date, lang)}
@@ -384,7 +388,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                       next[i] = event.target.value;
                       setText(composeJournalTemplateBoxes(boxes.templateId, next, my ? 'my' : 'en', boxes.extra));
                     }}
-                    className="w-full resize-y rounded-xl border border-violet-100 bg-white px-3 py-2.5 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-violet-400"
+                    className="w-full resize-y rounded-xl border border-violet-100 bg-white px-3 py-2.5 text-base leading-relaxed text-slate-900 outline-none focus:border-violet-400"
                   />
                 </label>
               ))}
@@ -408,7 +412,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 ? 'ဒီနေ့ ဘာတွေ ဖြစ်ခဲ့လဲ၊ ဘာတွေ မှတ်ထားချင်လဲ…'
                 : 'What happened today? What do you want to remember?'
             }
-            className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-violet-400"
+            className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-base leading-relaxed text-slate-900 outline-none focus:border-violet-400"
             data-journal-textarea="true"
           />
           )}
@@ -441,7 +445,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
               value={place}
               onChange={(event) => setPlace(event.target.value)}
               placeholder={my ? 'ဥပမာ — တောင်ကြီး၊ အိမ်' : 'e.g. Taunggyi, Home'}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-semibold text-slate-800 outline-none focus:border-violet-400"
               data-journal-place-input="true"
             />
           </label>

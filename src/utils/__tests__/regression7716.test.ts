@@ -242,8 +242,8 @@ describe('v7.7.31 default category icons reassigned, custom preserved', () => {
 
 describe('v7.7.31 version + windows paths', () => {
   it('version lockstep', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.31');
-    expect(CURRENT_BUILD_NUMBER).toBe(440);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.32');
+    expect(CURRENT_BUILD_NUMBER).toBe(441);
   });
   it('path normalisation handles Windows backslashes', () => {
     expect(norm('src\\components\\JournalView.tsx')).toBe('src/components/JournalView.tsx');

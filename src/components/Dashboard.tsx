@@ -92,7 +92,9 @@ interface DashboardProps {
   journalPinSalt?: string;
   onUnlockJournal?: () => void;
   // [v7.7.13] Discoverable opt-in entry (explains, never forces).
-  onEnableJournal?: () => void;
+  // [v7.7.32] It only opens Settings — the on/off toggle lives
+  // there alone, so this card never enables Daily Notes itself.
+  onOpenJournalSettings?: () => void;
   // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
   // path (App threads handleCreatePotTransfer, which is the
   // generic validated create). Absent = card hidden.
@@ -120,7 +122,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal, onTogglePlanDone,
-  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onEnableJournal,
+  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings,
   onQuickAddTransaction, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
   const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
@@ -156,7 +158,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
     });
   };
   // [v7.7.11] ONE selected day shared by the calendar summary, the
-  // day-records list and the Day Journal below the calendar.
+  // day-records list and the Day Journal. [v7.7.32] Order (user
+  // 2026-12-16): calendar, then the selected-day records directly
+  // under it, then the Day Journal below the records.
   // Defaults to today; tapping a calendar day moves all three.
   const [selectedDayStr, setSelectedDayStr] = useState<string>(() => getLocalDateString(new Date()));
   const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
@@ -875,9 +879,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
       <div className="min-[1800px]:col-span-5 space-y-2.5 min-w-0">
 
-      {/* [v7.7.4] Calendar summary sits ABOVE Recent records (user
-          order 2026-12-14). SMART CALENDAR — [v7.5.55] scoped transactions/wallets so the
-          calendar respects the same wallet scope as the rest of Dashboard. */}
+      {/* [v7.7.32] Calendar, then selected-day records directly
+          under it, then the Day Journal (user order 2026-12-16).
+          SMART CALENDAR — [v7.5.55] scoped transactions/wallets so
+          the calendar respects the same wallet scope as the rest
+          of Dashboard. */}
       <MovableCard slot={isDesktopUp ? 'rail-calendar' : null}>
         <div className="w-full min-w-0 space-y-2.5">
           <SmartCalendarCard
@@ -892,13 +898,109 @@ export const Dashboard: React.FC<DashboardProps> = ({
             selectedDayStr={selectedDayStr}
             onSelectedDayChange={setSelectedDayStr}
           />
-          {/* [v7.7.11] Day Journal directly below the calendar,
-              travelling with it into the desktop rail. Only while
-              Daily Notes is enabled; while off, nothing renders. */}
+          {/* [v7.7.32] SELECTED-DAY RECORDS directly under the
+              calendar (user order 2026-12-16), above the Day
+              Journal; the selected day is named in the heading
+              and full records stay one tap away. Travelling with
+              the calendar into the desktop rail keeps the same
+              calendar -> records -> journal order at every width. */}
+          <section data-day-records={selectedDayStr} className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <h3 id="dashboard-recent-transactions-title" className="font-bold text-sm text-slate-900 flex items-center gap-1.5 min-w-0">
+                <Clock3 className="w-4 h-4 text-violet-700 shrink-0" />
+                <span className="break-words">
+                  {textOf({ my: 'ရွေးထားသောနေ့ မှတ်တမ်းများ', en: 'Records for the selected day' }, lang)}
+                  {' · '}
+                  {formatShortDate(selectedDayStr)}
+                </span>
+              </h3>
+              <button type="button" onClick={() => onSelectTab('transactions')} className="text-xs font-semibold text-violet-700 hover:underline cursor-pointer">
+                {pick('အားလုံး', 'See all', lang)}
+              </button>
+            </div>
+            {dayTransactions.length === 0 ? (
+              <p className="py-3 text-center text-xs text-slate-500">
+                {textOf({ my: 'ဒီနေ့အတွက် မှတ်တမ်း မရှိပါ', en: 'No records for this day' }, lang)}
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {dayTransactions.map((transaction) => {
+                  const category = catMap.get(transaction.category);
+                  const subCategory = category?.subCategories?.find((sub) => sub.id === transaction.subCategoryId);
+                  const wallet = wallets.find((item) => isWalletMatch(item, transaction.walletId));
+                  // [v7.7.4] Category AND subcategory, both shown (user
+                  // bug 2026-12-14: only the subcategory showed).
+                  const title = category
+                    ? nameOf(category, lang) + (subCategory ? ' · ' + nameOf(subCategory, lang) : '')
+                    : transaction.note || pick('မှတ်တမ်း', 'Transaction', lang);
+                  const currency = wallet?.currency || 'MMK';
+                  const amountLabel = currency === 'MMK' ? formatLakhs(transaction.amount, lang) : formatCurrency(transaction.amount, currency);
+                  const hasVehicleLink = !!maintenanceLogs.some((log) => log.transactionId === transaction.id) || !!fuelLogs?.some((log) => log.transactionId === transaction.id);
+                  const canDuplicate = canDuplicateTransaction(transaction, hasVehicleLink);
+                  return (
+                    <div key={transaction.id} className="flex items-center gap-1.5 py-2">
+                      <button
+                        type="button"
+                        onClick={() => onOpenTransaction?.(transaction)}
+                        className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg text-left hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        aria-label={pickTpl('{0}၊ {1} ရက်စွဲ အသေးစိတ်ကြည့်ရန်', 'View {0}, dated {1}', lang, title, formatShortDate(transaction.date))}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          {/* [v7.7.4] The EXACT set icon via the same
+                              rendering path as the entry form / records
+                              list: subcategory's own resolved icon when
+                              there is one (animated/pictorial included),
+                              else the category tile with its id so the
+                              default pictorial resolves. Before, only
+                              category.icon was read with no categoryId
+                              and the subcategory icon was ignored. */}
+                          <CategoryTile
+                            {...(subCategory
+                              ? { icon: resolveSubCategoryIconValue(subCategory, category) }
+                              : { categoryId: category?.id, icon: category?.icon })}
+                            color={category?.color || '#94A3B8'}
+                            sizeClassName="w-9 h-9"
+                            roundedClassName="rounded-xl"
+                            iconClassName="w-4.5 h-4.5"
+                            extraClassName="text-white shrink-0"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate text-xs font-semibold text-slate-800">{title}</span>
+                            <span className="block truncate text-[10px] text-slate-500">
+                              {formatShortDate(transaction.date)}{wallet ? ` · ${nameOf(wallet, lang) || wallet.name}` : ''}
+                            </span>
+                          </span>
+                        </span>
+                        <span className={`shrink-0 text-xs font-bold tabular-nums ${transaction.type === 'income' ? 'text-emerald-700' : 'text-slate-800'}`}>
+                          {transaction.type === 'income' ? '+' : '−'}{amountLabel}
+                        </span>
+                      </button>
+                      {canDuplicate && onDuplicateTransaction && (
+                        <button
+                          type="button"
+                          onClick={() => onDuplicateTransaction(transaction)}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-violet-50 hover:text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                          aria-label={pickTpl('{0} ကို ထပ်မံမှတ်တမ်းတင်ရန်', 'Duplicate {0}', lang, title)}
+                          title={pick('ပုံစံတူကူးမည်', 'Duplicate', lang)}
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+          {/* [v7.7.32] Day Journal below the selected-day records
+              (user order 2026-12-16: calendar -> records ->
+              journal), travelling with them into the desktop
+              rail. Only while Daily Notes is enabled; while off,
+              nothing renders here. */}
           {/* [v7.7.13] While OFF, one clear discoverable card
               explains Daily Notes and offers to turn it on —
               never forced, no entries/listener while off. */}
-          {!journalEnabled && onEnableJournal && (
+          {!journalEnabled && onOpenJournalSettings && (
             <section className="rounded-3xl bg-violet-50 p-4 ring-1 ring-violet-100" data-journal-discover="true">
               <h3 className="text-sm font-black text-violet-950">
                 {textOf({ my: 'နေ့စဉ်မှတ်စု — ကိုယ်ပိုင် ဒိုင်ယာရီ', en: 'Daily Notes — your private journal' }, lang)}
@@ -909,9 +1011,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   en: 'Full journal: #tags, colours, mood, place, templates, calendar view, streaks, search and a PIN lock. Only you can see it; it is off by default.',
                 }, lang)}
               </p>
-              <button type="button" data-journal-enable="true" onClick={onEnableJournal}
+              <button type="button" data-journal-open-settings="true" onClick={onOpenJournalSettings}
                 className="mt-2.5 min-h-11 rounded-full bg-violet-600 px-5 text-sm font-black text-white">
-                {textOf({ my: 'နေ့စဉ်မှတ်စု ဖွင့်မည်', en: 'Turn on Daily Notes' }, lang)}
+                {textOf({ my: 'ဆက်တင်တွင် ဖွင့်မည်', en: 'Turn on in Settings' }, lang)}
               </button>
             </section>
           )}
@@ -934,98 +1036,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
         </div>
       </MovableCard>
-      {/* [v7.7.11] SELECTED-DAY RECORDS — the calendar's selected
-          day, named in the heading; full records stay one tap away. */}
-      <section data-day-records={selectedDayStr} className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <h3 id="dashboard-recent-transactions-title" className="font-bold text-sm text-slate-900 flex items-center gap-1.5 min-w-0">
-            <Clock3 className="w-4 h-4 text-violet-700 shrink-0" />
-            <span className="break-words">
-              {textOf({ my: 'ရွေးထားသောနေ့ မှတ်တမ်းများ', en: 'Records for the selected day' }, lang)}
-              {' · '}
-              {formatShortDate(selectedDayStr)}
-            </span>
-          </h3>
-          <button type="button" onClick={() => onSelectTab('transactions')} className="text-xs font-semibold text-violet-700 hover:underline cursor-pointer">
-            {pick('အားလုံး', 'See all', lang)}
-          </button>
-        </div>
-        {dayTransactions.length === 0 ? (
-          <p className="py-3 text-center text-xs text-slate-500">
-            {textOf({ my: 'ဒီနေ့အတွက် မှတ်တမ်း မရှိပါ', en: 'No records for this day' }, lang)}
-          </p>
-        ) : (
-          <div className="divide-y divide-slate-100">
-            {dayTransactions.map((transaction) => {
-              const category = catMap.get(transaction.category);
-              const subCategory = category?.subCategories?.find((sub) => sub.id === transaction.subCategoryId);
-              const wallet = wallets.find((item) => isWalletMatch(item, transaction.walletId));
-              // [v7.7.4] Category AND subcategory, both shown (user
-              // bug 2026-12-14: only the subcategory showed).
-              const title = category
-                ? nameOf(category, lang) + (subCategory ? ' · ' + nameOf(subCategory, lang) : '')
-                : transaction.note || pick('မှတ်တမ်း', 'Transaction', lang);
-              const currency = wallet?.currency || 'MMK';
-              const amountLabel = currency === 'MMK' ? formatLakhs(transaction.amount, lang) : formatCurrency(transaction.amount, currency);
-              const hasVehicleLink = !!maintenanceLogs.some((log) => log.transactionId === transaction.id) || !!fuelLogs?.some((log) => log.transactionId === transaction.id);
-              const canDuplicate = canDuplicateTransaction(transaction, hasVehicleLink);
-              return (
-                <div key={transaction.id} className="flex items-center gap-1.5 py-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenTransaction?.(transaction)}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg text-left hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-                    aria-label={pickTpl('{0}၊ {1} ရက်စွဲ အသေးစိတ်ကြည့်ရန်', 'View {0}, dated {1}', lang, title, formatShortDate(transaction.date))}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      {/* [v7.7.4] The EXACT set icon via the same
-                          rendering path as the entry form / records
-                          list: subcategory's own resolved icon when
-                          there is one (animated/pictorial included),
-                          else the category tile with its id so the
-                          default pictorial resolves. Before, only
-                          category.icon was read with no categoryId
-                          and the subcategory icon was ignored. */}
-                      <CategoryTile
-                        {...(subCategory
-                          ? { icon: resolveSubCategoryIconValue(subCategory, category) }
-                          : { categoryId: category?.id, icon: category?.icon })}
-                        color={category?.color || '#94A3B8'}
-                        sizeClassName="w-9 h-9"
-                        roundedClassName="rounded-xl"
-                        iconClassName="w-4.5 h-4.5"
-                        extraClassName="text-white shrink-0"
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-slate-800">{title}</span>
-                        <span className="block truncate text-[10px] text-slate-500">
-                          {formatShortDate(transaction.date)}{wallet ? ` · ${nameOf(wallet, lang) || wallet.name}` : ''}
-                        </span>
-                      </span>
-                    </span>
-                    <span className={`shrink-0 text-xs font-bold tabular-nums ${transaction.type === 'income' ? 'text-emerald-700' : 'text-slate-800'}`}>
-                      {transaction.type === 'income' ? '+' : '−'}{amountLabel}
-                    </span>
-                  </button>
-                  {canDuplicate && onDuplicateTransaction && (
-                    <button
-                      type="button"
-                      onClick={() => onDuplicateTransaction(transaction)}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-violet-50 hover:text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-                      aria-label={pickTpl('{0} ကို ထပ်မံမှတ်တမ်းတင်ရန်', 'Duplicate {0}', lang, title)}
-                      title={pick('ပုံစံတူကူးမည်', 'Duplicate', lang)}
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-
       {/* [v7.7.11] The Financial Health card is removed from Home
           (user order 2026-12-14). The health calculation, the Hero
           badge/modal and the Analytics/Budget health views stay. */}

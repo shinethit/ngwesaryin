@@ -437,9 +437,12 @@ describe('v7.7.0 Daily Notes — privacy wiring pins', () => {
     // into DayJournalCard, mounted by Dashboard only while enabled.
     expect(read('src/components/DayJournalCard.tsx')).toContain('data-journal-panel');
     expect(read('src/components/Dashboard.tsx')).toContain('<DayJournalCard');
-    const account = read('src/components/AccountModal.tsx');
-    expect(account).toContain('data-journal-toggle');
-    expect(account).toContain('နေ့စဉ်မှတ်စု သုံးမည်');
+    // [v7.7.32] The on/off toggle moved from the Account modal
+    // into Settings (General tab) — single source of truth.
+    const general = read('src/components/settings/GeneralSettingsSection.tsx');
+    expect(general).toContain('data-journal-toggle');
+    expect(general).toContain('နေ့စဉ်မှတ်စု သုံးမည်');
+    expect(read('src/components/AccountModal.tsx')).not.toContain('data-journal-toggle');
   });
 
   it('sync queue carries journal entity types and purge leg', () => {

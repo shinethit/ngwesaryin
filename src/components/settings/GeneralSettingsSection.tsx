@@ -1,6 +1,8 @@
 import React from 'react';
-import { Globe, RefreshCw } from 'lucide-react';
+import { Globe, NotebookPen, RefreshCw } from 'lucide-react';
 import { getLocaleMeta, t, type Lang } from '../../utils/i18n';
+import { pick } from '../../utils/i18nText';
+import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
 import { SettingsCardGroup } from './SettingsPrimitives';
 
 interface GeneralSettingsSectionProps {
@@ -8,6 +10,12 @@ interface GeneralSettingsSectionProps {
   langMode: 'auto' | 'manual';
   onToggleLang: () => void;
   onResetLangToAuto: () => void;
+  // [v7.7.32] Daily Notes opt-in (default OFF), moved here from the
+  // Account modal — this toggle is the ONLY on/off control. Turning
+  // it off hides the feature and preserves every entry; App owns
+  // the state and its cloud sync, unchanged.
+  journalEnabled?: boolean;
+  onSetJournalEnabled?: (enabled: boolean) => void;
 }
 
 export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
@@ -15,8 +23,11 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
   langMode,
   onToggleLang,
   onResetLangToAuto,
+  journalEnabled = false,
+  onSetJournalEnabled,
 }) => {
   const localeMeta = getLocaleMeta(lang);
+  const journalInfo = useHeadingInfo();
 
   return (
     <div className="space-y-4">
@@ -82,6 +93,48 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
         </div>
       </SettingsCardGroup>
 
+      {/* 2. Daily Notes on/off — the single toggle (v7.7.32). */}
+      <div data-journal-settings="true">
+        <SettingsCardGroup
+          icon={<NotebookPen className="w-4 h-4" />}
+          title={pick('နေ့စဉ်မှတ်စု', 'Daily Notes', lang)}
+          subtitle={pick('ကိုယ်ပိုင် ဒိုင်ယာရီ — ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။', 'Your private journal — only you can see it.', lang)}
+        >
+          <div className="p-3 rounded-xl bg-slate-50/80 border border-slate-200/90">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-1 min-w-0">
+                <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                  {pick('နေ့စဉ်မှတ်စု သုံးမည်', 'Use Daily Notes', lang)}
+                </div>
+                <HeadingInfoButton info={journalInfo} lang={lang} />
+              </div>
+              <button
+                id="toggle-journal-enabled"
+                type="button"
+                role="switch"
+                aria-checked={journalEnabled}
+                aria-label={pick('နေ့စဉ်မှတ်စု သုံးမည်', 'Use Daily Notes', lang)}
+                data-journal-toggle="true"
+                onClick={() => onSetJournalEnabled?.(!journalEnabled)}
+                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
+                  journalEnabled ? 'bg-violet-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
+                    journalEnabled ? 'left-[22px]' : 'left-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+            {journalInfo.open && (
+              <p className="text-[11px] text-slate-500 leading-snug">
+                {pick('#အမှတ်အသား၊ အရောင်၊ စိတ်အခြေအနေ၊ နေရာ၊ ပုံစံ၊ ပြက္ခဒိန်ပုံစံ၊ ဆက်တိုက်ရက်၊ ရှာဖွေမှု၊ ထုတ်ယူမှုနှင့် PIN လော့ခ် အပြည့်ပါသော ကိုယ်ပိုင်ဒိုင်ယာရီ။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပြီး မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။ ပိတ်ထားလျှင် မှတ်စုများ မပျက်ပါ။', 'A full private journal: #tags, colours, mood, place, templates, calendar view, streaks, search, export and a PIN lock. Only you can see it; shared-wallet members cannot. Turning this off keeps every note.', lang)}
+              </p>
+            )}
+          </div>
+        </SettingsCardGroup>
+      </div>
     </div>
   );
 };

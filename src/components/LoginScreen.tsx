@@ -22,6 +22,8 @@ import { FortuneLogo, LogoStyle } from './FortuneLogo';
 import { PublicLandingOverview } from './PublicLandingOverview';
 import { getAuthErrorDetails, validateEmailAuthInput } from '../utils/authErrorMapper';
 import { getRuntimeAppUrl } from '../lib/appUrl';
+import { alternateHostUrl } from '../utils/hostReachability';
+import { LOGIN_WAITING_NOTICE_MS } from '../utils/authTimeout';
 import {
   cancelPendingPasskeyCeremony,
   isConditionalPasskeySupported,
@@ -71,6 +73,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     continueAsGuest,
     linkGoogleAndPasswordOnEmailCollision,
     isSyncing,
+    authCheckTimedOut,
   } = useAuth();
 
   const initialSaved = readSavedLoginPreference();
@@ -95,6 +98,23 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [passkeySubmitting, setPasskeySubmitting] = useState(false);
   const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [resetSending, setResetSending] = useState(false);
+  // [v7.7.32] A sign-in that is still waiting after the notice bound
+  // (blocked endpoint hangs instead of failing) gets an explanation,
+  // the alternate address and on-device entry — never a silent
+  // forever spinner. Cancelling only stops WAITING locally; if the
+  // attempt later succeeds, auth state signs the user in as usual.
+  const [waitingTooLong, setWaitingTooLong] = useState(false);
+  const anySubmitting = submitting || passkeySubmitting || resetSending;
+  useEffect(() => {
+    if (!anySubmitting) {
+      setWaitingTooLong(false);
+      return;
+    }
+    const timer = setTimeout(() => setWaitingTooLong(true), LOGIN_WAITING_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [anySubmitting]);
+  const alternateUrl = alternateHostUrl();
+  const showConnectionHelp = waitingTooLong || authCheckTimedOut || showNewTabOption;
 
   const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
   const isPublicHomepage = !allowClose && !isForgotPinMode;
@@ -487,6 +507,59 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   : 'For Passkey sign-in, open https://www.ngwesaryin.cc.cd.'}
               </div>
             ) : null
+          )}
+
+          {/* [v7.7.32] Connection help: sign-in server unreachable /
+              still waiting — calm message, alternate address, and
+              on-device entry. No fresh-login bypass: account data
+              still needs a real sign-in. */}
+          {showConnectionHelp && (
+            <div
+              data-testid="login-connection-help"
+              className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2.5"
+            >
+              <p className="font-medium leading-relaxed">
+                {waitingTooLong
+                  ? pick('ဝင်ရောက်ရန် ဆာဗာက အကြာကြီး မတုံ့ပြန်သေးပါ — ဒီလိပ်စာကနေ ချိတ်ဆက်မှု ပိတ်ဆို့နေနိုင်ပါတယ်။ ဆက်စောင့်နိုင်သလို အခြားလိပ်စာဖြင့် ဖွင့်နိုင်ပြီး VPN ဖွင့်ပြီး ပြန်ကြိုးစားလို့လည်း ရပါတယ်။', 'The sign-in server is taking a long time to answer — the connection from this address may be blocked. You can keep waiting, open the other address, or turn on VPN and try again.', lang)
+                  : pick('သိမ်းထားသော အကောင့်ကို စစ်ဆေးရန် ဆာဗာနဲ့ ချိတ်လို့ မရသေးပါ — အကောင့် ပျောက်သွားတာ မဟုတ်ပါ။ အခြားလိပ်စာဖြင့် ဖွင့်နိုင်သလို VPN ဖွင့်ပြီး ပြန်ကြိုးစားလို့လည်း ရပါတယ်။', 'We could not reach the server to check your saved sign-in yet — your account is not lost. You can open the other address, or turn on VPN and try again.', lang)}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {alternateUrl && (
+                  <a
+                    href={alternateUrl}
+                    className="py-2 px-3 bg-white border border-amber-300 hover:border-amber-400 text-amber-950 font-bold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-xs transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>{pick('အခြားလိပ်စာဖြင့် ဖွင့်မည်', 'Open the other address', lang)}</span>
+                    <span className="font-mono font-medium">{alternateUrl.replace('https://', '')}</span>
+                  </a>
+                )}
+                {!hideGuestOption && !isForgotPinMode && (
+                  <button
+                    type="button"
+                    onClick={handleGuestContinue}
+                    className="py-2 px-3 bg-white border border-amber-300 hover:border-amber-400 text-amber-950 font-bold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <span>{pick('ဒီစက်ထဲမှာပဲ အကောင့်မဝင်ဘဲ သုံးမည်', 'Use on this device without signing in', lang)}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                {waitingTooLong && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitting(false);
+                      setPasskeySubmitting(false);
+                      setResetSending(false);
+                      setWaitingTooLong(false);
+                    }}
+                    className="py-2 px-3 bg-white border border-amber-300 hover:border-amber-400 text-amber-950 font-bold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <span>{pick('စောင့်တာ ရပ်ပြီး ပြန်ကြိုးစားမည်', 'Stop waiting and try again', lang)}</span>
+                  </button>
+                )}
+              </div>
+            </div>
           )}
 
           {/* Error Banner */}

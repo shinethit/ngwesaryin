@@ -61,6 +61,7 @@ import { disableWebPushSubscription } from '../lib/pushSubscriptionService';
 import { clearSavedLoginPreference, readSavedLoginPreference, writeSavedLoginPreference } from '../lib/savedLoginCookie';
 import { deleteSharedWalletDoc, leaveSharedWallet } from '../lib/sharedWalletService';
 import { classifyOwnedSharedWallets, computeDeletionSchedule, isDeletionHoldExpired } from '../data/accountDeletionPolicy';
+import { withAuthTimeout, AUTH_PERSISTENCE_TIMEOUT_MS } from '../utils/authTimeout';
 
 interface AuthContextType {
   user: User | null;
@@ -84,6 +85,11 @@ interface AuthContextType {
     requestedAt: string | null;
   } | null;
   loading: boolean;
+  // [v7.7.32] True when the boot session check could not reach the
+  // sign-in server in time (loading released by the fail-safe with no
+  // auth callback yet) — LoginScreen explains instead of silently
+  // presenting a fresh login. Cleared when auth answers.
+  authCheckTimedOut: boolean;
   isGuest: boolean;
   isGuestSession: boolean;
   isSyncing: boolean;
@@ -218,6 +224,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   });
   const [loading, setLoading] = useState(true);
+  const [authCheckTimedOut, setAuthCheckTimedOut] = useState(false);
+  const authAnsweredRef = useRef(false);
   const [emailVerifiedState, setEmailVerifiedState] = useState<boolean>(false);
   const [isGuestSession, setIsGuestSession] = useState<boolean>(() => {
     return safeGetItem('ngwe_guest_mode') === 'true';
@@ -781,6 +789,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Fail-safe timer to guarantee loading state resolves even on slow connections
     const failSafeTimer = setTimeout(() => {
       console.warn('AuthContext: Fail-safe timer triggered - forcing loading to false');
+      // [v7.7.32] No auth callback within the bound means the cached
+      // session check is stuck reaching the sign-in server (blocked
+      // endpoint hangs, it does not fail). Release to the login
+      // screen WITH an explanation + alternate address, not silently.
+      if (!authAnsweredRef.current) setAuthCheckTimedOut(true);
       setLoading(false);
     }, 3000);
 
@@ -804,6 +817,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      authAnsweredRef.current = true;
+      setAuthCheckTimedOut(false);
       console.log('AuthContext: onAuthStateChanged callback entered', { currentUser });
       // Logic settled inside this callback
       try {
@@ -1120,9 +1135,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const applyLoginPersistence = async (rememberMe?: boolean): Promise<boolean> => {
     const remember = rememberMe ?? readSavedLoginPreference().rememberMe;
-    await setPersistence(
-      auth,
-      remember ? browserLocalPersistence : browserSessionPersistence,
+    await withAuthTimeout(
+      setPersistence(
+        auth,
+        remember ? browserLocalPersistence : browserSessionPersistence,
+      ),
+      AUTH_PERSISTENCE_TIMEOUT_MS,
     ).catch(() => {});
     return remember;
   };
@@ -1244,7 +1262,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const remember = await applyLoginPersistence(options?.rememberMe);
       if (isPostgresEngine()) {
         try {
-          const res = await apiNativeLogin(email.trim(), pass);
+          const res = await withAuthTimeout(apiNativeLogin(email.trim(), pass));
           writeSavedLoginPreference({
             rememberMe: remember,
             email: res.user.email || email.trim(),
@@ -1257,7 +1275,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           if (pgErr?.status !== 401) throw pgErr;
         }
       }
-      const result = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      const result = await withAuthTimeout(signInWithEmailAndPassword(auth, email.trim(), pass));
       const loggedUser = result.user;
       if (loggedUser) {
         if (isPostgresEngine()) {
@@ -1344,7 +1362,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const remember = await applyLoginPersistence(options?.rememberMe);
       if (isPostgresEngine()) {
         try {
-          const reg = await apiNativeRegister(email.trim(), pass, displayName.trim());
+          const reg = await withAuthTimeout(apiNativeRegister(email.trim(), pass, displayName.trim()));
           writeSavedLoginPreference({
             rememberMe: remember,
             email: email.trim(),
@@ -1362,7 +1380,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       }
       const canonical = canonicalizeEmail(email);
-      const existingRegistry = await lookupEmailRegistry(canonical);
+      const existingRegistry = await withAuthTimeout(lookupEmailRegistry(canonical));
       if (existingRegistry) {
         if (existingRegistry.providers.includes('google.com') && !existingRegistry.providers.includes('password')) {
           const err: any = new Error('An account already exists via Google');
@@ -1374,7 +1392,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         err.code = 'auth/email-already-in-use';
         throw err;
       }
-      const result = await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      const result = await withAuthTimeout(createUserWithEmailAndPassword(auth, email.trim(), pass));
       const loggedUser = result.user;
       if (loggedUser) {
         writeSavedLoginPreference({
@@ -1468,7 +1486,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
       setIsSyncing(true);
       const remember = await applyLoginPersistence(options?.rememberMe);
-      const cred = await signInWithCustomToken(auth, authRes.customToken);
+      const cred = await withAuthTimeout(signInWithCustomToken(auth, authRes.customToken));
       const loggedUser = cred.user;
       if (loggedUser) {
         writeSavedLoginPreference({
@@ -1498,7 +1516,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const resetPassword = async (email: string) => {
     try {
-      await sendPasswordResetEmail(auth, email.trim());
+      await withAuthTimeout(sendPasswordResetEmail(auth, email.trim()));
     } catch (error: any) {
       console.error('Password reset failed:', error);
       throw error;
@@ -3132,6 +3150,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         user,
         userProfile,
         loading,
+        authCheckTimedOut,
         isGuest: !user,
         isGuestSession,
         isSyncing,

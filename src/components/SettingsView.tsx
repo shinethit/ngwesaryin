@@ -46,6 +46,10 @@ interface SettingsViewProps {
   onOpenVersionHistory: () => void;
   onOpenAdminPanel?: () => void;
   onClearAllData: () => void;
+  // [v7.7.32] Daily Notes on/off lives in Settings (General tab) —
+  // the single toggle; App owns state + sync, unchanged.
+  journalEnabled?: boolean;
+  onSetJournalEnabled?: (enabled: boolean) => void;
 }
 
 /**
@@ -81,6 +85,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenVersionHistory,
   onOpenAdminPanel,
   onClearAllData,
+  journalEnabled = false,
+  onSetJournalEnabled,
 }) => {
   const tabs: Array<{ id: SettingsTabId; label: string; icon: React.FC<{ className?: string }> }> = [
     { id: 'general', label: pick('အထွေထွေ', 'General', lang), icon: Settings },
@@ -158,6 +164,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             langMode={langMode}
             onToggleLang={onToggleLang}
             onResetLangToAuto={onResetLangToAuto}
+            journalEnabled={journalEnabled}
+            onSetJournalEnabled={onSetJournalEnabled}
           />
           <CustomizationSection
             lang={lang}

@@ -36,6 +36,7 @@ const PAIRS: Record<string, number> = {
   '../../components/BudgetModal.tsx': 1,
   '../../components/CategoriesView.tsx': 1,
   '../../components/DailySpendingLimitCard.tsx': 1,
+  '../../components/settings/GeneralSettingsSection.tsx': 1,
   '../../components/DataManagementView.tsx': 4,
   '../../components/DebtsView.tsx': 3,
   '../../components/EducationView.tsx': 1,
@@ -64,6 +65,7 @@ const HOOKS: Record<string, string[]> = {
   '../../components/BudgetModal.tsx': ['budgetFormInfo'],
   '../../components/CategoriesView.tsx': ['categoryFormInfo'],
   '../../components/DailySpendingLimitCard.tsx': ['dailyLimitInfo'],
+  '../../components/settings/GeneralSettingsSection.tsx': ['journalInfo'],
   '../../components/DataManagementView.tsx': ['dangerZoneInfo', 'backupInfo', 'csvImportInfo', 'premiumCodeInfo'],
   '../../components/DebtsView.tsx': ['debtsHeaderInfo', 'receivableInfo', 'payableInfo'],
   '../../components/EducationView.tsx': ['educationInfo'],
@@ -117,7 +119,7 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
     }
   });
 
-  it('exactly 31 usages across the 23 converted files', () => {
+  it('exactly 32 usages across the 24 converted files', () => {
     let total = 0;
     for (const [rel, expected] of Object.entries(PAIRS)) {
       const text = src(rel);
@@ -125,7 +127,7 @@ describe('heading info icon — shared implementation (v7.6.64)', () => {
       expect(found, rel).toBe(expected);
       total += found;
     }
-    expect(total).toBe(31);
+    expect(total).toBe(32);
   });
 
   it('every pair has its own hook, button and open-gate', () => {

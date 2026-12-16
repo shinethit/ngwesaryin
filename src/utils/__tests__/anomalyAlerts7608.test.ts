@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
-    expect(CURRENT_BUILD_NUMBER).toBe(440);
-    expect(VERSION_JSON.version).toBe("v7.7.31");
-    expect(VERSION_JSON.buildNumber).toBe(440);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.32");
+    expect(CURRENT_BUILD_NUMBER).toBe(441);
+    expect(VERSION_JSON.version).toBe("v7.7.32");
+    expect(VERSION_JSON.buildNumber).toBe(441);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.31");
-    expect(top.buildNumber).toBe(440);
+    expect(top.version).toBe("v7.7.32");
+    expect(top.buildNumber).toBe(441);
     expect(top.releaseDate).toBe('2026-12-16');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အစီအစဉ် tab၊ Hero ပေါင်းစည်းမှု");
-    expect(top.titleEn).toBe("Planner tab, Hero merge");
+    expect(top.titleMy).toBe("ရွေးထားသောနေ့ မှတ်တမ်း ပြက္ခဒိန်အောက်");
+    expect(top.titleEn).toBe("Selected-day records under the calendar");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -6,7 +6,7 @@ import {
   getPremiumDaysLeft,
   formatPremiumRemaining,
 } from '../utils/premiumExpiry';
-import { X, Cloud, CheckCircle2, LogOut, Sparkles, Smartphone, Laptop, ArrowUpCircle, ArrowDownCircle, Lock, Trash2, Crown, Clock, Users, Mail, ShieldCheck, RefreshCw, AlertCircle, History, Eye, EyeOff, Fingerprint, KeyRound, NotebookPen, Globe, Settings, ChevronRight } from 'lucide-react';
+import { X, Cloud, CheckCircle2, LogOut, Sparkles, Smartphone, Laptop, ArrowUpCircle, ArrowDownCircle, Lock, Trash2, Crown, Clock, Users, Mail, ShieldCheck, RefreshCw, AlertCircle, History, Eye, EyeOff, Fingerprint, KeyRound, Globe, Settings, ChevronRight } from 'lucide-react';
 import {
   getDefaultPasskeyDeviceLabel,
   isPasskeySupportedOnCurrentHost,
@@ -52,10 +52,6 @@ interface AccountModalProps {
   onOpenPrivacy?: () => void;
   onOpenVersionHistory?: () => void;
   onNavigateToWallets?: () => void;
-  // [v7.7.0] Daily Notes opt-in (default OFF). This toggle is the
-  // ONLY journal trace in the app while it is off.
-  journalEnabled?: boolean;
-  onSetJournalEnabled?: (enabled: boolean) => void;
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({
@@ -77,8 +73,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onOpenPrivacy,
   onOpenVersionHistory,
   onNavigateToWallets,
-  journalEnabled = false,
-  onSetJournalEnabled,
 }) => {
   const { backdropProps } = useModalDismiss(onClose); // [v7.7.2 F-03]
   const {
@@ -1043,48 +1037,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             </div>
           </div>
         )}
-
-        {/* [v7.7.0] Daily Notes opt-in. Off by default for
-            everyone; turning it off hides the feature and preserves
-            every entry. New strings use lang ternaries (th/zh EN). */}
-        <div className="mt-6 pt-5 border-t border-slate-100" data-journal-settings="true">
-          <div className="flex items-center gap-1.5 mb-3">
-            <NotebookPen className="w-4 h-4 text-slate-500" />
-            <h3 className="text-xs font-bold text-slate-700">
-              {pick('နေ့စဉ်မှတ်စု', 'Daily Notes', lang)}
-            </h3>
-          </div>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold text-sm text-slate-900">
-                  {pick('နေ့စဉ်မှတ်စု သုံးမည်', 'Use Daily Notes', lang)}
-                </div>
-                <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                  {pick('#အမှတ်အသား၊ အရောင်၊ စိတ်အခြေအနေ၊ နေရာ၊ ပုံစံ၊ ပြက္ခဒိန်ပုံစံ၊ ဆက်တိုက်ရက်၊ ရှာဖွေမှု၊ ထုတ်ယူမှုနှင့် PIN လော့ခ် အပြည့်ပါသော ကိုယ်ပိုင်ဒိုင်ယာရီ။ ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပြီး မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။ ပိတ်ထားလျှင် မှတ်စုများ မပျက်ပါ။', 'A full private journal: #tags, colours, mood, place, templates, calendar view, streaks, search, export and a PIN lock. Only you can see it; shared-wallet members cannot. Turning this off keeps every note.', lang)}
-                </div>
-              </div>
-              <button
-                id="toggle-journal-enabled"
-                type="button"
-                role="switch"
-                aria-checked={journalEnabled}
-                aria-label={pick('နေ့စဉ်မှတ်စု သုံးမည်', 'Use Daily Notes', lang)}
-                data-journal-toggle="true"
-                onClick={() => onSetJournalEnabled?.(!journalEnabled)}
-                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                  journalEnabled ? 'bg-violet-600' : 'bg-slate-300'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
-                    journalEnabled ? 'left-[22px]' : 'left-0.5'
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
-        </div>
 
         {/* Full Settings & Customization Link */}
         {onOpenSettings && (

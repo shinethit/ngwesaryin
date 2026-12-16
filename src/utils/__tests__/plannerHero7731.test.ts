@@ -36,7 +36,7 @@ describe('v7.7.31 wiring', () => {
     expect(editor).toContain('useSheetViewport(isOpen)');
     expect(editor).toContain('style={sheetStyle}');
     expect(editor).toContain('env(safe-area-inset-bottom)');
-    expect(hook).toContain("document.body.style.overflow = 'hidden'");
+    expect(hook).toContain("body.style.overflow = 'hidden';");
     expect(hook).toContain('window.visualViewport');
     expect(hook).toContain('vv.offsetTop');
     // same-pattern sheets fixed too

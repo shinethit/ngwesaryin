@@ -160,6 +160,24 @@ describe('dashboard wiring (v7.7.11)', () => {
     expect(dash).toContain('ဒီနေ့အတွက် မှတ်တမ်း မရှိပါ');
   });
 
+  it('order v7.7.32: calendar, selected-day records, then journal', () => {
+    const calAt = dash.indexOf('<SmartCalendarCard');
+    const recordsAt = dash.indexOf('data-day-records={selectedDayStr}');
+    const discoverAt = dash.indexOf('data-journal-discover');
+    const journalAt = dash.indexOf('<DayJournalCard');
+    expect(calAt).toBeGreaterThan(-1);
+    expect(recordsAt).toBeGreaterThan(calAt);
+    expect(discoverAt).toBeGreaterThan(recordsAt);
+    expect(journalAt).toBeGreaterThan(recordsAt);
+    // Records travel with the calendar into the desktop rail, so
+    // the same order holds at every width (single mount).
+    const movableAt = dash.indexOf("slot={isDesktopUp ? 'rail-calendar' : null}");
+    const movableEnd = dash.indexOf('</MovableCard>', movableAt);
+    expect(recordsAt).toBeGreaterThan(movableAt);
+    expect(recordsAt).toBeLessThan(movableEnd);
+    expect(journalAt).toBeLessThan(movableEnd);
+  });
+
   it('day journal is below the calendar and only while enabled', () => {
     const calAt = dash.indexOf('<SmartCalendarCard');
     const journalAt = dash.indexOf('<DayJournalCard');

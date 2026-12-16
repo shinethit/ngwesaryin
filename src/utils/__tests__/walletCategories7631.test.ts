@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.31");
-    expect(CURRENT_BUILD_NUMBER).toBe(440);
-    expect(VERSION_JSON.version).toBe("v7.7.31");
-    expect(VERSION_JSON.buildNumber).toBe(440);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.32");
+    expect(CURRENT_BUILD_NUMBER).toBe(441);
+    expect(VERSION_JSON.version).toBe("v7.7.32");
+    expect(VERSION_JSON.buildNumber).toBe(441);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.31");
-    expect(entry.buildNumber).toBe(440);
+    expect(entry.version).toBe("v7.7.32");
+    expect(entry.buildNumber).toBe(441);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(7);
-    expect(entry.changesEn).toHaveLength(7);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ် (Planner) ဝင်ပေါက်က မှတ်စု အကန့်ခွဲတွေနဲ့ ရှာဖွေမှုအောက်က ခလုတ်ငယ်တန်းထဲမှာ ပုံစံ/အနှစ်ချုပ်/PIN ခလုတ်တွေနဲ့ ရောပြီး မြှုပ်နေလို့ မတွေ့ရပါ။ မှတ်စုရေးတဲ့ sheet က နောက်ခံစာမျက်နှာကို မချုပ်ထားလို့ keyboard ပွင့်ရင် ရွေ့ပြီး ဖြတ်သွားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — The Planner entry was a small chip buried in the toggle row under the section tabs and search, mixed in with Templates/Stats/PIN, so it could not be found. The journal editor sheet also left the page behind it un-locked, so opening the keyboard shifted and clipped it.");
+    expect(entry.changesMy).toHaveLength(13);
+    expect(entry.changesEn).toHaveLength(13);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာပြင်မှာ ပြက္ခဒိန်အောက်မှာ မှတ်စု (Journal) က အရင်လာပြီး ရွေးထားသောနေ့ မှတ်တမ်းများက မှတ်စုအောက်မှာမှ ရှိနေလို့ ရွေးထားတဲ့နေ့ရဲ့ မှတ်တမ်းကို ကြည့်ဖို့ မှတ်စုကို ကျော်ဆင်းရပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — On Home the Journal sat directly under the calendar and the selected day's records were below the Journal, so checking the day you picked meant scrolling past the Journal first.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

@@ -58,7 +58,11 @@ interface ShopsViewProps {
   onOpenSignIn?: () => void;
   onAddShop: (shop: Omit<ShopContact, 'id' | 'userId' | 'createdAt'>) => Promise<boolean>;
   onUpdateShop: (shop: ShopContact) => Promise<boolean>;
-  onDeleteShop: (id: string) => Promise<boolean>;
+  onDeleteShop: (id: string, opts?: { silent?: boolean }) => Promise<boolean>;
+  // [v7.7.32] Success toast for save paths that write Firestore
+  // directly (public create/edit, private->public move) — those
+  // saves previously showed no success message at all.
+  onShowToast?: (msg: string) => void;
   // [v7.6.24] Shared custom units from the public_units collection
   // (App listener) — passed to ShopCard for the unit selects.
   // Optional: other call sites pass nothing.
@@ -95,6 +99,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   onAddShop: onAddPrivateShop,
   onUpdateShop: onUpdatePrivateShop,
   onDeleteShop: onDeletePrivateShop,
+  onShowToast,
   sharedUnits = [],
   onReapplyShopMenu,
   onReapplyAllShopMenus,
@@ -868,7 +873,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               items: (editingShop as ShopContact).items || [],
             });
           },
-          () => onDeletePrivateShop(editingShop.id)
+          () => onDeletePrivateShop(editingShop.id, { silent: true })
         );
         if (moved.blocked) {
           showNotice(
@@ -893,6 +898,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
         // any pending reminder for this shop.
         // [v7.5.89 B5] Also clear the OLD name on a rename.
         clearDetailReminders(data.name, editingShop.name);
+        // [v7.7.32] A save must say saved — never deleted.
+        onShowToast?.(pick('ဆိုင်အချက်အလက် သိမ်းဆည်းပြီးပါပြီ ✓', 'Shop saved successfully ✓', lang));
         // [v7.5.90 F2] The OLD private id must NOT be reported — the
         // new public copy has a different id (movedPublicId).
         notifyDetailsSaved(movedPublicId, true);
@@ -979,6 +986,8 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
       // [v7.5.89 B5] Also clear the OLD name when the shop was renamed
       // (or when a prefill was saved under a new name).
       clearDetailReminders(data.name, editingShop?.name);
+      // [v7.7.32] Public saves previously showed no success message.
+      onShowToast?.(pick('ဆိုင်အချက်အလက် သိမ်းဆည်းပြီးပါပြီ ✓', 'Shop saved successfully ✓', lang));
       // [v7.5.90 F2] savedPublicId is the edited id or the minted id.
       notifyDetailsSaved(savedPublicId, true);
       return true;

@@ -4565,7 +4565,7 @@ export default function App() {
               journalPinHash={journalPinHash}
               journalPinSalt={journalPinSalt}
               onUnlockJournal={() => setJournalUnlocked(true)}
-              onEnableJournal={() => { handleSetJournalEnabled(true); setActiveTab('journal'); }}
+              onOpenJournalSettings={() => handleOpenSettings('general')}
               onQuickAddTransaction={handleCreatePotTransfer}
             />
             <AdBanner
@@ -5134,6 +5134,7 @@ export default function App() {
                   onAddShop={handleAddShop}
               onUpdateShop={handleUpdateShop}
               onDeleteShop={handleDeleteShop}
+              onShowToast={showToast}
               onReapplyShopMenu={handleReapplyShopMenu}
               onReapplyAllShopMenus={handleReapplyAllShopMenus}
               globalMenuPending={globalMenuPendingState}
@@ -5214,6 +5215,8 @@ export default function App() {
               onOpenVersionHistory={() => setIsVersionHistoryModalOpen(true)}
               onOpenAdminPanel={isAdmin ? handleOpenAdminPanel : undefined}
               onClearAllData={() => handleClearAllData()}
+              journalEnabled={journalEnabled}
+              onSetJournalEnabled={handleSetJournalEnabled}
             />
           )}
         </div>
@@ -5730,8 +5733,6 @@ export default function App() {
               setIsAccountModalOpen(false);
               setActiveTab('wallets');
             }}
-            journalEnabled={journalEnabled}
-            onSetJournalEnabled={handleSetJournalEnabled}
           />
         )}
 

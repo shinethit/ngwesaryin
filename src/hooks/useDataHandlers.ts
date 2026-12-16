@@ -196,7 +196,11 @@ export function useDataHandlers({
     return true;
   };
 
-  const handleDeleteShop = async (shopId: string): Promise<boolean> => {
+  // [v7.7.32] `silent` suppresses ONLY the success toast: the
+  // private->public MOVE deletes the original as part of a SAVE, and
+  // its "Shop deleted" toast was the only message the user saw after
+  // tapping Save. Failure still toasts.
+  const handleDeleteShop = async (shopId: string, opts?: { silent?: boolean }): Promise<boolean> => {
     setShops((prev) => prev.filter((s) => s.id !== shopId));
 
     if (user?.uid) {
@@ -208,7 +212,7 @@ export function useDataHandlers({
       }
     }
 
-    showToast(pick('ဆိုင်အချက်အလက် ဖျက်ပြီးပါပြီ ✓', 'Shop deleted successfully ✓', lang));
+    if (!opts?.silent) showToast(pick('ဆိုင်အချက်အလက် ဖျက်ပြီးပါပြီ ✓', 'Shop deleted successfully ✓', lang));
     return true;
   };
 

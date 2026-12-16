@@ -15,7 +15,7 @@ import { isTransferTransaction, isWalletMatch, isSharedWallet } from '../utils/w
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in daily totals; the day still counts as having records.
 import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';

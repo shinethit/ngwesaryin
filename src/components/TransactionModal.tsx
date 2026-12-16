@@ -38,7 +38,7 @@ import {
 import { keypadPress, type KeypadKey } from '../utils/amountKeypad';
 import { itemAmount, resolveSaveAmount } from '../utils/txAmountGuard';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
 import { CategoryPickerModal } from './CategoryPickerModal';
 import { CategoryPickerSection } from './transaction-modal/CategoryPickerSection';

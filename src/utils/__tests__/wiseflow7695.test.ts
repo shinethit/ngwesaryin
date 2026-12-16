@@ -156,7 +156,7 @@ describe('wiring pins (v7.6.95)', () => {
   it('forbidden icon/auth/sync files carry no 7.6.95 marker', () => {
     for (const rel of [
       '../../components/CategoryIcon.tsx',
-      '../../utils/categoryPictures.ts',
+      '../../utils/categoryIcons.ts',
       '../../components/iconsroom/registry.ts',
       '../../components/CategoryPickerModal.tsx',
       '../../components/iconsroom/AnimatedPickerSection.tsx',

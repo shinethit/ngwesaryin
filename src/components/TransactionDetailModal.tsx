@@ -4,7 +4,7 @@ import { Category, FuelLog, Transaction, VehicleMaintenance, Wallet } from '../t
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { formatCurrency, convertToMMK } from '../utils/currency';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
 import { displayMenuUnit } from '../utils/shopMenuUpdate';
 import { hasSplits, getSplitAttribution } from '../utils/transactionSplits';
 import { isWalletMatch } from '../utils/walletBalance';

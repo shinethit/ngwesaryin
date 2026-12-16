@@ -234,8 +234,8 @@ describe('fuel guide close no longer closes the entry form (v7.6.15)', () => {
 
 describe('neutral form category icon and color (v7.6.15)', () => {
   it('the category row icon/color come from the explicitly picked category only', () => {
-    // [v7.6.47] The tile is CategoryTile now: the same explicitCatObj
-    // drives its colour, icon and pictorial resolution — the fallback
+    // The tile is CategoryTile: the same explicitCatObj drives its
+    // colour, icon and seed-icon resolution — the fallback
     // category still never paints the row.
     expect(PICKER_SRC).toContain(
       'color={explicitCatObj?.color || "#94A3B8"}',

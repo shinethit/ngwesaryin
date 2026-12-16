@@ -4,8 +4,8 @@
 // be resolved at every render site. The components themselves live in
 // IconsRoomChunk.tsx, loaded with a dynamic import on first use.
 // Full licence text: THIRD_PARTY_NOTICES.md. Group labels are inline
-// 4-language fields, selected with labelOf like the pictorial/Lucide
-// groups; TH/ZH labels are builder-authored (no native-speaker check).
+// 4-language fields, selected with labelOf like the Lucide groups;
+// TH/ZH labels are builder-authored (no native-speaker check).
 import type { ComponentType, SVGProps } from 'react';
 import type { LabelFields } from '../../utils/i18nText';
 

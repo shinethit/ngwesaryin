@@ -15,11 +15,8 @@ import {
   isAnimatedKey,
   parseAnimatedValue,
 } from '../../components/iconsroom/registry';
-import {
-  parsePictorialValue,
-  resolvePictorialIcon,
-  resolveSubCategoryIconValue,
-} from '../categoryPictures';
+import { resolveSubCategoryIconValue } from '../categoryIcons';
+import { resolveLucideCategoryIcon } from '../../components/CategoryIcon';
 import { PAIRS } from '../../data/i18nTables';
 import { labelOf, pick } from '../i18nText';
 import { playAnimatedSvg, type PlayableSvg } from '../../components/iconsroom/tapPlay';
@@ -92,19 +89,18 @@ describe('animated registry (v7.6.93)', () => {
 });
 
 describe('anim: resolution precedence (v7.6.93)', () => {
-  it('an anim: value is never masked by the default-category map', () => {
-    // Setup: a lucide name on a default category resolves pictorial
-    // (the mask), so the anim: case is decided by the prefix check.
-    expect(resolvePictorialIcon({ categoryId: 'cat_salary', iconName: 'Briefcase' })).toBe('salary');
-    expect(resolvePictorialIcon({ categoryId: 'cat_salary', iconName: 'anim:heart' })).toBe(null);
+  it('an anim: value is never masked by the default-category seed', () => {
+    // Setup: an empty value on a default category resolves to its
+    // seed Lucide icon, so the anim: case is decided by the
+    // animated branch, not the seed.
+    expect(resolveLucideCategoryIcon('', 'cat_salary')).toBe('Briefcase');
     expect(parseAnimatedValue('anim:heart')).toBe('heart');
-    expect(parsePictorialValue('anim:heart')).toBe(null);
+    expect(resolveLucideCategoryIcon('anim:heart', 'cat_salary')).toBe('Sparkles');
   });
   it('an unknown anim: key falls back exactly like an unknown value', () => {
-    // Default category: the default pictorial applies (masking is the
-    // documented unknown-value behaviour); elsewhere it is not animated.
-    expect(resolvePictorialIcon({ categoryId: 'cat_salary', iconName: 'anim:nope' })).toBe('salary');
-    expect(resolvePictorialIcon({ categoryId: 'custom-cat', iconName: 'anim:nope' })).toBe(null);
+    // Default category: the seed Lucide icon applies; elsewhere Tag.
+    expect(resolveLucideCategoryIcon('anim:nope', 'cat_salary')).toBe('Briefcase');
+    expect(resolveLucideCategoryIcon('anim:nope', 'custom-cat')).toBe('Tag');
     expect(parseAnimatedValue('anim:nope')).toBe(null);
   });
   it('D-9: a pre-resolved anim: value plus categoryId keeps the animated icon', () => {
@@ -114,7 +110,7 @@ describe('anim: resolution precedence (v7.6.93)', () => {
     );
     expect(resolved).toBe('anim:heart');
     expect(parseAnimatedValue(resolved)).toBe('heart');
-    expect(resolvePictorialIcon({ categoryId: 'cat_salary', iconName: resolved })).toBe(null);
+    expect(resolveLucideCategoryIcon(resolved, 'cat_salary')).toBe('Sparkles');
   });
   it('an animated parent value propagates verbatim through the sub chain', () => {
     expect(
@@ -123,8 +119,8 @@ describe('anim: resolution precedence (v7.6.93)', () => {
     expect(
       resolveSubCategoryIconValue({ id: 'sub_sal_base', icon: 'anim:bell' } as never, { id: 'c', icon: 'Tag' } as never),
     ).toBe('anim:bell');
-    // Non-animated behaviour is unchanged: own pic: still wins, parent
-    // pictorial still resolves, unset still falls back to Tag.
+    // Non-animated behaviour: own legacy pic: still wins (renders
+    // as mapped Lucide), unset still falls back to Tag.
     expect(resolveSubCategoryIconValue({ id: 'x', icon: 'pic:sofa' } as never, { id: 'c', icon: 'Tag' } as never)).toBe('pic:sofa');
     expect(resolveSubCategoryIconValue(undefined, undefined)).toBe('Tag');
   });
@@ -315,12 +311,12 @@ describe('chunk boundary + picker structure (source pins)', () => {
     expect(chunk.match(/from '\.\/[a-z0-9-]+-icon'/g)).toHaveLength(200);
     expect(chunk).toContain('ANIMATED_ICON_COMPONENTS');
   });
-  // [v7.7.31] Animated + pictorial render branches restored.
-  it('category render has animated and pictorial branches', () => {
+  it('category render has the animated branch and no pictorial image branch', () => {
     const src = readSrc('../../components/CategoryIcon.tsx');
     expect(src).toContain('AnimatedIcon');
-    expect(src).toContain('pictorialIconUrl');
     expect(src).toContain('resolveLucideCategoryIcon');
+    expect(src).not.toContain('pictorialIconUrl');
+    expect(src).not.toContain('<img');
   });
   it('the picker has an animated section again', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
@@ -355,20 +351,19 @@ describe('chunk boundary + picker structure (source pins)', () => {
   });
 });
 
-describe('picker tabs (v7.6.94)', () => {
-  // [v7.7.31] Live/Color tabs restored as v7.6.94.
-  it('Live/Color tabs are back in the picker', () => {
+describe('picker tabs (unified)', () => {
+  it('Live / Black & white tabs only — no Color tab', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
     expect(src).toContain("activeTab === 'live'");
-    expect(src).toContain("activeTab === 'color'");
+    expect(src).toContain("activeTab === 'mono'");
+    expect(src).not.toContain("activeTab === 'color'");
   });
-  // [Motion Phase B] Lucide-only category icons.
   it('Lucide groups keep their headings and stay unpaginated', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
     expect(src).toContain('labelOf(group, lang)');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
   });
-  it('the tab bar is back in the picker (v7.7.31)', () => {
+  it('the tab bar is in the picker', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
     expect(src).toContain('role="tablist"');
   });

@@ -3,7 +3,7 @@ import { ArrowUpDown, TrendingUp, TrendingDown, Minus, Search, Wallet as WalletI
 import { Category, PlanType, Transaction, Wallet } from '../types';
 import { formatMMK, formatLakhs, formatDateDisplay, getCategoryDisplayName } from '../utils/formatters';
 import { CategoryIcon, CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in the comparison stats; txA/txB construction is NOT gated (those lists also feed drill-down record lists, which keep list semantics).
 import { useAuth } from '../context/AuthContext';

@@ -164,21 +164,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.35");
-    expect(CURRENT_BUILD_NUMBER).toBe(444);
-    expect(VERSION_JSON.version).toBe("v7.7.35");
-    expect(VERSION_JSON.buildNumber).toBe(444);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.36");
+    expect(CURRENT_BUILD_NUMBER).toBe(445);
+    expect(VERSION_JSON.version).toBe("v7.7.36");
+    expect(VERSION_JSON.buildNumber).toBe(445);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.35");
-    expect(top.buildNumber).toBe(444);
+    expect(top.version).toBe("v7.7.36");
+    expect(top.buildNumber).toBe(445);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Icon ပုံစံ ညီညွတ်မှု");
-    expect(top.titleEn).toBe("Consistent category icons");
+    expect(top.titleMy).toBe("Device စာရင်း");
+    expect(top.titleEn).toBe("Signed-in devices");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

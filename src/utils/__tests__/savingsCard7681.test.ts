@@ -329,24 +329,24 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.35");
-    expect(CURRENT_BUILD_NUMBER).toBe(444);
-    expect(VERSION_JSON.version).toBe("v7.7.35");
-    expect(VERSION_JSON.buildNumber).toBe(444);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.36");
+    expect(CURRENT_BUILD_NUMBER).toBe(445);
+    expect(VERSION_JSON.version).toBe("v7.7.36");
+    expect(VERSION_JSON.buildNumber).toBe(445);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.35");
-    expect(top.buildNumber).toBe(444);
+    expect(top.version).toBe("v7.7.36");
+    expect(top.buildNumber).toBe(445);
     expect(top.releaseDate).toBe('2026-12-16');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Icon ပုံစံ ညီညွတ်မှု");
-    expect(top.titleEn).toBe("Consistent category icons");
+    expect(top.titleMy).toBe("Device စာရင်း");
+    expect(top.titleEn).toBe("Signed-in devices");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(5);
     expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ကဏ္ဍ icon တွေ ပုံစံတစ်မျိုးတည်း ဖြစ်သွားပါတယ်။");
-    expect(top.changesEn[0]).toBe("Category icons now use one consistent style.");
+    expect(top.changesMy[0]).toBe("လုံခြုံရေး ဆက်တင်မှာ ဝင်ထားသော device များ စာရင်း ပါလာပါတယ်။");
+    expect(top.changesEn[0]).toBe("Security settings now list your signed-in devices.");
   });
 });

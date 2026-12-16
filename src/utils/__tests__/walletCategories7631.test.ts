@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.35");
-    expect(CURRENT_BUILD_NUMBER).toBe(444);
-    expect(VERSION_JSON.version).toBe("v7.7.35");
-    expect(VERSION_JSON.buildNumber).toBe(444);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.36");
+    expect(CURRENT_BUILD_NUMBER).toBe(445);
+    expect(VERSION_JSON.version).toBe("v7.7.36");
+    expect(VERSION_JSON.buildNumber).toBe(445);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.35");
-    expect(entry.buildNumber).toBe(444);
+    expect(entry.version).toBe("v7.7.36");
+    expect(entry.buildNumber).toBe(445);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ကဏ္ဍ icon တွေ ပုံစံတစ်မျိုးတည်း ဖြစ်သွားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Category icons now use one consistent style.");
+    expect(entry.changesMy[0]).toBe("လုံခြုံရေး ဆက်တင်မှာ ဝင်ထားသော device များ စာရင်း ပါလာပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Security settings now list your signed-in devices.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

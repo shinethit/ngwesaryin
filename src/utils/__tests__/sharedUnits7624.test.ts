@@ -326,23 +326,23 @@ describe('shared-units wiring (v7.6.24)', () => {
 
 describe('Version bump to v7.6.72 (build 386)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.35");
-    expect(CURRENT_BUILD_NUMBER).toBe(444);
-    expect(VERSION_JSON.version).toBe("v7.7.35");
-    expect(VERSION_JSON.buildNumber).toBe(444);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.36");
+    expect(CURRENT_BUILD_NUMBER).toBe(445);
+    expect(VERSION_JSON.version).toBe("v7.7.36");
+    expect(VERSION_JSON.buildNumber).toBe(445);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.35");
-    expect(entry.buildNumber).toBe(444);
+    expect(entry.version).toBe("v7.7.36");
+    expect(entry.buildNumber).toBe(445);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Icon ပုံစံ ညီညွတ်မှု");
-    expect(entry.titleEn).toBe("Consistent category icons");
+    expect(entry.titleMy).toBe("Device စာရင်း");
+    expect(entry.titleEn).toBe("Signed-in devices");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(5);
     expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ကဏ္ဍ icon တွေ ပုံစံတစ်မျိုးတည်း ဖြစ်သွားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Category icons now use one consistent style.");
+    expect(entry.changesMy[0]).toBe("လုံခြုံရေး ဆက်တင်မှာ ဝင်ထားသော device များ စာရင်း ပါလာပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Security settings now list your signed-in devices.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

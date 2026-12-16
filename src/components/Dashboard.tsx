@@ -571,10 +571,37 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* HERO (Royal Violet & Gold) */}
       <div className="bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="text-[10px] sm:text-[11px] text-amber-200/90 font-bold min-w-0 truncate">
+          <div className="text-[10px] sm:text-[11px] text-amber-200/90 font-bold shrink-0 whitespace-nowrap" data-hero-balance-label="true">
             {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
           </div>
-          <div className="ml-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* [v7.7.34] Health badge (e.g. အနှုတ်ပြနေသည်) sits
+              beside the Total Balance label instead of on its own
+              line under the number (user order, saves a line).
+              The advice line stays under the number; tapping the
+              badge still opens the health detail. The period
+              control truncates first on narrow phones so the
+              label and badge never overlap or clip. */}
+          <button
+            type="button"
+            onClick={() => setIsHealthModalOpen(true)}
+            data-hero-health-badge="true"
+            className={`inline-flex shrink-0 items-center gap-1 px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-bold whitespace-nowrap cursor-pointer ${heroHasNoData ? 'bg-slate-600 text-white border border-slate-400/60' : heroHealth.theme.badgeBg}`}
+            title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Tap to view financial health details', lang)}
+          >
+            <JadeHealthIcon
+              tier={heroHasNoData ? 'no_data' : heroHealth.tier}
+              className="w-3.5 h-3.5 shrink-0"
+            />
+            <span className="truncate">
+              {heroHasNoData
+                ? (pick('ဒေတာ မလုံလောက်သေးပါ', 'Not enough data yet', lang))
+                : (<>{textOf(heroHealth.shortTitle, lang)}
+                  {heroHealth.scoreDisplay !== '—'
+                    ? <span className="hidden min-[480px]:inline">{` • ${heroHealth.scoreDisplay}`}</span>
+                    : ''}</>)}
+            </span>
+          </button>
+          <div className="ml-auto flex items-center gap-1 sm:gap-1.5 min-w-0">
             {/* [v7.6.50] Period + sync moved here from the header toolbar
                 (the empty gap between the label and the eye), restyled
                 to the dark Hero. [v7.5.55] The period-dropdown
@@ -585,8 +612,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="relative min-w-0" ref={periodDropdownRef}>
               <button
                 type="button"
+                data-hero-period="true"
                 onClick={openPeriodDropdown}
-                className="px-2 sm:px-2.5 py-1.5 min-h-11 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer min-w-0"
+                className="px-2 sm:px-2.5 py-1.5 min-h-11 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer min-w-0 max-w-full overflow-hidden"
               >
                 <Calendar className="w-3.5 h-3.5 text-slate-300 shrink-0" />
                 <span className="text-white truncate max-w-[96px] sm:max-w-none">{getTimeFilterLabel(timeFilter, customRange, lang)}</span>
@@ -634,6 +662,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               setHeroBalanceHidden(!heroBalanceHidden);
               setGlobalHideBalances(next);
             }}
+            data-hero-eye="true"
             className="min-h-[44px] min-w-[44px] p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
             aria-label={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
             title={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
@@ -652,23 +681,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </span>
           <ChevronRight className="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
         </button>
-        {/* [v7.5.57] Health badge + one-line advice; taps open the full health detail. */}
+        {/* [v7.5.57] One-line health advice; taps open the full
+            health detail. [v7.7.34] The badge itself moved up
+            beside the Total Balance label (above). */}
         <button
           type="button"
           onClick={() => setIsHealthModalOpen(true)}
-          className="mt-1 flex flex-col items-start gap-1 text-left cursor-pointer group"
+          data-hero-health-advice="true"
+          className="mt-1 block text-left cursor-pointer group"
           title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Tap to view financial health details', lang)}
         >
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${heroHasNoData ? 'bg-slate-600 text-white border border-slate-400/60' : heroHealth.theme.badgeBg}`}>
-            <JadeHealthIcon
-              tier={heroHasNoData ? 'no_data' : heroHealth.tier}
-              className="w-3.5 h-3.5 shrink-0"
-            />
-            {heroHasNoData
-              ? (pick('ဒေတာ မလုံလောက်သေးပါ', 'Not enough data yet', lang))
-              : (<>{textOf(heroHealth.shortTitle, lang)}
-                {heroHealth.scoreDisplay !== '—' ? ` • ${heroHealth.scoreDisplay}` : ''}</>)}
-          </span>
           <span className="text-[11px] text-slate-300 font-medium leading-relaxed">
             {textOf(heroHealth.advice, lang)}
           </span>

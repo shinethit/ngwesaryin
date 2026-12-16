@@ -161,23 +161,23 @@ describe('Budget header compacted, the rest of the sweep left alone (v7.6.33)', 
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.33");
-    expect(CURRENT_BUILD_NUMBER).toBe(442);
-    expect(VERSION_JSON.version).toBe("v7.7.33");
-    expect(VERSION_JSON.buildNumber).toBe(442);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.34");
+    expect(CURRENT_BUILD_NUMBER).toBe(443);
+    expect(VERSION_JSON.version).toBe("v7.7.34");
+    expect(VERSION_JSON.buildNumber).toBe(443);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.33");
-    expect(entry.buildNumber).toBe(442);
+    expect(entry.version).toBe("v7.7.34");
+    expect(entry.buildNumber).toBe(443);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်စု ပုံစံများ ပေါင်းရေးနိုင်၊ #အမှတ်အသား အကွက်သီးသန့်");
-    expect(entry.titleEn).toBe("Combinable journal templates, separate #tags field");
+    expect(entry.titleMy).toBe("မှတ်စု ခလုတ်များ ညီညီစီ၊ အနှုတ်အမှတ် နေရာရွှေ့၊ လာဘ်ကောင် ကြောင်");
+    expect(entry.titleEn).toBe("Even journal buttons, deficit badge moved up, lucky cat");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(6);
     expect(entry.changesEn).toHaveLength(6);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခရီးသွား မှတ်စု ရေးထားပြီး အလုပ် မှတ်တမ်း ပုံစံကို နှိပ်လိုက်ရင် ခရီးသွား အကွက်တွေ ပျောက်သွားသလို ဖြစ်ခဲ့ပါတယ် — စာတွေ လုံးဝ မပျက်ပေမယ့် အလုပ်ပုံစံရဲ့ ပထမအကွက်ထဲ အကုန် စုပြုံရောက်သွားပြီး အကွက်ခေါင်းစဉ်တွေ ပျောက်ခဲ့ပါတယ်။ မှတ်စုဟောင်း ပြင်တဲ့အခါမှာလည်း ပုံစံရွေးစရာ မပေါ်ခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — Writing a travel log and then tapping the work template made the travel boxes seem to vanish: the words were not deleted, but they were all collapsed into the work template's first box and their box headings were lost. The template picker also did not appear at all when editing an existing note.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နေ့စဉ်မှတ်စု ရေးတဲ့နေရာက ပုံစံ (Template) ခလုတ်တွေက စာအရှည်/အတိုအလိုက် အကျယ် မတူကြလို့ အတန်းတွေ မညီ၊ ကော်လံတွေ မတည့်ဘဲ ရှုပ်နေသလို ဖြစ်နေပါတယ် — ရွေးလိုက်ရင် ✓ အမှတ်ကြောင့် ခလုတ် ပိုကျယ်လာပြီး ဘေးခလုတ်တွေပါ ရွေ့သွားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — In the Daily Notes editor the template buttons were each as wide as their label, so rows and columns did not line up and looked uneven — and selecting one made it wider still (the ✓), pushing its neighbours sideways.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

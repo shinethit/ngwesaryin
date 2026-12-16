@@ -308,17 +308,17 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.33");
-    expect(CURRENT_BUILD_NUMBER).toBe(442);
-    expect(VERSION_JSON.version).toBe("v7.7.33");
-    expect(VERSION_JSON.buildNumber).toBe(442);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.34");
+    expect(CURRENT_BUILD_NUMBER).toBe(443);
+    expect(VERSION_JSON.version).toBe("v7.7.34");
+    expect(VERSION_JSON.buildNumber).toBe(443);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.33");
-    expect(entry.buildNumber).toBe(442);
+    expect(entry.version).toBe("v7.7.34");
+    expect(entry.buildNumber).toBe(443);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်စု ပုံစံများ ပေါင်းရေးနိုင်၊ #အမှတ်အသား အကွက်သီးသန့်");
-    expect(entry.titleEn).toBe("Combinable journal templates, separate #tags field");
+    expect(entry.titleMy).toBe("မှတ်စု ခလုတ်များ ညီညီစီ၊ အနှုတ်အမှတ် နေရာရွှေ့၊ လာဘ်ကောင် ကြောင်");
+    expect(entry.titleEn).toBe("Even journal buttons, deficit badge moved up, lucky cat");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(6);
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.33';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.34';");
   });
 });

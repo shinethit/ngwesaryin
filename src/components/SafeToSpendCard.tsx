@@ -1,5 +1,9 @@
 import React, { useMemo } from 'react';
-import { PiggyBank } from 'lucide-react';
+// [v7.7.34] Lucky cat (လာဘ်ကောင် ကြောင်) instead of the pig
+// (user order): lucide Cat keeps the same stroke style/size as
+// the rest of the icon set; pyit-taing-htaung has no matching
+// lucide glyph and a hand-drawn one would break that style.
+import { Cat } from 'lucide-react';
 import type { Transaction } from '../types';
 import { formatMMK } from '../utils/formatters';
 import { safeGetItem } from '../utils/storage';
@@ -76,8 +80,8 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
         data-safe-to-spend-hero="true"
         className="mt-2.5 flex items-center gap-2.5 border-t border-white/15 pt-2.5"
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/90 text-white">
-          <PiggyBank className="h-4 w-4 stroke-[2.5]" />
+        <div data-safe-to-spend-icon="lucky-cat" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/90 text-white">
+          <Cat className="h-4 w-4 stroke-[2.5]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold text-emerald-200">
@@ -105,8 +109,8 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
       className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50/70 via-white to-emerald-50/30 p-3.5 shadow-xs"
     >
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-          <PiggyBank className="w-4 h-4 stroke-[2.5]" />
+        <div data-safe-to-spend-icon="lucky-cat" className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+          <Cat className="w-4 h-4 stroke-[2.5]" />
         </div>
         <div className="min-w-0">
           <div className="text-[11px] font-bold text-slate-500">

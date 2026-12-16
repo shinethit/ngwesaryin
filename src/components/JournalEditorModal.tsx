@@ -328,7 +328,13 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             <span className="mb-1 block text-xs font-bold text-slate-500">
               {my ? 'အကန့်' : 'Section'}
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            {/* [v7.7.34] Even grid (user: chips unevenly arranged):
+                equal-width cells, aligned rows/columns at every
+                width; same for mood + templates below. Colour
+                swatches and format tools are already equal
+                squares; tag chips keep natural widths (user text
+                of any length must not clip). */}
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {JOURNAL_SECTIONS.map((s) => {
                 const Icon = JOURNAL_SECTION_ICONS[s.id];
                 const active = section === s.id;
@@ -339,13 +345,13 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                     aria-pressed={active}
                     data-journal-section-option={s.id}
                     onClick={() => setSection(s.id)}
-                    className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-black ${
+                    className={`flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 text-center text-xs font-black leading-tight ${
                       active
                         ? 'bg-violet-600 text-white'
                         : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-4 w-4 shrink-0" />
                     {my ? s.my : s.en}
                   </button>
                 );
@@ -373,7 +379,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             <span className="mb-1 block text-xs font-bold text-slate-500">
               {textOf({ my: 'စိတ်အခြေအနေ', en: 'Mood' }, lang)}
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
               {JOURNAL_MOODS.map((mood) => {
                 const active = journalMoodOf({ text }) === mood.id;
                 return (
@@ -383,7 +389,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                     aria-pressed={active}
                     data-journal-mood-option={mood.id}
                     onClick={() => setText(toggleMoodInText(text, active ? null : mood.id))}
-                    className={`min-h-11 rounded-full px-3 text-xs font-black ${
+                    className={`min-h-11 w-full rounded-full px-1.5 text-center text-xs font-black leading-tight ${
                       active
                         ? 'bg-amber-500 text-white'
                         : 'bg-amber-50 text-amber-800 ring-1 ring-amber-100'
@@ -564,7 +570,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             <span className="mb-1 block text-xs font-bold text-slate-500">
               {my ? 'ပုံစံ (တစ်ခုထက်ပို ရွေးနိုင်သည်)' : 'Templates (choose more than one)'}
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {JOURNAL_TEMPLATES.map((tpl) => {
                 const active = !!parseJournalTemplateGroups(text)?.groups
                   .some((g) => g.templateId === tpl.id);
@@ -572,7 +578,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                   <button key={tpl.id} type="button" data-journal-editor-template={tpl.id}
                     aria-pressed={active}
                     onClick={() => toggleTemplate(tpl.id)}
-                    className={`min-h-11 rounded-full px-3 text-xs font-black ${
+                    className={`min-h-11 w-full rounded-full px-2 text-center text-xs font-black leading-tight ${
                       active
                         ? 'bg-violet-600 text-white'
                         : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'

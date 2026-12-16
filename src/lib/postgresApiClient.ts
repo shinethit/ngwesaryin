@@ -424,3 +424,192 @@ export async function apiRevokeOtherSessions(): Promise<{ ok: boolean; revoked: 
     body: '{}',
   });
 }
+
+// ---------------------------------------------------------------------------
+// Admin console (dash.ngwesaryin.cc.cd / ?admin=true). Server enforces
+// requireAdmin on every route; payloads are metadata-only (no decrypted
+// email, no financial contents).
+// ---------------------------------------------------------------------------
+
+export interface AdminOverviewStats {
+  totalUsers: number;
+  premiumUsers: number;
+  signups7d: number;
+  signups30d: number;
+  activeSessions: number;
+  activeSessionUsers: number;
+  visitorsTotal: number;
+  visitors7d: number;
+  feedbackTotal: number;
+  feedbackPending: number;
+  codesAvailable: number;
+  broadcastsActive: number;
+}
+
+export async function apiAdminOverview(): Promise<{ stats: AdminOverviewStats; generatedAt: string }> {
+  return apiRequest('/admin/overview');
+}
+
+export interface AdminUserMeta {
+  id: string;
+  plan: 'free' | 'premium';
+  status: string;
+  isAdmin: boolean;
+  emailVerified: boolean;
+  preferredLang: string;
+  premiumExpiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  hasPassword: boolean;
+  hasPasskey: boolean;
+  loginMethods: string[];
+  lastActiveAt: string | null;
+  activeSessions: number;
+}
+
+export interface AdminPage<T> {
+  total: number;
+  page: number;
+  pageSize: number;
+  users?: T[];
+  entries?: T[];
+  codes?: T[];
+}
+
+function adminQuery(params: Record<string, string | number | undefined>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== '') sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : '';
+}
+
+export async function apiAdminUsers(params: {
+  q?: string; plan?: string; status?: string; page?: number; pageSize?: number;
+}): Promise<{ users: AdminUserMeta[]; total: number; page: number; pageSize: number }> {
+  return apiRequest(`/admin/users${adminQuery(params)}`);
+}
+
+export interface AdminUserDetail {
+  user: AdminUserMeta & {
+    premiumActivatedAt: string | null;
+    premiumMonths: number | null;
+    trialClaimed: boolean;
+    trialClaimedAt: string | null;
+    deletionRequestedAt: string | null;
+    deletionScheduledFor: string | null;
+  };
+  sessions: Array<{
+    id: string;
+    deviceLabel: string | null;
+    browser: string | null;
+    os: string | null;
+    loginMethod: string | null;
+    ipTruncated: string | null;
+    createdAt: string;
+    lastActiveAt: string | null;
+    revokedAt: string | null;
+    expiresAt: string;
+  }>;
+  counts: {
+    txCount: number;
+    firstTxDate: string | null;
+    lastTxDate: string | null;
+    walletCount: number;
+    feedbackCount: number;
+    passkeyCount: number;
+  };
+  identities: Array<{ provider: string; createdAt: string }>;
+}
+
+export async function apiAdminUserDetail(id: string): Promise<AdminUserDetail> {
+  return apiRequest(`/admin/users/${encodeURIComponent(id)}`);
+}
+
+export interface AdminAuditEntry {
+  id: string;
+  actorId: string | null;
+  action: string;
+  targetId: string | null;
+  detail: string | null;
+  result: string;
+  entryHash: string;
+  createdAt: string;
+}
+
+export async function apiAdminAudit(params: {
+  action?: string; account?: string; result?: string; page?: number; pageSize?: number;
+}): Promise<{ entries: AdminAuditEntry[]; actions: string[]; total: number; page: number; pageSize: number }> {
+  return apiRequest(`/admin/audit${adminQuery(params)}`);
+}
+
+export interface AdminActivationCode {
+  code: string;
+  months: number;
+  isUsed: boolean;
+  usedBy: string | null;
+  usedAt: string | null;
+  createdBy: string;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export async function apiAdminCodes(params: {
+  status?: string; page?: number; pageSize?: number;
+}): Promise<{ codes: AdminActivationCode[]; total: number; page: number; pageSize: number }> {
+  return apiRequest(`/admin/activation-codes${adminQuery(params)}`);
+}
+
+export async function apiAdminCreateCodes(codes: string[], months: number): Promise<{ ok: boolean; created: number }> {
+  return apiRequest('/admin/activation-codes', {
+    method: 'POST',
+    body: JSON.stringify({ codes, months }),
+  });
+}
+
+export async function apiAdminDeleteCode(code: string): Promise<{ ok: boolean }> {
+  return apiRequest(`/admin/activation-codes/${encodeURIComponent(code)}`, { method: 'DELETE' });
+}
+
+export interface AdminBroadcast {
+  id: string;
+  title: string;
+  content: string;
+  type: string;
+  isMarquee: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function apiAdminBroadcasts(): Promise<{ messages: AdminBroadcast[] }> {
+  return apiRequest('/admin/system-messages');
+}
+
+export async function apiAdminCreateBroadcast(body: {
+  title: string; content: string; type: string; isMarquee: boolean; isActive: boolean;
+}): Promise<{ ok: boolean; id: string }> {
+  return apiRequest('/admin/system-messages', { method: 'POST', body: JSON.stringify(body) });
+}
+
+export async function apiAdminUpdateBroadcast(id: string, body: {
+  title: string; content: string; type: string; isMarquee: boolean; isActive: boolean;
+}): Promise<{ ok: boolean }> {
+  return apiRequest(`/admin/system-messages/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });
+}
+
+export async function apiAdminDeleteBroadcast(id: string): Promise<{ ok: boolean }> {
+  return apiRequest(`/admin/system-messages/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export async function apiAdminGetContactInfo<T>(): Promise<{ contactInfo: T | null }> {
+  return apiRequest('/admin/contact-info');
+}
+
+export async function apiAdminSaveContactInfo(info: Record<string, unknown>): Promise<{ ok: boolean }> {
+  return apiRequest('/admin/contact-info', { method: 'PUT', body: JSON.stringify(info) });
+}

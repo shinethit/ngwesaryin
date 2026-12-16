@@ -322,8 +322,9 @@ describe('v7.5.99 top-up — calendar wrap, labels, exemptions, preview gating',
   });
 
   it('currency-ambiguous surfaces alias formatLakhs to the lakh-only form', () => {
+    // Phase 2 admin console shows no amounts at all (metadata only),
+    // so it left this list.
     for (const rel of [
-      '../../components/AdminPanel.tsx',
       '../../components/SyncStatusDrawer.tsx',
       '../../components/NotificationModal.tsx',
     ]) {

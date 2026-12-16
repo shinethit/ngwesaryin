@@ -69,7 +69,7 @@ export function getConfig(): AppConfig {
         .filter(Boolean)
     : [supabaseUrl, `${supabaseUrl}/auth/v1`];
   const allowedOrigins = new Set(
-    (process.env.ALLOWED_ORIGINS || 'https://www.ngwesaryin.cc.cd,https://ngwesaryin.cc.cd,https://app.ngwesaryin.cc.cd,https://ngwesaryin.pages.dev,https://dev.ngwesaryin.cc.cd,http://localhost:3000')
+    (process.env.ALLOWED_ORIGINS || 'https://www.ngwesaryin.cc.cd,https://ngwesaryin.cc.cd,https://app.ngwesaryin.cc.cd,https://dash.ngwesaryin.cc.cd,https://ngwesaryin.pages.dev,https://dev.ngwesaryin.cc.cd,http://localhost:3000')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean),

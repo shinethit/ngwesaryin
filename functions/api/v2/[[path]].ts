@@ -13,6 +13,7 @@ const PROD_HOSTS = new Set([
   'www.ngwesaryin.cc.cd',
   'ngwesaryin.cc.cd',
   'app.ngwesaryin.cc.cd',
+  'dash.ngwesaryin.cc.cd',
   'ngwesaryin.pages.dev',
 ]);
 

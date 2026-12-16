@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import webpush from 'web-push';
 import { getConfig } from '../config.js';
-import { sha256Hex } from '../crypto/envelope.js';
+import { deriveBlindIndex, sha256Hex } from '../crypto/envelope.js';
 import {
   appendAuditLog,
   checkRateLimit,
@@ -250,69 +250,408 @@ publicRoutes.post('/activation-codes/redeem', requireAuth, async (c) => {
 });
 
 // ----------------------------------------------------------------------------
-// Admin Console Routes (Master Admin Only + Tamper-Evident Audit Logging)
+// Admin Console Routes (requireAdmin + tamper-evident audit logging)
+// Phase 2 (dash.ngwesaryin.cc.cd): metadata-only admin surface. Responses
+// never include decrypted email/display name or financial contents —
+// accounts are identified by id, email search goes through the blind index.
 // ----------------------------------------------------------------------------
 adminRoutes.use('*', requireAuth, requireAdmin);
 
+// Per-account fixed-window rate limit on every admin route. Fail CLOSED:
+// if Redis is unreachable the admin surface answers 503 rather than
+// running unthrottled (admin traffic is tiny; availability cost is low).
+adminRoutes.use('*', async (c, next) => {
+  const auth = c.get('auth')!;
+  try {
+    const rl = await checkRateLimit(`admin:${auth.sub}`, 120, 60);
+    if (!rl.allowed) {
+      return c.json({ error: 'ADMIN_RATE_LIMITED', retryAfterSeconds: rl.retryAfterSeconds }, 429);
+    }
+  } catch {
+    return c.json({ error: 'ADMIN_RATE_LIMIT_UNAVAILABLE' }, 503);
+  }
+  await next();
+});
+
+function pageParams(c: { req: { query: (k: string) => string | undefined } }): { page: number; pageSize: number; offset: number } {
+  const page = Math.max(1, Math.min(10000, Number(c.req.query('page')) || 1));
+  const pageSize = Math.max(1, Math.min(100, Number(c.req.query('pageSize')) || 25));
+  return { page, pageSize, offset: (page - 1) * pageSize };
+}
+
+function escapeLike(v: string): string {
+  return v.replace(/[\\%_]/g, (m) => `\\${m}`);
+}
+
+// Aggregate counts only — no user rows, no ledger/financial contents.
 adminRoutes.get('/overview', async (c) => {
+  const stats = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(
+      `SELECT
+         (SELECT COUNT(*)::int FROM public.accounts) AS "totalUsers",
+         (SELECT COUNT(*)::int FROM public.accounts
+           WHERE plan = 'premium' AND (premium_expires_at IS NULL OR premium_expires_at > now())) AS "premiumUsers",
+         (SELECT COUNT(*)::int FROM public.accounts WHERE created_at >= now() - interval '7 days') AS "signups7d",
+         (SELECT COUNT(*)::int FROM public.accounts WHERE created_at >= now() - interval '30 days') AS "signups30d",
+         (SELECT COUNT(*)::int FROM security.refresh_token_families
+           WHERE revoked_at IS NULL AND expires_at > now()) AS "activeSessions",
+         (SELECT COUNT(DISTINCT account_id)::int FROM security.refresh_token_families
+           WHERE revoked_at IS NULL AND expires_at > now()) AS "activeSessionUsers",
+         (SELECT COUNT(*)::int FROM public.visitors) AS "visitorsTotal",
+         (SELECT COUNT(*)::int FROM public.visitors
+           WHERE last_active_at >= now() - interval '7 days') AS "visitors7d",
+         (SELECT COUNT(*)::int FROM public.feedbacks) AS "feedbackTotal",
+         (SELECT COUNT(*)::int FROM public.feedbacks WHERE status = 'pending') AS "feedbackPending",
+         (SELECT COUNT(*)::int FROM public.activation_codes
+           WHERE NOT is_used AND (expires_at IS NULL OR expires_at > now())) AS "codesAvailable",
+         (SELECT COUNT(*)::int FROM public.system_messages WHERE is_active = true) AS "broadcastsActive"`,
+    );
+    return r.rows[0];
+  });
+  return c.json({ stats, generatedAt: new Date().toISOString() });
+});
+
+const USER_META_SELECT = `
+  a.id, a.plan, a.status, a.is_admin AS "isAdmin",
+  a.email_verified AS "emailVerified", a.preferred_lang AS "preferredLang",
+  a.premium_expires_at AS "premiumExpiresAt",
+  a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+  (a.password_hash IS NOT NULL) AS "hasPassword",
+  EXISTS (SELECT 1 FROM public.passkey_credentials p WHERE p.owner_id = a.id) AS "hasPasskey",
+  COALESCE((SELECT array_agg(DISTINCT ui.provider) FROM public.user_identities ui
+             WHERE ui.account_id = a.id), '{}') AS "loginMethods",
+  (SELECT MAX(f.last_active_at) FROM security.refresh_token_families f
+    WHERE f.account_id = a.id) AS "lastActiveAt",
+  (SELECT COUNT(*)::int FROM security.refresh_token_families f
+    WHERE f.account_id = a.id AND f.revoked_at IS NULL AND f.expires_at > now()) AS "activeSessions"`;
+
+adminRoutes.get('/users', async (c) => {
+  const { page, pageSize, offset } = pageParams(c);
+  const q = (c.req.query('q') || '').trim();
+  const plan = c.req.query('plan') || '';
+  const status = c.req.query('status') || '';
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (q.includes('@')) {
+    // Exact-email lookup via blind index — the plaintext email is never
+    // stored or returned; partial-email search is impossible by design.
+    params.push(deriveBlindIndex(q, getConfig().blindIndexPepper));
+    where.push(`a.email_blind_idx = $${params.length}`);
+  } else if (q) {
+    params.push(`%${escapeLike(q)}%`);
+    where.push(`a.id ILIKE $${params.length}`);
+  }
+  if (plan === 'free' || plan === 'premium') {
+    params.push(plan);
+    where.push(`a.plan = $${params.length}`);
+  }
+  if (['active', 'pending_deletion', 'archived', 'purged'].includes(status)) {
+    params.push(status);
+    where.push(`a.status = $${params.length}`);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const data = await withTenantTx({ serviceBypass: true }, async (client) => {
-    const users = await client.query(
-      `SELECT id, account_uuid AS "accountUuid", plan, premium_expires_at AS "premiumExpiresAt",
-              premium_months AS "premiumMonths", status, is_admin AS "isAdmin",
-              created_at AS "createdAt", updated_at AS "updatedAt"
-         FROM public.accounts ORDER BY created_at DESC LIMIT 200`,
+    const totalRes = await client.query(
+      `SELECT COUNT(*)::int AS total FROM public.accounts a ${whereSql}`,
+      params,
     );
-    const codes = await client.query(
-      `SELECT code, months, is_used AS "isUsed", used_by AS "usedBy", used_email AS "usedEmail", used_at AS "usedAt",
-              created_by AS "createdBy", expires_at AS "expiresAt", created_at AS "createdAt"
-         FROM public.activation_codes ORDER BY created_at DESC LIMIT 200`,
+    const rowsRes = await client.query(
+      `SELECT ${USER_META_SELECT} FROM public.accounts a ${whereSql}
+        ORDER BY a.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, pageSize, offset],
     );
-    const logs = await client.query(
-      `SELECT id, actor_id AS "actorUid", action, target_id AS "targetUid", detail_summary AS detail,
-              result, prev_hash AS "prevHash", entry_hash AS "entryHash", created_at AS "createdAt"
-         FROM public.audit_logs ORDER BY id DESC LIMIT 100`,
+    return { total: totalRes.rows[0]?.total || 0, users: rowsRes.rows };
+  });
+  return c.json({ ...data, page, pageSize });
+});
+
+adminRoutes.get('/users/:id', async (c) => {
+  const id = c.req.param('id') || '';
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const acc = await client.query(
+      `SELECT ${USER_META_SELECT},
+              a.premium_activated_at AS "premiumActivatedAt",
+              a.premium_months AS "premiumMonths",
+              a.trial_claimed AS "trialClaimed",
+              a.trial_claimed_at AS "trialClaimedAt",
+              a.deletion_requested_at AS "deletionRequestedAt",
+              a.deletion_scheduled_for AS "deletionScheduledFor"
+         FROM public.accounts a WHERE a.id = $1`,
+      [id],
     );
-    const visitorsCount = await client.query('SELECT COUNT(*)::int AS total FROM public.visitors');
-    const trialCheck = await client.query(
-      `SELECT COALESCE(SUM(debit), 0)::text AS total_debits, COALESCE(SUM(credit), 0)::text AS total_credits,
-              COUNT(*)::int AS total_lines
-         FROM public.ledger_lines`,
+    if (!acc.rows[0]) return null;
+    const sessions = await client.query(
+      `SELECT family_id AS id, device_label AS "deviceLabel", browser, os,
+              login_method AS "loginMethod", ip_truncated AS "ipTruncated",
+              created_at AS "createdAt", last_active_at AS "lastActiveAt",
+              revoked_at AS "revokedAt", expires_at AS "expiresAt"
+         FROM security.refresh_token_families
+        WHERE account_id = $1
+        ORDER BY last_active_at DESC NULLS LAST, created_at DESC LIMIT 50`,
+      [id],
+    );
+    // Aggregate counts only — never transaction contents or amounts.
+    const counts = await client.query(
+      `SELECT
+         (SELECT COUNT(*)::int FROM public.journal_entries WHERE owner_id = $1) AS "txCount",
+         (SELECT MIN(entry_date) FROM public.journal_entries WHERE owner_id = $1) AS "firstTxDate",
+         (SELECT MAX(entry_date) FROM public.journal_entries WHERE owner_id = $1) AS "lastTxDate",
+         (SELECT COUNT(*)::int FROM public.wallets WHERE owner_id = $1) AS "walletCount",
+         (SELECT COUNT(*)::int FROM public.feedbacks WHERE owner_id = $1) AS "feedbackCount",
+         (SELECT COUNT(*)::int FROM public.passkey_credentials WHERE owner_id = $1) AS "passkeyCount"`,
+      [id],
+    );
+    const identities = await client.query(
+      `SELECT provider, created_at AS "createdAt" FROM public.user_identities
+        WHERE account_id = $1 ORDER BY created_at ASC`,
+      [id],
     );
     return {
-      users: users.rows,
-      codes: codes.rows,
-      auditLogs: logs.rows,
-      visitorsTotal: visitorsCount.rows[0]?.total || 0,
-      globalTrialBalance: trialCheck.rows[0],
+      user: acc.rows[0],
+      sessions: sessions.rows,
+      counts: counts.rows[0],
+      identities: identities.rows,
     };
   });
+  if (!data) return c.json({ error: 'USER_NOT_FOUND' }, 404);
   return c.json(data);
+});
+
+adminRoutes.get('/audit', async (c) => {
+  const { page, pageSize, offset } = pageParams(c);
+  const action = (c.req.query('action') || '').trim();
+  const account = (c.req.query('account') || '').trim();
+  const result = c.req.query('result') || '';
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (action) {
+    params.push(action);
+    where.push(`action = $${params.length}`);
+  }
+  if (account) {
+    params.push(account);
+    where.push(`(actor_id = $${params.length} OR target_id = $${params.length})`);
+  }
+  if (['success', 'failed', 'blocked'].includes(result)) {
+    params.push(result);
+    where.push(`result = $${params.length}`);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const totalRes = await client.query(
+      `SELECT COUNT(*)::int AS total FROM public.audit_logs ${whereSql}`,
+      params,
+    );
+    const rowsRes = await client.query(
+      `SELECT id::text AS id, actor_id AS "actorId", action, target_id AS "targetId",
+              detail_summary AS detail, result, entry_hash AS "entryHash",
+              created_at AS "createdAt"
+         FROM public.audit_logs ${whereSql}
+        ORDER BY id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, pageSize, offset],
+    );
+    const actionsRes = await client.query(
+      `SELECT DISTINCT action FROM public.audit_logs ORDER BY action ASC LIMIT 100`,
+    );
+    return {
+      total: totalRes.rows[0]?.total || 0,
+      entries: rowsRes.rows,
+      actions: actionsRes.rows.map((r: { action: string }) => r.action),
+    };
+  });
+  return c.json({ ...data, page, pageSize });
+});
+
+adminRoutes.get('/activation-codes', async (c) => {
+  const { page, pageSize, offset } = pageParams(c);
+  const status = c.req.query('status') || 'all';
+  const where =
+    status === 'available'
+      ? `WHERE NOT is_used AND (expires_at IS NULL OR expires_at > now())`
+      : status === 'used'
+        ? `WHERE is_used`
+        : status === 'expired'
+          ? `WHERE NOT is_used AND expires_at IS NOT NULL AND expires_at <= now()`
+          : '';
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const totalRes = await client.query(
+      `SELECT COUNT(*)::int AS total FROM public.activation_codes ${where}`,
+    );
+    // used_email is deliberately not selected: metadata only.
+    const rowsRes = await client.query(
+      `SELECT code, months, is_used AS "isUsed", used_by AS "usedBy",
+              used_at AS "usedAt", created_by AS "createdBy",
+              expires_at AS "expiresAt", created_at AS "createdAt"
+         FROM public.activation_codes ${where}
+        ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+      [pageSize, offset],
+    );
+    return { total: totalRes.rows[0]?.total || 0, codes: rowsRes.rows };
+  });
+  return c.json({ ...data, page, pageSize });
 });
 
 adminRoutes.post('/activation-codes', async (c) => {
   const auth = c.get('auth')!;
   const body = (await c.req.json().catch(() => null)) as { codes: string[]; months: number } | null;
-  if (!Array.isArray(body?.codes) || !body?.months) return c.json({ error: 'INVALID_CODES' }, 400);
+  const months = Number(body?.months);
+  if (!Array.isArray(body?.codes) || body.codes.length === 0 || body.codes.length > 500
+      || !Number.isInteger(months) || months < 1 || months > 120) {
+    return c.json({ error: 'INVALID_CODES' }, 400);
+  }
   const expAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  let created = 0;
   await withTenantTx({ serviceBypass: true }, async (client) => {
     for (const raw of body.codes) {
       const code = String(raw).trim().toUpperCase();
       if (!code) continue;
-      await client.query(
+      const r = await client.query(
         `INSERT INTO public.activation_codes (code, months, created_by, expires_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`,
-        [code, Number(body.months), auth.email || auth.sub, expAt],
+        [code, months, auth.email || auth.sub, expAt],
       );
+      created += r.rowCount || 0;
     }
     await appendAuditLog(client, {
       actorId: auth.sub,
       actorEmail: auth.email,
       action: 'generate_codes',
-      detailSummary: `count=${body.codes.length}, months=${body.months}`,
+      detailSummary: `count=${body.codes.length}, created=${created}, months=${months}`,
       result: 'success',
       ip: extractClientIp(c),
     });
   });
+  return c.json({ ok: true, created });
+});
+
+adminRoutes.delete('/activation-codes/:code', async (c) => {
+  const auth = c.get('auth')!;
+  const code = (c.req.param('code') || '').trim().toUpperCase();
+  const outcome = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(
+      `DELETE FROM public.activation_codes WHERE code = $1 AND NOT is_used`,
+      [code],
+    );
+    if ((r.rowCount || 0) === 0) return 'not_deleted' as const;
+    await appendAuditLog(client, {
+      actorId: auth.sub,
+      actorEmail: auth.email,
+      action: 'delete_code',
+      targetId: code,
+      result: 'success',
+      ip: extractClientIp(c),
+    });
+    return 'deleted' as const;
+  });
+  if (outcome === 'not_deleted') return c.json({ error: 'CODE_NOT_DELETABLE' }, 409);
   return c.json({ ok: true });
+});
+
+// Broadcasts: admin list includes inactive (public endpoint serves active only).
+adminRoutes.get('/system-messages', async (c) => {
+  const rows = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(
+      `SELECT id, title, content, type, is_marquee AS "isMarquee", is_active AS "isActive",
+              created_at AS "createdAt", updated_at AS "updatedAt"
+         FROM public.system_messages ORDER BY created_at DESC LIMIT 200`,
+    );
+    return r.rows;
+  });
+  return c.json({ messages: rows });
+});
+
+function cleanBroadcastBody(body: Record<string, any> | null): {
+  title: string; content: string; type: string; isMarquee: boolean; isActive: boolean;
+} | null {
+  const title = String(body?.title || '').trim().slice(0, 200);
+  const content = String(body?.content || '').trim().slice(0, 4000);
+  if (!title || !content) return null;
+  return {
+    title,
+    content,
+    type: ['announcement', 'notice', 'note'].includes(body?.type) ? body!.type : 'announcement',
+    isMarquee: Boolean(body?.isMarquee),
+    isActive: body?.isActive !== false,
+  };
+}
+
+adminRoutes.post('/system-messages', async (c) => {
+  const auth = c.get('auth')!;
+  const clean = cleanBroadcastBody((await c.req.json().catch(() => null)) as Record<string, any> | null);
+  if (!clean) return c.json({ error: 'INVALID_MESSAGE' }, 400);
+  const id = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  await withTenantTx({ serviceBypass: true }, async (client) => {
+    await client.query(
+      `INSERT INTO public.system_messages (id, title, content, type, is_marquee, is_active, author_email)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [id, clean.title, clean.content, clean.type, clean.isMarquee, clean.isActive, auth.email || null],
+    );
+    await appendAuditLog(client, {
+      actorId: auth.sub,
+      actorEmail: auth.email,
+      action: 'create_broadcast',
+      targetId: id,
+      detailSummary: `type=${clean.type}, marquee=${clean.isMarquee}, active=${clean.isActive}`,
+      result: 'success',
+      ip: extractClientIp(c),
+    });
+  });
+  return c.json({ ok: true, id }, 201);
+});
+
+adminRoutes.put('/system-messages/:id', async (c) => {
+  const auth = c.get('auth')!;
+  const id = c.req.param('id') || '';
+  const clean = cleanBroadcastBody((await c.req.json().catch(() => null)) as Record<string, any> | null);
+  if (!clean) return c.json({ error: 'INVALID_MESSAGE' }, 400);
+  const updated = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(
+      `UPDATE public.system_messages
+          SET title = $2, content = $3, type = $4, is_marquee = $5, is_active = $6, updated_at = now()
+        WHERE id = $1`,
+      [id, clean.title, clean.content, clean.type, clean.isMarquee, clean.isActive],
+    );
+    if ((r.rowCount || 0) === 0) return false;
+    await appendAuditLog(client, {
+      actorId: auth.sub,
+      actorEmail: auth.email,
+      action: 'update_broadcast',
+      targetId: id,
+      detailSummary: `type=${clean.type}, marquee=${clean.isMarquee}, active=${clean.isActive}`,
+      result: 'success',
+      ip: extractClientIp(c),
+    });
+    return true;
+  });
+  if (!updated) return c.json({ error: 'MESSAGE_NOT_FOUND' }, 404);
+  return c.json({ ok: true });
+});
+
+adminRoutes.delete('/system-messages/:id', async (c) => {
+  const auth = c.get('auth')!;
+  const id = c.req.param('id') || '';
+  const deleted = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(`DELETE FROM public.system_messages WHERE id = $1`, [id]);
+    if ((r.rowCount || 0) === 0) return false;
+    await appendAuditLog(client, {
+      actorId: auth.sub,
+      actorEmail: auth.email,
+      action: 'delete_broadcast',
+      targetId: id,
+      result: 'success',
+      ip: extractClientIp(c),
+    });
+    return true;
+  });
+  if (!deleted) return c.json({ error: 'MESSAGE_NOT_FOUND' }, 404);
+  return c.json({ ok: true });
+});
+
+adminRoutes.get('/contact-info', async (c) => {
+  const row = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(`SELECT value FROM public.system_settings WHERE key = 'contactInfo'`);
+    return r.rows[0]?.value || null;
+  });
+  return c.json({ contactInfo: row });
 });
 
 adminRoutes.put('/contact-info', async (c) => {

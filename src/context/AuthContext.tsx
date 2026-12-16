@@ -254,20 +254,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return safeGetItem('ngwe_active_workspace');
   });
 
-  // [v6.9-phase1a] Master admin email — env var with hardcoded fallback.
-  // NOTE: firestore.rules still has this email hardcoded (rules cannot
-  // read env vars). If you change the email, update BOTH places.
-  const MASTER_ADMIN_EMAIL = (
-    (import.meta.env.VITE_MASTER_ADMIN_EMAIL as string | undefined) ||
-    'khunthanshwe@gmail.com'
-  ).trim().toLowerCase();
-
-  const isMasterAdminEmail = (email?: string | null): boolean => {
-    if (!email) return false;
-    return email.trim().toLowerCase() === MASTER_ADMIN_EMAIL;
-  };
-
-  const isAdmin = isMasterAdminEmail(user?.email) && isAdminState;
+  // Admin is the server-issued isAdmin claim only (accounts.is_admin ->
+  // JWT -> /auth/me). No client-side master-email hardcode: the server
+  // requireAdmin gate is authoritative, this flag only shows/hides UI.
+  const isAdmin = isAdminState;
 
   const setActiveWorkspaceId = (id: string | null) => {
     setActiveWorkspaceIdState(id);
@@ -764,7 +754,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
     setInvitedWorkspaces(invited);
     setSharedWalletScopeOverrides(overrides);
-    setIsAdminState(Boolean(apiUser.isAdmin || isMasterAdminEmail(apiUser.email)));
+    setIsAdminState(Boolean(apiUser.isAdmin));
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('ngwe:pg-account-prefs-hydrated', {
@@ -865,32 +855,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           safeRemoveItem('ngwe_guest_mode');
           setShowLoginModal(false);
           
-          // Immediate synchronous admin check
-          const isAdminUser = isMasterAdminEmail(currentUser.email);
-          setIsAdminState(isAdminUser);
+          // No server claim on this fallback path -> not admin.
+          const isAdminUser = false;
+          setIsAdminState(false);
 
           // Background asynchronous Cloud profile sync with timeout
           try {
             console.log('AuthContext: Syncing profile...');
-            const adminDocRef = doc(db, 'admins', currentUser.uid);
-            const adminDoc = await withTimeout(getDoc(adminDocRef), 10000).catch(() => null);
-            if (adminDoc && adminDoc.exists()) {
-              setIsAdminState(true);
-            } else if (isAdminUser) {
-              const writeResult = await safeSetDoc(adminDocRef, {
-                email: currentUser.email,
-                role: 'admin',
-                createdAt: new Date().toISOString(),
-              });
-              if (writeResult) {
-                setIsAdminState(true);
-              }
-            }
-          } catch (e) {
-            console.warn('Failed admin sync check:', e);
-          }
-
-          try {
             const userDocRef = doc(db, 'users', currentUser.uid);
             let userDoc = await withTimeout(getDoc(userDocRef), 10000).catch(() => null);
             let uData = userDoc && userDoc.exists() ? userDoc.data() : null;
@@ -1208,17 +1179,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
             await syncEmailRegistryForUser(loggedUser);
 
-            if (isMasterAdminEmail(loggedUser.email)) {
-              const adminDocRef = doc(db, 'admins', loggedUser.uid);
-              const adminSnap = await getDoc(adminDocRef);
-              if (!adminSnap.exists()) {
-                await safeSetDoc(adminDocRef, {
-                  email: loggedUser.email,
-                  createdAt: new Date().toISOString(),
-                });
-              }
-              setIsAdminState(true);
-            }
           } catch (docErr) {
             console.warn('User document initialization background notice:', docErr);
           }
@@ -1330,17 +1290,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
             await syncEmailRegistryForUser(loggedUser);
 
-            if (isMasterAdminEmail(loggedUser.email)) {
-              const adminDocRef = doc(db, 'admins', loggedUser.uid);
-              const adminSnap = await getDoc(adminDocRef);
-              if (!adminSnap.exists()) {
-                await safeSetDoc(adminDocRef, {
-                  email: loggedUser.email,
-                  createdAt: new Date().toISOString(),
-                });
-                setIsAdminState(true);
-              }
-            }
           } catch (bgErr) {
             console.warn('Background user profile check after email login:', bgErr);
           }
@@ -1422,16 +1371,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           updatedAt: new Date().toISOString(),
         });
         await syncEmailRegistryForUser(loggedUser);
-
-        // Admin Bootstrap check
-        if (isMasterAdminEmail(loggedUser.email)) {
-          const adminDocRef = doc(db, 'admins', loggedUser.uid);
-          await safeSetDoc(adminDocRef, {
-            email: loggedUser.email,
-            createdAt: new Date().toISOString(),
-          });
-          setIsAdminState(true);
-        }
 
         writeSavedLoginPreference({
           rememberMe: remember,

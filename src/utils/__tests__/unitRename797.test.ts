@@ -339,8 +339,10 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
     expect(ANALYTICS_SRC).toContain('normalizeMenuUnit');
   });
 
-  it('Admin Panel price alerts render through displayMenuUnit', () => {
-    expect(ADMIN_SRC).toContain('displayMenuUnit(priceAlert.unit)');
+  // Phase 2: shop price alerts left the admin console (metadata-only
+  // tabs); no price-alert surface remains in AdminPanel.
+  it('Admin Panel has no price-alert surface', () => {
+    expect(ADMIN_SRC).not.toContain('priceAlert');
   });
 
   it('custom-unit placeholders use the bare example ဗူး, never တစ်ဗူး', () => {

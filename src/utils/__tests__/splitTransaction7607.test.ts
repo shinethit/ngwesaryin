@@ -366,7 +366,7 @@ describe('aggregation wiring (one assertion per routed site)', () => {
     ['App badge', '../../App.tsx'],
     ['SpendingComparisonView', '../../components/SpendingComparisonView.tsx'],
     ['MonthlySummaryChart', '../../components/MonthlySummaryChart.tsx'],
-    ['AdminPanel', '../../components/AdminPanel.tsx'],
+    // Phase 2: AdminPanel benchmarks removed (metadata-only console).
   ];
   it.each(sites)('%s routes split-aware amounts', (_name, rel) => {
     const src = readFileSync(new URL(rel, import.meta.url), 'utf8');

@@ -16,7 +16,7 @@ import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, VehicleMa
 import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMode } from '../utils/formatters';
 import { convertToMMK, formatCurrency, getCurrencyInfo } from '../utils/currency';
 import { CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { MovableCard } from './layout/LayoutSlots';
@@ -971,11 +971,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           {/* [v7.7.4] The EXACT set icon via the same
                               rendering path as the entry form / records
                               list: subcategory's own resolved icon when
-                              there is one (animated/pictorial included),
-                              else the category tile with its id so the
-                              default pictorial resolves. Before, only
-                              category.icon was read with no categoryId
-                              and the subcategory icon was ignored. */}
+                              there is one (animated included, legacy
+                              pic: mapped to Lucide), else the category
+                              tile with its id so the seed icon resolves.
+                              Before, only category.icon was read with no
+                              categoryId and the subcategory icon was
+                              ignored. */}
                           <CategoryTile
                             {...(subCategory
                               ? { icon: resolveSubCategoryIconValue(subCategory, category) }

@@ -100,8 +100,8 @@ describe('PWA shortcuts + minimal mode', () => {
     expect(MINIMAL_MODE_STORAGE_KEY).toBe('ngwe_minimal_mode');
     const dash = read('../../components/Dashboard.tsx');
     expect(dash).toContain('loadMinimalMode');
-    expect(dash).toContain('{!minimalMode && (');
-    expect(dash).toContain('aria-pressed={minimalMode}');
+    expect(dash).toContain('data-quick-access-toggle');
+    expect(dash).toContain('aria-expanded={!minimalMode}');
   });
 });
 

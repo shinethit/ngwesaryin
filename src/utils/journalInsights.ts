@@ -54,6 +54,8 @@ export function journalTagsOf(entry: Pick<JournalEntry, 'text'>): string[] {
     (tag) =>
       tag !== 'fav' &&
       !/^color-(violet|rose|amber|emerald|sky|slate)$/.test(tag) &&
+      !/^section-(daily|work|health|family|thoughts|gratitude)$/.test(tag) &&
+      tag !== 'plan' && tag !== 'plan-done' &&
       !(tag.startsWith(MOOD_TAG_PREFIX) && isJournalMood(tag.slice(MOOD_TAG_PREFIX.length))),
   );
 }
@@ -309,6 +311,7 @@ export interface JournalFilter {
   bookmarkedOnly?: boolean;
   date?: string | null;
   color?: JournalColorId | null;
+  section?: JournalSectionId | null;
 }
 
 /** Search text/date, then narrow by tag and/or mood. Latest first. */
@@ -332,6 +335,9 @@ export function filterJournalEntries(
   }
   if (filter.color) {
     visible = visible.filter((entry) => journalColorOf(entry)?.id === filter.color);
+  }
+  if (filter.section) {
+    visible = visible.filter((entry) => journalSectionOf(entry) === filter.section);
   }
   return visible;
 }
@@ -370,11 +376,72 @@ export function toggleColorInText(text: string, color: JournalColorId | null): s
   return without.trim() ? `${without} ${tag}` : tag;
 }
 
-/** Strip reserved tokens (#mood-*, #fav, #color-*) for display/export body. */
+/** Strip reserved tokens (#mood-*, #fav, #color-*, #section-*) for display/export body. */
 export function journalDisplayText(entry: Pick<JournalEntry, 'text'>): string {
   return journalBodyText(entry)
-    .replace(/#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|fav)\b/giu, '')
+    .replace(/#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|section-(daily|work|health|family|thoughts|gratitude)|plan-done|plan|fav)\b/giu, '')
     .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// [v7.7.23] Fixed journal sections (အကန့်ခွဲ): a small topic set the
+// entry belongs to. Stored as a reserved #section-<id> tag in the
+// text — the same schema-safe pattern as mood/colour/bookmark —
+// because Firestore rules enforce the EXACT entry key set
+// (firestore.rules journalEntries hasOnly id/userId/date/text/
+// createdAt/updatedAt/revision): a new stored field would be denied
+// by the live rules until a separate rules deploy, breaking sync.
+// The default section (daily) writes NO marker, so every existing
+// entry is already in the default section with zero migration, and
+// older app versions simply show the marker as an ordinary tag
+// (never a schema break, never a denied write).
+export type JournalSectionId = 'daily' | 'work' | 'health' | 'family' | 'thoughts' | 'gratitude';
+export interface JournalSection { id: JournalSectionId; my: string; en: string; }
+export const JOURNAL_SECTIONS: JournalSection[] = [
+  { id: 'daily', my: 'နေ့စဉ်', en: 'Daily' },
+  { id: 'work', my: 'အလုပ်', en: 'Work' },
+  { id: 'health', my: 'ကျန်းမာရေး', en: 'Health' },
+  { id: 'family', my: 'မိသားစု', en: 'Family' },
+  { id: 'thoughts', my: 'အတွေးအခေါ်', en: 'Thoughts' },
+  { id: 'gratitude', my: 'ကျေးဇူးတင်စရာ', en: 'Gratitude' },
+];
+export const JOURNAL_DEFAULT_SECTION: JournalSectionId = 'daily';
+const SECTION_TAG_PREFIX = 'section-';
+export function isJournalSectionId(value: string): value is JournalSectionId {
+  return JOURNAL_SECTIONS.some((s) => s.id === value);
+}
+/** The entry's section; no marker (every pre-7.7.16 entry) = daily. */
+export function journalSectionOf(entry: Pick<JournalEntry, 'text'>): JournalSectionId {
+  for (const tag of parseJournalTags(entry.text)) {
+    if (tag.startsWith(SECTION_TAG_PREFIX)) {
+      const id = tag.slice(SECTION_TAG_PREFIX.length);
+      if (isJournalSectionId(id)) return id;
+    }
+  }
+  return JOURNAL_DEFAULT_SECTION;
+}
+/**
+ * Set the section inside the draft text: any existing reserved
+ * #section-* tag is removed, then the chosen one is appended —
+ * except the default section, which writes no marker at all.
+ */
+export function setSectionInText(text: string, section: JournalSectionId): string {
+  const without = text
+    .replace(/#section-(daily|work|health|family|thoughts|gratitude)\b/giu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trimEnd();
+  if (section === JOURNAL_DEFAULT_SECTION) return without;
+  const tag = `#${SECTION_TAG_PREFIX}${section}`;
+  return without.trim() ? `${without} ${tag}` : tag;
+}
+/** Entry counts per section (every section present, zero-filled). */
+export function journalSectionCounts(
+  entries: JournalEntry[],
+): { section: JournalSection; count: number }[] {
+  return JOURNAL_SECTIONS.map((section) => ({
+    section,
+    count: entries.filter((e) => journalSectionOf(e) === section.id).length,
+  }));
 }
 
 export interface JournalTemplate { id: string; my: string; en: string; bodyMy: string; bodyEn: string; }
@@ -437,6 +504,7 @@ export function buildJournalExportMarkdown(entries: JournalEntry[]): string {
   for (const e of sorted) {
     lines.push(`## ${e.date}`);
     const place = journalPlaceOf(e); if (place) lines.push(`📍 ${place}`);
+    lines.push(`Section: ${journalSectionOf(e)}`);
     const mood = journalMoodOf(e); if (mood) lines.push(`Mood: ${mood}`);
     const color = journalColorOf(e); if (color) lines.push(`Colour: ${color.en}`);
     const tags = journalTagsOf(e); if (tags.length) lines.push(tags.map((t) => `#${t}`).join(' '));
@@ -447,31 +515,114 @@ export function buildJournalExportMarkdown(entries: JournalEntry[]): string {
 export function buildJournalExportJson(entries: JournalEntry[]): string {
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
   return JSON.stringify(sorted.map((e) => ({
-    id: e.id, date: e.date, place: journalPlaceOf(e), mood: journalMoodOf(e),
+    id: e.id, date: e.date, section: journalSectionOf(e), place: journalPlaceOf(e), mood: journalMoodOf(e),
     colour: journalColorOf(e)?.id ?? null, tags: journalTagsOf(e),
     bookmarked: journalIsBookmarked(e), text: journalDisplayText(e),
     createdAt: e.createdAt, updatedAt: e.updatedAt,
   })), null, 2);
 }
 
-// Markdown-lite: headings (#, ##), **bold**, *italic*, - lists.
-// Parsed to tokens and rendered as React nodes — never HTML, no XSS.
-export interface JournalMdLine { kind: 'h1' | 'h2' | 'li' | 'p' | 'blank'; spans: { text: string; bold?: boolean; italic?: boolean }[]; }
+// Markdown-lite: headings (#, ##), **bold**, *italic*, - lists,
+// - [ ] checklists, > quotes, [label](https://…) links. Parsed to
+// tokens and rendered as React nodes — never HTML, no XSS. Links
+// only ever carry an http(s) href (anything else stays plain text).
+export interface JournalMdSpan { text: string; bold?: boolean; italic?: boolean; href?: string; }
+export interface JournalMdLine {
+  kind: 'h1' | 'h2' | 'li' | 'check' | 'quote' | 'p' | 'blank';
+  checked?: boolean;
+  spans: JournalMdSpan[];
+}
 export function parseJournalMarkdown(text: string): JournalMdLine[] {
   return text.split('\n').map((raw) => {
     if (!raw.trim()) return { kind: 'blank' as const, spans: [] };
-    let kind: JournalMdLine['kind'] = 'p'; let body = raw;
+    let kind: JournalMdLine['kind'] = 'p'; let body = raw; let checked: boolean | undefined;
     if (/^#\s+/.test(raw)) { kind = 'h1'; body = raw.replace(/^#\s+/, ''); }
     else if (/^##\s+/.test(raw)) { kind = 'h2'; body = raw.replace(/^##\s+/, ''); }
+    else if (/^\s*[-*]\s+\[( |x|X)\]\s+/.test(raw)) {
+      kind = 'check';
+      checked = /^\s*[-*]\s+\[(x|X)\]\s+/.test(raw);
+      body = raw.replace(/^\s*[-*]\s+\[( |x|X)\]\s+/, '');
+    }
+    else if (/^\s*>\s?/.test(raw)) { kind = 'quote'; body = raw.replace(/^\s*>\s?/, ''); }
     else if (/^\s*[-*]\s+/.test(raw)) { kind = 'li'; body = raw.replace(/^\s*[-*]\s+/, ''); }
-    const spans: JournalMdLine['spans'] = [];
-    const re = /\*\*([^*]+)\*\*|\*([^*]+)\*/g; let last = 0; let m: RegExpExecArray | null;
+    const spans: JournalMdSpan[] = [];
+    const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+    let last = 0; let m: RegExpExecArray | null;
     while ((m = re.exec(body)) !== null) {
       if (m.index > last) spans.push({ text: body.slice(last, m.index) });
-      spans.push(m[1] !== undefined ? { text: m[1], bold: true } : { text: m[2], italic: true });
+      if (m[1] !== undefined) spans.push({ text: m[1], href: m[2] });
+      else if (m[3] !== undefined) spans.push({ text: m[3], bold: true });
+      else spans.push({ text: m[4], italic: true });
       last = m.index + m[0].length;
     }
     if (last < body.length) spans.push({ text: body.slice(last) });
-    return { kind, spans: spans.length ? spans : [{ text: body }] };
+    return { kind, checked, spans: spans.length ? spans : [{ text: body }] };
   });
+}
+
+// [v7.7.23] Planner combined with Journal (အစီအစဉ်): a plan item
+// is a journal entry carrying the reserved #plan marker (plus
+// #plan-done when ticked) — the same schema-safe pattern as
+// #section-*, because firestore.rules enforces the exact entry key
+// set. Title is the first line, the optional note follows; the
+// entry date is the plan date. Storage, sync, tombstone delete,
+// conflict keep-both, guest-local, PIN lock and Journal OFF all
+// inherit the journal contracts unchanged; shared-wallet members
+// never see plans. Converting a plan to a journal entry only
+// removes the markers on the SAME entry — no duplicated data.
+export function isPlanEntry(entry: Pick<JournalEntry, 'text'>): boolean {
+  return /(^|\s)#plan(\s|$)/iu.test(entry.text);
+}
+export function planIsDone(entry: Pick<JournalEntry, 'text'>): boolean {
+  return /(^|\s)#plan-done(\s|$)/iu.test(entry.text);
+}
+export function buildPlanText(title: string, note: string, done: boolean): string {
+  const head = title.trim();
+  const body = note.trim();
+  const markers = done ? '#plan #plan-done' : '#plan';
+  return body ? `${head}\n${body}\n${markers}` : `${head}\n${markers}`;
+}
+export function parsePlan(entry: Pick<JournalEntry, 'text'>): { title: string; note: string; done: boolean } {
+  const clean = entry.text
+    .replace(/#plan-done\b/giu, '')
+    .replace(/#plan\b/giu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+  const lines = clean.split('\n');
+  return {
+    title: (lines[0] || '').trim(),
+    note: lines.slice(1).join('\n').trim(),
+    done: planIsDone(entry),
+  };
+}
+export function togglePlanDoneText(text: string): string {
+  if (/(^|\s)#plan-done(\s|$)/iu.test(text)) {
+    return text.replace(/#plan-done\b/giu, '').replace(/[ \t]{2,}/g, ' ').trimEnd();
+  }
+  return `${text.trimEnd()} #plan-done`;
+}
+export function convertPlanToJournalText(text: string): string {
+  return text
+    .replace(/#plan-done\b/giu, '')
+    .replace(/#plan\b/giu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+export interface PlanGroups {
+  overdue: JournalEntry[];
+  today: JournalEntry[];
+  upcoming: JournalEntry[];
+  done: JournalEntry[];
+}
+export function groupPlans(entries: JournalEntry[], todayStr: string): PlanGroups {
+  const plans = entries.filter(isPlanEntry);
+  const byDate = (a: JournalEntry, b: JournalEntry) =>
+    a.date.localeCompare(b.date) || a.createdAt - b.createdAt;
+  return {
+    overdue: plans.filter((e) => !planIsDone(e) && e.date < todayStr).sort(byDate),
+    today: plans.filter((e) => !planIsDone(e) && e.date === todayStr).sort(byDate),
+    upcoming: plans.filter((e) => !planIsDone(e) && e.date > todayStr).sort(byDate),
+    done: plans.filter((e) => planIsDone(e)).sort((a, b) => b.date.localeCompare(a.date)),
+  };
 }

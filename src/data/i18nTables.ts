@@ -557,6 +557,9 @@ const UI_TEMPLATE_ADDITIONS: ReadonlyArray<readonly [string, string, string, str
   ["{0} ကြိမ်", "{0} times", "{0} ครั้ง", "{0} 次"],
   ["မှတ်စု {0} ခု", "{1}", "บันทึก {0} รายการ", "{0} 条笔记"],
 
+  // [v7.7.30] Compact calendar month title + planner delete confirm.
+  ['{1} {0}', '{2} {0}', '{1} {0}', '{0}年{1}'],
+  ["{0} နေ့က အစီအစဉ်ကို ဖျက်မလား? ပြန်ယူ၍ မရပါ။", "Delete the plan for {0}? This cannot be undone.", "ลบแผนสำหรับ {0} หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้", "删除 {0} 的计划吗？此操作无法撤销。"],
   // Upgrade dialog redesign: available / up-to-date templates.
   ["🎉 ဗားရှင်းအသစ် ({0}) ရရှိပါပြီ", "🎉 New version ({0}) is here", "🎉 เวอร์ชันใหม่ ({0}) มาถึงแล้ว", "🎉 新版本 ({0}) 已到来"],
   ["✨ နောက်ဆုံးပေါ် ဗားရှင်း ({0}) ဖြစ်နေပါပြီ။", "✨ Up to date on {0}.", "✨ เป็นเวอร์ชันล่าสุด ({0}) แล้ว", "✨ 已是最新版本 ({0})。"],

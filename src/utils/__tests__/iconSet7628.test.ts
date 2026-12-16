@@ -130,7 +130,7 @@ describe('every icon renders a real glyph', () => {
 
   // [Motion Phase B] Lucide-only picker: no tab bar, one scroll box.
   it('the picker has no tab bar, one scroll box', () => {
-    expect(PICKER_SRC).not.toContain('role="tablist"');
+    expect(PICKER_SRC).toContain('role="tablist"'); // v7.7.20 3 groups restored
     expect(PICKER_SRC.match(/max-h-72/g)).toHaveLength(1);
   });
 });

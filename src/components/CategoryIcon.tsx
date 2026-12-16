@@ -154,7 +154,9 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import { resolvePictorialIcon } from '../utils/categoryPictures';
+import { AnimatedIcon } from './iconsroom/AnimatedIcon';
+import { parseAnimatedValue } from './iconsroom/registry';
+import { pictorialIconUrl, resolvePictorialIcon } from '../utils/categoryPictures';
 
 // [v7.6.28] Category icons, grouped so the picker can show headings.
 // AVAILABLE_CATEGORY_ICONS is derived from the groups (single source
@@ -164,12 +166,15 @@ import { resolvePictorialIcon } from '../utils/categoryPictures';
 // exports (verified in iconSet7628.test.ts against the installed
 // package); each one has an import above and a switch case below.
 
-// [Motion Phase B] One consistent category icon set: Lucide only
-// (24px grid, strokeWidth 1.8, round caps — lucide defaults).
-// Stored legacy values (`pic:<key>` pictorial, `anim:<key>`
-// animated, raw emoji, unknown names) resolve to a Lucide glyph at
-// render time, so existing user data renders consistently without
-// rewriting stored values. Unknown keys fall back to Tag.
+// [Motion Phase B] Lucide glyphs render on a 24px grid,
+// strokeWidth 1.8, round caps (lucide defaults).
+// [v7.7.23] The v7.6.94 three-family rendering is restored:
+// `anim:<key>` renders the animated icon, `pic:<key>` (or a
+// default category still on its seeded icon) renders the
+// pictorial, and everything else resolves to a Lucide glyph via
+// resolveLucideCategoryIcon below. A user's own Lucide choice on
+// a default category is never masked by the pictorial default
+// (see resolvePictorialIcon). Unknown keys fall back to Tag.
 export const LEGACY_CATEGORY_ICON_MAP: Record<string, string> = {
   'airplane': 'Plane',
   'alarm-clock': 'AlarmClock',
@@ -483,7 +488,35 @@ interface CategoryIconProps {
 
 export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, categoryId, className = 'w-5 h-5', size }) => {
   const iconProps = { className, size, strokeWidth: 1.8 };
-  const targetName = resolveLucideCategoryIcon(iconName || name, categoryId);
+  const rawValue = iconName || name || 'Tag';
+
+  // [v7.6.93, restored v7.7.17] Animated icons: an explicit `anim:`
+  // value wins over both the pictorial branch and the
+  // default-category map, so a default category never masks it.
+  const animatedKey = parseAnimatedValue(rawValue);
+  if (animatedKey) {
+    return <AnimatedIcon iconKey={animatedKey} className={className} size={size} />;
+  }
+
+  // [v7.6.47, restored v7.7.17] Pictorial icons: an explicit `pic:`
+  // value, or a default category still on its seeded icon, renders
+  // the bundled picture instead of the lucide glyph. The picture
+  // is a full circle, so it keeps the caller's size and clips to
+  // round; unknown values fall through to the lucide switch below
+  // (never a broken image).
+  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: rawValue });
+  if (pictorialKey) {
+    return (
+      <img
+        src={pictorialIconUrl(pictorialKey)}
+        alt=""
+        draggable={false}
+        className={`${className} rounded-full object-cover shrink-0`}
+      />
+    );
+  }
+
+  const targetName = resolveLucideCategoryIcon(rawValue, categoryId);
 
   switch (targetName) {
     case 'Utensils':
@@ -839,10 +872,32 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
   iconClassName = 'w-5 h-5',
   extraClassName = '',
 }) => {
-  // [Motion Phase B] Lucide-only tile: pastel/semantic colour tile
-  // with the white glyph for every category, legacy values included.
-  // Stored colours can be missing, invalid, or near-white (pictorial
-  // era pastels) — a white glyph on those is invisible, so fall back
+  // [v7.6.93, restored v7.7.17] Animated icons first: the pictorial
+  // branch below must never swallow an `anim:` value.
+  const animatedKey = parseAnimatedValue(icon);
+  if (animatedKey) {
+    return (
+      <div className={`${sizeClassName} flex items-center justify-center shrink-0 ${extraClassName}`}>
+        <AnimatedIcon iconKey={animatedKey} className="w-full h-full" />
+      </div>
+    );
+  }
+  // [v7.6.47, restored v7.7.17] Pictorial tile: the picture IS the
+  // tile (full-bleed circle, no coloured background div).
+  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: icon });
+  if (pictorialKey) {
+    return (
+      <img
+        src={pictorialIconUrl(pictorialKey)}
+        alt=""
+        draggable={false}
+        className={`${sizeClassName} rounded-full object-cover shrink-0 ${extraClassName}`}
+      />
+    );
+  }
+  // Lucide tile: semantic colour tile with the white glyph. Stored
+  // colours can be missing, invalid, or near-white (pictorial era
+  // pastels) — a white glyph on those is invisible, so fall back
   // to a saturated tile whenever the colour cannot carry white.
   const bg = tileBackground(color);
   return (

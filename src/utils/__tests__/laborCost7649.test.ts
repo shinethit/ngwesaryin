@@ -103,7 +103,7 @@ describe('labor cost wiring (source pins)', () => {
     // Labor joins the rows total ONLY when valid rows exist — the
     // no-valid-rows fallback keeps the typed total (which the live
     // handlers already include labor in), never double-counting.
-    expect(TXMODAL_SRC).toContain("maintServiceType !== 'license_renewal' ? maintLaborNum : 0);");
+    expect(TXMODAL_SRC).toContain("maintServiceType !== 'license_renewal' ? maintLaborNum : 0,");
     expect(TXMODAL_SRC).toContain('laborCost: maintLaborNum > 0 ? maintLaborNum : undefined');
   });
 
@@ -151,20 +151,20 @@ describe('labor cost wiring (source pins)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
-    expect(CURRENT_BUILD_NUMBER).toBe(438);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
+    expect(CURRENT_BUILD_NUMBER).toBe(439);
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
     );
-    expect(VERSION_JSON.version).toBe("v7.7.29");
-    expect(VERSION_JSON.buildNumber).toBe(438);
+    expect(VERSION_JSON.version).toBe("v7.7.30");
+    expect(VERSION_JSON.buildNumber).toBe(439);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.29");
-    expect(top.buildNumber).toBe(438);
+    expect(top.version).toBe("v7.7.30");
+    expect(top.buildNumber).toBe(439);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(5);
-    expect(top.changesEn.length).toBe(5);
+    expect(top.changesMy.length).toBe(7);
+    expect(top.changesEn.length).toBe(7);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

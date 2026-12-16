@@ -87,6 +87,7 @@ interface DashboardProps {
   onAddJournal?: (date: string) => void;
   onEditJournal?: (entry: JournalEntry) => void;
   onDeleteJournal?: (entry: JournalEntry) => void;
+  onTogglePlanDone?: (entry: JournalEntry) => void;
   // [v7.7.12] Journal app-PIN lock pass-through (day panel).
   journalLocked?: boolean;
   journalPinHash?: string;
@@ -120,7 +121,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   selectedWalletId, selectedWalletIds, hasExplicitWalletSelection,
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
-  onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal,
+  onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal, onTogglePlanDone,
   journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onEnableJournal,
   onQuickAddTransaction, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
@@ -553,21 +554,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       <FxRateNotice wallets={scopedWallets} snapshot={ratesSnapshot} lang={lang} />
 
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={toggleMinimalMode}
-          aria-pressed={minimalMode}
-          className="min-h-[44px] px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-600 cursor-pointer"
-        >
-          {textOf(
-            minimalMode
-              ? { my: 'ပုံမှန် ပြမည်', en: 'Show all' }
-              : { my: 'ရိုးရှင်းစွာ ပြမည်', en: 'Minimal view' },
-            lang,
-          )}
-        </button>
-      </div>
+      {/* [v7.7.23] The old full-line "ရိုးရှင်းစွာ ပြမည်" button is
+          gone; its toggle now sits beside the Quick Access heading
+          and folds/unfolds that grid (see below), reclaiming the
+          whole line above the Hero. */}
 
 
       {/* Desktop Adaptive 2-Column Workspace (1-column stack on Mobile/Portrait Tablet).
@@ -748,18 +738,59 @@ export const Dashboard: React.FC<DashboardProps> = ({
         />
       )}
 
-      {/* Quick Access Grid — accounting-first shortcuts (no Pricing/Plans clutter);
-          [v7.7.5] hidden in minimal mode */}
-      {!minimalMode && (
-      <div className="bg-white rounded-2xl border border-slate-200 p-1.5 md:hidden">
-        <div className="flex items-center justify-between mb-1 px-1">
-          <h3 className="font-bold text-[12px] text-slate-900 flex items-center gap-1.5">
+      {/* Quick Access Grid — accounting-first shortcuts (no Pricing/Plans clutter).
+          [v7.7.23] The heading row always shows; the compact toggle
+          beside it folds/unfolds the grid with a smooth animation.
+          State persists via the same minimal-mode storage key, so a
+          user who had minimal mode on simply starts folded. */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-1.5 md:hidden" data-quick-access-card>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h3 className="font-bold text-[12px] text-slate-900 flex items-center gap-1.5 min-w-0">
             <JadeQuickBolt className="w-4 h-4 text-amber-500 shrink-0" />
-            {pick('အမြန် ဝင်ရောက်ရန်', 'Quick Access', lang)}
+            <span className="truncate">{pick('အမြန် ဝင်ရောက်ရန်', 'Quick Access', lang)}</span>
           </h3>
+          <button
+            type="button"
+            onClick={toggleMinimalMode}
+            aria-expanded={!minimalMode}
+            aria-controls="quick-access-grid"
+            aria-label={textOf(
+              minimalMode
+                ? { my: 'အမြန် ဝင်ရောက်ရန် ဖွင့်မည်', en: 'Open Quick Access' }
+                : { my: 'အမြန် ဝင်ရောက်ရန် ပိတ်မည် (ရိုးရှင်းစွာ ပြမည်)', en: 'Close Quick Access (minimal view)' },
+              lang,
+            )}
+            title={textOf(
+              minimalMode
+                ? { my: 'ဖွင့်မည်', en: 'Open' }
+                : { my: 'ရိုးရှင်းစွာ ပြမည်', en: 'Minimal view' },
+              lang,
+            )}
+            data-quick-access-toggle
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-600 cursor-pointer"
+          >
+            <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${minimalMode ? '-rotate-90' : ''}`} />
+            {textOf(
+              minimalMode
+                ? { my: 'ဖွင့်မည်', en: 'Open' }
+                : { my: 'ပိတ်မည်', en: 'Close' },
+              lang,
+            )}
+          </button>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
+        <div
+          className="grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none"
+          style={{ gridTemplateRows: minimalMode ? '0fr' : '1fr' }}
+        >
+        <div
+          id="quick-access-grid"
+          data-quick-access-grid
+          aria-hidden={minimalMode}
+          inert={minimalMode}
+          className={`min-h-0 overflow-hidden ${minimalMode ? 'invisible' : ''}`}
+        >
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 pt-1">
           {/* 1. Reports (Primary Royal Violet & Gold highlight) */}
           <button type="button" onClick={() => onSelectTab('reports')}
             className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100/80 border border-violet-200/80 transition-all active:scale-95 cursor-pointer">
@@ -850,9 +881,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </button>
           )}
         </div>
+        </div>
+        </div>
       </div>
-
-      )}
 
       </div>
       <div className="min-[1800px]:col-span-5 space-y-2.5 min-w-0">
@@ -907,6 +938,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onAdd={onAddJournal}
               onEdit={onEditJournal}
               onDelete={onDeleteJournal}
+              onTogglePlanDone={onTogglePlanDone}
               locked={journalLocked}
               pinHash={journalPinHash}
               pinSalt={journalPinSalt}

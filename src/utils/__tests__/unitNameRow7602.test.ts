@@ -270,10 +270,10 @@ describe('version identity 7.6.02 — fix-script guard is raw string equality (r
   });
 
   it('the shipped identity is 7.6.26 in every version surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
-    expect(CURRENT_BUILD_NUMBER).toBe(438);
-    expect(VERSION_JSON.version).toBe("v7.7.29");
-    expect(VERSION_JSON.buildNumber).toBe(438);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
+    expect(CURRENT_BUILD_NUMBER).toBe(439);
+    expect(VERSION_JSON.version).toBe("v7.7.30");
+    expect(VERSION_JSON.buildNumber).toBe(439);
   });
 });
 
@@ -303,23 +303,23 @@ describe('app update check detects 7.6.02 over 7.6.01 (renumber)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
-    expect(CURRENT_BUILD_NUMBER).toBe(438);
-    expect(VERSION_JSON.version).toBe("v7.7.29");
-    expect(VERSION_JSON.buildNumber).toBe(438);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
+    expect(CURRENT_BUILD_NUMBER).toBe(439);
+    expect(VERSION_JSON.version).toBe("v7.7.30");
+    expect(VERSION_JSON.buildNumber).toBe(439);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.29");
-    expect(entry.buildNumber).toBe(438);
+    expect(entry.version).toBe("v7.7.30");
+    expect(entry.buildNumber).toBe(439);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အသိပေးချက် ဆက်တင် row");
-    expect(entry.titleEn).toBe("Notification settings row");
+    expect(entry.titleMy).toBe("မှတ်တမ်းပမာဏ ပြင်ဆင်ချက်၊ မှတ်စု+အစီအစဉ်");
+    expect(entry.titleEn).toBe("Record amount fix, journal + planner");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("အသိပေးချက် ဆက်တင် row မှာ မီးအရောင်နဲ့ Push အခြေအနေ ပြပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Push status now shows as a light in the settings row.");
+    expect(entry.changesMy).toHaveLength(7);
+    expect(entry.changesEn).toHaveLength(7);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စုမျက်နှာပြင် ဖွင့်လိုက်ရင် အကြံပြုချက်နဲ့ ပုံစံတွေက အပေါ်မှာ နေရာယူထားလို့ မှတ်စုစာရင်း မမြင်ရဘဲ၊ အရောင်အမည်တွေ စာသားနဲ့ ပြပြီး စာပုံစံချ ခလုတ်တွေလည်း စာသားများနေကာ အကြောင်းအရာအလိုက် အကန့် မရှိခဲ့ပါ။ ပင်မမျက်နှာပြင်မှာလည်း \"ရိုးရှင်းစွာ ပြမည်\" ခလုတ်က တစ်တန်းလုံး နေရာယူနေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — Opening Daily Notes showed prompts and templates first, so the entries themselves were below the fold; colour names were written out as text, formatting buttons were wordy, and there were no topic sections. On Home, the \"Minimal view\" button took a whole line by itself.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

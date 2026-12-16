@@ -178,6 +178,6 @@ describe('pictorial precache + files (v7.6.48)', () => {
     const src = SRC('../../components/CategoriesView.tsx');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
     expect(src).toContain('labelOf(group, lang)');
-    expect(src).not.toContain("activeTab === 'color'");
+    expect(src).toContain("activeTab === 'color'"); // v7.7.20 restored
   });
 });

@@ -1114,6 +1114,20 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
   if (!body || !body.walletId || !body.type || body.amount == null) {
     return c.json({ error: 'INVALID_TRANSACTION_PAYLOAD' }, 400);
   }
+  // [v7.7.20 DATA LOSS] A zero-amount upsert must never supersede
+  // a record that carries money (stale/partial replay). Recover
+  // from items/splits when they carry the total; otherwise refuse.
+  if (!(Number(body.amount) > 0)) {
+    const itemsTotal = Array.isArray(body.items)
+      ? body.items.reduce((s: number, i: any) => s + (Number(i?.amount) > 0 ? Number(i.amount) : (Number(i?.price) || 0) * (Number(i?.quantity) || 0)), 0)
+      : 0;
+    const splitsTotal = Array.isArray(body.splits)
+      ? body.splits.reduce((s: number, x: any) => s + Math.max(0, Number(x?.amount) || 0), 0)
+      : 0;
+    const recovered = itemsTotal > 0 ? itemsTotal : splitsTotal;
+    if (recovered > 0) body.amount = recovered;
+    else return c.json({ error: 'ZERO_AMOUNT_TRANSACTION_REFUSED' }, 400);
+  }
   const candidateId = String(body.id || `tx_${Date.now()}_${randomUUID().slice(0, 8)}`);
   const workspaceOwnerId = (body.workspaceOwnerId || '').trim() || auth.sub;
 
@@ -1267,6 +1281,15 @@ ledgerRoutes.post('/sync', requireAuth, async (c) => {
   await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     for (const tx of body.transactions || []) {
       if (!tx?.id || !tx?.walletId) continue;
+      // [v7.7.20 DATA LOSS] Offline batch replay never inserts a
+      // zero-amount record (see upsert guard above).
+      if (!(Number(tx.amount) > 0)) {
+        const itemsTotal = Array.isArray(tx.items)
+          ? tx.items.reduce((s: number, i: any) => s + (Number(i?.amount) > 0 ? Number(i.amount) : (Number(i?.price) || 0) * (Number(i?.quantity) || 0)), 0)
+          : 0;
+        if (itemsTotal > 0) tx.amount = itemsTotal;
+        else continue;
+      }
       const exists = await client.query('SELECT id FROM public.journal_entries WHERE owner_id = $1 AND id = $2 LIMIT 1', [auth.sub, tx.id]);
       if (exists.rows.length > 0) {
         results.skipped++;

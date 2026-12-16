@@ -197,7 +197,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  const currentMonthTitle = pickTpl('{0} ခုနှစ်၊ {1}', '{2} {0}', lang, year, getMonthNames(lang)[month], monthNameEn[month]);
+  // [v7.7.23] Compact month title (ဒီဇင်ဘာ 2026 / December 2026):
+  // the long form crushed unreadable in the narrow side column.
+  const currentMonthTitle = pickTpl('{1} {0}', '{2} {0}', lang, year, getMonthNames(lang)[month], monthNameEn[month]);
 
   // [v7.5.60 S19] Phones have no hover for the title tooltips: tapping
   // a lakh amount toggles it to the exact kyat value, and back.
@@ -368,15 +370,23 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     // [v7.5.75] Tighter outer padding/gaps; day cells also scale with the
     // card width so the Home side column does not stretch the calendar.
     <div data-calendar-summary className="@container w-full min-w-0 bg-white rounded-3xl border border-slate-200/90 shadow-xs p-2.5 sm:p-3.5 space-y-2.5">
-      {/* Header & Month Navigator */}
-      <div className="flex flex-col @[460px]:flex-row @[460px]:items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 border border-violet-200/70 flex items-center justify-center shrink-0 shadow-2xs">
+      {/* Header & Month Navigator — [v7.7.23] heading and month
+          selector share ONE line where the card is wide enough
+          for the month title to stay readable (>=480px card:
+          e.g. tablet/full-width). In the narrow desktop side
+          column (310-410px card) and on phones the same-line pill
+          was pinned at 148px and the title crushed to a 50px
+          vertical letter stack, so there the heading sits on its
+          own line and the selector takes the full card width
+          below it — title >=110px, <=3 lines at every width. */}
+      <div className="flex flex-col gap-1.5 @[480px]:flex-row @[480px]:items-center @[480px]:justify-between sm:gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="hidden @[400px]:flex w-8 h-8 rounded-xl bg-violet-50 text-violet-700 border border-violet-200/70 items-center justify-center shrink-0 shadow-2xs">
             <JadeCalendarEmblem className="w-4 h-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-1">
-              <h3 className="font-bold text-xs sm:text-sm text-slate-900 min-w-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-0.5">
+              <h3 className="font-bold text-[11px] @[400px]:text-xs sm:text-sm text-slate-900 min-w-0 leading-snug">
                 {pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Smart Calendar Summary', lang)}
               </h3>
               {/* [v7.6.64] Heading explanation behind an info icon. */}
@@ -402,11 +412,11 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         </div>
 
         {/* Month Switcher — [v7.5.68 R3] month pill is nowrap so it stays the same height as the ‹ › buttons. */}
-        <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-stretch @[460px]:self-auto min-w-0 border border-slate-200/80">
+        <div data-calendar-month-selector className="flex w-full min-w-0 items-center gap-0.5 sm:gap-2 bg-slate-100 p-0.5 sm:p-1 rounded-xl border border-slate-200/80 @[480px]:w-auto @[480px]:min-w-[230px] @[480px]:flex-1">
           <button
             type="button"
             onClick={() => shiftMonth(-1)}
-            className="min-w-11 min-h-11 p-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-all cursor-pointer flex items-center justify-center"
+            className="min-w-9 min-h-11 p-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-all cursor-pointer flex items-center justify-center shrink-0"
             aria-label={pick('ပြီးခဲ့သည့်လ', 'Previous month', lang)}
           >
             <ChevronLeft className="w-4 h-4" />
@@ -415,7 +425,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               line (user order 2026-12-14), wrapping gracefully at
               narrow widths instead of overflowing. The Myanmar
               part follows the Myanmar-calendar overlay toggle. */}
-          <span data-calendar-month-heading className="px-2 sm:px-3 text-xs font-black text-slate-800 leading-relaxed min-w-0 flex-1 text-center break-words">
+          <span data-calendar-month-heading className="px-1 sm:px-3 text-[11px] sm:text-xs font-black text-slate-800 leading-tight min-w-0 flex-1 text-center break-words">
             {currentMonthTitle}
             {overlays.myanmar && (
               <span className="font-bold text-slate-600">
@@ -427,7 +437,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           <button
             type="button"
             onClick={() => shiftMonth(1)}
-            className="min-w-11 min-h-11 p-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-all cursor-pointer flex items-center justify-center"
+            className="min-w-9 min-h-11 p-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-all cursor-pointer flex items-center justify-center shrink-0"
             aria-label={pick('နောက်လ', 'Next month', lang)}
           >
             <ChevronRight className="w-4 h-4" />

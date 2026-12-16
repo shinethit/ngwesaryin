@@ -5,6 +5,7 @@
  */
 
 import { apiRequest, apiUpdateMe } from './postgresApiClient';
+import { isZeroAmountTx, repairTransactionAmount } from '../utils/txAmountGuard';
 import {
   pgDeleteBudget,
   pgDeleteCategory,
@@ -46,9 +47,12 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
     const payload: Record<string, any> = { ...data, id: data?.id || docId };
     switch (coll) {
       case 'transactions': {
+        // [v7.7.23 DATA LOSS] Never route a zero-amount write.
+        const repaired = repairTransactionAmount(payload);
+        if (isZeroAmountTx(repaired)) return false;
         await apiRequest('/ledger/transactions/upsert', {
           method: 'POST',
-          body: JSON.stringify({ ...payload, workspaceOwnerId: targetUid }),
+          body: JSON.stringify({ ...repaired, workspaceOwnerId: targetUid }),
         });
         return true;
       }
@@ -139,10 +143,12 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
   if (parts.length === 4 && parts[0] === 'sharedWallets' && parts[2] === 'transactions') {
     const sharedDocId = parts[1];
     const txId = parts[3];
+    const repairedShared = repairTransactionAmount(data || {});
+    if (isZeroAmountTx(repairedShared)) return false;
     await apiRequest('/ledger/transactions/upsert', {
       method: 'POST',
       body: JSON.stringify({
-        ...data,
+        ...repairedShared,
         id: data?.id || txId,
         sharedWorkspaceId: sharedDocId,
         workspaceOwnerId: data.ownerUid || undefined,

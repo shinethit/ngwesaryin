@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Crown, Lock, Plus, Sparkles, Edit2, Trash2, Tag, Layers, ArrowUpRight, ArrowDownLeft, Search, Check, X } from 'lucide-react';
 import { Category, PlanType, SubCategory, Transaction, TransactionType, UNBUDGETED_CATEGORY_ID } from '../types';
 import { DEFAULT_PLAN_LIMITS } from '../data/initialData';
 import { CategoryIcon, CategoryTile, CATEGORY_ICON_GROUPS } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { PICTORIAL_ICON_GROUPS, isPictorialLocked, pictorialIconUrl, resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { useSearchSeed } from '../hooks/useSearchSeed';
 import { safeGetItem } from '../utils/storage';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
+
+// [v7.6.93] Animated picker section, lazy-loaded: this stub must not
+// pull the icon chunk into the entry bundle.
+const AnimatedPickerSection = lazy(() => import('./iconsroom/AnimatedPickerSection'));
 import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
 
 interface CategoriesViewProps {
@@ -41,13 +45,24 @@ const COLOR_PALETTE = [
   '#64748B', // Slate
 ];
 
-// [Motion Phase B] One consistent category icon set: the picker
-// offers Lucide glyphs only (grouped, CATEGORY_ICON_GROUPS). The
-// former Live/Color pictorial tabs are gone; stored legacy values
-// still render via resolveLucideCategoryIcon in CategoryIcon.tsx.
-// Exported names kept so existing callers/tests keep compiling.
+// [v7.6.48] Shared pictorial + lucide icon picker grid, used by the
+// category edit form AND the sub-category edit modal — one picker UI,
+// same 14 pictorial packs, same Free/Premium gating at selection time
+// (a locked tap opens the upgrade modal; stored icons are never
+// rewritten, so a Premium-chosen icon keeps rendering after lapse).
+// [v7.6.93] A third, animated section follows the two existing ones:
+// all 200 IconsRoom icons, paginated with a group filter, ungated.
+// [v7.6.94] The three families are split into tabs (Live / Color /
+// Black & white) above one scroll box: only the active family's
+// section mounts, so the animated chunk is still fetched only on
+// first Live-tab open. Selection, lock taps and tap-to-play are
+// unchanged; only the grouping of the sections moved.
+// [v7.7.23] Restored exactly as v7.6.94: Motion Phase B (PR #21)
+// had removed the Live/Color tabs, leaving Lucide only.
 export type IconPickerTab = 'live' | 'color' | 'mono';
 
+// [v7.6.94] Tab labels via labelOf inline fields (no new pick() pair):
+// TH/ZH are builder-authored here with the EN fallback in labelOf.
 export const PICKER_TABS: {
   key: IconPickerTab;
   labelMy: string;
@@ -55,16 +70,25 @@ export const PICKER_TABS: {
   labelTh: string;
   labelZh: string;
 }[] = [
-  { key: 'mono', labelMy: 'အိုင်ကွန်', labelEn: 'Icons', labelTh: 'ไอคอน', labelZh: '图标' },
+  { key: 'live', labelMy: 'လှုပ်ရှားသော', labelEn: 'Live', labelTh: 'เคลื่อนไหว', labelZh: '动态' },
+  { key: 'color', labelMy: 'အရောင်', labelEn: 'Color', labelTh: 'สี', labelZh: '彩色' },
+  { key: 'mono', labelMy: 'အဖြူအမည်း', labelEn: 'Black & white', labelTh: 'ขาวดำ', labelZh: '黑白' },
 ];
 
-export function initialIconPickerTab(_selectedValue: string): IconPickerTab {
+// [v7.6.94] Opening tab follows the current selection: an `anim:`
+// value opens Live, a `pic:` value opens Color, a bare Lucide name
+// opens Black & white, and no selection ('') opens Color.
+export function initialIconPickerTab(selectedValue: string): IconPickerTab {
+  if (selectedValue.startsWith('anim:')) return 'live';
+  if (selectedValue.startsWith('pic:')) return 'color';
+  if (selectedValue === '') return 'color';
   return 'mono';
 }
-
 export function IconPickerGrid({
   selectedValue,
   onChange,
+  plan,
+  onOpenUpgradeModal,
   lang,
 }: {
   selectedValue: string;
@@ -73,36 +97,145 @@ export function IconPickerGrid({
   onOpenUpgradeModal: () => void;
   lang: Lang;
 }) {
+  // [v7.6.94] Per-instance tab state: each mounted grid keeps its own
+  // active tab, derived once from the selection it opened with. The
+  // tab never re-derives from later selections (picking an icon in
+  // another family must not yank the tab away mid-browse).
+  const [activeTab, setActiveTab] = useState<IconPickerTab>(() => initialIconPickerTab(selectedValue));
+  // The tab holding the current selection carries the emerald dot.
+  const selectedTab = initialIconPickerTab(selectedValue);
   return (
     <div>
+      {/* [v7.6.94] Segmented tab bar above the scroll box (same pattern
+          as the type tabs below: bg-slate-100 p-1 rounded-xl, active
+          bg-white shadow-xs). Real buttons with tab semantics. */}
+      <div
+        role="tablist"
+        aria-label={pick('အိုင်ကွန် ရွေးချယ်ရန်:', 'Select Icon:', lang)}
+        className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-2"
+      >
+        {PICKER_TABS.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                isActive
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <span>{labelOf(tab, lang)}</span>
+              {selectedTab === tab.key && (
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+              )}
+            </button>
+          );
+        })}
+      </div>
       <div className="max-h-72 overflow-y-auto overflow-x-hidden p-2 space-y-3 bg-slate-50 rounded-xl border border-slate-200">
-        {CATEGORY_ICON_GROUPS.map((group) => (
-          <div key={group.key}>
-            <div className="px-1 pb-1.5 text-xs font-bold text-slate-500">
-              {labelOf(group, lang)}
-            </div>
-            <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
-              {group.icons.map((iconName) => {
-                const isSelected = selectedValue === iconName;
-                return (
-                  <button
-                    key={iconName}
-                    type="button"
-                    onClick={() => onChange(iconName)}
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
-                      isSelected
-                        ? 'bg-violet-600 text-white shadow-xs scale-105'
-                        : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                    }`}
-                    title={iconName}
-                  >
-                    <CategoryIcon name={iconName} className="w-4 h-4" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        {activeTab === 'color' && (
+          <>
+                  {/* [v7.6.48] Pictorial icons first, grouped into 14 packs
+                      (home, repairing, food, kitchen, daily care, beauty,
+                      pets, health/charity, love, vehicle/travel, money,
+                      entertainment, seasonal, other). Tapping a locked
+                      icon (guest mode, or a Premium pack on a Free
+                      plan) opens the upgrade modal instead of
+                      selecting — stored icons are never rewritten. */}
+                  {PICTORIAL_ICON_GROUPS.map((group) => (
+                    <div key={group.key}>
+                      <div className="px-1 pb-1.5 text-xs font-bold text-slate-500">
+                        {labelOf(group, lang)}
+                      </div>
+                      <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
+                        {group.icons.map((entry) => {
+                          const value = `pic:${entry.key}`;
+                          const isSelected = selectedValue === value;
+                          const locked = isPictorialLocked(entry.key, plan);
+                          return (
+                            <button
+                              key={entry.key}
+                              type="button"
+                              onClick={() => {
+                                if (locked) { onOpenUpgradeModal(); return; }
+                                onChange(value);
+                              }}
+                              className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                                isSelected
+                                  ? 'ring-2 ring-emerald-600 ring-offset-1 scale-105'
+                                  : 'hover:scale-105'
+                              } ${locked ? 'opacity-70' : ''}`}
+                              title={entry.key}
+                            >
+                              <img
+                                src={pictorialIconUrl(entry.key)}
+                                alt=""
+                                draggable={false}
+                                className="w-9 h-9 rounded-full object-cover"
+                              />
+                              {locked && (
+                                <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center ring-1 ring-white">
+                                  <Lock className="w-2.5 h-2.5 text-white" />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+          </>
+        )}
+        {activeTab === 'mono' && (
+          <>
+                  {/* [v7.6.28] Icons grouped by category, with headings. */}
+                  {CATEGORY_ICON_GROUPS.map((group) => (
+                    <div key={group.key}>
+                      <div className="px-1 pb-1.5 text-xs font-bold text-slate-500">
+                        {labelOf(group, lang)}
+                      </div>
+                      <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
+                        {group.icons.map((iconName) => {
+                          const isSelected = selectedValue === iconName;
+                          return (
+                            <button
+                              key={iconName}
+                              type="button"
+                              onClick={() => onChange(iconName)}
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
+                                isSelected
+                                  ? 'bg-emerald-600 text-white shadow-xs scale-105'
+                                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                              }`}
+                              title={iconName}
+                            >
+                              <CategoryIcon name={iconName} className="w-4 h-4" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+          </>
+        )}
+        {activeTab === 'live' && (
+          <>
+                  {/* [v7.6.93] Animated icons on the Live tab only, after
+                      the two existing sections in source order: all 200
+                      IconsRoom icons, paginated with a group filter,
+                      ungated for every plan. The lazy boundary stays
+                      here, so the chunk is fetched only on first
+                      Live-tab open. Slow-network blank fallback as-is. */}
+                  <Suspense fallback={<div className="p-2" aria-hidden="true" />}>
+                    <AnimatedPickerSection selectedValue={selectedValue} onChange={onChange} lang={lang} />
+                  </Suspense>
+          </>
+        )}
       </div>
     </div>
   );

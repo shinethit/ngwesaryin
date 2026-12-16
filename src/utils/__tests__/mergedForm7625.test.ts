@@ -53,14 +53,14 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
       "const isMultiRow = (!isIncomeSave && entryModel === 'general' && !isTransferLike) || (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal');",
     );
     expect(MODAL_SRC).toContain(
-      'finalAmount = validItems.reduce((sum, item) => sum + item.amount, 0)',
+      'finalAmount = resolveSaveAmount(', // [v7.7.30] rows total via guard, never 0 over typed amount
     );
     // [v7.6.49] The row-sum branch is also where labor joins the
     // total (vehicle-service only, valid rows only) — the
     // no-valid-rows fallback keeps the typed total instead, so an
     // old no-items tx never double-counts its fee on re-save.
     expect(MODAL_SRC).toContain(
-      "maintServiceType !== 'license_renewal' ? maintLaborNum : 0);",
+      "maintServiceType !== 'license_renewal' ? maintLaborNum : 0,",
     );
     expect(MODAL_SRC).not.toContain('parseMyanmarNumber(unitPrice) * parseMyanmarNumber(quantity)');
     // The split remaining indicator reads the shared amount input,
@@ -69,7 +69,7 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
     // [v7.6.49] Row edits drive the shared amount input as the visit
     // total: rows + labor for vehicle-service visits (labor is 0 for
     // every other entry type, so their total is exactly the row sum).
-    expect(MODAL_SRC).toContain("setAmount(visitTotal > 0 ? String(visitTotal) : '');");
+    expect(MODAL_SRC).toContain("if (visitTotal > 0) setAmount(String(visitTotal));"); // [v7.7.30] non-numeric row edit never clears typed amount
     expect(MODAL_SRC).toContain("const visitLabor = entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal' ? maintLaborNum : 0;");
     // The amount>0 validation gates the save on the same total
     // (numAmount is parsed from the row-driven amount state).
@@ -83,7 +83,7 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
     const end = MODAL_SRC.indexOf('const removeShoppingItemRow', start);
     expect(end).toBeGreaterThan(start);
     const block = MODAL_SRC.slice(start, end);
-    expect(block).toContain("setAmount(visitTotal > 0 ? String(visitTotal) : '');");
+    expect(block).toContain("if (visitTotal > 0) setAmount(String(visitTotal));");
     expect(block).toContain("const visitLabor = entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal' ? maintLaborNum : 0;");
     const removeStart = MODAL_SRC.indexOf('const removeShoppingItemRow');
     const removeEnd = MODAL_SRC.indexOf('const handlePrimaryCategorySelect', removeStart);
@@ -164,21 +164,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
-    expect(CURRENT_BUILD_NUMBER).toBe(438);
-    expect(VERSION_JSON.version).toBe("v7.7.29");
-    expect(VERSION_JSON.buildNumber).toBe(438);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
+    expect(CURRENT_BUILD_NUMBER).toBe(439);
+    expect(VERSION_JSON.version).toBe("v7.7.30");
+    expect(VERSION_JSON.buildNumber).toBe(439);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.29");
-    expect(top.buildNumber).toBe(438);
+    expect(top.version).toBe("v7.7.30");
+    expect(top.buildNumber).toBe(439);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အသိပေးချက် ဆက်တင် row");
-    expect(top.titleEn).toBe("Notification settings row");
+    expect(top.titleMy).toBe("မှတ်တမ်းပမာဏ ပြင်ဆင်ချက်၊ မှတ်စု+အစီအစဉ်");
+    expect(top.titleEn).toBe("Record amount fix, journal + planner");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, Eye, EyeOff, Flame, History, Lock, MapPin, NotebookPen, PenLine, Trash2 } from 'lucide-react';
+import { Bookmark, Check, Eye, EyeOff, Flame, History, ListTodo, Lock, MapPin, NotebookPen, PenLine, Trash2 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
 import { textOf } from '../utils/i18nText';
@@ -11,6 +11,7 @@ import {
 } from '../utils/journal';
 import {
   JOURNAL_MOODS,
+  JOURNAL_SECTIONS,
   journalBodyText,
   journalIsBookmarked,
   journalMoodOf,
@@ -18,9 +19,14 @@ import {
   journalPlaceOf,
   journalStreak,
   journalColorOf,
+  journalSectionOf,
   journalTagsOf,
+  isPlanEntry,
+  parsePlan,
+  planIsDone,
 } from '../utils/journalInsights';
 import { JournalRichText } from './JournalRichText';
+import { JOURNAL_SECTION_ICONS } from './JournalView';
 import { JournalLockGate } from './JournalLockGate';
 
 // [v7.7.11] Day Journal directly BELOW the calendar summary (user
@@ -45,6 +51,7 @@ interface DayJournalCardProps {
   onAdd?: (date: string) => void;
   onEdit?: (entry: JournalEntry) => void;
   onDelete?: (entry: JournalEntry) => void;
+  onTogglePlanDone?: (entry: JournalEntry) => void;
   // [v7.7.12] App-PIN journal lock: while locked the panel shows
   // only the PIN gate — no entry text, no add/edit buttons.
   locked?: boolean;
@@ -62,6 +69,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   onAdd,
   onEdit,
   onDelete,
+  onTogglePlanDone,
   locked = false,
   pinHash = '',
   pinSalt = '',
@@ -69,9 +77,16 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
 }) => {
   const my = lang === 'my';
   const [visible, setVisible] = useState(true);
-  const dayEntries = useMemo(() => journalEntriesForDate(entries, date), [entries, date]);
-  const streak = useMemo(() => journalStreak(entries, date), [entries, date]);
-  const onThisDay = useMemo(() => journalOnThisDay(entries, date), [entries, date]);
+  // [v7.7.23] Plans for the selected day sit beside that day's
+  // journal entries; notes/streak/on-this-day read notes only.
+  const notes = useMemo(() => entries.filter((e) => !isPlanEntry(e)), [entries]);
+  const dayEntries = useMemo(() => journalEntriesForDate(notes, date), [notes, date]);
+  const dayPlans = useMemo(
+    () => journalEntriesForDate(entries.filter(isPlanEntry), date),
+    [entries, date],
+  );
+  const streak = useMemo(() => journalStreak(notes, date), [notes, date]);
+  const onThisDay = useMemo(() => journalOnThisDay(notes, date), [notes, date]);
 
   const syncLabel = (entry: JournalEntry): string => {
     const state = syncStateById?.get(entry.id);
@@ -90,9 +105,28 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
     const moodLabel = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
     const tags = journalTagsOf(entry);
     const bookmarked = journalIsBookmarked(entry);
-    if (!moodLabel && tags.length === 0 && !bookmarked) return null;
+    const section = JOURNAL_SECTIONS.find((x) => x.id === journalSectionOf(entry))!;
+    const SectionIcon = JOURNAL_SECTION_ICONS[section.id];
+    const color = journalColorOf(entry);
     return (
-      <div className="mt-1.5 flex flex-wrap gap-1.5">
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <span
+          data-journal-section-chip={section.id}
+          className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800"
+        >
+          <SectionIcon className="h-3 w-3" />
+          {my ? section.my : section.en}
+        </span>
+        {color && (
+          <span
+            data-journal-color-dot={color.id}
+            role="img"
+            aria-label={my ? `${color.my} အရောင်` : `${color.en} colour`}
+            title={my ? color.my : color.en}
+            className="h-4 w-4 rounded-full ring-1 ring-black/10"
+            style={{ background: color.dot }}
+          />
+        )}
         {moodLabel && (
           <span
             data-journal-mood={mood}
@@ -188,6 +222,43 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
             </p>
           )}
 
+          {dayPlans.length > 0 && (
+            <div className="mt-2" data-journal-day-plans="true">
+              <h4 className="flex items-center gap-1.5 text-xs font-black text-violet-950">
+                <ListTodo className="h-3.5 w-3.5 text-violet-600" />
+                {my ? 'ဒီနေ့ အစီအစဉ်' : 'Plans for this day'}
+              </h4>
+              <ul className="mt-1.5 space-y-1.5">
+                {dayPlans.map((entry) => {
+                  const plan = parsePlan(entry);
+                  const done = planIsDone(entry);
+                  return (
+                    <li key={entry.id} data-journal-day-plan={entry.id}
+                      className="flex items-center gap-2 rounded-xl bg-violet-50/60 px-2.5 py-1.5">
+                      <button type="button" data-journal-day-plan-tick={entry.id}
+                        aria-pressed={done}
+                        aria-label={done ? (my ? 'မပြီးသေးဟု ပြန်ထားမည်' : 'Mark not done') : (my ? 'ပြီးပြီဟု အမှတ်ခြစ်မည်' : 'Mark done')}
+                        onClick={() => onTogglePlanDone?.(entry)}
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                          done ? 'bg-emerald-500 text-white' : 'bg-white text-slate-400 ring-1 ring-slate-200'
+                        }`}>
+                        <Check className="h-5 w-5" />
+                      </button>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block break-words text-sm font-black ${done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+                          {plan.title}
+                        </span>
+                        {plan.note && (
+                          <span className="block break-words text-xs font-semibold text-slate-500">{plan.note}</span>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
           {dayEntries.length === 0 ? (
             <p className="py-3 text-center text-xs font-semibold text-slate-400">
               {my ? 'ဒီနေ့အတွက် မှတ်စု မရှိသေးပါ' : 'No notes for this day yet'}
@@ -218,19 +289,21 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
                     <span className="flex-1" />
                     <button
                       type="button"
+                      aria-label={my ? 'ပြင်မည်' : 'Edit'}
+                      title={my ? 'ပြင်မည်' : 'Edit'}
                       onClick={() => onEdit?.(entry)}
-                      className="flex min-h-11 items-center gap-1 rounded-full bg-white px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100"
                     >
-                      <PenLine className="h-3.5 w-3.5" />
-                      {my ? 'ပြင်မည်' : 'Edit'}
+                      <PenLine className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
+                      aria-label={my ? 'ဖျက်မည်' : 'Delete'}
+                      title={my ? 'ဖျက်မည်' : 'Delete'}
                       onClick={() => onDelete?.(entry)}
-                      className="flex min-h-11 items-center gap-1 rounded-full bg-rose-50 px-3 text-xs font-black text-rose-700"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 text-rose-700"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      {my ? 'ဖျက်မည်' : 'Delete'}
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </article>

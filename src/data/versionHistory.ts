@@ -11,6 +11,37 @@ export type { VersionItem };
 
 export const VERSION_HISTORY: VersionItem[] = [
   LATEST_VERSION_ENTRY,
+  // v7.7.29 notification settings-row entry (PR #44), preserved verbatim below v7.7.30.
+  {
+    version: 'v7.7.29',
+    buildNumber: 438,
+    releaseDate: '2026-12-15',
+    releaseTime: '6:00 PM (MMT)',
+    titleMy: "အသိပေးချက် ဆက်တင် row",
+    titleEn: "Notification settings row",
+    tag: 'fix',
+    tagLabelMy: 'ပြင်ဆင်ချက်',
+    tagLabelEn: 'Fix',
+    descriptionMy: "Icon၊ မီး၊ switch၊ gear နဲ့ ရှင်းလင်းတဲ့ ဆက်တင် row။",
+    descriptionEn: "Clear settings row with icon, light, switch and gear.",
+    changesMy: [
+      "အသိပေးချက် ဆက်တင် row မှာ မီးအရောင်နဲ့ Push အခြေအနေ ပြပါတယ်။",
+      "Push ဖွင့်/ပိတ် switch ကို row ထဲမှာပဲ ထည့်ထားပါတယ်။",
+      "Gear နှိပ်ရင် ဆက်တင် အပြည့် ပွင့်ပါတယ်။",
+      "စာရှည် သေးသေးလေးတွေ ဖယ်ထားပါတယ်။",
+      "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။",
+    ],
+    changesEn: [
+      "Push status now shows as a light in the settings row.",
+      "The push on/off switch sits right in the row.",
+      "Tap the gear for full settings.",
+      "Long small text removed.",
+      "No other behaviour changed.",
+    ],
+    changesTh: [],
+    changesZh: [],
+  },
+  // v7.7.28 mascot update-dialog entry (PR #43), preserved verbatim below v7.7.29.
   {
     version: 'v7.7.28',
     buildNumber: 437,
@@ -40,6 +71,7 @@ export const VERSION_HISTORY: VersionItem[] = [
     changesTh: [],
     changesZh: [],
   },
+  // v7.7.27 quick-amount-chips entry (PR #42), preserved verbatim below v7.7.28.
   {
     version: 'v7.7.27',
     buildNumber: 436,
@@ -69,6 +101,7 @@ export const VERSION_HISTORY: VersionItem[] = [
     changesTh: [],
     changesZh: [],
   },
+  // v7.7.26 bilingual-cleanup entry (PR #41), preserved verbatim below v7.7.27.
   {
     version: 'v7.7.26',
     buildNumber: 435,
@@ -98,6 +131,7 @@ export const VERSION_HISTORY: VersionItem[] = [
     changesTh: [],
     changesZh: [],
   },
+  // v7.7.25 label-economy entry (PR #40), preserved verbatim below v7.7.26.
   {
     version: 'v7.7.25',
     buildNumber: 434,

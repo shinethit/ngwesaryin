@@ -183,7 +183,7 @@ describe('shopping row wiring in TransactionModal (v7.6.63)', () => {
   });
 
   it('the save path stores the displayed amount, never recomputes it', () => {
-    expect(MODAL_SRC).toContain('const a = parseMyanmarNumber(i.amount as any) || 0;');
+    expect(MODAL_SRC).toContain('const a = itemAmount({ amount: parseMyanmarNumber(i.amount as any) || 0, price: p, quantity: q });'); // [v7.7.30] displayed amount, price x qty recovery only when stored amount is 0
     expect(MODAL_SRC).toContain('amount: a, unit:');
   });
 

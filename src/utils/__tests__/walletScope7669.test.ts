@@ -308,21 +308,21 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
-    expect(CURRENT_BUILD_NUMBER).toBe(438);
-    expect(VERSION_JSON.version).toBe("v7.7.29");
-    expect(VERSION_JSON.buildNumber).toBe(438);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
+    expect(CURRENT_BUILD_NUMBER).toBe(439);
+    expect(VERSION_JSON.version).toBe("v7.7.30");
+    expect(VERSION_JSON.buildNumber).toBe(439);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.29");
-    expect(entry.buildNumber).toBe(438);
+    expect(entry.version).toBe("v7.7.30");
+    expect(entry.buildNumber).toBe(439);
     expect(entry.releaseDate).toBe('2026-12-15');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အသိပေးချက် ဆက်တင် row");
-    expect(entry.titleEn).toBe("Notification settings row");
+    expect(entry.titleMy).toBe("မှတ်တမ်းပမာဏ ပြင်ဆင်ချက်၊ မှတ်စု+အစီအစဉ်");
+    expect(entry.titleEn).toBe("Record amount fix, journal + planner");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy).toHaveLength(7);
+    expect(entry.changesEn).toHaveLength(7);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.29';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.30';");
   });
 });

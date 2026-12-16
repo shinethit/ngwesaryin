@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Lock, Trash2, X } from 'lucide-react';
+import {
+  Bold, Eye, Heading1, Heading2, Italic, Link2, List, ListChecks,
+  Lock, Quote, Trash2, X,
+} from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
 import type { JournalSyncState } from '../hooks/useJournal';
@@ -11,6 +14,7 @@ import {
 import {
   JOURNAL_COLORS,
   JOURNAL_MOODS,
+  JOURNAL_SECTIONS,
   JOURNAL_TEMPLATES,
   completeJournalTag,
   composeJournalText,
@@ -19,18 +23,27 @@ import {
   journalMoodOf,
   journalPartialTag,
   journalPlaceOf,
+  journalSectionOf,
   journalTagSuggestions,
   journalWordCount,
+  setSectionInText,
   toggleColorInText,
   toggleMoodInText,
+  type JournalSectionId,
 } from '../utils/journalInsights';
 import { JournalRichText } from './JournalRichText';
+import { JOURNAL_SECTION_ICONS } from './JournalView';
 import { textOf } from '../utils/i18nText';
 
 // [v7.7.0] Daily Notes editor. Plain text only — rendered with
 // white-space: pre-wrap everywhere, never as HTML. Explicit Save;
 // closing with unsaved changes asks first. New strings use
 // lang ternaries (th/zh fall back to EN), no new pick pairs.
+//
+// [v7.7.23] Section picker (အကန့်) at the top, colour SWATCHES only
+// (names live in aria-labels), formatting toolbar ICONS only
+// (aria-label + title on every tool). The section marker is kept
+// out of the textarea and applied on save (setSectionInText).
 
 interface JournalEditorModalProps {
   isOpen: boolean;
@@ -40,6 +53,8 @@ interface JournalEditorModalProps {
   entry: JournalEntry | null;
   // [v7.7.12] Writing-prompt text prefilled for a new note.
   initialText?: string;
+  // [v7.7.23] Section a new note starts in (the active section tab).
+  initialSection?: JournalSectionId;
   syncState?: JournalSyncState;
   onClose: () => void;
   onCreate: (date: string, text: string) => JournalEntry | null;
@@ -62,6 +77,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   initialDate,
   entry,
   initialText,
+  initialSection,
   syncState,
   onClose,
   onCreate,
@@ -73,6 +89,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const my = lang === 'my';
   const [date, setDate] = useState(initialDate);
   const [text, setText] = useState('');
+  const [section, setSection] = useState<JournalSectionId>('daily');
   // [v7.7.12] Place name (typed by the user; stored as the
   // reserved first line — no GPS, no schema change).
   const [place, setPlace] = useState('');
@@ -85,16 +102,18 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    const key = entry ? `edit:${entry.id}` : `new:${initialDate}`;
+    const key = entry ? `edit:${entry.id}` : `new:${initialDate}:${initialSection || 'daily'}`;
     if (openedForRef.current === key) return;
     openedForRef.current = key;
     setDate(entry ? entry.date : initialDate);
-    setText(entry ? journalBodyText(entry) : initialText || '');
+    // Section marker stays out of the textarea; re-applied on save.
+    setText(entry ? setSectionInText(journalBodyText(entry), 'daily') : initialText || '');
+    setSection(entry ? journalSectionOf(entry) : initialSection || 'daily');
     setPlace(entry ? journalPlaceOf(entry) || '' : '');
     setBaseRevision(entry ? entry.revision : 0);
     setConflict(null);
     setShowTooLong(false);
-  }, [isOpen, entry, initialDate]);
+  }, [isOpen, entry, initialDate, initialSection]);
 
   useEffect(() => {
     if (!isOpen) openedForRef.current = '';
@@ -102,7 +121,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const composedText = composeJournalText(place, text);
+  const composedText = setSectionInText(composeJournalText(place, text), section);
   const dirty = entry
     ? date !== entry.date || composedText !== entry.text
     : text.trim().length > 0 || place.trim().length > 0;
@@ -140,22 +159,33 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
   const syncLabel =
     syncState === 'guest'
-      ? my
-        ? 'စက်ထဲမှာ သိမ်းပြီး'
-        : 'Saved on this device'
+      ? my ? 'စက်ထဲမှာ သိမ်းပြီး' : 'Saved on this device'
       : syncState === 'syncing'
-        ? my
-          ? 'Cloud သို့ ပို့နေသည်…'
-          : 'Syncing…'
+        ? my ? 'Cloud သို့ ပို့နေသည်…' : 'Syncing…'
         : syncState === 'failed'
           ? my
             ? 'Cloud သို့ မပို့နိုင်သေးပါ — စက်ထဲမှာ သိမ်းထားပါသည်'
             : 'Not synced yet — saved on this device'
           : entry
-            ? my
-              ? '✓ သိမ်းပြီး'
-              : '✓ Saved'
+            ? my ? '✓ သိမ်းပြီး' : '✓ Saved'
             : '';
+
+  const placeholderWord = my ? 'စာသား' : 'text';
+  const formatTools: {
+    id: string;
+    label: string;
+    Icon: React.FC<{ className?: string }>;
+    wrap: (sel: string) => string;
+  }[] = [
+    { id: 'bold', label: my ? 'စာလုံးထူ' : 'Bold', Icon: Bold, wrap: (sel) => `**${sel || placeholderWord}**` },
+    { id: 'italic', label: my ? 'စာလုံးစောင်း' : 'Italic', Icon: Italic, wrap: (sel) => `*${sel || placeholderWord}*` },
+    { id: 'heading', label: my ? 'ခေါင်းစဉ်' : 'Heading', Icon: Heading1, wrap: (sel) => `# ${sel || (my ? 'ခေါင်းစဉ်' : 'Heading')}` },
+    { id: 'heading2', label: my ? 'ခေါင်းစဉ်ငယ်' : 'Subheading', Icon: Heading2, wrap: (sel) => `## ${sel || (my ? 'ခေါင်းစဉ်ငယ်' : 'Subheading')}` },
+    { id: 'list', label: my ? 'စာရင်း' : 'List', Icon: List, wrap: (sel) => `- ${sel || (my ? 'အချက်' : 'item')}` },
+    { id: 'checklist', label: my ? 'လုပ်စရာ စာရင်း' : 'Checklist', Icon: ListChecks, wrap: (sel) => `- [ ] ${sel || (my ? 'လုပ်စရာ' : 'to do')}` },
+    { id: 'quote', label: my ? 'ကိုးကားချက်' : 'Quote', Icon: Quote, wrap: (sel) => `> ${sel || placeholderWord}` },
+    { id: 'link', label: my ? 'လင့်ခ်' : 'Link', Icon: Link2, wrap: (sel) => `[${sel || placeholderWord}](https://)` },
+  ];
 
   return (
     <div
@@ -169,18 +199,15 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
           <h2 className="text-base font-black text-slate-900">
             {entry
-              ? my
-                ? 'မှတ်စု ပြင်မည်'
-                : 'Edit note'
-              : my
-                ? 'မှတ်စု အသစ်'
-                : 'New note'}
+              ? my ? 'မှတ်စု ပြင်မည်' : 'Edit note'
+              : my ? 'မှတ်စု အသစ်' : 'New note'}
           </h2>
           <button
             type="button"
             onClick={requestClose}
             aria-label={my ? 'ပိတ်မည်' : 'Close'}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600"
+            title={my ? 'ပိတ်မည်' : 'Close'}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -196,6 +223,36 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             </span>
           </p>
 
+          {/* [v7.7.23] Section picker: icon + short label chips. */}
+          <div className="mb-3" data-journal-section-picker="true">
+            <span className="mb-1 block text-xs font-bold text-slate-500">
+              {my ? 'အကန့်' : 'Section'}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {JOURNAL_SECTIONS.map((s) => {
+                const Icon = JOURNAL_SECTION_ICONS[s.id];
+                const active = section === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={active}
+                    data-journal-section-option={s.id}
+                    onClick={() => setSection(s.id)}
+                    className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-black ${
+                      active
+                        ? 'bg-violet-600 text-white'
+                        : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {my ? s.my : s.en}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <label className="mb-1 block text-xs font-bold text-slate-500">
             {my ? 'ရက်စွဲ' : 'Date'}
           </label>
@@ -203,7 +260,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             type="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            className="mb-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
+            className="mb-1 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
           />
           <p className="mb-3 text-xs font-semibold text-slate-500">
             {formatJournalDateLabel(date, lang)}
@@ -248,6 +305,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             </p>
           </div>
 
+          {/* [v7.7.23] Colour swatches only — no visible colour names. */}
           <div className="mb-2" data-journal-color-picker="true">
             <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'အရောင်' : 'Colour'}</span>
             <div className="flex flex-wrap gap-1.5">
@@ -255,69 +313,44 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 const active = journalColorOf({ text })?.id === color.id;
                 return (
                   <button key={color.id} type="button" aria-pressed={active} data-journal-color-option={color.id}
+                    aria-label={my ? `${color.my} အရောင်` : `${color.en} colour`}
+                    title={my ? color.my : color.en}
                     onClick={() => setText(toggleColorInText(text, active ? null : color.id))}
-                    className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-black ring-1 ${active ? 'bg-violet-600 text-white ring-violet-600' : `${color.chip} ring-slate-200`}`}>
-                    <span className="h-3.5 w-3.5 rounded-full ring-1 ring-white" style={{ background: color.dot }} />
-                    {my ? color.my : color.en}
+                    className={`flex h-11 w-11 items-center justify-center rounded-full ring-2 ${
+                      active ? 'ring-violet-600' : 'ring-slate-200'
+                    }`}>
+                    <span className="h-6 w-6 rounded-full ring-1 ring-black/10" style={{ background: color.dot }} />
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {!entry && (
-            <div className="mb-2" data-journal-editor-templates="true">
-              <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'ပုံစံ' : 'Template'}</span>
-              <div className="flex flex-wrap gap-1.5">
-                {JOURNAL_TEMPLATES.map((tpl) => (
-                  <button key={tpl.id} type="button" data-journal-editor-template={tpl.id}
-                    onClick={() => setText((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${my ? tpl.bodyMy : tpl.bodyEn}` : (my ? tpl.bodyMy : tpl.bodyEn)))}
-                    className="min-h-11 rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100">
-                    {my ? tpl.my : tpl.en}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
+          {/* [v7.7.23] Formatting toolbar: icons only. */}
           <div className="mb-1.5 flex flex-wrap gap-1.5" data-journal-format-toolbar="true">
-            {([
-              { id: 'bold', label: my ? 'စာလုံးထူ' : 'Bold', wrap: (sel: string) => `**${sel || (my ? 'စာသား' : 'text')}**` },
-              { id: 'italic', label: my ? 'စာလုံးစောင်း' : 'Italic', wrap: (sel: string) => `*${sel || (my ? 'စာသား' : 'text')}*` },
-              { id: 'heading', label: my ? 'ခေါင်းစဉ်' : 'Heading', wrap: (sel: string) => `# ${sel || (my ? 'ခေါင်းစဉ်' : 'Heading')}` },
-              { id: 'list', label: my ? 'စာရင်း' : 'List', wrap: (sel: string) => `- ${sel || (my ? 'အချက်' : 'item')}` },
-            ]).map((tool) => (
+            {formatTools.map((tool) => (
               <button key={tool.id} type="button" data-journal-format={tool.id}
+                aria-label={tool.label}
+                title={tool.label}
                 onClick={() => {
                   const ta = textareaRef.current;
                   const start = ta?.selectionStart ?? text.length;
                   const end = ta?.selectionEnd ?? text.length;
                   setText(text.slice(0, start) + tool.wrap(text.slice(start, end)) + text.slice(end));
+                  ta?.focus();
                 }}
-                className="min-h-11 rounded-full bg-slate-100 px-3.5 text-xs font-black text-slate-700">
-                {tool.label}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                <tool.Icon className="h-4.5 w-4.5" />
               </button>
             ))}
             <button type="button" data-journal-preview-toggle="true" aria-pressed={showPreview}
+              aria-label={my ? 'အစမ်းကြည့်မည်' : 'Preview'}
+              title={my ? 'အစမ်းကြည့်မည်' : 'Preview'}
               onClick={() => setShowPreview(!showPreview)}
-              className={`min-h-11 rounded-full px-3.5 text-xs font-black ${showPreview ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}>
-              {my ? 'အစမ်းကြည့်မည်' : 'Preview'}
+              className={`flex h-11 w-11 items-center justify-center rounded-full ${showPreview ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}>
+              <Eye className="h-4.5 w-4.5" />
             </button>
           </div>
-
-          <label className="mb-2 block">
-            <span className="mb-1 block text-xs font-bold text-slate-500">
-              {textOf({ my: 'နေရာ (မထည့်လည်းရ)', en: 'Place (optional)' }, lang)}
-            </span>
-            <input
-              type="text"
-              value={place}
-              onChange={(event) => setPlace(event.target.value)}
-              placeholder={my ? 'ဥပမာ — တောင်ကြီး၊ အိမ်' : 'e.g. Taunggyi, Home'}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
-              data-journal-place-input="true"
-            />
-          </label>
 
           <textarea
             ref={textareaRef}
@@ -335,6 +368,36 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-[15px] leading-relaxed text-slate-900 outline-none focus:border-violet-400"
             data-journal-textarea="true"
           />
+          {!entry && (
+            <div className="mb-2" data-journal-editor-templates="true">
+              <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'ပုံစံ' : 'Template'}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {JOURNAL_TEMPLATES.map((tpl) => (
+                  <button key={tpl.id} type="button" data-journal-editor-template={tpl.id}
+                    onClick={() => setText((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${my ? tpl.bodyMy : tpl.bodyEn}` : (my ? tpl.bodyMy : tpl.bodyEn)))}
+                    className="min-h-11 rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100">
+                    {my ? tpl.my : tpl.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <label className="mb-2 block">
+            <span className="mb-1 block text-xs font-bold text-slate-500">
+              {textOf({ my: 'နေရာ (မထည့်လည်းရ)', en: 'Place (optional)' }, lang)}
+            </span>
+            <input
+              type="text"
+              value={place}
+              onChange={(event) => setPlace(event.target.value)}
+              placeholder={my ? 'ဥပမာ — တောင်ကြီး၊ အိမ်' : 'e.g. Taunggyi, Home'}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-violet-400"
+              data-journal-place-input="true"
+            />
+          </label>
+
+
           {(() => {
             const partial = journalPartialTag(text);
             if (partial === null) return null;
@@ -354,7 +417,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           })()}
           {showPreview && (
             <div className="mt-2 rounded-2xl bg-violet-50 px-3 py-2.5 ring-1 ring-violet-100" data-journal-preview="true">
-              <JournalRichText entry={{ text }} className="text-[15px] leading-relaxed text-slate-800" />
+              <JournalRichText entry={{ text: composedText }} className="text-[15px] leading-relaxed text-slate-800" />
             </div>
           )}
           <div className="mt-1 flex items-center justify-between gap-3">
@@ -427,11 +490,12 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           {entry && (
             <button
               type="button"
+              aria-label={my ? 'ဖျက်မည်' : 'Delete'}
+              title={my ? 'ဖျက်မည်' : 'Delete'}
               onClick={() => onDeleteRequest(entry)}
-              className="flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-50 px-3 text-sm font-black text-rose-700"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700"
             >
-              <Trash2 className="h-4 w-4" />
-              {my ? 'ဖျက်မည်' : 'Delete'}
+              <Trash2 className="h-4.5 w-4.5" />
             </button>
           )}
           <button

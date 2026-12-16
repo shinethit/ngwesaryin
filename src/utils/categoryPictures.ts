@@ -506,7 +506,11 @@ export type PictorialIconKey = (typeof PICTORIAL_ICON_KEYS)[number];
 const PICTORIAL_KEY_SET = new Set<string>(PICTORIAL_ICON_KEYS);
 
 /** Default category id -> its pictorial key (the v7.6.47 icon set,
- * unchanged in v7.6.48). */
+ * unchanged in v7.6.48). [v7.7.23] These are the reassigned default
+ * icons for every default category (one coherent pictorial set);
+ * they apply at render time only — stored values are never
+ * rewritten, and a user's own icon choice always wins (see
+ * resolvePictorialIcon). */
 export const DEFAULT_PICTORIAL_BY_CATEGORY: Record<string, PictorialIconKey> = {
   cat_salary: 'salary',
   cat_business: 'business',
@@ -527,14 +531,92 @@ export const DEFAULT_PICTORIAL_BY_CATEGORY: Record<string, PictorialIconKey> = {
   cat_expense_other: 'expense-other',
 };
 
+// [v7.7.23] The seeded Lucide icon per default category (mirrors
+// INITIAL_CATEGORIES in data/initialData.ts; a unit test pins the
+// two together). A stored icon equal to the seed means the user
+// never chose an icon, so the pictorial default applies; any other
+// Lucide name is the user's own choice and is preserved exactly.
+export const DEFAULT_CATEGORY_SEED_ICONS: Record<string, string> = {
+  cat_salary: 'Briefcase',
+  cat_business: 'Store',
+  cat_freelance: 'Laptop',
+  cat_bonus: 'Gift',
+  cat_investment: 'TrendingUp',
+  cat_income_other: 'PlusCircle',
+  cat_transfer: 'ArrowLeftRight',
+  cat_reconcile: 'Scale',
+  cat_food: 'Utensils',
+  cat_transport: 'Bus',
+  cat_vehicle: 'Car',
+  cat_utilities: 'Home',
+  cat_shopping: 'ShoppingCart',
+  cat_health: 'HeartPulse',
+  cat_charity: 'HeartHandshake',
+  cat_entertainment: 'Film',
+  cat_expense_other: 'MoreHorizontal',
+};
+
+// [v7.7.23] Same seed-vs-custom rule for default sub-categories.
+export const DEFAULT_SUBCATEGORY_SEED_ICONS: Record<string, string> = {
+  sub_sal_base: 'Banknote',
+  sub_sal_ot: 'AlarmClock',
+  sub_sal_allowance: 'Mail',
+  sub_biz_retail: 'Banknote',
+  sub_biz_wholesale: 'Truck',
+  sub_biz_online: 'Globe',
+  sub_free_project: 'Presentation',
+  sub_free_consult: 'GraduationCap',
+  sub_bon_perf: 'Trophy',
+  sub_bon_gift: 'Gift',
+  sub_inv_interest: 'PiggyBank',
+  sub_inv_dividend: 'ChartLine',
+  sub_inc_misc: 'Coins',
+  sub_rec_surplus: 'Calculator',
+  sub_rec_deficit: 'Receipt',
+  sub_food_breakfast: 'Egg',
+  sub_food_lunch: 'Utensils',
+  sub_food_dinner: 'Soup',
+  sub_groc_market: 'Fish',
+  sub_groc_super: 'Package',
+  sub_groc_kitchen: 'Droplets',
+  sub_food_coffee: 'Coffee',
+  sub_food_delivery: 'Pizza',
+  sub_trans_taxi: 'CarTaxiFront',
+  sub_trans_bus: 'TrainFront',
+  sub_trans_flight: 'Plane',
+  sub_trans_ferry: 'Ship',
+  sub_trans_toll: 'Ticket',
+  sub_veh_fuel: 'Fuel',
+  sub_veh_maintenance: 'Wrench',
+  sub_veh_parts: 'Zap',
+  sub_veh_wash: 'Car',
+  sub_veh_license: 'Award',
+  sub_util_rent: 'Building2',
+  sub_util_elec: 'Zap',
+  sub_net_mobile: 'Smartphone',
+  sub_net_fiber: 'Globe',
+  sub_util_water: 'Droplets',
+  sub_shop_clothes: 'Shirt',
+  sub_shop_electronics: 'Laptop',
+  sub_shop_personal: 'Sparkles',
+  sub_med_pharmacy: 'Pill',
+  sub_med_doctor: 'Stethoscope',
+  sub_med_fitness: 'Dumbbell',
+  sub_cha_religious: 'Flame',
+  sub_cha_social: 'PartyPopper',
+  sub_cha_family: 'Heart',
+  sub_ent_movie: 'Disc3',
+  sub_ent_sub: 'Music',
+  sub_ent_travel: 'Luggage',
+};
+
 /**
  * [v7.6.48] Default icon per default sub-category id, by meaning.
  * Seed data only: stored user categories carry no icons for these ids,
  * so the resolver consults this map on READ — existing users see the
- * icons with zero data migration and zero writes back. 50 of the 54
- * default sub-categories have a fitting pictorial; sub_tf_out,
- * sub_tf_in, sub_veh_tire and sub_exp_misc keep the parent fallback
- * (no fitting glyph in the library). Values are `pic:<key>` only.
+ * icons with zero data migration and zero writes back. Values are
+ * `pic:<key>` only. [v7.7.23] All 54 default sub-categories now
+ * have a fitting pictorial (transfer-out/in, tires, misc added).
  */
 export const DEFAULT_SUBCATEGORY_ICONS: Record<string, string> = {
   sub_sal_base: 'pic:dollar-bills',
@@ -587,6 +669,10 @@ export const DEFAULT_SUBCATEGORY_ICONS: Record<string, string> = {
   sub_ent_movie: 'pic:cd-disc',
   sub_ent_sub: 'pic:music-note',
   sub_ent_travel: 'pic:suitcase',
+  sub_tf_out: 'pic:transfer',
+  sub_tf_in: 'pic:money-sack',
+  sub_veh_tire: 'pic:vehicle',
+  sub_exp_misc: 'pic:expense-other',
 };
 
 /**
@@ -602,7 +688,14 @@ export function resolveSubCategoryIconValue(
   sub: SubCategory | null | undefined,
   parent: { icon?: string | null; id?: string | null } | null | undefined,
 ): string {
-  if (sub?.icon) return sub.icon;
+  // [v7.7.23] The user's own choice wins: an explicit pic:/anim:
+  // value, or a Lucide name that differs from the seeded default.
+  // The seeded default itself (or empty/legacy) falls through to
+  // the pictorial default below.
+  if (sub?.icon) {
+    const seed = sub.id ? DEFAULT_SUBCATEGORY_SEED_ICONS[sub.id] : undefined;
+    if (sub.icon !== seed) return sub.icon;
+  }
   if (sub?.id) {
     const mapped = DEFAULT_SUBCATEGORY_ICONS[sub.id];
     if (mapped) return mapped;
@@ -1221,6 +1314,12 @@ export function parsePictorialValue(value: string | undefined | null): Pictorial
  * the default category id maps to its pictorial (so old accounts,
  * seeded with lucide names, show pictorials without any data
  * rewrite); otherwise null — the caller renders the lucide fallback.
+ *
+ * [v7.7.23] Custom choices are preserved: a stored Lucide name that
+ * differs from the category's seeded default is the user's own
+ * pick, so the default pictorial must NOT mask it (returns null
+ * and the Lucide glyph renders). Empty/emoji/legacy values and the
+ * seed itself still resolve to the pictorial default.
  */
 export function resolvePictorialIcon(args: {
   categoryId?: string | null;
@@ -1231,7 +1330,12 @@ export function resolvePictorialIcon(args: {
   if (explicit) return explicit;
   if (args.categoryId) {
     const mapped = DEFAULT_PICTORIAL_BY_CATEGORY[args.categoryId];
-    if (mapped) return mapped;
+    if (mapped) {
+      const raw = (args.iconName || '').trim();
+      const seed = DEFAULT_CATEGORY_SEED_ICONS[args.categoryId];
+      const isCustomLucide = /^[A-Z][A-Za-z0-9]*$/.test(raw) && raw !== seed;
+      if (!isCustomLucide) return mapped;
+    }
   }
   return null;
 }

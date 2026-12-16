@@ -135,12 +135,12 @@ describe('pictorial icon groups (v7.6.48)', () => {
 
 describe('pictorial wiring pins (v7.6.48)', () => {
   // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
-  it('CategoryIcon renders Lucide only and exports the shared CategoryTile', () => {
+  it('CategoryIcon renders pictorial/animated/Lucide and exports CategoryTile', () => {
     const src = SRC('../../components/CategoryIcon.tsx');
     expect(src).toContain('resolveLucideCategoryIcon');
     expect(src).toContain('LEGACY_CATEGORY_ICON_MAP');
     expect(src).toContain('CategoryTile');
-    expect(src).not.toContain('pictorialIconUrl');
+    expect(src).toContain('pictorialIconUrl');
     expect(src).toContain("categoryId?: string | null");
   });
 
@@ -156,20 +156,20 @@ describe('pictorial wiring pins (v7.6.48)', () => {
   });
 
   // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
-  it('the picker offers Lucide groups only, no pictorial packs or gating', () => {
+  it('the picker offers all three groups with pictorial gating (v7.7.30)', () => {
     const src = SRC('../../components/CategoriesView.tsx');
     expect(src).toContain('CATEGORY_ICON_GROUPS');
-    expect(src).not.toContain('PICTORIAL_ICON_GROUPS');
-    expect(src).not.toContain('isPictorialLocked');
-    expect(src).not.toContain('pictorialIconUrl');
+    expect(src).toContain('PICTORIAL_ICON_GROUPS');
+    expect(src).toContain('isPictorialLocked');
+    expect(src).toContain('pictorialIconUrl');
   });
 
   // [v7.6.94] Tabs add no gating: the lock helper is still called
   // exactly once, inside the Color branch of the picker.
   // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
-  it('the picker never calls the pictorial lock helper', () => {
+  it('the picker calls the pictorial lock helper in the Color branch', () => {
     const src = SRC('../../components/CategoriesView.tsx');
-    expect(src).not.toContain('isPictorialLocked');
+    expect(src).toContain('isPictorialLocked(entry.key, plan)');
   });
 
   it('rendering never gates on the plan: only the picker references the lock helper', () => {
@@ -189,17 +189,17 @@ describe('pictorial wiring pins (v7.6.48)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.29");
-    expect(CURRENT_BUILD_NUMBER).toBe(438);
-    expect(VERSION_JSON.version).toBe("v7.7.29");
-    expect(VERSION_JSON.buildNumber).toBe(438);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.30");
+    expect(CURRENT_BUILD_NUMBER).toBe(439);
+    expect(VERSION_JSON.version).toBe("v7.7.30");
+    expect(VERSION_JSON.buildNumber).toBe(439);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.29");
-    expect(top.buildNumber).toBe(438);
+    expect(top.version).toBe("v7.7.30");
+    expect(top.buildNumber).toBe(439);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(5);
-    expect(top.changesEn.length).toBe(5);
+    expect(top.changesMy.length).toBe(7);
+    expect(top.changesEn.length).toBe(7);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

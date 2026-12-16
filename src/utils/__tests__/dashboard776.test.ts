@@ -204,7 +204,7 @@ describe('dashboard wiring (v7.7.11)', () => {
     expect(modal).toContain("if (next.trim() !== '') syncRowsToTypedTotal(numAmt);");
     expect(modal).not.toContain('anchorNext');
     // save still derives the multi-row total from rows — now synced
-    expect(modal).toContain('finalAmount = validItems.reduce');
+    expect(modal).toContain('finalAmount = resolveSaveAmount('); // [v7.7.30] rows total, never zero over typed amount
   });
 
   it('editor mood picker + list filters exist, schema untouched', () => {

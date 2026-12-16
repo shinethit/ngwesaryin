@@ -60,6 +60,7 @@ import {
 } from '../utils/savingsPots';
 import { decidePotsSnapshot } from '../utils/userDocSync';
 import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
+import { mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
 
 interface UseCloudListenersParams {
   user: { uid: string } | null;
@@ -280,10 +281,42 @@ export function useCloudListeners({
             setWallets(state.wallets);
           }
           if (Array.isArray(state.transactions)) {
-            setTransactions(state.transactions);
-            const nextIds = new Set(state.transactions.map((t: any) => t.id));
+            // [v7.7.23 DATA LOSS] Never replace the local list
+            // wholesale: a zeroed/partial cloud copy must not
+            // overwrite a good local record, and a local-only
+            // record that was never confirmed in the cloud
+            // (entered offline, queue still pending) must survive
+            // the hydrate. Only a previously-confirmed record now
+            // missing from the server counts as deleted elsewhere.
+            const cloudTxs = state.transactions.map((tx: any) => repairTransactionAmount(tx));
+            const nextIds = new Set(cloudTxs.map((tx: any) => tx.id));
+            const previouslyConfirmed = confirmedTxIdsRef.current;
+            const repairPushes: any[] = [];
+            setTransactions((prevLocal) => {
+              const localById = new Map(prevLocal.filter((tx) => tx && tx.id).map((tx) => [tx.id, tx]));
+              const merged = cloudTxs.map((cloudTx: any) => {
+                const { tx, needsRepairPush } = mergeCloudTransaction(localById.get(cloudTx.id), cloudTx);
+                if (needsRepairPush) repairPushes.push(tx);
+                return tx;
+              });
+              prevLocal.forEach((tx) => {
+                if (!tx || !tx.id || nextIds.has(tx.id)) return;
+                if (isTxDeleted(tx.id) || syncQueue.isDeleteBlocked('transactions', tx.id)) return;
+                if (previouslyConfirmed.has(tx.id) && !syncQueue.isEntityPending('transactions', tx.id)) return;
+                merged.push(repairTransactionAmount(tx));
+              });
+              const sorted = merged.sort(
+                (a: any, b: any) => new Date(b.date || b.createdAt).getTime() - new Date(a.date || a.createdAt).getTime()
+              );
+              safeSetItem('ngwe_transactions', JSON.stringify(sorted));
+              return sorted;
+            });
             confirmedTxIdsRef.current = nextIds;
             setCloudTxIds(nextIds);
+            // Heal zeroed cloud copies from the surviving local money.
+            repairPushes.forEach((tx) => {
+              syncQueue.enqueue('transactions', tx.id, 'upsert', activeWorkspaceId || user.uid, { ...tx, userId: activeWorkspaceId || user.uid });
+            });
           }
           if (Array.isArray(state.debts)) setDebts(normalizeDebtList(state.debts));
           if (Array.isArray(state.categories) && state.categories.length > 0) setCategories(state.categories);
@@ -448,12 +481,20 @@ export function useCloudListeners({
             const map = new Map<string, Transaction>();
             confirmedServerTxs.forEach((cloudTx) => {
               if (cloudTx && cloudTx.id && !deletedIds.includes(cloudTx.id)) {
-                // Note: cloud data is authoritative for confirmed items
+                // [v7.7.23 DATA LOSS] Cloud is authoritative EXCEPT
+                // for money: a zeroed/partial cloud copy never
+                // overwrites a good local amount/items, and the
+                // surviving local money is re-pushed to heal the
+                // cloud copy (recovery path).
+                const localTx = prevLocal.find(t => t.id === cloudTx.id);
                 if (!syncQueue.isEntityPending('transactions', cloudTx.id)) {
-                  map.set(cloudTx.id, cloudTx);
+                  const { tx, needsRepairPush } = mergeCloudTransaction(localTx, cloudTx);
+                  map.set(cloudTx.id, tx as Transaction);
+                  if (needsRepairPush) {
+                    syncQueue.enqueue('transactions', tx.id, 'upsert', targetUid, { ...tx, userId: targetUid });
+                  }
                 } else {
-                  const localTx = prevLocal.find(t => t.id === cloudTx.id);
-                  map.set(cloudTx.id, localTx || cloudTx);
+                  map.set(cloudTx.id, localTx || repairTransactionAmount(cloudTx));
                 }
               }
             });

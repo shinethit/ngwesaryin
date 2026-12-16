@@ -54,6 +54,7 @@ import {
 import type { SyncQueueItem } from './syncQueue';
 import { isUserDocEntityType } from '../utils/userDocSync';
 import { isPostgresEngine } from './dbEngine';
+import { isZeroAmountTx, repairTransactionAmount } from '../utils/txAmountGuard';
 import { getInMemoryAccessToken } from './postgresApiClient';
 
 export type SyncExecuteOutcome = 'confirmed' | 'local' | 'failed';
@@ -151,6 +152,20 @@ export async function executeSyncTask(
   // the user record itself. Field removal is a merge write, not a delete.
   if (task.operation === 'delete' && isUserDocEntityType(task.entityType)) {
     return { outcome: 'failed', error: `${task.entityType} tasks cannot delete the user document` };
+  }
+
+  // [v7.7.23 DATA LOSS] A transaction upsert carrying no money
+  // (amount 0 and nothing recoverable from items/splits) must
+  // never reach the server — it would overwrite the good record
+  // on every device. Repair from items/splits when possible.
+  const isTxUpsert =
+    task.operation === 'upsert' &&
+    (task.entityType === 'transactions' || isSharedTxTask(task));
+  if (isTxUpsert && task.data) {
+    task = { ...task, data: repairTransactionAmount(task.data) };
+    if (isZeroAmountTx(task.data)) {
+      return { outcome: 'failed', error: 'Refusing zero-amount transaction write (data-loss guard)' };
+    }
   }
 
   // Dual-engine PostgreSQL routing for signed-in PG sessions

@@ -36,6 +36,7 @@ import {
   type ShoppingCalcField,
 } from '../utils/shoppingItemMath';
 import { keypadPress, type KeypadKey } from '../utils/amountKeypad';
+import { itemAmount, resolveSaveAmount } from '../utils/txAmountGuard';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
 import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
@@ -1006,7 +1007,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // have no labor field, so their total is unchanged).
       const visitLabor = entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal' ? maintLaborNum : 0;
       const visitTotal = totalSum + visitLabor;
-      setAmount(visitTotal > 0 ? String(visitTotal) : '');
+      // [v7.7.23 DATA LOSS] A non-numeric row edit (name/unit)
+      // must never clear a typed big amount: typing the amount
+      // first, then naming the row, used to wipe the amount.
+      if (visitTotal > 0) setAmount(String(visitTotal));
+      else if (field === 'price' || field === 'quantity' || field === 'amount') setAmount('');
       return updated;
     });
   };
@@ -2148,7 +2153,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // price x qty here. Recomputing discarded a typed total
       // whenever price had not been derived yet (Qty + Total typed,
       // price still 0 → saved amount 0).
-      const a = parseMyanmarNumber(i.amount as any) || 0;
+      // [v7.7.23 DATA LOSS] A stored row with price+qty but a
+      // 0/missing amount recovers as price x qty — never saves 0.
+      const a = itemAmount({ amount: parseMyanmarNumber(i.amount as any) || 0, price: p, quantity: q });
       // [v7.5.93] Carry the row's own serviceType through — the map
       // rebuilds the object, so a dropped type would collapse every
       // row back onto the visit's main type. (Only stamped when set;
@@ -2175,8 +2182,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // — so adding labor again here would double-count. The
       // fallback keeps finalAmount as the typed total, exactly as
       // before labor existed.
-      finalAmount = validItems.reduce((sum, item) => sum + item.amount, 0)
-        + (entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal' ? maintLaborNum : 0);
+      // [v7.7.23 DATA LOSS] Rows total drives the amount, but a
+      // zero rows total must never overwrite the typed amount.
+      finalAmount = resolveSaveAmount(
+        numAmount,
+        validItems,
+        entryModel === 'vehicle_service' && maintServiceType !== 'license_renewal' ? maintLaborNum : 0,
+      );
     }
     // [v7.6.64 D3] Split-on save: the split rows ARE the total.
     // The shopping-items recompute above must NOT run for a split

@@ -16,6 +16,7 @@ import { isWalletMatch, isSharedWallet } from '../utils/walletBalance';
 // omitted `splits` field, so had-splits → now-none edits write
 // `splits: []` (see shouldClearSplits) instead of omitting the key.
 import { shouldClearSplits } from '../utils/transactionSplits';
+import { guardTxAgainstZeroOverwrite, repairTransactionAmount } from '../utils/txAmountGuard';
 // [v7.6.64 repair] Pure next-state for one deletion (record + paired
 // transfer leg, from the CURRENT list) — the bulk handler threads
 // it so a second deletion can never resurrect the first.
@@ -419,8 +420,25 @@ export function useTransactionHandlers({
     vehicleLinkData?: VehicleLinkData,
     onCreated?: (tx: Transaction) => void
   ): boolean => {
-    const cleanAmount = Math.abs(Number(newTx.amount) || 0);
-    let sanitizedTx = { ...newTx, amount: cleanAmount };
+    // [v7.7.23 DATA LOSS] Never accept a zero amount here: the
+    // form validates the typed amount but used to save a zero
+    // rows total, which then overwrote the good record in the
+    // cloud. Repair from items/splits first; on edit, a zero
+    // payload keeps the existing amount/items; a brand-new zero
+    // record is refused (modal stays open, typed data intact).
+    // The free tire-pressure check (amount 0, no transaction) is
+    // the one legitimate zero and passes through.
+    const repairedTx = repairTransactionAmount({ ...newTx });
+    const isFreeTire = vehicleLinkData?.logType === 'tire';
+    if (!(Math.abs(Number(repairedTx.amount) || 0) > 0) && !isFreeTire && !editingTransaction) {
+      showToast(pick('ပမာဏ ၀ ဖြစ်နေသဖြင့် မသိမ်းပါ — ပမာဏ ပြန်စစ်ပေးပါ', 'Amount is 0 — not saved. Please check the amount.', lang));
+      return false;
+    }
+    const guardedTx = editingTransaction
+      ? guardTxAgainstZeroOverwrite(repairedTx, editingTransaction)
+      : repairedTx;
+    const cleanAmount = Math.abs(Number(guardedTx.amount) || 0);
+    let sanitizedTx = { ...guardedTx, amount: cleanAmount };
 
     // [v7.6.45] Entry-form fuel saves must not lose the note: the
     // VehiclesView handler stamps an auto-summary when the user types

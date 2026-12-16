@@ -95,7 +95,7 @@ describe('anim: resolution precedence (v7.6.93)', () => {
   it('an anim: value is never masked by the default-category map', () => {
     // Setup: a lucide name on a default category resolves pictorial
     // (the mask), so the anim: case is decided by the prefix check.
-    expect(resolvePictorialIcon({ categoryId: 'cat_salary', iconName: 'Utensils' })).toBe('salary');
+    expect(resolvePictorialIcon({ categoryId: 'cat_salary', iconName: 'Briefcase' })).toBe('salary');
     expect(resolvePictorialIcon({ categoryId: 'cat_salary', iconName: 'anim:heart' })).toBe(null);
     expect(parseAnimatedValue('anim:heart')).toBe('heart');
     expect(parsePictorialValue('anim:heart')).toBe(null);
@@ -315,17 +315,16 @@ describe('chunk boundary + picker structure (source pins)', () => {
     expect(chunk.match(/from '\.\/[a-z0-9-]+-icon'/g)).toHaveLength(200);
     expect(chunk).toContain('ANIMATED_ICON_COMPONENTS');
   });
-  // [Motion Phase B] Lucide-only category icons.
-  it('category render is Lucide-only: no animated or pictorial branch', () => {
+  // [v7.7.30] Animated + pictorial render branches restored.
+  it('category render has animated and pictorial branches', () => {
     const src = readSrc('../../components/CategoryIcon.tsx');
-    expect(src).not.toContain('AnimatedIcon');
-    expect(src).not.toContain('pictorialIconUrl');
+    expect(src).toContain('AnimatedIcon');
+    expect(src).toContain('pictorialIconUrl');
     expect(src).toContain('resolveLucideCategoryIcon');
   });
-  // [Motion Phase B] Lucide-only category icons.
-  it('the picker has no animated section', () => {
+  it('the picker has an animated section again', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
-    expect(src).not.toContain('AnimatedPickerSection');
+    expect(src).toContain('AnimatedPickerSection');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
   });
   it('the tap wrapper animates without consuming the tap', () => {
@@ -357,11 +356,11 @@ describe('chunk boundary + picker structure (source pins)', () => {
 });
 
 describe('picker tabs (v7.6.94)', () => {
-  // [Motion Phase B] Lucide-only category icons.
-  it('no Live/Color tabs remain in the picker', () => {
+  // [v7.7.30] Live/Color tabs restored as v7.6.94.
+  it('Live/Color tabs are back in the picker', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
-    expect(src).not.toContain("activeTab === 'live'");
-    expect(src).not.toContain("activeTab === 'color'");
+    expect(src).toContain("activeTab === 'live'");
+    expect(src).toContain("activeTab === 'color'");
   });
   // [Motion Phase B] Lucide-only category icons.
   it('Lucide groups keep their headings and stay unpaginated', () => {
@@ -369,10 +368,9 @@ describe('picker tabs (v7.6.94)', () => {
     expect(src).toContain('labelOf(group, lang)');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
   });
-  // [Motion Phase B] Lucide-only category icons.
-  it('no tab bar remains in the picker', () => {
+  it('the tab bar is back in the picker (v7.7.30)', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
-    expect(src).not.toContain('role="tablist"');
+    expect(src).toContain('role="tablist"');
   });
 });
 

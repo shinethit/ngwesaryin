@@ -20,7 +20,7 @@ describe('shared navigation registry', () => {
   it('drives both desktop and mobile navigation and removes the duplicate analytics switcher', () => {
     expect(DESKTOP_SRC).toContain("from '../data/navigationRegistry'");
     expect(SIDEBAR_SRC).toContain("from '../data/navigationRegistry'");
-    // [v7.7.15] Mobile audit: tab labels are icon + plain text, no
+    // [v7.7.30] Mobile audit: tab labels are icon + plain text, no
     // duplicate emoji beside the Lucide icon.
     expect(ANALYTICS_SRC).not.toContain('📊');
     expect(ANALYTICS_SRC).not.toContain('🛒');

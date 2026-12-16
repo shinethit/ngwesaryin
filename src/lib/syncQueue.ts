@@ -10,6 +10,7 @@ import { db, cleanForFirestore, handleFirestoreError, OperationType, withTimeout
 import { generateEntityId } from '../utils/identity';
 import { executeSyncTask } from './syncTransport';
 import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
+import { guardTxAgainstZeroOverwrite } from '../utils/txAmountGuard';
 import {
   addTxTombstone,
   fetchTombstoneTxIds,
@@ -476,6 +477,21 @@ export class SyncQueueManager {
     const existingIdx = this.queue.findIndex(
       (item) => item.entityType === entityType && item.entityId === entityId && item.targetUid === targetUid
     );
+
+    // [v7.7.23 DATA LOSS] Queue replay is idempotent and never
+    // zeroes a record: a stale/partial zero-amount upsert for a
+    // transaction whose queued payload carries money keeps the
+    // queued amount/items (other fields still update).
+    if (
+      operation === 'upsert' &&
+      (entityType === 'transactions' || entityType === 'sharedWallets') &&
+      data &&
+      existingIdx >= 0 &&
+      this.queue[existingIdx].operation === 'upsert' &&
+      this.queue[existingIdx].data
+    ) {
+      data = guardTxAgainstZeroOverwrite(data, this.queue[existingIdx].data);
+    }
 
     const taskId = existingIdx >= 0 ? this.queue[existingIdx].id : generateEntityId('task');
     const newItem: SyncQueueItem = {

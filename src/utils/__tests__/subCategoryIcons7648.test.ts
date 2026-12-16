@@ -102,14 +102,14 @@ describe('resolveSubCategoryIconValue', () => {
 });
 
 describe('DEFAULT_SUBCATEGORY_ICONS consistency with seed data', () => {
-  it('covers 50 of the 54 default sub-categories; the other 4 keep the parent fallback', () => {
+  it('covers all 54 default sub-categories (v7.7.30 completed the last 4)', () => {
     const seeded = INITIAL_CATEGORIES.flatMap((c) => c.subCategories || []);
     expect(seeded).toHaveLength(54);
     const seededIds = seeded.map((s) => s.id);
     expect(new Set(seededIds).size).toBe(54);
-    expect(Object.keys(DEFAULT_SUBCATEGORY_ICONS)).toHaveLength(50);
+    expect(Object.keys(DEFAULT_SUBCATEGORY_ICONS)).toHaveLength(54);
     for (const id of FALLBACK_IDS) {
-      expect(DEFAULT_SUBCATEGORY_ICONS[id]).toBeUndefined();
+      expect(DEFAULT_SUBCATEGORY_ICONS[id]).toMatch(/^pic:/);
       expect(seeded.find((s) => s.id === id)?.icon).toBeUndefined();
     }
     for (const id of Object.keys(DEFAULT_SUBCATEGORY_ICONS)) {
@@ -157,11 +157,11 @@ describe('sub-category icon wiring in components', () => {
   // call site (category form, sub modal, picker modal) gets tabs
   // from the same component, with per-instance tab state.
   // [Motion Phase B] Lucide-only category icons: legacy pic:/anim: values resolve to Lucide at render; picker offers Lucide only.
-  it('the shared picker is Lucide-only with no tab bar', () => {
+  it('the shared picker has the 3-group tab bar again (v7.7.30)', () => {
     const src = SRC('../../components/CategoriesView.tsx');
-    expect(src).not.toContain('role="tablist"');
+    expect(src).toContain('role="tablist"');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
-    expect(src).not.toContain('PICTORIAL_ICON_GROUPS');
+    expect(src).toContain('PICTORIAL_ICON_GROUPS');
   });
 
   it('clearing the sub icon drops the stored key so the fallback applies', () => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
+import { repairTransactionAmount } from './utils/txAmountGuard';
 import { usePgCloud } from './lib/postgresSyncBridge';
 import { normalizeDebtRecord } from './utils/debtNormalize';
 import { buildDemoData, isDemoId, stripDemo } from './utils/demoData';
@@ -7,7 +8,7 @@ import { versionText } from './utils/versionText';
 import { fmtCount } from './utils/myanmarDigits';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
-import { deleteTagInText, renameTagInText, toggleBookmarkInText } from './utils/journalInsights';
+import { buildPlanText, convertPlanToJournalText, deleteTagInText, isPlanEntry, planIsDone, renameTagInText, toggleBookmarkInText, togglePlanDoneText, type JournalSectionId } from './utils/journalInsights';
 import { loadJournalPin } from './utils/journalPin';
 import { isUserDocWritePending } from './lib/userDocSync';
 import { JournalEditorModal } from './components/JournalEditorModal';
@@ -1798,7 +1799,7 @@ export default function App() {
     return () => vv.removeEventListener('resize', onResize);
   }, []);
   const [journalEnabled, setJournalEnabled] = useState<boolean>(() => loadJournalEnabled());
-  const [journalEditor, setJournalEditor] = useState<{ date: string; entryId?: string; initialText?: string } | null>(null);
+  const [journalEditor, setJournalEditor] = useState<{ date: string; entryId?: string; initialText?: string; section?: JournalSectionId } | null>(null);
   // [v7.7.12] Journal app-PIN lock: locked each session while an
   // app PIN is enabled; unlocking once opens list + day panel.
   const [journalUnlocked, setJournalUnlocked] = useState(false);
@@ -1929,9 +1930,26 @@ export default function App() {
       if (next !== entry.text && next.trim()) journal.updateEntry(entry.id, { date: entry.date, text: next }, entry.revision);
     }
   };
+  // [v7.7.23] Planner: plan items ride the journal entry path
+  // (#plan marker), so sync/tombstone/conflict/PIN/off are inherited.
+  const handleCreatePlan = (date: string, title: string, note: string) => {
+    journal.createEntry(date, buildPlanText(title, note, false));
+  };
+  const handleUpdatePlan = (entry: JournalEntry, date: string, title: string, note: string) => {
+    journal.updateEntry(entry.id, { date, text: buildPlanText(title, note, planIsDone(entry)) }, entry.revision);
+  };
+  const handleTogglePlanDone = (entry: JournalEntry) => {
+    journal.updateEntry(entry.id, { date: entry.date, text: togglePlanDoneText(entry.text) }, entry.revision);
+  };
+  const handleConvertPlan = (entry: JournalEntry) => {
+    journal.updateEntry(entry.id, { date: entry.date, text: convertPlanToJournalText(entry.text) }, entry.revision);
+    showToast(lang === 'my' ? 'မှတ်စုအဖြစ် ပြောင်းပြီးပါပြီ' : 'Moved to journal');
+  };
   const handleDeleteJournalEntry = (entry: JournalEntry) => {
     const dateLabel = formatJournalDateLabel(entry.date, lang);
-    const message = pickTpl('{0} နေ့က မှတ်စုကို ဖျက်မလား? ပြန်ယူ၍ မရပါ။', 'Delete the note from {0}? This cannot be undone.', lang, dateLabel);
+    const message = isPlanEntry(entry)
+      ? pickTpl('{0} နေ့က အစီအစဉ်ကို ဖျက်မလား? ပြန်ယူ၍ မရပါ။', 'Delete the plan for {0}? This cannot be undone.', lang, dateLabel)
+      : pickTpl('{0} နေ့က မှတ်စုကို ဖျက်မလား? ပြန်ယူ၍ မရပါ။', 'Delete the note from {0}? This cannot be undone.', lang, dateLabel);
     if (!window.confirm(message)) return;
     journal.deleteEntry(entry.id);
     if (journalEditor?.entryId === entry.id) setJournalEditor(null);
@@ -2432,8 +2450,13 @@ export default function App() {
   // Auto-repair missing wallet IDs and ensure legacy transfers are marked with isTransfer: true
   useEffect(() => {
     if (wallets.length === 0 || transactions.length === 0) return;
-    const { repaired, hasChanges } = repairOrphanedTransactions(transactions, wallets);
-    if (hasChanges && !areArraysEqual(transactions, repaired)) {
+    // [v7.7.23 DATA LOSS] Recovery on load: a zeroed record
+    // whose items/splits/unitPrice still carry the money gets
+    // its amount recomputed locally (cloud copy heals via the
+    // listener repair push). No source -> stays 0, never invented.
+    const amountRepaired = transactions.map((tx) => repairTransactionAmount(tx));
+    const { repaired, hasChanges } = repairOrphanedTransactions(amountRepaired, wallets);
+    if ((hasChanges || !areArraysEqual(transactions, amountRepaired)) && !areArraysEqual(transactions, repaired)) {
       setTransactions(repaired);
       safeSetItem('ngwe_transactions', JSON.stringify(repaired));
     }
@@ -4125,6 +4148,38 @@ export default function App() {
     else setActiveTab(order[next]);
   };
 
+  // [v7.7.23] Bottom + menu Journal entry: enabled -> the journal
+  // screen; OFF -> Dashboard scrolled to the discover/enable card
+  // (never a dead end, and nothing journal-related mounts, listens
+  // or writes while off).
+  const handleOpenJournalFromRadial = () => {
+    if (journalEnabled) {
+      setActiveTab('journal');
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    setActiveTab('dashboard');
+    window.setTimeout(() => {
+      document.querySelector('[data-journal-discover]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 350);
+  };
+
+  // [v7.7.23] Bottom + menu Savings entry: Budget tab (guests see
+  // the pots below the lock card there too), scrolled to the pots.
+  const handleOpenSavingsFromRadial = () => {
+    setActiveTab('budget');
+    let tries = 0;
+    const scroll = () => {
+      const el = document.getElementById('savings-pots-section');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (tries++ < 10) window.setTimeout(scroll, 200);
+    };
+    window.setTimeout(scroll, 350);
+  };
+
   // [v7.7.14] Shared offline/host-unreachable notice: main shell
   // and the landing/login screen both show it.
   const offlineBanner = shouldShowOfflineBanner({ isOnline, hostUnreachable }) ? (
@@ -4507,6 +4562,7 @@ export default function App() {
               onAddJournal={(date) => setJournalEditor({ date })}
               onEditJournal={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
               onDeleteJournal={handleDeleteJournalEntry}
+              onTogglePlanDone={handleTogglePlanDone}
               journalLocked={journalLocked}
               journalPinHash={journalPinHash}
               journalPinSalt={journalPinSalt}
@@ -4534,21 +4590,25 @@ export default function App() {
               loadingMore={journal.loadingMore}
               searchedAll={journal.searchedAll}
               searchingAll={journal.searchingAll}
-              onAddToday={() => setJournalEditor({ date: getTodayLocalStr() })}
+              onAddToday={(section) => setJournalEditor({ date: getTodayLocalStr(), section })}
               onEdit={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
               onDeleteRequest={handleDeleteJournalEntry}
               onLoadMore={() => void journal.loadListPage()}
               onSearchAll={() => void journal.searchAllNotes()}
-              onAddWithPrompt={(promptText) =>
-                setJournalEditor({ date: getTodayLocalStr(), initialText: promptText + '\n\n' })
+              onAddWithPrompt={(promptText, section) =>
+                setJournalEditor({ date: getTodayLocalStr(), initialText: promptText + '\n\n', section })
               }
               onToggleBookmark={handleToggleJournalBookmark}
               onRenameTag={handleRenameJournalTag}
               onDeleteTag={handleDeleteJournalTag}
-              onAddWithTemplate={(body) =>
-                setJournalEditor({ date: getTodayLocalStr(), initialText: body })
+              onAddWithTemplate={(body, section) =>
+                setJournalEditor({ date: getTodayLocalStr(), initialText: body, section })
               }
               onJournalPinChanged={() => setJournalPinRecord(loadJournalPin())}
+              onCreatePlan={handleCreatePlan}
+              onUpdatePlan={handleUpdatePlan}
+              onTogglePlanDone={handleTogglePlanDone}
+              onConvertPlan={handleConvertPlan}
               locked={journalLocked}
               pinHash={journalPinHash}
               pinSalt={journalPinSalt}
@@ -5269,6 +5329,8 @@ export default function App() {
           onAddIncome={() => handleOpenAddTx('income', globalSingleWalletId)}
           onAddExpense={() => handleOpenAddTx('expense', globalSingleWalletId)}
           onAddDebt={handleOpenAddDebt}
+          onOpenJournal={handleOpenJournalFromRadial}
+          onOpenSavings={handleOpenSavingsFromRadial}
           rightItems={[
             (powerModules.shops || shopDetailReminders.length > 0)
               ? {
@@ -5586,6 +5648,7 @@ export default function App() {
           initialDate={journalEditor.date}
           entry={journalEditorEntry}
           initialText={journalEditor.initialText}
+          initialSection={journalEditor.section}
           syncState={journalEditorEntry ? journal.syncStateById.get(journalEditorEntry.id) : undefined}
           onClose={() => setJournalEditor(null)}
           onCreate={journal.createEntry}

@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.32");
-    expect(CURRENT_BUILD_NUMBER).toBe(441);
-    expect(VERSION_JSON.version).toBe("v7.7.32");
-    expect(VERSION_JSON.buildNumber).toBe(441);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.33");
+    expect(CURRENT_BUILD_NUMBER).toBe(442);
+    expect(VERSION_JSON.version).toBe("v7.7.33");
+    expect(VERSION_JSON.buildNumber).toBe(442);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,20 +138,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.32");
-    expect(entry.buildNumber).toBe(441);
+    expect(entry.version).toBe("v7.7.33");
+    expect(entry.buildNumber).toBe(442);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('ပြင်ဆင်ချက်');
     expect(entry.tagLabelEn).toBe('Fix');
-    expect(entry.titleMy).toBe("ရွေးထားသောနေ့ မှတ်တမ်း ပြက္ခဒိန်အောက်");
-    expect(entry.titleEn).toBe("Selected-day records under the calendar");
+    expect(entry.titleMy).toBe("မှတ်စု ပုံစံများ ပေါင်းရေးနိုင်၊ #အမှတ်အသား အကွက်သီးသန့်");
+    expect(entry.titleEn).toBe("Combinable journal templates, separate #tags field");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(13);
-    expect(entry.changesEn).toHaveLength(13);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
   });
 });
 

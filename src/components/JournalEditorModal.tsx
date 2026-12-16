@@ -16,19 +16,22 @@ import {
   JOURNAL_MOODS,
   JOURNAL_SECTIONS,
   JOURNAL_TEMPLATES,
-  completeJournalTag,
   composeJournalText,
+  extractJournalUserTags,
   journalBodyText,
   journalColorOf,
   journalMoodOf,
-  journalPartialTag,
   journalPlaceOf,
   journalSectionOf,
   journalTagSuggestions,
   journalWordCount,
-  parseJournalTemplateBoxes,
-  composeJournalTemplateBoxes,
-  applyJournalTemplate,
+  normalizeJournalTagInput,
+  parseJournalTemplateGroups,
+  composeJournalTemplateGroups,
+  addJournalTemplateToText,
+  removeJournalTemplateFromText,
+  journalTemplateGroupHasText,
+  setJournalUserTagsInText,
   setSectionInText,
   toggleColorInText,
   toggleMoodInText,
@@ -106,10 +109,18 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const [showTooLong, setShowTooLong] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   // [v7.7.31] Template boxes mode: each topic its own box.
+  // [v7.7.33] Several templates can be selected together; each is
+  // its own box section in the same entry.
   const [boxesOn, setBoxesOn] = useState(false);
+  // [v7.7.33] Separate hashtag field: chips, saved as one #tag
+  // line with the entry; inline #tags already in the text are
+  // lifted into the field on open so they never duplicate.
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState('');
   const sheetStyle = useSheetViewport(isOpen);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const openedForRef = useRef<string>('');
+  const initialSnapshotRef = useRef<string>('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -118,14 +129,25 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     openedForRef.current = key;
     setDate(entry ? entry.date : initialDate);
     // Section marker stays out of the textarea; re-applied on save.
-    const startText = entry ? setSectionInText(journalBodyText(entry), 'daily') : initialText || '';
-    setText(startText);
-    setBoxesOn(parseJournalTemplateBoxes(startText) !== null);
-    setSection(entry ? journalSectionOf(entry) : initialSection || 'daily');
-    setPlace(entry ? journalPlaceOf(entry) || '' : '');
+    const rawStart = entry ? setSectionInText(journalBodyText(entry), 'daily') : initialText || '';
+    const lifted = extractJournalUserTags(rawStart);
+    const startSection = entry ? journalSectionOf(entry) : initialSection || 'daily';
+    const startPlace = entry ? journalPlaceOf(entry) || '' : '';
+    const startBoxes = parseJournalTemplateGroups(lifted.text) !== null;
+    setText(lifted.text);
+    setTags(lifted.tags);
+    setTagInput('');
+    setBoxesOn(startBoxes);
+    setSection(startSection);
+    setPlace(startPlace);
     setBaseRevision(entry ? entry.revision : 0);
     setConflict(null);
     setShowTooLong(false);
+    // Dirty is measured against the composed form of what was
+    // opened, so lifting inline tags into the field (or old dash
+    // templates into boxes) alone never reads as an edit.
+    initialSnapshotRef.current = buildComposed(startPlace, lifted.text, lifted.tags, startSection, startBoxes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, entry, initialDate, initialSection]);
 
   useEffect(() => {
@@ -134,14 +156,76 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const composedText = setSectionInText(composeJournalText(place, text), section);
+  // Compose the stored text: empty template groups save nothing,
+  // inline #tags typed in the body merge into the tag field's
+  // chips (one trailing line, never duplicated), then place and
+  // the section marker are applied as before.
+  function buildComposed(
+    placeValue: string,
+    bodyText: string,
+    tagValues: string[],
+    sectionValue: JournalSectionId,
+    boxesValue: boolean,
+  ): string {
+    const groups = boxesValue ? parseJournalTemplateGroups(bodyText) : null;
+    const pruned = groups
+      ? composeJournalTemplateGroups(groups, my ? 'my' : 'en')
+      : bodyText;
+    const inline = extractJournalUserTags(pruned);
+    const merged = [...tagValues];
+    for (const tag of inline.tags) if (!merged.includes(tag)) merged.push(tag);
+    return setSectionInText(
+      composeJournalText(placeValue, setJournalUserTagsInText(inline.text, merged)),
+      sectionValue,
+    );
+  }
+
+  const composedText = buildComposed(place, text, tags, section, boxesOn);
   const dirty = entry
-    ? date !== entry.date || composedText !== entry.text
-    : text.trim().length > 0 || place.trim().length > 0;
+    ? date !== entry.date || composedText !== initialSnapshotRef.current
+    : text.trim().length > 0 || place.trim().length > 0 || tags.length > 0;
   const tooLong = composedText.length > JOURNAL_MAX_TEXT_LENGTH;
-  const boxes = boxesOn ? parseJournalTemplateBoxes(text) : null;
-  const canSave = isValidJournalDate(date) && !tooLong &&
-    (boxes ? boxes.values.some((v) => v.trim().length > 0) : text.trim().length > 0);
+  const boxes = boxesOn ? parseJournalTemplateGroups(text) : null;
+  const hasBody = boxes
+    ? boxes.freeText.trim().length > 0 ||
+      boxes.groups.some((g) => g.values.some((v) => v.trim().length > 0))
+    : text.trim().length > 0;
+  const canSave = isValidJournalDate(date) && !tooLong && (hasBody || tags.length > 0);
+
+  const commitTagInput = (raw: string) => {
+    const parts = raw.split(/[\s,]+/).filter(Boolean);
+    if (parts.length === 0) return;
+    setTags((prev) => {
+      const next = [...prev];
+      for (const part of parts) {
+        const tag = normalizeJournalTagInput(part);
+        if (tag && !next.includes(tag)) next.push(tag);
+      }
+      return next;
+    });
+    setTagInput('');
+  };
+
+  const toggleTemplate = (templateId: string) => {
+    const parsed = parseJournalTemplateGroups(text);
+    const active = !!parsed?.groups.some((g) => g.templateId === templateId);
+    if (!active) {
+      // Adding beside existing writing: nothing typed is touched.
+      setText(addJournalTemplateToText(text, templateId, my ? 'my' : 'en'));
+      setBoxesOn(true);
+      return;
+    }
+    if (journalTemplateGroupHasText(parsed, templateId)) {
+      const tpl = JOURNAL_TEMPLATES.find((t) => t.id === templateId);
+      const name = tpl ? (my ? tpl.my : tpl.en) : templateId;
+      const message = my
+        ? `"${name}" အကွက်ထဲက ရေးထားတာတွေ ပျက်သွားပါမည်။ အခြားအကွက်တွေက မပျက်ပါ။ ဖယ်မလား?`
+        : `The writing inside "${name}" will be removed. Other sections stay. Remove it?`;
+      if (!window.confirm(message)) return;
+    }
+    setText(removeJournalTemplateFromText(text, templateId, my ? 'my' : 'en'));
+    setBoxesOn(true);
+  };
 
   const requestClose = () => {
     if (dirty) {
@@ -313,8 +397,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             <p className="mt-1 text-[11px] font-semibold text-slate-400">
               {textOf(
                 {
-                  my: '#အမှတ်အသား ရေးထည့်လျှင် နောက်ပိုင်း အမျိုးအစားအလိုက် ပြန်ရှာနိုင်သည် — ဥပမာ #မိသားစု',
-                  en: 'Add #tags in your note to find it by topic later — for example #family',
+                  my: '#အမှတ်အသား အကွက်ထဲ ထည့်ထားလျှင် နောက်ပိုင်း အမျိုးအစားအလိုက် ပြန်ရှာနိုင်သည် — ဥပမာ #မိသားစု',
+                  en: 'Tags in the # Tags field below let you find this note by topic later — for example #family',
                 },
                 lang,
               )}
@@ -371,27 +455,71 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
           )}
           {boxes ? (
-            <div className="grid gap-2" data-journal-template-boxes={boxes.templateId}>
-              {(my
-                ? JOURNAL_TEMPLATES.find((tpl) => tpl.id === boxes.templateId)?.fieldsMy
-                : JOURNAL_TEMPLATES.find((tpl) => tpl.id === boxes.templateId)?.fieldsEn
-              )?.map((label, i) => (
-                <label key={label} className="block rounded-2xl border border-violet-100 bg-violet-50/60 p-2.5">
-                  <span className="mb-1 block text-xs font-black text-violet-900">{label}</span>
+            <div className="grid gap-3" data-journal-template-boxes={boxes.groups.map((g) => g.templateId).join(',')}>
+              {boxes.freeText.trim() !== '' || boxes.groups.length === 0 ? (
+                <label className="block rounded-2xl border border-slate-200 bg-slate-50 p-2.5">
+                  <span className="mb-1 block text-xs font-black text-slate-700">
+                    {my ? 'မှတ်စု' : 'Note'}
+                  </span>
                   <textarea
-                    value={boxes.values[i] || ''}
-                    rows={2}
-                    data-journal-template-box={i}
-                    aria-label={label}
+                    value={boxes.freeText}
+                    rows={3}
+                    data-journal-free-text="true"
+                    aria-label={my ? 'မှတ်စု' : 'Note'}
                     onChange={(event) => {
-                      const next = [...boxes.values];
-                      next[i] = event.target.value;
-                      setText(composeJournalTemplateBoxes(boxes.templateId, next, my ? 'my' : 'en', boxes.extra));
+                      setText(composeJournalTemplateGroups(
+                        { ...boxes, freeText: event.target.value }, my ? 'my' : 'en', true,
+                      ));
                     }}
-                    className="w-full resize-y rounded-xl border border-violet-100 bg-white px-3 py-2.5 text-base leading-relaxed text-slate-900 outline-none focus:border-violet-400"
+                    className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base leading-relaxed text-slate-900 outline-none focus:border-violet-400"
                   />
                 </label>
-              ))}
+              ) : null}
+              {boxes.groups.map((group, groupIndex) => {
+                const tpl = JOURNAL_TEMPLATES.find((t) => t.id === group.templateId);
+                if (!tpl) return null;
+                const labels = my ? tpl.fieldsMy : tpl.fieldsEn;
+                return (
+                  <section key={`${group.templateId}-${groupIndex}`}
+                    data-journal-template-group={group.templateId}
+                    className="grid gap-2 rounded-2xl border border-violet-200 bg-violet-50/40 p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="min-w-0 text-sm font-black text-violet-900">
+                        {my ? tpl.my : tpl.en}
+                      </h3>
+                      <button type="button"
+                        data-journal-template-remove={group.templateId}
+                        aria-label={my ? `${tpl.my} ဖယ်မည်` : `Remove ${tpl.en}`}
+                        title={my ? `${tpl.my} ဖယ်မည်` : `Remove ${tpl.en}`}
+                        onClick={() => toggleTemplate(group.templateId)}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {labels.map((label, i) => (
+                      <label key={label} className="block rounded-2xl border border-violet-100 bg-violet-50/60 p-2.5">
+                        <span className="mb-1 block text-xs font-black text-violet-900">{label}</span>
+                        <textarea
+                          value={group.values[i] || ''}
+                          rows={2}
+                          data-journal-template-box={i}
+                          data-journal-template-box-template={group.templateId}
+                          aria-label={`${my ? tpl.my : tpl.en} — ${label}`}
+                          onChange={(event) => {
+                            const nextGroups = boxes.groups.map((g, gi) => gi === groupIndex
+                              ? { ...g, values: g.values.map((v, vi) => (vi === i ? event.target.value : v)) }
+                              : g);
+                            setText(composeJournalTemplateGroups(
+                              { ...boxes, groups: nextGroups }, my ? 'my' : 'en', true,
+                            ));
+                          }}
+                          className="w-full resize-y rounded-xl border border-violet-100 bg-white px-3 py-2.5 text-base leading-relaxed text-slate-900 outline-none focus:border-violet-400"
+                        />
+                      </label>
+                    ))}
+                  </section>
+                );
+              })}
               <button type="button" data-journal-boxes-to-text="true"
                 onClick={() => setBoxesOn(false)}
                 className="min-h-11 justify-self-start rounded-full bg-slate-100 px-3.5 text-xs font-black text-slate-700">
@@ -399,6 +527,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
               </button>
             </div>
           ) : (
+          <>
           <textarea
             ref={textareaRef}
             value={text}
@@ -415,26 +544,110 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-base leading-relaxed text-slate-900 outline-none focus:border-violet-400"
             data-journal-textarea="true"
           />
+          {parseJournalTemplateGroups(text) !== null && (
+            <button type="button" data-journal-text-to-boxes="true"
+              onClick={() => setBoxesOn(true)}
+              className="mt-1.5 min-h-11 rounded-full bg-violet-50 px-3.5 text-xs font-black text-violet-700 ring-1 ring-violet-100">
+              {my ? 'အကွက်များဖြင့် ပြင်မည်' : 'Edit in boxes'}
+            </button>
           )}
-          {!entry && (
-            <div className="mb-2" data-journal-editor-templates="true">
-              <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'ပုံစံ' : 'Template'}</span>
-              <div className="flex flex-wrap gap-1.5">
-                {JOURNAL_TEMPLATES.map((tpl) => (
+          </>
+          )}
+
+          {/* [v7.7.33] Multi-select template picker: tap to add a
+              box section beside the existing writing, tap again
+              (or the section ×) to remove only that section —
+              with a confirm first when it holds writing. Shown
+              for new and existing entries alike, so a travel note
+              can gain a work section later, or stay separate. */}
+          <div className="mb-2 mt-2" data-journal-editor-templates="true">
+            <span className="mb-1 block text-xs font-bold text-slate-500">
+              {my ? 'ပုံစံ (တစ်ခုထက်ပို ရွေးနိုင်သည်)' : 'Templates (choose more than one)'}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {JOURNAL_TEMPLATES.map((tpl) => {
+                const active = !!parseJournalTemplateGroups(text)?.groups
+                  .some((g) => g.templateId === tpl.id);
+                return (
                   <button key={tpl.id} type="button" data-journal-editor-template={tpl.id}
-                    onClick={() => {
-                      // [v7.7.31] Never replace typed text: it moves
-                      // into the first box (applyJournalTemplate).
-                      setText(applyJournalTemplate(text, tpl.id, my ? 'my' : 'en'));
-                      setBoxesOn(true);
-                    }}
-                    className="min-h-11 rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700 ring-1 ring-violet-100">
-                    {my ? tpl.my : tpl.en}
+                    aria-pressed={active}
+                    onClick={() => toggleTemplate(tpl.id)}
+                    className={`min-h-11 rounded-full px-3 text-xs font-black ${
+                      active
+                        ? 'bg-violet-600 text-white'
+                        : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'
+                    }`}>
+                    {active ? '✓ ' : ''}{my ? tpl.my : tpl.en}
                   </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* [v7.7.33] Separate hashtag field with removable chips. */}
+          <div className="mb-2" data-journal-tag-field="true">
+            <span className="mb-1 block text-xs font-bold text-slate-500">
+              {my ? '# အမှတ်အသား' : '# Tags'}
+            </span>
+            {tags.length > 0 && (
+              <div className="mb-1.5 flex flex-wrap gap-1.5">
+                {tags.map((tag) => (
+                  <span key={tag} data-journal-tag-chip={tag}
+                    className="inline-flex min-h-11 items-center gap-1 rounded-full bg-violet-100 py-1 pl-3 pr-1 text-xs font-black text-violet-800">
+                    #{tag}
+                    <button type="button" data-journal-tag-remove={tag}
+                      aria-label={my ? `#${tag} ဖယ်မည်` : `Remove #${tag}`}
+                      title={my ? `#${tag} ဖယ်မည်` : `Remove #${tag}`}
+                      onClick={() => setTags(tags.filter((t) => t !== tag))}
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-violet-700">
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </span>
                 ))}
               </div>
+            )}
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                value={tagInput}
+                data-journal-tag-input="true"
+                aria-label={my ? '# အမှတ်အသား ထည့်မည်' : 'Add a # tag'}
+                placeholder={my ? 'ဥပမာ — မိသားစု' : 'e.g. family'}
+                onChange={(event) => setTagInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ',') {
+                    event.preventDefault();
+                    commitTagInput(tagInput);
+                  }
+                }}
+                onBlur={() => commitTagInput(tagInput)}
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-semibold text-slate-800 outline-none focus:border-violet-400"
+              />
+              <button type="button" data-journal-tag-add="true"
+                onClick={() => commitTagInput(tagInput)}
+                className="min-h-11 shrink-0 rounded-xl bg-violet-600 px-3.5 text-xs font-black text-white">
+                {my ? 'ထည့်မည်' : 'Add'}
+              </button>
             </div>
-          )}
+            {(() => {
+              const partial = tagInput.trim().replace(/^#/, '');
+              if (!partial) return null;
+              const suggestions = journalTagSuggestions(allEntries, partial)
+                .filter((tag) => !tags.includes(tag));
+              if (suggestions.length === 0) return null;
+              return (
+                <div className="mt-1.5 flex flex-wrap gap-1.5" data-journal-tag-autocomplete="true">
+                  {suggestions.map((tag) => (
+                    <button key={tag} type="button" data-journal-tag-suggestion={tag}
+                      onClick={() => { commitTagInput(tag); }}
+                      className="min-h-11 rounded-full bg-violet-600 px-3.5 text-xs font-black text-white">
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
+          </div>
 
           <label className="mb-2 block">
             <span className="mb-1 block text-xs font-bold text-slate-500">
@@ -450,24 +663,6 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             />
           </label>
 
-
-          {(() => {
-            const partial = journalPartialTag(text);
-            if (partial === null) return null;
-            const suggestions = journalTagSuggestions(allEntries, partial);
-            if (suggestions.length === 0) return null;
-            return (
-              <div className="mt-1.5 flex flex-wrap gap-1.5" data-journal-tag-autocomplete="true">
-                {suggestions.map((tag) => (
-                  <button key={tag} type="button" data-journal-tag-suggestion={tag}
-                    onClick={() => setText(completeJournalTag(text, tag))}
-                    className="min-h-11 rounded-full bg-violet-600 px-3.5 text-xs font-black text-white">
-                    #{tag}
-                  </button>
-                ))}
-              </div>
-            );
-          })()}
           {showPreview && (
             <div className="mt-2 rounded-2xl bg-violet-50 px-3 py-2.5 ring-1 ring-violet-100" data-journal-preview="true">
               <JournalRichText entry={{ text: composedText }} className="text-[15px] leading-relaxed text-slate-800" />

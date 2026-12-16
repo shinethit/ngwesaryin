@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.32");
-    expect(CURRENT_BUILD_NUMBER).toBe(441);
-    expect(VERSION_JSON.version).toBe("v7.7.32");
-    expect(VERSION_JSON.buildNumber).toBe(441);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.33");
+    expect(CURRENT_BUILD_NUMBER).toBe(442);
+    expect(VERSION_JSON.version).toBe("v7.7.33");
+    expect(VERSION_JSON.buildNumber).toBe(442);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.32");
-    expect(entry.buildNumber).toBe(441);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာပြင်မှာ ပြက္ခဒိန်အောက်မှာ မှတ်စု (Journal) က အရင်လာပြီး ရွေးထားသောနေ့ မှတ်တမ်းများက မှတ်စုအောက်မှာမှ ရှိနေလို့ ရွေးထားတဲ့နေ့ရဲ့ မှတ်တမ်းကို ကြည့်ဖို့ မှတ်စုကို ကျော်ဆင်းရပါတယ်။");
+    expect(entry.version).toBe("v7.7.33");
+    expect(entry.buildNumber).toBe(442);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခရီးသွား မှတ်စု ရေးထားပြီး အလုပ် မှတ်တမ်း ပုံစံကို နှိပ်လိုက်ရင် ခရီးသွား အကွက်တွေ ပျောက်သွားသလို ဖြစ်ခဲ့ပါတယ် — စာတွေ လုံးဝ မပျက်ပေမယ့် အလုပ်ပုံစံရဲ့ ပထမအကွက်ထဲ အကုန် စုပြုံရောက်သွားပြီး အကွက်ခေါင်းစဉ်တွေ ပျောက်ခဲ့ပါတယ်။ မှတ်စုဟောင်း ပြင်တဲ့အခါမှာလည်း ပုံစံရွေးစရာ မပေါ်ခဲ့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

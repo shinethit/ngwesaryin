@@ -393,9 +393,9 @@ describe('F-05/F-06/F-07 + paired-label rule', () => {
   });
   it('Smart Calendar one-line labels per user example', () => {
     const s = read('components/SmartCalendarCard.tsx');
-    expect(s).toContain("pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Smart Calendar Summary', lang)");
-    expect(pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Smart Calendar Summary', 'my')).toBe('စာရင်းပြက္ခဒိန်ချုပ်');
-    expect(pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Smart Calendar Summary', 'en')).toBe('Smart Calendar Summary');
+    expect(s).toContain("pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Calendar Summary', lang)");
+    expect(pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Calendar Summary', 'my')).toBe('စာရင်းပြက္ခဒိန်ချုပ်');
+    expect(pick('စာရင်းပြက္ခဒိန်ချုပ်', 'Calendar Summary', 'en')).toBe('Calendar Summary');
   });
   it('F-06 save/total/qty localised, TH dashboard sentence translated', () => {
     const tx = read('components/TransactionModal.tsx');

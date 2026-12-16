@@ -122,7 +122,7 @@ describe('v7.7.31 journal simplify UI (source)', () => {
   });
   it('editor section picker + marker kept out of textarea', () => {
     expect(editor).toContain('data-journal-section-option={s.id}');
-    expect(editor).toContain('setSectionInText(composeJournalText(place, text), section)');
+    expect(editor).toContain('composeJournalText(placeValue, setJournalUserTagsInText(inline.text, merged))');
   });
 });
 
@@ -139,15 +139,16 @@ describe('v7.7.31 dashboard quick-access fold + calendar header (source)', () =>
     // heading row comes before the grid
     expect(dash.indexOf('data-quick-access-toggle')).toBeLessThan(dash.indexOf('data-quick-access-grid'));
   });
-  it('calendar heading + month selector: one line where readable, full-width selector in narrow card', () => {
-    // Narrow card (phone + desktop side column): heading line,
-    // then selector full width below — never the crushed 148px
-    // pill. Wide card (>=480px container): one shared line.
-    expect(cal).toContain('flex flex-col gap-1.5 @[480px]:flex-row @[480px]:items-center @[480px]:justify-between');
+  it('calendar heading + month selector: ONE line at every width', () => {
+    // [v7.7.33] User rejected the narrow-card two-row stack:
+    // heading + selector share one row on phones too, with a
+    // compact heading and a flexing selector.
+    expect(cal).toContain('data-calendar-header-row className="flex flex-row items-center');
+    expect(cal).not.toContain('flex flex-col gap-1.5 @[480px]:flex-row');
     expect(cal).toContain('data-calendar-month-selector');
-    expect(cal).toContain('flex w-full min-w-0 items-center');
+    expect(cal).toContain('flex min-w-0 flex-1 items-center');
     expect(cal).not.toContain('min-w-[148px]');
-    expect(cal).toContain('@[480px]:min-w-[230px]');
+    expect(cal).toContain('data-calendar-summary-heading');
     expect(cal).toContain('data-calendar-month-heading');
     // Compact month title (ဒီဇင်ဘာ 2026), not the long form.
     expect(cal).toContain("'{1} {0}', '{2} {0}'");
@@ -242,8 +243,8 @@ describe('v7.7.31 default category icons reassigned, custom preserved', () => {
 
 describe('v7.7.31 version + windows paths', () => {
   it('version lockstep', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.32');
-    expect(CURRENT_BUILD_NUMBER).toBe(441);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.33');
+    expect(CURRENT_BUILD_NUMBER).toBe(442);
   });
   it('path normalisation handles Windows backslashes', () => {
     expect(norm('src\\components\\JournalView.tsx')).toBe('src/components/JournalView.tsx');

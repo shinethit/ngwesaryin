@@ -146,35 +146,37 @@ describe('v7.7.31 regen: guest Debt crash + template append', () => {
     }
   });
 
-  it('tapping a template preserves typed free text in the first box', () => {
+  it('tapping a template preserves typed free text beside the boxes', () => {
+    // [v7.7.33] Free text stays its own note above the template
+    // section instead of being moved into the first box.
     const typed = 'ဒီနေ့ ဈေးသွားခဲ့သည်။\nပျော်တယ်။';
     const applied = applyJournalTemplate(typed, 'daily', 'my');
+    expect(applied).toContain(typed);
     const parsed = parseJournalTemplateBoxes(applied);
     expect(parsed?.templateId).toBe('daily');
-    expect(parsed?.values[0]).toBe(typed);
-    expect(parsed?.values.slice(1)).toEqual(['', '', '']);
-    // round-trip exact through compose/parse
-    const recomposed = composeJournalTemplateBoxes('daily', parsed!.values, 'my', parsed!.extra);
-    expect(parseJournalTemplateBoxes(recomposed)?.values).toEqual(parsed!.values);
+    expect(parsed?.values).toEqual(['', '', '', '']);
   });
 
-  it('template apply: empty stays empty, tags kept, same template no-op, switch carries values', () => {
+  it('template apply: empty stays empty, tags kept, same no-op, adding keeps both sections', () => {
     const fresh = applyJournalTemplate('', 'work', 'en');
     expect(parseJournalTemplateBoxes(fresh)?.values).toEqual(['', '', '']);
     const tagged = applyJournalTemplate('hello world\n#mood-good', 'daily', 'en');
-    const parsedTagged = parseJournalTemplateBoxes(tagged);
-    expect(parsedTagged?.values[0]).toBe('hello world');
-    expect(parsedTagged?.extra).toContain('#mood-good');
+    expect(tagged).toContain('hello world');
+    expect(tagged).toContain('#mood-good');
     const filled = composeJournalTemplateBoxes('daily', ['a', 'b', '', ''], 'en');
     expect(applyJournalTemplate(filled, 'daily', 'en')).toBe(filled);
-    const switched = parseJournalTemplateBoxes(applyJournalTemplate(filled, 'work', 'en'));
-    expect(switched?.templateId).toBe('work');
-    expect(switched?.values[0]).toBe('a\n\nb');
+    // [v7.7.33] Adding work beside daily keeps daily's boxes as
+    // their own section (previously collapsed into work box 1).
+    const combined = applyJournalTemplate(filled, 'work', 'en');
+    expect(combined).toContain('## What happened\na');
+    expect(combined).toContain('## How I felt\nb');
+    expect(combined).toContain('# Work');
   });
 
-  it('editor template tap goes through applyJournalTemplate, never bare replace', () => {
+  it('editor template tap adds/removes one section, never bare replace', () => {
     const editor = read('../../components/JournalEditorModal.tsx');
-    expect(editor).toContain('applyJournalTemplate(text, tpl.id');
+    expect(editor).toContain('addJournalTemplateToText(text, templateId');
+    expect(editor).toContain('removeJournalTemplateFromText(text, templateId');
     expect(editor).not.toContain("composeJournalTemplateBoxes(tpl.id, tpl.fieldsMy.map(() => '')");
   });
 });

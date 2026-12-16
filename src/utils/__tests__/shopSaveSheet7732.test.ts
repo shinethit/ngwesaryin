@@ -52,8 +52,8 @@ describe('journal sheet cannot shift (v7.7.32)', () => {
   it('editor fields are 16px so iOS does not auto-zoom on focus', () => {
     expect(EDITOR).not.toContain('text-[15px] leading-relaxed text-slate-900');
     expect(EDITOR).not.toContain('px-3 py-2.5 text-sm font-semibold text-slate-800');
-    expect(EDITOR.split('text-base leading-relaxed text-slate-900').length - 1).toBe(2);
-    expect(EDITOR.split('px-3 py-2.5 text-base font-semibold text-slate-800').length - 1).toBe(2);
+    expect(EDITOR.split('text-base leading-relaxed text-slate-900').length - 1).toBe(3);
+    expect(EDITOR.split('px-3 py-2.5 text-base font-semibold text-slate-800').length - 1).toBe(3);
   });
   it('body is fixed-locked with scroll restore, refcounted', () => {
     expect(SHEET).toContain("body.style.position = 'fixed';");

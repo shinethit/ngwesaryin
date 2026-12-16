@@ -60,6 +60,56 @@ export function journalTagsOf(entry: Pick<JournalEntry, 'text'>): string[] {
   );
 }
 
+/** Reserved markers are never user tags (#section-*, #plan, …). */
+export function isReservedJournalTag(tag: string): boolean {
+  const t = tag.toLowerCase();
+  return t === 'fav' || t === 'plan' || t === 'plan-done' ||
+    /^color-(violet|rose|amber|emerald|sky|slate)$/.test(t) ||
+    /^section-(daily|work|health|family|thoughts|gratitude)$/.test(t) ||
+    (t.startsWith(MOOD_TAG_PREFIX) && isJournalMood(t.slice(MOOD_TAG_PREFIX.length)));
+}
+
+/** Normalise one tag-field entry; null for empty/reserved input. */
+export function normalizeJournalTagInput(raw: string): string | null {
+  const tag = raw.trim().replace(/^#+/, '').trim().replace(/\s+/g, '-').toLowerCase();
+  if (!tag || !/^[\p{L}\p{M}\p{N}_-]+$/u.test(tag)) return null;
+  return isReservedJournalTag(tag) ? null : tag;
+}
+
+/**
+ * [v7.7.33] Split user #tags out of entry text for the editor's
+ * separate hashtag field: tags come back as chips and the text
+ * keeps everything else (reserved #mood-/#color-/#section-/#plan
+ * markers stay in the text). Saving writes the chips back as one
+ * tag line, so a save/reopen round-trip never duplicates a tag.
+ */
+export function extractJournalUserTags(text: string): { tags: string[]; text: string } {
+  const tags = journalTagsOf({ text });
+  if (tags.length === 0) return { tags, text };
+  const wanted = new Set(tags);
+  const stripped = text
+    .replace(/#([\p{L}\p{M}\p{N}_-]+)/gu, (whole, name: string) =>
+      wanted.has(name.toLowerCase()) ? '' : whole)
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return { tags, text: stripped };
+}
+
+/** Write the tag-field chips back as one trailing #tag line. */
+export function setJournalUserTagsInText(text: string, tags: string[]): string {
+  const clean: string[] = [];
+  for (const raw of tags) {
+    const tag = normalizeJournalTagInput(raw);
+    if (tag && !clean.includes(tag)) clean.push(tag);
+  }
+  const body = extractJournalUserTags(text).text;
+  if (clean.length === 0) return body;
+  const line = clean.map((t) => `#${t}`).join(' ');
+  return body ? `${body}\n\n${line}` : line;
+}
+
 /**
  * Set or clear the mood inside the draft text: any existing
  * reserved #mood-* tag is removed, then the chosen one is
@@ -471,7 +521,7 @@ export interface JournalTemplateBoxes {
   extra: string;
 }
 
-const RESERVED_TAG_LINE = /^#(mood|color|section)-|^#fav\b/;
+const RESERVED_TAG_LINE = /^#(mood|color|section)-|^#(fav|plan|plan-done)\b/;
 
 export function composeJournalTemplateBoxes(
   templateId: string,
@@ -493,6 +543,17 @@ export function composeJournalTemplateBoxes(
 
 /** Parse box-format or old dash-format template text; null for free text. */
 export function parseJournalTemplateBoxes(text: string): JournalTemplateBoxes | null {
+  // [v7.7.33] Multi-group aware: first group wins for this legacy
+  // single-template view; free text rides along in `extra`.
+  const grouped = parseJournalTemplateGroups(text);
+  if (grouped && grouped.groups.length > 0) {
+    const first = grouped.groups[0];
+    return {
+      templateId: first.templateId,
+      values: first.values,
+      extra: [grouped.freeText, grouped.extra].filter((x) => x.trim()).join('\n'),
+    };
+  }
   const lines = text.split('\n');
   const headingIdx = lines.findIndex((l) => l.trim() !== '' && !RESERVED_TAG_LINE.test(l.trim()));
   if (headingIdx < 0) return null;
@@ -543,36 +604,177 @@ export function parseJournalTemplateBoxes(text: string): JournalTemplateBoxes | 
   return { templateId: tpl.id, values, extra: extraLines.join('\n') };
 }
 
-/** [v7.7.31] Apply a template WITHOUT losing typed text: free
- * text already written moves into the first box (visible and
- * editable, round-trips exactly); reserved mood/colour/section
- * tag lines stay as extra. Tapping the same template again is a
- * no-op; switching templates carries filled box values over. */
-export function applyJournalTemplate(
+/** [v7.7.33] Combinable templates: one entry can carry several
+ * template groups, each its own box section in the same readable
+ * plain text (# Trip … # Work …). Adding a template never touches
+ * the boxes already written; removing one drops only that group
+ * (the editor confirms first when it holds text). Free text typed
+ * before any template stays as its own note above the groups,
+ * and reserved marker lines (#mood-/#color-/#section-/#plan)
+ * stay in `extra`, preserved verbatim. Legacy single-template
+ * and old dash-format entries parse as one group; free text with
+ * no template heading never matches. */
+export interface JournalTemplateGroup {
+  templateId: string;
+  values: string[];
+}
+export interface JournalTemplateGroups {
+  groups: JournalTemplateGroup[];
+  freeText: string;
+  extra: string;
+}
+
+export function parseJournalTemplateGroups(text: string): JournalTemplateGroups | null {
+  const groups: JournalTemplateGroup[] = [];
+  const freeLines: string[] = [];
+  const extraLines: string[] = [];
+  let current: JournalTemplateGroup | null = null;
+  let currentTpl: JournalTemplate | null = null;
+  let box = -1;
+  let matched = 0;
+  let stray = 0;
+  for (const raw of text.split('\n')) {
+    const line = raw.trimEnd();
+    const trimmed = line.trim();
+    if (RESERVED_TAG_LINE.test(trimmed)) { extraLines.push(trimmed); box = -1; continue; }
+    const headingMatch = /^#\s+(.+)$/.exec(trimmed);
+    if (headingMatch) {
+      const heading = headingMatch[1].trim();
+      const tpl = JOURNAL_TEMPLATES.find((t) => t.headingMy === heading || t.headingEn === heading);
+      if (tpl) {
+        currentTpl = tpl;
+        current = { templateId: tpl.id, values: tpl.fieldsMy.map(() => '') };
+        groups.push(current);
+        box = -1;
+        continue;
+      }
+    }
+    if (current && currentTpl) {
+      const boxMatch = /^##\s+(.+)$/.exec(trimmed);
+      if (boxMatch) {
+        const label = boxMatch[1].trim();
+        const idx = currentTpl.fieldsMy.indexOf(label) >= 0
+          ? currentTpl.fieldsMy.indexOf(label) : currentTpl.fieldsEn.indexOf(label);
+        box = idx;
+        if (idx >= 0) matched += 1;
+        else { extraLines.push(line); stray += 1; }
+        continue;
+      }
+      const dashMatch = /^-\s+(.*)$/.exec(trimmed);
+      if (dashMatch && box < 0) {
+        const rest = dashMatch[1];
+        const sep = rest.indexOf(' — ');
+        const label = sep >= 0 ? rest.slice(0, sep).trim() : '';
+        const idx = label
+          ? (currentTpl.fieldsMy.indexOf(label) >= 0
+            ? currentTpl.fieldsMy.indexOf(label) : currentTpl.fieldsEn.indexOf(label))
+          : current.values.findIndex((v) => v === '');
+        if (idx >= 0 && (label || currentTpl.id === 'gratitude')) {
+          current.values[idx] = sep >= 0 ? rest.slice(sep + 3).trim() : rest.trim();
+          matched += 1;
+          continue;
+        }
+      }
+      if (box >= 0) {
+        current.values[box] = current.values[box] ? `${current.values[box]}\n${line}` : line;
+        continue;
+      }
+      if (trimmed) { extraLines.push(line); stray += 1; }
+      continue;
+    }
+    freeLines.push(line);
+  }
+  if (groups.length === 0) return null;
+  // A heading followed only by unmatched prose is free text that
+  // happens to start with a template word — never reinterpret it.
+  if (matched === 0 && stray > 0) return null;
+  for (const g of groups) g.values = g.values.map((v) => v.trim());
+  return {
+    groups,
+    freeText: freeLines.join('\n').trim(),
+    extra: extraLines.join('\n'),
+  };
+}
+
+export function composeJournalTemplateGroups(
+  parsed: JournalTemplateGroups,
+  lang: 'my' | 'en',
+  keepEmptyGroups = false,
+): string {
+  const parts: string[] = [];
+  if (parsed.freeText.trim()) parts.push(parsed.freeText.trim());
+  for (const group of parsed.groups) {
+    const tpl = JOURNAL_TEMPLATES.find((t) => t.id === group.templateId);
+    if (!tpl) continue;
+    const hasText = group.values.some((v) => v.trim());
+    if (!hasText && !keepEmptyGroups) continue;
+    const labels = lang === 'my' ? tpl.fieldsMy : tpl.fieldsEn;
+    const heading = lang === 'my' ? tpl.headingMy : tpl.headingEn;
+    const section = [`# ${heading}`];
+    group.values.forEach((value, i) => {
+      if (value.trim()) section.push(`## ${labels[i]}\n${value.trim()}`);
+    });
+    parts.push(section.join('\n\n'));
+  }
+  if (parsed.extra.trim()) parts.push(parsed.extra.trim());
+  return parts.join('\n\n');
+}
+
+export function journalTemplateGroupHasText(
+  parsed: JournalTemplateGroups | null,
+  templateId: string,
+): boolean {
+  return !!parsed?.groups.some(
+    (g) => g.templateId === templateId && g.values.some((v) => v.trim()),
+  );
+}
+
+/** Add one template group beside whatever is already written. */
+export function addJournalTemplateToText(
   currentText: string,
   templateId: string,
   lang: 'my' | 'en',
 ): string {
   const tpl = JOURNAL_TEMPLATES.find((t) => t.id === templateId);
   if (!tpl) return currentText;
-  const existing = parseJournalTemplateBoxes(currentText);
-  if (existing?.templateId === templateId) return currentText;
-  const values = tpl.fieldsMy.map(() => '');
-  let extra = '';
-  if (existing) {
-    values[0] = existing.values.filter((v) => v.trim()).join('\n\n');
-    extra = existing.extra;
-  } else if (currentText.trim()) {
+  const parsed = parseJournalTemplateGroups(currentText);
+  if (parsed?.groups.some((g) => g.templateId === templateId)) return currentText;
+  const next: JournalTemplateGroups = parsed ?? { groups: [], freeText: '', extra: '' };
+  if (!parsed && currentText.trim()) {
     const tagLines: string[] = [];
     const bodyLines: string[] = [];
     for (const line of currentText.split('\n')) {
       if (RESERVED_TAG_LINE.test(line.trim())) tagLines.push(line.trim());
       else bodyLines.push(line);
     }
-    values[0] = bodyLines.join('\n').trim();
-    extra = tagLines.join('\n');
+    next.freeText = bodyLines.join('\n').trim();
+    next.extra = tagLines.join('\n');
   }
-  return composeJournalTemplateBoxes(templateId, values, lang, extra);
+  next.groups = [...next.groups, { templateId, values: tpl.fieldsMy.map(() => '') }];
+  return composeJournalTemplateGroups(next, lang, true);
+}
+
+/** Remove only that template group; every other box stays. */
+export function removeJournalTemplateFromText(
+  currentText: string,
+  templateId: string,
+  lang: 'my' | 'en',
+): string {
+  const parsed = parseJournalTemplateGroups(currentText);
+  if (!parsed) return currentText;
+  parsed.groups = parsed.groups.filter((g) => g.templateId !== templateId);
+  return composeJournalTemplateGroups(parsed, lang, true);
+}
+
+/** [v7.7.33] Applying a template now ADDS its box section beside
+ * the existing writing instead of replacing/collapsing it into
+ * the new template's first box. Same-template tap is a no-op. */
+export function applyJournalTemplate(
+  currentText: string,
+  templateId: string,
+  lang: 'my' | 'en',
+): string {
+  return addJournalTemplateToText(currentText, templateId, lang);
 }
 
 /** Hashtag autocomplete: existing tags matching the partial after #. */

@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.32');
-    expect(CURRENT_BUILD_NUMBER).toBe(441);
-    expect(VERSION_JSON.version).toBe('v7.7.32');
-    expect(VERSION_JSON.buildNumber).toBe(441);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.33');
+    expect(CURRENT_BUILD_NUMBER).toBe(442);
+    expect(VERSION_JSON.version).toBe('v7.7.33');
+    expect(VERSION_JSON.buildNumber).toBe(442);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.32');
-    expect(entry.buildNumber).toBe(441);
+    expect(entry.version).toBe('v7.7.33');
+    expect(entry.buildNumber).toBe(442);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ရွေးထားသောနေ့ မှတ်တမ်း ပြက္ခဒိန်အောက်");
-    expect(entry.titleEn).toBe("Selected-day records under the calendar");
+    expect(entry.titleMy).toBe("မှတ်စု ပုံစံများ ပေါင်းရေးနိုင်၊ #အမှတ်အသား အကွက်သီးသန့်");
+    expect(entry.titleEn).toBe("Combinable journal templates, separate #tags field");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(13);
-    expect(entry.changesEn).toHaveLength(13);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
     expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ');
     expect(entry.changesEn[0]).toContain('Root cause');
-    expect(entry.changesMy[12]).toContain('စမ်းသပ်စစ်ဆေးမှု');
-    expect(entry.changesEn[12]).toContain('Verification');
+    expect(entry.changesMy[5]).toContain('စမ်းသပ်စစ်ဆေးမှု');
+    expect(entry.changesEn[5]).toContain('Verification');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[36];
+    const prev = VERSION_HISTORY[37];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

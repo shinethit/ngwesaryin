@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.32");
-    expect(CURRENT_BUILD_NUMBER).toBe(441);
-    expect(VERSION_JSON.version).toBe("v7.7.32");
-    expect(VERSION_JSON.buildNumber).toBe(441);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.33");
+    expect(CURRENT_BUILD_NUMBER).toBe(442);
+    expect(VERSION_JSON.version).toBe("v7.7.33");
+    expect(VERSION_JSON.buildNumber).toBe(442);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.32");
-    expect(top.buildNumber).toBe(441);
+    expect(top.version).toBe("v7.7.33");
+    expect(top.buildNumber).toBe(442);
     expect(top.releaseDate).toBe('2026-12-16');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ရွေးထားသောနေ့ မှတ်တမ်း ပြက္ခဒိန်အောက်");
-    expect(top.titleEn).toBe("Selected-day records under the calendar");
+    expect(top.titleMy).toBe("မှတ်စု ပုံစံများ ပေါင်းရေးနိုင်၊ #အမှတ်အသား အကွက်သီးသန့်");
+    expect(top.titleEn).toBe("Combinable journal templates, separate #tags field");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(13);
-    expect(top.changesEn).toHaveLength(13);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာပြင်မှာ ပြက္ခဒိန်အောက်မှာ မှတ်စု (Journal) က အရင်လာပြီး ရွေးထားသောနေ့ မှတ်တမ်းများက မှတ်စုအောက်မှာမှ ရှိနေလို့ ရွေးထားတဲ့နေ့ရဲ့ မှတ်တမ်းကို ကြည့်ဖို့ မှတ်စုကို ကျော်ဆင်းရပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — On Home the Journal sat directly under the calendar and the selected day's records were below the Journal, so checking the day you picked meant scrolling past the Journal first.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခရီးသွား မှတ်စု ရေးထားပြီး အလုပ် မှတ်တမ်း ပုံစံကို နှိပ်လိုက်ရင် ခရီးသွား အကွက်တွေ ပျောက်သွားသလို ဖြစ်ခဲ့ပါတယ် — စာတွေ လုံးဝ မပျက်ပေမယ့် အလုပ်ပုံစံရဲ့ ပထမအကွက်ထဲ အကုန် စုပြုံရောက်သွားပြီး အကွက်ခေါင်းစဉ်တွေ ပျောက်ခဲ့ပါတယ်။ မှတ်စုဟောင်း ပြင်တဲ့အခါမှာလည်း ပုံစံရွေးစရာ မပေါ်ခဲ့ပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — Writing a travel log and then tapping the work template made the travel boxes seem to vanish: the words were not deleted, but they were all collapsed into the work template's first box and their box headings were lost. The template picker also did not appear at all when editing an existing note.");
   });
 });

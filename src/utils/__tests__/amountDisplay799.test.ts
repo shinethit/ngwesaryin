@@ -261,23 +261,23 @@ const VERSION_JSON = JSON.parse(
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.32");
-    expect(CURRENT_BUILD_NUMBER).toBe(441);
-    expect(VERSION_JSON.version).toBe("v7.7.32");
-    expect(VERSION_JSON.buildNumber).toBe(441);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.33");
+    expect(CURRENT_BUILD_NUMBER).toBe(442);
+    expect(VERSION_JSON.version).toBe("v7.7.33");
+    expect(VERSION_JSON.buildNumber).toBe(442);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.32");
-    expect(entry.buildNumber).toBe(441);
+    expect(entry.version).toBe("v7.7.33");
+    expect(entry.buildNumber).toBe(442);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ရွေးထားသောနေ့ မှတ်တမ်း ပြက္ခဒိန်အောက်");
-    expect(entry.titleEn).toBe("Selected-day records under the calendar");
+    expect(entry.titleMy).toBe("မှတ်စု ပုံစံများ ပေါင်းရေးနိုင်၊ #အမှတ်အသား အကွက်သီးသန့်");
+    expect(entry.titleEn).toBe("Combinable journal templates, separate #tags field");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(13);
-    expect(entry.changesEn).toHaveLength(13);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာပြင်မှာ ပြက္ခဒိန်အောက်မှာ မှတ်စု (Journal) က အရင်လာပြီး ရွေးထားသောနေ့ မှတ်တမ်းများက မှတ်စုအောက်မှာမှ ရှိနေလို့ ရွေးထားတဲ့နေ့ရဲ့ မှတ်တမ်းကို ကြည့်ဖို့ မှတ်စုကို ကျော်ဆင်းရပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — On Home the Journal sat directly under the calendar and the selected day's records were below the Journal, so checking the day you picked meant scrolling past the Journal first.");
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခရီးသွား မှတ်စု ရေးထားပြီး အလုပ် မှတ်တမ်း ပုံစံကို နှိပ်လိုက်ရင် ခရီးသွား အကွက်တွေ ပျောက်သွားသလို ဖြစ်ခဲ့ပါတယ် — စာတွေ လုံးဝ မပျက်ပေမယ့် အလုပ်ပုံစံရဲ့ ပထမအကွက်ထဲ အကုန် စုပြုံရောက်သွားပြီး အကွက်ခေါင်းစဉ်တွေ ပျောက်ခဲ့ပါတယ်။ မှတ်စုဟောင်း ပြင်တဲ့အခါမှာလည်း ပုံစံရွေးစရာ မပေါ်ခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — Writing a travel log and then tapping the work template made the travel boxes seem to vanish: the words were not deleted, but they were all collapsed into the work template's first box and their box headings were lost. The template picker also did not appear at all when editing an existing note.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

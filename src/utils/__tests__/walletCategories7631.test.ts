@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.34");
-    expect(CURRENT_BUILD_NUMBER).toBe(443);
-    expect(VERSION_JSON.version).toBe("v7.7.34");
-    expect(VERSION_JSON.buildNumber).toBe(443);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.35");
+    expect(CURRENT_BUILD_NUMBER).toBe(444);
+    expect(VERSION_JSON.version).toBe("v7.7.35");
+    expect(VERSION_JSON.buildNumber).toBe(444);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.34");
-    expect(entry.buildNumber).toBe(443);
+    expect(entry.version).toBe("v7.7.35");
+    expect(entry.buildNumber).toBe(444);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နေ့စဉ်မှတ်စု ရေးတဲ့နေရာက ပုံစံ (Template) ခလုတ်တွေက စာအရှည်/အတိုအလိုက် အကျယ် မတူကြလို့ အတန်းတွေ မညီ၊ ကော်လံတွေ မတည့်ဘဲ ရှုပ်နေသလို ဖြစ်နေပါတယ် — ရွေးလိုက်ရင် ✓ အမှတ်ကြောင့် ခလုတ် ပိုကျယ်လာပြီး ဘေးခလုတ်တွေပါ ရွေ့သွားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — In the Daily Notes editor the template buttons were each as wide as their label, so rows and columns did not line up and looked uneven — and selecting one made it wider still (the ✓), pushing its neighbours sideways.");
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy[0]).toBe("ကဏ္ဍ icon တွေ ပုံစံတစ်မျိုးတည်း ဖြစ်သွားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Category icons now use one consistent style.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

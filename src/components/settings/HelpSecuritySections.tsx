@@ -1,11 +1,12 @@
 import React from 'react';
-import { Bell, BookOpen, History, Lock, ShieldCheck, Smartphone, Sparkles, Trash2 } from 'lucide-react';
+import { Bell, BookOpen, History, Lock, MonitorSmartphone, ShieldCheck, Smartphone, Sparkles, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePreferences } from '../../context/PreferencesContext';
 import { CURRENT_APP_VERSION } from '../../data/versionMeta';
 import { PinLockSettings } from '../../types';
 import { t, type Lang } from '../../utils/i18n';
 import { pick } from '../../utils/i18nText';
+import { DevicesCard } from './DevicesCard';
 import { NotificationSettingsCard } from './NotificationSettingsCard';
 import { SettingsActionRow, SettingsCardGroup } from './SettingsPrimitives';
 
@@ -49,6 +50,14 @@ export const SecuritySettingsSection: React.FC<{
           onClick={onOpenAccountModal}
         />
       </SettingsCardGroup>
+      {!isGuest && (
+        <SettingsCardGroup
+          icon={<MonitorSmartphone className="w-4 h-4" />}
+          title={pick('ဝင်ထားသော device များ', 'Signed-in devices', lang)}
+        >
+          <DevicesCard lang={lang} />
+        </SettingsCardGroup>
+      )}
       {!isGuest && (
         <SettingsCardGroup
           icon={<Trash2 className="w-4 h-4" />}

@@ -1779,6 +1779,18 @@ export default function App() {
     setToastMessage(msg);
   };
 
+  useEffect(() => {
+    const onSessionRevoked = () => {
+      showToast(
+        pick('အခြား device ကနေ ထုတ်လိုက်ပါတယ်', 'Signed out from another device', lang),
+        'warning',
+      );
+    };
+    window.addEventListener('ngwe:session-revoked', onSessionRevoked);
+    return () => window.removeEventListener('ngwe:session-revoked', onSessionRevoked);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+
   // [v7.7.0] Daily Notes (နေ့စဉ်မှတ်စု) — OPT-IN, default OFF for
   // everyone. The flag is per-device (ngwe_journal_enabled); while
   // off there is no Sidebar item, no calendar marker/panel, no

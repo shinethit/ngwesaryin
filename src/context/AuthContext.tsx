@@ -1626,6 +1626,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  // Remote sign-out: another device revoked this session. Clear local state
+  // and sign out of Firebase too, so boot-time exchange cannot silently
+  // resurrect the session. App.tsx shows the notice toast on the same event.
+  const sessionRevokedHandlingRef = useRef(false);
+  useEffect(() => {
+    const onSessionRevoked = () => {
+      if (sessionRevokedHandlingRef.current) return;
+      sessionRevokedHandlingRef.current = true;
+      void logout().finally(() => {
+        sessionRevokedHandlingRef.current = false;
+      });
+    };
+    window.addEventListener('ngwe:session-revoked', onSessionRevoked);
+    return () => window.removeEventListener('ngwe:session-revoked', onSessionRevoked);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // [phase1-fix] Re-authenticate the ALREADY signed-in user for Forgot-PIN recovery.
   const removeCollaborator = async (emailToRemove: string): Promise<boolean> => {
     if (!auth.currentUser) return false;

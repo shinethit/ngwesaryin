@@ -526,6 +526,20 @@ const UI_PAIR_ADDITIONS: ReadonlyArray<readonly [string, string, string, string]
   ["ပိုက်ဆံအိတ်အသစ်", "Add Wallet", "เพิ่มกระเป๋าเงิน", "添加钱包"],
   ["ပိုက်ဆံအိတ် မရှိသေးပါ", "No wallets yet", "ยังไม่มีกระเป๋าเงิน", "尚无钱包"],
   ["စုစုပေါင်းထဲ မရောဘဲ သီးသန့်ထားသော ပိုက်ဆံအိတ် မရှိသေးပါ", "No wallets excluded from totals", "ไม่มีกระเป๋าเงินที่แยกออกจากยอดรวม", "没有排除在总计之外的钱包"],
+  // Device sessions (Phase 1).
+  ['ဝင်ထားသော device များ', 'Signed-in devices', 'อุปกรณ์ที่ลงชื่อเข้าใช้', '已登录的设备'],
+  ['ဒီ device', 'This device', 'อุปกรณ์นี้', '此设备'],
+  ['ထုတ်မည်', 'Sign out', 'ออกจากระบบ', '退出登录'],
+  ['အခြား device အားလုံး ထုတ်မည်', 'Sign out all other devices', 'ออกจากระบบอุปกรณ์อื่นทั้งหมด', '退出所有其他设备'],
+  ['ဒီ device ကို ထုတ်မလား?', 'Sign out this device?', 'ออกจากระบบอุปกรณ์นี้หรือไม่?', '要退出此设备吗？'],
+  ['အခြား device အားလုံး ထုတ်မလား?', 'Sign out all other devices?', 'ออกจากระบบอุปกรณ์อื่นทั้งหมดหรือไม่?', '要退出所有其他设备吗？'],
+  ['ပြန်ကြိုးစားမည်', 'Retry', 'ลองอีกครั้ง', '重试'],
+  ['Device စာရင်း မရပါ', 'Could not load devices', 'โหลดรายการอุปกรณ์ไม่ได้', '无法加载设备列表'],
+  ['ယူနေသည်…', 'Loading…', 'กำลังโหลด…', '加载中…'],
+  ['ယခုလေးတင်', 'Just now', 'เมื่อครู่', '刚刚'],
+  ['စကားဝှက်', 'Password', 'รหัสผ่าน', '密码'],
+  ['အကောင့်', 'Account', 'บัญชี', '账户'],
+  ['အခြား device ကနေ ထုတ်လိုက်ပါတယ်', 'Signed out from another device', 'ถูกออกจากระบบจากอุปกรณ์อื่น', '已从其他设备退出登录'],
 ];
 
 for (const [my, en, th, zh] of UI_PAIR_ADDITIONS) {
@@ -566,6 +580,10 @@ const UI_TEMPLATE_ADDITIONS: ReadonlyArray<readonly [string, string, string, str
 
   // Phase 5: guest wallet-limit message.
   ["{0} တွင် ပိုက်ဆံအိတ် အများဆုံး {1} ခုသာ ထည့်နိုင်ပါသည်။ ပိုက်ဆံအိတ် ထပ်ထည့်ရန် Sign in လုပ်ပါ။", "{0} allows up to {1} wallet. Sign in to add more wallets.", "{0} เพิ่มกระเป๋าเงินได้สูงสุด {1} ใบ ลงชื่อเข้าใช้เพื่อเพิ่มกระเป๋าเงิน", "{0} 最多可添加 {1} 个钱包。登录后可添加更多钱包。"],
+  // Device sessions relative time.
+  ['{0} မိနစ်က', '{0} min ago', '{0} นาทีที่แล้ว', '{0} 分钟前'],
+  ['{0} နာရီက', '{0} hr ago', '{0} ชั่วโมงที่แล้ว', '{0} 小时前'],
+  ['{0} ရက်က', '{0} days ago', '{0} วันที่แล้ว', '{0} 天前'],
 ];
 
 for (const [my, en, th, zh] of UI_TEMPLATE_ADDITIONS) {

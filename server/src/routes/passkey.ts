@@ -396,6 +396,7 @@ passkeyRoutes.post('/login-verify', optionalAuth, async (c) => {
     },
     undefined,
     c.req.header('user-agent'),
+    { loginMethod: 'passkey' },
   );
 
   return c.json({

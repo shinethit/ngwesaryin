@@ -7,7 +7,7 @@
 // Source reads use URL paths (Windows-safe: no path comparisons).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { resolveSubCategoryIconValue } from '../categoryIcons';
+import { resolveSubCategoryIconValue } from '../categoryPictures';
 
 const DASH = readFileSync(
   new URL('../../components/Dashboard.tsx', import.meta.url),
@@ -29,7 +29,7 @@ describe('recent records icon + names (v7.7.4)', () => {
     );
   });
 
-  it('animated and legacy pic: set icons resolve verbatim (pic: renders as mapped Lucide)', () => {
+  it('animated and pic: set icons resolve verbatim (pic: renders pictorial)', () => {
     expect(
       resolveSubCategoryIconValue(
         { id: 's1', name: 'x', nameEn: 'x', icon: 'anim:bell' },

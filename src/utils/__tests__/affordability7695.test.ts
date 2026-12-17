@@ -69,10 +69,13 @@ describe('requiredThisCycle (v7.6.95)', () => {
 
 describe('safeToSpend + verdicts (v7.6.95)', () => {
   it('subtracts required and commitments from the balance', () => {
-    expect(safeToSpend(200000, 50000, 80000)).toEqual({ safe: 70000, afterRequired: 150000 });
+    expect(safeToSpend(200000, 50000, 80000)).toEqual({ safe: 70000, shortfall: 0, afterRequired: 150000 });
   });
-  it('may go negative and stays honest about it', () => {
-    expect(safeToSpend(30000, 50000, 80000).safe).toBe(-100000);
+  it('never goes negative: clamps to 0 and reports the shortfall (v7.7.38)', () => {
+    const r = safeToSpend(30000, 50000, 80000);
+    expect(r.safe).toBe(0);
+    expect(r.shortfall).toBe(100000);
+    expect(r.afterRequired).toBe(-20000);
   });
   it('is comfortable inside the safe figure', () => {
     expect(affordabilityVerdict(50000, safeToSpend(200000, 50000, 80000), 200000, 50000)).toBe('comfortable');
@@ -88,7 +91,7 @@ describe('safeToSpend + verdicts (v7.6.95)', () => {
     expect(affordabilityVerdict(0, safe, 200000, 50000)).toBe('no-amount');
     expect(affordabilityVerdict(NaN, safe, 200000, 50000)).toBe('no-amount');
   });
-  it('is over, never comfortable, when the safe figure is negative', () => {
+  it('is over, never comfortable, when over budget (safe clamped to 0)', () => {
     const safe = safeToSpend(30000, 50000, 80000);
     expect(affordabilityVerdict(1000, safe, 30000, 50000)).toBe('over');
   });

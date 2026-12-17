@@ -8,33 +8,32 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8'
 // Windows: paths fed to comparisons are separator-normalised.
 const normalizeTestPath = (p: string) => p.replace(/\\/g, '/');
 
-describe('v7.7.34 even journal chips', () => {
+describe('v7.7.34 even journal chips (v7.7.35 merged picker)', () => {
   const editor = read('../../components/JournalEditorModal.tsx');
 
-  it('template, section and mood chips are equal-width grids', () => {
-    // Templates + sections: 2 per row on phones, 3 wider.
-    expect(editor.split('grid grid-cols-2 gap-1.5 sm:grid-cols-3').length - 1).toBe(2);
-    // Moods: 3 per row on phones, 5 wider (one row).
-    expect(editor).toContain('grid grid-cols-3 gap-1.5 sm:grid-cols-5');
-    // Every chip fills its cell, centred, full tap height.
-    expect(editor).toContain('min-h-11 w-full items-center justify-center');
-    expect(editor.split('min-h-11 w-full rounded-full').length - 1).toBe(2);
-    // No flex-wrap chip row remains for the three fixed groups;
-    // colour swatches / format tools / tag chips keep theirs.
-    expect(editor).not.toContain('flex flex-wrap gap-1.5">\n              {JOURNAL_TEMPLATES');
-    expect(editor).not.toContain('flex flex-wrap gap-1.5">\n              {JOURNAL_SECTIONS');
-    expect(editor).not.toContain('flex flex-wrap gap-1.5">\n              {JOURNAL_MOODS');
-  });
-
-  it('selected state and handlers are unchanged', () => {
-    expect(editor).toContain('data-journal-editor-template={tpl.id}');
-    expect(editor).toContain('aria-pressed={active}');
-    expect(editor).toContain("onClick={() => toggleTemplate(tpl.id)}");
-    expect(editor).toContain('{active ? \'✓ \' : \'\'}{my ? tpl.my : tpl.en}');
-    expect(editor).toContain('onClick={() => setSection(s.id)}');
-    expect(editor).toContain('toggleMoodInText(text, active ? null : mood.id)');
+  it('the one topic picker is an equal-width grid; mood is a slider', () => {
+    // v7.7.35: section + template grids merged into ONE topic
+    // grid (2 per row phones, 3 wider); mood chips became the
+    // gradient slider, so no mood chip grid remains.
+    expect(editor.split('grid grid-cols-2 gap-1.5 sm:grid-cols-3').length - 1).toBe(1);
+    expect(editor).toContain('data-journal-topic-picker');
+    expect(editor).toContain('data-journal-mood-slider');
+    expect(editor).not.toContain('data-journal-mood-option');
+    expect(editor).not.toContain('data-journal-section-option');
+    expect(editor).not.toContain('data-journal-editor-template=');
+    // Every topic chip fills its cell, centred, full tap height.
+    expect(editor).toContain('flex min-h-11 w-full items-center justify-center');
     // Colour swatches stay equal 44px squares.
     expect(editor).toContain('flex h-11 w-11 items-center justify-center rounded-full ring-2');
+  });
+
+  it('chosen topic button disappears; handlers are wired', () => {
+    expect(editor).toContain('data-journal-topic-option={topic.id}');
+    expect(editor).toContain('journalAvailableTopics(text)');
+    expect(editor).toContain('onClick={() => toggleTopic(topic.id)}');
+    expect(editor).toContain('toggleMoodInText(text, mood.id)');
+    expect(normalizeTestPath('src\\components\\JournalEditorModal.tsx'))
+      .toBe('src/components/JournalEditorModal.tsx');
   });
 });
 
@@ -42,17 +41,17 @@ describe('v7.7.34 hero badge + lucky cat', () => {
   const dash = read('../../components/Dashboard.tsx');
   const safe = read('../../components/SafeToSpendCard.tsx');
 
-  it('health badge sits beside the Total Balance label, advice below', () => {
+  it('negative badge sits beside the Total Balance label; health removed (v7.7.38)', () => {
     const label = dash.indexOf('data-hero-balance-label');
-    const badge = dash.indexOf('data-hero-health-badge');
+    const badge = dash.indexOf('data-hero-negative-badge');
     const advice = dash.indexOf('data-hero-health-advice');
     expect(label).toBeGreaterThan(-1);
     expect(badge).toBeGreaterThan(label);
-    expect(advice).toBeGreaterThan(badge);
+    expect(advice).toBe(-1);
     // Badge appears exactly once (moved, not duplicated).
-    expect(dash.split('data-hero-health-badge').length - 1).toBe(1);
-    expect(dash).toContain('heroHealth.shortTitle');
-    expect(dash).toContain('textOf(heroHealth.advice, lang)');
+    expect(dash.split('data-hero-negative-badge').length - 1).toBe(1);
+    expect(dash).not.toContain('heroHealth');
+    expect(dash).toContain('totalWalletBalance < 0');
   });
 
   it('safe-to-spend icon is the lucky cat in both variants', () => {

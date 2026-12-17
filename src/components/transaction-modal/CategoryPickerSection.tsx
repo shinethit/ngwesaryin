@@ -5,7 +5,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { Category, SubCategory } from '../../types';
 import { CategoryTile, CategoryIcon } from '../CategoryIcon';
-import { resolveSubCategoryIconValue } from '../../utils/categoryIcons';
+import { resolveSubCategoryIconValue } from '../../utils/categoryPictures';
 import type { Lang } from '../../utils/i18n';
 import { nameOf, pick } from '../../utils/i18nText';
 

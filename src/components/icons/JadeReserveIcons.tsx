@@ -1,5 +1,4 @@
 import React, { useId } from 'react';
-import type { FinancialHealthTier } from '../../utils/financialHealth';
 
 export interface JadeIconProps {
   className?: string;
@@ -287,80 +286,6 @@ export const JadeWalletIcon: React.FC<{
 };
 
 /**
- * Lively Tier Emblems replacing Unicode emojis across Hero badge, FinancialHealthCard, & HealthModal.
- */
-export const JadeHealthIcon: React.FC<{
-  tier: FinancialHealthTier | 'no_data';
-  className?: string;
-}> = ({ tier, className = 'w-5 h-5' }) => {
-  const common = {
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    xmlns: 'http://www.w3.org/2000/svg',
-    className,
-    'aria-hidden': true as const,
-  };
-
-  switch (tier) {
-    case 'super_surplus':
-      return (
-        <svg {...common}>
-          <path d="M6.5 4h11L21 9.5 12 20.5 3 9.5 6.5 4Z" fill="currentColor" fillOpacity={0.24} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M3 9.5h18M9 4l-1.5 5.5L12 20.5l4.5-11L15 4" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'perfect':
-      return (
-        <svg {...common}>
-          <path d="M12 2.8 4.5 6.2v5.4c0 4.6 3.2 8.2 7.5 9.6 4.3-1.4 7.5-5 7.5-9.6V6.2L12 2.8Z" fill="currentColor" fillOpacity={0.24} stroke="currentColor" strokeWidth="1.85" strokeLinejoin="round" />
-          <path d="m8.8 12.2 2.2 2.2 4.3-4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'good':
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity={0.18} stroke="currentColor" strokeWidth="1.8" />
-          <path d="m7.5 14.5 3.2-3.2 2.5 2.4 3.8-4.2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M14.5 9.5H17V12" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'moderate':
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity={0.18} stroke="currentColor" strokeWidth="1.8" />
-          <path d="M12 12l3.8-3.8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-          <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-        </svg>
-      );
-    case 'caution':
-      return (
-        <svg {...common}>
-          <path d="M12 3.5 2.8 19.5h18.4L12 3.5Z" fill="currentColor" fillOpacity={0.2} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M12 9.5v4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="12" cy="16.8" r="1" fill="currentColor" />
-        </svg>
-      );
-    case 'critical':
-    case 'negative':
-      return (
-        <svg {...common}>
-          <path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7L8.5 3Z" fill="currentColor" fillOpacity={0.24} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M12 8v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="12" cy="16.2" r="1.1" fill="currentColor" />
-        </svg>
-      );
-    case 'no_data':
-    default:
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity={0.16} stroke="currentColor" strokeWidth="1.75" />
-          <path d="m14.8 9.2-1.8 4.4-4.4 1.8 1.8-4.4 4.4-1.8Z" fill="currentColor" fillOpacity={0.35} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-        </svg>
-      );
-  }
-};
-
-/**
  * Achievement Medallion SVG Pack for BadgesView (replaces plain OS emojis).
  */
 export const JadeBadgeEmblem: React.FC<{
@@ -388,7 +313,7 @@ export const JadeBadgeEmblem: React.FC<{
       case 'budget_planner':
         return <JadeNavIcon name="budget" active={unlocked} className="w-full h-full" />;
       case 'debt_cleared':
-        return <JadeHealthIcon tier="perfect" className="w-full h-full" />;
+        return <JadeWalletIcon iconKey="shield" className="w-full h-full" />;
       case 'privacy_guardian':
         return <JadeWalletIcon iconKey="shield" className="w-full h-full" />;
       case 'fifty_records':

@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ArrowDownLeft, ArrowUpRight, AlertCircle,
-  Calendar, ChevronRight, ChevronDown, RefreshCw,
+  Calendar, ChevronRight, ChevronDown,
   Eye, EyeOff, HelpCircle, Users, Coins, AlertTriangle, X, Copy, Clock3,
 } from 'lucide-react';
 import {
-  JadeNavIcon,
-  JadeHealthIcon,
-  JadeQuickBolt,
+  JadeNavIcon,  JadeQuickBolt,
   JadeStreakFlame,
   JadeTrophyEmblem,
   JadeWalletIcon,
@@ -16,7 +14,7 @@ import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, VehicleMa
 import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMode } from '../utils/formatters';
 import { convertToMMK, formatCurrency, getCurrencyInfo } from '../utils/currency';
 import { CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
+import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { MovableCard } from './layout/LayoutSlots';
@@ -31,8 +29,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { computeDailyStreak } from '../features/achievements/badges';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as sharedConvertTxToMMK, isSharedWallet } from '../utils/walletBalance';
-import { calculateFinancialHealth, isReconcileTransaction, type FinancialHealthTier } from '../utils/financialHealth';
-import { FinancialHealthModal } from './FinancialHealthModal';
+import { isReconcileTransaction } from '../utils/financialHealth';
 import { TrialStrip } from './TrialStrip';
 import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
@@ -125,7 +122,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings,
   onQuickAddTransaction, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
-  const { user, isSyncing, syncDataToCloud, invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
+  const { invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   const ratesSnapshot = useExchangeRateSnapshot();
   // [v7.7.3] >=1024px the calendar/health/budget cards move to the
   // right rail (single-slot MovableCard, never duplicate-mounted).
@@ -176,7 +173,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   // [v7.5.2] Currency-breakdown drill-down modal (Q4a=C)
   const [showCurrencyBreakdown, setShowCurrencyBreakdown] = useState<boolean>(false);
-  const [isHealthModalOpen, setIsHealthModalOpen] = useState<boolean>(false);
 
   // [v7.5.60 S14] Inline toast for validation/sync errors (was native
   // alert() — a system dialog on phones). Rendered at the bottom.
@@ -432,37 +428,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
     [activeDebts, scopedWallets]
   );
 
-  // [v7.6.75] Hero financial-health badge follows the SELECTED
-  // period: its income/expense inputs are totalIncome/totalExpense —
-  // the same period-filtered (filteredTransactions) sums as the hero
-  // in/out/net row beside it, with the same transfer + reconcile
-  // exclusions — so the badge always explains the row it sits under.
-  // The balance argument stays all-time (totalWalletBalance), per
-  // the S1 comment above: only the flow inputs follow the period.
-  // Reuses the Analytics health tiers — no new scoring;
-  // calculateFinancialHealth is untouched.
-  const heroHealth = useMemo(() => {
-    const totalPayable = scopedActiveDebts
-      .filter((d) => d.type === 'payable')
-      .reduce((s, d) => s + convertDebtToMMK(d), 0);
-    const totalReceivable = scopedActiveDebts
-      .filter((d) => d.type === 'receivable')
-      .reduce((s, d) => s + convertDebtToMMK(d), 0);
-    return calculateFinancialHealth(totalIncome, totalExpense, totalPayable, totalReceivable, totalWalletBalance);
-  }, [totalIncome, totalExpense, scopedActiveDebts, convertDebtToMMK, totalWalletBalance]);
-
-  // [v7.5.57] Balance number color on the dark hero, by health tier.
-  const heroHealthText: Record<FinancialHealthTier, string> = {
-    super_surplus: 'text-amber-300',
-    perfect: 'text-emerald-300',
-    good: 'text-lime-300',
-    moderate: 'text-amber-300',
-    caution: 'text-orange-300',
-    critical: 'text-rose-400',
-    negative: 'text-rose-400',
-    no_data: 'text-white',
-  };
-
+  // [v7.7.38] Financial-health card/badge/modal REMOVED (user
+  // order 2026-12-17): the three surfaces computed one tier name
+  // from three different scopes, the Budget instance fed 0 debts/
+  // balance and its detail link was a dead end. A plain negative-
+  // balance badge beside the label is kept (no score/verdict).
   const urgentDebts = scopedActiveDebts
     .filter((d) => d.dueDate)
     .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
@@ -493,26 +463,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const periodLabel = timeFilter === 'this_month'
     ? (pickTpl('ယခုလ ({0})', 'This Month ({1})', lang, getMonthNames(lang)[todayDate.getMonth()], monthsEnShort[todayDate.getMonth()]))
     : getTimeFilterLabel(timeFilter, customRange, lang);
-
-  // [v7.5.60 E-S68] A wallet balance alone (no income/expense/debt
-  // records at all) scores a false "100% perfect" — show the no-data
-  // state instead of a score the user never earned.
-  const heroHasNoData =
-    heroHealth.metrics.totalIncome === 0 &&
-    heroHealth.metrics.totalExpense === 0 &&
-    heroHealth.metrics.totalPayableDebt === 0 &&
-    heroHealth.metrics.totalReceivableDebt === 0;
-
-  // [v7.5.55] Pass the real plan (was hardcoded 'free') and surface a failed
-  // sync instead of silently swallowing the false return.
-  const handleManualSync = async () => {
-    if (user && syncDataToCloud) {
-      const ok = await syncDataToCloud(transactions, debts, wallets, categories, [], plan);
-      if (!ok) {
-        setToastMessage(pick('Cloud သို့ သိမ်းဆည်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။', 'Could not sync to cloud. Please try again.', lang));
-      }
-    }
-  };
 
   return (
     // [v7.5.75] Tighter vertical rhythm (space-y-2.5, was 3.5) so more
@@ -574,33 +524,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="text-[10px] sm:text-[11px] text-amber-200/90 font-bold shrink-0 whitespace-nowrap" data-hero-balance-label="true">
             {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
           </div>
-          {/* [v7.7.34] Health badge (e.g. အနှုတ်ပြနေသည်) sits
-              beside the Total Balance label instead of on its own
-              line under the number (user order, saves a line).
-              The advice line stays under the number; tapping the
-              badge still opens the health detail. The period
-              control truncates first on narrow phones so the
-              label and badge never overlap or clip. */}
-          <button
-            type="button"
-            onClick={() => setIsHealthModalOpen(true)}
-            data-hero-health-badge="true"
-            className={`inline-flex shrink-0 items-center gap-1 px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-bold whitespace-nowrap cursor-pointer ${heroHasNoData ? 'bg-slate-600 text-white border border-slate-400/60' : heroHealth.theme.badgeBg}`}
-            title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Tap to view financial health details', lang)}
-          >
-            <JadeHealthIcon
-              tier={heroHasNoData ? 'no_data' : heroHealth.tier}
-              className="w-3.5 h-3.5 shrink-0"
-            />
-            <span className="truncate">
-              {heroHasNoData
-                ? (pick('ဒေတာ မလုံလောက်သေးပါ', 'Not enough data yet', lang))
-                : (<>{textOf(heroHealth.shortTitle, lang)}
-                  {heroHealth.scoreDisplay !== '—'
-                    ? <span className="hidden min-[480px]:inline">{` • ${heroHealth.scoreDisplay}`}</span>
-                    : ''}</>)}
+          {totalWalletBalance < 0 && !heroBalanceHidden && (
+            <span
+              data-hero-negative-badge="true"
+              className="inline-flex shrink-0 items-center gap-1 px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-bold whitespace-nowrap bg-rose-600 text-white border border-rose-400/60"
+            >
+              {pick('အနှုတ်ပြနေသည်', 'Negative balance', lang)}
             </span>
-          </button>
+          )}
           <div className="ml-auto flex items-center gap-1 sm:gap-1.5 min-w-0">
             {/* [v7.6.50] Period + sync moved here from the header toolbar
                 (the empty gap between the label and the eye), restyled
@@ -614,46 +545,55 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="button"
                 data-hero-period="true"
                 onClick={openPeriodDropdown}
-                className="px-2 sm:px-2.5 py-1.5 min-h-11 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer min-w-0 max-w-full overflow-hidden"
+                className="px-2 sm:px-2.5 py-1.5 min-h-11 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex shrink-0 items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer"
               >
                 <Calendar className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                <span className="text-white truncate max-w-[96px] sm:max-w-none">{getTimeFilterLabel(timeFilter, customRange, lang)}</span>
+                {/* [v7.7.38] Period label always in full (ယခုလ
+                    etc. was truncated at 96px); the health badge
+                    beside it is the one that may shrink. */}
+                <span className="whitespace-nowrap text-white" data-hero-period-label="true">{getTimeFilterLabel(timeFilter, customRange, lang)}</span>
                 <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
               </button>
               {isPeriodDropdownOpen && (
-                <div className="absolute top-full mt-1 right-0 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl p-2 min-w-[230px]">
+                <div data-hero-period-dropdown="true" className="absolute top-full mt-1 right-0 z-40 w-[min(280px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl p-2">
                   {(['this_month', 'last_month', 'all', 'this_week', 'last_30', 'this_year'] as const).map((f) => (
                     <button
                       key={f} type="button"
                       onClick={() => { handleSetTimeFilter(f); setIsPeriodDropdownOpen(false); }}
-                      className={'w-full text-left px-3 py-2 text-xs font-medium rounded-xl transition-colors cursor-pointer ' +
+                      data-hero-period-option={f}
+                      className={'w-full min-h-11 text-left px-3 py-2 text-xs font-medium rounded-xl transition-colors cursor-pointer ' +
                         (timeFilter === f ? 'bg-violet-50 text-violet-900 font-bold' : 'text-slate-700 hover:bg-slate-100')}
                     >{getTimeFilterLabel(f, null, lang)}</button>
                   ))}
                   <div className="border-t border-slate-100 my-1.5" />
-                  <div className="px-2 pb-1">
+                  <div className="px-2 pb-1" data-hero-custom-range="true">
                     <div className="text-[10px] font-bold text-slate-500 mb-1.5">
                       {pick('စိတ်ကြိုက်', 'Custom', lang)}
                     </div>
-                    <input type="date" value={tempFrom} onChange={(e) => setTempFrom(e.target.value)}
-                      className="w-full mb-1.5 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-violet-500 outline-none" />
-                    <input type="date" value={tempTo} onChange={(e) => setTempTo(e.target.value)}
-                      className="w-full mb-2 px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-violet-500 outline-none" />
-                    <button type="button" onClick={applyCustomRange}
-                      className="w-full py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-lg cursor-pointer">
+                    {/* [v7.7.38] Date inputs are min-w-0/box-border
+                        inside a viewport-capped dropdown: the
+                        စိတ်ကြိုက် box no longer overflows the card
+                        or the phone screen. */}
+                    <label className="mb-1.5 block">
+                      <span className="mb-0.5 block text-[10px] font-bold text-slate-400">{pick('မှ', 'From', lang)}</span>
+                      <input type="date" value={tempFrom} onChange={(e) => setTempFrom(e.target.value)}
+                        data-hero-custom-from="true"
+                        className="box-border w-full min-w-0 max-w-full px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-violet-500 outline-none" />
+                    </label>
+                    <label className="mb-2 block">
+                      <span className="mb-0.5 block text-[10px] font-bold text-slate-400">{pick('ထိ', 'To', lang)}</span>
+                      <input type="date" value={tempTo} onChange={(e) => setTempTo(e.target.value)}
+                        data-hero-custom-to="true"
+                        className="box-border w-full min-w-0 max-w-full px-2 py-2 text-base border border-slate-200 rounded-lg focus:border-violet-500 outline-none" />
+                    </label>
+                    <button type="button" onClick={applyCustomRange} data-hero-custom-apply="true"
+                      className="min-h-11 w-full py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-lg cursor-pointer">
                       {pick('အသုံးပြုမည်', 'Apply', lang)}
                     </button>
                   </div>
                 </div>
               )}
             </div>
-            {user && (
-              <button type="button" onClick={handleManualSync} disabled={isSyncing}
-                className="min-w-11 min-h-11 p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
-                title="Sync">
-                <RefreshCw className={'w-3.5 h-3.5 ' + (isSyncing ? 'animate-spin' : '')} />
-              </button>
-            )}
           </div>
           <button
             type="button"
@@ -673,27 +613,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <button
           type="button"
           onClick={() => { if (!heroBalanceHidden) setShowCurrencyBreakdown(true); }}
-          className={`text-3xl sm:text-4xl font-black mt-1 leading-[1.4] flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer group text-left ${heroHealthText[heroHealth.tier]}`}
+          className={`text-3xl sm:text-4xl font-black mt-1 leading-[1.4] flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer group text-left ${totalWalletBalance < 0 ? 'text-rose-400' : 'text-white'}`}
           title={heroBalanceHidden ? (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ', 'Tap for currency breakdown', lang)) : (pick('ငွေကြေး အလိုက် ကြည့်ရန် နှိပ်ပါ • ', 'Tap for currency breakdown • ', lang)) + formatMMK(totalWalletBalance)}
         >
           <span>
             <OdometerText value={heroBalanceHidden ? '••••' : formatLakhs(totalWalletBalance, lang)} />
           </span>
           <ChevronRight className="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
-        </button>
-        {/* [v7.5.57] One-line health advice; taps open the full
-            health detail. [v7.7.34] The badge itself moved up
-            beside the Total Balance label (above). */}
-        <button
-          type="button"
-          onClick={() => setIsHealthModalOpen(true)}
-          data-hero-health-advice="true"
-          className="mt-1 block text-left cursor-pointer group"
-          title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Tap to view financial health details', lang)}
-        >
-          <span className="text-[11px] text-slate-300 font-medium leading-relaxed">
-            {textOf(heroHealth.advice, lang)}
-          </span>
         </button>
         {/* [v7.5.56] Hero shared split (finding 24). */}
         {sharedWalletsInScope.length > 0 && (
@@ -971,9 +897,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           {/* [v7.7.4] The EXACT set icon via the same
                               rendering path as the entry form / records
                               list: subcategory's own resolved icon when
-                              there is one (animated included, legacy
-                              pic: mapped to Lucide), else the category
-                              tile with its id so the seed icon resolves.
+                              there is one (animated/pictorial included),
+                              else the category tile with its id so the
+                              default pictorial resolves.
                               Before, only category.icon was read with no
                               categoryId and the subcategory icon was
                               ignored. */}
@@ -1267,15 +1193,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       )}
-
-      {/* [v7.5.57] Financial health detail, opened from the hero badge. */}
-      <FinancialHealthModal
-        isOpen={isHealthModalOpen}
-        onClose={() => setIsHealthModalOpen(false)}
-        health={heroHealth}
-        lang={lang}
-        onNavigateToAnalytics={() => onSelectTab('budget')}
-      />
 
       {/* [v7.5.60 S14] Inline toast (replaces native alert()). */}
       {toastMessage && (

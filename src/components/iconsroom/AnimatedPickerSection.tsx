@@ -1,5 +1,5 @@
-// [v7.6.93] Animated picker section (the Live tab of IconPickerGrid):
-// all 200 IconsRoom icons in 12 groups,
+// [v7.6.93] Animated picker section (third section of IconPickerGrid, after
+// the pictorial and Lucide sections): all 200 IconsRoom icons in 12 groups,
 // paginated (36 per page, so one page mounts at most 36 icons) with a group
 // filter. No plan gating: every plan sees every animated icon, with no lock
 // badges. Cells are real buttons — Enter/Space selects and plays the icon.

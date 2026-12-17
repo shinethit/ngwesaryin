@@ -1,4 +1,4 @@
-// Icon picker tabs: Live / Black & white (Color tab retired).
+// [v7.6.94] Icon picker tabs: Live / Color / Black & white.
 // Real-helper tests (PICKER_TABS + initialIconPickerTab are imported
 // from CategoriesView) plus source pins for the tab bar, the
 // conditional render, the lazy boundary and the verbatim family
@@ -36,25 +36,24 @@ function pickerSlice(): string {
   );
 }
 
-// Two icon families (live/mono); initial tab derives from the
-// value family. A legacy pic: value opens Black & white (it
-// renders as its mapped Lucide glyph, with no grid selection).
-describe('initial tab derivation (unified)', () => {
-  it('anim opens live; pic, empty and Lucide open mono', () => {
+// [v7.7.31] The 3 icon groups (live/color/mono) are restored
+// exactly as v7.6.94; initial tab derives from the value family.
+describe('initial tab derivation (v7.7.31 restored)', () => {
+  it('anim opens live, pic/empty opens color, Lucide opens mono', () => {
     expect(initialIconPickerTab('anim:heart')).toBe('live');
-    expect(initialIconPickerTab('pic:food')).toBe('mono');
-    expect(initialIconPickerTab('')).toBe('mono');
+    expect(initialIconPickerTab('pic:food')).toBe('color');
+    expect(initialIconPickerTab('')).toBe('color');
     expect(initialIconPickerTab('Tag')).toBe('mono');
     expect(initialIconPickerTab('Coffee')).toBe('mono');
   });
 });
 
-describe('picker tabs (unified)', () => {
-  it('has exactly two tabs: live, mono — no Color tab', () => {
-    expect(PICKER_TABS.map((t) => t.key)).toEqual(['live', 'mono']);
+describe('picker tabs (v7.7.31 restored)', () => {
+  it('has exactly three tabs: live, color, mono', () => {
+    expect(PICKER_TABS.map((t) => t.key)).toEqual(['live', 'color', 'mono']);
   });
-  it('renders the labels in Burmese', () => {
-    expect(PICKER_TABS.map((t) => t.labelMy)).toEqual(['လှုပ်ရှားသော', 'အဖြူအမည်း']);
+  it('renders the v7.6.94 labels in Burmese', () => {
+    expect(PICKER_TABS.map((t) => t.labelMy)).toEqual(['လှုပ်ရှားသော', 'အရောင်', 'အဖြူအမည်း']);
     for (const tab of PICKER_TABS) {
       for (const lang of ['my', 'en', 'th', 'zh'] as const) {
         expect(labelOf(tab, lang).trim().length).toBeGreaterThan(0);
@@ -80,14 +79,12 @@ describe('picker render (source pins, Motion Phase B)', () => {
     expect(tabsBlock).not.toContain('pick(');
     expect(src.match(/labelMy: 'လှုပ်ရှားသော'/g)).toHaveLength(1);
   });
-  it('tab bar with the two groups; no pictorial grid or lock gate', () => {
+  it('tab bar with all three groups restored (v7.7.31)', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
     expect(src).toContain('role="tablist"');
     expect(src).toContain('CATEGORY_ICON_GROUPS.map');
+    expect(src).toContain('PICTORIAL_ICON_GROUPS');
     expect(src).toContain('AnimatedPickerSection');
-    expect(src).not.toContain('PICTORIAL_ICON_GROUPS');
-    expect(src).not.toContain('isPictorialLocked');
-    expect(src).not.toContain("activeTab === 'color'");
   });
   it('the Mono block keeps Lucide selection verbatim', () => {
     const picker = pickerSlice();
@@ -114,15 +111,15 @@ describe('picker render (source pins, Motion Phase B)', () => {
 
 describe('version pins (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.37');
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    expect(VERSION_JSON.version).toBe('v7.7.37');
-    expect(VERSION_JSON.buildNumber).toBe(446);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.38');
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(VERSION_JSON.version).toBe('v7.7.38');
+    expect(VERSION_JSON.buildNumber).toBe(447);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.37');
-    expect(top.buildNumber).toBe(446);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.version).toBe('v7.7.38');
+    expect(top.buildNumber).toBe(447);
+    expect(top.changesMy).toHaveLength(20);
+    expect(top.changesEn).toHaveLength(20);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);

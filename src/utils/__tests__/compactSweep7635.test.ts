@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    expect(VERSION_JSON.version).toBe("v7.7.37");
-    expect(VERSION_JSON.buildNumber).toBe(446);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(VERSION_JSON.version).toBe("v7.7.38");
+    expect(VERSION_JSON.buildNumber).toBe(447);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.37");
-    expect(entry.buildNumber).toBe(446);
+    expect(entry.version).toBe("v7.7.38");
+    expect(entry.buildNumber).toBe(447);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Dashboard");
-    expect(entry.titleEn).toBe("Dashboard");
+    expect(entry.titleMy).toBe("မှတ်စု အကြောင်းအရာ ပေါင်း၊ ပြက္ခဒိန် အပတ်/လ၊ ပိုက်ဆံအိတ် တစ်ခုတည်း၊ သင်္ကေတပုံ ပြန်ထား");
+    expect(entry.titleEn).toBe("Journal topics merged, calendar week/month, one wallet choice, icons restored");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });
@@ -244,8 +244,8 @@ describe('Vehicles and Shops density (v7.6.35)', () => {
 
 describe('Budget density and removed duplicates (v7.6.35)', () => {
   it('quota chip stays; the restating parenthetical is gone', () => {
-    expect(BUDGET_SRC).toContain('Budget Categories Quota:');
-    expect(BUDGET_SRC).toContain('ဘတ်ဂျက်ကဏ္ဍ အသုံးပြုမှု:');
+    expect(BUDGET_SRC).toContain('Budget categories used');
+    expect(BUDGET_SRC).toContain('ဘတ်ဂျက်ကဏ္ဍ အသုံးပြုမှု');
     expect(BUDGET_SRC).not.toContain('plan supports up to');
     expect(BUDGET_SRC).not.toContain('အဆင့်တွင် ဘတ်ဂျက်ကဏ္ဍ အများဆုံး');
   });

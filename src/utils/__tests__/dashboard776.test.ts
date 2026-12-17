@@ -134,12 +134,13 @@ describe('dashboard wiring (v7.7.11)', () => {
   const dayJournal = read('../../components/DayJournalCard.tsx');
   const guide = read('../../components/UserGuideModal.tsx');
 
-  it('health card is gone from Dashboard; calculation + modal stay', () => {
+  it('financial-health feature removed everywhere (v7.7.38); negative badge stays', () => {
     expect(dash).not.toContain('FinancialHealthCard');
-    expect(dash).toContain('calculateFinancialHealth');
-    expect(dash).toContain('FinancialHealthModal');
-    // The card component itself stays for Analytics.
-    expect(read('../../components/AnalyticsView.tsx')).toContain('FinancialHealthCard');
+    expect(dash).not.toContain('calculateFinancialHealth');
+    expect(dash).not.toContain('FinancialHealthModal');
+    expect(dash).toContain('data-hero-negative-badge');
+    expect(read('../../components/AnalyticsView.tsx')).not.toContain('FinancialHealthCard');
+    expect(read('../../components/BudgetAnalyticsView.tsx')).not.toContain('FinancialHealthModal');
   });
 
   it('top add buttons removed in v7.7.31; Budget follows the Hero', () => {

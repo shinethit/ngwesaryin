@@ -10,13 +10,21 @@ import { searchJournalEntries, sortJournalEntriesLatest } from './journal';
 
 export type JournalMood = 'great' | 'good' | 'okay' | 'low' | 'bad';
 
-export const JOURNAL_MOODS: { id: JournalMood; my: string; en: string }[] = [
-  { id: 'great', my: 'အရမ်းကောင်း', en: 'Great' },
-  { id: 'good', my: 'ကောင်း', en: 'Good' },
-  { id: 'okay', my: 'ပုံမှန်', en: 'Okay' },
-  { id: 'low', my: 'စိတ်မကောင်း', en: 'Low' },
-  { id: 'bad', my: 'ခက်ခဲ', en: 'Hard day' },
+// [v7.7.38] Mood is a 5-step slider on a colour gradient (user:
+// အရမ်းကောင်း blue -> ကောင်း green -> ... -> အရမ်းဆိုး red). The
+// stored marker is unchanged (#mood-great/good/okay/low/bad), so
+// every existing entry, filter and stat reads exactly as before;
+// only the picker shape and the lowest label (ခက်ခဲ -> အရမ်းဆိုး,
+// the user's own word) changed.
+export const JOURNAL_MOODS: { id: JournalMood; my: string; en: string; color: string }[] = [
+  { id: 'great', my: 'အရမ်းကောင်း', en: 'Great', color: '#2563eb' },
+  { id: 'good', my: 'ကောင်း', en: 'Good', color: '#16a34a' },
+  { id: 'okay', my: 'ပုံမှန်', en: 'Okay', color: '#eab308' },
+  { id: 'low', my: 'စိတ်မကောင်း', en: 'Low', color: '#f97316' },
+  { id: 'bad', my: 'အရမ်းဆိုး', en: 'Very bad', color: '#dc2626' },
 ];
+export const JOURNAL_MOOD_GRADIENT =
+  'linear-gradient(to right, #2563eb 0%, #16a34a 25%, #eab308 50%, #f97316 75%, #dc2626 100%)';
 
 const MOOD_TAG_PREFIX = 'mood-';
 
@@ -54,7 +62,7 @@ export function journalTagsOf(entry: Pick<JournalEntry, 'text'>): string[] {
     (tag) =>
       tag !== 'fav' &&
       !/^color-(violet|rose|amber|emerald|sky|slate)$/.test(tag) &&
-      !/^section-(daily|work|health|family|thoughts|gratitude)$/.test(tag) &&
+      !/^section-(daily|work|health|family|thoughts|gratitude|travel|money)$/.test(tag) &&
       tag !== 'plan' && tag !== 'plan-done' &&
       !(tag.startsWith(MOOD_TAG_PREFIX) && isJournalMood(tag.slice(MOOD_TAG_PREFIX.length))),
   );
@@ -65,7 +73,7 @@ export function isReservedJournalTag(tag: string): boolean {
   const t = tag.toLowerCase();
   return t === 'fav' || t === 'plan' || t === 'plan-done' ||
     /^color-(violet|rose|amber|emerald|sky|slate)$/.test(t) ||
-    /^section-(daily|work|health|family|thoughts|gratitude)$/.test(t) ||
+    /^section-(daily|work|health|family|thoughts|gratitude|travel|money)$/.test(t) ||
     (t.startsWith(MOOD_TAG_PREFIX) && isJournalMood(t.slice(MOOD_TAG_PREFIX.length)));
 }
 
@@ -387,7 +395,9 @@ export function filterJournalEntries(
     visible = visible.filter((entry) => journalColorOf(entry)?.id === filter.color);
   }
   if (filter.section) {
-    visible = visible.filter((entry) => journalSectionOf(entry) === filter.section);
+    // [v7.7.38] An entry can carry several topics; it belongs to
+    // every topic it carries, not only its first marker.
+    visible = visible.filter((entry) => journalTopicsOf(entry).includes(filter.section!));
   }
   return visible;
 }
@@ -429,7 +439,7 @@ export function toggleColorInText(text: string, color: JournalColorId | null): s
 /** Strip reserved tokens (#mood-*, #fav, #color-*, #section-*) for display/export body. */
 export function journalDisplayText(entry: Pick<JournalEntry, 'text'>): string {
   return journalBodyText(entry)
-    .replace(/#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|section-(daily|work|health|family|thoughts|gratitude)|plan-done|plan|fav)\b/giu, '')
+    .replace(/#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|section-(daily|work|health|family|thoughts|gratitude|travel|money)|plan-done|plan|fav)\b/giu, '')
     .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
 
@@ -444,7 +454,19 @@ export function journalDisplayText(entry: Pick<JournalEntry, 'text'>): string {
 // entry is already in the default section with zero migration, and
 // older app versions simply show the marker as an ordinary tag
 // (never a schema break, never a denied write).
-export type JournalSectionId = 'daily' | 'work' | 'health' | 'family' | 'thoughts' | 'gratitude';
+// [v7.7.38] အကန့် (sections) and ပုံစံ (templates) were near-
+// duplicates (user: "ခပ်ဆင်ဆင်ပဲကို တခုပဲ ထားပြီး တွဲလိုက်").
+// They are now ONE topic list: every topic has its own boxes
+// (the old template fields; family/thoughts gained fields, and
+// travel/money joined the topic tabs). An entry can carry
+// several topics at once; each topic is stored as its box group
+// in the text, with the first topic also written as the legacy
+// #section-<id> marker so older versions and export keep a
+// section. Existing #section-* entries and template entries
+// both open as the same topic boxes — no data migration.
+export type JournalSectionId =
+  | 'daily' | 'work' | 'health' | 'family'
+  | 'thoughts' | 'gratitude' | 'travel' | 'money';
 export interface JournalSection { id: JournalSectionId; my: string; en: string; }
 export const JOURNAL_SECTIONS: JournalSection[] = [
   { id: 'daily', my: 'နေ့စဉ်', en: 'Daily' },
@@ -453,21 +475,48 @@ export const JOURNAL_SECTIONS: JournalSection[] = [
   { id: 'family', my: 'မိသားစု', en: 'Family' },
   { id: 'thoughts', my: 'အတွေးအခေါ်', en: 'Thoughts' },
   { id: 'gratitude', my: 'ကျေးဇူးတင်စရာ', en: 'Gratitude' },
+  { id: 'travel', my: 'ခရီး', en: 'Travel' },
+  { id: 'money', my: 'ငွေကြေး', en: 'Money' },
 ];
+/** The one unified topic list (same objects as the old sections). */
+export const JOURNAL_TOPICS = JOURNAL_SECTIONS;
+export type JournalTopicId = JournalSectionId;
 export const JOURNAL_DEFAULT_SECTION: JournalSectionId = 'daily';
 const SECTION_TAG_PREFIX = 'section-';
 export function isJournalSectionId(value: string): value is JournalSectionId {
   return JOURNAL_SECTIONS.some((s) => s.id === value);
 }
-/** The entry's section; no marker (every pre-7.7.16 entry) = daily. */
-export function journalSectionOf(entry: Pick<JournalEntry, 'text'>): JournalSectionId {
+/** The legacy #section-<id> marker in the text, if one is written. */
+export function journalSectionMarkerOf(
+  entry: Pick<JournalEntry, 'text'>,
+): JournalSectionId | null {
   for (const tag of parseJournalTags(entry.text)) {
     if (tag.startsWith(SECTION_TAG_PREFIX)) {
       const id = tag.slice(SECTION_TAG_PREFIX.length);
       if (isJournalSectionId(id)) return id;
     }
   }
-  return JOURNAL_DEFAULT_SECTION;
+  return null;
+}
+/**
+ * [v7.7.38] Every topic an entry carries: its box groups plus
+ * its legacy section marker. A plain free-text entry with
+ * neither is a daily note, exactly as before the merge.
+ */
+export function journalTopicsOf(entry: Pick<JournalEntry, 'text'>): JournalSectionId[] {
+  const found = new Set<JournalSectionId>();
+  const marker = journalSectionMarkerOf(entry);
+  if (marker) found.add(marker);
+  const parsed = parseJournalTemplateGroups(journalBodyText(entry));
+  for (const group of parsed?.groups || []) {
+    if (isJournalSectionId(group.templateId)) found.add(group.templateId);
+  }
+  if (found.size === 0) return [JOURNAL_DEFAULT_SECTION];
+  return JOURNAL_SECTIONS.map((s) => s.id).filter((id) => found.has(id));
+}
+/** The entry's first topic; plain entries stay daily as before. */
+export function journalSectionOf(entry: Pick<JournalEntry, 'text'>): JournalSectionId {
+  return journalSectionMarkerOf(entry) || journalTopicsOf(entry)[0];
 }
 /**
  * Set the section inside the draft text: any existing reserved
@@ -476,7 +525,7 @@ export function journalSectionOf(entry: Pick<JournalEntry, 'text'>): JournalSect
  */
 export function setSectionInText(text: string, section: JournalSectionId): string {
   const without = text
-    .replace(/#section-(daily|work|health|family|thoughts|gratitude)\b/giu, '')
+    .replace(/#section-(daily|work|health|family|thoughts|gratitude|travel|money)\b/giu, '')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trimEnd();
@@ -484,13 +533,14 @@ export function setSectionInText(text: string, section: JournalSectionId): strin
   const tag = `#${SECTION_TAG_PREFIX}${section}`;
   return without.trim() ? `${without} ${tag}` : tag;
 }
-/** Entry counts per section (every section present, zero-filled). */
+/** Entry counts per topic (every topic present, zero-filled).
+ *  A multi-topic entry counts under each topic it carries. */
 export function journalSectionCounts(
   entries: JournalEntry[],
 ): { section: JournalSection; count: number }[] {
   return JOURNAL_SECTIONS.map((section) => ({
     section,
-    count: entries.filter((e) => journalSectionOf(e) === section.id).length,
+    count: entries.filter((e) => journalTopicsOf(e).includes(section.id)).length,
   }));
 }
 
@@ -506,12 +556,14 @@ export interface JournalTemplate {
   fieldsMy: string[]; fieldsEn: string[];
 }
 export const JOURNAL_TEMPLATES: JournalTemplate[] = [
-  { id: 'daily', my: 'နေ့စဉ် ပြန်သုံးသပ်မှု', en: 'Daily reflection', headingMy: 'ဒီနေ့', headingEn: 'Today', fieldsMy: ['ဖြစ်ခဲ့တာ', 'ခံစားရတာ', 'သင်ယူလိုက်ရတာ', 'မနက်ဖြန်'], fieldsEn: ['What happened', 'How I felt', 'What I learned', 'Tomorrow'], bodyMy: '# ဒီနေ့\n\n- ဖြစ်ခဲ့တာ — \n- ခံစားရတာ — \n- သင်ယူလိုက်ရတာ — \n- မနက်ဖြန် — ', bodyEn: '# Today\n\n- What happened — \n- How I felt — \n- What I learned — \n- Tomorrow — ' },
+  { id: 'daily', my: 'နေ့စဉ်', en: 'Daily', headingMy: 'ဒီနေ့', headingEn: 'Today', fieldsMy: ['ဖြစ်ခဲ့တာ', 'ခံစားရတာ', 'သင်ယူလိုက်ရတာ', 'မနက်ဖြန်'], fieldsEn: ['What happened', 'How I felt', 'What I learned', 'Tomorrow'], bodyMy: '# ဒီနေ့\n\n- ဖြစ်ခဲ့တာ — \n- ခံစားရတာ — \n- သင်ယူလိုက်ရတာ — \n- မနက်ဖြန် — ', bodyEn: '# Today\n\n- What happened — \n- How I felt — \n- What I learned — \n- Tomorrow — ' },
+  { id: 'work', my: 'အလုပ်', en: 'Work', headingMy: 'အလုပ်', headingEn: 'Work', fieldsMy: ['ပြီးခဲ့တာ', 'ဆုံးဖြတ်ချက်', 'နောက်ထပ် လုပ်စရာ'], fieldsEn: ['Done', 'Decisions', 'Next'], bodyMy: '# အလုပ်\n\n- ပြီးခဲ့တာ — \n- ဆုံးဖြတ်ချက် — \n- နောက်ထပ် လုပ်စရာ — ', bodyEn: '# Work\n\n- Done — \n- Decisions — \n- Next — ' },
+  { id: 'health', my: 'ကျန်းမာရေး', en: 'Health', headingMy: 'ကျန်းမာရေး', headingEn: 'Health', fieldsMy: ['အိပ်ချိန်', 'စားသောက်', 'လေ့ကျင့်ခန်း', 'ခံစားရတာ'], fieldsEn: ['Sleep', 'Food', 'Exercise', 'How I feel'], bodyMy: '# ကျန်းမာရေး\n\n- အိပ်ချိန် — \n- စားသောက် — \n- လေ့ကျင့်ခန်း — \n- ခံစားရတာ — ', bodyEn: '# Health\n\n- Sleep — \n- Food — \n- Exercise — \n- How I feel — ' },
+  { id: 'family', my: 'မိသားစု', en: 'Family', headingMy: 'မိသားစု', headingEn: 'Family', fieldsMy: ['ဖြစ်ခဲ့တာ', 'အတူလုပ်ခဲ့တာ', 'သတိထားမိတာ'], fieldsEn: ['What happened', 'Together', 'Noticed'], bodyMy: '# မိသားစု\n\n- ဖြစ်ခဲ့တာ — \n- အတူလုပ်ခဲ့တာ — \n- သတိထားမိတာ — ', bodyEn: '# Family\n\n- What happened — \n- Together — \n- Noticed — ' },
+  { id: 'thoughts', my: 'အတွေးအခေါ်', en: 'Thoughts', headingMy: 'အတွေးအခေါ်', headingEn: 'Thoughts', fieldsMy: ['အတွေး', 'ဘာကြောင့်', 'နောက်တစ်ဆင့်'], fieldsEn: ['Thought', 'Why', 'Next step'], bodyMy: '# အတွေးအခေါ်\n\n- အတွေး — \n- ဘာကြောင့် — \n- နောက်တစ်ဆင့် — ', bodyEn: '# Thoughts\n\n- Thought — \n- Why — \n- Next step — ' },
   { id: 'gratitude', my: 'ကျေးဇူးတင်စရာ', en: 'Gratitude', headingMy: 'ကျေးဇူးတင်စရာများ', headingEn: 'Grateful for', fieldsMy: ['ကျေးဇူးတင်စရာ ၁', 'ကျေးဇူးတင်စရာ ၂', 'ကျေးဇူးတင်စရာ ၃'], fieldsEn: ['Grateful for 1', 'Grateful for 2', 'Grateful for 3'], bodyMy: '# ကျေးဇူးတင်စရာများ\n\n- \n- \n- ', bodyEn: '# Grateful for\n\n- \n- \n- ' },
-  { id: 'travel', my: 'ခရီးသွား မှတ်စု', en: 'Travel log', headingMy: 'ခရီး', headingEn: 'Trip', fieldsMy: ['ရောက်ခဲ့တဲ့နေရာ', 'စားခဲ့တာ', 'အမှတ်ရစရာ', 'ကုန်ကျစရိတ်'], fieldsEn: ['Places', 'Food', 'Best moment', 'Spent'], bodyMy: '# ခရီး\n\n- ရောက်ခဲ့တဲ့နေရာ — \n- စားခဲ့တာ — \n- အမှတ်ရစရာ — \n- ကုန်ကျစရိတ် — ', bodyEn: '# Trip\n\n- Places — \n- Food — \n- Best moment — \n- Spent — ' },
-  { id: 'work', my: 'အလုပ် မှတ်တမ်း', en: 'Work log', headingMy: 'အလုပ်', headingEn: 'Work', fieldsMy: ['ပြီးခဲ့တာ', 'ဆုံးဖြတ်ချက်', 'နောက်ထပ် လုပ်စရာ'], fieldsEn: ['Done', 'Decisions', 'Next'], bodyMy: '# အလုပ်\n\n- ပြီးခဲ့တာ — \n- ဆုံးဖြတ်ချက် — \n- နောက်ထပ် လုပ်စရာ — ', bodyEn: '# Work\n\n- Done — \n- Decisions — \n- Next — ' },
-  { id: 'money', my: 'ငွေကြေး မှတ်စု', en: 'Money note', headingMy: 'ငွေကြေး', headingEn: 'Money', fieldsMy: ['ဝင်ငွေ/ထွက်ငွေ', 'သတိထားမိတာ', 'နောက်လ ရည်မှန်းချက်'], fieldsEn: ['In / out', 'Noticed', 'Next month goal'], bodyMy: '# ငွေကြေး\n\n- ဝင်ငွေ/ထွက်ငွေ — \n- သတိထားမိတာ — \n- နောက်လ ရည်မှန်းချက် — ', bodyEn: '# Money\n\n- In / out — \n- Noticed — \n- Next month goal — ' },
-  { id: 'health', my: 'ကျန်းမာရေး မှတ်စု', en: 'Health note', headingMy: 'ကျန်းမာရေး', headingEn: 'Health', fieldsMy: ['အိပ်ချိန်', 'စားသောက်', 'လေ့ကျင့်ခန်း', 'ခံစားရတာ'], fieldsEn: ['Sleep', 'Food', 'Exercise', 'How I feel'], bodyMy: '# ကျန်းမာရေး\n\n- အိပ်ချိန် — \n- စားသောက် — \n- လေ့ကျင့်ခန်း — \n- ခံစားရတာ — ', bodyEn: '# Health\n\n- Sleep — \n- Food — \n- Exercise — \n- How I feel — ' },
+  { id: 'travel', my: 'ခရီး', en: 'Travel', headingMy: 'ခရီး', headingEn: 'Trip', fieldsMy: ['ရောက်ခဲ့တဲ့နေရာ', 'စားခဲ့တာ', 'အမှတ်ရစရာ', 'ကုန်ကျစရိတ်'], fieldsEn: ['Places', 'Food', 'Best moment', 'Spent'], bodyMy: '# ခရီး\n\n- ရောက်ခဲ့တဲ့နေရာ — \n- စားခဲ့တာ — \n- အမှတ်ရစရာ — \n- ကုန်ကျစရိတ် — ', bodyEn: '# Trip\n\n- Places — \n- Food — \n- Best moment — \n- Spent — ' },
+  { id: 'money', my: 'ငွေကြေး', en: 'Money', headingMy: 'ငွေကြေး', headingEn: 'Money', fieldsMy: ['ဝင်ငွေ/ထွက်ငွေ', 'သတိထားမိတာ', 'နောက်လ ရည်မှန်းချက်'], fieldsEn: ['In / out', 'Noticed', 'Next month goal'], bodyMy: '# ငွေကြေး\n\n- ဝင်ငွေ/ထွက်ငွေ — \n- သတိထားမိတာ — \n- နောက်လ ရည်မှန်းချက် — ', bodyEn: '# Money\n\n- In / out — \n- Noticed — \n- Next month goal — ' },
 ];
 
 export interface JournalTemplateBoxes {
@@ -634,8 +686,15 @@ export function parseJournalTemplateGroups(text: string): JournalTemplateGroups 
   let matched = 0;
   let stray = 0;
   for (const raw of text.split('\n')) {
-    const line = raw.trimEnd();
+    // [v7.7.38] Reserved markers appended inline after the last
+    // box value ("Kalaw #section-health", "... #mood-good") are
+    // lifted into `extra`, never left inside a box value.
+    const line = raw.trimEnd().replace(
+      /#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|section-(daily|work|health|family|thoughts|gratitude|travel|money)|plan-done|plan|fav)\b/giu,
+      (whole) => { extraLines.push(whole.toLowerCase()); return ''; },
+    ).replace(/[ \t]+$/g, '');
     const trimmed = line.trim();
+    if (!trimmed && raw.trim()) continue;
     if (RESERVED_TAG_LINE.test(trimmed)) { extraLines.push(trimmed); box = -1; continue; }
     const headingMatch = /^#\s+(.+)$/.exec(trimmed);
     if (headingMatch) {
@@ -777,6 +836,175 @@ export function applyJournalTemplate(
   return addJournalTemplateToText(currentText, templateId, lang);
 }
 
+
+/** [v7.7.38] Topics already added to this draft (their picker
+ *  buttons are gone — user: "ကျန်းမာရေးကို တခါရွေးလိုက်ရင် သူ့
+ *  ခလုတ်က ပျောက်သွားမယ်"); removing the box brings it back. */
+export function journalSelectedTopics(text: string): JournalSectionId[] {
+  const parsed = parseJournalTemplateGroups(text);
+  return (parsed?.groups || [])
+    .map((g) => g.templateId)
+    .filter(isJournalSectionId);
+}
+export function journalAvailableTopics(text: string): JournalSection[] {
+  const selected = new Set(journalSelectedTopics(text));
+  return JOURNAL_TOPICS.filter((topic) => !selected.has(topic.id));
+}
+
+const RESERVED_TOKEN =
+  /#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|section-(daily|work|health|family|thoughts|gratitude|travel|money)|plan-done|plan|fav)\b/giu;
+
+/**
+ * [v7.7.38] Editor start text for the unified topic picker.
+ * `topic` is the topic the entry already belongs to (legacy
+ * #section-* marker on an existing entry, or the tab/topic a
+ * new note was started from); null means no topic chosen yet.
+ * - Existing entry ('convert'): its free writing moves into
+ *   that topic's first box, so a section entry and a template
+ *   entry open in exactly the same shape and nothing is lost.
+ *   Reserved markers (mood/colour/#plan) are lifted out of the
+ *   moved writing into `extra`, never shown inside a box.
+ * - New note ('add'): the topic's empty boxes are added beside
+ *   any prompt/template text, which stays where it was.
+ * A plain entry with no marker and no boxes is untouched.
+ */
+export function journalEditorStartText(
+  bodyText: string,
+  topic: JournalSectionId | null,
+  lang: 'my' | 'en',
+  mode: 'convert' | 'add',
+): { text: string; boxesOn: boolean } {
+  const parsed = parseJournalTemplateGroups(bodyText);
+  if (!topic) return { text: bodyText, boxesOn: parsed !== null };
+  if (parsed?.groups.some((g) => g.templateId === topic)) {
+    return { text: bodyText, boxesOn: true };
+  }
+  if (mode === 'add') {
+    return { text: addJournalTemplateToText(bodyText, topic, lang), boxesOn: true };
+  }
+  const tpl = JOURNAL_TEMPLATES.find((x) => x.id === topic)!;
+  const markers: string[] = [];
+  const stripMarkers = (value: string) =>
+    value
+      .replace(RESERVED_TOKEN, (whole) => {
+        if (!markers.includes(whole.toLowerCase())) markers.push(whole.toLowerCase());
+        return '';
+      })
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  const free = stripMarkers(parsed ? parsed.freeText : bodyText);
+  const values = tpl.fieldsMy.map(() => '');
+  values[0] = free;
+  const extra = [parsed?.extra || '', markers.join(' ')]
+    .filter((x) => x.trim())
+    .join('\n');
+  const groups = [
+    { templateId: topic, values },
+    ...(parsed?.groups || []),
+  ];
+  return {
+    text: composeJournalTemplateGroups(
+      { groups, freeText: '', extra }, lang, true,
+    ),
+    boxesOn: true,
+  };
+}
+
+// [v7.7.38] သုံးသပ်ချက် (insights): rule-based review of the
+// owner's own notes, computed on-device from the loaded entries
+// only — no LLM, no scores, no verdicts. Counts and calm
+// observations only ("this week you wrote on 4 days"), never a
+// judgement of the person. Planner items are excluded.
+export interface JournalInsights {
+  totalEntries: number;
+  daysWritten: number;
+  topicCounts: { topic: JournalSection; count: number }[];
+  moodCounts: { mood: JournalMood; count: number }[];
+  /** Last 14 days, oldest first; mood is that day's last mood. */
+  moodTrend: { date: string; mood: JournalMood | null; count: number }[];
+  topTags: { tag: string; count: number }[];
+  topWords: { word: string; count: number }[];
+  streak: number;
+  longestStreak: number;
+  thisWeek: { entries: number; days: number };
+  lastWeek: { entries: number; days: number };
+  thisMonth: { entries: number; days: number };
+}
+
+const INSIGHT_STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'was', 'were', 'are', 'have', 'has',
+  'had', 'that', 'this', 'from', 'today', 'tomorrow',
+  'ဒီနေ့', 'မနက်ဖြန်', 'ဖြစ်ခဲ့တာ', 'ခံစားရတာ',
+]);
+
+export function buildJournalInsights(
+  allEntries: JournalEntry[],
+  todayStr: string,
+): JournalInsights {
+  const entries = allEntries.filter((e) => !isPlanEntry(e));
+  const inRange = (from: string, to: string) =>
+    entries.filter((e) => e.date >= from && e.date <= to);
+  const summarise = (list: JournalEntry[]) => ({
+    entries: list.length,
+    days: new Set(list.map((e) => e.date)).size,
+  });
+  const moodTrend = Array.from({ length: 14 }, (_, i) => {
+    const date = shiftDate(todayStr, i - 13);
+    const dayEntries = entries
+      .filter((e) => e.date === date)
+      .sort((a, b) => a.createdAt - b.createdAt);
+    let mood: JournalMood | null = null;
+    for (const e of dayEntries) mood = journalMoodOf(e) || mood;
+    return { date, mood, count: dayEntries.length };
+  });
+  // Frequent words: whitespace tokens of the display text with
+  // template headings/labels and reserved markers removed.
+  const labelWords = new Set<string>();
+  for (const tpl of JOURNAL_TEMPLATES) {
+    for (const label of [tpl.headingMy, tpl.headingEn, ...tpl.fieldsMy, ...tpl.fieldsEn]) {
+      for (const w of label.toLowerCase().split(/\s+/)) labelWords.add(w);
+    }
+  }
+  const wordCounts = new Map<string, number>();
+  for (const entry of entries) {
+    const body = journalDisplayText(entry)
+      .replace(/^#+\s+/gm, '')
+      .replace(/#[\p{L}\p{M}\p{N}_-]+/gu, ' ');
+    for (const raw of body.split(/\s+/)) {
+      const word = raw.replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '').toLowerCase();
+      if (word.length < 2 || /^\d+$/.test(word)) continue;
+      if (INSIGHT_STOP_WORDS.has(word) || labelWords.has(word)) continue;
+      wordCounts.set(word, (wordCounts.get(word) || 0) + 1);
+    }
+  }
+  return {
+    totalEntries: entries.length,
+    daysWritten: new Set(entries.map((e) => e.date)).size,
+    topicCounts: journalSectionCounts(entries)
+      .filter((r) => r.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .map((r) => ({ topic: r.section, count: r.count })),
+    moodCounts: JOURNAL_MOODS.map((m) => ({
+      mood: m.id,
+      count: entries.filter((e) => journalMoodOf(e) === m.id).length,
+    })),
+    moodTrend,
+    topTags: journalTagCounts(entries).slice(0, 8),
+    topWords: [...wordCounts.entries()]
+      .map(([word, count]) => ({ word, count }))
+      .filter((r) => r.count >= 2)
+      .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word))
+      .slice(0, 8),
+    streak: journalStreak(entries, todayStr),
+    longestStreak: journalLongestStreak(entries),
+    thisWeek: summarise(inRange(shiftDate(todayStr, -6), todayStr)),
+    lastWeek: summarise(inRange(shiftDate(todayStr, -13), shiftDate(todayStr, -7))),
+    thisMonth: summarise(entries.filter((e) => e.date.startsWith(todayStr.slice(0, 7)))),
+  };
+}
+
 /** Hashtag autocomplete: existing tags matching the partial after #. */
 export function journalTagSuggestions(entries: JournalEntry[], partial: string, limit = 8): string[] {
   const needle = partial.toLowerCase().replace(/^#/, '');
@@ -827,7 +1055,7 @@ export function buildJournalExportMarkdown(entries: JournalEntry[]): string {
   for (const e of sorted) {
     lines.push(`## ${e.date}`);
     const place = journalPlaceOf(e); if (place) lines.push(`📍 ${place}`);
-    lines.push(`Section: ${journalSectionOf(e)}`);
+    lines.push(`Topics: ${journalTopicsOf(e).join(', ')}`);
     const mood = journalMoodOf(e); if (mood) lines.push(`Mood: ${mood}`);
     const color = journalColorOf(e); if (color) lines.push(`Colour: ${color.en}`);
     const tags = journalTagsOf(e); if (tags.length) lines.push(tags.map((t) => `#${t}`).join(' '));
@@ -838,7 +1066,7 @@ export function buildJournalExportMarkdown(entries: JournalEntry[]): string {
 export function buildJournalExportJson(entries: JournalEntry[]): string {
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
   return JSON.stringify(sorted.map((e) => ({
-    id: e.id, date: e.date, section: journalSectionOf(e), place: journalPlaceOf(e), mood: journalMoodOf(e),
+    id: e.id, date: e.date, section: journalSectionOf(e), topics: journalTopicsOf(e), place: journalPlaceOf(e), mood: journalMoodOf(e),
     colour: journalColorOf(e)?.id ?? null, tags: journalTagsOf(e),
     bookmarked: journalIsBookmarked(e), text: journalDisplayText(e),
     createdAt: e.createdAt, updatedAt: e.updatedAt,

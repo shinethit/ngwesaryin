@@ -229,7 +229,6 @@ export const RightRail: React.FC<RightRailProps> = ({
       return (
         <>
           <SlotTarget name="analytics-period" />
-          <SlotTarget name="analytics-health" />
           {monthSummary}
         </>
       );

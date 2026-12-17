@@ -8,11 +8,13 @@ import {
   journalSectionOf, journalTagsOf, parseJournalMarkdown, setSectionInText,
 } from '../journalInsights';
 import {
-  DEFAULT_CATEGORY_SEED_ICONS, DEFAULT_SUBCATEGORY_SEED_ICONS,
-  resolveSubCategoryIconValue,
-} from '../categoryIcons';
+  DEFAULT_CATEGORY_SEED_ICONS, DEFAULT_PICTORIAL_BY_CATEGORY,
+  DEFAULT_SUBCATEGORY_ICONS, DEFAULT_SUBCATEGORY_SEED_ICONS,
+  resolvePictorialIcon, resolveSubCategoryIconValue,
+} from '../categoryPictures';
 import {
-  AVAILABLE_CATEGORY_ICONS, resolveLucideCategoryIcon,
+  AVAILABLE_CATEGORY_ICONS, LEGACY_CATEGORY_ICON_MAP,
+  resolveLucideCategoryIcon,
 } from '../../components/CategoryIcon';
 import { INITIAL_CATEGORIES } from '../../data/initialData';
 import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER } from '../../data/versionMeta';
@@ -37,7 +39,7 @@ const entries = [
 describe('v7.7.31 journal sections', () => {
   it('fixed section set, legacy entries default to daily', () => {
     expect(JOURNAL_SECTIONS.map((s) => s.id)).toEqual(
-      ['daily', 'work', 'health', 'family', 'thoughts', 'gratitude']);
+      ['daily', 'work', 'health', 'family', 'thoughts', 'gratitude', 'travel', 'money']); // v7.7.35 unified topics
     expect(journalSectionOf(entries[0])).toBe('daily');
     expect(journalSectionOf(entries[1])).toBe('work');
     expect(journalSectionOf({ text: 'x #section-unknown' })).toBe('daily');
@@ -55,7 +57,7 @@ describe('v7.7.31 journal sections', () => {
   it('counts per section, zero-filled', () => {
     const counts = Object.fromEntries(
       journalSectionCounts(entries).map(({ section, count }) => [section.id, count]));
-    expect(counts).toEqual({ daily: 1, work: 2, health: 1, family: 0, thoughts: 0, gratitude: 0 });
+    expect(counts).toEqual({ daily: 1, work: 2, health: 1, family: 0, thoughts: 0, gratitude: 0, travel: 0, money: 0 });
   });
   it('filter by section combines with search/tag/colour', () => {
     expect(filterJournalEntries(entries, { section: 'work' }).map((e) => e.id))
@@ -68,7 +70,7 @@ describe('v7.7.31 journal sections', () => {
       .toEqual(['health1']);
   });
   it('export carries the section', () => {
-    expect(buildJournalExportMarkdown(entries)).toContain('Section: work');
+    expect(buildJournalExportMarkdown(entries)).toContain('Topics: work'); // v7.7.35
     const json = JSON.parse(buildJournalExportJson(entries));
     expect(json.find((e: { id: string }) => e.id === 'legacy').section).toBe('daily');
   });
@@ -122,8 +124,10 @@ describe('v7.7.31 journal simplify UI (source)', () => {
     expect(editor).toContain('aria-label={tool.label}');
     expect(editor).not.toContain('{tool.label}\n              </button>');
   });
-  it('editor section picker + marker kept out of textarea', () => {
-    expect(editor).toContain('data-journal-section-option={s.id}');
+  it('editor topic picker + marker kept out of textarea', () => {
+    // v7.7.35: section + template pickers merged into one topic picker.
+    expect(editor).toContain('data-journal-topic-option={topic.id}');
+    expect(editor).not.toContain('data-journal-section-option');
     expect(editor).toContain('composeJournalText(placeValue, setJournalUserTagsInText(inline.text, merged))');
   });
 });
@@ -179,47 +183,61 @@ describe('v7.7.31 radial journal + savings (source)', () => {
   });
 });
 
-describe('icon picker unified: Live / Black & white', () => {
-  it('live / mono tabs only; pic: and empty open mono', () => {
-    expect(PICKER_TABS.map((t) => t.key)).toEqual(['live', 'mono']);
-    expect(PICKER_TABS.map((t) => t.labelMy)).toEqual(['လှုပ်ရှားသော', 'အဖြူအမည်း']);
+describe('icon picker restored: Live / Color / Black & white (v7.7.38)', () => {
+  it('live / color / mono tabs; pic: and empty open color', () => {
+    expect(PICKER_TABS.map((t) => t.key)).toEqual(['live', 'color', 'mono']);
+    expect(PICKER_TABS.map((t) => t.labelMy)).toEqual(['လှုပ်ရှားသော', 'အရောင်', 'အဖြူအမည်း']);
     expect(initialIconPickerTab('anim:heart')).toBe('live');
-    expect(initialIconPickerTab('pic:food')).toBe('mono');
-    expect(initialIconPickerTab('')).toBe('mono');
+    expect(initialIconPickerTab('pic:food')).toBe('color');
+    expect(initialIconPickerTab('')).toBe('color');
     expect(initialIconPickerTab('Coffee')).toBe('mono');
   });
-  it('picker renders animated + Lucide sections; tile has no pictorial branch', () => {
+  it('picker renders pictorial Color grid with lock badges; tile has pictorial branch', () => {
     const cats = src('src/components/CategoriesView.tsx');
-    expect(cats).not.toContain('PICTORIAL_ICON_GROUPS');
-    expect(cats).not.toContain("activeTab === 'color'");
+    expect(cats).toContain('PICTORIAL_ICON_GROUPS');
+    expect(cats).toContain("activeTab === 'color'");
+    expect(cats).toContain('isPictorialLocked');
+    expect(cats).toContain('onOpenUpgradeModal');
     expect(cats).toContain('AnimatedPickerSection');
     expect(cats).toContain('CATEGORY_ICON_GROUPS.map');
     const icon = src('src/components/CategoryIcon.tsx');
     expect(icon).toContain('parseAnimatedValue');
     expect(icon).toContain('tileBackground');
-    expect(icon).not.toContain('pictorialIconUrl');
-    expect(icon).not.toContain('<img');
+    expect(icon).toContain('pictorialIconUrl');
+    expect(icon).toContain('resolvePictorialIcon');
+    expect(icon).toContain('<img');
+    // The 463-entry legacy map is kept whole.
+    expect(Object.keys(LEGACY_CATEGORY_ICON_MAP)).toHaveLength(463);
+  });
+  it('a saved pic: value renders pictorial; defaults are pictorial', () => {
+    expect(resolvePictorialIcon({ categoryId: 'cat_custom', iconName: 'pic:sofa' })).toBe('sofa');
+    expect(resolvePictorialIcon({ categoryId: 'cat_food', iconName: 'Utensils' })).toBe('food');
+    // A user's own Lucide choice is never masked by the default.
+    expect(resolvePictorialIcon({ categoryId: 'cat_food', iconName: 'Coffee' })).toBeNull();
+    expect(Object.keys(DEFAULT_PICTORIAL_BY_CATEGORY)).toHaveLength(17);
+    expect(Object.keys(DEFAULT_SUBCATEGORY_ICONS)).toHaveLength(54);
   });
 });
 
-describe('default category seed icons, custom preserved (unified)', () => {
-  it('every default category + sub-category seed resolves to a real rendered Lucide name', () => {
+describe('default category seed icons, custom preserved (restored)', () => {
+  it('every default category + sub-category has a pictorial default and a seed', () => {
     expect(Object.keys(DEFAULT_CATEGORY_SEED_ICONS)).toHaveLength(17);
     expect(Object.keys(DEFAULT_SUBCATEGORY_SEED_ICONS)).toHaveLength(54);
-    const rendered = new Set([
-      ...AVAILABLE_CATEGORY_ICONS,
-      ...[...src('src/components/CategoryIcon.tsx').matchAll(/case '(\w+)':/g)].map((m) => m[1]),
-      'MoreHorizontal',
-    ]);
+    // The four seed-data gaps carry their merged seeds.
+    expect(DEFAULT_SUBCATEGORY_SEED_ICONS.sub_tf_out).toBe('ArrowLeftRight');
+    expect(DEFAULT_SUBCATEGORY_SEED_ICONS.sub_tf_in).toBe('HandCoins');
+    expect(DEFAULT_SUBCATEGORY_SEED_ICONS.sub_veh_tire).toBe('Gauge');
+    expect(DEFAULT_SUBCATEGORY_SEED_ICONS.sub_exp_misc).toBe('MoreHorizontal');
     for (const cat of INITIAL_CATEGORIES) {
-      const catResolved = resolveLucideCategoryIcon('', cat.id);
-      expect(catResolved, cat.id).toBe(DEFAULT_CATEGORY_SEED_ICONS[cat.id]);
-      expect(rendered.has(catResolved), `${cat.id} -> ${catResolved}`).toBe(true);
+      expect(DEFAULT_PICTORIAL_BY_CATEGORY[cat.id], cat.id).toBeTruthy();
+      expect(resolvePictorialIcon({ categoryId: cat.id, iconName: cat.icon }), cat.id)
+        .toBe(DEFAULT_PICTORIAL_BY_CATEGORY[cat.id]);
       for (const sub of cat.subCategories) {
         const subResolved = resolveSubCategoryIconValue(
           { id: sub.id, name: 'x', nameEn: 'x' }, { id: cat.id, icon: cat.icon });
-        expect(subResolved, sub.id).toBe(DEFAULT_SUBCATEGORY_SEED_ICONS[sub.id]);
-        expect(rendered.has(subResolved), `${sub.id} -> ${subResolved}`).toBe(true);
+        expect(subResolved, sub.id).toBe(DEFAULT_SUBCATEGORY_ICONS[sub.id]);
+        expect(subResolved.startsWith('pic:'), sub.id).toBe(true);
+        expect(DEFAULT_SUBCATEGORY_SEED_ICONS[sub.id], sub.id).toBeTruthy();
       }
     }
   });
@@ -231,40 +249,53 @@ describe('default category seed icons, custom preserved (unified)', () => {
       }
     }
   });
-  it('seeded/legacy defaults get the seed Lucide icon; custom choices win', () => {
-    // still on seed / empty / emoji -> seed Lucide icon
-    expect(resolveLucideCategoryIcon('Utensils', 'cat_food')).toBe('Utensils');
-    expect(resolveLucideCategoryIcon('', 'cat_food')).toBe('Utensils');
-    expect(resolveLucideCategoryIcon('🍔', 'cat_food')).toBe('Utensils');
-    expect(resolveLucideCategoryIcon('', 'cat_utilities')).toBe('Home');
-    // user's own Lucide choice -> preserved (no seed mask)
-    expect(resolveLucideCategoryIcon('Coffee', 'cat_food')).toBe('Coffee');
-    // legacy pic: maps to Lucide; animated keeps its branch
+  it('seeded/legacy defaults resolve pictorial; custom choices win', () => {
+    expect(resolvePictorialIcon({ categoryId: 'cat_food', iconName: 'Utensils' })).toBe('food');
+    expect(resolvePictorialIcon({ categoryId: 'cat_food', iconName: '' })).toBe('food');
+    expect(resolvePictorialIcon({ categoryId: 'cat_utilities', iconName: 'Home' })).toBe('utilities');
+    expect(resolvePictorialIcon({ categoryId: 'cat_food', iconName: 'Coffee' })).toBeNull();
+    // Lucide fallback path: pic: maps via the legacy map; animated
+    // keeps its branch; custom category empty -> Tag.
     expect(resolveLucideCategoryIcon('pic:pizza', 'cat_food')).toBe('Pizza');
     expect(resolveLucideCategoryIcon('anim:heart', 'cat_food')).toBe('Sparkles');
-    // custom category: own icon preserved, empty -> Tag
     expect(resolveLucideCategoryIcon('Coffee', 'cat_custom_1')).toBe('Coffee');
     expect(resolveLucideCategoryIcon('', 'cat_custom_1')).toBe('Tag');
+    expect(AVAILABLE_CATEGORY_ICONS.length).toBeGreaterThan(0);
   });
-  it('sub-category custom preserved, seed resolves to seed Lucide', () => {
+  it('sub-category custom preserved, seed/empty resolves to pictorial default', () => {
     const parent = { id: 'cat_food', icon: 'Utensils' };
-    expect(resolveSubCategoryIconValue(
-      { id: 'sub_food_coffee', name: 'x', nameEn: 'x', icon: 'Coffee' }, parent)).toBe('Coffee');
-    expect(resolveSubCategoryIconValue(
-      { id: 'sub_food_coffee', name: 'x', nameEn: 'x' }, parent)).toBe('Coffee');
+    // Own choice differing from the seed wins.
     expect(resolveSubCategoryIconValue(
       { id: 'sub_food_coffee', name: 'x', nameEn: 'x', icon: 'Pizza' }, parent)).toBe('Pizza');
     expect(resolveSubCategoryIconValue(
       { id: 'sub_food_coffee', name: 'x', nameEn: 'x', icon: 'anim:heart' }, parent)).toBe('anim:heart');
     expect(resolveSubCategoryIconValue(
-      { id: 'sub_tf_out', name: 'x', nameEn: 'x' }, { id: 'cat_transfer', icon: 'ArrowLeftRight' })).toBe('ArrowLeftRight');
+      { id: 'sub_food_coffee', name: 'x', nameEn: 'x', icon: 'pic:sofa' }, parent)).toBe('pic:sofa');
+    // Still on seed / empty -> pictorial default.
+    expect(resolveSubCategoryIconValue(
+      { id: 'sub_food_coffee', name: 'x', nameEn: 'x', icon: 'Coffee' }, parent)).toBe('pic:coffee-cup');
+    expect(resolveSubCategoryIconValue(
+      { id: 'sub_food_coffee', name: 'x', nameEn: 'x' }, parent)).toBe('pic:coffee-cup');
+    // The four merged seeds fall through to their pictorials too.
+    expect(resolveSubCategoryIconValue(
+      { id: 'sub_tf_out', name: 'x', nameEn: 'x', icon: 'ArrowLeftRight' },
+      { id: 'cat_transfer', icon: 'ArrowLeftRight' })).toBe('pic:transfer');
+    expect(resolveSubCategoryIconValue(
+      { id: 'sub_tf_in', name: 'x', nameEn: 'x' },
+      { id: 'cat_transfer', icon: 'ArrowLeftRight' })).toBe('pic:money-sack');
+    expect(resolveSubCategoryIconValue(
+      { id: 'sub_veh_tire', name: 'x', nameEn: 'x', icon: 'Gauge' },
+      { id: 'cat_vehicle', icon: 'Car' })).toBe('pic:vehicle');
+    expect(resolveSubCategoryIconValue(
+      { id: 'sub_exp_misc', name: 'x', nameEn: 'x', icon: 'MoreHorizontal' },
+      { id: 'cat_expense_other', icon: 'MoreHorizontal' })).toBe('pic:expense-other');
   });
 });
 
 describe('v7.7.31 version + windows paths', () => {
   it('version lockstep', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.37');
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.38');
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
   });
   it('path normalisation handles Windows backslashes', () => {
     expect(norm('src\\components\\JournalView.tsx')).toBe('src/components/JournalView.tsx');

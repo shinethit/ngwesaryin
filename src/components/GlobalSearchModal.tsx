@@ -3,7 +3,7 @@ import { Search, X, ArrowDownLeft, HandCoins, Wallet, Tag, Layers, ChevronRight,
 import { Category, Debt, SubCategory, Transaction, Wallet as WalletType, ShopContact, Vehicle } from '../types';
 import { formatMMK } from '../utils/formatters';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
+import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { buildWalletMap } from '../utils/walletBalance';
 import { toLatinDigits } from '../utils/myanmarDigits';
 // [v7.6.44] Shared debounced search input: typing re-renders only the

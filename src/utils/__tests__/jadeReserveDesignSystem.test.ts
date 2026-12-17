@@ -16,8 +16,6 @@ const SIDEBAR = read('../../components/Sidebar.tsx');
 const NAVBAR = read('../../components/Navbar.tsx');
 const APP_TSX = read('../../App.tsx');
 const CLAY = read('../../components/ClayIllustrations.tsx');
-const HEALTH_CARD = read('../../components/FinancialHealthCard.tsx');
-const HEALTH_MODAL = read('../../components/FinancialHealthModal.tsx');
 const CALENDAR_CARD = read('../../components/SmartCalendarCard.tsx');
 const BADGES_VIEW = read('../../components/BadgesView.tsx');
 const ANALYTICS_VIEW = read('../../components/AnalyticsView.tsx');
@@ -42,7 +40,6 @@ describe('Jade Reserve tokens & SVG repair (phase12)', () => {
     for (const symbol of [
       'export const JadeNavIcon',
       'export const JadeWalletIcon',
-      'export const JadeHealthIcon',
       'export const JadeBadgeEmblem',
       'export const JadeCalendarEmblem',
       'export const JadeStreakFlame',
@@ -75,7 +72,7 @@ describe('Jade Reserve tokens & SVG repair (phase12)', () => {
 describe('Royal Violet & Gold shell, Dashboard & views integration (phase12/v7.7)', () => {
   it('Dashboard uses Royal Violet & Gold Hero, 1-primary Quick Access, and vector emblems', () => {
     expect(DASHBOARD).toContain('from-[#230039] via-[#3A005D] to-[#530081]');
-    expect(DASHBOARD).toContain('<JadeHealthIcon');
+    expect(DASHBOARD).not.toContain('JadeHealthIcon'); // health removed v7.7.38
     expect(DASHBOARD).toContain('<JadeQuickBolt');
     expect(DASHBOARD).toContain('<JadeStreakFlame');
     expect(DASHBOARD).toContain('<JadeTrophyEmblem');
@@ -108,10 +105,7 @@ describe('Royal Violet & Gold shell, Dashboard & views integration (phase12/v7.7
   });
 
   it('Feature views replace raw UI emojis cleanly while preserving pinned layout invariants', () => {
-    expect(HEALTH_CARD).toContain('<JadeHealthIcon');
-    expect(HEALTH_CARD).not.toContain('📭');
-    expect(HEALTH_MODAL).toContain('<JadeHealthIcon');
-    expect(HEALTH_MODAL).not.toContain('{health.emoji}');
+    expect(JADE_ICONS).not.toContain('JadeHealthIcon'); // health removed v7.7.38
 
     expect(CALENDAR_CARD).toContain('<JadeCalendarEmblem');
     expect(CALENDAR_CARD).toContain("bg-[#1E3A5F]");
@@ -133,10 +127,12 @@ describe('Royal Violet & Gold shell, Dashboard & views integration (phase12/v7.7
     expect(TXNS_VIEW).toContain('<JadeEmptyStateArt variant="records"');
     expect(DEBTS_VIEW).toContain('<JadeEmptyStateArt variant="debts"');
 
-    // Unified tile: Lucide glyph in the tinted tile, no pictorial
-    // full-bleed image branch.
-    expect(CATEGORY_ICON).not.toContain('rounded-full object-cover');
-    expect(CATEGORY_ICON).not.toContain('pictorialIconUrl');
+    // [v7.7.38] Pictorial tile restored (pre-v7.7.35 presentation):
+    // the picture IS the tile (full-bleed circle); Lucide fallback
+    // keeps the tinted tile.
+    expect(CATEGORY_ICON).toContain('rounded-full object-cover');
+    expect(CATEGORY_ICON).toContain('pictorialIconUrl');
+    expect(CATEGORY_ICON).toContain('resolvePictorialIcon');
     expect(CATEGORY_ICON).toContain('tileBackground');
     expect(CATEGORY_ICON).toContain('resolveLucideCategoryIcon');
     expect(CATEGORY_ICON).not.toContain('radial-gradient(circle at 28% 22%');

@@ -3,8 +3,8 @@ import { ArrowUpDown, TrendingUp, TrendingDown, Minus, Search, Wallet as WalletI
 import { Category, PlanType, Transaction, Wallet } from '../types';
 import { formatMMK, formatLakhs, formatDateDisplay, getCategoryDisplayName } from '../utils/formatters';
 import { CategoryIcon, CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
-import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals } from '../utils/walletBalance';
+import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { buildWalletMap, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in the comparison stats; txA/txB construction is NOT gated (those lists also feed drill-down record lists, which keep list semantics).
 import { useAuth } from '../context/AuthContext';
 import { convertToMMK } from '../utils/currency';
@@ -26,8 +26,8 @@ interface SpendingComparisonViewProps {
   // [v7.6.75 4-F6] The global wallet pick (App → AnalyticsView →
   // BudgetAnalyticsView), as the set of matching wallet ids, or
   // null when there is no pick. When set it GOVERNS the comparison
-  // scope: the local wallet selector below only narrows within
-  // it. Null keeps the old local-only scope exactly.
+  // scope alone: the local wallet selector is hidden and reset.
+  // Null keeps the old local-only scope exactly.
   globalWalletIds?: string[] | null;
 }
 
@@ -106,14 +106,14 @@ export function buildSpendingComparisonDrillDownRows(
   return rows;
 }
 
-// [v7.6.75 4-F6] The wallet-scope predicate for txA/txB. The global
-// pick governs: when `globalWalletIds` is a non-null set, only
-// transactions whose wallet is in it pass, and the local
-// `walletFilter` then narrows WITHIN that set. With no global pick
-// (null) the predicate is exactly the old local-only behaviour:
-// 'all' means included wallets (unknown wallets kept), a single
-// wallet means that wallet. Extracted pure so the intersection is
-// unit-testable.
+// [v7.7.38] The wallet-scope predicate for txA/txB. The global
+// pick governs ALONE: when `globalWalletIds` is a non-null set,
+// only transactions whose wallet is in it pass and the local
+// `walletFilter` is IGNORED entirely (the selector is hidden and
+// reset while a pick exists). With no global pick (null) the
+// predicate is exactly the old local-only behaviour: 'all' means
+// included wallets (unknown wallets kept), a single wallet means
+// that wallet. Extracted pure so the rule is unit-testable.
 export function buildSpendingComparisonWalletFilter(
   globalWalletIds: string[] | null | undefined,
   walletFilter: string,
@@ -124,15 +124,9 @@ export function buildSpendingComparisonWalletFilter(
   const globalSet = globalWalletIds ? new Set(globalWalletIds) : null;
   return (t: Transaction) => {
     if (globalSet) {
-      // The global pick governs (the Reports scope: exactly the
-      // picked wallets, whether or not they are "included"): the
-      // gate admits the pick, and the local filter then narrows
-      // within it — local 'all' IS the picked set.
-      if (!globalSet.has(t.walletId)) return false;
-      if (walletFilter === 'all') return true;
-      const targetW = walletMap.get(walletFilter);
-      if (targetW) return isWalletMatch(targetW, t.walletId);
-      return t.walletId === walletFilter;
+      // Exactly the picked wallets, whether or not they are
+      // "included" — the local filter never narrows the pick.
+      return globalSet.has(t.walletId);
     }
     if (walletFilter === 'all') {
       const w = walletMap.get(t.walletId);
@@ -323,25 +317,13 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
     };
   }, [walletMap, wallets]);
 
-  // [v7.6.75 4-F6] Wallets the local selector may offer: with a
-  // global pick, only the picked wallets (the pick governs); the
-  // selector then narrows within the pick. A local single-wallet
-  // choice left outside a new pick resets to the picked scope.
-  const visibleWallets = useMemo(() => {
-    if (!globalWalletIds) return wallets;
-    const picked = new Set(globalWalletIds);
-    return wallets.filter((w) => {
-      const ids = getMatchingWalletIds([w]);
-      for (const id of ids) if (picked.has(id)) return true;
-      return false;
-    });
-  }, [wallets, globalWalletIds]);
-
+  // [v7.7.38] A global pick resets the local filter: the pick alone
+  // governs (predicate above, selector hidden below), so a stale
+  // local single-wallet choice can never resurface when the pick
+  // later clears.
   useEffect(() => {
-    if (!globalWalletIds || walletFilter === 'all') return;
-    const stillVisible = visibleWallets.some((w) => isWalletMatch(w, walletFilter));
-    if (!stillVisible) setWalletFilter('all');
-  }, [globalWalletIds, visibleWallets, walletFilter]);
+    if (globalWalletIds && walletFilter !== 'all') setWalletFilter('all');
+  }, [globalWalletIds, walletFilter]);
 
   // Filter transactions based on periods
   const {
@@ -355,10 +337,9 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
     let lA = '';
     let lB = '';
 
-    // [v7.6.75 4-F6] Scope predicate: the global pick governs (see
-    // buildSpendingComparisonWalletFilter); the local filter only
-    // narrows within it. With no pick this is the old local-only
-    // behaviour unchanged.
+    // [v7.7.38] Scope predicate: the global pick governs alone
+    // (see buildSpendingComparisonWalletFilter); the local filter
+    // applies only with no pick.
     const filterWallet = buildSpendingComparisonWalletFilter(
       globalWalletIds,
       walletFilter,
@@ -1148,6 +1129,7 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
         {/* Secondary Filter Row: Wallet selector & Export Buttons */}
         <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {!globalWalletIds && (
             <div className="flex items-center gap-2">
               <WalletIcon className="w-4 h-4 text-slate-400" />
               <span className="text-xs font-bold text-slate-600">
@@ -1159,19 +1141,16 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
                 className="text-xs font-semibold max-w-[200px] truncate px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500"
               >
                 <option value="all">
-                  {/* [v7.6.75 4-F6] With a global pick, "all" is the
-                      picked scope, not every included wallet. */}
-                  {globalWalletIds
-                    ? (pick('ရွေးထားသော ပိုက်ဆံအိတ်များ', 'Picked wallets', lang))
-                    : (pick('ပိုက်ဆံအိတ် အားလုံး (ရောထားသည်များသာ)', 'All Wallets (included only)', lang))}
+                  {pick('ပိုက်ဆံအိတ် အားလုံး (ရောထားသည်များသာ)', 'All Wallets (included only)', lang)}
                 </option>
-                {visibleWallets.map((w) => (
+                {wallets.map((w) => (
                   <option key={w.id} value={w.id}>
                     {nameOf(w, lang)}
                   </option>
                 ))}
               </select>
             </div>
+            )}
 
             {/* Free plan Shuffle 2 random categories button */}
             {plan !== 'premium' && (

@@ -13,7 +13,6 @@ import { readFileSync } from 'node:fs';
 import { getLocalDateString, shiftLocalDate } from '../dateUtils';
 import { calculateWalletLiveBalance } from '../walletBalance';
 import {
-  calculateFinancialHealth,
   isReconcileTransaction,
 } from '../financialHealth';
 import { buildStatementData } from '../statementData';
@@ -538,7 +537,7 @@ describe('balance-date: a backdated line changes NO total (v7.6.84)', () => {
     }
   });
 
-  it('live balance, statement totals and health are identical with/without the backdated line', () => {
+  it('live balance and statement totals are identical with/without the backdated line', () => {
     const w = wallet({ id: 'w1', initialBalance: 130000, balance: 160000 });
     const ordinary = [
       tx({ id: 'in', type: 'income', amount: 50000, category: 'cat_salary' }),
@@ -579,9 +578,7 @@ describe('balance-date: a backdated line changes NO total (v7.6.84)', () => {
     });
     const ha = healthSums(ordinary);
     const hb = healthSums([...ordinary, backdated]);
-    expect(calculateFinancialHealth(hb.income, hb.expense, 0, 0, 0)).toEqual(
-      calculateFinancialHealth(ha.income, ha.expense, 0, 0, 0),
-    );
+    expect(hb).toEqual(ha); // health feature removed v7.7.38; sums still identical
   });
 
   it('statement placement follows the line date, not today', () => {
@@ -612,15 +609,15 @@ describe('balance-date: version pins (v7.6.84)', () => {
     const { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER } = await import(
       '../../data/versionHistory'
     );
-    expect(PKG.version).toBe('7.7.37');
-    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    expect(VERSION_JSON.version).toBe("v7.7.37");
-    expect(VERSION_JSON.buildNumber).toBe(446);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.37';");
+    expect(PKG.version).toBe('7.7.38');
+    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(VERSION_JSON.version).toBe("v7.7.38");
+    expect(VERSION_JSON.buildNumber).toBe(447);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.38';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.37");
-    expect(top.buildNumber).toBe(446);
+    expect(top.version).toBe("v7.7.38");
+    expect(top.buildNumber).toBe(447);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
   });

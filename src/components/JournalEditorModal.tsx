@@ -13,16 +13,19 @@ import {
 } from '../utils/journal';
 import {
   JOURNAL_COLORS,
+  JOURNAL_MOOD_GRADIENT,
   JOURNAL_MOODS,
-  JOURNAL_SECTIONS,
   JOURNAL_TEMPLATES,
   composeJournalText,
   extractJournalUserTags,
+  journalAvailableTopics,
   journalBodyText,
   journalColorOf,
+  journalEditorStartText,
   journalMoodOf,
   journalPlaceOf,
-  journalSectionOf,
+  journalSectionMarkerOf,
+  journalSelectedTopics,
   journalTagSuggestions,
   journalWordCount,
   normalizeJournalTagInput,
@@ -47,10 +50,15 @@ import { useSheetViewport } from '../hooks/useSheetViewport';
 // closing with unsaved changes asks first. New strings use
 // lang ternaries (th/zh fall back to EN), no new pick pairs.
 //
-// [v7.7.23] Section picker (အကန့်) at the top, colour SWATCHES only
-// (names live in aria-labels), formatting toolbar ICONS only
-// (aria-label + title on every tool). The section marker is kept
-// out of the textarea and applied on save (setSectionInText).
+// [v7.7.23] Colour SWATCHES only (names in aria-labels),
+// formatting toolbar ICONS only (aria-label + title on every tool).
+//
+// [v7.7.38] အကန့် + ပုံစံ merged into ONE topic picker: choosing
+// a topic opens its boxes and its button disappears from the
+// picker (already added, cannot add twice); removing the box
+// (x, with confirm when it holds writing) brings the button
+// back. Several topics can sit in one entry. Mood is a 5-step
+// slider on a blue->green->yellow->orange->red gradient.
 
 interface JournalEditorModalProps {
   isOpen: boolean;
@@ -100,7 +108,6 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const my = lang === 'my';
   const [date, setDate] = useState(initialDate);
   const [text, setText] = useState('');
-  const [section, setSection] = useState<JournalSectionId>('daily');
   // [v7.7.12] Place name (typed by the user; stored as the
   // reserved first line — no GPS, no schema change).
   const [place, setPlace] = useState('');
@@ -128,17 +135,19 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     if (openedForRef.current === key) return;
     openedForRef.current = key;
     setDate(entry ? entry.date : initialDate);
-    // Section marker stays out of the textarea; re-applied on save.
+    // Legacy section marker stays out of the boxes; on save the
+    // first chosen topic is written back as that marker.
     const rawStart = entry ? setSectionInText(journalBodyText(entry), 'daily') : initialText || '';
     const lifted = extractJournalUserTags(rawStart);
-    const startSection = entry ? journalSectionOf(entry) : initialSection || 'daily';
+    const startTopic = entry ? journalSectionMarkerOf(entry) : initialSection || null;
     const startPlace = entry ? journalPlaceOf(entry) || '' : '';
-    const startBoxes = parseJournalTemplateGroups(lifted.text) !== null;
-    setText(lifted.text);
+    const start = journalEditorStartText(
+      lifted.text, startTopic, my ? 'my' : 'en', entry ? 'convert' : 'add',
+    );
+    setText(start.text);
     setTags(lifted.tags);
     setTagInput('');
-    setBoxesOn(startBoxes);
-    setSection(startSection);
+    setBoxesOn(start.boxesOn);
     setPlace(startPlace);
     setBaseRevision(entry ? entry.revision : 0);
     setConflict(null);
@@ -146,7 +155,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     // Dirty is measured against the composed form of what was
     // opened, so lifting inline tags into the field (or old dash
     // templates into boxes) alone never reads as an edit.
-    initialSnapshotRef.current = buildComposed(startPlace, lifted.text, lifted.tags, startSection, startBoxes);
+    initialSnapshotRef.current = buildComposed(startPlace, start.text, lifted.tags, start.boxesOn);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, entry, initialDate, initialSection]);
 
@@ -156,15 +165,15 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Compose the stored text: empty template groups save nothing,
+  // Compose the stored text: empty topic boxes save nothing,
   // inline #tags typed in the body merge into the tag field's
-  // chips (one trailing line, never duplicated), then place and
-  // the section marker are applied as before.
+  // chips (one trailing line, never duplicated), then place is
+  // applied and the first chosen topic is written as the legacy
+  // section marker (daily / no topic writes no marker).
   function buildComposed(
     placeValue: string,
     bodyText: string,
     tagValues: string[],
-    sectionValue: JournalSectionId,
     boxesValue: boolean,
   ): string {
     const groups = boxesValue ? parseJournalTemplateGroups(bodyText) : null;
@@ -174,22 +183,24 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     const inline = extractJournalUserTags(pruned);
     const merged = [...tagValues];
     for (const tag of inline.tags) if (!merged.includes(tag)) merged.push(tag);
+    const firstTopic = journalSelectedTopics(bodyText)[0] || 'daily';
     return setSectionInText(
       composeJournalText(placeValue, setJournalUserTagsInText(inline.text, merged)),
-      sectionValue,
+      firstTopic,
     );
   }
 
-  const composedText = buildComposed(place, text, tags, section, boxesOn);
-  const dirty = entry
-    ? date !== entry.date || composedText !== initialSnapshotRef.current
-    : text.trim().length > 0 || place.trim().length > 0 || tags.length > 0;
+  const composedText = buildComposed(place, text, tags, boxesOn);
   const tooLong = composedText.length > JOURNAL_MAX_TEXT_LENGTH;
   const boxes = boxesOn ? parseJournalTemplateGroups(text) : null;
   const hasBody = boxes
     ? boxes.freeText.trim().length > 0 ||
       boxes.groups.some((g) => g.values.some((v) => v.trim().length > 0))
     : text.trim().length > 0;
+  const dirty = entry
+    ? date !== entry.date || composedText !== initialSnapshotRef.current
+    : hasBody || place.trim().length > 0 || tags.length > 0 ||
+      !!journalMoodOf({ text }) || !!journalColorOf({ text });
   const canSave = isValidJournalDate(date) && !tooLong && (hasBody || tags.length > 0);
 
   const commitTagInput = (raw: string) => {
@@ -206,7 +217,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     setTagInput('');
   };
 
-  const toggleTemplate = (templateId: string) => {
+  const toggleTopic = (templateId: string) => {
     const parsed = parseJournalTemplateGroups(text);
     const active = !!parsed?.groups.some((g) => g.templateId === templateId);
     if (!active) {
@@ -288,14 +299,14 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[120] flex items-stretch justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4"
       style={sheetStyle}
       role="dialog"
       aria-modal="true"
       aria-label={my ? 'နေ့စဉ်မှတ်စု' : 'Daily Notes'}
       data-journal-editor="true"
     >
-      <div className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-3xl">
+      <div className="flex h-full max-h-full w-full max-w-xl flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[92dvh] sm:rounded-3xl">
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
           <h2 className="text-base font-black text-slate-900">
             {entry
@@ -313,7 +324,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3" data-journal-editor-scroll="true">
           <p className="mb-3 flex items-start gap-1.5 text-xs font-semibold text-violet-700">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
@@ -322,42 +333,6 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 : 'Only you can see this. Shared-wallet members cannot.'}
             </span>
           </p>
-
-          {/* [v7.7.23] Section picker: icon + short label chips. */}
-          <div className="mb-3" data-journal-section-picker="true">
-            <span className="mb-1 block text-xs font-bold text-slate-500">
-              {my ? 'အကန့်' : 'Section'}
-            </span>
-            {/* [v7.7.34] Even grid (user: chips unevenly arranged):
-                equal-width cells, aligned rows/columns at every
-                width; same for mood + templates below. Colour
-                swatches and format tools are already equal
-                squares; tag chips keep natural widths (user text
-                of any length must not clip). */}
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-              {JOURNAL_SECTIONS.map((s) => {
-                const Icon = JOURNAL_SECTION_ICONS[s.id];
-                const active = section === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-pressed={active}
-                    data-journal-section-option={s.id}
-                    onClick={() => setSection(s.id)}
-                    className={`flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 text-center text-xs font-black leading-tight ${
-                      active
-                        ? 'bg-violet-600 text-white'
-                        : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {my ? s.my : s.en}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           <label className="mb-1 block text-xs font-bold text-slate-500">
             {my ? 'ရက်စွဲ' : 'Date'}
@@ -372,33 +347,76 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             {formatJournalDateLabel(date, lang)}
           </p>
 
-          {/* [v7.7.11] Mood picker: stored as a reserved #mood-*
-              tag inside the text itself — no schema change. Tap
-              the chosen mood again to clear it. */}
+          {/* [v7.7.38] Mood slider: 5 steps on a colour
+              gradient, very good (blue) -> good (green) ->
+              okay (yellow) -> low (orange) -> very bad (red).
+              Stored as the same reserved #mood-* marker; tap
+              the clear x to unset. */}
           <div className="mb-2" data-journal-mood-picker="true">
-            <span className="mb-1 block text-xs font-bold text-slate-500">
-              {textOf({ my: 'စိတ်အခြေအနေ', en: 'Mood' }, lang)}
-            </span>
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
-              {JOURNAL_MOODS.map((mood) => {
-                const active = journalMoodOf({ text }) === mood.id;
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500">
+                {textOf({ my: 'စိတ်အခြေအနေ', en: 'Mood' }, lang)}
+              </span>
+              {(() => {
+                const mood = journalMoodOf({ text });
+                const label = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
                 return (
-                  <button
-                    key={mood.id}
-                    type="button"
-                    aria-pressed={active}
-                    data-journal-mood-option={mood.id}
-                    onClick={() => setText(toggleMoodInText(text, active ? null : mood.id))}
-                    className={`min-h-11 w-full rounded-full px-1.5 text-center text-xs font-black leading-tight ${
-                      active
-                        ? 'bg-amber-500 text-white'
-                        : 'bg-amber-50 text-amber-800 ring-1 ring-amber-100'
-                    }`}
-                  >
-                    {textOf({ my: mood.my, en: mood.en }, lang)}
-                  </button>
+                  <span className="flex items-center gap-1.5">
+                    <span data-journal-mood-value={mood || 'none'}
+                      className="inline-flex items-center gap-1.5 text-xs font-black text-slate-700">
+                      {label && (
+                        <span className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10"
+                          style={{ background: label.color }} />
+                      )}
+                      {label
+                        ? textOf({ my: label.my, en: label.en }, lang)
+                        : textOf({ my: 'မရွေးရသေး', en: 'Not set' }, lang)}
+                    </span>
+                    {mood && (
+                      <button type="button" data-journal-mood-clear="true"
+                        aria-label={my ? 'စိတ်အခြေအနေ ဖယ်မည်' : 'Clear mood'}
+                        title={my ? 'စိတ်အခြေအနေ ဖယ်မည်' : 'Clear mood'}
+                        onClick={() => setText(toggleMoodInText(text, null))}
+                        className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </span>
                 );
-              })}
+              })()}
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={4}
+              step={1}
+              data-journal-mood-slider="true"
+              aria-label={my ? 'စိတ်အခြေအနေ' : 'Mood'}
+              aria-valuetext={(() => {
+                const mood = journalMoodOf({ text });
+                const label = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
+                return label ? (my ? label.my : label.en) : (my ? 'မရွေးရသေး' : 'Not set');
+              })()}
+              value={(() => {
+                const idx = JOURNAL_MOODS.findIndex((m) => m.id === journalMoodOf({ text }));
+                return idx >= 0 ? idx : 2;
+              })()}
+              onChange={(event) => {
+                const mood = JOURNAL_MOODS[Number(event.target.value)];
+                if (mood) setText(toggleMoodInText(text, mood.id));
+              }}
+              className="h-11 w-full cursor-pointer appearance-none rounded-full outline-none [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow"
+              style={{ background: JOURNAL_MOOD_GRADIENT }}
+            />
+            <div className="grid grid-cols-5 gap-1" data-journal-mood-labels="true">
+              {JOURNAL_MOODS.map((mood) => (
+                <span key={mood.id} data-journal-mood-label={mood.id}
+                  className={`text-center text-[10px] font-black leading-tight ${
+                    journalMoodOf({ text }) === mood.id ? 'text-slate-900' : 'text-slate-400'
+                  }`}>
+                  {textOf({ my: mood.my, en: mood.en }, lang)}
+                </span>
+              ))}
             </div>
             <p className="mt-1 text-[11px] font-semibold text-slate-400">
               {textOf(
@@ -430,6 +448,37 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          {/* [v7.7.38] ONE topic picker (အကန့် + ပုံစံ merged):
+              tap a topic and its boxes open below while its
+              button disappears from this list; remove the box
+              and the button returns. Several topics can be
+              combined in one entry, or kept separate. */}
+          <div className="mb-2" data-journal-topic-picker="true">
+            <span className="mb-1 block text-xs font-bold text-slate-500">
+              {my ? 'အကြောင်းအရာ (တစ်ခုထက်ပို ရွေးနိုင်သည်)' : 'Topics (choose more than one)'}
+            </span>
+            {journalAvailableTopics(text).length > 0 ? (
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                {journalAvailableTopics(text).map((topic) => {
+                  const Icon = JOURNAL_SECTION_ICONS[topic.id];
+                  return (
+                    <button key={topic.id} type="button"
+                      data-journal-topic-option={topic.id}
+                      onClick={() => toggleTopic(topic.id)}
+                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-violet-50 px-2 text-center text-xs font-black leading-tight text-violet-700 ring-1 ring-violet-100">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {my ? topic.my : topic.en}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs font-semibold text-slate-400" data-journal-topic-all-added="true">
+                {my ? 'အကြောင်းအရာအားလုံး ထည့်ပြီးပါပြီ' : 'All topics are already added'}
+              </p>
+            )}
           </div>
 
           {/* [v7.7.23] Formatting toolbar: icons only. */}
@@ -497,7 +546,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                         data-journal-template-remove={group.templateId}
                         aria-label={my ? `${tpl.my} ဖယ်မည်` : `Remove ${tpl.en}`}
                         title={my ? `${tpl.my} ဖယ်မည်` : `Remove ${tpl.en}`}
-                        onClick={() => toggleTemplate(group.templateId)}
+                        onClick={() => toggleTopic(group.templateId)}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
                         <X className="h-4 w-4" />
                       </button>
@@ -559,36 +608,6 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           )}
           </>
           )}
-
-          {/* [v7.7.33] Multi-select template picker: tap to add a
-              box section beside the existing writing, tap again
-              (or the section ×) to remove only that section —
-              with a confirm first when it holds writing. Shown
-              for new and existing entries alike, so a travel note
-              can gain a work section later, or stay separate. */}
-          <div className="mb-2 mt-2" data-journal-editor-templates="true">
-            <span className="mb-1 block text-xs font-bold text-slate-500">
-              {my ? 'ပုံစံ (တစ်ခုထက်ပို ရွေးနိုင်သည်)' : 'Templates (choose more than one)'}
-            </span>
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-              {JOURNAL_TEMPLATES.map((tpl) => {
-                const active = !!parseJournalTemplateGroups(text)?.groups
-                  .some((g) => g.templateId === tpl.id);
-                return (
-                  <button key={tpl.id} type="button" data-journal-editor-template={tpl.id}
-                    aria-pressed={active}
-                    onClick={() => toggleTemplate(tpl.id)}
-                    className={`min-h-11 w-full rounded-full px-2 text-center text-xs font-black leading-tight ${
-                      active
-                        ? 'bg-violet-600 text-white'
-                        : 'bg-violet-50 text-violet-700 ring-1 ring-violet-100'
-                    }`}>
-                    {active ? '✓ ' : ''}{my ? tpl.my : tpl.en}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           {/* [v7.7.33] Separate hashtag field with removable chips. */}
           <div className="mb-2" data-journal-tag-field="true">

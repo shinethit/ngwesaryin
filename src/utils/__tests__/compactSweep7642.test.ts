@@ -112,8 +112,8 @@ describe('Groups 3–4 — Dashboard and Records stacks (v7.6.42)', () => {
     expect(DASH_SRC).toContain('rounded-2xl p-3.5 text-white shadow-md');
     // [v7.7.34] badge moved beside the Total Balance label;
     // advice button is the tightened mt-1 block under the figure.
-    expect(DASH_SRC).toContain('data-hero-health-badge');
-    expect(DASH_SRC).toContain('mt-1 block text-left cursor-pointer group');
+    expect(DASH_SRC).toContain('data-hero-negative-badge'); // health removed v7.7.38
+    expect(DASH_SRC).not.toContain('data-hero-health-advice');
     expect(DASH_SRC).toContain('text-[11px] font-semibold text-slate-400 mt-1.5');
     expect(DASH_SRC).toContain('bg-white rounded-2xl border border-slate-200 p-1.5');
     expect(DASH_SRC).toContain('grid grid-cols-3 sm:grid-cols-6 gap-1');
@@ -150,13 +150,12 @@ describe('Group 5 — Wallets banner and panels (v7.6.42)', () => {
 });
 
 describe('Groups 6–7 — Budget and Analytics stacks (v7.6.42)', () => {
-  it('Budget switcher, header, health banner, stat tiles, notes and cards are tightened', () => {
+  it('Budget switcher, header, summary card and cards are tightened (health banner removed v7.7.38)', () => {
     expect(BUDGET_SRC).toContain('<div className="space-y-3">');
     expect(BUDGET_SRC).toContain('gap-2 bg-white p-2 rounded-2xl');
     expect(BUDGET_SRC).toContain('px-3 py-2.5 sm:px-3.5 rounded-2xl');
-    expect(BUDGET_SRC).toContain('p-3.5 sm:p-4 rounded-2xl border transition-all');
-    expect(BUDGET_SRC).toContain('w-10 h-10 rounded-2xl');
-    expect(BUDGET_SRC).toContain('grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3');
+    expect(BUDGET_SRC).not.toContain('Financial Health Status Banner');
+    expect(BUDGET_SRC).toContain('grid grid-cols-2 xl:grid-cols-4');
     expect(BUDGET_SRC).toContain('bg-white p-3.5 rounded-2xl border transition-all');
     expect(BUDGET_SRC).toContain('grid grid-cols-1 md:grid-cols-2 gap-3');
   });
@@ -213,17 +212,17 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    expect(VERSION_JSON.version).toBe("v7.7.37");
-    expect(VERSION_JSON.buildNumber).toBe(446);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(VERSION_JSON.version).toBe("v7.7.38");
+    expect(VERSION_JSON.buildNumber).toBe(447);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.37");
-    expect(top.buildNumber).toBe(446);
+    expect(top.version).toBe("v7.7.38");
+    expect(top.buildNumber).toBe(447);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(5);
-    expect(top.changesEn.length).toBe(5);
+    expect(top.changesMy.length).toBe(20);
+    expect(top.changesEn.length).toBe(20);
   });
 });
 

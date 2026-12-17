@@ -44,6 +44,11 @@ const T: Record<string, DictFields> = {
   requiredLabel: { my: 'ဒီကာလ ပေးရန်ရှိ', en: 'Debts due this cycle' },
   commitmentsLabel: { my: 'ဘတ်ဂျက် ကျန်ကတိကဝတ်များ', en: 'Remaining budget commitments' },
   safeLabel: { my: 'သုံးလို့ရတာ', en: 'Safe to spend' },
+  overBudget: {
+    my: 'ဘတ်ဂျက် ကျော်လွန်နေပါပြီ — ထပ်သုံးလို့ မရပါ',
+    en: 'Over budget — nothing left to spend safely',
+  },
+  shortfallLabel: { my: 'လိုငွေ', en: 'Shortfall' },
   comfortable: {
     my: 'အဆင်ပြေပါတယ် — ဒီပမာဏက သုံးလို့ရတဲ့ ငွေထဲမှာ ဝင်ပါတယ်။',
     en: 'Comfortable — this amount fits inside what is safe to spend.',
@@ -86,7 +91,7 @@ export const AffordabilityCard: React.FC<AffordabilityCardProps> = ({
   );
   const amount = parseMyanmarNumber(amountText);
   const verdict = affordabilityVerdict(amount, safe, balance, required);
-  const afterAmount = Number.isFinite(amount) && amount > 0 ? safe.safe - amount : null;
+  const afterAmount = Number.isFinite(amount) && amount > 0 ? safe.safe - safe.shortfall - amount : null;
 
   const expenseCategories = categories.filter((c) => c.type === 'expense');
   const selectedGroup =
@@ -158,10 +163,20 @@ export const AffordabilityCard: React.FC<AffordabilityCardProps> = ({
         </div>
         <div className="flex items-center justify-between border-t border-slate-100 pt-1">
           <span className="font-bold text-slate-800">{t('safeLabel')}</span>
-          <span className="font-black text-slate-900" title={formatMMK(safe.safe)}>
+          <span
+            className={`font-black ${safe.shortfall > 0 ? 'text-rose-700' : 'text-slate-900'}`}
+            title={formatMMK(safe.safe)}
+            data-safe-to-spend-amount="true"
+          >
             {formatLakhs(safe.safe, lang)}
           </span>
         </div>
+        {safe.shortfall > 0 && (
+          <p className="text-[11px] font-bold text-rose-700" data-safe-over-budget="true">
+            {t('overBudget')} · {t('shortfallLabel')}{' '}
+            <span title={formatMMK(safe.shortfall)}>{formatLakhs(safe.shortfall, lang)}</span>
+          </p>
+        )}
         <p className="text-[11px] text-slate-400">{t('noDueDateNote')}</p>
       </div>
 

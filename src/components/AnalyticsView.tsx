@@ -43,17 +43,15 @@ import { MonthlySavingsTarget } from './MonthlySavingsTarget';
 import { SavingsPots } from './SavingsPots';
 import { DailySpendingLimitCard } from './DailySpendingLimitCard';
 import { CurrentMonthBudgetSummaryCard } from './CurrentMonthBudgetSummaryCard';
-import { FinancialHealthCard } from './FinancialHealthCard';
 import { MovableCard } from './layout/LayoutSlots';
 import { useIsDesktopUp } from '../hooks/useMediaQuery';
-import { FinancialHealthModal } from './FinancialHealthModal';
 import { FinancialSummaryTable } from './FinancialSummaryTable';
 import { CurrentMonthExpenseDonutChart } from './CurrentMonthExpenseDonutChart';
 import { CategorySpendingTrendLineChart } from './CategorySpendingTrendLineChart';
 import { MonthlyComparisonCard } from './MonthlyComparisonCard';
 import { MonthlySummaryChart } from './MonthlySummaryChart';
 import { ClayCategoryCard } from './ClayIllustrations';
-import { calculateFinancialHealth, isReconcileTransaction } from '../utils/financialHealth';
+import { isReconcileTransaction } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';
 import { MultiWalletSelector } from './MultiWalletSelector';
@@ -185,7 +183,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     goToSubTab(order[next]);
   };
 
-  const [isHealthModalOpen, setIsHealthModalOpen] = useState(false);
   // [v7.5.60 A-S12] Financial-system toggle for the summary table
   // (Opening/Closing <-> Inflow/Outflow) — the table already supports
   // both, the Transactions tab already toggles it, Analytics did not.
@@ -458,15 +455,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   // [v7.6.72] Health-only sums: reconcile adjustments are excluded from
   // the health inputs ONLY. totalIncome/totalExpense above stay untouched
-  // — they feed the displayed Analytics totals and breakdowns.
-  const healthIncome = scopedTransactions
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))
-    .reduce((s, t) => s + convertTxToMMK(t), 0);
-
-  const healthExpense = scopedTransactions
-    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
-    .reduce((s, t) => s + convertTxToMMK(t), 0);
-
   // [v7.5.55 D13] Same wallet scope as the Dashboard: exclude "separate"
   // (includeInTotals === false) wallets from the health inputs.
   // [v7.6.69] The pick-scoped wallets: identical to the default
@@ -508,11 +496,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   const totalReceivable = scopedActiveDebts.filter((d) => d.type === 'receivable').reduce((s, d) => s + convertDebtToMMK(d), 0);
   const totalPayable = scopedActiveDebts.filter((d) => d.type === 'payable').reduce((s, d) => s + convertDebtToMMK(d), 0);
-
-  const financialHealth = useMemo(() =>
-    calculateFinancialHealth(healthIncome, healthExpense, totalPayable, totalReceivable, totalWalletBalance),
-    [healthIncome, healthExpense, totalPayable, totalReceivable, totalWalletBalance]
-  );
 
   // [v7.6.95] Explain + pace inputs. Same scope as every total
   // above: scopedTransactions, statementBounds (the ONE period),
@@ -710,7 +693,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     dueSoonDays: bills.find((b) => b.daysUntil >= 0 && b.daysUntil <= 7)?.daysUntil ?? 0,
     leakBillName: bills.find((b) => b.leaks.length > 0)?.name ?? null,
     overPaceBudgetName: overPaceName ? budgetDisplayName(overPaceName) : null,
-    safeNegative: safeResult.safe < 0 && hasCountedPeriodRecords,
+    safeNegative: safeResult.shortfall > 0 && hasCountedPeriodRecords,
     budgetCount: budgets.length,
     periodExpense,
     bufferScore: bufferPillar?.included ? bufferPillar.score : null,
@@ -815,28 +798,29 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               it here changes Dashboard, Records and Debts too, and
               a pick made there shows here. It scopes every total
               on this tab and the statement PDF below. */}
-          <MultiWalletSelector
-            wallets={wallets}
-            selectedWalletIds={selectedWalletIds}
-            onChangeSelectedWalletIds={onChangeSelectedWalletIds}
-            onExplicitSelection={onExplicitSelection}
-            lang={lang}
-          />
-          {/* [v7.6.87] ONE period card for the Reports tab: label +
-              readout, 8 chips (selected = dark navy pill), and the
-              custom date row inside this same card, replacing the
-              readout. This single state drives the report block
-              below, the statement PDF, and the Savings card's
-              period net. Compact by design: chips wrap, one-row
-              date row, no second period control anywhere. */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">{pick('ကာလ', 'Period', lang)}</span>
-              {statementPeriod !== 'custom' && (
-                <span className="text-xs font-bold text-slate-700">{periodReadout}</span>
-              )}
+          {/* [v7.7.38] Wallet + period on ONE row (user order
+              2026-12-17): period is a dropdown (one at a time,
+              same eight options/behaviour as the old chips) beside
+              the wallet selector, saving the whole period card.
+              Custom reveals the same two date inputs below. */}
+          <div className="flex items-stretch gap-2" data-report-wallet-period-row="true">
+            <div className="flex-1 min-w-0">
+              <MultiWalletSelector
+                wallets={wallets}
+                selectedWalletIds={selectedWalletIds}
+                onChangeSelectedWalletIds={onChangeSelectedWalletIds}
+                onExplicitSelection={onExplicitSelection}
+                lang={lang}
+                compact
+              />
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <select
+              aria-label={pick('ကာလ', 'Period', lang)}
+              data-report-period-select="true"
+              value={statementPeriod}
+              onChange={(e) => { const value = e.target.value as StatementPeriodId; setStatementPeriod(value); }}
+              className="shrink-0 w-[38%] max-w-[170px] min-h-[44px] border border-slate-200 rounded-xl px-2 text-xs font-bold text-slate-900 focus:outline-none bg-white truncate"
+            >
               {(
                 [
                   ['day', pick('ဒီနေ့', 'Today', lang)],
@@ -849,46 +833,37 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   ['custom', pick('စိတ်ကြိုက်', 'Custom', lang)],
                 ] as const
               ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setStatementPeriod(value)}
-                  className={`px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
-                    statementPeriod === value
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-500 border-slate-200 hover:text-slate-800'
-                  }`}
-                >
+                <option key={value} value={value}>
                   {label}
-                </button>
+                </option>
               ))}
-            </div>
-            {statementPeriod === 'custom' && (
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
-                <input
-                  type="date"
-                  value={statementStart}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setStatementStart(v);
-                    if (v && statementEnd && v > statementEnd) setStatementEnd(v);
-                  }}
-                  className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
-                />
-                <span aria-hidden="true">→</span>
-                <input
-                  type="date"
-                  value={statementEnd}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setStatementEnd(v);
-                    if (v && statementStart && v < statementStart) setStatementStart(v);
-                  }}
-                  className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
-                />
-              </div>
-            )}
+            </select>
           </div>
+          {statementPeriod === 'custom' && (
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
+              <input
+                type="date"
+                value={statementStart}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setStatementStart(v);
+                  if (v && statementEnd && v > statementEnd) setStatementEnd(v);
+                }}
+                className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
+              />
+              <span aria-hidden="true">→</span>
+              <input
+                type="date"
+                value={statementEnd}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setStatementEnd(v);
+                  if (v && statementStart && v < statementStart) setStatementStart(v);
+                }}
+                className="min-w-0 flex-1 min-h-[44px] border border-slate-200 rounded-lg px-2 focus:outline-none bg-white"
+              />
+            </div>
+          )}
           {/* [v7.6.95] Plain-language summary, resilience score and
               spending patterns — inside Reports, driven by the ONE
               period card above. Same Analytics gating as today. */}
@@ -913,6 +888,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             required={debtsDueThisCycle}
             commitments={budgetCommitments}
             safeAmount={safeResult.safe}
+            safeShortfall={safeResult.shortfall}
           />
           </MovableCard>
           <ActionCenterCard
@@ -1000,15 +976,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 : pick('🖨️ PDF ထုတ်ယူမည် (Premium)', '🖨️ Export PDF (Premium)', lang)}
             </button>
           </div>
-
-          {/* Financial Health */}
-          <MovableCard slot={isDesktopUp ? 'analytics-health' : null}>
-            <FinancialHealthCard
-              health={financialHealth}
-              lang={lang}
-              onClick={() => setIsHealthModalOpen(true)}
-            />
-          </MovableCard>
 
           {/* Insight Cards */}
           <div className="grid grid-cols-3 gap-2.5">
@@ -1221,6 +1188,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             lang={lang}
             selectedWalletIds={selectedWalletIds}
             selectedWallet={selectedWallet}
+            hasExplicitWalletSelection={hasExplicitWalletSelection}
             maxBudgetCategories={maxBudgetCategories}
             onAddBudget={onAddBudget}
             onUpdateBudget={onUpdateBudget}
@@ -1232,18 +1200,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           />
         </div>
       )}
-
-      {/* [v7.5.55 D17] Was setSubTab('reports') while the modal only opens
-          from the reports tab (a no-op). Now switches to the Budget tab,
-          where the detailed budget analytics live. [v7.5.75] Budget is a
-          top-level tab now, so this goes through goToSubTab. */}
-      <FinancialHealthModal
-        isOpen={isHealthModalOpen}
-        onClose={() => setIsHealthModalOpen(false)}
-        health={financialHealth}
-        lang={lang}
-        onNavigateToAnalytics={() => goToSubTab('budget')}
-      />
 
       {/* [v7.6.27] Print portal — mounted only while printing, so the
           statement never affects on-screen layout, scroll, or

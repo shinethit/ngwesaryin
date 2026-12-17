@@ -247,6 +247,7 @@ describe('queue payload shape', () => {
       'deletedCategories',
       'deletedBudgets',
       'journalEnabled',
+      'globalWalletPick',
     ]);
     expect(isUserDocEntityType('savingsPots')).toBe(true);
     expect(isUserDocEntityType('transactions')).toBe(false);

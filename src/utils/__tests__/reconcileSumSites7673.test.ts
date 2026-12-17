@@ -175,7 +175,7 @@ describe('sum-site source pins (v7.6.73)', () => {
 
   it('Budget S-27/S-28/S-29/S-30 gate spent and base filters', () => {
     const b = src('../../components/BudgetAnalyticsView.tsx');
-    expect(countOccurrences(b, 'isReconcileTransaction(t)')).toBeGreaterThanOrEqual(6);
+    expect(countOccurrences(b, 'isReconcileTransaction(t)')).toBeGreaterThanOrEqual(5); // health sums removed v7.7.38
     expect(b).toContain('a budget configured ON cat_reconcile reads zero forever');
     const c = src('../../components/CurrentMonthBudgetSummaryCard.tsx');
     expect(countOccurrences(c, 'isReconcileTransaction(t)')).toBe(2);

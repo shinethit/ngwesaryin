@@ -49,7 +49,7 @@
 // install and leave the app with no offline mode. Navigation is
 // cache-first ignoring the query string, so shortcut/tab URLs
 // open from cache instead of hanging on a blocked network.
-const APP_VERSION = 'v7.7.41';
+const APP_VERSION = 'v7.7.42';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE
@@ -100,6 +100,13 @@ const PRECACHE_ASSETS = [
   '/icons/charity.webp',
   '/icons/entertainment.webp',
   '/icons/expense-other.webp',
+  // [v7.7.42] Journal topic Colour pictures (health/charity above).
+  '/icons/notebook.webp',
+  '/icons/computer.webp',
+  '/icons/photo-frame.webp',
+  '/icons/oil-lamp.webp',
+  '/icons/airplane.webp',
+  '/icons/coins.webp',
 ];
 
 // [v7.7.14] Every install fetch is time-bounded. A blocked

@@ -360,17 +360,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
-    expect(CURRENT_BUILD_NUMBER).toBe(450);
-    expect(VERSION_JSON.version).toBe("v7.7.41");
-    expect(VERSION_JSON.buildNumber).toBe(450);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
+    expect(CURRENT_BUILD_NUMBER).toBe(451);
+    expect(VERSION_JSON.version).toBe("v7.7.42");
+    expect(VERSION_JSON.buildNumber).toBe(451);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.41");
-    expect(entry.buildNumber).toBe(450);
+    expect(entry.version).toBe("v7.7.42");
+    expect(entry.buildNumber).toBe(451);
     expect(entry.releaseDate).toBe('2026-12-17');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အရောင်အကွက် ပြင်၊ ခလုတ်တစ်တန်း၊ အောက်မျဉ်း U၊ အရောင်စုံ သင်္ကေတ");
-    expect(entry.titleEn).toBe("Colour palette fixed, one-row toolbar, Underline, colourful topic icons");
+    expect(entry.titleMy).toBe("အရောင် ရုပ်ပုံ သင်္ကေတ၊ ပြက္ခဒိန် နှိပ်ခလုတ်များ");
+    expect(entry.titleEn).toBe("Colour picture topic icons, calendar tap chips");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(10);

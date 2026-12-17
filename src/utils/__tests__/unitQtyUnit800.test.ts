@@ -348,10 +348,10 @@ describe('version identity 7.6.02 — fix-script guard is raw string equality (r
   });
 
   it('the shipped identity is 7.6.26 in every version surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
-    expect(CURRENT_BUILD_NUMBER).toBe(450);
-    expect(VERSION_JSON.version).toBe("v7.7.41");
-    expect(VERSION_JSON.buildNumber).toBe(450);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
+    expect(CURRENT_BUILD_NUMBER).toBe(451);
+    expect(VERSION_JSON.version).toBe("v7.7.42");
+    expect(VERSION_JSON.buildNumber).toBe(451);
   });
 });
 
@@ -389,23 +389,23 @@ describe('app update check detects 7.6.01 over 7.5.99 (renumber)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
-    expect(CURRENT_BUILD_NUMBER).toBe(450);
-    expect(VERSION_JSON.version).toBe("v7.7.41");
-    expect(VERSION_JSON.buildNumber).toBe(450);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
+    expect(CURRENT_BUILD_NUMBER).toBe(451);
+    expect(VERSION_JSON.version).toBe("v7.7.42");
+    expect(VERSION_JSON.buildNumber).toBe(451);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.41");
-    expect(entry.buildNumber).toBe(450);
+    expect(entry.version).toBe("v7.7.42");
+    expect(entry.buildNumber).toBe(451);
     expect(entry.releaseDate).toBe('2026-12-17');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အရောင်အကွက် ပြင်၊ ခလုတ်တစ်တန်း၊ အောက်မျဉ်း U၊ အရောင်စုံ သင်္ကေတ");
-    expect(entry.titleEn).toBe("Colour palette fixed, one-row toolbar, Underline, colourful topic icons");
+    expect(entry.titleMy).toBe("အရောင် ရုပ်ပုံ သင်္ကေတ၊ ပြက္ခဒိန် နှိပ်ခလုတ်များ");
+    expect(entry.titleEn).toBe("Colour picture topic icons, calendar tap chips");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(10);
     expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရောင်ရွေးတဲ့ အကွက်က ကျဉ်းတဲ့ ခလုတ်အရွယ်ထဲမှာ ချုပ်မိနေလို့ အရောင်စက်ဝိုင်းတွေ တစ်ခုပေါ်တစ်ခု ထပ်ပြီး ပြတ်နေခဲ့တာပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the colour menu was squeezed into the width of its own small button, so the colour circles stacked on top of each other and were clipped.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု အကြောင်းအရာ သင်္ကေတတွေက အရောင်အကွက်ပေါ်က လိုင်းသင်္ကေတတွေပဲ ဖြစ်နေပြီး ပြက္ခဒိန်မှာလည်း ဈေးနေ့ စတဲ့ ခလုတ်သေးသေးလေးတွေ ပါနေခဲ့တာပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — journal topic icons were only line icons on coloured tiles, and the calendar still had small switch buttons beside Market day and the rest.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

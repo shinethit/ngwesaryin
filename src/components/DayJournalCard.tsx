@@ -26,7 +26,7 @@ import {
   planIsDone,
 } from '../utils/journalInsights';
 import { JournalRichText } from './JournalRichText';
-import { JOURNAL_SECTION_ICONS } from './JournalView';
+import { JOURNAL_TOPIC_COLORS, JournalTopicIcon } from './JournalView';
 import { JournalLockGate } from './JournalLockGate';
 
 // [v7.7.11] Day Journal directly BELOW the calendar summary (user
@@ -112,14 +112,13 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
     return (
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {topics.map((section) => {
-          const SectionIcon = JOURNAL_SECTION_ICONS[section.id];
           return (
             <span
               key={section.id}
               data-journal-section-chip={section.id}
-              className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800"
+              className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-black ${JOURNAL_TOPIC_COLORS[section.id].chip}`}
             >
-              <SectionIcon className="h-3 w-3" />
+              <JournalTopicIcon id={section.id} className="h-5 w-5" />
               {my ? section.my : section.en}
             </span>
           );

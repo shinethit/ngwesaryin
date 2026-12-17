@@ -41,7 +41,7 @@ import {
   type JournalSectionId,
 } from '../utils/journalInsights';
 import { JournalRichText } from './JournalRichText';
-import { JOURNAL_SECTION_ICONS, JOURNAL_TOPIC_COLORS } from './JournalView';
+import { JOURNAL_TOPIC_COLORS, JournalTopicIcon } from './JournalView';
 import { textOf } from '../utils/i18nText';
 import { useSheetViewport } from '../hooks/useSheetViewport';
 
@@ -480,13 +480,12 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             {journalAvailableTopics(text).length > 0 ? (
               <div className="grid grid-cols-4 gap-1" data-journal-topic-grid="true">
                 {journalAvailableTopics(text).map((topic) => {
-                  const Icon = JOURNAL_SECTION_ICONS[topic.id];
                   return (
                     <button key={topic.id} type="button"
                       data-journal-topic-option={topic.id}
                       onClick={() => toggleTopic(topic.id)}
                       className={`flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center text-[10px] font-black leading-[1.35] ring-1 ${JOURNAL_TOPIC_COLORS[topic.id].card}`}>
-                      <span data-journal-topic-icon={topic.id} className={`flex h-7 w-7 items-center justify-center rounded-lg text-white shadow-xs ${JOURNAL_TOPIC_COLORS[topic.id].tile}`}><Icon className="h-4 w-4 shrink-0" /></span>
+                      <span data-journal-topic-icon={topic.id} className="flex shrink-0"><JournalTopicIcon id={topic.id} className="h-10 w-10" /></span>
                       <span className="min-w-0 break-words">{my ? topic.my : topic.en}</span>
                     </button>
                   );

@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
-    expect(CURRENT_BUILD_NUMBER).toBe(450);
-    expect(VERSION_JSON.version).toBe("v7.7.41");
-    expect(VERSION_JSON.buildNumber).toBe(450);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
+    expect(CURRENT_BUILD_NUMBER).toBe(451);
+    expect(VERSION_JSON.version).toBe("v7.7.42");
+    expect(VERSION_JSON.buildNumber).toBe(451);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.41");
-    expect(top.buildNumber).toBe(450);
+    expect(top.version).toBe("v7.7.42");
+    expect(top.buildNumber).toBe(451);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အရောင်အကွက် ပြင်၊ ခလုတ်တစ်တန်း၊ အောက်မျဉ်း U၊ အရောင်စုံ သင်္ကေတ");
-    expect(top.titleEn).toBe("Colour palette fixed, one-row toolbar, Underline, colourful topic icons");
+    expect(top.titleMy).toBe("အရောင် ရုပ်ပုံ သင်္ကေတ၊ ပြက္ခဒိန် နှိပ်ခလုတ်များ");
+    expect(top.titleEn).toBe("Colour picture topic icons, calendar tap chips");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

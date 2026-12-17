@@ -58,16 +58,16 @@ describe('v7.7.41 journal toolbar / palette / underline / colours', () => {
     const tiles = [...JV.matchAll(/tile: '(bg-[a-z]+-\d+)'/g)].map((m) => m[1]);
     expect(tiles).toHaveLength(8);
     expect(new Set(tiles).size).toBe(8);
-    expect(ED).toContain('JOURNAL_TOPIC_COLORS[topic.id].tile');
+    expect(ED).toContain('JournalTopicIcon'); // [v7.7.42] Colour picture, tile is fallback only
     expect(ED).toContain('data-journal-topic-icon');
     expect(ED).not.toContain('bg-violet-600/10 text-violet-700');
   });
   it('version 7.7.41/450, releasedAt untouched, bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.41'); expect(v.buildNumber).toBe(450);
+    expect(v.version).toBe('v7.7.42'); expect(v.buildNumber).toBe(451);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy.length).toBe(v.changesEn.length);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.41';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.42';");
   });
 });

@@ -55,6 +55,7 @@ import { clearJournalPin, isValidJournalPin, loadJournalPin, setJournalPin, veri
 import { JournalLockGate } from './JournalLockGate';
 import { getLocalDateString } from '../utils/dateUtils';
 import { textOf } from '../utils/i18nText';
+import { pictorialIconUrl } from '../utils/categoryPictures';
 
 // [v7.7.0] Daily Notes list (Sidebar item 8, enabled state only).
 // Plain text rendering only. Search covers loaded entries; the
@@ -86,13 +87,62 @@ export const JOURNAL_SECTION_ICONS: Record<JournalSectionId, React.FC<{ classNam
 // style, eight colours. Literal classes so Tailwind keeps them.
 export const JOURNAL_TOPIC_COLORS: Record<JournalSectionId, { tile: string; card: string; chip: string }> = {
   daily: { tile: 'bg-violet-600', card: 'bg-violet-50 text-violet-800 ring-violet-200', chip: 'bg-violet-100 text-violet-800' },
-  work: { tile: 'bg-blue-600', card: 'bg-blue-50 text-blue-800 ring-blue-200', chip: 'bg-blue-100 text-blue-800' },
+  work: { tile: 'bg-sky-500', card: 'bg-sky-50 text-sky-800 ring-sky-200', chip: 'bg-sky-100 text-sky-800' },
   health: { tile: 'bg-rose-600', card: 'bg-rose-50 text-rose-800 ring-rose-200', chip: 'bg-rose-100 text-rose-800' },
-  family: { tile: 'bg-orange-500', card: 'bg-orange-50 text-orange-800 ring-orange-200', chip: 'bg-orange-100 text-orange-800' },
-  thoughts: { tile: 'bg-amber-500', card: 'bg-amber-50 text-amber-800 ring-amber-200', chip: 'bg-amber-100 text-amber-800' },
-  gratitude: { tile: 'bg-pink-500', card: 'bg-pink-50 text-pink-800 ring-pink-200', chip: 'bg-pink-100 text-pink-800' },
-  travel: { tile: 'bg-sky-500', card: 'bg-sky-50 text-sky-800 ring-sky-200', chip: 'bg-sky-100 text-sky-800' },
-  money: { tile: 'bg-emerald-600', card: 'bg-emerald-50 text-emerald-800 ring-emerald-200', chip: 'bg-emerald-100 text-emerald-800' },
+  family: { tile: 'bg-fuchsia-500', card: 'bg-fuchsia-50 text-fuchsia-800 ring-fuchsia-200', chip: 'bg-fuchsia-100 text-fuchsia-800' },
+  thoughts: { tile: 'bg-lime-600', card: 'bg-lime-50 text-lime-800 ring-lime-200', chip: 'bg-lime-100 text-lime-800' },
+  gratitude: { tile: 'bg-orange-500', card: 'bg-orange-50 text-orange-800 ring-orange-200', chip: 'bg-orange-100 text-orange-800' },
+  travel: { tile: 'bg-teal-500', card: 'bg-teal-50 text-teal-800 ring-teal-200', chip: 'bg-teal-100 text-teal-800' },
+  money: { tile: 'bg-amber-500', card: 'bg-amber-50 text-amber-800 ring-amber-200', chip: 'bg-amber-100 text-amber-800' },
+};
+
+// [v7.7.42] Topic icons are the app's OWN Colour set — the
+// pictorial illustrations in public/icons/ (the "အရောင် / Color"
+// tab of the category icon picker), not line icons on coloured
+// tiles (user, 2026-12-17). One fitting picture per topic, tints
+// above matched to each picture. These are fixed UI, never a
+// category choice, so NO plan check runs here: rendering in
+// categoryPictures never checks the plan either (only picker
+// selection does), and this component never calls
+// isPictorialLocked — every plan, guest included, sees them.
+// All eight files are in the service-worker precache, so they
+// also show offline; if an image still fails to load, the topic's
+// coloured line tile renders instead of a broken image.
+export const JOURNAL_TOPIC_PICTURES: Record<JournalSectionId, string> = {
+  daily: 'notebook',
+  work: 'computer',
+  health: 'health',
+  family: 'photo-frame',
+  thoughts: 'oil-lamp',
+  gratitude: 'charity',
+  travel: 'airplane',
+  money: 'coins',
+};
+
+export const JournalTopicIcon: React.FC<{
+  id: JournalSectionId;
+  /** Size classes only, e.g. 'h-9 w-9'. */
+  className?: string;
+}> = ({ id, className = 'h-9 w-9' }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    const Icon = JOURNAL_SECTION_ICONS[id];
+    return (
+      <span className={`flex ${className} shrink-0 items-center justify-center rounded-full text-white ${JOURNAL_TOPIC_COLORS[id].tile}`}>
+        <Icon className="h-1/2 w-1/2" />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={pictorialIconUrl(JOURNAL_TOPIC_PICTURES[id])}
+      alt=""
+      draggable={false}
+      onError={() => setFailed(true)}
+      data-journal-topic-picture={id}
+      className={`${className} shrink-0 rounded-full object-cover shadow-xs ring-1 ring-black/5`}
+    />
+  );
 };
 
 interface JournalViewProps {
@@ -1135,7 +1185,6 @@ export const JournalView: React.FC<JournalViewProps> = ({
                   >
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                       {topics.map((section) => {
-                        const SectionIcon = JOURNAL_SECTION_ICONS[section.id];
                         return (
                           <button
                             key={section.id}
@@ -1144,7 +1193,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                             className={`flex min-h-11 items-center gap-1 rounded-full px-2.5 text-[11px] font-black ${JOURNAL_TOPIC_COLORS[section.id].chip}`}
                             data-journal-section-chip={section.id}
                           >
-                            <SectionIcon className="h-3.5 w-3.5" />
+                            <JournalTopicIcon id={section.id} className="h-6 w-6" />
                             {my ? section.my : section.en}
                           </button>
                         );

@@ -32,37 +32,37 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.38');
-    expect(CURRENT_BUILD_NUMBER).toBe(447);
-    expect(VERSION_JSON.version).toBe('v7.7.38');
-    expect(VERSION_JSON.buildNumber).toBe(447);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.39');
+    expect(CURRENT_BUILD_NUMBER).toBe(448);
+    expect(VERSION_JSON.version).toBe('v7.7.39');
+    expect(VERSION_JSON.buildNumber).toBe(448);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.38');
-    expect(top.buildNumber).toBe(447);
+    expect(top.version).toBe('v7.7.39');
+    expect(top.buildNumber).toBe(448);
     expect(top.releaseDate).toBe('2026-12-16');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(20);
-    expect(top.changesEn).toHaveLength(20);
+    expect(top.changesMy).toHaveLength(5);
+    expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause')).toBe(true);
-    expect(top.changesMy[19].startsWith('စမ်းသပ်စစ်ဆေးမှု')).toBe(true);
-    expect(top.changesEn[19].startsWith('Verification')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဆိုင်နာမည်')).toBe(true);
+    expect(top.changesEn[0].startsWith('Shop names are saved')).toBe(true);
+    expect(top.changesMy[4].startsWith('တခြား လုပ်ဆောင်ချက်')).toBe(true);
+    expect(top.changesEn[4].startsWith('No other behaviour changed')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[31];
+    const second = VERSION_HISTORY[32];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[32];
+    const third = VERSION_HISTORY[33];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

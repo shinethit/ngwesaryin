@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
-    expect(CURRENT_BUILD_NUMBER).toBe(448);
-    expect(VERSION_JSON.version).toBe("v7.7.39");
-    expect(VERSION_JSON.buildNumber).toBe(448);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
+    expect(CURRENT_BUILD_NUMBER).toBe(449);
+    expect(VERSION_JSON.version).toBe("v7.7.40");
+    expect(VERSION_JSON.buildNumber).toBe(449);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.39");
-    expect(top.buildNumber).toBe(448);
-    expect(top.releaseDate).toBe('2026-12-16');
+    expect(top.version).toBe("v7.7.40");
+    expect(top.buildNumber).toBe(449);
+    expect(top.releaseDate).toBe('2026-12-17');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဆိုင်နာမည် သိမ်းဆည်းမှု");
-    expect(top.titleEn).toBe("Shop name saving");
+    expect(top.titleMy).toBe("ပြက္ခဒိန် ခလုတ်တစ်ခု၊ မှတ်စု ကျစ်လစ်၊ ဆိုင်လမ်းညွှန် အသွင်သစ်");
+    expect(top.titleEn).toBe("One calendar chip, compact journal, shop directory redesign");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.changesMy).toHaveLength(10);
+    expect(top.changesEn).toHaveLength(10);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဆိုင်နာမည် စာရင်းမှာ သိမ်းထားပြီး မပျောက်တော့ပါဘူး။");
-    expect(top.changesEn[0]).toBe("Shop names are saved and no longer disappear.");
+    expect(top.changesMy[0]).toBe("ပြက္ခဒိန် — ဈေးနေ့ ခလုတ်တန်းမှာပဲ ခလုတ်တစ်ခုတည်းနဲ့ ရက်သတ္တပတ် / လ ပြောင်းနိုင်ပါပြီ။");
+    expect(top.changesEn[0]).toBe("Calendar — one chip on the market-day row switches Week / Month.");
   });
 });

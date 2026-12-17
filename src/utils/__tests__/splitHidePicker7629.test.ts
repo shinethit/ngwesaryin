@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
-    expect(CURRENT_BUILD_NUMBER).toBe(448);
-    expect(VERSION_JSON.version).toBe("v7.7.39");
-    expect(VERSION_JSON.buildNumber).toBe(448);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
+    expect(CURRENT_BUILD_NUMBER).toBe(449);
+    expect(VERSION_JSON.version).toBe("v7.7.40");
+    expect(VERSION_JSON.buildNumber).toBe(449);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.39");
-    expect(entry.buildNumber).toBe(448);
-    expect(entry.changesMy[0]).toBe("ဆိုင်နာမည် စာရင်းမှာ သိမ်းထားပြီး မပျောက်တော့ပါဘူး။");
+    expect(entry.version).toBe("v7.7.40");
+    expect(entry.buildNumber).toBe(449);
+    expect(entry.changesMy[0]).toBe("ပြက္ခဒိန် — ဈေးနေ့ ခလုတ်တန်းမှာပဲ ခလုတ်တစ်ခုတည်းနဲ့ ရက်သတ္တပတ် / လ ပြောင်းနိုင်ပါပြီ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

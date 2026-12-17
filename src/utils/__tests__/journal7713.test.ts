@@ -130,7 +130,7 @@ describe('v7.7.13 journal complete', () => {
     const dash = readFileSync(join(root, 'src/components/Dashboard.tsx'), 'utf8');
     expect(dash).toContain('data-journal-discover');
     const editor = readFileSync(join(root, 'src/components/JournalEditorModal.tsx'), 'utf8');
-    for (const marker of ['data-journal-color-picker', 'data-journal-format-toolbar', 'data-journal-tag-autocomplete']) {
+    for (const marker of ['data-journal-color-picker', 'data-journal-format-toolbar', 'data-journal-topic-picker']) {
       expect(editor).toContain(marker);
     }
   });

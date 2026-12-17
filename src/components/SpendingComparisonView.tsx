@@ -1674,9 +1674,9 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               {pick('ကိုက်ညီသော ကဏ္ဍ ရှာမတွေ့ပါ', 'No matching categories found.', lang)}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              {/* [v7.6.38] overflow-x-auto is only a safety net for extreme content (very large amounts) — ordinary data fits without scrolling: fixed layout + wrapping cells. */}
-              <table className="w-full table-fixed text-left text-xs">
+            <div className="overflow-hidden">
+              {/* [v7.7.40] no horizontal scroll ever: fixed layout + wrapping cells. */}
+              <table className="w-full table-fixed text-left text-xs [overflow-wrap:anywhere]">
                 <colgroup>
                   <col />
                   <col className="w-[16%]" />
@@ -1942,9 +1942,9 @@ export const SpendingComparisonView: React.FC<SpendingComparisonViewProps> = ({
               {pick('ကိုက်ညီသော ကဏ္ဍခွဲ ရှာမတွေ့ပါ', 'No matching sub-categories found.', lang)}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              {/* [v7.6.38] overflow-x-auto is only a safety net for extreme content (very large amounts) — ordinary data fits without scrolling: fixed layout + wrapping cells. Parent category rides under the sub-category name (was its own column) — same info, one fewer column. */}
-              <table className="w-full table-fixed text-left text-xs">
+            <div className="overflow-hidden">
+              {/* [v7.7.40] no horizontal scroll ever: fixed layout + wrapping cells. Parent category rides under the sub-category name (was its own column) — same info, one fewer column. */}
+              <table className="w-full table-fixed text-left text-xs [overflow-wrap:anywhere]">
                 <colgroup>
                   <col />
                   <col className="w-[16%]" />

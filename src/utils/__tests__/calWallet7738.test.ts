@@ -90,7 +90,7 @@ describe('visibleCalendarSlots — week/month', () => {
     expect(CAL_SRC).toContain('loadCalendarViewMode()');
     expect(CAL_SRC).toContain('saveCalendarViewMode(mode)');
     expect(CAL_SRC).toContain('{visibleSlots.map((slot, idx) => {');
-    expect(CAL_SRC).toContain("pick('အပတ်', 'Week', lang)");
+    expect(CAL_SRC).toContain("pick('ရက်သတ္တပတ်', 'Week', lang)");
     expect(CAL_SRC).toContain("pick('လ', 'Month', lang)");
   });
 });

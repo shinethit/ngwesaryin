@@ -341,10 +341,10 @@ describe('auto-select wiring (v7.6.03)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
-    expect(CURRENT_BUILD_NUMBER).toBe(448);
-    expect(VERSION_JSON.version).toBe("v7.7.39");
-    expect(VERSION_JSON.buildNumber).toBe(448);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
+    expect(CURRENT_BUILD_NUMBER).toBe(449);
+    expect(VERSION_JSON.version).toBe("v7.7.40");
+    expect(VERSION_JSON.buildNumber).toBe(449);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -353,11 +353,11 @@ describe('Version bump to v7.6.27 (build 342)', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.39");
-    expect(entry.buildNumber).toBe(448);
-    expect(entry.releaseDate).toBe('2026-12-16');
+    expect(entry.version).toBe("v7.7.40");
+    expect(entry.buildNumber).toBe(449);
+    expect(entry.releaseDate).toBe('2026-12-17');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဆိုင်နာမည် သိမ်းဆည်းမှု");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန် ခလုတ်တစ်ခု၊ မှတ်စု ကျစ်လစ်၊ ဆိုင်လမ်းညွှန် အသွင်သစ်");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

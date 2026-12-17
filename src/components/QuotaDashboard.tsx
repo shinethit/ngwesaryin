@@ -699,8 +699,8 @@ export const QuotaDashboard: React.FC<QuotaDashboardProps> = ({
           </button>
         </div>
 
-        <div className="overflow-x-auto mt-3">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="overflow-hidden mt-3">
+          <table className="w-full table-fixed text-left text-xs border-collapse [overflow-wrap:anywhere]">
             <thead>
               <tr className="border-b border-slate-100 text-slate-400 font-bold bg-slate-50/60">
                 <th className="py-2.5 px-3">{pick('Collection အမည်', 'Collection', lang)}</th>

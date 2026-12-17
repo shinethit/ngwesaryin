@@ -87,7 +87,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         className={
           done
             ? 'w-full min-h-[44px] px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700/60 text-xs font-bold flex items-center justify-center gap-1.5 cursor-default opacity-70'
-            : 'w-full min-h-[44px] px-3 py-2 rounded-xl border border-violet-700 bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all'
+            : 'w-full min-h-[44px] px-3 py-2 rounded-xl border border-emerald-800 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all'
         }
         title={
           done
@@ -196,6 +196,9 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   const mapUrl = buildShopMapUrl(shop);
   const hasMapCoords = hasShopCoordinates(shop);
   const normalizedKpay = normalizeMyanmarPhone(shop.kpayNumber || '');
+  // [v7.7.40] Display only: phone === KPay shows the number ONCE
+  // with a KPay label beside it (stored data/handlers unchanged).
+  const kpaySameAsPhone = !!primaryPhone && !!normalizedKpay && normalizedKpay === primaryPhone;
 
   const locationSegments = [shop.stateRegion, shop.township, (shop as any).city, (shop as any).ward].filter(
     Boolean
@@ -327,7 +330,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
     return (
       // [v7.5.80] Card polish — soft shadow for lift, crisper icon tile,
       // bolder name, one tidy icon-button row (see actions below).
-      <div className="bg-white border border-slate-200/80 hover:border-slate-300 rounded-2xl p-3 shadow-sm transition-all hover:shadow-md">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs transition-all" data-shop-card>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           {/* Shop identity */}
           <div className="flex items-start gap-2.5 min-w-0">
@@ -342,8 +345,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   {shop.subCategory && <span className="opacity-70 ml-1">({shop.subCategory})</span>}
                 </span>
                 {detailsChip}
-                {shop.kpayNumber && (
-                  <span className="px-1.5 py-0.5 bg-violet-50 text-violet-700 text-[10px] font-bold rounded-md flex items-center gap-1 border border-violet-100">
+                {shop.kpayNumber && !kpaySameAsPhone && (
+                  <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-800 text-[10px] font-bold rounded-md flex items-center gap-1 border border-emerald-100">
                     <CreditCard className="w-2.5 h-2.5" /> KPay
                   </span>
                 )}
@@ -371,7 +374,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 title={pick('ဖုန်းခေါ်မည်', 'Call', lang)}
               >
                 <Phone className="w-3.5 h-3.5" />
-                <span>{primaryPhone}</span>
+                <span className="tabular-nums">{primaryPhone}</span>{kpaySameAsPhone && <span className="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded text-[10px] font-black" data-shop-kpay-same>KPay</span>}
               </a>
             )}
 
@@ -383,7 +386,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 onClick={() => onToggleVote(pub)}
                 className={`flex items-center gap-1 px-3 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   hasVoted
-                    ? 'bg-violet-600 border-violet-600 text-white shadow-2xs'
+                    ? 'bg-emerald-700 border-emerald-700 text-white shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
                 title={pick('အသုံးဝင်ကြောင်း မဲပေးမည်', 'Helpful Vote', lang)}
@@ -417,7 +420,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <button
                 type="button"
                 onClick={() => onDelete(shop.id, shop.name)}
-                className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-700 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-rose-50 text-rose-700/70 hover:text-rose-700 rounded-xl transition-all cursor-pointer flex items-center justify-center"
                 title={pick('ဖျက်မည်', 'Delete', lang)}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -541,22 +544,22 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   ))}
               </div>
             )}
-            {shop.kpayNumber && (
+            {shop.kpayNumber && !kpaySameAsPhone && (
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs text-violet-950 font-semibold min-w-0">
-                  <span className="px-1.5 py-0.2 bg-violet-600 text-white rounded text-[10px] font-black shrink-0">
+                <div className="flex items-center gap-2 text-xs text-slate-800 font-semibold min-w-0">
+                  <span className="px-1.5 py-0.2 bg-emerald-700 text-white rounded text-[10px] font-black shrink-0">
                     KPay
                   </span>
-                  <span className="truncate">{normalizedKpay || shop.kpayNumber}</span>
+                  <span className="truncate tabular-nums">{normalizedKpay || shop.kpayNumber}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopyText(`kpay-${shop.id}`, normalizedKpay || shop.kpayNumber || '')}
-                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-violet-100 text-violet-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
+                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-emerald-50 text-emerald-700 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                   title={pick('KPay နံပါတ်ကူးမည်', 'Copy KPay', lang)}
                 >
                   {copiedId === `kpay-${shop.id}` ? (
-                    <Check className="w-3.5 h-3.5 text-violet-600" />
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -711,19 +714,17 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   // currentColor border, e.g. around the address box).
   // ---------------------------------------------------------------------------
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
-      {/* Category-tint accent strip */}
-      <div className={`h-1.5 ${tagMeta?.bgColor || 'bg-slate-100'}`} aria-hidden="true" />
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs transition-all flex flex-col justify-between overflow-hidden" data-shop-card>
       {/* CARD TOP HEADER */}
       {/* [v7.6.40] Name + badges share ONE wrapping row — the name
           moves up beside the category pill instead of sitting on its
           own line below the badges. Nothing is removed. */}
-      <div className="p-3 pb-2">
+      <div className="px-3 pt-2 pb-1">
         {/* [v7.6.42] Edit/delete moved to the footer row: the header
             actions narrowed long names (226px) to 3 lines (+22px vs
             v7.6.39). The name + pills now take the full row width;
             only the vote button (public shops) stays beside them. */}
-        <div className="flex items-start justify-between gap-2 mb-1">
+        <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
             <h3 className="font-extrabold text-slate-900 text-base leading-normal break-words min-w-0">
               {shop.name}
@@ -743,18 +744,15 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               )}
             </span>
 
-            {/* Public vs Private indicator badge */}
-            {isPublic ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                🌐 {pick('ပြည်သူ့', 'Public', lang)}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                🔒 {pick('သီးသန့်', 'Private', lang)}
-              </span>
-            )}
             {/* [v7.5.91 D2] Needs-details chip — same as compact view. */}
             {detailsChip}
+            {/* [v7.7.40] Private marker moved up from the removed
+                footer row (private cards have no vote button). */}
+            {!isPublic && (
+              <span className="text-[11px] text-amber-700 font-medium whitespace-nowrap">
+                ⭐️ {pick('ကိုယ်ပိုင်မှတ်တမ်း', 'Private', lang)}
+              </span>
+            )}
           </div>
 
           {/* Vote only — edit/delete live in the footer row (v7.6.42). */}
@@ -765,7 +763,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 onClick={() => onToggleVote(pub)}
                 className={`flex items-center gap-1 px-3 py-2.5 min-h-[44px] rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                   hasVoted
-                    ? 'bg-violet-600 border-violet-600 text-white shadow-2xs'
+                    ? 'bg-emerald-700 border-emerald-700 text-white shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
                 title={pick('အသုံးဝင်ကြောင်း မဲပေးမည်', 'Helpful Vote', lang)}
@@ -778,7 +776,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         </div>
 
         {/* Location Subtext */}
-        {locationString && (
+        {locationString && !primaryAddress && (
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1 font-medium">
             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span className="truncate min-w-0">{locationString}</span>
@@ -787,21 +785,22 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
         {/* PRIMARY PHONE CALL BAR */}
         {primaryPhone && (
-          <div className="mt-1.5 p-1.5 bg-violet-50 rounded-xl border border-violet-100 flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <a
               href={`tel:${primaryPhone}`}
-              className="flex items-center gap-2 text-violet-800 hover:text-violet-950 font-bold text-xs transition-colors min-w-0 min-h-[44px] py-1"
+              className="flex items-center gap-2 text-slate-900 font-bold text-xs transition-colors min-w-0 min-h-[44px] py-1"
             >
-              <span className="w-6 h-6 rounded-lg bg-violet-600 text-white flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
                 <Phone className="w-3 h-3" />
               </span>
-              <span className="tracking-wide text-xs sm:text-sm font-black truncate">{primaryPhone}</span>
+              <span className="tracking-wide text-xs sm:text-sm font-black truncate tabular-nums">{primaryPhone}</span>
+              {kpaySameAsPhone && <span className="px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded text-[10px] font-black shrink-0" data-shop-kpay-same>KPay</span>}
             </a>
 
             <div className="flex items-center gap-1 shrink-0">
               <a
                 href={`tel:${primaryPhone}`}
-                className="min-h-[44px] px-3 py-2 bg-violet-600 hover:bg-violet-700 active:scale-95 text-white text-[11px] font-bold rounded-lg transition-all flex items-center"
+                className="min-h-[44px] px-3 py-2 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-[11px] font-bold rounded-lg transition-all flex items-center"
               >
                 {pick('ခေါ်မည်', 'Call', lang)}
               </a>
@@ -862,23 +861,23 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             KPay/address/notes. Map links and coords display are
             unchanged. */}
         {(shop.kpayNumber || primaryAddress || shop.generalNotes || (!hasMapCoords && !primaryAddress)) && (
-          <div className="mt-1.5 bg-slate-50 rounded-xl border border-slate-200 p-2 space-y-1.5">
-            {shop.kpayNumber && (
+          <div className="mt-0.5 space-y-0.5">
+            {shop.kpayNumber && !kpaySameAsPhone && (
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs text-violet-950 font-semibold min-w-0">
-                  <span className="px-1.5 py-0.2 bg-violet-600 text-white rounded text-[10px] font-black shrink-0">
+                <div className="flex items-center gap-2 text-xs text-slate-800 font-semibold min-w-0">
+                  <span className="px-1.5 py-0.2 bg-emerald-700 text-white rounded text-[10px] font-black shrink-0">
                     KPay
                   </span>
-                  <span className="truncate">{normalizedKpay || shop.kpayNumber}</span>
+                  <span className="truncate tabular-nums">{normalizedKpay || shop.kpayNumber}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopyText(`kpay-${shop.id}`, normalizedKpay || shop.kpayNumber || '')}
-                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-violet-100 text-violet-600 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
+                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-emerald-50 text-emerald-700 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                   title={pick('KPay နံပါတ်ကူးမည်', 'Copy KPay', lang)}
                 >
                   {copiedId === `kpay-${shop.id}` ? (
-                    <Check className="w-3.5 h-3.5 text-violet-600" />
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -900,7 +899,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               </div>
             )}
             {shop.generalNotes && (
-              <div className="text-xs text-slate-600 italic line-clamp-2">
+              <div className="text-xs text-slate-500 italic line-clamp-1 break-words">
                 📝 {shop.generalNotes}
               </div>
             )}
@@ -910,14 +909,19 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
       {/* ITEMS & LIVE PRICES ACCORDION */}
       <div className="border-t border-slate-100 bg-slate-50/50">
+        {/* [v7.7.40] Price toggle + card actions share ONE row —
+            the separate footer row (53px/card) kept the 2nd card
+            below the fold once the app header/bottom bar are
+            counted. Same controls/handlers; actions are 40px
+            ghost icons with their titles kept. */}
+        <div className="flex items-center" data-shop-price-actions>
         <button
           type="button"
           onClick={() => setIsItemsExpanded(!isItemsExpanded)}
-          className="w-full px-3.5 py-2.5 min-h-[44px] flex items-center justify-between text-xs font-bold text-slate-700 hover:bg-slate-100/70 transition-colors cursor-pointer"
+          className="flex-1 min-w-0 px-2.5 py-2 min-h-[44px] flex items-center gap-1 text-xs font-bold text-slate-700 hover:bg-slate-100/70 transition-colors cursor-pointer"
         >
-          <span className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>{pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}</span>
+          <span className="flex items-center gap-1 min-w-0">
+            <span className="truncate">{pick('🛒 ဈေးနှုန်း နှိုင်းယှဉ်', '🛒 Compare Price', lang)}</span>
             <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-black">
               {(shop.items || []).length}
             </span>
@@ -925,23 +929,99 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           <span className="text-slate-400 text-[11px] flex items-center gap-0.5">
             {isItemsExpanded ? (
               <>
-                <span>{pick('ပိတ်မည်', 'Hide', lang)}</span>
                 <ChevronUp className="w-3.5 h-3.5" />
               </>
             ) : (
               <>
-                <span>{pick('ကြည့်မည်', 'View', lang)}</span>
                 <ChevronDown className="w-3.5 h-3.5" />
               </>
             )}
           </span>
         </button>
+        <div className="flex items-center shrink-0 pr-1" data-shop-card-actions>
+          {/* Maps Button */}
+          <a
+              href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[40px] min-w-[40px] p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors flex items-center justify-center gap-1"
+            title={pick('Google Maps တွင်ကြည့်ရန်', 'View on Maps', lang)}
+          >
+            <MapPin className="w-4 h-4 text-slate-400" />
+          </a>
+
+          {/* Copy Full Info Button */}
+          <button
+            type="button"
+            onClick={() =>
+              handleCopyText(
+                `full-${shop.id}`,
+                `${shop.name}\n${phonesList.length > 0 ? `${lang === 'my' ? 'ဖုန်း' : 'Phone'}: ${phonesList.join(', ')}\n` : ''}${
+                  locationString ? `${lang === 'my' ? 'တည်နေရာ' : 'Location'}: ${locationString}\n` : ''
+                }${primaryAddress ? `${lang === 'my' ? 'လိပ်စာ' : 'Address'}: ${addressesList.join(' | ')}\n` : ''}${
+                  shop.kpayNumber ? `KPay: ${normalizedKpay || shop.kpayNumber}\n` : ''
+                }${shop.generalNotes ? `Note: ${shop.generalNotes}` : ''}`
+              )
+            }
+            className="min-h-[40px] min-w-[40px] p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
+            title={pick('အပြည့်အစုံ ကူးယူမည်', 'Copy all info', lang)}
+          >
+            {copiedId === `full-${shop.id}` ? (
+              <>
+                <Check className="w-4 h-4 text-emerald-600" />
+                <span className="text-[10px] font-bold text-emerald-700">{pick('ကူးပြီး', 'Copied', lang)}</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4 text-slate-400" />
+              </>
+            )}
+          </button>
+
+          {/* [v7.6.42] Edit/delete moved here from the header row: the
+              header actions narrowed long shop names to 3 lines. Same
+              handlers, same 44px targets, always visible, no extra tap. */}
+          <button
+            type="button"
+            onClick={() => onOpenEdit(shop)}
+            className="min-h-[40px] min-w-[40px] p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+            title={pick('ပြင်မည်', 'Edit', lang)}
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(shop.id, shop.name)}
+              className="min-h-[40px] min-w-[40px] p-2 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+              title={pick('ဖျက်မည်', 'Delete', lang)}
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
+
+          {/* [v7.5.81] Report — public shops only, never for the adder or
+              the admin (they already have edit/delete). The contributor
+              name truncates, so this row fits at 390px in both languages. */}
+          {canReport && (
+            <button
+              type="button"
+              onClick={() => onReport?.(shop)}
+              className="min-h-[40px] min-w-[40px] px-2 py-2 text-slate-500 hover:text-slate-800 hover:bg-amber-50 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
+              title={pick('ဆိုင်အချက်အလက် မှားနေကြောင်း အကြောင်းကြားမည်', 'Report incorrect shop info', lang)}
+            >
+              <span className="text-[11px] font-bold" aria-label={pick('အကြောင်းကြား', 'Report', lang)}>⚠️<span className="hidden lg:inline"> {pick('အကြောင်းကြား', 'Report', lang)}</span></span>
+            </button>
+          )}
+        </div>
+        </div>
 
         {isItemsExpanded && (
           <div className="px-3 pt-0.5 pb-2 space-y-1.5">
             {/* Disclaimer */}
-            <div className="p-1 bg-rose-50 border border-rose-100 rounded-xl text-[10px] text-rose-800 flex items-start gap-1.5 leading-relaxed">
-              <AlertTriangle className="w-3 h-3 text-rose-700 shrink-0 mt-0.5" />
+            <div className="p-1 bg-amber-50 border border-amber-100 rounded-xl text-[10px] text-amber-900 flex items-start gap-1.5 leading-relaxed">
+              <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0 mt-0.5" />
               <span>
                 {pick('အသုံးပြုသူများ ဖြည့်စွက်ချက်ဖြစ်ပြီး ဆော့ဖ်ဝဲလ်မှ တာဝန်မယူပါ။ ထည့်သွင်းသူ၏ တာဝန်သာ ဖြစ်ပါသည်။', 'Contributed voluntarily by users. App assumes no responsibility for accuracy.', lang)}
               </span>
@@ -1075,100 +1155,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         )}
       </div>
 
-      {/* CARD FOOTER ACTIONS */}
       {copyError && (
         <div className="px-3 py-1.5 bg-rose-50 border-t border-rose-200 text-[11px] font-semibold text-rose-700">
           {copyError}
         </div>
       )}
-      <div className="p-2 bg-slate-50/50 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
-        {!isPublic && (
-          <div className="text-[11px] text-amber-700 font-medium truncate min-w-0">
-            ⭐️ {pick('ကိုယ်ပိုင်မှတ်တမ်း', 'Private', lang)}
-          </div>
-        )}
-
-        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-          {/* Maps Button */}
-          <a
-              href={mapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1"
-            title={pick('Google Maps တွင်ကြည့်ရန်', 'View on Maps', lang)}
-          >
-            <MapPin className="w-3 h-3 text-slate-400" />
-            <span className="text-[10px] font-semibold hidden sm:inline">{pick('မြေပုံ', 'Map', lang)}</span>
-            <ExternalLink className="w-2.5 h-2.5 opacity-60" />
-          </a>
-
-          {/* Copy Full Info Button */}
-          <button
-            type="button"
-            onClick={() =>
-              handleCopyText(
-                `full-${shop.id}`,
-                `${shop.name}\n${phonesList.length > 0 ? `${lang === 'my' ? 'ဖုန်း' : 'Phone'}: ${phonesList.join(', ')}\n` : ''}${
-                  locationString ? `${lang === 'my' ? 'တည်နေရာ' : 'Location'}: ${locationString}\n` : ''
-                }${primaryAddress ? `${lang === 'my' ? 'လိပ်စာ' : 'Address'}: ${addressesList.join(' | ')}\n` : ''}${
-                  shop.kpayNumber ? `KPay: ${normalizedKpay || shop.kpayNumber}\n` : ''
-                }${shop.generalNotes ? `Note: ${shop.generalNotes}` : ''}`
-              )
-            }
-            className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1 cursor-pointer"
-            title={pick('အပြည့်အစုံ ကူးယူမည်', 'Copy all info', lang)}
-          >
-            {copiedId === `full-${shop.id}` ? (
-              <>
-                <Check className="w-3 h-3 text-emerald-600" />
-                <span className="text-[10px] font-bold text-emerald-700">{pick('ကူးပြီး', 'Copied', lang)}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3 h-3 text-slate-400" />
-                <span className="text-[10px] font-semibold hidden sm:inline">{pick('ကူးမည်', 'Copy', lang)}</span>
-              </>
-            )}
-          </button>
-
-          {/* [v7.6.42] Edit/delete moved here from the header row: the
-              header actions narrowed long shop names to 3 lines. Same
-              handlers, same 44px targets, always visible, no extra tap. */}
-          <button
-            type="button"
-            onClick={() => onOpenEdit(shop)}
-            className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center cursor-pointer"
-            title={pick('ပြင်မည်', 'Edit', lang)}
-          >
-            <Edit2 className="w-3.5 h-3.5" />
-          </button>
-
-          {canDelete && (
-            <button
-              type="button"
-              onClick={() => onDelete(shop.id, shop.name)}
-              className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors border border-slate-200 flex items-center justify-center cursor-pointer"
-              title={pick('ဖျက်မည်', 'Delete', lang)}
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          )}
-
-          {/* [v7.5.81] Report — public shops only, never for the adder or
-              the admin (they already have edit/delete). The contributor
-              name truncates, so this row fits at 390px in both languages. */}
-          {canReport && (
-            <button
-              type="button"
-              onClick={() => onReport?.(shop)}
-              className="min-h-[44px] px-2.5 py-2.5 text-slate-500 hover:text-slate-800 hover:bg-amber-50 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
-              title={pick('ဆိုင်အချက်အလက် မှားနေကြောင်း အကြောင်းကြားမည်', 'Report incorrect shop info', lang)}
-            >
-              <span className="text-[11px] font-bold">⚠️ {pick('အကြောင်းကြား', 'Report', lang)}</span>
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 };

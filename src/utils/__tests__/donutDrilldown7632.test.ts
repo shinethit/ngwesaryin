@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
-    expect(CURRENT_BUILD_NUMBER).toBe(448);
-    expect(VERSION_JSON.version).toBe("v7.7.39");
-    expect(VERSION_JSON.buildNumber).toBe(448);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
+    expect(CURRENT_BUILD_NUMBER).toBe(449);
+    expect(VERSION_JSON.version).toBe("v7.7.40");
+    expect(VERSION_JSON.buildNumber).toBe(449);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.39");
-    expect(entry.buildNumber).toBe(448);
+    expect(entry.version).toBe("v7.7.40");
+    expect(entry.buildNumber).toBe(449);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("ဆိုင်နာမည် စာရင်းမှာ သိမ်းထားပြီး မပျောက်တော့ပါဘူး။");
-    expect(entry.changesEn[0]).toBe("Shop names are saved and no longer disappear.");
+    expect(entry.changesMy).toHaveLength(10);
+    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy[0]).toBe("ပြက္ခဒိန် — ဈေးနေ့ ခလုတ်တန်းမှာပဲ ခလုတ်တစ်ခုတည်းနဲ့ ရက်သတ္တပတ် / လ ပြောင်းနိုင်ပါပြီ။");
+    expect(entry.changesEn[0]).toBe("Calendar — one chip on the market-day row switches Week / Month.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

@@ -43,11 +43,11 @@ describe('Group 1 — Shops filter + header panel (v7.6.42)', () => {
   it('header card, filter card and root stack are tightened', () => {
     // [v7.6.63] Compact round: root space-y-3 -> 2, header py-2.5
     // -> 2, tabs mt-1.5 -> 1, filter p-2.5/space-y-2 -> p-2/1.5.
-    expect(SHOPS_SRC).toContain('<div className="space-y-2 max-w-7xl mx-auto">');
-    expect(SHOPS_SRC).toContain('px-3 py-2 shadow-xs');
+    expect(SHOPS_SRC).toContain('<div className="space-y-1 max-w-7xl mx-auto" data-shops-directory>');
+    expect(SHOPS_SRC).toContain('px-3 py-1 shadow-xs');
     expect(SHOPS_SRC).toContain('w-8 h-8 rounded-xl bg-emerald-50');
     expect(SHOPS_SRC).toContain('mt-1 flex items-center justify-between gap-2 flex-wrap');
-    expect(SHOPS_SRC).toContain('p-2 shadow-xs space-y-1.5');
+    expect(SHOPS_SRC).toContain('p-1 shadow-xs space-y-1');
   });
 
   it('the needs-details chip lives in the found-count row, same toggle and amber state', () => {
@@ -65,7 +65,7 @@ describe('Group 1 — Shops filter + header panel (v7.6.42)', () => {
     expect(SHOPS_SRC).toContain('bg-amber-100 border-amber-300 text-amber-800');
     expect(SHOPS_SRC).not.toContain('Needs-details filter chip — hidden in item');
     // The chip keeps its 44px target inside the count row.
-    expect(SHOPS_SRC).toContain('min-h-[44px] px-3 rounded-xl border text-xs font-bold');
+    expect(SHOPS_SRC).toContain('min-h-[44px] shrink-0 max-w-[126px] rounded-xl border');
   });
 
   it('every filter control stays: mode tabs, search, category, location, sort, view toggle', () => {
@@ -97,12 +97,13 @@ describe('Group 2 — shop cards, both views (v7.6.42)', () => {
   });
 
   it('the private label truncates instead of pushing the footer row taller', () => {
-    expect(SHOP_SRC).toContain('text-amber-700 font-medium truncate min-w-0');
+    expect(SHOP_SRC).toContain('text-amber-700 font-medium whitespace-nowrap');
     expect(SHOP_SRC).toContain('ကိုယ်ပိုင်မှတ်တမ်း');
   });
 
   it('no tap target shrinks: the footer move is target-neutral', () => {
-    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(38);
+    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(33); // v7.7.40: 5 grid action icons inline at 40px (>=40 order), all else 44px
+    expect(count(SHOP_SRC, 'min-h-[40px]')).toBe(5);
   });
 });
 
@@ -116,8 +117,8 @@ describe('Groups 3–4 — Dashboard and Records stacks (v7.6.42)', () => {
     expect(DASH_SRC).not.toContain('data-hero-health-advice');
     expect(DASH_SRC).toContain('text-[11px] font-semibold text-slate-400 mt-1.5');
     expect(DASH_SRC).toContain('bg-white rounded-2xl border border-slate-200 p-1.5');
-    expect(DASH_SRC).toContain('grid grid-cols-3 sm:grid-cols-6 gap-1');
-    expect(count(DASH_SRC, 'px-1 py-1.5 rounded-xl bg-')).toBeGreaterThanOrEqual(6);
+    expect(DASH_SRC).toContain('grid grid-cols-6 gap-1');
+    expect(count(DASH_SRC, 'px-0.5 py-1.5 rounded-xl bg-')).toBeGreaterThanOrEqual(6);
     // Amount leading (descender rule) untouched.
     expect(DASH_SRC).toContain('leading-[1.4]');
   });
@@ -212,17 +213,17 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
-    expect(CURRENT_BUILD_NUMBER).toBe(448);
-    expect(VERSION_JSON.version).toBe("v7.7.39");
-    expect(VERSION_JSON.buildNumber).toBe(448);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
+    expect(CURRENT_BUILD_NUMBER).toBe(449);
+    expect(VERSION_JSON.version).toBe("v7.7.40");
+    expect(VERSION_JSON.buildNumber).toBe(449);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.39");
-    expect(top.buildNumber).toBe(448);
+    expect(top.version).toBe("v7.7.40");
+    expect(top.buildNumber).toBe(449);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(5);
-    expect(top.changesEn.length).toBe(5);
+    expect(top.changesMy.length).toBe(10);
+    expect(top.changesEn.length).toBe(10);
   });
 });
 

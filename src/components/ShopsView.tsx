@@ -1500,11 +1500,11 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   const selectedRegionObj = MYANMAR_REGIONS.find((r) => r.nameMy === selectedStateRegionFilter);
 
   return (
-    <div className="space-y-2 max-w-7xl mx-auto">
+    <div className="space-y-1 max-w-7xl mx-auto" data-shops-directory>
       {/* --------------------------------------------------------------------- */}
       {/* 1. COMPACT HEADER                                                     */}
       {/* --------------------------------------------------------------------- */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 px-3 py-2 shadow-xs">
+      <div className="bg-white rounded-2xl border border-slate-200 px-3 py-1 shadow-xs">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           {/* Left: Title */}
           <div className="flex items-center gap-2 min-w-0">
@@ -1530,11 +1530,11 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           <button
             type="button"
             onClick={handleOpenAdd}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-violet-600/20 active:scale-95 transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
             title={!auth.currentUser ? (pick('အကောင့်ဝင်ပြီးမှ ဆိုင်ထည့်နိုင်ပါသည်', 'Sign in to add a shop', lang)) : undefined}
           >
             {!auth.currentUser ? <Lock className="w-3.5 h-3.5 shrink-0" /> : <Plus className="w-3.5 h-3.5 shrink-0" />}
-            <span className="flex flex-col items-start">
+            <span className="flex flex-col items-start leading-tight">
               <span>{pick('ဆိုင်အသစ်', 'Add Shop', lang)}</span>
               {!auth.currentUser && (
                 <span className="text-[10px] font-bold opacity-80">{pick('(Sign in မှ ထည့်နိုင်မည်)', '(Sign in to add)', lang)}</span>
@@ -1550,7 +1550,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             <button
               type="button"
               onClick={() => { setDirectoryType('public'); handleResetFilters(); }}
-              className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${directoryType === 'public' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${directoryType === 'public' ? 'bg-emerald-700 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
             >
               <Globe className="w-3.5 h-3.5 text-emerald-600" />
               <span>{pick('ပြည်သူ့', 'Public', lang)}</span>
@@ -1561,7 +1561,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             <button
               type="button"
               onClick={() => { setDirectoryType('private'); handleResetFilters(); }}
-              className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${directoryType === 'private' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${directoryType === 'private' ? 'bg-emerald-700 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}
             >
               <Lock className="w-3.5 h-3.5 text-amber-500" />
               <span>{pick('ကိုယ်ပိုင်', 'Private', lang)}</span>
@@ -1623,30 +1623,32 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           {/* ----------------------------------------------------------------- */}
           {/* 3. COMPACT SEARCH + FILTER BAR                                    */}
           {/* ----------------------------------------------------------------- */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs space-y-1.5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-1 shadow-xs space-y-1">
             {/* [v7.5.86] Search-mode toggle — shop names (default, unchanged)
                 or item names across every shop's menu (စျေးစုံစမ်းခြင်း:
                 everyone's prices in one place, cheapest first). */}
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSearchMode('shop')}
-                className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'shop' ? 'bg-violet-600 border-violet-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
-              >
-                {pick('🏪 ဆိုင်နဲ့ ရှာ', '🏪 By shop', lang)}
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSearchMode('item'); setDebouncedItemQuery(searchQuery); }}
-                className={`flex-1 min-h-[44px] px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${searchMode === 'item' ? 'bg-violet-600 border-violet-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
-              >
-                {pick('🛒 ပစ္စည်းနဲ့ ရှာ', '🛒 By item', lang)}
-              </button>
-            </div>
             {/* [v7.6.63 compact] Row A: Search + Menu. The toggles live
                 in their own row below. */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div className="relative flex-1 min-w-[160px]">
+            {/* [v7.7.40] Never wraps: with the Menu refresh button the
+                old flex-wrap row dropped Menu onto its own 48px row
+                at 390px. Mode select capped, search takes the rest. */}
+            <div className="flex items-center gap-1.5">
+              {/* [v7.7.40] Search mode dropdown on the search row
+                  (same modes, same handlers, one line saved). */}
+              <select
+                value={searchMode}
+                data-shop-search-mode
+                aria-label={pick('ရှာဖွေပုံ', 'Search mode', lang)}
+                onChange={(e) => {
+                  if (e.target.value === 'item') { setSearchMode('item'); setDebouncedItemQuery(searchQuery); }
+                  else setSearchMode('shop');
+                }}
+                className="min-h-[44px] shrink-0 max-w-[126px] rounded-xl border border-emerald-200 bg-emerald-50 px-1.5 text-xs font-bold text-emerald-900 outline-none cursor-pointer"
+              >
+                <option value="shop">{pick('🏪 ဆိုင်နဲ့ ရှာ', '🏪 By shop', lang)}</option>
+                <option value="item">{pick('🛒 ပစ္စည်းနဲ့ ရှာ', '🛒 By item', lang)}</option>
+              </select>
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
@@ -1667,7 +1669,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       ? (pick('ပစ္စည်းအမည် ရှာဖွေရန်...', 'Search items...', lang))
                       : pick('ဆိုင်ရှာဖွေရန်...', 'Search...', lang)
                   }
-                  className="w-full pl-9 pr-8 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full pl-8 pr-7 py-2 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:bg-white rounded-xl text-base font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400"
                 />
                 {searchMode === 'item' && (
                   <datalist id="db-shop-item-suggestions">
@@ -1703,7 +1705,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   disabled={menuUpToDate}
                   aria-label={pick('မီနူးအားလုံး ပြန် Update', 'Refresh All Menus', lang)}
                   title={pick('ကိုယ့်မှတ်တမ်းတွေထဲက ဈေးနှုန်းအသစ်တွေနဲ့ ဆိုင်အားလုံးရဲ့ မီနူးကို ပြန် Update လုပ်မည်', 'Re-check all shop menus against my own purchase history', lang)}
-                  className={`h-11 min-h-[44px] px-2.5 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all shrink-0 ${menuUpToDate ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default' : 'bg-violet-600 border-violet-700 text-white hover:bg-violet-700 cursor-pointer active:scale-[0.99] shadow-md'}`}
+                  className={`h-11 min-h-[44px] px-2 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all shrink-0 ${menuUpToDate ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default' : 'bg-emerald-700 border-emerald-800 text-white hover:bg-emerald-800 cursor-pointer active:scale-[0.99] shadow-sm'}`}
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                   <span>Menu</span>
@@ -2067,7 +2069,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       type="button"
                       data-testid="reminder-fill-now"
                       onClick={() => dispatchOpenShopForm(r.shopName)}
-                      className="shrink-0 px-3 py-2 min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer"
+                      className="shrink-0 px-3 py-2 min-h-[44px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
                     >
                       {pick('အခုဖြည့်မည်', 'Fill now', lang)}
                     </button>
@@ -2251,7 +2253,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenAdd}
-                  className="px-4 py-2.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2.5 min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
                   {pick('+ ဆိုင်အသစ် ထည့်သွင်းမည်', '+ Add Shop', lang)}
                 </button>
@@ -2261,11 +2263,11 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
             // GROUPED VIEW
             <div className="space-y-3">
               {(batchedGroups ?? []).map((group) => (
-                <div key={group.key} className="space-y-2">
+                <div key={group.key} className="space-y-1">
                   {/* Group Header */}
                   <div className="flex items-center gap-2 px-1">
                     <div className="h-px flex-1 bg-slate-200" />
-                    <div className="flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-100 rounded-lg border border-slate-200/60">
+                    <div className="flex items-center gap-1.5 px-2 py-0 bg-slate-100 rounded-lg border border-slate-200/60">
                       <span className="text-[11px] font-black text-slate-700 truncate min-w-0 max-w-[220px]">
                         {group.label}
                       </span>
@@ -2301,7 +2303,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-2">
                       {group.shops.map((shop) => (
                         <ShopCard
                           key={shop.id}
@@ -2353,7 +2355,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 min-[1400px]:grid-cols-3 gap-2">
                 {(batchedFlat ?? []).map((shop) => (
                   <ShopCard
                     key={shop.id}
@@ -2446,7 +2448,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           className="w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50 transition-all text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-1.5 bg-violet-50 text-violet-600 rounded-xl border border-violet-100 shrink-0">
+            <span className="p-1.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100 shrink-0">
               <Info className="w-4 h-4" />
             </span>
             <div className="min-w-0">
@@ -2458,7 +2460,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-violet-600 flex items-center gap-1 shrink-0">
+          <span className="text-xs font-bold text-emerald-700 flex items-center gap-1 shrink-0">
             {isPolicyOpen ? (
               <>
                 <span>{pick('ပိတ်မည်', 'Collapse', lang)}</span>
@@ -2477,7 +2479,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           <div className="p-5 border-t border-slate-100 bg-white/70 text-slate-700 text-xs space-y-4 leading-relaxed animate-fade-in">
             <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <h4 className="font-extrabold text-slate-900 text-xs text-violet-700">
+                  <h4 className="font-extrabold text-slate-900 text-xs text-emerald-800">
                     {pick('၁။ အခြေခံ မူဝါဒ', '1. Core Usage Policy', lang)}
                   </h4>
                   <ul className="list-disc list-inside pl-2 space-y-1 text-slate-600">
@@ -2559,7 +2561,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <p className="text-sm text-slate-800 leading-relaxed">{noticeMsg}</p>
             <div className="flex justify-end">
-              <button type="button" onClick={() => setNoticeMsg(null)} className="px-4 py-2.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl cursor-pointer">
+              <button type="button" onClick={() => setNoticeMsg(null)} className="px-4 py-2.5 min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl cursor-pointer">
                 {pick('နားလည်ပါပြီ', 'OK', lang)}
               </button>
             </div>
@@ -2587,7 +2589,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
               <button
                 type="button"
                 onClick={() => { setShowGuestPrompt(false); if (onOpenSignIn) onOpenSignIn(); }}
-                className="px-4 py-2.5 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl cursor-pointer"
               >
                 {pick('အကောင့် ဝင်မည်', 'Sign In', lang)}
               </button>

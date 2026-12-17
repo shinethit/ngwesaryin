@@ -32,7 +32,7 @@ const count = (src: string, needle: string) =>
 
 describe('Shop cards are compact (v7.6.39)', () => {
   it('the compact view uses the tightened padding and gaps', () => {
-    expect(SHOP_SRC).toContain('rounded-2xl p-3 shadow-sm');
+    expect(SHOP_SRC).toContain('rounded-2xl p-4 shadow-xs');
     expect(SHOP_SRC).toContain('w-10 h-10 rounded-2xl');
     // [v7.6.40] Address / phones / KPay share ONE details box.
     expect(SHOP_SRC).toContain('<div className="mt-2 bg-slate-50 rounded-xl border border-slate-200 p-2 space-y-1">');
@@ -45,23 +45,23 @@ describe('Shop cards are compact (v7.6.39)', () => {
     // tightened; KPay / address / notes share ONE details box.
     // [v7.6.42] Header padding and the phone/details/expanded
     // margins tightened one more step.
-    expect(SHOP_SRC).toContain('<div className="p-3 pb-2">');
-    expect(SHOP_SRC).toContain('mt-1.5 p-1.5 bg-violet-50');
-    expect(SHOP_SRC).toContain('w-full px-3.5 py-2.5 min-h-[44px]');
+    expect(SHOP_SRC).toContain('<div className="px-3 pt-2 pb-1">'); // v7.7.40 2-cards-with-bars
+    expect(SHOP_SRC).toContain('data-shop-price-actions'); // v7.7.40 actions inline
+    expect(SHOP_SRC).toContain('flex-1 min-w-0 px-2.5 py-2 min-h-[44px]'); // v7.7.40
     expect(SHOP_SRC).toContain('<div className="px-3 pt-0.5 pb-2 space-y-1.5">');
-    expect(SHOP_SRC).toContain('<div className="mt-1.5 bg-slate-50 rounded-xl border border-slate-200 p-2 space-y-1.5">');
+    expect(SHOP_SRC).toContain('<div className="mt-0.5 space-y-0.5">');
   });
 
   it('the ShopsView card grids and compact lists are tightened', () => {
     // [v7.6.63] Compact round: both card grids gap-3 -> gap-2.5.
-    expect(count(SHOPS_SRC, 'min-[1400px]:grid-cols-3 gap-2.5')).toBe(2); // [v7.7.3]
+    expect(count(SHOPS_SRC, 'min-[1400px]:grid-cols-3 gap-2')).toBe(2); // [v7.7.3]
     expect(SHOPS_SRC).toContain('<div className="space-y-2">');
     expect(SHOPS_SRC).not.toContain('lg:grid-cols-3 gap-4');
     expect(SHOPS_SRC).not.toContain('lg:grid-cols-3 gap-3');
   });
 
   it('the old bulky sizes are gone from the card', () => {
-    expect(SHOP_SRC).not.toContain('rounded-2xl p-4');
+    expect(SHOP_SRC).toContain('rounded-2xl p-4'); // v7.7.40 16px card padding
     expect(SHOP_SRC).not.toContain('w-11 h-11');
     expect(SHOP_SRC).not.toContain('mt-3 pt-3 space-y-3');
     expect(SHOP_SRC).not.toContain('p-5 pb-3');
@@ -101,7 +101,8 @@ describe('Shop cards are compact (v7.6.39)', () => {
   });
 
   it('no tap target shrinks below the settled 44px', () => {
-    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(38);
+    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(33); // v7.7.40: 5 grid action icons inline at 40px (>=40 order), all else 44px
+    expect(count(SHOP_SRC, 'min-h-[40px]')).toBe(5);
     // [v7.6.43] 26 -> 27: the new subcategory filter select is itself
     // a 44px target. Nothing shrank; one control was added.
     // [v7.6.44] 27 -> 28: the global "Refresh All Menus" header button
@@ -113,16 +114,16 @@ describe('Shop cards are compact (v7.6.39)', () => {
     // [v7.6.75 3-F3] 27 -> 28: the needs-details reminder "Fill now"
     // button is itself a 44px target. Nothing shrank; one control
     // was added.
-    expect(count(SHOPS_SRC, 'min-h-[44px]')).toBe(28);
+    expect(count(SHOPS_SRC, 'min-h-[44px]')).toBe(27); // v7.7.40 mode dropdown replaces 2 buttons
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
-    expect(CURRENT_BUILD_NUMBER).toBe(448);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.39");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(448);
-    expect(VERSION_JSON.version).toBe("v7.7.39");
-    expect(VERSION_JSON.buildNumber).toBe(448);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
+    expect(CURRENT_BUILD_NUMBER).toBe(449);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.40");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(449);
+    expect(VERSION_JSON.version).toBe("v7.7.40");
+    expect(VERSION_JSON.buildNumber).toBe(449);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

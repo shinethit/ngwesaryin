@@ -469,7 +469,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
       <SegmentedPill<'all' | 'receivable' | 'payable' | 'settled'>
         role="tablist"
         ariaLabel={pick('အကြွေး စစ်ထုတ်မှု', 'Debt filter tabs', lang)}
-        containerClassName="flex flex-nowrap overflow-x-auto items-center gap-1.5 sm:gap-2 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80"
+        containerClassName="grid grid-cols-2 sm:flex items-stretch gap-1.5 sm:gap-2 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80"
         pillRadiusClassName="rounded-lg"
         value={activeTab}
         onChange={(next) => setActiveTab(next)}
@@ -501,7 +501,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
           return {
             id: tab.id as 'all' | 'receivable' | 'payable' | 'settled',
             role: 'tab' as const,
-            buttonClassName: 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold',
+            buttonClassName: 'flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-2 sm:px-3 py-2 text-xs font-semibold text-center',
             label: (
               <>
                 <span>{labelOf(tab, lang)}</span>

@@ -531,48 +531,24 @@ export const JournalView: React.FC<JournalViewProps> = ({
         <JournalLockGate lang={lang} pinHash={pinHash} pinSalt={pinSalt} onUnlock={() => onUnlock?.()} />
       ) : (
         <>
-      {/* Fixed section tabs (အကန့်ခွဲ) with counts */}
-      <div
-        className="-mx-3 mb-2.5 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4"
-        role="tablist"
-        aria-label={my ? 'မှတ်စု အကြောင်းအရာများ' : 'Journal topics'}
-        data-journal-section-tabs="true"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={sectionTab === 'all'}
-          onClick={() => setSectionTab('all')}
-          data-journal-section-tab="all"
-          className={`flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-black ${
-            sectionTab === 'all' ? 'bg-violet-600 text-white' : 'bg-white text-violet-700 ring-1 ring-violet-100'
-          }`}
+      {/* [v7.7.40] Topic filter is a DROPDOWN — permanent rule:
+          never horizontal scroll, anywhere. Same topics, same
+          counts, same sectionTab state. */}
+      <div className="mb-2.5" data-journal-section-tabs="true">
+        <select
+          value={sectionTab}
+          data-journal-section-select="true"
+          aria-label={my ? 'မှတ်စု အကြောင်းအရာများ' : 'Journal topics'}
+          onChange={(event) => setSectionTab(event.target.value as 'all' | JournalSectionId)}
+          className="min-h-11 w-full rounded-full border border-violet-100 bg-white px-3.5 text-xs font-black text-violet-800 outline-none focus:border-violet-400"
         >
-          <LayoutGrid className="h-4 w-4" />
-          {my ? 'အားလုံး' : 'All'}
-          <span className={sectionTab === 'all' ? 'text-violet-200' : 'text-slate-400'}>{notes.length}</span>
-        </button>
-        {sectionCounts.map(({ section, count }) => {
-          const Icon = JOURNAL_SECTION_ICONS[section.id];
-          const active = sectionTab === section.id;
-          return (
-            <button
-              key={section.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSectionTab(section.id)}
-              data-journal-section-tab={section.id}
-              className={`flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-black ${
-                active ? 'bg-violet-600 text-white' : 'bg-white text-violet-700 ring-1 ring-violet-100'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {my ? section.my : section.en}
-              <span className={active ? 'text-violet-200' : 'text-slate-400'}>{count}</span>
-            </button>
-          );
-        })}
+          <option value="all">{my ? 'အားလုံး' : 'All'} ({notes.length})</option>
+          {sectionCounts.map(({ section, count }) => (
+            <option key={section.id} value={section.id}>
+              {my ? section.my : section.en} ({count})
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Search + disclosure toggles */}

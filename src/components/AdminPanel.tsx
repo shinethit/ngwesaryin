@@ -368,7 +368,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         </div>
       )}
 
-      <div className="mt-3 bg-violet-50/60 border border-violet-100 rounded-2xl p-1.5 flex gap-1 overflow-x-auto shrink-0">
+      <div className="mt-3 bg-violet-50/60 border border-violet-100 rounded-2xl p-1.5 flex flex-wrap gap-1 shrink-0">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -461,8 +461,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className={cardCls}>
               <StateBlock lang={lang} loading={usersLoading} error={usersError} empty={!usersLoading && !usersError && users.length === 0} onRetry={() => void loadUsers()} />
               {!usersLoading && !usersError && users.length > 0 && (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                <div className="overflow-hidden">
+                  <table className="w-full table-fixed text-sm [overflow-wrap:anywhere]">
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
                         <th className="py-2 pr-3">Account ID</th>
@@ -546,8 +546,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className={cardCls}>
               <StateBlock lang={lang} loading={auditLoading} error={auditError} empty={!auditLoading && !auditError && audit.length === 0} onRetry={() => void loadAudit()} />
               {!auditLoading && !auditError && audit.length > 0 && (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                <div className="overflow-hidden">
+                  <table className="w-full table-fixed text-sm [overflow-wrap:anywhere]">
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
                         <th className="py-2 pr-3">{pick('အချိန်', 'Time', lang)}</th>
@@ -709,8 +709,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className={cardCls}>
               <StateBlock lang={lang} loading={codesLoading} error={codesError} empty={!codesLoading && !codesError && codes.length === 0} onRetry={() => void loadCodes()} />
               {!codesLoading && !codesError && codes.length > 0 && (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                <div className="overflow-hidden">
+                  <table className="w-full table-fixed text-sm [overflow-wrap:anywhere]">
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
                         <th className="py-2 pr-3">{pick('ကုဒ်', 'Code', lang)}</th>

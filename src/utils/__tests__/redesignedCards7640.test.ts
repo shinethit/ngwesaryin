@@ -115,14 +115,14 @@ describe('Redesigned shop cards (v7.6.40)', () => {
     expect(SHOP_SRC).toContain(
       '<h3 className="font-extrabold text-slate-900 text-base leading-normal break-words min-w-0">',
     );
-    expect(SHOP_SRC).toContain('<div className="p-3 pb-2">');
+    expect(SHOP_SRC).toContain('<div className="px-3 pt-2 pb-1">'); // v7.7.40 2-cards-with-bars
     expect(SHOP_SRC).toContain('Edit/delete moved here from the header row');
   });
 
   it('KPay, address, and notes share ONE details box in both views', () => {
     // Compact view: one box, space-y-1. Grid view: one box, space-y-1.5.
     expect(count(SHOP_SRC, 'border border-slate-200 p-2 space-y-1">')).toBe(1);
-    expect(count(SHOP_SRC, 'border border-slate-200 p-2 space-y-1.5">')).toBe(1);
+    expect(count(SHOP_SRC, 'mt-0.5 space-y-0.5')).toBe(1); // v7.7.40 flat details
     // [v7.6.64 repair] Both boxes also open for the no-coords /
     // no-address case so the no-location fallback has a place to
     // render; still ONE box per view (counts above).
@@ -157,18 +157,19 @@ describe('Redesigned shop cards (v7.6.40)', () => {
   });
 
   it('no tap target shrinks below the settled 44px', () => {
-    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(38);
-    expect(SHOP_SRC).toContain('w-full px-3.5 py-2.5 min-h-[44px]');
-    expect(SHOP_SRC).toContain('mt-1.5 p-1.5 bg-violet-50');
+    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(33); // v7.7.40: 5 grid action icons inline at 40px (>=40 order), all else 44px
+    expect(count(SHOP_SRC, 'min-h-[40px]')).toBe(5);
+    expect(SHOP_SRC).toContain('flex-1 min-w-0 px-2.5 py-2 min-h-[44px]'); // v7.7.40
+    expect(SHOP_SRC).toContain('data-shop-price-actions'); // v7.7.40 actions inline
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
-    expect(CURRENT_BUILD_NUMBER).toBe(448);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.39");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(448);
-    expect(VERSION_JSON.version).toBe("v7.7.39");
-    expect(VERSION_JSON.buildNumber).toBe(448);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
+    expect(CURRENT_BUILD_NUMBER).toBe(449);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.40");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(449);
+    expect(VERSION_JSON.version).toBe("v7.7.40");
+    expect(VERSION_JSON.buildNumber).toBe(449);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

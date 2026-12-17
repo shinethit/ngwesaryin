@@ -53,9 +53,9 @@ describe('Spending comparison tables fit at 390px (v7.6.38)', () => {
     expect(count(SPEND_SRC, 'text-[9px] sm:text-xs font-bold')).toBe(2);
   });
 
-  it('the overflow-x-auto wrappers stay as a safety net only, with the drill-down intact', () => {
-    expect(count(SPEND_SRC, 'className="overflow-x-auto"')).toBe(2);
-    expect(count(SPEND_SRC, '[v7.6.38] overflow-x-auto is only a safety net')).toBe(2);
+  it('[v7.7.40] no horizontal scroll ever, drill-down intact', () => {
+    expect(count(SPEND_SRC, 'className="overflow-x-auto"')).toBe(0);
+    expect(count(SPEND_SRC, '[v7.7.40] no horizontal scroll ever')).toBe(2);
     expect(SPEND_SRC).toContain('colSpan={6}');
   });
 });

@@ -475,7 +475,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
       {/* [v7.7.0] Overlay toggles: market day / Myanmar calendar /
           public holidays, overlaid on this calendar. */}
-      <div className="flex flex-wrap @[320px]:flex-nowrap gap-1.5">
+      <div className="flex flex-nowrap items-stretch gap-1" data-calendar-toggle-row>
         {([
           { key: 'market', label: pick('ဈေးနေ့', 'Market day', lang) },
           { key: 'myanmar', label: pick('မြန်မာပြက္ခဒိန်', 'Myanmar calendar', lang) },
@@ -490,45 +490,35 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               aria-checked={on}
               aria-label={label}
               onClick={() => toggleOverlay(key)}
-              className={`basis-[45%] grow @[320px]:basis-0 min-h-11 flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1.5 cursor-pointer transition-colors ${
+              className={`min-w-0 flex-1 min-h-11 flex items-center justify-between gap-1 rounded-xl border px-1.5 py-1 cursor-pointer transition-colors ${
                 on ? 'border-violet-300 bg-violet-50' : 'border-slate-200 bg-slate-50'
               }`}
             >
-              <span className="text-[11px] font-bold text-slate-700 leading-tight text-left">{label}</span>
-              <span className={`relative w-9 h-5 rounded-full shrink-0 transition-colors ${on ? 'bg-violet-600' : 'bg-slate-300'}`}>
-                <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-2xs transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
+              <span className="min-w-0 break-words text-[10px] font-bold text-slate-700 leading-[1.35] text-left">{label}</span>
+              <span className={`relative w-7 h-4 rounded-full shrink-0 transition-colors ${on ? 'bg-violet-600' : 'bg-slate-300'}`}>
+                <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-2xs transition-all ${on ? 'left-[14px]' : 'left-0.5'}`} />
               </span>
             </button>
           );
         })}
-      </div>
-
-      {/* [v7.7.38] Week/month toggle — one compact line, the label
-          in the user's language only. */}
-      <div
-        data-calendar-view-toggle
-        role="group"
-        aria-label={pick('ပြက္ခဒိန် မြင်ကွင်း', 'Calendar view', lang)}
-        className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1"
-      >
-        {([
-          { mode: 'week', label: pick('အပတ်', 'Week', lang) },
-          { mode: 'month', label: pick('လ', 'Month', lang) },
-        ] as { mode: CalendarViewMode; label: string }[]).map(({ mode, label }) => (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={calendarViewMode === mode}
-            onClick={() => changeCalendarViewMode(mode)}
-            className={`min-h-11 min-w-0 flex-1 rounded-lg px-2 py-1.5 text-[11px] font-bold leading-tight cursor-pointer transition-colors ${
-              calendarViewMode === mode
-                ? 'bg-violet-600 text-white shadow-2xs'
-                : 'text-slate-600 hover:text-violet-700'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+        {/* [v7.7.40] ONE switching chip on the market-day toggles
+            row (saves a line): week = purple ရက်သတ္တပတ်, month =
+            white လ. Same persisted mode, Sunday week, default month. */}
+        <button
+          type="button"
+          data-calendar-view-toggle
+          data-calendar-view-mode={calendarViewMode}
+          aria-pressed={calendarViewMode === 'week'}
+          aria-label={pick('ပြက္ခဒိန် မြင်ကွင်း', 'Calendar view', lang)}
+          onClick={() => changeCalendarViewMode(calendarViewMode === 'week' ? 'month' : 'week')}
+          className={`min-h-11 shrink-0 rounded-xl border px-2 py-1 text-[10px] font-black leading-[1.35] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-violet-600 ${
+            calendarViewMode === 'week'
+              ? 'border-violet-600 bg-violet-600 text-white shadow-2xs'
+              : 'border-slate-200 bg-white text-slate-700'
+          }`}
+        >
+          {calendarViewMode === 'week' ? pick('ရက်သတ္တပတ်', 'Week', lang) : pick('လ', 'Month', lang)}
+        </button>
       </div>
 
       {/* Calendar Grid */}
@@ -819,8 +809,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 : (pick('ဤနေ့တွင် မှတ်တမ်း မရှိပါ။', 'No transactions recorded on this date.', lang))}
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200/90 overflow-x-auto shadow-2xs">
-              <table className="w-full table-fixed text-left border-collapse text-xs">
+            <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs">
+              <table className="w-full table-fixed text-left border-collapse text-xs [overflow-wrap:anywhere]">
                 <thead>
                   <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold text-[11px]">
                     <th className="py-2.5 px-3">{pick('ကဏ္ဍခွဲ / အသေးစိတ်', 'Sub-category / Details', lang)}</th>

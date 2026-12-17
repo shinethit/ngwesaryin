@@ -15,14 +15,14 @@ describe('v7.7.34 even journal chips (v7.7.35 merged picker)', () => {
     // v7.7.35: section + template grids merged into ONE topic
     // grid (2 per row phones, 3 wider); mood chips became the
     // gradient slider, so no mood chip grid remains.
-    expect(editor.split('grid grid-cols-2 gap-1.5 sm:grid-cols-3').length - 1).toBe(1);
+    expect(editor.split('grid grid-cols-4 gap-1').length - 1).toBe(1);
     expect(editor).toContain('data-journal-topic-picker');
     expect(editor).toContain('data-journal-mood-slider');
     expect(editor).not.toContain('data-journal-mood-option');
     expect(editor).not.toContain('data-journal-section-option');
     expect(editor).not.toContain('data-journal-editor-template=');
     // Every topic chip fills its cell, centred, full tap height.
-    expect(editor).toContain('flex min-h-11 w-full items-center justify-center');
+    expect(editor).toContain('flex min-h-11 w-full min-w-0 flex-col items-center justify-center');
     // Colour swatches stay equal 44px squares.
     expect(editor).toContain('flex h-11 w-11 items-center justify-center rounded-full ring-2');
   });

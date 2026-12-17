@@ -314,8 +314,8 @@ describe('1024 centre + rail repairs (v7.7.3)', () => {
   });
 
   it('calendar overlay toggles wrap inside a narrow (rail) card only', () => {
-    expect(CALENDAR).toContain('flex flex-wrap @[320px]:flex-nowrap gap-1.5');
-    expect(CALENDAR).toContain('basis-[45%] grow @[320px]:basis-0');
+    expect(CALENDAR).toContain('flex flex-nowrap items-stretch gap-1');
+    expect(CALENDAR).toContain('min-w-0 flex-1');
   });
 
   it('bullet 3 claims only the layout change, not PR behaviour', () => {

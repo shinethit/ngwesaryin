@@ -107,13 +107,13 @@ export const FinancialSummaryTable: React.FC<FinancialSummaryTableProps> = ({
           scrolls horizontally if it ever overflows — never truncates
           an amount. */}
       {slim && (
-        <div className="w-full overflow-x-auto">
+        <div className="w-full">
           {/* [v7.5.73] Wraps to at most 2 lines at phone width so every
               amount + the count stay visible without scrolling; the
-              overflow-x-auto is only a safety net for very large amounts.
+              [v7.7.40] no horizontal scroll ever — amounts wrap.
               [v7.6.63] leading 1.7: Burmese tall stacks collided across
               the two wrapped rows at the default text-xs leading. */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 whitespace-nowrap text-xs leading-[1.7] py-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 [overflow-wrap:anywhere] text-xs leading-[1.7] py-1">
             {(financialSystem === 'opening_closing'
               ? [
                   { label: pick('အစလက်ကျန်', 'Opening', lang), value: displayAmount(totals.opening), tip: displayTip(totals.opening), toneCls: 'text-slate-800' },

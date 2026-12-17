@@ -132,15 +132,14 @@ describe('v7.7.33 separate hashtag field', () => {
     expect(filterJournalEntries(entries, { tag: 'section-work' })).toEqual([]);
   });
 
-  it('editor renders the tag field with chips, add and remove', () => {
+  it('[v7.7.40] no tag field UI; old tags still round-trip in code', () => {
     const editor = read('../../components/JournalEditorModal.tsx');
     for (const marker of [
-      'data-journal-tag-field', 'data-journal-tag-input', 'data-journal-tag-add',
-      'data-journal-tag-chip={tag}', 'data-journal-tag-remove={tag}',
-      'extractJournalUserTags(rawStart)', 'setJournalUserTagsInText(inline.text, merged)',
+      'tags: [] as string[], text: rawStart', 'setJournalUserTagsInText(inline.text, merged)',
     ]) {
       expect(editor).toContain(marker);
     }
+    expect(editor).not.toContain('data-journal-tag-field');
   });
 });
 

@@ -389,25 +389,20 @@ export const ContextualHelpSheet: React.FC<ContextualHelpSheetProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {filteredTopics.map((topic) => {
-              const selected = topic.id === activeTopic.id;
-              return (
-                <button
-                  key={topic.id}
-                  type="button"
-                  onClick={() => openHelp(topic.id)}
-                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
-                    selected
-                      ? 'bg-violet-600 text-white border-violet-600'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  {topic.emoji} {lang === 'my' ? topic.labelMy : topic.labelEn}
-                </button>
-              );
-            })}
-          </div>
+          {/* [v7.7.40] Dropdown, never horizontal scroll. */}
+          <select
+            value={filteredTopics.some((t) => t.id === activeTopic.id) ? activeTopic.id : (filteredTopics[0]?.id || activeTopic.id)}
+            data-help-topic-select="true"
+            aria-label={pick('အကူအညီ အကြောင်းအရာ', 'Help topic', lang)}
+            onChange={(e) => openHelp(e.target.value as HelpTopicId)}
+            className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 outline-none focus:border-violet-500"
+          >
+            {filteredTopics.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.emoji} {lang === 'my' ? topic.labelMy : topic.labelEn}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Topic Body */}

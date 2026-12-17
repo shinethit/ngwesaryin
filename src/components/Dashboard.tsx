@@ -729,14 +729,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           inert={minimalMode}
           className={`min-h-0 overflow-hidden ${minimalMode ? 'invisible' : ''}`}
         >
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 pt-1">
+        <div className="grid grid-cols-6 gap-1 pt-1" data-quick-access-row>
           {/* 1. Reports (Primary Royal Violet & Gold highlight) */}
           <button type="button" onClick={() => onSelectTab('reports')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100/80 border border-violet-200/80 transition-all active:scale-95 cursor-pointer">
+            className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100/80 border border-violet-200/80 transition-all active:scale-95 cursor-pointer">
             <div className="w-7 h-7 rounded-full bg-[#3A005D] text-amber-300 flex items-center justify-center shadow-xs">
               <JadeNavIcon name="reports" active className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-[#230039] leading-relaxed text-center">
+            <span className="min-w-0 break-words text-[9px] font-bold text-[#230039] leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.reports', lang)}
             </span>
           </button>
@@ -744,21 +744,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* 2. Budget when Shops holds the bottom bar slot, else Categories (avoid duplicating bottom-bar Budget) */}
           {powerModules.shops ? (
             <button type="button" onClick={() => onSelectTab('budget')}
-              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
               <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
                 <JadeNavIcon name="budget" className="w-3.5 h-3.5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+              <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.budget', lang)}
               </span>
             </button>
           ) : (
             <button type="button" onClick={() => onSelectTab('categories')}
-              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
               <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
                 <JadeNavIcon name="categories" className="w-3.5 h-3.5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+              <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.categories', lang)}
               </span>
             </button>
@@ -766,33 +766,33 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           {/* 3. Wallets */}
           <button type="button" onClick={() => onSelectTab('wallets')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+            className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
             <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
               <JadeNavIcon name="wallets" className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+            <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.wallets', lang)}
             </span>
           </button>
 
           {/* 4. Debts */}
           <button type="button" onClick={() => onSelectTab('debts')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+            className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
             <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
               <JadeNavIcon name="debts" className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+            <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.debts', lang)}
             </span>
           </button>
 
           {/* 5. Records */}
           <button type="button" onClick={() => onSelectTab('transactions')}
-            className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+            className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
             <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
               <JadeNavIcon name="transactions" className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+            <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.records', lang)}
             </span>
           </button>
@@ -800,21 +800,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* 6. Price Compare (when Shops enabled) or Settings */}
           {powerModules.shops ? (
             <button type="button" onClick={() => onSelectTab('compare')}
-              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
               <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
                 <JadeNavIcon name="compare" className="w-3.5 h-3.5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+              <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.compare', lang)}
               </span>
             </button>
           ) : (
             <button type="button" onClick={() => onSelectTab('settings')}
-              className="flex flex-col items-center gap-1 px-1 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
+              className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
               <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
                 <JadeNavIcon name="settings" className="w-3.5 h-3.5" />
               </div>
-              <span className="text-[10px] font-bold text-slate-700 leading-relaxed text-center">
+              <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.settings', lang)}
               </span>
             </button>

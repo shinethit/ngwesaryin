@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Bold, Eye, Heading1, Heading2, Italic, Link2, List, ListChecks,
-  Lock, Quote, Trash2, X,
+  Info, Lock, Palette, Quote, Trash2, X,
 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
@@ -115,6 +115,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const [conflict, setConflict] = useState<JournalEntry | null>(null);
   const [showTooLong, setShowTooLong] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [colorOpen, setColorOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   // [v7.7.31] Template boxes mode: each topic its own box.
   // [v7.7.33] Several templates can be selected together; each is
   // its own box section in the same entry.
@@ -138,7 +140,10 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     // Legacy section marker stays out of the boxes; on save the
     // first chosen topic is written back as that marker.
     const rawStart = entry ? setSectionInText(journalBodyText(entry), 'daily') : initialText || '';
-    const lifted = extractJournalUserTags(rawStart);
+    // [v7.7.40] Tags stay inline in the text (no separate field):
+    // old #tags load, edit and save intact; buildComposed still
+    // detects them, so they stay searchable.
+    const lifted = { tags: [] as string[], text: rawStart };
     const startTopic = entry ? journalSectionMarkerOf(entry) : initialSection || null;
     const startPlace = entry ? journalPlaceOf(entry) || '' : '';
     const start = journalEditorStartText(
@@ -325,27 +330,35 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3" data-journal-editor-scroll="true">
-          <p className="mb-3 flex items-start gap-1.5 text-xs font-semibold text-violet-700">
-            <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>
-              {my
+          {/* [v7.7.40] Date on ONE line; privacy note under ⓘ. */}
+          <div className="mb-2 flex items-center gap-2" data-journal-date-row="true">
+            <label className="shrink-0 text-xs font-bold text-slate-500" htmlFor="journal-date">
+              {my ? 'ရက်စွဲ' : 'Date'}
+            </label>
+            <input
+              id="journal-date"
+              type="date"
+              value={date}
+              title={formatJournalDateLabel(date, lang)}
+              onChange={(event) => setDate(event.target.value)}
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base font-semibold text-slate-800 outline-none focus:border-violet-400"
+            />
+            <button type="button" data-journal-privacy-info="true" aria-expanded={privacyOpen}
+              aria-label={my ? 'ကိုယ်ရေးကိုယ်တာ အချက်အလက်' : 'Privacy information'}
+              title={my ? 'ကိုယ်ရေးကိုယ်တာ' : 'Privacy'}
+              onClick={() => setPrivacyOpen(!privacyOpen)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700">
+              <Info className="h-5 w-5" />
+            </button>
+          </div>
+          {privacyOpen && (
+            <p className="mb-2 flex items-start gap-1.5 text-xs font-semibold text-violet-700" data-journal-privacy-note="true">
+              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{my
                 ? 'ကိုယ်တစ်ယောက်တည်းသာ မြင်ရပါသည်။ မျှဝေထားသော ပိုက်ဆံအိတ် အဖွဲ့ဝင်များ မမြင်ရပါ။'
-                : 'Only you can see this. Shared-wallet members cannot.'}
-            </span>
-          </p>
-
-          <label className="mb-1 block text-xs font-bold text-slate-500">
-            {my ? 'ရက်စွဲ' : 'Date'}
-          </label>
-          <input
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            className="mb-1 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-semibold text-slate-800 outline-none focus:border-violet-400"
-          />
-          <p className="mb-3 text-xs font-semibold text-slate-500">
-            {formatJournalDateLabel(date, lang)}
-          </p>
+                : 'Only you can see this. Shared-wallet members cannot.'}</span>
+            </p>
+          )}
 
           {/* [v7.7.38] Mood slider: 5 steps on a colour
               gradient, very good (blue) -> good (green) ->
@@ -385,6 +398,10 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 );
               })()}
             </div>
+            {/* [v7.7.40] Compact: 8px gradient track + 20px thumb
+                inside a 44px touch area; steps/markers unchanged. */}
+            <div className="relative h-11" data-journal-mood-track="true">
+              <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full" style={{ background: JOURNAL_MOOD_GRADIENT }} />
             <input
               type="range"
               min={0}
@@ -405,48 +422,18 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 const mood = JOURNAL_MOODS[Number(event.target.value)];
                 if (mood) setText(toggleMoodInText(text, mood.id));
               }}
-              className="h-11 w-full cursor-pointer appearance-none rounded-full outline-none [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow"
-              style={{ background: JOURNAL_MOOD_GRADIENT }}
+              className="absolute inset-0 h-11 w-full cursor-pointer appearance-none bg-transparent outline-none [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow"
             />
+            </div>
             <div className="grid grid-cols-5 gap-1" data-journal-mood-labels="true">
               {JOURNAL_MOODS.map((mood) => (
                 <span key={mood.id} data-journal-mood-label={mood.id}
-                  className={`text-center text-[10px] font-black leading-tight ${
+                  className={`text-center text-[9px] font-black leading-[1.35] ${
                     journalMoodOf({ text }) === mood.id ? 'text-slate-900' : 'text-slate-400'
                   }`}>
                   {textOf({ my: mood.my, en: mood.en }, lang)}
                 </span>
               ))}
-            </div>
-            <p className="mt-1 text-[11px] font-semibold text-slate-400">
-              {textOf(
-                {
-                  my: '#အမှတ်အသား အကွက်ထဲ ထည့်ထားလျှင် နောက်ပိုင်း အမျိုးအစားအလိုက် ပြန်ရှာနိုင်သည် — ဥပမာ #မိသားစု',
-                  en: 'Tags in the # Tags field below let you find this note by topic later — for example #family',
-                },
-                lang,
-              )}
-            </p>
-          </div>
-
-          {/* [v7.7.23] Colour swatches only — no visible colour names. */}
-          <div className="mb-2" data-journal-color-picker="true">
-            <span className="mb-1 block text-xs font-bold text-slate-500">{my ? 'အရောင်' : 'Colour'}</span>
-            <div className="flex flex-wrap gap-1.5">
-              {JOURNAL_COLORS.map((color) => {
-                const active = journalColorOf({ text })?.id === color.id;
-                return (
-                  <button key={color.id} type="button" aria-pressed={active} data-journal-color-option={color.id}
-                    aria-label={my ? `${color.my} အရောင်` : `${color.en} colour`}
-                    title={my ? color.my : color.en}
-                    onClick={() => setText(toggleColorInText(text, active ? null : color.id))}
-                    className={`flex h-11 w-11 items-center justify-center rounded-full ring-2 ${
-                      active ? 'ring-violet-600' : 'ring-slate-200'
-                    }`}>
-                    <span className="h-6 w-6 rounded-full ring-1 ring-black/10" style={{ background: color.dot }} />
-                  </button>
-                );
-              })}
             </div>
           </div>
 
@@ -460,16 +447,16 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
               {my ? 'အကြောင်းအရာ (တစ်ခုထက်ပို ရွေးနိုင်သည်)' : 'Topics (choose more than one)'}
             </span>
             {journalAvailableTopics(text).length > 0 ? (
-              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              <div className="grid grid-cols-4 gap-1" data-journal-topic-grid="true">
                 {journalAvailableTopics(text).map((topic) => {
                   const Icon = JOURNAL_SECTION_ICONS[topic.id];
                   return (
                     <button key={topic.id} type="button"
                       data-journal-topic-option={topic.id}
                       onClick={() => toggleTopic(topic.id)}
-                      className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-violet-50 px-2 text-center text-xs font-black leading-tight text-violet-700 ring-1 ring-violet-100">
-                      <Icon className="h-4 w-4 shrink-0" />
-                      {my ? topic.my : topic.en}
+                      className="flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-violet-50 px-1 py-1 text-center text-[10px] font-black leading-[1.35] text-violet-700 ring-1 ring-violet-100">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-600/10 text-violet-700"><Icon className="h-3.5 w-3.5 shrink-0" /></span>
+                      <span className="min-w-0 break-words">{my ? topic.my : topic.en}</span>
                     </button>
                   );
                 })}
@@ -482,9 +469,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           </div>
 
           {/* [v7.7.23] Formatting toolbar: icons only. */}
-          {!boxes && (
-          <div className="mb-1.5 flex flex-wrap gap-1.5" data-journal-format-toolbar="true">
-            {formatTools.map((tool) => (
+          <div className="relative mb-1.5 flex flex-wrap gap-1.5" data-journal-format-toolbar="true">
+            {!boxes && formatTools.map((tool) => (
               <button key={tool.id} type="button" data-journal-format={tool.id}
                 aria-label={tool.label}
                 title={tool.label}
@@ -499,6 +485,38 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                 <tool.Icon className="h-4.5 w-4.5" />
               </button>
             ))}
+            {/* [v7.7.40] ONE colour-picker box in the toolbar row
+                (was 6 circles): tap opens all colours; the selected
+                colour shows on the box; #color-* markers unchanged. */}
+            <div className="relative" data-journal-color-picker="true">
+              <button type="button" data-journal-color-box={journalColorOf({ text })?.id || 'none'}
+                aria-expanded={colorOpen} aria-haspopup="true"
+                aria-label={my ? 'အရောင် ရွေးမည်' : 'Choose colour'}
+                title={my ? 'အရောင်' : 'Colour'}
+                onClick={() => setColorOpen(!colorOpen)}
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-600 ring-2 ring-slate-200">
+                {journalColorOf({ text }) ? (
+                  <span className="h-6 w-6 rounded-md ring-1 ring-black/10" style={{ background: journalColorOf({ text })!.dot }} />
+                ) : <Palette className="h-5 w-5" />}
+              </button>
+              {colorOpen && (
+                <div className="absolute left-0 top-12 z-30 grid grid-cols-3 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg" data-journal-color-menu="true">
+                  {JOURNAL_COLORS.map((color) => {
+                    const active = journalColorOf({ text })?.id === color.id;
+                    return (
+                      <button key={color.id} type="button" aria-pressed={active} data-journal-color-option={color.id}
+                        aria-label={my ? `${color.my} အရောင်` : `${color.en} colour`}
+                        title={my ? color.my : color.en}
+                        onClick={() => { setText(toggleColorInText(text, active ? null : color.id)); setColorOpen(false); }}
+                        className={`flex h-11 w-11 items-center justify-center rounded-full ring-2 ${active ? 'ring-violet-600' : 'ring-slate-200'}`}>
+                        <span className="h-6 w-6 rounded-full ring-1 ring-black/10" style={{ background: color.dot }} />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            {!boxes && (
             <button type="button" data-journal-preview-toggle="true" aria-pressed={showPreview}
               aria-label={my ? 'အစမ်းကြည့်မည်' : 'Preview'}
               title={my ? 'အစမ်းကြည့်မည်' : 'Preview'}
@@ -506,9 +524,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
               className={`flex h-11 w-11 items-center justify-center rounded-full ${showPreview ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}>
               <Eye className="h-4.5 w-4.5" />
             </button>
+            )}
           </div>
-
-          )}
           {boxes ? (
             <div className="grid gap-3" data-journal-template-boxes={boxes.groups.map((g) => g.templateId).join(',')}>
               {boxes.freeText.trim() !== '' || boxes.groups.length === 0 ? (
@@ -609,71 +626,10 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
           </>
           )}
 
-          {/* [v7.7.33] Separate hashtag field with removable chips. */}
-          <div className="mb-2" data-journal-tag-field="true">
-            <span className="mb-1 block text-xs font-bold text-slate-500">
-              {my ? '# အမှတ်အသား' : '# Tags'}
-            </span>
-            {tags.length > 0 && (
-              <div className="mb-1.5 flex flex-wrap gap-1.5">
-                {tags.map((tag) => (
-                  <span key={tag} data-journal-tag-chip={tag}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-full bg-violet-100 py-1 pl-3 pr-1 text-xs font-black text-violet-800">
-                    #{tag}
-                    <button type="button" data-journal-tag-remove={tag}
-                      aria-label={my ? `#${tag} ဖယ်မည်` : `Remove #${tag}`}
-                      title={my ? `#${tag} ဖယ်မည်` : `Remove #${tag}`}
-                      onClick={() => setTags(tags.filter((t) => t !== tag))}
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-violet-700">
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-            <div className="flex gap-1.5">
-              <input
-                type="text"
-                value={tagInput}
-                data-journal-tag-input="true"
-                aria-label={my ? '# အမှတ်အသား ထည့်မည်' : 'Add a # tag'}
-                placeholder={my ? 'ဥပမာ — မိသားစု' : 'e.g. family'}
-                onChange={(event) => setTagInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ',') {
-                    event.preventDefault();
-                    commitTagInput(tagInput);
-                  }
-                }}
-                onBlur={() => commitTagInput(tagInput)}
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-semibold text-slate-800 outline-none focus:border-violet-400"
-              />
-              <button type="button" data-journal-tag-add="true"
-                onClick={() => commitTagInput(tagInput)}
-                className="min-h-11 shrink-0 rounded-xl bg-violet-600 px-3.5 text-xs font-black text-white">
-                {my ? 'ထည့်မည်' : 'Add'}
-              </button>
-            </div>
-            {(() => {
-              const partial = tagInput.trim().replace(/^#/, '');
-              if (!partial) return null;
-              const suggestions = journalTagSuggestions(allEntries, partial)
-                .filter((tag) => !tags.includes(tag));
-              if (suggestions.length === 0) return null;
-              return (
-                <div className="mt-1.5 flex flex-wrap gap-1.5" data-journal-tag-autocomplete="true">
-                  {suggestions.map((tag) => (
-                    <button key={tag} type="button" data-journal-tag-suggestion={tag}
-                      onClick={() => { commitTagInput(tag); }}
-                      className="min-h-11 rounded-full bg-violet-600 px-3.5 text-xs font-black text-white">
-                      #{tag}
-                    </button>
-                  ))}
-                </div>
-              );
-            })()}
-          </div>
-
+          {/* [v7.7.40] No separate hashtag field: fixed topics are
+              the classification. Old tag markers stay in `tags`
+              state and compose back unchanged; #word typed inline
+              is still detected in buildComposed. No data loss. */}
           <label className="mb-2 block">
             <span className="mb-1 block text-xs font-bold text-slate-500">
               {textOf({ my: 'နေရာ (မထည့်လည်းရ)', en: 'Place (optional)' }, lang)}

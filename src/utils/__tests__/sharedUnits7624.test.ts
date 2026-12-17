@@ -326,23 +326,23 @@ describe('shared-units wiring (v7.6.24)', () => {
 
 describe('Version bump to v7.6.72 (build 386)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
-    expect(CURRENT_BUILD_NUMBER).toBe(449);
-    expect(VERSION_JSON.version).toBe("v7.7.40");
-    expect(VERSION_JSON.buildNumber).toBe(449);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
+    expect(CURRENT_BUILD_NUMBER).toBe(450);
+    expect(VERSION_JSON.version).toBe("v7.7.41");
+    expect(VERSION_JSON.buildNumber).toBe(450);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.40");
-    expect(entry.buildNumber).toBe(449);
+    expect(entry.version).toBe("v7.7.41");
+    expect(entry.buildNumber).toBe(450);
     expect(entry.releaseDate).toBe('2026-12-17');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန် ခလုတ်တစ်ခု၊ မှတ်စု ကျစ်လစ်၊ ဆိုင်လမ်းညွှန် အသွင်သစ်");
-    expect(entry.titleEn).toBe("One calendar chip, compact journal, shop directory redesign");
+    expect(entry.titleMy).toBe("အရောင်အကွက် ပြင်၊ ခလုတ်တစ်တန်း၊ အောက်မျဉ်း U၊ အရောင်စုံ သင်္ကေတ");
+    expect(entry.titleEn).toBe("Colour palette fixed, one-row toolbar, Underline, colourful topic icons");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(10);
     expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ပြက္ခဒိန် — ဈေးနေ့ ခလုတ်တန်းမှာပဲ ခလုတ်တစ်ခုတည်းနဲ့ ရက်သတ္တပတ် / လ ပြောင်းနိုင်ပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Calendar — one chip on the market-day row switches Week / Month.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရောင်ရွေးတဲ့ အကွက်က ကျဉ်းတဲ့ ခလုတ်အရွယ်ထဲမှာ ချုပ်မိနေလို့ အရောင်စက်ဝိုင်းတွေ တစ်ခုပေါ်တစ်ခု ထပ်ပြီး ပြတ်နေခဲ့တာပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — the colour menu was squeezed into the width of its own small button, so the colour circles stacked on top of each other and were clipped.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

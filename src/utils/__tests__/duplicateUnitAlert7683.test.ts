@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
-    expect(CURRENT_BUILD_NUMBER).toBe(449);
-    expect(VERSION_JSON.version).toBe("v7.7.40");
-    expect(VERSION_JSON.buildNumber).toBe(449);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
+    expect(CURRENT_BUILD_NUMBER).toBe(450);
+    expect(VERSION_JSON.version).toBe("v7.7.41");
+    expect(VERSION_JSON.buildNumber).toBe(450);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.40");
-    expect(top.buildNumber).toBe(449);
+    expect(top.version).toBe("v7.7.41");
+    expect(top.buildNumber).toBe(450);
     expect(top.releaseDate).toBe('2026-12-17');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ပြက္ခဒိန် ခလုတ်တစ်ခု၊ မှတ်စု ကျစ်လစ်၊ ဆိုင်လမ်းညွှန် အသွင်သစ်");
-    expect(top.titleEn).toBe("One calendar chip, compact journal, shop directory redesign");
+    expect(top.titleMy).toBe("အရောင်အကွက် ပြင်၊ ခလုတ်တစ်တန်း၊ အောက်မျဉ်း U၊ အရောင်စုံ သင်္ကေတ");
+    expect(top.titleEn).toBe("Colour palette fixed, one-row toolbar, Underline, colourful topic icons");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(10);
     expect(top.changesEn).toHaveLength(10);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ပြက္ခဒိန် — ဈေးနေ့ ခလုတ်တန်းမှာပဲ ခလုတ်တစ်ခုတည်းနဲ့ ရက်သတ္တပတ် / လ ပြောင်းနိုင်ပါပြီ။");
-    expect(top.changesEn[0]).toBe("Calendar — one chip on the market-day row switches Week / Month.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရောင်ရွေးတဲ့ အကွက်က ကျဉ်းတဲ့ ခလုတ်အရွယ်ထဲမှာ ချုပ်မိနေလို့ အရောင်စက်ဝိုင်းတွေ တစ်ခုပေါ်တစ်ခု ထပ်ပြီး ပြတ်နေခဲ့တာပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — the colour menu was squeezed into the width of its own small button, so the colour circles stacked on top of each other and were clipped.");
   });
 });

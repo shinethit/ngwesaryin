@@ -65,7 +65,7 @@ describe('Group 1 — Shops filter + header panel (v7.6.42)', () => {
     expect(SHOPS_SRC).toContain('bg-amber-100 border-amber-300 text-amber-800');
     expect(SHOPS_SRC).not.toContain('Needs-details filter chip — hidden in item');
     // The chip keeps its 44px target inside the count row.
-    expect(SHOPS_SRC).toContain('min-h-[44px] shrink-0 max-w-[126px] rounded-xl border');
+    expect(SHOPS_SRC).toContain('min-h-[44px] shrink-0 w-[96px] sm:w-auto sm:max-w-[140px] rounded-xl border');
   });
 
   it('every filter control stays: mode tabs, search, category, location, sort, view toggle', () => {
@@ -102,8 +102,8 @@ describe('Group 2 — shop cards, both views (v7.6.42)', () => {
   });
 
   it('no tap target shrinks: the footer move is target-neutral', () => {
-    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(33); // v7.7.40: 5 grid action icons inline at 40px (>=40 order), all else 44px
-    expect(count(SHOP_SRC, 'min-h-[40px]')).toBe(5);
+    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(22); // v7.7.41: compact card actions 40px too (>=40 order)
+    expect(count(SHOP_SRC, 'min-h-[40px]')).toBe(16);
   });
 });
 
@@ -213,13 +213,13 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
-    expect(CURRENT_BUILD_NUMBER).toBe(449);
-    expect(VERSION_JSON.version).toBe("v7.7.40");
-    expect(VERSION_JSON.buildNumber).toBe(449);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
+    expect(CURRENT_BUILD_NUMBER).toBe(450);
+    expect(VERSION_JSON.version).toBe("v7.7.41");
+    expect(VERSION_JSON.buildNumber).toBe(450);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.40");
-    expect(top.buildNumber).toBe(449);
+    expect(top.version).toBe("v7.7.41");
+    expect(top.buildNumber).toBe(450);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(10);

@@ -14,7 +14,10 @@ const renderSpans = (spans: JournalMdSpan[]) =>
         className="font-bold text-violet-700 underline underline-offset-2 break-all">
         {s.text}
       </a>
-    ) : s.bold ? <strong key={j}>{s.text}</strong>
+    ) : s.underline ? (
+      <u key={j} data-journal-underline="true" className={`underline underline-offset-2${s.bold ? ' font-black' : ''}${s.italic ? ' italic' : ''}`}>{s.text}</u>
+    )
+    : s.bold ? <strong key={j}>{s.text}</strong>
     : s.italic ? <em key={j}>{s.text}</em>
     : <span key={j}>{s.text}</span>,
   );

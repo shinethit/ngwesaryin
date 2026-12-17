@@ -454,23 +454,23 @@ describe('picker wiring (v7.6.17)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
-    expect(CURRENT_BUILD_NUMBER).toBe(447);
-    expect(VERSION_JSON.version).toBe("v7.7.38");
-    expect(VERSION_JSON.buildNumber).toBe(447);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.39");
+    expect(CURRENT_BUILD_NUMBER).toBe(448);
+    expect(VERSION_JSON.version).toBe("v7.7.39");
+    expect(VERSION_JSON.buildNumber).toBe(448);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.38");
-    expect(entry.buildNumber).toBe(447);
+    expect(entry.version).toBe("v7.7.39");
+    expect(entry.buildNumber).toBe(448);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်စု အကြောင်းအရာ ပေါင်း၊ ပြက္ခဒိန် အပတ်/လ၊ ပိုက်ဆံအိတ် တစ်ခုတည်း၊ သင်္ကေတပုံ ပြန်ထား");
-    expect(entry.titleEn).toBe("Journal topics merged, calendar week/month, one wallet choice, icons restored");
+    expect(entry.titleMy).toBe("ဆိုင်နာမည် သိမ်းဆည်းမှု");
+    expect(entry.titleEn).toBe("Shop name saving");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(20);
-    expect(entry.changesEn).toHaveLength(20);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု ရေးတဲ့နေရာမှာ အကန့် (နေ့စဉ်/အလုပ်/ကျန်းမာရေး…) နဲ့ ပုံစံ (နေ့စဉ် ပြန်သုံးသပ်မှု/အလုပ် မှတ်တမ်း/ကျန်းမာရေး မှတ်စု…) က ခပ်ဆင်ဆင် နှစ်စုံ ရှိနေလို့ ဘယ်ဟာ ရွေးရမလဲ ရှုပ်နေပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — The journal editor had two near-duplicate pickers: Sections (Daily/Work/Health…) and Templates (Daily reflection/Work log/Health note…), so it was unclear which one to choose.");
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy[0]).toBe("ဆိုင်နာမည် စာရင်းမှာ သိမ်းထားပြီး မပျောက်တော့ပါဘူး။");
+    expect(entry.changesEn[0]).toBe("Shop names are saved and no longer disappear.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

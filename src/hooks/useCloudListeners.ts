@@ -60,7 +60,7 @@ import {
 } from '../utils/savingsPots';
 import { decidePotsSnapshot } from '../utils/userDocSync';
 import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
-import { mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
+import { dedupeVersionedTransactions, mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
 
 interface UseCloudListenersParams {
   user: { uid: string } | null;
@@ -305,7 +305,7 @@ export function useCloudListeners({
                 if (previouslyConfirmed.has(tx.id) && !syncQueue.isEntityPending('transactions', tx.id)) return;
                 merged.push(repairTransactionAmount(tx));
               });
-              const sorted = merged.sort(
+              const sorted = dedupeVersionedTransactions(merged).sort(
                 (a: any, b: any) => new Date(b.date || b.createdAt).getTime() - new Date(a.date || a.createdAt).getTime()
               );
               safeSetItem('ngwe_transactions', JSON.stringify(sorted));

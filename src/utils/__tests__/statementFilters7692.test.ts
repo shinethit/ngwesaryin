@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.38');
-    expect(CURRENT_BUILD_NUMBER).toBe(447);
-    expect(VERSION_JSON.version).toBe('v7.7.38');
-    expect(VERSION_JSON.buildNumber).toBe(447);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.39');
+    expect(CURRENT_BUILD_NUMBER).toBe(448);
+    expect(VERSION_JSON.version).toBe('v7.7.39');
+    expect(VERSION_JSON.buildNumber).toBe(448);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.38');
-    expect(entry.buildNumber).toBe(447);
+    expect(entry.version).toBe('v7.7.39');
+    expect(entry.buildNumber).toBe(448);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်စု အကြောင်းအရာ ပေါင်း၊ ပြက္ခဒိန် အပတ်/လ၊ ပိုက်ဆံအိတ် တစ်ခုတည်း၊ သင်္ကေတပုံ ပြန်ထား");
-    expect(entry.titleEn).toBe("Journal topics merged, calendar week/month, one wallet choice, icons restored");
+    expect(entry.titleMy).toBe("ဆိုင်နာမည် သိမ်းဆည်းမှု");
+    expect(entry.titleEn).toBe("Shop name saving");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(20);
-    expect(entry.changesEn).toHaveLength(20);
-    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ');
-    expect(entry.changesEn[0]).toContain('Root cause');
-    expect(entry.changesMy[19]).toContain('စမ်းသပ်စစ်ဆေးမှု');
-    expect(entry.changesEn[19]).toContain('Verification');
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
+    expect(entry.changesMy[0]).toContain('ဆိုင်နာမည်');
+    expect(entry.changesEn[0]).toContain('Shop names are saved');
+    expect(entry.changesMy[4]).toContain('တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။');
+    expect(entry.changesEn[4]).toContain('No other behaviour changed.');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[42];
+    const prev = VERSION_HISTORY[43];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

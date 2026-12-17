@@ -138,6 +138,8 @@ export async function postJournalEntryInTx(
     splits?: any[];
     items?: any[];
     note?: string | null;
+    shopName?: string | null;
+    source?: string | null;
     receiptUrl?: string | null;
     transferPairId?: string | null;
     transferDirection?: 'out' | 'in' | null;
@@ -178,6 +180,7 @@ export async function postJournalEntryInTx(
   const dek = await getOrCreateOwnerDek(client, params.ownerId);
   const noteEnc = encryptSensitiveText(dek, params.note || '', Boolean(params.note?.trim()));
   const receiptEnc = encryptSensitiveText(dek, params.receiptUrl || '', false);
+  const sourceEnc = encryptSensitiveText(dek, params.source || '', Boolean(params.source?.trim()));
 
   const idemUuid =
     params.idempotencyKey && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.idempotencyKey)
@@ -202,13 +205,14 @@ export async function postJournalEntryInTx(
        category_id, sub_category_id, wallet_id, transfer_pair_id, transfer_direction,
        currency_code, amount, quantity, unit, unit_price, splits, items,
        note_enc, note_iv_tag, note_blind_idx, receipt_url_enc, receipt_url_iv_tag,
+       shop_name, source_enc, source_iv_tag,
        debt_id, debt_repayment_id, savings_pot_id, vehicle_id, fuel_log_id, maintenance_id, tire_log_id,
        is_transfer, is_reconcile, reconcile_delta,
        reverses_entry_id, reverses_entry_date, supersedes_entry_id,
        idempotency_key, version, created_by, last_edited_by, entry_timestamp_ms
      ) VALUES (
        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,
-       $24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41
+       $24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44
      )`,
     [
       params.id,
@@ -252,6 +256,9 @@ export async function postJournalEntryInTx(
       params.actorId,
       params.actorId,
       params.entryTimestampMs || Date.now(),
+      params.shopName?.trim() ? params.shopName.trim() : null,
+      sourceEnc.enc,
+      sourceEnc.ivTag,
     ],
   );
 
@@ -433,8 +440,10 @@ function hydrateJournalRow(r: Record<string, any>, dek: Buffer) {
   const dateStr = r.entry_date instanceof Date ? r.entry_date.toISOString().slice(0, 10) : String(r.entry_date).slice(0, 10);
   const note = decryptSensitiveText(dek, r.note_enc, r.note_iv_tag);
   const receiptUrl = decryptSensitiveText(dek, r.receipt_url_enc, r.receipt_url_iv_tag);
+  const source = decryptSensitiveText(dek, r.source_enc, r.source_iv_tag);
   return {
-    id: r.id,
+    // Client identity is the base id; _vN is server versioning only.
+    id: String(r.id).replace(/_v\d+$/, ''),
     userId: r.owner_id,
     type: r.legacy_type,
     amount: Number(r.amount),
@@ -449,8 +458,13 @@ function hydrateJournalRow(r: Record<string, any>, dek: Buffer) {
     walletId: r.shared_workspace_id ? r.shared_workspace_id : r.wallet_id,
     date: dateStr,
     note: note || '',
+    shopName: r.shop_name || undefined,
+    source: source || undefined,
     receiptUrl: receiptUrl || undefined,
     isTransfer: Boolean(r.is_transfer) || undefined,
+    transferType: r.transfer_direction === 'out' ? 'transfer_out' : r.transfer_direction === 'in' ? 'transfer_in' : undefined,
+    isFuelLog: Boolean(r.fuel_log_id) || undefined,
+    isMaintenanceLog: Boolean(r.maintenance_id) || undefined,
     transferPairId: r.transfer_pair_id || undefined,
     transferDirection: r.transfer_direction || undefined,
     debtId: r.debt_id || undefined,
@@ -464,6 +478,7 @@ function hydrateJournalRow(r: Record<string, any>, dek: Buffer) {
     createdAt: Number(r.entry_timestamp_ms || new Date(r.created_at).getTime()),
     updatedAt: Number(r.entry_timestamp_ms || new Date(r.created_at).getTime()),
     version: Number(r.version || 1),
+    createdBy: r.created_by || undefined,
     lastEditedBy: r.last_edited_by || r.created_by,
   };
 }
@@ -939,6 +954,8 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
         splits: body.splits,
         items: body.items,
         note: body.note,
+        shopName: body.shopName,
+        source: body.source,
         receiptUrl: body.receiptUrl,
         transferPairId: body.transferPairId,
         transferDirection: body.transferDirection,
@@ -1089,6 +1106,8 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
       splits: body.splits !== undefined ? body.splits : orig.splits,
       items: body.items !== undefined ? body.items : orig.items,
       note: body.note,
+      shopName: body.shopName !== undefined ? body.shopName : orig.shop_name,
+      source: body.source,
       receiptUrl: body.receiptUrl,
       transferPairId: body.transferPairId !== undefined ? body.transferPairId : orig.transfer_pair_id,
       transferDirection: body.transferDirection !== undefined ? body.transferDirection : orig.transfer_direction,
@@ -1171,6 +1190,8 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
         splits: body.splits,
         items: body.items,
         note: body.note,
+        shopName: body.shopName,
+        source: body.source,
         receiptUrl: body.receiptUrl,
         transferPairId: body.transferPairId ?? existing.transfer_pair_id,
         transferDirection: body.transferDirection ?? existing.transfer_direction,
@@ -1208,6 +1229,8 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
       splits: body.splits,
       items: body.items,
       note: body.note,
+      shopName: body.shopName,
+      source: body.source,
       receiptUrl: body.receiptUrl,
       transferPairId: body.transferPairId,
       transferDirection: body.transferDirection,

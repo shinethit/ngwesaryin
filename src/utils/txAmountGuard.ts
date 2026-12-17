@@ -42,6 +42,8 @@ export interface TxLike {
   splits?: Array<{ amount?: number | string | null }> | null;
   unitPrice?: number | string | null;
   quantity?: number | string | null;
+  shopName?: string | null;
+  source?: string | null;
 }
 
 const num = (v: unknown): number => {
@@ -155,12 +157,56 @@ export function mergeCloudTransaction<T extends TxLike>(
     return { tx: repairedCloud, needsRepairPush: num(cloud.amount) <= 0 && num(repairedCloud.amount) > 0 };
   }
   const merged = guardTxAgainstZeroOverwrite(repairedCloud, local);
+  // Old cloud rows predate shop_name/source columns: keep the local
+  // values and re-push so the cloud copy heals.
+  let healedField = false;
+  if (!merged.shopName && local.shopName) { merged.shopName = local.shopName; healedField = true; }
+  if (!merged.source && local.source) { merged.source = local.source; healedField = true; }
   const needsRepairPush =
-    num(merged.amount) > 0 && num(cloud.amount) !== num(merged.amount);
+    (num(merged.amount) > 0 && num(cloud.amount) !== num(merged.amount)) || healedField;
   return { tx: merged, needsRepairPush };
 }
 
 /** True when a transaction payload carries no money at all. */
 export function isZeroAmountTx(tx: TxLike): boolean {
   return num(tx?.amount) <= 0 && recoverableAmount(tx) <= 0;
+}
+
+/** Base identity of a transaction id: server edit versioning appends
+ * `_vN` (tx_1 -> tx_1_v2). Client ids are UUID-based and never end
+ * in `_v<digits>` legitimately, so stripping is safe. */
+export function baseTxId(id: string): string {
+  return String(id || '').replace(/_v\d+$/, '');
+}
+
+function txVersion(tx: { id?: string; version?: number | string | null }): number {
+  const fromField = num(tx?.version);
+  if (fromField > 0) return fromField;
+  const m = /_v(\d+)$/.exec(String(tx?.id || ''));
+  return m ? Number(m[1]) : 1;
+}
+
+/**
+ * Collapse versioned duplicates: rows sharing a base id (local tx_1
+ * plus cloud tx_1_v2/_v3 from the old hydrate merge) keep only the
+ * highest version, normalized to the base id. Cleans existing
+ * duplicates on the next pull; unrelated rows untouched.
+ */
+export function dedupeVersionedTransactions<T extends TxLike & { version?: number | string | null }>(
+  list: T[],
+): T[] {
+  const byBase = new Map<string, T>();
+  const order: string[] = [];
+  for (const tx of list) {
+    if (!tx || !tx.id) continue;
+    const base = baseTxId(tx.id);
+    const existing = byBase.get(base);
+    if (!existing) {
+      byBase.set(base, tx.id === base ? tx : { ...tx, id: base });
+      order.push(base);
+    } else if (txVersion(tx) > txVersion(existing)) {
+      byBase.set(base, { ...tx, id: base });
+    }
+  }
+  return order.map((base) => byBase.get(base)!);
 }

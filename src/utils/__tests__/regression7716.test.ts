@@ -294,8 +294,8 @@ describe('default category seed icons, custom preserved (restored)', () => {
 
 describe('v7.7.31 version + windows paths', () => {
   it('version lockstep', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.38');
-    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.39');
+    expect(CURRENT_BUILD_NUMBER).toBe(448);
   });
   it('path normalisation handles Windows backslashes', () => {
     expect(norm('src\\components\\JournalView.tsx')).toBe('src/components/JournalView.tsx');

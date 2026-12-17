@@ -157,19 +157,19 @@ describe('Redesigned shop cards (v7.6.40)', () => {
   });
 
   it('no tap target shrinks below the settled 44px', () => {
-    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(33); // v7.7.40: 5 grid action icons inline at 40px (>=40 order), all else 44px
-    expect(count(SHOP_SRC, 'min-h-[40px]')).toBe(5);
+    expect(count(SHOP_SRC, 'min-h-[44px]')).toBe(22); // v7.7.41: compact card actions 40px too (>=40 order)
+    expect(count(SHOP_SRC, 'min-h-[40px]')).toBe(16);
     expect(SHOP_SRC).toContain('flex-1 min-w-0 px-2.5 py-2 min-h-[44px]'); // v7.7.40
     expect(SHOP_SRC).toContain('data-shop-price-actions'); // v7.7.40 actions inline
   });
 
   it('version pins roll to v7.6.64 / build 378', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.40");
-    expect(CURRENT_BUILD_NUMBER).toBe(449);
-    expect(VERSION_HISTORY[0].version).toBe("v7.7.40");
-    expect(VERSION_HISTORY[0].buildNumber).toBe(449);
-    expect(VERSION_JSON.version).toBe("v7.7.40");
-    expect(VERSION_JSON.buildNumber).toBe(449);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
+    expect(CURRENT_BUILD_NUMBER).toBe(450);
+    expect(VERSION_HISTORY[0].version).toBe("v7.7.41");
+    expect(VERSION_HISTORY[0].buildNumber).toBe(450);
+    expect(VERSION_JSON.version).toBe("v7.7.41");
+    expect(VERSION_JSON.buildNumber).toBe(450);
     expect(VERSION_HISTORY.find((e) => e.version === 'v7.6.64')!.changesMy).toContain(
       'မှတ်တမ်းများစွာကို တစ်ခါတည်း ရွေးပြီး ဖျက်နိုင်ပါပြီ — အတည်ပြုပြီးမှ ဖျက်ပါမယ်',
     );

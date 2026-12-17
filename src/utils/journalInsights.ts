@@ -1077,7 +1077,15 @@ export function buildJournalExportJson(entries: JournalEntry[]): string {
 // - [ ] checklists, > quotes, [label](https://…) links. Parsed to
 // tokens and rendered as React nodes — never HTML, no XSS. Links
 // only ever carry an http(s) href (anything else stays plain text).
-export interface JournalMdSpan { text: string; bold?: boolean; italic?: boolean; href?: string; }
+export interface JournalMdSpan { text: string; bold?: boolean; italic?: boolean; underline?: boolean; href?: string; }
+// [v7.7.41] Underline is <u>text</u> in the stored plain text.
+// Chosen after checking this parser: the only existing syntax is
+// [label](https://..), **bold**, *italic* and the line markers, so
+// <u> cannot collide with any of them (unlike ++, which real text
+// like "C++" can contain, or __, which filenames contain). It is
+// parsed here into a span flag and rendered as React nodes only —
+// never HTML — so there is no injection surface. Older entries
+// contain no <u> from the app and parse exactly as before.
 export interface JournalMdLine {
   kind: 'h1' | 'h2' | 'li' | 'check' | 'quote' | 'p' | 'blank';
   checked?: boolean;
@@ -1097,13 +1105,23 @@ export function parseJournalMarkdown(text: string): JournalMdLine[] {
     else if (/^\s*>\s?/.test(raw)) { kind = 'quote'; body = raw.replace(/^\s*>\s?/, ''); }
     else if (/^\s*[-*]\s+/.test(raw)) { kind = 'li'; body = raw.replace(/^\s*[-*]\s+/, ''); }
     const spans: JournalMdSpan[] = [];
-    const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+    const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|<u>([^<]+)<\/u>|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
     let last = 0; let m: RegExpExecArray | null;
     while ((m = re.exec(body)) !== null) {
       if (m.index > last) spans.push({ text: body.slice(last, m.index) });
       if (m[1] !== undefined) spans.push({ text: m[1], href: m[2] });
-      else if (m[3] !== undefined) spans.push({ text: m[3], bold: true });
-      else spans.push({ text: m[4], italic: true });
+      else if (m[3] !== undefined) {
+        // Underlining a selection that is already wholly bold or
+        // italic keeps both, instead of showing the asterisks.
+        const inner = m[3];
+        const bold = /^\*\*([^*]+)\*\*$/.exec(inner);
+        const italic = !bold && /^\*([^*]+)\*$/.exec(inner);
+        spans.push(bold ? { text: bold[1], underline: true, bold: true }
+          : italic ? { text: italic[1], underline: true, italic: true }
+          : { text: inner, underline: true });
+      }
+      else if (m[4] !== undefined) spans.push({ text: m[4], bold: true });
+      else spans.push({ text: m[5], italic: true });
       last = m.index + m[0].length;
     }
     if (last < body.length) spans.push({ text: body.slice(last) });

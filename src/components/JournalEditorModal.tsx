@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Bold, Eye, Heading1, Heading2, Italic, Link2, List, ListChecks,
-  Info, Lock, Palette, Quote, Trash2, X,
+  Bold, Check, Eye, Heading1, Heading2, Italic, Link2, List, ListChecks,
+  Info, Lock, MoreHorizontal, Palette, Quote, Trash2, Underline, X,
 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
@@ -41,7 +41,7 @@ import {
   type JournalSectionId,
 } from '../utils/journalInsights';
 import { JournalRichText } from './JournalRichText';
-import { JOURNAL_SECTION_ICONS } from './JournalView';
+import { JOURNAL_SECTION_ICONS, JOURNAL_TOPIC_COLORS } from './JournalView';
 import { textOf } from '../utils/i18nText';
 import { useSheetViewport } from '../hooks/useSheetViewport';
 
@@ -116,6 +116,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   const [showTooLong, setShowTooLong] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   // [v7.7.31] Template boxes mode: each topic its own box.
   // [v7.7.33] Several templates can be selected together; each is
@@ -167,6 +168,19 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   useEffect(() => {
     if (!isOpen) openedForRef.current = '';
   }, [isOpen]);
+
+  // [v7.7.41] Tapping anywhere outside the toolbar closes the
+  // colour palette / more menu.
+  useEffect(() => {
+    if (!colorOpen && !moreOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.('[data-journal-toolbar-wrap]')) {
+        setColorOpen(false); setMoreOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [colorOpen, moreOpen]);
 
   if (!isOpen) return null;
 
@@ -294,6 +308,7 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
   }[] = [
     { id: 'bold', label: my ? 'စာလုံးထူ' : 'Bold', Icon: Bold, wrap: (sel) => `**${sel || placeholderWord}**` },
     { id: 'italic', label: my ? 'စာလုံးစောင်း' : 'Italic', Icon: Italic, wrap: (sel) => `*${sel || placeholderWord}*` },
+    { id: 'underline', label: my ? 'အောက်မျဉ်း' : 'Underline', Icon: Underline, wrap: (sel) => `<u>${sel || placeholderWord}</u>` },
     { id: 'heading', label: my ? 'ခေါင်းစဉ်' : 'Heading', Icon: Heading1, wrap: (sel) => `# ${sel || (my ? 'ခေါင်းစဉ်' : 'Heading')}` },
     { id: 'heading2', label: my ? 'ခေါင်းစဉ်ငယ်' : 'Subheading', Icon: Heading2, wrap: (sel) => `## ${sel || (my ? 'ခေါင်းစဉ်ငယ်' : 'Subheading')}` },
     { id: 'list', label: my ? 'စာရင်း' : 'List', Icon: List, wrap: (sel) => `- ${sel || (my ? 'အချက်' : 'item')}` },
@@ -301,6 +316,22 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
     { id: 'quote', label: my ? 'ကိုးကားချက်' : 'Quote', Icon: Quote, wrap: (sel) => `> ${sel || placeholderWord}` },
     { id: 'link', label: my ? 'လင့်ခ်' : 'Link', Icon: Link2, wrap: (sel) => `[${sel || placeholderWord}](https://)` },
   ];
+  // [v7.7.41] ONE row, square compact buttons (user: not big
+  // circles, not two rows, never horizontal scroll). 11 controls
+  // at a tappable size cannot fit 328px (360px phone minus the
+  // sheet padding), so the least-used four — subheading,
+  // checklist, quote, link — live in the more menu. Nothing is
+  // dropped. 8 slots: B I U H1 list colour preview more.
+  const primaryTools = formatTools.filter((t) => ['bold', 'italic', 'underline', 'heading', 'list'].includes(t.id));
+  const moreTools = formatTools.filter((t) => !primaryTools.includes(t));
+  const applyTool = (tool: (typeof formatTools)[number]) => {
+    const ta = textareaRef.current;
+    const start = ta?.selectionStart ?? text.length;
+    const end = ta?.selectionEnd ?? text.length;
+    setText(text.slice(0, start) + tool.wrap(text.slice(start, end)) + text.slice(end));
+    ta?.focus();
+  };
+  const toolBtn = 'flex h-10 min-w-0 flex-1 items-center justify-center rounded-lg sm:w-10 sm:flex-none';
 
   return (
     <div
@@ -454,8 +485,8 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
                     <button key={topic.id} type="button"
                       data-journal-topic-option={topic.id}
                       onClick={() => toggleTopic(topic.id)}
-                      className="flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-violet-50 px-1 py-1 text-center text-[10px] font-black leading-[1.35] text-violet-700 ring-1 ring-violet-100">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-600/10 text-violet-700"><Icon className="h-3.5 w-3.5 shrink-0" /></span>
+                      className={`flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center text-[10px] font-black leading-[1.35] ring-1 ${JOURNAL_TOPIC_COLORS[topic.id].card}`}>
+                      <span data-journal-topic-icon={topic.id} className={`flex h-7 w-7 items-center justify-center rounded-lg text-white shadow-xs ${JOURNAL_TOPIC_COLORS[topic.id].tile}`}><Icon className="h-4 w-4 shrink-0" /></span>
                       <span className="min-w-0 break-words">{my ? topic.my : topic.en}</span>
                     </button>
                   );
@@ -468,63 +499,92 @@ export const JournalEditorModal: React.FC<JournalEditorModalProps> = ({
             )}
           </div>
 
-          {/* [v7.7.23] Formatting toolbar: icons only. */}
-          <div className="relative mb-1.5 flex flex-wrap gap-1.5" data-journal-format-toolbar="true">
-            {!boxes && formatTools.map((tool) => (
+          {/* [v7.7.41] Square compact toolbar, ONE row; colour
+              palette and more menu open IN FLOW below it.
+              ROOT CAUSE of the broken v7.7.40 popover: the menu
+              was `absolute left-0 grid grid-cols-3` with no width
+              inside a 44px-wide `relative` wrapper. An absolutely
+              positioned box with auto width is shrink-to-fit
+              against its containing block — that 44px wrapper —
+              so the three 1fr tracks were squeezed into ~44px
+              while the 44px buttons kept their fixed width and
+              stacked on top of each other. The v7.7.40 probe only
+              COUNTED the 6 options (length===6), never measured
+              their geometry, so it passed a visibly broken menu.
+              In-flow panels cannot be clipped or squeezed. */}
+          <div data-journal-toolbar-wrap="true">
+          <div className="mb-1.5 flex gap-1" data-journal-format-toolbar="true">
+            {!boxes && primaryTools.map((tool) => (
               <button key={tool.id} type="button" data-journal-format={tool.id}
                 aria-label={tool.label}
                 title={tool.label}
-                onClick={() => {
-                  const ta = textareaRef.current;
-                  const start = ta?.selectionStart ?? text.length;
-                  const end = ta?.selectionEnd ?? text.length;
-                  setText(text.slice(0, start) + tool.wrap(text.slice(start, end)) + text.slice(end));
-                  ta?.focus();
-                }}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                onClick={() => applyTool(tool)}
+                className={`${toolBtn} bg-slate-100 text-slate-700`}>
                 <tool.Icon className="h-4.5 w-4.5" />
               </button>
             ))}
-            {/* [v7.7.40] ONE colour-picker box in the toolbar row
-                (was 6 circles): tap opens all colours; the selected
-                colour shows on the box; #color-* markers unchanged. */}
-            <div className="relative" data-journal-color-picker="true">
-              <button type="button" data-journal-color-box={journalColorOf({ text })?.id || 'none'}
-                aria-expanded={colorOpen} aria-haspopup="true"
-                aria-label={my ? 'အရောင် ရွေးမည်' : 'Choose colour'}
-                title={my ? 'အရောင်' : 'Colour'}
-                onClick={() => setColorOpen(!colorOpen)}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-600 ring-2 ring-slate-200">
-                {journalColorOf({ text }) ? (
-                  <span className="h-6 w-6 rounded-md ring-1 ring-black/10" style={{ background: journalColorOf({ text })!.dot }} />
-                ) : <Palette className="h-5 w-5" />}
-              </button>
-              {colorOpen && (
-                <div className="absolute left-0 top-12 z-30 grid grid-cols-3 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg" data-journal-color-menu="true">
-                  {JOURNAL_COLORS.map((color) => {
-                    const active = journalColorOf({ text })?.id === color.id;
-                    return (
-                      <button key={color.id} type="button" aria-pressed={active} data-journal-color-option={color.id}
-                        aria-label={my ? `${color.my} အရောင်` : `${color.en} colour`}
-                        title={my ? color.my : color.en}
-                        onClick={() => { setText(toggleColorInText(text, active ? null : color.id)); setColorOpen(false); }}
-                        className={`flex h-11 w-11 items-center justify-center rounded-full ring-2 ${active ? 'ring-violet-600' : 'ring-slate-200'}`}>
-                        <span className="h-6 w-6 rounded-full ring-1 ring-black/10" style={{ background: color.dot }} />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <button type="button" data-journal-color-picker="true"
+              data-journal-color-box={journalColorOf({ text })?.id || 'none'}
+              aria-expanded={colorOpen} aria-haspopup="true"
+              aria-label={my ? 'အရောင် ရွေးမည်' : 'Choose colour'}
+              title={my ? 'အရောင်' : 'Colour'}
+              onClick={() => { setColorOpen(!colorOpen); setMoreOpen(false); }}
+              className={`${boxes ? 'flex h-10 w-10 items-center justify-center rounded-lg' : toolBtn} bg-white text-slate-600 ring-2 ring-slate-200`}>
+              {journalColorOf({ text }) ? (
+                <span className="h-6 w-6 rounded ring-1 ring-black/10" style={{ background: journalColorOf({ text })!.dot }} />
+              ) : <Palette className="h-5 w-5" />}
+            </button>
             {!boxes && (
             <button type="button" data-journal-preview-toggle="true" aria-pressed={showPreview}
               aria-label={my ? 'အစမ်းကြည့်မည်' : 'Preview'}
               title={my ? 'အစမ်းကြည့်မည်' : 'Preview'}
               onClick={() => setShowPreview(!showPreview)}
-              className={`flex h-11 w-11 items-center justify-center rounded-full ${showPreview ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}>
+              className={`${toolBtn} ${showPreview ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700'}`}>
               <Eye className="h-4.5 w-4.5" />
             </button>
             )}
+            {!boxes && (
+            <button type="button" data-journal-more-tools="true" aria-expanded={moreOpen} aria-haspopup="true"
+              aria-label={my ? 'နောက်ထပ် ကိရိယာများ' : 'More tools'}
+              title={my ? 'နောက်ထပ်' : 'More'}
+              onClick={() => { setMoreOpen(!moreOpen); setColorOpen(false); }}
+              className={`${toolBtn} ${moreOpen ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700'}`}>
+              <MoreHorizontal className="h-5 w-5" />
+            </button>
+            )}
+          </div>
+          {colorOpen && (
+            <div className="mb-1.5 w-full max-w-[340px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm" data-journal-color-menu="true">
+              <div className="grid grid-cols-6 gap-1">
+              {JOURNAL_COLORS.map((color) => {
+                const active = journalColorOf({ text })?.id === color.id;
+                return (
+                  <button key={color.id} type="button" aria-pressed={active} data-journal-color-option={color.id}
+                    aria-label={my ? `${color.my} အရောင်` : `${color.en} colour`}
+                    title={my ? color.my : color.en}
+                    onClick={() => { setText(toggleColorInText(text, active ? null : color.id)); setColorOpen(false); }}
+                    style={{ background: color.dot }}
+                    className={`flex aspect-square w-full items-center justify-center rounded-md ${active ? 'ring-2 ring-slate-900 ring-offset-1' : 'ring-1 ring-black/10'}`}>
+                    {active && <Check className="h-5 w-5 text-white" strokeWidth={3} />}
+                  </button>
+                );
+              })}
+              </div>
+            </div>
+          )}
+          {moreOpen && !boxes && (
+            <div className="mb-1.5 grid grid-cols-4 gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm" data-journal-more-menu="true">
+              {moreTools.map((tool) => (
+                <button key={tool.id} type="button" data-journal-format={tool.id}
+                  aria-label={tool.label} title={tool.label}
+                  onClick={() => { applyTool(tool); setMoreOpen(false); }}
+                  className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg bg-slate-100 px-1 py-1 text-center text-[10px] font-black leading-[1.3] text-slate-700">
+                  <tool.Icon className="h-4.5 w-4.5 shrink-0" />
+                  <span className="min-w-0 break-words">{tool.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           </div>
           {boxes ? (
             <div className="grid gap-3" data-journal-template-boxes={boxes.groups.map((g) => g.templateId).join(',')}>

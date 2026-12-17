@@ -83,17 +83,17 @@ describe('v7.7.40 compact bundle', () => {
     // 2 full cards WITH app bars: search row never wraps (Menu
     // button used to drop to its own row), card actions inline
     // with the price toggle at >=40px, no separate footer row.
-    expect(SHOPS).toContain('max-w-[126px]');
+    expect(SHOPS).toContain('w-[96px]') // v7.7.41 search widened;
     expect(CARD).toContain('data-shop-price-actions');
     expect(CARD).toContain('data-shop-card-actions');
     expect(CARD).not.toContain('CARD FOOTER ACTIONS');
-    expect(CARD.split('min-h-[40px]').length - 1).toBe(5);
+    expect(CARD.split('min-h-[40px]').length - 1).toBe(16); // v7.7.41 compact actions 40px too
     expect(CARD).not.toContain('bg-violet-600');
     expect(SHOPS).not.toContain('bg-violet-600');
   });
   it('version 7.7.40/449, releasedAt untouched, no admin in changelog', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.40'); expect(v.buildNumber).toBe(449);
+    expect(v.version).toBe('v7.7.41'); expect(v.buildNumber).toBe(450);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
   });

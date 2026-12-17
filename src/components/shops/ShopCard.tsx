@@ -328,9 +328,10 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   // ---------------------------------------------------------------------------
   if (viewMode === 'compact') {
     return (
+      // [v7.7.41] Compact card really compact: slim padding, 40px actions, report icon in the action row (was its own full row), location only when no address. Same handlers/content.
       // [v7.5.80] Card polish — soft shadow for lift, crisper icon tile,
       // bolder name, one tidy icon-button row (see actions below).
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs transition-all" data-shop-card>
+      <div className="bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-xs transition-all" data-shop-card>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           {/* Shop identity */}
           <div className="flex items-start gap-2.5 min-w-0">
@@ -352,7 +353,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 )}
               </div>
               <div className="flex items-center gap-3 text-xs text-slate-500 mt-1 flex-wrap">
-                {locationString && (
+                {!primaryAddress && locationString && (
                   <span className="flex items-center gap-1 min-w-0">
                     <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
                     <span className="truncate min-w-0">{locationString}</span>
@@ -370,7 +371,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             {primaryPhone && (
               <a
                 href={`tel:${primaryPhone}`}
-                className="flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2.5 min-h-[44px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition-all border border-emerald-200/60"
+                className="flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2.5 min-h-[40px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition-all border border-emerald-200/60"
                 title={pick('ဖုန်းခေါ်မည်', 'Call', lang)}
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -384,7 +385,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleVote(pub)}
-                className={`flex items-center gap-1 px-3 py-2.5 min-h-[44px] rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center gap-1 px-3 py-2.5 min-h-[40px] rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   hasVoted
                     ? 'bg-emerald-700 border-emerald-700 text-white shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -399,7 +400,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             <button
               type="button"
               onClick={() => setIsItemsExpanded(!isItemsExpanded)}
-              className="px-2.5 py-2.5 min-h-[44px] bg-white hover:bg-slate-50 text-slate-600 rounded-xl border border-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-2.5 min-h-[40px] bg-white hover:bg-slate-50 text-slate-600 rounded-xl border border-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
               title={pick('ပစ္စည်းစာရင်း ကြည့်မည်', 'View Items', lang)}
             >
               <Sparkles className="w-3 h-3 text-amber-500" />
@@ -410,7 +411,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             <button
               type="button"
               onClick={() => onOpenEdit(shop)}
-              className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+              className="min-h-[40px] min-w-[40px] p-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
               title={pick('ပြင်မည်', 'Edit', lang)}
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -420,7 +421,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <button
                 type="button"
                 onClick={() => onDelete(shop.id, shop.name)}
-                className="min-h-[44px] min-w-[44px] p-2.5 bg-white border border-slate-200 hover:bg-rose-50 text-rose-700/70 hover:text-rose-700 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                className="min-h-[40px] min-w-[40px] p-2.5 bg-white border border-slate-200 hover:bg-rose-50 text-rose-700/70 hover:text-rose-700 rounded-xl transition-all cursor-pointer flex items-center justify-center"
                 title={pick('ဖျက်မည်', 'Delete', lang)}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -433,7 +434,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               href={mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1"
+              className="min-h-[40px] min-w-[40px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1"
               title={pick('Google Maps တွင်ကြည့်ရန်', 'View on Maps', lang)}
             >
               <MapPin className="w-3 h-3 text-slate-400" />
@@ -452,7 +453,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                   }${shop.generalNotes ? `Note: ${shop.generalNotes}` : ''}`
                 )
               }
-              className="min-h-[44px] min-w-[44px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+              className="min-h-[40px] min-w-[40px] p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-1 cursor-pointer"
               title={pick('အပြည့်အစုံ ကူးယူမည်', 'Copy all info', lang)}
             >
               {copiedId === `full-${shop.id}` ? (
@@ -467,24 +468,18 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 </>
               )}
             </button>
-            </div>
-
-            {/* [v7.5.81] Report — own full-width row under the icon row on
-                phones. Measured "⚠️ အကြောင်းကြား" ≈ 106px wide at 11px
-                bold (Noto Sans Myanmar); the icon row (vote + items +
-                edit + map + copy) already fills the 326px card content
-                at 390px, so putting it in-row would overflow. At sm+ it
-                sits beside the icon row (w-auto). */}
             {canReport && (
               <button
                 type="button"
                 onClick={() => onReport?.(shop)}
-                className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-amber-50 text-xs font-bold whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-amber-50 text-xs font-bold cursor-pointer"
+                aria-label={pick('အကြောင်းကြား', 'Report', lang)}
                 title={pick('ဆိုင်အချက်အလက် မှားနေကြောင်း အကြောင်းကြားမည်', 'Report incorrect shop info', lang)}
               >
-                <span>⚠️ {pick('အကြောင်းကြား', 'Report', lang)}</span>
+                <span aria-hidden="true">⚠️</span>
               </button>
             )}
+            </div>
           </div>
         </div>
 
@@ -521,7 +516,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAllPhones(!showAllPhones)}
-                  className="text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer min-h-[44px] px-1 py-2 inline-flex items-center"
+                  className="text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer min-h-[40px] px-1 py-2 inline-flex items-center"
                 >
                   {showAllPhones
                     ? pick('အခြားဖုန်းများ ဝှက်မည် ▲', 'Hide extra phones ▲', lang)
@@ -536,7 +531,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopyText(`ph-${shop.id}-${idx + 1}`, ph)}
-                        className="text-slate-400 hover:text-slate-600 min-h-[44px] min-w-[44px] p-2.5 flex items-center justify-center"
+                        className="text-slate-400 hover:text-slate-600 min-h-[40px] min-w-[40px] p-2.5 flex items-center justify-center"
                       >
                         {copiedId === `ph-${shop.id}-${idx + 1}` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                       </button>
@@ -555,7 +550,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyText(`kpay-${shop.id}`, normalizedKpay || shop.kpayNumber || '')}
-                  className="min-h-[44px] min-w-[44px] p-2.5 hover:bg-emerald-50 text-emerald-700 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
+                  className="min-h-[40px] min-w-[40px] p-2.5 hover:bg-emerald-50 text-emerald-700 rounded-md transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                   title={pick('KPay နံပါတ်ကူးမည်', 'Copy KPay', lang)}
                 >
                   {copiedId === `kpay-${shop.id}` ? (

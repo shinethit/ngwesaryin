@@ -80,6 +80,21 @@ export const JOURNAL_SECTION_ICONS: Record<JournalSectionId, React.FC<{ classNam
   money: Wallet,
 };
 
+// [v7.7.41] Each topic has its OWN colour (user: colourful pretty
+// icons, not plain purple line icons): a saturated tile with a
+// white icon on a soft tint of the same colour. One consistent
+// style, eight colours. Literal classes so Tailwind keeps them.
+export const JOURNAL_TOPIC_COLORS: Record<JournalSectionId, { tile: string; card: string; chip: string }> = {
+  daily: { tile: 'bg-violet-600', card: 'bg-violet-50 text-violet-800 ring-violet-200', chip: 'bg-violet-100 text-violet-800' },
+  work: { tile: 'bg-blue-600', card: 'bg-blue-50 text-blue-800 ring-blue-200', chip: 'bg-blue-100 text-blue-800' },
+  health: { tile: 'bg-rose-600', card: 'bg-rose-50 text-rose-800 ring-rose-200', chip: 'bg-rose-100 text-rose-800' },
+  family: { tile: 'bg-orange-500', card: 'bg-orange-50 text-orange-800 ring-orange-200', chip: 'bg-orange-100 text-orange-800' },
+  thoughts: { tile: 'bg-amber-500', card: 'bg-amber-50 text-amber-800 ring-amber-200', chip: 'bg-amber-100 text-amber-800' },
+  gratitude: { tile: 'bg-pink-500', card: 'bg-pink-50 text-pink-800 ring-pink-200', chip: 'bg-pink-100 text-pink-800' },
+  travel: { tile: 'bg-sky-500', card: 'bg-sky-50 text-sky-800 ring-sky-200', chip: 'bg-sky-100 text-sky-800' },
+  money: { tile: 'bg-emerald-600', card: 'bg-emerald-50 text-emerald-800 ring-emerald-200', chip: 'bg-emerald-100 text-emerald-800' },
+};
+
 interface JournalViewProps {
   lang: Lang;
   isGuest: boolean;
@@ -1126,7 +1141,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                             key={section.id}
                             type="button"
                             onClick={() => setSectionTab(section.id)}
-                            className="flex min-h-11 items-center gap-1 rounded-full bg-violet-100 px-2.5 text-[11px] font-black text-violet-800"
+                            className={`flex min-h-11 items-center gap-1 rounded-full px-2.5 text-[11px] font-black ${JOURNAL_TOPIC_COLORS[section.id].chip}`}
                             data-journal-section-chip={section.id}
                           >
                             <SectionIcon className="h-3.5 w-3.5" />

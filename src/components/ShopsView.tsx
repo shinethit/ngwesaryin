@@ -1633,6 +1633,9 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                 old flex-wrap row dropped Menu onto its own 48px row
                 at 390px. Mode select capped, search takes the rest. */}
             <div className="flex items-center gap-1.5">
+              {/* [v7.7.41] Search input widened: mode labels shortened and
+                  the Menu word hidden on phones (icon + badge + title
+                  stay), so the input gets that width back. */}
               {/* [v7.7.40] Search mode dropdown on the search row
                   (same modes, same handlers, one line saved). */}
               <select
@@ -1643,10 +1646,10 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   if (e.target.value === 'item') { setSearchMode('item'); setDebouncedItemQuery(searchQuery); }
                   else setSearchMode('shop');
                 }}
-                className="min-h-[44px] shrink-0 max-w-[126px] rounded-xl border border-emerald-200 bg-emerald-50 px-1.5 text-xs font-bold text-emerald-900 outline-none cursor-pointer"
+                className="min-h-[44px] shrink-0 w-[96px] sm:w-auto sm:max-w-[140px] rounded-xl border border-emerald-200 bg-emerald-50 px-1.5 text-xs font-bold text-emerald-900 outline-none cursor-pointer"
               >
-                <option value="shop">{pick('🏪 ဆိုင်နဲ့ ရှာ', '🏪 By shop', lang)}</option>
-                <option value="item">{pick('🛒 ပစ္စည်းနဲ့ ရှာ', '🛒 By item', lang)}</option>
+                <option value="shop">{pick('🏪 ဆိုင်', '🏪 Shop', lang)}</option>
+                <option value="item">{pick('🛒 ပစ္စည်း', '🛒 Item', lang)}</option>
               </select>
               <div className="relative flex-1 min-w-0">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1708,7 +1711,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
                   className={`h-11 min-h-[44px] px-2 flex items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all shrink-0 ${menuUpToDate ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default' : 'bg-emerald-700 border-emerald-800 text-white hover:bg-emerald-800 cursor-pointer active:scale-[0.99] shadow-sm'}`}
                 >
                   <RefreshCw className="w-3.5 h-3.5 shrink-0" />
-                  <span>Menu</span>
+                  <span className="hidden sm:inline">Menu</span>
                   {!menuUpToDate && menuPendingCount > 0 && (
                     <span className="min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-white text-emerald-700 text-[10px] font-black">
                       {menuPendingCount}

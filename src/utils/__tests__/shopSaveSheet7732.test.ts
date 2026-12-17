@@ -60,10 +60,11 @@ describe('journal sheet cannot shift (v7.7.32)', () => {
     expect(SHEET).toContain('window.scrollTo(0, savedScrollY);');
     expect(SHEET).toContain('lockCount');
   });
-  it('overlay pins width/left as well as height/top', () => {
-    expect(SHEET).toContain('width: vv.width');
-    expect(SHEET).toContain('left: vv.offsetLeft');
-    expect(SHEET).toContain("right: 'auto'");
+  it('overlay height-only pin; scroll/offset never chased (v7.7.35)', () => {
+    expect(SHEET).toContain("addEventListener('resize', update)");
+    expect(SHEET).not.toContain("addEventListener('scroll'");
+    expect(SHEET).not.toContain('offsetLeft');
+    expect(SHEET).toContain("bottom: 'auto'");
   });
 });
 

@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    expect(VERSION_JSON.version).toBe("v7.7.37");
-    expect(VERSION_JSON.buildNumber).toBe(446);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(VERSION_JSON.version).toBe("v7.7.38");
+    expect(VERSION_JSON.buildNumber).toBe(447);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.37");
-    expect(top.buildNumber).toBe(446);
+    expect(top.version).toBe("v7.7.38");
+    expect(top.buildNumber).toBe(447);
     expect(top.releaseDate).toBe('2026-12-16');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Dashboard");
-    expect(top.titleEn).toBe("Dashboard");
+    expect(top.titleMy).toBe("မှတ်စု အကြောင်းအရာ ပေါင်း၊ ပြက္ခဒိန် အပတ်/လ၊ ပိုက်ဆံအိတ် တစ်ခုတည်း၊ သင်္ကေတပုံ ပြန်ထား");
+    expect(top.titleEn).toBe("Journal topics merged, calendar week/month, one wallet choice, icons restored");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.changesMy).toHaveLength(20);
+    expect(top.changesEn).toHaveLength(20);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("Dashboard ကို dash လိပ်စာသီးခြားမှာ ထားပါတယ်။");
-    expect(top.changesEn[0]).toBe("Dashboard now lives on the dash address.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု ရေးတဲ့နေရာမှာ အကန့် (နေ့စဉ်/အလုပ်/ကျန်းမာရေး…) နဲ့ ပုံစံ (နေ့စဉ် ပြန်သုံးသပ်မှု/အလုပ် မှတ်တမ်း/ကျန်းမာရေး မှတ်စု…) က ခပ်ဆင်ဆင် နှစ်စုံ ရှိနေလို့ ဘယ်ဟာ ရွေးရမလဲ ရှုပ်နေပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — The journal editor had two near-duplicate pickers: Sections (Daily/Work/Health…) and Templates (Daily reflection/Work log/Health note…), so it was unclear which one to choose.");
   });
 });

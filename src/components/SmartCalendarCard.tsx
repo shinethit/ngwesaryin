@@ -15,7 +15,7 @@ import { isTransferTransaction, isWalletMatch, isSharedWallet } from '../utils/w
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in daily totals; the day still counts as having records.
 import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
+import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
@@ -34,6 +34,13 @@ import {
   type CalendarOverlays,
 } from '../utils/calendarOverlays';
 import { journalCountByDate } from '../utils/journal';
+import {
+  loadCalendarViewMode,
+  saveCalendarViewMode,
+  visibleCalendarSlots,
+  type CalendarDaySlot,
+  type CalendarViewMode,
+} from '../utils/smartCalendarWeek';
 
 interface SmartCalendarCardProps {
   transactions: Transaction[];
@@ -144,6 +151,20 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     });
   };
   const anyOverlayOn = overlays.market || overlays.myanmar || overlays.holidays;
+
+  // [v7.7.38] Week/month view toggle: week shows only the
+  // Sunday-start week row containing the selected day in the viewed
+  // month (first week when the selection is outside it — see
+  // visibleCalendarSlots); month shows the whole month as before.
+  // Persisted per-device like the overlay toggles above. Month
+  // navigation and the selected-day records are unchanged.
+  const [calendarViewMode, setCalendarViewMode] = useState<CalendarViewMode>(
+    () => loadCalendarViewMode(),
+  );
+  const changeCalendarViewMode = (mode: CalendarViewMode) => {
+    setCalendarViewMode(mode);
+    saveCalendarViewMode(mode);
+  };
   const isMy = lang === 'my';
 
   // [v7.5.99 top-up] Kyat mode: day-cell/tile figures wrap in
@@ -235,7 +256,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     let startDayOfWeek = firstDayOfMonth.getDay(); // 0 = Sunday
     const daysInMonth = lastDayOfMonth.getDate();
 
-    const days = [];
+    const days: CalendarDaySlot[] = [];
     for (let i = 0; i < startDayOfWeek; i++) {
       days.push({ dayNum: null, dateStr: null });
     }
@@ -247,6 +268,13 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
     return days;
   }, [year, month]);
+
+  const visibleSlots = visibleCalendarSlots(
+    calendarGrid,
+    calendarViewMode,
+    selectedDayStr,
+    monthKey,
+  );
 
   // Aggregate daily totals map
   const dailyMap = useMemo(() => {
@@ -475,6 +503,34 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         })}
       </div>
 
+      {/* [v7.7.38] Week/month toggle — one compact line, the label
+          in the user's language only. */}
+      <div
+        data-calendar-view-toggle
+        role="group"
+        aria-label={pick('ပြက္ခဒိန် မြင်ကွင်း', 'Calendar view', lang)}
+        className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1"
+      >
+        {([
+          { mode: 'week', label: pick('အပတ်', 'Week', lang) },
+          { mode: 'month', label: pick('လ', 'Month', lang) },
+        ] as { mode: CalendarViewMode; label: string }[]).map(({ mode, label }) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={calendarViewMode === mode}
+            onClick={() => changeCalendarViewMode(mode)}
+            className={`min-h-11 min-w-0 flex-1 rounded-lg px-2 py-1.5 text-[11px] font-bold leading-tight cursor-pointer transition-colors ${
+              calendarViewMode === mode
+                ? 'bg-violet-600 text-white shadow-2xs'
+                : 'text-slate-600 hover:text-violet-700'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* Calendar Grid */}
       <div className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
         {/* Weekdays Header */}
@@ -498,7 +554,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
         {/* Days Matrix */}
         <div className="grid w-full grid-cols-7 gap-px bg-slate-200">
-          {calendarGrid.map((slot, idx) => {
+          {visibleSlots.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
               return <div key={idx} className={`bg-white/60 ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} p-1 opacity-40`} />;
             }

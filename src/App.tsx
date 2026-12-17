@@ -145,6 +145,7 @@ import {
 } from './utils/savingsPots';
 // [v7.6.101] Queued root-document writes (savings pots sync fix).
 import { writeUserDocFields } from './lib/userDocSync';
+import { decideGlobalWalletPickSnapshot } from './utils/userDocSync';
 // [v7.6.64 repair] The bell badge reads the same in-app-alerts
 // preference as NotificationModal's toggle (shared helper).
 import { IN_APP_ALERTS_CHANGED_EVENT, readInAppAlertsEnabled } from './utils/inAppAlerts';
@@ -667,29 +668,118 @@ export default function App() {
       false,
       (data): data is boolean => typeof data === 'boolean',
     );
+  // [v7.7.38] The pick cloud-syncs like journalEnabled: ids +
+  // explicit + a persisted local updatedAt. Every handler below
+  // commits the WHOLE triple through commitGlobalWalletPick —
+  // the picker calls onExplicitSelection BEFORE onChangeSelected-
+  // WalletIds, so the ref (advanced synchronously by each commit)
+  // is what lets each half-write carry the other half's latest
+  // value. Signed-in writes queue via writeUserDocFields (offline-
+  // safe, retries); guest stays local-only.
+  const [globalWalletUpdatedAt, setGlobalWalletUpdatedAt] =
+    usePersistedState<number>(
+      'ngwe_global_wallet_updated_at',
+      0,
+      (data): data is number =>
+        typeof data === 'number' && Number.isFinite(data) && data >= 0,
+    );
+  const globalWalletPickRef = useRef({
+    ids: globalWalletIds,
+    explicit: hasExplicitGlobalWalletSelection,
+    at: globalWalletUpdatedAt,
+  });
+  useEffect(() => {
+    globalWalletPickRef.current = {
+      ids: globalWalletIds,
+      explicit: hasExplicitGlobalWalletSelection,
+      at: globalWalletUpdatedAt,
+    };
+  }, [globalWalletIds, hasExplicitGlobalWalletSelection, globalWalletUpdatedAt]);
+  const commitGlobalWalletPick = useCallback(
+    (ids: string[], explicit: boolean) => {
+      const at = Date.now();
+      globalWalletPickRef.current = { ids, explicit, at };
+      setGlobalWalletIds(ids);
+      setHasExplicitGlobalWalletSelection(explicit);
+      setGlobalWalletUpdatedAt(at);
+      setGlobalWalletId('all');
+      if (user?.uid && !isGuestSession) {
+        writeUserDocFields(user.uid, 'globalWalletPick', {
+          globalWalletIds: ids,
+          globalWalletExplicit: explicit,
+          globalWalletUpdatedAt: at,
+        });
+      }
+    },
+    // setGlobalWalletIds / setHasExplicitGlobalWalletSelection /
+    // setGlobalWalletUpdatedAt are usePersistedState setters (stable
+    // by construction, like the handlers they replace).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user?.uid, isGuestSession],
+  );
   const handleGlobalWalletIdsChange = useCallback((ids: string[]) => {
-    setGlobalWalletIds(ids);
-    setGlobalWalletId('all');
-  }, []);
+    commitGlobalWalletPick(ids, globalWalletPickRef.current.explicit);
+  }, [commitGlobalWalletPick]);
   const handleGlobalWalletExplicit = useCallback(() => {
-    setHasExplicitGlobalWalletSelection(true);
-  }, []);
+    commitGlobalWalletPick(globalWalletPickRef.current.ids, true);
+  }, [commitGlobalWalletPick]);
   const handleGlobalWalletReset = useCallback(() => {
-    setGlobalWalletIds([]);
-    setGlobalWalletId('all');
-    setHasExplicitGlobalWalletSelection(false);
-  }, []);
+    commitGlobalWalletPick([], false);
+  }, [commitGlobalWalletPick]);
   const handleGlobalWalletSingleChange = useCallback((walletId: string | null) => {
     if (walletId == null) {
-      setGlobalWalletIds([]);
-      setGlobalWalletId('all');
-      setHasExplicitGlobalWalletSelection(false);
+      commitGlobalWalletPick([], false);
       return;
     }
-    setGlobalWalletIds([walletId]);
-    setGlobalWalletId('all');
-    setHasExplicitGlobalWalletSelection(true);
-  }, []);
+    commitGlobalWalletPick([walletId], true);
+  }, [commitGlobalWalletPick]);
+  // [v7.7.38] Adopt the cloud pick live (no reload): onSnapshot on
+  // users/{uid}, LWW by timestamp (decideGlobalWalletPickSnapshot).
+  // Adopting writes ONLY local state + the persisted timestamp —
+  // never a cloud write — so there is no adopt loop; the echo of
+  // our own write is ignored by the decision. Guest: no listener.
+  useEffect(() => {
+    if (!user?.uid || isGuestSession) return;
+    const uid = user.uid;
+    const unsub = onSnapshot(doc(db, 'users', uid), (snap) => {
+      const data = snap.exists() ? (snap.data() as Record<string, unknown>) : {};
+      const local = globalWalletPickRef.current;
+      const decision = decideGlobalWalletPickSnapshot({
+        cloudIds: data.globalWalletIds,
+        cloudExplicit: data.globalWalletExplicit,
+        cloudAt: data.globalWalletUpdatedAt,
+        localIds: local.ids,
+        localExplicit: local.explicit,
+        localAt: local.at,
+        ownWritePending: isUserDocWritePending(uid, 'globalWalletPick'),
+      });
+      if (decision.action === 'adopt') {
+        globalWalletPickRef.current = {
+          ids: decision.ids,
+          explicit: decision.explicit,
+          at: decision.at,
+        };
+        setGlobalWalletIds(decision.ids);
+        setHasExplicitGlobalWalletSelection(decision.explicit);
+        setGlobalWalletUpdatedAt(decision.at);
+        setGlobalWalletId('all');
+      } else if (decision.action === 'upload-local') {
+        globalWalletPickRef.current = {
+          ids: decision.ids,
+          explicit: decision.explicit,
+          at: decision.at,
+        };
+        setGlobalWalletUpdatedAt(decision.at);
+        writeUserDocFields(uid, 'globalWalletPick', {
+          globalWalletIds: decision.ids,
+          globalWalletExplicit: decision.explicit,
+          globalWalletUpdatedAt: decision.at,
+        });
+      }
+    }, () => { /* offline: local pick stands, queue retries writes */ });
+    return unsub;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid, isGuestSession]);
   // Exactly-one pick for the entry/edit forms (null = no single
   // pick: the forms keep today's last-used / first-wallet and
   // record's-own-wallet fallbacks).

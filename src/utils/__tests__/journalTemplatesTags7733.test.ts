@@ -87,14 +87,14 @@ describe('v7.7.33 combinable templates', () => {
 
   it('editor: multi-select picker for new+edit, confirm before removing written section', () => {
     const editor = read('../../components/JournalEditorModal.tsx');
-    expect(editor).toContain('data-journal-editor-templates');
-    expect(editor).toContain('aria-pressed={active}');
+    expect(editor).toContain('data-journal-topic-picker'); // v7.7.35 unified picker
+    expect(editor).toContain('journalAvailableTopics(text)'); // chosen topic button disappears
     expect(editor).toContain('data-journal-template-group={group.templateId}');
     expect(editor).toContain('data-journal-template-remove={group.templateId}');
     expect(editor).toContain('journalTemplateGroupHasText(parsed, templateId)');
     expect(editor).toContain('window.confirm(message)');
     // Picker is no longer new-entry only.
-    expect(editor).not.toContain('{!entry && (\n            <div className="mb-2" data-journal-editor-templates');
+    expect(editor).not.toContain('data-journal-editor-templates');
   });
 });
 

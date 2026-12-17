@@ -71,10 +71,14 @@ describe('the global pick is persisted (v7.6.72)', () => {
   });
 
   it('the four handlers keep their exact semantics through the persisted setters', () => {
-    expect(APP_SRC).toContain('const handleGlobalWalletIdsChange = useCallback((ids: string[]) => {');
-    expect(APP_SRC).toContain('const handleGlobalWalletExplicit = useCallback(() => {');
-    expect(APP_SRC).toContain('const handleGlobalWalletReset = useCallback(() => {');
-    expect(APP_SRC).toContain('const handleGlobalWalletSingleChange = useCallback((walletId: string | null) => {');
+    // [v7.7.38] Handlers commit the whole pick triple (ids +
+    // explicit + updatedAt) through commitGlobalWalletPick so the
+    // cloud write always carries the complete pick.
+    expect(APP_SRC).toContain('const commitGlobalWalletPick = useCallback(');
+    expect(APP_SRC).toContain('commitGlobalWalletPick(ids, globalWalletPickRef.current.explicit);');
+    expect(APP_SRC).toContain('commitGlobalWalletPick(globalWalletPickRef.current.ids, true);');
+    expect(APP_SRC).toContain('commitGlobalWalletPick([], false);');
+    expect(APP_SRC).toContain('commitGlobalWalletPick([walletId], true);');
     expect(APP_SRC).toContain(
       'const globalSingleWalletId = getSingleSelectedWalletId(globalWalletIds, globalWalletId) ?? undefined;',
     );
@@ -113,9 +117,9 @@ describe('version history for v7.6.72', () => {
   // [v7.7.0] The wallet-persistence entry is now at [28]. Constants roll; the entry
   // lookup moves with each release; the entry's own pins are unchanged.
   it('is the current version with the wallet-persistence entry', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    const entry = VERSION_HISTORY[60];
+    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    const entry = VERSION_HISTORY[61];
     expect(entry.version).toBe('v7.6.72');
     expect(entry.buildNumber).toBe(386);
     expect(entry.changesMy.join(' ')).toContain('ပိုက်ဆံအိတ်');
@@ -138,7 +142,7 @@ describe('version history for v7.6.72', () => {
 
   it('covers all seven changes, including the card search button, the reconcile-health exclusion, and the iPhone print fix', () => {
     // [v7.7.0] The 72 entry moved to [28]; its seven changes are unchanged.
-    const entry = VERSION_HISTORY[60];
+    const entry = VERSION_HISTORY[61];
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[4]).toContain('ရှာရန်');

@@ -156,7 +156,7 @@ import {
 } from 'lucide-react';
 import { AnimatedIcon } from './iconsroom/AnimatedIcon';
 import { parseAnimatedValue } from './iconsroom/registry';
-import { DEFAULT_CATEGORY_SEED_ICONS } from '../utils/categoryIcons';
+import { pictorialIconUrl, resolvePictorialIcon } from '../utils/categoryPictures';
 
 // [v7.6.28] Category icons, grouped so the picker can show headings.
 // AVAILABLE_CATEGORY_ICONS is derived from the groups (single source
@@ -168,14 +168,13 @@ import { DEFAULT_CATEGORY_SEED_ICONS } from '../utils/categoryIcons';
 
 // [Motion Phase B] Lucide glyphs render on a 24px grid,
 // strokeWidth 1.8, round caps (lucide defaults).
-// One consistent system: a Lucide line icon in a tinted tile
-// everywhere. `anim:<key>` keeps the animated icon (explicit user
-// choice); a legacy `pic:<key>` value from the retired pictorial
-// picker maps to a Lucide glyph via LEGACY_CATEGORY_ICON_MAP
-// below (best-effort per pictorial key, unmapped -> Tag); a bare
-// Lucide name is preserved; empty/emoji/unknown values on a
-// default category resolve to that category's seeded Lucide icon.
-// Stored values are never rewritten.
+// [v7.7.23] The v7.6.94 three-family rendering is restored:
+// `anim:<key>` renders the animated icon, `pic:<key>` (or a
+// default category still on its seeded icon) renders the
+// pictorial, and everything else resolves to a Lucide glyph via
+// resolveLucideCategoryIcon below. A user's own Lucide choice on
+// a default category is never masked by the pictorial default
+// (see resolvePictorialIcon). Unknown keys fall back to Tag.
 export const LEGACY_CATEGORY_ICON_MAP: Record<string, string> = {
   'airplane': 'Plane',
   'alarm-clock': 'AlarmClock',
@@ -650,16 +649,12 @@ export function resolveLucideCategoryIcon(
   if (raw.startsWith('pic:')) {
     return LEGACY_CATEGORY_ICON_MAP[raw.slice(4)] || 'Tag';
   }
-  // A known animated key renders via AnimatedIcon; this Lucide
-  // name is only the fallback glyph. An unknown `anim:` key is an
-  // unknown value and falls through to the seed / Tag below.
-  if (parseAnimatedValue(raw)) return 'Sparkles';
+  if (raw.startsWith('anim:')) return 'Sparkles';
   if (raw && /^[A-Z][A-Za-z0-9]*$/.test(raw)) return raw;
-  // No usable stored value (empty / emoji / unknown): a default
-  // category keeps its identity via its seeded Lucide icon.
-  if (categoryId && DEFAULT_CATEGORY_SEED_ICONS[categoryId]) {
-    return DEFAULT_CATEGORY_SEED_ICONS[categoryId];
-  }
+  // No usable stored value (empty / emoji / unknown): default
+  // categories keep their identity via the pictorial key map.
+  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: raw || null });
+  if (pictorialKey) return LEGACY_CATEGORY_ICON_MAP[pictorialKey] || 'Tag';
   return 'Tag';
 }
 
@@ -881,7 +876,7 @@ export const AVAILABLE_CATEGORY_ICONS: string[] =
 interface CategoryIconProps {
   name?: string;
   iconName?: string;
-  /** Category id: default ids resolve empty/unknown values to their seed icon. */
+  /** Category id: default ids resolve to their pictorial icon. */
   categoryId?: string | null;
   className?: string;
   size?: number;
@@ -891,15 +886,31 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, cate
   const iconProps = { className, size, strokeWidth: 1.8 };
   const rawValue = iconName || name || 'Tag';
 
-  // Animated icons: an explicit `anim:` value is the user's own
-  // choice and wins over the default-category seed.
+  // [v7.6.93, restored v7.7.17] Animated icons: an explicit `anim:`
+  // value wins over both the pictorial branch and the
+  // default-category map, so a default category never masks it.
   const animatedKey = parseAnimatedValue(rawValue);
   if (animatedKey) {
     return <AnimatedIcon iconKey={animatedKey} className={className} size={size} />;
   }
 
-  // Everything else — Lucide name, legacy `pic:` value, empty /
-  // emoji / unknown — resolves to one Lucide glyph.
+  // [v7.6.47, restored v7.7.17] Pictorial icons: an explicit `pic:`
+  // value, or a default category still on its seeded icon, renders
+  // the bundled picture instead of the lucide glyph. The picture
+  // is a full circle, so it keeps the caller's size and clips to
+  // round; unknown values fall through to the lucide switch below
+  // (never a broken image).
+  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: rawValue });
+  if (pictorialKey) {
+    return (
+      <img
+        src={pictorialIconUrl(pictorialKey)}
+        alt=""
+        draggable={false}
+        className={`${className} rounded-full object-cover shrink-0`}
+      />
+    );
+  }
 
   const targetName = resolveLucideCategoryIcon(rawValue, categoryId);
 
@@ -1214,10 +1225,13 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, cate
 };
 
 /**
- * The coloured icon tile used across list rows, pickers, calendars
- * and budget views. Always the same shape: a tinted rounded tile
- * (tileBackground) with a white glyph — Lucide, or the animated
- * icon for an explicit `anim:` value, inside the same tile.
+ * [v7.6.47] The coloured icon tile used across list rows, pickers,
+ * calendars and budget views. When the category resolves to a
+ * pictorial icon, the picture IS the tile (full-bleed circle, no
+ * coloured background div); otherwise the classic coloured tile
+ * with the white lucide glyph renders exactly as before. Size and
+ * rounding are split into separate props so the pictorial branch
+ * never carries a conflicting rounding class.
  */
 /** Saturated fallback when a stored colour is unusable under a white glyph. */
 export function tileBackground(color?: string | null): string {
@@ -1233,15 +1247,15 @@ export function tileBackground(color?: string | null): string {
 export interface CategoryTileProps {
   categoryId?: string | null;
   icon?: string | null;
-  /** Background colour of the tinted tile. */
+  /** Background colour of the lucide fallback tile. */
   color?: string;
   /** Tile size classes only, e.g. 'w-10 h-10 sm:w-11 sm:h-11'. */
   sizeClassName?: string;
-  /** Tile rounding, e.g. 'rounded-2xl'. */
+  /** Rounding for the lucide tile only, e.g. 'rounded-2xl'. */
   roundedClassName?: string;
-  /** Glyph size, e.g. 'w-5 h-5'. */
+  /** Glyph size for the lucide fallback, e.g. 'w-5 h-5'. */
   iconClassName?: string;
-  /** Extra classes (shadows, text colour) applied to the tile. */
+  /** Extra classes (shadows, text colour) applied to both branches. */
   extraClassName?: string;
 }
 
@@ -1254,23 +1268,40 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
   iconClassName = 'w-5 h-5',
   extraClassName = '',
 }) => {
-  // One tile shape for every family. Stored colours can be
-  // missing, invalid, or near-white (pictorial-era pastels) — a
-  // white glyph on those is invisible, so tileBackground falls
-  // back to a saturated tile whenever the colour cannot carry
-  // white.
-  const bg = tileBackground(color);
+  // [v7.6.93, restored v7.7.17] Animated icons first: the pictorial
+  // branch below must never swallow an `anim:` value.
   const animatedKey = parseAnimatedValue(icon);
+  if (animatedKey) {
+    return (
+      <div className={`${sizeClassName} flex items-center justify-center shrink-0 ${extraClassName}`}>
+        <AnimatedIcon iconKey={animatedKey} className="w-full h-full" />
+      </div>
+    );
+  }
+  // [v7.6.47, restored v7.7.17] Pictorial tile: the picture IS the
+  // tile (full-bleed circle, no coloured background div).
+  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: icon });
+  if (pictorialKey) {
+    return (
+      <img
+        src={pictorialIconUrl(pictorialKey)}
+        alt=""
+        draggable={false}
+        className={`${sizeClassName} rounded-full object-cover shrink-0 ${extraClassName}`}
+      />
+    );
+  }
+  // Lucide tile: semantic colour tile with the white glyph. Stored
+  // colours can be missing, invalid, or near-white (pictorial era
+  // pastels) — a white glyph on those is invisible, so fall back
+  // to a saturated tile whenever the colour cannot carry white.
+  const bg = tileBackground(color);
   return (
     <div
       className={`${sizeClassName} ${roundedClassName} flex items-center justify-center shrink-0 ${extraClassName}`}
       style={{ backgroundColor: bg }}
     >
-      {animatedKey ? (
-        <AnimatedIcon iconKey={animatedKey} className={`text-white ${iconClassName}`} />
-      ) : (
-        <CategoryIcon name={icon || 'Tag'} categoryId={categoryId} className={`text-white ${iconClassName}`} />
-      )}
+      <CategoryIcon name={icon || 'Tag'} categoryId={categoryId} className={`text-white ${iconClassName}`} />
     </div>
   );
 };

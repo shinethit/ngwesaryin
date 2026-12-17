@@ -43,7 +43,7 @@ describe('User Guide v7.5.77 — matches the current app', () => {
     expect(GUIDE_SRC).not.toContain('1-Click Cloud Sync');
   });
   it('missing topics are now covered', () => {
-    expect(GUIDE_SRC).toContain("pick('၄။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', '4. Compare Price', lang)");
+    expect(GUIDE_SRC).toContain("pick('၃။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', '3. Compare Price', lang)");
     expect(GUIDE_SRC).toContain('ကဏ္ဍနှင့် ကဏ္ဍခွဲများ စီမံခန့်ခွဲခြင်း');
     expect(GUIDE_SRC).toContain('ယာဉ်၊ ဆီစာရင်းနှင့် ထိန်းသိမ်းမှု');
     expect(GUIDE_SRC).toContain('ဆိုင်လိပ်စာ ရှာဖွေခြင်းနှင့် သိမ်းဆည်းခြင်း');
@@ -78,7 +78,7 @@ describe('User Guide v7.7.0 — 15 new topics, 5 new articles', () => {
       'အသိပေးချက် ခေါင်းလောင်း ကို ကြည့်ခြင်း',
       'ဆက်တင် ၄ မျိုး ခွဲခြားစီမံခြင်း',
     ]) expect(GUIDE_SRC).toContain(t);
-    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(58); // [v7.7.4] 55 + bills / things-to-do / quick-add topics
+    expect(GUIDE_SRC.match(/categoryId: '/g)?.length).toBe(57); // health topic removed v7.7.38 // [v7.7.4] 55 + bills / things-to-do / quick-add topics
   });
   it('G-06 pills wording is v7.6.96-onward, never "after this version"', () => {
     expect(GUIDE_SRC).toContain('v7.6.96 မှ စတင်သော စာရင်းညှိချက် လိုင်းများတွင်သာ ပေါ်သည်');

@@ -57,7 +57,8 @@ export type SyncEntityType =
   | 'sharedWalletScope'
   | 'deletedCategories'
   | 'deletedBudgets'
-  | 'journalEnabled';
+  | 'journalEnabled'
+  | 'globalWalletPick';
 
 export type SyncOperationType = 'upsert' | 'delete';
 

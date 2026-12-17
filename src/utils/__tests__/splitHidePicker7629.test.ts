@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    expect(VERSION_JSON.version).toBe("v7.7.37");
-    expect(VERSION_JSON.buildNumber).toBe(446);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(VERSION_JSON.version).toBe("v7.7.38");
+    expect(VERSION_JSON.buildNumber).toBe(447);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.37");
-    expect(entry.buildNumber).toBe(446);
-    expect(entry.changesMy[0]).toBe("Dashboard ကို dash လိပ်စာသီးခြားမှာ ထားပါတယ်။");
+    expect(entry.version).toBe("v7.7.38");
+    expect(entry.buildNumber).toBe(447);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု ရေးတဲ့နေရာမှာ အကန့် (နေ့စဉ်/အလုပ်/ကျန်းမာရေး…) နဲ့ ပုံစံ (နေ့စဉ် ပြန်သုံးသပ်မှု/အလုပ် မှတ်တမ်း/ကျန်းမာရေး မှတ်စု…) က ခပ်ဆင်ဆင် နှစ်စုံ ရှိနေလို့ ဘယ်ဟာ ရွေးရမလဲ ရှုပ်နေပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

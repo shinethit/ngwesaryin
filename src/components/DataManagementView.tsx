@@ -475,6 +475,13 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
           {/* [v7.6.64] Heading explanation behind an info icon. */}
           <HeadingInfoButton info={backupInfo} lang={lang} className="ml-auto" />
         </div>
+        {/* [v7.7.38] Export scope, always visible (not behind the
+            info icon): every export here carries ALL wallets —
+            the global wallet pick never narrows an export. The
+            exported data itself is unchanged. */}
+        <p data-export-scope-label className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
+          {pick('ပိုက်ဆံအိတ် အားလုံး ပါဝင်သည်', 'All wallets included', lang)}
+        </p>
 
         {backupInfo.open && (
         <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">

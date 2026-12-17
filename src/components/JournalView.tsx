@@ -3,7 +3,7 @@ import {
   BarChart3, Bookmark, Briefcase, CalendarDays, ChevronLeft, ChevronRight,
   Download, Flame, Hash, HeartHandshake, HeartPulse, History, Info,
   Check, LayoutGrid, LayoutTemplate, Lightbulb, List, ListTodo, Lock, MapPin, NotebookPen,
-  Palette, PenLine, Pencil, Plus, Search, Sparkles, Trash2, Users, X,
+  Palette, PenLine, Pencil, Plane, Plus, Search, Sparkles, Trash2, Users, Wallet, X,
 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
@@ -25,8 +25,9 @@ import {
   journalOnThisDay,
   journalPlaceOf,
   journalPromptForDate,
+  buildJournalInsights,
   journalSectionCounts,
-  journalSectionOf,
+  journalTopicsOf,
   journalStats,
   journalStreak,
   journalTagCounts,
@@ -75,6 +76,8 @@ export const JOURNAL_SECTION_ICONS: Record<JournalSectionId, React.FC<{ classNam
   family: Users,
   thoughts: Lightbulb,
   gratitude: HeartHandshake,
+  travel: Plane,
+  money: Wallet,
 };
 
 interface JournalViewProps {
@@ -195,6 +198,10 @@ export const JournalView: React.FC<JournalViewProps> = ({
   );
   const stats = useMemo(() => journalStats(notes, todayStr), [notes, todayStr]);
   const sectionCounts = useMemo(() => journalSectionCounts(notes), [notes]);
+  const insights = useMemo(
+    () => buildJournalInsights(notes, todayStr),
+    [notes, todayStr],
+  );
   const prompt = useMemo(() => journalPromptForDate(todayStr), [todayStr]);
   const onThisDay = useMemo(() => journalOnThisDay(notes, todayStr), [notes, todayStr]);
   const calendarCells = useMemo(
@@ -528,7 +535,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
       <div
         className="-mx-3 mb-2.5 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4"
         role="tablist"
-        aria-label={my ? 'မှတ်စု အကန့်များ' : 'Journal sections'}
+        aria-label={my ? 'မှတ်စု အကြောင်းအရာများ' : 'Journal topics'}
         data-journal-section-tabs="true"
       >
         <button
@@ -582,8 +589,8 @@ export const JournalView: React.FC<JournalViewProps> = ({
         />
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-1.5" data-journal-disclosure="true">
-        {panelChip('tools', Sparkles, my ? 'ပုံစံ/အကြံပြုချက်' : 'Templates', 'data-journal-tools-toggle')}
-        {panelChip('stats', BarChart3, my ? 'အနှစ်ချုပ်' : 'Stats', 'data-journal-stats-toggle')}
+        {panelChip('tools', Sparkles, my ? 'အကြောင်းအရာ/အကြံပြုချက်' : 'Topics', 'data-journal-tools-toggle')}
+        {panelChip('stats', BarChart3, my ? 'သုံးသပ်ချက်' : 'Insights', 'data-journal-stats-toggle')}
         <button
           type="button"
           aria-pressed={viewMode === 'calendar'}
@@ -707,12 +714,12 @@ export const JournalView: React.FC<JournalViewProps> = ({
           <div className="mt-4" data-journal-templates="true">
             <h2 className="flex items-center gap-1.5 text-xs font-black text-violet-950">
               <LayoutTemplate className="h-3.5 w-3.5 text-violet-600" />
-              {my ? 'ပုံစံဖြင့် စရေးမည်' : 'Start from a template'}
+              {my ? 'အကြောင်းအရာဖြင့် စရေးမည်' : 'Start with a topic'}
             </h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {JOURNAL_TEMPLATES.map((tpl) => (
                 <button key={tpl.id} type="button" data-journal-template={tpl.id}
-                  onClick={() => onAddWithTemplate?.(my ? tpl.bodyMy : tpl.bodyEn, activeSection)}
+                  onClick={() => onAddWithTemplate?.(my ? tpl.bodyMy : tpl.bodyEn, tpl.id as JournalSectionId)}
                   className="min-h-11 rounded-full bg-violet-50 px-3.5 text-xs font-black text-violet-700 ring-1 ring-violet-100">
                   {my ? tpl.my : tpl.en}
                 </button>
@@ -768,10 +775,109 @@ export const JournalView: React.FC<JournalViewProps> = ({
         </section>
       )}
 
-      {/* Stats panel: summary, mood/tag/colour filters, export */}
+      {/* Insights panel (သုံးသပ်ချက်): rule-based review of the
+          owner's own loaded notes, computed on this device —
+          counts and calm observations only, no scores/verdicts.
+          Summary, mood/tag/colour filters and export stay. */}
       {panel === 'stats' && (
-        <section className="mb-3 rounded-3xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-100" data-journal-stats-panel="true">
-          <h2 className="text-xs font-black text-violet-950">{my ? 'မှတ်စု အနှစ်ချုပ်' : 'Journal stats'}</h2>
+        <section className="mb-3 rounded-3xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-100" data-journal-stats-panel="true" data-journal-insights-panel="true">
+          <h2 className="text-xs font-black text-violet-950">{my ? 'မှတ်စု သုံးသပ်ချက်' : 'Journal insights'}</h2>
+          <p className="mt-1 flex items-start gap-1.5 text-[11px] font-semibold text-slate-400">
+            <Lock className="mt-0.5 h-3 w-3 shrink-0" />
+            <span>{my
+              ? 'ကိုယ့်မှတ်စုတွေကိုပဲ ဒီစက်ထဲမှာ ရေတွက်ပြထားတာပါ — အခြားသူ မမြင်ရပါ။'
+              : 'Counted on this device from your own notes only — nobody else can see this.'}</span>
+          </p>
+          {insights.totalEntries === 0 ? (
+            <p className="mt-2 text-xs font-semibold text-slate-500" data-journal-insights-empty="true">
+              {my ? 'မှတ်စု ရေးလာရင် ဒီမှာ သုံးသပ်ချက် ပေါ်လာပါမည်။' : 'Write a few notes and your review will appear here.'}
+            </p>
+          ) : (
+            <div data-journal-insights="true">
+              <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-800" data-journal-insights-summary="true">
+                {textOf({
+                  my: `ဒီအပတ် မှတ်စု ${insights.thisWeek.entries} ခု၊ ${insights.thisWeek.days} ရက် ရေးခဲ့ပါတယ် (အရင်အပတ် ${insights.lastWeek.entries} ခု)။ ဒီလမှာ ${insights.thisMonth.entries} ခု၊ ${insights.thisMonth.days} ရက် ရေးခဲ့ပြီး ဆက်တိုက် ${insights.streak} ရက် ရေးနေပါတယ်။`,
+                  en: `This week you wrote ${insights.thisWeek.entries} notes on ${insights.thisWeek.days} days (last week ${insights.lastWeek.entries}). This month: ${insights.thisMonth.entries} notes on ${insights.thisMonth.days} days, with a ${insights.streak}-day streak.`,
+                }, lang)}
+              </p>
+              {insights.topicCounts.length > 0 && (
+                <div className="mt-3" data-journal-insights-topics="true">
+                  <h3 className="text-[11px] font-black text-slate-500">{my ? 'အကြောင်းအရာအလိုက်' : 'By topic'}</h3>
+                  <div className="mt-1.5 grid gap-1.5">
+                    {insights.topicCounts.map(({ topic, count }) => (
+                      <div key={topic.id} data-journal-insights-topic={topic.id} data-count={count}
+                        className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                        <span className="w-28 shrink-0 truncate">{my ? topic.my : topic.en}</span>
+                        <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-violet-50">
+                          <span className="block h-full rounded-full bg-violet-500"
+                            style={{ width: `${Math.max(6, (count / insights.topicCounts[0].count) * 100)}%` }} />
+                        </span>
+                        <span className="w-8 shrink-0 text-right">{count}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="mt-3" data-journal-insights-mood="true">
+                <h3 className="text-[11px] font-black text-slate-500">
+                  {my ? 'စိတ်အခြေအနေ — နောက်ဆုံး ၁၄ ရက်' : 'Mood — last 14 days'}
+                </h3>
+                <div className="mt-1.5 flex items-end gap-1" data-journal-insights-mood-trend="true">
+                  {insights.moodTrend.map((day) => {
+                    const mood = day.mood ? JOURNAL_MOODS.find((m) => m.id === day.mood) : null;
+                    const level = mood ? 5 - JOURNAL_MOODS.findIndex((m) => m.id === mood.id) : 0;
+                    return (
+                      <span key={day.date} data-journal-insights-mood-day={day.date}
+                        data-mood={day.mood || 'none'} title={day.date}
+                        className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                        <span className="flex h-10 w-full items-end">
+                          <span className="w-full rounded-t-md"
+                            style={{
+                              height: mood ? `${level * 20}%` : '8%',
+                              background: mood ? mood.color : '#e2e8f0',
+                            }} />
+                        </span>
+                        <span className="text-[9px] font-bold text-slate-400">{day.date.slice(8)}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+                <p className="mt-1 text-[11px] font-semibold text-slate-500" data-journal-insights-mood-counts="true">
+                  {insights.moodCounts.filter((r) => r.count > 0).map(({ mood, count }) => {
+                    const label = JOURNAL_MOODS.find((m) => m.id === mood)!;
+                    return `${my ? label.my : label.en} ${count}`;
+                  }).join(' · ')}
+                </p>
+              </div>
+              {(insights.topTags.length > 0 || insights.topWords.length > 0) && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {insights.topTags.length > 0 && (
+                    <div data-journal-insights-tags="true">
+                      <h3 className="text-[11px] font-black text-slate-500">{my ? 'မကြာခဏ သုံးတဲ့ #အမှတ်အသား' : 'Frequent #tags'}</h3>
+                      <p className="mt-1 text-xs font-bold leading-relaxed text-slate-700">
+                        {insights.topTags.map(({ tag, count }) => `#${tag} · ${count}`).join('  ')}
+                      </p>
+                    </div>
+                  )}
+                  {insights.topWords.length > 0 && (
+                    <div data-journal-insights-words="true">
+                      <h3 className="text-[11px] font-black text-slate-500">{my ? 'မကြာခဏ ပါတဲ့ စကားလုံးများ' : 'Frequent words'}</h3>
+                      <p className="mt-1 text-xs font-bold leading-relaxed text-slate-700">
+                        {insights.topWords.map(({ word, count }) => `${word} · ${count}`).join('  ')}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+              {hasMore && (
+                <p className="mt-2 text-[11px] font-semibold text-slate-400" data-journal-insights-loaded-only="true">
+                  {my
+                    ? 'ဖွင့်ထားတဲ့ မှတ်စုများအပေါ် အခြေခံထားပါတယ် — မှတ်စုအားလုံး ဖွင့်ရင် ပိုစုံပါမည်။'
+                    : 'Based on the notes loaded so far — load all notes for the full picture.'}
+                </p>
+              )}
+            </div>
+          )}
           <p className="mt-1 text-xs font-bold leading-relaxed text-slate-600" data-journal-stats="true">
             {textOf({
               my: `မှတ်စု ${stats.totalEntries} ခု · ရေးခဲ့သောရက် ${stats.daysWritten} ရက် · ဒီလ ${stats.thisMonthEntries} ခု · အမှတ်အသား ${stats.bookmarked} ခု · စကားလုံး ${journalTotalWords(entries)} · အရှည်ဆုံး ဆက်တိုက်ရက် ${journalLongestStreak(entries)} ရက်`,
@@ -1020,8 +1126,9 @@ export const JournalView: React.FC<JournalViewProps> = ({
               </h2>
               <div className="grid grid-cols-1 items-start gap-2 lg:grid-cols-2">
                 {group.entries.map((entry) => {
-                  const section = JOURNAL_SECTIONS.find((s) => s.id === journalSectionOf(entry))!;
-                  const SectionIcon = JOURNAL_SECTION_ICONS[section.id];
+                  const topics = journalTopicsOf(entry)
+                    .map((id) => JOURNAL_SECTIONS.find((s) => s.id === id)!)
+                    .filter(Boolean);
                   const mood = journalMoodOf(entry);
                   const moodLabel = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
                   const tags = journalTagsOf(entry);
@@ -1032,18 +1139,25 @@ export const JournalView: React.FC<JournalViewProps> = ({
                     className={`rounded-3xl p-4 shadow-sm ring-1 ${color?.card || 'bg-white ring-slate-100'}`}
                     data-journal-entry-id={entry.id}
                     data-journal-entry-color={color?.id || 'none'}
-                    data-journal-entry-section={section.id}
+                    data-journal-entry-section={topics[0]?.id}
+                    data-journal-entry-topics={topics.map((s) => s.id).join(',')}
                   >
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setSectionTab(section.id)}
-                        className="flex min-h-11 items-center gap-1 rounded-full bg-violet-100 px-2.5 text-[11px] font-black text-violet-800"
-                        data-journal-section-chip={section.id}
-                      >
-                        <SectionIcon className="h-3.5 w-3.5" />
-                        {my ? section.my : section.en}
-                      </button>
+                      {topics.map((section) => {
+                        const SectionIcon = JOURNAL_SECTION_ICONS[section.id];
+                        return (
+                          <button
+                            key={section.id}
+                            type="button"
+                            onClick={() => setSectionTab(section.id)}
+                            className="flex min-h-11 items-center gap-1 rounded-full bg-violet-100 px-2.5 text-[11px] font-black text-violet-800"
+                            data-journal-section-chip={section.id}
+                          >
+                            <SectionIcon className="h-3.5 w-3.5" />
+                            {my ? section.my : section.en}
+                          </button>
+                        );
+                      })}
                       {journalPlaceOf(entry) && (
                         <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-emerald-50 px-2.5 text-[11px] font-black text-emerald-800" data-journal-place="true">
                           <MapPin className="h-3 w-3" />
@@ -1063,7 +1177,8 @@ export const JournalView: React.FC<JournalViewProps> = ({
                     {(moodLabel || tags.length > 0) && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {moodLabel && (
-                          <span data-journal-mood={mood} className="inline-flex min-h-11 items-center rounded-full bg-amber-100 px-2.5 text-[11px] font-black text-amber-800">
+                          <span data-journal-mood={mood} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 text-[11px] font-black text-slate-800">
+                            <span className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ background: moodLabel.color }} />
                             {textOf({ my: `စိတ်အခြေအနေ — ${moodLabel.my}`, en: `Mood — ${moodLabel.en}` }, lang)}
                           </span>
                         )}

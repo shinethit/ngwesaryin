@@ -547,33 +547,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: pick('၃။ ငွေကြေးကျန်းမာမှု အဆင့် ၇ ဆင့် အရောင်စနစ်', '3. 7-Tier Financial Health Score & Color Indicators', lang),
-      icon: Activity,
-      steps: lang === 'my' ? [
-        'လစဉ် ဘတ်ဂျက် စာမျက်နှာတွင် မိမိ၏ ဝင်ငွေ၊ ထွက်ငွေနှင့် စုဆောင်းငွေ အချိုးအစားအပေါ် အခြေခံ၍ ငွေကြေးကျန်းမာမှု ရမှတ် ကို အဆင့် ၇ ဆင့်ဖြင့် အလိုအလျောက် သုံးသပ်ပြသပေးပါသည်။',
-        '🌟 ခရမ်းရောင်: စုဆောင်းငွေ ပန်းတိုင်ထက် အဆမတန် ကျော်လွန်အောင်မြင်နေချိန်',
-        '🟢 အစိမ်းရောင်: 100% ပန်းတိုင်ပြည့်မီပြီး အလွန်ကောင်းမွန်သော အခြေအနေ',
-        '🌿 စိမ်းဖျော့ရောင်: 80% – 99% အခြေအနေတည်ငြိမ်ကောင်းမွန်ချိန်',
-        '🟡 အဝါရောင်: 60% – 79% အသုံးစရိတ် သတိထားသင့်သော အခြေအနေ',
-        '🟠 လိမ္မော်ရောင်: 40% – 59% သုံးစွဲမှု များပြားနေ၍ ချွေတာရန် လိုအပ်ချိန်',
-        '🔴 အနီရောင်: 40% အောက် အသုံးစရိတ် အန္တရာယ်ရှိနေချိန်',
-        '⬛🔴 အနက်နှင့် အနီရောင်: အသုံးစရိတ်က ဝင်ငွေထက် ကျော်လွန်၍ အနှုတ်ပြနေချိန်',
-        'ငွေကြေးကျန်းမာမှု ကတ် ကို နှိပ်၍ အဆင့် ၇ ဆင့် ဇယားနှင့် ကျန်းမာရေးမြှင့်တင်ရန် အကြံပြုချက်များကို အပြည့်အစုံ ကြည့်ရှုနိုင်ပါသည်။ စာရင်း မရှိသေးလျှင် အဆင့်အစား မီးခိုးရောင် "ဒေတာ မရှိသေးပါ" အဖြစ် ပြသပါမည်။',
-      ] : [
-        'Budget & Analytics features an automated 7-tier financial health scoring algorithm based on your income, expense, and savings ratios.',
-        '🌟 Violet Glow: Exceptional performance well beyond monthly savings target (Super Surplus).',
-        '🟢 Emerald Green: 100% savings target achieved with prime health (Optimal Health).',
-        '🌿 Light Green: 80% – 99% progress with resilient financial stability (Stable Health).',
-        '🟡 Amber / Yellow: 60% – 79% performance, advisory check recommended (Moderate).',
-        '🟠 Orange: 40% – 59% warning zone indicating elevated discretionary spending (Warning Alert).',
-        '🔴 Red: Below 40% critical threshold requiring immediate budget cutbacks (Critical Alert).',
-        '⬛🔴 Dark Crimson / Black: Spending exceeds income resulting in a cash deficit (Severe Deficit Alert).',
-        'Tap the Financial Health banner/card to view the tier comparison chart and personalized financial tips. With no records yet it shows a grey "no data" state instead of a score.',
-      ],
-    },
-    {
-      categoryId: 'budgets',
-      title: pick('၄။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', '4. Compare Price', lang),
+      title: pick('၃။ ဈေးနှုန်း နှိုင်းယှဉ်ခြင်း', '3. Compare Price', lang),
       icon: TrendingUp,
       steps: lang === 'my' ? [
         '"ဈေးနှုန်း နှိုင်းယှဉ်" Tab တွင် ပစ္စည်းတစ်ခုချင်းစီ၏ ဈေးအနိမ့်ဆုံး ဆိုင်နှင့် ဈေးနှုန်း သမိုင်းကို ကြည့်နိုင်သည်။',
@@ -587,7 +561,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: pick('၅။ ဘတ်ဂျက် အရှိန်နှင့် "ဒါကို ဝယ်လို့ ရနိုင်မလား"', '5. Budget Pace & "Can I Afford This?"', lang),
+      title: pick('၄။ ဘတ်ဂျက် အရှိန်နှင့် "ဒါကို ဝယ်လို့ ရနိုင်မလား"', '4. Budget Pace & "Can I Afford This?"', lang),
       icon: TrendingUp,
       steps: lang === 'my' ? [
         'ဘတ်ဂျက် တစ်ခုချင်းစီတွင် သုံးစွဲမှု အရှိန် ကို ပြသည် — ရက်ကျန်သေးသလောက် တစ်ရက်လျှင် ဘယ်လောက် သုံးနိုင်သေးသည်၊ ပုံမှန်ထက် ပိုသုံးနေသလား၊ နှေးနေသလား၊ ပုံမှန်အတိုင်းလား။',
@@ -601,23 +575,23 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       categoryId: 'budgets',
-      title: pick('၆။ ခံနိုင်ရည်အမှတ်၊ ကာလအကျဉ်းချုပ်နှင့် သုံးစွဲမှုပုံစံ', '6. Resilience Score, Period Summary & Spending Patterns', lang),
+      title: pick('၅။ ခံနိုင်ရည်အမှတ်၊ ကာလအကျဉ်းချုပ်နှင့် သုံးစွဲမှုပုံစံ', '5. Resilience Score, Period Summary & Spending Patterns', lang),
       icon: Activity,
       steps: lang === 'my' ? [
         'Analytics စာမျက်နှာတွင် ခံနိုင်ရည်အမှတ် ကို တိုင် ၅ တိုင်ဖြင့် ပြသည် — အရေးပေါ် ငွေ၊ အကြွေး ကျန်းမာမှု၊ စုဆောင်းနှုန်း၊ ဘတ်ဂျက် စည်းကမ်း၊ သုံးစွဲမှု အရှိန်။ တိုင်တစ်ခုကို နှိပ်လျှင် တွက်ချက်ပုံ အတိအကျ မြင်ရသည်။',
-        'ဒေတာ မရှိသော တိုင်ကို ပျမ်းမျှတွင် မထည့်ဘဲ ချန်ထားပြီး အကြောင်းပြချက်ကို ပြထားသည်။ ဤကတ်သည် ဘတ်ဂျက်စာမျက်နှာက ၇ ဆင့် ငွေကြေးကျန်းမာမှုအဆင့်နှင့် မတူသော ကတ်ဖြစ်သည်။',
+        'ဒေတာ မရှိသော တိုင်ကို ပျမ်းမျှတွင် မထည့်ဘဲ ချန်ထားပြီး အကြောင်းပြချက်ကို ပြထားသည်။',
         'ကာလအကျဉ်းချုပ်တွင် ထိုကာလ၏ အကြီးဆုံး တစ်ကြိမ်သုံး၊ ယခင်ကာလနှင့် နှိုင်းယှဉ်ချက်နှင့် နောက်တစ်ဆင့် အကြံပြုချက် တစ်ခုကို ပြသည်။',
         'သုံးစွဲမှုပုံစံတွင် အချိန်အလိုက် သုံးစွဲမှုနှင့် ဈေးတက်လာသော ဆိုင်များ/ကဏ္ဍများကို ပြသည် — နောက်မှ ဖြည့်သော မှတ်တမ်းများ အချိန်ခွဲတွင် မပါဝင်ပါ။',
       ] : [
         'The Analytics page shows a Resilience Score on five pillars — emergency buffer, debt health, savings rate, budget discipline, spending pace. Tap a pillar to see the exact inputs and formula.',
-        'A pillar with no data is left out of the average, with the reason shown. This is a different card from the 7-tier Financial Health Index on the Budget page.',
+        'A pillar with no data is left out of the average, with the reason shown.',
         'The period summary shows the largest single expense, comparison with the previous period, and one suggested next move.',
         'Spending patterns show time-of-day spending and shops/categories that crept up — backdated records are excluded from the time split.',
       ],
     },
     {
       categoryId: 'budgets',
-      title: pick('၇။ စာရင်းရှင်းတမ်း နှင့် Smart Filters', '7. Statement & Smart Filters', lang),
+      title: pick('၆။ စာရင်းရှင်းတမ်း နှင့် Smart Filters', '6. Statement & Smart Filters', lang),
       icon: FileSpreadsheet,
       noJump: true,
       steps: lang === 'my' ? [

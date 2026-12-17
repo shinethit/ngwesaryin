@@ -104,10 +104,10 @@ export function centreCapForTab(tab: string): number | null {
 export const RIGHT_RAIL_MAP: Record<string, readonly string[]> = {
   dashboard: ['slot:rail-calendar'], // [v7.7.4] calendar own column; budget below Hero, health centre
   transactions: ['slot:rail-calendar'], // [v7.7.4] calendar own column
-  analytics: ['slot:analytics-period', 'slot:analytics-health', 'month-summary'],
-  budgets: ['slot:analytics-period', 'slot:analytics-health', 'month-summary'],
+  analytics: ['slot:analytics-period', 'month-summary'],
+  budgets: ['slot:analytics-period', 'month-summary'],
   budget: ['slot:analytics-budget', 'month-summary'],
-  reports: ['slot:analytics-period', 'slot:analytics-health', 'month-summary'],
+  reports: ['slot:analytics-period', 'month-summary'],
   compare: ['compare-context'],
   debts: ['debts-summary'],
   wallets: ['wallets-summary'],

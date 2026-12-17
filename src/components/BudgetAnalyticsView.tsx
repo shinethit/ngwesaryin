@@ -7,8 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { CategoryTile } from './CategoryIcon';
 import { BudgetModal } from './BudgetModal';
 import { SpendingComparisonView } from './SpendingComparisonView';
-import { FinancialHealthModal } from './FinancialHealthModal';
-import { calculateFinancialHealth, isReconcileTransaction } from '../utils/financialHealth';
+import { isReconcileTransaction } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getPickedWallets } from '../utils/walletSelectionLabel';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
@@ -26,6 +25,7 @@ import { SegmentedPill } from './motion/SegmentedPill';
 // the ONE requiredThisCycle / safeToSpend functions.
 import { requiredThisCycle, remainingBudgetCommitments, todayBudgetFigures } from '../utils/affordability';
 import { AffordabilityCard } from './AffordabilityCard';
+import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 
 interface BudgetAnalyticsViewProps {
   transactions: Transaction[];
@@ -44,6 +44,10 @@ interface BudgetAnalyticsViewProps {
   // toggle alone governs, exactly as before.
   selectedWalletIds?: string[];
   selectedWallet?: string;
+  // [v7.7.38] True when the user explicitly picked (incl. explicit
+  // Select All) — with a pick the summary follows the pick ALONE
+  // and the Included/Separate/All scope toggle is hidden.
+  hasExplicitWalletSelection?: boolean;
   // [v7.6.95] Affordability inputs from AnalyticsView: the
   // wallet-scoped active debts and the scoped wallet balance.
   // Optional so the component never crashes without them.
@@ -69,11 +73,13 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   onOpenUpgradeModal,
   selectedWalletIds = [],
   selectedWallet = 'all',
+  hasExplicitWalletSelection = false,
   debts = [],
   scopedWalletBalance = 0,
   repeatingBillsMMK = 0,
 }) => {
   const [subTab, setSubTab] = useState<'budgets' | 'comparison'>('budgets');
+  const budgetSummaryInfo = useHeadingInfo();
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
     const today = new Date();
     const y = today.getFullYear();
@@ -83,7 +89,6 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<BudgetConfig | null>(null);
   const [expandedGeneral, setExpandedGeneral] = useState(true);
-  const [isHealthModalOpen, setIsHealthModalOpen] = useState(false);
   // [v7.5.60 S-47] App-styled delete confirm (replaces window.confirm).
   const [confirmDeleteCategoryId, setConfirmDeleteCategoryId] = useState<string | null>(null);
 
@@ -102,21 +107,30 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   const hasExcludedWallets = excludedWalletIds.size > 0;
   const [walletScope, setWalletScope] = useState<'all' | 'included' | 'separate'>('included');
 
-  // [v7.6.69] The global pick narrows the summary cards (an
-  // intersection with the scope toggle below): a picked wallet
-  // set counts only its wallets. No pick = the toggle alone.
-  // The per-budget numbers (monthTransactionsAll, M-13) never
-  // use this — a budget's own walletId governs those.
+  // [v7.7.38] The global pick ALONE governs the summary cards when
+  // a pick exists — subset, single, or explicit Select All (every
+  // wallet, Separate ones included). The old intersection with the
+  // Included/Separate/All scope toggle silently dropped a picked
+  // Separate wallet from the summary; the toggle now applies ONLY
+  // with no pick, and is hidden while a pick exists. The per-budget
+  // numbers (monthTransactionsAll, M-13) never use this — a
+  // budget's own walletId governs those.
+  const isExplicitAllWallets =
+    hasExplicitWalletSelection &&
+    wallets.length > 0 &&
+    selectedWalletIds.length === wallets.length;
   const pickedWalletIds = React.useMemo(() => {
+    if (isExplicitAllWallets) return getMatchingWalletIds(wallets);
     const picked = getPickedWallets(wallets, selectedWalletIds, selectedWallet);
     return picked ? getMatchingWalletIds(picked) : null;
-  }, [wallets, selectedWalletIds, selectedWallet]);
+  }, [wallets, selectedWalletIds, selectedWallet, isExplicitAllWallets]);
+  const hasGlobalWalletPick = pickedWalletIds !== null;
 
   // Month & wallet scope filters
   const monthTransactions = React.useMemo(() => {
     return transactions.filter((t) => {
       if (!t.date.startsWith(selectedMonth)) return false;
-      if (pickedWalletIds && !pickedWalletIds.has(t.walletId)) return false;
+      if (pickedWalletIds) return pickedWalletIds.has(t.walletId);
       if (hasExcludedWallets) {
         if (walletScope === 'included') return includedWalletIds.has(t.walletId);
         if (walletScope === 'separate') return excludedWalletIds.has(t.walletId);
@@ -146,9 +160,6 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   const monthlyIncome = monthTransactions
     .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((sum, t) => sum + convertTxToMMK(t), 0);
-  const monthlyExpense = monthTransactions
-    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
-    .reduce((sum, t) => sum + convertTxToMMK(t), 0);
 
   // [v7.5.60] BudgetModal % preview must NOT use the scope toggle -
   // the saved % limit is computed from the budget's own wallet(s),
@@ -158,20 +169,6 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   const monthlyIncomeAllWallets = monthTransactionsAll
     .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t)) // [v7.6.73] Reconcile lines are visible but never counted.
     .reduce((sum, t) => sum + convertTxToMMK(t), 0);
-
-  // [v7.6.72] Health-only sums: reconcile adjustments are excluded from
-  // the health inputs ONLY. monthlyIncome/monthlyExpense above stay
-  // untouched — they feed the displayed summary cards and budget bases.
-  const healthMonthlyIncome = monthTransactions
-    .filter((t) => t.type === 'income' && !isTransferTransaction(t) && !isReconcileTransaction(t))
-    .reduce((sum, t) => sum + convertTxToMMK(t), 0);
-  const healthMonthlyExpense = monthTransactions
-    .filter((t) => t.type === 'expense' && !isTransferTransaction(t) && !isReconcileTransaction(t))
-    .reduce((sum, t) => sum + convertTxToMMK(t), 0);
-
-  const healthResult = React.useMemo(() => {
-    return calculateFinancialHealth(healthMonthlyIncome, healthMonthlyExpense);
-  }, [healthMonthlyIncome, healthMonthlyExpense]);
 
   // [v7.5.74] Budgeted explicit category IDs (excluding UNBUDGETED_CATEGORY_ID)
   // — a multi-category budget covers every category in its resolved list,
@@ -438,27 +435,27 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             type="button"
             id="subtab-budgets"
             onClick={() => setSubTab('budgets')}
-            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2 py-2 min-w-0 whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-all ${
               subTab === 'budgets'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <PieChart className="w-4 h-4 text-violet-600" />
-            <span>{pick('လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု', 'Budget Limits & Tracking', lang)}</span>
+            <span className="truncate">{pick('ဘတ်ဂျက်', 'Budgets', lang)}</span>
           </button>
           <button
             type="button"
             id="subtab-comparison"
             onClick={() => setSubTab('comparison')}
-            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2 py-2 min-w-0 whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-all ${
               subTab === 'comparison'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <ArrowUpDown className="w-4 h-4 text-emerald-600" />
-            <span>{pick('ကာလအလိုက် သုံးစွဲမှု', 'Spending Comparison', lang)}</span>
+            <span className="truncate">{pick('ကာလအလိုက်', 'Comparison', lang)}</span>
           </button>
         </div>
 
@@ -479,8 +476,8 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           plan={plan}
           lang={lang}
           onOpenUpgradeModal={onOpenUpgradeModal}
-          // [v7.6.75 4-F6] The global pick governs the comparison
-          // scope (the local selector narrows within it). Per-budget
+          // [v7.7.38] The global pick governs the comparison scope
+          // alone (local selector hidden/reset). Per-budget
           // numbers are untouched — monthTransactionsAll above
           // never uses the pick.
           globalWalletIds={pickedWalletIds ? [...pickedWalletIds] : null}
@@ -489,19 +486,27 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         <>
           {/* Header & Controls — compact single row [v7.6.33] */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white px-3 py-2.5 sm:px-3.5 rounded-2xl border border-slate-200 shadow-xs">
-            <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                {pick('လစဉ် ဘတ်ဂျက် စီမံခန့်ခွဲမှု', 'Monthly Budget Management', lang)}
+            {/* [v7.7.38] Compact header (user order): one-line
+                title + quota inline; the old badge line and the
+                separate quota strip are gone. */}
+            <div className="flex items-center gap-2 min-w-0" data-budget-header="true">
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+                {pick('လစဉ် ဘတ်ဂျက်', 'Monthly Budget', lang)}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200 flex items-center gap-1">
-                <PieChart className="w-3.5 h-3.5 text-violet-600" />
-                {pick('ဘတ်ဂျက် ထိန်းချုပ်စနစ်', 'Budget Control', lang)}
+              <span className="shrink-0 text-[11px] font-black px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700" title={pick('ဘတ်ဂျက်ကဏ္ဍ အသုံးပြုမှု', 'Budget categories used', lang)}>
+                {budgets.length} / {plan !== 'premium' ? `${maxBudgetCategories} (${plan === 'guest' ? 'Guest' : 'Free'})` : '∞ (Premium)'}
               </span>
+              {plan !== 'premium' && (
+                <button onClick={onOpenUpgradeModal} className="shrink-0 text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 text-[11px] cursor-pointer">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span className="truncate">{pick('Premium', 'Premium', lang)}</span>
+                </button>
+              )}
             </div>
 
             {/* Month selector & Add budget button */}
             <div className="flex items-center gap-2.5 flex-wrap">
-              {hasExcludedWallets && (
+              {hasExcludedWallets && !hasGlobalWalletPick && (
                 <SegmentedPill<'included' | 'separate' | 'all'>
                   ariaLabel={pick('ပိုက်ဆံအိတ် စစ်ထုတ်မှု', 'Budget wallet scope', lang)}
                   containerClassName="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80 text-xs"
@@ -559,147 +564,72 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
                 {isFreeAtLimit ? (
                   <>
                     <Lock className="w-4 h-4" />
-                    <span>{pick('ကဏ္ဍတိုးရန် PRO သို့မြှင့်ပါ', 'Unlock More with PRO', lang)}</span>
+                    <span className="truncate">{pick('PRO သို့မြှင့်ပါ', 'Go PRO', lang)}</span>
                   </>
                 ) : (
                   <>
                     <Plus className="w-4 h-4" />
-                    <span>{pick('ဘတ်ဂျက်ကဏ္ဍ အသစ်ထည့်မည်', 'Add Budget Category', lang)}</span>
+                    <span className="truncate">{pick('အသစ်ထည့်မည်', 'Add', lang)}</span>
                   </>
                 )}
               </button>
             </div>
           </div>
 
-      {/* Plan & Category Quota Indicator */}
-      <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-700">
-            {pick('ဘတ်ဂျက်ကဏ္ဍ အသုံးပြုမှု:', 'Budget Categories Quota:', lang)}
+      {/* [v7.7.38] Budget summary: ONE compact card, 2x2 on phone
+          (user order: four tall cards wasted the screen). Income
+          explanation lives under the ⓘ. Labels one line. */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-3" data-budget-summary="true">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-slate-700 truncate">
+            {pick('ဘတ်ဂျက် အကျဉ်းချုပ်', 'Budget summary', lang)}
+            <span className="text-slate-400 font-semibold"> · {formatMonthLabel(selectedMonth)}</span>
           </span>
-          <span className="font-black px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-900">
-            {budgets.length} / {plan !== 'premium' ? `${maxBudgetCategories} (${plan === 'guest' ? 'Guest' : 'Free Plan'})` : '∞ (Premium)'}
-          </span>
+          <HeadingInfoButton info={budgetSummaryInfo} lang={lang} className="!w-8 !h-8 [&>svg]:!w-5 [&>svg]:!h-5" />
         </div>
-
-        {plan !== 'premium' ? (
-          <button
-            onClick={onOpenUpgradeModal}
-            className="text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 text-xs"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{pick('ကဏ္ဍ အကန့်အသတ်မရှိ သတ်မှတ်လိုပါက Premium', 'Upgrade for unlimited categories', lang)}</span>
-            <ArrowRight className="w-3 h-3" />
-          </button>
-        ) : (
-          <span className="text-emerald-700 font-semibold flex items-center gap-1">
-            <CheckCircle className="w-3.5 h-3.5" />
-            <span>{pick('Premium ဖြင့် အကန့်အသတ်မရှိ ကဏ္ဍများ သတ်မှတ်နိုင်သည်', 'Unlimited budget categories enabled', lang)}</span>
-          </span>
+        {budgetSummaryInfo.open && (
+          <p className="text-[11px] text-slate-500 leading-relaxed pb-1">
+            {pick('ဝင်ငွေက ရွေးထားသော ပိုက်ဆံအိတ်များ၏ ဝင်ငွေသာ — သီးသန့်ပိုက်ဆံအိတ်နှင့် ချိတ်ထားသော % ဘတ်ဂျက်များသည် ထိုပိုက်ဆံအိတ်၏ ဝင်ငွေကို အခြေခံသည် (ဘတ်ဂျက်ကတ်တစ်ခုချင်းစီတွင် ဖော်ပြထားသည်)', 'Income counts the selected wallets only — a % budget on a Separate wallet uses that wallet’s own income as its base (shown on each budget card)', lang)}
+          </p>
         )}
-      </div>
-
-      {/* Financial Health Status Banner (with 7-tier gamified color scale) */}
-      <div
-        onClick={() => setIsHealthModalOpen(true)}
-        className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer shadow-xs active:scale-98 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${healthResult.theme.cardBg} ${healthResult.theme.cardBorder} ${healthResult.theme.glowEffect}`}
-        title={pick('ငွေကြေးကျန်းမာမှု အသေးစိတ်ကြည့်ရန် နှိပ်ပါ', 'Click to view Financial Health breakdown', lang)}
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs text-xl ${healthResult.theme.iconBg}`}>
-            {healthResult.emoji}
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-x-3 gap-y-2">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 truncate">{pick('ဝင်ငွေ', 'Income', lang)}</div>
+            <div className="text-lg font-bold text-emerald-700 truncate" title={formatMMK(monthlyIncome)}>
+              <OdometerText value={formatLakhs(monthlyIncome, lang)} />
+            </div>
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-xs sm:text-sm font-bold ${healthResult.theme.titleColor}`}>
-                {pick('ယခုလ ငွေကြေးကျန်းမာမှု အဆင့်', 'Monthly Financial Health', lang)}
-              </span>
-              <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${healthResult.theme.badgeBg} ${healthResult.theme.badgeText}`}>
-                {textOf(healthResult.badgeText, lang)}
-              </span>
+            <div className="text-[11px] font-semibold text-slate-500 truncate">{pick('စုစုပေါင်း ဘတ်ဂျက်', 'Total Budget Cap', lang)}</div>
+            <div className="text-lg font-bold text-slate-900 truncate" title={formatMMK(totalBudgetLimit)}>
+              <OdometerText value={formatLakhs(totalBudgetLimit, lang)} />
             </div>
-            <p className={`text-xs font-semibold truncate mt-0.5 ${healthResult.theme.subtitleColor}`}>
-              {textOf(healthResult.statusText, lang)}
-              {' • '}
-              <span className="opacity-90">{textOf(healthResult.summary, lang)}</span>
-            </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-          <span className={`text-xs font-bold underline ${healthResult.theme.isDarkTheme ? 'text-rose-300' : 'text-violet-600'}`}>
-            {pick('အရောင် ၇ မျိုး အသေးစိတ် ❯', '7 Tiers Details ❯', lang)}
-          </span>
-        </div>
-      </div>
-
-      {/* Monthly Financial Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        {/* Income Reference */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>{pick('ယခုလ ဝင်ငွေ (ရောထားသော ပိုက်ဆံအိတ်များ)', 'Monthly Income (Included Wallets)', lang)}</span>
-            <Percent className="w-4 h-4 text-emerald-500" />
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 truncate">{pick('သုံးစွဲပြီး', 'Budgeted Spent', lang)}</div>
+            <div className="text-lg font-bold text-rose-700 truncate" title={formatMMK(totalBudgetSpent)}>
+              <OdometerText value={formatLakhs(totalBudgetSpent, lang)} />
+            </div>
+            <div className="text-[10px] text-slate-400 truncate">
+              {totalBudgetLimit > 0
+                ? `${Math.round((totalBudgetSpent / totalBudgetLimit) * 100)}% ${pick('သုံးစွဲပြီး', 'used', lang)}`
+                : totalBudgetSpent > 0 ? `— ${pick('ဘတ်ဂျက်ကျော်လွန်', 'Over budget', lang)}` : '0%'}
+            </div>
           </div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1" title={formatMMK(monthlyIncome)}>
-            <OdometerText value={formatLakhs(monthlyIncome, lang)} />
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-500 truncate">{pick('လက်ကျန်ငွေ', 'Budget Remaining', lang)}</div>
+            <div
+              className={`text-lg font-bold truncate ${totalBudgetLimit - totalBudgetSpent >= 0 ? 'text-emerald-600' : 'text-rose-700'}`}
+              title={formatMMK(totalBudgetLimit - totalBudgetSpent)}
+            >
+              {formatLakhs(totalBudgetLimit - totalBudgetSpent, lang)}
+            </div>
+            <div className="text-[10px] text-slate-400 truncate">
+              {totalBudgetLimit - totalBudgetSpent >= 0
+                ? pick('ပုံမှန်ရှိသည်', 'Within budget', lang)
+                : pick('ဘတ်ဂျက် ကျော်လွန်နေသည်', 'Over budget overall', lang)}
+            </div>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {pick('ရောထားသော ပိုက်ဆံအိတ်များ၏ ဝင်ငွေသာ — သီးသန့်ပိုက်ဆံအိတ်နှင့် ချိတ်ထားသော % ဘတ်ဂျက်များသည် ထိုပိုက်ဆံအိတ်၏ ဝင်ငွေကို အခြေခံသည် (ဘတ်ဂျက်ကတ်တစ်ခုချင်းစီတွင် ဖော်ပြထားသည်)', 'Included-wallets income only — a % budget on a Separate wallet uses that wallet’s own income as its base (shown on each budget card)', lang)}
-          </p>
-        </div>
-
-        {/* Total Budget Limit */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>{pick('စုစုပေါင်း ဘတ်ဂျက်', 'Total Budget Cap', lang)}</span>
-            <PieChart className="w-4 h-4 text-violet-500" />
-          </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1" title={formatMMK(totalBudgetLimit)}>
-            <OdometerText value={formatLakhs(totalBudgetLimit, lang)} />
-          </div>
-        </div>
-
-        {/* Total Actual Spent */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>{pick('ဘတ်ဂျက်အတွင်း သုံးစွဲပြီး', 'Budgeted Spent', lang)}</span>
-            <TrendingDown className="w-4 h-4 text-rose-700" />
-          </div>
-          <div className="text-2xl font-bold text-rose-700 mt-1" title={formatMMK(totalBudgetSpent)}>
-            <OdometerText value={formatLakhs(totalBudgetSpent, lang)} />
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {totalBudgetLimit > 0
-              ? `${Math.round((totalBudgetSpent / totalBudgetLimit) * 100)}% ${pick('သုံးစွဲပြီး', 'used', lang)}`
-              : totalBudgetSpent > 0 ? `— ${pick('ဘတ်ဂျက်ကျော်လွန်', 'Over budget', lang)}` : '0%'}
-          </p>
-        </div>
-
-        {/* Budget Balance */}
-        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>{pick('ဘတ်ဂျက် လက်ကျန်ငွေ', 'Budget Remaining', lang)}</span>
-            {totalBudgetLimit - totalBudgetSpent >= 0 ? (
-              <CheckCircle className="w-4 h-4 text-emerald-500" />
-            ) : (
-              <AlertTriangle className="w-4 h-4 text-rose-700" />
-            )}
-          </div>
-          <div
-            className={`text-2xl font-bold mt-1 ${
-              totalBudgetLimit - totalBudgetSpent >= 0
-                ? 'text-emerald-600'
-                : 'text-rose-700'
-            }`}
-          >
-            <span title={formatMMK(totalBudgetLimit - totalBudgetSpent)}>{formatLakhs(totalBudgetLimit - totalBudgetSpent, lang)}</span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {totalBudgetLimit - totalBudgetSpent >= 0
-              ? (pick('ငွေပိုမထွက်ဘဲ ပုံမှန်ရှိသည်', 'Safe cash flow', lang))
-              : (pick('ဘတ်ဂျက် ကျော်လွန်နေသည်', 'Over budget overall', lang))}
-          </p>
         </div>
       </div>
 
@@ -1232,13 +1162,6 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         onSubmit={handleSaveModal}
       />
 
-      {/* Gamified Financial Health Details Modal */}
-      <FinancialHealthModal
-        isOpen={isHealthModalOpen}
-        onClose={() => setIsHealthModalOpen(false)}
-        health={healthResult}
-        lang={lang}
-      />
     </div>
   );
 };

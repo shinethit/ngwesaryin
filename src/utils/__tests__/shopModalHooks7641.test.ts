@@ -85,7 +85,6 @@ describe('hooks-after-early-return sweep (v7.6.41 C)', () => {
     '../../components/DatabaseSyncTrackerModal.tsx',
     '../../components/DebtModal.tsx',
     '../../components/FeedbackModal.tsx',
-    '../../components/FinancialHealthModal.tsx',
     '../../components/GlobalSearchModal.tsx',
     '../../components/ItemPriceHistoryModal.tsx',
     '../../components/LanguagePickerModal.tsx',

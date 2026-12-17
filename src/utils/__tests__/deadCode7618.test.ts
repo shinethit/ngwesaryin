@@ -46,7 +46,6 @@ const DATA_MGMT_SRC = src('../../components/DataManagementView.tsx');
 const NAVBAR_SRC = src('../../components/Navbar.tsx');
 const LOGIN_SRC = src('../../components/LoginScreen.tsx');
 const FEEDBACK_SRC = src('../../components/FeedbackModal.tsx');
-const HEALTH_SRC = src('../../components/FinancialHealthModal.tsx');
 const SHARED_WALLET_SRC = src('../../lib/sharedWalletService.ts');
 const SHOP_REMINDERS_SRC = src('../../utils/shopDetailsReminders.ts');
 
@@ -288,12 +287,9 @@ describe('passed-but-ignored props removed (v7.6.18)', () => {
     expect(LOGIN_SRC).toContain('isSignUp');
   });
 
-  it('FeedbackModal onSuccess and FinancialHealthModal budget navigation are gone', () => {
+  it('FeedbackModal onSuccess gone; FinancialHealthModal removed entirely (v7.7.38)', () => {
     expect(FEEDBACK_SRC).not.toContain('onSuccess');
     expect(FEEDBACK_SRC).toContain('setIsSuccess(true)');
-    expect(HEALTH_SRC).not.toContain('onNavigateToBudgets');
-    expect(HEALTH_SRC).toContain('onNavigateToAnalytics');
-    expect(HEALTH_SRC).toContain('<span />');
   });
 
   it('shop-dismissed event dispatch is gone; ngwe_theme is out of the storage allowlist', () => {
@@ -359,23 +355,23 @@ describe('Version bump to v7.6.27 (build 342)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.37");
-    expect(CURRENT_BUILD_NUMBER).toBe(446);
-    expect(VERSION_JSON.version).toBe("v7.7.37");
-    expect(VERSION_JSON.buildNumber).toBe(446);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.38");
+    expect(CURRENT_BUILD_NUMBER).toBe(447);
+    expect(VERSION_JSON.version).toBe("v7.7.38");
+    expect(VERSION_JSON.buildNumber).toBe(447);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.37");
-    expect(entry.buildNumber).toBe(446);
+    expect(entry.version).toBe("v7.7.38");
+    expect(entry.buildNumber).toBe(447);
     expect(entry.releaseDate).toBe('2026-12-16');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Dashboard");
-    expect(entry.titleEn).toBe("Dashboard");
+    expect(entry.titleMy).toBe("မှတ်စု အကြောင်းအရာ ပေါင်း၊ ပြက္ခဒိန် အပတ်/လ၊ ပိုက်ဆံအိတ် တစ်ခုတည်း၊ သင်္ကေတပုံ ပြန်ထား");
+    expect(entry.titleEn).toBe("Journal topics merged, calendar week/month, one wallet choice, icons restored");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toBe("Dashboard ကို dash လိပ်စာသီးခြားမှာ ထားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Dashboard now lives on the dash address.");
+    expect(entry.changesMy).toHaveLength(20);
+    expect(entry.changesEn).toHaveLength(20);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု ရေးတဲ့နေရာမှာ အကန့် (နေ့စဉ်/အလုပ်/ကျန်းမာရေး…) နဲ့ ပုံစံ (နေ့စဉ် ပြန်သုံးသပ်မှု/အလုပ် မှတ်တမ်း/ကျန်းမာရေး မှတ်စု…) က ခပ်ဆင်ဆင် နှစ်စုံ ရှိနေလို့ ဘယ်ဟာ ရွေးရမလဲ ရှုပ်နေပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — The journal editor had two near-duplicate pickers: Sections (Daily/Work/Health…) and Templates (Daily reflection/Work log/Health note…), so it was unclear which one to choose.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

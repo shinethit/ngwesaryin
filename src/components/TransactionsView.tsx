@@ -8,7 +8,7 @@ import { DELETED_USER_LABEL } from '../data/accountDeletionPolicy';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
 import { JadeEmptyStateArt } from './icons/JadeReserveIcons';
-import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
+import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { TransactionSyncDetailModal } from './TransactionSyncDetailModal';

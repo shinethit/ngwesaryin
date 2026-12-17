@@ -112,7 +112,6 @@ describe('layout bands (v7.7.3)', () => {
     expect(rightRailCardsForTab('transactions')).toEqual(['slot:rail-calendar']);
     expect(rightRailCardsForTab('reports')).toEqual([
       'slot:analytics-period',
-      'slot:analytics-health',
       'month-summary',
     ]);
     expect(rightRailCardsForTab('analytics')).toEqual(
@@ -139,7 +138,6 @@ describe('layout bands (v7.7.3)', () => {
     }
     expect([...slotNames].sort()).toEqual([
       'analytics-budget',
-      'analytics-health',
       'analytics-period',
       'rail-calendar',
     ]);
@@ -229,7 +227,7 @@ describe('single-slot moved cards: no duplicate mount (v7.7.3)', () => {
     expect(ANALYTICS).not.toContain('<SmartCalendarCard');
   });
 
-  it('calendar/health/budget/period move via MovableCard slots', () => {
+  it('calendar/budget/period move via MovableCard slots (health removed v7.7.38)', () => {
     expect(DASHBOARD).toContain("slot={isDesktopUp ? 'rail-calendar' : null}");
     // [v7.7.4] Budget below Hero + health in centre: no rail slots.
     expect(DASHBOARD).not.toContain('dash-health');
@@ -242,7 +240,7 @@ describe('single-slot moved cards: no duplicate mount (v7.7.3)', () => {
     expect(budgetAt).toBeGreaterThan(heroAt);
     expect(DASHBOARD).not.toContain('FinancialHealthCard');
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-period' : null}");
-    expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-health' : null}");
+    expect(ANALYTICS).not.toContain('analytics-health');
     expect(ANALYTICS).toContain("slot={isDesktopUp ? 'analytics-budget' : null}");
   });
 

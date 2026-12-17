@@ -41,6 +41,9 @@ export const USER_DOC_ENTITY_TYPES = [
   'deletedCategories',
   'deletedBudgets',
   'journalEnabled',
+  // [v7.7.38] The ONE global wallet pick (globalWalletIds /
+  // globalWalletExplicit / globalWalletUpdatedAt on users/{uid}).
+  'globalWalletPick',
 ] as const;
 
 export type UserDocEntityType = (typeof USER_DOC_ENTITY_TYPES)[number];
@@ -188,4 +191,99 @@ export function parseStringList(value: unknown): string[] | null {
 /** savingsTargetEnabled: a real boolean only. */
 export function parseBoolean(value: unknown): boolean | null {
   return typeof value === 'boolean' ? value : null;
+}
+
+/**
+ * [v7.7.38] Global wallet pick sync decision. The pick was
+ * localStorage-only, so a pick on one device never reached another.
+ * Now users/{uid}.globalWalletIds + globalWalletExplicit +
+ * globalWalletUpdatedAt is cloud truth via onSnapshot, writes are
+ * queued (writeUserDocFields), conflict is last-writer-wins by
+ * timestamp — the same shape as the journalEnabled flag. Guest
+ * stays local-only (callers never write or listen).
+ *
+ * - Cloud newer than local: adopt (ids + explicit + timestamp).
+ * - Local newer than cloud: upload-local (this device's pick wins).
+ * - Equal timestamps: ignore either way. Identical = echo of our
+ *   own write. Differing at the same timestamp is a simultaneous
+ *   pick or this device's stale-id prune of the same pick —
+ *   adopting would re-add pruned ids and loop prune/adopt forever,
+ *   so each device keeps its pick until the next real pick.
+ * - Own write still queued and local is at least as new: ignore —
+ *   a snapshot must not clobber the still-unconfirmed local pick.
+ * - Cloud fields absent: a device that has ever picked (ids,
+ *   explicit, or a reset timestamp) migrates its pick up; a device
+ *   that never picked uploads nothing (untouched default preserved).
+ * - Malformed cloud fields: ignore — never wipe the local pick,
+ *   never overwrite the cloud.
+ */
+export interface GlobalWalletPick {
+  ids: string[];
+  explicit: boolean;
+  at: number;
+}
+
+export type GlobalWalletPickDecision =
+  | ({ action: 'adopt' } & GlobalWalletPick)
+  | ({ action: 'upload-local' } & GlobalWalletPick)
+  | { action: 'ignore'; reason: 'echo' | 'tie' | 'own-write-pending' | 'absent' | 'malformed' };
+
+export interface GlobalWalletPickSnapshotInput {
+  /** Raw cloud globalWalletIds; undefined = field absent. */
+  cloudIds: unknown;
+  /** Raw cloud globalWalletExplicit; undefined = field absent. */
+  cloudExplicit: unknown;
+  /** Raw cloud globalWalletUpdatedAt; undefined = field absent. */
+  cloudAt: unknown;
+  localIds: string[];
+  localExplicit: boolean;
+  /** Persisted local pick timestamp; 0 = never picked on this device. */
+  localAt: number;
+  ownWritePending: boolean;
+  /** Injectable clock for the absent-cloud migration timestamp. */
+  now?: number;
+}
+
+export function decideGlobalWalletPickSnapshot(
+  input: GlobalWalletPickSnapshotInput,
+): GlobalWalletPickDecision {
+  const { localIds, localExplicit, localAt, ownWritePending } = input;
+  const cloudPresent =
+    input.cloudIds !== undefined ||
+    input.cloudExplicit !== undefined ||
+    input.cloudAt !== undefined;
+  if (cloudPresent) {
+    const ids = parseStringList(input.cloudIds);
+    const explicit = parseBoolean(input.cloudExplicit);
+    const at =
+      typeof input.cloudAt === 'number' && Number.isFinite(input.cloudAt) && input.cloudAt >= 0
+        ? input.cloudAt
+        : null;
+    if (ids === null || explicit === null || at === null) {
+      return { action: 'ignore', reason: 'malformed' };
+    }
+    if (ownWritePending && localAt >= at) {
+      return { action: 'ignore', reason: 'own-write-pending' };
+    }
+    if (at > localAt) return { action: 'adopt', ids, explicit, at };
+    if (localAt > at) {
+      return { action: 'upload-local', ids: localIds, explicit: localExplicit, at: localAt };
+    }
+    const samePick =
+      explicit === localExplicit &&
+      ids.length === localIds.length &&
+      ids.every((id, i) => id === localIds[i]);
+    if (samePick) return { action: 'ignore', reason: 'echo' };
+    return { action: 'ignore', reason: 'tie' };
+  }
+  if (ownWritePending) return { action: 'ignore', reason: 'own-write-pending' };
+  if (localIds.length === 0 && !localExplicit && localAt === 0) {
+    return { action: 'ignore', reason: 'absent' };
+  }
+  return {
+    action: 'upload-local',
+    ids: localIds,
+    explicit: localExplicit,
+    at: localAt || input.now || Date.now(),
+  };
 }

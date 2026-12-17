@@ -275,6 +275,7 @@ export function SplitEditor(props: SplitEditorProps) {
                                 list={`shop-suggestions-split-${idx}`}
                                 autoComplete="off"
                                 value={row.shopName}
+                                onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
                                 onChange={(e) => updateSplitRow(idx, { shopName: e.target.value })}
                                 placeholder={pick('ဆိုင် (မထည့်ရင် အထက်က ဆိုင်အမည်)', 'Shop (blank = entry shop above)', lang)}
                                 aria-label={pickTpl('တန်း {0} ဆိုင်', 'Row {0} shop', lang, idx + 1)}

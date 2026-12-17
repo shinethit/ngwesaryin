@@ -72,9 +72,17 @@ export function requiredThisCycle(
 }
 
 export interface SafeToSpendResult {
-  /** Balance minus required minus remaining budget commitments. */
+  /**
+   * [v7.7.38] What is safe to spend: balance minus required minus
+   * remaining budget commitments, CLAMPED at 0. A negative "safe to
+   * spend" is meaningless (user order 2026-12-17) — the overshoot
+   * is reported separately as `shortfall`, never as a negative
+   * safe amount.
+   */
   safe: number;
-  /** Balance minus required (before budget commitments). */
+  /** How far balance falls short of required + commitments (>= 0). */
+  shortfall: number;
+  /** Balance minus required (before budget commitments), raw. */
   afterRequired: number;
 }
 
@@ -88,8 +96,10 @@ export function safeToSpend(
   const commitments = Number.isFinite(remainingCommitmentsMMK)
     ? remainingCommitmentsMMK
     : 0;
+  const raw = balance - required - commitments;
   return {
-    safe: balance - required - commitments,
+    safe: Math.max(0, raw),
+    shortfall: Math.max(0, -raw),
     afterRequired: balance - required,
   };
 }
@@ -111,7 +121,7 @@ export function affordabilityVerdict(
   requiredMMK: number,
 ): AffordabilityVerdict {
   if (!Number.isFinite(amountMMK) || amountMMK <= 0) return 'no-amount';
-  if (safe.safe >= 0 && amountMMK <= safe.safe) return 'comfortable';
+  if (safe.safe > 0 && amountMMK <= safe.safe) return 'comfortable';
   if (amountMMK > balanceMMK - requiredMMK) return 'over';
   return 'tight';
 }

@@ -38,7 +38,7 @@ import {
 import { keypadPress, type KeypadKey } from '../utils/amountKeypad';
 import { itemAmount, resolveSaveAmount } from '../utils/txAmountGuard';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryIcons';
+import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
 import { CategoryPickerModal } from './CategoryPickerModal';
 import { CategoryPickerSection } from './transaction-modal/CategoryPickerSection';
@@ -54,6 +54,7 @@ import type { UnifiedItemInfo } from '../utils/itemIntelligence';
 // in the reminder store.
 import { isShopNameNeedingDetails, loadShopDetailDismissedKeys, type ShopDetailsLike } from '../utils/shopDetailsReminders';
 import { isDuplicateShopName, shopDatalistSuggestions } from '../utils/shopSave';
+import { createTxSubmitLatch, preventShopFieldEnter } from '../utils/txSubmitGuard';
 // [v7.5.82] Menu units for the shopping-list rows + unit carry-through.
 // [v7.5.95 U1] 'အခြား' reveals a free-text unit; typed units persist
 // under 'ngwe_custom_units' and reappear as select options.
@@ -297,6 +298,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const autoSelectDoneRef = React.useRef(false);
   const autoSelectedRef = React.useRef(false);
   const formRef = React.useRef<HTMLFormElement>(null);
+  // [v7.7.38] Synchronous one-save latch (see txSubmitGuard):
+  // correcting shop details / double-tapping save / Enter in a
+  // shop field can never create a second transaction line.
+  const submitLatchRef = useRef(createTxSubmitLatch());
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(isOpen, dialogRef);
 
@@ -494,6 +499,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       }
       // [v7.6.03] A fresh open gets a fresh one-time auto-select.
       if (isNewlyOpened) {
+        submitLatchRef.current.reset();
         autoSelectDoneRef.current = false;
         autoSelectedRef.current = false;
         // [v7.6.96] Fresh open = pot picker off, no pot pre-picked.
@@ -2086,6 +2092,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting || !isActionAllowed) return;
+    if (submitLatchRef.current.isSaved()) return;
     const numAmount = parseMyanmarNumber(amount);
     // [v7.6.73] Moved up verbatim from below (isMultiRow): the save
     // predicate must be defined before its first use, and the old
@@ -2104,6 +2111,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       return;
     }
 
+    if (!submitLatchRef.current.tryBegin()) return;
     setIsSubmitting(true);
     setFormError('');
 
@@ -2120,6 +2128,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (!pot || !onEntryPotTransfer) {
         setFormError(pick('ပိုက်ဆံအိတ်မှတ်တမ်း ထည့်သွင်း၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not record the wallet transaction — please try again', lang));
         setIsSubmitting(false);
+        submitLatchRef.current.release();
         return;
       }
       if (typeof localStorage !== 'undefined' && walletId) {
@@ -2135,8 +2144,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (!potOk) {
         setFormError(pick('ပိုက်ဆံအိတ်မှတ်တမ်း ထည့်သွင်း၍ မရပါ — ထပ်ကြိုးစားပါ', 'Could not record the wallet transaction — please try again', lang));
         setIsSubmitting(false);
+        submitLatchRef.current.release();
         return;
       }
+      submitLatchRef.current.markSaved();
       setIsSubmitting(false);
       onClose();
       return;
@@ -2254,12 +2265,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           const okBackfill = await askBackfill(odoNum, currVeh.currentOdometer || 0);
           if (!okBackfill) {
             setIsSubmitting(false);
+        submitLatchRef.current.release();
             return;
           }
         }
         if (!editingOwnOdometer && !editingUnlinkedLog && lastFuelLogForComparison && odoNum === lastFuelLogForComparison.odometer) {
           setFormError(pick('Odometer သည် ယခင်မှတ်တမ်းနှင့် တူနေပါသည်။ (Double Entry ကာကွယ်ရန်)', 'Odometer is the same as the last entry.', lang));
           setIsSubmitting(false);
+        submitLatchRef.current.release();
           return;
         }
         
@@ -2292,12 +2305,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           const okBackfill = await askBackfill(odoNum, currVeh.currentOdometer || 0);
           if (!okBackfill) {
             setIsSubmitting(false);
+        submitLatchRef.current.release();
             return;
           }
         }
         if (!editingOwnOdometer && !editingUnlinkedLog && lastMaintLogForComparison && odoNum === lastMaintLogForComparison.odometer) {
           setFormError(pick('Odometer သည် ယခင်မှတ်တမ်းနှင့် တူနေပါသည်။ (Double Entry ကာကွယ်ရန်)', 'Odometer is the same as the last entry.', lang));
           setIsSubmitting(false);
+        submitLatchRef.current.release();
           return;
         }
         vehicleLinkPayload = {
@@ -2321,6 +2336,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         if (!maintExpiryDate) {
           setFormError(pick('လိုင်စင် ကုန်ဆုံးမည့်ရက်စွဲ ထည့်ပေးပါ', 'Please enter the license expiry date', lang));
           setIsSubmitting(false);
+        submitLatchRef.current.release();
           return;
         }
         vehicleLinkPayload = {
@@ -2374,6 +2390,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           if (psiValues.some((v) => Number.isNaN(v) || v < 10 || v > 80)) {
             setFormError(pick('လေပေါင်ချိန် (PSI) ကို 10 မှ 80 အတွင်း ထည့်ပေးပါ', 'Please enter PSI values between 10 and 80', lang));
             setIsSubmitting(false);
+        submitLatchRef.current.release();
             return;
           }
           // [v7.5.55] Motorcycles store frontPsi/rearPsi only — the
@@ -2403,6 +2420,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (!targetCategory) {
         setFormError(pick('ကဏ္ဍ ရွေးချယ်ပေးပါ', 'Please select a category', lang));
         setIsSubmitting(false);
+        submitLatchRef.current.release();
         return;
       }
 
@@ -2499,6 +2517,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               : (pickTpl('ခွဲရေးပမာဏ စုစုပေါင်းသည် စုစုပေါင်းပမာဏ ({0}) နှင့် အတိအကျ တူရပါမည်', 'Split amounts must add up exactly to the total ({0})', lang, formatMMK(numAmount)))
           );
           setIsSubmitting(false);
+        submitLatchRef.current.release();
           return;
         }
         validSplits = built;
@@ -2516,6 +2535,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (isTransferTx && (!transferToWalletId || transferToWalletId === walletId)) {
         setFormError(pick('ငွေလွှဲရန် အခြား ပိုက်ဆံအိတ် ရွေးပေးပါ (ပိုက်ဆံအိတ် တစ်ခုတည်းသာ ရှိသေးလျှင် ပိုက်ဆံအိတ် အသစ် အရင်ထည့်ပါ)', 'Please select a destination wallet for the transfer (add another wallet first if you only have one)', lang));
         setIsSubmitting(false);
+        submitLatchRef.current.release();
         return;
       }
 
@@ -2535,6 +2555,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           const proceed = await askSplitOff(loss.unnamed, loss.named);
           if (!proceed) {
             setIsSubmitting(false);
+        submitLatchRef.current.release();
             return;
           }
         }
@@ -2737,6 +2758,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // name still needs details, hand the name to App (which shows the
       // prompt) and close as usual — the prompt never blocks saving.
       if (saveOk !== false) {
+        submitLatchRef.current.markSaved();
         // [v7.5.82] Menu prompt goes FIRST: App may open the menu
         // prompt and stash the details name until it closes, so the
         // two prompts never stack.
@@ -2764,6 +2786,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setFormError(pick('သိမ်းဆည်းခြင်း မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ', 'Save failed — please try again', lang));
     } finally {
       setIsSubmitting(false);
+        submitLatchRef.current.release();
     }
   };
 
@@ -3255,7 +3278,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                       <option value="Other">{pick('➕ အခြား / အသစ်ရေးရန်', '➕ Other', lang)}</option>
                     </select>
                     {fuelGasStation === 'Other' && (
-                      <input type="text" value={customGasStation} onChange={(e) => setCustomGasStation(e.target.value)} placeholder={pick('ဆီဆိုင် အမည် ရိုက်ထည့်ပါ', 'Type station name', lang)} className="w-full mt-1.5 text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-400" autoFocus />
+                      <input type="text" value={customGasStation} onKeyDown={preventShopFieldEnter} onChange={(e) => setCustomGasStation(e.target.value)} placeholder={pick('ဆီဆိုင် အမည် ရိုက်ထည့်ပါ', 'Type station name', lang)} className="w-full mt-1.5 text-base font-bold bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-400" autoFocus />
                     )}
                   </div>
                 </div>
@@ -3470,7 +3493,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     </div>
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                       <Wrench className="w-4 h-4 text-slate-400 shrink-0" />
-                      <input type="text" value={maintWorkshopName} onChange={(e) => setMaintWorkshopName(e.target.value)} placeholder={pick('ဝပ်ရှော့ အမည်', 'Workshop name', lang)} className="flex-1 min-w-0 text-sm font-bold bg-transparent border-0 focus:outline-none" />
+                      <input type="text" value={maintWorkshopName} onKeyDown={preventShopFieldEnter} onChange={(e) => setMaintWorkshopName(e.target.value)} placeholder={pick('ဝပ်ရှော့ အမည်', 'Workshop name', lang)} className="flex-1 min-w-0 text-sm font-bold bg-transparent border-0 focus:outline-none" />
                     </div>
                     {/* [v7.6.49] Service fee / labor, entered
                         separately from parts rows. The saved total
@@ -3696,6 +3719,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         list="shop-suggestions"
                         autoComplete="off"
                         value={shopName}
+                        onKeyDown={preventShopFieldEnter}
                         onChange={(e) => { setShopName(e.target.value); setShopInput(e.target.value); }}
                         placeholder={pick('ဆိုင်အမည် ရိုက်ထည့်ပါ သို့မဟုတ် ရွေးပါ', 'Type or select shop name', lang)}
                         className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none mt-0.5"

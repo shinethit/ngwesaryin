@@ -157,14 +157,16 @@ describe('global wallet pick governs the comparison scope (v7.6.75 4-F6)', () =>
     expect(txs.filter(f).map((t) => t.id)).toEqual(['a']);
   });
 
-  it('a local wallet outside the global pick matches nothing', () => {
+  // [v7.7.38] The local filter is IGNORED while a global pick
+  // exists (selector hidden + reset): the pick alone governs.
+  it('a local wallet outside the global pick is ignored, pick governs', () => {
     const f = buildSpendingComparisonWalletFilter(['w1'], 'w2', wallets, {});
-    expect(txs.filter(f)).toEqual([]);
+    expect(txs.filter(f).map((t) => t.id)).toEqual(['a']);
   });
 
-  it('a local wallet inside the global pick still narrows within it', () => {
+  it('a local wallet inside the global pick does not narrow it', () => {
     const f = buildSpendingComparisonWalletFilter(['w1', 'w2'], 'w2', wallets, {});
-    expect(txs.filter(f).map((t) => t.id)).toEqual(['b']);
+    expect(txs.filter(f).map((t) => t.id)).toEqual(['a', 'b']);
   });
 
   it('the global pick admits a separate wallet the local all would exclude', () => {

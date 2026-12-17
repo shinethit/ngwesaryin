@@ -38,7 +38,7 @@ describe('v7.7.31 wiring', () => {
     expect(editor).toContain('env(safe-area-inset-bottom)');
     expect(hook).toContain("body.style.overflow = 'hidden';");
     expect(hook).toContain('window.visualViewport');
-    expect(hook).toContain('vv.offsetTop');
+    expect(hook).not.toContain('offsetTop'); // v7.7.35: never chase vv scroll/offset
     // same-pattern sheets fixed too
     expect(read('../../components/ContextualHelpSheet.tsx')).toContain('useSheetViewport(helpOpen)');
     expect(read('../../components/MonthPickerSheet.tsx')).toContain('useSheetViewport(open)');

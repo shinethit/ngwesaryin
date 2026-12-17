@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  DEFAULT_SUBCATEGORY_SEED_ICONS,
+  DEFAULT_SUBCATEGORY_ICONS,
   resolveSubCategoryIconValue,
-} from '../categoryIcons';
+} from '../categoryPictures';
 
 function normalizeTestPath(p: string): string {
   return p.replace(/\\/g, '/');
@@ -17,13 +17,13 @@ function src(rel: string): string {
   return readFileSync(new URL(normalizeTestPath(rel), import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 }
 
-describe('resolveSubCategoryIconValue fallback (unified)', () => {
-  it('an explicit icon wins, a default id falls back to its seed Lucide icon, unset falls back to the parent, then Tag', () => {
+describe('resolveSubCategoryIconValue fallback (unchanged)', () => {
+  it('an explicit icon wins, a mapped id falls back to the default map, unset falls back to the parent, then Tag', () => {
     expect(resolveSubCategoryIconValue({ id: 'x', icon: 'pic:sofa' } as any, { id: 'c', icon: 'Tag' })).toBe('pic:sofa');
     expect(resolveSubCategoryIconValue({ id: 'sub_sal_base' } as any, { id: 'c', icon: 'Tag' })).toBe(
-      DEFAULT_SUBCATEGORY_SEED_ICONS.sub_sal_base,
+      DEFAULT_SUBCATEGORY_ICONS.sub_sal_base,
     );
-    expect(DEFAULT_SUBCATEGORY_SEED_ICONS.sub_sal_base).toBe('Banknote');
+    expect(DEFAULT_SUBCATEGORY_ICONS.sub_sal_base).toBe('pic:dollar-bills');
     expect(resolveSubCategoryIconValue({ id: 'unmapped_sub' } as any, { id: 'c', icon: 'Tag' })).toBe('Tag');
     expect(resolveSubCategoryIconValue(undefined, undefined)).toBe('Tag');
   });

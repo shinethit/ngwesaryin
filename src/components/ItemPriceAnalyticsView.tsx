@@ -34,11 +34,10 @@ const VEHICLE_SUB_CATEGORY_IDS = new Set([
   'sub_veh_license',
 ]);
 
-import { buildWalletMap, isTransferTransaction, isWalletMatch, isScopedTx as sharedIsScopedTx } from '../utils/walletBalance';
+import { buildWalletMap, isTransferTransaction, isWalletMatch } from '../utils/walletBalance';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { findSplitRowForItem } from './ItemPriceHistoryModal';
 import { hasSplits, resolveSplitShopName } from '../utils/transactionSplits';
-import { useAuth } from '../context/AuthContext';
 import { convertToMMK } from '../utils/currency';
 import type { Lang } from '../utils/i18n';
 import { labelOf, nameOf, pick, pickTpl } from '../utils/i18nText';
@@ -184,16 +183,13 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const walletMap = useMemo(() => buildWalletMap(wallets), [wallets]);
-  // [v7.5.60 E12/S-72] Convert every price to MMK via the buying wallet
-  // and exclude Separate wallets (Dashboard scope). Unknown wallets are
-  // kept — their currency/scope cannot be judged.
+  // [v7.5.60 E12/S-72] Convert every price to MMK via the buying
+  // wallet. [v7.7.38] Scope is the caller's (global pick) — no
+  // Separate-wallet exclusion is re-applied here.
   const convertAmount = (amount: number, walletId: string) => {
     const w = walletMap.get(walletId) || wallets.find((wall) => isWalletMatch(wall, walletId));
     return convertToMMK(amount, w?.currency, w?.exchangeRate);
   };
-  // [v7.5.68] Per-viewer shared-wallet scope overrides.
-  const { sharedWalletScopeOverrides } = useAuth();
-
   // [v7.5.87] Other-shop menus for the shop-price section: ALL public
   // menus + the user's own private menus (buildAllMenuShopsList — NOT
   // buildMyShopsList, which keeps only MY public shops). [] until
@@ -222,18 +218,19 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
     if (onSelectTab) onSelectTab('shops');
   };
 
-  const isScopedTx = (t: Transaction) =>
-    sharedIsScopedTx(walletMap, wallets, sharedWalletScopeOverrides, t);
+  // [v7.7.38] No isScopedTx re-filter here: `transactions` already
+  // arrives wallet-scoped from AnalyticsView (the global pick), and
+  // re-filtering by included-only scope silently killed a picked
+  // Separate wallet's items. The prop is the scope.
   // Currencies actually used (for the mixed-currency note).
   const mixedCurrencies = useMemo(() => {
     const set = new Set<string>();
     transactions.forEach((t) => {
-      if (!isScopedTx(t)) return;
       const w = walletMap.get(t.walletId) || wallets.find((wall) => isWalletMatch(wall, t.walletId));
       if (w?.currency) set.add(w.currency);
     });
     return set;
-  }, [transactions, walletMap, wallets, sharedWalletScopeOverrides]);
+  }, [transactions, walletMap, wallets]);
 
   // Subcategory list mapping
   const subCategoryMap = useMemo(() => {
@@ -285,7 +282,6 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
     filteredTransactions.forEach((tx) => {
       if (tx.type !== 'expense' || isTransferTransaction(tx)) return;
-      if (!isScopedTx(tx)) return;
 
       // [v7.6.79] Split slices become catalog items. A split-first
       // record (Split on, so the Shopping List is hidden) contributes
@@ -597,7 +593,7 @@ export const ItemPriceAnalyticsView: React.FC<ItemPriceAnalyticsViewProps> = ({
 
     // Sort by purchase count descending
     return summaries.sort((a, b) => b.totalPurchases - a.totalPurchases || b.totalSpent - a.totalSpent);
-  }, [filteredTransactions, subCategoryMap, lang, sharedWalletScopeOverrides, menuSource]);
+  }, [filteredTransactions, subCategoryMap, lang, menuSource]);
 
   // Filtered item list according to category and search
   const displayedItems = useMemo(() => {

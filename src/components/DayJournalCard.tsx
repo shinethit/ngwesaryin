@@ -19,7 +19,7 @@ import {
   journalPlaceOf,
   journalStreak,
   journalColorOf,
-  journalSectionOf,
+  journalTopicsOf,
   journalTagsOf,
   isPlanEntry,
   parsePlan,
@@ -105,18 +105,25 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
     const moodLabel = mood ? JOURNAL_MOODS.find((m) => m.id === mood) : null;
     const tags = journalTagsOf(entry);
     const bookmarked = journalIsBookmarked(entry);
-    const section = JOURNAL_SECTIONS.find((x) => x.id === journalSectionOf(entry))!;
-    const SectionIcon = JOURNAL_SECTION_ICONS[section.id];
+    const topics = journalTopicsOf(entry)
+      .map((id) => JOURNAL_SECTIONS.find((x) => x.id === id)!)
+      .filter(Boolean);
     const color = journalColorOf(entry);
     return (
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        <span
-          data-journal-section-chip={section.id}
-          className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800"
-        >
-          <SectionIcon className="h-3 w-3" />
-          {my ? section.my : section.en}
-        </span>
+        {topics.map((section) => {
+          const SectionIcon = JOURNAL_SECTION_ICONS[section.id];
+          return (
+            <span
+              key={section.id}
+              data-journal-section-chip={section.id}
+              className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800"
+            >
+              <SectionIcon className="h-3 w-3" />
+              {my ? section.my : section.en}
+            </span>
+          );
+        })}
         {color && (
           <span
             data-journal-color-dot={color.id}
@@ -130,8 +137,9 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
         {moodLabel && (
           <span
             data-journal-mood={mood}
-            className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-800"
+            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-black text-slate-800"
           >
+            <span className="h-3 w-3 rounded-full ring-1 ring-black/10" style={{ background: moodLabel.color }} />
             {textOf({ my: `စိတ်အခြေအနေ — ${moodLabel.my}`, en: `Mood — ${moodLabel.en}` }, lang)}
           </span>
         )}

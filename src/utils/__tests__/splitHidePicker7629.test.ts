@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.41");
-    expect(CURRENT_BUILD_NUMBER).toBe(450);
-    expect(VERSION_JSON.version).toBe("v7.7.41");
-    expect(VERSION_JSON.buildNumber).toBe(450);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
+    expect(CURRENT_BUILD_NUMBER).toBe(451);
+    expect(VERSION_JSON.version).toBe("v7.7.42");
+    expect(VERSION_JSON.buildNumber).toBe(451);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.41");
-    expect(entry.buildNumber).toBe(450);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရောင်ရွေးတဲ့ အကွက်က ကျဉ်းတဲ့ ခလုတ်အရွယ်ထဲမှာ ချုပ်မိနေလို့ အရောင်စက်ဝိုင်းတွေ တစ်ခုပေါ်တစ်ခု ထပ်ပြီး ပြတ်နေခဲ့တာပါ။");
+    expect(entry.version).toBe("v7.7.42");
+    expect(entry.buildNumber).toBe(451);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု အကြောင်းအရာ သင်္ကေတတွေက အရောင်အကွက်ပေါ်က လိုင်းသင်္ကေတတွေပဲ ဖြစ်နေပြီး ပြက္ခဒိန်မှာလည်း ဈေးနေ့ စတဲ့ ခလုတ်သေးသေးလေးတွေ ပါနေခဲ့တာပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

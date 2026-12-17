@@ -473,31 +473,40 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             )}
 
 
-      {/* [v7.7.0] Overlay toggles: market day / Myanmar calendar /
-          public holidays, overlaid on this calendar. */}
+      {/* [v7.7.42] Overlay TAP CHIPS (user, 2026-12-17): the small
+          switch buttons are gone — each label IS the button. Tap
+          it and its colour changes (on = the overlay's own colour:
+          market amber like the Taunggyi pill, Myanmar calendar
+          violet, holidays rose like the holiday dot; off = white)
+          while that overlay shows / hides in the calendar below.
+          Same three overlays, same persisted preferences and
+          defaults (ngwe_calendar_overlays), same row, never
+          horizontal scroll — labels wrap inside their chip.
+          [v7.7.42 revision, parent render check] COMPACT: 36px
+          chips, 10px labels, soft tinted fill + coloured
+          border/text/dot when on (never saturated full-width
+          pills), white when off. */}
       <div className="flex flex-nowrap items-stretch gap-1" data-calendar-toggle-row>
         {([
-          { key: 'market', label: pick('ဈေးနေ့', 'Market day', lang) },
-          { key: 'myanmar', label: pick('မြန်မာပြက္ခဒိန်', 'Myanmar calendar', lang) },
-          { key: 'holidays', label: pick('ရုံးပိတ်ရက်', 'Public holidays', lang) },
-        ] as { key: keyof CalendarOverlays; label: string }[]).map(({ key, label }) => {
+          { key: 'market', label: pick('ဈေးနေ့', 'Market day', lang), onClass: 'border-amber-300 bg-amber-100 text-amber-900', dotClass: 'bg-amber-500' },
+          { key: 'myanmar', label: pick('မြန်မာပြက္ခဒိန်', 'Myanmar calendar', lang), onClass: 'border-violet-300 bg-violet-100 text-violet-800', dotClass: 'bg-violet-600' },
+          { key: 'holidays', label: pick('ရုံးပိတ်ရက်', 'Public holidays', lang), onClass: 'border-rose-300 bg-rose-100 text-rose-800', dotClass: 'bg-rose-600' },
+        ] as { key: keyof CalendarOverlays; label: string; onClass: string; dotClass: string }[]).map(({ key, label, onClass, dotClass }) => {
           const on = overlays[key];
           return (
             <button
               key={key}
               type="button"
-              role="switch"
-              aria-checked={on}
+              data-calendar-overlay-chip={key}
+              aria-pressed={on}
               aria-label={label}
               onClick={() => toggleOverlay(key)}
-              className={`min-w-0 flex-1 min-h-11 flex items-center justify-between gap-1 rounded-xl border px-1.5 py-1 cursor-pointer transition-colors ${
-                on ? 'border-violet-300 bg-violet-50' : 'border-slate-200 bg-slate-50'
+              className={`min-w-0 flex-1 min-h-9 flex items-center justify-center gap-1 rounded-full border px-1.5 py-0.5 text-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-violet-600 ${
+                on ? onClass : 'border-slate-200 bg-white text-slate-500'
               }`}
             >
-              <span className="min-w-0 break-words text-[10px] font-bold text-slate-700 leading-[1.35] text-left">{label}</span>
-              <span className={`relative w-7 h-4 rounded-full shrink-0 transition-colors ${on ? 'bg-violet-600' : 'bg-slate-300'}`}>
-                <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-2xs transition-all ${on ? 'left-[14px]' : 'left-0.5'}`} />
-              </span>
+              <span aria-hidden className={`w-1.5 h-1.5 rounded-full shrink-0 ${on ? dotClass : 'bg-slate-300'}`} />
+              <span className="min-w-0 break-words text-[10px] font-bold leading-[1.35]">{label}</span>
             </button>
           );
         })}
@@ -511,7 +520,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           aria-pressed={calendarViewMode === 'week'}
           aria-label={pick('ပြက္ခဒိန် မြင်ကွင်း', 'Calendar view', lang)}
           onClick={() => changeCalendarViewMode(calendarViewMode === 'week' ? 'month' : 'week')}
-          className={`min-h-11 shrink-0 rounded-xl border px-2 py-1 text-[10px] font-black leading-[1.35] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-violet-600 ${
+          className={`min-h-9 shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-black leading-[1.35] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-violet-600 ${
             calendarViewMode === 'week'
               ? 'border-violet-600 bg-violet-600 text-white shadow-2xs'
               : 'border-slate-200 bg-white text-slate-700'
@@ -598,7 +607,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     {slot.dayNum}
                     {/* [v7.7.0] Public-holiday rose dot. */}
                     {holiday && (
-                      <span className="absolute -top-0.5 -right-1 w-[7px] h-[7px] rounded-full bg-rose-600 ring-1 ring-white" />
+                      <span data-calendar-holiday-dot={slot.dateStr} className="absolute -top-0.5 -right-1 w-[7px] h-[7px] rounded-full bg-rose-600 ring-1 ring-white" />
                     )}
                   </span>
                   <span className="flex items-center gap-1">
@@ -618,7 +627,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
                 {/* [v7.7.0] Myanmar day numeral / full-new moon word. */}
                 {myanmarDate && (
-                  <div className={`flex min-w-0 items-start gap-1 text-[9px] @[400px]:text-[10.5px] @[560px]:text-[11.5px] leading-[1.55] font-medium ${isNavyCell ? 'text-amber-200' : 'text-slate-500'}`}>
+                  <div data-calendar-myanmar-day={slot.dateStr} className={`flex min-w-0 items-start gap-1 text-[9px] @[400px]:text-[10.5px] @[560px]:text-[11.5px] leading-[1.55] font-medium ${isNavyCell ? 'text-amber-200' : 'text-slate-500'}`}>
                     {myanmarDate.phase === 'full' && (
                       <span className="w-[7px] h-[7px] rounded-full bg-amber-500 shrink-0" />
                     )}

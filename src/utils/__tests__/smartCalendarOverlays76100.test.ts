@@ -27,15 +27,17 @@ describe('overlay toggles (v7.7.0)', () => {
     expect(CARD).toContain("label: pick('ဈေးနေ့', 'Market day', lang)"); // Phase 4: pick() for th/zh
     expect(CARD).toContain("label: pick('မြန်မာပြက္ခဒိန်', 'Myanmar calendar', lang)");
     expect(CARD).toContain("label: pick('ရုံးပိတ်ရက်', 'Public holidays', lang)");
-    expect(CARD).toContain('role="switch"');
-    expect(CARD).toContain('aria-checked={on}');
+    // [v7.7.42] switches removed: the label itself is the tap chip
+    expect(CARD).not.toContain('role="switch"');
+    expect(CARD).toContain('data-calendar-overlay-chip={key}');
+    expect(CARD).toContain('aria-pressed={on}');
     expect(CARD).toContain('min-h-11');
     expect(CARD).toContain('loadCalendarOverlays()');
     expect(CARD).toContain('saveCalendarOverlays(next)');
     // Per-device key: exempt from user-scoped storage (guest works).
     expect(STORAGE).toContain("'ngwe_calendar_overlays'");
     expect(CARD).toContain("bg-violet-600");
-    expect(CARD).toContain("bg-slate-300");
+    expect(CARD).toContain("bg-white text-slate-500"); // [v7.7.42] off = white chip
   });
 
   it('cell height scales via container queries for both overlay states', () => {

@@ -112,13 +112,13 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.48");
-    expect(CURRENT_BUILD_NUMBER).toBe(457);
-    expect(VERSION_JSON.version).toBe("v7.7.48");
-    expect(VERSION_JSON.buildNumber).toBe(457);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.49");
+    expect(CURRENT_BUILD_NUMBER).toBe(458);
+    expect(VERSION_JSON.version).toBe("v7.7.49");
+    expect(VERSION_JSON.buildNumber).toBe(458);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.48");
-    expect(entry.buildNumber).toBe(457);
+    expect(entry.version).toBe("v7.7.49");
+    expect(entry.buildNumber).toBe(458);
     expect(entry.changesMy[0]).toBe("Desktop ပင်မလက်ကျန်ကတ်နှင့် စာရင်းစာမျက်နှာတွင် ဖုန်းနှင့်အတူ + ခလုတ် ထည့်ထားပါသည် — မှတ်စု၊ ဝင်ငွေ၊ အကြွေး၊ ထွက်ငွေ၊ ငွေစု အားလုံး ပါပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');

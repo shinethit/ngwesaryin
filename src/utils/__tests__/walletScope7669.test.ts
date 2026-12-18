@@ -308,21 +308,21 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.48");
-    expect(CURRENT_BUILD_NUMBER).toBe(457);
-    expect(VERSION_JSON.version).toBe("v7.7.48");
-    expect(VERSION_JSON.buildNumber).toBe(457);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.49");
+    expect(CURRENT_BUILD_NUMBER).toBe(458);
+    expect(VERSION_JSON.version).toBe("v7.7.49");
+    expect(VERSION_JSON.buildNumber).toBe(458);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.48");
-    expect(entry.buildNumber).toBe(457);
+    expect(entry.version).toBe("v7.7.49");
+    expect(entry.buildNumber).toBe(458);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Desktop + ခလုတ်နှင့် ကဏ္ဍခွဲ အိုင်ကွန်");
-    expect(entry.titleEn).toBe("Desktop + button and sub-category icons");
+    expect(entry.titleMy).toBe("Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard");
+    expect(entry.titleEn).toBe("Desktop + button, sub-category icons and Dashboard");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy).toHaveLength(8);
+    expect(entry.changesEn).toHaveLength(8);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.48';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.49';");
   });
 });

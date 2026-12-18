@@ -329,21 +329,21 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.48");
-    expect(CURRENT_BUILD_NUMBER).toBe(457);
-    expect(VERSION_JSON.version).toBe("v7.7.48");
-    expect(VERSION_JSON.buildNumber).toBe(457);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.49");
+    expect(CURRENT_BUILD_NUMBER).toBe(458);
+    expect(VERSION_JSON.version).toBe("v7.7.49");
+    expect(VERSION_JSON.buildNumber).toBe(458);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.48");
-    expect(top.buildNumber).toBe(457);
+    expect(top.version).toBe("v7.7.49");
+    expect(top.buildNumber).toBe(458);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Desktop + ခလုတ်နှင့် ကဏ္ဍခွဲ အိုင်ကွန်");
-    expect(top.titleEn).toBe("Desktop + button and sub-category icons");
+    expect(top.titleMy).toBe("Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard");
+    expect(top.titleEn).toBe("Desktop + button, sub-category icons and Dashboard");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(6);
-    expect(top.changesEn).toHaveLength(6);
+    expect(top.changesMy).toHaveLength(8);
+    expect(top.changesEn).toHaveLength(8);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy[0]).toBe("Desktop ပင်မလက်ကျန်ကတ်နှင့် စာရင်းစာမျက်နှာတွင် ဖုန်းနှင့်အတူ + ခလုတ် ထည့်ထားပါသည် — မှတ်စု၊ ဝင်ငွေ၊ အကြွေး၊ ထွက်ငွေ၊ ငွေစု အားလုံး ပါပါသည်။");

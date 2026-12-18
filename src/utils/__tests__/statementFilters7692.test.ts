@@ -619,21 +619,21 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.48');
-    expect(CURRENT_BUILD_NUMBER).toBe(457);
-    expect(VERSION_JSON.version).toBe('v7.7.48');
-    expect(VERSION_JSON.buildNumber).toBe(457);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.49');
+    expect(CURRENT_BUILD_NUMBER).toBe(458);
+    expect(VERSION_JSON.version).toBe('v7.7.49');
+    expect(VERSION_JSON.buildNumber).toBe(458);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.48');
-    expect(entry.buildNumber).toBe(457);
+    expect(entry.version).toBe('v7.7.49');
+    expect(entry.buildNumber).toBe(458);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Desktop + ခလုတ်နှင့် ကဏ္ဍခွဲ အိုင်ကွန်");
-    expect(entry.titleEn).toBe("Desktop + button and sub-category icons");
+    expect(entry.titleMy).toBe("Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard");
+    expect(entry.titleEn).toBe("Desktop + button, sub-category icons and Dashboard");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(6);
-    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy).toHaveLength(8);
+    expect(entry.changesEn).toHaveLength(8);
     expect(entry.changesMy[0]).toContain('Desktop');
     expect(entry.changesEn[0]).toContain('Desktop Home balance card and Records no');
     expect(entry.changesMy[2]).toContain('ယာဉ်စီမံခန့်ခွဲမှု');
@@ -641,7 +641,7 @@ describe('Version bump to v7.6.97 (build 411)', () => {
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[52];
+    const prev = VERSION_HISTORY[53];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

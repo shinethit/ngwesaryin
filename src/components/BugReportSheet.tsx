@@ -153,16 +153,17 @@ export const BugReportHost: React.FC<{ lang?: Lang }> = ({ lang = 'my' }) => {
               <p className="text-sm font-bold text-emerald-700 py-6 text-center">{pick('ပို့ပြီးပါပြီ။ ကျေးဇူးတင်ပါတယ်။', 'Sent. Thank you.', lang)}</p>
             ) : (
               <>
-                <input
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
+                <textarea
+                  rows={5}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm resize-y min-h-[120px]"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder={pick('ဘာဖြစ်သလဲ (မထည့်လည်းရ)', 'What happened (optional)', lang)}
+                  placeholder={pick('ဘာဖြစ်သလဲ', 'What happened', lang)}
                 />
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold cursor-pointer">
                     <Camera className="w-4 h-4" />
-                    {pick('Screenshot ပူးတွဲ (မထည့်လည်းရ)', 'Attach screenshot (optional)', lang)}
+                    {pick('Screenshot ပူးတွဲ', 'Attach screenshot', lang)}
                     <input type="file" accept="image/*" className="hidden"
                       onChange={async (e) => {
                         const f = e.target.files?.[0];

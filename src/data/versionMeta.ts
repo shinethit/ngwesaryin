@@ -22,30 +22,26 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.58';
-export const CURRENT_BUILD_NUMBER = 467;
+export const CURRENT_APP_VERSION = 'v7.7.59';
+export const CURRENT_BUILD_NUMBER = 468;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.58',
-  buildNumber: 467,
+  version: 'v7.7.59',
+  buildNumber: 468,
   releaseDate: '2026-12-18',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "အမှား တင်ပြရန် စနစ်",
-  titleEn: "Bug report system",
+  titleMy: "လှုပ်ခါ တင်ပြမှု ပြင်ဆင်ချက်",
+  titleEn: "Shake report fix",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "အမှား တွေ့ရင် လှုပ်ခါပြီး တင်ပြနိုင်ပါပြီ။",
-  descriptionEn: "Shake or press F9 to report a bug.",
+  descriptionMy: "iPhone မှာ လှုပ်ခါပြီး အမှား တင်ပြလို့ ရပါပြီ။",
+  descriptionEn: "Shake to report now works on iPhone.",
   changesMy: [
-    "ဖုန်း လှုပ်ခါပြီး အမှား တင်ပြနိုင်ပါပြီ။",
-    "Desktop မှာ F9 နှိပ်ပြီး တင်ပြနိုင်ပါပြီ။",
-    "စာ မရိုက်ဘဲ ပို့နိုင်ပါပြီ။",
+    "iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။",
   ],
   changesEn: [
-    "Shake your phone to report a bug.",
-    "Press F9 on desktop to report.",
-    "Send a report with no typing.",
+    "Shake to report fixed on iPhone.",
   ],
   changesTh: [],
   changesZh: [],

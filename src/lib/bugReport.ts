@@ -57,15 +57,18 @@ export interface ShakeSample { x: number; y: number; z: number; t: number }
 export class ShakeDetector {
   private last: ShakeSample | null = null;
   private hits: number[] = [];
-  constructor(private threshold = 25, private windowMs = 1000, private needed = 2) {}
+  constructor(private threshold = 15, private windowMs = 1200, private needed = 2) {}
   /** Returns true when a shake gesture completes. */
   feed(s: ShakeSample): boolean {
     if (!this.last) { this.last = s; return false; }
+    // iOS fires devicemotion ~60Hz; comparing consecutive samples
+    // (dt ~16ms) never accumulates delta. Compare against a baseline
+    // at least 80ms old, then advance the baseline.
+    if (s.t - this.last.t < 80) return false;
     const dx = s.x - this.last.x, dy = s.y - this.last.y, dz = s.z - this.last.z;
     const delta = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    const dt = s.t - this.last.t;
     this.last = s;
-    if (dt < 50 || delta < this.threshold) return false;
+    if (delta < this.threshold) return false;
     this.hits = this.hits.filter((h) => s.t - h <= this.windowMs);
     // Debounce: one physical shake produces many samples; count at
     // most one hit per 250ms so two distinct shakes are required.

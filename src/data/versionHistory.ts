@@ -12,6 +12,31 @@ export type { VersionItem };
 export const VERSION_HISTORY: VersionItem[] = [
   LATEST_VERSION_ENTRY,
   {
+    version: 'v7.7.58',
+    buildNumber: 467,
+    releaseDate: '2026-12-18',
+    releaseTime: '6:00 PM (MMT)',
+    titleMy: "အမှား တင်ပြရန် စနစ်",
+    titleEn: "Bug report system",
+    tag: 'fix',
+    tagLabelMy: 'ပြင်ဆင်ချက်',
+    tagLabelEn: 'Fix',
+    descriptionMy: "အမှား တွေ့ရင် လှုပ်ခါပြီး တင်ပြနိုင်ပါပြီ။",
+    descriptionEn: "Shake or press F9 to report a bug.",
+    changesMy: [
+      "ဖုန်း လှုပ်ခါပြီး အမှား တင်ပြနိုင်ပါပြီ။",
+      "Desktop မှာ F9 နှိပ်ပြီး တင်ပြနိုင်ပါပြီ။",
+      "စာ မရိုက်ဘဲ ပို့နိုင်ပါပြီ။",
+    ],
+    changesEn: [
+      "Shake your phone to report a bug.",
+      "Press F9 on desktop to report.",
+      "Send a report with no typing.",
+    ],
+    changesTh: [],
+    changesZh: [],
+  },
+  {
     version: 'v7.7.57',
     buildNumber: 466,
     releaseDate: '2026-12-18',

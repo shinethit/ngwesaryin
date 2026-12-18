@@ -527,23 +527,23 @@ describe('iOS print fallback detection (v7.6.36)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.58");
-    expect(CURRENT_BUILD_NUMBER).toBe(467);
-    expect(VERSION_JSON.version).toBe("v7.7.58");
-    expect(VERSION_JSON.buildNumber).toBe(467);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
+    expect(CURRENT_BUILD_NUMBER).toBe(468);
+    expect(VERSION_JSON.version).toBe("v7.7.59");
+    expect(VERSION_JSON.buildNumber).toBe(468);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.58");
-    expect(entry.buildNumber).toBe(467);
+    expect(entry.version).toBe("v7.7.59");
+    expect(entry.buildNumber).toBe(468);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အမှား တင်ပြရန် စနစ်");
-    expect(entry.titleEn).toBe("Bug report system");
+    expect(entry.titleMy).toBe("လှုပ်ခါ တင်ပြမှု ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Shake report fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဖုန်း လှုပ်ခါပြီး အမှား တင်ပြနိုင်ပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Shake your phone to report a bug.");
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy[0]).toBe("iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။");
+    expect(entry.changesEn[0]).toBe("Shake to report fixed on iPhone.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

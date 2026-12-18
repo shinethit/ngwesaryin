@@ -60,11 +60,11 @@ describe('ShopDuplicateMerge result + reason wiring (v7.6.90)', () => {
 
 describe('AdminPanel Phase 2 tabs (dash admin)', () => {
   const ap = src('../../components/AdminPanel.tsx');
-  it('renders server-backed tabs; analytics is a Phase 3 placeholder', () => {
+  it('renders server-backed tabs; analytics live (Phase 3)', () => {
     for (const tab of ['overview', 'users', 'audit', 'broadcast', 'codes', 'contact', 'analytics']) {
       expect(ap).toContain(`activeTab === '${tab}'`);
     }
-    expect(ap).toContain('Analytics — Phase 3');
+    expect(ap).toContain('apiAdminAnalytics');
     expect(ap).not.toContain("from 'firebase/firestore'");
   });
 });

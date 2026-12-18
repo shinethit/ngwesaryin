@@ -8,9 +8,11 @@ import {
   decryptSensitiveText,
   encryptSensitiveText,
   getOrCreateOwnerDek,
+  getRedis,
   withTenantTx,
 } from '../db.js';
 import {
+  consumeStepUpToken,
   extractClientIp,
   optionalAuth,
   requireAdmin,
@@ -695,6 +697,350 @@ adminRoutes.delete('/system-messages/:id', async (c) => {
   });
   if (!deleted) return c.json({ error: 'MESSAGE_NOT_FOUND' }, 404);
   return c.json({ ok: true });
+});
+
+
+// ----------------------------------------------------------------------------
+// Phase 3: user management actions, feedback, analytics.
+// Every mutation needs a fresh step-up token and writes an audit entry.
+// ----------------------------------------------------------------------------
+
+async function revokeAllSessions(client: any, accountId: string, reason: string): Promise<number> {
+  const res = await client.query(
+    `UPDATE security.refresh_token_families
+        SET revoked_at = now(), revoked_reason = $2
+      WHERE account_id = $1 AND revoked_at IS NULL
+      RETURNING family_id`,
+    [accountId, reason],
+  );
+  const r = getRedis();
+  for (const row of res.rows) {
+    await r.del(`rt:${row.family_id}`);
+    await r.set(`rt_revoked:${row.family_id}`, '1', 'EX', 30 * 24 * 60 * 60);
+  }
+  return res.rows.length;
+}
+
+// Shared guard+step-up for user actions. Returns target row or a Response.
+async function adminUserAction(
+  c: any,
+  opts: { selfGuard?: boolean },
+  fn: (client: any, target: any, auth: any, method: string) => Promise<any>,
+) {
+  const auth = c.get('auth')!;
+  const id = c.req.param('id') || '';
+  if (opts.selfGuard && id === auth.sub) {
+    return c.json({ error: 'CANNOT_TARGET_SELF' }, 400);
+  }
+  const stepUp = await consumeStepUpToken(c, auth.sub);
+  if (!stepUp.ok) return stepUp.response;
+  const outcome = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const acc = await client.query('SELECT * FROM public.accounts WHERE id = $1', [id]);
+    if (!acc.rows[0]) return { notFound: true as const };
+    return fn(client, acc.rows[0], auth, stepUp.method);
+  });
+  if (outcome?.notFound) return c.json({ error: 'USER_NOT_FOUND' }, 404);
+  if (outcome?.error) return c.json({ error: outcome.error }, outcome.status || 400);
+  return c.json({ ok: true, ...outcome });
+}
+
+adminRoutes.post('/users/:id/disable', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { reason?: string };
+  return adminUserAction(c, { selfGuard: true }, async (client, target, auth, method) => {
+    if (target.status === 'disabled') return { error: 'ALREADY_DISABLED', status: 409 };
+    await client.query(
+      `UPDATE public.accounts SET status = 'disabled', updated_at = now() WHERE id = $1`,
+      [target.id],
+    );
+    const revoked = await revokeAllSessions(client, target.id, 'admin_disabled');
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'disable_account',
+      targetId: target.id, result: 'success',
+      detailSummary: `stepup=${method}, revoked=${revoked}${body.reason ? `, reason=${String(body.reason).slice(0, 200)}` : ''}`,
+      ip: extractClientIp(c),
+    });
+    return { revoked };
+  });
+});
+
+adminRoutes.post('/users/:id/enable', async (c) =>
+  adminUserAction(c, {}, async (client, target, auth, method) => {
+    if (target.status !== 'disabled') return { error: 'NOT_DISABLED', status: 409 };
+    await client.query(
+      `UPDATE public.accounts SET status = 'active', updated_at = now() WHERE id = $1`,
+      [target.id],
+    );
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'enable_account',
+      targetId: target.id, result: 'success', detailSummary: `stepup=${method}`,
+      ip: extractClientIp(c),
+    });
+    return {};
+  }),
+);
+
+adminRoutes.post('/users/:id/premium', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { months?: number };
+  const months = Number(body.months);
+  if (!Number.isInteger(months) || months < 1 || months > 120) {
+    return c.json({ error: 'INVALID_MONTHS' }, 400);
+  }
+  return adminUserAction(c, {}, async (client, target, auth, method) => {
+    const res = await client.query(
+      `UPDATE public.accounts
+          SET plan = 'premium',
+              premium_activated_at = COALESCE(premium_activated_at, now()),
+              premium_months = COALESCE(premium_months, 0) + $2,
+              premium_expires_at = GREATEST(now(), COALESCE(premium_expires_at, now()))
+                                   + ($2 || ' months')::interval,
+              updated_at = now()
+        WHERE id = $1
+        RETURNING premium_expires_at AS "premiumExpiresAt"`,
+      [target.id, months],
+    );
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'grant_premium',
+      targetId: target.id, result: 'success',
+      detailSummary: `stepup=${method}, months=${months}`,
+      ip: extractClientIp(c),
+    });
+    return { premiumExpiresAt: res.rows[0].premiumExpiresAt };
+  });
+});
+
+adminRoutes.delete('/users/:id/premium', async (c) =>
+  adminUserAction(c, {}, async (client, target, auth, method) => {
+    await client.query(
+      `UPDATE public.accounts
+          SET plan = 'free', premium_expires_at = NULL, updated_at = now()
+        WHERE id = $1`,
+      [target.id],
+    );
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'revoke_premium',
+      targetId: target.id, result: 'success', detailSummary: `stepup=${method}`,
+      ip: extractClientIp(c),
+    });
+    return {};
+  }),
+);
+
+adminRoutes.post('/users/:id/revoke-sessions', async (c) =>
+  adminUserAction(c, {}, async (client, target, auth, method) => {
+    const revoked = await revokeAllSessions(client, target.id, 'admin_revoked');
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'sessions_revoked_admin',
+      targetId: target.id, result: 'success',
+      detailSummary: `stepup=${method}, revoked=${revoked}`,
+      ip: extractClientIp(c),
+    });
+    return { revoked };
+  }),
+);
+
+adminRoutes.post('/users/:id/delete', async (c) =>
+  adminUserAction(c, { selfGuard: true }, async (client, target, auth, method) => {
+    if (target.status === 'pending_deletion') return { error: 'ALREADY_PENDING_DELETION', status: 409 };
+    const scheduledFor = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
+    await client.query(
+      `UPDATE public.accounts
+          SET status = 'pending_deletion', deletion_requested_at = now(),
+              deletion_scheduled_for = $2, retention_until = $2, updated_at = now()
+        WHERE id = $1`,
+      [target.id, scheduledFor],
+    );
+    const revoked = await revokeAllSessions(client, target.id, 'admin_delete');
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'delete_account',
+      targetId: target.id, result: 'success',
+      detailSummary: `stepup=${method}, scheduled=${scheduledFor}, revoked=${revoked}`,
+      ip: extractClientIp(c),
+    });
+    return { deletionScheduledFor: scheduledFor, revoked };
+  }),
+);
+
+adminRoutes.post('/users/:id/admin', async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { isAdmin?: boolean };
+  if (typeof body.isAdmin !== 'boolean') return c.json({ error: 'INVALID_IS_ADMIN' }, 400);
+  return adminUserAction(c, { selfGuard: !body.isAdmin }, async (client, target, auth, method) => {
+    await client.query(
+      `UPDATE public.accounts SET is_admin = $2, updated_at = now() WHERE id = $1`,
+      [target.id, body.isAdmin],
+    );
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email,
+      action: body.isAdmin ? 'grant_admin' : 'revoke_admin',
+      targetId: target.id, result: 'success', detailSummary: `stepup=${method}`,
+      ip: extractClientIp(c),
+    });
+    return { isAdmin: body.isAdmin };
+  });
+});
+
+adminRoutes.get('/feedback', async (c) => {
+  const { page, pageSize, offset } = pageParams(c);
+  const q = (c.req.query('q') || '').trim();
+  const status = c.req.query('status') || '';
+  const category = c.req.query('category') || '';
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (['pending', 'reviewed', 'resolved'].includes(status)) {
+    params.push(status); where.push(`f.status = $${params.length}`);
+  }
+  if (['general', 'feature_request', 'bug_report', 'app_review'].includes(category)) {
+    params.push(category); where.push(`f.category = $${params.length}`);
+  }
+  if (q) {
+    params.push(`%${escapeLike(q)}%`);
+    where.push(`(f.comment ILIKE $${params.length} OR f.user_name ILIKE $${params.length})`);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const totalRes = await client.query(
+      `SELECT COUNT(*)::int AS total FROM public.feedbacks f ${whereSql}`, params);
+    const rowsRes = await client.query(
+      `SELECT f.id, f.owner_id AS "ownerId", f.user_name AS "userName",
+              f.user_email_enc AS "_emailEnc", f.user_email_iv_tag AS "_emailIvTag",
+              f.user_plan AS "userPlan", f.rating, f.category, f.comment,
+              f.admin_reply AS "adminReply", f.admin_replied_at AS "adminRepliedAt",
+              f.status, f.is_public AS "isPublic", f.created_at AS "createdAt"
+         FROM public.feedbacks f ${whereSql}
+        ORDER BY f.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, pageSize, offset]);
+    for (const row of rowsRes.rows) {
+      row.userEmail = '';
+      if (row.ownerId && row._emailEnc) {
+        try {
+          const dek = await getOrCreateOwnerDek(client, row.ownerId);
+          row.userEmail = decryptSensitiveText(dek, row._emailEnc, row._emailIvTag);
+        } catch { /* stays blank */ }
+      }
+      delete row._emailEnc; delete row._emailIvTag;
+    }
+    return { total: totalRes.rows[0]?.total || 0, feedback: rowsRes.rows };
+  });
+  return c.json({ ...data, page, pageSize });
+});
+
+adminRoutes.post('/feedback/:id/reply', async (c) => {
+  const auth = c.get('auth')!;
+  const id = c.req.param('id') || '';
+  const body = (await c.req.json().catch(() => ({}))) as { reply?: string };
+  const reply = String(body.reply || '').trim();
+  if (!reply) return c.json({ error: 'EMPTY_REPLY' }, 400);
+  const stepUp = await consumeStepUpToken(c, auth.sub);
+  if (!stepUp.ok) return stepUp.response;
+  const updated = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const res = await client.query(
+      `UPDATE public.feedbacks
+          SET admin_reply = $2, admin_replied_at = now(),
+              status = CASE WHEN status = 'pending' THEN 'reviewed' ELSE status END
+        WHERE id = $1 RETURNING id, status`,
+      [id, reply.slice(0, 4000)]);
+    if (!res.rows[0]) return null;
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'feedback_reply',
+      targetId: id, result: 'success', detailSummary: `stepup=${stepUp.method}`,
+      ip: extractClientIp(c),
+    });
+    return res.rows[0];
+  });
+  if (!updated) return c.json({ error: 'FEEDBACK_NOT_FOUND' }, 404);
+  return c.json({ ok: true, status: updated.status });
+});
+
+adminRoutes.patch('/feedback/:id', async (c) => {
+  const auth = c.get('auth')!;
+  const id = c.req.param('id') || '';
+  const body = (await c.req.json().catch(() => ({}))) as { status?: string };
+  if (!['pending', 'reviewed', 'resolved'].includes(body.status || '')) {
+    return c.json({ error: 'INVALID_STATUS' }, 400);
+  }
+  const stepUp = await consumeStepUpToken(c, auth.sub);
+  if (!stepUp.ok) return stepUp.response;
+  const updated = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const res = await client.query(
+      `UPDATE public.feedbacks SET status = $2 WHERE id = $1 RETURNING id, status`,
+      [id, body.status]);
+    if (!res.rows[0]) return null;
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'feedback_status',
+      targetId: id, result: 'success',
+      detailSummary: `stepup=${stepUp.method}, status=${body.status}`,
+      ip: extractClientIp(c),
+    });
+    return res.rows[0];
+  });
+  if (!updated) return c.json({ error: 'FEEDBACK_NOT_FOUND' }, 404);
+  return c.json({ ok: true, status: updated.status });
+});
+
+adminRoutes.get('/analytics', async (c) => {
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const signups = await client.query(
+      `SELECT to_char(d.day, 'YYYY-MM-DD') AS day,
+              COUNT(a.id)::int AS count
+         FROM generate_series(CURRENT_DATE - INTERVAL '29 days', CURRENT_DATE, INTERVAL '1 day') AS d(day)
+         LEFT JOIN public.accounts a ON a.created_at::date = d.day::date
+        GROUP BY d.day ORDER BY d.day`);
+    const active = await client.query(
+      `SELECT
+         COUNT(DISTINCT account_id) FILTER (WHERE last_active_at >= CURRENT_DATE)::int AS dau,
+         COUNT(DISTINCT account_id) FILTER (WHERE last_active_at >= now() - INTERVAL '7 days')::int AS wau,
+         COUNT(DISTINCT account_id) FILTER (WHERE last_active_at >= now() - INTERVAL '30 days')::int AS mau
+         FROM security.refresh_token_families WHERE last_active_at IS NOT NULL`);
+    const plans = await client.query(
+      `SELECT plan, COUNT(*)::int AS count FROM public.accounts GROUP BY plan`);
+    const methods = await client.query(
+      `SELECT provider, COUNT(DISTINCT account_id)::int AS count
+         FROM public.user_identities GROUP BY provider ORDER BY count DESC`);
+    const devices = await client.query(
+      `SELECT COALESCE(device_label, 'Unknown') AS label, COUNT(*)::int AS count
+         FROM security.refresh_token_families
+        WHERE revoked_at IS NULL AND expires_at > now()
+        GROUP BY device_label ORDER BY count DESC LIMIT 10`);
+    const browsers = await client.query(
+      `SELECT COALESCE(browser, 'Unknown') AS label, COUNT(*)::int AS count
+         FROM security.refresh_token_families
+        WHERE revoked_at IS NULL AND expires_at > now()
+        GROUP BY browser ORDER BY count DESC LIMIT 10`);
+    const txDist = await client.query(
+      `SELECT bucket, COUNT(*)::int AS count FROM (
+         SELECT CASE
+                  WHEN n = 0 THEN '0'
+                  WHEN n <= 10 THEN '1-10'
+                  WHEN n <= 50 THEN '11-50'
+                  WHEN n <= 200 THEN '51-200'
+                  ELSE '200+'
+                END AS bucket
+           FROM (SELECT a.id, COUNT(j.id) AS n
+                   FROM public.accounts a
+                   LEFT JOIN public.journal_entries j ON j.owner_id = a.id
+                  GROUP BY a.id) t
+       ) b GROUP BY bucket`);
+    const fb = await client.query(
+      `SELECT category, status, COUNT(*)::int AS count
+         FROM public.feedbacks GROUP BY category, status`);
+    const totalUsers = plans.rows.reduce((s: number, r: any) => s + r.count, 0);
+    const premiumUsers = plans.rows.find((r: any) => r.plan === 'premium')?.count || 0;
+    return {
+      signups30d: signups.rows,
+      dau: active.rows[0]?.dau || 0,
+      wau: active.rows[0]?.wau || 0,
+      mau: active.rows[0]?.mau || 0,
+      totalUsers,
+      premiumUsers,
+      premiumConversionPct: totalUsers ? Math.round((premiumUsers / totalUsers) * 1000) / 10 : 0,
+      planSplit: plans.rows,
+      loginMethods: methods.rows,
+      devices: devices.rows,
+      browsers: browsers.rows,
+      txDistribution: txDist.rows,
+      feedbackSplit: fb.rows,
+    };
+  });
+  return c.json({ analytics: data, generatedAt: new Date().toISOString() });
 });
 
 adminRoutes.get('/contact-info', async (c) => {

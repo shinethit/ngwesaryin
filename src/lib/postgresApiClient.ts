@@ -529,6 +529,80 @@ export async function apiAdminUserDetail(id: string): Promise<AdminUserDetail> {
   return apiRequest(`/admin/users/${encodeURIComponent(id)}`);
 }
 
+
+// Phase 3 user actions — every mutation carries a single-use step-up token.
+function adminUserAction<T>(id: string, action: string, stepupToken: string, body?: unknown, method = 'POST'): Promise<T> {
+  return apiRequest(`/admin/users/${encodeURIComponent(id)}/${action}`, {
+    method,
+    stepupToken,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+export const apiAdminDisableUser = (id: string, stepupToken: string, reason?: string) =>
+  adminUserAction<{ ok: boolean; revoked: number }>(id, 'disable', stepupToken, { reason });
+export const apiAdminEnableUser = (id: string, stepupToken: string) =>
+  adminUserAction<{ ok: boolean }>(id, 'enable', stepupToken);
+export const apiAdminGrantPremium = (id: string, stepupToken: string, months: number) =>
+  adminUserAction<{ ok: boolean; premiumExpiresAt: string }>(id, 'premium', stepupToken, { months });
+export const apiAdminRevokePremium = (id: string, stepupToken: string) =>
+  adminUserAction<{ ok: boolean }>(id, 'premium', stepupToken, undefined, 'DELETE');
+export const apiAdminRevokeSessions = (id: string, stepupToken: string) =>
+  adminUserAction<{ ok: boolean; revoked: number }>(id, 'revoke-sessions', stepupToken);
+export const apiAdminDeleteUser = (id: string, stepupToken: string) =>
+  adminUserAction<{ ok: boolean; deletionScheduledFor: string; revoked: number }>(id, 'delete', stepupToken);
+export const apiAdminSetAdmin = (id: string, stepupToken: string, isAdmin: boolean) =>
+  adminUserAction<{ ok: boolean; isAdmin: boolean }>(id, 'admin', stepupToken, { isAdmin });
+
+export interface AdminFeedback {
+  id: string;
+  ownerId: string | null;
+  userName: string;
+  userEmail: string;
+  userPlan: string | null;
+  rating: number;
+  category: string;
+  comment: string;
+  adminReply: string | null;
+  adminRepliedAt: string | null;
+  status: string;
+  isPublic: boolean;
+  createdAt: string;
+}
+
+export async function apiAdminFeedback(params: {
+  q?: string; status?: string; category?: string; page?: number; pageSize?: number;
+}): Promise<{ feedback: AdminFeedback[]; total: number; page: number; pageSize: number }> {
+  return apiRequest(`/admin/feedback${adminQuery(params)}`);
+}
+
+export async function apiAdminReplyFeedback(id: string, stepupToken: string, reply: string): Promise<{ ok: boolean; status: string }> {
+  return apiRequest(`/admin/feedback/${encodeURIComponent(id)}/reply`, {
+    method: 'POST', stepupToken, body: JSON.stringify({ reply }),
+  });
+}
+
+export async function apiAdminSetFeedbackStatus(id: string, stepupToken: string, status: string): Promise<{ ok: boolean; status: string }> {
+  return apiRequest(`/admin/feedback/${encodeURIComponent(id)}`, {
+    method: 'PATCH', stepupToken, body: JSON.stringify({ status }),
+  });
+}
+
+export interface AdminAnalytics {
+  signups30d: Array<{ day: string; count: number }>;
+  dau: number; wau: number; mau: number;
+  totalUsers: number; premiumUsers: number; premiumConversionPct: number;
+  planSplit: Array<{ plan: string; count: number }>;
+  loginMethods: Array<{ provider: string; count: number }>;
+  devices: Array<{ label: string; count: number }>;
+  browsers: Array<{ label: string; count: number }>;
+  txDistribution: Array<{ bucket: string; count: number }>;
+  feedbackSplit: Array<{ category: string; status: string; count: number }>;
+}
+
+export async function apiAdminAnalytics(): Promise<{ analytics: AdminAnalytics; generatedAt: string }> {
+  return apiRequest('/admin/analytics');
+}
+
 export interface AdminAuditEntry {
   id: string;
   actorId: string | null;

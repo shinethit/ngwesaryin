@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   X, Copy, Check, Trash2, Plus, RefreshCw, Key, Megaphone, Users, Search,
   ShieldCheck, Crown, Phone, Send, Save, Eye, Activity, PieChart, FileText,
-  ChevronLeft, ChevronRight, AlertTriangle, Smartphone,
+  ChevronLeft, ChevronRight, AlertTriangle, Smartphone, MessageSquare, Ban, CheckCircle2, LogOut, Shield,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { Category, ContactInfo } from '../types';
@@ -23,12 +23,26 @@ import {
   apiAdminDeleteBroadcast,
   apiAdminGetContactInfo,
   apiAdminSaveContactInfo,
+  apiAdminDisableUser,
+  apiAdminEnableUser,
+  apiAdminGrantPremium,
+  apiAdminRevokePremium,
+  apiAdminRevokeSessions,
+  apiAdminDeleteUser,
+  apiAdminSetAdmin,
+  apiAdminFeedback,
+  apiAdminReplyFeedback,
+  apiAdminSetFeedbackStatus,
+  apiAdminAnalytics,
+  apiIssueStepUp,
   type AdminOverviewStats,
   type AdminUserMeta,
   type AdminUserDetail,
   type AdminAuditEntry,
   type AdminActivationCode,
   type AdminBroadcast,
+  type AdminFeedback,
+  type AdminAnalytics,
 } from '../lib/postgresApiClient';
 import { getAuditActionLabel } from './admin/adminHelpers';
 import type { Lang } from '../utils/i18n';
@@ -37,7 +51,7 @@ import { pick, pickTpl } from '../utils/i18nText';
 // Phase 2 admin console (dash.ngwesaryin.cc.cd + ?admin=true modal).
 // All data comes from the PostgreSQL admin APIs (requireAdmin server-side);
 // no Firestore reads. Identity decrypted server-side; no ledger contents.
-// financial contents. Analytics is a Phase 3 placeholder — no stale data.
+// Phase 3: user actions, feedback, analytics.
 
 interface AdminPanelProps {
   isOpen: boolean;
@@ -49,7 +63,7 @@ interface AdminPanelProps {
   fullPage?: boolean;
 }
 
-type AdminTab = 'overview' | 'users' | 'audit' | 'broadcast' | 'codes' | 'contact' | 'analytics';
+type AdminTab = 'overview' | 'users' | 'audit' | 'broadcast' | 'codes' | 'contact' | 'feedback' | 'analytics';
 
 // Admin tables keep Latin digits (app numeral policy); th/zh get their locale.
 const dateLocale = (lang: Lang): string => (lang === 'th' ? 'th-TH' : lang === 'zh' ? 'zh-CN' : 'en-GB');
@@ -72,6 +86,7 @@ const planLabel = (plan: string, lang: Lang): string =>
 const accountStatusLabel = (status: string, lang: Lang): string => {
   switch (status) {
     case 'active': return pick('သုံးနေဆဲ', 'Active', lang);
+    case 'disabled': return pick('ပိတ်ထား', 'Disabled', lang);
     case 'pending_deletion': return pick('ဖျက်ရန် စောင့်ဆဲ', 'Pending deletion', lang);
     case 'archived': return pick('မှတ်တမ်းသိမ်း', 'Archived', lang);
     case 'purged': return pick('ရှင်းပြီး', 'Purged', lang);
@@ -105,6 +120,23 @@ const loginMethodLabel = (method: string, lang: Lang): string => {
     case 'firebase_migrated':
     case 'supabase': return pick('အကောင့်', 'Account', lang);
     default: return method;
+  }
+};
+const feedbackStatusLabel = (status: string, lang: Lang): string => {
+  switch (status) {
+    case 'pending': return pick('စစ်ရန်ကျန်', 'Pending', lang);
+    case 'reviewed': return pick('စစ်ပြီး', 'Reviewed', lang);
+    case 'resolved': return pick('ဖြေရှင်းပြီး', 'Resolved', lang);
+    default: return status;
+  }
+};
+const feedbackCategoryLabel = (category: string, lang: Lang): string => {
+  switch (category) {
+    case 'general': return pick('အထွေထွေ', 'General', lang);
+    case 'feature_request': return pick('လုပ်ဆောင်ချက် တောင်းဆိုမှု', 'Feature request', lang);
+    case 'bug_report': return pick('အမှား အစီရင်ခံမှု', 'Bug report', lang);
+    case 'app_review': return pick('အက်ပ် သုံးသပ်ချက်', 'App review', lang);
+    default: return category;
   }
 };
 const langLabel = (code: string): string =>
@@ -349,6 +381,77 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   }, [contact, contactLoaded, flash, lang]);
 
+
+  // Step-up confirm: every Phase 3 mutation re-authenticates first.
+  const [pendingAction, setPendingAction] = useState<{
+    title: string;
+    run: (stepupToken: string) => Promise<void>;
+  } | null>(null);
+  const [stepUpPassword, setStepUpPassword] = useState('');
+  const [stepUpBusy, setStepUpBusy] = useState(false);
+  const [stepUpError, setStepUpError] = useState<string | null>(null);
+  const [grantMonths, setGrantMonths] = useState(1);
+  const confirmStepUp = useCallback(async () => {
+    if (!pendingAction || !stepUpPassword) return;
+    setStepUpBusy(true);
+    setStepUpError(null);
+    try {
+      const st = await apiIssueStepUp({ password: stepUpPassword });
+      await pendingAction.run(st.stepupToken);
+      setPendingAction(null);
+      setStepUpPassword('');
+    } catch (e) {
+      setStepUpError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setStepUpBusy(false);
+    }
+  }, [pendingAction, stepUpPassword]);
+
+  // Feedback
+  const [feedback, setFeedback] = useState<AdminFeedback[]>([]);
+  const [feedbackTotal, setFeedbackTotal] = useState(0);
+  const [feedbackPage, setFeedbackPage] = useState(1);
+  const [fbQuery, setFbQuery] = useState('');
+  const [fbStatus, setFbStatus] = useState('');
+  const [fbCategory, setFbCategory] = useState('');
+  const [fbLoading, setFbLoading] = useState(false);
+  const [fbError, setFbError] = useState<string | null>(null);
+  const [fbOpenId, setFbOpenId] = useState<string | null>(null);
+  const [fbReply, setFbReply] = useState('');
+  const loadFeedback = useCallback(async () => {
+    setFbLoading(true);
+    setFbError(null);
+    try {
+      const res = await apiAdminFeedback({
+        q: fbQuery.trim(), status: fbStatus, category: fbCategory,
+        page: feedbackPage, pageSize: 25,
+      });
+      setFeedback(res.feedback);
+      setFeedbackTotal(res.total);
+    } catch (e) {
+      setFbError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setFbLoading(false);
+    }
+  }, [fbQuery, fbStatus, fbCategory, feedbackPage]);
+
+  // Analytics
+  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
+  const [anLoading, setAnLoading] = useState(false);
+  const [anError, setAnError] = useState<string | null>(null);
+  const loadAnalytics = useCallback(async () => {
+    setAnLoading(true);
+    setAnError(null);
+    try {
+      const res = await apiAdminAnalytics();
+      setAnalytics(res.analytics);
+    } catch (e) {
+      setAnError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setAnLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!isOpen || !isAdmin) return;
     if (activeTab === 'overview') void loadOverview();
@@ -357,7 +460,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     else if (activeTab === 'broadcast') void loadBroadcasts();
     else if (activeTab === 'codes') void loadCodes();
     else if (activeTab === 'contact') void loadContact();
-  }, [isOpen, isAdmin, activeTab, loadOverview, loadUsers, loadAudit, loadBroadcasts, loadCodes, loadContact]);
+    else if (activeTab === 'feedback') void loadFeedback();
+    else if (activeTab === 'analytics') void loadAnalytics();
+  }, [isOpen, isAdmin, activeTab, loadOverview, loadUsers, loadAudit, loadBroadcasts, loadCodes, loadContact, loadFeedback, loadAnalytics]);
 
   if (!isOpen || !isAdmin) return null;
 
@@ -367,6 +472,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     { id: 'audit', icon: <FileText className="w-4 h-4" />, label: pick('လုပ်ဆောင်ချက် မှတ်တမ်း', 'Audit log', lang) },
     { id: 'broadcast', icon: <Megaphone className="w-4 h-4" />, label: pick('ကြေညာချက်', 'Broadcast', lang), badge: stats?.broadcastsActive },
     { id: 'codes', icon: <Key className="w-4 h-4" />, label: pick('Premium ကုဒ်များ', 'Premium codes', lang), badge: stats?.codesAvailable },
+    { id: 'feedback', icon: <MessageSquare className="w-4 h-4" />, label: pick('အကြံပြုချက်', 'Feedback', lang), badge: stats?.feedbackPending },
     { id: 'contact', icon: <Phone className="w-4 h-4" />, label: pick('ဆက်သွယ်ရန်', 'Contact', lang) },
     { id: 'analytics', icon: <PieChart className="w-4 h-4" />, label: pick('ခွဲခြမ်းစိတ်ဖြာချက်', 'Analytics', lang) },
   ];
@@ -499,7 +605,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <label className={labelCls}>{pick('အခြေအနေ', 'Status', lang)}</label>
                 <select className={inputCls} value={userStatus} onChange={(e) => { setUserStatus(e.target.value); setUsersPage(1); }}>
                   <option value="">{pick('အားလုံး', 'All', lang)}</option>
-                  {['active', 'pending_deletion', 'archived', 'purged'].map((s) => (
+                  {['active', 'disabled', 'pending_deletion', 'archived', 'purged'].map((s) => (
                     <option key={s} value={s}>{accountStatusLabel(s, lang)}</option>
                   ))}
                 </select>
@@ -871,13 +977,178 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         )}
 
+
+        {activeTab === 'feedback' && (
+          <div className="space-y-3">
+            <div className={`${cardCls} grid grid-cols-1 sm:grid-cols-4 gap-3`}>
+              <div className="sm:col-span-2">
+                <label className={labelCls}>{pick('ရှာဖွေရန်', 'Search', lang)}</label>
+                <div className="flex gap-2">
+                  <input className={inputCls} value={fbQuery}
+                    onChange={(e) => setFbQuery(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { setFeedbackPage(1); void loadFeedback(); } }} />
+                  <button type="button" className={primaryBtnCls} onClick={() => { setFeedbackPage(1); void loadFeedback(); }}>
+                    <Search className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className={labelCls}>{pick('အခြေအနေ', 'Status', lang)}</label>
+                <select className={inputCls} value={fbStatus} onChange={(e) => { setFbStatus(e.target.value); setFeedbackPage(1); }}>
+                  <option value="">{pick('အားလုံး', 'All', lang)}</option>
+                  {['pending', 'reviewed', 'resolved'].map((s) => (
+                    <option key={s} value={s}>{feedbackStatusLabel(s, lang)}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={labelCls}>{pick('အမျိုးအစား', 'Category', lang)}</label>
+                <select className={inputCls} value={fbCategory} onChange={(e) => { setFbCategory(e.target.value); setFeedbackPage(1); }}>
+                  <option value="">{pick('အားလုံး', 'All', lang)}</option>
+                  {['general', 'feature_request', 'bug_report', 'app_review'].map((s) => (
+                    <option key={s} value={s}>{feedbackCategoryLabel(s, lang)}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className={cardCls}>
+              <StateBlock lang={lang} loading={fbLoading} error={fbError} empty={!fbLoading && !fbError && feedback.length === 0} onRetry={() => void loadFeedback()} />
+              <div className="space-y-2">
+                {feedback.map((f) => (
+                  <div key={f.id} className="border border-slate-100 rounded-xl p-3">
+                    <button type="button" className="w-full text-left cursor-pointer"
+                      onClick={() => { setFbOpenId(fbOpenId === f.id ? null : f.id); setFbReply(f.adminReply || ''); }}>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-black text-slate-800">{f.userName || '—'}</span>
+                        <span className="text-xs font-bold text-slate-500 break-all">{f.userEmail}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">{feedbackCategoryLabel(f.category, lang)}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${f.status === 'pending' ? 'bg-amber-100 text-amber-700' : f.status === 'resolved' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+                          {feedbackStatusLabel(f.status, lang)}
+                        </span>
+                        <span className="text-xs font-bold text-amber-500">{'★'.repeat(Math.max(0, Math.min(5, f.rating)))}</span>
+                        <span className="ml-auto text-xs text-slate-400">{fmtDate(f.createdAt, lang)}</span>
+                      </div>
+                      <p className="text-sm text-slate-700 mt-1 break-words">{f.comment}</p>
+                    </button>
+                    {fbOpenId === f.id && (
+                      <div className="mt-3 space-y-2">
+                        {f.adminReply && (
+                          <div className="bg-violet-50 border border-violet-100 rounded-xl p-3 text-sm">
+                            <div className="text-[11px] font-black text-violet-600">{pick('ပြန်စာ', 'Reply', lang)} · {fmtDate(f.adminRepliedAt, lang)}</div>
+                            <p className="break-words">{f.adminReply}</p>
+                          </div>
+                        )}
+                        <textarea className={inputCls} rows={3} value={fbReply}
+                          placeholder={pick('ပြန်စာ ရေးရန်', 'Write a reply', lang)}
+                          onChange={(e) => setFbReply(e.target.value)} />
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" className={primaryBtnCls} disabled={!fbReply.trim()}
+                            onClick={() => setPendingAction({
+                              title: pick('ပြန်စာ ပို့မည်', 'Send reply', lang),
+                              run: async (token) => {
+                                await apiAdminReplyFeedback(f.id, token, fbReply.trim());
+                                flash(pick('ပြန်စာ ပို့ပြီးပါပြီ', 'Reply sent', lang));
+                                await loadFeedback();
+                              },
+                            })}>
+                            <Send className="w-4 h-4" />{pick('ပြန်စာ ပို့မည်', 'Send reply', lang)}
+                          </button>
+                          {['pending', 'reviewed', 'resolved'].filter((s) => s !== f.status).map((s) => (
+                            <button key={s} type="button" className={ghostBtnCls}
+                              onClick={() => setPendingAction({
+                                title: feedbackStatusLabel(s, lang),
+                                run: async (token) => {
+                                  await apiAdminSetFeedbackStatus(f.id, token, s);
+                                  flash(pick('အခြေအနေ ပြောင်းပြီးပါပြီ', 'Status updated', lang));
+                                  await loadFeedback();
+                                },
+                              })}>
+                              {feedbackStatusLabel(s, lang)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Pager lang={lang} page={feedbackPage} pageSize={25} total={feedbackTotal} onPage={setFeedbackPage} />
+            </div>
+          </div>
+        )}
+
+
         {activeTab === 'analytics' && (
-          <div className={`${cardCls} py-12 text-center space-y-2`}>
-            <PieChart className="w-8 h-8 mx-auto text-violet-400" />
-            <div className="font-black text-slate-800">{pick('ခွဲခြမ်းစိတ်ဖြာချက် — Phase 3', 'Analytics — Phase 3', lang)}</div>
-            <p className="text-sm font-bold text-slate-500 px-4">
-              {pick('PostgreSQL ဒေတာဖြင့် ပြန်ဆောက်နေဆဲ။', 'Being rebuilt on PostgreSQL data.', lang)}
-            </p>
+          <div className="space-y-3">
+            <div className="flex justify-end">
+              <button type="button" onClick={() => void loadAnalytics()} className={ghostBtnCls}>
+                <RefreshCw className="w-4 h-4" />{pick('ပြန်ယူမည်', 'Refresh', lang)}
+              </button>
+            </div>
+            <StateBlock lang={lang} loading={anLoading && !analytics} error={anError} onRetry={() => void loadAnalytics()} />
+            {analytics && (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { label: pick('နေ့စဉ် သုံးသူ (DAU)', 'Daily active (DAU)', lang), value: analytics.dau },
+                    { label: pick('အပတ်စဉ် သုံးသူ (WAU)', 'Weekly active (WAU)', lang), value: analytics.wau },
+                    { label: pick('လစဉ် သုံးသူ (MAU)', 'Monthly active (MAU)', lang), value: analytics.mau },
+                    { label: pick('Premium ပြောင်းနှုန်း', 'Premium conversion', lang), value: `${analytics.premiumConversionPct}%` },
+                  ].map((card) => (
+                    <div key={card.label} className={cardCls}>
+                      <div className="text-[11px] font-black text-slate-500">{card.label}</div>
+                      <div className="text-2xl font-black text-slate-900 mt-1">{typeof card.value === 'number' ? card.value.toLocaleString('en-US') : card.value}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className={cardCls}>
+                  <h3 className="font-black text-slate-800 mb-3">{pick('အကောင့်သစ် (၃၀ ရက်)', 'Signups (30 days)', lang)}</h3>
+                  <div className="flex items-end gap-1 h-28">
+                    {analytics.signups30d.map((d) => {
+                      const max = Math.max(1, ...analytics.signups30d.map((x) => x.count));
+                      return (
+                        <div key={d.day} className="flex-1 flex flex-col items-center gap-1" title={`${d.day}: ${d.count}`}>
+                          <span className="text-[10px] font-bold text-slate-500">{d.count || ''}</span>
+                          <div className="w-full rounded-t bg-violet-500" style={{ height: `${Math.max(3, (d.count / max) * 80)}px` }} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="flex justify-between text-[10px] font-bold text-slate-400 mt-1">
+                    <span>{analytics.signups30d[0]?.day}</span>
+                    <span>{analytics.signups30d[analytics.signups30d.length - 1]?.day}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {[
+                    { title: pick('အဆင့် ခွဲခြမ်း', 'Plan split', lang), rows: analytics.planSplit.map((r) => ({ label: planLabel(r.plan, lang), count: r.count })) },
+                    { title: pick('ဝင်ရောက်နည်း', 'Login methods', lang), rows: analytics.loginMethods.map((r) => ({ label: loginMethodLabel(r.provider, lang), count: r.count })) },
+                    { title: pick('စက်ပစ္စည်း', 'Devices', lang), rows: analytics.devices },
+                    { title: pick('Browser', 'Browsers', lang), rows: analytics.browsers },
+                    { title: pick('မှတ်တမ်း အရေအတွက် ခွဲခြမ်း', 'Transactions per user', lang), rows: ['0', '1-10', '11-50', '51-200', '200+'].map((b) => ({ label: b, count: analytics.txDistribution.find((r) => r.bucket === b)?.count || 0 })) },
+                    { title: pick('အကြံပြုချက် အမျိုးအစား', 'Feedback by category', lang), rows: ['general', 'feature_request', 'bug_report', 'app_review'].map((cat) => ({ label: feedbackCategoryLabel(cat, lang), count: analytics.feedbackSplit.filter((r) => r.category === cat).reduce((s, r) => s + r.count, 0) })) },
+                  ].map((group) => {
+                    const max = Math.max(1, ...group.rows.map((r) => r.count));
+                    return (
+                      <div key={group.title} className={cardCls}>
+                        <h3 className="font-black text-slate-800 mb-3">{group.title}</h3>
+                        <div className="space-y-2">
+                          {group.rows.map((r) => (
+                            <div key={r.label} className="flex items-center gap-2 text-sm">
+                              <span className="w-32 shrink-0 font-bold text-slate-600 break-words">{r.label}</span>
+                              <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
+                                <div className="h-full rounded-full bg-violet-500" style={{ width: `${(r.count / max) * 100}%` }} />
+                              </div>
+                              <span className="w-12 text-right font-black text-slate-800">{r.count.toLocaleString('en-US')}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -926,6 +1197,105 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     {[...new Set([...detail.identities.map((i) => loginMethodLabel(i.provider, lang)), ...(detail.user.hasPassword ? [loginMethodLabel('password', lang)] : [])])].join(', ') || '—'}
                   </div>
                 </div>
+
+                <div className="border border-slate-100 rounded-xl p-3 space-y-2">
+                  <h4 className="font-black text-slate-800">{pick('စီမံရန်', 'Manage', lang)}</h4>
+                  {detail.user.id === user?.uid && (
+                    <p className="text-xs font-bold text-slate-400">{pick('ကိုယ့်အကောင့်', 'Your account', lang)}</p>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {detail.user.status === 'disabled' ? (
+                      <button type="button" className={ghostBtnCls}
+                        onClick={() => setPendingAction({
+                          title: pick('အကောင့် ပြန်ဖွင့်မည်', 'Enable account', lang),
+                          run: async (token) => {
+                            await apiAdminEnableUser(detail.user.id, token);
+                            flash(pick('အကောင့် ပြန်ဖွင့်ပြီးပါပြီ', 'Account enabled', lang));
+                            await openDetail(detail.user.id); await loadUsers();
+                          },
+                        })}>
+                        <CheckCircle2 className="w-4 h-4" />{pick('ပြန်ဖွင့်မည်', 'Enable', lang)}
+                      </button>
+                    ) : (
+                      <button type="button" className={ghostBtnCls} disabled={detail.user.id === user?.uid}
+                        onClick={() => setPendingAction({
+                          title: pick('အကောင့် ပိတ်မည်', 'Disable account', lang),
+                          run: async (token) => {
+                            await apiAdminDisableUser(detail.user.id, token);
+                            flash(pick('အကောင့် ပိတ်ပြီးပါပြီ', 'Account disabled', lang));
+                            await openDetail(detail.user.id); await loadUsers();
+                          },
+                        })}>
+                        <Ban className="w-4 h-4" />{pick('ပိတ်မည်', 'Disable', lang)}
+                      </button>
+                    )}
+                    <button type="button" className={ghostBtnCls}
+                      onClick={() => setPendingAction({
+                        title: pick('Session အားလုံး ထုတ်မည်', 'Revoke all sessions', lang),
+                        run: async (token) => {
+                          const res = await apiAdminRevokeSessions(detail.user.id, token);
+                          flash(pickTpl('Session {0} ခု ထုတ်ပြီးပါပြီ', 'Revoked {0} sessions', lang, res.revoked));
+                          await openDetail(detail.user.id);
+                        },
+                      })}>
+                      <LogOut className="w-4 h-4" />{pick('Session ထုတ်မည်', 'Revoke sessions', lang)}
+                    </button>
+                    <button type="button" className={ghostBtnCls} disabled={detail.user.id === user?.uid && detail.user.isAdmin}
+                      onClick={() => setPendingAction({
+                        title: detail.user.isAdmin ? pick('Admin ရုပ်သိမ်းမည်', 'Revoke admin', lang) : pick('Admin ပေးမည်', 'Grant admin', lang),
+                        run: async (token) => {
+                          await apiAdminSetAdmin(detail.user.id, token, !detail.user.isAdmin);
+                          flash(pick('Admin အခြေအနေ ပြောင်းပြီးပါပြီ', 'Admin status updated', lang));
+                          await openDetail(detail.user.id); await loadUsers();
+                        },
+                      })}>
+                      <Shield className="w-4 h-4" />{detail.user.isAdmin ? pick('Admin ရုပ်သိမ်းမည်', 'Revoke admin', lang) : pick('Admin ပေးမည်', 'Grant admin', lang)}
+                    </button>
+                    <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-white text-sm font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+                      disabled={detail.user.id === user?.uid || detail.user.status === 'pending_deletion'}
+                      onClick={() => setPendingAction({
+                        title: pick('အကောင့် ဖျက်ရန် စတင်မည် (၉၀ ရက်)', 'Start account deletion (90 days)', lang),
+                        run: async (token) => {
+                          await apiAdminDeleteUser(detail.user.id, token);
+                          flash(pick('ဖျက်ရန် စတင်ပြီးပါပြီ', 'Deletion started', lang));
+                          await openDetail(detail.user.id); await loadUsers();
+                        },
+                      })}>
+                      <Trash2 className="w-4 h-4" />{pick('ဖျက်ရန် စတင်မည်', 'Start deletion', lang)}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-end gap-2 pt-1">
+                    <div>
+                      <label className={labelCls}>{pick('Premium ကြာချိန် (လ)', 'Premium months', lang)}</label>
+                      <input type="number" min={1} max={120} className={`${inputCls} w-24`} value={grantMonths}
+                        onChange={(e) => setGrantMonths(Number(e.target.value))} />
+                    </div>
+                    <button type="button" className={primaryBtnCls}
+                      onClick={() => setPendingAction({
+                        title: pickTpl('Premium {0} လ ပေးမည်', 'Grant {0} months Premium', lang, grantMonths),
+                        run: async (token) => {
+                          await apiAdminGrantPremium(detail.user.id, token, grantMonths);
+                          flash(pick('Premium ပေးပြီးပါပြီ', 'Premium granted', lang));
+                          await openDetail(detail.user.id); await loadUsers();
+                        },
+                      })}>
+                      <Crown className="w-4 h-4" />{pick('Premium ပေးမည်', 'Grant Premium', lang)}
+                    </button>
+                    {detail.user.plan === 'premium' && (
+                      <button type="button" className={ghostBtnCls}
+                        onClick={() => setPendingAction({
+                          title: pick('Premium ရုပ်သိမ်းမည်', 'Revoke Premium', lang),
+                          run: async (token) => {
+                            await apiAdminRevokePremium(detail.user.id, token);
+                            flash(pick('Premium ရုပ်သိမ်းပြီးပါပြီ', 'Premium revoked', lang));
+                            await openDetail(detail.user.id); await loadUsers();
+                          },
+                        })}>
+                        {pick('Premium ရုပ်သိမ်းမည်', 'Revoke Premium', lang)}
+                      </button>
+                    )}
+                  </div>
+                </div>
                 <div>
                   <h4 className="font-black text-slate-800 flex items-center gap-2 mb-2">
                     <Smartphone className="w-4 h-4 text-violet-600" />
@@ -961,10 +1331,37 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     </div>
   );
 
-  if (fullPage) return panel;
+
+  const stepUpModal = pendingAction ? (
+        <div className="fixed inset-0 z-[80] bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-sm bg-white rounded-2xl p-4 space-y-3 shadow-2xl">
+            <h3 className="font-black text-slate-900">{pendingAction.title}</h3>
+            <p className="text-sm font-bold text-slate-500">
+              {pick('အတည်ပြုရန် စကားဝှက် ထည့်ပါ။', 'Enter your password to confirm.', lang)}
+            </p>
+            <input type="password" className={inputCls} value={stepUpPassword} autoFocus
+              placeholder={pick('စကားဝှက်', 'Password', lang)}
+              onChange={(e) => setStepUpPassword(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') void confirmStepUp(); }} />
+            {stepUpError && <p className="text-sm font-bold text-rose-600 break-words">{stepUpError}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" className={ghostBtnCls} disabled={stepUpBusy}
+                onClick={() => { setPendingAction(null); setStepUpPassword(''); setStepUpError(null); }}>
+                {pick('မလုပ်တော့ပါ', 'Cancel', lang)}
+              </button>
+              <button type="button" className={primaryBtnCls} disabled={stepUpBusy || !stepUpPassword}
+                onClick={() => void confirmStepUp()}>
+                {pick('အတည်ပြုမည်', 'Confirm', lang)}
+              </button>
+            </div>
+          </div>
+        </div>
+  ) : null;
+  if (fullPage) return (<>{panel}{stepUpModal}</>);
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex justify-center p-0 sm:p-4">
       <div className="m-auto w-full flex justify-center">{panel}</div>
+      {stepUpModal}
     </div>
   );
 };

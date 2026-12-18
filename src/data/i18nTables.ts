@@ -650,6 +650,9 @@ const UI_TEMPLATE_ADDITIONS: ReadonlyArray<readonly [string, string, string, str
   // Phase 2 admin console templates.
   ['စာမျက်နှာ {0} / {1} (စုစုပေါင်း {2})', 'Page {0} / {1} ({2} total)', 'หน้า {0} / {1} (ทั้งหมด {2})', '第 {0} / {1} 页（共 {2} 条）'],
   ['ကုဒ် {0} ခု ထုတ်ပြီးပါပြီ', 'Generated {0} codes', 'สร้างรหัส {0} รหัสแล้ว', '已生成 {0} 个代码'],
+  // Phase 3 admin templates.
+  ['Session {0} ခု ထုတ်ပြီးပါပြီ', 'Revoked {0} sessions', 'ยกเลิกเซสชัน {0} เซสชันแล้ว', '已撤销 {0} 个会话'],
+  ['Premium {0} လ ပေးမည်', 'Grant {0} months Premium', 'ให้ Premium {0} เดือน', '授予 {0} 个月 Premium'],
 ];
 
 for (const [my, en, th, zh] of UI_TEMPLATE_ADDITIONS) {

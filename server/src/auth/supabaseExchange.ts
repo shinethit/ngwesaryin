@@ -81,5 +81,7 @@ export async function exchangeSupabaseAccessToken<TResult>(
     preferredLang: normalizeSupportedLang(input.preferredLang),
   });
 
+  const err = (result as any)?.error;
+  if (err) return { status: (result as any).status || 403, body: result };
   return { status: 200, body: result };
 }

@@ -106,8 +106,8 @@ describe('v7.7.43 myanmar calendar add-on', () => {
 
   it('version 7.7.43/452, releasedAt untouched, 10 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.57');
-    expect(v.buildNumber).toBe(466);
+    expect(v.version).toBe('v7.7.58');
+    expect(v.buildNumber).toBe(467);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);

@@ -145,31 +145,119 @@ publicRoutes.get('/feedbacks', optionalAuth, async (c) => {
   return c.json({ feedbacks: rows });
 });
 
-publicRoutes.post('/feedbacks', requireAuth, async (c) => {
-  const auth = c.get('auth')!;
+
+// Bug report notify: fire-and-forget webhook to corpus receiver, which
+// forwards to the assistant inbox. Privacy: NO context bundle/screenshot.
+let notifySkipLogged = false;
+export function buildBugNotifyPayload(input: {
+  id: string; severity: string | null; version?: string; screen?: string;
+  comment: string; reporterEmail?: string;
+}) {
+  return {
+    type: 'bug_report',
+    id: input.id,
+    severity: input.severity,
+    version: input.version || '',
+    screen: input.screen || '',
+    comment: String(input.comment || '').slice(0, 500),
+    reporterEmail: input.reporterEmail || undefined,
+    createdAt: new Date().toISOString(),
+    adminUrl: 'https://dash.ngwesaryin.cc.cd',
+  };
+}
+function notifyBugReport(payload: ReturnType<typeof buildBugNotifyPayload>) {
+  const url = process.env.NOTIFY_WEBHOOK_URL;
+  const secret = process.env.NOTIFY_WEBHOOK_SECRET;
+  if (!url || !secret) {
+    if (!notifySkipLogged) { notifySkipLogged = true; console.log('[bug-notify] NOTIFY_WEBHOOK_URL/SECRET unset, skipping'); }
+    return;
+  }
+  void fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-notify-secret': secret },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(5000),
+  }).catch((e) => console.warn('[bug-notify] failed', String(e?.message || e)));
+}
+
+publicRoutes.post('/feedbacks', optionalAuth, async (c) => {
+  const auth = c.get('auth');
   const body = (await c.req.json().catch(() => null)) as Record<string, any> | null;
-  if (!body?.comment || !body?.rating) return c.json({ error: 'INVALID_FEEDBACK' }, 400);
+  const category = ['general', 'feature_request', 'bug_report', 'app_review'].includes(body?.category)
+    ? (body as Record<string, any>).category : 'general';
+  const isBug = category === 'bug_report';
+  // Zero-text bug reports are valid; other feedback keeps old rules.
+  if (!body || (!isBug && (!body.comment || !body.rating))) {
+    return c.json({ error: 'INVALID_FEEDBACK' }, 400);
+  }
+  if (!isBug && !auth?.sub) return c.json({ error: 'UNAUTHORIZED' }, 401);
+  const ip = extractClientIp(c);
+  const rl = await checkRateLimit(`fb:${auth?.sub || ip}`, 20, 3600);
+  if (!rl.allowed) return c.json({ error: 'RATE_LIMITED' }, 429);
+
+  // Context bundle cap 64KB; screenshot cap 1.5MB decoded.
+  let context: unknown = null;
+  if (isBug && body.context && typeof body.context === 'object') {
+    const raw = JSON.stringify(body.context);
+    if (raw.length > 65536) return c.json({ error: 'CONTEXT_TOO_LARGE' }, 413);
+    context = body.context;
+  }
+  let screenshot: Buffer | null = null;
+  let screenshotMime: string | null = null;
+  if (isBug && typeof body.screenshot === 'string' && body.screenshot.startsWith('data:image/')) {
+    const m = body.screenshot.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+    if (m) {
+      screenshot = Buffer.from(m[2], 'base64');
+      if (screenshot.length > 1572864) return c.json({ error: 'SCREENSHOT_TOO_LARGE' }, 413);
+      screenshotMime = m[1];
+    }
+  }
+  const ctx = (context || {}) as Record<string, any>;
+  const severity = ['critical', 'major', 'minor'].includes(body.severity)
+    ? body.severity : isBug ? (ctx.crash ? 'critical' : 'major') : null;
+  const firstStack = Array.isArray(ctx.errors) ? ctx.errors.find((e: any) => e?.stack)?.stack : null;
+  const stackHash = firstStack
+    ? sha256Hex(String(firstStack).split('\n').slice(0, 3).join('\n')).slice(0, 16)
+    : null;
   const id = String(body.id || `fb_${Date.now()}`);
-  await withTenantTx({ userId: auth.sub, serviceBypass: true }, async (client) => {
-    const dek = await getOrCreateOwnerDek(client, auth.sub);
-    const emailEnc = encryptSensitiveText(dek, auth.email || '');
+  await withTenantTx({ userId: auth?.sub, serviceBypass: true }, async (client) => {
+    let emailEnc: { enc: Buffer | null; ivTag: Buffer | null } | null = null;
+    if (auth?.sub) {
+      const dek = await getOrCreateOwnerDek(client, auth.sub);
+      emailEnc = encryptSensitiveText(dek, auth.email || '');
+    }
     await client.query(
-      `INSERT INTO public.feedbacks (id, owner_id, user_name, user_email_enc, user_email_iv_tag, user_plan, rating, category, comment, is_public)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      `INSERT INTO public.feedbacks
+         (id, owner_id, user_name, user_email_enc, user_email_iv_tag, user_plan,
+          rating, category, comment, is_public, context, severity, stack_hash,
+          screenshot, screenshot_mime)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [
         id,
-        auth.sub,
-        String(body.userName || auth.email || 'User'),
-        emailEnc.enc,
-        emailEnc.ivTag,
-        body.userPlan || auth.plan,
-        Math.min(5, Math.max(1, Number(body.rating))),
-        ['general', 'feature_request', 'bug_report', 'app_review'].includes(body.category) ? body.category : 'general',
-        String(body.comment).slice(0, 4000),
-        body.isPublic !== false,
+        auth?.sub || null,
+        String(body.userName || auth?.email || 'Guest'),
+        emailEnc?.enc || null,
+        emailEnc?.ivTag || null,
+        body.userPlan || auth?.plan || 'free',
+        Math.min(5, Math.max(1, Number(body.rating) || 1)),
+        category,
+        String(body.comment || '').slice(0, 4000),
+        // Guardrail: bug reports are NEVER public, whatever client sends.
+        isBug ? false : body.isPublic !== false,
+        context ? JSON.stringify(context) : null,
+        severity,
+        stackHash,
+        screenshot,
+        screenshotMime,
       ],
     );
   });
+  if (isBug) {
+    notifyBugReport(buildBugNotifyPayload({
+      id, severity, version: ctx.version, screen: ctx.screen,
+      comment: String(body.comment || ''), reporterEmail: auth?.email,
+    }));
+  }
   return c.json({ ok: true, id }, 201);
 });
 
@@ -327,6 +415,7 @@ adminRoutes.get('/overview', async (c) => {
            WHERE last_active_at >= now() - interval '7 days') AS "visitors7d",
          (SELECT COUNT(*)::int FROM public.feedbacks) AS "feedbackTotal",
          (SELECT COUNT(*)::int FROM public.feedbacks WHERE status = 'pending') AS "feedbackPending",
+         (SELECT COUNT(*)::int FROM public.feedbacks WHERE category = 'bug_report' AND status IN ('pending','reviewed','in_progress')) AS "bugsOpen",
          (SELECT COUNT(*)::int FROM public.activation_codes
            WHERE NOT is_used AND (expires_at IS NULL OR expires_at > now())) AS "codesAvailable",
          (SELECT COUNT(*)::int FROM public.system_messages WHERE is_active = true) AS "broadcastsActive",
@@ -927,7 +1016,7 @@ adminRoutes.get('/feedback', async (c) => {
   const category = c.req.query('category') || '';
   const where: string[] = [];
   const params: unknown[] = [];
-  if (['pending', 'reviewed', 'resolved'].includes(status)) {
+  if (['pending', 'reviewed', 'in_progress', 'fixed', 'resolved'].includes(status)) {
     params.push(status); where.push(`f.status = $${params.length}`);
   }
   if (['general', 'feature_request', 'bug_report', 'app_review'].includes(category)) {
@@ -946,7 +1035,11 @@ adminRoutes.get('/feedback', async (c) => {
               f.user_email_enc AS "_emailEnc", f.user_email_iv_tag AS "_emailIvTag",
               f.user_plan AS "userPlan", f.rating, f.category, f.comment,
               f.admin_reply AS "adminReply", f.admin_replied_at AS "adminRepliedAt",
-              f.status, f.is_public AS "isPublic", f.created_at AS "createdAt"
+              f.status, f.is_public AS "isPublic", f.created_at AS "createdAt",
+              f.context, f.severity, f.stack_hash AS "stackHash",
+              (f.screenshot IS NOT NULL) AS "hasScreenshot",
+              (SELECT COUNT(*)::int FROM public.feedbacks d
+                WHERE d.stack_hash IS NOT NULL AND d.stack_hash = f.stack_hash) AS "dupeCount"
          FROM public.feedbacks f ${whereSql}
         ORDER BY f.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, pageSize, offset]);
@@ -995,16 +1088,19 @@ adminRoutes.post('/feedback/:id/reply', async (c) => {
 adminRoutes.patch('/feedback/:id', async (c) => {
   const auth = c.get('auth')!;
   const id = c.req.param('id') || '';
-  const body = (await c.req.json().catch(() => ({}))) as { status?: string };
-  if (!['pending', 'reviewed', 'resolved'].includes(body.status || '')) {
+  const body = (await c.req.json().catch(() => ({}))) as { status?: string; severity?: string };
+  if (!['pending', 'reviewed', 'in_progress', 'fixed', 'resolved'].includes(body.status || '')) {
     return c.json({ error: 'INVALID_STATUS' }, 400);
   }
   const stepUp = await consumeStepUpToken(c, auth.sub);
   if (!stepUp.ok) return stepUp.response;
   const updated = await withTenantTx({ serviceBypass: true }, async (client) => {
     const res = await client.query(
-      `UPDATE public.feedbacks SET status = $2 WHERE id = $1 RETURNING id, status`,
-      [id, body.status]);
+      `UPDATE public.feedbacks
+          SET status = $2,
+              severity = CASE WHEN $3::text IS NULL THEN severity ELSE $3 END
+        WHERE id = $1 RETURNING id, status, severity`,
+      [id, body.status, ['critical', 'major', 'minor'].includes(body.severity || '') ? body.severity : null]);
     if (!res.rows[0]) return null;
     await appendAuditLog(client, {
       actorId: auth.sub, actorEmail: auth.email, action: 'feedback_status',
@@ -1016,6 +1112,19 @@ adminRoutes.patch('/feedback/:id', async (c) => {
   });
   if (!updated) return c.json({ error: 'FEEDBACK_NOT_FOUND' }, 404);
   return c.json({ ok: true, status: updated.status });
+});
+
+adminRoutes.get('/feedback/:id/screenshot', async (c) => {
+  const id = c.req.param('id') || '';
+  const row = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(
+      `SELECT screenshot, screenshot_mime AS mime FROM public.feedbacks WHERE id = $1`, [id]);
+    return r.rows[0] || null;
+  });
+  if (!row?.screenshot) return c.json({ error: 'NO_SCREENSHOT' }, 404);
+  return new Response(row.screenshot, {
+    headers: { 'Content-Type': row.mime || 'image/jpeg', 'Cache-Control': 'private, no-store' },
+  });
 });
 
 adminRoutes.get('/analytics', async (c) => {

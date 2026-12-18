@@ -1,3 +1,4 @@
+import { recordApi } from './bugReport';
 /**
  * First-party PostgreSQL Backend API Client (/api/v2/*)
  * Security invariants:
@@ -82,11 +83,13 @@ export async function apiRequest<T>(
     headers.set('X-Stepup-Token', options.stepupToken);
   }
 
+  const startedAt = Date.now();
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
     credentials: 'include',
   });
+  recordApi(options.method || 'GET', path, res.status, Date.now() - startedAt);
 
   if (res.status === 401 && !options.skipAuth) {
     const peek = await res.clone().json().catch(() => ({}));
@@ -442,6 +445,7 @@ export interface AdminOverviewStats {
   visitors7d: number;
   feedbackTotal: number;
   feedbackPending: number;
+  bugsOpen?: number;
   codesAvailable: number;
   broadcastsActive: number;
   onlineNow: number;
@@ -577,6 +581,11 @@ export interface AdminFeedback {
   status: string;
   isPublic: boolean;
   createdAt: string;
+  context?: Record<string, any> | null;
+  severity?: string | null;
+  stackHash?: string | null;
+  hasScreenshot?: boolean;
+  dupeCount?: number;
 }
 
 export async function apiAdminFeedback(params: {
@@ -591,10 +600,20 @@ export async function apiAdminReplyFeedback(id: string, stepupToken: string, rep
   });
 }
 
-export async function apiAdminSetFeedbackStatus(id: string, stepupToken: string, status: string): Promise<{ ok: boolean; status: string }> {
+export async function apiAdminSetFeedbackStatus(id: string, stepupToken: string, status: string, severity?: string): Promise<{ ok: boolean; status: string }> {
   return apiRequest(`/admin/feedback/${encodeURIComponent(id)}`, {
-    method: 'PATCH', stepupToken, body: JSON.stringify({ status }),
+    method: 'PATCH', stepupToken, body: JSON.stringify({ status, severity }),
   });
+}
+
+export async function apiAdminFeedbackScreenshot(id: string): Promise<string> {
+  const token = getInMemoryAccessToken();
+  const res = await fetch(`/api/v2/admin/feedback/${encodeURIComponent(id)}/screenshot`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error(`HTTP_${res.status}`);
+  return URL.createObjectURL(await res.blob());
 }
 
 export interface AdminAnalytics {

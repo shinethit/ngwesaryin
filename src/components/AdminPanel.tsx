@@ -134,6 +134,8 @@ const feedbackStatusLabel = (status: string, lang: Lang): string => {
   switch (status) {
     case 'pending': return pick('စစ်ရန်ကျန်', 'Pending', lang);
     case 'reviewed': return pick('စစ်ပြီး', 'Reviewed', lang);
+    case 'in_progress': return pick('ပြင်နေဆဲ', 'In progress', lang);
+    case 'fixed': return pick('ပြင်ပြီး', 'Fixed', lang);
     case 'resolved': return pick('ဖြေရှင်းပြီး', 'Resolved', lang);
     default: return status;
   }
@@ -573,6 +575,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         { label: pick('ဝင်ကြည့်သူ (၇ ရက်)', 'Visitors (7 days)', lang), value: stats.visitors7d },
         { label: pick('အကြံပြုချက် စုစုပေါင်း', 'Total feedback', lang), value: stats.feedbackTotal },
         { label: pick('စစ်ရန်ကျန် အကြံပြုချက်', 'Pending feedback', lang), value: stats.feedbackPending },
+        { label: pick('ဖွင့်ထားဆဲ အမှား', 'Open bugs', lang), value: stats.bugsOpen },
         { label: pick('သုံးနိုင်သော ကုဒ်', 'Available codes', lang), value: stats.codesAvailable, tab: 'codes' },
         { label: pick('ပြသထားဆဲ ကြေညာချက်', 'Active broadcasts', lang), value: stats.broadcastsActive, tab: 'broadcast' },
       ]
@@ -1109,7 +1112,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <label className={labelCls}>{pick('အခြေအနေ', 'Status', lang)}</label>
                 <select className={inputCls} value={fbStatus} onChange={(e) => { setFbStatus(e.target.value); setFeedbackPage(1); }}>
                   <option value="">{pick('အားလုံး', 'All', lang)}</option>
-                  {['pending', 'reviewed', 'resolved'].map((s) => (
+                  {['pending', 'reviewed', 'in_progress', 'fixed', 'resolved'].map((s) => (
                     <option key={s} value={s}>{feedbackStatusLabel(s, lang)}</option>
                   ))}
                 </select>
@@ -1135,6 +1138,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <span className="font-black text-slate-800">{f.userName || '—'}</span>
                         <span className="text-xs font-bold text-slate-500 break-all">{f.userEmail}</span>
                         <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">{feedbackCategoryLabel(f.category, lang)}</span>
+                        {f.severity && (
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${f.severity === 'critical' ? 'bg-rose-100 text-rose-700' : f.severity === 'major' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+                            {f.severity}
+                          </span>
+                        )}
+                        {(f.dupeCount || 0) > 1 && (
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">×{f.dupeCount}</span>
+                        )}
                         <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${f.status === 'pending' ? 'bg-amber-100 text-amber-700' : f.status === 'resolved' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
                           {feedbackStatusLabel(f.status, lang)}
                         </span>
@@ -1149,6 +1160,46 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <div className="bg-violet-50 border border-violet-100 rounded-xl p-3 text-sm">
                             <div className="text-[11px] font-black text-violet-600">{pick('ပြန်စာ', 'Reply', lang)} · {fmtDate(f.adminRepliedAt, lang)}</div>
                             <p className="break-words">{f.adminReply}</p>
+                          </div>
+                        )}
+                        {f.context && (
+                          <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs space-y-1.5">
+                            <div className="font-bold text-slate-700">
+                              {String(f.context.version || '')} · {String(f.context.screen || '')} · {String(f.context.device || '')}/{String(f.context.os || '')}/{String(f.context.browser || '')} · {String(f.context.trigger || '')}
+                            </div>
+                            {Array.isArray(f.context.breadcrumbs) && f.context.breadcrumbs.length > 0 && (
+                              <div className="text-slate-500 break-words">
+                                {f.context.breadcrumbs.map((b: any) => `${b.type}:${b.label}`).join(' → ')}
+                              </div>
+                            )}
+                            {Array.isArray(f.context.errors) && f.context.errors.map((e: any, i: number) => (
+                              <pre key={i} className="whitespace-pre-wrap break-words text-rose-700 bg-rose-50 rounded-lg p-2 max-h-40 overflow-y-auto">{String(e.message || '')}{e.stack ? `\n${String(e.stack)}` : ''}</pre>
+                            ))}
+                            {f.hasScreenshot && (
+                              <button type="button" className={ghostBtnCls}
+                                onClick={async () => {
+                                  const { apiAdminFeedbackScreenshot } = await import('../lib/postgresApiClient');
+                                  const url = await apiAdminFeedbackScreenshot(f.id);
+                                  window.open(url, '_blank');
+                                }}>
+                                {pick('Screenshot ကြည့်မည်', 'View screenshot', lang)}
+                              </button>
+                            )}
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {['critical', 'major', 'minor'].map((sev) => (
+                                <button key={sev} type="button"
+                                  className={`px-2.5 py-1 rounded-full text-[11px] font-black cursor-pointer ${f.severity === sev ? 'bg-violet-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+                                  onClick={() => setPendingAction({
+                                    title: `severity: ${sev}`,
+                                    run: async (token) => {
+                                      await apiAdminSetFeedbackStatus(f.id, token, f.status, sev);
+                                      await loadFeedback();
+                                    },
+                                  })}>
+                                  {sev}
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         )}
                         <textarea className={inputCls} rows={3} value={fbReply}
@@ -1166,7 +1217,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             })}>
                             <Send className="w-4 h-4" />{pick('ပြန်စာ ပို့မည်', 'Send reply', lang)}
                           </button>
-                          {['pending', 'reviewed', 'resolved'].filter((s) => s !== f.status).map((s) => (
+                          {['pending', 'reviewed', 'in_progress', 'fixed', 'resolved'].filter((s) => s !== f.status).map((s) => (
                             <button key={s} type="button" className={ghostBtnCls}
                               onClick={() => setPendingAction({
                                 title: feedbackStatusLabel(s, lang),

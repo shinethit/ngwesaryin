@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.57");
-    expect(CURRENT_BUILD_NUMBER).toBe(466);
-    expect(VERSION_JSON.version).toBe("v7.7.57");
-    expect(VERSION_JSON.buildNumber).toBe(466);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.58");
+    expect(CURRENT_BUILD_NUMBER).toBe(467);
+    expect(VERSION_JSON.version).toBe("v7.7.58");
+    expect(VERSION_JSON.buildNumber).toBe(467);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.57");
-    expect(entry.buildNumber).toBe(466);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ်မှာ ရက်စွဲနဲ့ ခေါင်းစဉ်သာ ပါလို့ အထပ်ထပ် လုပ်ရမည့်အရာ၊ သတိပေးချက်နဲ့ အရေးကြီးတာ ရှေ့ထားတာ မရသေးပါ။");
+    expect(entry.version).toBe("v7.7.58");
+    expect(entry.buildNumber).toBe(467);
+    expect(entry.changesMy[0]).toBe("ဖုန်း လှုပ်ခါပြီး အမှား တင်ပြနိုင်ပါပြီ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -1,5 +1,7 @@
 import React from 'react';
-import { Globe, NotebookPen, RefreshCw } from 'lucide-react';
+import { Bug, Globe, NotebookPen, RefreshCw } from 'lucide-react';
+import { openBugReport, setShakeEnabled, shakeEnabled } from '../../lib/bugReport';
+import { HOTKEY_KEY } from '../BugReportSheet';
 import { getLocaleMeta, t, type Lang } from '../../utils/i18n';
 import { pick } from '../../utils/i18nText';
 import { HeadingInfoButton, useHeadingInfo } from '../HeadingInfo';
@@ -27,6 +29,8 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
   onSetJournalEnabled,
 }) => {
   const localeMeta = getLocaleMeta(lang);
+  const [shakeOn, setShakeOn] = React.useState(() => shakeEnabled());
+  const [hotkey, setHotkey] = React.useState(() => { try { return localStorage.getItem(HOTKEY_KEY) || 'F9'; } catch { return 'F9'; } });
   const journalInfo = useHeadingInfo();
 
   return (
@@ -135,6 +139,40 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
           </div>
         </SettingsCardGroup>
       </div>
+      <SettingsCardGroup
+        icon={<Bug className="w-4 h-4" />}
+        title={pick('အမှား တင်ပြရန်', 'Report a bug', lang)}
+        subtitle={pick('ဖုန်းလှုပ်ခါ၊ F9, Alt+B ဖြင့် ဘယ်နေရာကမဆို တင်ပြနိုင်', 'Shake, F9, or Alt+B from anywhere', lang)}
+      >
+        <div className="space-y-2.5">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <span className="text-sm font-bold text-slate-900">{pick('လှုပ်ခါပြီး အမှား တင်ပြရန်', 'Shake to report', lang)}</span>
+            <button type="button" role="switch" aria-checked={shakeOn}
+              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${shakeOn ? 'bg-violet-600' : 'bg-slate-300'}`}
+              onClick={async () => {
+                const next = !shakeOn;
+                if (next) {
+                  const req = (window as any).DeviceMotionEvent?.requestPermission;
+                  if (typeof req === 'function') { try { await req(); } catch { /* ignore */ } }
+                }
+                setShakeOn(next); setShakeEnabled(next);
+              }}>
+              <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${shakeOn ? 'left-[22px]' : 'left-0.5'}`} />
+            </button>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <span className="text-sm font-bold text-slate-900">{pick('Desktop hotkey', 'Desktop hotkey', lang)}</span>
+            <select className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-bold" value={hotkey}
+              onChange={(e) => { setHotkey(e.target.value); try { localStorage.setItem(HOTKEY_KEY, e.target.value); } catch { /* ignore */ } }}>
+              {['F8', 'F9', 'F10'].map((k) => <option key={k} value={k}>{k}</option>)}
+            </select>
+          </div>
+          <button type="button" onClick={() => openBugReport('settings')}
+            className="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-black py-3 cursor-pointer">
+            {pick('အမှား တင်ပြမည်', 'Report a bug now', lang)}
+          </button>
+        </div>
+      </SettingsCardGroup>
     </div>
   );
 };

@@ -4,6 +4,7 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import App from './App.tsx';
+import { BugReportHost } from './components/BugReportSheet.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { PreferencesProvider } from './context/PreferencesContext.tsx';
 import { hydrateEncryptedStorageVault } from './utils/storage';
@@ -218,6 +219,7 @@ if (rootElement) {
       const root = createRoot(rootElement);
       root.render(
         <StrictMode>
+          <BugReportHost />
           <ErrorBoundary>
             <LazyMotion features={domAnimation}>
               <MotionConfig reducedMotion="user">

@@ -93,6 +93,15 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           >
             🔄 အက်ပ်ကို ပြန်ဖွင့်မည် / Reload App
           </button>
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent('ngwe:bug-report', { detail: { trigger: 'crash', crash: true } }))}
+            style={{
+              padding: '12px 28px', borderRadius: '12px', border: '1px solid #8806CE',
+              background: '#fff', color: '#8806CE', fontWeight: 700, fontSize: '15px', cursor: 'pointer',
+            }}
+          >
+            အမှား တင်ပြမည် / Report this bug
+          </button>
           {this.state.error && (
             <div style={{ maxWidth: '600px', width: '100%' }}>
               <button

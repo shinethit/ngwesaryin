@@ -532,8 +532,12 @@ export async function apiAdminUserDetail(id: string): Promise<AdminUserDetail> {
 export interface AdminAuditEntry {
   id: string;
   actorId: string | null;
+  actorEmail: string;
+  actorName: string;
   action: string;
   targetId: string | null;
+  targetEmail: string;
+  targetName: string;
   detail: string | null;
   result: string;
   entryHash: string;
@@ -551,6 +555,8 @@ export interface AdminActivationCode {
   months: number;
   isUsed: boolean;
   usedBy: string | null;
+  usedByEmail: string;
+  usedByName: string;
   usedAt: string | null;
   createdBy: string;
   expiresAt: string | null;

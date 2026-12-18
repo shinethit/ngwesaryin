@@ -346,6 +346,21 @@ async function attachIdentity(client: any, rows: any[]): Promise<any[]> {
   return rows;
 }
 
+
+// Resolve account ids to decrypted identity for audit/code rows.
+async function identityMap(client: any, ids: Array<string | null | undefined>) {
+  const uniq = [...new Set(ids.filter(Boolean) as string[])];
+  const map = new Map<string, { email: string; displayName: string }>();
+  if (!uniq.length) return map;
+  const res = await client.query(
+    `SELECT id, email_enc AS "_emailEnc", email_iv_tag AS "_emailIvTag",
+            display_name_enc AS "_nameEnc", display_name_iv_tag AS "_nameIvTag"
+       FROM public.accounts WHERE id = ANY($1)`, [uniq]);
+  const rows = await attachIdentity(client, res.rows);
+  for (const r of rows) map.set(r.id, { email: r.email, displayName: r.displayName });
+  return map;
+}
+
 adminRoutes.get('/users', async (c) => {
   const { page, pageSize, offset } = pageParams(c);
   const q = (c.req.query('q') || '').trim();
@@ -450,7 +465,10 @@ adminRoutes.get('/audit', async (c) => {
     params.push(action);
     where.push(`action = $${params.length}`);
   }
-  if (account) {
+  if (account.includes('@')) {
+    params.push(deriveBlindIndex(account, getConfig().blindIndexPepper));
+    where.push(`actor_email_blind_idx = $${params.length}`);
+  } else if (account) {
     params.push(account);
     where.push(`(actor_id = $${params.length} OR target_id = $${params.length})`);
   }
@@ -475,6 +493,13 @@ adminRoutes.get('/audit', async (c) => {
     const actionsRes = await client.query(
       `SELECT DISTINCT action FROM public.audit_logs ORDER BY action ASC LIMIT 100`,
     );
+    const idMap = await identityMap(client, rowsRes.rows.flatMap((r: any) => [r.actorId, r.targetId]));
+    for (const r of rowsRes.rows) {
+      r.actorEmail = idMap.get(r.actorId)?.email || '';
+      r.actorName = idMap.get(r.actorId)?.displayName || '';
+      r.targetEmail = idMap.get(r.targetId)?.email || '';
+      r.targetName = idMap.get(r.targetId)?.displayName || '';
+    }
     return {
       total: totalRes.rows[0]?.total || 0,
       entries: rowsRes.rows,
@@ -499,7 +524,6 @@ adminRoutes.get('/activation-codes', async (c) => {
     const totalRes = await client.query(
       `SELECT COUNT(*)::int AS total FROM public.activation_codes ${where}`,
     );
-    // used_email is deliberately not selected: metadata only.
     const rowsRes = await client.query(
       `SELECT code, months, is_used AS "isUsed", used_by AS "usedBy",
               used_at AS "usedAt", created_by AS "createdBy",
@@ -508,6 +532,11 @@ adminRoutes.get('/activation-codes', async (c) => {
         ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
       [pageSize, offset],
     );
+    const idMap = await identityMap(client, rowsRes.rows.map((r: any) => r.usedBy));
+    for (const r of rowsRes.rows) {
+      r.usedByEmail = idMap.get(r.usedBy)?.email || '';
+      r.usedByName = idMap.get(r.usedBy)?.displayName || '';
+    }
     return { total: totalRes.rows[0]?.total || 0, codes: rowsRes.rows };
   });
   return c.json({ ...data, page, pageSize });

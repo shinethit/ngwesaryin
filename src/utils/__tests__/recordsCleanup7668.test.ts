@@ -212,17 +212,17 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.52");
-    expect(CURRENT_BUILD_NUMBER).toBe(461);
-    expect(VERSION_JSON.version).toBe("v7.7.52");
-    expect(VERSION_JSON.buildNumber).toBe(461);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.53");
+    expect(CURRENT_BUILD_NUMBER).toBe(462);
+    expect(VERSION_JSON.version).toBe("v7.7.53");
+    expect(VERSION_JSON.buildNumber).toBe(462);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.52");
-    expect(entry.buildNumber).toBe(461);
+    expect(entry.version).toBe("v7.7.53");
+    expect(entry.buildNumber).toBe(462);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Desktop ကတ်အစီအစဉ် — မှတ်တမ်းနှင့် မှတ်စု");
-    expect(entry.titleEn).toBe("Desktop card order — records and journal");
+    expect(entry.titleMy).toBe("နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner)");
+    expect(entry.titleEn).toBe("Planner on the Daily Notes card");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

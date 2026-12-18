@@ -52,6 +52,12 @@ interface DayJournalCardProps {
   onEdit?: (entry: JournalEntry) => void;
   onDelete?: (entry: JournalEntry) => void;
   onTogglePlanDone?: (entry: JournalEntry) => void;
+  // [v7.7.53] Planner discoverability (user: "planner မတွေ့နေဘူး"):
+  // this card had no way into the Journal screen at all, and with no
+  // plan that day nothing even hinted the Planner exists. The header
+  // row now carries the same Notes | Planner tabs; tapping one opens
+  // the Journal screen on that panel. Absent = no tabs (old callers).
+  onOpenJournal?: (tab: 'notes' | 'planner') => void;
   // [v7.7.12] App-PIN journal lock: while locked the panel shows
   // only the PIN gate — no entry text, no add/edit buttons.
   locked?: boolean;
@@ -70,6 +76,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   onEdit,
   onDelete,
   onTogglePlanDone,
+  onOpenJournal,
   locked = false,
   pinHash = '',
   pinSalt = '',
@@ -167,26 +174,68 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
       data-journal-panel="true"
       aria-label={my ? 'နေ့စဉ်မှတ်စု' : 'Daily Notes'}
     >
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="flex min-w-0 items-center gap-1.5 text-sm font-black text-violet-950">
-          <NotebookPen className="h-4 w-4 shrink-0 text-violet-600" />
-          <span className="break-words">
-            {textOf({ my: 'ဒီနေ့မှတ်စု', en: 'Journal for this day' }, lang)}
-            {' · '}
-            {formatJournalDateLabel(date, lang)}
+      {/* [v7.7.53] One header row, no extra row: title+date stacked
+          in the row's own height, the Notes | Planner tabs beside
+          them (each chip tapped itself, same labels/icons as the
+          Journal screen), and the eye as an icon button. The tabs
+          stay while PIN-locked or hidden — they carry no note/plan
+          data, and tapping one lands on the lock gate first. */}
+      <div className="flex items-center gap-1.5">
+        <h3 className="min-w-0 flex-1 text-violet-950">
+          <span className="min-w-0">
+            <span className="block text-sm font-black leading-tight">
+              {textOf({ my: 'ဒီနေ့မှတ်စု', en: 'Daily Notes' }, lang)}
+            </span>
+            <span className="block break-words text-[11px] font-bold leading-tight text-violet-600">
+              {formatJournalDateLabel(date, lang)}
+            </span>
           </span>
         </h3>
+        {onOpenJournal && (
+          <div
+            className="flex shrink-0 gap-0.5 rounded-full bg-violet-100/70 p-0.5"
+            role="tablist"
+            aria-label={my ? 'မှတ်စုနှင့် အစီအစဉ်' : 'Notes and Planner'}
+            data-journal-card-tabs="true"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              onClick={() => onOpenJournal('notes')}
+              data-journal-card-tab-notes="true"
+              className="flex min-h-11 items-center gap-1 rounded-full bg-violet-600 px-2.5 text-xs font-black text-white shadow-sm"
+            >
+              <NotebookPen className="h-3.5 w-3.5 shrink-0" />
+              {my ? 'မှတ်စု' : 'Notes'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              onClick={() => onOpenJournal('planner')}
+              data-journal-card-tab-planner="true"
+              className="flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-black text-violet-800"
+            >
+              <ListTodo className="h-3.5 w-3.5 shrink-0" />
+              {my ? 'အစီအစဉ်' : 'Planner'}
+            </button>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
-          data-journal-visibility-toggle="true"
-          className="flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-violet-50 px-3 text-xs font-black text-violet-700"
-        >
-          {visible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          {visible
+          aria-label={visible
             ? textOf({ my: 'ဝှက်မည်', en: 'Hide' }, lang)
             : textOf({ my: 'ပြမည်', en: 'Show' }, lang)}
+          title={visible
+            ? textOf({ my: 'ဝှက်မည်', en: 'Hide' }, lang)
+            : textOf({ my: 'ပြမည်', en: 'Show' }, lang)}
+          data-journal-visibility-toggle="true"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700"
+        >
+          {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
 

@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.52");
-    expect(CURRENT_BUILD_NUMBER).toBe(461);
-    expect(VERSION_JSON.version).toBe("v7.7.52");
-    expect(VERSION_JSON.buildNumber).toBe(461);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.53");
+    expect(CURRENT_BUILD_NUMBER).toBe(462);
+    expect(VERSION_JSON.version).toBe("v7.7.53");
+    expect(VERSION_JSON.buildNumber).toBe(462);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.52");
-    expect(entry.buildNumber).toBe(461);
+    expect(entry.version).toBe("v7.7.53");
+    expect(entry.buildNumber).toBe(462);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("Desktop မှာ ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နေ့စဉ်မှတ်စု ကတ်နှစ်ခုကို ‘စာရိုက်ပြီး အမြန်ထည့်မည်’ ကတ်ရဲ့ အောက်မှာ တစ်ကော်လံတည်း ကျစ်ကျစ်လျစ်လျစ် ထားထားပါသည်။");
-    expect(entry.changesEn[0]).toBe("On Desktop the selected-day records and Daily Notes cards now sit directly under the ‘Quick add by typing’ card, in the same column, compactly.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard က နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner) ဆီ သွားစရာ မရှိခဲ့ဘဲ အဲဒီနေ့ အစီအစဉ် မရှိရင် Planner ရှိမှန်းတောင် မသိနိုင်ခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — the Dashboard Daily Notes card had no way into the Planner, and with no plan that day nothing even showed the Planner exists.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

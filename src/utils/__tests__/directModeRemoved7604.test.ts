@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.52");
-    expect(CURRENT_BUILD_NUMBER).toBe(461);
-    expect(VERSION_JSON.version).toBe("v7.7.52");
-    expect(VERSION_JSON.buildNumber).toBe(461);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.53");
+    expect(CURRENT_BUILD_NUMBER).toBe(462);
+    expect(VERSION_JSON.version).toBe("v7.7.53");
+    expect(VERSION_JSON.buildNumber).toBe(462);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.52");
-    expect(top.buildNumber).toBe(461);
+    expect(top.version).toBe("v7.7.53");
+    expect(top.buildNumber).toBe(462);
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Desktop ကတ်အစီအစဉ် — မှတ်တမ်းနှင့် မှတ်စု");
-    expect(top.titleEn).toBe("Desktop card order — records and journal");
+    expect(top.titleMy).toBe("နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner)");
+    expect(top.titleEn).toBe("Planner on the Daily Notes card");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

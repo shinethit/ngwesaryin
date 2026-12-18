@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.52';
-export const CURRENT_BUILD_NUMBER = 461;
+export const CURRENT_APP_VERSION = 'v7.7.53';
+export const CURRENT_BUILD_NUMBER = 462;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.52',
-  buildNumber: 461,
+  version: 'v7.7.53',
+  buildNumber: 462,
   releaseDate: '2026-12-18',
-  releaseTime: '2:30 PM (MMT)',
-  titleMy: "Desktop ကတ်အစီအစဉ် — မှတ်တမ်းနှင့် မှတ်စု",
-  titleEn: "Desktop card order — records and journal",
+  releaseTime: '3:30 PM (MMT)',
+  titleMy: "နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner)",
+  titleEn: "Planner on the Daily Notes card",
   tag: 'feature',
   tagLabelMy: 'Feature အသစ်',
   tagLabelEn: 'New Feature',
-  descriptionMy: "Desktop မှာ ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နေ့စဉ်မှတ်စုကို စာရိုက်ပြီး အမြန်ထည့်မည် ကတ်ရဲ့ အောက်မှာ ထားထားပါတယ်။",
-  descriptionEn: "On Desktop the selected-day records and Daily Notes now sit under the Quick add by typing card.",
+  descriptionMy: "Dashboard က နေ့စဉ်မှတ်စု ကတ်ခေါင်းစဉ်မှာ ‘မှတ်စု | အစီအစဉ်’ ပါလာပြီး အစီအစဉ် ကို နှိပ်လိုက်တာနဲ့ Planner တိုက်ရိုက် ပွင့်ပါတယ်။",
+  descriptionEn: "The Dashboard Daily Notes card header now has Notes | Planner tabs; tapping Planner opens it directly.",
   changesMy: [
-    "Desktop မှာ ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နေ့စဉ်မှတ်စု ကတ်နှစ်ခုကို ‘စာရိုက်ပြီး အမြန်ထည့်မည်’ ကတ်ရဲ့ အောက်မှာ တစ်ကော်လံတည်း ကျစ်ကျစ်လျစ်လျစ် ထားထားပါသည်။",
-    "ပြက္ခဒိန်က ညာဘက်ကော်လံမှာ သပ်သပ်ရှိနေဆဲဖြစ်ပြီး ရက်ရွေးတာနဲ့ မှတ်တမ်း၊ မှတ်စု လုပ်ဆောင်ချက်များ လုံးဝ မပြောင်းပါ။",
-    "ဖုန်းမျက်နှာပြင် လုံးဝ မပြောင်းပါ။ မှတ်တမ်းများ၊ ပမာဏများ မပြောင်းပါ။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard က နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner) ဆီ သွားစရာ မရှိခဲ့ဘဲ အဲဒီနေ့ အစီအစဉ် မရှိရင် Planner ရှိမှန်းတောင် မသိနိုင်ခဲ့ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ကတ်ခေါင်းစဉ် တစ်တန်းတည်းမှာ ‘မှတ်စု | အစီအစဉ်’ ထည့်ထားပြီး အစီအစဉ် ကို နှိပ်လိုက်တာနဲ့ Planner တိုက်ရိုက် ပွင့်ပါတယ်။ PIN လော့ခ်နဲ့ နေ့စဉ်မှတ်စု အဖွင့်/အပိတ် မပြောင်းပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖုန်းနဲ့ Desktop အရွယ်တွေမှာ ကတ်ကနေ အစီအစဉ်/မှတ်စု နှိပ်ဝင်တာ၊ PIN လော့ခ်၊ ပိတ်ထားချိန်နဲ့ view အားလုံး စမ်းသပ်စစ်ဆေးထားပါသည်။ မှတ်စု၊ အစီအစဉ်၊ မှတ်တမ်းများ မပြောင်းပါ။",
   ],
   changesEn: [
-    "On Desktop the selected-day records and Daily Notes cards now sit directly under the ‘Quick add by typing’ card, in the same column, compactly.",
-    "The calendar keeps its own right column, and picking a day, the records and the journal all work exactly as before.",
-    "The phone layout is unchanged. Every record and amount is unchanged.",
+    "Root cause — the Dashboard Daily Notes card had no way into the Planner, and with no plan that day nothing even showed the Planner exists.",
+    "How it was fixed — the card header row now carries Notes | Planner tabs, and tapping Planner opens the Planner directly. The PIN lock and the Daily Notes on/off choice are unchanged.",
+    "Verification — tapping through from the card to Planner and Notes, the PIN lock, the turned-off state and every view were tested at phone and Desktop sizes. Notes, plans and records are unchanged.",
   ],
   changesTh: [],
   changesZh: [],

@@ -36,7 +36,7 @@ import { pick, pickTpl } from '../utils/i18nText';
 
 // Phase 2 admin console (dash.ngwesaryin.cc.cd + ?admin=true modal).
 // All data comes from the PostgreSQL admin APIs (requireAdmin server-side);
-// no Firestore reads. Payloads are metadata-only: no decrypted email, no
+// no Firestore reads. Identity decrypted server-side; no ledger contents.
 // financial contents. Analytics is a Phase 3 placeholder — no stale data.
 
 interface AdminPanelProps {
@@ -465,7 +465,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <table className="w-full table-fixed text-sm [overflow-wrap:anywhere]">
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
-                        <th className="py-2 pr-3">Account ID</th>
+                        <th className="py-2 pr-3">{pick('အသုံးပြုသူ', 'User', lang)}</th>
                         <th className="py-2 pr-3">{pick('အစီအစဉ်', 'Plan', lang)}</th>
                         <th className="py-2 pr-3">{pick('အခြေအနေ', 'Status', lang)}</th>
                         <th className="py-2 pr-3">{pick('စာရင်းသွင်းရက်', 'Joined', lang)}</th>
@@ -477,8 +477,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <tbody>
                       {users.map((u) => (
                         <tr key={u.id} className="border-b border-slate-50 hover:bg-violet-50/40">
-                          <td className="py-2 pr-3 font-mono text-xs break-all max-w-[220px]">
-                            {u.id}
+                          <td className="py-2 pr-3 max-w-[260px]">
+                            <div className="font-black text-slate-800 break-all">{u.displayName || '—'}</div>
+                            <div className="text-xs font-bold text-slate-500 break-all">{u.email || '—'}</div>
+                            <div className="font-mono text-[10px] text-slate-400 break-all">{u.id}</div>
                             {u.isAdmin && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-black">ADMIN</span>}
                           </td>
                           <td className="py-2 pr-3">
@@ -851,7 +853,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {detail && (
               <>
                 <div className="space-y-1.5 text-sm">
-                  <div className="font-mono text-xs break-all font-bold text-slate-800">{detail.user.id}</div>
+                  <div className="font-black text-slate-900 break-all">{detail.user.displayName || '—'}</div>
+                  <div className="text-sm font-bold text-slate-600 break-all">{detail.user.email || '—'}</div>
+                  <div className="font-mono text-[10px] break-all text-slate-400">{detail.user.id}</div>
                   <div className="flex flex-wrap gap-1.5">
                     <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">{detail.user.plan}</span>
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">{detail.user.status}</span>

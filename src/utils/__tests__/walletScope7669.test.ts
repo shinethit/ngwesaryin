@@ -308,17 +308,17 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
-    expect(CURRENT_BUILD_NUMBER).toBe(453);
-    expect(VERSION_JSON.version).toBe("v7.7.44");
-    expect(VERSION_JSON.buildNumber).toBe(453);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.45");
+    expect(CURRENT_BUILD_NUMBER).toBe(454);
+    expect(VERSION_JSON.version).toBe("v7.7.45");
+    expect(VERSION_JSON.buildNumber).toBe(454);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.44");
-    expect(entry.buildNumber).toBe(453);
+    expect(entry.version).toBe("v7.7.45");
+    expect(entry.buildNumber).toBe(454);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Dashboard ခွင့်ပြုချက်");
-    expect(entry.titleEn).toBe("Dashboard access");
+    expect(entry.titleMy).toBe("Dashboard Google ဝင်ခွင့်");
+    expect(entry.titleEn).toBe("Dashboard Google sign-in");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.44';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.45';");
   });
 });

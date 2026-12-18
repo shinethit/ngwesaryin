@@ -251,9 +251,9 @@ publicRoutes.post('/activation-codes/redeem', requireAuth, async (c) => {
 
 // ----------------------------------------------------------------------------
 // Admin Console Routes (requireAdmin + tamper-evident audit logging)
-// Phase 2 (dash.ngwesaryin.cc.cd): metadata-only admin surface. Responses
-// never include decrypted email/display name or financial contents —
-// accounts are identified by id, email search goes through the blind index.
+// Phase 2 (dash.ngwesaryin.cc.cd): admin surface. Identity (email/display
+// name) is decrypted server-side so the admin can tell who an account is;
+// financial contents are never included. Email search via blind index.
 // ----------------------------------------------------------------------------
 adminRoutes.use('*', requireAuth, requireAdmin);
 
@@ -313,6 +313,8 @@ adminRoutes.get('/overview', async (c) => {
 
 const USER_META_SELECT = `
   a.id, a.plan, a.status, a.is_admin AS "isAdmin",
+  a.email_enc AS "_emailEnc", a.email_iv_tag AS "_emailIvTag",
+  a.display_name_enc AS "_nameEnc", a.display_name_iv_tag AS "_nameIvTag",
   a.email_verified AS "emailVerified", a.preferred_lang AS "preferredLang",
   a.premium_expires_at AS "premiumExpiresAt",
   a.created_at AS "createdAt", a.updated_at AS "updatedAt",
@@ -324,6 +326,25 @@ const USER_META_SELECT = `
     WHERE f.account_id = a.id) AS "lastActiveAt",
   (SELECT COUNT(*)::int FROM security.refresh_token_families f
     WHERE f.account_id = a.id AND f.revoked_at IS NULL AND f.expires_at > now()) AS "activeSessions"`;
+
+
+// Decrypt identity fields in place and strip the ciphertext from the row.
+async function attachIdentity(client: any, rows: any[]): Promise<any[]> {
+  for (const row of rows) {
+    let email = '';
+    let displayName = '';
+    try {
+      const dek = await getOrCreateOwnerDek(client, row.id);
+      email = decryptSensitiveText(dek, row._emailEnc, row._emailIvTag);
+      displayName = decryptSensitiveText(dek, row._nameEnc, row._nameIvTag);
+    } catch { /* identity stays blank rather than failing the list */ }
+    delete row._emailEnc; delete row._emailIvTag;
+    delete row._nameEnc; delete row._nameIvTag;
+    row.email = email;
+    row.displayName = displayName;
+  }
+  return rows;
+}
 
 adminRoutes.get('/users', async (c) => {
   const { page, pageSize, offset } = pageParams(c);
@@ -360,7 +381,7 @@ adminRoutes.get('/users', async (c) => {
         ORDER BY a.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, pageSize, offset],
     );
-    return { total: totalRes.rows[0]?.total || 0, users: rowsRes.rows };
+    return { total: totalRes.rows[0]?.total || 0, users: await attachIdentity(client, rowsRes.rows) };
   });
   return c.json({ ...data, page, pageSize });
 });
@@ -380,6 +401,7 @@ adminRoutes.get('/users/:id', async (c) => {
       [id],
     );
     if (!acc.rows[0]) return null;
+    await attachIdentity(client, acc.rows);
     const sessions = await client.query(
       `SELECT family_id AS id, device_label AS "deviceLabel", browser, os,
               login_method AS "loginMethod", ip_truncated AS "ipTruncated",

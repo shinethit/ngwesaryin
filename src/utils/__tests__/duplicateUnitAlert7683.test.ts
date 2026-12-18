@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
-    expect(CURRENT_BUILD_NUMBER).toBe(453);
-    expect(VERSION_JSON.version).toBe("v7.7.44");
-    expect(VERSION_JSON.buildNumber).toBe(453);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.45");
+    expect(CURRENT_BUILD_NUMBER).toBe(454);
+    expect(VERSION_JSON.version).toBe("v7.7.45");
+    expect(VERSION_JSON.buildNumber).toBe(454);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.44");
-    expect(top.buildNumber).toBe(453);
+    expect(top.version).toBe("v7.7.45");
+    expect(top.buildNumber).toBe(454);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Dashboard ခွင့်ပြုချက်");
-    expect(top.titleEn).toBe("Dashboard access");
+    expect(top.titleMy).toBe("Dashboard Google ဝင်ခွင့်");
+    expect(top.titleEn).toBe("Dashboard Google sign-in");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("Dashboard လိပ်စာမှာ ခွင့်ပြုချက် စစ်ဆေးမှု ပြင်ထားပါတယ်။");
-    expect(top.changesEn[0]).toBe("Fixed permission check on the dashboard address.");
+    expect(top.changesMy[0]).toBe("Dashboard မှာ Google နဲ့ ဝင်လို့ ရအောင် ပြင်ထားပါတယ်။");
+    expect(top.changesEn[0]).toBe("Google sign-in on the dashboard fixed.");
   });
 });

@@ -1805,7 +1805,7 @@ export default function App() {
       (c) => c.id === 'cat_phone'
     );
     const hasMissingVehicle = !categories.some(
-      (c) => c.id === 'cat_vehicle' || c.name.includes('ယာဉ်စီမံ')
+      (c) => c.id === 'cat_vehicle'
     );
 
     if (hasRedundant || hasMissingVehicle) {

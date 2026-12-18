@@ -49,6 +49,7 @@ import type {
 } from '../types';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { findVehicleManagementCategory } from '../utils/specialCategories';
 
 interface UseTransactionHandlersParams {
   user: { uid: string; email?: string | null; displayName?: string | null } | null;
@@ -855,13 +856,7 @@ export function useTransactionHandlers({
 
     // Ensure vehicle linked transactions use dedicated cat_vehicle
     if (vehicleLinkData && vehicleLinkData.vehicleId && sanitizedTx.type === 'expense') {
-      const vehicleCategory = categories.find(
-        (c) =>
-          c.id === 'cat_vehicle' ||
-          c.id === 'cat_vehicle_management' ||
-          c.name.includes('ယာဉ်စီမံ') ||
-          (c.nameEn && c.nameEn.toLowerCase().includes('vehicle management'))
-      );
+      const vehicleCategory = findVehicleManagementCategory(categories);
       if (vehicleCategory && (sanitizedTx.category === 'cat_transport' || !sanitizedTx.category)) {
         sanitizedTx.category = vehicleCategory.id;
       }

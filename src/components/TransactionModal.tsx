@@ -65,6 +65,7 @@ import { SERVICE_TYPE_CONFIG } from '../utils/vehicleAnalytics';
 import { ROW_SERVICE_TYPES, resolveVehicleServiceSubCategory } from '../utils/vehicleServiceRows';
 // [v7.6.03] Most-used vehicle entry type for the one-time auto-select.
 import { resolveMostUsedVehicleEntry } from '../utils/vehicleMostUsed';
+import { findVehicleManagementCategory, isTransferCategoryId, isVehicleManagementCategory } from '../utils/specialCategories';
 // [v7.6.07] Split transactions — category slices of one record.
 import {
   attributeItemsToShops,
@@ -261,21 +262,26 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // [v7.5.55] Fuel resolves only from a linked fuel log, the fuel
       // flag/liters, or the fuel subcategory — note text alone (e.g. a
       // note mentioning 'ဆီဖိုး') must not switch the model.
+      // [v7.7.50] A linked log / fuel flag is genuinely vehicle
+      // wherever it sits; a bare sub_veh_* id counts only under
+      // Vehicle Management itself.
+      const inVehicleCategory = isVehicleManagementCategory({ id: editTransaction.category });
       if (
         editTransaction.isFuelLog ||
         editTransaction.fuelLiters ||
-        editTransaction.subCategoryId === 'sub_veh_fuel' ||
+        (inVehicleCategory && editTransaction.subCategoryId === 'sub_veh_fuel') ||
         fuelLogs.some((f) => f.transactionId === editTransaction.id)
       ) {
         return 'fuel';
       }
       if (
         editTransaction.isMaintenanceLog ||
-        editTransaction.subCategoryId === 'sub_veh_maintenance' ||
-        editTransaction.subCategoryId === 'sub_veh_parts' ||
-        editTransaction.subCategoryId === 'sub_veh_tire' ||
-        editTransaction.subCategoryId === 'sub_veh_wash' ||
-        editTransaction.subCategoryId === 'sub_veh_license'
+        (inVehicleCategory &&
+          (editTransaction.subCategoryId === 'sub_veh_maintenance' ||
+            editTransaction.subCategoryId === 'sub_veh_parts' ||
+            editTransaction.subCategoryId === 'sub_veh_tire' ||
+            editTransaction.subCategoryId === 'sub_veh_wash' ||
+            editTransaction.subCategoryId === 'sub_veh_license'))
       ) {
         return 'vehicle_service';
       }
@@ -817,13 +823,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           resolvedType = 'expense';
           setIsVehicleLinkEnabled(true);
           setVehicleLogType('fuel');
-          const vehCat = categories.find(
-            (c) =>
-              c.id === 'cat_vehicle' ||
-              c.id === 'cat_vehicle_management' ||
-              c.name.includes('ယာဉ်') ||
-              (c.nameEn && c.nameEn.toLowerCase().includes('vehicle'))
-          );
+          const vehCat = findVehicleManagementCategory(categories);
           if (vehCat) setCategoryId(vehCat.id);
           setSubCategoryId('sub_veh_fuel');
           if (activeVehicles.length > 0) {
@@ -839,13 +839,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           resolvedType = 'expense';
           setIsVehicleLinkEnabled(true);
           setVehicleLogType('maintenance');
-          const vehCat = categories.find(
-            (c) =>
-              c.id === 'cat_vehicle' ||
-              c.id === 'cat_vehicle_management' ||
-              c.name.includes('ယာဉ်') ||
-              (c.nameEn && c.nameEn.toLowerCase().includes('vehicle'))
-          );
+          const vehCat = findVehicleManagementCategory(categories);
           if (vehCat) setCategoryId(vehCat.id);
           setSubCategoryId('sub_veh_maintenance');
           if (activeVehicles.length > 0) {
@@ -861,13 +855,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           resolvedType = 'expense';
           setIsVehicleLinkEnabled(true);
           setVehicleLogType('tire');
-          const vehCat = categories.find(
-            (c) =>
-              c.id === 'cat_vehicle' ||
-              c.id === 'cat_vehicle_management' ||
-              c.name.includes('ယာဉ်') ||
-              (c.nameEn && c.nameEn.toLowerCase().includes('vehicle'))
-          );
+          const vehCat = findVehicleManagementCategory(categories);
           if (vehCat) setCategoryId(vehCat.id);
           setSubCategoryId('sub_veh_tire');
           if (activeVehicles.length > 0) {
@@ -1171,7 +1159,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     // fresh open with no category picked stays neutral even when
     // the first visible category is vehicle-related.
     const cats = visibleCategories.filter(
-      (c) => c.type === type || c.id === 'cat_transfer' || (c.name && c.name.includes('ငွေလွှဲ')) || (c.nameEn && c.nameEn.toLowerCase().includes('transfer'))
+      (c) => c.type === type || isTransferCategoryId(c.id)
     );
     const countMap = new Map<string, number>();
     if (allTransactions && allTransactions.length > 0) {
@@ -1191,24 +1179,23 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
   const currentCat = categories.find((c) => c.id === categoryId);
   const isCurrentTransferCat = Boolean(
-    currentCat && (currentCat.id === 'cat_transfer' || (currentCat.name && currentCat.name.includes('ငွေလွှဲ')) || (currentCat.nameEn && currentCat.nameEn.toLowerCase().includes('transfer')))
+    currentCat && isTransferCategoryId(currentCat.id)
   );
   const effectiveCategoryId = categoryId ? categoryId : (filteredCats[0]?.id || '');
   const selectedCatObj = categories.find((c) => c.id === (categoryId || effectiveCategoryId));
 
   const isTransferCategory = useMemo(() => {
-    if (!selectedCatObj) return false;
-    const id = (selectedCatObj.id || '').toLowerCase();
-    const name = (selectedCatObj.name || '').toLowerCase();
-    const nameEn = (selectedCatObj.nameEn || '').toLowerCase();
-    return id === 'cat_transfer' || id.includes('transfer') || name.includes('ငွေလွှဲ') || nameEn.includes('transfer');
+    // [v7.7.50] Exact ID only (utils/specialCategories): a custom
+    // "ငွေလွှဲ ဝန်ဆောင်ခ" is a normal expense, never a paired
+    // wallet transfer with From/To fields.
+    return isTransferCategoryId(selectedCatObj?.id);
   }, [selectedCatObj]);
 
   useEffect(() => {
     if (isTransferCategory) {
-      if (subCategoryId === 'sub_tf_out' || subCategoryId.includes('out') || subCategoryId.includes('ထွက်')) {
+      if (subCategoryId === 'sub_tf_out') {
         if (type !== 'expense') setType('expense');
-      } else if (subCategoryId === 'sub_tf_in' || subCategoryId.includes('in') || subCategoryId.includes('ဝင်')) {
+      } else if (subCategoryId === 'sub_tf_in') {
         if (type !== 'income') setType('income');
       }
     }
@@ -1225,6 +1212,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     // the auto-selected state.
     if (entryModel !== 'general' && !autoSelectedRef.current) return;
     if (!subCategoryId) return;
+    // [v7.7.50] Vehicle sub-categories switch the model only
+    // under Vehicle Management itself — a stray sub_veh_* id on
+    // any other category must not engage the vehicle form.
+    if (!isVehicleManagementCategory({ id: categoryId })) return;
     if (subCategoryId === 'sub_veh_fuel') {
       if (entryModel !== 'fuel') {
         handleSwitchModel('fuel');
@@ -1249,7 +1240,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         autoSelectDoneRef.current = true;
       }
     }
-  }, [isOpen, subCategoryId, entryModel]);
+  }, [isOpen, subCategoryId, entryModel, categoryId]);
 
   useEffect(() => {
     if (maintExpiryDate && date) {
@@ -1297,14 +1288,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const explicitCatObj = categoryId ? categories.find((c) => c.id === categoryId) : undefined;
   const isVehicleRelatedCategory = useMemo(() => {
     if (type !== 'expense' || !explicitCatObj) return false;
-    const id = (explicitCatObj.id || '').toLowerCase();
-    const name = (explicitCatObj.name || '').toLowerCase();
-    const nameEn = (explicitCatObj.nameEn || '').toLowerCase();
-    const subIds = (explicitCatObj.subCategories || []).map((s) => (s.id || '').toLowerCase());
-    const subNames = (explicitCatObj.subCategories || []).map((s) => (s.name || '').toLowerCase());
-    const hasVehicleSub = subIds.some((sid) => sid.startsWith('sub_veh_')) || subNames.some((sn) => sn.includes('ဆီဖိုး') || sn.includes('ဆီ') || sn.includes('မော်တော်') || sn.includes('အင်ဂျင်ဝိုင်'));
-    if (hasVehicleSub) return true;
-    return id === 'cat_vehicle' || id === 'cat_vehicle_management' || id === 'cat_expense_car' || id === 'cat_transport' || id.includes('vehicle') || id.includes('fuel') || name.includes('ယာဉ်') || name.includes('ကား') || name.includes('စက်သုံးဆီ') || name.includes('ဆီဖိုး') || nameEn.includes('vehicle') || nameEn.includes('fuel') || nameEn.includes('petrol') || nameEn.includes('transport');
+    // [v7.7.50] Vehicle Management alone, by exact ID
+    // (utils/specialCategories). The old name/substring
+    // heuristics (any name with ယာဉ်/ကား/vehicle, any sub with
+    // ဆီ, plus cat_transport) put the whole vehicle form inside
+    // the user's custom "ကျောင်း ယာဉ် အသုံး". A custom category
+    // is always a normal category, whatever it is called; the
+    // real cat_vehicle keeps its ID when renamed and its own
+    // sub-categories ride along with it.
+    return isVehicleManagementCategory(explicitCatObj);
   }, [type, explicitCatObj]);
 
   const showModelSelector = useMemo(() => {
@@ -1331,7 +1323,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setType('expense');
       setIsVehicleLinkEnabled(true);
       setVehicleLogType('fuel');
-      const vehCat = categories.find((c) => c.id === 'cat_vehicle' || c.id === 'cat_vehicle_management' || c.name.includes('ယာဉ်') || (c.nameEn && c.nameEn.toLowerCase().includes('vehicle')));
+      const vehCat = findVehicleManagementCategory(categories);
       if (vehCat) setCategoryId(vehCat.id);
       setSubCategoryId('sub_veh_fuel');
       if (activeVehicles.length > 0) {
@@ -1351,7 +1343,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setType('expense');
       setIsVehicleLinkEnabled(true);
       setVehicleLogType('maintenance');
-      const vehCat = categories.find((c) => c.id === 'cat_vehicle' || c.id === 'cat_vehicle_management' || c.name.includes('ယာဉ်') || (c.nameEn && c.nameEn.toLowerCase().includes('vehicle')));
+      const vehCat = findVehicleManagementCategory(categories);
       if (vehCat) setCategoryId(vehCat.id);
       if (!subCategoryId || subCategoryId === 'sub_veh_fuel') setSubCategoryId('sub_veh_maintenance');
       if (activeVehicles.length > 0) {
@@ -1370,7 +1362,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setType('expense');
       setIsVehicleLinkEnabled(true);
       setVehicleLogType('tire');
-      const vehCat = categories.find((c) => c.id === 'cat_vehicle' || c.id === 'cat_vehicle_management' || c.name.includes('ယာဉ်') || (c.nameEn && c.nameEn.toLowerCase().includes('vehicle')));
+      const vehCat = findVehicleManagementCategory(categories);
       if (vehCat) setCategoryId(vehCat.id);
       setSubCategoryId('sub_veh_tire');
       if (activeVehicles.length > 0) {
@@ -2414,7 +2406,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       // to the vehicle category below, so they still pass.
       let targetCategory = categoryId || '';
       if (entryModel === 'fuel' || entryModel === 'vehicle_service' || entryModel === 'tire_pressure' || (type === 'expense' && isVehicleLinkEnabled)) {
-        const vehicleCategory = categories.find((c) => c.id === 'cat_vehicle' || c.id === 'cat_vehicle_management' || c.name.includes('ယာဉ်စီမံ') || (c.nameEn && c.nameEn.toLowerCase().includes('vehicle management')));
+        const vehicleCategory = findVehicleManagementCategory(categories);
         if (vehicleCategory) targetCategory = vehicleCategory.id;
       }
       if (!targetCategory) {

@@ -614,10 +614,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {heroBalanceHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-        {/* [v7.7.48] Balance + the Desktop "+" on ONE row. The
-            wrapper is a plain block below md and the + is hidden
-            there, so the phone Hero renders exactly as before. */}
+        {/* [v7.7.50] The Desktop "+" is centred against the WHOLE
+            Hero body below the label row (balance, period figures
+            and safe-to-spend), not just the balance line — on the
+            balance line alone it hugged the top of the card (user,
+            2026-12-18). Below md the wrappers are plain blocks and
+            the + is hidden, so the phone Hero is unchanged. */}
         <div className="md:flex md:items-center md:justify-between md:gap-3">
+        <div className="min-w-0 flex-1">
         <button
           type="button"
           onClick={() => { if (!heroBalanceHidden) setShowCurrencyBreakdown(true); }}
@@ -629,10 +633,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </span>
           <ChevronRight className="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
         </button>
-        {desktopQuickAdd && (
-          <DesktopQuickAdd lang={lang} handlers={desktopQuickAdd} dataAttr="data-desktop-hero-add" />
-        )}
-        </div>
         {/* [v7.5.56] Hero shared split (finding 24). */}
         {sharedWalletsInScope.length > 0 && (
           <div className="text-[11px] text-violet-200 mt-1 font-semibold flex items-center gap-1">
@@ -669,6 +669,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
             order); the separate card above the Hero is gone and
             the figure appears exactly once, same calculation. */}
         <SafeToSpendCard transactions={scopedTransactions} lang={lang} hideBalances={heroBalanceHidden} variant="hero" />
+        </div>
+        {desktopQuickAdd && (
+          <DesktopQuickAdd lang={lang} handlers={desktopQuickAdd} dataAttr="data-desktop-hero-add" />
+        )}
+        </div>
       </div>
 
       {/* [v7.7.31] Top Income/Expense/Debt buttons removed (user

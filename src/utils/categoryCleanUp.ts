@@ -173,7 +173,7 @@ export function mergeAndCleanCategories(
 
   // Ensure dedicated Vehicle Management category exists and decouple from Transport
   const hasVehicleCat = finalCategories.some(
-    (c) => c.id === 'cat_vehicle' || c.name.includes('ယာဉ်စီမံ') || (c.nameEn && c.nameEn.toLowerCase().includes('vehicle management'))
+    (c) => c.id === 'cat_vehicle'
   );
 
   if (!hasVehicleCat) {

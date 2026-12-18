@@ -32,37 +32,37 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.49');
-    expect(CURRENT_BUILD_NUMBER).toBe(458);
-    expect(VERSION_JSON.version).toBe('v7.7.49');
-    expect(VERSION_JSON.buildNumber).toBe(458);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.50');
+    expect(CURRENT_BUILD_NUMBER).toBe(459);
+    expect(VERSION_JSON.version).toBe('v7.7.50');
+    expect(VERSION_JSON.buildNumber).toBe(459);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.49');
-    expect(top.buildNumber).toBe(458);
+    expect(top.version).toBe('v7.7.50');
+    expect(top.buildNumber).toBe(459);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(8);
-    expect(top.changesEn).toHaveLength(8);
+    expect(top.changesMy).toHaveLength(5);
+    expect(top.changesEn).toHaveLength(5);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('Desktop')).toBe(true);
-    expect(top.changesEn[0].startsWith('Desktop Home balance card and Records no')).toBe(true);
-    expect(top.changesMy[2].startsWith('ထပ်နေသော')).toBe(true);
-    expect(top.changesEn[2].startsWith('The duplicate')).toBe(true);
+    expect(top.changesMy[0].startsWith('ကျောင်း ယာဉ် အသုံး')).toBe(true);
+    expect(top.changesEn[0].startsWith('Custom categories like school vehicle use')).toBe(true);
+    expect(top.changesMy[1].startsWith('ယာဉ်စီမံခန့်ခွဲမှု')).toBe(true);
+    expect(top.changesEn[1].startsWith('Vehicle Management stands alone')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[42];
+    const second = VERSION_HISTORY[43];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[43];
+    const third = VERSION_HISTORY[44];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

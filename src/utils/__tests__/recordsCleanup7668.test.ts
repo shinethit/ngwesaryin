@@ -212,21 +212,21 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.49");
-    expect(CURRENT_BUILD_NUMBER).toBe(458);
-    expect(VERSION_JSON.version).toBe("v7.7.49");
-    expect(VERSION_JSON.buildNumber).toBe(458);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
+    expect(CURRENT_BUILD_NUMBER).toBe(459);
+    expect(VERSION_JSON.version).toBe("v7.7.50");
+    expect(VERSION_JSON.buildNumber).toBe(459);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.49");
-    expect(entry.buildNumber).toBe(458);
+    expect(entry.version).toBe("v7.7.50");
+    expect(entry.buildNumber).toBe(459);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard");
-    expect(entry.titleEn).toBe("Desktop + button, sub-category icons and Dashboard");
+    expect(entry.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
+    expect(entry.titleEn).toBe("Vehicle Management alone and the Desktop + button");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(8);
-    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

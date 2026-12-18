@@ -8,6 +8,7 @@ import { sortCategoriesByFrequency, sortSubCategoriesByFrequency } from '../util
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick } from '../utils/i18nText';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { isTransferCategoryId } from '../utils/specialCategories';
 
 interface Props {
   isOpen: boolean;
@@ -70,9 +71,9 @@ export const CategoryPickerModal: React.FC<Props> = ({
   const filteredCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return sortedCategories.filter((cat) => {
-      const isTransferCat = cat.id === 'cat_transfer' ||
-        (cat.name && cat.name.includes('ငွေလွဲ')) ||
-        (cat.nameEn && cat.nameEn.toLowerCase().includes('transfer'));
+      // [v7.7.50] Exact ID only: a custom transfer-named category
+      // stays on its own type tab (utils/specialCategories).
+      const isTransferCat = isTransferCategoryId(cat.id);
       const typeMatches = cat.type === activeTypeTab || isTransferCat;
       if (!q) return typeMatches;
       const nameMatch = (cat.name && cat.name.toLowerCase().includes(q)) ||

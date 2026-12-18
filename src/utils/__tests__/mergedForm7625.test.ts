@@ -164,21 +164,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.49");
-    expect(CURRENT_BUILD_NUMBER).toBe(458);
-    expect(VERSION_JSON.version).toBe("v7.7.49");
-    expect(VERSION_JSON.buildNumber).toBe(458);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
+    expect(CURRENT_BUILD_NUMBER).toBe(459);
+    expect(VERSION_JSON.version).toBe("v7.7.50");
+    expect(VERSION_JSON.buildNumber).toBe(459);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.49");
-    expect(top.buildNumber).toBe(458);
+    expect(top.version).toBe("v7.7.50");
+    expect(top.buildNumber).toBe(459);
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard");
-    expect(top.titleEn).toBe("Desktop + button, sub-category icons and Dashboard");
+    expect(top.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
+    expect(top.titleEn).toBe("Vehicle Management alone and the Desktop + button");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.49");
-    expect(CURRENT_BUILD_NUMBER).toBe(458);
-    expect(VERSION_JSON.version).toBe("v7.7.49");
-    expect(VERSION_JSON.buildNumber).toBe(458);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
+    expect(CURRENT_BUILD_NUMBER).toBe(459);
+    expect(VERSION_JSON.version).toBe("v7.7.50");
+    expect(VERSION_JSON.buildNumber).toBe(459);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,20 +138,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.49");
-    expect(entry.buildNumber).toBe(458);
+    expect(entry.version).toBe("v7.7.50");
+    expect(entry.buildNumber).toBe(459);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('Feature အသစ်');
     expect(entry.tagLabelEn).toBe('New Feature');
-    expect(entry.titleMy).toBe("Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard");
-    expect(entry.titleEn).toBe("Desktop + button, sub-category icons and Dashboard");
+    expect(entry.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
+    expect(entry.titleEn).toBe("Vehicle Management alone and the Desktop + button");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(8);
-    expect(entry.changesEn).toHaveLength(8);
+    expect(entry.changesMy).toHaveLength(5);
+    expect(entry.changesEn).toHaveLength(5);
   });
 });
 

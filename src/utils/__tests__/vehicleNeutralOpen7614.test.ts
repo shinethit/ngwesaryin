@@ -68,9 +68,11 @@ describe('neutral fresh open: empty category never engages vehicle mode (v7.6.14
     // only (sub-category sort, suggestions), never for this memo.
     expect(memoSrc).not.toContain('selectedCatObj');
     expect(memoSrc).not.toContain('effectiveCategoryId');
-    // The vehicle heuristics themselves are unchanged.
-    expect(memoSrc).toContain("sid.startsWith('sub_veh_')");
-    expect(memoSrc).toContain("id === 'cat_vehicle'");
+    // [v7.7.50] The name/substring heuristics are GONE (they put
+    // the vehicle form inside a custom "ကျောင်း ယာဉ် အသုံး"):
+    // exact cat_vehicle ID only, via utils/specialCategories.
+    expect(memoSrc).toContain('isVehicleManagementCategory(explicitCatObj)');
+    expect(memoSrc).not.toContain('includes(');
   });
 
   it('the fresh-open general branch clears the category and switches no model', () => {
@@ -197,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.49");
-    expect(CURRENT_BUILD_NUMBER).toBe(458);
-    expect(VERSION_JSON.version).toBe("v7.7.49");
-    expect(VERSION_JSON.buildNumber).toBe(458);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
+    expect(CURRENT_BUILD_NUMBER).toBe(459);
+    expect(VERSION_JSON.version).toBe("v7.7.50");
+    expect(VERSION_JSON.buildNumber).toBe(459);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.49");
-    expect(entry.buildNumber).toBe(458);
+    expect(entry.version).toBe("v7.7.50");
+    expect(entry.buildNumber).toBe(459);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard");
-    expect(entry.titleEn).toBe("Desktop + button, sub-category icons and Dashboard");
+    expect(entry.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
+    expect(entry.titleEn).toBe("Vehicle Management alone and the Desktop + button");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

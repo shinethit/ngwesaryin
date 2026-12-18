@@ -22,40 +22,34 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.49';
-export const CURRENT_BUILD_NUMBER = 458;
+export const CURRENT_APP_VERSION = 'v7.7.50';
+export const CURRENT_BUILD_NUMBER = 459;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.49',
-  buildNumber: 458,
+  version: 'v7.7.50',
+  buildNumber: 459,
   releaseDate: '2026-12-18',
-  releaseTime: '7:00 AM (MMT)',
-  titleMy: "Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်နှင့် Dashboard",
-  titleEn: "Desktop + button, sub-category icons and Dashboard",
+  releaseTime: '12:30 PM (MMT)',
+  titleMy: "ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်",
+  titleEn: "Vehicle Management alone and the Desktop + button",
   tag: 'feature',
   tagLabelMy: 'Feature အသစ်',
   tagLabelEn: 'New Feature',
-  descriptionMy: "Desktop + ခလုတ်၊ ကဏ္ဍခွဲ အိုင်ကွန်များနှင့် Dashboard အဆင့်မြှင့်တင် ပေါင်းစည်းထားပါတယ်။",
-  descriptionEn: "Desktop + button, sub-category icons and the Dashboard upgrade combined.",
+  descriptionMy: "ကိုယ်ပိုင်ကဏ္ဍများထဲ ယာဉ်စီမံအကွက်များ မပေါ်တော့အောင် ပြင်ပြီး Desktop + ခလုတ်ကို ကတ်အလယ်မှာ ထားထားပါတယ်။",
+  descriptionEn: "Custom categories no longer show vehicle fields, and the Desktop + button sits centred in the card.",
   changesMy: [
-    "Desktop ပင်မလက်ကျန်ကတ်နှင့် စာရင်းစာမျက်နှာတွင် ဖုန်းနှင့်အတူ + ခလုတ် ထည့်ထားပါသည် — မှတ်စု၊ ဝင်ငွေ၊ အကြွေး၊ ထွက်ငွေ၊ ငွေစု အားလုံး ပါပါသည်။",
-    "အပေါ်ထောင့်က \"ထည့်မည်\" နှင့် ဘေးဘားက \"+ မှတ်တမ်းသစ်\" ခလုတ်အပိုများ ဖြုတ်ထားပါသည်။",
-    "ထပ်နေသော \"ကား ပြင်/ထိန်းစရိတ်\" ကဏ္ဍကို \"ယာဉ်စီမံခန့်ခွဲမှု\" အောက်သို့ ပေါင်းပြထားပါသည် — မှတ်တမ်းများ၊ ပမာဏများ လုံးဝ မပျောက်ပါ။",
-    "စာရင်းတန်းများတွင် ကဏ္ဍခွဲရှိလျှင် ကဏ္ဍခွဲ အိုင်ကွန်၊ မရှိလျှင် ကဏ္ဍ အိုင်ကွန် ပြပါသည်။",
-    "ကဏ္ဍ ထည့်/ပြင် ဖောင်ထဲမှာပင် ကဏ္ဍခွဲတိုင်း၏ အိုင်ကွန် ရွေးနိုင်ပါပြီ။",
-    "ဖုန်းမျက်နှာပြင် မပြောင်းပါ။",
-    "Dashboard စနစ် အဆင့်မြှင့်ထားပါသည်။",
-    "အကြံပြုချက် ပြန်ကြားမှုနှင့် ခွဲခြမ်းစိတ်ဖြာချက် ပါလာပါပြီ။",
+    "ကျောင်း ယာဉ် အသုံး လို ကိုယ်ပိုင်ကဏ္ဍများထဲမှာ ယာဉ်စီမံ ဆီဖိုး၊ မိုင်နှုန်း အကွက်များ မပေါ်တော့ပါ — ပုံမှန်ဖောင်ပဲ ပေါ်ပါသည်။",
+    "ယာဉ်စီမံခန့်ခွဲမှုက သပ်သပ်ပဲ ဖြစ်ပါသည် — ဆီဖိုး၊ ဝန်ဆောင်မှု၊ တာယာ အကွက်များ အဲဒီကဏ္ဍမှာပဲ ပေါ်ပြီး ခရီးစရိတ်ကဏ္ဍလည်း ပုံမှန်အတိုင်း ဖြစ်ပါသည်။",
+    "ငွေလွှဲ နာမည်ပါသော ကိုယ်ပိုင်ကဏ္ဍများလည်း ပုံမှန်ကဏ္ဍအတိုင်းပဲ ဖြစ်ပါသည်။",
+    "Desktop လက်ကျန်ကတ်က ရွှေရောင် + ခလုတ်ကို ကတ်အပေါ်ကပ်မနေအောင် အလယ်မှာ ညီညီညာညာ ထားထားပါသည်။",
+    "မှတ်တမ်းများ၊ ပမာဏများ လုံးဝ မပြောင်းပါ။ ဖုန်းမျက်နှာပြင် မပြောင်းပါ။",
   ],
   changesEn: [
-    "Desktop Home balance card and Records now have the same + button as the phone — Journal, Income, Debt, Expense and Savings.",
-    "The redundant top-corner Add and rail New Record buttons are removed.",
-    "The duplicate car-repair category now shows under Vehicle Management — every record and amount is kept.",
-    "Record rows show the sub-category icon when there is one, else the category icon.",
-    "Sub-category icons can be chosen right in the add/edit category form.",
-    "The phone layout is unchanged.",
-    "The Dashboard system has been upgraded.",
-    "Feedback replies and analytics added.",
+    "Custom categories like school vehicle use no longer show vehicle fuel or odometer fields — just the normal form.",
+    "Vehicle Management stands alone — fuel, service and tire fields appear only there, and Transport is a normal category again.",
+    "Custom categories with transfer in the name also stay normal categories.",
+    "The gold + button on the Desktop balance card now sits centred in the card instead of hugging the top.",
+    "Every record and amount is unchanged. The phone layout is unchanged.",
   ],
   changesTh: [],
   changesZh: [],

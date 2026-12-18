@@ -25,6 +25,7 @@ import {
 import { buildFuelAutoNote, formatVehicleDisplayName } from '../utils/vehicleNames';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { findVehicleManagementCategory } from '../utils/specialCategories';
 
 interface UseVehicleHandlersParams {
   user: { uid: string } | null;
@@ -246,12 +247,7 @@ export function useVehicleHandlers({
     // toast must not claim an expense was written when it was not.
     const fuelExpenseWritten = log.syncToExpense !== false && log.totalCost > 0 && log.walletId;
     if (fuelExpenseWritten) {
-      const vehicleCat = categories.find((c) =>
-        c.id === 'cat_vehicle' ||
-        c.id === 'cat_vehicle_management' ||
-        c.name.includes('ယာဉ်စီမံ') ||
-        (c.nameEn && c.nameEn.toLowerCase().includes('vehicle management'))
-      ) || categories.find((c) => c.type === 'expense') || categories[0];
+      const vehicleCat = findVehicleManagementCategory(categories);
 
       const fuelTx: Transaction = {
         id: txId,
@@ -396,12 +392,7 @@ export function useVehicleHandlers({
     // previously linked expense instead of leaving it stale.
     const maintExpenseWritten = maint.syncToExpense !== false && maint.cost > 0 && maint.walletId;
     if (maintExpenseWritten) {
-      const vehicleCat = categories.find((c) =>
-        c.id === 'cat_vehicle' ||
-        c.id === 'cat_vehicle_management' ||
-        c.name.includes('ယာဉ်စီမံ') ||
-        (c.nameEn && c.nameEn.toLowerCase().includes('vehicle management'))
-      ) || categories.find((c) => c.type === 'expense') || categories[0];
+      const vehicleCat = findVehicleManagementCategory(categories);
 
       // [v7.5.93] Sub-category alignment (was hard-coded
       // sub_veh_maintenance for EVERY type): tires → sub_veh_tire,
@@ -653,12 +644,7 @@ export function useVehicleHandlers({
     // previously linked expense instead of leaving it stale.
     const tireExpenseWritten = log.syncToExpense !== false && log.cost && log.cost > 0 && log.walletId;
     if (tireExpenseWritten) {
-      const vehicleCat = categories.find((c) =>
-        c.id === 'cat_vehicle' ||
-        c.id === 'cat_vehicle_management' ||
-        c.name.includes('ယာဉ်စီမံ') ||
-        (c.nameEn && c.nameEn.toLowerCase().includes('vehicle management'))
-      ) || categories.find((c) => c.type === 'expense') || categories[0];
+      const vehicleCat = findVehicleManagementCategory(categories);
 
       const tireTx: Transaction = {
         id: txId,

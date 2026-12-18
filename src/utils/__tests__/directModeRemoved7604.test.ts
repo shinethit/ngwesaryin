@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.45");
-    expect(CURRENT_BUILD_NUMBER).toBe(454);
-    expect(VERSION_JSON.version).toBe("v7.7.45");
-    expect(VERSION_JSON.buildNumber).toBe(454);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.46");
+    expect(CURRENT_BUILD_NUMBER).toBe(455);
+    expect(VERSION_JSON.version).toBe("v7.7.46");
+    expect(VERSION_JSON.buildNumber).toBe(455);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.45");
-    expect(top.buildNumber).toBe(454);
+    expect(top.version).toBe("v7.7.46");
+    expect(top.buildNumber).toBe(455);
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Dashboard Google ဝင်ခွင့်");
-    expect(top.titleEn).toBe("Dashboard Google sign-in");
+    expect(top.titleMy).toBe("စစ်ဆေးမှတ်တမ်း အသုံးပြုသူ");
+    expect(top.titleEn).toBe("Audit log identity");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

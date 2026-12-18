@@ -244,6 +244,14 @@ export interface CalendarOverlays {
   market: boolean;
   myanmar: boolean;
   holidays: boolean;
+  // [v7.7.43] Myanmar calendar add-on chips. Sabbath defaults ON
+  // (a plain calendar fact, like the three above); the traditional-
+  // belief chips default OFF so the grid stays uncluttered until the
+  // user taps them on. Old stored prefs (three keys) keep working:
+  // the new keys simply take these defaults.
+  sabbath: boolean;
+  yatYaza: boolean;
+  naga: boolean;
 }
 
 export const CALENDAR_OVERLAYS_KEY = 'ngwe_calendar_overlays';
@@ -252,6 +260,9 @@ export const DEFAULT_CALENDAR_OVERLAYS: CalendarOverlays = {
   market: true,
   myanmar: true,
   holidays: true,
+  sabbath: true,
+  yatYaza: false,
+  naga: false,
 };
 
 export function parseCalendarOverlays(raw: string | null): CalendarOverlays {
@@ -262,6 +273,9 @@ export function parseCalendarOverlays(raw: string | null): CalendarOverlays {
       market: typeof parsed.market === 'boolean' ? parsed.market : true,
       myanmar: typeof parsed.myanmar === 'boolean' ? parsed.myanmar : true,
       holidays: typeof parsed.holidays === 'boolean' ? parsed.holidays : true,
+      sabbath: typeof parsed.sabbath === 'boolean' ? parsed.sabbath : true,
+      yatYaza: typeof parsed.yatYaza === 'boolean' ? parsed.yatYaza : false,
+      naga: typeof parsed.naga === 'boolean' ? parsed.naga : false,
     };
   } catch {
     return { ...DEFAULT_CALENDAR_OVERLAYS };

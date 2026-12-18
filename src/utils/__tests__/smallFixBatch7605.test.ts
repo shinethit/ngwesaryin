@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
-    expect(CURRENT_BUILD_NUMBER).toBe(451);
-    expect(VERSION_JSON.version).toBe("v7.7.42");
-    expect(VERSION_JSON.buildNumber).toBe(451);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.43");
+    expect(CURRENT_BUILD_NUMBER).toBe(452);
+    expect(VERSION_JSON.version).toBe("v7.7.43");
+    expect(VERSION_JSON.buildNumber).toBe(452);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.42");
-    expect(top.buildNumber).toBe(451);
-    expect(top.releaseDate).toBe('2026-12-17');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အရောင် ရုပ်ပုံ သင်္ကေတ၊ ပြက္ခဒိန် နှိပ်ခလုတ်များ");
-    expect(top.titleEn).toBe("Colour picture topic icons, calendar tap chips");
+    expect(top.version).toBe("v7.7.43");
+    expect(top.buildNumber).toBe(452);
+    expect(top.releaseDate).toBe('2026-12-18');
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါး၊ နဂါးခေါင်း");
+    expect(top.titleEn).toBe("Sabbath, Yat Yaza/Pyathada, Naga head");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -37,7 +37,7 @@ describe('overlay toggles (v7.7.0)', () => {
     // Per-device key: exempt from user-scoped storage (guest works).
     expect(STORAGE).toContain("'ngwe_calendar_overlays'");
     expect(CARD).toContain("bg-violet-600");
-    expect(CARD).toContain("bg-white text-slate-500"); // [v7.7.42] off = white chip
+    expect(CARD).toContain("bg-white text-slate-500"); // [v7.7.43] off = white chip
   });
 
   it('cell height scales via container queries for both overlay states', () => {

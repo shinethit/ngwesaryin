@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
-    expect(CURRENT_BUILD_NUMBER).toBe(451);
-    expect(VERSION_JSON.version).toBe("v7.7.42");
-    expect(VERSION_JSON.buildNumber).toBe(451);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.43");
+    expect(CURRENT_BUILD_NUMBER).toBe(452);
+    expect(VERSION_JSON.version).toBe("v7.7.43");
+    expect(VERSION_JSON.buildNumber).toBe(452);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.42");
-    expect(top.buildNumber).toBe(451);
-    expect(top.releaseDate).toBe('2026-12-17');
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အရောင် ရုပ်ပုံ သင်္ကေတ၊ ပြက္ခဒိန် နှိပ်ခလုတ်များ");
-    expect(top.titleEn).toBe("Colour picture topic icons, calendar tap chips");
+    expect(top.version).toBe("v7.7.43");
+    expect(top.buildNumber).toBe(452);
+    expect(top.releaseDate).toBe('2026-12-18');
+    expect(top.tag).toBe('feature');
+    expect(top.titleMy).toBe("ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါး၊ နဂါးခေါင်း");
+    expect(top.titleEn).toBe("Sabbath, Yat Yaza/Pyathada, Naga head");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(10);
     expect(top.changesEn).toHaveLength(10);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု အကြောင်းအရာ သင်္ကေတတွေက အရောင်အကွက်ပေါ်က လိုင်းသင်္ကေတတွေပဲ ဖြစ်နေပြီး ပြက္ခဒိန်မှာလည်း ဈေးနေ့ စတဲ့ ခလုတ်သေးသေးလေးတွေ ပါနေခဲ့တာပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — journal topic icons were only line icons on coloured tiles, and the calendar still had small switch buttons beside Market day and the rest.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်မှာ မြန်မာရက်၊ ဈေးနေ့နဲ့ ရုံးပိတ်ရက်သာ ရှိပြီး ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါးနဲ့ နဂါးခေါင်း မရှိသေးတာပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — the calendar had the Myanmar date, market day and holidays, but no Sabbath, Yat Yaza/Pyathada or Naga head yet.");
   });
 });

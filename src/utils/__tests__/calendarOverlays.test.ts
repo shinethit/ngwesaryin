@@ -160,14 +160,14 @@ describe('derived certain rules', () => {
 
 describe('toggle persistence', () => {
   it('defaults all ON and parses stored choices defensively', () => {
-    expect(DEFAULT_CALENDAR_OVERLAYS).toEqual({ market: true, myanmar: true, holidays: true });
+    expect(DEFAULT_CALENDAR_OVERLAYS).toEqual({ market: true, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false });
     expect(parseCalendarOverlays(null)).toEqual(DEFAULT_CALENDAR_OVERLAYS);
     expect(parseCalendarOverlays('not json')).toEqual(DEFAULT_CALENDAR_OVERLAYS);
     expect(parseCalendarOverlays('{"market":false}')).toEqual({
-      market: false, myanmar: true, holidays: true,
+      market: false, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false,
     });
     expect(parseCalendarOverlays('{"market":false,"myanmar":false,"holidays":false}')).toEqual({
-      market: false, myanmar: false, holidays: false,
+      market: false, myanmar: false, holidays: false, sabbath: true, yatYaza: false, naga: false,
     });
   });
 
@@ -178,11 +178,11 @@ describe('toggle persistence', () => {
       setItem: (k: string, v: string) => { store.set(k, v); },
     };
     expect(loadCalendarOverlays(storage)).toEqual(DEFAULT_CALENDAR_OVERLAYS);
-    saveCalendarOverlays({ market: false, myanmar: true, holidays: false }, storage);
+    saveCalendarOverlays({ market: false, myanmar: true, holidays: false, sabbath: true, yatYaza: false, naga: false }, storage);
     expect(store.has(CALENDAR_OVERLAYS_KEY)).toBe(true);
     expect(CALENDAR_OVERLAYS_KEY).toBe('ngwe_calendar_overlays');
     expect(loadCalendarOverlays(storage)).toEqual({
-      market: false, myanmar: true, holidays: false,
+      market: false, myanmar: true, holidays: false, sabbath: true, yatYaza: false, naga: false,
     });
     expect(loadCalendarOverlays(null)).toEqual(DEFAULT_CALENDAR_OVERLAYS);
   });

@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.46");
-    expect(CURRENT_BUILD_NUMBER).toBe(455);
-    expect(VERSION_JSON.version).toBe("v7.7.46");
-    expect(VERSION_JSON.buildNumber).toBe(455);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.47");
+    expect(CURRENT_BUILD_NUMBER).toBe(456);
+    expect(VERSION_JSON.version).toBe("v7.7.47");
+    expect(VERSION_JSON.buildNumber).toBe(456);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.46");
-    expect(top.buildNumber).toBe(455);
+    expect(top.version).toBe("v7.7.47");
+    expect(top.buildNumber).toBe(456);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("စစ်ဆေးမှတ်တမ်း အသုံးပြုသူ");
-    expect(top.titleEn).toBe("Audit log identity");
+    expect(top.titleMy).toBe("Dashboard စာသား ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Dashboard wording fixes");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("စစ်ဆေးမှတ်တမ်းမှာ ပြုလုပ်သူနဲ့ ပစ်မှတ် နာမည်/email မြင်ရပါပြီ။");
-    expect(top.changesEn[0]).toBe("Audit log now shows actor and target name/email.");
+    expect(top.changesMy[0]).toBe("Dashboard စာသားများ မြန်မာဘာသာ ပြန်စစ်ပြင်ထားပါတယ်။");
+    expect(top.changesEn[0]).toBe("Dashboard wording reviewed and corrected.");
   });
 });

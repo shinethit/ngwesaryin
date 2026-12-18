@@ -360,17 +360,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.46");
-    expect(CURRENT_BUILD_NUMBER).toBe(455);
-    expect(VERSION_JSON.version).toBe("v7.7.46");
-    expect(VERSION_JSON.buildNumber).toBe(455);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.47");
+    expect(CURRENT_BUILD_NUMBER).toBe(456);
+    expect(VERSION_JSON.version).toBe("v7.7.47");
+    expect(VERSION_JSON.buildNumber).toBe(456);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.46");
-    expect(entry.buildNumber).toBe(455);
+    expect(entry.version).toBe("v7.7.47");
+    expect(entry.buildNumber).toBe(456);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("စစ်ဆေးမှတ်တမ်း အသုံးပြုသူ");
-    expect(entry.titleEn).toBe("Audit log identity");
+    expect(entry.titleMy).toBe("Dashboard စာသား ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Dashboard wording fixes");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

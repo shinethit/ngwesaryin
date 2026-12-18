@@ -1,15 +1,15 @@
 {
-  "version": "v7.7.46",
-  "buildNumber": 455,
+  "version": "v7.7.47",
+  "buildNumber": 456,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "စစ်ဆေးမှတ်တမ်းမှာ ပြုလုပ်သူနဲ့ ပစ်မှတ် နာမည်/email မြင်ရပါပြီ။",
-    "Activation code သုံးသူလည်း နာမည်/email နဲ့ မြင်ရပါပြီ။",
+    "Dashboard စာသားများ မြန်မာဘာသာ ပြန်စစ်ပြင်ထားပါတယ်။",
+    "အခြေအနေ/ရလဒ် တံဆိပ်များ မြန်မာလို ပြပါပြီ။",
     "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။"
   ],
   "changesEn": [
-    "Audit log now shows actor and target name/email.",
-    "Activation code user shown by name/email too.",
+    "Dashboard wording reviewed and corrected.",
+    "Status and result labels now localized.",
     "No other behaviour changed."
   ],
   "changesTh": [],

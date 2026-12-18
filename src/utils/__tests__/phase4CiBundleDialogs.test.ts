@@ -150,7 +150,7 @@ describe('Phase 4 Step 4D: AdminPanel modular helper unit tests', () => {
     expect(shopReportTime({ reportedAt: ts })).toBe(ts);
     expect(formatShopReportDate({ reportedAt: 0 } as any)).toBe('—');
     expect(formatShopPriceAlertDate({ reportedAt: 0 } as any)).toBe('—');
-    expect(getAuditActionLabel('grant_premium', 'en')).toBe('Granted Premium');
+    expect(getAuditActionLabel('grant_premium', 'en')).toBe('Grant Premium');
 
     const regSet = buildRegisteredUserSet([{ id: 'uid_1', email: 'member@example.com' }]);
     expect(isRegisteredMemberVisitor({ id: 'uid_1' } as any, regSet)).toBe(true);

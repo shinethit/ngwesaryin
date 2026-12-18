@@ -12,6 +12,31 @@ export type { VersionItem };
 export const VERSION_HISTORY: VersionItem[] = [
   LATEST_VERSION_ENTRY,
   {
+    version: 'v7.7.46',
+    buildNumber: 455,
+    releaseDate: '2026-12-18',
+    releaseTime: '7:00 AM (MMT)',
+    titleMy: "စစ်ဆေးမှတ်တမ်း အသုံးပြုသူ",
+    titleEn: "Audit log identity",
+    tag: 'feature',
+    tagLabelMy: 'Feature အသစ်',
+    tagLabelEn: 'New Feature',
+    descriptionMy: "စစ်ဆေးမှတ်တမ်းမှာ အသုံးပြုသူ မြင်ရပါပြီ။",
+    descriptionEn: "Audit log shows who acted.",
+    changesMy: [
+      "စစ်ဆေးမှတ်တမ်းမှာ ပြုလုပ်သူနဲ့ ပစ်မှတ် နာမည်/email မြင်ရပါပြီ။",
+      "Activation code သုံးသူလည်း နာမည်/email နဲ့ မြင်ရပါပြီ။",
+      "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။",
+    ],
+    changesEn: [
+      "Audit log now shows actor and target name/email.",
+      "Activation code user shown by name/email too.",
+      "No other behaviour changed.",
+    ],
+    changesTh: [],
+    changesZh: [],
+  },
+  {
     version: 'v7.7.45',
     buildNumber: 454,
     releaseDate: '2026-12-18',

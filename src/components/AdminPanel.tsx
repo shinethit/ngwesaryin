@@ -51,20 +51,68 @@ interface AdminPanelProps {
 
 type AdminTab = 'overview' | 'users' | 'audit' | 'broadcast' | 'codes' | 'contact' | 'analytics';
 
-const fmtDate = (v?: string | null): string => {
+// Admin tables keep Latin digits (app numeral policy); th/zh get their locale.
+const dateLocale = (lang: Lang): string => (lang === 'th' ? 'th-TH' : lang === 'zh' ? 'zh-CN' : 'en-GB');
+const fmtDate = (v: string | null | undefined, lang: Lang): string => {
   if (!v) return '—';
   const t = Date.parse(v);
-  return Number.isNaN(t) ? '—' : new Date(t).toLocaleString('en-GB', { hour12: false });
+  return Number.isNaN(t) ? '—' : new Date(t).toLocaleString(dateLocale(lang), { hour12: false });
 };
-const fmtDay = (v?: string | null): string => {
+const fmtDay = (v: string | null | undefined, lang: Lang): string => {
   if (!v) return '—';
   const t = Date.parse(v);
-  return Number.isNaN(t) ? '—' : new Date(t).toLocaleDateString('en-GB');
+  return Number.isNaN(t) ? '—' : new Date(t).toLocaleDateString(dateLocale(lang));
 };
+
+// Raw server enums -> user labels. Premium/Free/ADMIN/Passkey stay English:
+// app-wide brand tier / familiar technical loanwords (see PremiumModal,
+// DevicesCard). Everything else localizes.
+const planLabel = (plan: string, lang: Lang): string =>
+  plan === 'premium' ? 'Premium' : plan === 'free' ? 'Free' : plan;
+const accountStatusLabel = (status: string, lang: Lang): string => {
+  switch (status) {
+    case 'active': return pick('သုံးနေဆဲ', 'Active', lang);
+    case 'pending_deletion': return pick('ဖျက်ရန် စောင့်ဆဲ', 'Pending deletion', lang);
+    case 'archived': return pick('မှတ်တမ်းသိမ်း', 'Archived', lang);
+    case 'purged': return pick('ရှင်းပြီး', 'Purged', lang);
+    default: return status;
+  }
+};
+const auditResultLabel = (result: string, lang: Lang): string => {
+  switch (result) {
+    case 'success': return pick('အောင်မြင်', 'Success', lang);
+    case 'failed': return pick('မအောင်မြင်', 'Failed', lang);
+    case 'blocked': return pick('ပိတ်ထား', 'Blocked', lang);
+    default: return result;
+  }
+};
+const broadcastTypeLabel = (type: string, lang: Lang): string => {
+  switch (type) {
+    case 'announcement': return pick('ကြေညာချက်', 'Announcement', lang);
+    case 'notice': return pick('အသိပေးချက်', 'Notice', lang);
+    case 'note': return pick('မှတ်ချက်', 'Note', lang);
+    default: return type;
+  }
+};
+// Mirrors DevicesCard loginMethodLabel, plus provider ids from identities.
+const loginMethodLabel = (method: string, lang: Lang): string => {
+  switch (method) {
+    case 'google':
+    case 'google.com': return 'Google';
+    case 'passkey': return 'Passkey';
+    case 'password': return pick('စကားဝှက်', 'Password', lang);
+    case 'firebase':
+    case 'firebase_migrated':
+    case 'supabase': return pick('အကောင့်', 'Account', lang);
+    default: return method;
+  }
+};
+const langLabel = (code: string): string =>
+  ({ my: 'မြန်မာ', en: 'English', th: 'ไทย', zh: '中文' } as Record<string, string>)[code] || code;
 
 const inputCls =
   'w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-violet-400';
-const labelCls = 'block text-[11px] font-black uppercase tracking-wide text-slate-500 mb-1';
+const labelCls = 'block text-[11px] font-black text-slate-500 mb-1';
 const cardCls = 'bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs';
 const primaryBtnCls =
   'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600 text-white text-sm font-bold hover:bg-violet-700 disabled:opacity-50 cursor-pointer';
@@ -314,29 +362,29 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   if (!isOpen || !isAdmin) return null;
 
   const tabs: Array<{ id: AdminTab; icon: React.ReactNode; label: string; badge?: number }> = [
-    { id: 'overview', icon: <Activity className="w-4 h-4" />, label: pick('📈 စနစ် အကြမ်းဖျင်း', 'Overview', lang) },
+    { id: 'overview', icon: <Activity className="w-4 h-4" />, label: pick('အကျဉ်းချုပ်', 'Overview', lang) },
     { id: 'users', icon: <Users className="w-4 h-4" />, label: pick('အသုံးပြုသူများ', 'Users', lang), badge: stats?.totalUsers },
-    { id: 'audit', icon: <FileText className="w-4 h-4" />, label: pick('စစ်ဆေးမှတ်တမ်း', 'Audit', lang) },
-    { id: 'broadcast', icon: <Megaphone className="w-4 h-4" />, label: pick('📢 ကြေညာချက်', 'Broadcast', lang), badge: stats?.broadcastsActive },
-    { id: 'codes', icon: <Key className="w-4 h-4" />, label: pick('🔑 ပရီမီယမ် ကုဒ်များ', 'Codes', lang), badge: stats?.codesAvailable },
-    { id: 'contact', icon: <Phone className="w-4 h-4" />, label: pick('📞 ဆက်သွယ်ရန်', 'Contact', lang) },
-    { id: 'analytics', icon: <PieChart className="w-4 h-4" />, label: pick('ခွဲခြမ်းစိတ်ဖြာမှု', 'Analytics', lang) },
+    { id: 'audit', icon: <FileText className="w-4 h-4" />, label: pick('လုပ်ဆောင်ချက် မှတ်တမ်း', 'Audit log', lang) },
+    { id: 'broadcast', icon: <Megaphone className="w-4 h-4" />, label: pick('ကြေညာချက်', 'Broadcast', lang), badge: stats?.broadcastsActive },
+    { id: 'codes', icon: <Key className="w-4 h-4" />, label: pick('Premium ကုဒ်များ', 'Premium codes', lang), badge: stats?.codesAvailable },
+    { id: 'contact', icon: <Phone className="w-4 h-4" />, label: pick('ဆက်သွယ်ရန်', 'Contact', lang) },
+    { id: 'analytics', icon: <PieChart className="w-4 h-4" />, label: pick('ခွဲခြမ်းစိတ်ဖြာချက်', 'Analytics', lang) },
   ];
 
   const statCards: Array<{ label: string; value?: number; tab?: AdminTab }> = stats
     ? [
         { label: pick('အသုံးပြုသူ စုစုပေါင်း', 'Total users', lang), value: stats.totalUsers, tab: 'users' },
         { label: pick('Premium အသုံးပြုသူ', 'Premium users', lang), value: stats.premiumUsers, tab: 'users' },
-        { label: pick('အသစ်စာရင်းသွင်း (၇ ရက်)', 'Signups (7 days)', lang), value: stats.signups7d },
-        { label: pick('အသစ်စာရင်းသွင်း (၃၀ ရက်)', 'Signups (30 days)', lang), value: stats.signups30d },
-        { label: pick('လက်ရှိ Session များ', 'Active sessions', lang), value: stats.activeSessions },
-        { label: pick('Session ရှိ အသုံးပြုသူ', 'Users with sessions', lang), value: stats.activeSessionUsers },
-        { label: pick('လာရောက်ကြည့်ရှုသူ စုစုပေါင်း', 'Total visitors', lang), value: stats.visitorsTotal },
-        { label: pick('လာရောက်ကြည့်ရှုသူ (၇ ရက်)', 'Visitors (7 days)', lang), value: stats.visitors7d },
+        { label: pick('အကောင့်သစ် (၇ ရက်)', 'Signups (7 days)', lang), value: stats.signups7d },
+        { label: pick('အကောင့်သစ် (၃၀ ရက်)', 'Signups (30 days)', lang), value: stats.signups30d },
+        { label: pick('ဝင်ထားဆဲ session များ', 'Active sessions', lang), value: stats.activeSessions },
+        { label: pick('ဝင်ထားဆဲ အသုံးပြုသူ', 'Users with sessions', lang), value: stats.activeSessionUsers },
+        { label: pick('ဝင်ကြည့်သူ စုစုပေါင်း', 'Total visitors', lang), value: stats.visitorsTotal },
+        { label: pick('ဝင်ကြည့်သူ (၇ ရက်)', 'Visitors (7 days)', lang), value: stats.visitors7d },
         { label: pick('အကြံပြုချက် စုစုပေါင်း', 'Total feedback', lang), value: stats.feedbackTotal },
-        { label: pick('မစစ်ရသေး အကြံပြုချက်', 'Pending feedback', lang), value: stats.feedbackPending },
-        { label: pick('သုံးနိုင်သော ကုဒ်များ', 'Available codes', lang), value: stats.codesAvailable, tab: 'codes' },
-        { label: pick('လက်ရှိ ကြေညာချက်များ', 'Active broadcasts', lang), value: stats.broadcastsActive, tab: 'broadcast' },
+        { label: pick('စစ်ရန်ကျန် အကြံပြုချက်', 'Pending feedback', lang), value: stats.feedbackPending },
+        { label: pick('သုံးနိုင်သော ကုဒ်', 'Available codes', lang), value: stats.codesAvailable, tab: 'codes' },
+        { label: pick('ပြသထားဆဲ ကြေညာချက်', 'Active broadcasts', lang), value: stats.broadcastsActive, tab: 'broadcast' },
       ]
     : [];
 
@@ -346,7 +394,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="min-w-0">
           <h2 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-violet-600 shrink-0" />
-            {pick('Admin Console', 'Admin Console', lang)}
+            {pick('Admin စီမံခန့်ခွဲမှု', 'Admin Console', lang)}
           </h2>
           <p className="text-xs font-bold text-slate-500 truncate">{user?.email || ''}</p>
         </div>
@@ -355,7 +403,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             type="button"
             onClick={onClose}
             className="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors shrink-0 cursor-pointer"
-            aria-label="Close"
+            aria-label={pick('ပိတ်မည်', 'Close', lang)}
           >
             <X className="w-5 h-5" />
           </button>
@@ -398,7 +446,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="flex justify-end">
               <button type="button" onClick={() => void loadOverview()} className={ghostBtnCls}>
                 <RefreshCw className="w-4 h-4" />
-                {pick('ပြန်စစ်မည်', 'Refresh', lang)}
+                {pick('ပြန်ယူမည်', 'Refresh', lang)}
               </button>
             </div>
             <StateBlock lang={lang} loading={ovLoading && !stats} error={ovError} onRetry={() => void loadOverview()} />
@@ -412,8 +460,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     onClick={() => card.tab && setActiveTab(card.tab)}
                     className={`${cardCls} text-left ${card.tab ? 'hover:border-violet-300 cursor-pointer' : 'cursor-default'}`}
                   >
-                    <div className="text-[11px] font-black uppercase tracking-wide text-slate-500">{card.label}</div>
-                    <div className="text-2xl font-black text-slate-900 mt-1">{(card.value ?? 0).toLocaleString()}</div>
+                    <div className="text-[11px] font-black text-slate-500">{card.label}</div>
+                    <div className="text-2xl font-black text-slate-900 mt-1">{(card.value ?? 0).toLocaleString('en-US')}</div>
                   </button>
                 ))}
               </div>
@@ -425,7 +473,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="space-y-3">
             <div className={`${cardCls} grid grid-cols-1 sm:grid-cols-4 gap-3`}>
               <div className="sm:col-span-2">
-                <label className={labelCls}>{pick('ရှာဖွေမည် (email အပြည့်အစုံ သို့မဟုတ် account ID)', 'Search (full email or account ID)', lang)}</label>
+                <label className={labelCls}>{pick('ရှာဖွေရန် (အီးမေးလ် အပြည့် သို့မဟုတ် account ID)', 'Search (full email or account ID)', lang)}</label>
                 <div className="flex gap-2">
                   <input
                     className={inputCls}
@@ -440,7 +488,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               </div>
               <div>
-                <label className={labelCls}>{pick('အစီအစဉ်', 'Plan', lang)}</label>
+                <label className={labelCls}>{pick('အဆင့်', 'Plan', lang)}</label>
                 <select className={inputCls} value={userPlan} onChange={(e) => { setUserPlan(e.target.value); setUsersPage(1); }}>
                   <option value="">{pick('အားလုံး', 'All', lang)}</option>
                   <option value="free">Free</option>
@@ -451,10 +499,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <label className={labelCls}>{pick('အခြေအနေ', 'Status', lang)}</label>
                 <select className={inputCls} value={userStatus} onChange={(e) => { setUserStatus(e.target.value); setUsersPage(1); }}>
                   <option value="">{pick('အားလုံး', 'All', lang)}</option>
-                  <option value="active">active</option>
-                  <option value="pending_deletion">pending_deletion</option>
-                  <option value="archived">archived</option>
-                  <option value="purged">purged</option>
+                  {['active', 'pending_deletion', 'archived', 'purged'].map((s) => (
+                    <option key={s} value={s}>{accountStatusLabel(s, lang)}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -464,9 +511,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="overflow-hidden">
                   <table className="w-full table-fixed text-sm [overflow-wrap:anywhere]">
                     <thead>
-                      <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
+                      <tr className="text-left text-[11px] font-black text-slate-500 border-b border-slate-100">
                         <th className="py-2 pr-3">{pick('အသုံးပြုသူ', 'User', lang)}</th>
-                        <th className="py-2 pr-3">{pick('အစီအစဉ်', 'Plan', lang)}</th>
+                        <th className="py-2 pr-3">{pick('အဆင့်', 'Plan', lang)}</th>
                         <th className="py-2 pr-3">{pick('အခြေအနေ', 'Status', lang)}</th>
                         <th className="py-2 pr-3">{pick('စာရင်းသွင်းရက်', 'Joined', lang)}</th>
                         <th className="py-2 pr-3">{pick('နောက်ဆုံး သုံးစွဲမှု', 'Last active', lang)}</th>
@@ -488,11 +535,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               ? <span className="inline-flex items-center gap-1 font-bold text-amber-600"><Crown className="w-3.5 h-3.5" />Premium</span>
                               : <span className="font-bold text-slate-500">Free</span>}
                           </td>
-                          <td className="py-2 pr-3 font-bold text-slate-600">{u.status}</td>
-                          <td className="py-2 pr-3 whitespace-nowrap">{fmtDay(u.createdAt)}</td>
-                          <td className="py-2 pr-3 whitespace-nowrap">{fmtDate(u.lastActiveAt)}</td>
+                          <td className="py-2 pr-3 font-bold text-slate-600">{accountStatusLabel(u.status, lang)}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap">{fmtDay(u.createdAt, lang)}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap">{fmtDate(u.lastActiveAt, lang)}</td>
                           <td className="py-2 pr-3 text-xs font-bold text-slate-500">
-                            {[...u.loginMethods, ...(u.hasPassword ? ['password'] : []), ...(u.hasPasskey ? ['passkey'] : [])].join(', ') || '—'}
+                            {[...new Set([...u.loginMethods, ...(u.hasPassword ? ['password'] : []), ...(u.hasPasskey ? ['passkey'] : [])].map((m) => loginMethodLabel(m, lang)))].join(', ') || '—'}
                           </td>
                           <td className="py-2 text-right">
                             <button type="button" className={ghostBtnCls} onClick={() => void openDetail(u.id)}>
@@ -518,11 +565,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <label className={labelCls}>{pick('လုပ်ဆောင်ချက်', 'Action', lang)}</label>
                 <select className={inputCls} value={auditAction} onChange={(e) => { setAuditAction(e.target.value); setAuditPage(1); }}>
                   <option value="">{pick('အားလုံး', 'All', lang)}</option>
-                  {auditActions.map((a) => <option key={a} value={a}>{a}</option>)}
+                  {auditActions.map((a) => <option key={a} value={a}>{getAuditActionLabel(a, lang)}</option>)}
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className={labelCls}>{pick('ရှာဖွေမည် (email သို့မဟုတ် account ID)', 'Search (email or account ID)', lang)}</label>
+                <label className={labelCls}>{pick('ရှာဖွေရန် (အီးမေးလ် သို့မဟုတ် account ID)', 'Search (email or account ID)', lang)}</label>
                 <div className="flex gap-2">
                   <input
                     className={inputCls}
@@ -539,9 +586,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <label className={labelCls}>{pick('ရလဒ်', 'Result', lang)}</label>
                 <select className={inputCls} value={auditResult} onChange={(e) => { setAuditResult(e.target.value); setAuditPage(1); }}>
                   <option value="">{pick('အားလုံး', 'All', lang)}</option>
-                  <option value="success">success</option>
-                  <option value="failed">failed</option>
-                  <option value="blocked">blocked</option>
+                  {['success', 'failed', 'blocked'].map((r) => (
+                    <option key={r} value={r}>{auditResultLabel(r, lang)}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -551,7 +598,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="overflow-hidden">
                   <table className="w-full table-fixed text-sm [overflow-wrap:anywhere]">
                     <thead>
-                      <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
+                      <tr className="text-left text-[11px] font-black text-slate-500 border-b border-slate-100">
                         <th className="py-2 pr-3">{pick('အချိန်', 'Time', lang)}</th>
                         <th className="py-2 pr-3">{pick('လုပ်ဆောင်ချက်', 'Action', lang)}</th>
                         <th className="py-2 pr-3">{pick('ပြုလုပ်သူ', 'Actor', lang)}</th>
@@ -563,14 +610,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <tbody>
                       {audit.map((a) => (
                         <tr key={a.id} className="border-b border-slate-50">
-                          <td className="py-2 pr-3 whitespace-nowrap text-xs">{fmtDate(a.createdAt)}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap text-xs">{fmtDate(a.createdAt, lang)}</td>
                           <td className="py-2 pr-3 font-bold text-slate-700">{getAuditActionLabel(a.action, lang)}</td>
                           <td className="py-2 pr-3"><IdentityCell name={a.actorName} email={a.actorEmail} id={a.actorId} /></td>
                           <td className="py-2 pr-3"><IdentityCell name={a.targetName} email={a.targetEmail} id={a.targetId} /></td>
                           <td className="py-2 pr-3 text-xs text-slate-500 break-words max-w-[220px]">{a.detail || '—'}</td>
                           <td className="py-2">
                             <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${a.result === 'success' ? 'bg-emerald-100 text-emerald-700' : a.result === 'blocked' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
-                              {a.result}
+                              {auditResultLabel(a.result, lang)}
                             </span>
                           </td>
                         </tr>
@@ -588,7 +635,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           <div className="space-y-3">
             <div className={`${cardCls} space-y-3`}>
               <h3 className="font-black text-slate-800">
-                {bcForm.id ? pick('ကြေညာချက် ပြင်မည်', 'Edit broadcast', lang) : pick('ကြေညာချက် အသစ်', 'New broadcast', lang)}
+                {bcForm.id ? pick('ကြေညာချက် ပြင်ရန်', 'Edit broadcast', lang) : pick('ကြေညာချက် အသစ်', 'New broadcast', lang)}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
@@ -598,9 +645,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div>
                   <label className={labelCls}>{pick('အမျိုးအစား', 'Type', lang)}</label>
                   <select className={inputCls} value={bcForm.type} onChange={(e) => setBcForm({ ...bcForm, type: e.target.value })}>
-                    <option value="announcement">announcement</option>
-                    <option value="notice">notice</option>
-                    <option value="note">note</option>
+                    {['announcement', 'notice', 'note'].map((ty) => (
+                      <option key={ty} value={ty}>{broadcastTypeLabel(ty, lang)}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -611,7 +658,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-slate-700">
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={bcForm.isActive} onChange={(e) => setBcForm({ ...bcForm, isActive: e.target.checked })} />
-                  {pick('ပြသထားမည်', 'Active', lang)}
+                  {pick('ပြသရန်', 'Show', lang)}
                 </label>
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={bcForm.isMarquee} onChange={(e) => setBcForm({ ...bcForm, isMarquee: e.target.checked })} />
@@ -647,12 +694,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <div className="font-black text-slate-800 break-words">
                         {m.title}
                         <span className={`ml-2 px-2 py-0.5 rounded-full text-[11px] font-black ${m.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-                          {m.isActive ? pick('ပြသထားဆဲ', 'Active', lang) : pick('ဖျောက်ထားသည်', 'Hidden', lang)}
+                          {m.isActive ? pick('ပြသထားဆဲ', 'Active', lang) : pick('ဖျောက်ထား', 'Hidden', lang)}
                         </span>
-                        {m.isMarquee && <span className="ml-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">marquee</span>}
+                        {m.isMarquee && <span className="ml-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">{pick('စာတန်းပြေး', 'Marquee', lang)}</span>}
                       </div>
                       <p className="text-sm text-slate-600 break-words mt-0.5">{m.content}</p>
-                      <p className="text-xs font-bold text-slate-400 mt-1">{m.type} · {fmtDate(m.createdAt)}</p>
+                      <p className="text-xs font-bold text-slate-400 mt-1">{broadcastTypeLabel(m.type, lang)} · {fmtDate(m.createdAt, lang)}</p>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
                       <button
@@ -665,9 +712,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <button
                         type="button"
                         className={ghostBtnCls}
-                        aria-label="Delete broadcast"
+                        aria-label={pick('ကြေညာချက် ဖျက်မည်', 'Delete broadcast', lang)}
                         onClick={() => {
-                          if (!window.confirm(pick('ဤကြေညာချက်ကို ဖျက်မည်လား။', 'Delete this broadcast?', lang))) return;
+                          if (!window.confirm(pick('ဒီကြေညာချက် ဖျက်မလား?', 'Delete this broadcast?', lang))) return;
                           void apiAdminDeleteBroadcast(m.id)
                             .then(() => loadBroadcasts())
                             .catch((e) => setBcError(e instanceof Error ? e.message : String(e)));
@@ -691,18 +738,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <input type="number" min={1} max={100} className={`${inputCls} w-24`} value={genCount} onChange={(e) => setGenCount(Number(e.target.value))} />
               </div>
               <div>
-                <label className={labelCls}>{pick('လ အရေအတွက်', 'Months', lang)}</label>
+                <label className={labelCls}>{pick('ကြာချိန် (လ)', 'Duration (months)', lang)}</label>
                 <input type="number" min={1} max={120} className={`${inputCls} w-24`} value={genMonths} onChange={(e) => setGenMonths(Number(e.target.value))} />
               </div>
               <button type="button" className={primaryBtnCls} disabled={genBusy} onClick={() => void generateCodes()}>
                 <Plus className="w-4 h-4" />
-                {pick('ကုဒ်ထုတ်မည်', 'Generate codes', lang)}
+                {pick('ကုဒ် ထုတ်မည်', 'Generate codes', lang)}
               </button>
               <div className="ml-auto">
                 <label className={labelCls}>{pick('အခြေအနေ', 'Status', lang)}</label>
                 <select className={inputCls} value={codeStatus} onChange={(e) => { setCodeStatus(e.target.value); setCodesPage(1); }}>
                   <option value="all">{pick('အားလုံး', 'All', lang)}</option>
-                  <option value="available">{pick('သုံးနိုင်သေးသည်', 'Available', lang)}</option>
+                  <option value="available">{pick('သုံးနိုင်', 'Available', lang)}</option>
                   <option value="used">{pick('သုံးပြီးသား', 'Used', lang)}</option>
                   <option value="expired">{pick('သက်တမ်းကုန်', 'Expired', lang)}</option>
                 </select>
@@ -714,7 +761,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="overflow-hidden">
                   <table className="w-full table-fixed text-sm [overflow-wrap:anywhere]">
                     <thead>
-                      <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
+                      <tr className="text-left text-[11px] font-black text-slate-500 border-b border-slate-100">
                         <th className="py-2 pr-3">{pick('ကုဒ်', 'Code', lang)}</th>
                         <th className="py-2 pr-3">{pick('လ', 'Months', lang)}</th>
                         <th className="py-2 pr-3">{pick('အခြေအနေ', 'Status', lang)}</th>
@@ -732,17 +779,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             <td className="py-2 pr-3">{code.months}</td>
                             <td className="py-2 pr-3">
                               <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${code.isUsed ? 'bg-slate-100 text-slate-500' : expired ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                                {code.isUsed ? pick('သုံးပြီးသား', 'Used', lang) : expired ? pick('သက်တမ်းကုန်', 'Expired', lang) : pick('သုံးနိုင်သေးသည်', 'Available', lang)}
+                                {code.isUsed ? pick('သုံးပြီးသား', 'Used', lang) : expired ? pick('သက်တမ်းကုန်', 'Expired', lang) : pick('သုံးနိုင်', 'Available', lang)}
                               </span>
                             </td>
                             <td className="py-2 pr-3"><IdentityCell name={code.usedByName} email={code.usedByEmail} id={code.usedBy} /></td>
-                            <td className="py-2 pr-3 whitespace-nowrap">{fmtDay(code.expiresAt)}</td>
+                            <td className="py-2 pr-3 whitespace-nowrap">{fmtDay(code.expiresAt, lang)}</td>
                             <td className="py-2">
                               <div className="flex justify-end gap-1.5">
                                 <button
                                   type="button"
                                   className={ghostBtnCls}
-                                  aria-label="Copy code"
+                                  aria-label={pick('ကုဒ် ကူးယူမည်', 'Copy code', lang)}
                                   onClick={() => {
                                     void navigator.clipboard?.writeText(code.code).catch(() => null);
                                     setCopiedCode(code.code);
@@ -755,9 +802,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                   <button
                                     type="button"
                                     className={ghostBtnCls}
-                                    aria-label="Delete code"
+                                    aria-label={pick('ကုဒ် ဖျက်မည်', 'Delete code', lang)}
                                     onClick={() => {
-                                      if (!window.confirm(pick('ဤကုဒ်ကို ဖျက်မည်လား။', 'Delete this code?', lang))) return;
+                                      if (!window.confirm(pick('ဒီကုဒ် ဖျက်မလား?', 'Delete this code?', lang))) return;
                                       void apiAdminDeleteCode(code.code)
                                         .then(() => loadCodes())
                                         .catch((e) => setCodesError(e instanceof Error ? e.message : String(e)));
@@ -787,13 +834,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {([
-                    ['telegramUsername', 'Telegram username'],
+                    ['telegramUsername', pick('Telegram အမည်', 'Telegram username', lang)],
                     ['phone', pick('ဖုန်း', 'Phone', lang)],
                     ['viberPhone', 'Viber'],
-                    ['kpayPhone', 'KPay phone'],
-                    ['kpayName', 'KPay name'],
-                    ['wavePhone', 'Wave phone'],
-                    ['waveName', 'Wave name'],
+                    ['kpayPhone', pick('KPay ဖုန်း', 'KPay phone', lang)],
+                    ['kpayName', pick('KPay အမည်', 'KPay name', lang)],
+                    ['wavePhone', pick('Wave ဖုန်း', 'Wave phone', lang)],
+                    ['waveName', pick('Wave အမည်', 'Wave name', lang)],
                   ] as Array<[keyof ContactInfo, string]>).map(([field, label]) => (
                     <div key={field}>
                       <label className={labelCls}>{label}</label>
@@ -827,9 +874,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         {activeTab === 'analytics' && (
           <div className={`${cardCls} py-12 text-center space-y-2`}>
             <PieChart className="w-8 h-8 mx-auto text-violet-400" />
-            <div className="font-black text-slate-800">{pick('ခွဲခြမ်းစိတ်ဖြာမှု — Phase 3', 'Analytics — Phase 3', lang)}</div>
+            <div className="font-black text-slate-800">{pick('ခွဲခြမ်းစိတ်ဖြာချက် — Phase 3', 'Analytics — Phase 3', lang)}</div>
             <p className="text-sm font-bold text-slate-500 px-4">
-              {pick('PostgreSQL အချက်အလက်ဖြင့် ပြန်ဆောက်နေဆဲဖြစ်သည်။', 'Being rebuilt on PostgreSQL data.', lang)}
+              {pick('PostgreSQL ဒေတာဖြင့် ပြန်ဆောက်နေဆဲ။', 'Being rebuilt on PostgreSQL data.', lang)}
             </p>
           </div>
         )}
@@ -843,7 +890,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <button
                 type="button"
                 className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full cursor-pointer"
-                aria-label="Close detail"
+                aria-label={pick('ပိတ်မည်', 'Close detail', lang)}
                 onClick={() => { setDetail(null); setDetailError(null); }}
               >
                 <X className="w-5 h-5" />
@@ -857,51 +904,50 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div className="text-sm font-bold text-slate-600 break-all">{detail.user.email || '—'}</div>
                   <div className="font-mono text-[10px] break-all text-slate-400">{detail.user.id}</div>
                   <div className="flex flex-wrap gap-1.5">
-                    <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">{detail.user.plan}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">{detail.user.status}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">{planLabel(detail.user.plan, lang)}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">{accountStatusLabel(detail.user.status, lang)}</span>
                     {detail.user.isAdmin && <span className="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[11px] font-black">ADMIN</span>}
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">
-                      {detail.user.emailVerified ? pick('Email အတည်ပြုပြီး', 'Email verified', lang) : pick('Email မအတည်ပြုရသေး', 'Email unverified', lang)}
+                      {detail.user.emailVerified ? pick('အီးမေးလ် အတည်ပြုပြီး', 'Email verified', lang) : pick('အီးမေးလ် အတည်မပြုရသေး', 'Email unverified', lang)}
                     </span>
                   </div>
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2 pt-2">
-                    <div><dt className={labelCls}>{pick('စာရင်းသွင်းရက်', 'Joined', lang)}</dt><dd className="font-bold">{fmtDate(detail.user.createdAt)}</dd></div>
-                    <div><dt className={labelCls}>{pick('နောက်ဆုံး သုံးစွဲမှု', 'Last active', lang)}</dt><dd className="font-bold">{fmtDate(detail.user.lastActiveAt)}</dd></div>
-                    <div><dt className={labelCls}>Premium</dt><dd className="font-bold">{detail.user.premiumExpiresAt ? fmtDay(detail.user.premiumExpiresAt) : '—'}</dd></div>
-                    <div><dt className={labelCls}>{pick('ဘာသာစကား', 'Language', lang)}</dt><dd className="font-bold">{detail.user.preferredLang}</dd></div>
-                    <div><dt className={labelCls}>{pick('စာရင်းမှတ်တမ်း အရေအတွက်', 'Transactions', lang)}</dt><dd className="font-bold">{detail.counts.txCount.toLocaleString()}</dd></div>
-                    <div><dt className={labelCls}>{pick('ပိုက်ဆံအိတ် အရေအတွက်', 'Wallets', lang)}</dt><dd className="font-bold">{detail.counts.walletCount.toLocaleString()}</dd></div>
-                    <div><dt className={labelCls}>{pick('အကြံပြုချက် အရေအတွက်', 'Feedback', lang)}</dt><dd className="font-bold">{detail.counts.feedbackCount.toLocaleString()}</dd></div>
-                    <div><dt className={labelCls}>Passkey</dt><dd className="font-bold">{detail.counts.passkeyCount.toLocaleString()}</dd></div>
+                    <div><dt className={labelCls}>{pick('စာရင်းသွင်းရက်', 'Joined', lang)}</dt><dd className="font-bold">{fmtDate(detail.user.createdAt, lang)}</dd></div>
+                    <div><dt className={labelCls}>{pick('နောက်ဆုံး သုံးစွဲမှု', 'Last active', lang)}</dt><dd className="font-bold">{fmtDate(detail.user.lastActiveAt, lang)}</dd></div>
+                    <div><dt className={labelCls}>{pick('Premium ကုန်ဆုံးရက်', 'Premium expiry', lang)}</dt><dd className="font-bold">{detail.user.premiumExpiresAt ? fmtDay(detail.user.premiumExpiresAt, lang) : '—'}</dd></div>
+                    <div><dt className={labelCls}>{pick('ဘာသာစကား', 'Language', lang)}</dt><dd className="font-bold">{langLabel(detail.user.preferredLang)}</dd></div>
+                    <div><dt className={labelCls}>{pick('မှတ်တမ်း အရေအတွက်', 'Transactions', lang)}</dt><dd className="font-bold">{detail.counts.txCount.toLocaleString('en-US')}</dd></div>
+                    <div><dt className={labelCls}>{pick('ပိုက်ဆံအိတ် အရေအတွက်', 'Wallets', lang)}</dt><dd className="font-bold">{detail.counts.walletCount.toLocaleString('en-US')}</dd></div>
+                    <div><dt className={labelCls}>{pick('အကြံပြုချက် အရေအတွက်', 'Feedback', lang)}</dt><dd className="font-bold">{detail.counts.feedbackCount.toLocaleString('en-US')}</dd></div>
+                    <div><dt className={labelCls}>{pick('Passkey အရေအတွက်', 'Passkeys', lang)}</dt><dd className="font-bold">{detail.counts.passkeyCount.toLocaleString('en-US')}</dd></div>
                   </dl>
                   <div className="pt-1 text-xs font-bold text-slate-500">
                     {pick('ဝင်ရောက်နည်း', 'Login methods', lang)}:{' '}
-                    {detail.identities.map((i) => i.provider).join(', ') || '—'}
-                    {detail.user.hasPassword ? ' · password' : ''}
+                    {[...new Set([...detail.identities.map((i) => loginMethodLabel(i.provider, lang)), ...(detail.user.hasPassword ? [loginMethodLabel('password', lang)] : [])])].join(', ') || '—'}
                   </div>
                 </div>
                 <div>
                   <h4 className="font-black text-slate-800 flex items-center gap-2 mb-2">
                     <Smartphone className="w-4 h-4 text-violet-600" />
-                    {pick('စက်ပစ္စည်း / Session များ', 'Devices / sessions', lang)}
+                    {pick('ဝင်ထားသော စက်များ', 'Signed-in devices', lang)}
                   </h4>
                   {detail.sessions.length === 0 && (
-                    <p className="text-sm font-bold text-slate-400">{pick('မှတ်တမ်း မရှိပါ', 'No records', lang)}</p>
+                    <p className="text-sm font-bold text-slate-400">{pick('မှတ်တမ်း မရှိ', 'No records', lang)}</p>
                   )}
                   <div className="space-y-2">
                     {detail.sessions.map((s) => (
                       <div key={s.id} className="border border-slate-100 rounded-xl p-3 text-sm">
                         <div className="font-black text-slate-800">
-                          {s.deviceLabel || 'Device'}
+                          {s.deviceLabel || pick('စက်', 'Device', lang)}
                           <span className={`ml-2 px-2 py-0.5 rounded-full text-[11px] font-black ${s.revokedAt ? 'bg-slate-100 text-slate-500' : 'bg-emerald-100 text-emerald-700'}`}>
-                            {s.revokedAt ? pick('ထွက်ပြီးသား', 'Revoked', lang) : pick('လက်ရှိ', 'Active', lang)}
+                            {s.revokedAt ? pick('ထုတ်ပြီး', 'Signed out', lang) : pick('ဝင်ထားဆဲ', 'Active', lang)}
                           </span>
                         </div>
                         <div className="text-xs font-bold text-slate-500 mt-0.5">
-                          {[s.browser, s.os, s.loginMethod, s.ipTruncated].filter(Boolean).join(' · ') || '—'}
+                          {[s.browser, s.os, s.loginMethod ? loginMethodLabel(s.loginMethod, lang) : null, s.ipTruncated].filter(Boolean).join(' · ') || '—'}
                         </div>
                         <div className="text-xs text-slate-400 mt-0.5">
-                          {fmtDate(s.createdAt)} → {fmtDate(s.lastActiveAt)}
+                          {fmtDate(s.createdAt, lang)} → {fmtDate(s.lastActiveAt, lang)}
                         </div>
                       </div>
                     ))}
@@ -946,7 +992,7 @@ function StateBlock({
   if (loading) {
     return (
       <div className="py-10 text-center text-sm font-bold text-slate-500">
-        {pick('ဖတ်နေသည်…', 'Loading…', lang)}
+        {pick('ယူနေသည်…', 'Loading…', lang)}
       </div>
     );
   }
@@ -965,7 +1011,7 @@ function StateBlock({
   if (empty) {
     return (
       <div className="py-10 text-center text-sm font-bold text-slate-400">
-        {pick('မှတ်တမ်း မရှိပါ', 'No records', lang)}
+        {pick('မှတ်တမ်း မရှိ', 'No records', lang)}
       </div>
     );
   }
@@ -985,10 +1031,10 @@ function Pager({
         {pickTpl('စာမျက်နှာ {0} / {1} (စုစုပေါင်း {2})', 'Page {0} / {1} ({2} total)', lang, page, pages, total)}
       </span>
       <div className="flex gap-2">
-        <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className={ghostBtnCls} aria-label="Previous page">
+        <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className={ghostBtnCls} aria-label={pick('ရှေ့စာမျက်နှာ', 'Previous page', lang)}>
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <button type="button" disabled={page >= pages} onClick={() => onPage(page + 1)} className={ghostBtnCls} aria-label="Next page">
+        <button type="button" disabled={page >= pages} onClick={() => onPage(page + 1)} className={ghostBtnCls} aria-label={pick('နောက်စာမျက်နှာ', 'Next page', lang)}>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

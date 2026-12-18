@@ -82,21 +82,22 @@ export const computeUserEffectivePlan = (u: UserDoc, nowMs: number = Date.now())
   return t < nowMs ? 'free' : 'premium';
 };
 
+// Action names, not nominalizations: label economy (no ခြင်း filler).
 const AUDIT_ACTION_LABELS: Record<string, [string, string]> = {
-  grant_premium: ['Premium ပေးခြင်း', 'Granted Premium'],
-  revoke_code: ['ကုဒ် ရုပ်သိမ်းခြင်း', 'Revoked code'],
-  delete_code: ['ကုဒ် ဖျက်ခြင်း', 'Deleted code'],
-  delete_account: ['အကောင့် ဖျက်ခြင်း', 'Deleted account'],
-  purge_user: ['အသုံးပြုသူ မှတ်တမ်းများ ရှင်းလင်းခြင်း', 'Purged user records'],
-  purge_category: ['ကဏ္ဍ မှတ်တမ်းများ ရှင်းလင်းခြင်း', 'Purged category records'],
-  generate_codes: ['ကုဒ်များ ထုတ်ပေးခြင်း', 'Generated codes'],
-  create_broadcast: ['ကြေညာချက် ဖန်တီးခြင်း', 'Created broadcast'],
-  update_broadcast: ['ကြေညာချက် ပြင်ဆင်ခြင်း', 'Updated broadcast'],
-  delete_broadcast: ['ကြေညာချက် ဖျက်ခြင်း', 'Deleted broadcast'],
-  redeem_activation_code: ['ကုဒ် သုံးခြင်း', 'Redeemed activation code'],
-  session_revoked: ['Session ထွက်စေခြင်း', 'Revoked session'],
-  sessions_revoked_others: ['အခြား Session များ ထွက်စေခြင်း', 'Revoked other sessions'],
-  save_contact_info: ['ဆက်သွယ်ရန် အချက်အလက် ပြင်ဆင်ခြင်း', 'Updated contact info'],
+  grant_premium: ['Premium ပေး', 'Grant Premium'],
+  revoke_code: ['ကုဒ် ရုပ်သိမ်း', 'Revoke code'],
+  delete_code: ['ကုဒ် ဖျက်', 'Delete code'],
+  delete_account: ['အကောင့် ဖျက်', 'Delete account'],
+  purge_user: ['အသုံးပြုသူ မှတ်တမ်း ရှင်း', 'Purge user records'],
+  purge_category: ['ကဏ္ဍ မှတ်တမ်း ရှင်း', 'Purge category records'],
+  generate_codes: ['ကုဒ် ထုတ်', 'Generate codes'],
+  create_broadcast: ['ကြေညာချက် အသစ်', 'Create broadcast'],
+  update_broadcast: ['ကြေညာချက် ပြင်', 'Update broadcast'],
+  delete_broadcast: ['ကြေညာချက် ဖျက်', 'Delete broadcast'],
+  redeem_activation_code: ['ကုဒ် သုံး', 'Redeem code'],
+  session_revoked: ['Session ထုတ်', 'Revoke session'],
+  sessions_revoked_others: ['အခြား session များ ထုတ်', 'Revoke other sessions'],
+  save_contact_info: ['ဆက်သွယ်ရန် အချက်အလက် ပြင်', 'Update contact info'],
 };
 
 export const getAuditActionLabel = (action: string, lang: Lang): string => {

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
-    expect(CURRENT_BUILD_NUMBER).toBe(453);
-    expect(VERSION_JSON.version).toBe("v7.7.44");
-    expect(VERSION_JSON.buildNumber).toBe(453);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.45");
+    expect(CURRENT_BUILD_NUMBER).toBe(454);
+    expect(VERSION_JSON.version).toBe("v7.7.45");
+    expect(VERSION_JSON.buildNumber).toBe(454);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.44");
-    expect(entry.buildNumber).toBe(453);
-    expect(entry.changesMy[0]).toBe("Dashboard လိပ်စာမှာ ခွင့်ပြုချက် စစ်ဆေးမှု ပြင်ထားပါတယ်။");
+    expect(entry.version).toBe("v7.7.45");
+    expect(entry.buildNumber).toBe(454);
+    expect(entry.changesMy[0]).toBe("Dashboard မှာ Google နဲ့ ဝင်လို့ ရအောင် ပြင်ထားပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -427,7 +427,7 @@ export async function apiRevokeOtherSessions(): Promise<{ ok: boolean; revoked: 
 
 // ---------------------------------------------------------------------------
 // Admin console (dash.ngwesaryin.cc.cd / ?admin=true). Server enforces
-// requireAdmin on every route; payloads are metadata-only (no decrypted
+// requireAdmin on every route; identity decrypted server-side (no ledger
 // email, no financial contents).
 // ---------------------------------------------------------------------------
 
@@ -452,6 +452,8 @@ export async function apiAdminOverview(): Promise<{ stats: AdminOverviewStats; g
 
 export interface AdminUserMeta {
   id: string;
+  email: string;
+  displayName: string;
   plan: 'free' | 'premium';
   status: string;
   isAdmin: boolean;

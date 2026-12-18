@@ -222,23 +222,23 @@ describe('Records list no longer renders the banner (v7.6.68)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
-    expect(CURRENT_BUILD_NUMBER).toBe(453);
-    expect(VERSION_JSON.version).toBe("v7.7.44");
-    expect(VERSION_JSON.buildNumber).toBe(453);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.45");
+    expect(CURRENT_BUILD_NUMBER).toBe(454);
+    expect(VERSION_JSON.version).toBe("v7.7.45");
+    expect(VERSION_JSON.buildNumber).toBe(454);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.44");
-    expect(entry.buildNumber).toBe(453);
+    expect(entry.version).toBe("v7.7.45");
+    expect(entry.buildNumber).toBe(454);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Dashboard ခွင့်ပြုချက်");
-    expect(entry.titleEn).toBe("Dashboard access");
+    expect(entry.titleMy).toBe("Dashboard Google ဝင်ခွင့်");
+    expect(entry.titleEn).toBe("Dashboard Google sign-in");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("Dashboard လိပ်စာမှာ ခွင့်ပြုချက် စစ်ဆေးမှု ပြင်ထားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Fixed permission check on the dashboard address.");
+    expect(entry.changesMy[0]).toBe("Dashboard မှာ Google နဲ့ ဝင်လို့ ရအောင် ပြင်ထားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Google sign-in on the dashboard fixed.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

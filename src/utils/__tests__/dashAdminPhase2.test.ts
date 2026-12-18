@@ -134,12 +134,14 @@ describe('server admin API surface', () => {
     expect(slice).toContain('"feedbackPending"');
   });
 
-  it('email search uses the blind index; no decrypted email selected', () => {
+  it('email search uses the blind index; identity decrypted server-side, ciphertext stripped', () => {
     expect(SERVER).toContain('deriveBlindIndex(q, getConfig().blindIndexPepper)');
     const adminSection = SERVER.slice(SERVER.indexOf('adminRoutes.use'));
-    expect(adminSection).not.toContain('email_enc');
     expect(adminSection).not.toContain('used_email AS');
-    expect(adminSection).not.toContain('decryptSensitiveText');
+    expect(adminSection).toContain('attachIdentity');
+    expect(adminSection).toContain('delete row._emailEnc');
+    expect(adminSection).toContain('row.email = email');
+    expect(adminSection).toContain('row.displayName = displayName');
   });
 
   it('mutating admin routes audit-log', () => {

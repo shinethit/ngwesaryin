@@ -8,7 +8,8 @@ import { DELETED_USER_LABEL } from '../data/accountDeletionPolicy';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
 import { JadeEmptyStateArt } from './icons/JadeReserveIcons';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveRecordTileIcon, resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { DesktopQuickAdd, type DesktopQuickAddHandlers } from './DesktopQuickAdd';
 import { ItemPriceHistoryModal } from './ItemPriceHistoryModal';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { TransactionSyncDetailModal } from './TransactionSyncDetailModal';
@@ -106,6 +107,10 @@ interface TransactionsViewProps {
   onChangeSelectedWalletIds: (ids: string[]) => void;
   onExplicitSelection?: () => void;
   onResetWalletSelection: () => void;
+  // [v7.7.48] Desktop/tablet + (the bottom pill is md:hidden and
+  // the header/rail add buttons are gone, so Records carries the
+  // same + menu as the Hero). Absent = no button.
+  desktopQuickAdd?: DesktopQuickAddHandlers;
 }
 
 const formatLocalizedDate = (dateStr: string, lang: Lang): string => {
@@ -193,6 +198,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   onChangeSelectedWalletIds,
   onExplicitSelection,
   onResetWalletSelection,
+  desktopQuickAdd,
 }) => {
   const { user, isSyncing } = useAuth();
   // [v7.6.52] Local spin state for the Records Manual Sync button
@@ -1195,6 +1201,14 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
             <Search className="w-3.5 h-3.5 [@media(max-width:361px)]:hidden" />
             <span>{pick('ရှာဖွေရန်', 'Search', lang)}</span>
           </button>
+          {/* [v7.7.48] Same + menu as the phone pill / Desktop Hero,
+              in the card's existing action row (no extra row);
+              md+ only, the phone row is unchanged. */}
+          {desktopQuickAdd && (
+            <span className="ml-auto hidden md:block">
+              <DesktopQuickAdd lang={lang} handlers={desktopQuickAdd} dataAttr="data-desktop-records-add" sizeClassName="h-11 w-11" />
+            </span>
+          )}
         </div>
       </div>
 
@@ -1680,9 +1694,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                 {selectedIds.has(t.id) ? '✓' : ''}
                               </button>
                             )}
+                            {/* [v7.7.48] Sub-category icon when the line has one, else the category icon (shared resolver). */}
                             <CategoryTile
-                              categoryId={cat?.id}
-                              icon={cat?.icon}
+                              {...resolveRecordTileIcon(cat, subCat)}
                               color={tileColor}
                               sizeClassName="w-10 h-10 sm:w-11 sm:h-11"
                               roundedClassName="rounded-2xl"

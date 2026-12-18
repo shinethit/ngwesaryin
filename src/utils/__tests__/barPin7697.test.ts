@@ -136,8 +136,8 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.buildNumber).toBe(457);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
-    expect(top.changesMy).toHaveLength(3);
-    expect(top.changesEn).toHaveLength(3);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(JSON.stringify(top)).not.toContain('Admin');

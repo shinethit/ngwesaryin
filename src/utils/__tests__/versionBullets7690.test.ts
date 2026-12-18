@@ -74,12 +74,12 @@ describe('version roll pins (v7.7.0)', () => {
     expect(top.buildNumber).toBe(457);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Dashboard အဆင့်မြှင့်တင်ချက်");
-    expect(top.titleEn).toBe("Dashboard upgrade");
+    expect(top.titleMy).toBe("Desktop + ခလုတ်နှင့် ကဏ္ဍခွဲ အိုင်ကွန်");
+    expect(top.titleEn).toBe("Desktop + button and sub-category icons");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(3);
-    expect(top.changesEn).toHaveLength(3);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

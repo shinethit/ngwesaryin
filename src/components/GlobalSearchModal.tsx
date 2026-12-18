@@ -3,7 +3,7 @@ import { Search, X, ArrowDownLeft, HandCoins, Wallet, Tag, Layers, ChevronRight,
 import { Category, Debt, SubCategory, Transaction, Wallet as WalletType, ShopContact, Vehicle } from '../types';
 import { formatMMK } from '../utils/formatters';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveRecordTileIcon, resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { buildWalletMap } from '../utils/walletBalance';
 import { toLatinDigits } from '../utils/myanmarDigits';
 // [v7.6.44] Shared debounced search input: typing re-renders only the
@@ -453,8 +453,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <CategoryTile
-                          categoryId={cat?.id}
-                          icon={cat?.icon}
+                          {...resolveRecordTileIcon(cat, subCat)}
                           sizeClassName="w-9 h-9"
                           roundedClassName="rounded-lg"
                           iconClassName="w-4 h-4"

@@ -300,3 +300,153 @@ export function mergeAndCleanCategories(
     mergedDetails,
   };
 }
+
+// ----------------------------------------------------------------
+// [v7.7.48] Vehicle duplicate alias (user order 2026-12-18):
+// "ယာဉ်စီမံခန့်ခွဲမှု" (cat_vehicle) is the standard; a second
+// expense category named "ကား ပြင်/ထိန်းစရိတ်" must not show.
+//
+// Where it came from: it is in NO repo default (initialData has
+// only cat_vehicle, with sub_veh_maintenance under it). v7.0.6
+// already filtered ONE such custom doc by exact id
+// (cat_custom_1789797767607, "ကား ပြင် ထိန်း စရိတ်") — an id-only
+// filter cannot catch the same duplicate created again under a
+// different id / on another device, which is what the user sees.
+//
+// Safest route, chosen deliberately: a READ-SIDE alias, never a
+// destructive migration. No Firestore document is deleted or
+// rewritten by this code, so no device can lose records to a
+// half-finished migration, an offline queue replay, or a merge
+// race; every device that sees the duplicate category derives
+// the same alias from its name, and ids once seen are remembered
+// locally so records arriving before/after the category list
+// still remap. Records, split slices and budgets keep their ids,
+// amounts, sub-category ids and every other field — only the
+// category id they display under changes, so counts and totals
+// are identical (proven in desktopPlus7748.test.ts). The
+// duplicate's sub-categories are unioned into cat_vehicle so a
+// record's sub name/icon still resolves. Custom categories with
+// any other name are untouched.
+
+export const VEHICLE_CATEGORY_ID = 'cat_vehicle';
+export const KNOWN_VEHICLE_DUPLICATE_ID = 'cat_custom_1789797767607';
+export const VEHICLE_ALIAS_STORAGE_KEY = 'ngwe_vehicle_category_alias_ids';
+
+/** Name key with spacing/punctuation removed, so
+ *  "ကား ပြင်/ထိန်းစရိတ်" and "ကား ပြင် ထိန်း စရိတ်" are one name.
+ *  Burmese combining marks are letters/marks, never stripped. */
+export function normalizeCategoryAliasName(name: string): string {
+  return (name || '').toLowerCase().replace(/[\s/\\\-_·.|()[\]]+/g, '');
+}
+
+const VEHICLE_DUPLICATE_NAME_KEYS = new Set([
+  normalizeCategoryAliasName('ကား ပြင်/ထိန်းစရိတ်'),
+]);
+
+export function isVehicleDuplicateCategory(
+  c: Pick<Category, 'id' | 'name' | 'type'> | null | undefined,
+): boolean {
+  if (!c || c.id === VEHICLE_CATEGORY_ID) return false;
+  if (c.id === KNOWN_VEHICLE_DUPLICATE_ID) return true;
+  return c.type === 'expense' && VEHICLE_DUPLICATE_NAME_KEYS.has(normalizeCategoryAliasName(c.name));
+}
+
+export function findVehicleDuplicateCategoryIds(categories: Category[]): string[] {
+  return categories.filter(isVehicleDuplicateCategory).map((c) => c.id);
+}
+
+export interface VehicleAliasResult {
+  categories: Category[];
+  transactions: Transaction[];
+  budgets: BudgetConfig[];
+  aliasIds: string[];
+  changed: boolean;
+}
+
+/**
+ * Apply the alias to in-memory state. `extraAliasIds` are ids
+ * remembered from an earlier sighting (the category itself may
+ * already be filtered out while a record still names it).
+ * Idempotent: a second run changes nothing.
+ */
+export function applyVehicleCategoryAlias(
+  categories: Category[],
+  transactions: Transaction[],
+  budgets: BudgetConfig[],
+  extraAliasIds: readonly string[] = [],
+): VehicleAliasResult {
+  const duplicates = categories.filter(isVehicleDuplicateCategory);
+  const aliasIds = Array.from(
+    new Set([...duplicates.map((c) => c.id), KNOWN_VEHICLE_DUPLICATE_ID, ...extraAliasIds]),
+  ).filter((id) => id && id !== VEHICLE_CATEGORY_ID);
+  const alias = new Set(aliasIds);
+  let changed = false;
+
+  let nextCategories = categories;
+  if (duplicates.length > 0) {
+    changed = true;
+    const kept = categories.filter((c) => !alias.has(c.id));
+    const vehicle = kept.find((c) => c.id === VEHICLE_CATEGORY_ID);
+    const base: Category = vehicle
+      ? { ...vehicle, subCategories: [...(vehicle.subCategories || [])] }
+      : { ...DEFAULT_VEHICLE_CATEGORY, subCategories: [...(DEFAULT_VEHICLE_CATEGORY.subCategories || [])] };
+    const seenIds = new Set((base.subCategories || []).map((s) => s.id));
+    const seenNames = new Set((base.subCategories || []).map((s) => normalizeName(s.name)));
+    for (const dup of duplicates) {
+      for (const sub of dup.subCategories || []) {
+        if (seenIds.has(sub.id) || seenNames.has(normalizeName(sub.name))) continue;
+        base.subCategories = [...(base.subCategories || []), sub];
+        seenIds.add(sub.id);
+        seenNames.add(normalizeName(sub.name));
+      }
+    }
+    nextCategories = vehicle
+      ? kept.map((c) => (c.id === VEHICLE_CATEGORY_ID ? base : c))
+      : [...kept, base];
+  }
+
+  const remap = (id: string | undefined | null) => (id && alias.has(id) ? VEHICLE_CATEGORY_ID : id);
+  const nextTransactions = transactions.map((tx) => {
+    const category = remap(tx.category) as string;
+    const splits = tx.splits?.some((s) => alias.has(s.categoryId))
+      ? tx.splits.map((s) => (alias.has(s.categoryId) ? { ...s, categoryId: VEHICLE_CATEGORY_ID } : s))
+      : tx.splits;
+    if (category === tx.category && splits === tx.splits) return tx;
+    changed = true;
+    return { ...tx, category, ...(splits ? { splits } : {}) };
+  });
+
+  // Budgets: a duplicate-only budget moves to cat_vehicle; when
+  // both exist, two FIXED limits sum (the existing cleanup rule
+  // above) and a multi-category list simply de-duplicates. A
+  // percentage/fixed clash keeps the vehicle budget — the cloud
+  // duplicate doc is untouched, so nothing is destroyed.
+  let nextBudgets = budgets;
+  if (budgets.some((b) => alias.has(b.categoryId) || (b.categoryIds || []).some((id) => alias.has(id)))) {
+    changed = true;
+    const byKey = new Map<string, BudgetConfig>();
+    const order: string[] = [];
+    for (const b of budgets) {
+      const categoryId = remap(b.categoryId) as string;
+      const categoryIds = b.categoryIds
+        ? Array.from(new Set(b.categoryIds.map((id) => remap(id) as string)))
+        : b.categoryIds;
+      const moved: BudgetConfig = {
+        ...b,
+        categoryId,
+        ...(categoryIds ? { categoryIds } : {}),
+        ...(alias.has(b.categoryId) ? { id: categoryId } : {}),
+      };
+      const existing = byKey.get(categoryId);
+      if (!existing) {
+        byKey.set(categoryId, moved);
+        order.push(categoryId);
+      } else if (existing.calcType === 'fixed' && moved.calcType === 'fixed') {
+        byKey.set(categoryId, { ...existing, value: existing.value + moved.value });
+      }
+    }
+    nextBudgets = order.map((k) => byKey.get(k)!);
+  }
+
+  return { categories: nextCategories, transactions: nextTransactions, budgets: nextBudgets, aliasIds, changed };
+}

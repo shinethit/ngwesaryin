@@ -725,6 +725,29 @@ export function resolveSubCategoryIconValue(
 
 
 /**
+ * [v7.7.48] ONE rule for every record-row icon (user order): a
+ * record with a sub-category shows the SUB-category icon, else
+ * the category icon. Fallback chain, in order:
+ *  1. sub present -> resolveSubCategoryIconValue (the user's own
+ *     pic:/anim:/Lucide choice, else the sub default pictorial,
+ *     else the parent resolved icon, else 'Tag'), passed WITHOUT
+ *     a categoryId so CategoryTile can never override it with
+ *     the parent default pictorial;
+ *  2. no sub (or the sub id no longer exists) -> the category's
+ *     stored icon WITH its id, so a stored pic:/anim: renders
+ *     verbatim and a bare default still resolves its pictorial;
+ *  3. no category -> no icon value (CategoryTile shows 'Tag').
+ * Rendering never checks the plan: gating is picker-only.
+ */
+export function resolveRecordTileIcon(
+  category: { icon?: string | null; id?: string | null } | null | undefined,
+  sub: SubCategory | null | undefined,
+): { icon?: string; categoryId?: string } {
+  if (sub) return { icon: resolveSubCategoryIconValue(sub, category) };
+  return { categoryId: category?.id || undefined, icon: category?.icon || undefined };
+}
+
+/**
  * Pictorial packs, grouped like Money Lover's icon packs — each icon
  * in its proper group, never one flat list. In v7.6.48 the 14
  * manifest packs hold all 463 icons: the first 10 entries of each

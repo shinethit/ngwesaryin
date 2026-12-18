@@ -167,8 +167,8 @@ describe('Version bump to v7.6.27 (build 342)', () => {
     expect(entry.tag).toBe('feature');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
   });
 
   it('change log has no Admin content and releasedAt is present', () => {

@@ -182,12 +182,12 @@ describe('shell classes (v7.7.3)', () => {
     expect(APP).toContain('<DesktopNavRail');
   });
 
-  it('bottom pill hides at tablet+ (PR), header add at desktop', () => {
+  it('bottom pill hides at tablet+ (PR); [v7.7.48] the Hero/Records + replaces header and rail add', () => {
     expect(APP).toContain('bar-pin-bottom md:hidden');
     expect(NAVBAR).toContain('hidden lg:inline-flex');
-    expect(NAVBAR).toContain('id="navbar-add-btn"');
-    // PR left rail carries its own Add (onQuickAdd) from 768px.
-    expect(NAVRAIL).toContain('onQuickAdd');
+    expect(NAVBAR).not.toContain('id="navbar-add-btn"');
+    expect(NAVRAIL).not.toContain('onQuickAdd');
+    expect(APP).toContain('const desktopQuickAdd = {');
     expect(APP).toContain('onQuickAdd={() => handleOpenAddTx(defaultQuickEntryType, globalSingleWalletId)}');
     expect(count(APP, "handleOpenAddTx('expense', globalSingleWalletId)")).toBeGreaterThanOrEqual(2);
   });

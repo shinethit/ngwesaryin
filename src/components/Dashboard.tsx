@@ -14,7 +14,8 @@ import { BudgetConfig, Category, Debt, FuelLog, PlanType, Transaction, VehicleMa
 import { formatMMK, formatLakhs, formatShortDate, isOverdue, getAmountDisplayMode } from '../utils/formatters';
 import { convertToMMK, formatCurrency, getCurrencyInfo } from '../utils/currency';
 import { CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveRecordTileIcon } from '../utils/categoryPictures';
+import { DesktopQuickAdd, type DesktopQuickAddHandlers } from './DesktopQuickAdd';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { MovableCard } from './layout/LayoutSlots';
@@ -97,6 +98,9 @@ interface DashboardProps {
   // generic validated create). Absent = card hidden.
   onQuickAddTransaction?: (tx: Omit<Transaction, 'id' | 'createdAt'>) => string | null;
   // [Flow-inspired] Demo data entry points (empty account / demo active).
+  // [v7.7.48] Desktop/tablet Hero + menu (same five actions and
+  // handlers as the phone bottom pill). Absent = no button.
+  desktopQuickAdd?: DesktopQuickAddHandlers;
   demoActive?: boolean;
   onLoadDemoData?: () => void;
   onClearDemoData?: () => void;
@@ -120,7 +124,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal, onTogglePlanDone,
   journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings,
-  onQuickAddTransaction, demoActive, onLoadDemoData, onClearDemoData,
+  onQuickAddTransaction, desktopQuickAdd, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
   const { invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
   const ratesSnapshot = useExchangeRateSnapshot();
@@ -610,6 +614,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {heroBalanceHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
+        {/* [v7.7.48] Balance + the Desktop "+" on ONE row. The
+            wrapper is a plain block below md and the + is hidden
+            there, so the phone Hero renders exactly as before. */}
+        <div className="md:flex md:items-center md:justify-between md:gap-3">
         <button
           type="button"
           onClick={() => { if (!heroBalanceHidden) setShowCurrencyBreakdown(true); }}
@@ -621,6 +629,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </span>
           <ChevronRight className="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
         </button>
+        {desktopQuickAdd && (
+          <DesktopQuickAdd lang={lang} handlers={desktopQuickAdd} dataAttr="data-desktop-hero-add" />
+        )}
+        </div>
         {/* [v7.5.56] Hero shared split (finding 24). */}
         {sharedWalletsInScope.length > 0 && (
           <div className="text-[11px] text-violet-200 mt-1 font-semibold flex items-center gap-1">
@@ -904,9 +916,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               categoryId and the subcategory icon was
                               ignored. */}
                           <CategoryTile
-                            {...(subCategory
-                              ? { icon: resolveSubCategoryIconValue(subCategory, category) }
-                              : { categoryId: category?.id, icon: category?.icon })}
+                            {...resolveRecordTileIcon(category, subCategory)}
                             color={category?.color || '#94A3B8'}
                             sizeClassName="w-9 h-9"
                             roundedClassName="rounded-xl"

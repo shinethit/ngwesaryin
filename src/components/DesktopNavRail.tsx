@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Plus,
   HelpCircle,
   Sun,
   Moon,
@@ -21,7 +20,6 @@ import { NAVIGATION_REGISTRY, type NavigationGroup } from '../data/navigationReg
 interface DesktopNavRailProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  onQuickAdd: () => void;
   onToggleLang?: () => void;
   lang: Lang;
   counts: {
@@ -42,7 +40,6 @@ interface DesktopNavRailProps {
 export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
   activeTab,
   setActiveTab,
-  onQuickAdd,
   onToggleLang,
   lang,
   counts,
@@ -104,19 +101,10 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
         collapsed ? 'w-[74px]' : 'w-60 min-[1440px]:w-[280px] min-[1600px]:w-[300px]'
       }`}
     >
-      {/* Top Action + Collapse */}
-      <div className="p-3 border-b border-slate-100 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onQuickAdd}
-          className={`flex-1 min-h-11 rounded-xl bg-gradient-to-br from-[#3A005D] via-[#530081] to-[#6D00A8] hover:brightness-110 text-white font-bold text-xs border border-amber-400/35 shadow-sm shadow-violet-950/20 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer ${
-            collapsed ? 'px-0' : 'px-3'
-          }`}
-          title={pick('မှတ်တမ်းအသစ် ထည့်မည်', 'Add new record', lang)}
-        >
-          <Plus className="w-4 h-4 shrink-0" />
-          {!collapsed && <span className="truncate">{t('nav.newRecord', lang)}</span>}
-        </button>
+      {/* [v7.7.48] Collapse only: the rail "New Record" button is
+          gone — the Desktop Hero / Records "+" carries the full
+          phone + menu, so the rail is navigation alone. */}
+      <div className={`p-3 border-b border-slate-100 flex items-center ${collapsed ? 'justify-center' : 'justify-end'}`}>
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}

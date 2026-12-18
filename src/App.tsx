@@ -167,7 +167,7 @@ import { getSplitAttribution, splitAmountMatching } from './utils/transactionSpl
 // [v7.6.15] Fuel-log join for the Records rows + search-hit detail view.
 import { findFuelLogForTransaction, findMaintenanceLogForTransaction } from './utils/fuelRowLine';
 import { getLocalDateString } from './utils/dateUtils';
-import { mergeAndCleanCategories } from './utils/categoryCleanUp';
+import { applyVehicleCategoryAlias, findVehicleDuplicateCategoryIds, mergeAndCleanCategories, VEHICLE_ALIAS_STORAGE_KEY } from './utils/categoryCleanUp';
 import {
   syncSharedWalletToCloud,
   deleteSharedWalletDoc,
@@ -1760,6 +1760,41 @@ export default function App() {
       if (kept.length === 0) setHasExplicitGlobalWalletSelection(false);
     }
   }, [computedWallets, globalWalletIds, setGlobalWalletIds, setHasExplicitGlobalWalletSelection]);
+
+  // [v7.7.48] Vehicle duplicate alias (read-side, see
+  // utils/categoryCleanUp): whenever state holds a
+  // "ကား ပြင်/ထိန်းစရိတ်" category — local, guest, or a cloud
+  // snapshot arriving after startup — or a record/budget naming
+  // a remembered duplicate id, display it under cat_vehicle.
+  // No cloud write or delete happens here; the effect is a no-op
+  // once state is clean, so it cannot loop.
+  useEffect(() => {
+    let remembered: string[] = [];
+    try {
+      const raw = safeGetItem(VEHICLE_ALIAS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) remembered = parsed.filter((x) => typeof x === 'string');
+    } catch { /* a bad local value never blocks the alias */ }
+    const seen = findVehicleDuplicateCategoryIds(categories);
+    const union = Array.from(new Set([...remembered, ...seen]));
+    if (union.length !== remembered.length) {
+      safeSetItem(VEHICLE_ALIAS_STORAGE_KEY, JSON.stringify(union));
+    }
+    const result = applyVehicleCategoryAlias(categories, transactions, budgets, union);
+    if (!result.changed) return;
+    if (result.categories !== categories) {
+      setCategories(result.categories);
+      safeSetItem('ngwe_categories', JSON.stringify(result.categories));
+    }
+    if (result.transactions.some((t, i) => t !== transactions[i])) {
+      setTransactions(result.transactions);
+      safeSetItem('ngwe_transactions', JSON.stringify(result.transactions));
+    }
+    if (result.budgets !== budgets) {
+      setBudgets(result.budgets);
+      safeSetItem('ngwe_budgets', JSON.stringify(result.budgets));
+    }
+  }, [categories, transactions, budgets]);
 
   // Auto-migrate & consolidate redundant legacy categories on app startup
   // [v7.5.74] Fires only for cat_phone or a missing cat_vehicle: the
@@ -4288,6 +4323,20 @@ export default function App() {
     window.setTimeout(scroll, 350);
   };
 
+  // [v7.7.48] Desktop/tablet Hero + Records "+": the EXACT phone
+  // radial handlers below in PlayfulBottomNav (same functions,
+  // same global wallet pick, same Journal opt-in path). The old
+  // header "Add" (expense) and rail "New Record"
+  // (defaultQuickEntryType: expense|income) are both covered by
+  // the menu's Expense/Income items, so no action was lost.
+  const desktopQuickAdd = {
+    journal: handleOpenJournalFromRadial,
+    income: () => handleOpenAddTx('income', globalSingleWalletId),
+    debt: handleOpenAddDebt,
+    expense: () => handleOpenAddTx('expense', globalSingleWalletId),
+    savings: handleOpenSavingsFromRadial,
+  };
+
   // [v7.7.14] Shared offline/host-unreachable notice: main shell
   // and the landing/login screen both show it.
   const offlineBanner = shouldShowOfflineBanner({ isOnline, hostUnreachable }) ? (
@@ -4551,7 +4600,6 @@ export default function App() {
         onOpenNotificationModal={() => setIsNotificationModalOpen(true)}
         unreadNotificationCount={unreadNotificationCount}
         onOpenAdminPanel={handleOpenAdminPanel}
-        onAddTransaction={() => handleOpenAddTx('expense', globalSingleWalletId)}
       />
 
       <AdminBroadcastBanner lang={lang} />
@@ -4651,7 +4699,6 @@ export default function App() {
         <DesktopNavRail
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          onQuickAdd={() => handleOpenAddTx(defaultQuickEntryType, globalSingleWalletId)}
           onToggleLang={handleToggleLang}
           lang={lang}
           counts={{
@@ -4734,6 +4781,7 @@ export default function App() {
               onUnlockJournal={() => setJournalUnlocked(true)}
               onOpenJournalSettings={() => handleOpenSettings('general')}
               onQuickAddTransaction={handleCreatePotTransfer}
+              desktopQuickAdd={desktopQuickAdd}
             />
             <AdBanner
               plan={plan}
@@ -4810,6 +4858,7 @@ export default function App() {
                     onChangeSelectedWalletIds={handleGlobalWalletIdsChange}
                     onExplicitSelection={handleGlobalWalletExplicit}
                     onResetWalletSelection={handleGlobalWalletReset}
+                    desktopQuickAdd={desktopQuickAdd}
             />
             <AdBanner
               plan={plan}

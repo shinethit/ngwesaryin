@@ -4,7 +4,7 @@ import { Category, FuelLog, Transaction, VehicleMaintenance, Wallet } from '../t
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { formatCurrency, convertToMMK } from '../utils/currency';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveRecordTileIcon, resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { displayMenuUnit } from '../utils/shopMenuUpdate';
 import { hasSplits, getSplitAttribution } from '../utils/transactionSplits';
 import { isWalletMatch } from '../utils/walletBalance';
@@ -153,8 +153,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
 
         <div className="flex items-center gap-3 pr-8">
           <CategoryTile
-            categoryId={cat?.id}
-            icon={cat?.icon}
+            {...resolveRecordTileIcon(cat, subCat)}
             color={cat?.color || (isIncome ? '#10B981' : '#EF4444')}
             sizeClassName="w-11 h-11"
             roundedClassName="rounded-2xl"

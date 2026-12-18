@@ -7,6 +7,7 @@ import { displayMenuUnit } from '../utils/shopMenuUpdate';
 import { resolveSplitShopName } from '../utils/transactionSplits';
 import { normalizeItemName, parseNoteAsItem } from '../utils/itemIntelligence';
 import { CategoryTile } from './CategoryIcon';
+import { resolveRecordTileIcon } from '../utils/categoryPictures';
 import { buildWalletMap } from '../utils/walletBalance';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import { t, type Lang } from '../utils/i18n';
@@ -430,6 +431,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
           ) : (
             filteredItems.map((item) => {
               const cat = catMap.get(item.categoryId);
+              const itemSub = item.subCategoryId ? cat?.subCategories?.find((s) => s.id === item.subCategoryId) : undefined;
               const latestWallet = walletMap.get(item.latest.walletId);
               const prevWallet = item.previous ? walletMap.get(item.previous.walletId) : null;
 
@@ -440,8 +442,7 @@ export const ItemPriceHistoryModal: React.FC<ItemPriceHistoryModalProps> = ({
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <CategoryTile
-                          categoryId={cat?.id}
-                          icon={cat?.icon}
+                          {...resolveRecordTileIcon(cat, itemSub)}
                           color={cat?.color || '#EF4444'}
                           sizeClassName="w-9 h-9"
                           roundedClassName="rounded-xl"

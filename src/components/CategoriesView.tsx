@@ -289,7 +289,13 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   const [catNameEn, setCatNameEn] = useState('');
   const [catIcon, setCatIcon] = useState('Tag');
   const [catColor, setCatColor] = useState('#EF4444');
-  const [initialSubCats, setInitialSubCats] = useState<string[]>([]);
+  // [v7.7.48] Sub-category icons are set IN the add/edit form:
+  // new subs carry their picked icon, edit rows copy the stored
+  // subs, and one shared picker opens for the tapped row.
+  // '' icon = parent/default fallback (the existing convention).
+  const [initialSubCats, setInitialSubCats] = useState<{ name: string; icon: string }[]>([]);
+  const [editSubCats, setEditSubCats] = useState<SubCategory[]>([]);
+  const [subIconPickerKey, setSubIconPickerKey] = useState<string | null>(null);
   const [newSubInput, setNewSubInput] = useState('');
 
   // Inline subcategory add state: categoryId -> string
@@ -381,6 +387,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
     setCatIcon('Tag');
     setCatColor(activeTypeTab === 'income' ? '#10B981' : '#EF4444');
     setInitialSubCats([]);
+    setEditSubCats([]);
+    setSubIconPickerKey(null);
     setNewSubInput('');
     setCatFormError('');
     setIsAddCatModalOpen(true);
@@ -397,6 +405,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
     setCatNameEn(cat.nameEn);
     setCatIcon(cat.icon);
     setCatColor(cat.color);
+    setEditSubCats((cat.subCategories || []).map((s) => ({ ...s })));
+    setSubIconPickerKey(null);
     setCatFormError('');
     setIsAddCatModalOpen(true);
   };
@@ -418,14 +428,22 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
         icon: catIcon,
         color: catColor,
         type: catType,
+        // [v7.7.48] Whole-category save (the existing sync path
+        // writes the full doc, subCategories included). An empty
+        // icon drops the key, exactly like the sub edit modal.
+        subCategories: editSubCats.map((s) => {
+          const { icon, ...rest } = s;
+          return icon ? { ...rest, icon } : rest;
+        }),
       });
     } else {
       // Create new
-      const subs: SubCategory[] = initialSubCats.map((name, i) => ({
+      const subs: SubCategory[] = initialSubCats.map((sub, i) => ({
         id: `sub_custom_${Date.now()}_${i}`,
-        name,
-        nameEn: name,
+        name: sub.name,
+        nameEn: sub.name,
         isCustom: true,
+        ...(sub.icon ? { icon: sub.icon } : {}),
       }));
 
       onAddCategory({
@@ -510,6 +528,82 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
     });
     setEditingSub(null);
   };
+
+
+  // [v7.7.48] One compact sub row in the add/edit form: tap the
+  // icon to open the shared picker below the rows (same sets and
+  // plan gating as the category picker). Name editing stays in
+  // the existing sub modal — this order is icons, in place.
+  const renderFormSubRow = (args: {
+    rowKey: string;
+    name: string;
+    iconValue: string;
+    subForResolve: SubCategory;
+    onRemove?: () => void;
+  }) => (
+    <div key={args.rowKey} className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5">
+      <button
+        type="button"
+        data-form-sub-icon={args.rowKey}
+        onClick={() => setSubIconPickerKey(subIconPickerKey === args.rowKey ? null : args.rowKey)}
+        aria-expanded={subIconPickerKey === args.rowKey}
+        aria-label={pick('ကဏ္ဍခွဲ အိုင်ကွန် ရွေးချယ်ရန်', 'Choose sub-category icon', lang)}
+        title={pick('ကဏ္ဍခွဲ အိုင်ကွန် ရွေးချယ်ရန်', 'Choose sub-category icon', lang)}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer ${subIconPickerKey === args.rowKey ? 'ring-2 ring-violet-500 ring-offset-1' : ''}`}
+      >
+        <CategoryIcon
+          name={resolveSubCategoryIconValue(
+            { ...args.subForResolve, icon: args.iconValue || undefined },
+            { id: editingCategory?.id, icon: catIcon },
+          )}
+          className="h-9 w-9 shrink-0"
+        />
+      </button>
+      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-800">{args.name}</span>
+      {args.onRemove && (
+        <button type="button" onClick={args.onRemove} aria-label={pick('ဖျက်မည်', 'Remove', lang)} className="flex h-8 w-8 shrink-0 items-center justify-center text-slate-400 hover:text-rose-700 cursor-pointer">
+          ×
+        </button>
+      )}
+    </div>
+  );
+
+  const formSubPicker = (() => {
+    if (!subIconPickerKey) return null;
+    const isEdit = subIconPickerKey.startsWith('edit:');
+    const editSub = isEdit ? editSubCats.find((x) => `edit:${x.id}` === subIconPickerKey) : undefined;
+    const newIdx = isEdit ? -1 : Number(subIconPickerKey.slice(4));
+    const value = isEdit ? editSub?.icon || '' : initialSubCats[newIdx]?.icon || '';
+    if (isEdit && !editSub) return null;
+    if (!isEdit && !initialSubCats[newIdx]) return null;
+    const setValue = (v: string) => {
+      if (isEdit) setEditSubCats((prev) => prev.map((x) => (x.id === editSub!.id ? { ...x, icon: v } : x)));
+      else setInitialSubCats((prev) => prev.map((x, i) => (i === newIdx ? { ...x, icon: v } : x)));
+    };
+    return (
+      <div data-form-sub-icon-picker="true" className="pt-2">
+        <div className="mb-1.5 flex items-center gap-2 px-1">
+          <span className="text-xs font-bold text-slate-700">{pick('အိုင်ကွန် ရွေးချယ်ရန်:', 'Select Icon:', lang)}</span>
+          {value && (
+            <button
+              type="button"
+              onClick={() => setValue('')}
+              className="ml-auto px-2 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer"
+            >
+              {pick('အဓိကအိုင်ကွန်သို့ ပြန်ထားမည်', 'Use parent icon', lang)}
+            </button>
+          )}
+        </div>
+        <IconPickerGrid
+          selectedValue={value}
+          onChange={setValue}
+          plan={plan}
+          onOpenUpgradeModal={onOpenUpgradeModal}
+          lang={lang}
+        />
+      </div>
+    );
+  })();
 
   const totalSubCategoriesCount = categories.reduce(
     (sum, c) => sum + (c.subCategories?.length || 0),
@@ -1180,7 +1274,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                         if (e.key === 'Enter') {
                           e.preventDefault();
                           if (newSubInput.trim()) {
-                            setInitialSubCats([...initialSubCats, newSubInput.trim()]);
+                            setInitialSubCats([...initialSubCats, { name: newSubInput.trim(), icon: '' }]);
                             setNewSubInput('');
                           }
                         }
@@ -1191,7 +1285,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       type="button"
                       onClick={() => {
                         if (newSubInput.trim()) {
-                          setInitialSubCats([...initialSubCats, newSubInput.trim()]);
+                          setInitialSubCats([...initialSubCats, { name: newSubInput.trim(), icon: '' }]);
                           setNewSubInput('');
                         }
                       }}
@@ -1202,26 +1296,44 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   </div>
 
                   {initialSubCats.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 p-2 bg-slate-50 rounded-xl border border-slate-200">
-                      {initialSubCats.map((sub, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-xs font-medium"
-                        >
-                          {sub}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setInitialSubCats(initialSubCats.filter((_, i) => i !== idx))
-                            }
-                            className="text-slate-400 hover:text-rose-700 ml-0.5"
-                          >
-                            ×
-                          </button>
-                        </span>
-                      ))}
+                    <div className="space-y-1.5">
+                      {initialSubCats.map((sub, idx) =>
+                        renderFormSubRow({
+                          rowKey: `new:${idx}`,
+                          name: sub.name,
+                          iconValue: sub.icon,
+                          subForResolve: { id: '', name: sub.name, nameEn: sub.name },
+                          onRemove: () => {
+                            setInitialSubCats(initialSubCats.filter((_, i) => i !== idx));
+                            setSubIconPickerKey(null);
+                          },
+                        }),
+                      )}
                     </div>
                   )}
+                  {!editingCategory && formSubPicker}
+                </div>
+              )}
+
+              {/* [v7.7.48] Existing sub-categories in the EDIT form,
+                  each with its own icon button — no separate trip
+                  to the sub modal just to set an icon. */}
+              {editingCategory && editSubCats.length > 0 && (
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">
+                    {pick('ကဏ္ဍခွဲများ (အိုင်ကွန် နှိပ်၍ ပြောင်းနိုင်သည်):', 'Sub-Categories (tap an icon to change it):', lang)}
+                  </label>
+                  <div className="space-y-1.5">
+                    {editSubCats.map((sub) =>
+                      renderFormSubRow({
+                        rowKey: `edit:${sub.id}`,
+                        name: nameOf(sub, lang),
+                        iconValue: sub.icon || '',
+                        subForResolve: sub,
+                      }),
+                    )}
+                  </div>
+                  {formSubPicker}
                 </div>
               )}
 

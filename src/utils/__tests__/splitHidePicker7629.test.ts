@@ -119,7 +119,7 @@ describe('Version bump to v7.6.29 (build 343)', () => {
     const entry = VERSION_HISTORY[0];
     expect(entry.version).toBe("v7.7.48");
     expect(entry.buildNumber).toBe(457);
-    expect(entry.changesMy[0]).toBe("Dashboard မှာ အသုံးပြုသူ စီမံရန် လုပ်ဆောင်ချက်များ ပါလာပါပြီ။");
+    expect(entry.changesMy[0]).toBe("Desktop ပင်မလက်ကျန်ကတ်နှင့် စာရင်းစာမျက်နှာတွင် ဖုန်းနှင့်အတူ + ခလုတ် ထည့်ထားပါသည် — မှတ်စု၊ ဝင်ငွေ၊ အကြွေး၊ ထွက်ငွေ၊ ငွေစု အားလုံး ပါပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -145,7 +145,7 @@ describe('pictorial wiring pins (v7.6.48)', () => {
   });
 
   it('Records, detail modal, picker modal and calendar/budget surfaces use CategoryTile with the category id', () => {
-    expect(SRC('../../components/TransactionsView.tsx')).toContain('categoryId={cat?.id}');
+    expect(SRC('../../components/TransactionsView.tsx')).toContain('resolveRecordTileIcon(cat, subCat)'); // [v7.7.48] sub icon, else category id+icon
     expect(SRC('../../components/TransactionsView.tsx')).toContain('<CategoryTile');
     expect(SRC('../../components/TransactionDetailModal.tsx')).toContain('<CategoryTile');
     expect(SRC('../../components/CategoryPickerModal.tsx')).toContain('<CategoryTile');
@@ -198,8 +198,8 @@ describe('Version pins roll to v7.6.52 / build 366', () => {
     expect(top.buildNumber).toBe(457);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(3);
-    expect(top.changesEn.length).toBe(3);
+    expect(top.changesMy.length).toBe(6);
+    expect(top.changesEn.length).toBe(6);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });

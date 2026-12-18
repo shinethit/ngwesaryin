@@ -15,7 +15,7 @@ import { isTransferTransaction, isWalletMatch, isSharedWallet } from '../utils/w
 import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] Reconcile lines are visible but never counted in daily totals; the day still counts as having records.
 import { getLocalDateString } from '../utils/dateUtils';
 import { CategoryTile } from './CategoryIcon';
-import { resolveSubCategoryIconValue } from '../utils/categoryPictures';
+import { resolveRecordTileIcon } from '../utils/categoryPictures';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
@@ -1002,9 +1002,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <CategoryTile
-                              {...(tileSub
-                                ? { icon: resolveSubCategoryIconValue(tileSub, cat) }
-                                : { categoryId: cat?.id, icon: catIcon })}
+                              {...resolveRecordTileIcon(cat ? { ...cat, icon: catIcon } : { icon: catIcon }, tileSub)}
                               color={catColor}
                               sizeClassName="w-7 h-7"
                               roundedClassName="rounded-xl"

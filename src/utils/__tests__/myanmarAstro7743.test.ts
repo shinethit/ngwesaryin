@@ -109,8 +109,8 @@ describe('v7.7.43 myanmar calendar add-on', () => {
     expect(v.version).toBe('v7.7.48');
     expect(v.buildNumber).toBe(457);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
-    expect(v.changesMy).toHaveLength(3);
-    expect(v.changesEn).toHaveLength(3);
+    expect(v.changesMy).toHaveLength(6);
+    expect(v.changesEn).toHaveLength(6);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
   });
 });

@@ -38,6 +38,7 @@ import { isReconcileTransaction } from '../utils/financialHealth'; // [v7.6.73] 
 import { getLocalDateString } from '../utils/dateUtils';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile } from './CategoryIcon';
+import { resolveRecordTileIcon } from '../utils/categoryPictures';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
@@ -377,8 +378,7 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                   return (
                     <div key={tx.id} className="flex items-center gap-2.5 py-2.5">
                       <CategoryTile
-                        categoryId={cat?.id}
-                        icon={cat?.icon}
+                        {...resolveRecordTileIcon(cat, subCat)}
                         color={cat?.color || '#B25EE3'}
                         sizeClassName="w-10 h-10"
                         roundedClassName="rounded-full"

@@ -222,8 +222,8 @@ describe('Version pins roll to v7.6.52 / build 366', () => {
     expect(top.buildNumber).toBe(457);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(3);
-    expect(top.changesEn.length).toBe(3);
+    expect(top.changesMy.length).toBe(6);
+    expect(top.changesEn.length).toBe(6);
   });
 });
 

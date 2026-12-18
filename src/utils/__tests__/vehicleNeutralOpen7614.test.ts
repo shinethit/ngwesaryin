@@ -211,8 +211,8 @@ describe('Version bump to v7.6.27 (build 342)', () => {
     expect(entry.buildNumber).toBe(457);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Dashboard အဆင့်မြှင့်တင်ချက်");
-    expect(entry.titleEn).toBe("Dashboard upgrade");
+    expect(entry.titleMy).toBe("Desktop + ခလုတ်နှင့် ကဏ္ဍခွဲ အိုင်ကွန်");
+    expect(entry.titleEn).toBe("Desktop + button and sub-category icons");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

@@ -16,8 +16,9 @@ const DASH = readFileSync(
 
 describe('recent records icon + names (v7.7.4)', () => {
   it('renders the resolved subcategory icon, else the category tile with id', () => {
-    expect(DASH).toContain('resolveSubCategoryIconValue(subCategory, category)');
-    expect(DASH).toContain('categoryId: category?.id, icon: category?.icon');
+    // [v7.7.48] Same rule via the shared resolver (sub icon without
+    // a categoryId override, else category icon + id).
+    expect(DASH).toContain('resolveRecordTileIcon(category, subCategory)');
     expect(DASH).toContain('<CategoryTile');
     // The old fallback-only read is gone.
     expect(DASH).not.toContain("category?.icon || 'Circle'");

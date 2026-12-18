@@ -147,7 +147,7 @@ describe('sub-category icon wiring in components', () => {
   it('CategoriesView uses ONE shared IconPickerGrid for the category form and the sub modal', () => {
     const src = SRC('../../components/CategoriesView.tsx');
     expect(src).toContain('function IconPickerGrid({');
-    expect(src.match(/<IconPickerGrid/g)?.length).toBe(3);
+    expect(src.match(/<IconPickerGrid/g)?.length).toBe(4); // [v7.7.48] + the in-form sub picker
     expect(src).toContain('selectedValue={catIcon}');
     expect(src).toContain('selectedValue={editingSubModal.icon}');
     expect(src).toContain('resolveSubCategoryIconValue(sub, category)');
@@ -179,7 +179,7 @@ describe('sub-category icon wiring in components', () => {
       ['../../components/TransactionDetailModal.tsx', 'resolveSubCategoryIconValue(subCat, cat)'],
       ['../../components/TransactionDetailModal.tsx', 'resolveSubCategoryIconValue(sliceSub, sliceCat)'],
       ['../../components/transaction-modal/CategoryPickerSection.tsx', 'resolveSubCategoryIconValue(sub, selectedCatObj)'],
-      ['../../components/SmartCalendarCard.tsx', 'resolveSubCategoryIconValue(tileSub, cat)'],
+      ['../../components/SmartCalendarCard.tsx', 'resolveRecordTileIcon(cat ? { ...cat, icon: catIcon } : { icon: catIcon }, tileSub)'], // [v7.7.48] shared record resolver
       ['../../components/GlobalSearchModal.tsx', 'resolveSubCategoryIconValue(subCat, cat)'],
       ['../../components/SpendingComparisonView.tsx', 'resolveSubCategoryIconValue(subObj, sub.category)'],
     ];

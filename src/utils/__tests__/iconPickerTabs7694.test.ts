@@ -93,7 +93,7 @@ describe('picker render (source pins, Motion Phase B)', () => {
   });
   it('all call sites share the one picker; no second tab bar exists', () => {
     const src = readSrc('../../components/CategoriesView.tsx');
-    expect(src.match(/<IconPickerGrid/g)).toHaveLength(3);
+    expect(src.match(/<IconPickerGrid/g)).toHaveLength(4); // [v7.7.48] + the in-form sub picker
     const modal = readSrc('../../components/CategoryPickerModal.tsx');
     expect(modal).toContain("import { IconPickerGrid } from './CategoriesView';");
     expect(modal.match(/<IconPickerGrid/g)).toHaveLength(1);
@@ -118,8 +118,8 @@ describe('version pins (v7.6.97)', () => {
     const top = VERSION_HISTORY[0];
     expect(top.version).toBe('v7.7.48');
     expect(top.buildNumber).toBe(457);
-    expect(top.changesMy).toHaveLength(3);
-    expect(top.changesEn).toHaveLength(3);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesTh).toEqual([]);
     expect(top.changesZh).toEqual([]);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);

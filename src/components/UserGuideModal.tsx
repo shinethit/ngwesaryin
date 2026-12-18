@@ -272,12 +272,12 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: pick('၁။ ဝင်ငွေ / ထွက်ငွေ စာရင်းသစ် ရေးသွင်းပုံ', '1. Recording Incomes & Expenses', lang),
       icon: Plus,
       steps: lang === 'my' ? [
-        'အောက်ခြေ အလယ်က "+" ခလုတ်၊ Dashboard ပေါ်က "ဝင်ငွေ" / "ထွက်ငွေ" ခလုတ်၊ Desktop ဘေးဘားရှိ "+ မှတ်တမ်းသစ်" (သို့) စာရင်း စာမျက်နှာက "ထည့်မည်" ခလုတ်ကို နှိပ်ပါ။',
+        'ဖုန်းတွင် အောက်ခြေ အလယ်က "+" ခလုတ်၊ Desktop တွင် ပင်မစာမျက်နှာ လက်ကျန်ကတ်ပေါ်က (သို့) စာရင်း စာမျက်နှာက "+" ခလုတ်ကို နှိပ်ပါ။',
         'ဝင်ငွေ သို့မဟုတ် ထွက်ငွေ အမျိုးအစားကို ရွေးပါ။',
         'ပမာဏ၊ အကြောင်းအရာ၊ ကဏ္ဍနှင့် အသုံးပြုသည့် ပိုက်ဆံအိတ်တို့ကို ရွေးချယ်ပါ။',
         'လိုအပ်ပါက ရက်စွဲပြောင်းခြင်း၊ မှတ်စုရေးခြင်းနှင့် ကဏ္ဍခွဲများ ကို ထည့်သွင်းနိုင်ပါသည်။',
       ] : [
-        'Tap the green "+" button in the bottom bar, the "Income" / "Expense" buttons on Home, "+ New Record" in the Desktop rail, or "Add" on the Records page.',
+        'Tap the "+" button in the bottom bar on a phone, or the "+" on the Home balance card (or the Records page) on Desktop.',
         'Select Income or Expense transaction type.',
         'Enter amount, title, category, and target wallet.',
         'Optionally customize transaction date, subcategory, and detailed notes.',

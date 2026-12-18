@@ -280,10 +280,10 @@ describe('Version bump to v7.6.41 (build 355)', () => {
     expect(entry.buildNumber).toBe(457);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("Dashboard မှာ အသုံးပြုသူ စီမံရန် လုပ်ဆောင်ချက်များ ပါလာပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Dashboard user management actions added.");
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
+    expect(entry.changesMy[0]).toBe("Desktop ပင်မလက်ကျန်ကတ်နှင့် စာရင်းစာမျက်နှာတွင် ဖုန်းနှင့်အတူ + ခလုတ် ထည့်ထားပါသည် — မှတ်စု၊ ဝင်ငွေ၊ အကြွေး၊ ထွက်ငွေ၊ ငွေစု အားလုံး ပါပါသည်။");
+    expect(entry.changesEn[0]).toBe("Desktop Home balance card and Records now have the same + button as the phone — Journal, Income, Debt, Expense and Savings.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

@@ -47,14 +47,14 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.tag).toBe('feature');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(3);
-    expect(top.changesEn).toHaveLength(3);
+    expect(top.changesMy).toHaveLength(6);
+    expect(top.changesEn).toHaveLength(6);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('Dashboard မှာ အသုံးပြုသူ')).toBe(true);
-    expect(top.changesEn[0].startsWith('Dashboard user management')).toBe(true);
-    expect(top.changesMy[2].startsWith('တခြား လုပ်ဆောင်ချက်')).toBe(true);
-    expect(top.changesEn[2].startsWith('No other behaviour')).toBe(true);
+    expect(top.changesMy[0].startsWith('Desktop')).toBe(true);
+    expect(top.changesEn[0].startsWith('Desktop Home balance card and Records no')).toBe(true);
+    expect(top.changesMy[2].startsWith('ထပ်နေသော')).toBe(true);
+    expect(top.changesEn[2].startsWith('The duplicate')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
     const second = VERSION_HISTORY[41];

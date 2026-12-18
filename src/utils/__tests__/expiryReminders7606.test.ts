@@ -363,8 +363,8 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
     expect(top.buildNumber).toBe(457);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("Dashboard အဆင့်မြှင့်တင်ချက်");
-    expect(top.titleEn).toBe("Dashboard upgrade");
+    expect(top.titleMy).toBe("Desktop + ခလုတ်နှင့် ကဏ္ဍခွဲ အိုင်ကွန်");
+    expect(top.titleEn).toBe("Desktop + button and sub-category icons");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

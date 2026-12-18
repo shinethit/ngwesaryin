@@ -156,12 +156,12 @@ describe('Version bump to v7.6.70 (build 384)', () => {
     expect(entry.buildNumber).toBe(457);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Dashboard အဆင့်မြှင့်တင်ချက်");
-    expect(entry.titleEn).toBe("Dashboard upgrade");
+    expect(entry.titleMy).toBe("Desktop + ခလုတ်နှင့် ကဏ္ဍခွဲ အိုင်ကွန်");
+    expect(entry.titleEn).toBe("Desktop + button and sub-category icons");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy).toHaveLength(6);
+    expect(entry.changesEn).toHaveLength(6);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

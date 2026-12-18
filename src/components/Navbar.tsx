@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Crown, ShieldCheck, Search, Cloud, User as UserIcon, Lock, Bell, Share2, WifiOff, X, Eye, EyeOff, HelpCircle, Sparkles, Plus } from 'lucide-react';
+import { Crown, ShieldCheck, Search, Cloud, User as UserIcon, Lock, Bell, Share2, WifiOff, X, Eye, EyeOff, HelpCircle, Sparkles } from 'lucide-react';
 import { PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -34,8 +34,6 @@ interface NavbarProps {
   unreadNotificationCount?: number;
   onOpenAdminPanel?: () => void;
   onOpenShareApp?: () => void;
-  // [v7.7.3] Desktop header add action (bottom pill hidden >=1024px).
-  onAddTransaction?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -53,7 +51,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   unreadNotificationCount = 0,
   onOpenAdminPanel,
   onOpenShareApp,
-  onAddTransaction,
 }) => {
   const { user, isGuest, isSyncing, isAdmin } = useAuth();
   const { hideBalances, toggleHideBalances, openHelp } = usePreferences();
@@ -353,21 +350,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right Action buttons - Clean, spacious & responsive */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {/* [v7.7.3] Add record, desktop only: the bottom pill and
-                its centre + are hidden at >=1024px; this is the same
-                handler (App handleOpenAddTx). Gold = add/brand accent. */}
-            {onAddTransaction && (
-              <button
-                id="navbar-add-btn"
-                type="button"
-                onClick={onAddTransaction}
-                className="hidden lg:inline-flex min-h-11 px-3 py-1.5 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 transition-all cursor-pointer active:scale-95 items-center justify-center gap-1 shrink-0 shadow-2xs"
-                title={pick('မှတ်တမ်း ထည့်မည်', 'Add record', lang)}
-              >
-                <Plus className="w-4 h-4" />
-                <span>{pick('ထည့်မည်', 'Add', lang)}</span>
-              </button>
-            )}
+            {/* [v7.7.48] The far-corner header "Add" is gone: the
+                Desktop Hero (and Records) "+" carries the full
+                phone + menu instead. */}
             {/* 0. Admin Control Center Button (Only visible to verified Admins on sm+) */}
             {isAdmin && onOpenAdminPanel && (
               <button

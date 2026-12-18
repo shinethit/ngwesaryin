@@ -270,23 +270,23 @@ describe('neutral form category icon and color (v7.6.15)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.43");
-    expect(CURRENT_BUILD_NUMBER).toBe(452);
-    expect(VERSION_JSON.version).toBe("v7.7.43");
-    expect(VERSION_JSON.buildNumber).toBe(452);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
+    expect(CURRENT_BUILD_NUMBER).toBe(453);
+    expect(VERSION_JSON.version).toBe("v7.7.44");
+    expect(VERSION_JSON.buildNumber).toBe(453);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.43");
-    expect(entry.buildNumber).toBe(452);
+    expect(entry.version).toBe("v7.7.44");
+    expect(entry.buildNumber).toBe(453);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါး၊ နဂါးခေါင်း");
-    expect(entry.titleEn).toBe("Sabbath, Yat Yaza/Pyathada, Naga head");
+    expect(entry.titleMy).toBe("Dashboard ခွင့်ပြုချက်");
+    expect(entry.titleEn).toBe("Dashboard access");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်မှာ မြန်မာရက်၊ ဈေးနေ့နဲ့ ရုံးပိတ်ရက်သာ ရှိပြီး ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါးနဲ့ နဂါးခေါင်း မရှိသေးတာပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the calendar had the Myanmar date, market day and holidays, but no Sabbath, Yat Yaza/Pyathada or Naga head yet.");
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy[0]).toBe("Dashboard လိပ်စာမှာ ခွင့်ပြုချက် စစ်ဆေးမှု ပြင်ထားပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Fixed permission check on the dashboard address.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

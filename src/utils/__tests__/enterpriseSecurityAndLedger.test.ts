@@ -19,6 +19,7 @@ describe('Enterprise Dual-Engine & Data Security Suite', () => {
       expect(resolveDbEngine({ envMode: '', hostname: 'www.ngwesaryin.cc.cd' })).toBe('postgres');
       expect(resolveDbEngine({ envMode: '', hostname: 'ngwesaryin.cc.cd' })).toBe('postgres');
       expect(resolveDbEngine({ envMode: '', hostname: 'app.ngwesaryin.cc.cd' })).toBe('postgres');
+      expect(resolveDbEngine({ envMode: '', hostname: 'dash.ngwesaryin.cc.cd' })).toBe('postgres');
       expect(resolveDbEngine({ envMode: '', hostname: 'ngwesaryin.pages.dev' })).toBe('postgres');
       expect(resolveDbEngine({ envMode: '', hostname: 'preview-99.ngwesaryin.pages.dev' })).toBe('postgres');
       expect(resolveDbEngine({ envMode: '', hostname: 'dev.ngwesaryin.cc.cd' })).toBe('postgres');

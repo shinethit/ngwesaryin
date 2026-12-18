@@ -105,6 +105,8 @@ const AUDIT_ACTION_LABELS: Record<string, [string, string]> = {
   grant_admin: ['Admin ပေး', 'Grant admin'],
   revoke_admin: ['Admin ရုပ်သိမ်း', 'Revoke admin'],
   feedback_reply: ['အကြံပြုချက် ပြန်စာ', 'Reply to feedback'],
+  export_users: ['အသုံးပြုသူ စာရင်း ထုတ်', 'Export users'],
+  auth_login_failed: ['ဝင်ရောက်မှု မအောင်မြင်', 'Login failed'],
   feedback_status: ['အကြံပြုချက် အခြေအနေ ပြောင်း', 'Change feedback status'],
 };
 

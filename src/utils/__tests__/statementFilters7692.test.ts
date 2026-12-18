@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.50');
-    expect(CURRENT_BUILD_NUMBER).toBe(459);
-    expect(VERSION_JSON.version).toBe('v7.7.50');
-    expect(VERSION_JSON.buildNumber).toBe(459);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.51');
+    expect(CURRENT_BUILD_NUMBER).toBe(460);
+    expect(VERSION_JSON.version).toBe('v7.7.51');
+    expect(VERSION_JSON.buildNumber).toBe(460);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.50');
-    expect(entry.buildNumber).toBe(459);
+    expect(entry.version).toBe('v7.7.51');
+    expect(entry.buildNumber).toBe(460);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
-    expect(entry.titleEn).toBe("Vehicle Management alone and the Desktop + button");
+    expect(entry.titleMy).toBe("Dashboard အခြေအနေ အစီရင်ခံစာ");
+    expect(entry.titleEn).toBe("Dashboard presence and reports");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(5);
-    expect(entry.changesEn).toHaveLength(5);
-    expect(entry.changesMy[0]).toContain('ကျောင်း ယာဉ် အသုံး');
-    expect(entry.changesEn[0]).toContain('Custom categories like school vehicle use');
-    expect(entry.changesMy[1]).toContain('ယာဉ်စီမံခန့်ခွဲမှု');
-    expect(entry.changesEn[1]).toContain('Vehicle Management');
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy[0]).toContain('Dashboard မှာ online');
+    expect(entry.changesEn[0]).toContain('Dashboard now shows');
+    expect(entry.changesMy[1]).toContain('အစီရင်ခံစာနဲ့ စနစ်');
+    expect(entry.changesEn[1]).toContain('Reports and system status');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[54];
+    const prev = VERSION_HISTORY[55];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

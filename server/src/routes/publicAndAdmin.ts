@@ -285,6 +285,29 @@ function escapeLike(v: string): string {
   return v.replace(/[\\%_]/g, (m) => `\\${m}`);
 }
 
+// Presence semantics (Phase 4): online <=2min, away <=15min, else offline.
+export type PresenceState = 'online' | 'away' | 'offline';
+export function presenceOf(lastSeenAt: string | Date | null | undefined): {
+  presence: PresenceState; secondsAgo: number | null;
+} {
+  if (!lastSeenAt) return { presence: 'offline', secondsAgo: null };
+  const ms = new Date(lastSeenAt).getTime();
+  if (Number.isNaN(ms)) return { presence: 'offline', secondsAgo: null };
+  const secondsAgo = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  return {
+    presence: secondsAgo <= 120 ? 'online' : secondsAgo <= 900 ? 'away' : 'offline',
+    secondsAgo,
+  };
+}
+function attachPresence(rows: any[], key = 'lastSeenAt'): any[] {
+  for (const row of rows) {
+    const p = presenceOf(row[key]);
+    row.presence = p.presence;
+    row.secondsAgo = p.secondsAgo;
+  }
+  return rows;
+}
+
 // Aggregate counts only — no user rows, no ledger/financial contents.
 adminRoutes.get('/overview', async (c) => {
   const stats = await withTenantTx({ serviceBypass: true }, async (client) => {
@@ -306,7 +329,17 @@ adminRoutes.get('/overview', async (c) => {
          (SELECT COUNT(*)::int FROM public.feedbacks WHERE status = 'pending') AS "feedbackPending",
          (SELECT COUNT(*)::int FROM public.activation_codes
            WHERE NOT is_used AND (expires_at IS NULL OR expires_at > now())) AS "codesAvailable",
-         (SELECT COUNT(*)::int FROM public.system_messages WHERE is_active = true) AS "broadcastsActive"`,
+         (SELECT COUNT(*)::int FROM public.system_messages WHERE is_active = true) AS "broadcastsActive",
+         (SELECT COUNT(*)::int FROM public.accounts
+           WHERE last_seen_at >= now() - interval '2 minutes') AS "onlineNow",
+         (SELECT COUNT(*)::int FROM public.accounts
+           WHERE last_seen_at < now() - interval '2 minutes'
+             AND last_seen_at >= now() - interval '15 minutes') AS "awayNow",
+         (SELECT COUNT(*)::int FROM public.accounts
+           WHERE last_seen_at IS NULL OR last_seen_at < now() - interval '30 days') AS "dormant30",
+         (SELECT COUNT(*)::int FROM public.accounts
+           WHERE plan = 'premium' AND premium_expires_at > now()
+             AND premium_expires_at <= now() + interval '30 days') AS "premiumExpiring30"`,
     );
     return r.rows[0];
   });
@@ -326,6 +359,7 @@ const USER_META_SELECT = `
              WHERE ui.account_id = a.id), '{}') AS "loginMethods",
   (SELECT MAX(f.last_active_at) FROM security.refresh_token_families f
     WHERE f.account_id = a.id) AS "lastActiveAt",
+  a.last_seen_at AS "lastSeenAt",
   (SELECT COUNT(*)::int FROM security.refresh_token_families f
     WHERE f.account_id = a.id AND f.revoked_at IS NULL AND f.expires_at > now()) AS "activeSessions"`;
 
@@ -383,10 +417,15 @@ adminRoutes.get('/users', async (c) => {
     params.push(plan);
     where.push(`a.plan = $${params.length}`);
   }
-  if (['active', 'pending_deletion', 'archived', 'purged'].includes(status)) {
+  if (['active', 'disabled', 'pending_deletion', 'archived', 'purged'].includes(status)) {
     params.push(status);
     where.push(`a.status = $${params.length}`);
   }
+  const presence = c.req.query('presence') || '';
+  if (presence === 'online') where.push(`a.last_seen_at >= now() - interval '2 minutes'`);
+  else if (presence === 'away') where.push(`a.last_seen_at < now() - interval '2 minutes' AND a.last_seen_at >= now() - interval '15 minutes'`);
+  else if (presence === 'offline') where.push(`(a.last_seen_at IS NULL OR a.last_seen_at < now() - interval '15 minutes')`);
+  else if (presence === 'dormant30') where.push(`(a.last_seen_at IS NULL OR a.last_seen_at < now() - interval '30 days')`);
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const data = await withTenantTx({ serviceBypass: true }, async (client) => {
     const totalRes = await client.query(
@@ -398,7 +437,7 @@ adminRoutes.get('/users', async (c) => {
         ORDER BY a.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, pageSize, offset],
     );
-    return { total: totalRes.rows[0]?.total || 0, users: await attachIdentity(client, rowsRes.rows) };
+    return { total: totalRes.rows[0]?.total || 0, users: attachPresence(await attachIdentity(client, rowsRes.rows)) };
   });
   return c.json({ ...data, page, pageSize });
 });
@@ -423,6 +462,7 @@ adminRoutes.get('/users/:id', async (c) => {
       `SELECT family_id AS id, device_label AS "deviceLabel", browser, os,
               login_method AS "loginMethod", ip_truncated AS "ipTruncated",
               created_at AS "createdAt", last_active_at AS "lastActiveAt",
+              last_seen_at AS "lastSeenAt",
               revoked_at AS "revokedAt", expires_at AS "expiresAt"
          FROM security.refresh_token_families
         WHERE account_id = $1
@@ -445,6 +485,8 @@ adminRoutes.get('/users/:id', async (c) => {
         WHERE account_id = $1 ORDER BY created_at ASC`,
       [id],
     );
+    attachPresence(acc.rows);
+    attachPresence(sessions.rows);
     return {
       user: acc.rows[0],
       sessions: sessions.rows,
@@ -1022,6 +1064,51 @@ adminRoutes.get('/analytics', async (c) => {
     const fb = await client.query(
       `SELECT category, status, COUNT(*)::int AS count
          FROM public.feedbacks GROUP BY category, status`);
+    // Approximation: only each family's latest last_seen/last_active is
+    // stored, so per-day distinct counts undercount earlier days.
+    const dauTrend = await client.query(
+      `SELECT to_char(d.day, 'YYYY-MM-DD') AS day,
+              COUNT(DISTINCT f.account_id)::int AS count
+         FROM generate_series(CURRENT_DATE - INTERVAL '29 days', CURRENT_DATE, INTERVAL '1 day') AS d(day)
+         LEFT JOIN security.refresh_token_families f
+           ON COALESCE(f.last_seen_at, f.last_active_at)::date = d.day::date
+        GROUP BY d.day ORDER BY d.day`);
+    const peakHour = await client.query(
+      `SELECT EXTRACT(HOUR FROM COALESCE(last_seen_at, last_active_at)
+                AT TIME ZONE 'Asia/Yangon')::int AS hour,
+              COUNT(*)::int AS count
+         FROM security.refresh_token_families
+        WHERE COALESCE(last_seen_at, last_active_at) IS NOT NULL
+        GROUP BY hour ORDER BY hour`);
+    // Approximation: retained = last_seen at/after cohort week + 7 days
+    // (no per-day activity history is stored).
+    const retention = await client.query(
+      `SELECT to_char(w.week_start, 'YYYY-MM-DD') AS "weekStart",
+              COUNT(a.id)::int AS cohort,
+              COUNT(a.id) FILTER (
+                WHERE a.last_seen_at >= w.week_start + INTERVAL '7 days')::int AS retained
+         FROM generate_series(date_trunc('week', CURRENT_DATE) - INTERVAL '7 weeks',
+                              date_trunc('week', CURRENT_DATE), INTERVAL '1 week') AS w(week_start)
+         LEFT JOIN public.accounts a
+           ON a.created_at >= w.week_start
+          AND a.created_at < w.week_start + INTERVAL '1 week'
+        GROUP BY w.week_start ORDER BY w.week_start`);
+    const fbRating = await client.query(
+      `SELECT COALESCE(ROUND(AVG(rating)::numeric, 2), 0)::float AS "avgRating",
+              COUNT(*)::int AS total FROM public.feedbacks`);
+    const fbMonthly = await client.query(
+      `SELECT to_char(date_trunc('month', created_at), 'YYYY-MM') AS month,
+              ROUND(AVG(rating)::numeric, 2)::float AS "avgRating",
+              COUNT(*)::int AS count
+         FROM public.feedbacks
+        WHERE created_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '5 months'
+        GROUP BY month ORDER BY month`);
+    const visitorCountries = await client.query(
+      `SELECT COALESCE(country, 'Unknown') AS label, COUNT(*)::int AS count
+         FROM public.visitors GROUP BY country ORDER BY count DESC LIMIT 10`);
+    const visitorDevices = await client.query(
+      `SELECT COALESCE(device, 'Unknown') AS label, COUNT(*)::int AS count
+         FROM public.visitors GROUP BY device ORDER BY count DESC LIMIT 10`);
     const totalUsers = plans.rows.reduce((s: number, r: any) => s + r.count, 0);
     const premiumUsers = plans.rows.find((r: any) => r.plan === 'premium')?.count || 0;
     return {
@@ -1038,9 +1125,190 @@ adminRoutes.get('/analytics', async (c) => {
       browsers: browsers.rows,
       txDistribution: txDist.rows,
       feedbackSplit: fb.rows,
+      dauTrend30: dauTrend.rows,
+      peakHour: peakHour.rows,
+      retention: retention.rows.map((r: any) => ({
+        ...r,
+        pct: r.cohort ? Math.round((r.retained / r.cohort) * 1000) / 10 : 0,
+      })),
+      feedbackAvgRating: fbRating.rows[0]?.avgRating || 0,
+      feedbackRatingTotal: fbRating.rows[0]?.total || 0,
+      feedbackMonthly: fbMonthly.rows,
+      visitorCountries: visitorCountries.rows,
+      visitorDevices: visitorDevices.rows,
     };
   });
   return c.json({ analytics: data, generatedAt: new Date().toISOString() });
+});
+
+
+// ----------------------------------------------------------------------------
+// Phase 4: presence, reports, system health, CSV export.
+// ----------------------------------------------------------------------------
+adminRoutes.get('/presence', async (c) => {
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const counts = await client.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE last_seen_at >= now() - interval '2 minutes')::int AS "onlineNow",
+         COUNT(*) FILTER (WHERE last_seen_at < now() - interval '2 minutes'
+                            AND last_seen_at >= now() - interval '15 minutes')::int AS "awayNow"
+         FROM public.accounts`);
+    const rowsRes = await client.query(
+      `SELECT a.id, a.plan, a.status, a.last_seen_at AS "lastSeenAt",
+              a.email_enc AS "_emailEnc", a.email_iv_tag AS "_emailIvTag",
+              a.display_name_enc AS "_nameEnc", a.display_name_iv_tag AS "_nameIvTag",
+              (SELECT f.device_label FROM security.refresh_token_families f
+                WHERE f.account_id = a.id
+                ORDER BY f.last_seen_at DESC NULLS LAST LIMIT 1) AS "deviceLabel"
+         FROM public.accounts a
+        WHERE a.last_seen_at >= now() - interval '15 minutes'
+        ORDER BY a.last_seen_at DESC LIMIT 100`);
+    const users = attachPresence(await attachIdentity(client, rowsRes.rows));
+    return { ...counts.rows[0], users };
+  });
+  return c.json({ ...data, generatedAt: new Date().toISOString() });
+});
+
+const REPORT_USER_SELECT = `
+  a.id, a.plan, a.status, a.is_admin AS "isAdmin",
+  a.email_enc AS "_emailEnc", a.email_iv_tag AS "_emailIvTag",
+  a.display_name_enc AS "_nameEnc", a.display_name_iv_tag AS "_nameIvTag",
+  a.premium_expires_at AS "premiumExpiresAt",
+  a.created_at AS "createdAt", a.last_seen_at AS "lastSeenAt"`;
+
+async function reportUsers(client: any, whereSql: string, orderSql: string, limit: number, extraSelect = '') {
+  const res = await client.query(
+    `SELECT ${REPORT_USER_SELECT}${extraSelect} FROM public.accounts a
+      WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ${limit}`);
+  return attachPresence(await attachIdentity(client, res.rows));
+}
+
+adminRoutes.get('/reports/users', async (c) => {
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const dormantCountRes = await client.query(
+      `SELECT COUNT(*)::int AS count FROM public.accounts
+        WHERE last_seen_at IS NULL OR last_seen_at < now() - interval '30 days'`);
+    const dormant = await reportUsers(client,
+      `(a.last_seen_at IS NULL OR a.last_seen_at < now() - interval '30 days')`,
+      'a.last_seen_at ASC NULLS FIRST', 50);
+    const expiring7 = await reportUsers(client,
+      `a.plan = 'premium' AND a.premium_expires_at > now()
+         AND a.premium_expires_at <= now() + interval '7 days'`,
+      'a.premium_expires_at ASC', 50);
+    const expiring30 = await reportUsers(client,
+      `a.plan = 'premium' AND a.premium_expires_at > now()
+         AND a.premium_expires_at <= now() + interval '30 days'`,
+      'a.premium_expires_at ASC', 50);
+    const churnRisk = await reportUsers(client,
+      `a.plan = 'premium' AND a.premium_expires_at > now()
+         AND a.premium_expires_at <= now() + interval '14 days'
+         AND (a.last_seen_at IS NULL OR a.last_seen_at < now() - interval '7 days')`,
+      'a.premium_expires_at ASC', 50);
+    const mostActive = await reportUsers(client, 'true',
+      '"txCount" DESC', 20,
+      `, (SELECT COUNT(*)::int FROM public.journal_entries j WHERE j.owner_id = a.id) AS "txCount"`);
+    const loginFailRes = await client.query(
+      `SELECT COUNT(*)::int AS count FROM public.audit_logs
+        WHERE action = 'auth_login_failed' AND created_at >= now() - interval '7 days'`);
+    const loginFailRecent = await client.query(
+      `SELECT id::text AS id, actor_id AS "actorId", detail_summary AS detail,
+              result, created_at AS "createdAt"
+         FROM public.audit_logs
+        WHERE action = 'auth_login_failed' AND created_at >= now() - interval '7 days'
+        ORDER BY id DESC LIMIT 20`);
+    const idMap = await identityMap(client, loginFailRecent.rows.map((r: any) => r.actorId));
+    for (const r of loginFailRecent.rows) {
+      r.actorEmail = idMap.get(r.actorId)?.email || '';
+      r.actorName = idMap.get(r.actorId)?.displayName || '';
+    }
+    const guestRes = await client.query(
+      `SELECT COUNT(*) FILTER (WHERE is_guest)::int AS guests,
+              COUNT(*) FILTER (WHERE owner_id IS NOT NULL)::int AS members,
+              COUNT(*)::int AS total
+         FROM public.visitors`);
+    const g = guestRes.rows[0] || { guests: 0, members: 0, total: 0 };
+    return {
+      dormantCount: dormantCountRes.rows[0]?.count || 0,
+      dormant, expiring7, expiring30, churnRisk, mostActive,
+      loginFailures7d: loginFailRes.rows[0]?.count || 0,
+      loginFailureRecent: loginFailRecent.rows,
+      guestConversion: {
+        ...g,
+        pct: g.total ? Math.round((g.members / g.total) * 1000) / 10 : 0,
+      },
+    };
+  });
+  return c.json({ reports: data, generatedAt: new Date().toISOString() });
+});
+
+adminRoutes.get('/system', async (c) => {
+  let redisOk = false;
+  try {
+    redisOk = (await getRedis().ping()) === 'PONG';
+  } catch { redisOk = false; }
+  const data = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const r = await client.query(
+      `SELECT pg_database_size(current_database())::bigint AS "dbSizeBytes",
+         (SELECT COUNT(*)::int FROM public.accounts) AS accounts,
+         (SELECT COUNT(*)::int FROM public.journal_entries) AS "txEntries",
+         (SELECT COUNT(*)::int FROM public.wallets) AS wallets,
+         (SELECT COUNT(*)::int FROM public.feedbacks) AS feedbacks,
+         (SELECT COUNT(*)::int FROM public.visitors) AS visitors,
+         (SELECT COUNT(*)::int FROM public.audit_logs) AS "auditLogs",
+         (SELECT COUNT(*)::int FROM public.audit_logs
+           WHERE result <> 'success' AND created_at >= now() - interval '24 hours') AS "auditFailures24h",
+         (SELECT COUNT(*)::int FROM public.activation_codes) AS "codesTotal",
+         (SELECT COUNT(*)::int FROM public.activation_codes WHERE is_used) AS "codesUsed",
+         (SELECT COUNT(*)::int FROM public.push_subscriptions) AS "pushSubscriptions",
+         (SELECT COUNT(*)::int FROM public.system_messages WHERE is_active = true) AS "broadcastsActive"`);
+    return r.rows[0];
+  });
+  return c.json({
+    system: {
+      ...data,
+      dbSizeBytes: Number(data.dbSizeBytes),
+      redisOk,
+      apiUptimeSeconds: Math.floor(process.uptime()),
+    },
+    generatedAt: new Date().toISOString(),
+  });
+});
+
+function csvCell(v: unknown): string {
+  const s = v === null || v === undefined ? '' : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+adminRoutes.get('/export/users.csv', async (c) => {
+  const auth = c.get('auth')!;
+  const stepUp = await consumeStepUpToken(c, auth.sub);
+  if (!stepUp.ok) return stepUp.response;
+  const csv = await withTenantTx({ serviceBypass: true }, async (client) => {
+    const res = await client.query(
+      `SELECT ${REPORT_USER_SELECT},
+              (SELECT COUNT(*)::int FROM public.journal_entries j WHERE j.owner_id = a.id) AS "txCount"
+         FROM public.accounts a ORDER BY a.created_at ASC`);
+    const rows = await attachIdentity(client, res.rows);
+    await appendAuditLog(client, {
+      actorId: auth.sub, actorEmail: auth.email, action: 'export_users',
+      result: 'success',
+      detailSummary: `stepup=${stepUp.method}, rows=${rows.length}`,
+      ip: extractClientIp(c),
+    });
+    const lines = ['id,name,email,plan,status,created,lastSeen,txCount'];
+    for (const r of rows) {
+      lines.push([
+        r.id, r.displayName, r.email, r.plan, r.status,
+        r.createdAt ? new Date(r.createdAt).toISOString() : '',
+        r.lastSeenAt ? new Date(r.lastSeenAt).toISOString() : '',
+        r.txCount,
+      ].map(csvCell).join(','));
+    }
+    return lines.join('\n');
+  });
+  c.header('Content-Type', 'text/csv; charset=utf-8');
+  c.header('Content-Disposition', 'attachment; filename="ngwesaryin-users.csv"');
+  return c.text(csv);
 });
 
 adminRoutes.get('/contact-info', async (c) => {

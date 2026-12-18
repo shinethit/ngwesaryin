@@ -79,6 +79,7 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
           'WebAuthn / FIDO2 Passkeys (Face ID / Touch ID): သင်၏ ဇီဝလက္ခဏာများသည် စက်ပစ္စည်း OS အတွင်း၌သာ ရှိနေပါသည်။ ဆာဗာသို့ Public Key, Credential ID, Signature Counter နှင့် စက်အမည် (Label) ကိုသာ ပေးပို့သိမ်းဆည်းပါသည်။',
           'အက်ပ် PIN Lock (ရွေးချယ်နိုင်သည်): သင်သတ်မှတ်ထားသော PIN ကို Argon2id / PBKDF2 hash ဖြင့် ကာကွယ်စစ်ဆေးပါသည်။',
           'Device session မှတ်တမ်း: ဝင်ထားသော device စာရင်းပြနိုင်ရန် device အမျိုးအစား၊ browser၊ OS၊ ဝင်ရောက်နည်းနှင့် နောက်ဆုံးသုံးချိန်ကိုသာ သိမ်းပါသည်။ IP လိပ်စာကို အပြည့်မသိမ်းဘဲ ဖြတ်တောက်ပြီးမှသာ သိမ်းပါသည်။',
+          'နောက်ဆုံးသုံးစွဲချိန်: ဝန်ဆောင်မှု လည်ပတ်မှုနှင့် စီမံခန့်ခွဲမှုအတွက် အက်ပ်သုံးနေချိန် နောက်ဆုံးသုံးစွဲချိန်ကို မှတ်တမ်းတင်ပါသည်။ စာရင်းအကြောင်းအရာ မပါပါ။',
         ],
       },
       {
@@ -183,6 +184,7 @@ export const PRIVACY_POLICY: PrivacyPolicyDocument = {
           'WebAuthn / FIDO2 Passkeys (Face ID / Touch ID): Biometric templates stay exclusively inside your device OS secure enclave. Servers store only the public key, credential ID, signature counter, and optional label.',
           'Optional App PIN Lock is protected via Argon2id / PBKDF2 hashing.',
           'Device session records: to show your signed-in devices we store only the device type, browser, OS, sign-in method and last active time. IP addresses are stored truncated, never in full.',
+          'Last-active time: while you use the app we record your last-active time for service operation and administration. It never includes ledger contents.',
         ],
       },
       {

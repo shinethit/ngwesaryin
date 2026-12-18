@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
-    expect(CURRENT_BUILD_NUMBER).toBe(459);
-    expect(VERSION_JSON.version).toBe("v7.7.50");
-    expect(VERSION_JSON.buildNumber).toBe(459);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.51");
+    expect(CURRENT_BUILD_NUMBER).toBe(460);
+    expect(VERSION_JSON.version).toBe("v7.7.51");
+    expect(VERSION_JSON.buildNumber).toBe(460);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.50");
-    expect(top.buildNumber).toBe(459);
+    expect(top.version).toBe("v7.7.51");
+    expect(top.buildNumber).toBe(460);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
-    expect(top.titleEn).toBe("Vehicle Management alone and the Desktop + button");
+    expect(top.titleMy).toBe("Dashboard အခြေအနေ အစီရင်ခံစာ");
+    expect(top.titleEn).toBe("Dashboard presence and reports");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(5);
-    expect(top.changesEn).toHaveLength(5);
+    expect(top.changesMy).toHaveLength(3);
+    expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ကျောင်း ယာဉ် အသုံး လို ကိုယ်ပိုင်ကဏ္ဍများထဲမှာ ယာဉ်စီမံ ဆီဖိုး၊ မိုင်နှုန်း အကွက်များ မပေါ်တော့ပါ — ပုံမှန်ဖောင်ပဲ ပေါ်ပါသည်။");
-    expect(top.changesEn[0]).toBe("Custom categories like school vehicle use no longer show vehicle fuel or odometer fields — just the normal form.");
+    expect(top.changesMy[0]).toBe("Dashboard မှာ online/offline အခြေအနေ မြင်ရပါပြီ။");
+    expect(top.changesEn[0]).toBe("Dashboard now shows online/offline presence.");
   });
 });

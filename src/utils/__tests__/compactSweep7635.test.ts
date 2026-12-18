@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
-    expect(CURRENT_BUILD_NUMBER).toBe(459);
-    expect(VERSION_JSON.version).toBe("v7.7.50");
-    expect(VERSION_JSON.buildNumber).toBe(459);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.51");
+    expect(CURRENT_BUILD_NUMBER).toBe(460);
+    expect(VERSION_JSON.version).toBe("v7.7.51");
+    expect(VERSION_JSON.buildNumber).toBe(460);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.50");
-    expect(entry.buildNumber).toBe(459);
+    expect(entry.version).toBe("v7.7.51");
+    expect(entry.buildNumber).toBe(460);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
-    expect(entry.titleEn).toBe("Vehicle Management alone and the Desktop + button");
+    expect(entry.titleMy).toBe("Dashboard အခြေအနေ အစီရင်ခံစာ");
+    expect(entry.titleEn).toBe("Dashboard presence and reports");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

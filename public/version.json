@@ -1,15 +1,15 @@
 {
-  "version": "v7.7.47",
-  "buildNumber": 456,
+  "version": "v7.7.48",
+  "buildNumber": 457,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "Dashboard စာသားများ မြန်မာဘာသာ ပြန်စစ်ပြင်ထားပါတယ်။",
-    "အခြေအနေ/ရလဒ် တံဆိပ်များ မြန်မာလို ပြပါပြီ။",
+    "Dashboard မှာ အသုံးပြုသူ စီမံရန် လုပ်ဆောင်ချက်များ ပါလာပါပြီ။",
+    "အကြံပြုချက် ပြန်ကြားရန်နဲ့ ခွဲခြမ်းစိတ်ဖြာချက် ပါလာပါပြီ။",
     "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။"
   ],
   "changesEn": [
-    "Dashboard wording reviewed and corrected.",
-    "Status and result labels now localized.",
+    "Dashboard user management actions added.",
+    "Feedback replies and analytics added.",
     "No other behaviour changed."
   ],
   "changesTh": [],

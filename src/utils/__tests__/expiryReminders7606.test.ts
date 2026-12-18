@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
-    expect(CURRENT_BUILD_NUMBER).toBe(459);
-    expect(VERSION_JSON.version).toBe("v7.7.50");
-    expect(VERSION_JSON.buildNumber).toBe(459);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.51");
+    expect(CURRENT_BUILD_NUMBER).toBe(460);
+    expect(VERSION_JSON.version).toBe("v7.7.51");
+    expect(VERSION_JSON.buildNumber).toBe(460);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.50");
-    expect(top.buildNumber).toBe(459);
+    expect(top.version).toBe("v7.7.51");
+    expect(top.buildNumber).toBe(460);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("ယာဉ်စီမံ သပ်သပ်နှင့် Desktop + ခလုတ်");
-    expect(top.titleEn).toBe("Vehicle Management alone and the Desktop + button");
+    expect(top.titleMy).toBe("Dashboard အခြေအနေ အစီရင်ခံစာ");
+    expect(top.titleEn).toBe("Dashboard presence and reports");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

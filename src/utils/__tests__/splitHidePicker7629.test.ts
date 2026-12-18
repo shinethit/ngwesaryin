@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.50");
-    expect(CURRENT_BUILD_NUMBER).toBe(459);
-    expect(VERSION_JSON.version).toBe("v7.7.50");
-    expect(VERSION_JSON.buildNumber).toBe(459);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.51");
+    expect(CURRENT_BUILD_NUMBER).toBe(460);
+    expect(VERSION_JSON.version).toBe("v7.7.51");
+    expect(VERSION_JSON.buildNumber).toBe(460);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.50");
-    expect(entry.buildNumber).toBe(459);
-    expect(entry.changesMy[0]).toBe("ကျောင်း ယာဉ် အသုံး လို ကိုယ်ပိုင်ကဏ္ဍများထဲမှာ ယာဉ်စီမံ ဆီဖိုး၊ မိုင်နှုန်း အကွက်များ မပေါ်တော့ပါ — ပုံမှန်ဖောင်ပဲ ပေါ်ပါသည်။");
+    expect(entry.version).toBe("v7.7.51");
+    expect(entry.buildNumber).toBe(460);
+    expect(entry.changesMy[0]).toBe("Dashboard မှာ online/offline အခြေအနေ မြင်ရပါပြီ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

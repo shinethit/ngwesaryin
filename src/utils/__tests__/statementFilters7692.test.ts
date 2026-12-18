@@ -619,17 +619,17 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.55');
-    expect(CURRENT_BUILD_NUMBER).toBe(464);
-    expect(VERSION_JSON.version).toBe('v7.7.55');
-    expect(VERSION_JSON.buildNumber).toBe(464);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.56');
+    expect(CURRENT_BUILD_NUMBER).toBe(465);
+    expect(VERSION_JSON.version).toBe('v7.7.56');
+    expect(VERSION_JSON.buildNumber).toBe(465);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.55');
-    expect(entry.buildNumber).toBe(464);
+    expect(entry.version).toBe('v7.7.56');
+    expect(entry.buildNumber).toBe(465);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အစီအစဉ် Pop-up");
-    expect(entry.titleEn).toBe("Planner popup");
+    expect(entry.titleMy).toBe("အစီအစဉ် Pop-up အပြည့်အစုံ");
+    expect(entry.titleEn).toBe("Full Planner popup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -641,7 +641,7 @@ describe('Version bump to v7.6.97 (build 411)', () => {
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[59];
+    const prev = VERSION_HISTORY[60];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

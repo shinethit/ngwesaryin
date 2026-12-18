@@ -98,22 +98,22 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
     expect(DASH).toContain('data-journal-discover="true"');
   });
 
-  it('version 7.7.55/464, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.55');
-    expect(CURRENT_BUILD_NUMBER).toBe(464);
+  it('version 7.7.56/464, bullets MY+EN, no admin, releasedAt untouched', () => {
+    expect(CURRENT_APP_VERSION).toBe('v7.7.56');
+    expect(CURRENT_BUILD_NUMBER).toBe(465);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.55');
-    expect(v.buildNumber).toBe(464);
+    expect(v.version).toBe('v7.7.56');
+    expect(v.buildNumber).toBe(465);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.55');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(464);
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.56');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(465);
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(VERSION_HISTORY[1].version).toBe('v7.7.54');
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.55');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.55';");
+    expect(VERSION_HISTORY[2].version).toBe('v7.7.54');
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.56');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.56';");
   });
 });

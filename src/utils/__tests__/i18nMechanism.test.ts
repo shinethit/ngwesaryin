@@ -42,17 +42,17 @@ describe('G-M7 unwind regression (§6.2)', () => {
 describe('version-pin rollover (§6.2)', () => {
   it('package.json, version.json and sw.js carry the new version and build', () => {
     const pkg = JSON.parse(read('../../../package.json'));
-    expect(pkg.version).toBe('7.7.55');
+    expect(pkg.version).toBe('7.7.56');
     const vj = JSON.parse(read('../../../public/version.json'));
-    expect(vj.version).toBe("v7.7.55");
-    expect(vj.buildNumber).toBe(464);
+    expect(vj.version).toBe("v7.7.56");
+    expect(vj.buildNumber).toBe(465);
     expect(vj.releasedAt).toBeTruthy();
     const sw = read('../../../public/sw.js');
-    expect(sw).toContain("APP_VERSION = 'v7.7.55'");
+    expect(sw).toContain("APP_VERSION = 'v7.7.56'");
   });
   it('the new version-history entry carries all four changes arrays, th/zh empty', () => {
     const src = read('../../data/versionMeta.ts');
-    expect(src).toContain("version: 'v7.7.55'");
+    expect(src).toContain("version: 'v7.7.56'");
     expect(src).toContain('changesTh: []');
     expect(src).toContain('changesZh: []');
     expect(src).toContain('changesMy:');

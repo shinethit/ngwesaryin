@@ -4805,6 +4805,7 @@ export default function App() {
               onOpenJournalSettings={() => handleOpenSettings('general')}
               onCreatePlan={handleCreatePlan}
               onUpdatePlan={handleUpdatePlan}
+              onConvertPlan={handleConvertPlan}
               onQuickAddTransaction={handleCreatePotTransfer}
               desktopQuickAdd={desktopQuickAdd}
             />

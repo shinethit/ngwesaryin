@@ -355,23 +355,23 @@ describe('Version bump to v7.6.27 (build 342)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.55");
-    expect(CURRENT_BUILD_NUMBER).toBe(464);
-    expect(VERSION_JSON.version).toBe("v7.7.55");
-    expect(VERSION_JSON.buildNumber).toBe(464);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.56");
+    expect(CURRENT_BUILD_NUMBER).toBe(465);
+    expect(VERSION_JSON.version).toBe("v7.7.56");
+    expect(VERSION_JSON.buildNumber).toBe(465);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.55");
-    expect(entry.buildNumber).toBe(464);
+    expect(entry.version).toBe("v7.7.56");
+    expect(entry.buildNumber).toBe(465);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အစီအစဉ် Pop-up");
-    expect(entry.titleEn).toBe("Planner popup");
+    expect(entry.titleMy).toBe("အစီအစဉ် Pop-up အပြည့်အစုံ");
+    expect(entry.titleEn).toBe("Full Planner popup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard ကတ်က အစီအစဉ် ကို နှိပ်ရင် မှတ်စုလိုမျိုး Pop-up မပွင့်ဘဲ Planner စာမျက်နှာကြီးဆီ ရောက်သွားခဲ့တာပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — tapping Planner on the Dashboard card navigated away to the big Planner page instead of opening a popup like notes.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard အစီအစဉ် Pop-up ထဲမှာ ဖျက်တာ၊ မှတ်စုအဖြစ် ပြောင်းတာနဲ့ တခြားနေ့ အစီအစဉ်တွေ မပါသေးလို့ စာမျက်နှာကြီးဆီ သွားနေရတာပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — tapping Planner opened the popup, but delete, move-to-journal and other days' plans were still only on the big page.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

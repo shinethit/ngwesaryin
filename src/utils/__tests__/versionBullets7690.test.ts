@@ -63,19 +63,19 @@ const EN_MARKERS = ['Root cause — ', 'How it was fixed — ', 'Verification �
 describe('version roll pins (v7.7.0)', () => {
   it('package, version.json, sw.js stamp and history agree: 7.7.6 / build 420', async () => {
     const SW_SRC = readFileSync(new URL('../../../public/sw.js', import.meta.url), 'utf8');
-    expect(PKG.version).toBe('7.7.55');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.55');
-    expect(CURRENT_BUILD_NUMBER).toBe(464);
-    expect(VERSION_JSON.version).toBe('v7.7.55');
-    expect(VERSION_JSON.buildNumber).toBe(464);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.55';");
+    expect(PKG.version).toBe('7.7.56');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.56');
+    expect(CURRENT_BUILD_NUMBER).toBe(465);
+    expect(VERSION_JSON.version).toBe('v7.7.56');
+    expect(VERSION_JSON.buildNumber).toBe(465);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.56';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.55');
-    expect(top.buildNumber).toBe(464);
+    expect(top.version).toBe('v7.7.56');
+    expect(top.buildNumber).toBe(465);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အစီအစဉ် Pop-up");
-    expect(top.titleEn).toBe("Planner popup");
+    expect(top.titleMy).toBe("အစီအစဉ် Pop-up အပြည့်အစုံ");
+    expect(top.titleEn).toBe("Full Planner popup");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
@@ -85,7 +85,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
   it('the demoted v7.7.11 entry keeps its bullets at index 1', () => {
-    const prev = VERSION_HISTORY[44];
+    const prev = VERSION_HISTORY[45];
     expect(prev.version).toBe('v7.7.11');
     expect(prev.buildNumber).toBe(420);
     expect(prev.releaseDate).toBe('2026-12-15');
@@ -97,7 +97,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.7.10 entry keeps its bullets at index 2', () => {
-    const prev = VERSION_HISTORY[45];
+    const prev = VERSION_HISTORY[46];
     expect(prev.version).toBe('v7.7.10');
     expect(prev.buildNumber).toBe(419);
     expect(prev.releaseDate).toBe('2026-12-14');
@@ -109,7 +109,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.7.4 entry keeps its bullets at index 3', () => {
-    const prev = VERSION_HISTORY[46];
+    const prev = VERSION_HISTORY[47];
     expect(prev.version).toBe('v7.7.4');
     expect(prev.buildNumber).toBe(418);
     expect(prev.releaseDate).toBe('2026-12-14');
@@ -121,7 +121,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.7.3 entry keeps its bullets at index 4', () => {
-    const prev = VERSION_HISTORY[47];
+    const prev = VERSION_HISTORY[48];
     expect(prev.version).toBe('v7.7.3');
     expect(prev.buildNumber).toBe(417);
     expect(prev.releaseDate).toBe('2026-12-14');
@@ -133,7 +133,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.6.97 entry keeps its bullets at index 5', () => {
-    const prev = VERSION_HISTORY[48];
+    const prev = VERSION_HISTORY[49];
     expect(prev.version).toBe('v7.7.2');
     expect(prev.buildNumber).toBe(416);
     expect(prev.releaseDate).toBe('2026-12-14');
@@ -146,7 +146,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.6.96 entry keeps its bullets at index 6', () => {
-    const prev = VERSION_HISTORY[49];
+    const prev = VERSION_HISTORY[50];
     expect(prev.version).toBe('v7.7.1');
     expect(prev.buildNumber).toBe(415);
     expect(prev.releaseDate).toBe('2026-12-14');
@@ -159,7 +159,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.6.95 entry keeps its bullets at index 7', () => {
-    const prev = VERSION_HISTORY[50];
+    const prev = VERSION_HISTORY[51];
     expect(prev.version).toBe('v7.7.0');
     expect(prev.buildNumber).toBe(414);
     expect(prev.releaseDate).toBe('2026-12-13');
@@ -172,7 +172,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.6.94 entry keeps its bullets at index 8', () => {
-    const prev = VERSION_HISTORY[51];
+    const prev = VERSION_HISTORY[52];
     expect(prev.version).toBe('v7.6.99');
     expect(prev.buildNumber).toBe(413);
     expect(prev.releaseDate).toBe('2026-12-13');
@@ -185,7 +185,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.6.93 entry keeps its bullets at index 9', () => {
-    const prev = VERSION_HISTORY[52];
+    const prev = VERSION_HISTORY[53];
     expect(prev.version).toBe('v7.6.98');
     expect(prev.buildNumber).toBe(412);
     expect(prev.releaseDate).toBe('2026-12-12');
@@ -198,7 +198,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the demoted v7.6.92 entry keeps its bullets at index 10', () => {
-    const prev = VERSION_HISTORY[53];
+    const prev = VERSION_HISTORY[54];
     expect(prev.version).toBe('v7.6.97');
     expect(prev.buildNumber).toBe(411);
     expect(prev.releaseDate).toBe('2026-12-12');
@@ -211,7 +211,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the v7.6.91 entry keeps its bullets at index 11', () => {
-    const prev = VERSION_HISTORY[54];
+    const prev = VERSION_HISTORY[55];
     expect(prev.version).toBe('v7.6.96');
     expect(prev.buildNumber).toBe(410);
     expect(prev.releaseDate).toBe('2026-12-11');
@@ -224,7 +224,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the v7.6.91 entry keeps its bullets at index 12', () => {
-    const prev = VERSION_HISTORY[55];
+    const prev = VERSION_HISTORY[56];
     expect(prev.version).toBe('v7.6.95');
     expect(prev.buildNumber).toBe(409);
     expect(prev.releaseDate).toBe('2026-12-11');
@@ -237,7 +237,7 @@ describe('version roll pins (v7.7.0)', () => {
     expect(JSON.stringify(prev)).not.toContain('Admin');
   });
   it('the v7.6.91 entry keeps its bullets at index 13', () => {
-    const prev = VERSION_HISTORY[56];
+    const prev = VERSION_HISTORY[57];
     expect(prev.version).toBe('v7.6.94');
     expect(prev.buildNumber).toBe(408);
     expect(prev.releaseDate).toBe('2026-12-10');

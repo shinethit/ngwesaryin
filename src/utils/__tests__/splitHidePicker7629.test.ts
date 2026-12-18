@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.55");
-    expect(CURRENT_BUILD_NUMBER).toBe(464);
-    expect(VERSION_JSON.version).toBe("v7.7.55");
-    expect(VERSION_JSON.buildNumber).toBe(464);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.56");
+    expect(CURRENT_BUILD_NUMBER).toBe(465);
+    expect(VERSION_JSON.version).toBe("v7.7.56");
+    expect(VERSION_JSON.buildNumber).toBe(465);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.55");
-    expect(entry.buildNumber).toBe(464);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard ကတ်က အစီအစဉ် ကို နှိပ်ရင် မှတ်စုလိုမျိုး Pop-up မပွင့်ဘဲ Planner စာမျက်နှာကြီးဆီ ရောက်သွားခဲ့တာပါ။");
+    expect(entry.version).toBe("v7.7.56");
+    expect(entry.buildNumber).toBe(465);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard အစီအစဉ် Pop-up ထဲမှာ ဖျက်တာ၊ မှတ်စုအဖြစ် ပြောင်းတာနဲ့ တခြားနေ့ အစီအစဉ်တွေ မပါသေးလို့ စာမျက်နှာကြီးဆီ သွားနေရတာပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

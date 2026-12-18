@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.55';
-export const CURRENT_BUILD_NUMBER = 464;
+export const CURRENT_APP_VERSION = 'v7.7.56';
+export const CURRENT_BUILD_NUMBER = 465;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.55',
-  buildNumber: 464,
+  version: 'v7.7.56',
+  buildNumber: 465,
   releaseDate: '2026-12-18',
-  releaseTime: '5:00 PM (MMT)',
-  titleMy: "အစီအစဉ် Pop-up",
-  titleEn: "Planner popup",
+  releaseTime: '6:00 PM (MMT)',
+  titleMy: "အစီအစဉ် Pop-up အပြည့်အစုံ",
+  titleEn: "Full Planner popup",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "Dashboard ကတ်က အစီအစဉ် ကို နှိပ်ရင် မှတ်စုနဲ့ ပုံစံတူ Pop-up ပွင့်ပြီး ရွေးထားသောနေ့ အစီအစဉ်တွေ ထည့်၊ ပြင်၊ အမှတ်ခြစ်နိုင်ပါတယ်။",
-  descriptionEn: "Tapping Planner on the Dashboard card opens a popup in the same style as notes, to add, edit and tick that day's plans.",
+  descriptionMy: "အစီအစဉ် Pop-up ထဲမှာ ထည့်၊ ပြင်၊ အမှတ်ခြစ်၊ မှတ်စုပြောင်း၊ ဖျက်နဲ့ ကျော်လွန်/ဒီနေ့/လာမည့်/ပြီးစီး အားလုံး ပါပါပြီ။",
+  descriptionEn: "The Planner popup now has add, edit, tick, move to journal, delete, and overdue/today/upcoming/done — everything.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard ကတ်က အစီအစဉ် ကို နှိပ်ရင် မှတ်စုလိုမျိုး Pop-up မပွင့်ဘဲ Planner စာမျက်နှာကြီးဆီ ရောက်သွားခဲ့တာပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစီအစဉ် ကို နှိပ်ရင် မှတ်စုနဲ့ ပုံစံတူ Pop-up ပွင့်ပြီး ရွေးထားသောနေ့ အစီအစဉ်တွေ ကြည့်နိုင်၊ ထည့်နိုင်၊ ပြင်နိုင်၊ ပြီးကြောင်း အမှတ်ခြစ်နိုင်ပါတယ်။ Planner အပြည့်အစုံက နေ့စဉ်မှတ်စု စာမျက်နှာမှာ အတိုင်းပဲ ရှိပြီး PIN လော့ခ်နဲ့ နေ့စဉ်မှတ်စု အဖွင့်/အပိတ် မပြောင်းပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖုန်းနဲ့ Desktop အရွယ်တွေမှာ Pop-up ပွင့်တာ၊ အစီအစဉ် ထည့်/ပြင်/အမှတ်ခြစ်ပြီး သိမ်းထားတာ၊ မှတ်စု Pop-up၊ PIN လော့ခ်၊ ပိတ်ထားချိန်နဲ့ view အားလုံး စမ်းသပ်စစ်ဆေးထားပါသည်။ မှတ်စု၊ အစီအစဉ်၊ မှတ်တမ်းများ မပြောင်းပါ။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard အစီအစဉ် Pop-up ထဲမှာ ဖျက်တာ၊ မှတ်စုအဖြစ် ပြောင်းတာနဲ့ တခြားနေ့ အစီအစဉ်တွေ မပါသေးလို့ စာမျက်နှာကြီးဆီ သွားနေရတာပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစီအစဉ် Pop-up ထဲမှာ ထည့်၊ ပြင်၊ ပြီးကြောင်း အမှတ်ခြစ်/ပြန်ဖြုတ်၊ မှတ်စုပြောင်း၊ အတည်ပြုပြီး ဖျက် အားလုံး ပါလာပြီး Drop Down ဖြင့် ဤနေ့ သို့မဟုတ် ကျော်လွန်/ဒီနေ့/လာမည့်ရက်များ/ပြီးစီး အစီအစဉ်အားလုံး ကြည့်နိုင်ပါတယ်။ မပြီးသေး အရေအတွက်နဲ့ အချက်အလက်လည်း ပါပြီး PIN လော့ခ်နဲ့ နေ့စဉ်မှတ်စု အဖွင့်/အပိတ် မပြောင်းပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖုန်းနဲ့ Desktop အရွယ်တွေမှာ လုပ်ဆောင်ချက် တစ်ခုချင်းစီ နှိပ်စမ်းပြီး သိမ်းထားသော အချက်အလက် ပြန်ဖတ်စစ်၊ မှတ်စု Pop-up၊ PIN လော့ခ်၊ ပိတ်ထားချိန်၊ Planner အပြည့်အစုံနဲ့ view အားလုံး စမ်းသပ်စစ်ဆေးထားပါသည်။ မှတ်စု၊ အစီအစဉ်၊ မှတ်တမ်းများ မပြောင်းပါ။",
   ],
   changesEn: [
-    "Root cause — tapping Planner on the Dashboard card navigated away to the big Planner page instead of opening a popup like notes.",
-    "How it was fixed — tapping Planner now opens a popup in the same style as notes, showing the selected day's plans with add, edit and tick-done. The full Planner stays on the Journal screen, and the PIN lock and Daily Notes on/off choice are unchanged.",
-    "Verification — the popup opening, adding/editing/ticking a plan and its saved data, the notes popup, the PIN lock, the turned-off state and every view were tested at phone and Desktop sizes. Notes, plans and records are unchanged.",
+    "Root cause — tapping Planner opened the popup, but delete, move-to-journal and other days' plans were still only on the big page.",
+    "How it was fixed — tapping Planner now gives everything in the popup: add, edit, tick/untick done, move to journal, delete with confirmation, and a dropdown for this day or all plans grouped overdue/today/upcoming/done, plus the open count and info. The PIN lock and Daily Notes on/off choice are unchanged.",
+    "Verification — every action was tapped through at phone and Desktop sizes with its saved data read back, plus the notes popup, PIN lock, turned-off state, the full Planner and every view. Notes, plans and records are unchanged.",
   ],
   changesTh: [],
   changesZh: [],

@@ -97,6 +97,7 @@ interface DashboardProps {
   // handlers the full Journal Planner uses.
   onCreatePlan?: (date: string, title: string, note: string) => void;
   onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
+  onConvertPlan?: (entry: JournalEntry) => void;
   // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
   // path (App threads handleCreatePotTransfer, which is the
   // generic validated create). Absent = card hidden.
@@ -127,7 +128,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal, onTogglePlanDone,
-  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings, onCreatePlan, onUpdatePlan,
+  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings, onCreatePlan, onUpdatePlan, onConvertPlan,
   onQuickAddTransaction, desktopQuickAdd, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
   const { invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
@@ -1018,6 +1019,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onTogglePlanDone={onTogglePlanDone}
               onCreatePlan={onCreatePlan}
               onUpdatePlan={onUpdatePlan}
+              onConvertPlan={onConvertPlan}
               locked={journalLocked}
               pinHash={journalPinHash}
               pinSalt={journalPinSalt}

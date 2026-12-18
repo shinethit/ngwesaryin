@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.55");
-    expect(CURRENT_BUILD_NUMBER).toBe(464);
-    expect(VERSION_JSON.version).toBe("v7.7.55");
-    expect(VERSION_JSON.buildNumber).toBe(464);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.56");
+    expect(CURRENT_BUILD_NUMBER).toBe(465);
+    expect(VERSION_JSON.version).toBe("v7.7.56");
+    expect(VERSION_JSON.buildNumber).toBe(465);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.55");
-    expect(top.buildNumber).toBe(464);
+    expect(top.version).toBe("v7.7.56");
+    expect(top.buildNumber).toBe(465);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အစီအစဉ် Pop-up");
-    expect(top.titleEn).toBe("Planner popup");
+    expect(top.titleMy).toBe("အစီအစဉ် Pop-up အပြည့်အစုံ");
+    expect(top.titleEn).toBe("Full Planner popup");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard ကတ်က အစီအစဉ် ကို နှိပ်ရင် မှတ်စုလိုမျိုး Pop-up မပွင့်ဘဲ Planner စာမျက်နှာကြီးဆီ ရောက်သွားခဲ့တာပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — tapping Planner on the Dashboard card navigated away to the big Planner page instead of opening a popup like notes.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard အစီအစဉ် Pop-up ထဲမှာ ဖျက်တာ၊ မှတ်စုအဖြစ် ပြောင်းတာနဲ့ တခြားနေ့ အစီအစဉ်တွေ မပါသေးလို့ စာမျက်နှာကြီးဆီ သွားနေရတာပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — tapping Planner opened the popup, but delete, move-to-journal and other days' plans were still only on the big page.");
   });
 });

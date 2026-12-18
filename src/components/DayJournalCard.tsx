@@ -60,6 +60,10 @@ interface DayJournalCardProps {
   // Planner page. Same App plan handlers as the full Planner.
   onCreatePlan?: (date: string, title: string, note: string) => void;
   onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
+  // [v7.7.56] Full Planner functions in the popup: convert runs
+  // the same App handler; delete reuses onDelete above (the same
+  // confirming handleDeleteJournalEntry the full Planner uses).
+  onConvertPlan?: (entry: JournalEntry) => void;
   // [v7.7.12] App-PIN journal lock: while locked the panel shows
   // only the PIN gate — no entry text, no add/edit buttons.
   locked?: boolean;
@@ -80,6 +84,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   onTogglePlanDone,
   onCreatePlan,
   onUpdatePlan,
+  onConvertPlan,
   locked = false,
   pinHash = '',
   pinSalt = '',
@@ -419,6 +424,8 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
         onCreatePlan={onCreatePlan}
         onUpdatePlan={onUpdatePlan}
         onTogglePlanDone={onTogglePlanDone}
+        onConvertPlan={onConvertPlan}
+        onDeletePlan={onDelete}
         locked={locked}
         pinHash={pinHash}
         pinSalt={pinSalt}

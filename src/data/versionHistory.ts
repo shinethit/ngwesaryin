@@ -12,6 +12,31 @@ export type { VersionItem };
 export const VERSION_HISTORY: VersionItem[] = [
   LATEST_VERSION_ENTRY,
   {
+    version: 'v7.7.51',
+    buildNumber: 460,
+    releaseDate: '2026-12-18',
+    releaseTime: '12:30 PM (MMT)',
+    titleMy: "Dashboard အခြေအနေ အစီရင်ခံစာ",
+    titleEn: "Dashboard presence and reports",
+    tag: 'feature',
+    tagLabelMy: 'Feature အသစ်',
+    tagLabelEn: 'New Feature',
+    descriptionMy: "Dashboard မှာ အသုံးပြုသူ အခြေအနေတွေ မြင်ရပါပြီ။",
+    descriptionEn: "Dashboard shows user presence and reports.",
+    changesMy: [
+      "Dashboard မှာ online/offline အခြေအနေ မြင်ရပါပြီ။",
+      "အစီရင်ခံစာနဲ့ စနစ် အခြေအနေ tab ပါလာပါပြီ။",
+      "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။",
+    ],
+    changesEn: [
+      "Dashboard now shows online/offline presence.",
+      "Reports and system status tabs added.",
+      "No other behaviour changed.",
+    ],
+    changesTh: [],
+    changesZh: [],
+  },
+  {
     version: 'v7.7.50',
     buildNumber: 459,
     releaseDate: '2026-12-18',

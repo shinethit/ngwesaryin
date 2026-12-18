@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.51');
-    expect(CURRENT_BUILD_NUMBER).toBe(460);
-    expect(VERSION_JSON.version).toBe('v7.7.51');
-    expect(VERSION_JSON.buildNumber).toBe(460);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.52');
+    expect(CURRENT_BUILD_NUMBER).toBe(461);
+    expect(VERSION_JSON.version).toBe('v7.7.52');
+    expect(VERSION_JSON.buildNumber).toBe(461);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.51');
-    expect(entry.buildNumber).toBe(460);
+    expect(entry.version).toBe('v7.7.52');
+    expect(entry.buildNumber).toBe(461);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("Dashboard အခြေအနေ အစီရင်ခံစာ");
-    expect(entry.titleEn).toBe("Dashboard presence and reports");
+    expect(entry.titleMy).toBe("Desktop ကတ်အစီအစဉ် — မှတ်တမ်းနှင့် မှတ်စု");
+    expect(entry.titleEn).toBe("Desktop card order — records and journal");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toContain('Dashboard မှာ online');
-    expect(entry.changesEn[0]).toContain('Dashboard now shows');
-    expect(entry.changesMy[1]).toContain('အစီရင်ခံစာနဲ့ စနစ်');
-    expect(entry.changesEn[1]).toContain('Reports and system status');
+    expect(entry.changesMy[0]).toContain('Desktop မှာ ရွေးထားသောနေ့');
+    expect(entry.changesEn[0]).toContain('On Desktop the selected-day');
+    expect(entry.changesMy[1]).toContain('ပြက္ခဒိန်က ညာဘက်ကော်လံ');
+    expect(entry.changesEn[1]).toContain('The calendar keeps');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[55];
+    const prev = VERSION_HISTORY[56];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

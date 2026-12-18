@@ -18,7 +18,7 @@ import { resolveRecordTileIcon } from '../utils/categoryPictures';
 import { DesktopQuickAdd, type DesktopQuickAddHandlers } from './DesktopQuickAdd';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
-import { MovableCard } from './layout/LayoutSlots';
+import { MovableCard, SlotTarget } from './layout/LayoutSlots';
 import { useIsDesktopUp } from '../hooks/useMediaQuery';
 import { DayJournalCard } from './DayJournalCard';
 import { getLocalDateString } from '../utils/dateUtils';
@@ -159,9 +159,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
     });
   };
   // [v7.7.11] ONE selected day shared by the calendar summary, the
-  // day-records list and the Day Journal. [v7.7.32] Order (user
-  // 2026-12-16): calendar, then the selected-day records directly
-  // under it, then the Day Journal below the records.
+  // day-records list and the Day Journal. [v7.7.32] Phone/tablet
+  // order (user 2026-12-16): calendar, then the selected-day
+  // records directly under it, then the Day Journal below the
+  // records. [v7.7.52] Desktop only (user 2026-12-18): the records
+  // and the Day Journal sit under the typed Quick Add card instead
+  // (see the under-quick-add slot below); the calendar stays in its
+  // own right rail and the shared selected day is unchanged.
   // Defaults to today; tapping a calendar day moves all three.
   const [selectedDayStr, setSelectedDayStr] = useState<string>(() => getLocalDateString(new Date()));
   const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
@@ -846,11 +850,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* [v7.7.32] Calendar, then selected-day records directly
           under it, then the Day Journal (user order 2026-12-16).
+          [v7.7.52] That stack is now the phone/tablet order: on
+          Desktop the calendar keeps its own right rail alone and
+          the records + Journal move under the typed Quick Add card
+          (user order 2026-12-18).
           SMART CALENDAR — [v7.5.55] scoped transactions/wallets so
           the calendar respects the same wallet scope as the rest
           of Dashboard. */}
       <MovableCard slot={isDesktopUp ? 'rail-calendar' : null}>
-        <div className="w-full min-w-0 space-y-2.5">
           <SmartCalendarCard
             transactions={scopedTransactions}
             categories={categories}
@@ -863,12 +870,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
             selectedDayStr={selectedDayStr}
             onSelectedDayChange={setSelectedDayStr}
           />
-          {/* [v7.7.32] SELECTED-DAY RECORDS directly under the
-              calendar (user order 2026-12-16), above the Day
-              Journal; the selected day is named in the heading
-              and full records stay one tap away. Travelling with
-              the calendar into the desktop rail keeps the same
-              calendar -> records -> journal order at every width. */}
+      </MovableCard>
+      {/* [v7.7.52] SELECTED-DAY RECORDS + DAY JOURNAL as ONE
+          single-mounted MovableCard (never duplicate-mounted, so
+          state and the shared selected day survive a resize).
+          Below Desktop it stays inline exactly here — calendar ->
+          records -> journal -> Quick Add, the phone stack
+          unchanged. At Desktop (>=1024px, the same isDesktopUp the
+          rail uses) it re-parents into the under-quick-add
+          SlotTarget directly below the typed Quick Add card, in
+          Quick Add's own column (user order 2026-12-18:
+          "Desktop မှာဆို ဒီ ၂ ခု က စာရိုက်ပြီး
+          အမြန်ထည့်မည်ရဲ့ အောက်မှာ ဖြစ်ရမယ်"). The column's
+          space-y-2.5 gives the same compact 10px gaps; no logic,
+          data or card content changes. */}
+      <MovableCard slot={isDesktopUp ? 'under-quick-add' : null}>
+        <div className="w-full min-w-0 space-y-2.5">
+          {/* [v7.7.32] SELECTED-DAY RECORDS above the Day Journal;
+              the selected day is named in the heading and full
+              records stay one tap away. */}
           <section data-day-records={selectedDayStr} className="bg-white rounded-2xl border border-slate-200 p-3" aria-labelledby="dashboard-recent-transactions-title">
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <h3 id="dashboard-recent-transactions-title" className="font-bold text-sm text-slate-900 flex items-center gap-1.5 min-w-0">
@@ -956,11 +976,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             )}
           </section>
-          {/* [v7.7.32] Day Journal below the selected-day records
-              (user order 2026-12-16: calendar -> records ->
-              journal), travelling with them into the desktop
-              rail. Only while Daily Notes is enabled; while off,
-              nothing renders here. */}
+          {/* [v7.7.32] Day Journal below the selected-day records,
+              travelling with them as one card group ([v7.7.52]:
+              under Quick Add on Desktop, inline here below it).
+              Only while Daily Notes is enabled; while off, the
+              discover card below takes its place. */}
           {/* [v7.7.13] While OFF, one clear discoverable card
               explains Daily Notes and offers to turn it on —
               never forced, no entries/listener while off. */}
@@ -1014,6 +1034,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
           onCreate={onQuickAddTransaction}
         />
       )}
+
+      {/* [v7.7.52] Desktop landing place for the selected-day
+          records + Day Journal: directly under Quick Add, same
+          column. Empty (and hidden) below Desktop, where those
+          cards stay inline under the calendar; if Quick Add is
+          ever absent the cards simply take this same spot. */}
+      <SlotTarget name="under-quick-add" />
 
       {/* DEBT REMINDERS — [v7.5.75] p-4→p-3, tighter header/row gaps; content unchanged. */}
       {urgentDebts.length > 0 && (

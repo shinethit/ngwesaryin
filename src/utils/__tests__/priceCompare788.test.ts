@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.51");
-    expect(CURRENT_BUILD_NUMBER).toBe(460);
-    expect(VERSION_JSON.version).toBe("v7.7.51");
-    expect(VERSION_JSON.buildNumber).toBe(460);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.52");
+    expect(CURRENT_BUILD_NUMBER).toBe(461);
+    expect(VERSION_JSON.version).toBe("v7.7.52");
+    expect(VERSION_JSON.buildNumber).toBe(461);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,14 +138,14 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.51");
-    expect(entry.buildNumber).toBe(460);
+    expect(entry.version).toBe("v7.7.52");
+    expect(entry.buildNumber).toBe(461);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('Feature အသစ်');
     expect(entry.tagLabelEn).toBe('New Feature');
-    expect(entry.titleMy).toBe("Dashboard အခြေအနေ အစီရင်ခံစာ");
-    expect(entry.titleEn).toBe("Dashboard presence and reports");
+    expect(entry.titleMy).toBe("Desktop ကတ်အစီအစဉ် — မှတ်တမ်းနှင့် မှတ်စု");
+    expect(entry.titleEn).toBe("Desktop card order — records and journal");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

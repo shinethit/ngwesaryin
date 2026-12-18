@@ -135,19 +135,19 @@ describe('addSplitRow wiring (v7.6.30)', () => {
 
 describe('Version bump to v7.6.30 (build 344)', () => {
   it('version surfaces agree on v7.6.30 / build 344', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.51");
-    expect(CURRENT_BUILD_NUMBER).toBe(460);
-    expect(VERSION_JSON.version).toBe("v7.7.51");
-    expect(VERSION_JSON.buildNumber).toBe(460);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.52");
+    expect(CURRENT_BUILD_NUMBER).toBe(461);
+    expect(VERSION_JSON.version).toBe("v7.7.52");
+    expect(VERSION_JSON.buildNumber).toBe(461);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.51");
-    expect(entry.buildNumber).toBe(460);
+    expect(entry.version).toBe("v7.7.52");
+    expect(entry.buildNumber).toBe(461);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("Dashboard မှာ online/offline အခြေအနေ မြင်ရပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Dashboard now shows online/offline presence.");
+    expect(entry.changesMy[0]).toBe("Desktop မှာ ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နေ့စဉ်မှတ်စု ကတ်နှစ်ခုကို ‘စာရိုက်ပြီး အမြန်ထည့်မည်’ ကတ်ရဲ့ အောက်မှာ တစ်ကော်လံတည်း ကျစ်ကျစ်လျစ်လျစ် ထားထားပါသည်။");
+    expect(entry.changesEn[0]).toBe("On Desktop the selected-day records and Daily Notes cards now sit directly under the ‘Quick add by typing’ card, in the same column, compactly.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

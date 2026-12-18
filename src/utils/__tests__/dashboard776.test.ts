@@ -170,13 +170,23 @@ describe('dashboard wiring (v7.7.11)', () => {
     expect(recordsAt).toBeGreaterThan(calAt);
     expect(discoverAt).toBeGreaterThan(recordsAt);
     expect(journalAt).toBeGreaterThan(recordsAt);
-    // Records travel with the calendar into the desktop rail, so
-    // the same order holds at every width (single mount).
-    const movableAt = dash.indexOf("slot={isDesktopUp ? 'rail-calendar' : null}");
-    const movableEnd = dash.indexOf('</MovableCard>', movableAt);
-    expect(recordsAt).toBeGreaterThan(movableAt);
-    expect(recordsAt).toBeLessThan(movableEnd);
-    expect(journalAt).toBeLessThan(movableEnd);
+    // [v7.7.52] Desktop: the calendar keeps its rail alone; the
+    // records + journal are their own single-mounted MovableCard
+    // landing in the under-quick-add slot below Quick Add. Inline
+    // (phone/tablet) source order above is unchanged.
+    const railAt = dash.indexOf("slot={isDesktopUp ? 'rail-calendar' : null}");
+    const railEnd = dash.indexOf('</MovableCard>', railAt);
+    expect(calAt).toBeGreaterThan(railAt);
+    expect(calAt).toBeLessThan(railEnd);
+    expect(recordsAt).toBeGreaterThan(railEnd);
+    const underAt = dash.indexOf("slot={isDesktopUp ? 'under-quick-add' : null}");
+    const underEnd = dash.indexOf('</MovableCard>', underAt);
+    expect(recordsAt).toBeGreaterThan(underAt);
+    expect(journalAt).toBeLessThan(underEnd);
+    const quickAt = dash.indexOf('<QuickAddCard');
+    const slotAt = dash.indexOf('<SlotTarget name="under-quick-add" />');
+    expect(quickAt).toBeGreaterThan(underEnd);
+    expect(slotAt).toBeGreaterThan(quickAt);
   });
 
   it('day journal is below the calendar and only while enabled', () => {

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.51");
-    expect(CURRENT_BUILD_NUMBER).toBe(460);
-    expect(VERSION_JSON.version).toBe("v7.7.51");
-    expect(VERSION_JSON.buildNumber).toBe(460);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.52");
+    expect(CURRENT_BUILD_NUMBER).toBe(461);
+    expect(VERSION_JSON.version).toBe("v7.7.52");
+    expect(VERSION_JSON.buildNumber).toBe(461);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.51");
-    expect(entry.buildNumber).toBe(460);
-    expect(entry.changesMy[0]).toBe("Dashboard မှာ online/offline အခြေအနေ မြင်ရပါပြီ။");
+    expect(entry.version).toBe("v7.7.52");
+    expect(entry.buildNumber).toBe(461);
+    expect(entry.changesMy[0]).toBe("Desktop မှာ ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နေ့စဉ်မှတ်စု ကတ်နှစ်ခုကို ‘စာရိုက်ပြီး အမြန်ထည့်မည်’ ကတ်ရဲ့ အောက်မှာ တစ်ကော်လံတည်း ကျစ်ကျစ်လျစ်လျစ် ထားထားပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

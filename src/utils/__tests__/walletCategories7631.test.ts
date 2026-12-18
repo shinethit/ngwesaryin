@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.45");
-    expect(CURRENT_BUILD_NUMBER).toBe(454);
-    expect(VERSION_JSON.version).toBe("v7.7.45");
-    expect(VERSION_JSON.buildNumber).toBe(454);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.46");
+    expect(CURRENT_BUILD_NUMBER).toBe(455);
+    expect(VERSION_JSON.version).toBe("v7.7.46");
+    expect(VERSION_JSON.buildNumber).toBe(455);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.45");
-    expect(entry.buildNumber).toBe(454);
+    expect(entry.version).toBe("v7.7.46");
+    expect(entry.buildNumber).toBe(455);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("Dashboard မှာ Google နဲ့ ဝင်လို့ ရအောင် ပြင်ထားပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Google sign-in on the dashboard fixed.");
+    expect(entry.changesMy[0]).toBe("စစ်ဆေးမှတ်တမ်းမှာ ပြုလုပ်သူနဲ့ ပစ်မှတ် နာမည်/email မြင်ရပါပြီ။");
+    expect(entry.changesEn[0]).toBe("Audit log now shows actor and target name/email.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

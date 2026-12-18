@@ -1,15 +1,15 @@
 {
-  "version": "v7.7.45",
-  "buildNumber": 454,
+  "version": "v7.7.46",
+  "buildNumber": 455,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "Dashboard မှာ Google နဲ့ ဝင်လို့ ရအောင် ပြင်ထားပါတယ်။",
-    "အသုံးပြုသူ စာရင်းမှာ နာမည်နဲ့ email မြင်ရပါပြီ။",
+    "စစ်ဆေးမှတ်တမ်းမှာ ပြုလုပ်သူနဲ့ ပစ်မှတ် နာမည်/email မြင်ရပါပြီ။",
+    "Activation code သုံးသူလည်း နာမည်/email နဲ့ မြင်ရပါပြီ။",
     "တခြား လုပ်ဆောင်ချက် မပြောင်းပါဘူး။"
   ],
   "changesEn": [
-    "Google sign-in on the dashboard fixed.",
-    "User list now shows name and email.",
+    "Audit log now shows actor and target name/email.",
+    "Activation code user shown by name/email too.",
     "No other behaviour changed."
   ],
   "changesTh": [],

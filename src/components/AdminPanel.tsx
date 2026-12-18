@@ -522,7 +522,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className={labelCls}>{pick('Account ID (ပြုလုပ်သူ သို့မဟုတ် ပစ်မှတ်)', 'Account ID (actor or target)', lang)}</label>
+                <label className={labelCls}>{pick('ရှာဖွေမည် (email သို့မဟုတ် account ID)', 'Search (email or account ID)', lang)}</label>
                 <div className="flex gap-2">
                   <input
                     className={inputCls}
@@ -565,8 +565,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <tr key={a.id} className="border-b border-slate-50">
                           <td className="py-2 pr-3 whitespace-nowrap text-xs">{fmtDate(a.createdAt)}</td>
                           <td className="py-2 pr-3 font-bold text-slate-700">{getAuditActionLabel(a.action, lang)}</td>
-                          <td className="py-2 pr-3 font-mono text-xs break-all max-w-[180px]">{a.actorId || '—'}</td>
-                          <td className="py-2 pr-3 font-mono text-xs break-all max-w-[180px]">{a.targetId || '—'}</td>
+                          <td className="py-2 pr-3"><IdentityCell name={a.actorName} email={a.actorEmail} id={a.actorId} /></td>
+                          <td className="py-2 pr-3"><IdentityCell name={a.targetName} email={a.targetEmail} id={a.targetId} /></td>
                           <td className="py-2 pr-3 text-xs text-slate-500 break-words max-w-[220px]">{a.detail || '—'}</td>
                           <td className="py-2">
                             <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${a.result === 'success' ? 'bg-emerald-100 text-emerald-700' : a.result === 'blocked' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
@@ -718,7 +718,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <th className="py-2 pr-3">{pick('ကုဒ်', 'Code', lang)}</th>
                         <th className="py-2 pr-3">{pick('လ', 'Months', lang)}</th>
                         <th className="py-2 pr-3">{pick('အခြေအနေ', 'Status', lang)}</th>
-                        <th className="py-2 pr-3">{pick('သုံးသူ Account ID', 'Used by (account ID)', lang)}</th>
+                        <th className="py-2 pr-3">{pick('သုံးသူ', 'Used by', lang)}</th>
                         <th className="py-2 pr-3">{pick('သက်တမ်းကုန်ရက်', 'Expires', lang)}</th>
                         <th className="py-2" />
                       </tr>
@@ -735,7 +735,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                                 {code.isUsed ? pick('သုံးပြီးသား', 'Used', lang) : expired ? pick('သက်တမ်းကုန်', 'Expired', lang) : pick('သုံးနိုင်သေးသည်', 'Available', lang)}
                               </span>
                             </td>
-                            <td className="py-2 pr-3 font-mono text-xs break-all max-w-[200px]">{code.usedBy || '—'}</td>
+                            <td className="py-2 pr-3"><IdentityCell name={code.usedByName} email={code.usedByEmail} id={code.usedBy} /></td>
                             <td className="py-2 pr-3 whitespace-nowrap">{fmtDay(code.expiresAt)}</td>
                             <td className="py-2">
                               <div className="flex justify-end gap-1.5">
@@ -922,6 +922,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     </div>
   );
 };
+
+function IdentityCell({ name, email, id }: { name?: string; email?: string; id?: string | null }) {
+  if (!id && !email && !name) return <>—</>;
+  return (
+    <div className="max-w-[220px]">
+      <div className="font-black text-slate-800 break-all">{name || '—'}</div>
+      <div className="text-xs font-bold text-slate-500 break-all">{email || '—'}</div>
+      {id && <div className="font-mono text-[10px] text-slate-400 break-all">{id}</div>}
+    </div>
+  );
+}
 
 function StateBlock({
   lang, loading, error, empty, onRetry,

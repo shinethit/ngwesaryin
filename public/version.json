@@ -1,12 +1,12 @@
 {
-  "version": "v7.7.59",
-  "buildNumber": 468,
+  "version": "v7.7.60",
+  "buildNumber": 469,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။"
+    "မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။"
   ],
   "changesEn": [
-    "Shake to report fixed on iPhone."
+    "Cleaner interface."
   ],
   "changesTh": [],
   "changesZh": []

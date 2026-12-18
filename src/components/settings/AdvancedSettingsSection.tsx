@@ -156,17 +156,6 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
         </div>
       </SettingsCardGroup>
 
-      {isAdmin && onOpenAdminPanel && (
-        <SettingsCardGroup icon={<ShieldCheck className="w-4 h-4" />} title={t('account.adminCenter', lang)}>
-          <SettingsActionRow
-            id="settings-open-admin"
-            icon={<ShieldCheck className="w-4 h-4 text-purple-700" />}
-            title={t('account.adminCenter', lang)}
-            subtitle={pick('Quota metrics, activation codes နှင့် Broadcast', 'Quota metrics, activation codes & broadcast', lang)}
-            onClick={onOpenAdminPanel}
-          />
-        </SettingsCardGroup>
-      )}
 
       {/* 5. Danger Zone */}
       <SettingsCardGroup

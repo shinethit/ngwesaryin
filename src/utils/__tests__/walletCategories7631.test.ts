@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
-    expect(CURRENT_BUILD_NUMBER).toBe(468);
-    expect(VERSION_JSON.version).toBe("v7.7.59");
-    expect(VERSION_JSON.buildNumber).toBe(468);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.60");
+    expect(CURRENT_BUILD_NUMBER).toBe(469);
+    expect(VERSION_JSON.version).toBe("v7.7.60");
+    expect(VERSION_JSON.buildNumber).toBe(469);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.59");
-    expect(entry.buildNumber).toBe(468);
+    expect(entry.version).toBe("v7.7.60");
+    expect(entry.buildNumber).toBe(469);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(1);
     expect(entry.changesEn).toHaveLength(1);
-    expect(entry.changesMy[0]).toBe("iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Shake to report fixed on iPhone.");
+    expect(entry.changesMy[0]).toBe("မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။");
+    expect(entry.changesEn[0]).toBe("Cleaner interface.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

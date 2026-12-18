@@ -123,7 +123,7 @@ describe('set-password card wiring in AccountModal', () => {
     const pinCardAt = MODAL_SRC.indexOf('PIN ကို PBKDF2-SHA256');
     const adminAt = MODAL_SRC.indexOf('{/* Admin Control Center Banner */}');
     expect(cardAt).toBeGreaterThan(pinCardAt);
-    expect(cardAt).toBeLessThan(adminAt);
+    expect(adminAt).toBe(-1); // admin banner removed from user-facing modal
   });
 
   it('already-linked accounts see the already-set state with a reset-email path, never a second link', () => {
@@ -161,13 +161,13 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
-    expect(CURRENT_BUILD_NUMBER).toBe(468);
-    expect(VERSION_JSON.version).toBe("v7.7.59");
-    expect(VERSION_JSON.buildNumber).toBe(468);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.60");
+    expect(CURRENT_BUILD_NUMBER).toBe(469);
+    expect(VERSION_JSON.version).toBe("v7.7.60");
+    expect(VERSION_JSON.buildNumber).toBe(469);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.59");
-    expect(top.buildNumber).toBe(468);
+    expect(top.version).toBe("v7.7.60");
+    expect(top.buildNumber).toBe(469);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(1);
@@ -182,23 +182,23 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
-    expect(CURRENT_BUILD_NUMBER).toBe(468);
-    expect(VERSION_JSON.version).toBe("v7.7.59");
-    expect(VERSION_JSON.buildNumber).toBe(468);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.60");
+    expect(CURRENT_BUILD_NUMBER).toBe(469);
+    expect(VERSION_JSON.version).toBe("v7.7.60");
+    expect(VERSION_JSON.buildNumber).toBe(469);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.59");
-    expect(entry.buildNumber).toBe(468);
+    expect(entry.version).toBe("v7.7.60");
+    expect(entry.buildNumber).toBe(469);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("လှုပ်ခါ တင်ပြမှု ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Shake report fix");
+    expect(entry.titleMy).toBe("မျက်နှာပြင် ရှင်းလင်းချက်");
+    expect(entry.titleEn).toBe("Interface cleanup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(1);
     expect(entry.changesEn).toHaveLength(1);
-    expect(entry.changesMy[0]).toBe("iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Shake to report fixed on iPhone.");
+    expect(entry.changesMy[0]).toBe("မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။");
+    expect(entry.changesEn[0]).toBe("Cleaner interface.");
   });
 });
 

@@ -609,15 +609,15 @@ describe('balance-date: version pins (v7.6.84)', () => {
     const { VERSION_HISTORY, CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER } = await import(
       '../../data/versionHistory'
     );
-    expect(PKG.version).toBe('7.7.59');
-    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
-    expect(CURRENT_BUILD_NUMBER).toBe(468);
-    expect(VERSION_JSON.version).toBe("v7.7.59");
-    expect(VERSION_JSON.buildNumber).toBe(468);
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.59';");
+    expect(PKG.version).toBe('7.7.60');
+    expect(CURRENT_APP_VERSION).toBe("v7.7.60");
+    expect(CURRENT_BUILD_NUMBER).toBe(469);
+    expect(VERSION_JSON.version).toBe("v7.7.60");
+    expect(VERSION_JSON.buildNumber).toBe(469);
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.60';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.59");
-    expect(top.buildNumber).toBe(468);
+    expect(top.version).toBe("v7.7.60");
+    expect(top.buildNumber).toBe(469);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
   });

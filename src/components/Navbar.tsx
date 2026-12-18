@@ -353,19 +353,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* [v7.7.48] The far-corner header "Add" is gone: the
                 Desktop Hero (and Records) "+" carries the full
                 phone + menu instead. */}
-            {/* 0. Admin Control Center Button (Only visible to verified Admins on sm+) */}
-            {isAdmin && onOpenAdminPanel && (
-              <button
-                id="navbar-admin-btn"
-                type="button"
-                onClick={onOpenAdminPanel}
-                className="hidden sm:flex min-h-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold rounded-xl border transition-all cursor-pointer active:scale-95 items-center justify-center gap-1.5 shrink-0 shadow-2xs bg-violet-100 hover:bg-violet-200 text-violet-900 border-violet-300"
-                title={pick('Admin Control Center (စီမံခန့်ခွဲမှု)', 'Admin Control Center', lang)}
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span className="hidden lg:inline font-bold">Admin</span>
-              </button>
-            )}
 
             {/* 1. Notification Bell Button (Always visible on mobile & desktop) */}
             {onOpenNotificationModal && (

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
-    expect(CURRENT_BUILD_NUMBER).toBe(468);
-    expect(VERSION_JSON.version).toBe("v7.7.59");
-    expect(VERSION_JSON.buildNumber).toBe(468);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.60");
+    expect(CURRENT_BUILD_NUMBER).toBe(469);
+    expect(VERSION_JSON.version).toBe("v7.7.60");
+    expect(VERSION_JSON.buildNumber).toBe(469);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.59");
-    expect(entry.buildNumber).toBe(468);
-    expect(entry.changesMy[0]).toBe("iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။");
+    expect(entry.version).toBe("v7.7.60");
+    expect(entry.buildNumber).toBe(469);
+    expect(entry.changesMy[0]).toBe("မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

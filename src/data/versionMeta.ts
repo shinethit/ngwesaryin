@@ -22,26 +22,26 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.59';
-export const CURRENT_BUILD_NUMBER = 468;
+export const CURRENT_APP_VERSION = 'v7.7.60';
+export const CURRENT_BUILD_NUMBER = 469;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.59',
-  buildNumber: 468,
+  version: 'v7.7.60',
+  buildNumber: 469,
   releaseDate: '2026-12-18',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "လှုပ်ခါ တင်ပြမှု ပြင်ဆင်ချက်",
-  titleEn: "Shake report fix",
+  titleMy: "မျက်နှာပြင် ရှင်းလင်းချက်",
+  titleEn: "Interface cleanup",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "iPhone မှာ လှုပ်ခါပြီး အမှား တင်ပြလို့ ရပါပြီ။",
-  descriptionEn: "Shake to report now works on iPhone.",
+  descriptionMy: "မလိုအပ်တဲ့ ခလုတ်တွေ ဖယ်ထားပါတယ်။",
+  descriptionEn: "Removed unneeded buttons.",
   changesMy: [
-    "iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။",
+    "မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။",
   ],
   changesEn: [
-    "Shake to report fixed on iPhone.",
+    "Cleaner interface.",
   ],
   changesTh: [],
   changesZh: [],

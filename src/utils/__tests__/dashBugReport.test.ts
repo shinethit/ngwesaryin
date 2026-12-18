@@ -111,3 +111,16 @@ describe('bug report guardrails (source pins)', () => {
     expect(migration).toContain('stack_hash');
   });
 });
+
+describe('admin entry hidden from users', () => {
+  it('no admin button in navbar/sidebar/settings/account', () => {
+    for (const f of ['src/components/Navbar.tsx','src/components/Sidebar.tsx','src/components/settings/AdvancedSettingsSection.tsx','src/components/AccountModal.tsx']) {
+      const s = read(f);
+      expect(s).not.toContain('navbar-admin-btn');
+      expect(s).not.toContain('sidebar-admin-btn');
+      expect(s).not.toContain('settings-open-admin');
+      expect(s).not.toContain('btn-account-admin-panel');
+      expect(s).not.toContain('Admin Panel');
+    }
+  });
+});

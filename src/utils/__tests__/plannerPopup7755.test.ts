@@ -99,21 +99,21 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
   });
 
   it('version 7.7.57/464, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.59');
-    expect(CURRENT_BUILD_NUMBER).toBe(468);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.60');
+    expect(CURRENT_BUILD_NUMBER).toBe(469);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.59');
-    expect(v.buildNumber).toBe(468);
+    expect(v.version).toBe('v7.7.60');
+    expect(v.buildNumber).toBe(469);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(1);
     expect(v.changesEn).toHaveLength(1);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.59');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(468);
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.60');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(469);
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(VERSION_HISTORY[4].version).toBe('v7.7.55');
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.59');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.59';");
+    expect(VERSION_HISTORY[5].version).toBe('v7.7.55');
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.60');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.60';");
   });
 });

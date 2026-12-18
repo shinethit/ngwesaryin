@@ -64,8 +64,8 @@ describe('AdminPanel tabs are server-backed', () => {
     }
   });
 
-  it('analytics is a Phase 3 placeholder, no stale data', () => {
-    expect(ADMIN).toContain('Analytics — Phase 3');
+  it('analytics tab is live (Phase 3), no stale data', () => {
+    expect(ADMIN).toContain('apiAdminAnalytics');
     expect(ADMIN).not.toContain('visitorsList');
   });
 

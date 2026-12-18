@@ -343,6 +343,17 @@ authRoutes.post('/login', async (c) => {
       });
       return null;
     }
+    if (row.status === 'disabled') {
+      await appendAuditLog(client, {
+        actorId: row.id,
+        actorEmail: cleanEmail,
+        action: 'auth_login_failed',
+        result: 'blocked',
+        detailSummary: 'account_disabled',
+        ip,
+      });
+      return { disabled: true as const };
+    }
     const dek = await getOrCreateOwnerDek(client, row.id);
     const ids = await client.query<{ provider: string }>(
       'SELECT DISTINCT provider FROM public.user_identities WHERE account_id = $1',
@@ -373,6 +384,9 @@ authRoutes.post('/login', async (c) => {
 
   if (!result) {
     return c.json({ error: 'INVALID_CREDENTIALS' }, 401);
+  }
+  if ('disabled' in result && result.disabled) {
+    return c.json({ error: 'ACCOUNT_DISABLED' }, 403);
   }
 
   const session = await issueSessionTokens(
@@ -520,6 +534,10 @@ async function exchangeVerifiedExternalIdentity(
     return { row, dek, providers: ids.rows.map((r) => r.provider), invitedWorkspaces: ws.rows };
   });
 
+  if (result.row.status === 'disabled') {
+    return { error: 'ACCOUNT_DISABLED', status: 403 } as any;
+  }
+
   // Reuse the existing device family when the refresh cookie still points at a
   // live family for this account — otherwise every app boot would mint a new
   // "device" row. Revoked/expired/mismatched cookie -> fresh family.
@@ -605,6 +623,7 @@ authRoutes.post('/exchange-firebase', async (c) => {
     auditAction: 'auth_firebase_exchange',
     preferredLang: normalizeSupportedLang(body?.preferredLang),
   });
+  if ((payload as any).error) return c.json(payload, (payload as any).status || 403);
   return c.json(payload);
 });
 
@@ -687,10 +706,11 @@ authRoutes.post('/refresh', async (c) => {
     ]);
     return res.rows[0];
   });
-  if (!freshUser || freshUser.status === 'purged') {
+  if (!freshUser || freshUser.status === 'purged' || freshUser.status === 'disabled') {
     await r.del(`rt:${familyId}`);
+    await r.set(`rt_revoked:${familyId}`, '1', 'EX', REFRESH_TTL_SECONDS);
     deleteCookie(c, getRefreshCookieName(), { path: '/api/v2/auth' });
-    return c.json({ error: 'ACCOUNT_DISABLED' }, 401);
+    return c.json({ error: 'ACCOUNT_DISABLED' }, freshUser?.status === 'disabled' ? 403 : 401);
   }
 
   const nextSession = await issueSessionTokens(

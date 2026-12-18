@@ -98,6 +98,14 @@ const AUDIT_ACTION_LABELS: Record<string, [string, string]> = {
   session_revoked: ['Session ထုတ်', 'Revoke session'],
   sessions_revoked_others: ['အခြား session များ ထုတ်', 'Revoke other sessions'],
   save_contact_info: ['ဆက်သွယ်ရန် အချက်အလက် ပြင်', 'Update contact info'],
+  disable_account: ['အကောင့် ပိတ်', 'Disable account'],
+  enable_account: ['အကောင့် ပြန်ဖွင့်', 'Enable account'],
+  revoke_premium: ['Premium ရုပ်သိမ်း', 'Revoke Premium'],
+  sessions_revoked_admin: ['Session အားလုံး ထုတ်', 'Revoke all sessions'],
+  grant_admin: ['Admin ပေး', 'Grant admin'],
+  revoke_admin: ['Admin ရုပ်သိမ်း', 'Revoke admin'],
+  feedback_reply: ['အကြံပြုချက် ပြန်စာ', 'Reply to feedback'],
+  feedback_status: ['အကြံပြုချက် အခြေအနေ ပြောင်း', 'Change feedback status'],
 };
 
 export const getAuditActionLabel = (action: string, lang: Lang): string => {

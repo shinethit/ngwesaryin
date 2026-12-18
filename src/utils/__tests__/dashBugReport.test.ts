@@ -12,6 +12,23 @@ describe('shake detector', () => {
     expect(d.feed({ x: 30, y: 0, z: 9.8, t: 200 })).toBe(false);
     expect(d.feed({ x: -30, y: 0, z: 9.8, t: 600 })).toBe(true);
   });
+  it('60Hz iOS stream: baseline comparison still detects shake', () => {
+    const d = new ShakeDetector();
+    let fired = false;
+    for (let i = 0; i <= 60; i++) {
+      const x = Math.sin(i / 3) * 22;
+      if (d.feed({ x, y: 0, z: 9.8, t: i * 16 })) fired = true;
+    }
+    expect(fired).toBe(true);
+  });
+  it('60Hz gentle motion does not trigger', () => {
+    const d = new ShakeDetector();
+    let fired = false;
+    for (let i = 0; i <= 120; i++) {
+      if (d.feed({ x: Math.sin(i / 5) * 3, y: 0, z: 9.8, t: i * 16 })) fired = true;
+    }
+    expect(fired).toBe(false);
+  });
   it('single shake does not trigger', () => {
     const d = new ShakeDetector();
     d.feed({ x: 0, y: 0, z: 9.8, t: 0 });

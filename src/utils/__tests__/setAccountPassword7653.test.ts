@@ -161,17 +161,17 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.58");
-    expect(CURRENT_BUILD_NUMBER).toBe(467);
-    expect(VERSION_JSON.version).toBe("v7.7.58");
-    expect(VERSION_JSON.buildNumber).toBe(467);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
+    expect(CURRENT_BUILD_NUMBER).toBe(468);
+    expect(VERSION_JSON.version).toBe("v7.7.59");
+    expect(VERSION_JSON.buildNumber).toBe(468);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.58");
-    expect(top.buildNumber).toBe(467);
+    expect(top.version).toBe("v7.7.59");
+    expect(top.buildNumber).toBe(468);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy.length).toBe(3);
-    expect(top.changesEn.length).toBe(3);
+    expect(top.changesMy.length).toBe(1);
+    expect(top.changesEn.length).toBe(1);
     expect(VERSION_JSON.changesMy).toEqual(top.changesMy);
     expect(VERSION_JSON.changesEn).toEqual(top.changesEn);
   });
@@ -182,23 +182,23 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.58");
-    expect(CURRENT_BUILD_NUMBER).toBe(467);
-    expect(VERSION_JSON.version).toBe("v7.7.58");
-    expect(VERSION_JSON.buildNumber).toBe(467);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
+    expect(CURRENT_BUILD_NUMBER).toBe(468);
+    expect(VERSION_JSON.version).toBe("v7.7.59");
+    expect(VERSION_JSON.buildNumber).toBe(468);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.58");
-    expect(entry.buildNumber).toBe(467);
+    expect(entry.version).toBe("v7.7.59");
+    expect(entry.buildNumber).toBe(468);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အမှား တင်ပြရန် စနစ်");
-    expect(entry.titleEn).toBe("Bug report system");
+    expect(entry.titleMy).toBe("လှုပ်ခါ တင်ပြမှု ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Shake report fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဖုန်း လှုပ်ခါပြီး အမှား တင်ပြနိုင်ပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Shake your phone to report a bug.");
+    expect(entry.changesMy).toHaveLength(1);
+    expect(entry.changesEn).toHaveLength(1);
+    expect(entry.changesMy[0]).toBe("iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။");
+    expect(entry.changesEn[0]).toBe("Shake to report fixed on iPhone.");
   });
 });
 

@@ -1,16 +1,12 @@
 {
-  "version": "v7.7.58",
-  "buildNumber": 467,
+  "version": "v7.7.59",
+  "buildNumber": 468,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဖုန်း လှုပ်ခါပြီး အမှား တင်ပြနိုင်ပါပြီ။",
-    "Desktop မှာ F9 နှိပ်ပြီး တင်ပြနိုင်ပါပြီ။",
-    "စာ မရိုက်ဘဲ ပို့နိုင်ပါပြီ။"
+    "iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။"
   ],
   "changesEn": [
-    "Shake your phone to report a bug.",
-    "Press F9 on desktop to report.",
-    "Send a report with no typing."
+    "Shake to report fixed on iPhone."
   ],
   "changesTh": [],
   "changesZh": []

@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.58");
-    expect(CURRENT_BUILD_NUMBER).toBe(467);
-    expect(VERSION_JSON.version).toBe("v7.7.58");
-    expect(VERSION_JSON.buildNumber).toBe(467);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.59");
+    expect(CURRENT_BUILD_NUMBER).toBe(468);
+    expect(VERSION_JSON.version).toBe("v7.7.59");
+    expect(VERSION_JSON.buildNumber).toBe(468);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.58");
-    expect(top.buildNumber).toBe(467);
+    expect(top.version).toBe("v7.7.59");
+    expect(top.buildNumber).toBe(468);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အမှား တင်ပြရန် စနစ်");
-    expect(top.titleEn).toBe("Bug report system");
+    expect(top.titleMy).toBe("လှုပ်ခါ တင်ပြမှု ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Shake report fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(3);
-    expect(top.changesEn).toHaveLength(3);
+    expect(top.changesMy).toHaveLength(1);
+    expect(top.changesEn).toHaveLength(1);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဖုန်း လှုပ်ခါပြီး အမှား တင်ပြနိုင်ပါပြီ။");
-    expect(top.changesEn[0]).toBe("Shake your phone to report a bug.");
+    expect(top.changesMy[0]).toBe("iPhone မှာ လှုပ်ခါ တင်ပြမှု အလုပ်လုပ်ပါပြီ။");
+    expect(top.changesEn[0]).toBe("Shake to report fixed on iPhone.");
   });
 });

@@ -1,16 +1,16 @@
 {
-  "version": "v7.7.54",
-  "buildNumber": 463,
+  "version": "v7.7.55",
+  "buildNumber": 464,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — Database ဆီ မှတ်တမ်းပို့တဲ့နေရာမှာ အချက်အလက် အစဉ် ၃ နေရာ လွဲနေလို့ ရက်စွဲနေရာကို ဂဏန်းတစ်လုံး ရောက်ပြီး မှတ်တမ်းအများကြီး Database error ပြနေခဲ့တာပါ။ မှတ်တမ်းတွေ မပျက်ပါ၊ စက်ထဲမှာ ကျန်နေပါသည်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစဉ်ကို မှန်အောင် ပြင်ထားပြီး error နဲ့ ရပ်နေတဲ့ မှတ်တမ်းတွေကို အလိုအလျောက် ပြန်ပို့ပေးပါသည်။ Database မရောက်သေးတဲ့ မှတ်တမ်းတွေလည်း မှန်တဲ့ လမ်းကြောင်းကနေ ပြန်ပို့ပါသည်။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အချက်အလက် ၄၄ ခု အစဉ်မှန်တာ၊ error မှတ်တမ်း ပြန်ပို့တာနဲ့ စမ်းသပ်မှုအားလုံး စစ်ဆေးထားပါသည်။"
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard ကတ်က အစီအစဉ် ကို နှိပ်ရင် မှတ်စုလိုမျိုး Pop-up မပွင့်ဘဲ Planner စာမျက်နှာကြီးဆီ ရောက်သွားခဲ့တာပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစီအစဉ် ကို နှိပ်ရင် မှတ်စုနဲ့ ပုံစံတူ Pop-up ပွင့်ပြီး ရွေးထားသောနေ့ အစီအစဉ်တွေ ကြည့်နိုင်၊ ထည့်နိုင်၊ ပြင်နိုင်၊ ပြီးကြောင်း အမှတ်ခြစ်နိုင်ပါတယ်။ Planner အပြည့်အစုံက နေ့စဉ်မှတ်စု စာမျက်နှာမှာ အတိုင်းပဲ ရှိပြီး PIN လော့ခ်နဲ့ နေ့စဉ်မှတ်စု အဖွင့်/အပိတ် မပြောင်းပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖုန်းနဲ့ Desktop အရွယ်တွေမှာ Pop-up ပွင့်တာ၊ အစီအစဉ် ထည့်/ပြင်/အမှတ်ခြစ်ပြီး သိမ်းထားတာ၊ မှတ်စု Pop-up၊ PIN လော့ခ်၊ ပိတ်ထားချိန်နဲ့ view အားလုံး စမ်းသပ်စစ်ဆေးထားပါသည်။ မှတ်စု၊ အစီအစဉ်၊ မှတ်တမ်းများ မပြောင်းပါ။"
   ],
   "changesEn": [
-    "Root cause — three values were out of order when records were sent to the database, so a single number landed in a date field and many records showed Database error. No records were lost; they stayed on the device.",
-    "How it was fixed — the order is corrected, records stopped by this error are resent automatically, and records not yet in the database go through the correct path.",
-    "Verification — all 44 values aligned, error-record resending, and the full test suite were checked."
+    "Root cause — tapping Planner on the Dashboard card navigated away to the big Planner page instead of opening a popup like notes.",
+    "How it was fixed — tapping Planner now opens a popup in the same style as notes, showing the selected day's plans with add, edit and tick-done. The full Planner stays on the Journal screen, and the PIN lock and Daily Notes on/off choice are unchanged.",
+    "Verification — the popup opening, adding/editing/ticking a plan and its saved data, the notes popup, the PIN lock, the turned-off state and every view were tested at phone and Desktop sizes. Notes, plans and records are unchanged."
   ],
   "changesTh": [],
   "changesZh": []

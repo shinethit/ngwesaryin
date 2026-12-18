@@ -151,16 +151,16 @@ describe('labor cost wiring (source pins)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.54");
-    expect(CURRENT_BUILD_NUMBER).toBe(463);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.55");
+    expect(CURRENT_BUILD_NUMBER).toBe(464);
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
     );
-    expect(VERSION_JSON.version).toBe("v7.7.54");
-    expect(VERSION_JSON.buildNumber).toBe(463);
+    expect(VERSION_JSON.version).toBe("v7.7.55");
+    expect(VERSION_JSON.buildNumber).toBe(464);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.54");
-    expect(top.buildNumber).toBe(463);
+    expect(top.version).toBe("v7.7.55");
+    expect(top.buildNumber).toBe(464);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

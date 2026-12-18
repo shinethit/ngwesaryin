@@ -1961,11 +1961,6 @@ export default function App() {
   }, []);
   const [journalEnabled, setJournalEnabled] = useState<boolean>(() => loadJournalEnabled());
   const [journalEditor, setJournalEditor] = useState<{ date: string; entryId?: string; initialText?: string; section?: JournalSectionId } | null>(null);
-  // [v7.7.53] Dashboard day-journal card Notes | Planner tabs: the
-  // Journal screen stays mounted while hidden, so each tap sends a
-  // fresh nonce request for the panel to open on.
-  const [journalTabRequest, setJournalTabRequest] = useState<{ tab: 'notes' | 'planner'; nonce: number } | null>(null);
-  const journalTabNonceRef = useRef(0);
   // [v7.7.12] Journal app-PIN lock: locked each session while an
   // app PIN is enabled; unlocking once opens list + day panel.
   const [journalUnlocked, setJournalUnlocked] = useState(false);
@@ -4318,19 +4313,10 @@ export default function App() {
   // screen; OFF -> Dashboard scrolled to the discover/enable card
   // (never a dead end, and nothing journal-related mounts, listens
   // or writes while off).
-  // [v7.7.53] Card tab -> Journal screen on Notes/Planner. The
-  // saved journal scroll is reset first, or the tab-scroll restore
-  // could land mid-screen with the Planner panel above the fold.
-  // PIN lock and Daily Notes OFF are untouched: locked lands on
-  // the gate, and the card itself only exists while enabled.
-  const handleOpenJournalTab = (tab: 'notes' | 'planner') => {
-    if (!journalEnabled) return;
-    journalTabNonceRef.current += 1;
-    setJournalTabRequest({ tab, nonce: journalTabNonceRef.current });
-    tabScrollRef.current['journal'] = 0;
-    setActiveTab('journal');
-    window.scrollTo({ top: 0 });
-  };
+  // [v7.7.55] The Dashboard card's အစီအစဉ် tab no longer navigates
+  // here — it opens the Planner popup sheet on the card itself
+  // (PlannerSheetModal, same plan handlers). The full Planner is
+  // still the Journal screen's own tab below.
 
   const handleOpenJournalFromRadial = () => {
     if (journalEnabled) {
@@ -4817,7 +4803,8 @@ export default function App() {
               journalPinSalt={journalPinSalt}
               onUnlockJournal={() => setJournalUnlocked(true)}
               onOpenJournalSettings={() => handleOpenSettings('general')}
-              onOpenJournalTab={handleOpenJournalTab}
+              onCreatePlan={handleCreatePlan}
+              onUpdatePlan={handleUpdatePlan}
               onQuickAddTransaction={handleCreatePotTransfer}
               desktopQuickAdd={desktopQuickAdd}
             />
@@ -4860,7 +4847,6 @@ export default function App() {
               onUpdatePlan={handleUpdatePlan}
               onTogglePlanDone={handleTogglePlanDone}
               onConvertPlan={handleConvertPlan}
-              openTabRequest={journalTabRequest}
               locked={journalLocked}
               pinHash={journalPinHash}
               pinSalt={journalPinSalt}

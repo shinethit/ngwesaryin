@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   BarChart3, Bookmark, Briefcase, CalendarDays, ChevronLeft, ChevronRight,
   Download, Flame, Hash, HeartHandshake, HeartPulse, History, Info,
@@ -180,13 +180,9 @@ interface JournalViewProps {
   onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
   onTogglePlanDone?: (entry: JournalEntry) => void;
   onConvertPlan?: (entry: JournalEntry) => void;
-  // [v7.7.53] Open on Notes or Planner, requested from the
-  // Dashboard day-journal card tabs. This view stays mounted while
-  // hidden, so the request carries a nonce and is applied in an
-  // effect — initial state would only work on the first visit.
-  // While PIN-locked the gate still renders first; the requested
-  // panel is what opens after unlocking.
-  openTabRequest?: { tab: 'notes' | 'planner'; nonce: number } | null;
+  // [v7.7.55] No Dashboard tab request any more: the card opens a
+  // Planner popup instead. This screen keeps the full Planner on
+  // its own Notes | Planner tabs, unchanged.
 }
 
 type JournalPanel = 'planner' | 'tools' | 'stats' | 'pin' | null;
@@ -220,7 +216,6 @@ export const JournalView: React.FC<JournalViewProps> = ({
   onUpdatePlan,
   onTogglePlanDone,
   onConvertPlan,
-  openTabRequest,
 }) => {
   const my = lang === 'my';
   const [query, setQuery] = useState('');
@@ -228,11 +223,6 @@ export const JournalView: React.FC<JournalViewProps> = ({
   // notes started from a section tab default into that section.
   const [sectionTab, setSectionTab] = useState<'all' | JournalSectionId>('all');
   const [panel, setPanel] = useState<JournalPanel>(null);
-  // [v7.7.53] Dashboard card tab request (see openTabRequest).
-  useEffect(() => {
-    if (!openTabRequest) return;
-    setPanel(openTabRequest.tab === 'planner' ? 'planner' : null);
-  }, [openTabRequest]);
   const [showPrivacy, setShowPrivacy] = useState(false);
   // [v7.7.11] Mood + tag filters (derived from entry text; the
   // stored shape is unchanged) and a calm writing streak.

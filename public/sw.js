@@ -49,7 +49,7 @@
 // install and leave the app with no offline mode. Navigation is
 // cache-first ignoring the query string, so shortcut/tab URLs
 // open from cache instead of hanging on a blocked network.
-const APP_VERSION = 'v7.7.54';
+const APP_VERSION = 'v7.7.55';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

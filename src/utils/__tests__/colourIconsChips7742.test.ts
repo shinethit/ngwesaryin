@@ -109,12 +109,12 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
 
   it('version 7.7.42/451, releasedAt untouched, 10 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.54');
-    expect(v.buildNumber).toBe(463);
+    expect(v.version).toBe('v7.7.55');
+    expect(v.buildNumber).toBe(464);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.54';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.55';");
   });
 });

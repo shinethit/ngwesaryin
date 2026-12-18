@@ -28,6 +28,7 @@ import {
 import { JournalRichText } from './JournalRichText';
 import { JOURNAL_TOPIC_COLORS, JournalTopicIcon } from './JournalView';
 import { JournalLockGate } from './JournalLockGate';
+import { PlannerSheetModal } from './PlannerSheetModal';
 
 // [v7.7.11] Day Journal directly BELOW the calendar summary (user
 // order 2026-12-14). Rendered only while Daily Notes is enabled —
@@ -52,12 +53,13 @@ interface DayJournalCardProps {
   onEdit?: (entry: JournalEntry) => void;
   onDelete?: (entry: JournalEntry) => void;
   onTogglePlanDone?: (entry: JournalEntry) => void;
-  // [v7.7.53] Planner discoverability (user: "planner မတွေ့နေဘူး"):
-  // this card had no way into the Journal screen at all, and with no
-  // plan that day nothing even hinted the Planner exists. The header
-  // row now carries the same Notes | Planner tabs; tapping one opens
-  // the Journal screen on that panel. Absent = no tabs (old callers).
-  onOpenJournal?: (tab: 'notes' | 'planner') => void;
+  // [v7.7.55] Planner POPUP (user: "Planner ကျတော့ ဟို Planner
+  // ကြီးထဲ ရောက်သွားရော / မှတ်စုလို Pop up နဲ့လည်း မဟုတ်ဘူး"):
+  // the header tabs stay, but အစီအစဉ် now opens a sheet in the
+  // notes editor's style instead of navigating to the full
+  // Planner page. Same App plan handlers as the full Planner.
+  onCreatePlan?: (date: string, title: string, note: string) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
   // [v7.7.12] App-PIN journal lock: while locked the panel shows
   // only the PIN gate — no entry text, no add/edit buttons.
   locked?: boolean;
@@ -76,7 +78,8 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   onEdit,
   onDelete,
   onTogglePlanDone,
-  onOpenJournal,
+  onCreatePlan,
+  onUpdatePlan,
   locked = false,
   pinHash = '',
   pinSalt = '',
@@ -84,6 +87,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
 }) => {
   const my = lang === 'my';
   const [visible, setVisible] = useState(true);
+  const [plannerOpen, setPlannerOpen] = useState(false);
   // [v7.7.23] Plans for the selected day sit beside that day's
   // journal entries; notes/streak/on-this-day read notes only.
   const notes = useMemo(() => entries.filter((e) => !isPlanEntry(e)), [entries]);
@@ -179,7 +183,9 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
           them (each chip tapped itself, same labels/icons as the
           Journal screen), and the eye as an icon button. The tabs
           stay while PIN-locked or hidden — they carry no note/plan
-          data, and tapping one lands on the lock gate first. */}
+          data. [v7.7.55] မှတ်စု is this card itself (tapping it
+          just shows the card again); အစီအစဉ် opens the Planner
+          popup sheet — locked, the PIN gate is inside the sheet. */}
       <div className="flex items-center gap-1.5">
         <h3 className="min-w-0 flex-1 text-violet-950">
           <span className="min-w-0">
@@ -191,37 +197,35 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
             </span>
           </span>
         </h3>
-        {onOpenJournal && (
-          <div
-            className="flex shrink-0 gap-0.5 rounded-full bg-violet-100/70 p-0.5"
-            role="tablist"
-            aria-label={my ? 'မှတ်စုနှင့် အစီအစဉ်' : 'Notes and Planner'}
-            data-journal-card-tabs="true"
+        <div
+          className="flex shrink-0 gap-0.5 rounded-full bg-violet-100/70 p-0.5"
+          role="tablist"
+          aria-label={my ? 'မှတ်စုနှင့် အစီအစဉ်' : 'Notes and Planner'}
+          data-journal-card-tabs="true"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!plannerOpen}
+            onClick={() => setVisible(true)}
+            data-journal-card-tab-notes="true"
+            className="flex min-h-11 items-center gap-1 rounded-full bg-violet-600 px-2.5 text-xs font-black text-white shadow-sm"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              onClick={() => onOpenJournal('notes')}
-              data-journal-card-tab-notes="true"
-              className="flex min-h-11 items-center gap-1 rounded-full bg-violet-600 px-2.5 text-xs font-black text-white shadow-sm"
-            >
-              <NotebookPen className="h-3.5 w-3.5 shrink-0" />
-              {my ? 'မှတ်စု' : 'Notes'}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="false"
-              onClick={() => onOpenJournal('planner')}
-              data-journal-card-tab-planner="true"
-              className="flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-black text-violet-800"
-            >
-              <ListTodo className="h-3.5 w-3.5 shrink-0" />
-              {my ? 'အစီအစဉ်' : 'Planner'}
-            </button>
-          </div>
-        )}
+            <NotebookPen className="h-3.5 w-3.5 shrink-0" />
+            {my ? 'မှတ်စု' : 'Notes'}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={plannerOpen}
+            onClick={() => setPlannerOpen(true)}
+            data-journal-card-tab-planner="true"
+            className="flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-black text-violet-800"
+          >
+            <ListTodo className="h-3.5 w-3.5 shrink-0" />
+            {my ? 'အစီအစဉ်' : 'Planner'}
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
@@ -405,6 +409,21 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
           )}
         </div>
       )}
+      <PlannerSheetModal
+        isOpen={plannerOpen}
+        lang={lang}
+        date={date}
+        entries={entries}
+        syncStateById={syncStateById}
+        onClose={() => setPlannerOpen(false)}
+        onCreatePlan={onCreatePlan}
+        onUpdatePlan={onUpdatePlan}
+        onTogglePlanDone={onTogglePlanDone}
+        locked={locked}
+        pinHash={pinHash}
+        pinSalt={pinSalt}
+        onUnlock={onUnlock}
+      />
     </section>
   );
 };

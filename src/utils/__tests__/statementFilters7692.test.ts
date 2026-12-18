@@ -619,29 +619,29 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.54');
-    expect(CURRENT_BUILD_NUMBER).toBe(463);
-    expect(VERSION_JSON.version).toBe('v7.7.54');
-    expect(VERSION_JSON.buildNumber).toBe(463);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.55');
+    expect(CURRENT_BUILD_NUMBER).toBe(464);
+    expect(VERSION_JSON.version).toBe('v7.7.55');
+    expect(VERSION_JSON.buildNumber).toBe(464);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.54');
-    expect(entry.buildNumber).toBe(463);
+    expect(entry.version).toBe('v7.7.55');
+    expect(entry.buildNumber).toBe(464);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Database error ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Database error fix");
+    expect(entry.titleMy).toBe("အစီအစဉ် Pop-up");
+    expect(entry.titleEn).toBe("Planner popup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ — Database');
-    expect(entry.changesEn[0]).toContain('Root cause — three values');
-    expect(entry.changesMy[1]).toContain('ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစဉ်ကို');
-    expect(entry.changesEn[1]).toContain('How it was fixed — the order');
+    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard');
+    expect(entry.changesEn[0]).toContain('Root cause — tapping Planner');
+    expect(entry.changesMy[1]).toContain('ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစီအစဉ်');
+    expect(entry.changesEn[1]).toContain('How it was fixed — tapping Planner');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[58];
+    const prev = VERSION_HISTORY[59];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

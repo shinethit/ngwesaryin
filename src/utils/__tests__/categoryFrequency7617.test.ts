@@ -454,23 +454,23 @@ describe('picker wiring (v7.6.17)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.54");
-    expect(CURRENT_BUILD_NUMBER).toBe(463);
-    expect(VERSION_JSON.version).toBe("v7.7.54");
-    expect(VERSION_JSON.buildNumber).toBe(463);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.55");
+    expect(CURRENT_BUILD_NUMBER).toBe(464);
+    expect(VERSION_JSON.version).toBe("v7.7.55");
+    expect(VERSION_JSON.buildNumber).toBe(464);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.54");
-    expect(entry.buildNumber).toBe(463);
+    expect(entry.version).toBe("v7.7.55");
+    expect(entry.buildNumber).toBe(464);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Database error ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Database error fix");
+    expect(entry.titleMy).toBe("အစီအစဉ် Pop-up");
+    expect(entry.titleEn).toBe("Planner popup");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Database ဆီ မှတ်တမ်းပို့တဲ့နေရာမှာ အချက်အလက် အစဉ် ၃ နေရာ လွဲနေလို့ ရက်စွဲနေရာကို ဂဏန်းတစ်လုံး ရောက်ပြီး မှတ်တမ်းအများကြီး Database error ပြနေခဲ့တာပါ။ မှတ်တမ်းတွေ မပျက်ပါ၊ စက်ထဲမှာ ကျန်နေပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — three values were out of order when records were sent to the database, so a single number landed in a date field and many records showed Database error. No records were lost; they stayed on the device.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard ကတ်က အစီအစဉ် ကို နှိပ်ရင် မှတ်စုလိုမျိုး Pop-up မပွင့်ဘဲ Planner စာမျက်နှာကြီးဆီ ရောက်သွားခဲ့တာပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — tapping Planner on the Dashboard card navigated away to the big Planner page instead of opening a popup like notes.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

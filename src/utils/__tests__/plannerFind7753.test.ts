@@ -25,8 +25,11 @@ describe('v7.7.54 Planner tabs on the Dashboard day-journal card', () => {
     expect(CARD).toContain('data-journal-card-tabs="true"');
     expect(CARD).toContain('data-journal-card-tab-notes="true"');
     expect(CARD).toContain('data-journal-card-tab-planner="true"');
-    expect(CARD).toContain("onClick={() => onOpenJournal('notes')}");
-    expect(CARD).toContain("onClick={() => onOpenJournal('planner')}");
+    // [v7.7.55] မှတ်စု is the card itself; အစီအစဉ် opens the popup
+    // sheet (plannerPopup7755 pins the sheet) — no navigation.
+    expect(CARD).toContain('onClick={() => setVisible(true)}');
+    expect(CARD).toContain('onClick={() => setPlannerOpen(true)}');
+    expect(CARD).not.toContain('onOpenJournal');
     // Same labels as the Journal screen tabs, both languages.
     expect(CARD).toContain("{my ? 'မှတ်စု' : 'Notes'}");
     expect(CARD).toContain("{my ? 'အစီအစဉ်' : 'Planner'}");
@@ -47,9 +50,10 @@ describe('v7.7.54 Planner tabs on the Dashboard day-journal card', () => {
     expect(CARD).not.toContain('overflow-x-scroll');
   });
 
-  it('Dashboard passes the tab handler through; OFF keeps discover only', () => {
-    expect(DASH).toContain('onOpenJournalTab?: (tab:');
-    expect(DASH).toContain('onOpenJournal={onOpenJournalTab}');
+  it('Dashboard passes the plan handlers through; OFF keeps discover only', () => {
+    expect(DASH).toContain('onCreatePlan={onCreatePlan}');
+    expect(DASH).toContain('onUpdatePlan={onUpdatePlan}');
+    expect(DASH).not.toContain('onOpenJournalTab');
     // Card still only while enabled; the OFF discover card is intact
     // and never enables Daily Notes itself.
     expect(DASH).toContain('{journalEnabled && (');
@@ -57,46 +61,40 @@ describe('v7.7.54 Planner tabs on the Dashboard day-journal card', () => {
     expect(DASH).toContain('data-journal-open-settings="true"');
   });
 
-  it('App sends a nonce request, resets journal scroll, opens journal', () => {
-    const at = APP.indexOf('const handleOpenJournalTab');
-    expect(at).toBeGreaterThan(-1);
-    const fn = APP.slice(at, APP.indexOf('const handleOpenJournalFromRadial', at));
-    expect(fn).toContain('if (!journalEnabled) return;');
-    expect(fn).toContain('journalTabNonceRef.current += 1;');
-    expect(fn).toContain('setJournalTabRequest({ tab, nonce: journalTabNonceRef.current });');
-    expect(fn).toContain("tabScrollRef.current['journal'] = 0;");
-    expect(fn).toContain("setActiveTab('journal');");
-    expect(APP).toContain('onOpenJournalTab={handleOpenJournalTab}');
-    expect(APP).toContain('openTabRequest={journalTabRequest}');
-    // The + menu path is untouched.
+  it('App no longer navigates from the card; + menu path untouched', () => {
+    // [v7.7.55] The nonce navigation is gone entirely.
+    expect(APP).not.toContain('handleOpenJournalTab');
+    expect(APP).not.toContain('journalTabRequest');
+    expect(APP).not.toContain('openTabRequest');
+    expect(APP).toContain('onCreatePlan={handleCreatePlan}');
+    expect(APP).toContain('onUpdatePlan={handleUpdatePlan}');
     expect(APP).toContain('const handleOpenJournalFromRadial');
     expect(APP).toContain('journal: handleOpenJournalFromRadial,');
   });
 
-  it('JournalView applies the request; lock gate still renders first', () => {
-    expect(VIEW).toContain("openTabRequest?: { tab: 'notes' | 'planner'; nonce: number } | null;");
-    expect(VIEW).toContain("setPanel(openTabRequest.tab === 'planner' ? 'planner' : null);");
-    // Tabs and Planner panel stay hidden while locked.
+  it('JournalView keeps the full Planner; lock gate still renders first', () => {
+    expect(VIEW).not.toContain('openTabRequest?:');
     expect(VIEW).toContain("{!locked && panel === 'planner' && (");
     expect(VIEW).toContain('data-journal-main-tabs="true"');
     expect(VIEW).toContain('data-journal-planner="true"');
+    expect(VIEW).toContain('data-journal-planner-toggle="true"');
   });
 
   it('version 7.7.53/462, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.54');
-    expect(CURRENT_BUILD_NUMBER).toBe(463);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.55');
+    expect(CURRENT_BUILD_NUMBER).toBe(464);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.54');
-    expect(v.buildNumber).toBe(463);
+    expect(v.version).toBe('v7.7.55');
+    expect(v.buildNumber).toBe(464);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.54');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(463);
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.55');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(464);
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.54');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.54';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.55');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.55';");
   });
 });

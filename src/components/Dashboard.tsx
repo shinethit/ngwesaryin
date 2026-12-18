@@ -93,9 +93,10 @@ interface DashboardProps {
   // [v7.7.32] It only opens Settings — the on/off toggle lives
   // there alone, so this card never enables Daily Notes itself.
   onOpenJournalSettings?: () => void;
-  // [v7.7.53] Day-journal card Notes | Planner tabs -> the Journal
-  // screen on that panel (App owns the tab + panel request).
-  onOpenJournalTab?: (tab: 'notes' | 'planner') => void;
+  // [v7.7.55] Day-journal card Planner popup: the same App plan
+  // handlers the full Journal Planner uses.
+  onCreatePlan?: (date: string, title: string, note: string) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
   // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
   // path (App threads handleCreatePotTransfer, which is the
   // generic validated create). Absent = card hidden.
@@ -126,7 +127,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal, onTogglePlanDone,
-  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings, onOpenJournalTab,
+  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings, onCreatePlan, onUpdatePlan,
   onQuickAddTransaction, desktopQuickAdd, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
   const { invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
@@ -1015,7 +1016,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onEdit={onEditJournal}
               onDelete={onDeleteJournal}
               onTogglePlanDone={onTogglePlanDone}
-              onOpenJournal={onOpenJournalTab}
+              onCreatePlan={onCreatePlan}
+              onUpdatePlan={onUpdatePlan}
               locked={journalLocked}
               pinHash={journalPinHash}
               pinSalt={journalPinSalt}

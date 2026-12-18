@@ -68,6 +68,11 @@ export interface StatementDetailRow {
       line: carried in details[] for visibility, excluded from
       income/expense/categories, footed only in its own section. */
   isReconcile: boolean;
+  /** [v7.7.63] Statement-scope running balance AFTER this record,
+      present only when the running-balance toggle is on and only
+      on main (non-reconcile) rows. Absent when off, so a toggle-off
+      StatementData is exactly the pre-7.7.63 shape. */
+  runningBalance?: number;
   /** [v7.6.78] Display-only item lines under the row (see
       StatementItemLine). Optional: payloads saved before v7.6.78
       (the iOS preview restore path replays stored StatementData)
@@ -91,6 +96,16 @@ export interface StatementData {
       income - expense = balance, and reconcile rows foot only to
       their own section subtotal in the print view. */
   details: StatementDetailRow[];
+  /** [v7.7.63] Present only when the running-balance toggle is on.
+      opening = signed sum of the SAME included records (wallet +
+      filter scope already applied by the caller, transfers and
+      reconcile lines excluded exactly as the totals exclude them)
+      dated before the period start; 0 when the period has no start.
+      closing = opening + balance (the period net), by construction.
+      This is the statement's own cumulative figure, NOT a wallet
+      live balance: wallet initial balances and transfers never
+      enter statement totals, so they never enter this either. */
+  running?: { opening: number; closing: number };
 }
 
 /** Whole-number percent, rounded like the Donut chart. Null when
@@ -406,17 +421,35 @@ export function buildStatementData(args: {
       the logs keep the previous category-name fallback. */
   fuelLogs?: FuelLog[];
   maintenanceLogs?: VehicleMaintenance[];
+  /** [v7.7.63] Optional running-balance column (user order,
+      default OFF). Off = no running fields at all. */
+  showRunningBalance?: boolean;
 }): StatementData {
-  const { transactions, categories, convertAmount, start, end, lang, fuelLogs, maintenanceLogs } = args;
+  const { transactions, categories, convertAmount, start, end, lang, fuelLogs, maintenanceLogs, showRunningBalance } = args;
 
   let income = 0;
   let expense = 0;
+  let opening = 0;
   const catMap = new Map<string, { total: number; count: number; subs: Map<string, number> }>();
   const details: StatementDetailRow[] = [];
 
   for (const tx of transactions) {
     if (isTransferTransaction(tx)) continue;
-    if (!inPeriod(tx, start, end)) continue;
+    if (!inPeriod(tx, start, end)) {
+      // [v7.7.63] Opening balance: the same inclusion rules as the
+      // totals below (transfers already skipped above, reconcile
+      // lines excluded, same currency converter, and the caller
+      // has already applied the wallet pick + Smart Filters to
+      // `transactions`), for records dated strictly before the
+      // period start. No start = nothing is before it (opening 0);
+      // a dateless record belongs to no bounded period, so it is
+      // never in the opening either; records after the end are
+      // simply not in this statement.
+      if (showRunningBalance && start !== null && tx.date && tx.date < start && !isReconcileTransaction(tx)) {
+        opening += tx.type === 'income' ? convertAmount(tx, tx.amount) : -convertAmount(tx, tx.amount);
+      }
+      continue;
+    }
     // [v7.6.73] Reconcile rows are carried in details[] for
     // visibility (isReconcile) but excluded from income/expense
     // and from the category map: the main sections foot to
@@ -464,6 +497,22 @@ export function buildStatementData(args: {
 
   details.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
+  // [v7.7.63] Running balance in chronological order: `details`
+  // is already date-ascending (stable, so same-day records keep
+  // the app's own order; dateless all-time records sort first,
+  // exactly as they print). Reconcile rows carry no running
+  // balance and do not move it — the totals exclude them too.
+  let running: StatementData['running'];
+  if (showRunningBalance) {
+    let cursor = opening;
+    for (const row of details) {
+      if (row.isReconcile) continue;
+      cursor += row.type === 'income' ? row.amount : -row.amount;
+      row.runningBalance = cursor;
+    }
+    running = { opening, closing: cursor };
+  }
+
   const categoryRows: StatementCategoryRow[] = Array.from(catMap.entries())
     // Zero-spend categories never appear in the statement.
     .filter(([, entry]) => entry.total > 0)
@@ -496,5 +545,6 @@ export function buildStatementData(args: {
     balance: income - expense,
     categories: categoryRows,
     details,
+    ...(running ? { running } : {}),
   };
 }

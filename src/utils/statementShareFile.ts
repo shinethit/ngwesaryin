@@ -148,6 +148,20 @@ body {
   fill: #dcfce7;
 }
 
+/* [v7.7.63] Running-balance table: one extra nowrap column must
+   still fit a 390px phone preview and A4 — slightly smaller type
+   and tighter cells in THIS table only, description wraps, never
+   a horizontal scroll. */
+.stmt .stmt-table-running {
+  font-size: 11px;
+}
+
+.stmt .stmt-table-running th,
+.stmt .stmt-table-running td {
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+
 .stmt .stmt-group-row th {
   background: #eee;
   font-weight: 700;

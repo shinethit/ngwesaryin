@@ -205,6 +205,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // beside statementPeriod (the period has no persistence either).
   // Default = no filtering, i.e. today's statement exactly.
   const [statementFilters, setStatementFilters] = useState<StatementFilters>(DEFAULT_STATEMENT_FILTERS);
+  // [v7.7.63] Optional PDF running-balance column (user order):
+  // default OFF, in-memory useState only like the period and the
+  // Smart Filters above (statement options do not persist).
+  const [statementRunningBalance, setStatementRunningBalance] = useState(false);
   const [printData, setPrintData] = useState<StatementData | null>(null);
   // [v7.6.36] iOS standalone fallback: the statement shown
   // full-screen when window.print() cannot open a print sheet.
@@ -386,6 +390,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       lang,
       fuelLogs,
       maintenanceLogs,
+      showRunningBalance: statementRunningBalance,
     });
     const scopeLabel = statementScopeLabel;
     const filterLabel = statementFilterLabel;
@@ -965,6 +970,23 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
             <div className="text-xs font-bold text-slate-700">
               {pick('စာရင်းရှင်းတမ်း', 'Statement', lang)}
+            </div>
+            {/* [v7.7.63] One-row running-balance toggle, default off. */}
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 text-xs font-semibold text-slate-600">
+                {pick('လက်ကျန် ကော်လံ ပြမည်', 'Show running balance', lang)}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={statementRunningBalance}
+                aria-label={pick('လက်ကျန် ကော်လံ ပြမည်', 'Show running balance', lang)}
+                data-statement-running-balance="true"
+                onClick={() => setStatementRunningBalance((v) => !v)}
+                className={`shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors ${statementRunningBalance ? 'bg-violet-600' : 'bg-slate-300'}`}
+              >
+                <span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${statementRunningBalance ? 'translate-x-5' : ''}`} />
+              </button>
             </div>
             <button
               type="button"

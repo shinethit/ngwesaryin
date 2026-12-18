@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.62");
-    expect(CURRENT_BUILD_NUMBER).toBe(471);
-    expect(VERSION_JSON.version).toBe("v7.7.62");
-    expect(VERSION_JSON.buildNumber).toBe(471);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.63");
+    expect(CURRENT_BUILD_NUMBER).toBe(472);
+    expect(VERSION_JSON.version).toBe("v7.7.63");
+    expect(VERSION_JSON.buildNumber).toBe(472);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.62");
-    expect(top.buildNumber).toBe(471);
+    expect(top.version).toBe("v7.7.63");
+    expect(top.buildNumber).toBe(472);
     expect(top.releaseDate).toBe('2026-12-19');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("PDF လက်ကျန် အရောင် ၃ မျိုး");
-    expect(top.titleEn).toBe("Three balance colours in PDF");
+    expect(top.titleMy).toBe("PDF လက်ကျန် ကော်လံ");
+    expect(top.titleEn).toBe("Running balance in PDF");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

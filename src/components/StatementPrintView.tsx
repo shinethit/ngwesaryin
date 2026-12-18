@@ -34,6 +34,29 @@ function pct(percent: number | null): string {
   return percent === null ? '—' : `${percent}%`;
 }
 
+// [v7.7.62] Balance colour rule (balance cells ONLY — income/
+// expense amounts keep their own colours): negative = pale red
+// background + red text; 0..100,000 inclusive = yellow
+// background + red text; over 100,000 = pale green background +
+// green text. [v7.7.63] One helper for every balance cell: the
+// donut centre, the legend, and each opening/running/closing cell.
+function splitMarker(row: { isSplit: boolean; splitCount: number }, lang: Lang) {
+  return row.isSplit ? (
+    <span className="stmt-split">
+      {' '}
+      ({pickTpl('ခွဲရေး {0} မျိုး', 'Split ×{0}', lang, row.splitCount)})
+    </span>
+  ) : null;
+}
+
+function balanceClassOf(value: number): string {
+  return value < 0
+    ? 'stmt-balance-negative'
+    : value > 100000
+      ? 'stmt-balance-high'
+      : 'stmt-balance-low';
+}
+
 // [v7.6.78] Shared detail-row rendering for the income, expense
 // and balance-adjustments sections: category → sub-category →
 // records, with each record's item lines directly under it.
@@ -69,12 +92,7 @@ function DetailRows({
                     <td className="stmt-nowrap">{row.date ? formatShortDate(row.date) : '—'}</td>
                     <td>
                       {row.label}
-                      {row.isSplit && (
-                        <span className="stmt-split">
-                          {' '}
-                          ({pickTpl('ခွဲရေး {0} မျိုး', 'Split ×{0}', lang, row.splitCount)})
-                        </span>
-                      )}
+                      {splitMarker(row, lang)}
                     </td>
                     <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
                       {row.type === 'income' ? '+' : '−'}
@@ -102,6 +120,91 @@ function DetailRows({
           ))}
         </React.Fragment>
       ))}
+    </>
+  );
+}
+
+// [v7.7.63] Running-balance detail table (toggle ON only). The
+// grouped income/expense tables print by category, so a running
+// column inside them would jump from row to row and read as wrong
+// arithmetic; with the toggle on the detail section is instead ONE
+// chronological table (oldest first, the order the balances were
+// computed in), each row keeping its category line and item lines.
+// Opening first, closing last, every balance cell in the v7.7.62
+// three colours. Toggle OFF never renders this — the grouped
+// tables below are byte-for-byte the previous statement.
+function RunningRows({ data, lang }: { data: StatementData; lang: Lang }) {
+  const running = data.running;
+  if (!running) return null;
+  const rows = data.details.filter((r) => !r.isReconcile);
+  const balanceCell = (value: number) => (
+    <td className={`stmt-num stmt-balance-cell ${balanceClassOf(value)}`}>{formatMMK(value)}</td>
+  );
+  return (
+    <>
+      <p className="stmt-chart-note">
+        {pick('ရက်စဉ်လိုက် ပြထားပါသည်။ လက်ကျန်ကို ဤစာရင်းတွင် ပါဝင်သည့် မှတ်တမ်းများဖြင့်သာ တွက်ပါသည် (ငွေလွှဲနှင့် လက်ကျန်ညှိချက်များ မပါ)။', 'In date order. Balances count only the records in this statement (transfers and balance adjustments excluded).', lang)}
+      </p>
+      <table className="stmt-table stmt-table-running">
+        <thead>
+          <tr>
+            <th scope="col">{pick('ရက်စွဲ', 'Date', lang)}</th>
+            <th scope="col">{pick('အကြောင်းအရာ', 'Description', lang)}</th>
+            <th scope="col" className="stmt-num">{pick('ပမာဏ', 'Amount', lang)}</th>
+            <th scope="col" className="stmt-num">{pick('လက်ကျန်', 'Balance', lang)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="stmt-group-row">
+            <td className="stmt-nowrap">{data.start ? formatShortDate(data.start) : '—'}</td>
+            <th scope="row">{pick('ကာလအစ လက်ကျန်', 'Opening balance', lang)}</th>
+            <td className="stmt-num">—</td>
+            {balanceCell(running.opening)}
+          </tr>
+          {rows.map((row) => (
+            <React.Fragment key={row.id}>
+              <tr>
+                <td className="stmt-nowrap">{row.date ? formatShortDate(row.date) : '—'}</td>
+                <td>
+                  {row.label}
+                  {splitMarker(row, lang)}
+                  <div className="stmt-item-label">{row.subName ? `${row.categoryName} · ${row.subName}` : row.categoryName}</div>
+                </td>
+                <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
+                  {row.type === 'income' ? '+' : '−'}
+                  {formatMMK(row.amount)}
+                </td>
+                {balanceCell(row.runningBalance ?? running.opening)}
+              </tr>
+              {(row.items ?? []).map((item, itemIdx) => (
+                <tr key={`${row.id}:item:${itemIdx}`} className="stmt-item-row">
+                  <td />
+                  <td>
+                    <span className="stmt-item-label">↳ {item.label}</span>
+                    {item.detail ? <span className="stmt-item-detail"> {item.detail}</span> : null}
+                  </td>
+                  <td className={`stmt-num ${row.type === 'income' ? 'stmt-income' : 'stmt-expense'}`}>
+                    {row.type === 'income' ? '+' : '−'}
+                    {formatMMK(item.amount)}
+                  </td>
+                  <td />
+                </tr>
+              ))}
+            </React.Fragment>
+          ))}
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={4} className="stmt-empty">{pick('ဤကာလအတွင်း မှတ်တမ်းမရှိပါ', 'No records in this period', lang)}</td>
+            </tr>
+          )}
+          <tr className="stmt-group-row">
+            <td className="stmt-nowrap">{data.end ? formatShortDate(data.end) : '—'}</td>
+            <th scope="row">{pick('ကာလအဆုံး လက်ကျန်', 'Closing balance', lang)}</th>
+            <td className="stmt-num">—</td>
+            {balanceCell(running.closing)}
+          </tr>
+        </tbody>
+      </table>
     </>
   );
 }
@@ -183,18 +286,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
 
   // Donut geometry: pathLength=100 makes dash units whole percents;
   // dashoffset 25 starts the first slice at the top.
-  // [v7.7.62] Balance colour rule (balance cells ONLY — income/
-  // expense amounts keep their own colours): negative = pale red
-  // background + red text; 0..100,000 inclusive = yellow
-  // background + red text; over 100,000 = pale green background +
-  // green text. The statement has no running-balance rows: the
-  // donut centre and the legend balance cell are its balance cells.
-  const balanceClass =
-    data.balance < 0
-      ? 'stmt-balance-negative'
-      : data.balance > 100000
-        ? 'stmt-balance-high'
-        : 'stmt-balance-low';
+  const balanceClass = balanceClassOf(data.balance);
   const { incomeShare, expenseShare } = flowShares(data.income, data.expense);
   const incomePct = percentOf(data.income, data.income + data.expense);
   const expensePct = percentOf(data.expense, data.income + data.expense);
@@ -322,7 +414,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
             {formatMMK(data.balance)}
           </text>
           <text x="60" y="72" textAnchor="middle" className="stmt-donut-label">
-            {pick('လက်ကျန်', 'Balance', lang)}
+            {data.running ? pick('အသားတင်', 'Period net', lang) : pick('လက်ကျန်', 'Balance', lang)}
           </text>
         </svg>
         <div className="stmt-legend">
@@ -340,7 +432,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
           </div>
           <div className="stmt-legend-row">
             <span className="stmt-dot stmt-dot-balance" />
-            <span className="stmt-legend-name">{pick('လက်ကျန်', 'Balance', lang)}</span>
+            <span className="stmt-legend-name">{data.running ? pick('အသားတင်', 'Period net', lang) : pick('လက်ကျန်', 'Balance', lang)}</span>
             <span className={`stmt-num stmt-balance-cell ${balanceClass}`}>{formatMMK(data.balance)}</span>
             <span className="stmt-num">—</span>
           </div>
@@ -419,6 +511,10 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
       <h2 className="stmt-heading">
         {pick('အသေးစိတ်စာရင်း', 'Detailed records', lang)}
       </h2>
+      {data.running ? (
+        <RunningRows data={data} lang={lang} />
+      ) : (
+        <>
       <h3 className="stmt-heading">
         {pick('ဝင်ငွေစာရင်း', 'Income', lang)}
       </h3>
@@ -480,6 +576,8 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
             </tr>
           </tbody>
         </table>
+      )}
+        </>
       )}
       {reconcileDetails.length > 0 && (
         <>

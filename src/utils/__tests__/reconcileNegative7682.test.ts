@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.62");
-    expect(CURRENT_BUILD_NUMBER).toBe(471);
-    expect(VERSION_JSON.version).toBe("v7.7.62");
-    expect(VERSION_JSON.buildNumber).toBe(471);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.63");
+    expect(CURRENT_BUILD_NUMBER).toBe(472);
+    expect(VERSION_JSON.version).toBe("v7.7.63");
+    expect(VERSION_JSON.buildNumber).toBe(472);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.62");
-    expect(top.buildNumber).toBe(471);
+    expect(top.version).toBe("v7.7.63");
+    expect(top.buildNumber).toBe(472);
     expect(top.releaseDate).toBe('2026-12-19');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("PDF လက်ကျန် အရောင် ၃ မျိုး");
-    expect(top.titleEn).toBe("Three balance colours in PDF");
+    expect(top.titleMy).toBe("PDF လက်ကျန် ကော်လံ");
+    expect(top.titleEn).toBe("Running balance in PDF");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ထွက်ငွေ ဝင်ငွေထက် များပြီး လက်ကျန် အနှုတ်ဖြစ်နေရင်လည်း အမည်းရောင်ပဲ ပြနေလို့ အနှုတ်ဖြစ်နေတာ သတိမထားမိနိုင်ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — in the PDF statement, when expense was more than income and the balance was negative, it still showed in plain black, so a negative balance was easy to miss.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ကာလအတွင်း စုစုပေါင်းပဲ ပြပြီး မှတ်တမ်းတစ်ခုချင်းအပြီး လက်ကျန် ဘယ်လောက်ကျန်တာ မမြင်ရပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — the PDF statement showed only the period totals, so the balance after each record could not be seen.");
   });
 });

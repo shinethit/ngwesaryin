@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.62");
-    expect(CURRENT_BUILD_NUMBER).toBe(471);
-    expect(VERSION_JSON.version).toBe("v7.7.62");
-    expect(VERSION_JSON.buildNumber).toBe(471);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.63");
+    expect(CURRENT_BUILD_NUMBER).toBe(472);
+    expect(VERSION_JSON.version).toBe("v7.7.63");
+    expect(VERSION_JSON.buildNumber).toBe(472);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.62");
-    expect(entry.buildNumber).toBe(471);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ထွက်ငွေ ဝင်ငွေထက် များပြီး လက်ကျန် အနှုတ်ဖြစ်နေရင်လည်း အမည်းရောင်ပဲ ပြနေလို့ အနှုတ်ဖြစ်နေတာ သတိမထားမိနိုင်ပါ။");
+    expect(entry.version).toBe("v7.7.63");
+    expect(entry.buildNumber).toBe(472);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ကာလအတွင်း စုစုပေါင်းပဲ ပြပြီး မှတ်တမ်းတစ်ခုချင်းအပြီး လက်ကျန် ဘယ်လောက်ကျန်တာ မမြင်ရပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

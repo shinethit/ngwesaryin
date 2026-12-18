@@ -264,16 +264,16 @@ describe('Left alone: PlanBanner unmounted, Navbar chip untouched (v7.5.98)', ()
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.62");
-    expect(CURRENT_BUILD_NUMBER).toBe(471);
-    expect(VERSION_JSON.version).toBe("v7.7.62");
-    expect(VERSION_JSON.buildNumber).toBe(471);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.63");
+    expect(CURRENT_BUILD_NUMBER).toBe(472);
+    expect(VERSION_JSON.version).toBe("v7.7.63");
+    expect(VERSION_JSON.buildNumber).toBe(472);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.62");
-    expect(entry.buildNumber).toBe(471);
+    expect(entry.version).toBe("v7.7.63");
+    expect(entry.buildNumber).toBe(472);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("PDF လက်ကျန် အရောင် ၃ မျိုး");
+    expect(entry.titleMy).toBe("PDF လက်ကျန် ကော်လံ");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

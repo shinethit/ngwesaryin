@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.62';
-export const CURRENT_BUILD_NUMBER = 471;
+export const CURRENT_APP_VERSION = 'v7.7.63';
+export const CURRENT_BUILD_NUMBER = 472;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.62',
-  buildNumber: 471,
+  version: 'v7.7.63',
+  buildNumber: 472,
   releaseDate: '2026-12-19',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "PDF လက်ကျန် အရောင် ၃ မျိုး",
-  titleEn: "Three balance colours in PDF",
+  titleMy: "PDF လက်ကျန် ကော်လံ",
+  titleEn: "Running balance in PDF",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "PDF လက်ကျန်မှာ ပမာဏအလိုက် အရောင် ၃ မျိုး ပြပါပြီ။",
-  descriptionEn: "The PDF balance now shows three colours by amount.",
+  descriptionMy: "PDF မှာ လက်ကျန် ကော်လံကို ရွေးပြီး ပြနိုင်ပါပြီ။",
+  descriptionEn: "The PDF can now show a running balance column.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ထွက်ငွေ ဝင်ငွေထက် များပြီး လက်ကျန် အနှုတ်ဖြစ်နေရင်လည်း အမည်းရောင်ပဲ ပြနေလို့ အနှုတ်ဖြစ်နေတာ သတိမထားမိနိုင်ပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — PDF လက်ကျန်မှာ အရောင် ၃ မျိုး ဖြစ်ပါပြီ။ အနှုတ်ဆိုရင် အနီဖျော့ နောက်ခံနဲ့ အနီစာ၊ ၀ ကနေ ၁၀၀,၀၀၀ အထိဆိုရင် အဝါ နောက်ခံနဲ့ အနီစာ၊ ၁၀၀,၀၀၀ ကျော်ရင် အစိမ်းဖျော့ နောက်ခံနဲ့ အစိမ်းစာ ဖြစ်ပါသည်။ ဂရပ်ဖ်အလယ်က လက်ကျန်ရော ဘေးက လက်ကျန်စာရင်းပါ တူတူ ဖြစ်ပြီး ဝင်ငွေ/ထွက်ငွေ ပမာဏ အရောင်တွေ၊ အနှုတ်လက္ခဏာနဲ့ ကိန်းဂဏန်းတွေ မပြောင်းပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — လက်ကျန် -၁၊ ၀၊ ၁၀၀,၀၀၀၊ ၁၀၀,၀၀၁ အစွန်းတန်ဖိုးများနဲ့ အရောင် ၃ မျိုးလုံး နမူနာ PDF ထုတ်ပြီး မြင်ရတာ၊ view အားလုံးနဲ့ စမ်းသပ်ချက်အားလုံး စစ်ဆေးထားပါသည်။ မှတ်တမ်းနဲ့ အချက်အလက်များ မပြောင်းပါ။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ကာလအတွင်း စုစုပေါင်းပဲ ပြပြီး မှတ်တမ်းတစ်ခုချင်းအပြီး လက်ကျန် ဘယ်လောက်ကျန်တာ မမြင်ရပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စာရင်းရှင်းတမ်းကတ်မှာ လက်ကျန် ကော်လံ ပြမည် ခလုတ် ပါပါပြီ။ ပုံမှန် ပိတ်ထားပြီး ပိတ်ထားရင် PDF အရင်အတိုင်းပဲ ဖြစ်ပါသည်။ ဖွင့်ရင် ရက်စဉ်လိုက် ကာလအစ လက်ကျန်၊ မှတ်တမ်းတိုင်းအပြီး လက်ကျန်၊ ကာလအဆုံး လက်ကျန် ပြပြီး အရောင် ၃ မျိုး တူတူ ဖြစ်ပါသည်။ ငွေလွှဲနှင့် လက်ကျန်ညှိချက်များ မပါကြောင်း PDF မှာပဲ ရေးထားပါသည်။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ကာလအစ + ကာလအတွင်း အသားတင် = ကာလအဆုံး ကိုက်တာ၊ ပိုက်ဆံအိတ် တစ်ခု/အားလုံး၊ ငွေလွှဲ၊ မှတ်တမ်းမရှိတဲ့ ကာလ၊ -၁၊ ၀၊ ၁၀၀,၀၀၀၊ ၁၀၀,၀၀၁ အစွန်းတန်ဖိုးများနဲ့ ပိတ်ထားရင် အရင် PDF အတိုင်း ဖြစ်တာကို နမူနာ PDF များနဲ့ စစ်ဆေးထားပါသည်။ မှတ်တမ်းနဲ့ အချက်အလက်များ မပြောင်းပါ။",
   ],
   changesEn: [
-    "Root cause — in the PDF statement, when expense was more than income and the balance was negative, it still showed in plain black, so a negative balance was easy to miss.",
-    "How it was fixed — the PDF balance now has three colours. Negative: pale red background with red text. 0 to 100,000: yellow background with red text. Over 100,000: pale green background with green text. The chart centre and the balance row beside it match, and income/expense amount colours, the minus sign and the figures are unchanged.",
-    "Verification — the exact boundary balances -1, 0, 100,000 and 100,001 and all three colours were produced in sample PDFs and confirmed; every view and the full test suite were checked. Records and data are unchanged.",
+    "Root cause — the PDF statement showed only the period totals, so the balance after each record could not be seen.",
+    "How it was fixed — the Statement card now has a Show running balance switch. It is off by default, and off is exactly the previous PDF. On, the records print in date order with the opening balance, the balance after every record and the closing balance, in the same three colours. The PDF itself notes that transfers and balance adjustments are excluded.",
+    "Verification — opening plus period net equals closing, single and all wallets, transfers, an empty period, the exact boundaries -1, 0, 100,000 and 100,001, and off returning the previous PDF were checked in sample PDFs. Records and data are unchanged.",
   ],
   changesTh: [],
   changesZh: [],

@@ -63,7 +63,7 @@ export function journalTagsOf(entry: Pick<JournalEntry, 'text'>): string[] {
       tag !== 'fav' &&
       !/^color-(violet|rose|amber|emerald|sky|slate)$/.test(tag) &&
       !/^section-(daily|work|health|family|thoughts|gratitude|travel|money)$/.test(tag) &&
-      tag !== 'plan' && tag !== 'plan-done' &&
+      tag !== 'plan' && tag !== 'plan-done' && !tag.startsWith('plan-x-') &&
       !(tag.startsWith(MOOD_TAG_PREFIX) && isJournalMood(tag.slice(MOOD_TAG_PREFIX.length))),
   );
 }
@@ -71,7 +71,7 @@ export function journalTagsOf(entry: Pick<JournalEntry, 'text'>): string[] {
 /** Reserved markers are never user tags (#section-*, #plan, …). */
 export function isReservedJournalTag(tag: string): boolean {
   const t = tag.toLowerCase();
-  return t === 'fav' || t === 'plan' || t === 'plan-done' ||
+  return t === 'fav' || t === 'plan' || t === 'plan-done' || t.startsWith('plan-x-') ||
     /^color-(violet|rose|amber|emerald|sky|slate)$/.test(t) ||
     /^section-(daily|work|health|family|thoughts|gratitude|travel|money)$/.test(t) ||
     (t.startsWith(MOOD_TAG_PREFIX) && isJournalMood(t.slice(MOOD_TAG_PREFIX.length)));
@@ -438,7 +438,7 @@ export function toggleColorInText(text: string, color: JournalColorId | null): s
 
 /** Strip reserved tokens (#mood-*, #fav, #color-*, #section-*) for display/export body. */
 export function journalDisplayText(entry: Pick<JournalEntry, 'text'>): string {
-  return journalBodyText(entry)
+  return stripPlanMetaToken(journalBodyText(entry))
     .replace(/#(mood-(great|good|okay|low|bad)|color-(violet|rose|amber|emerald|sky|slate)|section-(daily|work|health|family|thoughts|gratitude|travel|money)|plan-done|plan|fav)\b/giu, '')
     .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
@@ -1145,14 +1145,16 @@ export function isPlanEntry(entry: Pick<JournalEntry, 'text'>): boolean {
 export function planIsDone(entry: Pick<JournalEntry, 'text'>): boolean {
   return /(^|\s)#plan-done(\s|$)/iu.test(entry.text);
 }
-export function buildPlanText(title: string, note: string, done: boolean): string {
+export function buildPlanText(title: string, note: string, done: boolean, meta?: PlanMeta | null): string {
   const head = title.trim();
   const body = note.trim();
-  const markers = done ? '#plan #plan-done' : '#plan';
+  // [v7.7.57] Optional repeat/reminder/priority token; absent =
+  // the exact pre-7.7.57 text, byte for byte.
+  const markers = ['#plan', planMetaToken(meta), done ? '#plan-done' : ''].filter(Boolean).join(' ');
   return body ? `${head}\n${body}\n${markers}` : `${head}\n${markers}`;
 }
 export function parsePlan(entry: Pick<JournalEntry, 'text'>): { title: string; note: string; done: boolean } {
-  const clean = entry.text
+  const clean = stripPlanMetaToken(entry.text)
     .replace(/#plan-done\b/giu, '')
     .replace(/#plan\b/giu, '')
     .replace(/[ \t]{2,}/g, ' ')
@@ -1171,7 +1173,7 @@ export function togglePlanDoneText(text: string): string {
   return `${text.trimEnd()} #plan-done`;
 }
 export function convertPlanToJournalText(text: string): string {
-  return text
+  return stripPlanMetaToken(text)
     .replace(/#plan-done\b/giu, '')
     .replace(/#plan\b/giu, '')
     .replace(/[ \t]{2,}/g, ' ')
@@ -1188,10 +1190,196 @@ export function groupPlans(entries: JournalEntry[], todayStr: string): PlanGroup
   const plans = entries.filter(isPlanEntry);
   const byDate = (a: JournalEntry, b: JournalEntry) =>
     a.date.localeCompare(b.date) || a.createdAt - b.createdAt;
+  // [v7.7.57] Existing order first, then priority (stable), so
+  // high plans lead their group and nothing else moves.
   return {
-    overdue: plans.filter((e) => !planIsDone(e) && e.date < todayStr).sort(byDate),
-    today: plans.filter((e) => !planIsDone(e) && e.date === todayStr).sort(byDate),
-    upcoming: plans.filter((e) => !planIsDone(e) && e.date > todayStr).sort(byDate),
-    done: plans.filter((e) => planIsDone(e)).sort((a, b) => b.date.localeCompare(a.date)),
+    overdue: sortPlansHighFirst(plans.filter((e) => !planIsDone(e) && e.date < todayStr).sort(byDate)),
+    today: sortPlansHighFirst(plans.filter((e) => !planIsDone(e) && e.date === todayStr).sort(byDate)),
+    upcoming: sortPlansHighFirst(plans.filter((e) => !planIsDone(e) && e.date > todayStr).sort(byDate)),
+    done: sortPlansHighFirst(plans.filter((e) => planIsDone(e)).sort((a, b) => b.date.localeCompare(a.date))),
   };
+}
+
+// [v7.7.57] Planner repeat / reminder / priority (user,
+// 2026-12-18: "Repeat/reminder/priority ထည့်ပါ"), still WITHOUT
+// a schema change: one compact trailing token on the marker line,
+// e.g. "#plan #plan-x-ph-rw-t0900" (ph/pm/pl priority, rd/rw/rm/ry
+// repeat, tHHMM reminder time, aDD month anchor day for
+// monthly/yearly). No token at all when nothing is set, so every
+// existing plan is byte-identical. An older app version still
+// sees the standalone #plan (the plan shows as a normal plan) and
+// its #plan strip leaves only the short "-x-…" tail in the note —
+// one token, never a row of readable tags. Unknown segments are
+// ignored here, so a newer token never breaks this version.
+export type PlanPriority = 'high' | 'medium' | 'low';
+export type PlanRepeat = 'daily' | 'weekly' | 'monthly' | 'yearly';
+export interface PlanMeta {
+  priority: PlanPriority | null;
+  repeat: PlanRepeat | null;
+  /** "HH:MM" 24-hour, in-app reminder only. */
+  reminderTime: string | null;
+  /** Original day-of-month for monthly/yearly (Jan 31 -> Feb 28
+   *  -> Mar 31 again, Feb 29 -> Feb 28 -> Feb 29 in leap years). */
+  anchorDay: number | null;
+}
+export const EMPTY_PLAN_META: PlanMeta = { priority: null, repeat: null, reminderTime: null, anchorDay: null };
+const PLAN_META_TOKEN = /(^|\s)#plan-x((?:-[a-z0-9]+)+)(?=\s|$)/iu;
+const PLAN_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Remove the repeat/reminder/priority token (display, export,
+ *  convert-to-journal) — before any #plan strip, which would
+ *  otherwise leave the "-x-…" tail behind. */
+export function stripPlanMetaToken(text: string): string {
+  return text.replace(/(^|\s)#plan-x(?:-[a-z0-9]+)+(?=\s|$)/giu, '$1');
+}
+
+export function parsePlanMeta(entry: Pick<JournalEntry, 'text'>): PlanMeta {
+  const meta: PlanMeta = { ...EMPTY_PLAN_META };
+  const match = PLAN_META_TOKEN.exec(entry.text);
+  if (!match) return meta;
+  for (const seg of match[2].toLowerCase().split('-').filter(Boolean)) {
+    if (seg === 'ph') meta.priority = 'high';
+    else if (seg === 'pm') meta.priority = 'medium';
+    else if (seg === 'pl') meta.priority = 'low';
+    else if (seg === 'rd') meta.repeat = 'daily';
+    else if (seg === 'rw') meta.repeat = 'weekly';
+    else if (seg === 'rm') meta.repeat = 'monthly';
+    else if (seg === 'ry') meta.repeat = 'yearly';
+    else if (/^t\d{4}$/.test(seg)) {
+      const time = `${seg.slice(1, 3)}:${seg.slice(3, 5)}`;
+      if (PLAN_TIME.test(time)) meta.reminderTime = time;
+    } else if (/^a\d{1,2}$/.test(seg)) {
+      const day = Number(seg.slice(1));
+      if (day >= 1 && day <= 31) meta.anchorDay = day;
+    }
+    // Unknown segment: ignored, never an error.
+  }
+  if (meta.repeat !== 'monthly' && meta.repeat !== 'yearly') meta.anchorDay = null;
+  return meta;
+}
+
+export function planMetaToken(meta?: PlanMeta | null): string {
+  if (!meta) return '';
+  const segs: string[] = [];
+  if (meta.priority) segs.push(meta.priority === 'high' ? 'ph' : meta.priority === 'medium' ? 'pm' : 'pl');
+  if (meta.repeat) {
+    segs.push(meta.repeat === 'daily' ? 'rd' : meta.repeat === 'weekly' ? 'rw' : meta.repeat === 'monthly' ? 'rm' : 'ry');
+  }
+  if (meta.reminderTime && PLAN_TIME.test(meta.reminderTime)) segs.push(`t${meta.reminderTime.replace(':', '')}`);
+  if ((meta.repeat === 'monthly' || meta.repeat === 'yearly') && meta.anchorDay && meta.anchorDay >= 1 && meta.anchorDay <= 31) {
+    segs.push(`a${meta.anchorDay}`);
+  }
+  return segs.length ? `#plan-x-${segs.join('-')}` : '';
+}
+
+/** Anchor day for a save: a monthly/yearly plan keeps its anchor
+ *  while its date is unchanged (a Feb 28 occurrence still knows
+ *  it belongs to the 31st); a new plan or a moved date anchors
+ *  on the chosen day. */
+export function withPlanAnchor(meta: PlanMeta, date: string, keepAnchor: boolean): PlanMeta {
+  if (meta.repeat !== 'monthly' && meta.repeat !== 'yearly') return { ...meta, anchorDay: null };
+  if (keepAnchor && meta.anchorDay) return meta;
+  const day = Number(date.slice(8, 10));
+  return { ...meta, anchorDay: day >= 1 && day <= 31 ? day : null };
+}
+
+function planDaysInMonth(year: number, month: number): number {
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+}
+const planYmd = (y: number, m: number, d: number) =>
+  `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+/** Next occurrence date, pure calendar math (no timezone drift):
+ *  month-end clamps (Jan 31 -> Feb 28) and the anchor restores
+ *  the day afterwards (Mar 31; Feb 29 in leap years). */
+export function nextPlanDate(date: string, repeat: PlanRepeat, anchorDay?: number | null): string {
+  const y = Number(date.slice(0, 4));
+  const m = Number(date.slice(5, 7));
+  const d = Number(date.slice(8, 10));
+  if (repeat === 'daily' || repeat === 'weekly') {
+    const t = new Date(Date.UTC(y, m - 1, d) + (repeat === 'daily' ? 1 : 7) * 86400000);
+    return planYmd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+  }
+  const anchor = anchorDay && anchorDay >= 1 && anchorDay <= 31 ? anchorDay : d;
+  if (repeat === 'monthly') {
+    const ny = m === 12 ? y + 1 : y;
+    const nm = m === 12 ? 1 : m + 1;
+    return planYmd(ny, nm, Math.min(anchor, planDaysInMonth(ny, nm)));
+  }
+  return planYmd(y + 1, m, Math.min(anchor, planDaysInMonth(y + 1, m)));
+}
+
+// Two seeded cyrb53 hashes: a stable, synchronous fingerprint of
+// the source entry id (crypto.subtle is async and the tick path
+// is not). Same source + same next date = same id on every device.
+function planHash53(str: string, seed: number): number {
+  let h1 = 0xdeadbeef ^ seed;
+  let h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+
+/** Deterministic id of the occurrence a tick spawns. Tick,
+ *  untick and re-tick — on this device or two devices at once —
+ *  all name the SAME entry, so a duplicate cannot be created;
+ *  the chain stays deterministic because each spawned id is. */
+export function planSpawnId(sourceId: string, nextDate: string): string {
+  const a = planHash53(sourceId, 0).toString(36);
+  const b = planHash53(sourceId, 0x9e3779b9).toString(36);
+  return `journal_rp_${a}${b}_${nextDate.replace(/-/g, '')}`;
+}
+
+/** The next occurrence of a repeating plan, or null. Independent
+ *  entry (its own edit/delete), same title/note/meta, not done.
+ *  createdAt is the source's, so two devices spawning at once
+ *  write the identical entry (sync replay is a no-op, and the
+ *  Firestore update rule's createdAt check still holds). */
+export function buildNextPlanOccurrence(
+  entry: JournalEntry,
+): { id: string; date: string; text: string; createdAt: number } | null {
+  if (!isPlanEntry(entry)) return null;
+  const meta = parsePlanMeta(entry);
+  if (!meta.repeat) return null;
+  const date = nextPlanDate(entry.date, meta.repeat, meta.anchorDay);
+  const plan = parsePlan(entry);
+  return {
+    id: planSpawnId(entry.id, date),
+    date,
+    text: buildPlanText(plan.title, plan.note, false, meta),
+    createdAt: entry.createdAt,
+  };
+}
+
+/** High, medium, unset, low — then the order the list already
+ *  had (stable sort), so only priority moves a plan. */
+export function sortPlansHighFirst(entries: JournalEntry[]): JournalEntry[] {
+  const rank = (e: JournalEntry) => {
+    const p = parsePlanMeta(e).priority;
+    return p === 'high' ? 0 : p === 'medium' ? 1 : p === 'low' ? 3 : 2;
+  };
+  return [...entries].sort((a, b) => rank(a) - rank(b));
+}
+
+/** Open plans whose reminder is due: overdue with a reminder
+ *  time, or today's at/after its time. Done plans, plans without
+ *  a time and future plans never remind. In-app only. */
+export function duePlanReminders(entries: JournalEntry[], todayStr: string, nowTime: string): JournalEntry[] {
+  return entries.filter((e) => {
+    if (!isPlanEntry(e) || planIsDone(e)) return false;
+    const time = parsePlanMeta(e).reminderTime;
+    if (!time) return false;
+    return e.date < todayStr || (e.date === todayStr && time <= nowTime);
+  });
+}
+
+/** Dashboard badge: overdue + today, still open. */
+export function dueOpenPlanCount(entries: JournalEntry[], todayStr: string): number {
+  return entries.filter((e) => isPlanEntry(e) && !planIsDone(e) && e.date <= todayStr).length;
 }

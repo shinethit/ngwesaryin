@@ -21,10 +21,16 @@ import {
   journalColorOf,
   journalTopicsOf,
   journalTagsOf,
+  dueOpenPlanCount,
   isPlanEntry,
   parsePlan,
+  parsePlanMeta,
   planIsDone,
+  sortPlansHighFirst,
+  type PlanMeta,
 } from '../utils/journalInsights';
+import { PlanMetaChips } from './PlanMetaFields';
+import { getLocalDateString } from '../utils/dateUtils';
 import { JournalRichText } from './JournalRichText';
 import { JOURNAL_TOPIC_COLORS, JournalTopicIcon } from './JournalView';
 import { JournalLockGate } from './JournalLockGate';
@@ -58,8 +64,8 @@ interface DayJournalCardProps {
   // the header tabs stay, but အစီအစဉ် now opens a sheet in the
   // notes editor's style instead of navigating to the full
   // Planner page. Same App plan handlers as the full Planner.
-  onCreatePlan?: (date: string, title: string, note: string) => void;
-  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
+  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => void;
   // [v7.7.56] Full Planner functions in the popup: convert runs
   // the same App handler; delete reuses onDelete above (the same
   // confirming handleDeleteJournalEntry the full Planner uses).
@@ -98,9 +104,14 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   const notes = useMemo(() => entries.filter((e) => !isPlanEntry(e)), [entries]);
   const dayEntries = useMemo(() => journalEntriesForDate(notes, date), [notes, date]);
   const dayPlans = useMemo(
-    () => journalEntriesForDate(entries.filter(isPlanEntry), date),
+    () => sortPlansHighFirst(journalEntriesForDate(entries.filter(isPlanEntry), date)),
     [entries, date],
   );
+  // [v7.7.57] Due badge on the အစီအစဉ် tab: overdue + today,
+  // still open, against the REAL today (not the selected day).
+  // Never rendered while PIN-locked; the card itself is absent
+  // while Daily Notes is off.
+  const dueCount = useMemo(() => dueOpenPlanCount(entries, getLocalDateString(new Date())), [entries]);
   const streak = useMemo(() => journalStreak(notes, date), [notes, date]);
   const onThisDay = useMemo(() => journalOnThisDay(notes, date), [notes, date]);
 
@@ -229,6 +240,15 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
           >
             <ListTodo className="h-3.5 w-3.5 shrink-0" />
             {my ? 'အစီအစဉ်' : 'Planner'}
+            {!locked && dueCount > 0 && (
+              <span
+                data-journal-card-plan-due={dueCount}
+                aria-label={my ? `ကျော်လွန်နှင့် ဒီနေ့ မပြီးသေး ${dueCount} ခု` : `${dueCount} overdue or due today`}
+                className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[11px] font-black leading-none text-white"
+              >
+                {dueCount}
+              </span>
+            )}
           </button>
         </div>
         <button
@@ -316,6 +336,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
                         {plan.note && (
                           <span className="block break-words text-xs font-semibold text-slate-500">{plan.note}</span>
                         )}
+                        <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
                       </span>
                     </li>
                   );

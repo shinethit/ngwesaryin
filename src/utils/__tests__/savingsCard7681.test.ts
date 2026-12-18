@@ -329,24 +329,24 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.56");
-    expect(CURRENT_BUILD_NUMBER).toBe(465);
-    expect(VERSION_JSON.version).toBe("v7.7.56");
-    expect(VERSION_JSON.buildNumber).toBe(465);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.57");
+    expect(CURRENT_BUILD_NUMBER).toBe(466);
+    expect(VERSION_JSON.version).toBe("v7.7.57");
+    expect(VERSION_JSON.buildNumber).toBe(466);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.56");
-    expect(top.buildNumber).toBe(465);
+    expect(top.version).toBe("v7.7.57");
+    expect(top.buildNumber).toBe(466);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အစီအစဉ် Pop-up အပြည့်အစုံ");
-    expect(top.titleEn).toBe("Full Planner popup");
+    expect(top.titleMy).toBe("အစီအစဉ် ထပ်လုပ်၊ သတိပေး၊ အရေးကြီးမှု");
+    expect(top.titleEn).toBe("Planner repeat, reminder, priority");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard အစီအစဉ် Pop-up ထဲမှာ ဖျက်တာ၊ မှတ်စုအဖြစ် ပြောင်းတာနဲ့ တခြားနေ့ အစီအစဉ်တွေ မပါသေးလို့ စာမျက်နှာကြီးဆီ သွားနေရတာပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — tapping Planner opened the popup, but delete, move-to-journal and other days' plans were still only on the big page.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ်မှာ ရက်စွဲနဲ့ ခေါင်းစဉ်သာ ပါလို့ အထပ်ထပ် လုပ်ရမည့်အရာ၊ သတိပေးချက်နဲ့ အရေးကြီးတာ ရှေ့ထားတာ မရသေးပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — plans held only a date and a title, so repeating jobs, reminders and putting the important ones first were not possible.");
   });
 });

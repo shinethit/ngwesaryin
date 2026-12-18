@@ -33,9 +33,11 @@ import {
   journalTagCounts,
   journalTagsOf,
   journalWordCount,
+  EMPTY_PLAN_META,
   groupPlans,
   isPlanEntry,
   parsePlan,
+  parsePlanMeta,
   planIsDone,
   JOURNAL_PROMPTS,
   JOURNAL_TEMPLATES,
@@ -49,7 +51,9 @@ import {
   type JournalColorId,
   type JournalMood,
   type JournalSectionId,
+  type PlanMeta,
 } from '../utils/journalInsights';
+import { PlanMetaChips, PlanMetaFields } from './PlanMetaFields';
 import { JournalRichText } from './JournalRichText';
 import { clearJournalPin, isValidJournalPin, loadJournalPin, setJournalPin, verifyJournalPin } from '../utils/journalPin';
 import { JournalLockGate } from './JournalLockGate';
@@ -176,8 +180,8 @@ interface JournalViewProps {
   // [v7.7.23] Planner combined with Journal: plan items are journal
   // entries with the reserved #plan marker, so PIN lock, Journal
   // OFF, sync and tombstones are inherited. Optional callbacks.
-  onCreatePlan?: (date: string, title: string, note: string) => void;
-  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
+  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => void;
   onTogglePlanDone?: (entry: JournalEntry) => void;
   onConvertPlan?: (entry: JournalEntry) => void;
   // [v7.7.55] No Dashboard tab request any more: the card opens a
@@ -250,7 +254,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
   const notes = useMemo(() => entries.filter((e) => !isPlanEntry(e)), [entries]);
   const planGroups = useMemo(() => groupPlans(entries, todayStr), [entries, todayStr]);
   const openPlanCount = planGroups.overdue.length + planGroups.today.length;
-  const [planDraft, setPlanDraft] = useState<{ id: string | null; date: string; title: string; note: string } | null>(null);
+  const [planDraft, setPlanDraft] = useState<{ id: string | null; date: string; title: string; note: string; meta: PlanMeta } | null>(null);
   const visible = useMemo(
     () =>
       filterJournalEntries(notes, {
@@ -453,7 +457,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
             </h2>
             <span className="flex-1" />
             <button type="button" data-journal-plan-add="true"
-              onClick={() => setPlanDraft({ id: null, date: todayStr, title: '', note: '' })}
+              onClick={() => setPlanDraft({ id: null, date: todayStr, title: '', note: '', meta: { ...EMPTY_PLAN_META } })}
               className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-600 px-4 text-sm font-black text-white">
               <Plus className="h-4 w-4" />
               {my ? 'အစီအစဉ် ထည့်မည်' : 'Add plan'}
@@ -471,30 +475,31 @@ export const JournalView: React.FC<JournalViewProps> = ({
                 {my ? 'ရက်စွဲ' : 'Date'}
                 <input type="date" value={planDraft.date} data-journal-plan-date="true"
                   onChange={(e) => setPlanDraft({ ...planDraft, date: e.target.value })}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-violet-100 bg-white px-3 text-sm font-semibold text-slate-800" />
+                  className="mt-1 min-h-11 w-full rounded-xl border border-violet-100 bg-white px-3 text-base font-semibold text-slate-800" />
               </label>
               <label className="mt-2 block text-xs font-black text-violet-900">
                 {my ? 'ခေါင်းစဉ်' : 'Title'}
                 <input type="text" value={planDraft.title} data-journal-plan-title="true"
                   onChange={(e) => setPlanDraft({ ...planDraft, title: e.target.value })}
                   placeholder={my ? 'လုပ်စရာ…' : 'What to do…'}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-violet-100 bg-white px-3 text-sm font-semibold text-slate-800" />
+                  className="mt-1 min-h-11 w-full rounded-xl border border-violet-100 bg-white px-3 text-base font-semibold text-slate-800" />
               </label>
               <label className="mt-2 block text-xs font-black text-violet-900">
                 {my ? 'မှတ်ချက် (မထည့်လည်းရ)' : 'Note (optional)'}
                 <textarea value={planDraft.note} data-journal-plan-note="true" rows={2}
                   onChange={(e) => setPlanDraft({ ...planDraft, note: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-violet-100 bg-white px-3 py-2 text-sm font-semibold text-slate-800" />
+                  className="mt-1 w-full rounded-xl border border-violet-100 bg-white px-3 py-2 text-base font-semibold text-slate-800" />
               </label>
+              <PlanMetaFields lang={lang} value={planDraft.meta} prefix="journal-plan" onChange={(meta) => setPlanDraft({ ...planDraft, meta })} />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <button type="button" data-journal-plan-save="true"
                   disabled={!planDraft.title.trim() || !planDraft.date}
                   onClick={() => {
                     if (planDraft.id) {
                       const cur = entries.find((e) => e.id === planDraft.id);
-                      if (cur) onUpdatePlan?.(cur, planDraft.date, planDraft.title.trim(), planDraft.note.trim());
+                      if (cur) onUpdatePlan?.(cur, planDraft.date, planDraft.title.trim(), planDraft.note.trim(), planDraft.meta);
                     } else {
-                      onCreatePlan?.(planDraft.date, planDraft.title.trim(), planDraft.note.trim());
+                      onCreatePlan?.(planDraft.date, planDraft.title.trim(), planDraft.note.trim(), planDraft.meta);
                     }
                     setPlanDraft(null);
                   }}
@@ -539,6 +544,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                         {plan.note && (
                           <span className="block break-words text-xs font-semibold text-slate-500">{plan.note}</span>
                         )}
+                        <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
                         <span className="block text-xs font-semibold text-violet-700">
                           {formatJournalDateLabel(entry.date, lang)} · {syncLabel(entry)}
                         </span>
@@ -546,7 +552,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                       <span className="flex shrink-0 flex-col gap-1 sm:flex-row">
                         <button type="button" data-journal-plan-edit={entry.id}
                           aria-label={my ? 'ပြင်မည်' : 'Edit plan'} title={my ? 'ပြင်မည်' : 'Edit plan'}
-                          onClick={() => setPlanDraft({ id: entry.id, date: entry.date, title: plan.title, note: plan.note })}
+                          onClick={() => setPlanDraft({ id: entry.id, date: entry.date, title: plan.title, note: plan.note, meta: parsePlanMeta(entry) })}
                           className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
                           <Pencil className="h-4 w-4" />
                         </button>

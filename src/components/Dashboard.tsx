@@ -36,6 +36,7 @@ import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 import type { JournalSyncState } from '../hooks/useJournal';
+import type { PlanMeta } from '../utils/journalInsights';
 import { useExchangeRateSnapshot } from '../hooks/useExchangeRateSnapshot';
 import { FxRateNotice } from './FxRateNotice';
 import { SafeToSpendCard } from './SafeToSpendCard';
@@ -95,8 +96,8 @@ interface DashboardProps {
   onOpenJournalSettings?: () => void;
   // [v7.7.55] Day-journal card Planner popup: the same App plan
   // handlers the full Journal Planner uses.
-  onCreatePlan?: (date: string, title: string, note: string) => void;
-  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string) => void;
+  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => void;
   onConvertPlan?: (entry: JournalEntry) => void;
   // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
   // path (App threads handleCreatePotTransfer, which is the

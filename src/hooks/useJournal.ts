@@ -435,12 +435,26 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
   }, [searchingAll, mergeCloudEntries]);
 
   const createEntry = useCallback(
-    (date: string, text: string): JournalEntry | null => {
+    (
+      date: string,
+      text: string,
+      // [v7.7.57] Deterministic spawn (a repeating plan's next
+      // occurrence): the caller names the entry, so tick/untick/
+      // re-tick and two devices at once all mean the SAME entry.
+      fixed?: { id: string; createdAt: number },
+    ): JournalEntry | null => {
       if (!enabledRef.current) return null;
       if (!isValidJournalDate(date) || !validateJournalText(text)) return null;
-      const now = Date.now();
+      if (fixed) {
+        // Already here (however it was edited since) or deleted
+        // on purpose: never duplicate it, never resurrect it.
+        if (deletedIdsRef.current.has(fixed.id)) return null;
+        const existing = entriesRef.current.find((e) => e.id === fixed.id);
+        if (existing) return existing;
+      }
+      const now = fixed ? fixed.createdAt : Date.now();
       const entry: JournalEntry = {
-        id: generateEntityId('journal'),
+        id: fixed ? fixed.id : generateEntityId('journal'),
         userId: isGuestRef.current ? 'guest' : (uidRef.current as string),
         date,
         text,

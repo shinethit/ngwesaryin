@@ -10,7 +10,7 @@ import { versionText } from './utils/versionText';
 import { fmtCount } from './utils/myanmarDigits';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
-import { buildPlanText, convertPlanToJournalText, deleteTagInText, isPlanEntry, planIsDone, renameTagInText, toggleBookmarkInText, togglePlanDoneText, type JournalSectionId } from './utils/journalInsights';
+import { EMPTY_PLAN_META, buildNextPlanOccurrence, buildPlanText, convertPlanToJournalText, deleteTagInText, duePlanReminders, isPlanEntry, parsePlan, planIsDone, renameTagInText, toggleBookmarkInText, togglePlanDoneText, withPlanAnchor, type JournalSectionId, type PlanMeta } from './utils/journalInsights';
 import { loadJournalPin } from './utils/journalPin';
 import { isUserDocWritePending } from './lib/userDocSync';
 import { JournalEditorModal } from './components/JournalEditorModal';
@@ -2093,15 +2093,61 @@ export default function App() {
   };
   // [v7.7.23] Planner: plan items ride the journal entry path
   // (#plan marker), so sync/tombstone/conflict/PIN/off are inherited.
-  const handleCreatePlan = (date: string, title: string, note: string) => {
-    journal.createEntry(date, buildPlanText(title, note, false));
+  // [v7.7.57] Repeat / reminder / priority ride the plan's own
+  // text token (journalInsights): same entry shape, same sync,
+  // tombstone, PIN and off contracts, nothing stored anywhere new.
+  const handleCreatePlan = (date: string, title: string, note: string, meta?: PlanMeta) => {
+    journal.createEntry(date, buildPlanText(title, note, false, withPlanAnchor(meta || EMPTY_PLAN_META, date, false)));
   };
-  const handleUpdatePlan = (entry: JournalEntry, date: string, title: string, note: string) => {
-    journal.updateEntry(entry.id, { date, text: buildPlanText(title, note, planIsDone(entry)) }, entry.revision);
+  const handleUpdatePlan = (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => {
+    journal.updateEntry(entry.id, { date, text: buildPlanText(title, note, planIsDone(entry), withPlanAnchor(meta || EMPTY_PLAN_META, date, date === entry.date)) }, entry.revision);
   };
   const handleTogglePlanDone = (entry: JournalEntry) => {
-    journal.updateEntry(entry.id, { date: entry.date, text: togglePlanDoneText(entry.text) }, entry.revision);
+    const wasDone = planIsDone(entry);
+    const result = journal.updateEntry(entry.id, { date: entry.date, text: togglePlanDoneText(entry.text) }, entry.revision);
+    // Ticking a repeating plan done spawns its next occurrence
+    // exactly once: the id is deterministic (source + next date),
+    // so untick/re-tick, a sync replay or a second device can
+    // never duplicate it, and a deleted occurrence stays deleted.
+    if (!wasDone && result.status === 'saved') {
+      const next = buildNextPlanOccurrence(entry);
+      if (next) journal.createEntry(next.date, next.text, { id: next.id, createdAt: next.createdAt });
+    }
   };
+  // [v7.7.57] In-app plan reminders only: checked on open and
+  // every minute while open. A browser notification is shown
+  // ONLY when permission was already granted (showWebNotification
+  // never prompts; no push subscription, no VAPID, no server) —
+  // a closed app sends nothing, and the (i) note says so. PIN
+  // locked, app locked or Daily Notes off = no check, no title
+  // anywhere. One reminder per plan per day (local dedup list).
+  useEffect(() => {
+    if (!journalEnabled || journalLocked || isLocked) return;
+    const check = () => {
+      if (getNotificationPermissionSafe() !== 'granted') return;
+      const now = new Date();
+      const today = getLocalDateString(now);
+      const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const due = duePlanReminders(journal.entries, today, nowTime);
+      if (due.length === 0) return;
+      let shown: string[] = [];
+      try { shown = JSON.parse(safeGetItem('ngwe_plan_reminders_shown') || '[]'); } catch { shown = []; }
+      shown = (Array.isArray(shown) ? shown : []).filter((k) => typeof k === 'string' && k.startsWith(`${today}:`));
+      const fresh = due.filter((e) => !shown.includes(`${today}:${e.id}`));
+      if (fresh.length === 0) return;
+      for (const entry of fresh) {
+        shown.push(`${today}:${entry.id}`);
+        void showWebNotification(lang === 'my' ? 'အစီအစဉ် သတိပေးချက်' : 'Plan reminder', {
+          body: parsePlan(entry).title,
+          tag: `plan-${entry.id}`,
+        });
+      }
+      safeSetItem('ngwe_plan_reminders_shown', JSON.stringify(shown));
+    };
+    check();
+    const timer = window.setInterval(check, 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [journalEnabled, journalLocked, isLocked, journal.entries, lang]);
   const handleConvertPlan = (entry: JournalEntry) => {
     journal.updateEntry(entry.id, { date: entry.date, text: convertPlanToJournalText(entry.text) }, entry.revision);
     showToast(lang === 'my' ? 'မှတ်စုအဖြစ် ပြောင်းပြီးပါပြီ' : 'Moved to journal');

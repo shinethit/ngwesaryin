@@ -111,13 +111,13 @@ describe('picker render (source pins, Motion Phase B)', () => {
 
 describe('version pins (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.56');
-    expect(CURRENT_BUILD_NUMBER).toBe(465);
-    expect(VERSION_JSON.version).toBe('v7.7.56');
-    expect(VERSION_JSON.buildNumber).toBe(465);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.57');
+    expect(CURRENT_BUILD_NUMBER).toBe(466);
+    expect(VERSION_JSON.version).toBe('v7.7.57');
+    expect(VERSION_JSON.buildNumber).toBe(466);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.56');
-    expect(top.buildNumber).toBe(465);
+    expect(top.version).toBe('v7.7.57');
+    expect(top.buildNumber).toBe(466);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesTh).toEqual([]);

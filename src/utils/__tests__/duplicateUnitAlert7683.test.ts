@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.43");
-    expect(CURRENT_BUILD_NUMBER).toBe(452);
-    expect(VERSION_JSON.version).toBe("v7.7.43");
-    expect(VERSION_JSON.buildNumber).toBe(452);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
+    expect(CURRENT_BUILD_NUMBER).toBe(453);
+    expect(VERSION_JSON.version).toBe("v7.7.44");
+    expect(VERSION_JSON.buildNumber).toBe(453);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.43");
-    expect(top.buildNumber).toBe(452);
+    expect(top.version).toBe("v7.7.44");
+    expect(top.buildNumber).toBe(453);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါး၊ နဂါးခေါင်း");
-    expect(top.titleEn).toBe("Sabbath, Yat Yaza/Pyathada, Naga head");
+    expect(top.titleMy).toBe("Dashboard ခွင့်ပြုချက်");
+    expect(top.titleEn).toBe("Dashboard access");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(10);
-    expect(top.changesEn).toHaveLength(10);
+    expect(top.changesMy).toHaveLength(3);
+    expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်မှာ မြန်မာရက်၊ ဈေးနေ့နဲ့ ရုံးပိတ်ရက်သာ ရှိပြီး ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါးနဲ့ နဂါးခေါင်း မရှိသေးတာပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — the calendar had the Myanmar date, market day and holidays, but no Sabbath, Yat Yaza/Pyathada or Naga head yet.");
+    expect(top.changesMy[0]).toBe("Dashboard လိပ်စာမှာ ခွင့်ပြုချက် စစ်ဆေးမှု ပြင်ထားပါတယ်။");
+    expect(top.changesEn[0]).toBe("Fixed permission check on the dashboard address.");
   });
 });

@@ -212,21 +212,21 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.43");
-    expect(CURRENT_BUILD_NUMBER).toBe(452);
-    expect(VERSION_JSON.version).toBe("v7.7.43");
-    expect(VERSION_JSON.buildNumber).toBe(452);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
+    expect(CURRENT_BUILD_NUMBER).toBe(453);
+    expect(VERSION_JSON.version).toBe("v7.7.44");
+    expect(VERSION_JSON.buildNumber).toBe(453);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.43");
-    expect(entry.buildNumber).toBe(452);
+    expect(entry.version).toBe("v7.7.44");
+    expect(entry.buildNumber).toBe(453);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါး၊ နဂါးခေါင်း");
-    expect(entry.titleEn).toBe("Sabbath, Yat Yaza/Pyathada, Naga head");
+    expect(entry.titleMy).toBe("Dashboard ခွင့်ပြုချက်");
+    expect(entry.titleEn).toBe("Dashboard access");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

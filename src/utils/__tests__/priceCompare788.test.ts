@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.43");
-    expect(CURRENT_BUILD_NUMBER).toBe(452);
-    expect(VERSION_JSON.version).toBe("v7.7.43");
-    expect(VERSION_JSON.buildNumber).toBe(452);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.44");
+    expect(CURRENT_BUILD_NUMBER).toBe(453);
+    expect(VERSION_JSON.version).toBe("v7.7.44");
+    expect(VERSION_JSON.buildNumber).toBe(453);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,20 +138,20 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.43");
-    expect(entry.buildNumber).toBe(452);
+    expect(entry.version).toBe("v7.7.44");
+    expect(entry.buildNumber).toBe(453);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('Feature အသစ်');
     expect(entry.tagLabelEn).toBe('New Feature');
-    expect(entry.titleMy).toBe("ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါး၊ နဂါးခေါင်း");
-    expect(entry.titleEn).toBe("Sabbath, Yat Yaza/Pyathada, Naga head");
+    expect(entry.titleMy).toBe("Dashboard ခွင့်ပြုချက်");
+    expect(entry.titleEn).toBe("Dashboard access");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(10);
-    expect(entry.changesEn).toHaveLength(10);
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
   });
 });
 

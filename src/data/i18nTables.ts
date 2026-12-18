@@ -653,6 +653,14 @@ const UI_TEMPLATE_ADDITIONS: ReadonlyArray<readonly [string, string, string, str
   // Phase 3 admin templates.
   ['Session {0} ခု ထုတ်ပြီးပါပြီ', 'Revoked {0} sessions', 'ยกเลิกเซสชัน {0} เซสชันแล้ว', '已撤销 {0} 个会话'],
   ['Premium {0} လ ပေးမည်', 'Grant {0} months Premium', 'ให้ Premium {0} เดือน', '授予 {0} 个月 Premium'],
+  // Phase 4 admin presence/reports templates.
+  ['{0} မိနစ် ကြာပြီ', '{0} min ago', '{0} นาทีที่แล้ว', '{0} 分钟前'],
+  ['{0} နာရီ ကြာပြီ', '{0} hr ago', '{0} ชั่วโมงที่แล้ว', '{0} 小时前'],
+  ['{0} ရက် ကြာပြီ', '{0} days ago', '{0} วันที่แล้ว', '{0} 天前'],
+  ['ဧည့်သည် {0} · အကောင့် {1} · ပြောင်းနှုန်း {2}%', 'Guests {0} · Accounts {1} · Conversion {2}%', 'ผู้เยี่ยมชม {0} · บัญชี {1} · อัตราแปลง {2}%', '访客 {0} · 账户 {1} · 转化率 {2}%'],
+  ['မှတ်တမ်း {0}', '{0} transactions', 'รายการ {0}', '{0} 条记录'],
+  ['{0} နာရီ', '{0} hr', '{0} ชม.', '{0} 小时'],
+  ['{0} ခု', '{0} items', '{0} รายการ', '{0} 项'],
 ];
 
 for (const [my, en, th, zh] of UI_TEMPLATE_ADDITIONS) {

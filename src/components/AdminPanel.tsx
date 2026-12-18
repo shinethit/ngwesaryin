@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   X, Copy, Check, Trash2, Plus, RefreshCw, Key, Megaphone, Users, Search,
   ShieldCheck, Crown, Phone, Send, Save, Eye, Activity, PieChart, FileText,
-  ChevronLeft, ChevronRight, AlertTriangle, Smartphone, MessageSquare, Ban, CheckCircle2, LogOut, Shield,
+  ChevronLeft, ChevronRight, AlertTriangle, Smartphone, MessageSquare, Ban, CheckCircle2, LogOut, Shield, BarChart3, Server, Download,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { Category, ContactInfo } from '../types';
@@ -34,6 +34,10 @@ import {
   apiAdminReplyFeedback,
   apiAdminSetFeedbackStatus,
   apiAdminAnalytics,
+  apiAdminPresence,
+  apiAdminUserReports,
+  apiAdminSystem,
+  apiAdminExportUsersCsv,
   apiIssueStepUp,
   type AdminOverviewStats,
   type AdminUserMeta,
@@ -43,6 +47,10 @@ import {
   type AdminBroadcast,
   type AdminFeedback,
   type AdminAnalytics,
+  type AdminPresenceUser,
+  type AdminUserReports,
+  type AdminReportUser,
+  type AdminSystemHealth,
 } from '../lib/postgresApiClient';
 import { getAuditActionLabel } from './admin/adminHelpers';
 import type { Lang } from '../utils/i18n';
@@ -63,7 +71,7 @@ interface AdminPanelProps {
   fullPage?: boolean;
 }
 
-type AdminTab = 'overview' | 'users' | 'audit' | 'broadcast' | 'codes' | 'contact' | 'feedback' | 'analytics';
+type AdminTab = 'overview' | 'users' | 'reports' | 'audit' | 'broadcast' | 'codes' | 'contact' | 'feedback' | 'analytics' | 'system';
 
 // Admin tables keep Latin digits (app numeral policy); th/zh get their locale.
 const dateLocale = (lang: Lang): string => (lang === 'th' ? 'th-TH' : lang === 'zh' ? 'zh-CN' : 'en-GB');
@@ -142,6 +150,25 @@ const feedbackCategoryLabel = (category: string, lang: Lang): string => {
 const langLabel = (code: string): string =>
   ({ my: 'မြန်မာ', en: 'English', th: 'ไทย', zh: '中文' } as Record<string, string>)[code] || code;
 
+const presenceLabel = (presence: string, lang: Lang): string => {
+  switch (presence) {
+    case 'online': return pick('Online', 'Online', lang);
+    case 'away': return pick('ခဏမရှိ', 'Away', lang);
+    default: return pick('Offline', 'Offline', lang);
+  }
+};
+// Duration since last seen: ယခုလေးတင် / N မိနစ် ကြာပြီ / နာရီ / ရက်.
+const lastSeenText = (secondsAgo: number | null | undefined, lang: Lang): string => {
+  if (secondsAgo === null || secondsAgo === undefined) return pick('မဝင်ဖူးသေး', 'Never', lang);
+  if (secondsAgo < 120) return pick('ယခုလေးတင်', 'Just now', lang);
+  if (secondsAgo < 3600) return pickTpl('{0} မိနစ် ကြာပြီ', '{0} min ago', lang, Math.floor(secondsAgo / 60));
+  if (secondsAgo < 86400) return pickTpl('{0} နာရီ ကြာပြီ', '{0} hr ago', lang, Math.floor(secondsAgo / 3600));
+  return pickTpl('{0} ရက် ကြာပြီ', '{0} days ago', lang, Math.floor(secondsAgo / 86400));
+};
+const PresenceDot = ({ presence }: { presence: string }) => (
+  <span className={`inline-block w-2.5 h-2.5 rounded-full shrink-0 ${presence === 'online' ? 'bg-emerald-500' : presence === 'away' ? 'bg-amber-400' : 'bg-slate-300'}`} />
+);
+
 const inputCls =
   'w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-violet-400';
 const labelCls = 'block text-[11px] font-black text-slate-500 mb-1';
@@ -190,6 +217,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [userQuery, setUserQuery] = useState('');
   const [userPlan, setUserPlan] = useState('');
   const [userStatus, setUserStatus] = useState('');
+  const [userPresence, setUserPresence] = useState('');
   const [usersLoading, setUsersLoading] = useState(false);
   const [usersError, setUsersError] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminUserDetail | null>(null);
@@ -200,7 +228,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setUsersError(null);
     try {
       const res = await apiAdminUsers({
-        q: userQuery.trim(), plan: userPlan, status: userStatus, page: usersPage, pageSize: 25,
+        q: userQuery.trim(), plan: userPlan, status: userStatus, presence: userPresence, page: usersPage, pageSize: 25,
       });
       setUsers(res.users);
       setUsersTotal(res.total);
@@ -209,7 +237,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     } finally {
       setUsersLoading(false);
     }
-  }, [userQuery, userPlan, userStatus, usersPage]);
+  }, [userQuery, userPlan, userStatus, userPresence, usersPage]);
   const openDetail = useCallback(async (id: string) => {
     setDetail(null);
     setDetailError(null);
@@ -452,6 +480,46 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   }, []);
 
+  // Presence / reports / system (Phase 4)
+  const [presenceUsers, setPresenceUsers] = useState<AdminPresenceUser[]>([]);
+  const [reports, setReports] = useState<AdminUserReports | null>(null);
+  const [rpLoading, setRpLoading] = useState(false);
+  const [rpError, setRpError] = useState<string | null>(null);
+  const loadReports = useCallback(async () => {
+    setRpLoading(true);
+    setRpError(null);
+    try {
+      const res = await apiAdminUserReports();
+      setReports(res.reports);
+    } catch (e) {
+      setRpError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setRpLoading(false);
+    }
+  }, []);
+  const [system, setSystem] = useState<AdminSystemHealth | null>(null);
+  const [sysLoading, setSysLoading] = useState(false);
+  const [sysError, setSysError] = useState<string | null>(null);
+  const loadSystem = useCallback(async () => {
+    setSysLoading(true);
+    setSysError(null);
+    try {
+      const res = await apiAdminSystem();
+      setSystem(res.system);
+    } catch (e) {
+      setSysError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSysLoading(false);
+    }
+  }, []);
+  const loadPresence = useCallback(async () => {
+    try {
+      const res = await apiAdminPresence();
+      setPresenceUsers(res.users);
+      setStats((prev) => (prev ? { ...prev, onlineNow: res.onlineNow, awayNow: res.awayNow } : prev));
+    } catch { /* live card stays on last values */ }
+  }, []);
+
   useEffect(() => {
     if (!isOpen || !isAdmin) return;
     if (activeTab === 'overview') void loadOverview();
@@ -462,7 +530,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     else if (activeTab === 'contact') void loadContact();
     else if (activeTab === 'feedback') void loadFeedback();
     else if (activeTab === 'analytics') void loadAnalytics();
-  }, [isOpen, isAdmin, activeTab, loadOverview, loadUsers, loadAudit, loadBroadcasts, loadCodes, loadContact, loadFeedback, loadAnalytics]);
+    else if (activeTab === 'reports') void loadReports();
+    else if (activeTab === 'system') void loadSystem();
+  }, [isOpen, isAdmin, activeTab, loadOverview, loadUsers, loadAudit, loadBroadcasts, loadCodes, loadContact, loadFeedback, loadAnalytics, loadReports, loadSystem]);
+
+  // Overview live presence: refresh every 30s while the tab is open.
+  useEffect(() => {
+    if (!isOpen || !isAdmin || activeTab !== 'overview') return;
+    void loadPresence();
+    const timer = window.setInterval(() => void loadPresence(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [isOpen, isAdmin, activeTab, loadPresence]);
 
   if (!isOpen || !isAdmin) return null;
 
@@ -474,11 +552,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     { id: 'codes', icon: <Key className="w-4 h-4" />, label: pick('Premium ကုဒ်များ', 'Premium codes', lang), badge: stats?.codesAvailable },
     { id: 'feedback', icon: <MessageSquare className="w-4 h-4" />, label: pick('အကြံပြုချက်', 'Feedback', lang), badge: stats?.feedbackPending },
     { id: 'contact', icon: <Phone className="w-4 h-4" />, label: pick('ဆက်သွယ်ရန်', 'Contact', lang) },
+    { id: 'reports', icon: <BarChart3 className="w-4 h-4" />, label: pick('အစီရင်ခံစာ', 'Reports', lang) },
     { id: 'analytics', icon: <PieChart className="w-4 h-4" />, label: pick('ခွဲခြမ်းစိတ်ဖြာချက်', 'Analytics', lang) },
+    { id: 'system', icon: <Server className="w-4 h-4" />, label: pick('စနစ်', 'System', lang) },
   ];
 
   const statCards: Array<{ label: string; value?: number; tab?: AdminTab }> = stats
     ? [
+        { label: pick('Online ယခု', 'Online now', lang), value: stats.onlineNow, tab: 'users' },
+        { label: pick('ခဏမရှိ', 'Away', lang), value: stats.awayNow, tab: 'users' },
+        { label: pick('၃၀ ရက် မဝင်သူ', 'Dormant (30 days)', lang), value: stats.dormant30, tab: 'reports' },
+        { label: pick('Premium ကုန်ခါနီး (၃၀ ရက်)', 'Premium expiring (30 days)', lang), value: stats.premiumExpiring30, tab: 'reports' },
         { label: pick('အသုံးပြုသူ စုစုပေါင်း', 'Total users', lang), value: stats.totalUsers, tab: 'users' },
         { label: pick('Premium အသုံးပြုသူ', 'Premium users', lang), value: stats.premiumUsers, tab: 'users' },
         { label: pick('အကောင့်သစ် (၇ ရက်)', 'Signups (7 days)', lang), value: stats.signups7d },
@@ -572,12 +656,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 ))}
               </div>
             )}
+            {presenceUsers.length > 0 && (
+              <div className={cardCls}>
+                <h3 className="font-black text-slate-800 mb-2">{pick('Online / ခဏမရှိ ယခု', 'Online / away now', lang)}</h3>
+                <div className="space-y-1.5">
+                  {presenceUsers.map((u) => (
+                    <button key={u.id} type="button" onClick={() => void openDetail(u.id)}
+                      className="w-full flex items-center gap-2 text-left text-sm py-1 px-2 rounded-lg hover:bg-violet-50/60 cursor-pointer">
+                      <PresenceDot presence={u.presence} />
+                      <span className="font-black text-slate-800 break-all">{u.displayName || u.email || u.id}</span>
+                      <span className="text-xs font-bold text-slate-500 break-all">{u.email}</span>
+                      <span className="ml-auto text-xs font-bold text-slate-500 shrink-0">
+                        {presenceLabel(u.presence, lang)} · {lastSeenText(u.secondsAgo, lang)}{u.deviceLabel ? ` · ${u.deviceLabel}` : ''}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {activeTab === 'users' && (
           <div className="space-y-3">
-            <div className={`${cardCls} grid grid-cols-1 sm:grid-cols-4 gap-3`}>
+            <div className={`${cardCls} grid grid-cols-1 sm:grid-cols-5 gap-3`}>
               <div className="sm:col-span-2">
                 <label className={labelCls}>{pick('ရှာဖွေရန် (အီးမေးလ် အပြည့် သို့မဟုတ် account ID)', 'Search (full email or account ID)', lang)}</label>
                 <div className="flex gap-2">
@@ -610,6 +712,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   ))}
                 </select>
               </div>
+              <div>
+                <label className={labelCls}>{pick('Online အခြေအနေ', 'Presence', lang)}</label>
+                <select className={inputCls} value={userPresence} onChange={(e) => { setUserPresence(e.target.value); setUsersPage(1); }}>
+                  <option value="">{pick('အားလုံး', 'All', lang)}</option>
+                  <option value="online">Online</option>
+                  <option value="away">{pick('ခဏမရှိ', 'Away', lang)}</option>
+                  <option value="offline">Offline</option>
+                  <option value="dormant30">{pick('၃၀ ရက် မဝင်', 'Dormant 30d', lang)}</option>
+                </select>
+              </div>
             </div>
             <div className={cardCls}>
               <StateBlock lang={lang} loading={usersLoading} error={usersError} empty={!usersLoading && !usersError && users.length === 0} onRetry={() => void loadUsers()} />
@@ -631,7 +743,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {users.map((u) => (
                         <tr key={u.id} className="border-b border-slate-50 hover:bg-violet-50/40">
                           <td className="py-2 pr-3 max-w-[260px]">
-                            <div className="font-black text-slate-800 break-all">{u.displayName || '—'}</div>
+                            <div className="font-black text-slate-800 break-all flex items-center gap-1.5"><PresenceDot presence={u.presence} />{u.displayName || '—'}</div>
+                            <div className="text-xs font-bold text-slate-500">{presenceLabel(u.presence, lang)} · {lastSeenText(u.secondsAgo, lang)}</div>
                             <div className="text-xs font-bold text-slate-500 break-all">{u.email || '—'}</div>
                             <div className="font-mono text-[10px] text-slate-400 break-all">{u.id}</div>
                             {u.isAdmin && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-black">ADMIN</span>}
@@ -1078,6 +1191,128 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         )}
 
 
+        {activeTab === 'reports' && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" className={primaryBtnCls}
+                onClick={() => setPendingAction({
+                  title: pick('အသုံးပြုသူ စာရင်း CSV ထုတ်မည်', 'Export users CSV', lang),
+                  run: async (token) => {
+                    const blob = await apiAdminExportUsersCsv(token);
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'ngwesaryin-users.csv';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    flash(pick('CSV ထုတ်ပြီးပါပြီ', 'CSV exported', lang));
+                  },
+                })}>
+                <Download className="w-4 h-4" />{pick('CSV ထုတ်မည်', 'Export CSV', lang)}
+              </button>
+              <button type="button" onClick={() => void loadReports()} className={ghostBtnCls}>
+                <RefreshCw className="w-4 h-4" />{pick('ပြန်ယူမည်', 'Refresh', lang)}
+              </button>
+            </div>
+            <StateBlock lang={lang} loading={rpLoading && !reports} error={rpError} onRetry={() => void loadReports()} />
+            {reports && (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { label: pick('၃၀ ရက် မဝင်သူ', 'Dormant (30 days)', lang), value: reports.dormantCount },
+                    { label: pick('Premium ကုန်ခါနီး (၇ ရက်)', 'Premium expiring (7 days)', lang), value: reports.expiring7.length },
+                    { label: pick('စွန့်ခွာနိုင်ခြေ', 'Churn risk', lang), value: reports.churnRisk.length },
+                    { label: pick('ဝင်ရောက်မှု မအောင်မြင် (၇ ရက်)', 'Login failures (7 days)', lang), value: reports.loginFailures7d },
+                  ].map((card) => (
+                    <div key={card.label} className={cardCls}>
+                      <div className="text-[11px] font-black text-slate-500">{card.label}</div>
+                      <div className="text-2xl font-black text-slate-900 mt-1">{card.value.toLocaleString('en-US')}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className={cardCls}>
+                  <h3 className="font-black text-slate-800 mb-2">{pick('ဧည့်သည် → အကောင့် ပြောင်းနှုန်း', 'Guest to account conversion', lang)}</h3>
+                  <p className="text-sm font-bold text-slate-600">
+                    {pickTpl('ဧည့်သည် {0} · အကောင့် {1} · ပြောင်းနှုန်း {2}%', 'Guests {0} · Accounts {1} · Conversion {2}%', lang, reports.guestConversion.guests, reports.guestConversion.members, reports.guestConversion.pct)}
+                  </p>
+                </div>
+                {[
+                  { title: pick('၃၀ ရက် မဝင်သူများ', 'Dormant users', lang), rows: reports.dormant, extra: (u: AdminReportUser) => lastSeenText(u.secondsAgo, lang) },
+                  { title: pick('Premium ကုန်ခါနီး (၃၀ ရက်)', 'Premium expiring (30 days)', lang), rows: reports.expiring30, extra: (u: AdminReportUser) => fmtDay(u.premiumExpiresAt, lang) },
+                  { title: pick('စွန့်ခွာနိုင်ခြေ ရှိသူများ', 'Churn risk', lang), rows: reports.churnRisk, extra: (u: AdminReportUser) => `${fmtDay(u.premiumExpiresAt, lang)} · ${lastSeenText(u.secondsAgo, lang)}` },
+                  { title: pick('အသုံးအများဆုံး', 'Most active', lang), rows: reports.mostActive, extra: (u: AdminReportUser) => pickTpl('မှတ်တမ်း {0}', '{0} transactions', lang, (u.txCount ?? 0).toLocaleString('en-US')) },
+                ].map((group) => (
+                  <div key={group.title} className={cardCls}>
+                    <h3 className="font-black text-slate-800 mb-2">{group.title}</h3>
+                    {group.rows.length === 0 && <p className="text-sm font-bold text-slate-400">{pick('မှတ်တမ်း မရှိ', 'No records', lang)}</p>}
+                    <div className="space-y-1">
+                      {group.rows.map((u) => (
+                        <button key={u.id} type="button" onClick={() => void openDetail(u.id)}
+                          className="w-full flex items-center gap-2 text-left text-sm py-1 px-2 rounded-lg hover:bg-violet-50/60 cursor-pointer">
+                          <PresenceDot presence={u.presence} />
+                          <span className="font-black text-slate-800 break-all">{u.displayName || u.email || u.id}</span>
+                          <span className="text-xs font-bold text-slate-500 break-all">{u.email}</span>
+                          <span className="text-xs font-bold text-slate-400">{planLabel(u.plan, lang)}</span>
+                          <span className="ml-auto text-xs font-bold text-slate-500 shrink-0">{group.extra(u)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <div className={cardCls}>
+                  <h3 className="font-black text-slate-800 mb-2">{pick('ဝင်ရောက်မှု မအောင်မြင် (၇ ရက်)', 'Login failures (7 days)', lang)}</h3>
+                  {reports.loginFailureRecent.length === 0 && <p className="text-sm font-bold text-slate-400">{pick('မှတ်တမ်း မရှိ', 'No records', lang)}</p>}
+                  <div className="space-y-1.5">
+                    {reports.loginFailureRecent.map((f) => (
+                      <div key={f.id} className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="font-black text-slate-800 break-all">{f.actorName || f.actorEmail || f.actorId || '—'}</span>
+                        <span className="text-xs font-bold text-slate-500 break-all">{f.actorEmail}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${f.result === 'blocked' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>{auditResultLabel(f.result, lang)}</span>
+                        <span className="ml-auto text-xs text-slate-400">{fmtDate(f.createdAt, lang)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'system' && (
+          <div className="space-y-3">
+            <div className="flex justify-end">
+              <button type="button" onClick={() => void loadSystem()} className={ghostBtnCls}>
+                <RefreshCw className="w-4 h-4" />{pick('ပြန်ယူမည်', 'Refresh', lang)}
+              </button>
+            </div>
+            <StateBlock lang={lang} loading={sysLoading && !system} error={sysError} onRetry={() => void loadSystem()} />
+            {system && (
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+                {[
+                  { label: pick('Database အရွယ်', 'Database size', lang), value: `${(system.dbSizeBytes / 1048576).toFixed(1)} MB` },
+                  { label: 'Redis', value: system.redisOk ? pick('ကောင်း', 'OK', lang) : pick('မရ', 'Down', lang) },
+                  { label: pick('API လည်ပတ်ချိန်', 'API uptime', lang), value: pickTpl('{0} နာရီ', '{0} hr', lang, Math.floor(system.apiUptimeSeconds / 3600)) },
+                  { label: pick('အမှား မှတ်တမ်း (၂၄ နာရီ)', 'Audit failures (24 hr)', lang), value: system.auditFailures24h },
+                  { label: pick('အသုံးပြုသူ', 'Accounts', lang), value: system.accounts },
+                  { label: pick('မှတ်တမ်း', 'Journal entries', lang), value: system.txEntries },
+                  { label: pick('ပိုက်ဆံအိတ်', 'Wallets', lang), value: system.wallets },
+                  { label: pick('အကြံပြုချက်', 'Feedback', lang), value: system.feedbacks },
+                  { label: pick('ဝင်ကြည့်သူ', 'Visitors', lang), value: system.visitors },
+                  { label: pick('လုပ်ဆောင်ချက် မှတ်တမ်း', 'Audit logs', lang), value: system.auditLogs },
+                  { label: pick('ကုဒ် သုံးပြီး / စုစုပေါင်း', 'Codes used / total', lang), value: `${system.codesUsed} / ${system.codesTotal}` },
+                  { label: 'Push subscription', value: system.pushSubscriptions },
+                  { label: pick('ပြသထားဆဲ ကြေညာချက်', 'Active broadcasts', lang), value: system.broadcastsActive },
+                ].map((card) => (
+                  <div key={card.label} className={cardCls}>
+                    <div className="text-[11px] font-black text-slate-500">{card.label}</div>
+                    <div className="text-2xl font-black text-slate-900 mt-1">{typeof card.value === 'number' ? card.value.toLocaleString('en-US') : card.value}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {activeTab === 'analytics' && (
           <div className="space-y-3">
             <div className="flex justify-end">
@@ -1119,6 +1354,73 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <span>{analytics.signups30d[analytics.signups30d.length - 1]?.day}</span>
                   </div>
                 </div>
+                <div className={cardCls}>
+                  <h3 className="font-black text-slate-800 mb-3">{pick('နေ့စဉ် သုံးသူ (၃၀ ရက်)', 'Daily active trend (30 days)', lang)}</h3>
+                  <div className="flex items-end gap-1 h-28">
+                    {analytics.dauTrend30.map((d) => {
+                      const max = Math.max(1, ...analytics.dauTrend30.map((x) => x.count));
+                      return (
+                        <div key={d.day} className="flex-1 flex flex-col items-center gap-1" title={`${d.day}: ${d.count}`}>
+                          <span className="text-[10px] font-bold text-slate-500">{d.count || ''}</span>
+                          <div className="w-full rounded-t bg-emerald-500" style={{ height: `${Math.max(3, (d.count / max) * 80)}px` }} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className={cardCls}>
+                    <h3 className="font-black text-slate-800 mb-3">{pick('အသုံးအများဆုံး နာရီ (မြန်မာချိန်)', 'Peak hours (Yangon)', lang)}</h3>
+                    <div className="flex items-end gap-0.5 h-24">
+                      {Array.from({ length: 24 }, (_, h) => {
+                        const row = analytics.peakHour.find((r) => r.hour === h);
+                        const max = Math.max(1, ...analytics.peakHour.map((r) => r.count));
+                        return (
+                          <div key={h} className="flex-1 flex flex-col items-center gap-1" title={`${h}:00 — ${row?.count || 0}`}>
+                            <div className="w-full rounded-t bg-violet-400" style={{ height: `${Math.max(2, ((row?.count || 0) / max) * 72)}px` }} />
+                            <span className="text-[9px] font-bold text-slate-400">{h % 6 === 0 ? h : ''}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className={cardCls}>
+                    <h3 className="font-black text-slate-800 mb-3">{pick('အကြံပြုချက် အမှတ်', 'Feedback rating', lang)}</h3>
+                    <div className="text-2xl font-black text-slate-900">{analytics.feedbackAvgRating} ★</div>
+                    <div className="space-y-1.5 mt-2">
+                      {analytics.feedbackMonthly.map((m) => (
+                        <div key={m.month} className="flex items-center gap-2 text-sm">
+                          <span className="w-20 font-bold text-slate-600">{m.month}</span>
+                          <span className="font-black text-amber-500">{m.avgRating} ★</span>
+                          <span className="text-xs font-bold text-slate-400">{pickTpl('{0} ခု', '{0} items', lang, m.count)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className={cardCls}>
+                  <h3 className="font-black text-slate-800 mb-3">{pick('ပြန်ဝင်နှုန်း (အပတ်စဉ်)', 'Retention (weekly cohorts)', lang)}</h3>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-[11px] font-black text-slate-500 border-b border-slate-100">
+                        <th className="py-2 pr-3">{pick('အပတ်', 'Week', lang)}</th>
+                        <th className="py-2 pr-3">{pick('အကောင့်သစ်', 'Cohort', lang)}</th>
+                        <th className="py-2 pr-3">{pick('ပြန်ဝင်သူ', 'Retained', lang)}</th>
+                        <th className="py-2">{pick('နှုန်း', 'Rate', lang)}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {analytics.retention.map((r) => (
+                        <tr key={r.weekStart} className="border-b border-slate-50">
+                          <td className="py-2 pr-3 font-bold">{r.weekStart}</td>
+                          <td className="py-2 pr-3">{r.cohort}</td>
+                          <td className="py-2 pr-3">{r.retained}</td>
+                          <td className="py-2 font-black">{r.pct}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {[
                     { title: pick('အဆင့် ခွဲခြမ်း', 'Plan split', lang), rows: analytics.planSplit.map((r) => ({ label: planLabel(r.plan, lang), count: r.count })) },
@@ -1126,6 +1428,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     { title: pick('စက်ပစ္စည်း', 'Devices', lang), rows: analytics.devices },
                     { title: pick('Browser', 'Browsers', lang), rows: analytics.browsers },
                     { title: pick('မှတ်တမ်း အရေအတွက် ခွဲခြမ်း', 'Transactions per user', lang), rows: ['0', '1-10', '11-50', '51-200', '200+'].map((b) => ({ label: b, count: analytics.txDistribution.find((r) => r.bucket === b)?.count || 0 })) },
+                    { title: pick('ဝင်ကြည့်သူ နိုင်ငံ', 'Visitor countries', lang), rows: analytics.visitorCountries },
+                    { title: pick('ဝင်ကြည့်သူ စက်ပစ္စည်း', 'Visitor devices', lang), rows: analytics.visitorDevices },
                     { title: pick('အကြံပြုချက် အမျိုးအစား', 'Feedback by category', lang), rows: ['general', 'feature_request', 'bug_report', 'app_review'].map((cat) => ({ label: feedbackCategoryLabel(cat, lang), count: analytics.feedbackSplit.filter((r) => r.category === cat).reduce((s, r) => s + r.count, 0) })) },
                   ].map((group) => {
                     const max = Math.max(1, ...group.rows.map((r) => r.count));
@@ -1177,6 +1481,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div className="flex flex-wrap gap-1.5">
                     <span className="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-black">{planLabel(detail.user.plan, lang)}</span>
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">{accountStatusLabel(detail.user.status, lang)}</span>
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black"><PresenceDot presence={detail.user.presence} />{presenceLabel(detail.user.presence, lang)} · {lastSeenText(detail.user.secondsAgo, lang)}</span>
                     {detail.user.isAdmin && <span className="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[11px] font-black">ADMIN</span>}
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">
                       {detail.user.emailVerified ? pick('အီးမေးလ် အတည်ပြုပြီး', 'Email verified', lang) : pick('အီးမေးလ် အတည်မပြုရသေး', 'Email unverified', lang)}
@@ -1316,8 +1621,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <div className="text-xs font-bold text-slate-500 mt-0.5">
                           {[s.browser, s.os, s.loginMethod ? loginMethodLabel(s.loginMethod, lang) : null, s.ipTruncated].filter(Boolean).join(' · ') || '—'}
                         </div>
-                        <div className="text-xs text-slate-400 mt-0.5">
-                          {fmtDate(s.createdAt, lang)} → {fmtDate(s.lastActiveAt, lang)}
+                        <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
+                          <PresenceDot presence={s.presence} />
+                          {presenceLabel(s.presence, lang)} · {lastSeenText(s.secondsAgo, lang)} · {fmtDate(s.createdAt, lang)} → {fmtDate(s.lastSeenAt || s.lastActiveAt, lang)}
                         </div>
                       </div>
                     ))}

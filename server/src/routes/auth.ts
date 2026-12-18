@@ -844,6 +844,31 @@ authRoutes.post('/sessions/revoke-others', requireAuth, async (c) => {
   return c.json({ ok: true, revoked: rows.length });
 });
 
+// Presence heartbeat: client pings every 60s while visible. Writes are
+// throttled server-side (only when the stored value is >30s old).
+authRoutes.post('/heartbeat', requireAuth, async (c) => {
+  const auth = c.get('auth')!;
+  await withTenantTx({ serviceBypass: true }, async (client) => {
+    if (auth.familyId) {
+      await client.query(
+        `UPDATE security.refresh_token_families
+            SET last_seen_at = now()
+          WHERE family_id = $1 AND account_id = $2
+            AND (last_seen_at IS NULL OR last_seen_at < now() - interval '30 seconds')`,
+        [auth.familyId, auth.sub],
+      );
+    }
+    await client.query(
+      `UPDATE public.accounts
+          SET last_seen_at = now()
+        WHERE id = $1
+          AND (last_seen_at IS NULL OR last_seen_at < now() - interval '30 seconds')`,
+      [auth.sub],
+    );
+  }).catch(() => {});
+  return c.json({ ok: true });
+});
+
 authRoutes.get('/me', requireAuth, async (c) => {
   const auth = c.get('auth')!;
   const data = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin }, async (client) => {

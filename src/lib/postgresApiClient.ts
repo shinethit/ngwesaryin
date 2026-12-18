@@ -444,6 +444,10 @@ export interface AdminOverviewStats {
   feedbackPending: number;
   codesAvailable: number;
   broadcastsActive: number;
+  onlineNow: number;
+  awayNow: number;
+  dormant30: number;
+  premiumExpiring30: number;
 }
 
 export async function apiAdminOverview(): Promise<{ stats: AdminOverviewStats; generatedAt: string }> {
@@ -466,6 +470,9 @@ export interface AdminUserMeta {
   hasPasskey: boolean;
   loginMethods: string[];
   lastActiveAt: string | null;
+  lastSeenAt: string | null;
+  presence: 'online' | 'away' | 'offline';
+  secondsAgo: number | null;
   activeSessions: number;
 }
 
@@ -488,7 +495,7 @@ function adminQuery(params: Record<string, string | number | undefined>): string
 }
 
 export async function apiAdminUsers(params: {
-  q?: string; plan?: string; status?: string; page?: number; pageSize?: number;
+  q?: string; plan?: string; status?: string; presence?: string; page?: number; pageSize?: number;
 }): Promise<{ users: AdminUserMeta[]; total: number; page: number; pageSize: number }> {
   return apiRequest(`/admin/users${adminQuery(params)}`);
 }
@@ -511,6 +518,9 @@ export interface AdminUserDetail {
     ipTruncated: string | null;
     createdAt: string;
     lastActiveAt: string | null;
+    lastSeenAt: string | null;
+    presence: 'online' | 'away' | 'offline';
+    secondsAgo: number | null;
     revokedAt: string | null;
     expiresAt: string;
   }>;
@@ -597,6 +607,14 @@ export interface AdminAnalytics {
   browsers: Array<{ label: string; count: number }>;
   txDistribution: Array<{ bucket: string; count: number }>;
   feedbackSplit: Array<{ category: string; status: string; count: number }>;
+  dauTrend30: Array<{ day: string; count: number }>;
+  peakHour: Array<{ hour: number; count: number }>;
+  retention: Array<{ weekStart: string; cohort: number; retained: number; pct: number }>;
+  feedbackAvgRating: number;
+  feedbackRatingTotal: number;
+  feedbackMonthly: Array<{ month: string; avgRating: number; count: number }>;
+  visitorCountries: Array<{ label: string; count: number }>;
+  visitorDevices: Array<{ label: string; count: number }>;
 }
 
 export async function apiAdminAnalytics(): Promise<{ analytics: AdminAnalytics; generatedAt: string }> {
@@ -694,4 +712,102 @@ export async function apiAdminGetContactInfo<T>(): Promise<{ contactInfo: T | nu
 
 export async function apiAdminSaveContactInfo(info: Record<string, unknown>): Promise<{ ok: boolean }> {
   return apiRequest('/admin/contact-info', { method: 'PUT', body: JSON.stringify(info) });
+}
+
+// Phase 4: presence heartbeat, reports, system health, CSV export.
+export async function apiHeartbeat(): Promise<void> {
+  await apiRequest('/auth/heartbeat', { method: 'POST', body: '{}', retryOn401: false });
+}
+
+export interface AdminPresenceUser {
+  id: string;
+  email: string;
+  displayName: string;
+  plan: string;
+  status: string;
+  lastSeenAt: string | null;
+  presence: 'online' | 'away' | 'offline';
+  secondsAgo: number | null;
+  deviceLabel: string | null;
+}
+
+export async function apiAdminPresence(): Promise<{
+  onlineNow: number; awayNow: number; users: AdminPresenceUser[]; generatedAt: string;
+}> {
+  return apiRequest('/admin/presence');
+}
+
+export interface AdminReportUser {
+  id: string;
+  email: string;
+  displayName: string;
+  plan: string;
+  status: string;
+  isAdmin: boolean;
+  premiumExpiresAt: string | null;
+  createdAt: string;
+  lastSeenAt: string | null;
+  presence: 'online' | 'away' | 'offline';
+  secondsAgo: number | null;
+  txCount?: number;
+}
+
+export interface AdminUserReports {
+  dormantCount: number;
+  dormant: AdminReportUser[];
+  expiring7: AdminReportUser[];
+  expiring30: AdminReportUser[];
+  churnRisk: AdminReportUser[];
+  mostActive: AdminReportUser[];
+  loginFailures7d: number;
+  loginFailureRecent: Array<{
+    id: string; actorId: string | null; actorEmail: string; actorName: string;
+    detail: string | null; result: string; createdAt: string;
+  }>;
+  guestConversion: { guests: number; members: number; total: number; pct: number };
+}
+
+export async function apiAdminUserReports(): Promise<{ reports: AdminUserReports; generatedAt: string }> {
+  return apiRequest('/admin/reports/users');
+}
+
+export interface AdminSystemHealth {
+  dbSizeBytes: number;
+  accounts: number;
+  txEntries: number;
+  wallets: number;
+  feedbacks: number;
+  visitors: number;
+  auditLogs: number;
+  auditFailures24h: number;
+  codesTotal: number;
+  codesUsed: number;
+  pushSubscriptions: number;
+  broadcastsActive: number;
+  redisOk: boolean;
+  apiUptimeSeconds: number;
+}
+
+export async function apiAdminSystem(): Promise<{ system: AdminSystemHealth; generatedAt: string }> {
+  return apiRequest('/admin/system');
+}
+
+export async function apiAdminExportUsersCsv(stepupToken: string): Promise<Blob> {
+  const doFetch = (token: string | null) => fetch(`${API_BASE}/admin/export/users.csv`, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      'X-Stepup-Token': stepupToken,
+    },
+    credentials: 'include',
+  });
+  let res = await doFetch(memoryAccessToken);
+  if (res.status === 401) {
+    const refreshed = await refreshAccessTokenSingleFlight();
+    if (refreshed) res = await doFetch(refreshed);
+  }
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}));
+    throw makeApiError(res.status, json.error || `HTTP_${res.status}`, json.message, json);
+  }
+  return res.blob();
 }

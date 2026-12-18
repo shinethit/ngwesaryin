@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { safeGetItem, safeSetItem, safeRemoveItem, readActiveScope, removeScopedRawItem, STORAGE_SCOPE_CHANGED_EVENT } from './utils/storage';
 import { repairTransactionAmount } from './utils/txAmountGuard';
 import { usePgCloud } from './lib/postgresSyncBridge';
+import { isPostgresEngine } from './lib/dbEngine';
+import { apiHeartbeat } from './lib/postgresApiClient';
 import { normalizeDebtRecord } from './utils/debtNormalize';
 import { buildDemoData, isDemoId, stripDemo } from './utils/demoData';
 import { versionText } from './utils/versionText';
@@ -337,6 +339,22 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // [v7.6.64] Heading explanation behind an info icon (plans page).
   const plansInfo = useHeadingInfo();
+  // Presence heartbeat (Phase 4): ping every 60s while the tab is
+  // visible, ping on return to visible, stop on sign-out. Fire-and-forget.
+  useEffect(() => {
+    if (!user?.uid || isGuestSession || !isPostgresEngine()) return;
+    const ping = () => {
+      if (document.visibilityState === 'visible') void apiHeartbeat().catch(() => {});
+    };
+    ping();
+    const timer = window.setInterval(ping, 60_000);
+    const onVisible = () => ping();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [user?.uid, isGuestSession]);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   useEffect(() => {
     if (user && isAuthModalOpen) {

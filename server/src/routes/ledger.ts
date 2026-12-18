@@ -238,6 +238,9 @@ export async function postJournalEntryInTx(
       params.note?.trim() ? deriveBlindIndex(params.note, cfg.blindIndexPepper) : null,
       receiptEnc.enc,
       receiptEnc.ivTag,
+      params.shopName?.trim() ? params.shopName.trim() : null,
+      sourceEnc.enc,
+      sourceEnc.ivTag,
       params.debtId || null,
       params.debtRepaymentId || null,
       params.savingsPotId || null,
@@ -256,9 +259,6 @@ export async function postJournalEntryInTx(
       params.actorId,
       params.actorId,
       params.entryTimestampMs || Date.now(),
-      params.shopName?.trim() ? params.shopName.trim() : null,
-      sourceEnc.enc,
-      sourceEnc.ivTag,
     ],
   );
 

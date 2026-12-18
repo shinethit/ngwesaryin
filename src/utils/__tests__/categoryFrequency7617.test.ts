@@ -454,23 +454,23 @@ describe('picker wiring (v7.6.17)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.53");
-    expect(CURRENT_BUILD_NUMBER).toBe(462);
-    expect(VERSION_JSON.version).toBe("v7.7.53");
-    expect(VERSION_JSON.buildNumber).toBe(462);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.54");
+    expect(CURRENT_BUILD_NUMBER).toBe(463);
+    expect(VERSION_JSON.version).toBe("v7.7.54");
+    expect(VERSION_JSON.buildNumber).toBe(463);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.53");
-    expect(entry.buildNumber).toBe(462);
+    expect(entry.version).toBe("v7.7.54");
+    expect(entry.buildNumber).toBe(463);
     expect(entry.releaseDate).toBe('2026-12-18');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner)");
-    expect(entry.titleEn).toBe("Planner on the Daily Notes card");
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("Database error ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Database error fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard က နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner) ဆီ သွားစရာ မရှိခဲ့ဘဲ အဲဒီနေ့ အစီအစဉ် မရှိရင် Planner ရှိမှန်းတောင် မသိနိုင်ခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the Dashboard Daily Notes card had no way into the Planner, and with no plan that day nothing even showed the Planner exists.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Database ဆီ မှတ်တမ်းပို့တဲ့နေရာမှာ အချက်အလက် အစဉ် ၃ နေရာ လွဲနေလို့ ရက်စွဲနေရာကို ဂဏန်းတစ်လုံး ရောက်ပြီး မှတ်တမ်းအများကြီး Database error ပြနေခဲ့တာပါ။ မှတ်တမ်းတွေ မပျက်ပါ၊ စက်ထဲမှာ ကျန်နေပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — three values were out of order when records were sent to the database, so a single number landed in a date field and many records showed Database error. No records were lost; they stayed on the device.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

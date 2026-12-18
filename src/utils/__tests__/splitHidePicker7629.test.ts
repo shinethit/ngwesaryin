@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.53");
-    expect(CURRENT_BUILD_NUMBER).toBe(462);
-    expect(VERSION_JSON.version).toBe("v7.7.53");
-    expect(VERSION_JSON.buildNumber).toBe(462);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.54");
+    expect(CURRENT_BUILD_NUMBER).toBe(463);
+    expect(VERSION_JSON.version).toBe("v7.7.54");
+    expect(VERSION_JSON.buildNumber).toBe(463);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.53");
-    expect(entry.buildNumber).toBe(462);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard က နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner) ဆီ သွားစရာ မရှိခဲ့ဘဲ အဲဒီနေ့ အစီအစဉ် မရှိရင် Planner ရှိမှန်းတောင် မသိနိုင်ခဲ့ပါ။");
+    expect(entry.version).toBe("v7.7.54");
+    expect(entry.buildNumber).toBe(463);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Database ဆီ မှတ်တမ်းပို့တဲ့နေရာမှာ အချက်အလက် အစဉ် ၃ နေရာ လွဲနေလို့ ရက်စွဲနေရာကို ဂဏန်းတစ်လုံး ရောက်ပြီး မှတ်တမ်းအများကြီး Database error ပြနေခဲ့တာပါ။ မှတ်တမ်းတွေ မပျက်ပါ၊ စက်ထဲမှာ ကျန်နေပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

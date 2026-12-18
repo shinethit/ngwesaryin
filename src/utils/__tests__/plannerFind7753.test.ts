@@ -1,4 +1,4 @@
-// [v7.7.53] Planner discoverability (user, 2026-12-18: "planner
+// [v7.7.54] Planner discoverability (user, 2026-12-18: "planner
 // မတွေ့နေဘူး"): the Dashboard renders DayJournalCard, not
 // JournalView, and the card had no navigation at all — with no plan
 // that day nothing hinted the Planner exists. The card header row
@@ -20,7 +20,7 @@ const DASH = read('../../components/Dashboard.tsx');
 const VIEW = read('../../components/JournalView.tsx');
 const APP = read('../../App.tsx');
 
-describe('v7.7.53 Planner tabs on the Dashboard day-journal card', () => {
+describe('v7.7.54 Planner tabs on the Dashboard day-journal card', () => {
   it('card header carries Notes | Planner, each chip tapped itself', () => {
     expect(CARD).toContain('data-journal-card-tabs="true"');
     expect(CARD).toContain('data-journal-card-tab-notes="true"');
@@ -83,20 +83,20 @@ describe('v7.7.53 Planner tabs on the Dashboard day-journal card', () => {
   });
 
   it('version 7.7.53/462, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.53');
-    expect(CURRENT_BUILD_NUMBER).toBe(462);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.54');
+    expect(CURRENT_BUILD_NUMBER).toBe(463);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.53');
-    expect(v.buildNumber).toBe(462);
+    expect(v.version).toBe('v7.7.54');
+    expect(v.buildNumber).toBe(463);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.53');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(462);
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.54');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(463);
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.53');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.53';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.54');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.54';");
   });
 });

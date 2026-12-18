@@ -9,6 +9,9 @@ import { doc, setDoc, waitForPendingWrites, writeBatch } from 'firebase/firestor
 import { db, cleanForFirestore, handleFirestoreError, OperationType, withTimeout, auth, isQuotaExhausted, isPermissionError } from './firebase';
 import { generateEntityId } from '../utils/identity';
 import { executeSyncTask } from './syncTransport';
+import { isPostgresEngine } from './dbEngine';
+import { getInMemoryAccessToken } from './postgresApiClient';
+import { missingTxsToEnqueue, planDeadLetterRecovery } from '../utils/ledgerDateRecovery';
 import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
 import { guardTxAgainstZeroOverwrite } from '../utils/txAmountGuard';
 import {
@@ -97,6 +100,7 @@ const MAX_BACKOFF_MS = 30000;
 // from the queue.
 const PERMISSION_MAX_RETRIES = 2;
 const DEAD_LETTER_KEY = 'ngwe_sync_queue_dead_letter';
+const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_date_recovery_at';
 
 type QueueListener = (items: SyncQueueItem[], isProcessing: boolean) => void;
 
@@ -730,6 +734,7 @@ export class SyncQueueManager {
       return { succeeded: 0, failed: 0, awaitingConfirmation: 0, succeededEntityIds: [], succeededTxIds: [] };
     }
 
+    this.recoverLedgerDateDeadLetters();
     const now = Date.now();
     // Unstick tasks that have been in_progress for > 15 seconds
     this.queue.forEach((item) => {
@@ -910,6 +915,17 @@ export class SyncQueueManager {
     });
     if (trulyMissing.length === 0) {
       return { succeededCount: 0, failedCount: 0, newlyConfirmedTxIds: [] };
+    }
+
+    // [v7.7.54] Postgres session: NEVER write Firestore batch (wrong
+    // engine could look confirmed). Enqueue missing records (incl.
+    // no-queue-entry pending) through the normal queue transport.
+    if (isPostgresEngine() && getInMemoryAccessToken()) {
+      const busy = new Set([...this.queue, ...this.deadLetter].filter((q) => q.entityType === 'transactions').map((q) => q.entityId));
+      const toEnqueue = missingTxsToEnqueue(trulyMissing, cloudTxIds, busy);
+      toEnqueue.forEach((tx) => this.enqueue('transactions', tx.id, 'upsert', targetUid, tx));
+      const res = await this.processQueue();
+      return { succeededCount: res.succeeded, failedCount: res.failed, newlyConfirmedTxIds: res.succeededTxIds };
     }
 
     let succeededCount = 0;
@@ -1143,6 +1159,25 @@ export class SyncQueueManager {
     }
     this.saveQueue();
     this.notifyListeners();
+  }
+
+  /**
+   * [v7.7.54] Auto-requeue ONLY dead-letter items that failed with the
+   * server ledger DATE error, at most once per recovery interval.
+   * If the server fix is not deployed yet they may dead-letter again,
+   * but the next interval retries them — never permanently stuck.
+   * Other errors (permission etc.) are untouched.
+   */
+  public recoverLedgerDateDeadLetters(now = Date.now()): number {
+    let last = 0;
+    try { last = Number(localStorage.getItem(LEDGER_DATE_RECOVERY_KEY) || 0) || 0; } catch {}
+    const plan = planDeadLetterRecovery(this.deadLetter, new Set(this.queue.map((q) => q.id)), now, last);
+    if (!plan.due || plan.requeue.length === 0) return 0;
+    this.deadLetter = plan.keep;
+    plan.requeue.forEach((item) => this.queue.push({ ...item, status: 'pending', lastAttemptAt: 0, retryCount: 0, lastError: undefined }));
+    try { localStorage.setItem(LEDGER_DATE_RECOVERY_KEY, String(now)); } catch {}
+    this.saveDeadLetter(); this.saveQueue(); this.notifyListeners();
+    return plan.requeue.length;
   }
 
   /**

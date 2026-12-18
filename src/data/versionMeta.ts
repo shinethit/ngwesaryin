@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.53';
-export const CURRENT_BUILD_NUMBER = 462;
+export const CURRENT_APP_VERSION = 'v7.7.54';
+export const CURRENT_BUILD_NUMBER = 463;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.53',
-  buildNumber: 462,
+  version: 'v7.7.54',
+  buildNumber: 463,
   releaseDate: '2026-12-18',
-  releaseTime: '3:30 PM (MMT)',
-  titleMy: "နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner)",
-  titleEn: "Planner on the Daily Notes card",
-  tag: 'feature',
-  tagLabelMy: 'Feature အသစ်',
-  tagLabelEn: 'New Feature',
-  descriptionMy: "Dashboard က နေ့စဉ်မှတ်စု ကတ်ခေါင်းစဉ်မှာ ‘မှတ်စု | အစီအစဉ်’ ပါလာပြီး အစီအစဉ် ကို နှိပ်လိုက်တာနဲ့ Planner တိုက်ရိုက် ပွင့်ပါတယ်။",
-  descriptionEn: "The Dashboard Daily Notes card header now has Notes | Planner tabs; tapping Planner opens it directly.",
+  releaseTime: '4:30 PM (MMT)',
+  titleMy: "Database error ပြင်ဆင်ချက်",
+  titleEn: "Database error fix",
+  tag: 'fix',
+  tagLabelMy: 'ပြင်ဆင်ချက်',
+  tagLabelEn: 'Fix',
+  descriptionMy: "Database error ပြနေတဲ့ မှတ်တမ်းတွေ ပြင်ပြီး အလိုအလျောက် ပြန်ပို့ပေးပါသည်။",
+  descriptionEn: "Records showing Database error are fixed and resent automatically.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard က နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner) ဆီ သွားစရာ မရှိခဲ့ဘဲ အဲဒီနေ့ အစီအစဉ် မရှိရင် Planner ရှိမှန်းတောင် မသိနိုင်ခဲ့ပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ကတ်ခေါင်းစဉ် တစ်တန်းတည်းမှာ ‘မှတ်စု | အစီအစဉ်’ ထည့်ထားပြီး အစီအစဉ် ကို နှိပ်လိုက်တာနဲ့ Planner တိုက်ရိုက် ပွင့်ပါတယ်။ PIN လော့ခ်နဲ့ နေ့စဉ်မှတ်စု အဖွင့်/အပိတ် မပြောင်းပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖုန်းနဲ့ Desktop အရွယ်တွေမှာ ကတ်ကနေ အစီအစဉ်/မှတ်စု နှိပ်ဝင်တာ၊ PIN လော့ခ်၊ ပိတ်ထားချိန်နဲ့ view အားလုံး စမ်းသပ်စစ်ဆေးထားပါသည်။ မှတ်စု၊ အစီအစဉ်၊ မှတ်တမ်းများ မပြောင်းပါ။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — Database ဆီ မှတ်တမ်းပို့တဲ့နေရာမှာ အချက်အလက် အစဉ် ၃ နေရာ လွဲနေလို့ ရက်စွဲနေရာကို ဂဏန်းတစ်လုံး ရောက်ပြီး မှတ်တမ်းအများကြီး Database error ပြနေခဲ့တာပါ။ မှတ်တမ်းတွေ မပျက်ပါ၊ စက်ထဲမှာ ကျန်နေပါသည်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစဉ်ကို မှန်အောင် ပြင်ထားပြီး error နဲ့ ရပ်နေတဲ့ မှတ်တမ်းတွေကို အလိုအလျောက် ပြန်ပို့ပေးပါသည်။ Database မရောက်သေးတဲ့ မှတ်တမ်းတွေလည်း မှန်တဲ့ လမ်းကြောင်းကနေ ပြန်ပို့ပါသည်။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — အချက်အလက် ၄၄ ခု အစဉ်မှန်တာ၊ error မှတ်တမ်း ပြန်ပို့တာနဲ့ စမ်းသပ်မှုအားလုံး စစ်ဆေးထားပါသည်။",
   ],
   changesEn: [
-    "Root cause — the Dashboard Daily Notes card had no way into the Planner, and with no plan that day nothing even showed the Planner exists.",
-    "How it was fixed — the card header row now carries Notes | Planner tabs, and tapping Planner opens the Planner directly. The PIN lock and the Daily Notes on/off choice are unchanged.",
-    "Verification — tapping through from the card to Planner and Notes, the PIN lock, the turned-off state and every view were tested at phone and Desktop sizes. Notes, plans and records are unchanged.",
+    "Root cause — three values were out of order when records were sent to the database, so a single number landed in a date field and many records showed Database error. No records were lost; they stayed on the device.",
+    "How it was fixed — the order is corrected, records stopped by this error are resent automatically, and records not yet in the database go through the correct path.",
+    "Verification — all 44 values aligned, error-record resending, and the full test suite were checked.",
   ],
   changesTh: [],
   changesZh: [],

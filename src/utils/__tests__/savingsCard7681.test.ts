@@ -329,24 +329,24 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.53");
-    expect(CURRENT_BUILD_NUMBER).toBe(462);
-    expect(VERSION_JSON.version).toBe("v7.7.53");
-    expect(VERSION_JSON.buildNumber).toBe(462);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.54");
+    expect(CURRENT_BUILD_NUMBER).toBe(463);
+    expect(VERSION_JSON.version).toBe("v7.7.54");
+    expect(VERSION_JSON.buildNumber).toBe(463);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.53");
-    expect(top.buildNumber).toBe(462);
+    expect(top.version).toBe("v7.7.54");
+    expect(top.buildNumber).toBe(463);
     expect(top.releaseDate).toBe('2026-12-18');
-    expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner)");
-    expect(top.titleEn).toBe("Planner on the Daily Notes card");
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe("Database error ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Database error fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Dashboard က နေ့စဉ်မှတ်စု ကတ်မှာ အစီအစဉ် (Planner) ဆီ သွားစရာ မရှိခဲ့ဘဲ အဲဒီနေ့ အစီအစဉ် မရှိရင် Planner ရှိမှန်းတောင် မသိနိုင်ခဲ့ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — the Dashboard Daily Notes card had no way into the Planner, and with no plan that day nothing even showed the Planner exists.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Database ဆီ မှတ်တမ်းပို့တဲ့နေရာမှာ အချက်အလက် အစဉ် ၃ နေရာ လွဲနေလို့ ရက်စွဲနေရာကို ဂဏန်းတစ်လုံး ရောက်ပြီး မှတ်တမ်းအများကြီး Database error ပြနေခဲ့တာပါ။ မှတ်တမ်းတွေ မပျက်ပါ၊ စက်ထဲမှာ ကျန်နေပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — three values were out of order when records were sent to the database, so a single number landed in a date field and many records showed Database error. No records were lost; they stayed on the device.");
   });
 });

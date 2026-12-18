@@ -46,6 +46,8 @@ body {
   padding: 24px;
   background: #fff;
   color: #000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
   font-family: 'Pyidaungsu', 'Padauk', 'Noto Sans Myanmar', 'Noto Sans Thai', 'Thonburi', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', system-ui, sans-serif;
 }
 @page {
@@ -118,6 +120,34 @@ body {
   color: #be123c;
 }
 
+.stmt .stmt-donut-bg {
+  stroke: none;
+}
+
+.stmt .stmt-balance-cell {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.stmt .stmt-balance-negative {
+  background: #fee2e2;
+  color: #be123c;
+  fill: #fee2e2;
+}
+
+.stmt .stmt-balance-low {
+  background: #fef08a;
+  color: #be123c;
+  fill: #fef08a;
+}
+
+.stmt .stmt-balance-high {
+  background: #dcfce7;
+  color: #047857;
+  fill: #dcfce7;
+}
+
 .stmt .stmt-group-row th {
   background: #eee;
   font-weight: 700;
@@ -176,6 +206,15 @@ body {
   font-size: 10px;
   font-weight: 800;
   fill: #000;
+}
+
+.stmt .stmt-donut-balance.stmt-balance-negative,
+.stmt .stmt-donut-balance.stmt-balance-low {
+  fill: #be123c;
+}
+
+.stmt .stmt-donut-balance.stmt-balance-high {
+  fill: #047857;
 }
 
 .stmt .stmt-donut-label {

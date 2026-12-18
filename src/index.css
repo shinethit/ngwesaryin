@@ -527,6 +527,38 @@ html[data-theme='dark'][data-accent="espresso"] .text-violet-600 {
   color: #be123c;
 }
 
+/* [v7.7.62] Balance cells only: negative pale red + red text,
+   0..100,000 yellow + red text, over 100,000 pale green + green
+   text. fill colours the donut-centre circle; the centre text
+   overrides it below. */
+.stmt .stmt-donut-bg {
+  stroke: none;
+}
+
+.stmt .stmt-balance-cell {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.stmt .stmt-balance-negative {
+  background: #fee2e2;
+  color: #be123c;
+  fill: #fee2e2;
+}
+
+.stmt .stmt-balance-low {
+  background: #fef08a;
+  color: #be123c;
+  fill: #fef08a;
+}
+
+.stmt .stmt-balance-high {
+  background: #dcfce7;
+  color: #047857;
+  fill: #dcfce7;
+}
+
 .stmt .stmt-group-row th {
   background: #eee;
   font-weight: 700;
@@ -589,6 +621,16 @@ html[data-theme='dark'][data-accent="espresso"] .text-violet-600 {
   font-size: 10px;
   font-weight: 800;
   fill: #000;
+}
+
+/* [v7.7.62] SVG text takes fill, not color. */
+.stmt .stmt-donut-balance.stmt-balance-negative,
+.stmt .stmt-donut-balance.stmt-balance-low {
+  fill: #be123c;
+}
+
+.stmt .stmt-donut-balance.stmt-balance-high {
+  fill: #047857;
 }
 
 .stmt .stmt-donut-label {

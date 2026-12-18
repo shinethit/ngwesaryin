@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.61';
-export const CURRENT_BUILD_NUMBER = 470;
+export const CURRENT_APP_VERSION = 'v7.7.62';
+export const CURRENT_BUILD_NUMBER = 471;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.61',
-  buildNumber: 470,
-  releaseDate: '2026-12-18',
+  version: 'v7.7.62',
+  buildNumber: 471,
+  releaseDate: '2026-12-19',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "ခရစ္စမတ် နှင်းကျ Theme",
-  titleEn: "Christmas snow theme",
+  titleMy: "PDF လက်ကျန် အရောင် ၃ မျိုး",
+  titleEn: "Three balance colours in PDF",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "ဆောင်းတွင်းမှာ နှင်းကျပြီး ခရစ္စမတ် အလှဆင်လေးများ ပါပါပြီ။",
-  descriptionEn: "Falling snow and small Christmas touches for winter.",
+  descriptionMy: "PDF လက်ကျန်မှာ ပမာဏအလိုက် အရောင် ၃ မျိုး ပြပါပြီ။",
+  descriptionEn: "The PDF balance now shows three colours by amount.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — ခရစ္စမတ်နဲ့ ဆောင်းတွင်း ကာလမှာ App က ပုံမှန်အတိုင်းပဲ ဖြစ်နေပြီး ရာသီအလိုက် အလှဆင်တာ မရှိသေးပါ။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — နှင်းပွင့်လေးများ ဖြည်းဖြည်း ကျလာပြီး လက်ကျန်ကတ်မှာ မီးကြိုးလေး၊ ခရစ္စမတ်သစ်ပင်နဲ့ လက်ဆောင်လေး၊ နှုတ်ခွန်းဆက်စကား ပါလာပါသည်။ အရောင်နဲ့ အထားအသို မပြောင်းပါ။ ဆက်တင်ထဲက ရာသီ Theme မှာ အလိုအလျောက် (ဒီဇင်ဘာ ၁ – ဇန်နဝါရီ ၅)၊ ဖွင့်မည်၊ ပိတ်မည် ရွေးနိုင်ပြီး ပိတ်ထားရင် ပုံမှန် App အတိုင်းပဲ ဖြစ်ပါသည်။ App ပိတ်ထားချိန် နှင်းမကျလို့ ဘက်ထရီ မကုန်ပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖုန်းနဲ့ Desktop အရွယ်၊ အလင်းနဲ့ အမှောင် နှစ်မျိုးလုံးမှာ နှင်းကျတာ၊ မီးကြိုးနဲ့ သစ်ပင်၊ နှုတ်ခွန်းဆက်၊ ဆက်တင်က အလိုအလျောက်/ဖွင့်/ပိတ် ရွေးတာနဲ့ ပိတ်ရင် ပုံမှန်ပြန်ဖြစ်တာ၊ view အားလုံး စမ်းသပ်စစ်ဆေးထားပါသည်။ မှတ်တမ်းနဲ့ အချက်အလက်များ မပြောင်းပါ။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ထွက်ငွေ ဝင်ငွေထက် များပြီး လက်ကျန် အနှုတ်ဖြစ်နေရင်လည်း အမည်းရောင်ပဲ ပြနေလို့ အနှုတ်ဖြစ်နေတာ သတိမထားမိနိုင်ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — PDF လက်ကျန်မှာ အရောင် ၃ မျိုး ဖြစ်ပါပြီ။ အနှုတ်ဆိုရင် အနီဖျော့ နောက်ခံနဲ့ အနီစာ၊ ၀ ကနေ ၁၀၀,၀၀၀ အထိဆိုရင် အဝါ နောက်ခံနဲ့ အနီစာ၊ ၁၀၀,၀၀၀ ကျော်ရင် အစိမ်းဖျော့ နောက်ခံနဲ့ အစိမ်းစာ ဖြစ်ပါသည်။ ဂရပ်ဖ်အလယ်က လက်ကျန်ရော ဘေးက လက်ကျန်စာရင်းပါ တူတူ ဖြစ်ပြီး ဝင်ငွေ/ထွက်ငွေ ပမာဏ အရောင်တွေ၊ အနှုတ်လက္ခဏာနဲ့ ကိန်းဂဏန်းတွေ မပြောင်းပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — လက်ကျန် -၁၊ ၀၊ ၁၀၀,၀၀၀၊ ၁၀၀,၀၀၁ အစွန်းတန်ဖိုးများနဲ့ အရောင် ၃ မျိုးလုံး နမူနာ PDF ထုတ်ပြီး မြင်ရတာ၊ view အားလုံးနဲ့ စမ်းသပ်ချက်အားလုံး စစ်ဆေးထားပါသည်။ မှတ်တမ်းနဲ့ အချက်အလက်များ မပြောင်းပါ။",
   ],
   changesEn: [
-    "Root cause — through Christmas and winter the app looked exactly as usual, with no seasonal touches.",
-    "How it was fixed — snowflakes now drift gently down, and the balance card carries a string of lights, a small Christmas tree with a gift, and a short greeting. Colours and layout are unchanged. Settings has Seasonal Theme: Auto (1 December to 5 January), On, or Off — off is exactly the normal app. Snow stops while the app is in the background, so it does not use battery.",
-    "Verification — at phone and Desktop sizes, in light and dark, the falling snow, lights and tree, the greeting, the Auto/On/Off setting with off returning to the normal app, and every view were checked. Records and data are unchanged.",
+    "Root cause — in the PDF statement, when expense was more than income and the balance was negative, it still showed in plain black, so a negative balance was easy to miss.",
+    "How it was fixed — the PDF balance now has three colours. Negative: pale red background with red text. 0 to 100,000: yellow background with red text. Over 100,000: pale green background with green text. The chart centre and the balance row beside it match, and income/expense amount colours, the minus sign and the figures are unchanged.",
+    "Verification — the exact boundary balances -1, 0, 100,000 and 100,001 and all three colours were produced in sample PDFs and confirmed; every view and the full test suite were checked. Records and data are unchanged.",
   ],
   changesTh: [],
   changesZh: [],

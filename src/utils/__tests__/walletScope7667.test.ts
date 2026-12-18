@@ -44,23 +44,23 @@ describe('getSingleSelectedWalletId helper (v7.6.67)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.61");
-    expect(CURRENT_BUILD_NUMBER).toBe(470);
-    expect(VERSION_JSON.version).toBe("v7.7.61");
-    expect(VERSION_JSON.buildNumber).toBe(470);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.62");
+    expect(CURRENT_BUILD_NUMBER).toBe(471);
+    expect(VERSION_JSON.version).toBe("v7.7.62");
+    expect(VERSION_JSON.buildNumber).toBe(471);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.61");
-    expect(entry.buildNumber).toBe(470);
-    expect(entry.releaseDate).toBe('2026-12-18');
+    expect(entry.version).toBe("v7.7.62");
+    expect(entry.buildNumber).toBe(471);
+    expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ခရစ္စမတ် နှင်းကျ Theme");
-    expect(entry.titleEn).toBe("Christmas snow theme");
+    expect(entry.titleMy).toBe("PDF လက်ကျန် အရောင် ၃ မျိုး");
+    expect(entry.titleEn).toBe("Three balance colours in PDF");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခရစ္စမတ်နဲ့ ဆောင်းတွင်း ကာလမှာ App က ပုံမှန်အတိုင်းပဲ ဖြစ်နေပြီး ရာသီအလိုက် အလှဆင်တာ မရှိသေးပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — through Christmas and winter the app looked exactly as usual, with no seasonal touches.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ထွက်ငွေ ဝင်ငွေထက် များပြီး လက်ကျန် အနှုတ်ဖြစ်နေရင်လည်း အမည်းရောင်ပဲ ပြနေလို့ အနှုတ်ဖြစ်နေတာ သတိမထားမိနိုင်ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — in the PDF statement, when expense was more than income and the balance was negative, it still showed in plain black, so a negative balance was easy to miss.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

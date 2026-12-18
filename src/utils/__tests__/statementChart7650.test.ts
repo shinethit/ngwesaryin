@@ -139,13 +139,13 @@ describe('Quick Access accounting-first shortcuts (phase9)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.61");
-    expect(CURRENT_BUILD_NUMBER).toBe(470);
-    expect(VERSION_JSON.version).toBe("v7.7.61");
-    expect(VERSION_JSON.buildNumber).toBe(470);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.62");
+    expect(CURRENT_BUILD_NUMBER).toBe(471);
+    expect(VERSION_JSON.version).toBe("v7.7.62");
+    expect(VERSION_JSON.buildNumber).toBe(471);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.61");
-    expect(top.buildNumber).toBe(470);
+    expect(top.version).toBe("v7.7.62");
+    expect(top.buildNumber).toBe(471);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);

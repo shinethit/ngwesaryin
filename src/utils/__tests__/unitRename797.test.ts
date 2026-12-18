@@ -360,17 +360,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.61");
-    expect(CURRENT_BUILD_NUMBER).toBe(470);
-    expect(VERSION_JSON.version).toBe("v7.7.61");
-    expect(VERSION_JSON.buildNumber).toBe(470);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.62");
+    expect(CURRENT_BUILD_NUMBER).toBe(471);
+    expect(VERSION_JSON.version).toBe("v7.7.62");
+    expect(VERSION_JSON.buildNumber).toBe(471);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.61");
-    expect(entry.buildNumber).toBe(470);
-    expect(entry.releaseDate).toBe('2026-12-18');
+    expect(entry.version).toBe("v7.7.62");
+    expect(entry.buildNumber).toBe(471);
+    expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ခရစ္စမတ် နှင်းကျ Theme");
-    expect(entry.titleEn).toBe("Christmas snow theme");
+    expect(entry.titleMy).toBe("PDF လက်ကျန် အရောင် ၃ မျိုး");
+    expect(entry.titleEn).toBe("Three balance colours in PDF");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

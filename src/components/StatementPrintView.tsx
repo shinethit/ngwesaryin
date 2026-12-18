@@ -183,6 +183,18 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
 
   // Donut geometry: pathLength=100 makes dash units whole percents;
   // dashoffset 25 starts the first slice at the top.
+  // [v7.7.62] Balance colour rule (balance cells ONLY — income/
+  // expense amounts keep their own colours): negative = pale red
+  // background + red text; 0..100,000 inclusive = yellow
+  // background + red text; over 100,000 = pale green background +
+  // green text. The statement has no running-balance rows: the
+  // donut centre and the legend balance cell are its balance cells.
+  const balanceClass =
+    data.balance < 0
+      ? 'stmt-balance-negative'
+      : data.balance > 100000
+        ? 'stmt-balance-high'
+        : 'stmt-balance-low';
   const { incomeShare, expenseShare } = flowShares(data.income, data.expense);
   const incomePct = percentOf(data.income, data.income + data.expense);
   const expensePct = percentOf(data.expense, data.income + data.expense);
@@ -305,7 +317,8 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
               />
             </>
           )}
-          <text x="60" y="58" textAnchor="middle" className="stmt-donut-balance">
+          <circle cx="60" cy="60" r="39.2" className={`stmt-donut-bg ${balanceClass}`} />
+          <text x="60" y="58" textAnchor="middle" className={`stmt-donut-balance ${balanceClass}`}>
             {formatMMK(data.balance)}
           </text>
           <text x="60" y="72" textAnchor="middle" className="stmt-donut-label">
@@ -328,7 +341,7 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
           <div className="stmt-legend-row">
             <span className="stmt-dot stmt-dot-balance" />
             <span className="stmt-legend-name">{pick('လက်ကျန်', 'Balance', lang)}</span>
-            <span className="stmt-num">{formatMMK(data.balance)}</span>
+            <span className={`stmt-num stmt-balance-cell ${balanceClass}`}>{formatMMK(data.balance)}</span>
             <span className="stmt-num">—</span>
           </div>
         </div>

@@ -217,6 +217,7 @@ import {
 import { pick, pickTpl, ensureLocaleTablesLoaded, subscribeLocaleTablesReady } from './utils/i18nText';
 import { alternateHostUrl, shouldShowOfflineBanner } from './utils/hostReachability';
 import { parseShortcutAction } from './utils/wiseflowBatch2';
+import { setBugReportScreen } from './lib/bugReport';
 
 // Lazy loaded heavy/secondary components
 const AdminPanel = lazyWithRetry(() => import('./components/AdminPanel').then(m => ({ default: m.AdminPanel })));
@@ -526,6 +527,7 @@ export default function App() {
   const prevTabRef = useRef<string>(defaultStartTab || 'dashboard');
   const activeTabRef = useRef<string>(defaultStartTab || 'dashboard');
   activeTabRef.current = activeTab;
+  setBugReportScreen(activeTab);
   // [v7.7.2 F-01] Save the scroll position CONTINUOUSLY for the
   // current tab. The old effect saved window.scrollY for the
   // previous tab AFTER the new (shorter) tab rendered, when the

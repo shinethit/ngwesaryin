@@ -61,9 +61,9 @@ describe('bug report guardrails (source pins)', () => {
     expect(getSection).not.toContain('f.screenshot');
     expect(server).toContain("adminRoutes.get('/feedback/:id/screenshot'");
   });
-  it('breadcrumb never captures label text or input values', () => {
-    expect(client).not.toContain('textContent');
-    expect(client).toContain("tap:${el.tagName.toLowerCase()}");
+  it('beta policy: label text allowed, secret labels dropped, no input values', () => {
+    expect(client).toContain('docs/beta-data-policy.md');
+    expect(client).toContain('password|pin|token|secret|otp');
     expect(client).not.toContain('.value');
   });
   it('caps: context 64KB, screenshot 1.5MB, rate limit', () => {

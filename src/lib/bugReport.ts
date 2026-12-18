@@ -1,6 +1,9 @@
 // Bug report context capture: breadcrumbs, error log, API log.
-// Privacy contract: NEVER input values, ledger amounts, tokens,
-// request/response bodies, or tap label text (may hold user data).
+// Beta data policy: docs/beta-data-policy.md (2026-12-18).
+// Beta period: tap label text allowed (admin-only visibility).
+// NEVER, any period: input values, password/PIN/token, request/response
+// bodies. Mixed sensitive data must be filtered on-device by a system
+// model before capture; no model available = do not collect it.
 import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER } from '../data/versionMeta';
 
 export interface Breadcrumb { t: number; type: 'route' | 'tap' | 'modal' | 'api' | 'error'; label: string }
@@ -147,9 +150,11 @@ export function installBugReportCapture(onGlobalError?: (message: string) => voi
     try {
       const el = (e.target as HTMLElement | null)?.closest?.('button, a, [role="button"]') as HTMLElement | null;
       if (!el) return;
-      // Guardrail: never label text (can contain wallet/shop names).
+      // Beta policy: label text allowed; secret-pattern labels dropped.
       const testId = el.getAttribute('data-testid');
-      const label = testId ? `tap:${testId.slice(0, 40)}` : `tap:${el.tagName.toLowerCase()}`;
+      const text = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      const safeText = text && !/password|pin|token|secret|otp/i.test(text) ? redactText(text) : '';
+      const label = safeText ? `tap:${safeText}` : testId ? `tap:${testId.slice(0, 40)}` : `tap:${el.tagName.toLowerCase()}`;
       breadcrumbs.push({ t: Date.now(), type: 'tap', label });
     } catch { /* ignore */ }
   }, true);

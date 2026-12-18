@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.57");
-    expect(CURRENT_BUILD_NUMBER).toBe(466);
-    expect(VERSION_JSON.version).toBe("v7.7.57");
-    expect(VERSION_JSON.buildNumber).toBe(466);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.58");
+    expect(CURRENT_BUILD_NUMBER).toBe(467);
+    expect(VERSION_JSON.version).toBe("v7.7.58");
+    expect(VERSION_JSON.buildNumber).toBe(467);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.57");
-    expect(top.buildNumber).toBe(466);
+    expect(top.version).toBe("v7.7.58");
+    expect(top.buildNumber).toBe(467);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အစီအစဉ် ထပ်လုပ်၊ သတိပေး၊ အရေးကြီးမှု");
-    expect(top.titleEn).toBe("Planner repeat, reminder, priority");
+    expect(top.titleMy).toBe("အမှား တင်ပြရန် စနစ်");
+    expect(top.titleEn).toBe("Bug report system");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

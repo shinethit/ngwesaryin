@@ -261,23 +261,23 @@ const VERSION_JSON = JSON.parse(
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.60");
-    expect(CURRENT_BUILD_NUMBER).toBe(469);
-    expect(VERSION_JSON.version).toBe("v7.7.60");
-    expect(VERSION_JSON.buildNumber).toBe(469);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.61");
+    expect(CURRENT_BUILD_NUMBER).toBe(470);
+    expect(VERSION_JSON.version).toBe("v7.7.61");
+    expect(VERSION_JSON.buildNumber).toBe(470);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.60");
-    expect(entry.buildNumber).toBe(469);
+    expect(entry.version).toBe("v7.7.61");
+    expect(entry.buildNumber).toBe(470);
     expect(entry.releaseDate).toBe('2026-12-18');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မျက်နှာပြင် ရှင်းလင်းချက်");
-    expect(entry.titleEn).toBe("Interface cleanup");
+    expect(entry.titleMy).toBe("ခရစ္စမတ် နှင်းကျ Theme");
+    expect(entry.titleEn).toBe("Christmas snow theme");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(1);
-    expect(entry.changesEn).toHaveLength(1);
-    expect(entry.changesMy[0]).toBe("မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။");
-    expect(entry.changesEn[0]).toBe("Cleaner interface.");
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခရစ္စမတ်နဲ့ ဆောင်းတွင်း ကာလမှာ App က ပုံမှန်အတိုင်းပဲ ဖြစ်နေပြီး ရာသီအလိုက် အလှဆင်တာ မရှိသေးပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — through Christmas and winter the app looked exactly as usual, with no seasonal touches.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

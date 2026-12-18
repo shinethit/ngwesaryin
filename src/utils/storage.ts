@@ -53,6 +53,7 @@ const __DEVICE_GLOBAL_KEYS = new Set<string>([
   'ngwe_smart_units',        // smart hierarchical units ('off' | 'decimal' | 'split')
   'ngwe_smart_numerals',     // smart unit numeral format ('latin' | 'myanmar')
   'ngwe_ui_mode',
+  'ngwe_seasonal_theme',  // [v7.7.61] seasonal snow auto/on/off, per-device display preference
   'ngwe_hide_balances',
   'ngwe_tutorial_v8_seen',
   'ngwe_dismissed_tips',

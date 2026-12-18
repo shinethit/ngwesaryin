@@ -32,35 +32,35 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.60');
-    expect(CURRENT_BUILD_NUMBER).toBe(469);
-    expect(VERSION_JSON.version).toBe('v7.7.60');
-    expect(VERSION_JSON.buildNumber).toBe(469);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.61');
+    expect(CURRENT_BUILD_NUMBER).toBe(470);
+    expect(VERSION_JSON.version).toBe('v7.7.61');
+    expect(VERSION_JSON.buildNumber).toBe(470);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.60');
-    expect(top.buildNumber).toBe(469);
+    expect(top.version).toBe('v7.7.61');
+    expect(top.buildNumber).toBe(470);
     expect(top.releaseDate).toBe('2026-12-18');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(1);
-    expect(top.changesEn).toHaveLength(1);
+    expect(top.changesMy).toHaveLength(3);
+    expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Cleaner interface.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ခရစ္စမတ်နဲ့ ဆောင်းတွင်း ကာလမှာ App က ပုံမှန်အတိုင်းပဲ ဖြစ်နေပြီး ရာသီအလိုက် အလှဆင်တာ မရှိသေးပါ။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — through Christmas and winter the app looked exactly as usual, with no seasonal touches.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[53];
+    const second = VERSION_HISTORY[54];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[54];
+    const third = VERSION_HISTORY[55];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

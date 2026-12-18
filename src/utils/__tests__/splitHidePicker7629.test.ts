@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.60");
-    expect(CURRENT_BUILD_NUMBER).toBe(469);
-    expect(VERSION_JSON.version).toBe("v7.7.60");
-    expect(VERSION_JSON.buildNumber).toBe(469);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.61");
+    expect(CURRENT_BUILD_NUMBER).toBe(470);
+    expect(VERSION_JSON.version).toBe("v7.7.61");
+    expect(VERSION_JSON.buildNumber).toBe(470);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.60");
-    expect(entry.buildNumber).toBe(469);
-    expect(entry.changesMy[0]).toBe("မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။");
+    expect(entry.version).toBe("v7.7.61");
+    expect(entry.buildNumber).toBe(470);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ခရစ္စမတ်နဲ့ ဆောင်းတွင်း ကာလမှာ App က ပုံမှန်အတိုင်းပဲ ဖြစ်နေပြီး ရာသီအလိုက် အလှဆင်တာ မရှိသေးပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

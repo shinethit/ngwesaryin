@@ -7,6 +7,7 @@ import App from './App.tsx';
 import { BugReportHost } from './components/BugReportSheet.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { PreferencesProvider } from './context/PreferencesContext.tsx';
+import { SeasonalSnow } from './components/SeasonalTheme.tsx';
 import { hydrateEncryptedStorageVault } from './utils/storage';
 import './index.css';
 
@@ -225,6 +226,7 @@ if (rootElement) {
               <MotionConfig reducedMotion="user">
                 <AuthProvider>
                   <PreferencesProvider>
+                    <SeasonalSnow />
                     <App />
                   </PreferencesProvider>
                 </AuthProvider>

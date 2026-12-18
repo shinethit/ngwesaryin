@@ -12,6 +12,27 @@ export type { VersionItem };
 export const VERSION_HISTORY: VersionItem[] = [
   LATEST_VERSION_ENTRY,
   {
+    version: 'v7.7.60',
+    buildNumber: 469,
+    releaseDate: '2026-12-18',
+    releaseTime: '6:00 PM (MMT)',
+    titleMy: "မျက်နှာပြင် ရှင်းလင်းချက်",
+    titleEn: "Interface cleanup",
+    tag: 'fix',
+    tagLabelMy: 'ပြင်ဆင်ချက်',
+    tagLabelEn: 'Fix',
+    descriptionMy: "မလိုအပ်တဲ့ ခလုတ်တွေ ဖယ်ထားပါတယ်။",
+    descriptionEn: "Removed unneeded buttons.",
+    changesMy: [
+      "မျက်နှာပြင် ပိုရှင်းသွားပါပြီ။",
+    ],
+    changesEn: [
+      "Cleaner interface.",
+    ],
+    changesTh: [],
+    changesZh: [],
+  },
+  {
     version: 'v7.7.59',
     buildNumber: 468,
     releaseDate: '2026-12-18',

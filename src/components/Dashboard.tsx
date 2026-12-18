@@ -42,6 +42,7 @@ import { FxRateNotice } from './FxRateNotice';
 import { SafeToSpendCard } from './SafeToSpendCard';
 import { canDuplicateTransaction } from '../utils/transactionDuplicate';
 import { loadMinimalMode, saveMinimalMode } from '../utils/wiseflowBatch2';
+import { SeasonalGreeting, SeasonalHeroDecor } from './SeasonalTheme';
 
 interface DashboardProps {
   transactions: Transaction[];
@@ -533,7 +534,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
 
       {/* HERO (Royal Violet & Gold) */}
-      <div className="bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
+      <div className="relative bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
+        <SeasonalHeroDecor />
         <div className="flex items-center gap-1.5 sm:gap-2">
           <div className="text-[10px] sm:text-[11px] text-amber-200/90 font-bold shrink-0 whitespace-nowrap" data-hero-balance-label="true">
             {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
@@ -662,7 +664,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         )}
         {/* [v7.5.60 S1] Period label for the income/expense/net row. */}
         <div className="text-[11px] font-semibold text-slate-400 mt-1.5">
-          {periodLabel} · {pick('ဝင်ငွေ / ထွက်ငွေ', 'Income / Expense', lang)}
+          {periodLabel} · {pick('ဝင်ငွေ / ထွက်ငွေ', 'Income / Expense', lang)}<SeasonalGreeting lang={lang} />
         </div>
         <div className="flex items-center gap-4 mt-1 text-xs flex-wrap">
           <span className="flex items-center gap-1 text-emerald-400 font-bold">

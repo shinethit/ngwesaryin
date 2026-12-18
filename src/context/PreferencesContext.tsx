@@ -1,5 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { safeGetItem, safeSetItem } from '../utils/storage';
+import { parseSeasonalThemeMode, type SeasonalThemeMode } from '../utils/seasonalTheme';
+
+export type { SeasonalThemeMode };
 
 export type ThemeMode = 'light' | 'dark';
 export type AccentTheme = 'violet' | 'mint' | 'graphite' | 'espresso';
@@ -62,6 +65,8 @@ interface PreferencesContextValue {
   setDefaultQuickEntryType: (t: QuickEntryDefaultType) => void;
   navLabelMode: NavLabelMode;
   setNavLabelMode: (mode: NavLabelMode) => void;
+  seasonalThemeMode: SeasonalThemeMode;
+  setSeasonalThemeMode: (mode: SeasonalThemeMode) => void;
   resetUiPreferences: () => void;
 }
 
@@ -75,6 +80,7 @@ const DISMISSED_TIPS_KEY = 'ngwe_dismissed_tips';
 const DEFAULT_TAB_KEY = 'ngwe_default_tab';
 const QUICK_ENTRY_DEFAULT_KEY = 'ngwe_quick_entry_default';
 const NAV_LABEL_MODE_KEY = 'ngwe_nav_label_mode';
+const SEASONAL_THEME_KEY = 'ngwe_seasonal_theme';
 
 function readDefaultStartTab(): DefaultStartTab {
   try {
@@ -206,6 +212,8 @@ const PreferencesContext = createContext<PreferencesContextValue>({
   setDefaultQuickEntryType: () => {},
   navLabelMode: 'icon-text',
   setNavLabelMode: () => {},
+  seasonalThemeMode: 'auto',
+  setSeasonalThemeMode: () => {},
   resetUiPreferences: () => {},
 });
 
@@ -228,6 +236,9 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [defaultQuickEntryType, setDefaultQuickEntryTypeState] =
     useState<QuickEntryDefaultType>(readQuickEntryDefault);
   const [navLabelMode, setNavLabelModeState] = useState<NavLabelMode>(readNavLabelMode);
+  const [seasonalThemeMode, setSeasonalThemeModeState] = useState<SeasonalThemeMode>(() =>
+    parseSeasonalThemeMode(safeGetItem(SEASONAL_THEME_KEY)),
+  );
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -381,6 +392,11 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     safeSetItem(NAV_LABEL_MODE_KEY, JSON.stringify(mode));
   }, []);
 
+  const setSeasonalThemeMode = useCallback((mode: SeasonalThemeMode) => {
+    setSeasonalThemeModeState(mode);
+    safeSetItem(SEASONAL_THEME_KEY, JSON.stringify(mode));
+  }, []);
+
   const resetUiPreferences = useCallback(() => {
     setThemeModeState('light');
     safeSetItem(THEME_MODE_KEY, JSON.stringify('light'));
@@ -396,6 +412,8 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     safeSetItem(QUICK_ENTRY_DEFAULT_KEY, JSON.stringify('expense'));
     setNavLabelModeState('icon-text');
     safeSetItem(NAV_LABEL_MODE_KEY, JSON.stringify('icon-text'));
+    setSeasonalThemeModeState('auto');
+    safeSetItem(SEASONAL_THEME_KEY, JSON.stringify('auto'));
   }, []);
 
   return (
@@ -433,6 +451,8 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setDefaultQuickEntryType,
         navLabelMode,
         setNavLabelMode,
+        seasonalThemeMode,
+        setSeasonalThemeMode,
         resetUiPreferences,
       }}
     >

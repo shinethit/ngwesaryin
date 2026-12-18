@@ -108,10 +108,10 @@ describe('v7.7.50 vehicle form only for cat_vehicle', () => {
 
   it('version pins', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.60');
-    expect(v.buildNumber).toBe(469);
-    expect(v.changesMy).toHaveLength(1);
-    expect(v.changesEn).toHaveLength(1);
+    expect(v.version).toBe('v7.7.61');
+    expect(v.buildNumber).toBe(470);
+    expect(v.changesMy).toHaveLength(3);
+    expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
   });
 });

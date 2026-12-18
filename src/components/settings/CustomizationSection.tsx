@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Moon,
   Palette,
+  Snowflake,
   Sparkles,
   Store,
   Sun,
@@ -48,6 +49,8 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
     setDefaultQuickEntryType,
     navLabelMode,
     setNavLabelMode,
+    seasonalThemeMode,
+    setSeasonalThemeMode,
   } = usePreferences();
 
   const logoOptions: Array<{
@@ -174,6 +177,38 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
                 style={{ backgroundColor: opt.swatch }}
               />
               <span className="text-sm font-bold text-slate-900">{opt.label}</span>
+            </button>
+          ))}
+        </div>
+      </SettingsCardGroup>
+
+      {/* [v7.7.61] Seasonal theme: snow + small Christmas touches.
+          Auto = 1 Dec to 5 Jan; off = the normal app, unchanged. */}
+      <SettingsCardGroup
+        icon={<Snowflake className="w-4 h-4" />}
+        title={pick('ရာသီ Theme', 'Seasonal Theme', lang)}
+        subtitle={pick('နှင်းကျတာနဲ့ ခရစ္စမတ် အလှဆင်လေးများ', 'Falling snow and small Christmas touches', lang)}
+      >
+        <div className="grid grid-cols-3 gap-2.5" data-seasonal-setting="true">
+          {([
+            { id: 'auto', title: pick('အလိုအလျောက်', 'Auto', lang), desc: pick('ဒီဇင်ဘာ ၁ – ဇန်နဝါရီ ၅', '1 Dec – 5 Jan', lang) },
+            { id: 'on', title: pick('ဖွင့်မည်', 'On', lang), desc: pick('အမြဲ ပြမည်', 'Always show', lang) },
+            { id: 'off', title: pick('ပိတ်မည်', 'Off', lang), desc: pick('ပုံမှန်အတိုင်း', 'Normal app', lang) },
+          ] as const).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              id={`settings-seasonal-${opt.id}`}
+              aria-pressed={seasonalThemeMode === opt.id}
+              onClick={() => setSeasonalThemeMode(opt.id)}
+              className={`min-h-11 p-2.5 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                seasonalThemeMode === opt.id
+                  ? 'border-violet-500 bg-violet-50/70 shadow-2xs'
+                  : 'border-slate-200 hover:border-violet-300 bg-slate-50/70'
+              }`}
+            >
+              <div className="text-[13px] leading-snug font-bold text-slate-900">{opt.title}</div>
+              <div className="text-[10px] text-slate-500 leading-snug mt-0.5">{opt.desc}</div>
             </button>
           ))}
         </div>

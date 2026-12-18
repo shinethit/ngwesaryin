@@ -99,9 +99,9 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
 
   it('persistence keys and defaults unchanged (old prefs still apply)', () => {
     expect(CALENDAR_OVERLAYS_KEY).toBe('ngwe_calendar_overlays');
-    expect(parseCalendarOverlays(null)).toEqual({ market: true, myanmar: true, holidays: true });
+    expect(parseCalendarOverlays(null)).toEqual({ market: true, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false });
     expect(parseCalendarOverlays('{"market":false,"myanmar":true,"holidays":false}')).toEqual({
-      market: false, myanmar: true, holidays: false,
+      market: false, myanmar: true, holidays: false, sabbath: true, yatYaza: false, naga: false,
     });
     expect(CAL).toContain('loadCalendarOverlays()');
     expect(CAL).toContain('saveCalendarOverlays(next)');
@@ -109,12 +109,12 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
 
   it('version 7.7.42/451, releasedAt untouched, 10 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.42');
-    expect(v.buildNumber).toBe(451);
+    expect(v.version).toBe('v7.7.43');
+    expect(v.buildNumber).toBe(452);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(10);
     expect(v.changesEn).toHaveLength(10);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.42';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.43';");
   });
 });

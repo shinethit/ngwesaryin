@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.42");
-    expect(CURRENT_BUILD_NUMBER).toBe(451);
-    expect(VERSION_JSON.version).toBe("v7.7.42");
-    expect(VERSION_JSON.buildNumber).toBe(451);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.43");
+    expect(CURRENT_BUILD_NUMBER).toBe(452);
+    expect(VERSION_JSON.version).toBe("v7.7.43");
+    expect(VERSION_JSON.buildNumber).toBe(452);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.42");
-    expect(entry.buildNumber).toBe(451);
+    expect(entry.version).toBe("v7.7.43");
+    expect(entry.buildNumber).toBe(452);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(10);
     expect(entry.changesEn).toHaveLength(10);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်စု အကြောင်းအရာ သင်္ကေတတွေက အရောင်အကွက်ပေါ်က လိုင်းသင်္ကေတတွေပဲ ဖြစ်နေပြီး ပြက္ခဒိန်မှာလည်း ဈေးနေ့ စတဲ့ ခလုတ်သေးသေးလေးတွေ ပါနေခဲ့တာပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — journal topic icons were only line icons on coloured tiles, and the calendar still had small switch buttons beside Market day and the rest.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြက္ခဒိန်မှာ မြန်မာရက်၊ ဈေးနေ့နဲ့ ရုံးပိတ်ရက်သာ ရှိပြီး ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါးနဲ့ နဂါးခေါင်း မရှိသေးတာပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — the calendar had the Myanmar date, market day and holidays, but no Sabbath, Yat Yaza/Pyathada or Naga head yet.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

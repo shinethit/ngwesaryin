@@ -22,7 +22,7 @@ import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } 
 import { normalizeDebtStatusForClient, normalizeDebtTypeForClient } from './debtMapping.js';
 import { isTerminallyVoidedTransaction, normalizeWorkspaceOwnerId, resolveWalletScopeAndPermission, sharedWorkspaceOwnerId } from '../ledgerAccess.js';
 import { rememberLedgerLockAlias, resolveLedgerLockKey, withLedgerOwnerLock } from '../ledgerLock.js';
-import { isIdenticalUpsertPayload } from '../upsertIdempotency.js';
+import { isIdenticalUpsertPayload, isStaleUpsert } from '../upsertIdempotency.js';
 import {
   computeWorkspaceStamp,
   memberSharedWorkspaceIds,
@@ -1283,6 +1283,9 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
         receiptUrl: decryptSensitiveText(dek, existing.receipt_url_enc, existing.receipt_url_iv_tag),
       });
       if (identical) return { ok: true, id: String(existing.id), duplicate: true, idempotent: true };
+      if (isStaleUpsert(body, existing)) {
+        return { ok: true, id: String(existing.id), duplicate: true, stale: true };
+      }
 
       const activeId = String(existing.id);
       const nextId = `${candidateId.replace(/_v\d+$/, '')}_v${Number(existing.version || 1) + 1}`;

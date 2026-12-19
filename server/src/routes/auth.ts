@@ -38,6 +38,24 @@ import {
 } from '../middleware/auth.js';
 
 export const authRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
+// Link pending shared-workspace invitations (member_account_id NULL, matched
+// by email blind index) to this account. Previously only the external
+// identity exchange flow did this, so native register/login users invited
+// by email never saw the shared workspace (Nay Lin seq 26).
+async function linkPendingSharedMemberships(
+  client: { query: (sql: string, params?: any[]) => Promise<any> },
+  accountId: string,
+  emailBlind: string | null,
+): Promise<void> {
+  if (!emailBlind) return;
+  await client.query(
+    `UPDATE public.shared_workspace_members
+        SET member_account_id = $1, joined_at = COALESCE(joined_at, now())
+      WHERE member_email_blind_idx = $2 AND (member_account_id IS NULL OR member_account_id = $1)`,
+    [accountId, emailBlind],
+  );
+}
+
 
 const REFRESH_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days rotating
 
@@ -257,6 +275,7 @@ authRoutes.post('/register', async (c) => {
         [accountId, emailBlind],
       );
       await seedDefaultWalletIfEmpty(client, accountId);
+      await linkPendingSharedMemberships(client, accountId, emailBlind);
       await appendAuditLog(client, {
         actorId: accountId,
         actorEmail: cleanEmail,
@@ -355,6 +374,7 @@ authRoutes.post('/login', async (c) => {
       return { disabled: true as const };
     }
     const dek = await getOrCreateOwnerDek(client, row.id);
+    await linkPendingSharedMemberships(client, row.id, emailBlind);
     const ids = await client.query<{ provider: string }>(
       'SELECT DISTINCT provider FROM public.user_identities WHERE account_id = $1',
       [row.id],
@@ -502,15 +522,7 @@ async function exchangeVerifiedExternalIdentity(
     );
     await seedDefaultWalletIfEmpty(client, row.id);
 
-    // Link pending shared workspace invitations matching user's blind email index
-    if (emailBlind) {
-      await client.query(
-        `UPDATE public.shared_workspace_members
-            SET member_account_id = $1, joined_at = COALESCE(joined_at, now())
-          WHERE member_email_blind_idx = $2 AND (member_account_id IS NULL OR member_account_id = $1)`,
-        [row.id, emailBlind],
-      );
-    }
+    await linkPendingSharedMemberships(client, row.id, emailBlind);
 
     const ids = await client.query<{ provider: string }>(
       'SELECT DISTINCT provider FROM public.user_identities WHERE account_id = $1',

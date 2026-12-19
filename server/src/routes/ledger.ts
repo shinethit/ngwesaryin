@@ -15,6 +15,7 @@ import {
   decryptSensitiveText,
   encryptSensitiveText,
   getOrCreateOwnerDek,
+  getRedis,
   withTenantTx,
 } from '../db.js';
 import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } from '../middleware/auth.js';
@@ -22,6 +23,15 @@ import { normalizeDebtStatusForClient, normalizeDebtTypeForClient } from './debt
 import { isTerminallyVoidedTransaction, normalizeWorkspaceOwnerId, resolveWalletScopeAndPermission, sharedWorkspaceOwnerId } from '../ledgerAccess.js';
 import { rememberLedgerLockAlias, resolveLedgerLockKey, withLedgerOwnerLock } from '../ledgerLock.js';
 import { isIdenticalUpsertPayload } from '../upsertIdempotency.js';
+import {
+  computeWorkspaceStamp,
+  memberSharedWorkspaceIds,
+  ownerChannel,
+  publishLedgerChanged,
+  sharedChannel,
+  stampEtag,
+  stampMatches,
+} from '../syncNotify.js';
 
 export const ledgerRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 
@@ -868,6 +878,83 @@ ledgerRoutes.get('/state', requireAuth, async (c) => {
   return c.json(snapshot);
 });
 
+// [2026-12-19] Light change-check: cheap stamp compare so clients can poll
+// every few seconds instead of pulling the full /state snapshot. Same auth
+// and workspace scope as /state (own rows + shared-workspace membership).
+//   GET /ledger/changes?since=<stamp>   -> { changed, stamp, serverTime }
+//   If-None-Match: "ledger-<stamp>"    -> 304 when unchanged
+ledgerRoutes.get('/changes', requireAuth, async (c) => {
+  const auth = c.get('auth')!;
+  const stamp = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin }, (client) =>
+    computeWorkspaceStamp(client, auth.sub),
+  );
+  c.header('ETag', stampEtag(stamp));
+  c.header('Cache-Control', 'no-store');
+  if (stampMatches(stamp, c.req.query('since'), c.req.header('if-none-match'))) {
+    return c.body(null, 304);
+  }
+  return c.json({ changed: true, stamp, serverTime: new Date().toISOString() });
+});
+
+// [2026-12-19] SSE change notification. Client connects with fetch
+// streaming + Authorization header (EventSource cannot set headers).
+// Events: `ready` {stamp}, `ledger-changed` {ownerId, sharedWorkspaceId,
+// actorId, at}, heartbeat comment every 25s. On ledger-changed the client
+// light-checks /ledger/changes and pulls /ledger/state only if changed.
+// Scope: own owner channel + shared workspaces the user is a member of.
+ledgerRoutes.get('/events', requireAuth, async (c) => {
+  const auth = c.get('auth')!;
+  const { stamp, sharedIds } = await withTenantTx(
+    { userId: auth.sub, isAdmin: auth.isAdmin },
+    async (client) => ({
+      stamp: await computeWorkspaceStamp(client, auth.sub),
+      sharedIds: await memberSharedWorkspaceIds(client, auth.sub),
+    }),
+  );
+  const channels = [ownerChannel(auth.sub), ...sharedIds.map(sharedChannel)];
+  const sub = getRedis().duplicate();
+  const encoder = new TextEncoder();
+  let heartbeat: ReturnType<typeof setInterval> | undefined;
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (text: string) => {
+        try {
+          controller.enqueue(encoder.encode(text));
+        } catch {
+          // Client already gone; cancel() cleans up.
+        }
+      };
+      send(`event: ready\ndata: ${JSON.stringify({ stamp })}\n\n`);
+      sub.on('message', (_channel: string, message: string) => {
+        send(`event: ledger-changed\ndata: ${message}\n\n`);
+      });
+      try {
+        await sub.subscribe(...channels);
+      } catch {
+        send(`event: error\ndata: ${JSON.stringify({ error: 'SUBSCRIBE_FAILED' })}\n\n`);
+      }
+      heartbeat = setInterval(() => send(': heartbeat\n\n'), 25_000);
+    },
+    async cancel() {
+      if (heartbeat) clearInterval(heartbeat);
+      try {
+        await sub.unsubscribe(...channels);
+      } catch {
+        // already disconnected
+      }
+      sub.disconnect();
+    },
+  });
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-store',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    },
+  });
+});
+
 async function resolveLatestActiveEntryId(
   client: PoolClient,
   ownerId: string,
@@ -891,6 +978,22 @@ async function resolveLatestActiveEntryId(
     currentId = nextId;
   }
   return null;
+}
+
+
+// Fire-and-forget SSE notification after a committed ledger mutation.
+// Notifies the workspace owner channel, the shared-workspace channel, and
+// the actor's own channel (their other devices) when they differ.
+function notifyLedgerChanged(
+  actorId: string,
+  workspaceOwnerId?: string | null,
+  sharedWorkspaceId?: string | null,
+): void {
+  const ownerId = (workspaceOwnerId || '').trim() || actorId;
+  void publishLedgerChanged({ ownerId, sharedWorkspaceId, actorId });
+  if (ownerId !== actorId) {
+    void publishLedgerChanged({ ownerId: actorId, sharedWorkspaceId, actorId });
+  }
 }
 
 // Create Double-Entry Transaction (Idempotent + SERIALIZABLE + Wallet Row Lock)
@@ -977,6 +1080,7 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
     }));
 
     if ('forbidden' in res) return c.json({ error: res.forbidden }, 403);
+    notifyLedgerChanged(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
     return c.json(res.payload, 'replayed' in res ? 200 : 201);
   } catch (err: any) {
     if (err?.code === '23505') return c.json({ ok: true, duplicate: true, id: txId }, 200);
@@ -1038,6 +1142,7 @@ ledgerRoutes.post('/transfers', requireAuth, async (c) => {
     return { ok: true, outId, inId };
   }));
 
+  notifyLedgerChanged(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
   return c.json(res, 201);
 });
 
@@ -1118,6 +1223,7 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
   if ('notFound' in out) return c.json({ error: 'TRANSACTION_NOT_FOUND' }, 404);
   if ('conflict' in out) return c.json({ error: 'VERSION_CONFLICT', current: out.current }, 409);
   if ('forbidden' in out) return c.json({ error: out.forbidden }, 403);
+  notifyLedgerChanged(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
   return c.json(out);
 });
 
@@ -1282,6 +1388,7 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
   }
 
   if ('forbidden' in res) return c.json({ error: res.forbidden }, 403);
+  notifyLedgerChanged(auth.sub, workspaceOwnerId, body.sharedWorkspaceId);
   return c.json(res);
 });
 
@@ -1327,6 +1434,7 @@ ledgerRoutes.delete('/transactions/:id', requireAuth, async (c) => {
 
   if ('notFound' in out) return c.json({ error: 'TRANSACTION_NOT_FOUND' }, 404);
   if ('forbidden' in out) return c.json({ error: out.forbidden }, 403);
+  notifyLedgerChanged(auth.sub, workspaceOwnerId, c.req.query('sharedWorkspaceId'));
   return c.json(out);
 });
 
@@ -1399,6 +1507,7 @@ ledgerRoutes.post('/sync', requireAuth, async (c) => {
     }
   }));
 
+  if (results.inserted > 0 || results.voided > 0) notifyLedgerChanged(auth.sub);
   return c.json({ ok: true, results });
 });
 

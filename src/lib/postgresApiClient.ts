@@ -13,6 +13,18 @@ const API_BASE = '/api/v2';
 let memoryAccessToken: string | null = null;
 let inFlightRefresh: Promise<string | null> | null = null;
 const ACCESS_TOKEN_REFRESH_LEEWAY_SEC = 60;
+/**
+ * [auto-sync] Every API fetch is time-bounded. There was NO timeout
+ * anywhere in this client: one hung request on slow mobile data
+ * held the sync queue's single processing promise (and the spinner)
+ * for minutes, swallowing every enqueue behind it. A bounded abort
+ * fails the task, and the queue's backoff timer retries it.
+ */
+export const API_TIMEOUT_MS = 25_000;
+export const AUTH_REFRESH_TIMEOUT_MS = 15_000;
+function timeoutSignal(ms: number): AbortSignal | undefined {
+  try { return AbortSignal.timeout(ms); } catch { return undefined; }
+}
 let localAuthCookieQueue: Promise<unknown> = Promise.resolve();
 
 /**
@@ -101,6 +113,7 @@ export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        signal: timeoutSignal(AUTH_REFRESH_TIMEOUT_MS),
       });
       if (!res.ok) {
         memoryAccessToken = null;
@@ -147,6 +160,7 @@ async function fetchWithPgAuth(
     ...options,
     headers,
     credentials: 'include',
+    signal: options.signal ?? timeoutSignal(API_TIMEOUT_MS),
   });
   onResponse?.(res, Date.now() - startedAt);
 
@@ -169,6 +183,7 @@ async function fetchWithPgAuth(
           ...options,
           headers,
           credentials: 'include',
+          signal: options.signal ?? timeoutSignal(API_TIMEOUT_MS),
         });
         onResponse?.(retryRes, Date.now() - retryStarted);
         if (retryRes.status === 401) {

@@ -40,6 +40,9 @@ export function rightRailPxForWidth(widthPx: number): number {
 export const COLUMN_GAP_PX = 20;
 /** Header height at sm+ (73px, v7.6.97 spacer) + 20px breathing room. */
 export const RAIL_STICKY_TOP_PX = 93;
+/** Fixed md+ bottom bar height (App.tsx footer); shell padding and
+ *  both rail heights subtract exactly this, plus safe-area inset. */
+export const DESKTOP_BOTTOM_BAR_PX = 40;
 /** Readable centre cap for form/settings-style views (spec Q7). */
 export const SETTINGS_CENTRE_MAX_PX = 720;
 
@@ -76,13 +79,15 @@ export function centreWidthForViewport(widthPx: number): number {
   );
 }
 
-/** Tabs whose centre column is capped readable (~720px, spec §3). */
-export const CAPPED_CENTRE_TABS: ReadonlySet<string> = new Set([
-  'education',
-  'data_management',
-  'plans',
-  'feedback',
-]);
+/** Tabs whose centre column is capped readable (~720px, spec §3).
+ *  Empty since the bars/width audit: the four former tabs are all
+ *  designed wide inside (education max-w-6xl + xl 3-col cards,
+ *  plans max-w-5xl + md 3-col, feedback xl 12-col split, data
+ *  backup card grid), and the rails already bound the centre
+ *  (741px at 1600, 1041px at 1920) — the 720px cap only ever
+ *  wasted the extra width on wide screens. The mechanism stays
+ *  for a future genuinely narrow form view. */
+export const CAPPED_CENTRE_TABS: ReadonlySet<string> = new Set([]);
 
 export function centreCapForTab(tab: string): number | null {
   return CAPPED_CENTRE_TABS.has(tab) ? SETTINGS_CENTRE_MAX_PX : null;

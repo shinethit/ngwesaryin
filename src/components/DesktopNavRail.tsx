@@ -97,7 +97,7 @@ export const DesktopNavRail: React.FC<DesktopNavRailProps> = ({
   return (
     <aside
       aria-label={pick('ပင်မလမ်းညွှန်', 'Desktop Navigation', lang)}
-      className={`hidden md:flex flex-col shrink-0 sticky top-14 sm:top-18 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4.5rem)] bg-white border-r border-[#E5DDF2] transition-[width] duration-200 z-30 ${
+      className={`hidden md:flex flex-col shrink-0 sticky top-14 sm:top-18 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4.5rem-41px-env(safe-area-inset-bottom))] bg-white border-r border-[#E5DDF2] transition-[width] duration-200 z-30 ${
         collapsed ? 'w-[74px]' : 'w-60 min-[1440px]:w-[280px] min-[1600px]:w-[300px]'
       }`}
     >

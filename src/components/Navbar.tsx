@@ -143,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     // mishandled by WebKit (Bug 160953 family), so the header is
     // fixed and the shell carries a matching-height spacer (App.tsx)
     // so no content hides under it. Position/size/z-index unchanged.
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top pt-[env(safe-area-inset-top)]">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top pt-[env(safe-area-inset-top)] print:hidden">
       <div className="max-w-7xl lg:max-w-none mx-auto px-2.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-18 gap-1 sm:gap-3">
           {/* Left: Logo & Brand */}

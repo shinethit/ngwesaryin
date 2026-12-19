@@ -4640,7 +4640,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-6 relative">
+    <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-[calc(40px+1.5rem+env(safe-area-inset-bottom))] relative">
       {/* [v7.6.97] Header spacer: the Navbar is `fixed` (out of flow),
           so this spacer — first in the shell, BEFORE the banners, which
           sit above the Navbar in flow and would otherwise be covered by
@@ -5538,7 +5538,7 @@ export default function App() {
                 the viewport, so no card is ever unreachable. */}
             <aside
               aria-label={pick('အကျဉ်းချုပ်', 'Summary', lang)}
-              className="hidden lg:flex lg:flex-col lg:gap-5 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-[93px] lg:max-h-[calc(100dvh-113px)] lg:overflow-y-auto lg:pb-2"
+              className="hidden lg:flex lg:flex-col lg:gap-5 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-[93px] lg:max-h-[calc(100dvh-153px-env(safe-area-inset-bottom))] lg:overflow-y-auto lg:pb-2"
               style={{ scrollbarWidth: 'thin' }}
             >
               {isDesktopUp && (
@@ -5565,15 +5565,25 @@ export default function App() {
         </div>
       </div>
 
-      <footer className="border-t border-slate-200 bg-white py-4 mt-auto">
-        <div className="max-w-7xl lg:max-w-none mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-xs text-slate-500 text-center sm:text-left">
-          <div className="leading-[1.8]">
-            <span className="font-semibold text-slate-700">{pick('ငွေစာရင်း', 'NgweSarYin', lang)}</span> —{' '}
-            {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Income, Expense & Debt Manager', lang)}
+      {/* Bottom bar: phone keeps the in-flow footer (the fixed pill
+          below is the phone bottom bar); md+ this SAME footer pins
+          fixed as one compact 40px row (DESKTOP_BOTTOM_BAR_PX) so
+          Privacy/version are always visible, never only at the page
+          bottom, and never duplicated. Shell bottom padding and
+          both rail heights subtract the bar + safe-area. Tagline /
+          secure note drop out only in the narrow tablet band so the
+          row can never wrap or scroll sideways; links + version
+          always stay. Print: hidden (index.css also hides the app). */}
+      <footer data-bottom-bar className="border-t border-slate-200 bg-white py-4 mt-auto print:hidden md:fixed md:bottom-0 md:left-0 md:right-0 md:z-40 md:mt-0 md:py-0 md:h-[calc(40px+env(safe-area-inset-bottom))] md:pb-[env(safe-area-inset-bottom)]">
+        <div className="max-w-7xl lg:max-w-none mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-xs text-slate-500 text-center sm:text-left md:h-10 md:flex-nowrap">
+          <div className="leading-[1.8] md:min-w-0 md:truncate md:whitespace-nowrap">
+            <span className="font-semibold text-slate-700">{pick('ငွေစာရင်း', 'NgweSarYin', lang)}</span>
+            <span className="md:hidden xl:inline"> —{' '}
+            {pick('ဝင်ငွေ၊ ထွက်ငွေနှင့် အကြွေးစာရင်း စီမံခန့်ခွဲမှု', 'Income, Expense & Debt Manager', lang)}</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400">
-            <span>{pick('လုံခြုံစိတ်ချစွာ သိမ်းဆည်းထားပါသည်', 'Secure & Cloud-synced', lang)}</span>
-            <span>•</span>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400 md:flex-nowrap md:shrink-0 md:whitespace-nowrap">
+            <span className="md:hidden lg:inline">{pick('လုံခြုံစိတ်ချစွာ သိမ်းဆည်းထားပါသည်', 'Secure & Cloud-synced', lang)}</span>
+            <span className="md:hidden lg:inline">•</span>
             <button
               type="button"
               onClick={() => setIsPrivacyModalOpen(true)}
@@ -5605,7 +5615,7 @@ export default function App() {
       </footer>
 
       {/* [v7.5.68 R5] Bottom bar (Mobile only — Desktop/Tablet uses persistent DesktopNavRail): solid surface for fixed pinning */}
-      <div className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bar-pin-bottom md:hidden ${keyboardOpen ? 'invisible pointer-events-none' : ''}`}>
+      <div className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bar-pin-bottom md:hidden print:hidden ${keyboardOpen ? 'invisible pointer-events-none' : ''}`}>
         {/* [Motion Phase B] Playful pill nav: active item expands into
             a violet lit label, inactive icon-only, centre FAB opens
             radial Income/Expense/Debt. Same tabs/handlers as before;

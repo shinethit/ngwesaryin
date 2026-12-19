@@ -16,6 +16,7 @@ import firebaseConfig from '@/firebase-applet-config.json';
 import { generateEntityId } from '../utils/identity';
 import { isPostgresEngine } from './dbEngine';
 import { getInMemoryAccessToken } from './postgresApiClient';
+import { dispatchCloudTxConfirmed } from '../utils/autoSync';
 
 export const FIRST_PARTY_AUTH_HOSTS = new Set([
   'www.ngwesaryin.cc.cd',
@@ -461,6 +462,37 @@ export function handleFirestoreError(
 
 import { recordFirestoreOp } from './quotaTracker';
 
+/**
+ * [auto-sync] A Postgres-routed write IS server confirmation, but the
+ * PG shortcuts below returned true without telling anyone: the
+ * confirmation bridge (ngwe_cloud_tx_confirmed) and the stale-queue
+ * cleanup only existed on the Firestore path underneath. Field
+ * result: the record reached the cloud and the pending badge stayed
+ * until a manual sync. Upsert: drop any stale queued upsert for the
+ * entity (never a pending delete — F1) and announce the confirmed
+ * transaction id. Delete: discard queued work for the entity so a
+ * stale upsert cannot resurrect it on the next drain.
+ */
+async function notePostgresConfirmed(path: string, operation: 'upsert' | 'delete'): Promise<void> {
+  const parts = (path || '').split('/').filter(Boolean);
+  let entityType: string | undefined;
+  let entityId: string | undefined;
+  let txId: string | undefined;
+  if (parts.length === 4 && parts[0] === 'users') {
+    entityType = parts[2]; entityId = parts[3];
+    if (entityType === 'transactions') txId = entityId;
+  } else if (parts.length === 4 && parts[0] === 'sharedWallets' && parts[2] === 'transactions') {
+    entityType = 'sharedWallets'; entityId = `${parts[1]}/transactions/${parts[3]}`; txId = parts[3];
+  }
+  if (!entityType || !entityId) return;
+  try {
+    const { syncQueue } = await import('./syncQueue');
+    if (operation === 'delete') syncQueue.discardEntity(entityType as any, entityId);
+    else syncQueue.removeUpsertOnly(entityType as any, entityId);
+  } catch { /* queue cleanup is best-effort; the ack below still lands */ }
+  if (operation === 'upsert' && txId) dispatchCloudTxConfirmed([txId]);
+}
+
 export async function safeSetDoc(
   docRef: any,
   data: any,
@@ -471,10 +503,22 @@ export async function safeSetDoc(
       const { canRouteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
       if (canRouteDocToPostgres()) {
         const routed = await routeSetDocToPostgres(docRef.path, data || {});
-        if (routed) return true;
+        if (routed) { await notePostgresConfirmed(docRef.path, 'upsert'); return true; }
       }
     } catch {
-      // fall through
+      // [auto-sync] The PG route THREW (slow/500/aborted): queue the
+      // retry at once instead of falling through to executeSyncTask,
+      // which re-attempted the same PG route (a second full timeout)
+      // before enqueueing. Unroutable paths (routed=false) still fall
+      // through below unchanged.
+      const p = (docRef.path || '').split('/').filter(Boolean);
+      if (p.length === 4 && p[0] === 'users') {
+        try {
+          const { syncQueue } = await import('./syncQueue');
+          syncQueue.enqueue(p[2] as any, p[3], 'upsert', p[1], data);
+        } catch {}
+        return false;
+      }
     }
   }
   const path = docRef?.path || null;
@@ -572,7 +616,7 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
       const { canRouteDocToPostgres, routeDeleteDocToPostgres } = await import('./postgresDocRouter');
       if (canRouteDocToPostgres()) {
         const routed = await routeDeleteDocToPostgres(docRef.path);
-        if (routed) return true;
+        if (routed) { await notePostgresConfirmed(docRef.path, 'delete'); return true; }
       }
     } catch {
       // fall through
@@ -702,7 +746,7 @@ export async function safeUpdateDoc(docRef: any, data: any): Promise<boolean> {
       const { canRouteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
       if (canRouteDocToPostgres()) {
         const routed = await routeSetDocToPostgres(docRef.path, data || {});
-        if (routed) return true;
+        if (routed) { await notePostgresConfirmed(docRef.path, 'upsert'); return true; }
       }
     } catch {
       // fall through

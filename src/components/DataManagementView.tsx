@@ -233,9 +233,14 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
     : [];
 
   return (
-    <div className="py-3 space-y-3">
+    <div className="py-3 space-y-3 min-[1600px]:grid min-[1600px]:grid-cols-2 min-[1600px]:gap-3 min-[1600px]:space-y-0 min-[1600px]:items-start min-[1800px]:grid-cols-3">
+      {/* Wide desktop: centre is 741px at 1600 / 1041px at 1920
+          (rails bound it), so cards pair up at >=1600 and go
+          3-column at >=1800 where each column stays >=320px.
+          Header and Premium strip span full; Backup (tallest)
+          spans 2. Below 1600 the single column is unchanged. */}
       {/* Header — compact single row [v7.6.33] */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-3">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-3 min-[1600px]:col-span-2 min-[1800px]:col-span-3">
         <div className="flex items-center justify-between flex-wrap gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-md shadow-slate-900/10 shrink-0">
@@ -418,7 +423,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
       </div>
 
       {/* Main Operations Card (Danger Zone / Clear All Data) */}
-      <div className="bg-white rounded-3xl border border-rose-200/80 shadow-sm p-3.5 sm:p-4 relative overflow-hidden">
+      <div className="bg-white rounded-3xl border border-rose-200/80 shadow-sm p-3.5 sm:p-4 relative overflow-hidden min-[1800px]:col-span-2">
         <div className="absolute top-0 right-0 w-32 h-32 bg-rose-50 rounded-full blur-3xl -z-10 pointer-events-none" />
 
         <div className="flex items-center gap-2.5 mb-2">
@@ -438,7 +443,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
         </p>
         )}
 
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row lg:flex-col lg:items-start xl:flex-row xl:items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col min-[640px]:flex-row min-[1024px]:flex-col min-[1024px]:items-start min-[1280px]:flex-row min-[1280px]:items-center min-[1600px]:flex-col min-[1600px]:items-start min-[1800px]:flex-row min-[1800px]:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
             <div className="text-xs text-rose-900">
@@ -464,7 +469,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
       </div>
 
       {/* Backup & Restore Card [v7.6.35: compact padding] */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-3.5 sm:p-4 min-[1600px]:col-span-2">
         <div className="flex items-center gap-2.5 mb-2">
           <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
             <Download className="w-4 h-4" />
@@ -494,7 +499,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <h3 className="text-sm font-bold text-slate-800">{pick('အပြည့်အစုံ Backup နှင့် ပြန်သွင်းရန်', 'Full backup and restore', lang)}</h3>
             <p className="text-[11px] text-slate-500">{pick('JSON သည် အပြည့်အစုံဒေတာကို သိမ်းဆည်းပြီး E2EE က စကားဝှက်ဖြင့် ကာကွယ်ပေးသည်။', 'JSON contains the full dataset; E2EE adds passphrase-based encryption.', lang)}</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
               id="btn-export-backup"
@@ -558,7 +563,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               <h3 className="text-sm font-bold text-slate-800">{pick('စာရင်းစစ်ဆေးရန် CSV / Excel ထုတ်ယူခြင်း', 'CSV and Excel exports', lang)}</h3>
               <p className="text-[11px] text-slate-500">{pick('အပြည့်အစုံပြန်သွင်းရန် မဟုတ်ဘဲ စာရင်းကြည့်ရှု၊ တွက်ချက်ရန် သင့်တော်သည်။', 'For reviewing and calculating with records, not restoring a full backup.', lang)}</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div className="sm:col-span-2 flex flex-wrap items-center gap-1.5" data-csv-scope>
             <span className="text-xs font-bold text-slate-600">
               {textOf({ my: 'CSV ကာလ', en: 'CSV period' }, lang)}
@@ -736,7 +741,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
       )}
 
       {/* Premium & Activation Code Card [v7.6.35: compact padding] */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm px-3.5 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm px-3.5 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 min-[1800px]:col-span-3">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">

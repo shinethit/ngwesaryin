@@ -94,10 +94,13 @@ describe('layout bands (v7.7.3)', () => {
   });
 
   it('settings-style views cap the centre readable, others flex', () => {
-    expect(centreCapForTab('data_management')).toBe(720);
-    expect(centreCapForTab('education')).toBe(720);
-    expect(centreCapForTab('plans')).toBe(720);
-    expect(centreCapForTab('feedback')).toBe(720);
+    // Bars/width audit: all four former capped tabs are designed
+    // wide inside and the rails already bound the centre, so no
+    // tab is capped now (see layoutBand CAPPED_CENTRE_TABS).
+    expect(centreCapForTab('data_management')).toBeNull();
+    expect(centreCapForTab('education')).toBeNull();
+    expect(centreCapForTab('plans')).toBeNull();
+    expect(centreCapForTab('feedback')).toBeNull();
     expect(centreCapForTab('dashboard')).toBeNull();
     expect(centreCapForTab('transactions')).toBeNull();
     expect(centreCapForTab('analytics')).toBeNull();

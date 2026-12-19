@@ -14,6 +14,7 @@ import { getInMemoryAccessToken } from './postgresApiClient';
 import { missingTxsToEnqueue, planDeadLetterRecovery } from '../utils/ledgerDateRecovery';
 import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
 import { guardTxAgainstZeroOverwrite } from '../utils/txAmountGuard';
+import { backoffMsForRetry, confirmedTxIdForTask, dispatchCloudTxConfirmed, earliestRetryDelayMs, PUSH_COALESCE_MS, QUEUE_HEARTBEAT_MS } from '../utils/autoSync';
 import {
   addTxTombstone,
   fetchTombstoneTxIds,
@@ -90,8 +91,6 @@ export interface ProcessQueueResult {
 
 const STORAGE_KEY = 'ngwe_transactional_sync_queue';
 const MAX_RETRIES = 10;
-const BASE_BACKOFF_MS = 1000;
-const MAX_BACKOFF_MS = 30000;
 
 // [v7.5.56] Permission-denied writes must NEVER retry forever: the rules
 // will keep denying them, so retrying burns quota and spins forever.
@@ -150,6 +149,8 @@ export class SyncQueueManager {
   private processingPromise: Promise<ProcessQueueResult> | null = null;
   private listeners: Set<QueueListener> = new Set();
   private timer: any = null;
+  private coalesceTimer: any = null;
+  private retryTimer: any = null;
   private scopeGeneration = 0; // [v7.6.101 B-07]
 
   constructor() {
@@ -164,12 +165,16 @@ export class SyncQueueManager {
           this.triggerImmediateProcess();
         }
       });
-      // Periodic background processing heartbeat (every 2 minutes)
+      // Safety-net heartbeat only: the real schedule is the
+      // immediate drain on enqueue plus a timer armed at the exact
+      // backoff expiry (scheduleRetryDrain). The old 2-minute
+      // heartbeat WAS the retry schedule, so one failed attempt
+      // meant a ~2 minute wait on every device.
       this.timer = setInterval(() => {
         if (this.hasPendingItems() && typeof navigator !== 'undefined' && navigator.onLine && !isQuotaExhausted()) {
           this.processQueue();
         }
-      }, 120000);
+      }, QUEUE_HEARTBEAT_MS);
     }
   }
 
@@ -760,7 +765,30 @@ export class SyncQueueManager {
 
   public triggerImmediateProcess() {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-    setTimeout(() => this.processQueue(), 50);
+    // Coalesce a burst of enqueues into ONE drain a beat later.
+    if (this.coalesceTimer) return;
+    this.coalesceTimer = setTimeout(() => {
+      this.coalesceTimer = null;
+      void this.processQueue();
+    }, PUSH_COALESCE_MS);
+  }
+
+  /** A task is ready when not in flight (or stuck in flight) and past its backoff. */
+  private isReady(item: SyncQueueItem, now: number): boolean {
+    if (item.status === 'in_progress') return now - (item.lastAttemptAt || 0) > 15000;
+    if (item.retryCount > 0 && now - (item.lastAttemptAt || 0) < backoffMsForRetry(item.retryCount)) return false;
+    return true;
+  }
+
+  /** Arm one timer at the soonest backoff expiry so retries run on time, not on the heartbeat. */
+  private scheduleRetryDrain() {
+    if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = null; }
+    const delay = earliestRetryDelayMs(this.queue, Date.now());
+    if (delay === null) return;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.processQueue();
+    }, delay + 50);
   }
 
   /**
@@ -774,7 +802,27 @@ export class SyncQueueManager {
     if (this.processingPromise) {
       return this.processingPromise;
     }
-    this.processingPromise = this.doProcessQueue();
+    this.processingPromise = (async () => {
+      // Re-drain until nothing ready remains: doProcessQueue works
+      // from a snapshot, so a task enqueued WHILE a drain was in
+      // flight used to be swallowed (its trigger returned this same
+      // promise) and sat until the heartbeat. That is the
+      // "created on iOS, did not sync" stall.
+      const total: ProcessQueueResult = { succeeded: 0, failed: 0, awaitingConfirmation: 0, succeededEntityIds: [], succeededTxIds: [] };
+      for (let pass = 0; pass < 20; pass++) {
+        const res = await this.doProcessQueue();
+        total.succeeded += res.succeeded;
+        total.failed += res.failed;
+        total.awaitingConfirmation += res.awaitingConfirmation;
+        total.succeededEntityIds.push(...res.succeededEntityIds);
+        total.succeededTxIds.push(...res.succeededTxIds);
+        if (res.succeeded + res.failed + res.awaitingConfirmation === 0) break;
+        if (typeof navigator !== 'undefined' && !navigator.onLine) break;
+        if (!this.queue.some((item) => this.isReady(item, Date.now()))) break;
+      }
+      this.scheduleRetryDrain();
+      return total;
+    })();
     try {
       return await this.processingPromise;
     } finally {
@@ -800,23 +848,11 @@ export class SyncQueueManager {
       }
     });
 
-    const readyItems = this.queue.filter((item) => {
-      if (item.status === 'in_progress') return false;
-      // [v7.6.56] Backoff applies to EVERY retried task, not only
-      // 'failed' ones: an SDK-local accept ('local') leaves the
-      // task 'pending' with retryCount > 0, and without this gate
-      // every trigger (enqueue, focus, heartbeat) re-attempted it
-      // immediately — the retry storm. Manual retries
-      // (retryTargetedMissing / retryAllFailed / retryFailedItem)
-      // reset retryCount + lastAttemptAt, so they still run at once.
-      if (item.retryCount > 0) {
-        const backoff = Math.min(BASE_BACKOFF_MS * Math.pow(2, Math.max(0, item.retryCount - 1)), MAX_BACKOFF_MS);
-        if (now - (item.lastAttemptAt || 0) < backoff) {
-          return false;
-        }
-      }
-      return true;
-    });
+    // [v7.6.56] Backoff applies to EVERY retried task, not only
+    // 'failed' ones (an SDK-local accept leaves the task 'pending'
+    // with retryCount > 0). Manual retries reset the clock, so
+    // they still run at once. isReady() is the one rule.
+    const readyItems = this.queue.filter((item) => this.isReady(item, now));
 
     if (readyItems.length === 0) {
       return { succeeded: 0, failed: 0, awaitingConfirmation: 0, succeededEntityIds: [], succeededTxIds: [] };
@@ -889,6 +925,11 @@ export class SyncQueueManager {
               succeededTxIds.push(task.entityId);
             }
             this.queue = this.queue.filter((q) => q.id !== task.id);
+            // Server ack clears the pending badge NOW: cloudTxIds
+            // was only ever refreshed by a pull, so a confirmed
+            // record kept reading "pending" until manual sync.
+            const confirmedTxId = confirmedTxIdForTask(task);
+            if (confirmedTxId) dispatchCloudTxConfirmed([confirmedTxId]);
           } else if (result.outcome === 'local') {
             // SDK accepted the delete locally; the server has NOT
             // confirmed it. Keep the task (REST-first re-attempt on

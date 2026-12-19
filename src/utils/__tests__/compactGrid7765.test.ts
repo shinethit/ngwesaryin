@@ -29,9 +29,13 @@ describe('compact grid v7.7.65', () => {
     expect(AN).toContain('useState(false)');
   });
   it('budget and swept pages use 3 cols on wide screens', () => {
-    for (const f of ['BudgetAnalyticsView', 'SavingsPots', 'CategoriesView', 'DebtsView', 'DataManagementView']) {
+    for (const f of ['BudgetAnalyticsView', 'SavingsPots', 'CategoriesView', 'DebtsView']) {
       expect(read(`../../components/${f}.tsx`)).toContain('2xl:grid-cols-3');
     }
+    // Bars/width audit: Data Backup cards themselves go 3-column
+    // at >=1800 (its old inner 2xl 3-col left an empty third
+    // column beside two buttons).
+    expect(read('../../components/DataManagementView.tsx')).toContain('min-[1800px]:grid-cols-3');
     expect(read('../../components/BudgetAnalyticsView.tsx')).toContain('data-budget-grid="true"');
   });
   it('windows backslash paths normalise the same way', () => {
@@ -40,7 +44,7 @@ describe('compact grid v7.7.65', () => {
   });
   it('version 7.7.65/476, releasedAt untouched, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.68'); expect(v.buildNumber).toBe(477);
+    expect(v.version).toBe('v7.7.69'); expect(v.buildNumber).toBe(478);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3); expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');

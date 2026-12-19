@@ -62,6 +62,7 @@ import { decidePotsSnapshot } from '../utils/userDocSync';
 import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
 import { dedupeVersionedTransactions, mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
 import { partitionLocalVoidCopies, serverVoidedTxIds } from '../utils/voidReconciliation';
+import { installAutoSyncTriggers } from '../utils/autoSync';
 
 interface UseCloudListenersParams {
   user: { uid: string } | null;
@@ -274,11 +275,19 @@ export function useCloudListeners({
     if (usePgCloud()) {
       let cancelled = false;
       const runPgHydrate = async () => {
+        // [auto-sync] Entity kinds with queued local work at fetch
+        // START: their wholesale setters below are skipped this
+        // pass, so a frequent auto-pull can never clobber an edit
+        // whose push has not landed yet (transactions already
+        // merge per-record and keep pending local copies).
+        const pendingAtStart = new Set(syncQueue.getQueue().map((q) => q.entityType));
+        const kindBusy = (...kinds: string[]) =>
+          kinds.some((k) => pendingAtStart.has(k as any) || syncQueue.getQueue().some((q) => q.entityType === k));
         try {
           const { state } = await pgHydrateLedgerState(user.uid, activeWorkspaceId);
           if (cancelled) return;
           isRemoteUpdateRef.current = true;
-          if (Array.isArray(state.wallets) && state.wallets.length > 0) {
+          if (Array.isArray(state.wallets) && state.wallets.length > 0 && !kindBusy('wallets', 'sharedWallets')) {
             setWallets(state.wallets);
           }
           if (Array.isArray(state.transactions)) {
@@ -337,14 +346,14 @@ export function useCloudListeners({
               syncQueue.enqueue('transactions', tx.id, 'upsert', activeWorkspaceId || user.uid, { ...tx, userId: activeWorkspaceId || user.uid });
             });
           }
-          if (Array.isArray(state.debts)) setDebts(normalizeDebtList(state.debts));
-          if (Array.isArray(state.categories) && state.categories.length > 0) setCategories(state.categories);
-          if (Array.isArray(state.budgets)) setBudgets(state.budgets);
-          if (Array.isArray(state.shops)) setShops(state.shops);
-          if (Array.isArray(state.vehicles)) setVehicles(state.vehicles);
-          if (Array.isArray(state.fuelLogs)) setFuelLogs(state.fuelLogs);
-          if (Array.isArray(state.vehicleMaintenance)) setVehicleMaintenance(state.vehicleMaintenance);
-          if (Array.isArray(state.tirePressureLogs)) setTirePressureLogs(state.tirePressureLogs);
+          if (Array.isArray(state.debts) && !kindBusy('debts')) setDebts(normalizeDebtList(state.debts));
+          if (Array.isArray(state.categories) && state.categories.length > 0 && !kindBusy('categories')) setCategories(state.categories);
+          if (Array.isArray(state.budgets) && !kindBusy('budgets')) setBudgets(state.budgets);
+          if (Array.isArray(state.shops) && !kindBusy('shops')) setShops(state.shops);
+          if (Array.isArray(state.vehicles) && !kindBusy('vehicles')) setVehicles(state.vehicles);
+          if (Array.isArray(state.fuelLogs) && !kindBusy('fuelLogs')) setFuelLogs(state.fuelLogs);
+          if (Array.isArray(state.vehicleMaintenance) && !kindBusy('vehicleMaintenance')) setVehicleMaintenance(state.vehicleMaintenance);
+          if (Array.isArray(state.tirePressureLogs) && !kindBusy('tirePressureLogs')) setTirePressureLogs(state.tirePressureLogs);
           if (Array.isArray(state.savingsPots)) {
             const json = JSON.stringify(state.savingsPots);
             if (safeGetItem(SAVINGS_POTS_STORAGE_KEY) !== json) {
@@ -391,18 +400,47 @@ export function useCloudListeners({
         }
       };
 
-      void runPgHydrate();
+      // [auto-sync] THE missing leg. This branch used to hydrate
+      // once at mount, then only on 'online' or manual sync — the
+      // Firestore onSnapshot realtime pull was lost in the PG
+      // migration, so another device's record simply never
+      // appeared until the user synced by hand. Now: poll every
+      // 15s while visible+online, and push+pull immediately on
+      // focus / tab-visible / back-online. Single-flight with a
+      // trailing re-run, so a trigger during a slow hydrate is
+      // honoured right after it instead of dropped. The push is
+      // fired, not awaited — a slow queue must not delay the pull
+      // (pending kinds are protected inside runPgHydrate).
+      let hydrateInFlight = false;
+      let hydrateQueued = false;
+      const autoSyncNow = () => {
+        if (cancelled) return;
+        void syncQueue.processQueue();
+        if (hydrateInFlight) { hydrateQueued = true; return; }
+        hydrateInFlight = true;
+        void (async () => {
+          try {
+            do {
+              hydrateQueued = false;
+              await runPgHydrate();
+            } while (hydrateQueued && !cancelled);
+          } finally {
+            hydrateInFlight = false;
+          }
+        })();
+      };
+      autoSyncNow();
       const onOnline = () => {
-        void flushOfflineMutationsV2(activeWorkspaceId || user.uid).then(() => runPgHydrate());
+        void flushOfflineMutationsV2(activeWorkspaceId || user.uid).then(() => autoSyncNow());
       };
-      const onSyncReq = () => {
-        void runPgHydrate();
-      };
-      window.addEventListener('online', onOnline);
+      const onSyncReq = () => autoSyncNow();
+      const uninstallAuto = installAutoSyncTriggers({
+        run: (reason) => { if (reason === 'online') onOnline(); else autoSyncNow(); },
+      });
       window.addEventListener('ngwe:pg-sync-request', onSyncReq);
       return () => {
         cancelled = true;
-        window.removeEventListener('online', onOnline);
+        uninstallAuto();
         window.removeEventListener('ngwe:pg-sync-request', onSyncReq);
       };
     }

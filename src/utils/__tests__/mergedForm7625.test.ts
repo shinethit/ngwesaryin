@@ -164,21 +164,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.68");
-    expect(CURRENT_BUILD_NUMBER).toBe(477);
-    expect(VERSION_JSON.version).toBe("v7.7.68");
-    expect(VERSION_JSON.buildNumber).toBe(477);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.69");
+    expect(CURRENT_BUILD_NUMBER).toBe(478);
+    expect(VERSION_JSON.version).toBe("v7.7.69");
+    expect(VERSION_JSON.buildNumber).toBe(478);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.68");
-    expect(top.buildNumber).toBe(477);
+    expect(top.version).toBe("v7.7.69");
+    expect(top.buildNumber).toBe(478);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Sync အမြန်နှုန်းနဲ့ Session တည်ငြိမ်မှု ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Sync reliability and session stability fix");
+    expect(top.titleMy).toBe("Bar ကပ်နေတာနဲ့ အလိုအလျောက် Sync");
+    expect(top.titleEn).toBe("Pinned bars and automatic sync");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

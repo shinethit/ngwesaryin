@@ -497,12 +497,14 @@ describe('delete REST fallback', () => {
     const callsAfterFirst = h.calls.sdkDeleteDoc + h.calls.restDelete;
     await m.queue.processQueue();
     expect(h.calls.sdkDeleteDoc + h.calls.restDelete).toBe(callsAfterFirst);
-    // Reconnect after the backoff (retryCount 1 → 1000ms): REST
-    // works again and the delete confirms.
-    await new Promise((r) => setTimeout(r, 1100));
+    // Reconnect: REST works again BEFORE the backoff expires.
+    // [auto-sync] The queue now arms a timer at the exact backoff
+    // expiry (retryCount 1 → 1000ms), so the delete confirms by
+    // itself — no manual processQueue, no heartbeat wait. (This
+    // test used to sleep first and recover after, which assumed
+    // nothing retried automatically; that assumption was the bug.)
     h.behavior.restDelete = 'ok';
-    const res2 = await m.queue.processQueue();
-    expect(res2.succeeded).toBeGreaterThan(0);
+    await new Promise((r) => setTimeout(r, 1400));
     expect(h.server.has(serverTxPath('tx1'))).toBe(false);
     expect(m.queue.getQueue().some((t: any) => t.entityId === 'tx1')).toBe(false);
   });
@@ -738,12 +740,13 @@ describe('v7.6.56 bounded retry + token failure + tombstone independence', () =>
     const callsAfterFirst = h.calls.sdkDeleteDoc + h.calls.sdkSetDoc;
     await m.queue.processQueue();
     expect(h.calls.sdkDeleteDoc + h.calls.sdkSetDoc).toBe(callsAfterFirst);
-    // Token recovers: the queued delete + tombstone land.
-    await new Promise((r) => setTimeout(r, 1100));
+    // Token recovers before the backoff expires: [auto-sync] the
+    // backoff timer retries by itself and the queued delete +
+    // tombstone land without a manual sync.
     h.behavior.tokenFail = false;
     h.behavior.sdkDeleteDoc = 'ok';
     h.behavior.sdkSetDoc = 'ok';
-    await m.queue.processQueue();
+    await new Promise((r) => setTimeout(r, 1400));
     expect(h.server.has(serverTxPath('tx1'))).toBe(false);
     expect(h.server.has(serverTombPath('tx1'))).toBe(true);
     expect(m.queue.getQueue().filter((t: any) => t.entityId === 'tx1')).toHaveLength(0);
@@ -853,9 +856,12 @@ describe('safeDeleteDoc / safeSetDoc lifecycle', () => {
     // reports false and the task stays for REST re-confirmation.
     expect(ok).toBe(false);
     expect(m.queue.isEntityPendingDelete('wallets', 'wallet_1')).toBe(true);
-    await new Promise((r) => setTimeout(r, 1100));
+    // REST recovers before the backoff expires: [auto-sync] the
+    // backoff timer re-confirms by itself, no manual sync.
     h.behavior.restDelete = 'ok';
-    await m.queue.processQueue();
+    for (let i = 0; i < 100 && m.queue.isEntityPendingDelete('wallets', 'wallet_1'); i++) {
+      await new Promise((r) => setTimeout(r, 50));
+    }
     expect(h.server.has(walletPath)).toBe(false);
     expect(m.queue.isEntityPendingDelete('wallets', 'wallet_1')).toBe(false);
   });

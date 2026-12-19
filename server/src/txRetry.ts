@@ -31,9 +31,11 @@ export async function runWithTxRetry<T>(
     } catch (err) {
       lastErr = err;
       if (!isRetryableTxError(err) || i === max) throw err;
-      // Jittered backoff: 25/50/100/200ms base + up to 50ms jitter,
-      // so the parallel queue writers stop colliding in lockstep.
-      await sleep(25 * 2 ** (i - 1) + Math.floor(random() * 50));
+      // Full-jitter backoff (AWS Architecture Blog): sleep uniform in
+      // [0, min(cap, base * 2^attempt)] so parallel queue writers stop
+      // colliding in lockstep. base 50ms, cap 1000ms.
+      const ceiling = Math.min(1000, 50 * 2 ** (i - 1));
+      await sleep(Math.floor(random() * ceiling));
     }
   }
   throw lastErr;

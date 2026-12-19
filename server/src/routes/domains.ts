@@ -10,6 +10,15 @@ import {
   withTenantTx,
 } from '../db.js';
 import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } from '../middleware/auth.js';
+import { resolveLedgerLockKey, withLedgerOwnerLock } from '../ledgerLock.js';
+import { decideShareAccess } from '../shareGuard.js';
+import { publishLedgerChanged } from '../syncNotify.js';
+
+// Domain mutations (wallet/category/budget/debt/pot) change the same
+// /ledger/state snapshot, so notify SSE subscribers like ledger writes do.
+function notifyOwnChanged(ownerId: string, sharedWorkspaceId?: string | null) {
+  void publishLedgerChanged({ ownerId, sharedWorkspaceId: sharedWorkspaceId || null, actorId: ownerId });
+}
 import { postJournalEntryInTx, reverseJournalEntryInTx } from './ledger.js';
 import {
   computeDebtPaidFromRepayments,
@@ -102,6 +111,7 @@ domainRoutes.post('/wallets', async (c) => {
     );
   });
 
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true, id: body.id });
 });
 
@@ -118,6 +128,7 @@ domainRoutes.delete('/wallets/:id', async (c) => {
       [id, auth.sub],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true });
 });
 
@@ -129,7 +140,7 @@ domainRoutes.post('/wallets/:id/reconcile', async (c) => {
     return c.json({ error: 'INVALID_ACTUAL_BALANCE' }, 400);
   }
 
-  const out = await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  const out = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     const wRes = await client.query<{ cached_balance: string; currency_code: string; shared_workspace_id: string | null }>(
       'SELECT cached_balance::text, currency_code, shared_workspace_id FROM public.wallets WHERE owner_id = $1 AND id = $2 FOR UPDATE',
       [auth.sub, walletId],
@@ -159,7 +170,7 @@ domainRoutes.post('/wallets/:id/reconcile', async (c) => {
       reconcileDelta: delta,
     });
     return { noop: false as const, id: jeId, delta, newBalance: body.actualBalance! };
-  });
+  }));
 
   if ('notFound' in out) return c.json({ error: 'WALLET_NOT_FOUND' }, 404);
   return c.json(out);
@@ -187,7 +198,26 @@ domainRoutes.post('/shared-wallets/share', async (c) => {
   if (!body?.walletId || !body?.name) return c.json({ error: 'INVALID_SHARED_WALLET' }, 400);
 
   const sharedDocId = body.sharedDocId || `${auth.sub}_wallet_${body.walletId}`;
-  await withTenantTx({ userId: auth.sub, serviceBypass: true }, async (client) => {
+  const outcome = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub, null, sharedDocId), () =>
+    withTenantTx({ userId: auth.sub, serviceBypass: true }, async (client) => {
+    // Ownership guard: caller must own the wallet, and an existing shared
+    // workspace with this id must already belong to the caller + wallet.
+    const walletRes = await client.query<{ owner_id: string }>(
+      'SELECT owner_id FROM public.wallets WHERE id = $1 AND owner_id = $2',
+      [body.walletId, auth.sub],
+    );
+    const existingRes = await client.query<{ owner_id: string; wallet_id: string }>(
+      'SELECT owner_id, wallet_id FROM public.shared_workspaces WHERE id = $1',
+      [sharedDocId],
+    );
+    const decision = decideShareAccess({
+      actorId: auth.sub,
+      walletId: body.walletId,
+      walletOwnerId: walletRes.rows[0]?.owner_id,
+      existingOwnerId: existingRes.rows[0]?.owner_id,
+      existingWalletId: existingRes.rows[0]?.wallet_id,
+    });
+    if (!decision.ok) return decision;
     const dek = await getOrCreateOwnerDek(client, auth.sub);
     const ownerEmailEnc = encryptSensitiveText(dek, body.ownerEmail || auth.email || '', true);
 
@@ -267,8 +297,11 @@ domainRoutes.post('/shared-wallets/share', async (c) => {
         ],
       );
     }
-  });
-
+    return { ok: true as const };
+    }),
+  );
+  if (!outcome.ok) return c.json({ error: outcome.error }, outcome.status);
+  notifyOwnChanged(auth.sub, sharedDocId);
   return c.json({ ok: true, sharedDocId });
 });
 
@@ -301,7 +334,7 @@ domainRoutes.post('/shared-wallets/:sharedDocId/transfer-ownership', async (c) =
   const cfg = getConfig();
   const targetBlind = deriveBlindIndex(targetEmail, cfg.blindIndexPepper);
 
-  const outcome = await withTenantTx({ userId: auth.sub, serviceBypass: true, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  const outcome = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub, null, sharedDocId), () => withTenantTx({ userId: auth.sub, serviceBypass: true, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     const swRes = await client.query('SELECT * FROM public.shared_workspaces WHERE id = $1 AND owner_id = $2 FOR UPDATE', [sharedDocId, auth.sub]);
     const sw = swRes.rows[0];
     if (!sw) return { ok: false as const, code: 'SHARED_WALLET_NOT_OWNED' };
@@ -344,7 +377,7 @@ domainRoutes.post('/shared-wallets/:sharedDocId/transfer-ownership', async (c) =
     });
 
     return { ok: true as const, newOwnerUid: targetAcc.id };
-  });
+  }));
 
   if (!outcome.ok) return c.json(outcome, 400);
   return c.json(outcome);
@@ -382,6 +415,7 @@ domainRoutes.post('/categories', async (c) => {
       ],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true });
 });
 
@@ -393,6 +427,7 @@ domainRoutes.delete('/categories/:id', async (c) => {
       [auth.sub, c.req.param('id')],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true });
 });
 
@@ -423,6 +458,7 @@ domainRoutes.post('/budgets', async (c) => {
       ],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true, id });
 });
 
@@ -434,6 +470,7 @@ domainRoutes.delete('/budgets/:id', async (c) => {
       [auth.sub, c.req.param('id')],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true });
 });
 
@@ -451,7 +488,7 @@ domainRoutes.post('/debts', async (c) => {
   const explicitStatus = normalizeDebtStatusForDb(body.status);
   const currencyCode = String(body.currency || 'MMK').toUpperCase().slice(0, 3);
 
-  await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     const dek = await getOrCreateOwnerDek(client, auth.sub);
     const personEnc = encryptSensitiveText(dek, String(body.personName), true);
     const noteEnc = encryptSensitiveText(dek, String(body.note || ''));
@@ -615,7 +652,8 @@ domainRoutes.post('/debts', async (c) => {
         );
       }
     }
-  });
+  }));
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true, id: debtId });
 });
 
@@ -637,7 +675,7 @@ domainRoutes.post('/debts/:id/repayments', async (c) => {
   const repId = body.repaymentId || `rep_${Date.now()}_${randomUUID().slice(0, 6)}`;
   const dateStr = String(body.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
 
-  const out = await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  const out = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     const dRes = await client.query<{
       type: string;
       currency_code: string;
@@ -699,9 +737,10 @@ domainRoutes.post('/debts/:id/repayments', async (c) => {
     }
 
     return { ok: true as const, repId, transactionId: txId, paidAmount: nextPaid, status: computed.clientStatus };
-  });
+  }));
 
   if ('notFound' in out) return c.json({ error: 'DEBT_NOT_FOUND' }, 404);
+  notifyOwnChanged(auth.sub);
   return c.json(out, 201);
 });
 
@@ -718,6 +757,7 @@ domainRoutes.delete('/debts/:id', async (c) => {
       [auth.sub, debtId],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true });
 });
 
@@ -751,6 +791,7 @@ domainRoutes.post('/savings-pots', async (c) => {
       ],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true, id: body.id });
 });
 
@@ -790,7 +831,7 @@ domainRoutes.post('/savings-pots/:id/contributions', async (c) => {
   const contribId = body.id || `potentry_${Date.now()}_${randomUUID().slice(0, 6)}`;
   const dateStr = String(body.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
 
-  const out = await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  const out = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     await client.query('SELECT id FROM public.savings_pots WHERE owner_id = $1 AND id = $2 FOR UPDATE', [auth.sub, potId]);
     if (body.type === 'out') {
       const balRes = await client.query<{ saved: string }>(
@@ -831,9 +872,10 @@ domainRoutes.post('/savings-pots/:id/contributions', async (c) => {
       });
     }
     return { overdrawn: false as const, id: contribId, transactionId: txId };
-  });
+  }));
 
   if (out.overdrawn) return c.json({ error: 'INSUFFICIENT_SAVINGS_BALANCE' }, 400);
+  notifyOwnChanged(auth.sub);
   return c.json(out, 201);
 });
 
@@ -845,6 +887,7 @@ domainRoutes.delete('/savings-pots/:id', async (c) => {
       [auth.sub, c.req.param('id')],
     );
   });
+  notifyOwnChanged(auth.sub);
   return c.json({ ok: true });
 });
 
@@ -1067,7 +1110,7 @@ domainRoutes.delete('/tire-pressure-logs/:id', async (c) => {
 // Clear All Account Data (Immutable Ledger Reverse + Soft-Delete Entities)
 domainRoutes.post('/account/clear-data', async (c) => {
   const auth = c.get('auth')!;
-  await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     const activeEntries = await client.query<{ id: string }>(
       'SELECT id FROM public.v_active_journal_entries WHERE owner_id = $1',
       [auth.sub],
@@ -1115,7 +1158,7 @@ domainRoutes.post('/account/clear-data', async (c) => {
       detailSummary: `reversed=${activeEntries.rows.length}`,
       ip: extractClientIp(c),
     });
-  });
+  }));
   return c.json({ ok: true });
 });
 

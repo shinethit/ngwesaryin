@@ -8,6 +8,7 @@ import { passkeyRoutes } from './routes/passkey.js';
 import { ledgerRoutes } from './routes/ledger.js';
 import { domainRoutes } from './routes/domains.js';
 import { adminRoutes, publicRoutes, pushRoutes } from './routes/publicAndAdmin.js';
+import { classifyPgError } from './pgError.js';
 
 const cfg = getConfig();
 const app = new Hono();
@@ -91,6 +92,10 @@ app.route('/api/v2', v2);
 
 app.notFound((c) => c.json({ error: 'NOT_FOUND', path: c.req.path }, 404));
 app.onError((err, c) => {
+  const classified = classifyPgError(err);
+  if (classified) {
+    return c.json({ error: classified.error }, classified.status as 400 | 403 | 409 | 503);
+  }
   console.error('[ngwesaryin-api] unhandled error:', err);
   return c.json({ error: 'INTERNAL_SERVER_ERROR', message: err?.message }, 500);
 });

@@ -108,3 +108,24 @@ export function isIdenticalUpsertPayload(
 
   return true;
 }
+
+/**
+ * [2026-12-19] Stale-write guard (atomic upsert version guard, Nay Lin
+ * seq 26 / Ko Gyi decision): a queued edit from a device that has not yet
+ * pulled a newer edit must not reverse+replace the newer version.
+ * Stale when the client names the version it based the edit on
+ * (expectedVersion) and it no longer matches, or when the client's
+ * updatedAt predates the stored entry timestamp. Missing fields never
+ * block (older clients keep last-write-wins).
+ */
+export function isStaleUpsert(
+  body: Record<string, any>,
+  existing: { version?: number | string | null; entry_timestamp_ms?: number | string | null },
+): boolean {
+  if (body.expectedVersion != null && Number(existing.version || 1) !== Number(body.expectedVersion)) {
+    return true;
+  }
+  const bodyTs = Number(body.updatedAt || 0);
+  const existingTs = Number(existing.entry_timestamp_ms || 0);
+  return bodyTs > 0 && existingTs > 0 && bodyTs < existingTs;
+}

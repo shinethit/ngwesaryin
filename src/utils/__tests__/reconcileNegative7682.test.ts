@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
-    expect(CURRENT_BUILD_NUMBER).toBe(474);
-    expect(VERSION_JSON.version).toBe("v7.7.65");
-    expect(VERSION_JSON.buildNumber).toBe(474);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.66");
+    expect(CURRENT_BUILD_NUMBER).toBe(475);
+    expect(VERSION_JSON.version).toBe("v7.7.66");
+    expect(VERSION_JSON.buildNumber).toBe(475);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.65");
-    expect(top.buildNumber).toBe(474);
+    expect(top.version).toBe("v7.7.66");
+    expect(top.buildNumber).toBe(475);
     expect(top.releaseDate).toBe('2026-12-19');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ကတ်များ ၃ တန်း");
-    expect(top.titleEn).toBe("Cards in 3 columns");
+    expect(top.titleMy).toBe("အစီရင်ခံစာ ကတ်အလွတ် ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Reports blank card fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်တွေက ဘေးကို အပြည့်ရှည်ပြီး တစ်တန်းစီ ဖြစ်နေလို့ နေရာ အများကြီး စားနေပါသည်။ ချုံ့လိုက်ရုံနဲ့ မထူးပါ။ ဘတ်ဂျက်မှာလည်း မလိုဘဲ နေရာ သုံးထားတာ ရှိပါသည်။");
-    expect(top.changesEn[0]).toBe("Root cause — in Reports every card stretched the full width in its own row, so the page ate a lot of space. Collapsing them alone did not help. The budget also used space it did not need.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်လေးကို နှိပ်ပွင့်လိုက်ရင် အသေးစိတ် အချက်အလက် မပေါ်ဘဲ အလွတ်ကတ်ကြီးပဲ ပေါ်နေပါသည်။ ကတ်လေးရဲ့ အမြင့်က ပွင့်လာတဲ့ အသေးစိတ်အထိ လိုက်ရှည်သွားလို့ အချက်အလက်က အောက်ကို တွန်းချခံရတာ ဖြစ်ပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — in Reports, tapping a small card open showed a huge blank card instead of the detail. The tile stretched to the full height of the opened detail, pushing the real content below it.");
   });
 });

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
-    expect(CURRENT_BUILD_NUMBER).toBe(474);
-    expect(VERSION_JSON.version).toBe("v7.7.65");
-    expect(VERSION_JSON.buildNumber).toBe(474);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.66");
+    expect(CURRENT_BUILD_NUMBER).toBe(475);
+    expect(VERSION_JSON.version).toBe("v7.7.66");
+    expect(VERSION_JSON.buildNumber).toBe(475);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.65");
-    expect(entry.buildNumber).toBe(474);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်တွေက ဘေးကို အပြည့်ရှည်ပြီး တစ်တန်းစီ ဖြစ်နေလို့ နေရာ အများကြီး စားနေပါသည်။ ချုံ့လိုက်ရုံနဲ့ မထူးပါ။ ဘတ်ဂျက်မှာလည်း မလိုဘဲ နေရာ သုံးထားတာ ရှိပါသည်။");
+    expect(entry.version).toBe("v7.7.66");
+    expect(entry.buildNumber).toBe(475);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်လေးကို နှိပ်ပွင့်လိုက်ရင် အသေးစိတ် အချက်အလက် မပေါ်ဘဲ အလွတ်ကတ်ကြီးပဲ ပေါ်နေပါသည်။ ကတ်လေးရဲ့ အမြင့်က ပွင့်လာတဲ့ အသေးစိတ်အထိ လိုက်ရှည်သွားလို့ အချက်အလက်က အောက်ကို တွန်းချခံရတာ ဖြစ်ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

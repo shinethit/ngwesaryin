@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.65';
-export const CURRENT_BUILD_NUMBER = 474;
+export const CURRENT_APP_VERSION = 'v7.7.66';
+export const CURRENT_BUILD_NUMBER = 475;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.65',
-  buildNumber: 474,
+  version: 'v7.7.66',
+  buildNumber: 475,
   releaseDate: '2026-12-19',
   releaseTime: '6:00 PM (MMT)',
-  titleMy: "ကတ်များ ၃ တန်း",
-  titleEn: "Cards in 3 columns",
+  titleMy: "အစီရင်ခံစာ ကတ်အလွတ် ပြင်ဆင်ချက်",
+  titleEn: "Reports blank card fix",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "အစီရင်ခံစာနဲ့ ဘတ်ဂျက် ကတ်တွေ ၃ တန်း စီပြီး PDF ခလုတ် အပေါ်ဆုံး ရောက်ပါပြီ။",
-  descriptionEn: "Reports and budget cards in 3 columns, PDF button at the top.",
+  descriptionMy: "အစီရင်ခံစာ ကတ်ပွင့်ရင် အချက်အလက် ချက်ချင်း ပေါ်ပါပြီ။",
+  descriptionEn: "Opened Reports cards show their detail right away.",
   changesMy: [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်တွေက ဘေးကို အပြည့်ရှည်ပြီး တစ်တန်းစီ ဖြစ်နေလို့ နေရာ အများကြီး စားနေပါသည်။ ချုံ့လိုက်ရုံနဲ့ မထူးပါ။ ဘတ်ဂျက်မှာလည်း မလိုဘဲ နေရာ သုံးထားတာ ရှိပါသည်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အစီရင်ခံစာ ကတ်တွေကို ၃ တန်း စီထားပါပြီ။ ကတ်လေးကို နှိပ်ရင် အသေးစိတ် အပြည့် ပွင့်လာပါသည်။ PDF ထုတ်ယူမည် ခလုတ်က အပေါ်ဆုံး ပိုက်ဆံအိတ်နဲ့ လ ကြားမှာ ရှိပြီး လက်ကျန် ကော်လံ ခလုတ်လည်း ဘေးမှာ ပါပါသည်။ ဘတ်ဂျက် ကတ်တွေ၊ စုငွေအိုး၊ အကြွေး၊ ကဏ္ဍနှင့် ဒေတာ စီမံခန့်ခွဲမှုမှာလည်း မျက်နှာပြင်ကျယ်ရင် ၃ တန်း စီပြီး နေရာစားတာတွေ လျှော့ထားပါသည်။ ကိန်းဂဏန်းနဲ့ လုပ်ဆောင်ချက် ဘာမှ မပြောင်းပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ကွန်ပျူတာနဲ့ ဖုန်း အရွယ်နှစ်မျိုးလုံးမှာ အစီရင်ခံစာ/ဘတ်ဂျက် အရင်/အပြီး တိုင်းတာ၊ ကတ် ၁၁ ခုလုံး နှိပ်ပွင့်တာ၊ PDF ခလုတ်နဲ့ လက်ကျန် ခလုတ် အလုပ်လုပ်တာ၊ ဘေးတိုက် မရွှေ့တာနဲ့ စမ်းသပ်ချက်အားလုံး စစ်ဆေးထားပါသည်။ မှတ်တမ်းနဲ့ အချက်အလက်များ မပြောင်းပါ။",
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်လေးကို နှိပ်ပွင့်လိုက်ရင် အသေးစိတ် အချက်အလက် မပေါ်ဘဲ အလွတ်ကတ်ကြီးပဲ ပေါ်နေပါသည်။ ကတ်လေးရဲ့ အမြင့်က ပွင့်လာတဲ့ အသေးစိတ်အထိ လိုက်ရှည်သွားလို့ အချက်အလက်က အောက်ကို တွန်းချခံရတာ ဖြစ်ပါသည်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ကတ်လေးက ပိတ်ထားချိန်မှာသာ တန်းအမြင့်တူ ဆွဲရှည်ပြီး၊ ပွင့်လိုက်ရင် ကတ်လေးအရွယ်အတိုင်း နေကာ အသေးစိတ်က သူ့အောက်မှာ ချက်ချင်း ပေါ်လာပါသည်။ ခံနိုင်ရည်အဆင့်၊ ဘေလ်အရေအတွက်နဲ့ လက်ကျန်လို အဓိကကိန်းတွေကိုလည်း ကတ်လေးပေါ်မှာတင် မြင်ရပါပြီ။ ကိန်းဂဏန်းနဲ့ မှတ်တမ်း ဘာမှ မပြောင်းပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ကွန်ပျူတာနဲ့ ဖုန်း အရွယ်နှစ်မျိုးလုံးမှာ ကတ် ၁၁ ခုလုံး တစ်ခုစီ နှိပ်ပွင့်ပြီး အချက်အလက် ကတ်အောက်မှာ မှန်မှန်ပေါ်တာ၊ တစ်ခုနဲ့တစ်ခု မထပ်တာ၊ ဘေးတိုက် မရွှေ့တာနဲ့ စမ်းသပ်ချက်အားလုံး တိုင်းတာ စစ်ဆေးထားပါသည်။",
   ],
   changesEn: [
-    "Root cause — in Reports every card stretched the full width in its own row, so the page ate a lot of space. Collapsing them alone did not help. The budget also used space it did not need.",
-    "How it was fixed — Reports cards are now arranged in 3 columns. Tap a small card and its full detail opens. The Export PDF button is at the very top, between the wallet and the month, with the running-balance switch beside it. Budget cards, savings pots, debts, categories and data management also use 3 columns on a wide screen, and wasted space is cut. No figure or function changed.",
-    "Verification — Reports and Budget measured before and after at computer and phone sizes, all 11 cards tapped open, the PDF button and balance switch working, no sideways scrolling, and the full test suite were checked. Records and data are unchanged.",
+    "Root cause — in Reports, tapping a small card open showed a huge blank card instead of the detail. The tile stretched to the full height of the opened detail, pushing the real content below it.",
+    "How it was fixed — a tile stretches to row height only while closed; opened, it keeps its small size and the detail appears right below it. Key figures such as the resilience score, bill count and balance now show on the tiles themselves. No figure or record changed.",
+    "Verification — all 11 cards were tapped open one by one at computer and phone sizes and measured: content right below each tile, no overlap, no sideways scrolling, and the full test suite were checked.",
   ],
   changesTh: [],
   changesZh: [],

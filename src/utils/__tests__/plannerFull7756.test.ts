@@ -93,21 +93,21 @@ describe('v7.7.56 full Planner functions in the popup', () => {
   });
 
   it('version 7.7.57/466, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.65');
-    expect(CURRENT_BUILD_NUMBER).toBe(474);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.66');
+    expect(CURRENT_BUILD_NUMBER).toBe(475);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.65');
-    expect(v.buildNumber).toBe(474);
+    expect(v.version).toBe('v7.7.66');
+    expect(v.buildNumber).toBe(475);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.65');
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.66');
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(VERSION_HISTORY[9].version).toBe('v7.7.56');
-    expect(VERSION_HISTORY[9].buildNumber).toBe(465);
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.65');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.65';");
+    expect(VERSION_HISTORY[10].version).toBe('v7.7.56');
+    expect(VERSION_HISTORY[10].buildNumber).toBe(465);
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.66');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.66';");
   });
 });

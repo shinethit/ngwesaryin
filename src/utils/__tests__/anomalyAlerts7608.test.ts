@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
-    expect(CURRENT_BUILD_NUMBER).toBe(474);
-    expect(VERSION_JSON.version).toBe("v7.7.65");
-    expect(VERSION_JSON.buildNumber).toBe(474);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.66");
+    expect(CURRENT_BUILD_NUMBER).toBe(475);
+    expect(VERSION_JSON.version).toBe("v7.7.66");
+    expect(VERSION_JSON.buildNumber).toBe(475);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.65");
-    expect(top.buildNumber).toBe(474);
+    expect(top.version).toBe("v7.7.66");
+    expect(top.buildNumber).toBe(475);
     expect(top.releaseDate).toBe('2026-12-19');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ကတ်များ ၃ တန်း");
-    expect(top.titleEn).toBe("Cards in 3 columns");
+    expect(top.titleMy).toBe("အစီရင်ခံစာ ကတ်အလွတ် ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Reports blank card fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

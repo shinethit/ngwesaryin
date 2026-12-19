@@ -206,13 +206,13 @@ describe('Tire-pressure tiles stay visible (v7.5.94 Fix E)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
-    expect(CURRENT_BUILD_NUMBER).toBe(474);
-    expect(VERSION_JSON.version).toBe("v7.7.65");
-    expect(VERSION_JSON.buildNumber).toBe(474);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.66");
+    expect(CURRENT_BUILD_NUMBER).toBe(475);
+    expect(VERSION_JSON.version).toBe("v7.7.66");
+    expect(VERSION_JSON.buildNumber).toBe(475);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.65");
-    expect(entry.buildNumber).toBe(474);
+    expect(entry.version).toBe("v7.7.66");
+    expect(entry.buildNumber).toBe(475);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

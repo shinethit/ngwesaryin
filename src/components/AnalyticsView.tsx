@@ -141,22 +141,29 @@ const REPORT_TILE_ICONS: Record<string, string> = {
 const ReportSection: React.FC<{
   id: string;
   label: string;
+  detail?: string;
   open: boolean;
   onToggle: (id: string) => void;
   children: React.ReactNode;
-}> = ({ id, label, open, onToggle, children }) => (
+}> = ({ id, label, detail, open, onToggle, children }) => (
   <div data-report-section={id} className={open ? 'col-span-full' : 'min-w-0'}>
     <button
       type="button"
       aria-expanded={open}
       onClick={() => onToggle(id)}
-      className={`w-full h-full min-h-[72px] flex flex-col items-start gap-1 bg-white rounded-2xl border px-2.5 py-2 text-left cursor-pointer ${open ? 'border-violet-400 ring-1 ring-violet-200' : 'border-slate-200 hover:border-slate-300'}`}
+      // [v7.7.66] h-full ONLY while closed. Open, this cell also
+      // holds the detail card, so h-full made the tile itself as
+      // tall as tile+card — a huge blank card with the real
+      // content pushed below it (user screenshot). Closed tiles
+      // still stretch to equal row height.
+      className={`w-full ${open ? '' : 'h-full'} min-h-[72px] flex flex-col items-start gap-1 bg-white rounded-2xl border px-2.5 py-2 text-left cursor-pointer ${open ? 'border-violet-400 ring-1 ring-violet-200' : 'border-slate-200 hover:border-slate-300'}`}
     >
       <span className="flex w-full items-center justify-between gap-1">
         <span aria-hidden="true" className="text-lg leading-none">{REPORT_TILE_ICONS[id] ?? '📋'}</span>
         <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </span>
       <span className="min-w-0 text-[12px] sm:text-[13px] font-bold leading-snug text-slate-900">{label}</span>
+      {detail && <span data-report-tile-detail={id} className="min-w-0 text-[12px] font-black leading-snug text-violet-700">{detail}</span>}
     </button>
     {open && <div className="mt-2">{children}</div>}
   </div>
@@ -977,7 +984,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             onChoose={handleChooseAction}
           />
           <div className="grid grid-cols-3 gap-2 items-stretch" data-report-grid="main">
-          <ReportSection id="resilience" label={pick('ခံနိုင်ရည်အဆင့်', 'Resilience Score', lang)} open={openReport === 'resilience'} onToggle={toggleReport}>
+          <ReportSection id="resilience" detail={resilience.score === null ? undefined : String(resilience.score)} label={pick('ခံနိုင်ရည်အဆင့်', 'Resilience Score', lang)} open={openReport === 'resilience'} onToggle={toggleReport}>
 <ResilienceScoreCard
             lang={lang}
             score={resilience.score}
@@ -986,7 +993,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
           />
           </ReportSection>
-          <ReportSection id="bills" label={pick('ဘေလ်နှင့် လစဉ်ကြေးများ', 'Bills & subscriptions', lang)} open={openReport === 'bills'} onToggle={toggleReport}>
+          <ReportSection id="bills" detail={bills.length + ' ' + pick('ခု', 'bills', lang)} label={pick('ဘေလ်နှင့် လစဉ်ကြေးများ', 'Bills & subscriptions', lang)} open={openReport === 'bills'} onToggle={toggleReport}>
 <div id="bills-hub-card">
           <BillsHubCard
             lang={lang}
@@ -1023,7 +1030,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               donuts → category rows), period-controlled by the
               period card above. The statement, health and chart
               sections below keep their all-time totals unchanged. */}
-          <ReportSection id="category" label={pick('ကဏ္ဍ အစီရင်ခံစာ', 'Category Report', lang)} open={openReport === 'category'} onToggle={toggleReport}>
+          <ReportSection id="category" detail={formatLakhs(totalWalletBalance, lang)} label={pick('ကဏ္ဍ အစီရင်ခံစာ', 'Category Report', lang)} open={openReport === 'category'} onToggle={toggleReport}>
 <MlReportBlock
             transactions={scopedTransactions}
             categories={categories}

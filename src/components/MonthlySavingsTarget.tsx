@@ -387,7 +387,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
       <div className="absolute top-0 right-0 -mt-10 -mr-10 w-72 h-72 bg-[#E0A5FF]/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/4 -mb-12 w-56 h-56 bg-[#2DD4BF]/15 rounded-full blur-2xl pointer-events-none" />
 
-      <div className="relative p-4 sm:p-5 z-10 space-y-4">
+      <div className="relative p-3 sm:p-3.5 z-10 space-y-2.5">
         {/* Top Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -443,9 +443,9 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
         </div>
 
         {/* Primary Numbers Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 pt-1">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {/* Target Amount */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
+          <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
               {pick('သတ်မှတ်ပန်းတိုင်', 'Target Amount', lang)}
             </span>
@@ -461,7 +461,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           </div>
 
           {/* Actual Net Saved */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
+          <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
               {pick('လက်တွေ့စုဆောင်းရငွေ', 'Actual Net Saved', lang)}
             </span>
@@ -476,7 +476,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           </div>
 
           {/* Remaining to Goal or Surplus */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
+          <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
               {targetAmount === 0
                 ? pick('အခြေအနေ', 'Status', lang)
@@ -494,7 +494,7 @@ export const MonthlySavingsTarget: React.FC<MonthlySavingsTargetProps> = ({
           </div>
 
           {/* Savings Rate % */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
+          <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.2)]">
             <span className="text-[11px] font-bold text-violet-200 block mb-1">
               {pick('စုဆောင်းမှုနှုန်း', 'Savings Rate', lang)}
             </span>

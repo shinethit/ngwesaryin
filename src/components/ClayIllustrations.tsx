@@ -19,34 +19,34 @@ export const FinancialInsightCard: React.FC<{
   return (
     <div
       onClick={onClick}
-      className={`group cursor-pointer p-3 sm:p-4.5 rounded-2xl transition-all duration-200 relative overflow-hidden select-none border ${
+      className={`group cursor-pointer p-2.5 rounded-2xl transition-all duration-200 relative overflow-hidden select-none border ${
         active
           ? 'bg-white border-slate-400 shadow-sm ring-2 ring-slate-900/5'
           : 'bg-white hover:bg-slate-50/80 border-slate-200/80 shadow-xs hover:border-slate-300'
       }`}
     >
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-1.5">
         {/* Soft, eye-pleasing Icon Badges */}
         {type === 'alpha' && (
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
             <PiggyBank className="w-5 h-5" />
           </div>
         )}
 
         {type === 'robot' && (
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-100">
+          <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-100">
             <TrendingUp className="w-5 h-5" />
           </div>
         )}
 
         {type === 'avatar' && (
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-100">
+          <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-100">
             <HandCoins className="w-5 h-5" />
           </div>
         )}
 
         {type === 'clipboard' && (
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center border border-slate-200/80">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center border border-slate-200/80">
             <ReceiptText className="w-5 h-5" />
           </div>
         )}

@@ -395,7 +395,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
       </div>
 
       {/* KPI Cards: Receivable vs Payable */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5">
         {/* Receivable (ရရန်ရှိ) */}
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">
@@ -545,6 +545,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
                   </span>
                 </div>
               )}
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-2.5 items-start">
               {group.debts.map((debt) => {
             const remaining = Math.max(0, debt.totalAmount - debt.paidAmount);
             const percentPaid = Math.min(100, Math.round((debt.paidAmount / debt.totalAmount) * 100));
@@ -558,7 +559,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
             return (
               <div
                 key={debt.id}
-                className={`bg-white rounded-2xl border transition-all shadow-xs overflow-hidden ${
+                className={`bg-white rounded-2xl border transition-all shadow-xs overflow-hidden ${isExpanded ? 'col-span-full ' : ''}${
                   debt.status === 'settled'
                     ? 'border-slate-200 opacity-80'
                     : overdue
@@ -885,6 +886,7 @@ export const DebtsView: React.FC<DebtsViewProps> = ({
               </div>
             );
               })}
+              </div>
             </div>
           ))
         )}

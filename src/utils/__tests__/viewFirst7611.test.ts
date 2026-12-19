@@ -102,23 +102,23 @@ describe('view-first records (v7.6.11)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.64");
-    expect(CURRENT_BUILD_NUMBER).toBe(473);
-    expect(VERSION_JSON.version).toBe("v7.7.64");
-    expect(VERSION_JSON.buildNumber).toBe(473);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
+    expect(CURRENT_BUILD_NUMBER).toBe(474);
+    expect(VERSION_JSON.version).toBe("v7.7.65");
+    expect(VERSION_JSON.buildNumber).toBe(474);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.64");
-    expect(entry.buildNumber).toBe(473);
+    expect(entry.version).toBe("v7.7.65");
+    expect(entry.buildNumber).toBe(474);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync နှင့် ပိုက်ဆံအိတ် တစ်နေရာတည်း");
-    expect(entry.titleEn).toBe("Sync and one wallet everywhere");
+    expect(entry.titleMy).toBe("ကတ်များ ၃ တန်း");
+    expect(entry.titleEn).toBe("Cards in 3 columns");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းတချို့ Cloud သို့ မရောက်ဘဲ ရပ်နေပြီး၊ ပိုက်ဆံအိတ်တစ်ခု ရွေးထားရင်လည်း ဘတ်ဂျက်အပါအဝင် နေရာတချို့မှာ အိတ်အားလုံးရဲ့ ကိန်းဂဏန်းတွေ ပြနေပါသည်။ အစီရင်ခံစာ စာမျက်နှာလည်း မလိုအပ်ဘဲ ရှည်နေပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — some records were stuck on their way to the cloud, and with one wallet picked, some places including the budget still showed figures for every wallet. The Reports page was also needlessly long.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်တွေက ဘေးကို အပြည့်ရှည်ပြီး တစ်တန်းစီ ဖြစ်နေလို့ နေရာ အများကြီး စားနေပါသည်။ ချုံ့လိုက်ရုံနဲ့ မထူးပါ။ ဘတ်ဂျက်မှာလည်း မလိုဘဲ နေရာ သုံးထားတာ ရှိပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — in Reports every card stretched the full width in its own row, so the page ate a lot of space. Collapsing them alone did not help. The budget also used space it did not need.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -183,12 +183,12 @@ describe('Reports compaction (v7.7.64)', () => {
     }
     expect(AN).toContain('handlePrintStatement');
     expect(AN).toContain("setOpenReport('bills')");
-    expect(AN).toContain('min-h-[48px]');
+    expect(AN).toContain('min-h-[72px]');
     expect(AN).not.toContain('className="overflow-x-auto');
   });
   it('version 7.7.64/473, releasedAt untouched, no internal detail', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.64'); expect(v.buildNumber).toBe(473);
+    expect(v.version).toBe('v7.7.65'); expect(v.buildNumber).toBe(474);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     const log = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     for (const bad of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) expect(log).not.toContain(bad);

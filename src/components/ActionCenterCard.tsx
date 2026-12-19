@@ -72,7 +72,7 @@ export const ActionCenterCard: React.FC<ActionCenterCardProps> = ({
   if (visible.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+    <div className="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-bold text-sm text-slate-900">{t('title')}</h3>
         <HeadingInfoButton info={info} lang={lang} />
@@ -80,7 +80,7 @@ export const ActionCenterCard: React.FC<ActionCenterCardProps> = ({
       {info.open && (
         <p className="text-xs text-slate-500 leading-relaxed">{t('explanation')}</p>
       )}
-      <div className="space-y-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         {visible.map((a) => (
           <div
             key={a.kind + (a.name ?? '')}

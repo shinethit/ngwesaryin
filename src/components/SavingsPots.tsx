@@ -800,7 +800,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             src="/mascots/owls.png"
             alt=""
             aria-hidden="true"
-            className="mx-auto w-28 h-28 object-contain"
+            className="mx-auto w-14 h-14 object-contain"
             loading="lazy"
           />
           <p className="text-xs text-slate-500">
@@ -808,7 +808,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
           </p>
         </div>
       ) : (
-        <div className="space-y-3">{activePots.map(renderPotCard)}</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-2.5 items-start">{activePots.map(renderPotCard)}</div>
       )}
 
       {archivedPots.length > 0 && (
@@ -821,7 +821,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
             {showArchived ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             {pickTpl('သိမ်းထားသော အိုးများ ({0})', 'Archived pots ({0})', lang, archivedPots.length)}
           </button>
-          {showArchived && <div className="space-y-3 opacity-90">{archivedPots.map(renderPotCard)}</div>}
+          {showArchived && <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-2.5 items-start opacity-90">{archivedPots.map(renderPotCard)}</div>}
         </div>
       )}
 

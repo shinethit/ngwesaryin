@@ -166,7 +166,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
 
   if (budgets.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-xs text-slate-900">
             <PieChart className="w-4 h-4 text-violet-600 shrink-0" />
@@ -197,7 +197,7 @@ export const CurrentMonthBudgetSummaryCard: React.FC<CurrentMonthBudgetSummaryCa
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+    <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-2.5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900">

@@ -109,7 +109,7 @@ export const AffordabilityCard: React.FC<AffordabilityCardProps> = ({
           : 'bg-slate-50 border-slate-200 text-slate-600';
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
+    <div className="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
       <h3 className="font-bold text-sm text-slate-900">{t('title')}</h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

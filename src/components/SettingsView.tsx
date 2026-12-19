@@ -100,7 +100,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { containerRef, buttonRefs, rect } = useSegmentedPillRect(activeSubTab, tabs.map((x) => x.id).join('|'));
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4 pb-8">
+    <div className="max-w-3xl mx-auto space-y-3 pb-6">
       {/* Header Banner */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex items-start gap-3">
         <div className="w-11 h-11 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200 flex items-center justify-center shrink-0">

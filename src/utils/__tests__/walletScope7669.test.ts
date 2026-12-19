@@ -308,17 +308,17 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.64");
-    expect(CURRENT_BUILD_NUMBER).toBe(473);
-    expect(VERSION_JSON.version).toBe("v7.7.64");
-    expect(VERSION_JSON.buildNumber).toBe(473);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
+    expect(CURRENT_BUILD_NUMBER).toBe(474);
+    expect(VERSION_JSON.version).toBe("v7.7.65");
+    expect(VERSION_JSON.buildNumber).toBe(474);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.64");
-    expect(entry.buildNumber).toBe(473);
+    expect(entry.version).toBe("v7.7.65");
+    expect(entry.buildNumber).toBe(474);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync နှင့် ပိုက်ဆံအိတ် တစ်နေရာတည်း");
-    expect(entry.titleEn).toBe("Sync and one wallet everywhere");
+    expect(entry.titleMy).toBe("ကတ်များ ၃ တန်း");
+    expect(entry.titleEn).toBe("Cards in 3 columns");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.64';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.65';");
   });
 });

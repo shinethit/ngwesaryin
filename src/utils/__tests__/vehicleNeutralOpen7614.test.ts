@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.64");
-    expect(CURRENT_BUILD_NUMBER).toBe(473);
-    expect(VERSION_JSON.version).toBe("v7.7.64");
-    expect(VERSION_JSON.buildNumber).toBe(473);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
+    expect(CURRENT_BUILD_NUMBER).toBe(474);
+    expect(VERSION_JSON.version).toBe("v7.7.65");
+    expect(VERSION_JSON.buildNumber).toBe(474);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.64");
-    expect(entry.buildNumber).toBe(473);
+    expect(entry.version).toBe("v7.7.65");
+    expect(entry.buildNumber).toBe(474);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync နှင့် ပိုက်ဆံအိတ် တစ်နေရာတည်း");
-    expect(entry.titleEn).toBe("Sync and one wallet everywhere");
+    expect(entry.titleMy).toBe("ကတ်များ ၃ တန်း");
+    expect(entry.titleEn).toBe("Cards in 3 columns");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

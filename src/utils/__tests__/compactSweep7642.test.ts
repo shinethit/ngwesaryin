@@ -158,15 +158,15 @@ describe('Groups 6–7 — Budget and Analytics stacks (v7.6.42)', () => {
     expect(BUDGET_SRC).not.toContain('Financial Health Status Banner');
     expect(BUDGET_SRC).toContain('grid grid-cols-2 xl:grid-cols-4');
     expect(BUDGET_SRC).toContain('bg-white p-3.5 rounded-2xl border transition-all');
-    expect(BUDGET_SRC).toContain('grid grid-cols-1 md:grid-cols-2 gap-3');
+    expect(BUDGET_SRC).toContain('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-2.5');
   });
 
   it('Analytics top-level navigation stays deduplicated and report stacks remain tightened', () => {
     expect(ANALYTICS_SRC).toContain('<div className="space-y-3">');
     expect(ANALYTICS_SRC).toContain('md:hidden');
     expect(ANALYTICS_SRC).toContain("subTab === 'reports'");
-    expect(ANALYTICS_SRC).toContain('p-2.5 space-y-1.5');
-    expect(ANALYTICS_SRC).toContain('bg-white p-4 rounded-2xl border border-slate-200');
+    expect(ANALYTICS_SRC).toContain('data-report-grid="main"');
+    expect(ANALYTICS_SRC).toContain('bg-white p-3 rounded-2xl border border-slate-200');
     // Donut legend rows keep their 44px tap targets (separate file pins).
     expect(ANALYTICS_SRC).not.toContain('py-2.5 rounded-xl font-bold');
   });
@@ -177,7 +177,7 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
     expect(DEBT_SRC).toContain('<div className="space-y-3">');
     expect(DEBT_SRC).toContain('gap-3 bg-white p-3.5 sm:p-4 rounded-2xl');
     expect(DEBT_SRC).toContain('bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs space-y-1.5');
-    expect(DEBT_SRC).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3'); // [v7.7.3]
+    expect(DEBT_SRC).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5'); // [v7.7.3]
     expect(DEBT_SRC).toContain('p-3.5 sm:p-4');
   });
 
@@ -189,7 +189,7 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
   });
 
   it('Data Management root, headers, danger and option cards are tightened', () => {
-    expect(DM_SRC).toContain('py-3 sm:py-4 space-y-3');
+    expect(DM_SRC).toContain('py-3 space-y-3');
     expect(DM_SRC).toContain('px-3.5 py-3');
     expect(DM_SRC).toContain('p-3.5 sm:p-4 relative overflow-hidden');
     expect(DM_SRC).toContain('p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60');
@@ -213,13 +213,13 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.64");
-    expect(CURRENT_BUILD_NUMBER).toBe(473);
-    expect(VERSION_JSON.version).toBe("v7.7.64");
-    expect(VERSION_JSON.buildNumber).toBe(473);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.65");
+    expect(CURRENT_BUILD_NUMBER).toBe(474);
+    expect(VERSION_JSON.version).toBe("v7.7.65");
+    expect(VERSION_JSON.buildNumber).toBe(474);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.64");
-    expect(top.buildNumber).toBe(473);
+    expect(top.version).toBe("v7.7.65");
+    expect(top.buildNumber).toBe(474);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

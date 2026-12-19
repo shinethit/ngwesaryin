@@ -713,7 +713,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
         </div>
 
         {visibleBudgets.length === 0 ? (
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 text-center space-y-2">
+          <div className="bg-white p-3.5 rounded-2xl border border-slate-200 text-center space-y-1.5">
             <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
               <PieChart className="w-6 h-6" />
             </div>
@@ -731,7 +731,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-2.5" data-budget-grid="true">
             {budgetCalculations.map(
               ({
                 budget,

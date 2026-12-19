@@ -128,13 +128,16 @@ interface AnalyticsViewProps {
 }
 
 
-// [v7.7.64] Reports compaction (user order 2026-12-19: the page
-// was needlessly long — compact what should compact, buttons for
-// what should be buttons). Detail cards become ONE button row
-// each; tapping opens that card in place (one at a time), tapping
-// again closes it. Nothing is removed: every card and control is
-// one tap away, with the same wallet-scoped data. The key summary,
-// suggested steps, statement PDF and totals stay visible.
+// [v7.7.65] Reports grid (user correction 2026-12-19: collapse
+// rows were not enough — cards in 3 columns, not full-width long
+// cards). Each detail card is a small icon+label tile in a 3-col
+// grid; tapping opens its full card across the whole grid width
+// (one at a time), tapping again closes it. Nothing is removed.
+const REPORT_TILE_ICONS: Record<string, string> = {
+  resilience: '🛡️', bills: '🧾', patterns: '🧭', habit: '📅',
+  fund: '🛟', category: '🗂️', filters: '🔎', donut: '🍩',
+  trend: '📈', comparison: '⚖️', monthly: '🗓️',
+};
 const ReportSection: React.FC<{
   id: string;
   label: string;
@@ -142,15 +145,18 @@ const ReportSection: React.FC<{
   onToggle: (id: string) => void;
   children: React.ReactNode;
 }> = ({ id, label, open, onToggle, children }) => (
-  <div data-report-section={id}>
+  <div data-report-section={id} className={open ? 'col-span-full' : 'min-w-0'}>
     <button
       type="button"
       aria-expanded={open}
       onClick={() => onToggle(id)}
-      className="w-full min-h-[48px] flex items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 px-3.5 py-2 text-left cursor-pointer"
+      className={`w-full h-full min-h-[72px] flex flex-col items-start gap-1 bg-white rounded-2xl border px-2.5 py-2 text-left cursor-pointer ${open ? 'border-violet-400 ring-1 ring-violet-200' : 'border-slate-200 hover:border-slate-300'}`}
     >
-      <span className="min-w-0 truncate text-sm font-bold text-slate-900">{label}</span>
-      <ChevronDown className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      <span className="flex w-full items-center justify-between gap-1">
+        <span aria-hidden="true" className="text-lg leading-none">{REPORT_TILE_ICONS[id] ?? '📋'}</span>
+        <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </span>
+      <span className="min-w-0 text-[12px] sm:text-[13px] font-bold leading-snug text-slate-900">{label}</span>
     </button>
     {open && <div className="mt-2">{children}</div>}
   </div>
@@ -858,12 +864,42 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 compact
               />
             </div>
+            {/* [v7.7.65] PDF at the TOP, between Wallet and Month
+                (user order) — no big statement card below. The
+                running-balance switch rides beside it. */}
+            <button
+              type="button"
+              onClick={handlePrintStatement}
+              data-report-pdf-top="true"
+              className="shrink-0 min-h-[44px] px-2.5 sm:px-3.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm whitespace-nowrap shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+            >
+              <span className="sm:hidden">🖨️ PDF</span>
+              <span className="hidden sm:inline">{canExportStatementPdf
+                ? pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)
+                : pick('🖨️ PDF ထုတ်ယူမည် (Premium)', '🖨️ Export PDF (Premium)', lang)}</span>
+            </button>
+            <div className="shrink-0 flex items-center gap-1.5" title={pick('လက်ကျန် ကော်လံ ပြမည်', 'Show running balance', lang)}>
+              <span className="hidden min-[1400px]:inline text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+                {pick('လက်ကျန်', 'Balance', lang)}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={statementRunningBalance}
+                aria-label={pick('လက်ကျန် ကော်လံ ပြမည်', 'Show running balance', lang)}
+                data-statement-running-balance="true"
+                onClick={() => setStatementRunningBalance((v) => !v)}
+                className={`shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors ${statementRunningBalance ? 'bg-violet-600' : 'bg-slate-300'}`}
+              >
+                <span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${statementRunningBalance ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
             <select
               aria-label={pick('ကာလ', 'Period', lang)}
               data-report-period-select="true"
               value={statementPeriod}
               onChange={(e) => { const value = e.target.value as StatementPeriodId; setStatementPeriod(value); }}
-              className="shrink-0 w-[38%] max-w-[170px] min-h-[44px] border border-slate-200 rounded-xl px-2 text-xs font-bold text-slate-900 focus:outline-none bg-white truncate"
+              className="shrink-0 w-[92px] sm:w-[170px] min-h-[44px] border border-slate-200 rounded-xl px-2 text-xs font-bold text-slate-900 focus:outline-none bg-white truncate"
             >
               {(
                 [
@@ -940,6 +976,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             actions={suggestedActions}
             onChoose={handleChooseAction}
           />
+          <div className="grid grid-cols-3 gap-2 items-stretch" data-report-grid="main">
           <ReportSection id="resilience" label={pick('ခံနိုင်ရည်အဆင့်', 'Resilience Score', lang)} open={openReport === 'resilience'} onToggle={toggleReport}>
 <ResilienceScoreCard
             lang={lang}
@@ -1015,42 +1052,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           />
           </ReportSection>
 
-          {/* [v7.6.27] Statement print/PDF. Statement-scoped
-              only — heading + PDF button only: the period chips
-              and date inputs moved to the ONE period card above
-              ([v7.6.87]). The cards below keep their all-time
-              totals, except the Savings card, whose figure follows
-              this period ([v7.6.81]). */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
-            <div className="text-xs font-bold text-slate-700">
-              {pick('စာရင်းရှင်းတမ်း', 'Statement', lang)}
-            </div>
-            {/* [v7.7.63] One-row running-balance toggle, default off. */}
-            <div className="flex items-center justify-between gap-3">
-              <span className="min-w-0 text-xs font-semibold text-slate-600">
-                {pick('လက်ကျန် ကော်လံ ပြမည်', 'Show running balance', lang)}
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={statementRunningBalance}
-                aria-label={pick('လက်ကျန် ကော်လံ ပြမည်', 'Show running balance', lang)}
-                data-statement-running-balance="true"
-                onClick={() => setStatementRunningBalance((v) => !v)}
-                className={`shrink-0 w-11 h-6 rounded-full p-0.5 transition-colors ${statementRunningBalance ? 'bg-violet-600' : 'bg-slate-300'}`}
-              >
-                <span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${statementRunningBalance ? 'translate-x-5' : ''}`} />
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={handlePrintStatement}
-              className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-xs transition-all active:scale-[0.99] cursor-pointer"
-            >
-              {canExportStatementPdf
-                ? pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)
-                : pick('🖨️ PDF ထုတ်ယူမည် (Premium)', '🖨️ Export PDF (Premium)', lang)}
-            </button>
           </div>
 
           {/* Insight Cards */}
@@ -1135,8 +1136,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           />
 
           {/* Income vs Expense Ratio */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200">
-            <h3 className="font-bold text-sm text-slate-900 mb-2.5">
+          <div className="bg-white p-3 rounded-2xl border border-slate-200">
+            <h3 className="font-bold text-sm text-slate-900 mb-1.5">
               {pick('ဝင်ငွေနှင့် ထွက်ငွေ အချိုး', 'Income vs Expense Ratio', lang)}
             </h3>
             {totalIncome + totalExpense > 0 ? (
@@ -1163,7 +1164,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
           {/* [v7.7.3] Charts 2-up in the centre column at xl+
               (centre 608px at xl); stacked exactly as before below. */}
-          <div className="space-y-3 xl:space-y-0 xl:grid xl:grid-cols-2 xl:gap-3 xl:items-start">
+          <div className="grid grid-cols-3 gap-2 items-stretch" data-report-grid="charts">
           {/* Donut Chart */}
           <ReportSection id="donut" label={pick('ယခုလ ထွက်ငွေ ကဏ္ဍအလိုက် Donut ဇယား', 'Current month expense donut chart', lang)} open={openReport === 'donut'} onToggle={toggleReport}>
 <CurrentMonthExpenseDonutChart
@@ -1184,7 +1185,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             lang={lang}
           />
           </ReportSection>
-          </div>
 
           {/* Monthly Comparison */}
           <ReportSection id="comparison" label={pick('လအလိုက် အသုံးစရိတ် နှိုင်းယှဉ်ချက်', 'Monthly Spending Comparison', lang)} open={openReport === 'comparison'} onToggle={toggleReport}>
@@ -1206,6 +1206,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             lang={lang}
           />
           </ReportSection>
+          </div>
         </div>
       )}
 
@@ -1241,6 +1242,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               so pots stay reachable for everyone. [v7.6.13] The
               wallet list + categories + creation callback come from
               App, so a picked wallet really moves money here too. */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
           <SavingsPots lang={lang} wallets={wallets} categories={categories} onCreatePotTransfer={onCreatePotTransfer} />
 
           {/* [v7.5.60 M-01] Daily limit must use the same scoped
@@ -1251,6 +1253,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             wallets={wallets}
             lang={lang}
           />
+          </div>
 
           <MovableCard slot={isDesktopUp ? 'analytics-budget' : null}>
             <CurrentMonthBudgetSummaryCard

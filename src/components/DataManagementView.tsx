@@ -233,7 +233,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
     : [];
 
   return (
-    <div className="max-w-4xl mx-auto py-3 sm:py-4 space-y-3">
+    <div className="py-3 space-y-3">
       {/* Header — compact single row [v7.6.33] */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-3">
         <div className="flex items-center justify-between flex-wrap gap-2.5">
@@ -494,7 +494,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
             <h3 className="text-sm font-bold text-slate-800">{pick('အပြည့်အစုံ Backup နှင့် ပြန်သွင်းရန်', 'Full backup and restore', lang)}</h3>
             <p className="text-[11px] text-slate-500">{pick('JSON သည် အပြည့်အစုံဒေတာကို သိမ်းဆည်းပြီး E2EE က စကားဝှက်ဖြင့် ကာကွယ်ပေးသည်။', 'JSON contains the full dataset; E2EE adds passphrase-based encryption.', lang)}</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2.5">
             <button
               type="button"
               id="btn-export-backup"
@@ -558,7 +558,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
               <h3 className="text-sm font-bold text-slate-800">{pick('စာရင်းစစ်ဆေးရန် CSV / Excel ထုတ်ယူခြင်း', 'CSV and Excel exports', lang)}</h3>
               <p className="text-[11px] text-slate-500">{pick('အပြည့်အစုံပြန်သွင်းရန် မဟုတ်ဘဲ စာရင်းကြည့်ရှု၊ တွက်ချက်ရန် သင့်တော်သည်။', 'For reviewing and calculating with records, not restoring a full backup.', lang)}</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2.5">
           <div className="sm:col-span-2 flex flex-wrap items-center gap-1.5" data-csv-scope>
             <span className="text-xs font-bold text-slate-600">
               {textOf({ my: 'CSV ကာလ', en: 'CSV period' }, lang)}

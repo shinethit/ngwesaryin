@@ -154,7 +154,7 @@ describe('AnalyticsView: one period card, statement heading + PDF only (v7.6.87)
     expect(ANALYTICS_SRC).not.toContain(
       "pick('စာရင်းရှင်းတမ်း ကာလ', 'Statement period', lang)",
     );
-    expect(ANALYTICS_SRC).toContain("pick('စာရင်းရှင်းတမ်း', 'Statement', lang)");
+    expect(ANALYTICS_SRC).toContain('data-report-pdf-top'); // [v7.7.65] PDF at top, no statement card
     expect(ANALYTICS_SRC).toContain("pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)");
   });
 });

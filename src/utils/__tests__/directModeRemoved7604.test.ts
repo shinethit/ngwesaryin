@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.70");
-    expect(CURRENT_BUILD_NUMBER).toBe(479);
-    expect(VERSION_JSON.version).toBe("v7.7.70");
-    expect(VERSION_JSON.buildNumber).toBe(479);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.71");
+    expect(CURRENT_BUILD_NUMBER).toBe(480);
+    expect(VERSION_JSON.version).toBe("v7.7.71");
+    expect(VERSION_JSON.buildNumber).toBe(480);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.70");
-    expect(top.buildNumber).toBe(479);
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Sync ချက်ချင်းရောက်အောင် ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Instant sync fix");
+    expect(top.version).toBe("v7.7.71");
+    expect(top.buildNumber).toBe(480);
+    expect(top.tag).toBe('security');
+    expect(top.titleMy).toBe("ပိုက်ဆံအိတ် ပိုင်ဆိုင်မှု စစ်ဆေးချက်");
+    expect(top.titleEn).toBe("Wallet ownership check");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

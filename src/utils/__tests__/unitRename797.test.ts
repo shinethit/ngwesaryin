@@ -360,17 +360,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.70");
-    expect(CURRENT_BUILD_NUMBER).toBe(479);
-    expect(VERSION_JSON.version).toBe("v7.7.70");
-    expect(VERSION_JSON.buildNumber).toBe(479);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.71");
+    expect(CURRENT_BUILD_NUMBER).toBe(480);
+    expect(VERSION_JSON.version).toBe("v7.7.71");
+    expect(VERSION_JSON.buildNumber).toBe(480);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.70");
-    expect(entry.buildNumber).toBe(479);
-    expect(entry.releaseDate).toBe('2026-12-19');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync ချက်ချင်းရောက်အောင် ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Instant sync fix");
+    expect(entry.version).toBe("v7.7.71");
+    expect(entry.buildNumber).toBe(480);
+    expect(entry.releaseDate).toBe('2026-12-20');
+    expect(entry.tag).toBe('security');
+    expect(entry.titleMy).toBe("ပိုက်ဆံအိတ် ပိုင်ဆိုင်မှု စစ်ဆေးချက်");
+    expect(entry.titleEn).toBe("Wallet ownership check");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

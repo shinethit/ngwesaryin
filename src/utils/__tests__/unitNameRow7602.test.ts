@@ -270,10 +270,10 @@ describe('version identity 7.6.02 — fix-script guard is raw string equality (r
   });
 
   it('the shipped identity is 7.6.26 in every version surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.70");
-    expect(CURRENT_BUILD_NUMBER).toBe(479);
-    expect(VERSION_JSON.version).toBe("v7.7.70");
-    expect(VERSION_JSON.buildNumber).toBe(479);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.71");
+    expect(CURRENT_BUILD_NUMBER).toBe(480);
+    expect(VERSION_JSON.version).toBe("v7.7.71");
+    expect(VERSION_JSON.buildNumber).toBe(480);
   });
 });
 
@@ -303,23 +303,23 @@ describe('app update check detects 7.6.02 over 7.6.01 (renumber)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.70");
-    expect(CURRENT_BUILD_NUMBER).toBe(479);
-    expect(VERSION_JSON.version).toBe("v7.7.70");
-    expect(VERSION_JSON.buildNumber).toBe(479);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.71");
+    expect(CURRENT_BUILD_NUMBER).toBe(480);
+    expect(VERSION_JSON.version).toBe("v7.7.71");
+    expect(VERSION_JSON.buildNumber).toBe(480);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.70");
-    expect(entry.buildNumber).toBe(479);
-    expect(entry.releaseDate).toBe('2026-12-19');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync ချက်ချင်းရောက်အောင် ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Instant sync fix");
+    expect(entry.version).toBe("v7.7.71");
+    expect(entry.buildNumber).toBe(480);
+    expect(entry.releaseDate).toBe('2026-12-20');
+    expect(entry.tag).toBe('security');
+    expect(entry.titleMy).toBe("ပိုက်ဆံအိတ် ပိုင်ဆိုင်မှု စစ်ဆေးချက်");
+    expect(entry.titleEn).toBe("Wallet ownership check");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — login ဝင်ချိန် အကောင့် အရင်ရောက်ပြီး လုံခြုံရေး token နောက်မှ ရရင် app က အလိုအလျောက် ဆွဲယူတဲ့ စနစ်ကို မတပ်မိဘဲ ကျန်ခဲ့ပြီး တခြား device က စာရင်းတွေ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ် ကြာမှ ပေါ်လာပါသည်။ Cloud က ချက်ချင်း အသိပေးတဲ့ စနစ် ရှိပြီးသားပေမယ့် app ဘက်က နားထောင်တဲ့ အပိုင်း မပါသေးတာလည်း ပါပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — when the account landed before the security token at sign-in, the app never installed its automatic pull, so another device's entries only appeared after manual Sync or minutes of waiting. Cloud already sent instant change notifications, but the app had no listener for them.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ့်ပိုက်ဆံအိတ် မဟုတ်တဲ့၊ ဒါမှမဟုတ် မရှိတဲ့ ပိုက်ဆံအိတ် အမှတ်အသားနဲ့ စာရင်းသွင်းရင် Cloud က လက်ခံပြီး စာရင်း ဖန်တီးပေးနေတာ တွေ့ရပါသည်။ တခြားသူရဲ့ စာရင်းတွေ ထိခိုက်တာ မရှိပေမယ့် မမှန်တဲ့ ပိုက်ဆံအိတ်ထဲ စာရင်း ဝင်သွားနိုင်တဲ့ အပေါက် ဖြစ်ပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — an entry sent with a wallet marker that was not yours, or did not exist, was still accepted and created. No other person's records were touched, but an entry could land in a wallet it did not belong to.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

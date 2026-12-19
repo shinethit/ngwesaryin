@@ -1100,6 +1100,12 @@ ledgerRoutes.post('/transfers', requireAuth, async (c) => {
   const date = String(body.date || new Date().toISOString().slice(0, 10));
 
   const res = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+    // [2026-12-20] Both legs must be wallets the actor owns —
+    // foreign/unknown walletIds created records before this check.
+    for (const [wid, perm] of [[body.fromWalletId, 'canAddExpense'], [body.toWalletId, 'canAddIncome']] as const) {
+      const scope = await resolveWalletScopeAndPermission(client, auth.sub, auth.sub, wid, perm);
+      if (!scope.ok || scope.ownerId !== auth.sub) return { forbidden: 'WALLET_ACCESS_DENIED' as const };
+    }
     // Lock in deterministic lexicographical wallet ID order to avoid deadlocks!
     const sortedWallets = [body.fromWalletId, body.toWalletId].sort();
     for (const wid of sortedWallets) {
@@ -1142,6 +1148,7 @@ ledgerRoutes.post('/transfers', requireAuth, async (c) => {
     return { ok: true, outId, inId };
   }));
 
+  if ('forbidden' in res) return c.json({ error: res.forbidden }, 403);
   notifyLedgerChanged(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
   return c.json(res, 201);
 });
@@ -1167,7 +1174,7 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
     }
 
     const perm = (body.type || orig.legacy_type) === 'income' ? 'canEditIncome' : 'canEditExpense';
-    const scope = await resolveWalletScopeAndPermission(client, auth.sub, ownerId, body.walletId || orig.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || orig.shared_workspace_id, transactionId: targetId });
+    const scope = await resolveWalletScopeAndPermission(client, auth.sub, ownerId, body.walletId || orig.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || orig.shared_workspace_id, transactionId: targetId, existingWalletId: orig.wallet_id });
     if (!scope.ok) return { forbidden: scope.code };
 
     const nextId = body.newId && body.newId !== activeId
@@ -1269,7 +1276,7 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
     const existing = await resolveLatestActiveEntryId(client, workspaceOwnerId, candidateId);
     if (existing) {
       const perm = (body.type || existing.legacy_type) === 'income' ? 'canEditIncome' : 'canEditExpense';
-      const scope = await resolveWalletScopeAndPermission(client, auth.sub, workspaceOwnerId, body.walletId || existing.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || existing.shared_workspace_id, transactionId: candidateId });
+      const scope = await resolveWalletScopeAndPermission(client, auth.sub, workspaceOwnerId, body.walletId || existing.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || existing.shared_workspace_id, transactionId: candidateId, existingWalletId: existing.wallet_id });
       if (!scope.ok) return { forbidden: scope.code };
 
       // [2026-12-19] Idempotency guard: a queue replay of the exact
@@ -1411,7 +1418,7 @@ ledgerRoutes.delete('/transactions/:id', requireAuth, async (c) => {
 
     const activeId = String(orig.id);
     const perm = orig.legacy_type === 'income' ? 'canDeleteIncome' : 'canDeleteExpense';
-    const scope = await resolveWalletScopeAndPermission(client, auth.sub, workspaceOwnerId, orig.wallet_id, perm, { sharedWorkspaceId: orig.shared_workspace_id, transactionId: targetId });
+    const scope = await resolveWalletScopeAndPermission(client, auth.sub, workspaceOwnerId, orig.wallet_id, perm, { sharedWorkspaceId: orig.shared_workspace_id, transactionId: targetId, existingWalletId: orig.wallet_id });
     if (!scope.ok) return { forbidden: scope.code };
 
     await reverseJournalEntryInTx(client, {
@@ -1464,6 +1471,13 @@ ledgerRoutes.post('/sync', requireAuth, async (c) => {
       }
       const exists = await client.query('SELECT id FROM public.journal_entries WHERE owner_id = $1 AND id = $2 LIMIT 1', [auth.sub, tx.id]);
       if (exists.rows.length > 0 || await isTerminallyVoidedTransaction(client, auth.sub, String(tx.id))) {
+        results.skipped++;
+        continue;
+      }
+      // [2026-12-20] Batch replay is own-scope only: a foreign or
+      // unknown walletId must not create a record here either.
+      const scope = await resolveWalletScopeAndPermission(client, auth.sub, auth.sub, String(tx.walletId), tx.type === 'income' ? 'canAddIncome' : 'canAddExpense', { transactionId: String(tx.id) });
+      if (!scope.ok || scope.ownerId !== auth.sub) {
         results.skipped++;
         continue;
       }

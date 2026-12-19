@@ -72,7 +72,7 @@ export async function resolveWalletScopeAndPermission(
   requestedWorkspaceOwnerId: string | null | undefined,
   walletId: string,
   requiredPerm: LedgerPermission,
-  opts: { sharedWorkspaceId?: string | null; transactionId?: string | null } = {},
+  opts: { sharedWorkspaceId?: string | null; transactionId?: string | null; existingWalletId?: string | null } = {},
 ): Promise<{ ok: true; ownerId: string; sharedWorkspaceId: string | null } | { ok: false; code: string }> {
   const candidateOwner = await normalizeWorkspaceOwnerId(client, actorId, requestedWorkspaceOwnerId);
   const sharedWorkspaceId = (opts.sharedWorkspaceId || '').trim() || null;
@@ -137,8 +137,22 @@ export async function resolveWalletScopeAndPermission(
     return { ok: false, code: 'SHARED_WALLET_PERMISSION_DENIED' };
   }
 
-  if (candidateOwner === actorId && !namedSharedOwner) {
+  // [2026-12-20] No own-wallet fallback: a walletId with no wallet
+  // row owned by the actor (foreign or unknown — RLS hides foreign
+  // rows, so the two are indistinguishable and neither is leaked)
+  // must not create a record. The one exception is an EXISTING
+  // entry being edited/deleted under its unchanged walletId: the
+  // entry already belongs to the workspace, and refusing would
+  // strand orphan records (wallet row since removed) forever.
+  if (candidateOwner === actorId && !namedSharedOwner
+      && opts.existingWalletId && walletId === opts.existingWalletId) {
     return { ok: true, ownerId: actorId, sharedWorkspaceId: null };
+  }
+  if (candidateOwner === actorId && !namedSharedOwner) {
+    console.warn('[ledger] WALLET_ACCESS_DENIED', JSON.stringify({
+      sub: actorId, walletId, transactionId: opts.transactionId || null, requiredPerm,
+    }));
+    return { ok: false, code: 'WALLET_ACCESS_DENIED' };
   }
   // [v7.7.64] Diagnosable from the server log alone (ids only, no
   // secrets, no record content) — the user is never asked to run

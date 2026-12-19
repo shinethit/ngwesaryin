@@ -100,7 +100,10 @@ const MAX_BACKOFF_MS = 30000;
 // from the queue.
 const PERMISSION_MAX_RETRIES = 2;
 const DEAD_LETTER_KEY = 'ngwe_sync_queue_dead_letter';
-const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_date_recovery_at';
+// [v7.7.64] v2 key: the recovery set grew (access-denied +
+// serialize), so the first run after this version is due at once
+// instead of waiting out a date-only interval.
+const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v2_at';
 
 type QueueListener = (items: SyncQueueItem[], isProcessing: boolean) => void;
 

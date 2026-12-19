@@ -321,23 +321,23 @@ describe('consolidation source pins (v7.6.21)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.63");
-    expect(CURRENT_BUILD_NUMBER).toBe(472);
-    expect(VERSION_JSON.version).toBe("v7.7.63");
-    expect(VERSION_JSON.buildNumber).toBe(472);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.64");
+    expect(CURRENT_BUILD_NUMBER).toBe(473);
+    expect(VERSION_JSON.version).toBe("v7.7.64");
+    expect(VERSION_JSON.buildNumber).toBe(473);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.63");
-    expect(entry.buildNumber).toBe(472);
+    expect(entry.version).toBe("v7.7.64");
+    expect(entry.buildNumber).toBe(473);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("PDF လက်ကျန် ကော်လံ");
-    expect(entry.titleEn).toBe("Running balance in PDF");
+    expect(entry.titleMy).toBe("Sync နှင့် ပိုက်ဆံအိတ် တစ်နေရာတည်း");
+    expect(entry.titleEn).toBe("Sync and one wallet everywhere");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ကာလအတွင်း စုစုပေါင်းပဲ ပြပြီး မှတ်တမ်းတစ်ခုချင်းအပြီး လက်ကျန် ဘယ်လောက်ကျန်တာ မမြင်ရပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the PDF statement showed only the period totals, so the balance after each record could not be seen.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းတချို့ Cloud သို့ မရောက်ဘဲ ရပ်နေပြီး၊ ပိုက်ဆံအိတ်တစ်ခု ရွေးထားရင်လည်း ဘတ်ဂျက်အပါအဝင် နေရာတချို့မှာ အိတ်အားလုံးရဲ့ ကိန်းဂဏန်းတွေ ပြနေပါသည်။ အစီရင်ခံစာ စာမျက်နှာလည်း မလိုအပ်ဘဲ ရှည်နေပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — some records were stuck on their way to the cloud, and with one wallet picked, some places including the budget still showed figures for every wallet. The Reports page was also needlessly long.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

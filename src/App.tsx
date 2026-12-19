@@ -124,6 +124,7 @@ import { CURRENT_APP_VERSION, CURRENT_BUILD_NUMBER, LATEST_VERSION_ENTRY } from 
 import { trackVisitorSession } from './lib/analyticsService';
 import { syncWalletsWithTransactions, isWalletMatch, repairOrphanedTransactions, isTransferTransaction, buildWalletMap } from './utils/walletBalance';
 import { getSingleSelectedWalletId, pruneStaleWalletIds } from './utils/walletSelectionLabel';
+import { pickedWalletsOrNull, scopeBudgetsToPick, scopeByWalletId } from './utils/walletScope';
 import { convertToMMK } from './utils/currency';
 import { getMaintenanceAlerts } from './utils/vehicleAnalytics';
 import { getExpiryReminders } from './utils/expiryReminders';
@@ -804,6 +805,19 @@ export default function App() {
   // pick: the forms keep today's last-used / first-wallet and
   // record's-own-wallet fallbacks).
   const globalSingleWalletId = getSingleSelectedWalletId(globalWalletIds, globalWalletId) ?? undefined;
+  // [v7.7.64] App-wide wallet pick (user order 2026-12-19): an
+  // explicit subset/single pick narrows every wallet-related
+  // surface fed from here (search, vehicles' money logs, badges,
+  // right rail, notifications, guest summary). Default/Select All
+  // return the full lists unchanged. Journal & Planner are the
+  // account owner's only and never pass through these; backup,
+  // sync status and the wallet list itself stay complete.
+  const pickScopedTransactions = useMemo(() => scopeByWalletId(transactions, wallets, globalWalletIds, globalWalletId), [transactions, wallets, globalWalletIds, globalWalletId]);
+  const pickScopedDebts = useMemo(() => scopeByWalletId(debts, wallets, globalWalletIds, globalWalletId, { keepUnlinked: true }), [debts, wallets, globalWalletIds, globalWalletId]);
+  const pickScopedBudgets = useMemo(() => scopeBudgetsToPick(budgets, wallets, globalWalletIds, globalWalletId), [budgets, wallets, globalWalletIds, globalWalletId]);
+  const pickScopedFuelLogs = useMemo(() => scopeByWalletId(fuelLogs, wallets, globalWalletIds, globalWalletId), [fuelLogs, wallets, globalWalletIds, globalWalletId]);
+  const pickScopedMaintenance = useMemo(() => scopeByWalletId(vehicleMaintenance, wallets, globalWalletIds, globalWalletId), [vehicleMaintenance, wallets, globalWalletIds, globalWalletId]);
+  const pickWallets = pickedWalletsOrNull(wallets, globalWalletIds, globalWalletId);
   const [txModalInitialModel, setTxModalInitialModel] = useState<'general' | 'fuel' | 'vehicle_service'>('general');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [duplicatingTransaction, setDuplicatingTransaction] = useState<Transaction | null>(null);
@@ -1550,6 +1564,11 @@ export default function App() {
     // stored value after a flip (localStorage alone does not
     // re-render App).
     if (!readInAppAlertsEnabled()) return 0;
+    // [v7.7.64] Wallet-related alerts follow the pick, exactly
+    // like the modal props below; vehicle/shop/system stay.
+    const debts = pickScopedDebts;
+    const budgets = pickScopedBudgets;
+    const transactions = pickScopedTransactions;
     const notifVis = readNotificationVisibility();
     const visible = (id: string, type: Parameters<typeof isNotificationVisible>[2]) =>
       isNotificationVisible(notifVis, id, type);
@@ -1698,7 +1717,7 @@ export default function App() {
     if (pendingVersionNotif && !readNotificationIds.includes(`notif_version_${pendingVersionNotif}`) && visible(`notif_version_${pendingVersionNotif}`, 'system')) count++;
 
     return count;
-  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, activeBroadcasts, alertsRevision, localTodayKey, shopDetailReminders, isNotificationModalOpen, pendingVersionNotif]);
+  }, [debts, budgets, transactions, tirePressureLogs, readNotificationIds, wallets, vehicles, vehicleMaintenance, activeBroadcasts, alertsRevision, localTodayKey, shopDetailReminders, isNotificationModalOpen, pendingVersionNotif, pickScopedDebts, pickScopedBudgets, pickScopedTransactions]);
 
     const [pinSettings, setPinSettings] = useState<PinLockSettings>(readPinSettingsFromStorage);
     const pinScopeRef = useRef<string | null>(readActiveScope());
@@ -5092,7 +5111,7 @@ export default function App() {
             {plan === 'guest' || !limits.hasBudgets ? (
               <>
               <GuestSummaryCard
-                transactions={transactions}
+                transactions={pickScopedTransactions}
                 wallets={computedWallets}
                 categories={categories}
                 lang={lang}
@@ -5438,11 +5457,12 @@ export default function App() {
           {visitedTabs.vehicles && (
             <VehiclesView
               vehicles={vehicles}
-              fuelLogs={fuelLogs}
-              vehicleMaintenance={vehicleMaintenance}
+              fuelLogs={pickScopedFuelLogs}
+              allFuelLogs={fuelLogs}
+              vehicleMaintenance={pickScopedMaintenance}
               tirePressureLogs={tirePressureLogs}
               wallets={computedWallets}
-              transactions={transactions}
+              transactions={pickScopedTransactions}
               plan={plan}
               sharedUnits={sharedUnits}
               initialWalletId={globalSingleWalletId}
@@ -5463,10 +5483,10 @@ export default function App() {
         <div className={activeTab === 'badges' ? '' : 'hidden'}>
           {visitedTabs.badges && (
             <BadgesView
-              transactions={transactions}
-              debts={debts}
-              wallets={computedWallets}
-              budgets={budgets}
+              transactions={pickScopedTransactions}
+              debts={pickScopedDebts}
+              wallets={pickWallets ? computedWallets.filter((w) => pickWallets.some((x) => x.id === w.id)) : computedWallets}
+              budgets={pickScopedBudgets}
               isPinEnabled={Boolean(pinSettings.isEnabled && pinSettings.pin)}
               isCloudSignedIn={Boolean(user && plan !== 'guest')}
               lang={lang}
@@ -5526,15 +5546,15 @@ export default function App() {
                   activeTab={activeTab}
                   lang={lang}
                   plan={plan}
-                  transactions={transactions}
-                  debts={debts}
+                  transactions={pickScopedTransactions}
+                  debts={pickScopedDebts}
                   wallets={computedWallets}
                   categories={categories}
                   shops={shops}
                   vehicles={vehicles}
-                  fuelLogs={fuelLogs}
-                  vehicleMaintenance={vehicleMaintenance}
-                  budgetsCount={budgets.length}
+                  fuelLogs={pickScopedFuelLogs}
+                  vehicleMaintenance={pickScopedMaintenance}
+                  budgetsCount={pickScopedBudgets.length}
                   onSelectTab={setActiveTab}
                 />
               )}
@@ -5871,9 +5891,9 @@ export default function App() {
             isOpen={isNotificationModalOpen}
             onClose={() => setIsNotificationModalOpen(false)}
             lang={lang}
-            debts={debts}
-            budgets={budgets}
-            transactions={transactions}
+            debts={pickScopedDebts}
+            budgets={pickScopedBudgets}
+            transactions={pickScopedTransactions}
             categories={categories}
             vehicles={vehicles}
             tireLogs={tirePressureLogs}
@@ -5958,9 +5978,9 @@ export default function App() {
           <GlobalSearchModal
             isOpen={isSearchModalOpen}
             onClose={() => setIsSearchModalOpen(false)}
-            transactions={transactions}
-            debts={debts}
-            wallets={computedWallets}
+            transactions={pickScopedTransactions}
+            debts={pickScopedDebts}
+            wallets={pickWallets ? computedWallets.filter((w) => pickWallets.some((x) => x.id === w.id)) : computedWallets}
             categories={categories}
             shops={shops}
             vehicles={vehicles}

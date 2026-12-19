@@ -10,6 +10,7 @@ import { SpendingComparisonView } from './SpendingComparisonView';
 import { isReconcileTransaction } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getPickedWallets } from '../utils/walletSelectionLabel';
+import { scopeBudgetsToPick } from '../utils/walletScope';
 import { getSplitAttribution, splitAmountMatching } from '../utils/transactionSplits';
 import { budgetPeriodWindow, carryOverAmount, normalizeBudgetPeriod } from '../utils/budgetCarryOver';
 import { budgetPace, getMonthlyBudgetPace } from '../utils/budgetPace';
@@ -125,6 +126,14 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     return picked ? getMatchingWalletIds(picked) : null;
   }, [wallets, selectedWalletIds, selectedWallet, isExplicitAllWallets]);
   const hasGlobalWalletPick = pickedWalletIds !== null;
+  // [v7.7.64] An explicit subset/single pick shows ONLY that
+  // wallet's own budgets (an all-wallets limit is not that
+  // wallet's budget); default/Select All show every budget.
+  // Plan quota counts below stay on the full list.
+  const visibleBudgets = React.useMemo(
+    () => scopeBudgetsToPick(budgets, wallets, selectedWalletIds, selectedWallet),
+    [budgets, wallets, selectedWalletIds, selectedWallet],
+  );
 
   // Month & wallet scope filters
   const monthTransactions = React.useMemo(() => {
@@ -174,7 +183,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   // — a multi-category budget covers every category in its resolved list,
   // so ALL of them are excluded from the General pool.
   const explicitBudgetedCatIds = new Set(
-    budgets
+    visibleBudgets
       .flatMap((b) => getBudgetCategoryIds(b))
       .filter((id) => id !== UNBUDGETED_CATEGORY_ID)
   );
@@ -255,7 +264,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
   };
 
   // Calculate spent and limit for each configured budget
-  const budgetCalculations = budgets.map((b) => {
+  const budgetCalculations = visibleBudgets.map((b) => {
     const isGeneral = b.categoryId === UNBUDGETED_CATEGORY_ID;
     // [v7.5.74] Multi-category budget: spend sums across ALL included
     // categories (primary categoryId alone for legacy single budgets).
@@ -372,7 +381,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
     .reduce((sum, b) => sum + (Number(b.value) || 0), 0);
 
   // Check if unbudgeted pool exists
-  const hasGeneralBudget = budgets.some(
+  const hasGeneralBudget = visibleBudgets.some(
     (b) => b.categoryId === UNBUDGETED_CATEGORY_ID
   );
 
@@ -703,7 +712,7 @@ export const BudgetAnalyticsView: React.FC<BudgetAnalyticsViewProps> = ({
           </h2>
         </div>
 
-        {budgets.length === 0 ? (
+        {visibleBudgets.length === 0 ? (
           <div className="bg-white p-5 rounded-2xl border border-slate-200 text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
               <PieChart className="w-6 h-6" />

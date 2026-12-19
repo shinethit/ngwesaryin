@@ -329,24 +329,24 @@ describe('AnalyticsView Savings card — source pins (v7.6.81)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.63");
-    expect(CURRENT_BUILD_NUMBER).toBe(472);
-    expect(VERSION_JSON.version).toBe("v7.7.63");
-    expect(VERSION_JSON.buildNumber).toBe(472);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.64");
+    expect(CURRENT_BUILD_NUMBER).toBe(473);
+    expect(VERSION_JSON.version).toBe("v7.7.64");
+    expect(VERSION_JSON.buildNumber).toBe(473);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.63");
-    expect(top.buildNumber).toBe(472);
+    expect(top.version).toBe("v7.7.64");
+    expect(top.buildNumber).toBe(473);
     expect(top.releaseDate).toBe('2026-12-19');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("PDF လက်ကျန် ကော်လံ");
-    expect(top.titleEn).toBe("Running balance in PDF");
+    expect(top.titleMy).toBe("Sync နှင့် ပိုက်ဆံအိတ် တစ်နေရာတည်း");
+    expect(top.titleEn).toBe("Sync and one wallet everywhere");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — PDF စာရင်းရှင်းတမ်းမှာ ကာလအတွင်း စုစုပေါင်းပဲ ပြပြီး မှတ်တမ်းတစ်ခုချင်းအပြီး လက်ကျန် ဘယ်လောက်ကျန်တာ မမြင်ရပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — the PDF statement showed only the period totals, so the balance after each record could not be seen.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းတချို့ Cloud သို့ မရောက်ဘဲ ရပ်နေပြီး၊ ပိုက်ဆံအိတ်တစ်ခု ရွေးထားရင်လည်း ဘတ်ဂျက်အပါအဝင် နေရာတချို့မှာ အိတ်အားလုံးရဲ့ ကိန်းဂဏန်းတွေ ပြနေပါသည်။ အစီရင်ခံစာ စာမျက်နှာလည်း မလိုအပ်ဘဲ ရှည်နေပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — some records were stuck on their way to the cloud, and with one wallet picked, some places including the budget still showed figures for every wallet. The Reports page was also needlessly long.");
   });
 });

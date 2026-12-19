@@ -90,6 +90,6 @@ describe('in-app alerts gating wiring', () => {
     expect(APP_SRC).toContain('if (!readInAppAlertsEnabled()) return 0;');
     // The badge re-reads after the modal closes (the toggle flips
     // inside the modal, which does not otherwise re-run this memo).
-    expect(APP_SRC).toContain('shopDetailReminders, isNotificationModalOpen, pendingVersionNotif]');
+    expect(APP_SRC).toContain('shopDetailReminders, isNotificationModalOpen, pendingVersionNotif, pickScopedDebts, pickScopedBudgets, pickScopedTransactions]');
   });
 });

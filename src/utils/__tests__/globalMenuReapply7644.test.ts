@@ -203,13 +203,13 @@ describe('global button + combined modal wiring (v7.6.44)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.63");
-    expect(CURRENT_BUILD_NUMBER).toBe(472);
-    expect(VERSION_JSON.version).toBe("v7.7.63");
-    expect(VERSION_JSON.buildNumber).toBe(472);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.64");
+    expect(CURRENT_BUILD_NUMBER).toBe(473);
+    expect(VERSION_JSON.version).toBe("v7.7.64");
+    expect(VERSION_JSON.buildNumber).toBe(473);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.63");
-    expect(top.buildNumber).toBe(472);
+    expect(top.version).toBe("v7.7.64");
+    expect(top.buildNumber).toBe(473);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

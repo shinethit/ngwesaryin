@@ -55,6 +55,9 @@ interface VehiclesViewProps {
   // maintenance / tire forms open on the PICKED wallet. Optional:
   // without it the forms keep today's vehicle-wallet defaults.
   initialWalletId?: string;
+  // [v7.7.64] Display lists/costs follow the wallet pick, but the
+  // odometer is a vehicle fact: the entry form reads every log.
+  allFuelLogs?: FuelLog[];
 }
 
 type SubTab = 'fuel' | 'maintenance' | 'tires';
@@ -82,6 +85,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
   lang,
   sharedUnits = [],
   initialWalletId,
+  allFuelLogs,
 }) => {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(() => vehicles[0]?.id || '');
   // [v7.6.64] Heading explanations behind info icons (one state per
@@ -1544,7 +1548,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
         selectedVehicleId={currentVehicle?.id}
         initialWalletId={initialWalletId}
         lang={lang}
-        fuelLogs={vehicleFuelLogs}
+        fuelLogs={allFuelLogs && currentVehicle ? allFuelLogs.filter((f) => f.vehicleId === currentVehicle.id) : vehicleFuelLogs}
       />
 
       <AddMaintenanceModal

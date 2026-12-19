@@ -1,0 +1,148 @@
+// [v7.7.64] Ledger workspace identity + permission resolution,
+// extracted from routes/ledger.ts so the access rules are unit
+// testable with a fake client (no pg import here).
+//
+// Root cause fixed: an account matched by email/provider at
+// exchange time can have accounts.id (the JWT sub) different from
+// the Firebase uid the client still sends as workspaceOwnerId, so
+// the owner's OWN records were refused WORKSPACE_ACCESS_DENIED.
+// A workspaceOwnerId that is a user_identities.provider_subject is
+// now normalised to that identity's account_id BEFORE any lookup.
+// That is identity mapping only, never an access grant: own access
+// still requires the normalised owner to BE the actor, and shared
+// access still requires an active membership row for the actor
+// with the required permission. A stranger is still refused.
+
+export interface QueryClient {
+  query<T = Record<string, any>>(text: string, params?: unknown[]): Promise<{ rows: T[] }>;
+}
+
+export type LedgerPermission =
+  | 'canView' | 'canAddIncome' | 'canEditIncome' | 'canDeleteIncome'
+  | 'canAddExpense' | 'canEditExpense' | 'canDeleteExpense';
+
+/**
+ * Map a requested workspace owner to a Postgres account id.
+ * - absent / already the actor: the actor.
+ * - a provider_subject linked to the actor: the actor.
+ * - a provider_subject linked to exactly ONE other account: that
+ *   account (so a shared owner named by Firebase uid still matches
+ *   shared_workspaces.owner_id; membership is checked afterwards).
+ * - anything else (unknown id, ambiguous subject): unchanged, so
+ *   the permission check below refuses it exactly as before.
+ */
+export async function normalizeWorkspaceOwnerId(
+  client: QueryClient,
+  actorId: string,
+  requested: string | null | undefined,
+): Promise<string> {
+  const candidate = (requested || '').trim() || actorId;
+  if (candidate === actorId) return actorId;
+  const res = await client.query<{ account_id: string }>(
+    'SELECT DISTINCT account_id FROM public.user_identities WHERE provider_subject = $1',
+    [candidate],
+  );
+  const accountIds = res.rows.map((r) => r.account_id);
+  if (accountIds.includes(actorId)) return actorId;
+  if (accountIds.length === 1) return accountIds[0];
+  return candidate;
+}
+
+/** Owner of an active shared workspace, or null. Lookup only —
+ *  permission is still decided by the resolver below. */
+export async function sharedWorkspaceOwnerId(client: QueryClient, sharedWorkspaceId: string | null | undefined): Promise<string | null> {
+  const id = (sharedWorkspaceId || '').trim();
+  if (!id) return null;
+  const res = await client.query<{ owner_id: string }>(
+    "SELECT owner_id FROM public.shared_workspaces WHERE id = $1 AND status = 'active'", [id]);
+  return res.rows[0]?.owner_id ?? null;
+}
+
+export async function resolveWalletScopeAndPermission(
+  client: QueryClient,
+  actorId: string,
+  requestedWorkspaceOwnerId: string | null | undefined,
+  walletId: string,
+  requiredPerm: LedgerPermission,
+  opts: { sharedWorkspaceId?: string | null; transactionId?: string | null } = {},
+): Promise<{ ok: true; ownerId: string; sharedWorkspaceId: string | null } | { ok: false; code: string }> {
+  const candidateOwner = await normalizeWorkspaceOwnerId(client, actorId, requestedWorkspaceOwnerId);
+  const sharedWorkspaceId = (opts.sharedWorkspaceId || '').trim() || null;
+  // Check if wallet is owned directly by actor
+  if (candidateOwner === actorId && !sharedWorkspaceId) {
+    const own = await client.query<{ id: string; shared_workspace_id: string | null }>(
+      'SELECT id, shared_workspace_id FROM public.wallets WHERE owner_id = $1 AND id = $2',
+      [actorId, walletId],
+    );
+    if (own.rows[0]) {
+      return { ok: true, ownerId: actorId, sharedWorkspaceId: own.rows[0].shared_workspace_id };
+    }
+  }
+
+  // A named shared workspace the actor OWNS is own access even
+  // with no membership row (owners are not guaranteed one); one
+  // owned by somebody else must pass membership below, never the
+  // own-wallet fallback.
+  let namedSharedOwner: string | null = null;
+  if (sharedWorkspaceId) {
+    const named = await client.query<{ owner_id: string }>(
+      "SELECT owner_id FROM public.shared_workspaces WHERE id = $1 AND status = 'active'",
+      [sharedWorkspaceId],
+    );
+    namedSharedOwner = named.rows[0]?.owner_id ?? null;
+    if (namedSharedOwner === actorId) {
+      return { ok: true, ownerId: actorId, sharedWorkspaceId };
+    }
+  }
+
+  // Otherwise check shared workspace membership. [v7.7.64] The
+  // client's sharedWorkspaceId is honoured (it was ignored), and
+  // when a DIFFERENT owner was explicitly requested the workspace
+  // must belong to that (normalised) owner. When no other owner was
+  // requested (shared writes may carry no ownerUid, or the member's
+  // own uid) membership + wallet/shared id govern, as before.
+  // Membership and permission requirements are unchanged.
+  const sharedRes = await client.query<{
+    shared_workspace_id: string;
+    owner_id: string;
+    permissions: Record<string, boolean>;
+    role: string;
+  }>(
+    `SELECT sw.id AS shared_workspace_id, sw.owner_id, swm.permissions, swm.role
+       FROM public.shared_workspaces sw
+       JOIN public.shared_workspace_members swm ON swm.shared_workspace_id = sw.id
+      WHERE swm.member_account_id = $1
+        AND sw.status = 'active'
+        AND ($4::text IS NULL OR sw.owner_id = $4)
+        AND (
+          ($3::text IS NOT NULL AND sw.id = $3)
+          OR ($3::text IS NULL AND (sw.wallet_id = $2 OR sw.id = $2 OR sw.owner_id || '_wallet_' || sw.wallet_id = $2 OR $2 LIKE '%' || sw.wallet_id))
+        )
+      LIMIT 1`,
+    [actorId, walletId, sharedWorkspaceId, candidateOwner !== actorId ? candidateOwner : null],
+  );
+  const sw = sharedRes.rows[0];
+  if (sw) {
+    if (sw.owner_id === actorId || sw.role === 'owner' || sw.permissions?.[requiredPerm] === true) {
+      return { ok: true, ownerId: sw.owner_id, sharedWorkspaceId: sw.shared_workspace_id };
+    }
+    return { ok: false, code: 'SHARED_WALLET_PERMISSION_DENIED' };
+  }
+
+  if (candidateOwner === actorId && !namedSharedOwner) {
+    return { ok: true, ownerId: actorId, sharedWorkspaceId: null };
+  }
+  // [v7.7.64] Diagnosable from the server log alone (ids only, no
+  // secrets, no record content) — the user is never asked to run
+  // diagnostics for a sync refusal.
+  console.warn('[ledger] WORKSPACE_ACCESS_DENIED', JSON.stringify({
+    sub: actorId,
+    workspaceOwnerId: requestedWorkspaceOwnerId || null,
+    normalizedOwnerId: candidateOwner,
+    walletId,
+    sharedWorkspaceId,
+    transactionId: opts.transactionId || null,
+    requiredPerm,
+  }));
+  return { ok: false, code: 'WORKSPACE_ACCESS_DENIED' };
+}

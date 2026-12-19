@@ -45,6 +45,7 @@ import { syncQueue } from '../lib/syncQueue';
 import { writeUserDocFields } from '../lib/userDocSync';
 import { Transaction, Debt, Wallet, Category, Budget, PlanType, InvitedWorkspace, ShopContact, Vehicle, FuelLog, VehicleMaintenance, TirePressureLog } from '../types';
 import { safeGetItem, safeSetItem, safeRemoveItem, setStorageScope } from '../utils/storage';
+import { setPgIdentity } from '../utils/pgIdentity';
 import { getSharedWalletDocId, recomputeSharedWalletBalance } from '../lib/sharedWalletService';
 import { fetchMyRefs, deleteSharedWalletRef, subscribeMyRefs } from '../lib/sharedWalletRefs';
 import { computeSyncSignature, computeContentFingerprint } from '../utils/syncGuards';
@@ -673,6 +674,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } as unknown as User);
 
     setStorageScope(apiUser.uid);
+    // [v7.7.64] user.uid stays the Firebase uid (listeners are
+    // keyed by it); only the Postgres router translates my own
+    // uid to the Postgres account id (utils/pgIdentity).
+    setPgIdentity(fbUser?.uid, apiUser.uid);
     setUser(syntheticUser);
     setEmailVerifiedState(Boolean(apiUser.emailVerified));
     setIsGuestSession(false);

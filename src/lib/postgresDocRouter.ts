@@ -6,6 +6,7 @@
 
 import { apiRequest, apiUpdateMe } from './postgresApiClient';
 import { isZeroAmountTx, repairTransactionAmount } from '../utils/txAmountGuard';
+import { resolvePgWorkspaceOwner } from '../utils/pgIdentity';
 import {
   pgDeleteBudget,
   pgDeleteCategory,
@@ -52,7 +53,7 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
         if (isZeroAmountTx(repaired)) return false;
         await apiRequest('/ledger/transactions/upsert', {
           method: 'POST',
-          body: JSON.stringify({ ...repaired, workspaceOwnerId: targetUid }),
+          body: JSON.stringify({ ...repaired, workspaceOwnerId: resolvePgWorkspaceOwner(targetUid) }),
         });
         return true;
       }
@@ -186,7 +187,7 @@ export async function routeDeleteDocToPostgres(path: string): Promise<boolean> {
     const [, targetUid, coll, docId] = parts;
     switch (coll) {
       case 'transactions':
-        return pgDeleteTransaction(targetUid, docId, targetUid);
+        return pgDeleteTransaction(targetUid, docId, resolvePgWorkspaceOwner(targetUid));
       case 'wallets':
         return pgDeleteWallet(targetUid, docId);
       case 'debts':

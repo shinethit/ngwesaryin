@@ -31,6 +31,7 @@ import { usePreferences } from '../context/PreferencesContext';
 import { computeDailyStreak } from '../features/achievements/badges';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as sharedConvertTxToMMK, isSharedWallet } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth';
+import { scopeBudgetsToPick, scopeByWalletId } from '../utils/walletScope';
 import { TrialStrip } from './TrialStrip';
 import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
@@ -154,7 +155,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
   useEffect(() => {
     setHeroBalanceHidden(globalHideBalances);
   }, [globalHideBalances]);
-  const dailyStreak = useMemo(() => computeDailyStreak(transactions), [transactions]);
+  // [v7.7.64] Streak follows an explicit wallet pick; default/all
+  // keep every record, as before.
+  const dailyStreak = useMemo(
+    () => computeDailyStreak(scopeByWalletId(transactions, wallets, selectedWalletIds, selectedWalletId)),
+    [transactions, wallets, selectedWalletIds, selectedWalletId],
+  );
   // [v7.7.5] Minimal mode: device-local declutter toggle. When on,
   // Home keeps balance + add buttons + calendar; the quick-access
   // grid is hidden. Nothing is deleted; tabs stay reachable.
@@ -697,9 +703,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
           Budget. Desktop only, as before. */}
       {isDesktopUp && (
         <CurrentMonthBudgetSummaryCard
-          budgets={(budgets ?? []) as any}
+          budgets={scopeBudgetsToPick(budgets ?? [], wallets, selectedWalletIds, selectedWalletId) as any}
           categories={categories}
-          transactions={transactions}
+          transactions={scopeByWalletId(transactions, wallets, selectedWalletIds, selectedWalletId)}
           wallets={wallets}
           lang={lang}
           onSetBudget={() => onSelectTab('budget')}
@@ -871,7 +877,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             categories={categories}
             wallets={scopedWallets}
             lang={lang}
-            fuelLogs={fuelLogs}
+            fuelLogs={fuelLogs ? scopeByWalletId(fuelLogs, wallets, selectedWalletIds, selectedWalletId) : fuelLogs}
             journalEnabled={journalEnabled}
             journalEntries={journalEntries}
             onJournalMonthChange={onJournalMonthChange}

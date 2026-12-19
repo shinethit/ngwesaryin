@@ -5,13 +5,25 @@ export const LEDGER_DATE_RECOVERY_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export function isLedgerDateError(error?: string | null): boolean {
   return /invalid input syntax for type date/i.test(error || '');
 }
+// [v7.7.64] The two failures the v7.7.64 server fix removes:
+// WORKSPACE_ACCESS_DENIED from the Firebase-uid/Postgres-account
+// identity mismatch, and serialization/deadlock 500s from parallel
+// same-wallet upserts. Records dead-lettered by either must come
+// back on their own once the fix is live — bounded by the same
+// once-per-interval plan below, never a loop, never a delete.
+export function isRecoverableLedgerError(error?: string | null): boolean {
+  const e = error || '';
+  return isLedgerDateError(e)
+    || /WORKSPACE_ACCESS_DENIED/.test(e)
+    || /could not serialize access|40001|40P01|deadlock detected/i.test(e);
+}
 export interface RecoveryItem { id: string; lastError?: string; entityType?: string; entityId?: string }
 export function planDeadLetterRecovery<T extends RecoveryItem>(deadLetter: T[], queuedIds: Set<string>, now: number, lastRecoveryAt: number): { requeue: T[]; keep: T[]; due: boolean } {
   const due = !lastRecoveryAt || now - lastRecoveryAt >= LEDGER_DATE_RECOVERY_INTERVAL_MS;
   if (!due) return { requeue: [], keep: [...deadLetter], due };
   const requeue: T[] = []; const keep: T[] = [];
   for (const item of deadLetter) {
-    if (isLedgerDateError(item.lastError) && !queuedIds.has(item.id)) requeue.push(item); else keep.push(item);
+    if (isRecoverableLedgerError(item.lastError) && !queuedIds.has(item.id)) requeue.push(item); else keep.push(item);
   }
   return { requeue, keep, due };
 }

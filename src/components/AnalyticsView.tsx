@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { BarChart3, Wallet, ShoppingBag } from 'lucide-react';
+import { BarChart3, ChevronDown, Wallet, ShoppingBag } from 'lucide-react';
 import { SegmentedPill } from './motion/SegmentedPill';
 import { BudgetConfig, Category, Debt, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenance, Wallet as WalletType, ShopContact, PublicShop, getBudgetCategoryIds } from '../types';
 import { formatMMK, formatLakhs } from '../utils/formatters';
@@ -54,6 +54,7 @@ import { ClayCategoryCard } from './ClayIllustrations';
 import { isReconcileTransaction } from '../utils/financialHealth';
 import { buildWalletMap, getMatchingWalletIds, isWalletMatch, isTransferTransaction, effectiveIncludeInTotals, convertTxToMMK as sharedConvertTxToMMK } from '../utils/walletBalance';
 import { getWalletSelectionLabel } from '../utils/walletSelectionLabel';
+import { scopeBudgetsToPick, scopeByWalletId } from '../utils/walletScope';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
@@ -126,6 +127,35 @@ interface AnalyticsViewProps {
   maintenanceLogs?: VehicleMaintenance[];
 }
 
+
+// [v7.7.64] Reports compaction (user order 2026-12-19: the page
+// was needlessly long — compact what should compact, buttons for
+// what should be buttons). Detail cards become ONE button row
+// each; tapping opens that card in place (one at a time), tapping
+// again closes it. Nothing is removed: every card and control is
+// one tap away, with the same wallet-scoped data. The key summary,
+// suggested steps, statement PDF and totals stay visible.
+const ReportSection: React.FC<{
+  id: string;
+  label: string;
+  open: boolean;
+  onToggle: (id: string) => void;
+  children: React.ReactNode;
+}> = ({ id, label, open, onToggle, children }) => (
+  <div data-report-section={id}>
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={() => onToggle(id)}
+      className="w-full min-h-[48px] flex items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 px-3.5 py-2 text-left cursor-pointer"
+    >
+      <span className="min-w-0 truncate text-sm font-bold text-slate-900">{label}</span>
+      <ChevronDown className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+    </button>
+    {open && <div className="mt-2">{children}</div>}
+  </div>
+);
+
 type SubTab = 'reports' | 'budget' | 'compare';
 
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
@@ -139,6 +169,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   fuelLogs, maintenanceLogs,
 }) => {
   const [subTab, setSubTab] = useState<SubTab>(initialSubTab ?? 'reports');
+  const [openReport, setOpenReport] = useState<string | null>(null);
+  const toggleReport = (id: string) => setOpenReport((v) => (v === id ? null : id));
   // [v7.7.3] >=768px period/health/budget cards move to the right
   // rail (single-slot MovableCard, never duplicate-mounted).
   const isDesktopUp = useIsDesktopUp();
@@ -597,8 +629,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     [scopedActiveDebts, wiseflowToday, bills],
   );
   const todayFigures = useMemo(
-    () => todayBudgetFigures(budgets, transactions, wallets, walletMap, convertTxToMMK, wiseflowToday),
-    [budgets, transactions, wallets, walletMap, wiseflowToday],
+    // [v7.7.64] Budget pace/commitments follow an explicit pick
+    // (wallet-specific budgets of the picked wallets only);
+    // default/all unchanged.
+    () => todayBudgetFigures(
+      scopeBudgetsToPick(budgets, wallets, selectedWalletIds, selectedWallet),
+      scopeByWalletId(transactions, wallets, selectedWalletIds, selectedWallet),
+      wallets, walletMap, convertTxToMMK, wiseflowToday),
+    [budgets, transactions, wallets, walletMap, wiseflowToday, selectedWalletIds, selectedWallet],
   );
   const budgetCommitments = useMemo(
     () => remainingBudgetCommitments(todayFigures),
@@ -661,7 +699,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     overPaceBudgetName: overPaceName ? budgetDisplayName(overPaceName) : null,
     creepShopName: creepData[0]?.shopName ?? null,
     lateNightCluster: hourData.lateNightCluster,
-    budgetCount: budgets.length,
+    budgetCount: scopeBudgetsToPick(budgets, wallets, selectedWalletIds, selectedWallet).length,
     periodExpense,
     aheadBudgetName: aheadBudget ? budgetDisplayName(aheadBudget) : null,
     hasOpenPot,
@@ -712,7 +750,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       // point at the bills hub on THIS page — debt bills there
       // carry their own Open-debts button. Sending a repeating
       // bill to the Debts tab would land in the wrong place.
-      document.getElementById('bills-hub-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setOpenReport('bills');
+      requestAnimationFrame(() => document.getElementById('bills-hub-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
   };
   // One-tap paid for a repeating bill: a normal expense through
@@ -901,13 +940,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             actions={suggestedActions}
             onChoose={handleChooseAction}
           />
-          <ResilienceScoreCard
+          <ReportSection id="resilience" label={pick('ခံနိုင်ရည်အဆင့်', 'Resilience Score', lang)} open={openReport === 'resilience'} onToggle={toggleReport}>
+<ResilienceScoreCard
             lang={lang}
             score={resilience.score}
             pillars={resilience.pillars}
             essentialsNames={essentialsNames}
+
           />
-          <div id="bills-hub-card">
+          </ReportSection>
+          <ReportSection id="bills" label={pick('ဘေလ်နှင့် လစဉ်ကြေးများ', 'Bills & subscriptions', lang)} open={openReport === 'bills'} onToggle={toggleReport}>
+<div id="bills-hub-card">
           <BillsHubCard
             lang={lang}
             bills={bills}
@@ -915,7 +958,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             onOpenDebts={onSelectTab ? () => onSelectTab('debts') : undefined}
           />
           </div>
-          <SpendingPatternCard
+          </ReportSection>
+          <ReportSection id="patterns" label={pick('သုံးစွဲမှု ပုံစံများ', 'Spending patterns', lang)} open={openReport === 'patterns'} onToggle={toggleReport}>
+<SpendingPatternCard
             lang={lang}
             hours={hourData}
             creep={creepData}
@@ -923,20 +968,26 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             leaks={leakData}
             leakCategoryNames={leakCategoryNames}
           />
-          <HabitCard lang={lang} transactions={scopedTransactions} today={wiseflowToday} />
-          <EmergencyFundCard
+          </ReportSection>
+          <ReportSection id="habit" label={pick('မှတ်တမ်းတင်တဲ့ အလေ့အထ', 'Recording habit', lang)} open={openReport === 'habit'} onToggle={toggleReport}>
+<HabitCard lang={lang} transactions={scopedTransactions} today={wiseflowToday} />
+          </ReportSection>
+          <ReportSection id="fund" label={pick('အရေးပေါ် ရန်ပုံငွေ ခန့်မှန်းချက်', 'Emergency fund estimate', lang)} open={openReport === 'fund'} onToggle={toggleReport}>
+<EmergencyFundCard
             lang={lang}
             transactions={scopedTransactions}
             convertTxToMMK={convertTxToMMK}
             today={wiseflowToday}
             currentSaved={potSaved}
           />
+          </ReportSection>
 
           {/* [v7.6.64] Money Lover report (balance → net + bar →
               donuts → category rows), period-controlled by the
               period card above. The statement, health and chart
               sections below keep their all-time totals unchanged. */}
-          <MlReportBlock
+          <ReportSection id="category" label={pick('ကဏ္ဍ အစီရင်ခံစာ', 'Category Report', lang)} open={openReport === 'category'} onToggle={toggleReport}>
+<MlReportBlock
             transactions={scopedTransactions}
             categories={categories}
             wallets={wallets}
@@ -947,12 +998,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             periodStart={statementStart}
             periodEnd={statementEnd}
           />
+          </ReportSection>
 
           {/* [v7.6.92] Smart Filters for the statement PDF only:
               Reports sub-tab, between the report block and the
               Statement card. No filter props reach MlReportBlock
               or any screen card below. */}
-          <StatementFilterCard
+          <ReportSection id="filters" label={pick('စာရင်းရှင်းတမ်း စစ်ထုတ်မှုများ', 'Statement filters', lang) + (JSON.stringify(statementFilters) !== JSON.stringify(DEFAULT_STATEMENT_FILTERS) ? ' •' : '')} open={openReport === 'filters'} onToggle={toggleReport}>
+<StatementFilterCard
             filters={statementFilters}
             onChange={setStatementFilters}
             categories={categories}
@@ -960,6 +1013,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             shopOptions={statementShopOptions}
             lang={lang}
           />
+          </ReportSection>
 
           {/* [v7.6.27] Statement print/PDF. Statement-scoped
               only — heading + PDF button only: the period chips
@@ -1111,39 +1165,47 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               (centre 608px at xl); stacked exactly as before below. */}
           <div className="space-y-3 xl:space-y-0 xl:grid xl:grid-cols-2 xl:gap-3 xl:items-start">
           {/* Donut Chart */}
-          <CurrentMonthExpenseDonutChart
+          <ReportSection id="donut" label={pick('ယခုလ ထွက်ငွေ ကဏ္ဍအလိုက် Donut ဇယား', 'Current month expense donut chart', lang)} open={openReport === 'donut'} onToggle={toggleReport}>
+<CurrentMonthExpenseDonutChart
             transactions={scopedTransactions}
             categories={categories}
             wallets={wallets}
             lang={lang}
             onSelectTransaction={onSelectTransaction}
           />
+          </ReportSection>
 
           {/* Trend Line Chart */}
-          <CategorySpendingTrendLineChart
+          <ReportSection id="trend" label={pick('လွန်ခဲ့သော ၆ လအတွင်း ကဏ္ဍအလိုက် ထွက်ငွေ Trends', '6-Month Spending Trends Across Categories', lang)} open={openReport === 'trend'} onToggle={toggleReport}>
+<CategorySpendingTrendLineChart
             transactions={scopedTransactions}
             categories={categories}
             wallets={wallets}
             lang={lang}
           />
+          </ReportSection>
           </div>
 
           {/* Monthly Comparison */}
-          <MonthlyComparisonCard
+          <ReportSection id="comparison" label={pick('လအလိုက် အသုံးစရိတ် နှိုင်းယှဉ်ချက်', 'Monthly Spending Comparison', lang)} open={openReport === 'comparison'} onToggle={toggleReport}>
+<MonthlyComparisonCard
             transactions={scopedTransactions}
             categories={categories}
             wallets={wallets}
             lang={lang}
             onViewDetails={() => onSelectTab && onSelectTab('transactions')}
           />
+          </ReportSection>
 
           {/* Monthly Summary */}
-          <MonthlySummaryChart
+          <ReportSection id="monthly" label={pick('လစဉ် ဝင်ငွေ/ထွက်ငွေ ဇယား', 'Monthly Income & Expense Chart', lang)} open={openReport === 'monthly'} onToggle={toggleReport}>
+<MonthlySummaryChart
             transactions={scopedTransactions}
             categories={categories}
             wallets={wallets}
             lang={lang}
           />
+          </ReportSection>
         </div>
       )}
 
@@ -1192,9 +1254,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
           <MovableCard slot={isDesktopUp ? 'analytics-budget' : null}>
             <CurrentMonthBudgetSummaryCard
-              budgets={budgets as any}
+              budgets={scopeBudgetsToPick(budgets, wallets, selectedWalletIds, selectedWallet) as any}
               categories={categories}
-              transactions={transactions}
+              transactions={scopeByWalletId(transactions, wallets, selectedWalletIds, selectedWallet)}
               wallets={wallets}
               lang={lang}
               onSetBudget={() => goToSubTab('budget')}

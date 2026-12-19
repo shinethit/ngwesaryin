@@ -1,6 +1,7 @@
 import { Pool, type PoolClient } from 'pg';
 import { Redis } from 'ioredis';
 import { getConfig } from './config.js';
+import { runWithTxRetry } from './txRetry.js';
 import {
   aesGcmEncrypt,
   aesGcmDecrypt,
@@ -45,6 +46,23 @@ export interface TenantContext {
 }
 
 export async function withTenantTx<T>(
+  ctx: TenantContext,
+  fn: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  // [v7.7.64] SERIALIZABLE transactions are retried whole on
+  // 40001/40P01 (see txRetry.ts): the sync queue's parallel
+  // same-wallet upserts hit serialization failures by design and
+  // used to surface them as 500s. Scoped to SERIALIZABLE callers,
+  // which were checked tx-pure (database work only — Redis, fetch
+  // and web-push calls all sit outside their transaction bodies);
+  // READ COMMITTED callers keep single-attempt behaviour.
+  if (ctx.isolationLevel === 'SERIALIZABLE') {
+    return runWithTxRetry(() => withTenantTxOnce(ctx, fn));
+  }
+  return withTenantTxOnce(ctx, fn);
+}
+
+async function withTenantTxOnce<T>(
   ctx: TenantContext,
   fn: (client: PoolClient) => Promise<T>,
 ): Promise<T> {

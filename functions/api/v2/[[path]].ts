@@ -48,6 +48,7 @@ export const onRequest = async (context: {
     'x-stepup-token',
     'accept',
     'user-agent',
+    'if-none-match',
   ];
   for (const h of copyHeaders) {
     const val = request.headers.get(h);
@@ -90,7 +91,7 @@ export const onRequest = async (context: {
   }
 
   const outHeaders = new Headers();
-  const passthroughHeaders = ['content-type', 'cache-control'];
+  const passthroughHeaders = ['content-type', 'cache-control', 'etag', 'x-accel-buffering'];
   for (const h of passthroughHeaders) {
     const val = upstreamRes.headers.get(h);
     if (val) outHeaders.set(h, val);

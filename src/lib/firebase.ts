@@ -283,6 +283,13 @@ export function isPermissionError(e: unknown): boolean {
   const msg = e instanceof Error ? e.message : String(e);
   return (
     code === 'permission-denied' ||
+    // [v7.7.70] PG API denials: HTTP 403 / WORKSPACE_ACCESS_DENIED
+    // must count as permission-denied, else the queue retries the
+    // full 10 attempts (~2 min backoff) instead of dead-lettering
+    // after PERMISSION_MAX_RETRIES.
+    (e as any)?.status === 403 ||
+    code === 'WORKSPACE_ACCESS_DENIED' ||
+    msg.includes('WORKSPACE_ACCESS_DENIED') ||
     msg.includes('permission-denied') ||
     msg.includes('Missing or insufficient permissions')
   );

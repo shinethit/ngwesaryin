@@ -162,23 +162,23 @@ describe('CSV export moved to Data Management (v7.6.26)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.69");
-    expect(CURRENT_BUILD_NUMBER).toBe(478);
-    expect(VERSION_JSON.version).toBe("v7.7.69");
-    expect(VERSION_JSON.buildNumber).toBe(478);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.70");
+    expect(CURRENT_BUILD_NUMBER).toBe(479);
+    expect(VERSION_JSON.version).toBe("v7.7.70");
+    expect(VERSION_JSON.buildNumber).toBe(479);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.69");
-    expect(entry.buildNumber).toBe(478);
+    expect(entry.version).toBe("v7.7.70");
+    expect(entry.buildNumber).toBe(479);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Bar ကပ်နေတာနဲ့ အလိုအလျောက် Sync");
-    expect(entry.titleEn).toBe("Pinned bars and automatic sync");
+    expect(entry.titleMy).toBe("Sync ချက်ချင်းရောက်အောင် ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Instant sync fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကွန်ပျူတာမှာ အောက်ခြေ bar က စာမျက်နှာအဆုံးမှာသာ ပေါ်ပြီး၊ စာရင်းသွင်းပြီးရင် တခြား device မှာ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ်ကြာမှ ပေါ်လာပါသည်။ အလိုအလျောက် ဆွဲယူတဲ့စနစ် မရှိတာ၊ မအောင်မြင်ရင် ပြန်ကြိုးစားချိန် ကြာတာ၊ ပို့ပြီးကြောင်း အမှတ်အသား မရှင်းတာတို့ ကြောင့်ဖြစ်ပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — on computer the bottom bar only appeared at the very end of the page, and an entry made on one device only showed on another after manual Sync or minutes of waiting: there was no automatic pull, retries waited too long, and the pending badge was not cleared when a send was confirmed.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — login ဝင်ချိန် အကောင့် အရင်ရောက်ပြီး လုံခြုံရေး token နောက်မှ ရရင် app က အလိုအလျောက် ဆွဲယူတဲ့ စနစ်ကို မတပ်မိဘဲ ကျန်ခဲ့ပြီး တခြား device က စာရင်းတွေ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ် ကြာမှ ပေါ်လာပါသည်။ Cloud က ချက်ချင်း အသိပေးတဲ့ စနစ် ရှိပြီးသားပေမယ့် app ဘက်က နားထောင်တဲ့ အပိုင်း မပါသေးတာလည်း ပါပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — when the account landed before the security token at sign-in, the app never installed its automatic pull, so another device's entries only appeared after manual Sync or minutes of waiting. Cloud already sent instant change notifications, but the app had no listener for them.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -291,12 +291,12 @@ describe('proactive access token refresh & auth 401 elimination', () => {
     expect(refreshHits).toBe(0);
   });
 
-  it('publishes v7.7.69 / build 478 metadata cleanly without restricted keywords', () => {
+  it('publishes v7.7.70 / build 479 metadata cleanly without restricted keywords', () => {
     const pkg = JSON.parse(read('../../../package.json'));
     const versionJson = JSON.parse(read('../../../public/version.json'));
-    expect(pkg.version).toBe('7.7.69');
-    expect(versionJson.version).toBe('v7.7.69');
-    expect(versionJson.buildNumber).toBe(478);
+    expect(pkg.version).toBe('7.7.70');
+    expect(versionJson.version).toBe('v7.7.70');
+    expect(versionJson.buildNumber).toBe(479);
     const text = JSON.stringify([versionJson.changesMy, versionJson.changesEn]).toLowerCase();
     for (const banned of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) {
       expect(text).not.toContain(banned);

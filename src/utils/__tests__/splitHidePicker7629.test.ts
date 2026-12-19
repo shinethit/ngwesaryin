@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.69");
-    expect(CURRENT_BUILD_NUMBER).toBe(478);
-    expect(VERSION_JSON.version).toBe("v7.7.69");
-    expect(VERSION_JSON.buildNumber).toBe(478);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.70");
+    expect(CURRENT_BUILD_NUMBER).toBe(479);
+    expect(VERSION_JSON.version).toBe("v7.7.70");
+    expect(VERSION_JSON.buildNumber).toBe(479);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.69");
-    expect(entry.buildNumber).toBe(478);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကွန်ပျူတာမှာ အောက်ခြေ bar က စာမျက်နှာအဆုံးမှာသာ ပေါ်ပြီး၊ စာရင်းသွင်းပြီးရင် တခြား device မှာ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ်ကြာမှ ပေါ်လာပါသည်။ အလိုအလျောက် ဆွဲယူတဲ့စနစ် မရှိတာ၊ မအောင်မြင်ရင် ပြန်ကြိုးစားချိန် ကြာတာ၊ ပို့ပြီးကြောင်း အမှတ်အသား မရှင်းတာတို့ ကြောင့်ဖြစ်ပါသည်။");
+    expect(entry.version).toBe("v7.7.70");
+    expect(entry.buildNumber).toBe(479);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — login ဝင်ချိန် အကောင့် အရင်ရောက်ပြီး လုံခြုံရေး token နောက်မှ ရရင် app က အလိုအလျောက် ဆွဲယူတဲ့ စနစ်ကို မတပ်မိဘဲ ကျန်ခဲ့ပြီး တခြား device က စာရင်းတွေ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ် ကြာမှ ပေါ်လာပါသည်။ Cloud က ချက်ချင်း အသိပေးတဲ့ စနစ် ရှိပြီးသားပေမယ့် app ဘက်က နားထောင်တဲ့ အပိုင်း မပါသေးတာလည်း ပါပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

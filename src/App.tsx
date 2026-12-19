@@ -1289,9 +1289,19 @@ export default function App() {
     const onOnline = () => { void checkForUpdate(); };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onOnline);
+    // [v7.7.70] Foreground periodic check: a desktop PWA / screen-on
+    // phone left open never fired load/visible/online again, so a
+    // new release (or a failed SW install) was never retried and
+    // the device stayed on the old bundle indefinitely.
+    const periodic = setInterval(() => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        void checkForUpdate();
+      }
+    }, 5 * 60_000);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
+      clearInterval(periodic);
       pendingAutoVersionRef.current = null;
     };
   }, [checkForUpdate]);

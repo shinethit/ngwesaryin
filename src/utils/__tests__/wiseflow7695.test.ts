@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.69');
-    expect(CURRENT_BUILD_NUMBER).toBe(478);
-    expect(VERSION_JSON.version).toBe('v7.7.69');
-    expect(VERSION_JSON.buildNumber).toBe(478);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.70');
+    expect(CURRENT_BUILD_NUMBER).toBe(479);
+    expect(VERSION_JSON.version).toBe('v7.7.70');
+    expect(VERSION_JSON.buildNumber).toBe(479);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.69');
-    expect(top.buildNumber).toBe(478);
+    expect(top.version).toBe('v7.7.70');
+    expect(top.buildNumber).toBe(479);
     expect(top.releaseDate).toBe('2026-12-19');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ကွန်ပျူတာမှာ အောက်ခြေ bar က စာမျက်နှာအဆုံးမှာသာ ပေါ်ပြီး၊ စာရင်းသွင်းပြီးရင် တခြား device မှာ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ်ကြာမှ ပေါ်လာပါသည်။ အလိုအလျောက် ဆွဲယူတဲ့စနစ် မရှိတာ၊ မအောင်မြင်ရင် ပြန်ကြိုးစားချိန် ကြာတာ၊ ပို့ပြီးကြောင်း အမှတ်အသား မရှင်းတာတို့ ကြောင့်ဖြစ်ပါသည်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — on computer the bottom bar only appeared at the very end of the page, and an entry made on one device only showed on another after manual Sync or minutes of waiting: there was no automatic pull, retries waited too long, and the pending badge was not cleared when a send was confirmed.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — login ဝင်ချိန် အကောင့် အရင်ရောက်ပြီး လုံခြုံရေး token နောက်မှ ရရင် app က အလိုအလျောက် ဆွဲယူတဲ့ စနစ်ကို မတပ်မိဘဲ ကျန်ခဲ့ပြီး တခြား device က စာရင်းတွေ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ် ကြာမှ ပေါ်လာပါသည်။ Cloud က ချက်ချင်း အသိပေးတဲ့ စနစ် ရှိပြီးသားပေမယ့် app ဘက်က နားထောင်တဲ့ အပိုင်း မပါသေးတာလည်း ပါပါသည်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — when the account landed before the security token at sign-in, the app never installed its automatic pull, so another device\'s entries only appeared after manual Sync or minutes of waiting. Cloud already sent instant change notifications, but the app had no listener for them.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[62];
+    const second = VERSION_HISTORY[63];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[63];
+    const third = VERSION_HISTORY[64];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

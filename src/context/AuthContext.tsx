@@ -54,6 +54,7 @@ import { buildTrialProfileUpdate } from '../utils/premiumActivation';
 import { isWalletMatch } from '../utils/walletBalance';
 import { mapSetPasswordError } from '../utils/authErrorMapper';
 import { pullCollection } from '../utils/pullResult';
+import { serverVoidedTxIds } from '../utils/voidReconciliation';
 import { canonicalizeEmail, generateUuidV4 } from '../utils/identity';
 import { deleteEmailRegistryForEmail, lookupEmailRegistry, syncEmailRegistryForUser } from '../lib/emailRegistry';
 import { authenticateWithPasskey, revokeUserPasskeys } from '../lib/passkeyService';
@@ -2162,7 +2163,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             );
           }
         }
-        return state;
+        // [v7.7.67] Manual sync-down reconciles local void copies
+        // from the same explicit server confirmation as hydrate.
+        return {
+          ...state,
+          tombstoneTxIds: serverVoidedTxIds(state),
+        };
       } catch (err: any) {
         setSyncError(err?.message || 'Sync error');
         return null;

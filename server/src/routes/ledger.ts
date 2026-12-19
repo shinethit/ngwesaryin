@@ -20,6 +20,7 @@ import {
 import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } from '../middleware/auth.js';
 import { normalizeDebtStatusForClient, normalizeDebtTypeForClient } from './debtMapping.js';
 import { normalizeWorkspaceOwnerId, resolveWalletScopeAndPermission, sharedWorkspaceOwnerId } from '../ledgerAccess.js';
+import { isIdenticalUpsertPayload } from '../upsertIdempotency.js';
 
 export const ledgerRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 
@@ -384,6 +385,20 @@ export async function reverseJournalEntryInTx(
       params.actorId,
     ],
   );
+
+  // [v7.7.67] A delete-void (no replacement) also writes a
+  // transactions tombstone under the client base id, so other
+  // devices purge their local copy instead of keeping it pending
+  // forever (209/210). Edit-superseded voids must NOT tombstone:
+  // the replacement keeps the same base id active.
+  if (params.reason === 'void' && !params.replacementEntryId) {
+    await client.query(
+      `INSERT INTO public.tombstones (id, owner_id, entity_type)
+       VALUES ($1, $2, 'transactions')
+       ON CONFLICT (owner_id, entity_type, id) DO NOTHING`,
+      [String(orig.id).replace(/_v\d+$/, ''), params.ownerId],
+    );
+  }
 
   return { reversed: true, orig };
 }
@@ -814,6 +829,20 @@ ledgerRoutes.get('/state', requireAuth, async (c) => {
       : undefined;
 
     const tombRes = await client.query(`SELECT id, entity_type FROM public.tombstones WHERE owner_id = $1`, [auth.sub]);
+    // [v7.7.67] Explicit void confirmation for local-copy
+    // reconciliation: ids the server has voided (own + shared
+    // workspace owners), normalized to the client base id. The
+    // client purges a local copy only when its id is in this list
+    // AND absent from the active transactions above — absence
+    // alone never deletes local data.
+    const voidOwnerIds = [...new Set([auth.sub, ...sharedWalletsRes.rows.map((s) => s.owner_id)])];
+    const voidRes = await client.query<{ target_entry_id: string }>(
+      `SELECT DISTINCT target_entry_id FROM public.journal_entry_voids WHERE owner_id = ANY($1::text[])`,
+      [voidOwnerIds],
+    );
+    const voidedTransactionIds = [
+      ...new Set(voidRes.rows.map((r) => String(r.target_entry_id).replace(/_v\d+$/, ''))),
+    ];
     const tbRes = await client.query(`SELECT * FROM public.v_trial_balance_by_wallet WHERE owner_id = $1`, [auth.sub]);
 
     return {
@@ -829,6 +858,7 @@ ledgerRoutes.get('/state', requireAuth, async (c) => {
       vehicleMaintenance,
       tirePressureLogs,
       tombstones: tombRes.rows,
+      voidedTransactionIds,
       trialBalance: tbRes.rows,
       accountPrefs,
     };
@@ -1105,7 +1135,9 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
   const candidateId = String(body.id || `tx_${Date.now()}_${randomUUID().slice(0, 8)}`);
   const workspaceOwnerId = (body.workspaceOwnerId || '').trim() || auth.sub;
 
-  const res = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: workspaceOwnerId !== auth.sub }, async (client) => {
+  let res: any;
+  try {
+  res = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: workspaceOwnerId !== auth.sub }, async (client) => {
     // [v7.7.64] Normalise BEFORE the existing-entry lookup, or an
     // owner named by Firebase uid misses their own entry entirely.
     // A shared write may carry no ownerUid: the resolver then finds
@@ -1120,6 +1152,18 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
       const perm = (body.type || existing.legacy_type) === 'income' ? 'canEditIncome' : 'canEditExpense';
       const scope = await resolveWalletScopeAndPermission(client, auth.sub, workspaceOwnerId, body.walletId || existing.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || existing.shared_workspace_id, transactionId: candidateId });
       if (!scope.ok) return { forbidden: scope.code };
+
+      // [2026-12-19] Idempotency guard: a queue replay of the exact
+      // same payload must not reverse+replace into a new _vN version
+      // (chain grows to the resolve hop limit, then duplicates).
+      const dek = await getOrCreateOwnerDek(client, workspaceOwnerId);
+      const identical = isIdenticalUpsertPayload(body, {
+        ...existing,
+        note: decryptSensitiveText(dek, existing.note_enc, existing.note_iv_tag),
+        source: decryptSensitiveText(dek, existing.source_enc, existing.source_iv_tag),
+        receiptUrl: decryptSensitiveText(dek, existing.receipt_url_enc, existing.receipt_url_iv_tag),
+      });
+      if (identical) return { ok: true, id: String(existing.id), duplicate: true, idempotent: true };
 
       const activeId = String(existing.id);
       const nextId = `${candidateId.replace(/_v\d+$/, '')}_v${Number(existing.version || 1) + 1}`;
@@ -1210,6 +1254,14 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
     });
     return { ok: true, id: candidateId };
   });
+  } catch (err: any) {
+    // [2026-12-19] Duplicate PK (owner_id, id, entry_date) means
+    // this owner already has the entry — a parallel/replayed
+    // flush. Idempotent ok so the client queue can clear instead
+    // of retrying a 500 forever.
+    if (err?.code === '23505') return c.json({ ok: true, duplicate: true, id: candidateId });
+    throw err;
+  }
 
   if ('forbidden' in res) return c.json({ error: res.forbidden }, 403);
   return c.json(res);

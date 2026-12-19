@@ -38,6 +38,14 @@ export async function normalizeWorkspaceOwnerId(
 ): Promise<string> {
   const candidate = (requested || '').trim() || actorId;
   if (candidate === actorId) return actorId;
+  // [2026-12-19] 'guest' is the client's local-only scope, not an
+  // account. Records queued as guest then flushed after sign-in
+  // carry workspaceOwnerId='guest'; they are the signed-in actor's
+  // own device records (guest migration), so normalise to the
+  // actor. No privilege gain: the actor could send the same
+  // payload naming themselves, and shared access still requires
+  // membership below.
+  if (candidate === 'guest') return actorId;
   const res = await client.query<{ account_id: string }>(
     'SELECT DISTINCT account_id FROM public.user_identities WHERE provider_subject = $1',
     [candidate],

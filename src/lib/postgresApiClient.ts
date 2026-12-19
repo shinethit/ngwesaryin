@@ -735,7 +735,11 @@ export async function apiAdminSaveContactInfo(info: Record<string, unknown>): Pr
 
 // Phase 4: presence heartbeat, reports, system health, CSV export.
 export async function apiHeartbeat(): Promise<void> {
-  await apiRequest('/auth/heartbeat', { method: 'POST', body: '{}', retryOn401: false });
+  // [v7.7.67] Allow the 401 refresh-retry: the access token lives
+  // 15m, so with retry disabled the 60s heartbeat 401s in the
+  // console (and presence goes stale) until some other request
+  // happens to refresh. Single-flight refresh makes this safe.
+  await apiRequest('/auth/heartbeat', { method: 'POST', body: '{}' });
 }
 
 export interface AdminPresenceUser {

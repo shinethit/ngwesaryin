@@ -61,6 +61,7 @@ import {
 import { decidePotsSnapshot } from '../utils/userDocSync';
 import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
 import { dedupeVersionedTransactions, mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
+import { partitionLocalVoidCopies, serverVoidedTxIds } from '../utils/voidReconciliation';
 
 interface UseCloudListenersParams {
   user: { uid: string } | null;
@@ -292,6 +293,15 @@ export function useCloudListeners({
             const nextIds = new Set(cloudTxs.map((tx: any) => tx.id));
             const previouslyConfirmed = confirmedTxIdsRef.current;
             const repairPushes: any[] = [];
+            // [v7.7.67] Server-confirmed void copies: purge the local
+            // record and cancel its queued/dead-lettered tasks, even
+            // on a cold load where previouslyConfirmed is empty and
+            // even while a queue task is pending (that pending task
+            // is exactly what kept 209/210 stuck). Absence from the
+            // cloud snapshot alone never purges — only an explicit
+            // void/tombstone confirmation from the server does.
+            const voidedIds = serverVoidedTxIds(state);
+            let voidPurgeIds: string[] = [];
             setTransactions((prevLocal) => {
               const localById = new Map(prevLocal.filter((tx) => tx && tx.id).map((tx) => [tx.id, tx]));
               const merged = cloudTxs.map((cloudTx: any) => {
@@ -299,8 +309,16 @@ export function useCloudListeners({
                 if (needsRepairPush) repairPushes.push(tx);
                 return tx;
               });
+              const { purgeIds } = partitionLocalVoidCopies(
+                prevLocal.filter((tx) => tx && tx.id),
+                nextIds,
+                voidedIds,
+              );
+              voidPurgeIds = purgeIds;
+              const purgeSet = new Set(purgeIds);
               prevLocal.forEach((tx) => {
                 if (!tx || !tx.id || nextIds.has(tx.id)) return;
+                if (purgeSet.has(tx.id)) return;
                 if (isTxDeleted(tx.id) || syncQueue.isDeleteBlocked('transactions', tx.id)) return;
                 if (previouslyConfirmed.has(tx.id) && !syncQueue.isEntityPending('transactions', tx.id)) return;
                 merged.push(repairTransactionAmount(tx));
@@ -311,6 +329,7 @@ export function useCloudListeners({
               safeSetItem('ngwe_transactions', JSON.stringify(sorted));
               return sorted;
             });
+            voidPurgeIds.forEach((id) => syncQueue.discardEntity('transactions', id));
             confirmedTxIdsRef.current = nextIds;
             setCloudTxIds(nextIds);
             // Heal zeroed cloud copies from the surviving local money.

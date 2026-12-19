@@ -209,6 +209,28 @@ export class SyncQueueManager {
     return this.deadLetter.length;
   }
 
+  /**
+   * [v7.7.67] Discard every queued AND dead-lettered task for one
+   * entity. Only for server-confirmed-gone records (void/tombstone
+   * reconciliation): the local copy is being purged, so its pending
+   * upsert must not resurrect it or sit in the failed list forever.
+   */
+  public discardEntity(entityType: SyncEntityType, entityId: string) {
+    const qLen = this.queue.length;
+    const dLen = this.deadLetter.length;
+    this.queue = this.queue.filter(
+      (item) => !(item.entityType === entityType && item.entityId === entityId)
+    );
+    this.deadLetter = this.deadLetter.filter(
+      (item) => !(item.entityType === entityType && item.entityId === entityId)
+    );
+    if (this.queue.length !== qLen) this.saveQueue();
+    if (this.deadLetter.length !== dLen) this.saveDeadLetter();
+    if (this.queue.length !== qLen || this.deadLetter.length !== dLen) {
+      this.notifyListeners();
+    }
+  }
+
   /** Drop dead-letter items (e.g. after the user acknowledged / fixed them). */
   public clearFailedItems(entityType?: SyncEntityType) {
     if (entityType) {

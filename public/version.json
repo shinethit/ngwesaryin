@@ -1,16 +1,16 @@
 {
-  "version": "v7.7.66",
-  "buildNumber": 475,
+  "version": "v7.7.67",
+  "buildNumber": 476,
   "releasedAt": "2026-11-12T00:14:37.485Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — အစီရင်ခံစာမှာ ကတ်လေးကို နှိပ်ပွင့်လိုက်ရင် အသေးစိတ် အချက်အလက် မပေါ်ဘဲ အလွတ်ကတ်ကြီးပဲ ပေါ်နေပါသည်။ ကတ်လေးရဲ့ အမြင့်က ပွင့်လာတဲ့ အသေးစိတ်အထိ လိုက်ရှည်သွားလို့ အချက်အလက်က အောက်ကို တွန်းချခံရတာ ဖြစ်ပါသည်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ကတ်လေးက ပိတ်ထားချိန်မှာသာ တန်းအမြင့်တူ ဆွဲရှည်ပြီး၊ ပွင့်လိုက်ရင် ကတ်လေးအရွယ်အတိုင်း နေကာ အသေးစိတ်က သူ့အောက်မှာ ချက်ချင်း ပေါ်လာပါသည်။ ခံနိုင်ရည်အဆင့်၊ ဘေလ်အရေအတွက်နဲ့ လက်ကျန်လို အဓိကကိန်းတွေကိုလည်း ကတ်လေးပေါ်မှာတင် မြင်ရပါပြီ။ ကိန်းဂဏန်းနဲ့ မှတ်တမ်း ဘာမှ မပြောင်းပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ကွန်ပျူတာနဲ့ ဖုန်း အရွယ်နှစ်မျိုးလုံးမှာ ကတ် ၁၁ ခုလုံး တစ်ခုစီ နှိပ်ပွင့်ပြီး အချက်အလက် ကတ်အောက်မှာ မှန်မှန်ပေါ်တာ၊ တစ်ခုနဲ့တစ်ခု မထပ်တာ၊ ဘေးတိုက် မရွှေ့တာနဲ့ စမ်းသပ်ချက်အားလုံး တိုင်းတာ စစ်ဆေးထားပါသည်။"
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — အွန်လိုင်းမှာ ဖျက်ပြီး (void) ဖြစ်သွားတဲ့ မှတ်တမ်းရဲ့ မိတ္တူက တခြား device တွေထဲမှာ ကျန်နေပြီး sync အရေအတွက် 209/210 လို မညီဘဲ pending ပြနေပါသည်။ app ပြန်ဖွင့်တိုင်း အတည်ပြုပြီးသား စာရင်းက အလွတ်က စတာကြောင့် အဲဒီ မိတ္တူကို ဘယ်တော့မှ မရှင်းနိုင်ခဲ့ပါ။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အွန်လိုင်းစာရင်းက ဖျက်ပြီးသား မှတ်တမ်း id တွေကို အတိအလင်း ပြန်ပို့ပေးပြီး၊ device က အဲဒီ id နဲ့ တိုက်မိတဲ့ local မိတ္တူနဲ့ သူ့ရဲ့ queue အလုပ်တွေကို အလိုအလျောက် ရှင်းထုတ်ပါသည်။ အွန်လိုင်းစာရင်းမှာ မပါရုံနဲ့ ဘာကိုမှ မဖျက်ပါ — offline သွင်းထားတဲ့ မှတ်တမ်း အသစ်တွေ လုံးဝ မပျောက်ပါ။ လက်ကျန်နဲ့ မှတ်တမ်း အစစ်တွေ မပြောင်းပါ။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — void မိတ္တူ ရှင်းတာ၊ offline မှတ်တမ်း မပျောက်တာ၊ စာရင်း တစ်ပိုင်းပဲ ရောက်လာရင် မဖျက်တာ စတဲ့ စမ်းသပ်ချက် အသစ် ၁၀ ခုနဲ့ စမ်းသပ်ချက် အားလုံး ဖြတ်ပြီး စစ်ဆေးထားပါသည်။"
   ],
   "changesEn": [
-    "Root cause — in Reports, tapping a small card open showed a huge blank card instead of the detail. The tile stretched to the full height of the opened detail, pushing the real content below it.",
-    "How it was fixed — a tile stretches to row height only while closed; opened, it keeps its small size and the detail appears right below it. Key figures such as the resilience score, bill count and balance now show on the tiles themselves. No figure or record changed.",
-    "Verification — all 11 cards were tapped open one by one at computer and phone sizes and measured: content right below each tile, no overlap, no sideways scrolling, and the full test suite were checked."
+    "Root cause — a copy of a record already voided online stayed on other devices, so sync showed a mismatched count like 209/210 with a pending item that never cleared. The confirmed-record set starts empty on every app load, so that copy could never be pruned.",
+    "How it was fixed — the online records now explicitly list the ids it has voided, and each device automatically removes the matching local copy together with its queued tasks. A record merely missing from the online list is never deleted, so offline entries cannot be lost. Balances and real records are unchanged.",
+    "Verification — 10 new tests cover purging a void copy, keeping offline records, and never deleting on a partial list, and the full test suite was checked."
   ],
   "changesTh": [],
   "changesZh": []

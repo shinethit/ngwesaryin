@@ -380,12 +380,21 @@ export function useSyncOperations({
           // local cache FIRST (union, never a clear): every later
           // push/reconcile/merge on this device then knows of the
           // delete even if the next tombstone fetch fails.
-          const serverTombstones = Array.isArray(cloudData.tombstoneTxIds) ? cloudData.tombstoneTxIds : [];
+          const cloudIds = new Set((cloudData.transactions || []).filter((t: any) => t && t.id).map((t: any) => t.id));
+          // [v7.7.67] Only void ids NOT active in the cloud snapshot
+          // are true tombstones — an edit-superseded void shares its
+          // base id with the active replacement and must never enter
+          // the tombstone cache or cancel that record's queue tasks.
+          const serverTombstones = (Array.isArray(cloudData.tombstoneTxIds) ? cloudData.tombstoneTxIds : [])
+            .filter((id: string) => id && !cloudIds.has(id));
           if (serverTombstones.length > 0) {
             const cached = getTombstonedTxIds();
             setTombstonedTxIds([...new Set([...cached, ...serverTombstones])]);
+            serverTombstones.forEach((id: string) => {
+              syncQueue.remove('transactions', id);
+              syncQueue.discardEntity('transactions', id);
+            });
           }
-          const cloudIds = new Set((cloudData.transactions || []).filter((t: any) => t && t.id).map((t: any) => t.id));
           const blockedTx = (id: string) => syncQueue.isDeleteBlocked('transactions', id);
           setTransactions((prevLocal) => {
             const map = new Map<string, Transaction>();

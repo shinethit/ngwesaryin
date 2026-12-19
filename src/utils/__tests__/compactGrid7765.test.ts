@@ -38,9 +38,9 @@ describe('compact grid v7.7.65', () => {
     const norm = (p: string) => p.replace(/\\/g, '/');
     expect(norm('D:\\Ngwesaryin\\src\\components\\AnalyticsView.tsx').endsWith('components/AnalyticsView.tsx')).toBe(true);
   });
-  it('version 7.7.65/475, releasedAt untouched, no admin', () => {
+  it('version 7.7.65/476, releasedAt untouched, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.66'); expect(v.buildNumber).toBe(475);
+    expect(v.version).toBe('v7.7.67'); expect(v.buildNumber).toBe(476);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3); expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');

@@ -19,7 +19,8 @@ import {
 } from '../db.js';
 import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } from '../middleware/auth.js';
 import { normalizeDebtStatusForClient, normalizeDebtTypeForClient } from './debtMapping.js';
-import { normalizeWorkspaceOwnerId, resolveWalletScopeAndPermission, sharedWorkspaceOwnerId } from '../ledgerAccess.js';
+import { isTerminallyVoidedTransaction, normalizeWorkspaceOwnerId, resolveWalletScopeAndPermission, sharedWorkspaceOwnerId } from '../ledgerAccess.js';
+import { rememberLedgerLockAlias, resolveLedgerLockKey, withLedgerOwnerLock } from '../ledgerLock.js';
 import { isIdenticalUpsertPayload } from '../upsertIdempotency.js';
 
 export const ledgerRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
@@ -902,11 +903,14 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
   const idemKeyHeader = (c.req.header('x-idempotency-key') || body.idempotencyKey || randomUUID()).trim();
   const txId = String(body.id || `tx_${Date.now()}_${randomUUID().slice(0, 8)}`);
 
+  const lockKey = resolveLedgerLockKey(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
+
   try {
-    const res = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: Boolean(body.workspaceOwnerId && body.workspaceOwnerId !== auth.sub) }, async (client) => {
+    const res = await withLedgerOwnerLock(lockKey, () => withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: Boolean(body.workspaceOwnerId && body.workspaceOwnerId !== auth.sub) }, async (client) => {
       const perm = body.type === 'income' ? 'canAddIncome' : 'canAddExpense';
       const scope = await resolveWalletScopeAndPermission(client, auth.sub, body.workspaceOwnerId, body.walletId, perm, { sharedWorkspaceId: body.sharedWorkspaceId, transactionId: txId });
       if (!scope.ok) return { forbidden: scope.code };
+      rememberLedgerLockAlias(body.workspaceOwnerId, scope.ownerId);
 
       const reqHash = sha256Hex(JSON.stringify(body));
       const existingIdem = await client.query<{ response_body: any; response_status: number }>(
@@ -915,6 +919,10 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
       );
       if (existingIdem.rows[0]?.response_body) {
         return { replayed: true, payload: existingIdem.rows[0].response_body };
+      }
+
+      if (await isTerminallyVoidedTransaction(client, scope.ownerId, txId)) {
+        return { replayed: true, payload: { ok: true, id: txId, voided: true, duplicate: true } };
       }
 
       const rawWalletId = scope.sharedWorkspaceId
@@ -966,7 +974,7 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
         [scope.ownerId, idemKeyHeader, reqHash, JSON.stringify(responsePayload)],
       );
       return { payload: responsePayload };
-    });
+    }));
 
     if ('forbidden' in res) return c.json({ error: res.forbidden }, 403);
     return c.json(res.payload, 'replayed' in res ? 200 : 201);
@@ -987,7 +995,7 @@ ledgerRoutes.post('/transfers', requireAuth, async (c) => {
   const inId = String(body.inId || `tx_in_${Date.now()}_${randomUUID().slice(0, 6)}`);
   const date = String(body.date || new Date().toISOString().slice(0, 10));
 
-  const res = await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  const res = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     // Lock in deterministic lexicographical wallet ID order to avoid deadlocks!
     const sortedWallets = [body.fromWalletId, body.toWalletId].sort();
     for (const wid of sortedWallets) {
@@ -1028,7 +1036,7 @@ ledgerRoutes.post('/transfers', requireAuth, async (c) => {
       idempotencyKey: body.inIdempotencyKey || randomUUID(),
     });
     return { ok: true, outId, inId };
-  });
+  }));
 
   return c.json(res, 201);
 });
@@ -1040,8 +1048,10 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
   const body = (await c.req.json().catch(() => null)) as Record<string, any> | null;
   if (!body) return c.json({ error: 'INVALID_BODY' }, 400);
 
-  const out = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: Boolean(body.workspaceOwnerId && body.workspaceOwnerId !== auth.sub) }, async (client) => {
+  const lockKey = resolveLedgerLockKey(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
+  const out = await withLedgerOwnerLock(lockKey, () => withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: Boolean(body.workspaceOwnerId && body.workspaceOwnerId !== auth.sub) }, async (client) => {
     const ownerId = await normalizeWorkspaceOwnerId(client, auth.sub, body.workspaceOwnerId);
+    rememberLedgerLockAlias(body.workspaceOwnerId, ownerId);
     const orig = await resolveLatestActiveEntryId(client, ownerId, targetId);
     if (!orig) return { notFound: true as const };
 
@@ -1103,7 +1113,7 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
     });
 
     return { ok: true as const, id: nextId, supersededId: activeId };
-  });
+  }));
 
   if ('notFound' in out) return c.json({ error: 'TRANSACTION_NOT_FOUND' }, 404);
   if ('conflict' in out) return c.json({ error: 'VERSION_CONFLICT', current: out.current }, 409);
@@ -1135,9 +1145,11 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
   const candidateId = String(body.id || `tx_${Date.now()}_${randomUUID().slice(0, 8)}`);
   const workspaceOwnerId = (body.workspaceOwnerId || '').trim() || auth.sub;
 
+  const lockKey = resolveLedgerLockKey(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
+
   let res: any;
   try {
-  res = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: workspaceOwnerId !== auth.sub }, async (client) => {
+  res = await withLedgerOwnerLock(lockKey, () => withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: workspaceOwnerId !== auth.sub }, async (client) => {
     // [v7.7.64] Normalise BEFORE the existing-entry lookup, or an
     // owner named by Firebase uid misses their own entry entirely.
     // A shared write may carry no ownerUid: the resolver then finds
@@ -1147,6 +1159,7 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
     const workspaceOwnerId = normalizedOwner === auth.sub && body.sharedWorkspaceId
       ? (await sharedWorkspaceOwnerId(client, body.sharedWorkspaceId)) || normalizedOwner
       : normalizedOwner;
+    rememberLedgerLockAlias(body.workspaceOwnerId, workspaceOwnerId);
     const existing = await resolveLatestActiveEntryId(client, workspaceOwnerId, candidateId);
     if (existing) {
       const perm = (body.type || existing.legacy_type) === 'income' ? 'canEditIncome' : 'canEditExpense';
@@ -1214,6 +1227,11 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
     const perm = body.type === 'income' ? 'canAddIncome' : 'canAddExpense';
     const scope = await resolveWalletScopeAndPermission(client, auth.sub, workspaceOwnerId, body.walletId, perm, { sharedWorkspaceId: body.sharedWorkspaceId, transactionId: candidateId });
     if (!scope.ok) return { forbidden: scope.code };
+    rememberLedgerLockAlias(body.workspaceOwnerId, scope.ownerId);
+
+    if (await isTerminallyVoidedTransaction(client, scope.ownerId, candidateId)) {
+      return { ok: true, id: candidateId, voided: true, duplicate: true };
+    }
 
     const rawWalletId = scope.sharedWorkspaceId
       ? (await client.query<{ wallet_id: string }>('SELECT wallet_id FROM public.shared_workspaces WHERE id = $1', [scope.sharedWorkspaceId])).rows[0]?.wallet_id || body.walletId
@@ -1253,7 +1271,7 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
       entryTimestampMs: Number(body.createdAt || Date.now()),
     });
     return { ok: true, id: candidateId };
-  });
+  }));
   } catch (err: any) {
     // [2026-12-19] Duplicate PK (owner_id, id, entry_date) means
     // this owner already has the entry — a parallel/replayed
@@ -1273,8 +1291,11 @@ ledgerRoutes.delete('/transactions/:id', requireAuth, async (c) => {
   const targetId = c.req.param('id') || '';
   const workspaceOwnerId = (c.req.query('workspaceId') || '').trim() || auth.sub;
 
-  const out = await withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: workspaceOwnerId !== auth.sub }, async (client) => {
+  const lockKey = resolveLedgerLockKey(auth.sub, c.req.query('workspaceId'), c.req.query('sharedWorkspaceId'));
+
+  const out = await withLedgerOwnerLock(lockKey, () => withTenantTx({ userId: auth.sub, isAdmin: auth.isAdmin, isolationLevel: 'SERIALIZABLE', serviceBypass: workspaceOwnerId !== auth.sub }, async (client) => {
     const workspaceOwnerId = await normalizeWorkspaceOwnerId(client, auth.sub, c.req.query('workspaceId'));
+    rememberLedgerLockAlias(c.req.query('workspaceId'), workspaceOwnerId);
     const orig = await resolveLatestActiveEntryId(client, workspaceOwnerId, targetId);
     if (!orig) return { notFound: true as const };
 
@@ -1302,7 +1323,7 @@ ledgerRoutes.delete('/transactions/:id', requireAuth, async (c) => {
       }
     }
     return { ok: true as const, voidedId: activeId, voidedPairId: orig.transfer_pair_id || null };
-  });
+  }));
 
   if ('notFound' in out) return c.json({ error: 'TRANSACTION_NOT_FOUND' }, 404);
   if ('forbidden' in out) return c.json({ error: out.forbidden }, 403);
@@ -1318,7 +1339,7 @@ ledgerRoutes.post('/sync', requireAuth, async (c) => {
   };
   const results = { inserted: 0, skipped: 0, voided: 0 };
 
-  await withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
+  await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub), () => withTenantTx({ userId: auth.sub, isolationLevel: 'SERIALIZABLE' }, async (client) => {
     for (const tx of body.transactions || []) {
       if (!tx?.id || !tx?.walletId) continue;
       // [v7.7.20 DATA LOSS] Offline batch replay never inserts a
@@ -1331,7 +1352,7 @@ ledgerRoutes.post('/sync', requireAuth, async (c) => {
         else continue;
       }
       const exists = await client.query('SELECT id FROM public.journal_entries WHERE owner_id = $1 AND id = $2 LIMIT 1', [auth.sub, tx.id]);
-      if (exists.rows.length > 0) {
+      if (exists.rows.length > 0 || await isTerminallyVoidedTransaction(client, auth.sub, String(tx.id))) {
         results.skipped++;
         continue;
       }
@@ -1376,7 +1397,7 @@ ledgerRoutes.post('/sync', requireAuth, async (c) => {
       });
       if (r.reversed) results.voided++;
     }
-  });
+  }));
 
   return c.json({ ok: true, results });
 });

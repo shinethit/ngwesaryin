@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.67");
-    expect(CURRENT_BUILD_NUMBER).toBe(476);
-    expect(VERSION_JSON.version).toBe("v7.7.67");
-    expect(VERSION_JSON.buildNumber).toBe(476);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.68");
+    expect(CURRENT_BUILD_NUMBER).toBe(477);
+    expect(VERSION_JSON.version).toBe("v7.7.68");
+    expect(VERSION_JSON.buildNumber).toBe(477);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.67");
-    expect(entry.buildNumber).toBe(476);
+    expect(entry.version).toBe("v7.7.68");
+    expect(entry.buildNumber).toBe(477);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync မညီတာ အလိုအလျောက် ရှင်းလင်းချက်");
-    expect(entry.titleEn).toBe("Sync mismatch auto-reconciliation");
+    expect(entry.titleMy).toBe("Sync အမြန်နှုန်းနဲ့ Session တည်ငြိမ်မှု ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Sync reliability and session stability fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.67';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.68';");
   });
 });

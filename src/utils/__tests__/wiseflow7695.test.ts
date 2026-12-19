@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.67');
-    expect(CURRENT_BUILD_NUMBER).toBe(476);
-    expect(VERSION_JSON.version).toBe('v7.7.67');
-    expect(VERSION_JSON.buildNumber).toBe(476);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.68');
+    expect(CURRENT_BUILD_NUMBER).toBe(477);
+    expect(VERSION_JSON.version).toBe('v7.7.68');
+    expect(VERSION_JSON.buildNumber).toBe(477);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.67');
-    expect(top.buildNumber).toBe(476);
+    expect(top.version).toBe('v7.7.68');
+    expect(top.buildNumber).toBe(477);
     expect(top.releaseDate).toBe('2026-12-19');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — အွန်လိုင်းမှာ ဖျက်ပြီး (void) ဖြစ်သွားတဲ့ မှတ်တမ်းရဲ့ မိတ္တူက တခြား device တွေထဲမှာ ကျန်နေပြီး sync အရေအတွက် 209/210 လို မညီဘဲ pending ပြနေပါသည်။ app ပြန်ဖွင့်တိုင်း အတည်ပြုပြီးသား စာရင်းက အလွတ်က စတာကြောင့် အဲဒီ မိတ္တူကို ဘယ်တော့မှ မရှင်းနိုင်ခဲ့ပါ။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — a copy of a record already voided online stayed on other devices, so sync showed a mismatched count like 209/210 with a pending item that never cleared. The confirmed-record set starts empty on every app load, so that copy could never be pruned.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းအများကြီးကို တစ်ပြိုင်နက်တည်း Cloud ပို့ချိန်မှာ တစ်ခုနဲ့တစ်ခု တိုက်မိခြင်း၊ ဖျက်ပြီးသား မှတ်တမ်း ရက်စွဲပြောင်းပြီး ပြန်ပေါ်နိုင်ခြင်းနဲ့ ၁၅ မိနစ်တစ်ခါ session သက်တမ်းကုန်ချိန် ခဏတာ error တက်ခြင်းတို့ ဖြစ်နိုင်ပါသည်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — sending many queued entries at once could contend with each other, stale deleted entries with edited dates risked coming back, and expiring sessions logged brief timeout errors before renewing.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[60];
+    const second = VERSION_HISTORY[61];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[61];
+    const third = VERSION_HISTORY[62];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

@@ -40,7 +40,7 @@ describe('compact grid v7.7.65', () => {
   });
   it('version 7.7.65/476, releasedAt untouched, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.67'); expect(v.buildNumber).toBe(476);
+    expect(v.version).toBe('v7.7.68'); expect(v.buildNumber).toBe(477);
     expect(v.releasedAt).toBe('2026-11-12T00:14:37.485Z');
     expect(v.changesMy).toHaveLength(3); expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');

@@ -12,6 +12,64 @@ const API_BASE = '/api/v2';
 // Volatile RAM-only access token (never written to localStorage/sessionStorage!)
 let memoryAccessToken: string | null = null;
 let inFlightRefresh: Promise<string | null> | null = null;
+const ACCESS_TOKEN_REFRESH_LEEWAY_SEC = 60;
+let localAuthCookieQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Serialize HttpOnly refresh-cookie operations across tabs (`navigator.locks`)
+ * and async call chains so concurrent boot/401 refreshes or Firebase exchanges
+ * never replay a pre-rotation refresh JTI and trigger family revocation.
+ */
+export async function withAuthCookieLock<T>(fn: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? (navigator as any).locks : undefined;
+  if (locks && typeof locks.request === 'function') {
+    return locks.request('ngwe_pg_auth_cookie', fn);
+  }
+  const run = localAuthCookieQueue.then(fn, fn);
+  localAuthCookieQueue = run.catch(() => {});
+  return run;
+}
+
+/** Decode the unencrypted JWT `exp` claim in milliseconds, or null if absent. */
+export function parseJwtExpMs(token: string | null | undefined): number | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const jsonStr =
+      typeof atob === 'function'
+        ? atob(padded)
+        : Buffer.from(padded, 'base64').toString('utf8');
+    const payload = JSON.parse(jsonStr) as { exp?: unknown };
+    return typeof payload.exp === 'number' && Number.isFinite(payload.exp)
+      ? payload.exp * 1000
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Returns true when a JWT access token is expired or within `leewaySeconds` of expiry. */
+export function isAccessTokenExpiringSoon(
+  token: string | null | undefined,
+  leewaySeconds = ACCESS_TOKEN_REFRESH_LEEWAY_SEC,
+  nowMs = Date.now(),
+): boolean {
+  const expMs = parseJwtExpMs(token);
+  if (expMs == null) return false;
+  return expMs - nowMs <= leewaySeconds * 1000;
+}
+
+/** Proactively refresh an expiring in-memory JWT before emitting an authenticated request. */
+export async function ensureFreshAccessToken(): Promise<string | null> {
+  if (memoryAccessToken && isAccessTokenExpiringSoon(memoryAccessToken)) {
+    const refreshed = await refreshAccessTokenSingleFlight();
+    return refreshed || memoryAccessToken;
+  }
+  return memoryAccessToken;
+}
 
 export function getInMemoryAccessToken(): string | null {
   return memoryAccessToken;
@@ -37,7 +95,7 @@ function makeApiError(status: number, code: string, message?: string, details?: 
 
 export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
   if (inFlightRefresh) return inFlightRefresh;
-  inFlightRefresh = (async () => {
+  inFlightRefresh = withAuthCookieLock(async () => {
     try {
       const res = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
@@ -53,11 +111,77 @@ export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
       return memoryAccessToken;
     } catch {
       return null;
-    } finally {
-      inFlightRefresh = null;
     }
-  })();
+  }).finally(() => {
+    inFlightRefresh = null;
+  });
   return inFlightRefresh;
+}
+
+function handleSessionRevokedError(body: any): never {
+  memoryAccessToken = null;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('ngwe:session-revoked'));
+  }
+  throw makeApiError(401, 'SESSION_REVOKED', body?.message, body);
+}
+
+async function fetchWithPgAuth(
+  path: string,
+  options: RequestInit & { skipAuth?: boolean; retryOn401?: boolean } = {},
+  headers: Headers,
+  onResponse?: (res: Response, elapsedMs: number) => void,
+): Promise<Response> {
+  const skipAuth = Boolean(options.skipAuth);
+  const retryOn401 = options.retryOn401 !== false;
+  if (!skipAuth && retryOn401 && path !== '/auth/refresh') {
+    await ensureFreshAccessToken();
+  }
+  const sentToken = !skipAuth ? memoryAccessToken : null;
+  if (sentToken) {
+    headers.set('Authorization', `Bearer ${sentToken}`);
+  }
+
+  const startedAt = Date.now();
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    credentials: 'include',
+  });
+  onResponse?.(res, Date.now() - startedAt);
+
+  if (res.status === 401 && !skipAuth) {
+    const peek = await res.clone().json().catch(() => ({}));
+    if (peek?.error === 'SESSION_REVOKED') {
+      handleSessionRevokedError(peek);
+    }
+    if (retryOn401) {
+      const refreshed =
+        memoryAccessToken &&
+        memoryAccessToken !== sentToken &&
+        !isAccessTokenExpiringSoon(memoryAccessToken)
+          ? memoryAccessToken
+          : await refreshAccessTokenSingleFlight();
+      if (refreshed) {
+        headers.set('Authorization', `Bearer ${refreshed}`);
+        const retryStarted = Date.now();
+        const retryRes = await fetch(`${API_BASE}${path}`, {
+          ...options,
+          headers,
+          credentials: 'include',
+        });
+        onResponse?.(retryRes, Date.now() - retryStarted);
+        if (retryRes.status === 401) {
+          const retryPeek = await retryRes.clone().json().catch(() => ({}));
+          if (retryPeek?.error === 'SESSION_REVOKED') {
+            handleSessionRevokedError(retryPeek);
+          }
+        }
+        return retryRes;
+      }
+    }
+  }
+  return res;
 }
 
 export async function apiRequest<T>(
@@ -73,9 +197,6 @@ export async function apiRequest<T>(
   if (options.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  if (!options.skipAuth && memoryAccessToken) {
-    headers.set('Authorization', `Bearer ${memoryAccessToken}`);
-  }
   if (options.idempotencyKey) {
     headers.set('X-Idempotency-Key', options.idempotencyKey);
   }
@@ -83,48 +204,9 @@ export async function apiRequest<T>(
     headers.set('X-Stepup-Token', options.stepupToken);
   }
 
-  const startedAt = Date.now();
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-    credentials: 'include',
+  const res = await fetchWithPgAuth(path, options, headers, (r, elapsed) => {
+    recordApi(options.method || 'GET', path, r.status, elapsed);
   });
-  recordApi(options.method || 'GET', path, res.status, Date.now() - startedAt);
-
-  if (res.status === 401 && !options.skipAuth) {
-    const peek = await res.clone().json().catch(() => ({}));
-    if (peek?.error === 'SESSION_REVOKED') {
-      memoryAccessToken = null;
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('ngwe:session-revoked'));
-      }
-      throw makeApiError(401, 'SESSION_REVOKED', peek.message, peek);
-    }
-  }
-
-  if (res.status === 401 && !options.skipAuth && options.retryOn401 !== false) {
-    const refreshed = await refreshAccessTokenSingleFlight();
-    if (refreshed) {
-      headers.set('Authorization', `Bearer ${refreshed}`);
-      const retryRes = await fetch(`${API_BASE}${path}`, {
-        ...options,
-        headers,
-        credentials: 'include',
-      });
-      const retryJson = await retryRes.json().catch(() => ({}));
-      if (retryRes.status === 401 && retryJson?.error === 'SESSION_REVOKED') {
-        memoryAccessToken = null;
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('ngwe:session-revoked'));
-        }
-        throw makeApiError(401, 'SESSION_REVOKED', retryJson.message, retryJson);
-      }
-      if (!retryRes.ok) {
-        throw makeApiError(retryRes.status, retryJson.error || `HTTP_${retryRes.status}`, retryJson.message, retryJson);
-      }
-      return retryJson as T;
-    }
-  }
 
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -175,44 +257,52 @@ export interface ApiUserProfile {
 }
 
 export async function apiExchangeFirebase(idToken: string, preferredLang?: string) {
-  const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/exchange-firebase', {
-    method: 'POST',
-    skipAuth: true,
-    retryOn401: false,
-    body: JSON.stringify({ idToken, preferredLang }),
+  return withAuthCookieLock(async () => {
+    const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/exchange-firebase', {
+      method: 'POST',
+      skipAuth: true,
+      retryOn401: false,
+      body: JSON.stringify({ idToken, preferredLang }),
+    });
+    setInMemoryAccessToken(res.accessToken);
+    return res;
   });
-  setInMemoryAccessToken(res.accessToken);
-  return res;
 }
 
 export async function apiNativeRegister(email: string, password: string, displayName?: string, preferredLang?: string) {
-  const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/register', {
-    method: 'POST',
-    skipAuth: true,
-    retryOn401: false,
-    body: JSON.stringify({ email, password, displayName, preferredLang }),
+  return withAuthCookieLock(async () => {
+    const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/register', {
+      method: 'POST',
+      skipAuth: true,
+      retryOn401: false,
+      body: JSON.stringify({ email, password, displayName, preferredLang }),
+    });
+    setInMemoryAccessToken(res.accessToken);
+    return res;
   });
-  setInMemoryAccessToken(res.accessToken);
-  return res;
 }
 
 export async function apiNativeLogin(email: string, password: string) {
-  const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/login', {
-    method: 'POST',
-    skipAuth: true,
-    retryOn401: false,
-    body: JSON.stringify({ email, password }),
+  return withAuthCookieLock(async () => {
+    const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/login', {
+      method: 'POST',
+      skipAuth: true,
+      retryOn401: false,
+      body: JSON.stringify({ email, password }),
+    });
+    setInMemoryAccessToken(res.accessToken);
+    return res;
   });
-  setInMemoryAccessToken(res.accessToken);
-  return res;
 }
 
 export async function apiLogout(): Promise<void> {
-  try {
-    await apiRequest('/auth/logout', { method: 'POST', retryOn401: false });
-  } finally {
-    setInMemoryAccessToken(null);
-  }
+  return withAuthCookieLock(async () => {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST', retryOn401: false });
+    } finally {
+      setInMemoryAccessToken(null);
+    }
+  });
 }
 
 export async function apiGetMe(): Promise<{ user: ApiUserProfile }> {
@@ -607,11 +697,7 @@ export async function apiAdminSetFeedbackStatus(id: string, stepupToken: string,
 }
 
 export async function apiAdminFeedbackScreenshot(id: string): Promise<string> {
-  const token = getInMemoryAccessToken();
-  const res = await fetch(`/api/v2/admin/feedback/${encodeURIComponent(id)}/screenshot`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    credentials: 'include',
-  });
+  const res = await fetchWithPgAuth(`/admin/feedback/${encodeURIComponent(id)}/screenshot`, {}, new Headers());
   if (!res.ok) throw new Error(`HTTP_${res.status}`);
   return URL.createObjectURL(await res.blob());
 }
@@ -816,18 +902,8 @@ export async function apiAdminSystem(): Promise<{ system: AdminSystemHealth; gen
 }
 
 export async function apiAdminExportUsersCsv(stepupToken: string): Promise<Blob> {
-  const doFetch = (token: string | null) => fetch(`${API_BASE}/admin/export/users.csv`, {
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      'X-Stepup-Token': stepupToken,
-    },
-    credentials: 'include',
-  });
-  let res = await doFetch(memoryAccessToken);
-  if (res.status === 401) {
-    const refreshed = await refreshAccessTokenSingleFlight();
-    if (refreshed) res = await doFetch(refreshed);
-  }
+  const headers = new Headers({ 'X-Stepup-Token': stepupToken });
+  const res = await fetchWithPgAuth('/admin/export/users.csv', {}, headers);
   if (!res.ok) {
     const json = await res.json().catch(() => ({}));
     throw makeApiError(res.status, json.error || `HTTP_${res.status}`, json.message, json);

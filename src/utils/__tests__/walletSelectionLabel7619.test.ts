@@ -173,23 +173,23 @@ describe('Records reads the global pick; the old reporting is gone (v7.6.69)', (
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.67");
-    expect(CURRENT_BUILD_NUMBER).toBe(476);
-    expect(VERSION_JSON.version).toBe("v7.7.67");
-    expect(VERSION_JSON.buildNumber).toBe(476);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.68");
+    expect(CURRENT_BUILD_NUMBER).toBe(477);
+    expect(VERSION_JSON.version).toBe("v7.7.68");
+    expect(VERSION_JSON.buildNumber).toBe(477);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.67");
-    expect(entry.buildNumber).toBe(476);
+    expect(entry.version).toBe("v7.7.68");
+    expect(entry.buildNumber).toBe(477);
     expect(entry.releaseDate).toBe('2026-12-19');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync မညီတာ အလိုအလျောက် ရှင်းလင်းချက်");
-    expect(entry.titleEn).toBe("Sync mismatch auto-reconciliation");
+    expect(entry.titleMy).toBe("Sync အမြန်နှုန်းနဲ့ Session တည်ငြိမ်မှု ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Sync reliability and session stability fix");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အွန်လိုင်းမှာ ဖျက်ပြီး (void) ဖြစ်သွားတဲ့ မှတ်တမ်းရဲ့ မိတ္တူက တခြား device တွေထဲမှာ ကျန်နေပြီး sync အရေအတွက် 209/210 လို မညီဘဲ pending ပြနေပါသည်။ app ပြန်ဖွင့်တိုင်း အတည်ပြုပြီးသား စာရင်းက အလွတ်က စတာကြောင့် အဲဒီ မိတ္တူကို ဘယ်တော့မှ မရှင်းနိုင်ခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — a copy of a record already voided online stayed on other devices, so sync showed a mismatched count like 209/210 with a pending item that never cleared. The confirmed-record set starts empty on every app load, so that copy could never be pruned.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းအများကြီးကို တစ်ပြိုင်နက်တည်း Cloud ပို့ချိန်မှာ တစ်ခုနဲ့တစ်ခု တိုက်မိခြင်း၊ ဖျက်ပြီးသား မှတ်တမ်း ရက်စွဲပြောင်းပြီး ပြန်ပေါ်နိုင်ခြင်းနဲ့ ၁၅ မိနစ်တစ်ခါ session သက်တမ်းကုန်ချိန် ခဏတာ error တက်ခြင်းတို့ ဖြစ်နိုင်ပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — sending many queued entries at once could contend with each other, stale deleted entries with edited dates risked coming back, and expiring sessions logged brief timeout errors before renewing.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

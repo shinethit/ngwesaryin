@@ -154,3 +154,40 @@ export async function resolveWalletScopeAndPermission(
   }));
   return { ok: false, code: 'WORKSPACE_ACCESS_DENIED' };
 }
+
+/**
+ * [v7.7.68] Returns true when a transaction id (or any _vN revision sharing
+ * its base id) was terminally voided via DELETE/void tombstone and must not be
+ * resurrected by a stale offline queue replay carrying a different date or id.
+ * Call only AFTER resolveLatestActiveEntryId returned null AND permission check
+ * succeeded.
+ */
+export async function isTerminallyVoidedTransaction(
+  client: QueryClient,
+  ownerId: string,
+  candidateId: string,
+): Promise<boolean> {
+  const raw = String(candidateId || '').trim();
+  if (!raw || !ownerId) return false;
+  const baseId = raw.replace(/_v\d+$/, '');
+  const idCandidates = baseId === raw ? [baseId] : [baseId, raw];
+
+  const tombRes = await client.query<{ id: string }>(
+    `SELECT id FROM public.tombstones
+      WHERE owner_id = $1 AND entity_type = 'transactions' AND id = ANY($2::text[])
+      LIMIT 1`,
+    [ownerId, idCandidates],
+  );
+  if (tombRes.rows.length > 0) return true;
+
+  const voidRes = await client.query<{ target_entry_id: string }>(
+    `SELECT target_entry_id FROM public.journal_entry_voids
+      WHERE owner_id = $1
+        AND reason = 'void'
+        AND replacement_entry_id IS NULL
+        AND (target_entry_id = ANY($2::text[]) OR regexp_replace(target_entry_id, '_v[0-9]+$', '') = $3)
+      LIMIT 1`,
+    [ownerId, idCandidates, baseId],
+  );
+  return voidRes.rows.length > 0;
+}

@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.67");
-    expect(CURRENT_BUILD_NUMBER).toBe(476);
-    expect(VERSION_JSON.version).toBe("v7.7.67");
-    expect(VERSION_JSON.buildNumber).toBe(476);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.68");
+    expect(CURRENT_BUILD_NUMBER).toBe(477);
+    expect(VERSION_JSON.version).toBe("v7.7.68");
+    expect(VERSION_JSON.buildNumber).toBe(477);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.67");
-    expect(top.buildNumber).toBe(476);
+    expect(top.version).toBe("v7.7.68");
+    expect(top.buildNumber).toBe(477);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Sync မညီတာ အလိုအလျောက် ရှင်းလင်းချက်");
-    expect(top.titleEn).toBe("Sync mismatch auto-reconciliation");
+    expect(top.titleMy).toBe("Sync အမြန်နှုန်းနဲ့ Session တည်ငြိမ်မှု ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Sync reliability and session stability fix");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.67");
-    expect(CURRENT_BUILD_NUMBER).toBe(476);
-    expect(VERSION_JSON.version).toBe("v7.7.67");
-    expect(VERSION_JSON.buildNumber).toBe(476);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.68");
+    expect(CURRENT_BUILD_NUMBER).toBe(477);
+    expect(VERSION_JSON.version).toBe("v7.7.68");
+    expect(VERSION_JSON.buildNumber).toBe(477);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.67");
-    expect(entry.buildNumber).toBe(476);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အွန်လိုင်းမှာ ဖျက်ပြီး (void) ဖြစ်သွားတဲ့ မှတ်တမ်းရဲ့ မိတ္တူက တခြား device တွေထဲမှာ ကျန်နေပြီး sync အရေအတွက် 209/210 လို မညီဘဲ pending ပြနေပါသည်။ app ပြန်ဖွင့်တိုင်း အတည်ပြုပြီးသား စာရင်းက အလွတ်က စတာကြောင့် အဲဒီ မိတ္တူကို ဘယ်တော့မှ မရှင်းနိုင်ခဲ့ပါ။");
+    expect(entry.version).toBe("v7.7.68");
+    expect(entry.buildNumber).toBe(477);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းအများကြီးကို တစ်ပြိုင်နက်တည်း Cloud ပို့ချိန်မှာ တစ်ခုနဲ့တစ်ခု တိုက်မိခြင်း၊ ဖျက်ပြီးသား မှတ်တမ်း ရက်စွဲပြောင်းပြီး ပြန်ပေါ်နိုင်ခြင်းနဲ့ ၁၅ မိနစ်တစ်ခါ session သက်တမ်းကုန်ချိန် ခဏတာ error တက်ခြင်းတို့ ဖြစ်နိုင်ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

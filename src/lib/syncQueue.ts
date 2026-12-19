@@ -99,11 +99,43 @@ const MAX_BACKOFF_MS = 30000;
 // dead-letter list (surfaced honestly via getFailedItems()) and dropped
 // from the queue.
 const PERMISSION_MAX_RETRIES = 2;
+const NON_LEDGER_BATCH_SIZE = 5;
 const DEAD_LETTER_KEY = 'ngwe_sync_queue_dead_letter';
 // [v7.7.64] v2 key: the recovery set grew (access-denied +
 // serialize), so the first run after this version is due at once
 // instead of waiting out a date-only interval.
 const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v2_at';
+
+/** Returns true for queue entity types that contend on SERIALIZABLE wallet rows. */
+export function isLedgerSerializedEntity(entityType: SyncEntityType): boolean {
+  return entityType === 'transactions' || entityType === 'sharedWallets';
+}
+
+/**
+ * [v7.7.68] Serialize ledger mutations one task at a time so multi-item
+ * offline flushes never stampede the server with parallel 40001 collisions,
+ * while still batching contiguous independent metadata writes up to 5.
+ */
+export function partitionQueueExecutionChunks(items: SyncQueueItem[]): SyncQueueItem[][] {
+  const chunks: SyncQueueItem[][] = [];
+  let metadataBatch: SyncQueueItem[] = [];
+  const flushMetadata = () => {
+    for (let i = 0; i < metadataBatch.length; i += NON_LEDGER_BATCH_SIZE) {
+      chunks.push(metadataBatch.slice(i, i + NON_LEDGER_BATCH_SIZE));
+    }
+    metadataBatch = [];
+  };
+  for (const item of items) {
+    if (isLedgerSerializedEntity(item.entityType)) {
+      flushMetadata();
+      chunks.push([item]);
+    } else {
+      metadataBatch.push(item);
+    }
+  }
+  flushMetadata();
+  return chunks;
+}
 
 type QueueListener = (items: SyncQueueItem[], isProcessing: boolean) => void;
 
@@ -808,10 +840,13 @@ export class SyncQueueManager {
     const succeededTxIds: string[] = [];
 
     try {
-      // Process in batches of up to 20 for speed and atomicity
-      const BATCH_SIZE = 20;
-      for (let i = 0; i < readyItems.length; i += BATCH_SIZE) {
-        const batchItems = readyItems.slice(i, i + BATCH_SIZE);
+      // Serialize ledger writes (1 at a time) while batching contiguous
+      // metadata tasks in small groups of up to 5.
+      const chunks = partitionQueueExecutionChunks(readyItems);
+      for (const batchItems of chunks) {
+        if (this.scopeGeneration !== startGeneration) {
+          break;
+        }
 
         // [v7.6.52] ONE transport: every task executes through
         // executeSyncTask() (SDK attempt + REST fallback, transport

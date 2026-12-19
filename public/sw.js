@@ -51,8 +51,8 @@
 // open from cache instead of hanging on a blocked network.
 // [v7.7.68] Ordered ledger queue & proactive auth lock release bump.
 // [v7.7.69] Pinned bars & automatic sync release bump.
-// [v7.7.70] Instant sync (token race + SSE listener) release bump.
-const APP_VERSION = 'v7.7.70';
+// [v7.7.71] Foreign wallet ownership fix release bump.
+const APP_VERSION = 'v7.7.71';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

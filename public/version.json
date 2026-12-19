@@ -1,16 +1,16 @@
 {
-  "version": "v7.7.70",
-  "buildNumber": 479,
-  "releasedAt": "2026-12-19T17:29:00.000Z",
+  "version": "v7.7.71",
+  "buildNumber": 480,
+  "releasedAt": "2026-12-19T21:30:28.000Z",
   "changesMy": [
-    "ဘာကြောင့် ဖြစ်ရတာလဲ — login ဝင်ချိန် အကောင့် အရင်ရောက်ပြီး လုံခြုံရေး token နောက်မှ ရရင် app က အလိုအလျောက် ဆွဲယူတဲ့ စနစ်ကို မတပ်မိဘဲ ကျန်ခဲ့ပြီး တခြား device က စာရင်းတွေ ကိုယ်တိုင် Sync နှိပ်မှ ဒါမှမဟုတ် မိနစ်အနည်းငယ် ကြာမှ ပေါ်လာပါသည်။ Cloud က ချက်ချင်း အသိပေးတဲ့ စနစ် ရှိပြီးသားပေမယ့် app ဘက်က နားထောင်တဲ့ အပိုင်း မပါသေးတာလည်း ပါပါသည်။",
-    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — token နောက်မှ ရရင်လည်း အလိုအလျောက် ဆွဲယူတဲ့ စနစ် ပြန်တပ်ပေးပြီး၊ Cloud အသိပေးချက်ကို app က နားထောင်ကာ စာရင်းအသစ် ရှိတာနဲ့ ချက်ချင်း ဆွဲယူပါသည်။ ၁၅ စက္ကန့်တစ်ခါ စစ်တာကိုလည်း အပြောင်းအလဲ ရှိမှ အပြည့်ဆွဲတဲ့ ပုံစံ ပြောင်းထားပြီး၊ app ဖွင့်ထားချိန် version အသစ် ရှိမရှိ ၅ မိနစ်တစ်ခါ စစ်ပေးပါသည်။ ကျန်နေတဲ့ စာရင်း ရှိစဉ် 100% လို့ မပြတော့ပါ။",
-    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — token နောက်ကျမှ ရတဲ့ အခြေအနေ၊ Cloud အသိပေးချက် ဖတ်ပုံ၊ ရာခိုင်နှုန်း အမှန်ပြပုံ စမ်းသပ်ချက် အသစ်တွေနဲ့ စမ်းသပ်ချက်အားလုံး၊ build ပါ စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ စက္ကန့်ပိုင်း ရောက်တာ ထပ်စစ်ဖို့ လိုပါသေးသည်။"
+    "ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ့်ပိုက်ဆံအိတ် မဟုတ်တဲ့၊ ဒါမှမဟုတ် မရှိတဲ့ ပိုက်ဆံအိတ် အမှတ်အသားနဲ့ စာရင်းသွင်းရင် Cloud က လက်ခံပြီး စာရင်း ဖန်တီးပေးနေတာ တွေ့ရပါသည်။ တခြားသူရဲ့ စာရင်းတွေ ထိခိုက်တာ မရှိပေမယ့် မမှန်တဲ့ ပိုက်ဆံအိတ်ထဲ စာရင်း ဝင်သွားနိုင်တဲ့ အပေါက် ဖြစ်ပါသည်။",
+    "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စာရင်းသွင်း၊ ပြင်၊ လွှဲ၊ အစုလိုက် ပို့တဲ့ လမ်းကြောင်း အားလုံးမှာ ပိုက်ဆံအိတ်က ကိုယ်ပိုင် ဒါမှမဟုတ် မျှဝေထားတဲ့ ပိုက်ဆံအိတ်ရဲ့ အဖွဲ့ဝင် ဖြစ်မှ လက်ခံအောင် ပိတ်လိုက်ပါပြီ။ မမှန်တဲ့ ပိုက်ဆံအိတ်ဆိုရင် စာရင်း လုံးဝ မဖန်တီးပါ။ ရှိပြီးသား စာရင်းကို ပိုက်ဆံအိတ် မပြောင်းဘဲ ပြင်/ဖျက်တာကတော့ ဆက်ရပါသည်။",
+    "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ကိုယ်ပိုင် ပိုက်ဆံအိတ်၊ မျှဝေ အဖွဲ့ဝင်၊ သူစိမ်း ပိုက်ဆံအိတ်၊ မရှိတဲ့ ပိုက်ဆံအိတ် လေးမျိုးလုံး စမ်းသပ်ချက် အသစ်နဲ့ စမ်းသပ်ချက်အားလုံး၊ build ပါ စစ်ဆေးထားပါသည်။"
   ],
   "changesEn": [
-    "Root cause — when the account landed before the security token at sign-in, the app never installed its automatic pull, so another device's entries only appeared after manual Sync or minutes of waiting. Cloud already sent instant change notifications, but the app had no listener for them.",
-    "How it was fixed — the automatic pull now installs whenever the token arrives, the app listens for Cloud change notifications and pulls within seconds, the 15-second check only pulls in full when something changed, and an open app checks for a new version every 5 minutes. The sync percentage no longer rounds up to a false 100% while a record is outstanding.",
-    "Verification — new tests cover the late-token case, notification stream parsing and honest percentage, alongside the full test suite and build. Seconds-level arrival on a real phone still needs a phone check."
+    "Root cause — an entry sent with a wallet marker that was not yours, or did not exist, was still accepted and created. No other person's records were touched, but an entry could land in a wallet it did not belong to.",
+    "How it was fixed — every create, edit, transfer and batch path now accepts only your own wallet or a shared wallet you are a member of. An invalid wallet creates nothing. Editing or deleting an existing entry without changing its wallet still works.",
+    "Verification — new tests cover own wallet, shared member, foreign wallet and unknown wallet, alongside the full test suite and build."
   ],
   "changesTh": [],
   "changesZh": []

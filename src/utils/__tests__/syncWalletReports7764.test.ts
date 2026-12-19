@@ -56,8 +56,26 @@ describe('server identity normalisation (v7.7.64)', () => {
   it('own records named by Firebase uid are allowed (the 403)', async () => {
     const r = await resolveWalletScopeAndPermission(fakeClient({ ownWallet: true }), 'me', 'fb_me', 'w1', 'canAddExpense');
     expect(r).toEqual({ ok: true, ownerId: 'me', sharedWorkspaceId: null });
-    // Even before the wallet row exists, own fallback holds.
-    expect((await resolveWalletScopeAndPermission(fakeClient(), 'me', 'fb_me', 'w_new', 'canAddExpense')).ok).toBe(true);
+  });
+  it('foreign/unknown walletId is refused; own + shared member allowed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // Unknown wallet (no row) and foreign wallet (row hidden by RLS)
+    // look identical to the resolver: both denied, nothing created.
+    expect(await resolveWalletScopeAndPermission(fakeClient(), 'me', 'me', 'w_unknown', 'canAddExpense'))
+      .toEqual({ ok: false, code: 'WALLET_ACCESS_DENIED' });
+    expect(await resolveWalletScopeAndPermission(fakeClient(), 'me', undefined, 'w_foreign', 'canAddIncome'))
+      .toEqual({ ok: false, code: 'WALLET_ACCESS_DENIED' });
+    // Own wallet row: allowed.
+    expect((await resolveWalletScopeAndPermission(fakeClient({ ownWallet: true }), 'me', 'me', 'w1', 'canAddExpense')).ok).toBe(true);
+    // Shared member with permission: allowed under the owner.
+    expect(await resolveWalletScopeAndPermission(fakeClient(), 'me', 'owner', 'w_school', 'canAddExpense'))
+      .toEqual({ ok: true, ownerId: 'owner', sharedWorkspaceId: 'sw1' });
+    // Existing entry under its unchanged (now orphan) wallet: allowed
+    // so edit/delete can still clean it up; switching to a foreign
+    // wallet on edit is not.
+    expect((await resolveWalletScopeAndPermission(fakeClient(), 'me', 'me', 'w_orphan', 'canDeleteExpense', { existingWalletId: 'w_orphan' })).ok).toBe(true);
+    expect((await resolveWalletScopeAndPermission(fakeClient(), 'me', 'me', 'w_foreign', 'canEditExpense', { existingWalletId: 'w_orphan' })).ok).toBe(false);
+    warn.mockRestore();
   });
   it('stranger is still refused, and logged', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -188,8 +206,8 @@ describe('Reports compaction (v7.7.64)', () => {
   });
   it('version 7.7.64/473, releasedAt untouched, no internal detail', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.70'); expect(v.buildNumber).toBe(479);
-    expect(v.releasedAt).toBe('2026-12-19T17:29:00.000Z');
+    expect(v.version).toBe('v7.7.71'); expect(v.buildNumber).toBe(480);
+    expect(v.releasedAt).toBe('2026-12-19T21:30:28.000Z');
     const log = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     for (const bad of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) expect(log).not.toContain(bad);
   });

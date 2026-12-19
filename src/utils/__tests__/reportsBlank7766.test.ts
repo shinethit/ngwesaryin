@@ -35,8 +35,8 @@ describe('reports blank card v7.7.66', () => {
   });
   it('version 7.7.66/476, releasedAt untouched, bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.70'); expect(v.buildNumber).toBe(479);
-    expect(v.releasedAt).toBe('2026-12-19T17:29:00.000Z');
+    expect(v.version).toBe('v7.7.71'); expect(v.buildNumber).toBe(480);
+    expect(v.releasedAt).toBe('2026-12-19T21:30:28.000Z');
     expect(v.changesMy).toHaveLength(3); expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
   });

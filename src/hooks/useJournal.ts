@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   collection,
   doc,
@@ -15,7 +15,12 @@ import {
 import { db } from '../lib/firebase';
 import { syncQueue } from '../lib/syncQueue';
 import { isPostgresEngine } from '../lib/dbEngine';
-import { getInMemoryAccessToken } from '../lib/postgresApiClient';
+import {
+  getHasAccessToken,
+  getInMemoryAccessToken,
+  subscribeAccessTokenPresence,
+} from '../lib/postgresApiClient';
+import { LEDGER_CHANGED_EVENT, createCoalescedRefresh } from '../utils/autoSync';
 import { pgFetchJournalEntries } from '../lib/postgresSyncBridge';
 import type { JournalEntry, JournalTombstone } from '../types';
 import { generateEntityId } from '../utils/identity';
@@ -117,6 +122,27 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
   uidRef.current = uid;
   isGuestRef.current = isGuest;
   onNoticeRef.current = onNotice;
+
+  // [v7.7.72] Reactive PG token presence, same fix v7.7.70 gave
+  // useCloudListeners: the journal effects used to read the RAM
+  // token ONCE, so a token that landed after the Firebase user
+  // (slow exchange / late cookie refresh) left notes/plans on the
+  // Firestore branch — no PG fetch, no auto-refresh — all session.
+  // Presence in the deps re-runs the effects when the token
+  // arrives. The latch keeps a transient token null (refresh
+  // fail) from bouncing this uid back to Firestore: the PG fetch
+  // fails soft on cached entries and recovers on the next pull.
+  const hasPgToken = useSyncExternalStore(
+    subscribeAccessTokenPresence,
+    getHasAccessToken,
+    getHasAccessToken,
+  );
+  const pgBranchLatchRef = useRef<string | null>(null);
+  const isPgJournalActive = (ownerUid: string): boolean => {
+    if (!isPostgresEngine()) return false;
+    if (getInMemoryAccessToken()) pgBranchLatchRef.current = ownerUid;
+    return pgBranchLatchRef.current === ownerUid;
+  };
 
   const pendingIds = useCallback((): Set<string> => {
     const ids = new Set<string>();
@@ -276,7 +302,7 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
     if (!shouldSubscribeJournal(enabled, uid) || isGuest) return;
     const ownerUid = uid as string;
     const range = journalMonthRange(monthKey);
-    if (isPostgresEngine() && getInMemoryAccessToken()) {
+    if (isPgJournalActive(ownerUid)) {
       let cancelled = false;
       const runPgFetch = async () => {
         try {
@@ -302,14 +328,30 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
           // Offline / cached entries stay usable.
         }
       };
-      void runPgFetch();
-      const onRefresh = () => { void runPgFetch(); };
+      // [v7.7.72] Auto-refresh leg: 'ngwe:ledger-changed' is
+      // announced by useCloudListeners on every automatic
+      // remote-change pull (SSE, light-check, the periodic full
+      // pull, focus / visible / online), so a note or plan from
+      // another device appears within seconds instead of waiting
+      // for manual sync. Single-flight + throttled with a trailing
+      // re-run, so an SSE burst coalesces into one month fetch per
+      // window and a change landing mid-fetch is never dropped.
+      // Pending local edits stay protected inside
+      // mergeCloudEntries: a stale cloud copy never overwrites an
+      // edit in flight, a truly divergent edit keeps both, and
+      // prune-by-absence never touches pending entries.
+      const refresher = createCoalescedRefresh(runPgFetch);
+      refresher.request();
+      const onRefresh = () => { refresher.request(); };
       window.addEventListener('online', onRefresh);
       window.addEventListener('ngwe:pg-sync-request', onRefresh);
+      window.addEventListener(LEDGER_CHANGED_EVENT, onRefresh);
       return () => {
         cancelled = true;
+        refresher.dispose();
         window.removeEventListener('online', onRefresh);
         window.removeEventListener('ngwe:pg-sync-request', onRefresh);
+        window.removeEventListener(LEDGER_CHANGED_EVENT, onRefresh);
       };
     }
     const monthQuery = query(
@@ -332,13 +374,17 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
       },
     );
     return unsubscribe;
-  }, [enabled, uid, isGuest, monthKey, mergeCloudEntries]);
+    // hasPgToken: a late PG token must re-run this effect and move
+    // the journal onto the PG branch [v7.7.72].
+  }, [enabled, uid, isGuest, monthKey, mergeCloudEntries, hasPgToken]);
 
   // Tombstone listener: a delete on another device removes the
   // entry here and blocks any local re-push.
   useEffect(() => {
     if (!shouldSubscribeJournal(enabled, uid) || isGuest) return;
-    if (isPostgresEngine() && getInMemoryAccessToken()) return;
+    // PG month fetch carries tombstones too — including when the
+    // token arrived late or is transiently null (latch) [v7.7.72].
+    if (isPgJournalActive(uid as string)) return;
     const ownerUid = uid as string;
     const unsubscribe = onSnapshot(
       collection(db, 'users', ownerUid, 'journalTombstones'),
@@ -365,7 +411,9 @@ export function useJournal({ enabled, uid, isGuest, onNotice }: UseJournalOption
       },
     );
     return unsubscribe;
-  }, [enabled, uid, isGuest, commitEntries]);
+    // hasPgToken: see the month effect — a late token drops this
+    // Firestore tombstone listener for the PG fetch [v7.7.72].
+  }, [enabled, uid, isGuest, commitEntries, hasPgToken]);
 
   const loadListPage = useCallback(async () => {
     if (!enabledRef.current || isGuestRef.current || !uidRef.current) return;

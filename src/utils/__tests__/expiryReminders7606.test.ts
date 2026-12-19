@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.71");
-    expect(CURRENT_BUILD_NUMBER).toBe(480);
-    expect(VERSION_JSON.version).toBe("v7.7.71");
-    expect(VERSION_JSON.buildNumber).toBe(480);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.72");
+    expect(CURRENT_BUILD_NUMBER).toBe(481);
+    expect(VERSION_JSON.version).toBe("v7.7.72");
+    expect(VERSION_JSON.buildNumber).toBe(481);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.71");
-    expect(top.buildNumber).toBe(480);
+    expect(top.version).toBe("v7.7.72");
+    expect(top.buildNumber).toBe(481);
     expect(top.releaseDate).toBe('2026-12-20');
-    expect(top.tag).toBe('security');
-    expect(top.titleMy).toBe("ပိုက်ဆံအိတ် ပိုင်ဆိုင်မှု စစ်ဆေးချက်");
-    expect(top.titleEn).toBe("Wallet ownership check");
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe("မှတ်စုနဲ့ အစီအစဉ်တွေ အလိုအလျောက် ပေါ်လာအောင် ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Notes and plans appear automatically");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

@@ -62,7 +62,7 @@ import { decidePotsSnapshot } from '../utils/userDocSync';
 import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
 import { dedupeVersionedTransactions, mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
 import { partitionLocalVoidCopies, serverVoidedTxIds } from '../utils/voidReconciliation';
-import { installAutoSyncTriggers } from '../utils/autoSync';
+import { dispatchLedgerChanged, installAutoSyncTriggers } from '../utils/autoSync';
 import { apiFetchLedgerChanges, getHasAccessToken, subscribeAccessTokenPresence } from '../lib/postgresApiClient';
 import { connectLedgerEvents } from '../lib/ledgerEvents';
 
@@ -456,6 +456,14 @@ export function useCloudListeners({
       const onOnline = () => {
         void flushOfflineMutationsV2(activeWorkspaceId || user.uid).then(() => autoSyncNow());
       };
+      // Manual sync needs no ledger-changed announcement: the
+      // journal hook already listens for 'ngwe:pg-sync-request'
+      // itself. Every AUTOMATIC remote-change pull below announces
+      // 'ngwe:ledger-changed' instead [v7.7.72], because the ledger
+      // hydrate does not carry journal/planner entries — without
+      // the announcement a note from another device waited for
+      // manual sync / back-online / remount. The journal side
+      // coalesces bursts, so announcing on every trigger is cheap.
       const onSyncReq = () => autoSyncNow();
       // [v7.7.70] Light-check gate for the interval poll: pull the
       // full state only when the server stamp moved. A full pull
@@ -469,27 +477,47 @@ export function useCloudListeners({
         intervalCount++;
         if (!ledgerStamp || intervalCount % 5 === 0) {
           autoSyncNow();
+          dispatchLedgerChanged('interval-full');
           return;
         }
         void apiFetchLedgerChanges(ledgerStamp)
           .then(({ changed, stamp }) => {
             if (stamp) ledgerStamp = stamp;
-            if (changed && !cancelled) autoSyncNow();
+            if (changed && !cancelled) {
+              autoSyncNow();
+              dispatchLedgerChanged('light-check');
+            }
           })
-          .catch(() => { if (!cancelled) autoSyncNow(); });
+          .catch(() => {
+            if (!cancelled) {
+              autoSyncNow();
+              dispatchLedgerChanged('light-check-failed');
+            }
+          });
       };
       const uninstallAuto = installAutoSyncTriggers({
         run: (reason) => {
-          if (reason === 'online') onOnline();
-          else if (reason === 'interval') intervalSync();
-          else autoSyncNow();
+          if (reason === 'online') {
+            onOnline();
+            dispatchLedgerChanged('online');
+          } else if (reason === 'interval') intervalSync();
+          else {
+            autoSyncNow();
+            dispatchLedgerChanged(reason);
+          }
         },
       });
       // [v7.7.70] SSE push leg: a mutation on another device pulls
       // within seconds instead of waiting for the poll. Direct
       // pull, no light-check gate (stamp can false-negative).
+      // [v7.7.72] The stamp/stream already cover journal entries
+      // and their voids — announce, so notes/plans ride the same
+      // instant leg as the ledger.
       const disconnectEvents = connectLedgerEvents({
-        onChanged: () => autoSyncNow(),
+        onChanged: () => {
+          autoSyncNow();
+          dispatchLedgerChanged('sse');
+        },
         onReady: (stamp) => { if (stamp) ledgerStamp = stamp; },
       });
       window.addEventListener('ngwe:pg-sync-request', onSyncReq);

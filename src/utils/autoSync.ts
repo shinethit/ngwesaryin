@@ -123,3 +123,119 @@ export function installAutoSyncTriggers(opts: {
     doc?.removeEventListener('visibilitychange', onVisibility);
   };
 }
+
+// [v7.7.72] Remote-change announcement for the parts of the app the
+// ledger hydrate does NOT carry. Journal / Planner entries live in
+// their own hook: the server stamp and the SSE stream already cover
+// them, but nothing told that hook a remote change had landed, so a
+// note or plan written on another device only appeared on manual
+// sync, back-online or remount — the ledger was instant, the notes
+// were not. useCloudListeners announces every remote-change pull it
+// triggers; useJournal listens and refetches its month.
+export const LEDGER_CHANGED_EVENT = 'ngwe:ledger-changed';
+
+export type LedgerChangedReason =
+  | 'sse'
+  | 'light-check'
+  | 'light-check-failed'
+  | 'interval-full'
+  | 'focus'
+  | 'visible'
+  | 'online';
+
+/** Announce a remote-change pull (journal/planner refetch hangs off this). */
+export function dispatchLedgerChanged(
+  reason: LedgerChangedReason,
+  target?: { dispatchEvent(event: any): unknown },
+): void {
+  const t = target ?? (typeof window !== 'undefined' ? window : undefined);
+  if (!t) return;
+  try {
+    t.dispatchEvent(new CustomEvent(LEDGER_CHANGED_EVENT, { detail: { reason } }));
+  } catch { /* the next poll / focus pull still refreshes the journal */ }
+}
+
+/** Journal refetches never start closer together than this. */
+export const JOURNAL_REFRESH_MIN_INTERVAL_MS = 3_000;
+
+/**
+ * Single-flight + throttled refresh with a TRAILING re-run: a burst
+ * (SSE for every record of a bulk entry, focus+visible together)
+ * coalesces into at most one fetch per window, but a change that
+ * lands during a fetch or inside the window is never dropped — one
+ * more fetch runs as soon as the window allows. Injectable clock /
+ * timers so the rules are unit-testable without a browser.
+ */
+export function createCoalescedRefresh(
+  run: () => Promise<void> | void,
+  opts: {
+    minIntervalMs?: number;
+    now?: () => number;
+    setTimer?: (fn: () => void, ms: number) => unknown;
+    clearTimer?: (handle: any) => void;
+  } = {},
+): { request: () => void; dispose: () => void } {
+  const minIntervalMs = opts.minIntervalMs ?? JOURNAL_REFRESH_MIN_INTERVAL_MS;
+  const now = opts.now ?? (() => Date.now());
+  const setTimer = opts.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
+  const clearTimer = opts.clearTimer ?? ((handle) => clearTimeout(handle));
+  let inFlight = false;
+  let pending = false;
+  let disposed = false;
+  let timer: unknown = null;
+  let lastStartedAt = Number.NEGATIVE_INFINITY;
+
+  const start = () => {
+    pending = false;
+    inFlight = true;
+    lastStartedAt = now();
+    let result: Promise<void>;
+    try {
+      result = Promise.resolve(run());
+    } catch {
+      result = Promise.resolve();
+    }
+    void result
+      .catch(() => { /* the caller's fetch already fails soft */ })
+      .then(() => {
+        inFlight = false;
+        if (pending && !disposed) {
+          pending = false;
+          request();
+        }
+      });
+  };
+
+  const request = () => {
+    if (disposed) return;
+    if (inFlight) {
+      pending = true;
+      return;
+    }
+    const waitMs = lastStartedAt + minIntervalMs - now();
+    if (waitMs > 0) {
+      pending = true;
+      if (timer === null) {
+        timer = setTimer(() => {
+          timer = null;
+          if (disposed || !pending) return;
+          pending = false;
+          request();
+        }, waitMs);
+      }
+      return;
+    }
+    start();
+  };
+
+  const dispose = () => {
+    disposed = true;
+    pending = false;
+    if (timer !== null) {
+      clearTimer(timer);
+      timer = null;
+    }
+  };
+
+  return { request, dispose };
+}

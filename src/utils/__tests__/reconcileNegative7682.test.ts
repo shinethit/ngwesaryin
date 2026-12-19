@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.71");
-    expect(CURRENT_BUILD_NUMBER).toBe(480);
-    expect(VERSION_JSON.version).toBe("v7.7.71");
-    expect(VERSION_JSON.buildNumber).toBe(480);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.72");
+    expect(CURRENT_BUILD_NUMBER).toBe(481);
+    expect(VERSION_JSON.version).toBe("v7.7.72");
+    expect(VERSION_JSON.buildNumber).toBe(481);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.71");
-    expect(top.buildNumber).toBe(480);
+    expect(top.version).toBe("v7.7.72");
+    expect(top.buildNumber).toBe(481);
     expect(top.releaseDate).toBe('2026-12-20');
-    expect(top.tag).toBe('security');
-    expect(top.titleMy).toBe("ပိုက်ဆံအိတ် ပိုင်ဆိုင်မှု စစ်ဆေးချက်");
-    expect(top.titleEn).toBe("Wallet ownership check");
+    expect(top.tag).toBe('fix');
+    expect(top.titleMy).toBe("မှတ်စုနဲ့ အစီအစဉ်တွေ အလိုအလျောက် ပေါ်လာအောင် ပြင်ဆင်ချက်");
+    expect(top.titleEn).toBe("Notes and plans appear automatically");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ့်ပိုက်ဆံအိတ် မဟုတ်တဲ့၊ ဒါမှမဟုတ် မရှိတဲ့ ပိုက်ဆံအိတ် အမှတ်အသားနဲ့ စာရင်းသွင်းရင် Cloud က လက်ခံပြီး စာရင်း ဖန်တီးပေးနေတာ တွေ့ရပါသည်။ တခြားသူရဲ့ စာရင်းတွေ ထိခိုက်တာ မရှိပေမယ့် မမှန်တဲ့ ပိုက်ဆံအိတ်ထဲ စာရင်း ဝင်သွားနိုင်တဲ့ အပေါက် ဖြစ်ပါသည်။");
-    expect(top.changesEn[0]).toBe("Root cause — an entry sent with a wallet marker that was not yours, or did not exist, was still accepted and created. No other person's records were touched, but an entry could land in a wallet it did not belong to.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းတွေ ချက်ချင်းရောက်လာပေမယ့် မှတ်စု (Journal) နဲ့ အစီအစဉ် (Planner) တွေက Cloud အသိပေးချက်ကို နားမထောင်ဘဲ ကိုယ်တိုင် Sync နှိပ်မှ၊ အင်တာနက် ပြန်ရမှ၊ ဒါမှမဟုတ် စာမျက်နှာ ပြန်ဖွင့်မှ ပေါ်လာပါသည်။ Login ဝင်ချိန် လုံခြုံရေး token နောက်မှ ရရင်လည်း မှတ်စုအပိုင်းက အလိုအလျောက် ဆွဲယူတဲ့စနစ်မှာ မပါဘဲ ကျန်ခဲ့ပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — ledger entries arrived at once, but notes (Journal) and plans (Planner) never listened for the Cloud change notification, so they only appeared after manual Sync, the internet coming back, or reopening the page. When the security token landed after sign-in, the notes section also stayed out of the automatic pull for the whole session.");
   });
 });

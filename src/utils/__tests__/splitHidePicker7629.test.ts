@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.71");
-    expect(CURRENT_BUILD_NUMBER).toBe(480);
-    expect(VERSION_JSON.version).toBe("v7.7.71");
-    expect(VERSION_JSON.buildNumber).toBe(480);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.72");
+    expect(CURRENT_BUILD_NUMBER).toBe(481);
+    expect(VERSION_JSON.version).toBe("v7.7.72");
+    expect(VERSION_JSON.buildNumber).toBe(481);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.71");
-    expect(entry.buildNumber).toBe(480);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ့်ပိုက်ဆံအိတ် မဟုတ်တဲ့၊ ဒါမှမဟုတ် မရှိတဲ့ ပိုက်ဆံအိတ် အမှတ်အသားနဲ့ စာရင်းသွင်းရင် Cloud က လက်ခံပြီး စာရင်း ဖန်တီးပေးနေတာ တွေ့ရပါသည်။ တခြားသူရဲ့ စာရင်းတွေ ထိခိုက်တာ မရှိပေမယ့် မမှန်တဲ့ ပိုက်ဆံအိတ်ထဲ စာရင်း ဝင်သွားနိုင်တဲ့ အပေါက် ဖြစ်ပါသည်။");
+    expect(entry.version).toBe("v7.7.72");
+    expect(entry.buildNumber).toBe(481);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းတွေ ချက်ချင်းရောက်လာပေမယ့် မှတ်စု (Journal) နဲ့ အစီအစဉ် (Planner) တွေက Cloud အသိပေးချက်ကို နားမထောင်ဘဲ ကိုယ်တိုင် Sync နှိပ်မှ၊ အင်တာနက် ပြန်ရမှ၊ ဒါမှမဟုတ် စာမျက်နှာ ပြန်ဖွင့်မှ ပေါ်လာပါသည်။ Login ဝင်ချိန် လုံခြုံရေး token နောက်မှ ရရင်လည်း မှတ်စုအပိုင်းက အလိုအလျောက် ဆွဲယူတဲ့စနစ်မှာ မပါဘဲ ကျန်ခဲ့ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

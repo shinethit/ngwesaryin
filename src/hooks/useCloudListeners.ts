@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Dispatch, SetStateAction, MutableRefObject } from 'react';
 import { doc, collection, onSnapshot, getDocs } from 'firebase/firestore';
 import {
@@ -63,6 +63,8 @@ import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../li
 import { dedupeVersionedTransactions, mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
 import { partitionLocalVoidCopies, serverVoidedTxIds } from '../utils/voidReconciliation';
 import { installAutoSyncTriggers } from '../utils/autoSync';
+import { apiFetchLedgerChanges, getHasAccessToken, subscribeAccessTokenPresence } from '../lib/postgresApiClient';
+import { connectLedgerEvents } from '../lib/ledgerEvents';
 
 interface UseCloudListenersParams {
   user: { uid: string } | null;
@@ -249,6 +251,19 @@ export function useCloudListeners({
   // Previously, vehicles only loaded when user visited the Vehicles tab,
   // which broke fuel/service entry forms that need the vehicle list upfront.
   void activeTab; // keep API param used
+  // [v7.7.70] Reactive PG token presence: if the Firebase user lands
+  // before the PG token (slow exchange / late cookie refresh), the
+  // branch effect below re-runs when the token arrives instead of
+  // staying on the Firestore branch (no auto-pull) all session.
+  const hasPgToken = useSyncExternalStore(
+    subscribeAccessTokenPresence,
+    getHasAccessToken,
+    getHasAccessToken,
+  );
+  // Latch: once this uid entered the PG branch, a transient token
+  // null (refresh fail) must not bounce the session to Firestore —
+  // PG hydrate recovers via 401-refresh on the next poll.
+  const pgBranchLatchRef = useRef<string | null>(null);
 
   useEffect(() => {
     hasInitialSyncedRef.current = false;
@@ -272,7 +287,8 @@ export function useCloudListeners({
       return;
     }
 
-    if (usePgCloud()) {
+    if (usePgCloud()) pgBranchLatchRef.current = user.uid;
+    if (usePgCloud() || pgBranchLatchRef.current === user.uid) {
       let cancelled = false;
       const runPgHydrate = async () => {
         // [auto-sync] Entity kinds with queued local work at fetch
@@ -284,7 +300,12 @@ export function useCloudListeners({
         const kindBusy = (...kinds: string[]) =>
           kinds.some((k) => pendingAtStart.has(k as any) || syncQueue.getQueue().some((q) => q.entityType === k));
         try {
-          const { state } = await pgHydrateLedgerState(user.uid, activeWorkspaceId);
+          const { state, fromCache } = await pgHydrateLedgerState(user.uid, activeWorkspaceId);
+          // [v7.7.70] A cached vault snapshot is NOT server truth:
+          // it must never confirm ids, prune previously-confirmed
+          // records, or purge void copies — a stale cache treated
+          // as truth clobbers newer local/server state. Merge
+          // additively only; the next live pull reconciles.
           if (cancelled) return;
           isRemoteUpdateRef.current = true;
           if (Array.isArray(state.wallets) && state.wallets.length > 0 && !kindBusy('wallets', 'sharedWallets')) {
@@ -309,7 +330,7 @@ export function useCloudListeners({
             // is exactly what kept 209/210 stuck). Absence from the
             // cloud snapshot alone never purges — only an explicit
             // void/tombstone confirmation from the server does.
-            const voidedIds = serverVoidedTxIds(state);
+            const voidedIds = fromCache ? new Set<string>() : serverVoidedTxIds(state);
             let voidPurgeIds: string[] = [];
             setTransactions((prevLocal) => {
               const localById = new Map(prevLocal.filter((tx) => tx && tx.id).map((tx) => [tx.id, tx]));
@@ -329,7 +350,7 @@ export function useCloudListeners({
                 if (!tx || !tx.id || nextIds.has(tx.id)) return;
                 if (purgeSet.has(tx.id)) return;
                 if (isTxDeleted(tx.id) || syncQueue.isDeleteBlocked('transactions', tx.id)) return;
-                if (previouslyConfirmed.has(tx.id) && !syncQueue.isEntityPending('transactions', tx.id)) return;
+                if (!fromCache && previouslyConfirmed.has(tx.id) && !syncQueue.isEntityPending('transactions', tx.id)) return;
                 merged.push(repairTransactionAmount(tx));
               });
               const sorted = dedupeVersionedTransactions(merged).sort(
@@ -339,8 +360,10 @@ export function useCloudListeners({
               return sorted;
             });
             voidPurgeIds.forEach((id) => syncQueue.discardEntity('transactions', id));
-            confirmedTxIdsRef.current = nextIds;
-            setCloudTxIds(nextIds);
+            if (!fromCache) {
+              confirmedTxIdsRef.current = nextIds;
+              setCloudTxIds(nextIds);
+            }
             // Heal zeroed cloud copies from the surviving local money.
             repairPushes.forEach((tx) => {
               syncQueue.enqueue('transactions', tx.id, 'upsert', activeWorkspaceId || user.uid, { ...tx, userId: activeWorkspaceId || user.uid });
@@ -434,13 +457,46 @@ export function useCloudListeners({
         void flushOfflineMutationsV2(activeWorkspaceId || user.uid).then(() => autoSyncNow());
       };
       const onSyncReq = () => autoSyncNow();
+      // [v7.7.70] Light-check gate for the interval poll: pull the
+      // full state only when the server stamp moved. A full pull
+      // still runs every 5th interval (stamp does not cover every
+      // domain kind) and on focus/visible/online/manual/SSE.
+      let ledgerStamp: string | null = null;
+      let intervalCount = 0;
+      const intervalSync = () => {
+        if (cancelled) return;
+        void syncQueue.processQueue();
+        intervalCount++;
+        if (!ledgerStamp || intervalCount % 5 === 0) {
+          autoSyncNow();
+          return;
+        }
+        void apiFetchLedgerChanges(ledgerStamp)
+          .then(({ changed, stamp }) => {
+            if (stamp) ledgerStamp = stamp;
+            if (changed && !cancelled) autoSyncNow();
+          })
+          .catch(() => { if (!cancelled) autoSyncNow(); });
+      };
       const uninstallAuto = installAutoSyncTriggers({
-        run: (reason) => { if (reason === 'online') onOnline(); else autoSyncNow(); },
+        run: (reason) => {
+          if (reason === 'online') onOnline();
+          else if (reason === 'interval') intervalSync();
+          else autoSyncNow();
+        },
+      });
+      // [v7.7.70] SSE push leg: a mutation on another device pulls
+      // within seconds instead of waiting for the poll. Direct
+      // pull, no light-check gate (stamp can false-negative).
+      const disconnectEvents = connectLedgerEvents({
+        onChanged: () => autoSyncNow(),
+        onReady: (stamp) => { if (stamp) ledgerStamp = stamp; },
       });
       window.addEventListener('ngwe:pg-sync-request', onSyncReq);
       return () => {
         cancelled = true;
         uninstallAuto();
+        disconnectEvents();
         window.removeEventListener('ngwe:pg-sync-request', onSyncReq);
       };
     }
@@ -851,7 +907,7 @@ export function useCloudListeners({
       timers.forEach(clearTimeout);
       unsubscribers.forEach(unsub => unsub());
     };
-  }, [user?.uid, activeWorkspaceId]);
+  }, [user?.uid, activeWorkspaceId, hasPgToken]);
 
   // [v7.0.5] Vehicle listeners — always active.
   useEffect(() => {

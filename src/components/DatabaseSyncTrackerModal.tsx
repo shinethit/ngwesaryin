@@ -176,7 +176,7 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         }
       }
 
-      if (res.succeeded > 0) {
+      if (res.succeeded > 0 && res.failed === 0) {
         finishSyncOperation(opId, 'success', {
           itemCount: res.succeeded,
           details: `Successfully synced ${res.succeeded} items`,
@@ -306,7 +306,13 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
       }
 
       const totalDelivered = (res?.succeeded || 0) + restCount;
-      const isSuccess = ok || totalDelivered > 0 || pendingTxsCount === 0;
+      // [v7.7.70] Toast gate: "100% pushed" only when nothing is
+      // outstanding — delivered>0 with items still queued/failed
+      // used to show the all-done toast over a pending record.
+      const stillOutstanding =
+        syncQueue.getPendingCount() + syncQueue.getFailedItems().length;
+      const isSuccess =
+        stillOutstanding === 0 && (ok || totalDelivered > 0 || pendingTxsCount === 0);
 
       finishSyncOperation(opId, isSuccess ? 'success' : 'failed', {
         itemCount: totalDelivered > 0 ? totalDelivered : totalLocalTxs,

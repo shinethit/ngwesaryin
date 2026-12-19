@@ -87,8 +87,36 @@ export function getInMemoryAccessToken(): string | null {
   return memoryAccessToken;
 }
 
+// [v7.7.70] Token PRESENCE is reactive. The cloud-listener effect
+// chose PG vs Firestore branch once at mount by reading this RAM
+// token; when the Firebase user landed first and the PG token
+// arrived after (slow exchange / cookie refresh winning late),
+// the effect never re-ran (deps had no token) and the session
+// stayed on the Firestore branch with no auto-pull for its whole
+// life — another device's record only appeared on manual sync.
+// Notify on presence flips only (null <-> non-null) so the 15-min
+// refresh rotation never churns subscribers.
+const tokenPresenceListeners = new Set<() => void>();
+function assignAccessToken(token: string | null): void {
+  const next = token ? token.trim() : null;
+  const presenceChanged = Boolean(next) !== Boolean(memoryAccessToken);
+  memoryAccessToken = next;
+  if (presenceChanged) {
+    tokenPresenceListeners.forEach((fn) => {
+      try { fn(); } catch { /* subscriber errors never break auth */ }
+    });
+  }
+}
+export function subscribeAccessTokenPresence(fn: () => void): () => void {
+  tokenPresenceListeners.add(fn);
+  return () => { tokenPresenceListeners.delete(fn); };
+}
+export function getHasAccessToken(): boolean {
+  return Boolean(memoryAccessToken);
+}
+
 export function setInMemoryAccessToken(token: string | null): void {
-  memoryAccessToken = token ? token.trim() : null;
+  assignAccessToken(token);
 }
 
 export interface ApiError extends Error {
@@ -116,11 +144,11 @@ export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
         signal: timeoutSignal(AUTH_REFRESH_TIMEOUT_MS),
       });
       if (!res.ok) {
-        memoryAccessToken = null;
+        assignAccessToken(null);
         return null;
       }
       const data = (await res.json()) as { accessToken?: string };
-      memoryAccessToken = data.accessToken || null;
+      assignAccessToken(data.accessToken || null);
       return memoryAccessToken;
     } catch {
       return null;
@@ -132,7 +160,7 @@ export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
 }
 
 function handleSessionRevokedError(body: any): never {
-  memoryAccessToken = null;
+  assignAccessToken(null);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('ngwe:session-revoked'));
   }
@@ -426,6 +454,31 @@ export async function apiFetchLedgerState(workspaceId?: string | null) {
       sharedWalletScopeOverrides: Record<string, boolean>;
     };
   }>(`/ledger/state${qs}`);
+}
+
+/**
+ * [v7.7.70] Light change-check: cheap stamp compare so the 15s
+ * poll pulls the full /ledger/state only when something changed.
+ * 304 (or changed:false) = skip the full hydrate. Any error throws
+ * and the caller falls back to a full pull — never skip on doubt.
+ * Note: the Pages proxy does not forward If-None-Match/ETag, so the
+ * stamp travels in the query string + JSON body instead.
+ */
+export async function apiFetchLedgerChanges(
+  since: string | null,
+): Promise<{ changed: boolean; stamp: string | null }> {
+  const qs = since ? `?since=${encodeURIComponent(since)}` : '';
+  const headers = new Headers();
+  const res = await fetchWithPgAuth(`/ledger/changes${qs}`, { method: 'GET' }, headers);
+  if (res.status === 304) return { changed: false, stamp: since };
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw makeApiError(res.status, json.error || `HTTP_${res.status}`, json.message, json);
+  }
+  return {
+    changed: json.changed !== false,
+    stamp: typeof json.stamp === 'string' ? json.stamp : since,
+  };
 }
 
 export async function apiPostTransaction(tx: any, idempotencyKey?: string) {

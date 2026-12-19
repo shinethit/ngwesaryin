@@ -114,6 +114,14 @@ export function getTransactionSyncSummary(
     otherFailedCount,
     outstandingCount,
     isFullySynced: unconfirmedCount === 0 && queueCount === 0 && failedCount === 0,
-    percent: totalCount > 0 ? Math.round((confirmedCount / totalCount) * 100) : 0,
+    // [v7.7.70] Never round up to a false 100%: 209/210 read
+    // "100% sync" while one record was still outstanding.
+    percent:
+      totalCount > 0
+        ? Math.min(
+            outstandingCount > 0 ? 99 : 100,
+            Math.round((confirmedCount / totalCount) * 100),
+          )
+        : 0,
   };
 }

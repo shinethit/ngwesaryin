@@ -129,7 +129,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
 
       <div data-month-theme={monthTheme.key} className="mt-1 overflow-hidden rounded-2xl border border-slate-200" style={{ borderColor: monthTheme.border }}>
         <div
-          className="grid grid-cols-7 border-b border-slate-200 bg-slate-100 text-center"
+          className="month-cal-weekdays grid grid-cols-7 border-b border-slate-200 bg-slate-100 text-center"
           data-planner-calendar-weekdays="true"
           style={{ backgroundImage: monthHeaderCss(monthTheme), borderBottomColor: monthTheme.border }}
         >
@@ -200,7 +200,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                       className="h-[7px] w-[7px] shrink-0 rounded-full bg-teal-600 ring-1 ring-teal-200"
                     />
                   )}
-                  <span className="min-w-0 truncate text-[8.5px] font-medium leading-[1.5] text-slate-400 sm:text-[10px]">
+                  <span data-planner-calendar-myanmar={slot.dateStr} className="min-w-0 truncate text-[8.5px] font-medium leading-[1.5] text-slate-400 sm:text-[10px]">
                     {myanmarCellLabel(info.md, my)}
                   </span>
                 </span>

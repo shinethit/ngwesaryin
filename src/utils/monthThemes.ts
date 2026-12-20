@@ -14,7 +14,7 @@
 // mark. The theme follows the displayed month automatically —
 // navigating months changes it, no manual picker exists or is
 // needed. Cells are translucent (see index.css .month-cal-*) so
-// the pale background shows through while the numbers stay dark
+// the background shows through while the numbers stay dark
 // and readable; no layout, row or cell size moves. The wash pair
 // below is the month's two tint colours (alpha pinned by test,
 // composited contrast computed there too).
@@ -135,22 +135,63 @@ export function monthThemeForDate(dateStr: string): MonthTheme {
 
 export const rgbaCss = (c: Rgba): string => `rgba(${c[0]},${c[1]},${c[2]},${c[3]})`;
 
-/** [v7.7.82] The one pale background behind the whole grid: a soft
- *  glow of the month's first tint at the top-left over a calm
- *  diagonal of the two tints, on white. Alphas are fixed here (not
- *  the old per-cell ones) and pinned by test: strong enough to read
- *  as the month's colour in the gaps and framing, pale enough that
- *  a translucent cell over it keeps the date number above 9:1. */
+/** [v7.7.84] The background shading, made actually visible (user
+ *  2026-12-20: the v7.7.82 shading could not be seen on the real
+ *  phone). Root cause, computed not guessed: the old wash colours
+ *  were themselves near-white pastels (February 249,168,192) at
+ *  alpha .15-.30, then veiled again by 68%-opaque white cells — a
+ *  February cell away from the corner glow landed within 2-5 RGB
+ *  units of pure white, December within 13-15. No phone screen can
+ *  show that. The fix is a dedicated shade pair per month: real,
+ *  saturated seasonal colours (never near-white, and the two of a
+ *  month are neighbours on the wheel so the diagonal can never go
+ *  muddy — Thingyan is water sky-to-teal, Christmas the approved
+ *  emerald, the gold and red living in the mascot's accessory),
+ *  laid at .45-.55 behind cells whose white veil drops to .40
+ *  (index.css .month-cal-*). Every month's plain cell now sits at
+ *  least 40 RGB units from white at its palest point and 75+ at
+ *  the glow, while the slate-800 date number stays above 7:1 at
+ *  the darkest point — both computed for all twelve months in
+ *  calendarShading7784.test.ts, so the shading can never quietly
+ *  fade back to invisible. Ordinary cells still carry no art, one
+ *  mascot, small special marks only, geometry untouched. */
+export const MONTH_SHADES: Record<number, readonly [Rgba, Rgba]> = {
+  1: [[74, 132, 200, 1], [132, 178, 228, 1]], // winter blue
+  2: [[228, 84, 140, 1], [246, 150, 182, 1]], // Valentine rose
+  3: [[238, 140, 26, 1], [250, 186, 74, 1]], // warm summer amber
+  4: [[0, 138, 196, 1], [34, 178, 190, 1]], // Thingyan water
+  5: [[236, 132, 24, 1], [248, 178, 64, 1]], // mango
+  6: [[74, 124, 192, 1], [128, 172, 222, 1]], // rain begins
+  7: [[38, 88, 168, 1], [88, 138, 206, 1]], // heavy rain, deeper
+  8: [[22, 146, 102, 1], [70, 178, 178, 1]], // green rains
+  9: [[12, 148, 142, 1], [110, 190, 140, 1]], // season turns
+  10: [[96, 66, 180, 1], [150, 96, 196, 1]], // Thadingyut dusk violet
+  11: [[70, 90, 195, 1], [130, 130, 220, 1]], // Tazaungdaing indigo
+  12: [[8, 122, 84, 1], [46, 160, 128, 1]], // Christmas emerald
+};
 export const BACKDROP_GLOW_ALPHA = 0.24;
-export const BACKDROP_A_ALPHA = 0.3;
-export const BACKDROP_B_ALPHA = 0.15;
+export const BACKDROP_A_ALPHA = 0.55;
+export const BACKDROP_B_ALPHA = 0.52;
+export const BACKDROP_END_ALPHA = 0.45;
+export const HEADER_A_ALPHA = 0.42;
+export const HEADER_B_ALPHA = 0.34;
 const withAlpha = (c: Rgba, a: number): string => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-export const monthBackdropCss = (t: MonthTheme): string =>
-  `radial-gradient(120% 90% at 0% 0%, ${withAlpha(t.washA, BACKDROP_GLOW_ALPHA)} 0%, rgba(255,255,255,0) 55%), ` +
-  `linear-gradient(155deg, ${withAlpha(t.washA, BACKDROP_A_ALPHA)} 0%, ${withAlpha(t.washB, BACKDROP_B_ALPHA)} 58%, ${withAlpha(t.washA, BACKDROP_B_ALPHA)} 100%), #ffffff`;
+export const monthBackdropCss = (t: MonthTheme): string => {
+  const [a, b] = MONTH_SHADES[t.month];
+  return (
+    `radial-gradient(120% 90% at 0% 0%, ${withAlpha(a, BACKDROP_GLOW_ALPHA)} 0%, rgba(255,255,255,0) 55%), ` +
+    `linear-gradient(155deg, ${withAlpha(a, BACKDROP_A_ALPHA)} 0%, ${withAlpha(b, BACKDROP_B_ALPHA)} 55%, ${withAlpha(a, BACKDROP_END_ALPHA)} 100%), #ffffff`
+  );
+};
 
-export const monthHeaderCss = (t: MonthTheme): string =>
-  `linear-gradient(90deg, ${rgbaCss(t.headA)} 0%, ${rgbaCss(t.headB)} 100%)`;
+/** [v7.7.84] The weekday band wears the same shade pair, a step
+ *  stronger than a veiled cell so the calendar reads as one
+ *  coloured piece; the names themselves are darkened in index.css
+ *  (.month-cal-weekdays) so they stay readable on it. */
+export const monthHeaderCss = (t: MonthTheme): string => {
+  const [a, b] = MONTH_SHADES[t.month];
+  return `linear-gradient(90deg, ${withAlpha(a, HEADER_A_ALPHA)} 0%, ${withAlpha(b, HEADER_B_ALPHA)} 100%)`;
+};
 
 export type SpecialDayKind =
   | 'new-year'

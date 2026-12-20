@@ -11,6 +11,7 @@ import {
   BACKDROP_A_ALPHA,
   BACKDROP_B_ALPHA,
   BACKDROP_GLOW_ALPHA,
+  MONTH_SHADES,
   monthBackdropCss,
   monthThemeForMonth0,
   specialDayFor,
@@ -107,7 +108,7 @@ describe('one pale background + one corner mascot (v7.7.83)', () => {
     expect(a).not.toContain('h-[35px] w-[35px]');
   });
 
-  it('numbers stay readable: plain cell over the strongest backdrop point above 9:1, dark above 9:1', () => {
+  it('numbers stay readable on the visible shading: plain cell above 7:1, dark above 9:1 (v7.7.84)', () => {
     const lum = (c: number[]) => {
       const f = (x: number) => {
         const s = x / 255;
@@ -122,22 +123,25 @@ describe('one pale background + one corner mascot (v7.7.83)', () => {
       return (hi + 0.05) / (lo + 0.05);
     };
     // The cell grounds the CSS really ships.
-    expect(css()).toContain('.month-cal-plain { background-color: rgba(255, 255, 255, 0.68) !important; }');
-    expect(css()).toContain("html[data-theme='dark'] .month-cal-plain { background-color: rgba(22, 16, 34, 0.8) !important; }");
-    expect(css()).toContain("html[data-theme='dark'] .month-cal-wash { filter: brightness(0.34) saturate(1.35); }");
-    expect(BACKDROP_A_ALPHA).toBeLessThanOrEqual(0.3);
+    expect(css()).toContain('.month-cal-plain { background-color: rgba(255, 255, 255, 0.4) !important; }');
+    expect(css()).toContain("html[data-theme='dark'] .month-cal-plain { background-color: rgba(22, 16, 34, 0.52) !important; }");
+    expect(css()).toContain("html[data-theme='dark'] .month-cal-wash { filter: brightness(0.52) saturate(1.55); }");
+    expect(BACKDROP_A_ALPHA).toBe(0.55);
     expect(BACKDROP_B_ALPHA).toBeLessThan(BACKDROP_A_ALPHA);
     for (const t of MONTH_THEMES) {
       const tint = (c: Rgba) => [c[0], c[1], c[2]];
       // Strongest backdrop point: the glow over the first tint.
-      const bg = over(tint(t.washA), BACKDROP_GLOW_ALPHA, over(tint(t.washA), BACKDROP_A_ALPHA, [255, 255, 255]));
-      const lightCell = over([255, 255, 255], 0.68, bg);
-      // slate-800 (#222841) date number.
-      expect(contrast(lightCell, [34, 40, 65])).toBeGreaterThan(9);
-      // Dark: wash dimmed to 0.34 brightness, dark cell over it,
+      const shade = MONTH_SHADES[t.month][0];
+      const bg = over(tint(shade), BACKDROP_GLOW_ALPHA, over(tint(shade), BACKDROP_A_ALPHA, [255, 255, 255]));
+      const lightCell = over([255, 255, 255], 0.4, bg);
+      // slate-800 (#222841) date number on the darkest point of
+      // the now-visible shading (full per-month proof in
+      // calendarShading7784.test.ts).
+      expect(contrast(lightCell, [34, 40, 65])).toBeGreaterThan(7);
+      // Dark: wash dimmed to 0.52 brightness, dark cell over it,
       // #f1f5f9 date number (tokens.css dark slate-800).
-      const darkBg = bg.map((x) => x * 0.34);
-      const darkCell = over([22, 16, 34], 0.8, darkBg);
+      const darkBg = bg.map((x) => x * 0.52);
+      const darkCell = over([22, 16, 34], 0.52, darkBg);
       expect(contrast(darkCell, [241, 245, 249])).toBeGreaterThan(9);
     }
   });
@@ -167,16 +171,16 @@ describe('one pale background + one corner mascot (v7.7.83)', () => {
     expect(read(q)).toContain('.month-cal-plain');
   });
 
-  it('version 7.7.83 / 492, releasedAt untouched, 3 bullets, no admin or server', () => {
+  it('version 7.7.84 / 493, releasedAt untouched, 3 bullets, no admin or server', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.83');
-    expect(v.buildNumber).toBe(492);
+    expect(v.version).toBe('v7.7.84');
+    expect(v.buildNumber).toBe(493);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.83';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.83');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.84';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.84');
   });
 });

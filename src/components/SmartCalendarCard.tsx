@@ -626,7 +626,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             swap below 500px container is removed; full names wrap
             (overflow-wrap anywhere) at a smaller phone size with
             glyph-safe leading — never clipped, never ellipsised. */}
-        <div className="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[8.5px] @[400px]:text-[10px] @[560px]:text-xs leading-[1.6] font-bold text-slate-600 py-1.5" data-calendar-weekdays="true" style={{ backgroundImage: monthHeaderCss(monthTheme), borderBottomColor: monthTheme.border }}>
+        <div className="month-cal-weekdays grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[8.5px] @[400px]:text-[10px] @[560px]:text-xs leading-[1.6] font-bold text-slate-600 py-1.5" data-calendar-weekdays="true" style={{ backgroundImage: monthHeaderCss(monthTheme), borderBottomColor: monthTheme.border }}>
           {(lang === 'my'
             ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
             : lang === 'en'

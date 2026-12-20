@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.83");
-    expect(CURRENT_BUILD_NUMBER).toBe(492);
-    expect(VERSION_JSON.version).toBe("v7.7.83");
-    expect(VERSION_JSON.buildNumber).toBe(492);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.84");
+    expect(CURRENT_BUILD_NUMBER).toBe(493);
+    expect(VERSION_JSON.version).toBe("v7.7.84");
+    expect(VERSION_JSON.buildNumber).toBe(493);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.83");
-    expect(entry.buildNumber).toBe(492);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် ပြတ်နေတုန်း ဖျက်ထားတဲ့ စာရင်းက လိုင်းပြန်ရပြီးတာတောင် တစ်မိနစ်နီးပါး ကြာမှ Cloud ကို ရောက်ပါသည်။ ဖျက်ဖို့ ကြိုးစားတိုင်း စောင့်ဆိုင်းချိန် တိုးလာပြီး လိုင်းပြန်ရချိန်မှာ အဲဒီစောင့်ဆိုင်းချိန်ကို ဆက်စောင့်နေရလို့ပါ။ ဖျက်ပြီးသား စာရင်းက စာရင်းထဲမှာ မရှိတော့လို့ ပို့ရန်ကျန် အမှတ်အသားလည်း ပြစရာ မရှိပါ။ မျှဝေပိုက်ဆံအိတ် မျှဝေမှု ရပ်တာနဲ့ ဖျက်မှတ်တမ်း ရှင်းတာတွေကလည်း Cloud မှာ လက်ခံမယ့်နေရာ မရှိလို့ ထပ်ခါထပ်ခါ ကြိုးစားပြီး နောက်ဆုံး ရပ်သွားနိုင်ပါသည်။ ကိုယ်တိုင် Sync ဆွဲချိန်မှာ Cloud မရောက်ရင် စက်ထဲက မှတ်တမ်းဟောင်းကိုပဲ ပြန်ပြပြီး အောင်မြင်သလို အချိန်ပါ အသစ်ဖြစ်သွားပါသည်။");
+    expect(entry.version).toBe("v7.7.84");
+    expect(entry.buildNumber).toBe(493);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နောက်ခံအရောင်က အဖြူနီးပါး ဖျော့နေတဲ့ အရောင်ကို အကွက်တွေရဲ့ အဖြူလွှာက ထပ်ဖုံးထားလို့ ဖုန်းမှာ အဖြူနဲ့ ခွဲမရအောင် ဖြစ်နေပါသည်။ တွက်ချက်ကြည့်တော့ ဖေဖော်ဝါရီအကွက်က အဖြူစင်စင်နဲ့ ကွာခြားချက် မရှိသလောက် ဖြစ်နေခဲ့ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

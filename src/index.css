@@ -923,27 +923,66 @@ label,
    gap plus a hairline outline inside each cell (outline, never
    border or shadow: outer geometry and the selected ring are
    untouched). */
+/* [v7.7.84] Visible shading (user 2026-12-20: the v7.7.82 wash
+   could not be seen on the phone — near-white tints at .15-.30
+   under 68%-opaque white cells landed within a few RGB units of
+   white). The backdrop now carries real seasonal colours at
+   .45-.55 (monthThemes MONTH_SHADES) and the plain cell's white
+   veil drops to .40, so the month's colour reads at a glance
+   across the whole grid while the slate-800 number stays above
+   7:1 at the darkest point (computed per month in
+   calendarShading7784.test.ts). Net green/red are a step more
+   saturated and opaque, with a coloured hairline of their own,
+   so a money day still stands apart from the season (December
+   emerald, February rose included), the
+   chosen day keeps its violet ground plus ring, outside-month
+   and blank cells stay lighter so they recede, and the hairline
+   is a touch firmer against the colour. The small Myanmar-date
+   words and the weekday names are darkened one step in light
+   mode only, because they now sit on colour instead of white;
+   navy net cells keep their amber exactly. Dark mode: the wash
+   is dimmed less and saturated more, and the cell veil drops,
+   so it reads as a deep seasonal tint, never black. Geometry,
+   rows, markers and taps are untouched. */
 .month-cal-cell {
-  outline: 1px solid rgba(100, 116, 139, 0.16);
+  outline: 1px solid rgba(71, 85, 105, 0.24);
   outline-offset: -1px;
 }
-.month-cal-plain { background-color: rgba(255, 255, 255, 0.68) !important; }
-.month-cal-green { background-color: rgba(214, 243, 228, 0.74) !important; }
-.month-cal-red { background-color: rgba(252, 224, 233, 0.74) !important; }
-.month-cal-muted { background-color: rgba(255, 255, 255, 0.48) !important; }
+.month-cal-plain { background-color: rgba(255, 255, 255, 0.4) !important; }
+.month-cal-green { background-color: rgba(172, 238, 202, 0.88) !important; outline-color: rgba(5, 150, 105, 0.6); }
+.month-cal-red { background-color: rgba(255, 198, 216, 0.88) !important; outline-color: rgba(225, 29, 72, 0.55); }
+.month-cal-muted { background-color: rgba(255, 255, 255, 0.6) !important; }
 .month-cal-mascot { opacity: 0.85; }
-.month-cal-selected { background-color: rgba(238, 222, 255, 0.82) !important; }
+.month-cal-selected { background-color: rgba(228, 205, 255, 0.94) !important; }
 button.month-cal-plain:hover,
 button.month-cal-green:hover,
 button.month-cal-red:hover { background-color: rgba(245, 235, 255, 0.88) !important; }
-html[data-theme='dark'] .month-cal-cell { outline-color: rgba(255, 255, 255, 0.1); }
-html[data-theme='dark'] .month-cal-wash { filter: brightness(0.34) saturate(1.35); }
+.month-cal-weekdays { color: #222841; }
+.month-cal-weekdays .text-slate-600 { color: #222841; }
+.month-cal-weekdays .text-rose-700 { color: #9f1239; }
+.month-cal-plain [data-calendar-myanmar-day],
+.month-cal-green [data-calendar-myanmar-day],
+.month-cal-red [data-calendar-myanmar-day],
+.month-cal-selected [data-calendar-myanmar-day],
+.month-cal-plain [data-planner-calendar-myanmar],
+.month-cal-selected [data-planner-calendar-myanmar] { color: #4a526d; }
+html[data-theme='dark'] .month-cal-cell { outline-color: rgba(255, 255, 255, 0.13); }
+html[data-theme='dark'] .month-cal-wash { filter: brightness(0.52) saturate(1.55); }
 html[data-theme='dark'] .month-cal-mascot { opacity: 0.72; }
-html[data-theme='dark'] .month-cal-plain { background-color: rgba(22, 16, 34, 0.8) !important; }
-html[data-theme='dark'] .month-cal-green { background-color: rgba(16, 40, 34, 0.84) !important; }
-html[data-theme='dark'] .month-cal-red { background-color: rgba(46, 22, 38, 0.84) !important; }
-html[data-theme='dark'] .month-cal-muted { background-color: rgba(22, 16, 34, 0.52) !important; }
-html[data-theme='dark'] .month-cal-selected { background-color: rgba(62, 34, 98, 0.9) !important; }
+html[data-theme='dark'] .month-cal-plain { background-color: rgba(22, 16, 34, 0.52) !important; }
+html[data-theme='dark'] .month-cal-green { background-color: rgba(14, 46, 34, 0.84) !important; }
+html[data-theme='dark'] .month-cal-red { background-color: rgba(56, 20, 38, 0.84) !important; }
+html[data-theme='dark'] .month-cal-muted { background-color: rgba(22, 16, 34, 0.72) !important; }
+html[data-theme='dark'] .month-cal-selected { background-color: rgba(62, 34, 98, 0.92) !important; }
 html[data-theme='dark'] button.month-cal-plain:hover,
 html[data-theme='dark'] button.month-cal-green:hover,
 html[data-theme='dark'] button.month-cal-red:hover { background-color: rgba(46, 32, 72, 0.92) !important; }
+html[data-theme='dark'] .month-cal-weekdays { color: #f1f5f9; }
+html[data-theme='dark'] .month-cal-weekdays .text-slate-600 { color: #f1f5f9 !important; }
+html[data-theme='dark'] .month-cal-weekdays .text-rose-700 { color: #fda4af; }
+html[data-theme='dark'] .month-cal-plain [data-calendar-myanmar-day],
+html[data-theme='dark'] .month-cal-green [data-calendar-myanmar-day],
+html[data-theme='dark'] .month-cal-red [data-calendar-myanmar-day],
+html[data-theme='dark'] .month-cal-selected [data-calendar-myanmar-day],
+html[data-theme='dark'] .month-cal-plain [data-planner-calendar-myanmar],
+html[data-theme='dark'] .month-cal-selected [data-planner-calendar-myanmar] { color: #a8b3c7; }

@@ -506,26 +506,34 @@ export async function safeSetDoc(
   options?: any
 ): Promise<boolean> {
   if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
-    try {
-      const { canRouteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
-      if (canRouteDocToPostgres()) {
-        const routed = await routeSetDocToPostgres(docRef.path, data || {});
-        if (routed) { await notePostgresConfirmed(docRef.path, 'upsert'); return true; }
-      }
-    } catch {
-      // [auto-sync] The PG route THREW (slow/500/aborted): queue the
-      // retry at once instead of falling through to executeSyncTask,
-      // which re-attempted the same PG route (a second full timeout)
-      // before enqueueing. Unroutable paths (routed=false) still fall
-      // through below unchanged.
+    // [client-core P0-2] A PG-owned path must NEVER fall through to
+    // Firestore: routed=false / a throw on an owned path means the
+    // PG write did not land, and writing Firestore instead would
+    // split the record across engines (PG reads never see it).
+    // Queue the retry at once (users 4-seg entities only — the
+    // users/{uid} root doc and sharedWallets writes have no queue
+    // entity here) and report unconfirmed. Non-owned paths keep
+    // the Firestore fallthrough below unchanged.
+    let pgOwned = false;
+    const queueOwnedRetry = async (): Promise<void> => {
       const p = (docRef.path || '').split('/').filter(Boolean);
       if (p.length === 4 && p[0] === 'users') {
         try {
           const { syncQueue } = await import('./syncQueue');
           syncQueue.enqueue(p[2] as any, p[3], 'upsert', p[1], data);
         } catch {}
-        return false;
       }
+    };
+    try {
+      const { canRouteDocToPostgres, routeSetDocToPostgres, isPostgresOwnedPath } = await import('./postgresDocRouter');
+      if (canRouteDocToPostgres()) {
+        pgOwned = isPostgresOwnedPath(docRef.path);
+        const routed = await routeSetDocToPostgres(docRef.path, data || {});
+        if (routed) { await notePostgresConfirmed(docRef.path, 'upsert'); return true; }
+        if (pgOwned) { await queueOwnedRetry(); return false; }
+      }
+    } catch {
+      if (pgOwned) { await queueOwnedRetry(); return false; }
     }
   }
   const path = docRef?.path || null;
@@ -584,6 +592,25 @@ export async function safeSetDoc(
       throw new Error(result.error || 'Sync failed');
     }
     recordFirestoreOp('write', docRef?.parent?.id || path || 'system', 1);
+    if (result.outcome === 'local') {
+      // [client-core P0] SDK-local accept is NOT server
+      // confirmation: keep the retry queued and report
+      // unconfirmed — never removeUpsertOnly here, that would
+      // drop the only durable copy of the retry. Paths with no
+      // queue entity (admin / public) keep reporting success:
+      // there is no task and no listener to confirm later
+      // (same rule as safeDeleteDoc 'local').
+      const queueEntityType = entityType || (isSharedTx ? 'sharedWallets' : undefined);
+      const queueEntityId = entityId || (isSharedTx ? `${sharedDocId}/transactions/${sharedTxId}` : undefined);
+      if (queueEntityType && queueEntityId) {
+        try {
+          const { syncQueue } = await import('./syncQueue');
+          syncQueue.enqueue(queueEntityType as any, queueEntityId, 'upsert', targetUid || auth.currentUser?.uid || '', data);
+        } catch {}
+        return false;
+      }
+      return true;
+    }
     if (entityType && entityId) {
       import('./syncQueue')
         .then(({ syncQueue }) => {
@@ -618,17 +645,6 @@ export async function safeSetDoc(
 }
 
 export async function safeDeleteDoc(docRef: any): Promise<boolean> {
-  if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
-    try {
-      const { canRouteDocToPostgres, routeDeleteDocToPostgres } = await import('./postgresDocRouter');
-      if (canRouteDocToPostgres()) {
-        const routed = await routeDeleteDocToPostgres(docRef.path);
-        if (routed) { await notePostgresConfirmed(docRef.path, 'delete'); return true; }
-      }
-    } catch {
-      // fall through
-    }
-  }
   const path = docRef?.path || null;
   const parts = path ? path.split('/') : [];
   const targetUid = parts.length === 4 && parts[0] === 'users' ? parts[1] : undefined;
@@ -693,6 +709,30 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
     }
   };
 
+  if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
+    // [client-core P0-2] PG-owned delete: routed=false / a throw
+    // must NOT fall through to a Firestore delete (split-brain:
+    // the PG row survives and resurrects on the next pull).
+    // Record the durable delete intent and report unconfirmed;
+    // the queue drain owns the PG retry. Non-owned paths
+    // (public_shops, visitors, admins) keep Firestore below.
+    // users/{uid} 2-seg is excluded even though root-doc WRITES
+    // are PG-owned: that delete is account deletion, which
+    // stays on Firestore.
+    let pgOwned = false;
+    try {
+      const { canRouteDocToPostgres, routeDeleteDocToPostgres, isPostgresOwnedPath } = await import('./postgresDocRouter');
+      if (canRouteDocToPostgres()) {
+        pgOwned = isPostgresOwnedPath(docRef.path) && !(parts.length === 2 && parts[0] === 'users');
+        const routed = await routeDeleteDocToPostgres(docRef.path);
+        if (routed) { await notePostgresConfirmed(docRef.path, 'delete'); return true; }
+        if (pgOwned) { await recordDeleteIntent(); return false; }
+      }
+    } catch {
+      if (pgOwned) { await recordDeleteIntent(); return false; }
+    }
+  }
+
   // Guard against quota exhaustion and enqueue delete task
   if (isQuotaExhausted()) {
     await recordDeleteIntent();
@@ -749,14 +789,23 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
 
 export async function safeUpdateDoc(docRef: any, data: any): Promise<boolean> {
   if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
+    // [client-core P0-2] PG-owned partial update: routed=false /
+    // a throw must NOT fall through to Firestore updateDoc (it
+    // would create a partial Firestore doc the PG read path
+    // never sees). Partial payloads cannot round-trip through
+    // the upsert queue, so report unconfirmed and stop.
+    // Non-owned paths (public_shops etc.) keep Firestore below.
+    let pgOwned = false;
     try {
-      const { canRouteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
+      const { canRouteDocToPostgres, routeSetDocToPostgres, isPostgresOwnedPath } = await import('./postgresDocRouter');
       if (canRouteDocToPostgres()) {
+        pgOwned = isPostgresOwnedPath(docRef.path);
         const routed = await routeSetDocToPostgres(docRef.path, data || {});
         if (routed) { await notePostgresConfirmed(docRef.path, 'upsert'); return true; }
+        if (pgOwned) return false;
       }
     } catch {
-      // fall through
+      if (pgOwned) return false;
     }
   }
   // Guard against quota exhaustion in safeUpdateDoc

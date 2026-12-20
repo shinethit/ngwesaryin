@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.78");
-    expect(CURRENT_BUILD_NUMBER).toBe(487);
-    expect(VERSION_JSON.version).toBe("v7.7.78");
-    expect(VERSION_JSON.buildNumber).toBe(487);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.79");
+    expect(CURRENT_BUILD_NUMBER).toBe(488);
+    expect(VERSION_JSON.version).toBe("v7.7.79");
+    expect(VERSION_JSON.buildNumber).toBe(488);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.78");
-    expect(top.buildNumber).toBe(487);
+    expect(top.version).toBe("v7.7.79");
+    expect(top.buildNumber).toBe(488);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဒီနေ့ သုံးလို့ရသည် ဘေးမှာ ပစ်တိုင်းထောင်");
-    expect(top.titleEn).toBe("Pyit-taing-htaung beside Safe to spend today");
+    expect(top.titleMy).toBe("Cloud သို့ တကယ်ရောက်မှ အောင်မြင်ပြမည်");
+    expect(top.titleEn).toBe("Synced only when the cloud confirms");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

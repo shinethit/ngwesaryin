@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.78');
-    expect(CURRENT_BUILD_NUMBER).toBe(487);
-    expect(VERSION_JSON.version).toBe('v7.7.78');
-    expect(VERSION_JSON.buildNumber).toBe(487);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.79');
+    expect(CURRENT_BUILD_NUMBER).toBe(488);
+    expect(VERSION_JSON.version).toBe('v7.7.79');
+    expect(VERSION_JSON.buildNumber).toBe(488);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.78');
-    expect(top.buildNumber).toBe(487);
+    expect(top.version).toBe('v7.7.79');
+    expect(top.buildNumber).toBe(488);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — «ဒီနေ့ သုံးလို့ရသည်» ဘေးမှာ အစိမ်းကွက်လေးထဲက ကြောင်မျဉ်းပုံ အရိုးရှင်းလေးပဲ ရှိနေလို့ မလှပါ။ App ထဲမှာ ကိုယ်ပိုင် ပစ်တိုင်းထောင်ပုံ ရှိပြီးသား ဖြစ်ပါတယ်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — beside Safe to spend today sat only a plain line cat in a small green box, and it did not look good. The app already carries our own pyit-taing-htaung doll picture.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရချိန် (offline) စာရင်းသိမ်းရင် ဒီစက်ထဲမှာပဲ လက်ခံထားတာကို Cloud ရောက်ပြီလို့ မှားပြနိုင်ပါသည်။ ပို့ဆောင်ရန် ကျန်စာရင်း (queue) ထဲက စာရင်းအချို့သာ ရောက်ရင်လည်း အကုန်ရောက်ပြီလို့ ထင်နိုင်ပြီး ဆက်တင် အချို့ကလည်း Cloud မှာ သိမ်းစရာနေရာ မရှိသေးဘဲ အောင်မြင်ပြီလို့ ပြနိုင်ပါသည်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — when you saved a record offline, the app could show it as synced while it had only been accepted on this device. If only some queued records reached the cloud, it could still look as if everything had arrived, and some settings could read as saved even though the cloud had nowhere to store them yet.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[71];
+    const second = VERSION_HISTORY[72];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[72];
+    const third = VERSION_HISTORY[73];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

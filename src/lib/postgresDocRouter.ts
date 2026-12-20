@@ -38,6 +38,54 @@ export function canRouteDocToPostgres(): boolean {
   return usePgCloud();
 }
 
+// User subcollections with a PostgreSQL home (routeSetDoc/routeDeleteDoc below).
+const PG_USER_COLLECTIONS = new Set([
+  'transactions',
+  'wallets',
+  'categories',
+  'budgets',
+  'debts',
+  'shops',
+  'vehicles',
+  'fuelLogs',
+  'vehicleMaintenance',
+  'tirePressureLogs',
+  'journalEntries',
+  'journalTombstones',
+  'tombstones',
+]);
+
+/**
+ * True when this doc path is owned by PostgreSQL on a PG session, so the
+ * transport / Firebase caller must not also write it to Firestore.
+ * Pure path check — callers gate on the session engine themselves.
+ */
+export function isPostgresOwnedPath(path: string): boolean {
+  if (!path) return false;
+  const parts = path.split('/').filter(Boolean);
+  if (parts[0] === 'users') {
+    if (parts.length === 2) return true;
+    return parts.length === 4 && PG_USER_COLLECTIONS.has(parts[2]);
+  }
+  if (parts[0] === 'sharedWallets') {
+    if (parts.length === 2) return true;
+    return parts.length === 4 && parts[2] === 'transactions';
+  }
+  return false;
+}
+
+// User-setting fields with no PostgreSQL storage yet. A root-doc write
+// carrying any of these cannot be confirmed — return false (honest
+// failed/queued) instead of silently dropping them and claiming success.
+// Add server storage, then move the field into the patch mapping below.
+const PG_UNSTORED_USER_SETTINGS = [
+  'journalEnabled',
+  'journalEnabledUpdatedAt',
+  'globalWalletIds',
+  'globalWalletExplicit',
+  'globalWalletUpdatedAt',
+] as const;
+
 export async function routeSetDocToPostgres(path: string, data: Record<string, any>): Promise<boolean> {
   if (!path || !usePgCloud()) return false;
   const parts = path.split('/').filter(Boolean);
@@ -88,33 +136,118 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
   }
 
   // 2. User profile document updates: users/{uid}
+  // Every field is accounted for: mapped into the PATCH /auth/me patch,
+  // saved as a savings pot, reported unstored (false), or dropped with a
+  // console.warn. Nothing is silently swallowed and true is returned only
+  // when everything the caller wrote actually landed (or was profile
+  // metadata, where the PG profile is already the server truth).
   if (parts.length === 2 && parts[0] === 'users') {
     const patch: Record<string, any> = {};
-    if (typeof data.dailySpendingLimit === 'number') patch.dailySpendingLimit = data.dailySpendingLimit;
-    if (typeof data.savingsTargetDefault === 'number') patch.monthlySavingsTarget = data.savingsTargetDefault;
-    if (typeof data.savingsTargetEnabled === 'boolean') patch.savingsTargetEnabled = data.savingsTargetEnabled;
-    if (typeof data.displayName === 'string') patch.displayName = data.displayName;
-    if (Array.isArray(data.customUnits)) patch.customUnits = data.customUnits;
-    if (Array.isArray(data.customGasStations)) patch.customGasStations = data.customGasStations;
-    if (Array.isArray(data.deletedCategories)) patch.deletedCategoryIds = data.deletedCategories;
-    if (Array.isArray(data.deletedBudgets)) patch.deletedBudgetIds = data.deletedBudgets;
-    if (data.sharedWalletScope && typeof data.sharedWalletScope === 'object') {
+    const handled = new Set<string>();
+    const dropped: string[] = [];
+    const take = (field: string, valid: boolean, apply: () => void) => {
+      if (!(field in data) || data[field] === undefined) return;
+      handled.add(field);
+      if (valid) apply();
+      else dropped.push(field);
+    };
+    const isPlainObject = (v: any) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+    take('dailySpendingLimit', typeof data.dailySpendingLimit === 'number', () => {
+      patch.dailySpendingLimit = data.dailySpendingLimit;
+    });
+    take('savingsTargetDefault', typeof data.savingsTargetDefault === 'number', () => {
+      patch.monthlySavingsTarget = data.savingsTargetDefault;
+    });
+    take('savingsTargetEnabled', typeof data.savingsTargetEnabled === 'boolean', () => {
+      patch.savingsTargetEnabled = data.savingsTargetEnabled;
+    });
+    take('displayName', typeof data.displayName === 'string', () => {
+      patch.displayName = data.displayName;
+    });
+    take('customUnits', Array.isArray(data.customUnits), () => {
+      patch.customUnits = data.customUnits;
+    });
+    take('customGasStations', Array.isArray(data.customGasStations), () => {
+      patch.customGasStations = data.customGasStations;
+    });
+    take('deletedCategories', Array.isArray(data.deletedCategories), () => {
+      patch.deletedCategoryIds = data.deletedCategories;
+    });
+    take('deletedBudgets', Array.isArray(data.deletedBudgets), () => {
+      patch.deletedBudgetIds = data.deletedBudgets;
+    });
+    take('sharedWalletScope', isPlainObject(data.sharedWalletScope), () => {
       patch.sharedWalletScopeOverrides = data.sharedWalletScope;
-    }
-    if (data.sharedWalletScopeOverrides && typeof data.sharedWalletScopeOverrides === 'object') {
+    });
+    take('sharedWalletScopeOverrides', isPlainObject(data.sharedWalletScopeOverrides), () => {
       patch.sharedWalletScopeOverrides = data.sharedWalletScopeOverrides;
+    });
+    take('preferredLang', typeof data.preferredLang === 'string', () => {
+      patch.preferredLang = data.preferredLang;
+    });
+    take('pinEnabled', typeof data.pinEnabled === 'boolean', () => {
+      patch.pinEnabled = data.pinEnabled;
+    });
+    take('pinRequireOnStart', typeof data.pinRequireOnStart === 'boolean', () => {
+      patch.pinRequireOnStart = data.pinRequireOnStart;
+    });
+
+    const unstored = PG_UNSTORED_USER_SETTINGS.filter(
+      (field) => field in data && data[field] !== undefined,
+    );
+    for (const field of unstored) handled.add(field);
+    if ('savingsPots' in data && data.savingsPots !== undefined) handled.add('savingsPots');
+
+    // Identity/metadata (id, uid, email, photoURL, plan, createdAt, …) and
+    // anything else unrecognised: dropped, but never silently. Profile
+    // consolidation writes carry many such fields and must not fail —
+    // the PG profile is the server truth for them.
+    for (const field of Object.keys(data)) {
+      if (data[field] === undefined || handled.has(field)) continue;
+      dropped.push(field);
     }
+    if (dropped.length > 0) {
+      console.warn(
+        `[postgresDocRouter] users root-doc field(s) not stored in PostgreSQL, dropped: ${dropped.join(', ')}`,
+      );
+    }
+    if (unstored.length > 0) {
+      console.warn(
+        `[postgresDocRouter] user setting(s) have no PostgreSQL storage yet, write not confirmed: ${unstored.join(', ')}`,
+      );
+    }
+
+    let ok = unstored.length === 0;
     if (Object.keys(patch).length > 0) {
-      await apiUpdateMe(patch).catch(() => {});
+      try {
+        await apiUpdateMe(patch);
+      } catch (err) {
+        console.warn('[postgresDocRouter] PATCH /auth/me failed, write not confirmed:', err);
+        ok = false;
+      }
     }
-    if (Array.isArray(data.savingsPots)) {
-      for (const pot of data.savingsPots) {
-        if (pot?.id && pot?.name) {
-          await pgUpsertSavingsPot(pot).catch(() => {});
+    if ('savingsPots' in data && data.savingsPots !== undefined) {
+      if (!Array.isArray(data.savingsPots)) {
+        console.warn('[postgresDocRouter] savingsPots is not an array, write not confirmed');
+        ok = false;
+      } else {
+        for (const pot of data.savingsPots) {
+          if (!pot?.id || !pot?.name) {
+            console.warn('[postgresDocRouter] savings pot without id/name, write not confirmed:', pot);
+            ok = false;
+            continue;
+          }
+          try {
+            if (!(await pgUpsertSavingsPot(pot))) ok = false;
+          } catch (err) {
+            console.warn('[postgresDocRouter] savings pot upsert failed, write not confirmed:', err);
+            ok = false;
+          }
         }
       }
     }
-    return true;
+    return ok;
   }
 
   // 3. Shared wallet metadata & transactions

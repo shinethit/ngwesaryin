@@ -93,7 +93,7 @@ describe('v7.7.40 compact bundle', () => {
   });
   it('version 7.7.40/449, releasedAt untouched, no admin in changelog', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.78'); expect(v.buildNumber).toBe(487);
+    expect(v.version).toBe('v7.7.79'); expect(v.buildNumber).toBe(488);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
   });

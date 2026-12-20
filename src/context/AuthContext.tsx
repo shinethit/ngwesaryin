@@ -2140,11 +2140,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       try {
         setIsSyncing(true);
         setSyncError(null);
-        const { state } = await pgHydrateLedgerState(user.uid, overrideWorkspaceId || activeWorkspaceId);
-        const now = new Date();
-        setLastSyncedAt(now);
-        safeSetItem('ngwe_last_synced', now.toISOString());
-        if (state.accountPrefs) {
+        const { state, fromCache } = await pgHydrateLedgerState(user.uid, overrideWorkspaceId || activeWorkspaceId);
+        // [v7.7.83] A cached vault snapshot is NOT server truth:
+        // the fetch failed and this is the device's old copy. It
+        // must not move lastSyncedAt, adopt account prefs, or
+        // supply tombstones — the caller merges it as a stale
+        // union only and says so in the toast.
+        if (!fromCache) {
+          const now = new Date();
+          setLastSyncedAt(now);
+          safeSetItem('ngwe_last_synced', now.toISOString());
+        }
+        if (!fromCache && state.accountPrefs) {
           if (Array.isArray(state.accountPrefs.deletedCategoryIds)) {
             adoptDeletedCategoryIds(
               state.accountPrefs.deletedCategoryIds,
@@ -2167,7 +2174,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // from the same explicit server confirmation as hydrate.
         return {
           ...state,
-          tombstoneTxIds: serverVoidedTxIds(state),
+          fromCache,
+          transactionsFromServer: !fromCache,
+          tombstoneTxIds: fromCache ? [] : serverVoidedTxIds(state),
         };
       } catch (err: any) {
         setSyncError(err?.message || 'Sync error');

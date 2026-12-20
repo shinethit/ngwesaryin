@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.82';
-export const CURRENT_BUILD_NUMBER = 491;
+export const CURRENT_APP_VERSION = 'v7.7.83';
+export const CURRENT_BUILD_NUMBER = 492;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.82',
-  buildNumber: 491,
+  version: 'v7.7.83',
+  buildNumber: 492,
   releaseDate: '2026-12-20',
-  releaseTime: '5:30 PM (MMT)',
-  titleMy: "ပြက္ခဒိန်အလှက တစ်ခုလုံးမှာပဲ၊ အကွက်တွေ ရှင်းသွားပါပြီ",
-  titleEn: "The calendar theme is on the whole calendar, and the cells are clean",
+  releaseTime: '7:00 PM (MMT)',
+  titleMy: "လိုင်းပြန်ရတာနဲ့ ဖျက်ထားတာ တန်းရောက်ပါပြီ",
+  titleEn: "Deletes land the moment you are back online",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "အကွက်တိုင်းက ပုံလေးတွေ ဖယ်လိုက်ပါပြီ။ ပြက္ခဒိန်တစ်ခုလုံး နောက်ခံမှာ လ၏အရောင်ဖျော့ဖျော့နဲ့ ထောင့်မှာ လာဘ်ကောင်လေး တစ်ကောင်တည်းသာ ရှိပါတော့သည်။",
-  descriptionEn: "The picture in every cell is gone. The whole calendar now carries one pale month colour with a single mascot in the corner.",
+  descriptionMy: "အင်တာနက် ပြန်ရတာနဲ့ ဖျက်ထားတဲ့ စာရင်းတွေ ချက်ချင်း ပို့ပြီး ဖျက်ရန် ကျန်တဲ့ အရေအတွက်ကိုလည်း Sync အခြေအနေမှာ မြင်ရပါပြီ။",
+  descriptionEn: "Deleted records send the moment the connection returns, and the sync status shows how many deletes are still pending.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — လအလိုက် အလှကို ရက်အကွက်တိုင်းမှာ ပုံလေးတစ်ပုံစီ ထည့်ထားခဲ့လို့ ပြက္ခဒိန်တစ်ခုလုံး ရှုပ်ထွေးပြီး ကိန်းဂဏန်းတွေ ဖတ်ရခက်သလို ဖြစ်နေပါသည်။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အကွက်တိုင်းက ပုံတွေနဲ့ အရောင်လွှာတွေ အကုန် ဖယ်လိုက်ပါပြီ။ သာမန်ရက်အကွက်တွေ လုံးဝ ရှင်းသွားပြီး ပြက္ခဒိန်တစ်ခုလုံး နောက်ခံမှာသာ လ၏အရောင်ဖျော့ဖျော့ တစ်လွှာနဲ့ အောက်ညာထောင့်မှာ ကိုယ်ပိုင် လာဘ်ကောင်လေး တစ်ကောင်တည်း — ကြောင်လေး၊ ပစ်တိုင်းထောင်လေး သို့မဟုတ် ဇီးကွက်မိသားစု — ရာသီအလိုက် ပစ္စည်းလေးတစ်ခုနဲ့အတူ ရှိပါတော့သည်။ ခရစ္စမတ်၊ ချစ်သူများနေ့၊ သင်္ကြန်၊ သီတင်းကျွတ်၊ တန်ဆောင်တိုင်၊ နှစ်သစ်ကူးလို နေ့ထူးတွေမှာသာ အမှတ်အသားအသေးလေး တစ်ခုစီ ရှိပြီး အကွက်ကို မဖုံးပါ။ လကို ရွှေ့လိုက်တာနဲ့ အလှက အဲဒီလအလိုက် အလိုအလျောက် ပြောင်းပါသည် — ရွေးစရာ မလိုပါ။ စာရင်းပြက္ခဒိန်နဲ့ အစီအစဉ်ပြက္ခဒိန် နှစ်ခုလုံး အတူတူပါ။ ဥပုသ်၊ ရုံးပိတ်ရက် အနီတန်း၊ ဈေးနေ့၊ နဂါးခေါင်း မြား၊ မြန်မာရက်၊ ဒီနေ့နဲ့ ရွေးထားတဲ့ရက်၊ အကွက်အရွယ်နဲ့ အပေါ်တန်း နှစ်တန်း အရင်အတိုင်းပါ။ နှင်းနဲ့ Hero ပုံ မထိထားပါ။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — သာမန်အကွက်တွေမှာ ပုံ လုံးဝ မရှိတော့တာ၊ ပြက္ခဒိန်တစ်ခုမှာ နောက်ခံ တစ်ခုနဲ့ လာဘ်ကောင် တစ်ကောင်တည်း ရှိတာ၊ ဒီဇင်ဘာကနေ ဇန်နဝါရီ၊ ဧပြီ ရွှေ့ရင် နောက်ခံနဲ့ လာဘ်ကောင် ပြောင်းတာ၊ နေ့ထူး အမှတ်တွေ ရက်အမှန်မှာသာ အသေးလေး ရှိတာ၊ ကိန်းဂဏန်း ဖတ်ရလွယ်မှု၊ အလှပိတ်ထားသလို ဖယ်ကြည့်လည်း အရွယ်အစား အတိအကျ တူတာ၊ Bar တွေ မြဲနေတာ၊ ဘေးတိုက် Scroll မရှိတာ လပေါင်း ၁၂ လလုံး၊ အမှောင်ပုံစံနဲ့ မျက်နှာပြင်ကြီးပါ ပုံထုတ်စစ်ပြီး စမ်းသပ်ချက်အသစ်တွေ၊ စမ်းသပ်ချက်အားလုံး၊ build ပါ စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် ပြတ်နေတုန်း ဖျက်ထားတဲ့ စာရင်းက လိုင်းပြန်ရပြီးတာတောင် တစ်မိနစ်နီးပါး ကြာမှ Cloud ကို ရောက်ပါသည်။ ဖျက်ဖို့ ကြိုးစားတိုင်း စောင့်ဆိုင်းချိန် တိုးလာပြီး လိုင်းပြန်ရချိန်မှာ အဲဒီစောင့်ဆိုင်းချိန်ကို ဆက်စောင့်နေရလို့ပါ။ ဖျက်ပြီးသား စာရင်းက စာရင်းထဲမှာ မရှိတော့လို့ ပို့ရန်ကျန် အမှတ်အသားလည်း ပြစရာ မရှိပါ။ မျှဝေပိုက်ဆံအိတ် မျှဝေမှု ရပ်တာနဲ့ ဖျက်မှတ်တမ်း ရှင်းတာတွေကလည်း Cloud မှာ လက်ခံမယ့်နေရာ မရှိလို့ ထပ်ခါထပ်ခါ ကြိုးစားပြီး နောက်ဆုံး ရပ်သွားနိုင်ပါသည်။ ကိုယ်တိုင် Sync ဆွဲချိန်မှာ Cloud မရောက်ရင် စက်ထဲက မှတ်တမ်းဟောင်းကိုပဲ ပြန်ပြပြီး အောင်မြင်သလို အချိန်ပါ အသစ်ဖြစ်သွားပါသည်။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — လိုင်းပြန်ရတာနဲ့ စောင့်ဆိုင်းနေတဲ့ အလုပ်အားလုံးရဲ့ စောင့်ဆိုင်းချိန်ကို ချက်ချင်း ပြန်စပြီး တန်းပို့ပါသည်။ ဖျက်ရန် ကျန်နေတဲ့ အရေအတွက်ကို Sync အခြေအနေမှာ အရေအတွက်နဲ့ ပြပေးပါသည်။ မျှဝေမှု ရပ်ခြင်းနဲ့ ဖျက်မှတ်တမ်း ရှင်းခြင်းအတွက် Cloud မှာ လက်ခံတဲ့နေရာ ထည့်ပေးထားပြီး ပိုင်ရှင်မဟုတ်ရင် လက်မခံပါ။ ကိုယ်တိုင် Sync ဆွဲလို့ Cloud မရောက်ရင် မှတ်တမ်းဟောင်းကိုသာ ပြထားကြောင်း အမှန်အတိုင်း ပြောပြီး နောက်ဆုံး Sync အချိန်ကို မရွှေ့တော့ပါ။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — လိုင်းပြန်ရတာနဲ့ ဖျက်အလုပ် တန်းထွက်တာ၊ ဖျက်ရန် ကျန် အရေအတွက် မှန်တာ၊ မျှဝေမှု ရပ်တာနဲ့ ဖျက်မှတ်တမ်း ရှင်းတာ Cloud က လက်ခံတာ၊ မှတ်တမ်းဟောင်းကို အောင်မြင်သလို မပြတာ စမ်းသပ်ချက် အသစ်တွေနဲ့ စမ်းသပ်ချက်အားလုံး စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
     ],
   changesEn: [
-      "Root cause — the month theme put a small picture in every single day cell, so the whole calendar looked cluttered and the numbers were harder to read.",
-      "How it was fixed — every per-cell picture and wash is removed. Ordinary days are completely clean, and the theme now lives on the whole calendar only: one very pale month-tinted background behind the grid with exactly one of our own mascots in the bottom-right corner — the lucky cat, the pyit-taing-htaung doll or the owl family — with its one seasonal accessory. Real special days only (Christmas, Valentine's Day, Thingyan, Myanmar New Year, Thadingyut, Tazaungdaing, New Year's Day) carry one small mark that never covers the cell. The theme follows the displayed month automatically as you navigate, with no picker to set, in both the calendar summary and the Planner calendar. The Sabbath dot, holiday red bar, market pill, naga arrow, Myanmar date, today and the chosen day, the cell sizes and the two top rows are exactly as before, and the snow and Hero picture are untouched.",
-      "Verification — new tests and renders of all twelve months, dark mode and a large screen cover zero art in ordinary cells, one background and one mascot per calendar, the background and mascot changing from December to January to April, small marks on the real special dates only, number contrast, identical geometry with the theme hidden, the bars pinned and no sideways scroll, alongside the full test suite and build. A real-phone check is still needed.",
+      "Root cause — a record deleted while offline took almost a minute to reach Cloud after reconnecting: each failed attempt earned a longer wait, and coming back online still honoured that wait. The deleted record is gone from every list, so no pending badge could show it either. Stopping a shared wallet and clearing deletion markers also had nowhere to land in Cloud, so they retried and could finally give up. And a manual pull that could not reach Cloud quietly showed the device's old copy while reporting success and a fresh sync time.",
+      "How it was fixed — the moment the connection returns, every waiting task's wait resets and it sends at once. The sync status now shows how many deletes are still pending. Cloud now accepts unsharing and deletion-marker clearing, owner only. A manual pull that cannot reach Cloud says plainly that only the cached copy is shown and no longer moves the last-sync time.",
+      "Verification — new tests cover the delete leaving at once on reconnect, the pending-delete count, Cloud accepting unshare and marker clearing, and the cached copy never reporting success, alongside the full test suite. A real-phone check is still needed.",
     ],
   changesTh: [],
   changesZh: [],

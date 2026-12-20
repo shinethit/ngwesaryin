@@ -60,7 +60,8 @@
 // [v7.7.80] Calm snow caps and calendar month themes release bump.
 // [v7.7.81] Snow caps attached to the cards, no scroll jitter release bump.
 // [v7.7.82] Whole-calendar month theme, clean cells release bump.
-const APP_VERSION = 'v7.7.82';
+// [v7.7.83] Offline delete flushes on reconnect, honest cached pull release bump.
+const APP_VERSION = 'v7.7.83';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

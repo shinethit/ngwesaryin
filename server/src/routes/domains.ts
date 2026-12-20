@@ -320,6 +320,64 @@ domainRoutes.patch('/shared-wallets/:sharedDocId/scope', async (c) => {
   return c.json({ ok: true });
 });
 
+// [v7.7.83] Unshare: delete the shared workspace doc
+// (sharedWallets/{sharedDocId}). The client router had no case for
+// this path, so every unshare on a Cloud session failed, retried
+// and dead-lettered while members kept access. Owner-only; the
+// wallet itself stays with the owner (unshared), members lose
+// access, and an already-gone workspace is an idempotent ok (the
+// client also deletes the legacy bare-wallet-id doc). A workspace
+// owned by someone else is a hard 403 — never silently ok.
+domainRoutes.delete('/shared-wallets/:sharedDocId', async (c) => {
+  const auth = c.get('auth')!;
+  const sharedDocId = c.req.param('sharedDocId');
+  const outcome = await withLedgerOwnerLock(resolveLedgerLockKey(auth.sub, null, sharedDocId), () =>
+    withTenantTx({ userId: auth.sub, serviceBypass: true }, async (client) => {
+      const swRes = await client.query<{ owner_id: string; wallet_id: string }>(
+        'SELECT owner_id, wallet_id FROM public.shared_workspaces WHERE id = $1 FOR UPDATE',
+        [sharedDocId],
+      );
+      const sw = swRes.rows[0];
+      if (!sw) return { ok: true as const };
+      if (sw.owner_id !== auth.sub) return { ok: false as const };
+      await client.query(
+        'DELETE FROM public.shared_workspace_members WHERE shared_workspace_id = $1',
+        [sharedDocId],
+      );
+      await client.query(
+        `UPDATE public.shared_workspaces SET status = 'deleted', updated_at = now() WHERE id = $1`,
+        [sharedDocId],
+      );
+      await client.query(
+        `UPDATE public.wallets SET is_shared = false, shared_workspace_id = NULL, updated_at = now()
+          WHERE owner_id = $1 AND shared_workspace_id = $2`,
+        [auth.sub, sharedDocId],
+      );
+      return { ok: true as const };
+    }),
+  );
+  if (!outcome.ok) return c.json({ error: 'SHARED_WALLET_NOT_OWNED' }, 403);
+  notifyOwnChanged(auth.sub, sharedDocId);
+  return c.json({ ok: true });
+});
+
+// [v7.7.83] Delete one of the caller's own tombstone rows
+// (users/{uid}/tombstones/{id}). The client router had no case, so
+// account-purge / clear flows dead-lettered on Cloud sessions.
+// Owner-scoped and idempotent: a missing row is already deleted.
+domainRoutes.delete('/tombstones/:id', async (c) => {
+  const auth = c.get('auth')!;
+  const id = c.req.param('id');
+  await withTenantTx({ userId: auth.sub }, async (client) => {
+    await client.query(
+      'DELETE FROM public.tombstones WHERE owner_id = $1 AND id = $2',
+      [auth.sub, id],
+    );
+  });
+  notifyOwnChanged(auth.sub);
+  return c.json({ ok: true });
+});
+
 // Step-Up Gated Shared Wallet Ownership Transfer
 domainRoutes.post('/shared-wallets/:sharedDocId/transfer-ownership', async (c) => {
   const auth = c.get('auth')!;

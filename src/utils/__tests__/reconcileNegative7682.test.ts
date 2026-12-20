@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.82");
-    expect(CURRENT_BUILD_NUMBER).toBe(491);
-    expect(VERSION_JSON.version).toBe("v7.7.82");
-    expect(VERSION_JSON.buildNumber).toBe(491);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.83");
+    expect(CURRENT_BUILD_NUMBER).toBe(492);
+    expect(VERSION_JSON.version).toBe("v7.7.83");
+    expect(VERSION_JSON.buildNumber).toBe(492);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.82");
-    expect(top.buildNumber).toBe(491);
+    expect(top.version).toBe("v7.7.83");
+    expect(top.buildNumber).toBe(492);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ပြက္ခဒိန်အလှက တစ်ခုလုံးမှာပဲ၊ အကွက်တွေ ရှင်းသွားပါပြီ");
-    expect(top.titleEn).toBe("The calendar theme is on the whole calendar, and the cells are clean");
+    expect(top.titleMy).toBe("လိုင်းပြန်ရတာနဲ့ ဖျက်ထားတာ တန်းရောက်ပါပြီ");
+    expect(top.titleEn).toBe("Deletes land the moment you are back online");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — လအလိုက် အလှကို ရက်အကွက်တိုင်းမှာ ပုံလေးတစ်ပုံစီ ထည့်ထားခဲ့လို့ ပြက္ခဒိန်တစ်ခုလုံး ရှုပ်ထွေးပြီး ကိန်းဂဏန်းတွေ ဖတ်ရခက်သလို ဖြစ်နေပါသည်။");
-    expect(top.changesEn[0]).toBe("Root cause — the month theme put a small picture in every single day cell, so the whole calendar looked cluttered and the numbers were harder to read.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက် ပြတ်နေတုန်း ဖျက်ထားတဲ့ စာရင်းက လိုင်းပြန်ရပြီးတာတောင် တစ်မိနစ်နီးပါး ကြာမှ Cloud ကို ရောက်ပါသည်။ ဖျက်ဖို့ ကြိုးစားတိုင်း စောင့်ဆိုင်းချိန် တိုးလာပြီး လိုင်းပြန်ရချိန်မှာ အဲဒီစောင့်ဆိုင်းချိန်ကို ဆက်စောင့်နေရလို့ပါ။ ဖျက်ပြီးသား စာရင်းက စာရင်းထဲမှာ မရှိတော့လို့ ပို့ရန်ကျန် အမှတ်အသားလည်း ပြစရာ မရှိပါ။ မျှဝေပိုက်ဆံအိတ် မျှဝေမှု ရပ်တာနဲ့ ဖျက်မှတ်တမ်း ရှင်းတာတွေကလည်း Cloud မှာ လက်ခံမယ့်နေရာ မရှိလို့ ထပ်ခါထပ်ခါ ကြိုးစားပြီး နောက်ဆုံး ရပ်သွားနိုင်ပါသည်။ ကိုယ်တိုင် Sync ဆွဲချိန်မှာ Cloud မရောက်ရင် စက်ထဲက မှတ်တမ်းဟောင်းကိုပဲ ပြန်ပြပြီး အောင်မြင်သလို အချိန်ပါ အသစ်ဖြစ်သွားပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — a record deleted while offline took almost a minute to reach Cloud after reconnecting: each failed attempt earned a longer wait, and coming back online still honoured that wait. The deleted record is gone from every list, so no pending badge could show it either. Stopping a shared wallet and clearing deletion markers also had nowhere to land in Cloud, so they retried and could finally give up. And a manual pull that could not reach Cloud quietly showed the device\'s old copy while reporting success and a fresh sync time.");
   });
 });

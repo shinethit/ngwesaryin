@@ -14,7 +14,7 @@ import { getInMemoryAccessToken } from './postgresApiClient';
 import { missingTxsToEnqueue, planDeadLetterRecovery } from '../utils/ledgerDateRecovery';
 import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
 import { guardTxAgainstZeroOverwrite } from '../utils/txAmountGuard';
-import { backoffMsForRetry, confirmedTxIdForTask, dispatchCloudTxConfirmed, earliestRetryDelayMs, PUSH_COALESCE_MS, QUEUE_HEARTBEAT_MS } from '../utils/autoSync';
+import { backoffMsForRetry, confirmedTxIdForTask, dispatchCloudTxConfirmed, earliestRetryDelayMs, PUSH_COALESCE_MS, resetRetryClockOnReconnect, QUEUE_HEARTBEAT_MS } from '../utils/autoSync';
 import {
   addTxTombstone,
   fetchTombstoneTxIds,
@@ -157,7 +157,7 @@ export class SyncQueueManager {
     this.loadQueue();
     this.loadDeadLetter();
     if (typeof window !== 'undefined') {
-      window.addEventListener('online', () => this.triggerImmediateProcess());
+      window.addEventListener('online', () => this.handleBackOnline());
       window.addEventListener('focus', () => this.triggerImmediateProcess());
       window.addEventListener('ngwe:storage-scope-changed', () => this.reloadForScope());
       document.addEventListener('visibilitychange', () => {
@@ -310,6 +310,16 @@ export class SyncQueueManager {
 
   public getPendingCount(): number {
     return this.queue.filter((q) => q.status !== 'in_progress').length;
+  }
+
+  /**
+   * [v7.7.83] Deletes still waiting to reach Cloud. A deleted record
+   * is already gone from every list, so no row badge can show it —
+   * the sync-status surfaces read this count instead, or an offline
+   * delete looks instantly done while it is still queued.
+   */
+  public getPendingDeleteCount(): number {
+    return this.queue.filter((q) => q.operation === 'delete').length;
   }
 
   public hasPendingItems(): boolean {
@@ -760,6 +770,18 @@ export class SyncQueueManager {
     });
 
     this.saveQueue();
+    this.triggerImmediateProcess();
+  }
+
+  /**
+   * [v7.7.83] Back online: reset every waiting task's retry clock
+   * BEFORE draining (see resetRetryClockOnReconnect — without this
+   * an offline delete waited out its 30s backoff plus the 30s
+   * heartbeat, ~60s, after reconnecting).
+   */
+  public handleBackOnline() {
+    if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = null; }
+    if (resetRetryClockOnReconnect(this.queue) > 0) this.saveQueue();
     this.triggerImmediateProcess();
   }
 

@@ -70,9 +70,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // work is outstanding — the same subscribe pattern as the
   // Navbar spinner (which only tracks activity).
   const [hasOutstandingSync, setHasOutstandingSync] = useState(false);
+  // [v7.7.83] A deleted record has no row left to badge, so the
+  // pending-delete count rides on this sync-status line instead.
+  const [pendingDeleteCount, setPendingDeleteCount] = useState(0);
   useEffect(() => {
     return syncQueue.subscribe((items) => {
       setHasOutstandingSync(items.length > 0 || syncQueue.getFailedItems().length > 0);
+      setPendingDeleteCount(syncQueue.getPendingDeleteCount());
     });
   }, []);
 
@@ -304,7 +308,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         ) : (
                           <Cloud className="w-2.5 h-2.5 text-emerald-600" />
                         )}
-                        <span>{isSyncing ? 'Syncing...' : hasOutstandingSync ? (pick('ပို့ရန်ကျန်ရှိသည်', 'Sync pending', lang)) : pick('Cloud ချိတ်ဆက်ပြီး', 'Cloud Synced', lang)}</span>
+                        <span>{isSyncing ? 'Syncing...' : hasOutstandingSync ? (pendingDeleteCount > 0 ? pick(`ဖျက်ရန် ကျန် ${pendingDeleteCount} ခု`, `${pendingDeleteCount} delete(s) pending`, lang) : pick('ပို့ရန်ကျန်ရှိသည်', 'Sync pending', lang)) : pick('Cloud ချိတ်ဆက်ပြီး', 'Cloud Synced', lang)}</span>
                       </>
                     ) : (
                       <span>{pick('စက်တွင်း၌ သိမ်းထားသည်', 'Local Storage Only', lang)}</span>

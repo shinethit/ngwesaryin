@@ -1,4 +1,4 @@
-// [v7.7.82] Whole-calendar month theme (user order 2026-12-20: a
+// [v7.7.83] Whole-calendar month theme (user order 2026-12-20: a
 // motif in every cell was clutter; approved design the same day:
 // pale background, ONE seasonal mascot in a corner, clean cells,
 // small special-day marks only, theme automatic by displayed
@@ -23,7 +23,7 @@ const smart = () => read('../../components/SmartCalendarCard.tsx');
 const planner = () => read('../../components/PlannerCalendarView.tsx');
 const css = () => read('../../index.css');
 
-describe('one pale background + one corner mascot (v7.7.82)', () => {
+describe('one pale background + one corner mascot (v7.7.83)', () => {
   it('ordinary cells render nothing; only a real special day gets a small mark', () => {
     const c = cell();
     // The cell component returns null before any art for ordinary
@@ -167,16 +167,16 @@ describe('one pale background + one corner mascot (v7.7.82)', () => {
     expect(read(q)).toContain('.month-cal-plain');
   });
 
-  it('version 7.7.82 / 491, releasedAt untouched, 3 bullets, no admin or server', () => {
+  it('version 7.7.83 / 492, releasedAt untouched, 3 bullets, no admin or server', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.82');
-    expect(v.buildNumber).toBe(491);
+    expect(v.version).toBe('v7.7.83');
+    expect(v.buildNumber).toBe(492);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.82';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.82');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.83';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.83');
   });
 });

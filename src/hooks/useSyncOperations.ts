@@ -371,10 +371,14 @@ export function useSyncOperations({
         if (cloudData.transactions !== undefined) {
           totalReceived += (cloudData.transactions || []).length;
           if (cloudData.transactions && Array.isArray(cloudData.transactions)) {
-            const confirmedIds = cloudData.transactions
-              .filter((t: any) => t && t.id && !syncQueue.isEntityPending('transactions', t.id))
-              .map((t: any) => t.id);
-            setCloudTxIds(new Set(confirmedIds));
+            // [v7.7.83] Cached snapshot: its ids are not server
+            // confirmation — never replace cloudTxIds from it.
+            if (!cloudData.fromCache) {
+              const confirmedIds = cloudData.transactions
+                .filter((t: any) => t && t.id && !syncQueue.isEntityPending('transactions', t.id))
+                .map((t: any) => t.id);
+              setCloudTxIds(new Set(confirmedIds));
+            }
           }
           // [v7.6.52] Tombstones learned from the server join the
           // local cache FIRST (union, never a clear): every later
@@ -591,11 +595,18 @@ export function useSyncOperations({
             return merged;
           });
         }
-        finishSyncOperation(opId, cloudData ? 'success' : 'failed', {
+        // [v7.7.83] Honest toast: a cached vault snapshot means
+        // Cloud was NOT reached — never report a merged-from-Cloud
+        // success (or move lastSyncedAt, gated in pullDataFromCloud).
+        finishSyncOperation(opId, cloudData.fromCache ? 'failed' : 'success', {
           itemCount: totalReceived,
-          details: cloudData ? `Pulled ${totalReceived} records from Cloud Firestore` : 'Failed to pull data',
+          details: cloudData.fromCache
+            ? 'Cloud unreachable — merged the cached snapshot only, not server truth'
+            : `Pulled ${totalReceived} records from Cloud Firestore`,
         });
-        showToast(pick('Cloud မှ ဒေတာများကို ပေါင်းစပ်ရယူပြီးပါပြီ ✓', 'Merged records from Cloud ✓', lang));
+        showToast(cloudData.fromCache
+          ? pick('⚠️ Cloud ကို မရောက်ပါ — စက်ထဲက မှတ်တမ်းဟောင်းကိုသာ ပြထားပါသည်။ အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။', '⚠️ Cloud unreachable — showing the cached copy only. Check connection and retry.', lang)
+          : pick('Cloud မှ ဒေတာများကို ပေါင်းစပ်ရယူပြီးပါပြီ ✓', 'Merged records from Cloud ✓', lang));
       } else {
         finishSyncOperation(opId, 'failed', {
           details: 'No response from Cloud Firestore',

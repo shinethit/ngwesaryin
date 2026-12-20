@@ -360,17 +360,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.78");
-    expect(CURRENT_BUILD_NUMBER).toBe(487);
-    expect(VERSION_JSON.version).toBe("v7.7.78");
-    expect(VERSION_JSON.buildNumber).toBe(487);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.79");
+    expect(CURRENT_BUILD_NUMBER).toBe(488);
+    expect(VERSION_JSON.version).toBe("v7.7.79");
+    expect(VERSION_JSON.buildNumber).toBe(488);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.78");
-    expect(entry.buildNumber).toBe(487);
+    expect(entry.version).toBe("v7.7.79");
+    expect(entry.buildNumber).toBe(488);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဒီနေ့ သုံးလို့ရသည် ဘေးမှာ ပစ်တိုင်းထောင်");
-    expect(entry.titleEn).toBe("Pyit-taing-htaung beside Safe to spend today");
+    expect(entry.titleMy).toBe("Cloud သို့ တကယ်ရောက်မှ အောင်မြင်ပြမည်");
+    expect(entry.titleEn).toBe("Synced only when the cloud confirms");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

@@ -18,6 +18,15 @@
  *   long-standing behaviour; the listener + cloudTxIds verify it).
  * - Shared-wallet transaction DELETE: REST first (same WebKit reason),
  *   SDK fallback. Shared-wallet UPSERT: SDK first, REST fallback.
+ * - UPSERT confirmation (client-core P0): a resolved SDK setDoc() is
+ *   only LOCAL acceptance under offline persistence, never server
+ *   confirmation. 'confirmed' requires waitForPendingWrites() server
+ *   ack (bounded) or a successful REST fallback (tx/sharedTx). No ack
+ *   and no REST success => 'local', queue task stays for retry.
+ * - Postgres-owned paths (client-core P0): in a PG session that can
+ *   route, a route that does not confirm is 'failed' — NEVER a silent
+ *   Firestore fallthrough (split-brain). Non-owned paths
+ *   (admin/public/visitors docRef direct) still use Firestore.
  * - Everything else: REST DELETE first (generic document path),
  *   SDK fallback. A resolved SDK call is 'local', NEVER
  *   confirmation — the queue task stays until REST (or the
@@ -28,10 +37,12 @@
  *
  * Outcomes:
  * - 'confirmed': the server acknowledged the write/delete.
- * - 'local': for DELETES — the SDK accepted the mutation locally
- *   (offline persistence) but the server has NOT confirmed it.
- *   The caller MUST keep the queue task so the delete is
- *   re-attempted (REST-first) until confirmed. For direct safe*
+ * - 'local': the SDK accepted the mutation locally (offline
+ *   persistence) but the server has NOT confirmed it — for DELETES
+ *   (SDK resolve) and for UPSERTS whose waitForPendingWrites() ack
+ *   timed out/failed and whose REST fallback (tx/sharedTx) did not
+ *   confirm either. The caller MUST keep the queue task so the
+ *   mutation is re-attempted until confirmed. For direct safe*
  *   calls with no queue intent (admin / public paths), the
  *   caller treats 'local' as success — there is no queue task
  *   and no listener to confirm later (see safeDeleteDoc).
@@ -40,7 +51,7 @@
  *   queue can dead-letter them instead of retrying forever.
  */
 
-import { doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, deleteDoc, waitForPendingWrites } from 'firebase/firestore';
 import {
   auth,
   cleanForFirestore,
@@ -71,6 +82,8 @@ export interface SyncExecuteResult {
 }
 
 const SDK_TIMEOUT_MS = 12000;
+/** Bounded wait for the server ack after an SDK upsert resolves locally. */
+const SERVER_ACK_TIMEOUT_MS = 6000;
 
 /** Parse a queue task into its Firestore document reference. */
 export function resolveTaskDocRef(
@@ -171,11 +184,18 @@ export async function executeSyncTask(
   // Dual-engine PostgreSQL routing for signed-in PG sessions
   if (isPostgresEngine() && getInMemoryAccessToken()) {
     try {
-      const { canRouteDocToPostgres, routeDeleteDocToPostgres, routeSetDocToPostgres } = await import('./postgresDocRouter');
+      // isPostgresOwnedPath is exported by postgresDocRouter (client-core
+      // P0 part B); typed optional so this module also compiles/runs
+      // against a router build that predates it — without it, the legacy
+      // Firestore fallthrough below is kept.
+      const router = (await import('./postgresDocRouter')) as typeof import('./postgresDocRouter') & {
+        isPostgresOwnedPath?: (path: string) => boolean;
+      };
+      const { canRouteDocToPostgres, routeDeleteDocToPostgres, routeSetDocToPostgres, isPostgresOwnedPath } = router;
       if (canRouteDocToPostgres()) {
+        let routed = false;
         if (task.operation === 'delete') {
-          const routed = await routeDeleteDocToPostgres(path);
-          if (routed) return { outcome: 'confirmed', viaRest: true };
+          routed = await routeDeleteDocToPostgres(path);
         } else {
           const payload =
             isUserDocEntityType(task.entityType)
@@ -183,8 +203,20 @@ export async function executeSyncTask(
               : task.entityType === 'sharedWallets'
                 ? task.data || { id: task.entityId }
                 : task.data || { id: task.entityId, userId: effectiveUid };
-          const routed = await routeSetDocToPostgres(path, payload);
-          if (routed) return { outcome: 'confirmed', viaRest: true };
+          routed = await routeSetDocToPostgres(path, payload);
+        }
+        if (routed) return { outcome: 'confirmed', viaRest: true };
+        // [client-core P0] A PG-owned path that the PG route did not
+        // confirm must NEVER fall through to Firestore — that writes
+        // the record to the wrong engine (split-brain) while PG reads
+        // never see it. Fail so the queue retries / dead-letters.
+        // Non-owned paths (admin/public/visitors docRef direct) keep
+        // the Firestore path below.
+        if (typeof isPostgresOwnedPath === 'function' && isPostgresOwnedPath(path)) {
+          return {
+            outcome: 'failed',
+            error: `Postgres route did not confirm ${task.operation} for ${path}; refusing Firestore fallthrough for Postgres-owned path`,
+          };
         }
       }
     } catch (pgErr: any) {
@@ -285,6 +317,10 @@ async function executeUpsert(
 ): Promise<SyncExecuteResult> {
   const sharedTx = isSharedTxTask(task);
   let sdkError: any = null;
+  // [client-core P0] True when setDoc resolved (local acceptance under
+  // offline persistence) but the server ack did not arrive. The write
+  // is on-device, so an unconfirmed outcome is 'local', never 'failed'.
+  let ackFailed = false;
 
   try {
     const docRef = task.docRef || resolveTaskDocRef(task.entityType, task.entityId, effectiveUid);
@@ -295,13 +331,34 @@ async function executeUpsert(
           ? cleanForFirestore(task.data || { id: task.entityId })
         : cleanForFirestore(task.data || { id: task.entityId, userId: effectiveUid });
     await withTimeout(setDoc(docRef, payload, { merge: true }), SDK_TIMEOUT_MS);
-    return { outcome: 'confirmed' };
+    // A resolved setDoc is only local acceptance — 'confirmed' needs
+    // the server ack. waitForPendingWrites always exists in the
+    // production SDK; the typeof guard only covers test mocks that
+    // omit it, which keep the pre-P0 'confirmed' behaviour.
+    if (typeof waitForPendingWrites !== 'function') {
+      return { outcome: 'confirmed' };
+    }
+    try {
+      await withTimeout(
+        waitForPendingWrites(db),
+        SERVER_ACK_TIMEOUT_MS,
+        'Firestore server acknowledgement timed out — saved on this device, will sync when it recovers'
+      );
+      return { outcome: 'confirmed' };
+    } catch (ackErr: any) {
+      ackFailed = true;
+      console.warn(
+        '[syncTransport] Upsert accepted locally, no server ack; trying REST fallback / keeping queue task:',
+        ackErr?.message || ackErr
+      );
+    }
   } catch (err: any) {
     sdkError = err;
     handleFirestoreError(err, opType, path);
   }
 
-  // REST fallback for transaction upserts (SDK transport failed).
+  // REST fallback for transaction upserts (SDK threw, or resolved
+  // locally without a server ack).
   if (task.entityType === 'transactions' && task.data) {
     try {
       const { pushTransactionsDirectHttp } = await import('./directFirestoreHttp');
@@ -310,13 +367,16 @@ async function executeUpsert(
         console.log(`[syncTransport] Recovered tx ${task.entityId} via direct HTTPS REST push!`);
         return { outcome: 'confirmed', viaRest: true };
       }
-      if (httpRes.quotaExceeded) {
+      // When the SDK already accepted the write locally (ackFailed),
+      // a REST failure is not 'failed' — fall through to 'local' so
+      // the queue keeps the task instead of dead-lettering it.
+      if (!ackFailed && httpRes.quotaExceeded) {
         return { outcome: 'failed', error: httpRes.error, quotaExceeded: true };
       }
-      if (httpRes.error && restErrorIsPermission(httpRes.error)) {
+      if (!ackFailed && httpRes.error && restErrorIsPermission(httpRes.error)) {
         return { outcome: 'failed', error: httpRes.error, permissionDenied: true };
       }
-      if (httpRes.error && restErrorIsQuota(httpRes.error)) {
+      if (!ackFailed && httpRes.error && restErrorIsQuota(httpRes.error)) {
         return { outcome: 'failed', error: httpRes.error, quotaExceeded: true };
       }
     } catch (httpErr: any) {
@@ -332,15 +392,22 @@ async function executeUpsert(
       if (httpRes.success) {
         return { outcome: 'confirmed', viaRest: true };
       }
-      if (httpRes.error && restErrorIsPermission(httpRes.error)) {
+      if (!ackFailed && httpRes.error && restErrorIsPermission(httpRes.error)) {
         return { outcome: 'failed', error: httpRes.error, permissionDenied: true };
       }
-      if (httpRes.error && restErrorIsQuota(httpRes.error)) {
+      if (!ackFailed && httpRes.error && restErrorIsQuota(httpRes.error)) {
         return { outcome: 'failed', error: httpRes.error, quotaExceeded: true };
       }
     } catch (httpErr: any) {
       console.warn('[syncTransport] Shared REST fallback attempt:', httpErr?.message || httpErr);
     }
+  }
+
+  // [client-core P0] Locally accepted, server never confirmed, REST
+  // (tx/sharedTx) did not confirm either: 'local' — caller keeps the
+  // queue task. Non-tx upserts land here directly after a missed ack.
+  if (ackFailed) {
+    return { outcome: 'local' };
   }
 
   const message = sdkError instanceof Error ? sdkError.message : String(sdkError);

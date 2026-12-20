@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.78");
-    expect(CURRENT_BUILD_NUMBER).toBe(487);
-    expect(VERSION_JSON.version).toBe("v7.7.78");
-    expect(VERSION_JSON.buildNumber).toBe(487);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.79");
+    expect(CURRENT_BUILD_NUMBER).toBe(488);
+    expect(VERSION_JSON.version).toBe("v7.7.79");
+    expect(VERSION_JSON.buildNumber).toBe(488);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.78");
-    expect(top.buildNumber).toBe(487);
+    expect(top.version).toBe("v7.7.79");
+    expect(top.buildNumber).toBe(488);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဒီနေ့ သုံးလို့ရသည် ဘေးမှာ ပစ်တိုင်းထောင်");
-    expect(top.titleEn).toBe("Pyit-taing-htaung beside Safe to spend today");
+    expect(top.titleMy).toBe("Cloud သို့ တကယ်ရောက်မှ အောင်မြင်ပြမည်");
+    expect(top.titleEn).toBe("Synced only when the cloud confirms");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — «ဒီနေ့ သုံးလို့ရသည်» ဘေးမှာ အစိမ်းကွက်လေးထဲက ကြောင်မျဉ်းပုံ အရိုးရှင်းလေးပဲ ရှိနေလို့ မလှပါ။ App ထဲမှာ ကိုယ်ပိုင် ပစ်တိုင်းထောင်ပုံ ရှိပြီးသား ဖြစ်ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — beside Safe to spend today sat only a plain line cat in a small green box, and it did not look good. The app already carries our own pyit-taing-htaung doll picture.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရချိန် (offline) စာရင်းသိမ်းရင် ဒီစက်ထဲမှာပဲ လက်ခံထားတာကို Cloud ရောက်ပြီလို့ မှားပြနိုင်ပါသည်။ ပို့ဆောင်ရန် ကျန်စာရင်း (queue) ထဲက စာရင်းအချို့သာ ရောက်ရင်လည်း အကုန်ရောက်ပြီလို့ ထင်နိုင်ပြီး ဆက်တင် အချို့ကလည်း Cloud မှာ သိမ်းစရာနေရာ မရှိသေးဘဲ အောင်မြင်ပြီလို့ ပြနိုင်ပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — when you saved a record offline, the app could show it as synced while it had only been accepted on this device. If only some queued records reached the cloud, it could still look as if everything had arrived, and some settings could read as saved even though the cloud had nowhere to store them yet.");
   });
 });

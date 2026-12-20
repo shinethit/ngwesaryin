@@ -181,13 +181,13 @@ describe('Planner surfaces and the day plans section', () => {
     expect(norm('D:\\app\\src\\components\\PlannerCalendarView.tsx').endsWith('components/PlannerCalendarView.tsx')).toBe(true);
     expect(norm('src\\utils\\plannerCalendar.ts')).toBe('src/utils/plannerCalendar.ts');
   });
-  it('version v7.7.78 / build 487, 3 bullets, no restricted words', () => {
+  it('version v7.7.79 / build 488, 3 bullets, no restricted words', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.78');
-    expect(v.buildNumber).toBe(487);
+    expect(v.version).toBe('v7.7.79');
+    expect(v.buildNumber).toBe(488);
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.78';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.79';");
   });
 });

@@ -210,23 +210,23 @@ describe('offline writes queue and flush on reconnect (v7.6.34)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.84");
-    expect(CURRENT_BUILD_NUMBER).toBe(493);
-    expect(VERSION_JSON.version).toBe("v7.7.84");
-    expect(VERSION_JSON.buildNumber).toBe(493);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.85");
+    expect(CURRENT_BUILD_NUMBER).toBe(494);
+    expect(VERSION_JSON.version).toBe("v7.7.85");
+    expect(VERSION_JSON.buildNumber).toBe(494);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.84");
-    expect(entry.buildNumber).toBe(493);
+    expect(entry.version).toBe("v7.7.85");
+    expect(entry.buildNumber).toBe(494);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန် နောက်ခံအရောင် အခု ရှင်းရှင်းလင်းလင်း မြင်ရပါပြီ");
-    expect(entry.titleEn).toBe("The calendar background colour is now clearly visible");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန် လတိုင်းမှာ ကိုယ်ပိုင် ရေဆေးပန်းချီနဲ့ လာဘ်ကောင်အဖွဲ့ ပါလာပါပြီ");
+    expect(entry.titleEn).toBe("Every calendar month now has its own watercolour scene and luck-creature group");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နောက်ခံအရောင်က အဖြူနီးပါး ဖျော့နေတဲ့ အရောင်ကို အကွက်တွေရဲ့ အဖြူလွှာက ထပ်ဖုံးထားလို့ ဖုန်းမှာ အဖြူနဲ့ ခွဲမရအောင် ဖြစ်နေပါသည်။ တွက်ချက်ကြည့်တော့ ဖေဖော်ဝါရီအကွက်က အဖြူစင်စင်နဲ့ ကွာခြားချက် မရှိသလောက် ဖြစ်နေခဲ့ပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the background tint was a near-white pastel, and the white veil of the cells covered it again, so on a phone it could not be told from white. Computed, a February cell sat within a few RGB units of pure white.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းက ပြက္ခဒိန်နောက်ခံမှာ အရောင်ပဲ လဲပေးထားတာမို့ ရာသီအလိုက် အလှအပ မပါခဲ့ပါ။ လတိုင်းအတွက် သီးသန့် အကြောင်းအရာ သေချာရှာဖွေပြီး ပုံဆွဲ၊ အရင်စမ်းပြပြီးမှ အတည်ပြုချက်အတိုင်း ထည့်ထားတာ ဖြစ်ပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the previous version only swapped the colour behind the calendar, so no month had any real seasonal beauty. Each month was researched on its own, drawn, shown as a demo first, and only then put in exactly as approved.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

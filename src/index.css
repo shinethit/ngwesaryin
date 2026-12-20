@@ -948,16 +948,31 @@ label,
   outline: 1px solid rgba(71, 85, 105, 0.24);
   outline-offset: -1px;
 }
-.month-cal-plain { background-color: rgba(255, 255, 255, 0.4) !important; }
+/* [v7.7.85] Real shading art behind the grid (utils/monthArt):
+   the plain veil rises from .40 (tuned for a flat saturated
+   gradient) to .50, so the watercolour scene reads clearly
+   through every cell while the dark number, Myanmar date and
+   amounts stay on a calm ground — the approved demo's balance,
+   kept a step stronger because the app grid has no gaps between
+   cells for the scene to show in. Blank cells are fully
+   transparent with no hairline, exactly as the demo, so the
+   scene and the luck creatures paint crisp there; the Planner's
+   muted adjacent days veil at .45 and their numbers and plans
+   stay on top. The weekday band is a translucent white band over
+   the scene, never a saturated strip. Money green/red, navy,
+   the chosen violet and every size are untouched. Dark mode dims
+   the scene itself to a deep evening version and keeps the
+   creatures bright. */
+.month-cal-plain { background-color: rgba(255, 255, 255, 0.5) !important; }
+.month-cal-blank { background-color: transparent !important; outline: none; }
 .month-cal-green { background-color: rgba(172, 238, 202, 0.88) !important; outline-color: rgba(5, 150, 105, 0.6); }
 .month-cal-red { background-color: rgba(255, 198, 216, 0.88) !important; outline-color: rgba(225, 29, 72, 0.55); }
-.month-cal-muted { background-color: rgba(255, 255, 255, 0.6) !important; }
-.month-cal-mascot { opacity: 0.85; }
+.month-cal-muted { background-color: rgba(255, 255, 255, 0.45) !important; }
 .month-cal-selected { background-color: rgba(228, 205, 255, 0.94) !important; }
 button.month-cal-plain:hover,
 button.month-cal-green:hover,
 button.month-cal-red:hover { background-color: rgba(245, 235, 255, 0.88) !important; }
-.month-cal-weekdays { color: #222841; }
+.month-cal-weekdays { color: #222841; background-color: rgba(255, 255, 255, 0.6); }
 .month-cal-weekdays .text-slate-600 { color: #222841; }
 .month-cal-weekdays .text-rose-700 { color: #9f1239; }
 .month-cal-plain [data-calendar-myanmar-day],
@@ -967,17 +982,17 @@ button.month-cal-red:hover { background-color: rgba(245, 235, 255, 0.88) !import
 .month-cal-plain [data-planner-calendar-myanmar],
 .month-cal-selected [data-planner-calendar-myanmar] { color: #4a526d; }
 html[data-theme='dark'] .month-cal-cell { outline-color: rgba(255, 255, 255, 0.13); }
-html[data-theme='dark'] .month-cal-wash { filter: brightness(0.52) saturate(1.55); }
-html[data-theme='dark'] .month-cal-mascot { opacity: 0.72; }
+html[data-theme='dark'] .month-cal-shading { filter: brightness(0.34) saturate(1.5) contrast(1.05); }
+html[data-theme='dark'] .month-cal-vignette { opacity: 0.92; }
 html[data-theme='dark'] .month-cal-plain { background-color: rgba(22, 16, 34, 0.52) !important; }
 html[data-theme='dark'] .month-cal-green { background-color: rgba(14, 46, 34, 0.84) !important; }
 html[data-theme='dark'] .month-cal-red { background-color: rgba(56, 20, 38, 0.84) !important; }
-html[data-theme='dark'] .month-cal-muted { background-color: rgba(22, 16, 34, 0.72) !important; }
+html[data-theme='dark'] .month-cal-muted { background-color: rgba(22, 16, 34, 0.6) !important; }
 html[data-theme='dark'] .month-cal-selected { background-color: rgba(62, 34, 98, 0.92) !important; }
 html[data-theme='dark'] button.month-cal-plain:hover,
 html[data-theme='dark'] button.month-cal-green:hover,
 html[data-theme='dark'] button.month-cal-red:hover { background-color: rgba(46, 32, 72, 0.92) !important; }
-html[data-theme='dark'] .month-cal-weekdays { color: #f1f5f9; }
+html[data-theme='dark'] .month-cal-weekdays { color: #f1f5f9; background-color: rgba(22, 16, 34, 0.55); }
 html[data-theme='dark'] .month-cal-weekdays .text-slate-600 { color: #f1f5f9 !important; }
 html[data-theme='dark'] .month-cal-weekdays .text-rose-700 { color: #fda4af; }
 html[data-theme='dark'] .month-cal-plain [data-calendar-myanmar-day],

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.84");
-    expect(CURRENT_BUILD_NUMBER).toBe(493);
-    expect(VERSION_JSON.version).toBe("v7.7.84");
-    expect(VERSION_JSON.buildNumber).toBe(493);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.85");
+    expect(CURRENT_BUILD_NUMBER).toBe(494);
+    expect(VERSION_JSON.version).toBe("v7.7.85");
+    expect(VERSION_JSON.buildNumber).toBe(494);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.84");
-    expect(entry.buildNumber).toBe(493);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နောက်ခံအရောင်က အဖြူနီးပါး ဖျော့နေတဲ့ အရောင်ကို အကွက်တွေရဲ့ အဖြူလွှာက ထပ်ဖုံးထားလို့ ဖုန်းမှာ အဖြူနဲ့ ခွဲမရအောင် ဖြစ်နေပါသည်။ တွက်ချက်ကြည့်တော့ ဖေဖော်ဝါရီအကွက်က အဖြူစင်စင်နဲ့ ကွာခြားချက် မရှိသလောက် ဖြစ်နေခဲ့ပါသည်။");
+    expect(entry.version).toBe("v7.7.85");
+    expect(entry.buildNumber).toBe(494);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းက ပြက္ခဒိန်နောက်ခံမှာ အရောင်ပဲ လဲပေးထားတာမို့ ရာသီအလိုက် အလှအပ မပါခဲ့ပါ။ လတိုင်းအတွက် သီးသန့် အကြောင်းအရာ သေချာရှာဖွေပြီး ပုံဆွဲ၊ အရင်စမ်းပြပြီးမှ အတည်ပြုချက်အတိုင်း ထည့်ထားတာ ဖြစ်ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

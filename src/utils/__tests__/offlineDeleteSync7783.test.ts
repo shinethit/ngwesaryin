@@ -118,10 +118,10 @@ describe('3. cached manual pull is never server truth', () => {
     expect(ops).toContain('Cloud ကို မရောက်ပါ');
   });
 
-  it('version 7.7.84/493, no banned words in changelog', () => {
+  it('version 7.7.85/494, no banned words in changelog', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.84');
-    expect(v.buildNumber).toBe(493);
+    expect(v.version).toBe('v7.7.85');
+    expect(v.buildNumber).toBe(494);
     const text = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     expect(text).not.toContain('admin');
     expect(text).not.toContain('server');

@@ -216,10 +216,10 @@ describe('journal wiring', () => {
     expect(norm('D:\\Ngwesaryin\\src\\utils\\autoSync.ts').endsWith('utils/autoSync.ts')).toBe(true);
   });
 
-  it('version v7.7.84 / build 493, bullets, no restricted keywords', () => {
+  it('version v7.7.85 / build 494, bullets, no restricted keywords', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.84');
-    expect(v.buildNumber).toBe(493);
+    expect(v.version).toBe('v7.7.85');
+    expect(v.buildNumber).toBe(494);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
@@ -227,7 +227,7 @@ describe('journal wiring', () => {
     for (const banned of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) {
       expect(text).not.toContain(banned);
     }
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.84';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.84');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.85';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.85');
   });
 });

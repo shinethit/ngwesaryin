@@ -62,7 +62,8 @@
 // [v7.7.82] Whole-calendar month theme, clean cells release bump.
 // [v7.7.83] Offline delete flushes on reconnect, honest cached pull release bump.
 // [v7.7.84] Visible calendar background shading release bump.
-const APP_VERSION = 'v7.7.84';
+// [v7.7.85] Twelve creative calendar months release bump.
+const APP_VERSION = 'v7.7.85';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

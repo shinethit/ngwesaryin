@@ -1,6 +1,7 @@
 import { ChristmasCellAccent } from './ChristmasCellAccent';
-import { MonthThemeBackdrop, MonthThemeCell } from './MonthThemeCell';
-import { monthHeaderCss, monthThemeForMonth0 } from '../utils/monthThemes';
+import { MonthThemeBackdrop, MonthThemeCell, MonthThemeVignette } from './MonthThemeCell';
+import { emptyRuns } from '../utils/monthArt';
+import { monthThemeForMonth0 } from '../utils/monthThemes';
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Repeat } from 'lucide-react';
 import type { JournalEntry } from '../types';
@@ -72,6 +73,9 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
     () => plannerMonthGrid(cursor.year, cursor.month0),
     [cursor.year, cursor.month0],
   );
+  // [v7.7.85] Adjacent-month runs, so the luck-creature group sits
+  // behind the muted days and covers no day of the shown month.
+  const artRuns = emptyRuns(grid.map((slot) => slot.inMonth));
 
   const goTo = (next: { year: number; month0: number }) => {
     setCursor(next);
@@ -127,11 +131,14 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
         </button>
       </div>
 
-      <div data-month-theme={monthTheme.key} className="mt-1 overflow-hidden rounded-2xl border border-slate-200" style={{ borderColor: monthTheme.border }}>
+      <div data-month-theme={monthTheme.key} className="relative mt-1 overflow-hidden rounded-2xl border border-slate-200" style={{ borderColor: monthTheme.border }}>
+        {/* [v7.7.85] The same month shading as the Smart Calendar,
+            behind the whole box; plans and markers untouched. */}
+        <MonthThemeBackdrop theme={monthTheme} rows={artRuns.rows} />
         <div
-          className="month-cal-weekdays grid grid-cols-7 border-b border-slate-200 bg-slate-100 text-center"
+          className="month-cal-weekdays relative grid grid-cols-7 border-b border-slate-200 text-center"
           data-planner-calendar-weekdays="true"
-          style={{ backgroundImage: monthHeaderCss(monthTheme), borderBottomColor: monthTheme.border }}
+          style={{ borderBottomColor: monthTheme.border }}
         >
           {(my
             ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
@@ -148,7 +155,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
           ))}
         </div>
         <div className="relative">
-          <MonthThemeBackdrop theme={monthTheme} />
+          <MonthThemeVignette theme={monthTheme} runs={artRuns} />
         <div className="relative grid grid-cols-7 gap-px" data-planner-calendar-grid="true">
           {grid.map((slot) => {
             const plans = byDate.get(slot.dateStr) || [];

@@ -169,28 +169,18 @@ export const MONTH_SHADES: Record<number, readonly [Rgba, Rgba]> = {
   11: [[70, 90, 195, 1], [130, 130, 220, 1]], // Tazaungdaing indigo
   12: [[8, 122, 84, 1], [46, 160, 128, 1]], // Christmas emerald
 };
-export const BACKDROP_GLOW_ALPHA = 0.24;
-export const BACKDROP_A_ALPHA = 0.55;
-export const BACKDROP_B_ALPHA = 0.52;
-export const BACKDROP_END_ALPHA = 0.45;
-export const HEADER_A_ALPHA = 0.42;
-export const HEADER_B_ALPHA = 0.34;
 const withAlpha = (c: Rgba, a: number): string => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-export const monthBackdropCss = (t: MonthTheme): string => {
-  const [a, b] = MONTH_SHADES[t.month];
-  return (
-    `radial-gradient(120% 90% at 0% 0%, ${withAlpha(a, BACKDROP_GLOW_ALPHA)} 0%, rgba(255,255,255,0) 55%), ` +
-    `linear-gradient(155deg, ${withAlpha(a, BACKDROP_A_ALPHA)} 0%, ${withAlpha(b, BACKDROP_B_ALPHA)} 55%, ${withAlpha(a, BACKDROP_END_ALPHA)} 100%), #ffffff`
-  );
-};
 
-/** [v7.7.84] The weekday band wears the same shade pair, a step
- *  stronger than a veiled cell so the calendar reads as one
- *  coloured piece; the names themselves are darkened in index.css
- *  (.month-cal-weekdays) so they stay readable on it. */
-export const monthHeaderCss = (t: MonthTheme): string => {
+/** [v7.7.85] The pale seasonal ground under the month's
+ *  watercolour shading (utils/monthArt): what shows for the
+ *  moment before that month's lazy art chunk arrives, and the
+ *  honest fallback if it ever fails. The v7.7.84 saturated
+ *  gradient itself is gone — the user replaced colour-swapping
+ *  with a real scene per month — but its shade pair still tints
+ *  this ground, so no month ever flashes plain white. */
+export const monthFallbackCss = (t: MonthTheme): string => {
   const [a, b] = MONTH_SHADES[t.month];
-  return `linear-gradient(90deg, ${withAlpha(a, HEADER_A_ALPHA)} 0%, ${withAlpha(b, HEADER_B_ALPHA)} 100%)`;
+  return `linear-gradient(155deg, ${withAlpha(a, 0.16)} 0%, ${withAlpha(b, 0.1)} 55%, ${withAlpha(a, 0.13)} 100%), #fdfaf4`;
 };
 
 export type SpecialDayKind =

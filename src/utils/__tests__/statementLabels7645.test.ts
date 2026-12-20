@@ -217,13 +217,13 @@ describe('vehicle display names (v7.6.45 Part B)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.84");
-    expect(CURRENT_BUILD_NUMBER).toBe(493);
-    expect(VERSION_JSON.version).toBe("v7.7.84");
-    expect(VERSION_JSON.buildNumber).toBe(493);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.85");
+    expect(CURRENT_BUILD_NUMBER).toBe(494);
+    expect(VERSION_JSON.version).toBe("v7.7.85");
+    expect(VERSION_JSON.buildNumber).toBe(494);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.84");
-    expect(top.buildNumber).toBe(493);
+    expect(top.version).toBe("v7.7.85");
+    expect(top.buildNumber).toBe(494);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

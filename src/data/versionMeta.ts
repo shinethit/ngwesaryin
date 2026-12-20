@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.84';
-export const CURRENT_BUILD_NUMBER = 493;
+export const CURRENT_APP_VERSION = 'v7.7.85';
+export const CURRENT_BUILD_NUMBER = 494;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.84',
-  buildNumber: 493,
+  version: 'v7.7.85',
+  buildNumber: 494,
   releaseDate: '2026-12-20',
-  releaseTime: '9:30 PM (MMT)',
-  titleMy: "ပြက္ခဒိန် နောက်ခံအရောင် အခု ရှင်းရှင်းလင်းလင်း မြင်ရပါပြီ",
-  titleEn: "The calendar background colour is now clearly visible",
+  releaseTime: '10:30 PM (MMT)',
+  titleMy: "ပြက္ခဒိန် လတိုင်းမှာ ကိုယ်ပိုင် ရေဆေးပန်းချီနဲ့ လာဘ်ကောင်အဖွဲ့ ပါလာပါပြီ",
+  titleEn: "Every calendar month now has its own watercolour scene and luck-creature group",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "အရင်က ဖျော့လွန်းလို့ မမြင်ရတဲ့ လအလိုက် နောက်ခံအရောင်ကို အခု တစ်ချက်ကြည့်တာနဲ့ မြင်ရအောင် လုပ်ထားပါသည်။ အကွက်တွေ ရှင်းနေဆဲ၊ လာဘ်ကောင် တစ်ကောင်တည်းပါ။",
-  descriptionEn: "The month colour behind the calendar was too pale to see. Now it reads at a glance, with the cells still clean and one mascot only.",
+  descriptionMy: "အရောင်လဲရုံသက်သက် မဟုတ်တော့ပါ။ ဇန်နဝါရီ ဆောင်း၊ ဖေဖော်ဝါရီ ထမနဲ၊ ဧပြီ သင်္ကြန်၊ အောက်တိုဘာ ဆီမီးနဲ့ ကထိန်၊ နိုဝင်ဘာ တောင်ကြီး မီးပုံးပျံ၊ ဒီဇင်ဘာ ခရစ္စမတ် — လတိုင်း မတူတဲ့ ပုံပါ။ ပိတ်ရက်တွေ အကုန် အရင်အတိုင်းပါ။",
+  descriptionEn: "No more colour-swapping: January cold, February htamanè, April Thingyan, October oil lamps, November Taunggyi balloons, December Christmas — a different scene every month, holidays exactly as before.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — နောက်ခံအရောင်က အဖြူနီးပါး ဖျော့နေတဲ့ အရောင်ကို အကွက်တွေရဲ့ အဖြူလွှာက ထပ်ဖုံးထားလို့ ဖုန်းမှာ အဖြူနဲ့ ခွဲမရအောင် ဖြစ်နေပါသည်။ တွက်ချက်ကြည့်တော့ ဖေဖော်ဝါရီအကွက်က အဖြူစင်စင်နဲ့ ကွာခြားချက် မရှိသလောက် ဖြစ်နေခဲ့ပါသည်။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — လတိုင်းအတွက် တကယ့်ရာသီအရောင် ထင်ထင်ရှားရှား ထည့်ပြီး အကွက်အဖြူလွှာကို ပါးအောင် လုပ်လိုက်ပါသည်။ ဒီဇင်ဘာ မြစိမ်း၊ ဖေဖော်ဝါရီ ပန်းရောင်၊ သင်္ကြန် ရေပြာ၊ ဇူလိုင် မိုးပြာရင့် — ရက်သတ္တပတ်တန်းလည်း အရောင်အတူတူ ဝတ်ပါသည်။ သာမန်အကွက်တွေ ပုံမရှိဘဲ ရှင်းနေဆဲ၊ ထောင့်မှာ လာဘ်ကောင် တစ်ကောင်တည်း၊ နေ့ထူးမှာ အမှတ်အသေးလေးသာ ရှိပါသည်။ ဝင်ငွေ အစိမ်း၊ ထွက်ငွေ အနီ အကွက်တွေမှာ ကိုယ်ပိုင်အနားသတ်လေး ထည့်ထားလို့ ရာသီအရောင်နဲ့ မရောပါ။ ဒီနေ့၊ ရွေးထားတဲ့ရက်၊ ဥပုသ်၊ ရုံးပိတ်ရက် အနီတန်း၊ ဈေးနေ့၊ မြန်မာရက်၊ အကွက်အရွယ် အားလုံး အရင်အတိုင်းပါ။ အမှောင်ပုံစံမှာလည်း အမည်းမဟုတ်ဘဲ ရာသီအရောင်ရင့် မြင်ရပါသည်။ စာရင်းပြက္ခဒိန်နဲ့ အစီအစဉ်ပြက္ခဒိန် နှစ်ခုလုံး အတူတူပါ။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — လပေါင်း ၁၂ လလုံး အကွက်ပေါ် တကယ်ကျတဲ့ အရောင်ကို တွက်ချက်ပြီး အဖျော့ဆုံးနေရာမှာတောင် ရှင်းရှင်းမြင်ရတာ၊ ရက်ကိန်းဂဏန်း ဖတ်ရလွယ်မှု အမှောင်ပုံစံအပါ၊ ပုံထုတ်စစ်တာမှာ နောက်ခံ တစ်ခု၊ လာဘ်ကောင် တစ်ကောင်၊ အကွက်ထဲပုံ မရှိ၊ အရွယ်အစား မပြောင်း၊ Bar တွေ မြဲ၊ ဘေးတိုက် Scroll မရှိတာ စမ်းသပ်ချက်အသစ်တွေ၊ စမ်းသပ်ချက်အားလုံး၊ build ပါ စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းက ပြက္ခဒိန်နောက်ခံမှာ အရောင်ပဲ လဲပေးထားတာမို့ ရာသီအလိုက် အလှအပ မပါခဲ့ပါ။ လတိုင်းအတွက် သီးသန့် အကြောင်းအရာ သေချာရှာဖွေပြီး ပုံဆွဲ၊ အရင်စမ်းပြပြီးမှ အတည်ပြုချက်အတိုင်း ထည့်ထားတာ ဖြစ်ပါသည်။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — လပေါင်း ၁၂ လလုံး ကိုယ်ပိုင် ရေဆေးနောက်ခံ ရှိပါသည်။ ဇန်နဝါရီ လည်ပင်းစည်းနဲ့ လက်ဖက်ရည်၊ ဖေဖော်ဝါရီ ထမနဲ၊ မတ် အပူနဲ့ ယပ်တောင်၊ ဧပြီ သင်္ကြန်ရေ၊ မေ ညောင်ရေသွန်း၊ ဇွန် မိုးနဲ့ ကျောင်း၊ ဇူလိုင် ဝါဆို ဖယောင်းတိုင်၊ ဩဂုတ် လှေနဲ့ ကြာပန်းမိုး၊ စက်တင်ဘာ အင်းလေးလှေ၊ အောက်တိုဘာ ဆီမီးနဲ့ ကထိန်၊ နိုဝင်ဘာ တောင်ကြီး မီးပုံးပျံ၊ ဒီဇင်ဘာ အနီ-အဖြူ ခရစ္စမတ် — လာဘ်ကောင်အဖွဲ့ကလည်း လအလိုက် ဝတ်စားပြီး အကွက်လွတ်နေရာမှာ ထိုင်နေပါသည်။ ရုံးပိတ်ရက် အနီတန်း၊ ဥပုသ်၊ ရက်ရာဇာ၊ နဂါးခေါင်း၊ ဈေးနေ့၊ မြန်မာရက်၊ ငွေပမာဏ၊ အစီအစဉ်တွေ၊ ဒီနေ့နဲ့ ရွေးထားတဲ့ရက်၊ အကွက်အရွယ် အားလုံး နဂိုအတိုင်း လုံးဝ မပြောင်းပါ။ ပုံတွေက အကွက်တွေရဲ့ နောက်မှာပဲ ရှိလို့ ကိန်းဂဏန်းတစ်ခုမှ မဖုံးပါ။ စာရင်းပြက္ခဒိန်နဲ့ အစီအစဉ်ပြက္ခဒိန် နှစ်ခုလုံး အတူတူ၊ အမှောင်ပုံစံမှာလည်း ညဘက်ပုံအဖြစ် မြင်ရပါသည်။ ပုံကြီးတွေ မပါပါ — လတစ်လစာ ပုံက ၁၀၀ KB အောက်သာ ရှိပြီး အဲဒီလကို ဖွင့်မှသာ ခေါ်ယူပါသည်။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — လပေါင်း ၁၂ လလုံး ပုံထုတ်စစ်တာ၊ အစီအစဉ်ပြက္ခဒိန်၊ အမှောင်ပုံစံ၊ မျက်နှာပြင်ကြီး၊ အကွက်လွတ် လုံးဝမရှိတဲ့လနဲ့ ရက်သတ္တပတ်မြင်ကွင်း၊ အရွယ်အစား မပြောင်းတာ၊ ပိတ်ရက်-ဥပုသ်-ဈေးနေ့ အမှတ်တွေ အရင်အတိုင်း ရှိနေတာ၊ Bar တွေ မြဲပြီး ဘေးတိုက် Scroll မရှိတာ စမ်းသပ်ချက်အသစ်တွေ၊ စမ်းသပ်ချက်အားလုံး၊ build ပါ စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
     ],
   changesEn: [
-      "Root cause — the background tint was a near-white pastel, and the white veil of the cells covered it again, so on a phone it could not be told from white. Computed, a February cell sat within a few RGB units of pure white.",
-      "How it was fixed — every month now carries a real, saturated seasonal colour behind the grid and the cell veil is thinner, so the shading reads at a glance: Christmas emerald, Valentine rose, Thingyan water blue-teal, deeper July rain blue, and the weekday band wears the same colour. Ordinary cells stay completely clean, exactly one mascot sits in the corner, and real special days keep only their small mark. Income-green and expense-red days gain a coloured hairline of their own so they never blend into the season. Today, the chosen day, the Sabbath dot, the holiday red bar, the market pill, the Myanmar date and every cell size are exactly as before, dark mode shows a deep seasonal tint instead of black, and both the calendar summary and the Planner calendar match.",
-      "Verification — new tests compute the colour a phone really paints for all twelve months (clearly visible even at the palest point, the date number above 7:1 in light mode and above 9:1 in dark), and renders cover one background, one mascot, zero per-cell art, identical geometry, the bars pinned and no sideways scroll, alongside the full test suite and build. A real-phone check is still needed.",
+      "Root cause — the previous version only swapped the colour behind the calendar, so no month had any real seasonal beauty. Each month was researched on its own, drawn, shown as a demo first, and only then put in exactly as approved.",
+      "How it was fixed — all twelve months carry their own watercolour shading: January scarves and tea, February htamanè, March heat and fans, April Thingyan water, May banyan watering, June rain and school, July Waso candles, August boat and lotus rain, September the Inle boat, October oil lamps and Kathina, November Taunggyi balloons, December red-and-white Christmas — and the luck-creature group dresses for the month and sits in the month's empty cells. The holiday red bar, the Sabbath dot, yat-yaza, the naga arrow, the market pill, Myanmar dates, money amounts, planner entries, today, the chosen day and every cell size are exactly original, nothing changed. The pictures sit behind the grid, so no number is ever covered. Both the calendar summary and the Planner calendar match, dark mode shows an evening version, and there are no heavy pictures: one month of art is under 100 KB and loads only when that month is opened.",
+      "Verification — renders of all twelve months, the Planner calendar, dark mode, a big screen, a month with no empty cell at all and the week view, identical geometry, holiday, Sabbath and market marks present exactly as before, the bars pinned and no sideways scroll, alongside new tests, the full test suite and the build. A real-phone check is still needed.",
     ],
   changesTh: [],
   changesZh: [],

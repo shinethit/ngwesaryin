@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.84");
-    expect(CURRENT_BUILD_NUMBER).toBe(493);
-    expect(VERSION_JSON.version).toBe("v7.7.84");
-    expect(VERSION_JSON.buildNumber).toBe(493);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.85");
+    expect(CURRENT_BUILD_NUMBER).toBe(494);
+    expect(VERSION_JSON.version).toBe("v7.7.85");
+    expect(VERSION_JSON.buildNumber).toBe(494);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.84");
-    expect(entry.buildNumber).toBe(493);
+    expect(entry.version).toBe("v7.7.85");
+    expect(entry.buildNumber).toBe(494);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန် နောက်ခံအရောင် အခု ရှင်းရှင်းလင်းလင်း မြင်ရပါပြီ");
-    expect(entry.titleEn).toBe("The calendar background colour is now clearly visible");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန် လတိုင်းမှာ ကိုယ်ပိုင် ရေဆေးပန်းချီနဲ့ လာဘ်ကောင်အဖွဲ့ ပါလာပါပြီ");
+    expect(entry.titleEn).toBe("Every calendar month now has its own watercolour scene and luck-creature group");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

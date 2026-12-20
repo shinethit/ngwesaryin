@@ -1,6 +1,7 @@
 import { ChristmasCellAccent } from './ChristmasCellAccent';
-import { MonthThemeBackdrop, MonthThemeCell } from './MonthThemeCell';
-import { monthHeaderCss, monthThemeForMonth0 } from '../utils/monthThemes';
+import { MonthThemeBackdrop, MonthThemeCell, MonthThemeVignette } from './MonthThemeCell';
+import { emptyRuns } from '../utils/monthArt';
+import { monthThemeForMonth0 } from '../utils/monthThemes';
 import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ListTodo, Lock, NotebookPen, Store, Tag, Users, X } from 'lucide-react';
 import { JadeCalendarEmblem } from './icons/JadeReserveIcons';
@@ -329,6 +330,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     selectedDayStr,
     monthKey,
   );
+  // [v7.7.85] The month's empty runs, so the luck-creature group
+  // sits inside its own blank cells and covers no real day.
+  const artRuns = emptyRuns(visibleSlots.map((slot) => !!slot.dayNum));
 
   // Aggregate daily totals map
   const dailyMap = useMemo(() => {
@@ -619,14 +623,18 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
       </div>
 
       {/* Calendar Grid */}
-      <div data-month-theme={monthTheme.key} className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50" style={{ borderColor: monthTheme.border }}>
+      <div data-month-theme={monthTheme.key} className="relative border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50" style={{ borderColor: monthTheme.border }}>
+        {/* [v7.7.85] The month's watercolour shading behind the
+            whole box, weekday band included; every marker, amount
+            and cell size stays exactly original. */}
+        <MonthThemeBackdrop theme={monthTheme} rows={artRuns.rows} />
         {/* Weekdays Header */}
         {/* [v7.7.13] Full weekday names at EVERY width (user
             screenshot 2026-12-15: fragments only). The short-name
             swap below 500px container is removed; full names wrap
             (overflow-wrap anywhere) at a smaller phone size with
             glyph-safe leading — never clipped, never ellipsised. */}
-        <div className="month-cal-weekdays grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[8.5px] @[400px]:text-[10px] @[560px]:text-xs leading-[1.6] font-bold text-slate-600 py-1.5" data-calendar-weekdays="true" style={{ backgroundImage: monthHeaderCss(monthTheme), borderBottomColor: monthTheme.border }}>
+        <div className="month-cal-weekdays relative grid grid-cols-7 border-b border-slate-200 text-center text-[8.5px] @[400px]:text-[10px] @[560px]:text-xs leading-[1.6] font-bold text-slate-600 py-1.5" data-calendar-weekdays="true" style={{ borderBottomColor: monthTheme.border }}>
           {(lang === 'my'
             ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
             : lang === 'en'
@@ -644,12 +652,12 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             cells (.month-cal-* in index.css) render over it, so no
             cell carries its own motif and nothing covers a word. */}
         <div className="relative">
-          <MonthThemeBackdrop theme={monthTheme} />
+          <MonthThemeVignette theme={monthTheme} runs={artRuns} />
         <div className="relative grid w-full grid-cols-7 gap-px">
           {visibleSlots.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
               return (
-                <div key={idx} className={`month-cal-cell month-cal-muted relative bg-white/60 ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} p-1`} />
+                <div key={idx} className={`month-cal-cell month-cal-blank relative ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} p-1`} />
               );
             }
 

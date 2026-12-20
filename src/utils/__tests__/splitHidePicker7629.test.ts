@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.76");
-    expect(CURRENT_BUILD_NUMBER).toBe(485);
-    expect(VERSION_JSON.version).toBe("v7.7.76");
-    expect(VERSION_JSON.buildNumber).toBe(485);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.77");
+    expect(CURRENT_BUILD_NUMBER).toBe(486);
+    expect(VERSION_JSON.version).toBe("v7.7.77");
+    expect(VERSION_JSON.buildNumber).toBe(486);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.76");
-    expect(entry.buildNumber).toBe(485);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ်ပိုင်ဒေတာ လုံခြုံရေးကို အသေးစိတ် ပြန်စစ်ရာမှာ အရေးကြီးတဲ့ နေရာ ငါးခု တွေ့ခဲ့ပါသည်။ ပို့ဆောင်ရန် ကျန်စာရင်းများကို ခလုတ်တစ်ချက် နှိပ်ရုံနဲ့ အတည်ပြုချက် မတောင်းဘဲ ရှင်းပစ်နိုင်ပါသည်။ စာရင်းများ Cloud သို့ တိုက်ရိုက်ပို့ရာမှာ အချို့သာ ရောက်ရင် ရောက်ပြီးသားတွေကိုလည်း အတည်မပြုဘဲ အကုန်ရောက်ပြီလို့ ပြောနိုင်ပါသည်။ စက်နှစ်ခု ပြင်ဆင်ချက် တိုက်ဆိုင်ရင် ‘ဤစက်မူ ထားမည်’ က Cloud မရောက်ဘဲ အောင်မြင်ပြီလို့ ထင်ပြီး ပဋိပက္ခကို ပိတ်ပစ်နိုင်ပါသည်။ စကားဝှက်ခတ် Backup (E2EE) မှာ ဆီမှတ်တမ်း၊ ပြုပြင်ထိန်းသိမ်းမှု၊ တာယာလေဖိအား၊ နေ့စဉ်မှတ်စုနဲ့ အခြားအချက်အလက်များ မပါဘဲ အကုန်ပါတယ်လို့ ရေးထားပါသည်။ အကြွေးပြင်ရင်လည်း ရွေးထားတဲ့ ပိုက်ဆံအိတ်က အကြွေးရဲ့ မူလပိုက်ဆံအိတ်ကို ကျော်သွားပြီး ငွေကြေးမတူရင် ပမာဏ အဓိပ္ပာယ် ပြောင်းသွားနိုင်ပါသည်။");
+    expect(entry.version).toBe("v7.7.77");
+    expect(entry.buildNumber).toBe(486);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အီးမေးလ် အတည်မပြုထားဘဲ တူညီတဲ့ အီးမေးလ်နဲ့ ဖွင့်ထားတဲ့ အကောင့်က မူလအကောင့်နဲ့ ချိတ်မိနိုင်ပြီး မျှဝေပိုက်ဆံအိတ် ဖိတ်ခေါ်မှုကိုလည်း ကြားဖြတ်ယူနိုင်ပါသည်။ မှတ်တမ်း ပြင်ဆင်ချိန် ပဋိပက္ခဖြစ်ရင် သူတစ်ပါး မှတ်တမ်း အချက်အလက် ပေါ်နိုင်ပြီး ပိုက်ဆံအိတ် အမည် ဆင်တူရုံနဲ့ မျှဝေအိတ်ထဲ ရေးနိုင်ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

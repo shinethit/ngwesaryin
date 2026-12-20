@@ -981,6 +981,94 @@ async function resolveLatestActiveEntryId(
 }
 
 
+// [2026-12-20] Edit-path wallet target resolution. The raw
+// body.walletId must never be posted as-is: a shared-workspace
+// member (or owner naming a shared workspace) could move an entry
+// onto a foreign walletId, because the scope resolver's shared
+// branch does not tie the requested wallet to the workspace.
+// Resolve like the create path does — shared forms map to the
+// workspace's raw wallet_id — and require a wallet row owned by
+// the entry's owner for any CHANGED target; no row, no edit
+// (abort before reversing anything). An unchanged walletId keeps
+// the v7.7.71 orphan exception (wallet row since removed) so the
+// entry can still be edited/deleted. Moving across a shared
+// boundary additionally requires edit permission in the ORIGIN
+// workspace, not only in the named/target one. Returns null when
+// the target is not a wallet of this owner.
+async function resolveEditTargetWallet(
+  client: PoolClient,
+  params: {
+    actorId: string;
+    ownerId: string;
+    perm: 'canEditIncome' | 'canEditExpense';
+    requestedWalletId: string | null | undefined;
+    existingWalletId: string;
+    existingSharedWorkspaceId: string | null;
+    scopeSharedWorkspaceId: string | null;
+    transactionId: string;
+  },
+): Promise<{ walletId: string; sharedWorkspaceId: string | null } | null> {
+  const requested = (params.requestedWalletId || '').trim() || params.existingWalletId;
+  let target: { walletId: string; sharedWorkspaceId: string | null } | null = null;
+  if (requested === params.existingWalletId) {
+    const row = await client.query<{ shared_workspace_id: string | null }>(
+      'SELECT shared_workspace_id FROM public.wallets WHERE owner_id = $1 AND id = $2',
+      [params.ownerId, requested],
+    );
+    target = {
+      walletId: requested,
+      sharedWorkspaceId: row.rows[0] ? row.rows[0].shared_workspace_id : params.existingSharedWorkspaceId,
+    };
+  } else {
+    const row = await client.query<{ id: string; shared_workspace_id: string | null }>(
+      'SELECT id, shared_workspace_id FROM public.wallets WHERE owner_id = $1 AND id = $2',
+      [params.ownerId, requested],
+    );
+    if (row.rows[0]) {
+      target = { walletId: row.rows[0].id, sharedWorkspaceId: row.rows[0].shared_workspace_id };
+    } else if (params.scopeSharedWorkspaceId) {
+      const sw = await client.query<{ wallet_id: string; owner_id: string }>(
+        "SELECT wallet_id, owner_id FROM public.shared_workspaces WHERE id = $1 AND status = 'active'",
+        [params.scopeSharedWorkspaceId],
+      );
+      const shared = sw.rows[0];
+      const exactSharedForms = shared && shared.owner_id === params.ownerId
+        ? new Set([
+            params.scopeSharedWorkspaceId,
+            `${params.ownerId}_wallet_${shared.wallet_id}`,
+            `shared_${params.scopeSharedWorkspaceId}`,
+            `shared_${params.ownerId}_${shared.wallet_id}`,
+          ])
+        : new Set<string>();
+      if (shared && exactSharedForms.has(requested)) {
+        const walletRow = await client.query<{ id: string }>(
+          'SELECT id FROM public.wallets WHERE owner_id = $1 AND id = $2',
+          [params.ownerId, shared.wallet_id],
+        );
+        if (walletRow.rows[0]) {
+          target = { walletId: shared.wallet_id, sharedWorkspaceId: params.scopeSharedWorkspaceId };
+        }
+      }
+    }
+  }
+  if (!target) return null;
+  const crossesSharedBoundary = target.sharedWorkspaceId !== params.existingSharedWorkspaceId
+    || (params.existingSharedWorkspaceId !== null
+      && params.scopeSharedWorkspaceId !== params.existingSharedWorkspaceId);
+  if (crossesSharedBoundary) {
+    const originScope = await resolveWalletScopeAndPermission(
+      client, params.actorId, params.ownerId, params.existingWalletId, params.perm,
+      {
+        sharedWorkspaceId: params.existingSharedWorkspaceId,
+        transactionId: params.transactionId,
+        existingWalletId: params.existingWalletId,
+      },
+    );
+    if (!originScope.ok || originScope.ownerId !== params.ownerId) return null;
+  }
+  return target;
+}
+
 // Fire-and-forget SSE notification after a committed ledger mutation.
 // Notifies the workspace owner channel, the shared-workspace channel, and
 // the actor's own channel (their other devices) when they differ.
@@ -1168,14 +1256,30 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
     if (!orig) return { notFound: true as const };
 
     const activeId = String(orig.id);
+    // [2026-12-20] Permission BEFORE the version-conflict check:
+    // the 409 payload carries the decrypted current entry
+    // (note/source/receiptUrl), so a caller without edit
+    // permission on this workspace must get 403 with no `current`,
+    // never the owner's DEK-decrypted record.
+    const perm = (body.type || orig.legacy_type) === 'income' ? 'canEditIncome' : 'canEditExpense';
+    const scope = await resolveWalletScopeAndPermission(client, auth.sub, ownerId, body.walletId || orig.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || orig.shared_workspace_id, transactionId: targetId, existingWalletId: orig.wallet_id });
+    if (!scope.ok) return { forbidden: scope.code };
+    const targetWallet = await resolveEditTargetWallet(client, {
+      actorId: auth.sub,
+      ownerId,
+      perm,
+      requestedWalletId: body.walletId,
+      existingWalletId: orig.wallet_id,
+      existingSharedWorkspaceId: orig.shared_workspace_id,
+      scopeSharedWorkspaceId: scope.sharedWorkspaceId,
+      transactionId: targetId,
+    });
+    if (!targetWallet) return { forbidden: 'WALLET_ACCESS_DENIED' };
+
     if (body.expectedVersion != null && Number(orig.version) !== Number(body.expectedVersion)) {
       const dek = await getOrCreateOwnerDek(client, ownerId);
       return { conflict: true as const, current: hydrateJournalRow(orig, dek) };
     }
-
-    const perm = (body.type || orig.legacy_type) === 'income' ? 'canEditIncome' : 'canEditExpense';
-    const scope = await resolveWalletScopeAndPermission(client, auth.sub, ownerId, body.walletId || orig.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || orig.shared_workspace_id, transactionId: targetId, existingWalletId: orig.wallet_id });
-    if (!scope.ok) return { forbidden: scope.code };
 
     const nextId = body.newId && body.newId !== activeId
       ? String(body.newId)
@@ -1199,12 +1303,12 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
       id: nextId,
       ownerId,
       actorId: auth.sub,
-      sharedWorkspaceId: scope.sharedWorkspaceId || orig.shared_workspace_id,
+      sharedWorkspaceId: targetWallet.sharedWorkspaceId,
       entryDate: nextDate,
       type: (body.type || orig.legacy_type) === 'income' ? 'income' : 'expense',
       category: body.category || orig.category_id,
       subCategoryId: body.subCategoryId !== undefined ? body.subCategoryId : orig.sub_category_id,
-      walletId: body.walletId || orig.wallet_id,
+      walletId: targetWallet.walletId,
       currencyCode: body.currency || orig.currency_code,
       amount: body.amount != null ? body.amount : orig.amount,
       quantity: body.quantity !== undefined ? body.quantity : orig.quantity,
@@ -1278,6 +1382,20 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
       const perm = (body.type || existing.legacy_type) === 'income' ? 'canEditIncome' : 'canEditExpense';
       const scope = await resolveWalletScopeAndPermission(client, auth.sub, workspaceOwnerId, body.walletId || existing.wallet_id, perm, { sharedWorkspaceId: body.sharedWorkspaceId || existing.shared_workspace_id, transactionId: candidateId, existingWalletId: existing.wallet_id });
       if (!scope.ok) return { forbidden: scope.code };
+      // [2026-12-20] Resolve/validate the target wallet before
+      // touching the entry: raw body.walletId could move it onto
+      // a foreign wallet (see resolveEditTargetWallet).
+      const targetWallet = await resolveEditTargetWallet(client, {
+        actorId: auth.sub,
+        ownerId: workspaceOwnerId,
+        perm,
+        requestedWalletId: body.walletId,
+        existingWalletId: existing.wallet_id,
+        existingSharedWorkspaceId: existing.shared_workspace_id,
+        scopeSharedWorkspaceId: scope.sharedWorkspaceId,
+        transactionId: candidateId,
+      });
+      if (!targetWallet) return { forbidden: 'WALLET_ACCESS_DENIED' };
 
       // [2026-12-19] Idempotency guard: a queue replay of the exact
       // same payload must not reverse+replace into a new _vN version
@@ -1313,12 +1431,12 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
         id: nextId,
         ownerId: workspaceOwnerId,
         actorId: auth.sub,
-        sharedWorkspaceId: scope.sharedWorkspaceId || body.sharedWorkspaceId || existing.shared_workspace_id,
+        sharedWorkspaceId: targetWallet.sharedWorkspaceId,
         entryDate: nextDate,
         type: body.type === 'income' ? 'income' : 'expense',
         category: String(body.category || existing.category_id),
         subCategoryId: body.subCategoryId ?? existing.sub_category_id,
-        walletId: body.walletId || existing.wallet_id,
+        walletId: targetWallet.walletId,
         currencyCode: body.currency || existing.currency_code,
         amount: body.amount,
         quantity: body.quantity,

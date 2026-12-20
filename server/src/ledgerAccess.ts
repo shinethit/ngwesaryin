@@ -90,16 +90,47 @@ export async function resolveWalletScopeAndPermission(
   // A named shared workspace the actor OWNS is own access even
   // with no membership row (owners are not guaranteed one); one
   // owned by somebody else must pass membership below, never the
-  // own-wallet fallback.
+  // own-wallet fallback. [2026-12-20] Owning the workspace is not
+  // enough: the workspace's wallet row must belong to the actor
+  // (a shared_workspaces row pointing at a foreign/missing wallet
+  // must not mint records under that walletId), and the requested
+  // walletId must be that wallet in an exact known form or another
+  // wallet row the actor owns — never an arbitrary/foreign id that
+  // a later raw-walletId write could land on. The one exception is
+  // an existing entry edited under its unchanged walletId whose
+  // wallet row is gone (orphan cleanup, as below).
   let namedSharedOwner: string | null = null;
   if (sharedWorkspaceId) {
-    const named = await client.query<{ owner_id: string }>(
-      "SELECT owner_id FROM public.shared_workspaces WHERE id = $1 AND status = 'active'",
+    const named = await client.query<{ owner_id: string; wallet_id: string }>(
+      "SELECT owner_id, wallet_id FROM public.shared_workspaces WHERE id = $1 AND status = 'active'",
       [sharedWorkspaceId],
     );
     namedSharedOwner = named.rows[0]?.owner_id ?? null;
     if (namedSharedOwner === actorId) {
-      return { ok: true, ownerId: actorId, sharedWorkspaceId };
+      const sharedWalletId = named.rows[0].wallet_id;
+      const exactSharedForms = new Set([
+        sharedWalletId,
+        sharedWorkspaceId,
+        `${actorId}_wallet_${sharedWalletId}`,
+        `shared_${sharedWorkspaceId}`,
+        `shared_${actorId}_${sharedWalletId}`,
+      ]);
+      const unchangedExisting = Boolean(opts.existingWalletId && walletId === opts.existingWalletId);
+      const walletRow = await client.query<{ id: string }>(
+        'SELECT id FROM public.wallets WHERE owner_id = $1 AND id = $2',
+        [actorId, exactSharedForms.has(walletId) ? sharedWalletId : walletId],
+      );
+      if (walletRow.rows[0] && (exactSharedForms.has(walletId) || walletRow.rows[0].id === walletId)) {
+        return { ok: true, ownerId: actorId, sharedWorkspaceId };
+      }
+      if (unchangedExisting && exactSharedForms.has(walletId)) {
+        return { ok: true, ownerId: actorId, sharedWorkspaceId };
+      }
+      console.warn('[ledger] WALLET_ACCESS_DENIED', JSON.stringify({
+        sub: actorId, walletId, sharedWorkspaceId,
+        transactionId: opts.transactionId || null, requiredPerm,
+      }));
+      return { ok: false, code: 'WALLET_ACCESS_DENIED' };
     }
   }
 
@@ -110,6 +141,11 @@ export async function resolveWalletScopeAndPermission(
   // requested (shared writes may carry no ownerUid, or the member's
   // own uid) membership + wallet/shared id govern, as before.
   // Membership and permission requirements are unchanged.
+  // [2026-12-20] Wallet matching is exact-form only (raw id,
+  // shared doc id, owner_wallet_raw, shared_-prefixed variants).
+  // The old `$2 LIKE '%' || sw.wallet_id` suffix match treated
+  // %/_ in wallet_id as wildcards and accepted any id merely
+  // ENDING in the shared wallet id.
   const sharedRes = await client.query<{
     shared_workspace_id: string;
     owner_id: string;
@@ -124,7 +160,7 @@ export async function resolveWalletScopeAndPermission(
         AND ($4::text IS NULL OR sw.owner_id = $4)
         AND (
           ($3::text IS NOT NULL AND sw.id = $3)
-          OR ($3::text IS NULL AND (sw.wallet_id = $2 OR sw.id = $2 OR sw.owner_id || '_wallet_' || sw.wallet_id = $2 OR $2 LIKE '%' || sw.wallet_id))
+          OR ($3::text IS NULL AND (sw.wallet_id = $2 OR sw.id = $2 OR sw.owner_id || '_wallet_' || sw.wallet_id = $2 OR 'shared_' || sw.id = $2 OR 'shared_' || sw.owner_id || '_' || sw.wallet_id = $2))
         )
       LIMIT 1`,
     [actorId, walletId, sharedWorkspaceId, candidateOwner !== actorId ? candidateOwner : null],

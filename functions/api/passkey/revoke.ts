@@ -8,6 +8,7 @@ import {
   firestoreDeleteDoc,
   firestoreGetDoc,
   firestoreListCollection,
+  isSafeFirestoreDocId,
   verifyFirebaseIdToken,
 } from '../../_firebaseAdminRest';
 
@@ -37,8 +38,17 @@ export const onRequestPost = async (context: {
       for (const d of docs) {
         const credId = String(d.data.credId || d.id);
         const hash = String(d.data.credIdHash || (await sha256Hex(credId)));
-        await firestoreDeleteDoc(env, `users/${verifiedUser.uid}/passkeys/${credId}`);
-        await firestoreDeleteDoc(env, `passkeyIndex/${hash}`);
+        // Stored fields are not trusted as path segments: skip anything
+        // that is not a plain ID, and only delete an index doc we own.
+        if (isSafeFirestoreDocId(credId)) {
+          await firestoreDeleteDoc(env, `users/${verifiedUser.uid}/passkeys/${credId}`);
+        }
+        if (isSafeFirestoreDocId(hash)) {
+          const indexDoc = await firestoreGetDoc(env, `passkeyIndex/${hash}`).catch(() => undefined);
+          if (indexDoc === null || indexDoc?.uid === verifiedUser.uid) {
+            await firestoreDeleteDoc(env, `passkeyIndex/${hash}`);
+          }
+        }
       }
       return jsonResponse({ revokedCount: docs.length });
     }
@@ -47,10 +57,13 @@ export const onRequestPost = async (context: {
     if (!credId) {
       return jsonResponse({ error: 'CREDENTIAL_ID_REQUIRED' }, 400);
     }
+    if (!isSafeFirestoreDocId(credId)) {
+      return jsonResponse({ error: 'INVALID_CREDENTIAL_ID' }, 400);
+    }
 
     const hash = await sha256Hex(credId);
     const indexDoc = await firestoreGetDoc(env, `passkeyIndex/${hash}`);
-    if (indexDoc && indexDoc.uid && indexDoc.uid !== verifiedUser.uid) {
+    if (indexDoc && indexDoc.uid !== verifiedUser.uid) {
       return jsonResponse({ error: 'FORBIDDEN' }, 403);
     }
 

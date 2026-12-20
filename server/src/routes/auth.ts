@@ -42,12 +42,16 @@ export const authRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 // by email blind index) to this account. Previously only the external
 // identity exchange flow did this, so native register/login users invited
 // by email never saw the shared workspace (Nay Lin seq 26).
+// SECURITY (P0-1): an email address alone proves nothing — anyone can
+// register/exchange with someone else's unverified email and intercept
+// their invitations. Only link when the email is verified (=== true).
 async function linkPendingSharedMemberships(
   client: { query: (sql: string, params?: any[]) => Promise<any> },
   accountId: string,
   emailBlind: string | null,
+  emailVerified: boolean,
 ): Promise<void> {
-  if (!emailBlind) return;
+  if (!emailBlind || emailVerified !== true) return;
   await client.query(
     `UPDATE public.shared_workspace_members
         SET member_account_id = $1, joined_at = COALESCE(joined_at, now())
@@ -251,13 +255,16 @@ authRoutes.post('/register', async (c) => {
         return { conflict: true as const };
       }
       const accountId = randomUUID();
-      const isMaster = cleanEmail === cfg.masterAdminEmail;
+      // SECURITY (P0-1): this path has no email verification, so claiming
+      // the master admin email here must not grant is_admin/premium.
+      // Master admin is granted only via a verified external identity
+      // exchange (see exchangeVerifiedExternalIdentity).
       const ins = await client.query(
         `INSERT INTO public.accounts (
            id, email_blind_idx, password_hash, email_verified, preferred_lang, is_admin, plan
-         ) VALUES ($1, $2, $3, false, $4, $5, $6)
+         ) VALUES ($1, $2, $3, false, $4, false, 'free')
          RETURNING *`,
-        [accountId, emailBlind, passwordHash, parsed.data.preferredLang || 'my', isMaster, isMaster ? 'premium' : 'free'],
+        [accountId, emailBlind, passwordHash, parsed.data.preferredLang || 'my'],
       );
       const dek = await getOrCreateOwnerDek(client, accountId);
       const emailEnc = encryptSensitiveText(dek, cleanEmail, true);
@@ -275,7 +282,8 @@ authRoutes.post('/register', async (c) => {
         [accountId, emailBlind],
       );
       await seedDefaultWalletIfEmpty(client, accountId);
-      await linkPendingSharedMemberships(client, accountId, emailBlind);
+      // No linkPendingSharedMemberships here: the email is unverified, so
+      // pending invitations for it must not be claimed (P0-1).
       await appendAuditLog(client, {
         actorId: accountId,
         actorEmail: cleanEmail,
@@ -374,7 +382,9 @@ authRoutes.post('/login', async (c) => {
       return { disabled: true as const };
     }
     const dek = await getOrCreateOwnerDek(client, row.id);
-    await linkPendingSharedMemberships(client, row.id, emailBlind);
+    // Password proves account ownership, not email ownership: only claim
+    // email invitations if this account's email was verified (P0-1).
+    await linkPendingSharedMemberships(client, row.id, emailBlind, row.email_verified === true);
     const ids = await client.query<{ provider: string }>(
       'SELECT DISTINCT provider FROM public.user_identities WHERE account_id = $1',
       [row.id],
@@ -455,9 +465,18 @@ async function exchangeVerifiedExternalIdentity(
   const cfg = getConfig();
   const cleanEmail = identity.email.trim().toLowerCase();
   const emailBlind = cleanEmail ? deriveBlindIndex(cleanEmail, cfg.blindIndexPepper) : null;
+  // SECURITY (P0-1): only a verified email may be used to link to an
+  // existing account, claim the email blind index, grant master admin, or
+  // claim pending invitations. An unverified identity still gets its own
+  // uid-keyed account (no 403, legit unverified users keep working), but
+  // it must not touch an existing account that merely shares the email.
+  const emailVerified = identity.emailVerified === true;
+  const verifiedEmailBlind = emailVerified ? emailBlind : null;
+  const isVerifiedMaster = emailVerified && cleanEmail === cfg.masterAdminEmail;
 
   const result = await withTenantTx({ serviceBypass: true }, async (client) => {
-    // 1. Lookup by external identity OR direct account id OR blind email index (prevents duplicate splits)
+    // 1. Lookup by external identity OR direct account id OR (verified
+    //    email only) blind email index (prevents duplicate splits)
     let res = await client.query('SELECT * FROM public.accounts WHERE id = $1', [identity.uid]);
     if (res.rows.length === 0) {
       res = await client.query(
@@ -467,24 +486,38 @@ async function exchangeVerifiedExternalIdentity(
         [identity.uid],
       );
     }
-    if (res.rows.length === 0 && emailBlind) {
-      res = await client.query('SELECT * FROM public.accounts WHERE email_blind_idx = $1 LIMIT 1', [emailBlind]);
+    if (res.rows.length === 0 && verifiedEmailBlind) {
+      res = await client.query('SELECT * FROM public.accounts WHERE email_blind_idx = $1 LIMIT 1', [verifiedEmailBlind]);
     }
 
     let row = res.rows[0];
     if (!row) {
-      const isMaster = cleanEmail === cfg.masterAdminEmail;
       const ins = await client.query(
         `INSERT INTO public.accounts (
            id, email_blind_idx, email_verified, preferred_lang, is_admin, plan
          ) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-        [identity.uid, emailBlind, identity.emailVerified, identity.preferredLang, isMaster, isMaster ? 'premium' : 'free'],
+        // Unverified: email_blind_idx stays NULL so the email is not
+        // squatted — a later verified owner must not merge into this
+        // account. It is claimed on a later verified exchange (below).
+        [identity.uid, verifiedEmailBlind, emailVerified, identity.preferredLang, isVerifiedMaster, isVerifiedMaster ? 'premium' : 'free'],
       );
       row = ins.rows[0];
+    } else if (isVerifiedMaster && !row.is_admin) {
+      // Existing account (e.g. password-registered with the master email,
+      // which no longer grants admin) proven via verified external email.
+      const upd = await client.query(
+        `UPDATE public.accounts SET is_admin = true, plan = 'premium', updated_at = now()
+          WHERE id = $1 RETURNING *`,
+        [row.id],
+      );
+      row = upd.rows[0];
     }
 
     const dek = await getOrCreateOwnerDek(client, row.id);
-    if (cleanEmail && (!row.email_enc || !row.display_name_enc)) {
+    if (
+      cleanEmail &&
+      (!row.email_enc || !row.display_name_enc || (emailVerified && (!row.email_verified || !row.email_blind_idx)))
+    ) {
       const eEnc = encryptSensitiveText(dek, cleanEmail, true);
       const nEnc = encryptSensitiveText(dek, identity.name || cleanEmail.split('@')[0]);
       const pEnc = encryptSensitiveText(dek, identity.picture || '');
@@ -492,7 +525,18 @@ async function exchangeVerifiedExternalIdentity(
         `UPDATE public.accounts
             SET email_enc = COALESCE(email_enc, $2),
                 email_iv_tag = COALESCE(email_iv_tag, $3),
-                email_blind_idx = COALESCE(email_blind_idx, $4),
+                -- $4 is the blind index only for a verified email (NULL
+                -- otherwise, P0-1); skip claiming it if another account
+                -- already holds it (split account) instead of failing the
+                -- whole exchange on the unique index.
+                email_blind_idx = CASE
+                  WHEN email_blind_idx IS NOT NULL THEN email_blind_idx
+                  WHEN $4::text IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM public.accounts other
+                     WHERE other.email_blind_idx = $4 AND other.id <> $1
+                  ) THEN $4
+                  ELSE NULL
+                END,
                 display_name_enc = COALESCE(display_name_enc, $5),
                 display_name_iv_tag = COALESCE(display_name_iv_tag, $6),
                 photo_url_enc = COALESCE(photo_url_enc, $7),
@@ -504,12 +548,12 @@ async function exchangeVerifiedExternalIdentity(
           row.id,
           eEnc.enc,
           eEnc.ivTag,
-          emailBlind,
+          verifiedEmailBlind,
           nEnc.enc,
           nEnc.ivTag,
           pEnc.enc,
           pEnc.ivTag,
-          identity.emailVerified,
+          emailVerified,
         ],
       );
       row = upd.rows[0];
@@ -522,7 +566,7 @@ async function exchangeVerifiedExternalIdentity(
     );
     await seedDefaultWalletIfEmpty(client, row.id);
 
-    await linkPendingSharedMemberships(client, row.id, emailBlind);
+    await linkPendingSharedMemberships(client, row.id, emailBlind, emailVerified);
 
     const ids = await client.query<{ provider: string }>(
       'SELECT DISTINCT provider FROM public.user_identities WHERE account_id = $1',
@@ -1003,7 +1047,9 @@ authRoutes.post('/stepup/password', requireAuth, async (c) => {
   } else if (body?.firebaseIdToken) {
     try {
       const fb = await verifyFirebaseIdToken(body.firebaseIdToken);
-      if (fb.uid === auth.sub || (fb.email && fb.email === auth.email)) {
+      // Email match only counts when verified (P0-1); uid match is the
+      // identity itself and needs no email trust.
+      if (fb.uid === auth.sub || (fb.emailVerified === true && fb.email && fb.email === auth.email)) {
         verifiedMethod = 'google';
       }
     } catch {

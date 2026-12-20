@@ -101,13 +101,24 @@ export async function getOrCreateOwnerDek(client: PoolClient, ownerId: string): 
     );
   }
   const { dek, wrappedDek, dekIvTag } = generateWrappedDek(cfg.kekV1);
-  await client.query(
+  const inserted = await client.query<{ owner_id: string }>(
     `INSERT INTO security.user_keys (owner_id, key_version, wrapped_dek, dek_iv_tag)
      VALUES ($1, 1, $2, $3)
-     ON CONFLICT (owner_id) DO NOTHING`,
+     ON CONFLICT (owner_id) DO NOTHING
+     RETURNING owner_id`,
     [ownerId, wrappedDek, dekIvTag],
   );
-  // Re-fetch to be race-safe if concurrent creation happened
+  if (inserted.rows[0]) return dek;
+  // Concurrent creation won the insert. Re-fetch its row — but
+  // under SERIALIZABLE this transaction's snapshot may predate
+  // that commit, so the row can be invisible here even though
+  // our insert was skipped because of it. The locally generated
+  // DEK was NOT stored in that case; returning it would encrypt
+  // records under a key nobody can unwrap again. Fail with a
+  // retryable serialization error instead: withTenantTx reruns
+  // SERIALIZABLE transactions whole (txRetry.ts) and the fresh
+  // snapshot sees the winner's row. READ COMMITTED callers get
+  // a loud failure rather than silent data corruption.
   const confirm = await client.query<{
     wrapped_dek: Buffer;
     dek_iv_tag: Buffer;
@@ -122,7 +133,10 @@ export async function getOrCreateOwnerDek(client: PoolClient, ownerId: string): 
       confirm.rows[0].key_version,
     );
   }
-  return dek;
+  throw Object.assign(
+    new Error('DEK creation raced a concurrent transaction; retry with a fresh snapshot'),
+    { code: '40001' },
+  );
 }
 
 export function encryptSensitiveText(

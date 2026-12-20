@@ -274,8 +274,24 @@ function encodeFirestoreFields(obj: Record<string, unknown>): Record<string, Fir
   return fields;
 }
 
+const SAFE_DOC_ID_RE = /^[A-Za-z0-9_-]+$/;
+
+/** True only for IDs safe to use as a single Firestore path segment
+ *  (base64url credId, hex hash/subId, Firebase uid). Rejects '/', '.', '..'. */
+export function isSafeFirestoreDocId(id: string): boolean {
+  return SAFE_DOC_ID_RE.test(id);
+}
+
 function firestoreDocUrl(docPath: string): string {
-  const clean = docPath.replace(/^\/+/, '');
+  // Encode each segment so a caller-supplied ID can never traverse to
+  // another document (e.g. credId='../../users/<victim>/...'). No caller
+  // pre-encodes segments, so this cannot double-encode. encodeURIComponent
+  // leaves '.' untouched, so '.'/'..' segments are rejected outright.
+  const segments = docPath.split('/').filter((s) => s.length > 0);
+  if (segments.length === 0 || segments.some((s) => s === '.' || s === '..')) {
+    throw new Error('INVALID_FIRESTORE_PATH');
+  }
+  const clean = segments.map((s) => encodeURIComponent(s)).join('/');
   return `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/${FIRESTORE_DATABASE_ID}/documents/${clean}`;
 }
 

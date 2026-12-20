@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react';
-// [v7.7.34] Lucky cat (လာဘ်ကောင် ကြောင်) instead of the pig
-// (user order): lucide Cat keeps the same stroke style/size as
-// the rest of the icon set; pyit-taing-htaung has no matching
-// lucide glyph and a hand-drawn one would break that style.
-import { Cat } from 'lucide-react';
+// [v7.7.78] Our own ပစ်တိုင်းထောင် doll (/mascots/doll.png,
+// already shipped) beside "ဒီနေ့ သုံးလို့ရသည်" (user order:
+// the plain line cat in the green box was ugly). The Hero
+// lucky cat above it (Dashboard, /mascots/cat.png) stays.
 import type { Transaction } from '../types';
 import { formatMMK } from '../utils/formatters';
 import { safeGetItem } from '../utils/storage';
@@ -80,9 +79,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
         data-safe-to-spend-hero="true"
         className="mt-2.5 flex items-center gap-2.5 border-t border-white/15 pt-2.5"
       >
-        <div data-safe-to-spend-icon="lucky-cat" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/90 text-white">
-          <Cat className="h-4 w-4 stroke-[2.5]" />
-        </div>
+        <img src="/mascots/doll.png" alt="" aria-hidden="true" data-safe-to-spend-icon="pyit-taing-htaung" draggable={false} className="h-10 w-10 shrink-0 -my-1 object-contain pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold text-emerald-200">
             {pick('ဒီနေ့ သုံးလို့ရသည်', 'Safe to spend today', lang)}
@@ -109,9 +106,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
       className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50/70 via-white to-emerald-50/30 p-3.5 shadow-xs"
     >
       <div className="flex items-center gap-2.5">
-        <div data-safe-to-spend-icon="lucky-cat" className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-          <Cat className="w-4 h-4 stroke-[2.5]" />
-        </div>
+        <img src="/mascots/doll.png" alt="" aria-hidden="true" data-safe-to-spend-icon="pyit-taing-htaung" draggable={false} className="w-10 h-10 shrink-0 -my-1 object-contain pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.20))' }} />
         <div className="min-w-0">
           <div className="text-[11px] font-bold text-slate-500">
             {pick('ဒီနေ့ သုံးလို့ရသည်', 'Safe to spend today', lang)}

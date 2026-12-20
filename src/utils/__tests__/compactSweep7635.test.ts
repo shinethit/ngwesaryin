@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.77");
-    expect(CURRENT_BUILD_NUMBER).toBe(486);
-    expect(VERSION_JSON.version).toBe("v7.7.77");
-    expect(VERSION_JSON.buildNumber).toBe(486);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.78");
+    expect(CURRENT_BUILD_NUMBER).toBe(487);
+    expect(VERSION_JSON.version).toBe("v7.7.78");
+    expect(VERSION_JSON.buildNumber).toBe(487);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.77");
-    expect(entry.buildNumber).toBe(486);
+    expect(entry.version).toBe("v7.7.78");
+    expect(entry.buildNumber).toBe(487);
     expect(entry.releaseDate).toBe('2026-12-20');
-    expect(entry.tag).toBe('security');
-    expect(entry.titleMy).toBe("အကောင့်လုံခြုံရေး တင်းကျပ်မှု");
-    expect(entry.titleEn).toBe("Account security hardening");
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ဒီနေ့ သုံးလို့ရသည် ဘေးမှာ ပစ်တိုင်းထောင်");
+    expect(entry.titleEn).toBe("Pyit-taing-htaung beside Safe to spend today");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

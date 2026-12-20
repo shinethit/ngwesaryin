@@ -85,13 +85,13 @@ describe('seasonal wiring is light and reversible (v7.7.61)', () => {
   });
   it('version 7.7.61/470, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.77');
-    expect(v.buildNumber).toBe(486);
+    expect(v.version).toBe('v7.7.78');
+    expect(v.buildNumber).toBe(487);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v)).not.toContain('Admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.77';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.77');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.78';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.78');
   });
 });

@@ -54,11 +54,11 @@ describe('v7.7.34 hero badge + lucky cat', () => {
     expect(dash).toContain('totalWalletBalance < 0');
   });
 
-  it('safe-to-spend icon is the lucky cat in both variants', () => {
-    expect(safe).toContain("import { Cat } from 'lucide-react';");
+  it('safe-to-spend icon is the doll in both variants (v7.7.78)', () => {
+    expect(safe).not.toContain('lucide-react');
     expect(safe).not.toContain('PiggyBank');
-    expect(safe.split('data-safe-to-spend-icon="lucky-cat"').length - 1).toBe(2);
-    expect(safe.split('<Cat className=').length - 1).toBe(2);
+    expect(safe.split('data-safe-to-spend-icon="pyit-taing-htaung"').length - 1).toBe(2);
+    expect(safe.split('src="/mascots/doll.png"').length - 1).toBe(2);
     expect(normalizeTestPath('src\\components\\SafeToSpendCard.tsx'))
       .toBe('src/components/SafeToSpendCard.tsx');
   });

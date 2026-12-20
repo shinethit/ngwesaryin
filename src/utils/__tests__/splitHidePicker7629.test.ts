@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.77");
-    expect(CURRENT_BUILD_NUMBER).toBe(486);
-    expect(VERSION_JSON.version).toBe("v7.7.77");
-    expect(VERSION_JSON.buildNumber).toBe(486);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.78");
+    expect(CURRENT_BUILD_NUMBER).toBe(487);
+    expect(VERSION_JSON.version).toBe("v7.7.78");
+    expect(VERSION_JSON.buildNumber).toBe(487);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.77");
-    expect(entry.buildNumber).toBe(486);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အီးမေးလ် အတည်မပြုထားဘဲ တူညီတဲ့ အီးမေးလ်နဲ့ ဖွင့်ထားတဲ့ အကောင့်က မူလအကောင့်နဲ့ ချိတ်မိနိုင်ပြီး မျှဝေပိုက်ဆံအိတ် ဖိတ်ခေါ်မှုကိုလည်း ကြားဖြတ်ယူနိုင်ပါသည်။ မှတ်တမ်း ပြင်ဆင်ချိန် ပဋိပက္ခဖြစ်ရင် သူတစ်ပါး မှတ်တမ်း အချက်အလက် ပေါ်နိုင်ပြီး ပိုက်ဆံအိတ် အမည် ဆင်တူရုံနဲ့ မျှဝေအိတ်ထဲ ရေးနိုင်ပါသည်။");
+    expect(entry.version).toBe("v7.7.78");
+    expect(entry.buildNumber).toBe(487);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — «ဒီနေ့ သုံးလို့ရသည်» ဘေးမှာ အစိမ်းကွက်လေးထဲက ကြောင်မျဉ်းပုံ အရိုးရှင်းလေးပဲ ရှိနေလို့ မလှပါ။ App ထဲမှာ ကိုယ်ပိုင် ပစ်တိုင်းထောင်ပုံ ရှိပြီးသား ဖြစ်ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

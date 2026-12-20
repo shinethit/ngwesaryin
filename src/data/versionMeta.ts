@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.77';
-export const CURRENT_BUILD_NUMBER = 486;
+export const CURRENT_APP_VERSION = 'v7.7.78';
+export const CURRENT_BUILD_NUMBER = 487;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.77',
-  buildNumber: 486,
+  version: 'v7.7.78',
+  buildNumber: 487,
   releaseDate: '2026-12-20',
-  releaseTime: '9:30 AM (MMT)',
-  titleMy: "အကောင့်လုံခြုံရေး တင်းကျပ်မှု",
-  titleEn: "Account security hardening",
-  tag: 'security',
-  tagLabelMy: 'လုံခြုံရေး',
-  tagLabelEn: 'Security',
-  descriptionMy: "အီးမေးလ် အတည်မပြုထားတဲ့ အကောင့်က သူတစ်ပါး အကောင့်ထဲ ဝင်လို့မရတော့ပါ၊ ပိုက်ဆံအိတ် ပိုင်ရှင်စစ်ဆေးမှုလည်း တင်းကျပ်ထားပါသည်။",
-  descriptionEn: "An unverified email can no longer enter someone else's account, and wallet ownership checks are stricter.",
+  releaseTime: '10:15 AM (MMT)',
+  titleMy: "ဒီနေ့ သုံးလို့ရသည် ဘေးမှာ ပစ်တိုင်းထောင်",
+  titleEn: "Pyit-taing-htaung beside Safe to spend today",
+  tag: 'fix',
+  tagLabelMy: 'ပြင်ဆင်ချက်',
+  tagLabelEn: 'Fix',
+  descriptionMy: "အစိမ်းကွက်ထဲက ကြောင်မျဉ်းပုံအစား ပစ်တိုင်းထောင်လေး ရောက်လာပါပြီ။",
+  descriptionEn: "The little pyit-taing-htaung doll replaces the plain line cat.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — အီးမေးလ် အတည်မပြုထားဘဲ တူညီတဲ့ အီးမေးလ်နဲ့ ဖွင့်ထားတဲ့ အကောင့်က မူလအကောင့်နဲ့ ချိတ်မိနိုင်ပြီး မျှဝေပိုက်ဆံအိတ် ဖိတ်ခေါ်မှုကိုလည်း ကြားဖြတ်ယူနိုင်ပါသည်။ မှတ်တမ်း ပြင်ဆင်ချိန် ပဋိပက္ခဖြစ်ရင် သူတစ်ပါး မှတ်တမ်း အချက်အလက် ပေါ်နိုင်ပြီး ပိုက်ဆံအိတ် အမည် ဆင်တူရုံနဲ့ မျှဝေအိတ်ထဲ ရေးနိုင်ပါသည်။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အကောင့်ချိတ်ခြင်း၊ ဖိတ်ခေါ်မှု လက်ခံခြင်းနဲ့ အထူးအခွင့်အရေး အားလုံးကို အီးမေးလ် အတည်ပြုပြီးမှာသာ ခွင့်ပြုပါသည်။ အတည်မပြုထားတဲ့ အကောင့်က သီးခြား အကောင့်အဖြစ်သာ ဝင်နိုင်ပြီး မူလအကောင့်ကို မထိနိုင်ပါ။ မှတ်တမ်း ပဋိပက္ခမှာ ပိုင်ရှင်စစ်ဆေးမှု အရင်လုပ်ပြီး ခွင့်မရှိရင် အချက်အလက် မပြပါ။ ပိုက်ဆံအိတ် ကိုက်ညီမှုကို အတိအကျသာ စစ်ပြီး ပြင်ဆင်ချိန် သူတစ်ပါး အိတ်သို့ ရွှေ့လို့မရပါ။ စက်ပစ္စည်း မှတ်တမ်း ဖျက်ခြင်းနဲ့ အသိပေးချက် ရပ်ခြင်းမှာလည်း ပိုင်ရှင်စစ်ဆေးမှု ထည့်ထားပါသည်။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — လုံခြုံရေး စမ်းသပ်ချက် အသစ်များနဲ့ စမ်းသပ်ချက်အားလုံး စစ်ဆေးထားပါသည်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — «ဒီနေ့ သုံးလို့ရသည်» ဘေးမှာ အစိမ်းကွက်လေးထဲက ကြောင်မျဉ်းပုံ အရိုးရှင်းလေးပဲ ရှိနေလို့ မလှပါ။ App ထဲမှာ ကိုယ်ပိုင် ပစ်တိုင်းထောင်ပုံ ရှိပြီးသား ဖြစ်ပါတယ်။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — «ဒီနေ့ သုံးလို့ရသည်» ဘေးမှာ ပစ်တိုင်းထောင်လေးကို လဲထည့်ပေးထားပါသည် — လဲလည်းပြန်ထောင်တဲ့ ပစ်တိုင်းထောင်လိုပဲ နေ့စဉ်ငွေ အစီအစဉ်အတွက် သင့်တော်ပါသည်။ အပေါ် Hero Card ထဲက လာဘ်ကောင်ကြောင်လေးကတော့ အရင်အတိုင်း ဆက်ရှိနေပြီး ကိန်းဂဏန်း၊ တွက်ချက်ပုံနဲ့ ကတ်အမြင့် ဘာမှ မပြောင်းပါ။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ပစ်တိုင်းထောင် နှစ်နေရာလုံး ပါတာ၊ ကြောင်မျဉ်းပုံ မကျန်တာ၊ Hero ကြောင်လေး အရင်အတိုင်းရှိတာ စမ်းသပ်ချက် အသစ်တွေနဲ့ စမ်းသပ်ချက်အားလုံး၊ build ပါ စစ်ဆေးထားပြီး ဖုန်းနဲ့ ကွန်ပျူတာ အရွယ်နှစ်မျိုးလုံး တိုင်းတာစစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
     ],
   changesEn: [
-      "Root cause — an account opened with the same email but never verified could be linked into the original account and intercept shared-wallet invitations. A record edit conflict could also reveal another person's record details, and a merely similar wallet name could write into a shared wallet.",
-      "How it was fixed — account linking, invitation acceptance and special privileges now require a verified email. An unverified account signs in only as its own separate account and cannot touch the original. Edit conflicts check ownership first and reveal nothing without permission. Wallet matching is exact, and editing can no longer move a record into someone else's wallet. Device-record removal and notification unsubscribe now check ownership too.",
-      "Verification — new security tests plus the full test suite were checked.",
+      "Root cause — beside Safe to spend today sat only a plain line cat in a small green box, and it did not look good. The app already carries our own pyit-taing-htaung doll picture.",
+      "How it was fixed — the little pyit-taing-htaung doll now stands beside Safe to spend today — knocked down, it always gets back up, which suits a daily money plan. The lucky cat in the Hero card above stays exactly as it was, and the figure, the calculation and the card height are unchanged.",
+      "Verification — new tests cover the doll in both places, no line cat left and the Hero cat untouched, alongside the full test suite and build, measured at phone and desktop sizes. A real-phone check is still needed.",
     ],
   changesTh: [],
   changesZh: [],

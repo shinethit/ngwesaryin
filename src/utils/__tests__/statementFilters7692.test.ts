@@ -619,27 +619,27 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.81');
-    expect(CURRENT_BUILD_NUMBER).toBe(490);
-    expect(VERSION_JSON.version).toBe('v7.7.81');
-    expect(VERSION_JSON.buildNumber).toBe(490);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.82');
+    expect(CURRENT_BUILD_NUMBER).toBe(491);
+    expect(VERSION_JSON.version).toBe('v7.7.82');
+    expect(VERSION_JSON.buildNumber).toBe(491);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.81');
-    expect(entry.buildNumber).toBe(490);
+    expect(entry.version).toBe('v7.7.82');
+    expect(entry.buildNumber).toBe(491);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကတ်ပေါ်က နှင်း မတုန်တော့ပါ");
-    expect(entry.titleEn).toBe("The snow on the cards no longer trembles");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန်အလှက တစ်ခုလုံးမှာပဲ၊ အကွက်တွေ ရှင်းသွားပါပြီ");
+    expect(entry.titleEn).toBe("The calendar theme is on the whole calendar, and the cells are clean");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ — ဖုန်းမှာ Scroll လုပ်ရင် ကတ်ပေါ်က နှင်းတွေ တုန်နေပါသည်။ နှင်းဦးထုပ်ကို မျက်နှာပြင်ပေါ် သီးခြားအလွှာတစ်ခုအနေနဲ့ Scroll နေရာကို ကြည့်ပြီး ထပ်ခါထပ်ခါ ပြန်ဆွဲနေခဲ့လို့ iPhone က စာမျက်နှာကို အရင်ရွှေ့လိုက်ချိန်မှာ နှင်းက နောက်က လိုက်ဆွဲနေရပြီး တုန်သလို မြင်ရတာပါ။ နှင်းပွင့်တွေ စာသားပေါ် မကျအောင် ဖုံးထားတဲ့ အလွှာကလည်း အလားတူ နောက်ကျပါသည်။');
-    expect(entry.changesEn[0]).toContain('Root cause — on the phone, the snow on the cards trembled while scrolling. The caps were repainted on a separate layer from the scroll position, and the iPhone moves the page first, so the snow was always drawn a moment behind the cards. The layer that hid flakes over the words lagged the same way.');
+    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ — လအလိုက် အလှကို ရက်အကွက်တိုင်းမှာ ပုံလေးတစ်ပုံစီ ထည့်ထားခဲ့လို့ ပြက္ခဒိန်တစ်ခုလုံး ရှုပ်ထွေးပြီး ကိန်းဂဏန်းတွေ ဖတ်ရခက်သလို ဖြစ်နေပါသည်။');
+    expect(entry.changesEn[0]).toContain('Root cause — the month theme put a small picture in every single day cell, so the whole calendar looked cluttered and the numbers were harder to read.');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[85];
+    const prev = VERSION_HISTORY[86];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

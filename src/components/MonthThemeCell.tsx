@@ -1,24 +1,30 @@
-// [v7.7.80] Calendar month decoration (user order 2026-12-20):
-// every month its own quiet theme — a translucent wash over the
-// cell, one small original smooth-SVG motif tucked at the side,
-// and a larger piece of art on the real special day (Valentine's
-// Day, the Thingyan core days, the Thadingyut and Tazaungmone
-// full moons from the app's own holiday data). Christmas Day
-// keeps its cat and snowman exactly (ChristmasCellAccent paints
-// over this wash; no second motif fights it).
+// [v7.7.82] Calendar month theme, whole-calendar edition (user
+// order 2026-12-20: a motif in every cell was clutter). The theme
+// is now ONE very pale month-tinted background behind the whole
+// grid, exactly ONE seasonal mascot in the bottom-right corner
+// (our own lucky cat / pyit-taing-htaung doll / owl family, with
+// the month's one accessory beside it — a rain
+// cloud, a lantern, a balloon, padauk), completely clean ordinary
+// cells, and only a SMALL mark on a real special day (Valentine's
+// Day, the Thingyan core days, Myanmar New Year, the Thadingyut
+// and Tazaungmone full moons from the app's own holiday data, New
+// Year's Day; Christmas Day keeps its own small cat mark in
+// ChristmasCellAccent). The theme follows the displayed month
+// automatically: navigating months changes background and mascot,
+// the current month needs no picker.
 //
-// The layer sits at -z-10 inside the cell's own stacking
-// context (the cells are `isolate`), so it paints over the cell
-// background but UNDER every word and number. Everything here
-// is absolutely positioned and pointer-events
-// none: cell size, rows, the date number, ဥပုသ် dot, holiday red
-// bar, planner violet, naga arrow and market pill all stay where
-// they were, and nothing can block a tap. All artwork is original
-// rounded SVG — no copied assets, no emoji, no blocky pixels.
+// The backdrop sits behind the grid (the cells are translucent,
+// see index.css .month-cal-*), so the mascot reads as a soft
+// corner picture under the cells and can never cover a number, a
+// chip or a tap; everything here is absolutely positioned and
+// pointer-events none. Cell size, rows, the date number, ဥပုသ်
+// dot, holiday red bar, planner violet, naga arrow and market
+// pill all stay where they were. All artwork is our own mascots
+// and original rounded SVG — no copied assets, no emoji.
 import React from 'react';
 import {
+  monthBackdropCss,
   monthThemeForDate,
-  monthWashCss,
   specialDayFor,
   type MonthTheme,
   type SpecialDayKind,
@@ -81,7 +87,9 @@ const Balloon: React.FC<{ x: number; y: number; s?: number; t: MonthTheme }> = (
   </g>
 );
 
-/** One small motif per cell; the day number varies it gently. */
+/** The month's one seasonal accessory, drawn once beside the
+ *  corner mascot — never repeated in cells. `day` is a fixed
+ *  variant pick (December's is the tree). */
 const Motif: React.FC<{ t: MonthTheme; day: number }> = ({ t, day }) => {
   switch (t.motif) {
     case 'snowflake':
@@ -201,159 +209,116 @@ const Motif: React.FC<{ t: MonthTheme; day: number }> = ({ t, day }) => {
   }
 };
 
-/** The larger art for a real special day (never Christmas: the
- *  cat and snowman already live there). */
-const SpecialArt: React.FC<{ kind: SpecialDayKind; t: MonthTheme }> = ({ kind, t }) => {
-  if (kind === 'valentine') {
-    return (
-      <g>
-        <Heart x={22} y={19} s={2.3} c="#e11d63" />
-        <Heart x={37} y={11} s={1.1} c="#f472a0" />
-        <Heart x={8} y={9} s={0.85} c="#f9a8c0" />
-        <Heart x={40} y={27} s={0.7} c="#f9a8c0" />
-        <g fill="#fbbf24">
-          <circle cx="13" cy="28" r="1.3" /><circle cx="44" cy="18" r="1.1" /><circle cx="30" cy="4.5" r="1.2" />
+
+/** One small mark for a real special day — a single icon in a soft
+ *  badge, never art covering the cell (Christmas has its own). */
+const SpecialMark: React.FC<{ kind: SpecialDayKind; t: MonthTheme }> = ({ kind, t }) => {
+  switch (kind) {
+    case 'valentine':
+      return <Heart x={12} y={12.5} s={1.35} c="#e11d63" />;
+    case 'thingyan':
+      return (
+        <g>
+          <Drop x={7.5} y={3.5} c="#0284c7" />
+          <Padauk x={15.5} y={13.5} s={0.95} />
         </g>
-      </g>
-    );
+      );
+    case 'myanmar-new-year':
+      return (
+        <g>
+          <g stroke="#f59e0b" strokeWidth="1.6" strokeLinecap="round">
+            {[0, 60, 120, 180, 240, 300].map((a) => (
+              <path key={a} d="M9 2.6 L9 5" transform={`rotate(${a} 9 9)`} />
+            ))}
+          </g>
+          <circle cx="9" cy="9" r="3.6" fill="#f59e0b" />
+          <Padauk x={16.5} y={15.5} s={0.8} />
+        </g>
+      );
+    case 'thadingyut':
+      return <Lantern x={12} y={12.5} s={1.05} c="#f59e0b" />;
+    case 'tazaungdaing':
+      return <Balloon x={12} y={11.5} s={1.1} t={t} />;
+    default:
+      // New Year's Day: one small firework.
+      return (
+        <g strokeLinecap="round" fill="none">
+          <g stroke="#e11d63" strokeWidth="1.7">
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+              <path key={a} d="M12 7.5 L12 3" transform={`rotate(${a} 12 12)`} />
+            ))}
+          </g>
+          <circle cx="12" cy="12" r="2.1" fill="#f59e0b" stroke="none" />
+          <g fill="#2563eb" stroke="none">
+            <circle cx="4.5" cy="19.5" r="1.2" /><circle cx="19.5" cy="19.5" r="1.2" />
+          </g>
+        </g>
+      );
   }
-  if (kind === 'thingyan') {
-    return (
-      <g>
-        <Drop x={10} y={2} c="#38bdf8" />
-        <Drop x={20} y={5} s={0.85} c="#0284c7" />
-        <Drop x={31} y={1.5} s={0.9} c="#38bdf8" />
-        <g stroke="#7dd3fc" strokeWidth="1.6" strokeLinecap="round" fill="none">
-          <path d="M8 15 C6 12 4 11 2 11" /><path d="M36 15 C38 12 40 11 42 11" />
-        </g>
-        {/* silver water bowl */}
-        <path d="M6 17 L38 17 C37.4 25.5 31 30.5 22 30.5 C13 30.5 6.6 25.5 6 17 Z" fill="#cbd5e1" />
-        <path d="M6 17 L38 17 C37.8 20 36.6 22.6 34.6 24.8 C27 27.4 17 27.4 9.4 24.8 C7.4 22.6 6.2 20 6 17 Z" fill="#e2e8f0" />
-        <ellipse cx="22" cy="17" rx="16" ry="2.6" fill="#38bdf8" />
-        <ellipse cx="22" cy="16.6" rx="12.5" ry="1.7" fill="#7dd3fc" />
-        <rect x="16.5" y="30.5" width="11" height="2.2" rx="1.1" fill="#94a3b8" />
-        <Padauk x={40} y={22} s={1.05} />
-      </g>
-    );
-  }
-  if (kind === 'myanmar-new-year') {
-    return (
-      <g>
-        <g stroke="#f59e0b" strokeWidth="1.8" strokeLinecap="round">
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-            <path key={a} d="M14 3 L14 6.4" transform={`rotate(${a} 14 14)`} />
-          ))}
-        </g>
-        <circle cx="14" cy="14" r="6.4" fill="#fbbf24" />
-        <circle cx="14" cy="14" r="4.8" fill="#f59e0b" />
-        <Padauk x={31} y={18} s={1.5} />
-        <Padauk x={40} y={9} s={0.95} />
-        <Drop x={8} y={25} s={0.85} c="#38bdf8" />
-      </g>
-    );
-  }
-  if (kind === 'thadingyut') {
-    return (
-      <g>
-        <path d="M1 3 C14 8.5 34 8.5 47 3" fill="none" stroke="#8a6a3b" strokeWidth="1" />
-        <Lantern x={10} y={15} s={1.05} c="#dc2626" />
-        <Lantern x={24} y={18} s={1.25} c="#f59e0b" />
-        <Lantern x={38} y={15} s={1.05} c="#7c3aed" />
-        <g fill="#fde68a">
-          <circle cx="17" cy="30" r="1.4" /><circle cx="31" cy="31.5" r="1.2" /><circle cx="24" cy="33" r="1" />
-        </g>
-      </g>
-    );
-  }
-  if (kind === 'tazaungdaing') {
-    return (
-      <g>
-        <Balloon x={20} y={16} s={1.55} t={t} />
-        <Balloon x={39} y={11} s={0.9} t={{ ...t, accent: '#2563eb', accent2: '#f472a0' }} />
-        <g fill="#fbbf24">
-          <circle cx="6" cy="8" r="1.3" /><circle cx="10" cy="28" r="1.1" /><circle cx="34" cy="29" r="1.3" /><circle cx="45" cy="24" r="1" />
-        </g>
-        <g stroke="#fbbf24" strokeWidth="1" strokeLinecap="round">
-          <path d="M14 30 L14 33" /><path d="M20 31.5 L20 34.5" /><path d="M26 30 L26 33" />
-        </g>
-      </g>
-    );
-  }
-  // New Year's Day fireworks.
-  return (
-    <g strokeLinecap="round" fill="none">
-      <g stroke="#e11d63" strokeWidth="1.7">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-          <path key={a} d="M16 8.5 L16 3.5" transform={`rotate(${a} 16 15)`} />
-        ))}
-      </g>
-      <g stroke="#f59e0b" strokeWidth="1.6">
-        {[20, 80, 140, 200, 260, 320].map((a) => (
-          <path key={a} d="M36 15.5 L36 11" transform={`rotate(${a} 36 21)`} />
-        ))}
-      </g>
-      <circle cx="16" cy="15" r="2.2" fill="#fbbf24" stroke="none" />
-      <circle cx="36" cy="21" r="1.9" fill="#38bdf8" stroke="none" />
-      <g fill="#7c3aed" stroke="none">
-        <circle cx="8" cy="29" r="1.4" /><circle cx="27" cy="32" r="1.2" /><circle cx="44" cy="8" r="1.3" />
-      </g>
-    </g>
-  );
 };
 
-/** Wash only, for the blank leading/trailing slots. */
-export const MonthThemeWash: React.FC<{ theme: MonthTheme }> = ({ theme }) => (
+/** The one pale background + one corner mascot behind a whole
+ *  calendar grid. The parent wrapper is `relative`; the grid
+ *  itself renders after this, translucent, so this is truly
+ *  behind every cell and word. */
+export const MonthThemeBackdrop: React.FC<{ theme: MonthTheme }> = ({ theme }) => (
   <span
-    data-month-theme-wash={theme.key}
+    data-month-backdrop={theme.key}
     aria-hidden
-    className="pointer-events-none absolute inset-0 -z-10"
-    style={{ background: monthWashCss(theme) }}
-  />
+    className="pointer-events-none absolute inset-0 overflow-hidden"
+  >
+    <span
+      data-month-backdrop-wash={theme.key}
+      className="month-cal-wash absolute inset-0"
+      style={{ background: monthBackdropCss(theme) }}
+    />
+    <span
+      data-month-mascot={theme.mascot}
+      data-month-mascot-theme={theme.key}
+      className="month-cal-mascot absolute bottom-[2px] right-[2px] block h-[84px] w-[100px] sm:h-[110px] sm:w-[130px]"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        role="presentation"
+        data-month-accessory={theme.motif}
+        className="absolute left-0 top-0 h-[38px] w-[38px] sm:h-[50px] sm:w-[50px]"
+        style={{ filter: 'drop-shadow(0 1px 1.5px rgba(60,40,10,0.20))' }}
+      >
+        <Motif t={theme} day={2} />
+      </svg>
+      <img
+        src={`/mascots/${theme.mascot}.png`}
+        alt=""
+        draggable={false}
+        className="absolute bottom-0 right-0 h-[78px] w-[84px] object-contain object-bottom sm:h-[102px] sm:w-[108px]"
+        style={{ filter: 'drop-shadow(0 2px 3px rgba(60,40,10,0.18))' }}
+      />
+    </span>
+  </span>
 );
 
+/** Ordinary days render NOTHING (completely clean cells); a real
+ *  special day gets one small badge mark, clear of the date
+ *  number row. Christmas Day is ChristmasCellAccent's own mark. */
 export const MonthThemeCell: React.FC<{
   dateStr: string;
   variant: 'smart' | 'planner';
 }> = ({ dateStr, variant }) => {
-  const theme = monthThemeForDate(dateStr);
-  const day = parseInt(dateStr.slice(8, 10), 10);
   const special = specialDayFor(dateStr);
-  const showArt = special && special !== 'christmas';
+  if (!special || special === 'christmas') return null;
+  const theme = monthThemeForDate(dateStr);
   return (
     <span
-      data-month-theme-cell={theme.key}
+      data-month-special={special}
       data-month-theme-date={dateStr}
-      {...(special ? { 'data-month-special': special } : {})}
       aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      style={{ background: monthWashCss(theme) }}
+      className={`pointer-events-none absolute z-[1] flex h-[21px] w-[21px] items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-slate-900/10 sm:h-[24px] sm:w-[24px] ${
+        variant === 'smart' ? 'right-[2px] top-[43px]' : 'bottom-[2px] right-[2px]'
+      }`}
     >
-      {showArt ? (
-        <svg
-          viewBox="0 0 48 36"
-          role="presentation"
-          className={
-            variant === 'smart'
-              ? 'absolute left-1/2 top-[30%] h-[36px] w-[48px] -translate-x-1/2 sm:h-[42px] sm:w-[56px]'
-              : 'absolute bottom-0 right-0 h-[27px] w-[36px] sm:h-[33px] sm:w-[44px]'
-          }
-          style={{ filter: 'drop-shadow(0 1px 1.5px rgba(60,40,10,0.22))' }}
-        >
-          <SpecialArt kind={special} t={theme} />
-        </svg>
-      ) : special === 'christmas' ? null : (
-        <svg
-          viewBox="0 0 24 24"
-          role="presentation"
-          className={
-            variant === 'smart'
-              ? 'absolute right-[2px] top-[38%] h-[19px] w-[19px] opacity-80 sm:h-[23px] sm:w-[23px]'
-              : 'absolute bottom-[2px] right-[2px] h-[14px] w-[14px] opacity-75 sm:h-[18px] sm:w-[18px]'
-          }
-        >
-          <Motif t={theme} day={day} />
-        </svg>
-      )}
+      <svg viewBox="0 0 24 24" role="presentation" className="h-[17px] w-[17px] sm:h-[20px] sm:w-[20px]">
+        <SpecialMark kind={special} t={theme} />
+      </svg>
     </span>
   );
 };

@@ -1,12 +1,17 @@
-// [v7.7.75] Christmas Day cell (user orders 2026-12-20 08:42-08:57:
-// beautiful, SMOOTH, our own mascot). The app's own lucky cat
+// [v7.7.75, small mark v7.7.82] Christmas Day cell (user orders
+// 2026-12-20: beautiful, SMOOTH, our own mascot — then, the same
+// day, special days carry only a SMALL mark, never art covering
+// the cell). The app's own lucky cat
 // (/mascots/cat.png, already shipped in the repo) wears an original
-// smooth-gradient Santa hat, beside an original snowman and
-// snowflakes — no copied artwork, no hotlink, no blocky pixels:
-// the cat is the polished raster mascot and everything added is
-// rounded bezier SVG. Absolutely positioned mid-cell, so the cell
-// keeps its exact size and rows and the date, today circle, holiday
-// red bar and markers stay readable; pointer events pass through.
+// smooth-gradient Santa hat, beside an original
+// snowman — no copied artwork, no hotlink, no blocky pixels: the
+// cat is the polished raster mascot and everything added is
+// rounded bezier SVG. One small badge-sized mark at the cell's
+// right, clear of the date row, so the cell keeps its exact size
+// and rows and the date, today circle, holiday red bar, amounts
+// and markers stay readable; pointer events pass through. No cell
+// wash any more: December's pale background and corner mascot are
+// the whole calendar's (MonthThemeBackdrop).
 // Shared by the Smart Calendar and the Planner calendar.
 import React from 'react';
 
@@ -20,28 +25,15 @@ export const ChristmasCellAccent: React.FC<{ dateStr: string }> = ({ dateStr }) 
       data-christmas-cell={dateStr}
       aria-hidden
       className="pointer-events-none absolute inset-0 overflow-hidden"
-      style={{
-        background:
-          'linear-gradient(165deg, rgba(5,120,80,0.16) 0%, rgba(186,230,253,0.20) 52%, rgba(190,30,45,0.12) 100%)',
-      }}
     >
-      <span className="absolute left-1/2 top-[27%] block h-[38px] w-[45px] -translate-x-1/2 sm:h-[44px] sm:w-[54px]">
-        {/* snowflakes */}
-        <svg viewBox="0 0 42 30" className="absolute inset-0 h-full w-full" role="presentation">
-          <g stroke="#38bdf8" strokeWidth="0.8" strokeLinecap="round" opacity="0.95">
-            <path d="M3 0.5v4M1.3 1.5l3.4 2M4.7 1.5l-3.4 2" />
-            <path d="M39 3v3.4M37.6 3.9l2.8 1.7M40.4 3.9l-2.8 1.7" />
-          </g>
-          <circle cx="21" cy="1.2" r="0.7" fill="#7dd3fc" />
-          <circle cx="9" cy="6.5" r="0.55" fill="#bae6fd" />
-        </svg>
+      <span className="absolute right-[1px] top-[40px] block h-[27px] w-[34px] rounded-full bg-white/90 shadow-sm ring-1 ring-slate-900/10 sm:h-[31px] sm:w-[40px]">
         {/* our own lucky cat */}
         <img
           data-christmas-cat="true"
           src="/mascots/cat.png"
           alt=""
           draggable={false}
-          className="absolute bottom-0 left-0 h-[35px] w-[35px] object-contain sm:h-[42px] sm:w-[42px]"
+          className="absolute bottom-0 left-[1px] h-[25px] w-[25px] object-contain sm:h-[29px] sm:w-[29px]"
           style={{ filter: 'drop-shadow(0 1.5px 1.5px rgba(15,60,45,0.28))' }}
         />
         {/* Santa hat (original, smooth gradients). [v7.7.80] It
@@ -54,7 +46,7 @@ export const ChristmasCellAccent: React.FC<{ dateStr: string }> = ({ dateStr }) 
         <svg
           data-christmas-santa-hat="true"
           viewBox="0 0 40 28"
-          className="absolute left-[8px] top-[-2px] h-[15px] w-[21px] sm:left-[10px] sm:top-[-3px] sm:h-[18px] sm:w-[25px]"
+          className="absolute left-[7px] top-[-1px] h-[11px] w-[15px] sm:left-[8px] sm:top-[-1px] sm:h-[13px] sm:w-[18px]"
           style={{ transform: 'rotate(-11deg)', transformOrigin: '46% 86%' }}
           role="presentation"
         >
@@ -74,7 +66,7 @@ export const ChristmasCellAccent: React.FC<{ dateStr: string }> = ({ dateStr }) 
         <svg
           data-christmas-snowman="true"
           viewBox="0 0 24 30"
-          className="absolute bottom-0 right-0 h-[24px] w-[19px] sm:h-[28px] sm:w-[22px]"
+          className="absolute bottom-0 right-0 h-[18px] w-[14px] sm:h-[21px] sm:w-[17px]"
           role="presentation"
         >
           <defs>

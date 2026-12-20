@@ -1,5 +1,5 @@
 import { ChristmasCellAccent } from './ChristmasCellAccent';
-import { MonthThemeCell } from './MonthThemeCell';
+import { MonthThemeBackdrop, MonthThemeCell } from './MonthThemeCell';
 import { monthHeaderCss, monthThemeForMonth0 } from '../utils/monthThemes';
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Repeat } from 'lucide-react';
@@ -63,8 +63,10 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
   const todayStr = getLocalDateString(new Date());
   const [cursor, setCursor] = useState(() => plannerCursorFor(selectedDate, todayStr));
   const byDate = useMemo(() => plansByDate(entries), [entries]);
-  // [v7.7.80] The same quiet month theme as the Smart Calendar;
-  // adjacent-month days wear their own month, peeking in.
+  // [v7.7.82] The same whole-calendar month theme as the Smart
+  // Calendar, following the displayed month automatically: one pale
+  // background + one corner mascot, clean cells, small special-day
+  // marks by actual date (adjacent-month days included).
   const monthTheme = monthThemeForMonth0(cursor.month0);
   const grid = useMemo(
     () => plannerMonthGrid(cursor.year, cursor.month0),
@@ -145,7 +147,9 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
             </span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-px bg-slate-200" data-planner-calendar-grid="true">
+        <div className="relative">
+          <MonthThemeBackdrop theme={monthTheme} />
+        <div className="relative grid grid-cols-7 gap-px" data-planner-calendar-grid="true">
           {grid.map((slot) => {
             const plans = byDate.get(slot.dateStr) || [];
             const { shown } = plannerCellPlans(plans, 3);
@@ -162,12 +166,12 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                 aria-pressed={isSelected}
                 aria-label={`${slot.dateStr}${holiday ? ` — ${my ? holiday.nameMy : holiday.nameEn}` : ''}${plans.length ? ` — ${plans.length} ${pick('အစီအစဉ်', 'plans', lang)}` : ''}`}
                 onClick={() => selectDay(slot.dateStr)}
-                className={`relative isolate flex min-h-[68px] min-w-0 flex-col items-stretch gap-0.5 p-0.5 text-left sm:min-h-[88px] sm:p-1 ${
+                className={`month-cal-cell relative isolate flex min-h-[68px] min-w-0 flex-col items-stretch gap-0.5 p-0.5 text-left sm:min-h-[88px] sm:p-1 ${
                   isSelected
-                    ? 'z-10 bg-violet-50 ring-2 ring-inset ring-violet-600'
+                    ? 'month-cal-selected z-10 bg-violet-50 ring-2 ring-inset ring-violet-600'
                     : slot.inMonth
-                      ? 'bg-white'
-                      : 'bg-slate-50'
+                      ? 'month-cal-plain bg-white'
+                      : 'month-cal-muted bg-slate-50'
                 }`}
               >
                 {/* Public holiday = the same thin red bar as the
@@ -236,6 +240,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
               </button>
             );
           })}
+        </div>
         </div>
       </div>
       {/* Small indicators under the grid, same style as the

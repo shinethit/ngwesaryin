@@ -147,16 +147,16 @@ describe('snow caps attached to the cards, never painted on scroll (v7.7.81)', (
     const q = '..\\..\\components\\SeasonalTheme.tsx'.replace(/\\/g, '/');
     expect(read(q)).toContain('syncSnowCaps');
   });
-  it('version 7.7.81 / 490, releasedAt untouched, 3 bullets, no admin', () => {
+  it('version 7.7.82 / 491, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.81');
-    expect(v.buildNumber).toBe(490);
+    expect(v.version).toBe('v7.7.82');
+    expect(v.buildNumber).toBe(491);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.81';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.81');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.82';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.82');
   });
 });
 

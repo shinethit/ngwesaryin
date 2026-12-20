@@ -35,12 +35,12 @@ describe('v7.7.78 doll beside safe-to-spend', () => {
     expect(safe).toContain("hideBalances ? '••••' : formatMMK(safe)");
   });
 
-  it('Windows paths normalise separators; version 7.7.81 / 490', () => {
+  it('Windows paths normalise separators; version 7.7.82 / 491', () => {
     expect(normalizeTestPath('src\\components\\SafeToSpendCard.tsx'))
       .toBe('src/components/SafeToSpendCard.tsx');
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.81');
-    expect(v.buildNumber).toBe(490);
+    expect(v.version).toBe('v7.7.82');
+    expect(v.buildNumber).toBe(491);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
   });
 });

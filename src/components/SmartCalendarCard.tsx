@@ -1,5 +1,5 @@
 import { ChristmasCellAccent } from './ChristmasCellAccent';
-import { MonthThemeCell, MonthThemeWash } from './MonthThemeCell';
+import { MonthThemeBackdrop, MonthThemeCell } from './MonthThemeCell';
 import { monthHeaderCss, monthThemeForMonth0 } from '../utils/monthThemes';
 import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ListTodo, Lock, NotebookPen, Store, Tag, Users, X } from 'lucide-react';
@@ -222,8 +222,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth(); // 0-indexed
-  // [v7.7.80] This month's quiet theme (wash + motifs only;
-  // geometry, rows and markers untouched — see MonthThemeCell).
+  // [v7.7.82] The displayed month's theme, automatically (one pale
+  // background + one corner mascot behind the whole grid, clean
+  // cells, small special-day marks; geometry, rows and markers
+  // untouched — see MonthThemeCell). Navigating months changes it.
   const monthTheme = monthThemeForMonth0(month);
 
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
@@ -637,14 +639,17 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           ))}
         </div>
 
-        {/* Days Matrix */}
-        <div className="grid w-full grid-cols-7 gap-px bg-slate-200">
+        {/* Days Matrix. [v7.7.82] One pale month background and
+            one corner mascot behind the WHOLE grid; the translucent
+            cells (.month-cal-* in index.css) render over it, so no
+            cell carries its own motif and nothing covers a word. */}
+        <div className="relative">
+          <MonthThemeBackdrop theme={monthTheme} />
+        <div className="relative grid w-full grid-cols-7 gap-px">
           {visibleSlots.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
               return (
-                <div key={idx} className={`relative bg-white/60 ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} p-1 opacity-40`}>
-                  <MonthThemeWash theme={monthTheme} />
-                </div>
+                <div key={idx} className={`month-cal-cell month-cal-muted relative bg-white/60 ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} p-1`} />
               );
             }
 
@@ -658,14 +663,14 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             const cellTone = getSmartDayCellTone(metrics?.net ?? 0, !!metrics);
             const isNavyCell = cellTone === 'navy' && !isSelected;
             const cellBg = isSelected
-              ? 'bg-violet-50/30'
+              ? 'month-cal-selected bg-violet-50/30'
               : isNavyCell
                 ? 'bg-[#1E3A5F]'
                 : cellTone === 'green'
-                  ? 'bg-emerald-50'
+                  ? 'month-cal-green bg-emerald-50'
                   : cellTone === 'red'
-                    ? 'bg-rose-50'
-                    : 'bg-white';
+                    ? 'month-cal-red bg-rose-50'
+                    : 'month-cal-plain bg-white';
 
             // [v7.7.0] Overlay facts for this day (enabled toggles only).
             const marketTown = overlays.market ? marketTownFor(slot.dateStr) : null;
@@ -712,7 +717,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 onClick={() => { setSelectedDayStr(slot.dateStr); setDetailDayStr(slot.dateStr); }}
                 aria-pressed={isSelected}
                 aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${pick('ဝင်ငွေ', 'income', lang)} ${formatMMK(metrics.income)}, ${pick('ထွက်ငွေ', 'expense', lang)} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
-                className={`${cellBg} ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} min-w-0 p-1 @[400px]:p-1.5 flex flex-col justify-between gap-0.5 transition-all cursor-pointer hover:bg-violet-50/40 relative isolate text-left w-full ${
+                className={`month-cal-cell ${cellBg} ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} min-w-0 p-1 @[400px]:p-1.5 flex flex-col justify-between gap-0.5 transition-all cursor-pointer hover:bg-violet-50/40 relative isolate text-left w-full ${
                   isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
               >
@@ -722,8 +727,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     plan and note markers, the date number and the
                     today circle stay readable, and the bar survives
                     selection and every cell tint. */}
-                {/* [v7.7.80] Month wash + motif first, so the red
-                    holiday bar and the Christmas cat paint over it. */}
+                {/* [v7.7.82] Ordinary days: nothing. A real special
+                    day: one small mark only. */}
                 <MonthThemeCell dateStr={slot.dateStr} variant="smart" />
                 {holiday && (
                   <span data-calendar-holiday-bar={slot.dateStr} aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rose-600" />
@@ -838,6 +843,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               </button>
             );
           })}
+        </div>
         </div>
       </div>
 

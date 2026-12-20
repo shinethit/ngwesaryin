@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.81");
-    expect(CURRENT_BUILD_NUMBER).toBe(490);
-    expect(VERSION_JSON.version).toBe("v7.7.81");
-    expect(VERSION_JSON.buildNumber).toBe(490);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.82");
+    expect(CURRENT_BUILD_NUMBER).toBe(491);
+    expect(VERSION_JSON.version).toBe("v7.7.82");
+    expect(VERSION_JSON.buildNumber).toBe(491);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.81");
-    expect(entry.buildNumber).toBe(490);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ဖုန်းမှာ Scroll လုပ်ရင် ကတ်ပေါ်က နှင်းတွေ တုန်နေပါသည်။ နှင်းဦးထုပ်ကို မျက်နှာပြင်ပေါ် သီးခြားအလွှာတစ်ခုအနေနဲ့ Scroll နေရာကို ကြည့်ပြီး ထပ်ခါထပ်ခါ ပြန်ဆွဲနေခဲ့လို့ iPhone က စာမျက်နှာကို အရင်ရွှေ့လိုက်ချိန်မှာ နှင်းက နောက်က လိုက်ဆွဲနေရပြီး တုန်သလို မြင်ရတာပါ။ နှင်းပွင့်တွေ စာသားပေါ် မကျအောင် ဖုံးထားတဲ့ အလွှာကလည်း အလားတူ နောက်ကျပါသည်။");
+    expect(entry.version).toBe("v7.7.82");
+    expect(entry.buildNumber).toBe(491);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — လအလိုက် အလှကို ရက်အကွက်တိုင်းမှာ ပုံလေးတစ်ပုံစီ ထည့်ထားခဲ့လို့ ပြက္ခဒိန်တစ်ခုလုံး ရှုပ်ထွေးပြီး ကိန်းဂဏန်းတွေ ဖတ်ရခက်သလို ဖြစ်နေပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

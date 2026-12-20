@@ -87,13 +87,13 @@ describe('every month its own theme (v7.7.80)', () => {
     expect(smart).toContain('<MonthThemeCell dateStr={slot.dateStr} variant="smart" />');
     expect(planner).toContain('<MonthThemeCell dateStr={slot.dateStr} variant="planner" />');
     // Under every word, never a tap target.
-    expect(cell).toContain('pointer-events-none absolute inset-0 -z-10 overflow-hidden');
+    expect(cell).toContain('pointer-events-none absolute inset-0 overflow-hidden'); // v7.7.82 backdrop behind the grid
     expect(smart).toContain('relative isolate text-left');
     expect(planner).toContain('relative isolate flex min-h-[68px]');
     // The red holiday bar and the Christmas cat still paint over it,
     // and Christmas Day gets no second motif.
     expect(smart.indexOf('MonthThemeCell dateStr')).toBeLessThan(smart.indexOf('data-calendar-holiday-bar'));
-    expect(cell).toContain("special === 'christmas' ? null");
+    expect(cell).toContain("if (!special || special === 'christmas') return null;"); // v7.7.82 clean cells, small marks only
     // Two toggle rows and the cell sizes are exactly as before.
     expect(smart.split('data-calendar-toggle-row').length - 1).toBe(1);
     expect(smart.split('data-calendar-astro-row').length - 1).toBe(1);
@@ -103,14 +103,14 @@ describe('every month its own theme (v7.7.80)', () => {
   });
   it('the Santa hat sits on the cat head, not beside it', () => {
     const a = read('../../components/ChristmasCellAccent.tsx');
-    expect(a).toContain('left-[8px] top-[-2px]');
-    expect(a).toContain('sm:left-[10px]');
+    expect(a).toContain('left-[7px] top-[-1px]'); // v7.7.82 small mark
+    expect(a).toContain('sm:left-[8px]');
     expect(a).toContain("transformOrigin: '46% 86%'");
     expect(a).not.toContain('left-[14px]');
-    // Cat, snowman and cell background otherwise exactly as shipped.
+    // Cat and snowman stay, as one small mark (v7.7.82).
     expect(a).toContain('data-christmas-cat="true"');
     expect(a).toContain('data-christmas-snowman="true"');
-    expect(a).toContain('h-[35px] w-[35px]');
+    expect(a).toContain('h-[25px] w-[25px]'); // v7.7.82 small mark, not cell art
   });
 });
 
@@ -140,19 +140,19 @@ describe('calm snow: behind the content, piled on the edges (v7.7.80, caps rebui
   });
   it('backslash paths read the same files (Windows)', () => {
     const p = '..\\..\\components\\MonthThemeCell.tsx'.replace(/\\/g, '/');
-    expect(read(p)).toContain('data-month-theme-cell');
+    expect(read(p)).toContain('data-month-backdrop');
     const q = '..\\snowCaps.ts'.replace(/\\/g, '/');
     expect(read(q)).toContain('flakeCountForWidth');
   });
-  it('version 7.7.81 / 490, releasedAt untouched, 3 bullets, no admin', () => {
+  it('version 7.7.82 / 491, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.81');
-    expect(v.buildNumber).toBe(490);
+    expect(v.version).toBe('v7.7.82');
+    expect(v.buildNumber).toBe(491);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.81';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.81');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.82';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.82');
   });
 });

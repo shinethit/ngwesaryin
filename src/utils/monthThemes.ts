@@ -6,11 +6,17 @@
 // twelve months, the special days and the text contrast are
 // unit-testable.
 //
-// Every wash is a translucent rgba pair, never an opaque colour:
-// the cell's own background (white, a net tint, navy, or the dark
-// theme's surface) shows through, the date numbers and markers
-// stay exactly as readable, and no layout, row or cell size moves.
-// Wash alpha stays at or below 0.13 (pinned by test, with the
+// [v7.7.82] The theme lives on the WHOLE calendar, never in every
+// cell (user order 2026-12-20: a motif in each cell was clutter).
+// One very pale month-tinted background sits behind the whole grid
+// with exactly one seasonal mascot in a corner; ordinary cells are
+// completely clean, and a real special day carries only a small
+// mark. The theme follows the displayed month automatically —
+// navigating months changes it, no manual picker exists or is
+// needed. Cells are translucent (see index.css .month-cal-*) so
+// the pale background shows through while the numbers stay dark
+// and readable; no layout, row or cell size moves. The wash pair
+// below is the month's two tint colours (alpha pinned by test,
 // composited contrast computed there too).
 //
 // Special days never invent a date. Valentine's Day (14 February),
@@ -57,6 +63,8 @@ export interface MonthTheme {
   accent: string;
   accent2: string;
   accent3: string;
+  /** The one corner mascot for this month (our own mascots). */
+  mascot: 'cat' | 'doll' | 'owls';
 }
 
 const T = (
@@ -73,45 +81,46 @@ const T = (
   accent: string,
   accent2: string,
   accent3: string,
-): MonthTheme => ({ month, key, nameMy, nameEn, motif, washA, washB, headA, headB, border, accent, accent2, accent3 });
+  mascot: MonthTheme['mascot'],
+): MonthTheme => ({ month, key, nameMy, nameEn, motif, washA, washB, headA, headB, border, accent, accent2, accent3, mascot });
 
 export const MONTH_THEMES: MonthTheme[] = [
   T(1, 'winter', 'ဆောင်းတွင်း', 'Winter', 'snowflake',
     [125, 186, 232, 0.12], [199, 224, 248, 0.06], [96, 155, 214, 0.30], [186, 219, 247, 0.18],
-    'rgba(96,155,214,0.55)', '#4a86c4', '#8fc0e8', '#c7e0f8'),
+    'rgba(96,155,214,0.55)', '#4a86c4', '#8fc0e8', '#c7e0f8', 'owls'),
   T(2, 'valentine', 'ချစ်သူများလ', 'Valentine', 'heart',
     [249, 168, 192, 0.13], [253, 214, 226, 0.07], [244, 114, 160, 0.28], [251, 190, 211, 0.18],
-    'rgba(244,114,160,0.55)', '#e11d63', '#f472a0', '#fbc2d6'),
+    'rgba(244,114,160,0.55)', '#e11d63', '#f472a0', '#fbc2d6', 'cat'),
   T(3, 'summer', 'နွေဦး', 'Warm summer', 'sun',
     [251, 191, 86, 0.12], [254, 230, 178, 0.06], [245, 158, 40, 0.28], [252, 211, 116, 0.18],
-    'rgba(245,158,40,0.55)', '#d97706', '#f59e0b', '#fcd34d'),
+    'rgba(245,158,40,0.55)', '#d97706', '#f59e0b', '#fcd34d', 'doll'),
   T(4, 'thingyan', 'သင်္ကြန်', 'Thingyan', 'thingyan',
     [56, 178, 230, 0.12], [250, 204, 64, 0.08], [14, 150, 210, 0.28], [250, 204, 64, 0.22],
-    'rgba(14,150,210,0.55)', '#0284c7', '#38bdf8', '#eab308'),
+    'rgba(14,150,210,0.55)', '#0284c7', '#38bdf8', '#eab308', 'cat'),
   T(5, 'mango', 'သရက်သီးလ', 'Mango season', 'mango',
     [251, 176, 64, 0.12], [163, 217, 140, 0.08], [240, 140, 30, 0.28], [190, 226, 150, 0.20],
-    'rgba(240,140,30,0.55)', '#ea7a08', '#f6b73c', '#4d9a3d'),
+    'rgba(240,140,30,0.55)', '#ea7a08', '#f6b73c', '#4d9a3d', 'doll'),
   T(6, 'rain-start', 'မိုးစရွာ', 'Rain begins', 'rain-light',
     [125, 170, 220, 0.10], [190, 216, 240, 0.06], [90, 140, 200, 0.26], [170, 204, 236, 0.16],
-    'rgba(90,140,200,0.50)', '#5b8cc4', '#93bde4', '#c4dcf4'),
+    'rgba(90,140,200,0.50)', '#5b8cc4', '#93bde4', '#c4dcf4', 'owls'),
   T(7, 'rain-heavy', 'မိုးသည်းထန်', 'Heavy rain', 'rain-heavy',
     [70, 120, 190, 0.13], [140, 180, 225, 0.07], [45, 95, 170, 0.32], [120, 165, 220, 0.20],
-    'rgba(45,95,170,0.60)', '#2d5faa', '#5f8fd0', '#a9c8ec'),
+    'rgba(45,95,170,0.60)', '#2d5faa', '#5f8fd0', '#a9c8ec', 'cat'),
   T(8, 'rain-green', 'စိမ်းလန်းမိုးလ', 'Green rains', 'rain-leaf',
     [74, 180, 130, 0.12], [140, 200, 220, 0.07], [30, 150, 105, 0.28], [120, 195, 215, 0.18],
-    'rgba(30,150,105,0.55)', '#14906b', '#3d9bd6', '#7ed3a6'),
+    'rgba(30,150,105,0.55)', '#14906b', '#3d9bd6', '#7ed3a6', 'owls'),
   T(9, 'transition', 'ရာသီအကူးအပြောင်း', 'Season turns', 'leaf-drop',
     [64, 180, 170, 0.10], [250, 200, 90, 0.09], [20, 150, 145, 0.26], [248, 190, 80, 0.22],
-    'rgba(20,150,145,0.50)', '#0f8a82', '#e8930c', '#f6c453'),
+    'rgba(20,150,145,0.50)', '#0f8a82', '#e8930c', '#f6c453', 'doll'),
   T(10, 'thadingyut', 'သီတင်းကျွတ်', 'Thadingyut lights', 'lantern',
     [124, 92, 200, 0.11], [251, 190, 80, 0.10], [100, 70, 180, 0.28], [250, 180, 70, 0.24],
-    'rgba(150,110,60,0.60)', '#d97706', '#dc2626', '#fbbf24'),
+    'rgba(150,110,60,0.60)', '#d97706', '#dc2626', '#fbbf24', 'owls'),
   T(11, 'tazaungdaing', 'တန်ဆောင်တိုင်', 'Tazaungdaing balloons', 'balloon',
     [90, 150, 225, 0.11], [251, 176, 90, 0.09], [60, 120, 205, 0.28], [250, 165, 75, 0.22],
-    'rgba(60,120,205,0.55)', '#dc2626', '#f59e0b', '#2563eb'),
+    'rgba(60,120,205,0.55)', '#dc2626', '#f59e0b', '#2563eb', 'cat'),
   T(12, 'christmas', 'ခရစ္စမတ်', 'Christmas', 'christmas',
     [22, 140, 95, 0.11], [220, 60, 70, 0.07], [10, 115, 80, 0.30], [215, 55, 65, 0.20],
-    'rgba(10,115,80,0.60)', '#0a7350', '#dc2626', '#eab308'),
+    'rgba(10,115,80,0.60)', '#0a7350', '#dc2626', '#eab308', 'doll'),
 ];
 
 /** Theme for a 0-indexed month (Date.getMonth()). */
@@ -126,8 +135,19 @@ export function monthThemeForDate(dateStr: string): MonthTheme {
 
 export const rgbaCss = (c: Rgba): string => `rgba(${c[0]},${c[1]},${c[2]},${c[3]})`;
 
-export const monthWashCss = (t: MonthTheme): string =>
-  `linear-gradient(150deg, ${rgbaCss(t.washA)} 0%, ${rgbaCss(t.washB)} 100%)`;
+/** [v7.7.82] The one pale background behind the whole grid: a soft
+ *  glow of the month's first tint at the top-left over a calm
+ *  diagonal of the two tints, on white. Alphas are fixed here (not
+ *  the old per-cell ones) and pinned by test: strong enough to read
+ *  as the month's colour in the gaps and framing, pale enough that
+ *  a translucent cell over it keeps the date number above 9:1. */
+export const BACKDROP_GLOW_ALPHA = 0.24;
+export const BACKDROP_A_ALPHA = 0.3;
+export const BACKDROP_B_ALPHA = 0.15;
+const withAlpha = (c: Rgba, a: number): string => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+export const monthBackdropCss = (t: MonthTheme): string =>
+  `radial-gradient(120% 90% at 0% 0%, ${withAlpha(t.washA, BACKDROP_GLOW_ALPHA)} 0%, rgba(255,255,255,0) 55%), ` +
+  `linear-gradient(155deg, ${withAlpha(t.washA, BACKDROP_A_ALPHA)} 0%, ${withAlpha(t.washB, BACKDROP_B_ALPHA)} 58%, ${withAlpha(t.washA, BACKDROP_B_ALPHA)} 100%), #ffffff`;
 
 export const monthHeaderCss = (t: MonthTheme): string =>
   `linear-gradient(90deg, ${rgbaCss(t.headA)} 0%, ${rgbaCss(t.headB)} 100%)`;

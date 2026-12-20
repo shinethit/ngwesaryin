@@ -907,3 +907,43 @@ label,
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Noto Sans Thai", "Thonburi", "Noto Sans SC", "PingFang SC", "Heiti SC", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
   font-synthesis: weight style;
 }
+
+/* [v7.7.82] Whole-calendar month theme (user order 2026-12-20: a
+   motif in every cell was clutter). ONE pale month-tinted
+   background and ONE corner mascot sit BEHIND each calendar grid
+   (MonthThemeBackdrop); the cells below are translucent so that
+   background shows through softly, ordinary cells carry no art at
+   all, and the date numbers stay dark and readable (contrast
+   computed in monthBackdrop7782.test.ts: plain cell over the
+   strongest backdrop point stays above 9:1). The old Tailwind
+   tone classes stay on the elements (navy net cells keep their
+   opaque navy exactly); these unlayered rules only set the
+   translucent ground, !important so the dark tokens' opaque
+   surfaces cannot paint the backdrop out. Grid lines are the 1px
+   gap plus a hairline outline inside each cell (outline, never
+   border or shadow: outer geometry and the selected ring are
+   untouched). */
+.month-cal-cell {
+  outline: 1px solid rgba(100, 116, 139, 0.16);
+  outline-offset: -1px;
+}
+.month-cal-plain { background-color: rgba(255, 255, 255, 0.68) !important; }
+.month-cal-green { background-color: rgba(214, 243, 228, 0.74) !important; }
+.month-cal-red { background-color: rgba(252, 224, 233, 0.74) !important; }
+.month-cal-muted { background-color: rgba(255, 255, 255, 0.48) !important; }
+.month-cal-mascot { opacity: 0.85; }
+.month-cal-selected { background-color: rgba(238, 222, 255, 0.82) !important; }
+button.month-cal-plain:hover,
+button.month-cal-green:hover,
+button.month-cal-red:hover { background-color: rgba(245, 235, 255, 0.88) !important; }
+html[data-theme='dark'] .month-cal-cell { outline-color: rgba(255, 255, 255, 0.1); }
+html[data-theme='dark'] .month-cal-wash { filter: brightness(0.34) saturate(1.35); }
+html[data-theme='dark'] .month-cal-mascot { opacity: 0.72; }
+html[data-theme='dark'] .month-cal-plain { background-color: rgba(22, 16, 34, 0.8) !important; }
+html[data-theme='dark'] .month-cal-green { background-color: rgba(16, 40, 34, 0.84) !important; }
+html[data-theme='dark'] .month-cal-red { background-color: rgba(46, 22, 38, 0.84) !important; }
+html[data-theme='dark'] .month-cal-muted { background-color: rgba(22, 16, 34, 0.52) !important; }
+html[data-theme='dark'] .month-cal-selected { background-color: rgba(62, 34, 98, 0.9) !important; }
+html[data-theme='dark'] button.month-cal-plain:hover,
+html[data-theme='dark'] button.month-cal-green:hover,
+html[data-theme='dark'] button.month-cal-red:hover { background-color: rgba(46, 32, 72, 0.92) !important; }

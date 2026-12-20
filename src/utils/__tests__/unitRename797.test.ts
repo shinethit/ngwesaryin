@@ -360,17 +360,17 @@ describe('display sites normalize the stored unit (v7.5.97 source assertions)', 
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.81");
-    expect(CURRENT_BUILD_NUMBER).toBe(490);
-    expect(VERSION_JSON.version).toBe("v7.7.81");
-    expect(VERSION_JSON.buildNumber).toBe(490);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.82");
+    expect(CURRENT_BUILD_NUMBER).toBe(491);
+    expect(VERSION_JSON.version).toBe("v7.7.82");
+    expect(VERSION_JSON.buildNumber).toBe(491);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.81");
-    expect(entry.buildNumber).toBe(490);
+    expect(entry.version).toBe("v7.7.82");
+    expect(entry.buildNumber).toBe(491);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကတ်ပေါ်က နှင်း မတုန်တော့ပါ");
-    expect(entry.titleEn).toBe("The snow on the cards no longer trembles");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန်အလှက တစ်ခုလုံးမှာပဲ၊ အကွက်တွေ ရှင်းသွားပါပြီ");
+    expect(entry.titleEn).toBe("The calendar theme is on the whole calendar, and the cells are clean");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

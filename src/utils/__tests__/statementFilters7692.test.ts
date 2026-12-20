@@ -619,27 +619,27 @@ describe('filter card wiring: statement only, no locks, no creation', () => {
 
 describe('Version bump to v7.6.97 (build 411)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
-    expect(VERSION_JSON.version).toBe('v7.7.73');
-    expect(VERSION_JSON.buildNumber).toBe(482);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
+    expect(VERSION_JSON.version).toBe('v7.7.74');
+    expect(VERSION_JSON.buildNumber).toBe(483);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe('v7.7.73');
-    expect(entry.buildNumber).toBe(482);
+    expect(entry.version).toBe('v7.7.74');
+    expect(entry.buildNumber).toBe(483);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အစီအစဉ် ပြက္ခဒိန်");
-    expect(entry.titleEn).toBe("Planner calendar");
+    expect(entry.titleMy).toBe("လုပ်စရာအသေး (Sub To Do) + နဂါးခေါင်း + အရောင်စုံ icon");
+    expect(entry.titleEn).toBe("Subtasks, naga chip and coloured quick icons");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ် (Planner) က စာရင်းပုံစံပဲ ရှိပြီး ပြက္ခဒိန်နဲ့ မကြည့်နိုင်ပါ။ စာရင်းပြက္ခဒိန်ချုပ် (Smart Calendar) မှာလည်း အစီအစဉ်တွေကို မှတ်စုအရေအတွက်ထဲ ရောရေတွက်ထားလို့ ဘောပင်အမှတ်က မှတ်စုလား၊ အစီအစဉ်လား မခွဲနိုင်ဘဲ ရက်အသေးစိတ်မှာလည်း အစီအစဉ် မပေါ်ပါ။ ဥပုသ်က အဖွင့်အပိတ် ခလုတ်တစ်ခု နေရာယူထားပြီး ရုံးပိတ်ရက် အစက်ကလည်း အခြားအမှတ်တွေနဲ့ ရောနေကာ နဂါးခေါင်းက မြှားလေးပဲ ဖြစ်ပါသည်။');
-    expect(entry.changesEn[0]).toContain('Root cause — the Planner was a list only, with no calendar to see it on. In the Calendar Summary (Smart Calendar) plans were counted inside the notes count, so the pen marker could mean a note, a plan, or both, and the day detail showed no plans at all. The Sabbath took up a toggle, the public-holiday dot crowded the other markers, and the naga head was only a small arrow.');
+    expect(entry.changesMy[0]).toContain('ဘာကြောင့် ဖြစ်ရတာလဲ — နဂါးခေါင်းပုံကို ပြက္ခဒိန်ရက်ကွက်တိုင်းထဲ ထည့်ထားမိလို့ နေရာမှားနေပြီး အရပ်မျက်နှာလည်း မရှင်းပါ။ အစီအစဉ် (Planner) မှာလည်း လုပ်စရာတစ်ခုအောက်က လုပ်စရာအသေးတွေ (Sub To Do) ခွဲထည့်၍ မရဘဲ တိုးတက်မှုလည်း မမြင်ရပါ။ ပင်မစာမျက်နှာ အမြန်ဝင်ရောက်ရန် (Quick Access) icon ၆ ခုကလည်း ခရမ်းရောင် တစ်ခုတည်းဖြင့် မှိုင်းနေပါသည်။');
+    expect(entry.changesEn[0]).toContain('Root cause — the naga head picture had been put inside every calendar day cell, the wrong place for it, and the direction was unclear. A plan also could not carry subtasks (Sub To Do), so progress on a bigger task was invisible, and the six Quick Access icons on Home were all one dull violet.');
   });
 
   it('the v7.6.91 entry is preserved below the new entries, and the change log has no Admin content', () => {
-    const prev = VERSION_HISTORY[77];
+    const prev = VERSION_HISTORY[78];
     expect(prev.version).toBe('v7.6.91');
     expect(prev.buildNumber).toBe(405);
     expect(prev.titleEn).toBe('The Merge All button now explains itself before any search');

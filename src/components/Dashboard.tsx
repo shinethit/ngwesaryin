@@ -37,7 +37,8 @@ import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 import type { JournalSyncState } from '../hooks/useJournal';
-import { parsePlan, parsePlanMeta, planIsDone, type PlanMeta } from '../utils/journalInsights';
+import { parsePlan, parsePlanMeta, planIsDone, type PlanMeta, type PlanSubtask } from '../utils/journalInsights';
+import { PlanSubtaskProgress } from './PlanSubtasks';
 import { plansByDate } from '../utils/plannerCalendar';
 import { loadCalendarOverlays } from '../utils/calendarOverlays';
 import { formatJournalDateLabel } from '../utils/journal';
@@ -102,8 +103,9 @@ interface DashboardProps {
   onOpenJournalSettings?: () => void;
   // [v7.7.55] Day-journal card Planner popup: the same App plan
   // handlers the full Journal Planner uses.
-  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta) => void;
-  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => void;
+  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => void;
+  onTogglePlanSubtask?: (entry: JournalEntry, index: number) => void;
   onConvertPlan?: (entry: JournalEntry) => void;
   // [v7.7.4] WiseFlow #5 typed Quick Add: the existing creation
   // path (App threads handleCreatePotTransfer, which is the
@@ -135,7 +137,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onChangeSelectedWalletIds, onExplicitSelection,
   journalEnabled, journalEntries, journalSyncStateById, journalIsGuest,
   onJournalMonthChange, onAddJournal, onEditJournal, onDeleteJournal, onTogglePlanDone,
-  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings, onCreatePlan, onUpdatePlan, onConvertPlan,
+  journalLocked, journalPinHash, journalPinSalt, onUnlockJournal, onOpenJournalSettings, onCreatePlan, onUpdatePlan, onTogglePlanSubtask, onConvertPlan,
   onQuickAddTransaction, desktopQuickAdd, demoActive, onLoadDemoData, onClearDemoData,
 }) => {
   const { invitedWorkspaces, sharedWalletScopeOverrides: ctxScopeOverrides } = useAuth();
@@ -780,11 +782,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
           className={`min-h-0 overflow-hidden ${minimalMode ? 'invisible' : ''}`}
         >
         <div className="grid grid-cols-6 gap-1 pt-1" data-quick-access-row>
-          {/* 1. Reports (Primary Royal Violet & Gold highlight) */}
+          {/* [v7.7.74] All six Quick Access icons are live coloured
+              tiles (user order 2026-12-20): each shortcut its own
+              vivid gradient with a white duotone icon, same 28px
+              tile and same row height — colour only, no bloat.
+              1. Reports */}
           <button type="button" onClick={() => onSelectTab('reports')}
             className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100/80 border border-violet-200/80 transition-all active:scale-95 cursor-pointer">
-            <div className="w-7 h-7 rounded-full bg-[#3A005D] text-amber-300 flex items-center justify-center shadow-xs">
-              <JadeNavIcon name="reports" active className="w-3.5 h-3.5" />
+            <div data-quick-icon="reports" className="w-7 h-7 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white flex items-center justify-center shadow-xs">
+              <JadeNavIcon name="reports" active className="w-4 h-4" />
             </div>
             <span className="min-w-0 break-words text-[9px] font-bold text-[#230039] leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.reports', lang)}
@@ -795,8 +801,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {powerModules.shops ? (
             <button type="button" onClick={() => onSelectTab('budget')}
               className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
-              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
-                <JadeNavIcon name="budget" className="w-3.5 h-3.5" />
+              <div data-quick-icon="budget" className="w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center shadow-xs">
+                <JadeNavIcon name="budget" active className="w-4 h-4" />
               </div>
               <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.budget', lang)}
@@ -805,8 +811,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           ) : (
             <button type="button" onClick={() => onSelectTab('categories')}
               className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
-              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
-                <JadeNavIcon name="categories" className="w-3.5 h-3.5" />
+              <div data-quick-icon="categories" className="w-7 h-7 rounded-xl bg-gradient-to-br from-orange-400 to-rose-500 text-white flex items-center justify-center shadow-xs">
+                <JadeNavIcon name="categories" active className="w-4 h-4" />
               </div>
               <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.categories', lang)}
@@ -817,8 +823,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* 3. Wallets */}
           <button type="button" onClick={() => onSelectTab('wallets')}
             className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
-            <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
-              <JadeNavIcon name="wallets" className="w-3.5 h-3.5" />
+            <div data-quick-icon="wallets" className="w-7 h-7 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-xs">
+              <JadeNavIcon name="wallets" active className="w-4 h-4" />
             </div>
             <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.wallets', lang)}
@@ -828,8 +834,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* 4. Debts */}
           <button type="button" onClick={() => onSelectTab('debts')}
             className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
-            <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
-              <JadeNavIcon name="debts" className="w-3.5 h-3.5" />
+            <div data-quick-icon="debts" className="w-7 h-7 rounded-xl bg-gradient-to-br from-rose-400 to-red-600 text-white flex items-center justify-center shadow-xs">
+              <JadeNavIcon name="debts" active className="w-4 h-4" />
             </div>
             <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.debts', lang)}
@@ -839,8 +845,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* 5. Records */}
           <button type="button" onClick={() => onSelectTab('transactions')}
             className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
-            <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
-              <JadeNavIcon name="transactions" className="w-3.5 h-3.5" />
+            <div data-quick-icon="transactions" className="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-white flex items-center justify-center shadow-xs">
+              <JadeNavIcon name="transactions" active className="w-4 h-4" />
             </div>
             <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
               {t('nav.records', lang)}
@@ -851,8 +857,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {powerModules.shops ? (
             <button type="button" onClick={() => onSelectTab('compare')}
               className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
-              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
-                <JadeNavIcon name="compare" className="w-3.5 h-3.5" />
+              <div data-quick-icon="compare" className="w-7 h-7 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 text-white flex items-center justify-center shadow-xs">
+                <JadeNavIcon name="compare" active className="w-4 h-4" />
               </div>
               <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.compare', lang)}
@@ -861,8 +867,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           ) : (
             <button type="button" onClick={() => onSelectTab('settings')}
               className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 rounded-xl bg-slate-50/90 hover:bg-violet-50/70 border border-slate-200/80 transition-all active:scale-95 cursor-pointer">
-              <div className="w-7 h-7 rounded-full bg-violet-50 text-violet-700 flex items-center justify-center">
-                <JadeNavIcon name="settings" className="w-3.5 h-3.5" />
+              <div data-quick-icon="settings" className="w-7 h-7 rounded-xl bg-gradient-to-br from-pink-400 to-fuchsia-600 text-white flex items-center justify-center shadow-xs">
+                <JadeNavIcon name="settings" active className="w-4 h-4" />
               </div>
               <span className="min-w-0 break-words text-[9px] font-bold text-slate-700 leading-[1.35] text-center [overflow-wrap:anywhere]">
                 {t('nav.settings', lang)}
@@ -1051,6 +1057,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <span className={`min-w-0 flex-1 truncate text-xs font-bold ${done ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
                           {parsePlan(entry).title}
                         </span>
+                        <PlanSubtaskProgress entry={entry} />
                         {meta.repeat && <Repeat className="h-3 w-3 shrink-0 text-violet-600" />}
                       </button>
                     </li>
@@ -1097,6 +1104,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onTogglePlanDone={onTogglePlanDone}
               onCreatePlan={onCreatePlan}
               onUpdatePlan={onUpdatePlan}
+              onTogglePlanSubtask={onTogglePlanSubtask}
               onConvertPlan={onConvertPlan}
               locked={journalLocked}
               pinHash={journalPinHash}

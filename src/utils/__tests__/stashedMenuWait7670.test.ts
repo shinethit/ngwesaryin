@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.73");
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
-    expect(VERSION_JSON.version).toBe("v7.7.73");
-    expect(VERSION_JSON.buildNumber).toBe(482);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.74");
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
+    expect(VERSION_JSON.version).toBe("v7.7.74");
+    expect(VERSION_JSON.buildNumber).toBe(483);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.73");
-    expect(entry.buildNumber).toBe(482);
+    expect(entry.version).toBe("v7.7.74");
+    expect(entry.buildNumber).toBe(483);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("အစီအစဉ် ပြက္ခဒိန်");
-    expect(entry.titleEn).toBe("Planner calendar");
+    expect(entry.titleMy).toBe("လုပ်စရာအသေး (Sub To Do) + နဂါးခေါင်း + အရောင်စုံ icon");
+    expect(entry.titleEn).toBe("Subtasks, naga chip and coloured quick icons");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.73';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.74';");
   });
 });

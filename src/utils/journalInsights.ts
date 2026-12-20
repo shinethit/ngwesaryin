@@ -1145,13 +1145,64 @@ export function isPlanEntry(entry: Pick<JournalEntry, 'text'>): boolean {
 export function planIsDone(entry: Pick<JournalEntry, 'text'>): boolean {
   return /(^|\s)#plan-done(\s|$)/iu.test(entry.text);
 }
-export function buildPlanText(title: string, note: string, done: boolean, meta?: PlanMeta | null): string {
+// [v7.7.74] To Do + Sub To Do (user order 2026-12-20): subtasks
+// are ordinary checklist lines ("- [ ] …" / "- [x] …", the
+// journal's own markdown) inside the SAME plan entry, between
+// the note and the marker line. No schema change, no second data
+// path: storage, sync, tombstone, conflict keep-both, guest-local
+// and the PIN lock are inherited exactly, and the server only
+// ever sees the entry text it already stores. Backward
+// compatible both ways: a plan without subtasks is byte-identical
+// to before, and an older app version simply shows the checklist
+// lines in the plan's note (readable, never lost). A checklist
+// typed into an old plan's note becomes its subtasks here.
+export interface PlanSubtask { title: string; done: boolean }
+const PLAN_SUBTASK_LINE = /^\s*[-*]\s+\[( |x|X)\]\s+(.*\S)\s*$/;
+
+export function parsePlanSubtasks(entry: Pick<JournalEntry, 'text'>): PlanSubtask[] {
+  const out: PlanSubtask[] = [];
+  // Line 0 is the plan title, never a subtask.
+  for (const line of entry.text.split('\n').slice(1)) {
+    const m = PLAN_SUBTASK_LINE.exec(line);
+    if (m) out.push({ title: m[2].trim(), done: m[1].toLowerCase() === 'x' });
+  }
+  return out;
+}
+export function planSubtaskProgress(entry: Pick<JournalEntry, 'text'>): { done: number; total: number } {
+  const subtasks = parsePlanSubtasks(entry);
+  return { done: subtasks.filter((s) => s.done).length, total: subtasks.length };
+}
+/** Tick/untick ONE subtask line in place — every other byte of
+ *  the entry (title, note, markers, meta token) is untouched. An
+ *  out-of-range index returns the text unchanged. */
+export function togglePlanSubtaskText(text: string, index: number): string {
+  const lines = text.split('\n');
+  let seen = -1;
+  for (let i = 1; i < lines.length; i++) {
+    const m = PLAN_SUBTASK_LINE.exec(lines[i]);
+    if (!m) continue;
+    seen += 1;
+    if (seen === index) {
+      lines[i] = `- [${m[1].toLowerCase() === 'x' ? ' ' : 'x'}] ${m[2].trim()}`;
+      return lines.join('\n');
+    }
+  }
+  return text;
+}
+
+export function buildPlanText(title: string, note: string, done: boolean, meta?: PlanMeta | null, subtasks?: PlanSubtask[] | null): string {
   const head = title.trim();
   const body = note.trim();
   // [v7.7.57] Optional repeat/reminder/priority token; absent =
   // the exact pre-7.7.57 text, byte for byte.
   const markers = ['#plan', planMetaToken(meta), done ? '#plan-done' : ''].filter(Boolean).join(' ');
-  return body ? `${head}\n${body}\n${markers}` : `${head}\n${markers}`;
+  // [v7.7.74] One line per subtask; blank rows dropped, a pasted
+  // line break folded to a space so one subtask is always one line.
+  const subs = (subtasks || [])
+    .map((s) => ({ title: s.title.replace(/\s*\n\s*/g, ' ').trim(), done: s.done }))
+    .filter((s) => s.title)
+    .map((s) => `- [${s.done ? 'x' : ' '}] ${s.title}`);
+  return [head, ...(body ? [body] : []), ...subs, markers].join('\n');
 }
 export function parsePlan(entry: Pick<JournalEntry, 'text'>): { title: string; note: string; done: boolean } {
   const clean = stripPlanMetaToken(entry.text)
@@ -1162,7 +1213,8 @@ export function parsePlan(entry: Pick<JournalEntry, 'text'>): { title: string; n
   const lines = clean.split('\n');
   return {
     title: (lines[0] || '').trim(),
-    note: lines.slice(1).join('\n').trim(),
+    // [v7.7.74] Subtask checklist lines are not note text.
+    note: lines.slice(1).filter((l) => !PLAN_SUBTASK_LINE.test(l)).join('\n').trim(),
     done: planIsDone(entry),
   };
 }
@@ -1352,7 +1404,9 @@ export function buildNextPlanOccurrence(
   return {
     id: planSpawnId(entry.id, date),
     date,
-    text: buildPlanText(plan.title, plan.note, false, meta),
+    // [v7.7.74] The next occurrence carries the same subtasks,
+    // all unticked — a repeating task repeats whole.
+    text: buildPlanText(plan.title, plan.note, false, meta, parsePlanSubtasks(entry).map((s) => ({ ...s, done: false }))),
     createdAt: entry.createdAt,
   };
 }

@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.73");
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
-    expect(VERSION_JSON.version).toBe("v7.7.73");
-    expect(VERSION_JSON.buildNumber).toBe(482);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.74");
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
+    expect(VERSION_JSON.version).toBe("v7.7.74");
+    expect(VERSION_JSON.buildNumber).toBe(483);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.73");
-    expect(top.buildNumber).toBe(482);
+    expect(top.version).toBe("v7.7.74");
+    expect(top.buildNumber).toBe(483);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('feature');
-    expect(top.titleMy).toBe("အစီအစဉ် ပြက္ခဒိန်");
-    expect(top.titleEn).toBe("Planner calendar");
+    expect(top.titleMy).toBe("လုပ်စရာအသေး (Sub To Do) + နဂါးခေါင်း + အရောင်စုံ icon");
+    expect(top.titleEn).toBe("Subtasks, naga chip and coloured quick icons");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ် (Planner) က စာရင်းပုံစံပဲ ရှိပြီး ပြက္ခဒိန်နဲ့ မကြည့်နိုင်ပါ။ စာရင်းပြက္ခဒိန်ချုပ် (Smart Calendar) မှာလည်း အစီအစဉ်တွေကို မှတ်စုအရေအတွက်ထဲ ရောရေတွက်ထားလို့ ဘောပင်အမှတ်က မှတ်စုလား၊ အစီအစဉ်လား မခွဲနိုင်ဘဲ ရက်အသေးစိတ်မှာလည်း အစီအစဉ် မပေါ်ပါ။ ဥပုသ်က အဖွင့်အပိတ် ခလုတ်တစ်ခု နေရာယူထားပြီး ရုံးပိတ်ရက် အစက်ကလည်း အခြားအမှတ်တွေနဲ့ ရောနေကာ နဂါးခေါင်းက မြှားလေးပဲ ဖြစ်ပါသည်။");
-    expect(top.changesEn[0]).toBe("Root cause — the Planner was a list only, with no calendar to see it on. In the Calendar Summary (Smart Calendar) plans were counted inside the notes count, so the pen marker could mean a note, a plan, or both, and the day detail showed no plans at all. The Sabbath took up a toggle, the public-holiday dot crowded the other markers, and the naga head was only a small arrow.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နဂါးခေါင်းပုံကို ပြက္ခဒိန်ရက်ကွက်တိုင်းထဲ ထည့်ထားမိလို့ နေရာမှားနေပြီး အရပ်မျက်နှာလည်း မရှင်းပါ။ အစီအစဉ် (Planner) မှာလည်း လုပ်စရာတစ်ခုအောက်က လုပ်စရာအသေးတွေ (Sub To Do) ခွဲထည့်၍ မရဘဲ တိုးတက်မှုလည်း မမြင်ရပါ။ ပင်မစာမျက်နှာ အမြန်ဝင်ရောက်ရန် (Quick Access) icon ၆ ခုကလည်း ခရမ်းရောင် တစ်ခုတည်းဖြင့် မှိုင်းနေပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — the naga head picture had been put inside every calendar day cell, the wrong place for it, and the direction was unclear. A plan also could not carry subtasks (Sub To Do), so progress on a bigger task was invisible, and the six Quick Access icons on Home were all one dull violet.");
   });
 });

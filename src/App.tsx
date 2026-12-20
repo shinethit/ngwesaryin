@@ -10,7 +10,7 @@ import { versionText } from './utils/versionText';
 import { fmtCount } from './utils/myanmarDigits';
 import { GuestMigrationModal } from './components/GuestMigrationModal';
 import { JournalView } from './components/JournalView';
-import { EMPTY_PLAN_META, buildNextPlanOccurrence, buildPlanText, convertPlanToJournalText, deleteTagInText, duePlanReminders, isPlanEntry, parsePlan, planIsDone, renameTagInText, toggleBookmarkInText, togglePlanDoneText, withPlanAnchor, type JournalSectionId, type PlanMeta } from './utils/journalInsights';
+import { EMPTY_PLAN_META, buildNextPlanOccurrence, buildPlanText, convertPlanToJournalText, deleteTagInText, duePlanReminders, isPlanEntry, parsePlan, planIsDone, renameTagInText, toggleBookmarkInText, togglePlanDoneText, togglePlanSubtaskText, withPlanAnchor, type JournalSectionId, type PlanMeta, type PlanSubtask } from './utils/journalInsights';
 import { loadJournalPin } from './utils/journalPin';
 import { isUserDocWritePending } from './lib/userDocSync';
 import { JournalEditorModal } from './components/JournalEditorModal';
@@ -2127,11 +2127,18 @@ export default function App() {
   // [v7.7.57] Repeat / reminder / priority ride the plan's own
   // text token (journalInsights): same entry shape, same sync,
   // tombstone, PIN and off contracts, nothing stored anywhere new.
-  const handleCreatePlan = (date: string, title: string, note: string, meta?: PlanMeta) => {
-    journal.createEntry(date, buildPlanText(title, note, false, withPlanAnchor(meta || EMPTY_PLAN_META, date, false)));
+  const handleCreatePlan = (date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => {
+    journal.createEntry(date, buildPlanText(title, note, false, withPlanAnchor(meta || EMPTY_PLAN_META, date, false), subtasks));
   };
-  const handleUpdatePlan = (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => {
-    journal.updateEntry(entry.id, { date, text: buildPlanText(title, note, planIsDone(entry), withPlanAnchor(meta || EMPTY_PLAN_META, date, date === entry.date)) }, entry.revision);
+  const handleUpdatePlan = (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => {
+    journal.updateEntry(entry.id, { date, text: buildPlanText(title, note, planIsDone(entry), withPlanAnchor(meta || EMPTY_PLAN_META, date, date === entry.date), subtasks) }, entry.revision);
+  };
+  // [v7.7.74] Sub To Do tick: one checklist line flipped inside
+  // the same plan entry, through the normal revision-checked
+  // update path — sync/conflict/PIN inherited, nothing new stored.
+  const handleTogglePlanSubtask = (entry: JournalEntry, index: number) => {
+    const text = togglePlanSubtaskText(entry.text, index);
+    if (text !== entry.text) journal.updateEntry(entry.id, { date: entry.date, text }, entry.revision);
   };
   const handleTogglePlanDone = (entry: JournalEntry) => {
     const wasDone = planIsDone(entry);
@@ -4875,6 +4882,7 @@ export default function App() {
               onEditJournal={(entry) => setJournalEditor({ date: entry.date, entryId: entry.id })}
               onDeleteJournal={handleDeleteJournalEntry}
               onTogglePlanDone={handleTogglePlanDone}
+              onTogglePlanSubtask={handleTogglePlanSubtask}
               journalLocked={journalLocked}
               journalPinHash={journalPinHash}
               journalPinSalt={journalPinSalt}
@@ -4924,6 +4932,7 @@ export default function App() {
               onCreatePlan={handleCreatePlan}
               onUpdatePlan={handleUpdatePlan}
               onTogglePlanDone={handleTogglePlanDone}
+              onTogglePlanSubtask={handleTogglePlanSubtask}
               onConvertPlan={handleConvertPlan}
               onJournalMonthChange={journal.setMonthKey}
               locked={journalLocked}

@@ -37,6 +37,7 @@ import { journalCountByDate } from '../utils/journal';
 import { isPlanEntry, parsePlan, parsePlanMeta, planIsDone } from '../utils/journalInsights';
 import { plansByDate } from '../utils/plannerCalendar';
 import { PlanMetaChips } from './PlanMetaFields';
+import { PlanSubtaskProgress } from './PlanSubtasks';
 import { NagaHeadIcon } from './NagaHeadIcon';
 import { myanmarDayInfoForIso, NAGA_LABEL } from '../utils/myanmarAstro'; // [v7.7.43] Sabbath / Yat Yaza / Naga, from the one conversion in myanmarCalendar.ts
 import {
@@ -458,7 +459,16 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           on ? onClass : 'border-slate-200 bg-white text-slate-500'
         }`}
       >
-        <span aria-hidden className={`w-1.5 h-1.5 rounded-full shrink-0 ${on ? dotClass : 'bg-slate-300'}`} />
+        {/* [v7.7.74] The naga picture belongs HERE, on its own
+            top နဂါးခေါင်း chip (user: the picture was in the wrong
+            place) — small, in place of the dot, the chip still
+            tapped to toggle and the top still two rows. The day
+            cells show only the direction arrow. */}
+        {key === 'naga' ? (
+          <NagaHeadIcon direction="west" className="h-7 w-auto shrink-0" />
+        ) : (
+          <span aria-hidden className={`w-1.5 h-1.5 rounded-full shrink-0 ${on ? dotClass : 'bg-slate-300'}`} />
+        )}
         <span className="min-w-0 break-words text-[10px] font-bold leading-[1.35]">{label}</span>
       </button>
     );
@@ -729,12 +739,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     {dayInfo && overlays.yatYaza && dayInfo.astro.pyathada && (
                       <span data-calendar-pyathada={slot.dateStr} data-pyathada-kind={dayInfo.astro.pyathada} className={`w-[6px] h-[6px] shrink-0 ${dayInfo.astro.pyathada === 'full' ? 'bg-rose-600' : 'border-[1.5px] border-rose-600'}`} />
                     )}
+                    {/* [v7.7.74] Cell = computed direction arrow
+                        only; the picture sits on the top chip. */}
                     {overlays.naga && (
-                      <span data-calendar-naga={slot.dateStr} aria-hidden className={`shrink-0 ${isNavyCell ? 'text-sky-300' : 'text-sky-700'}`}>
-                        {/* [v7.7.73] Original naga head picture,
-                            facing the computed direction. */}
-                        <NagaHeadIcon direction={dayInfo.naga} className="h-3.5 w-3.5" />
-                      </span>
+                      <span data-calendar-naga={slot.dateStr} data-naga-arrow={dayInfo.naga} aria-hidden className={`shrink-0 text-[11px] font-black leading-none ${isNavyCell ? 'text-sky-300' : 'text-sky-700'}`}>{NAGA_LABEL[dayInfo.naga].arrow}</span>
                     )}
                     {journalCount > 0 && (
                       <NotebookPen
@@ -877,7 +885,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           )}
           {overlays.naga && (
             <span className="flex items-center gap-1">
-              <span className="text-sky-700"><NagaHeadIcon direction="north" className="h-3.5 w-3.5" /></span>
+              <span aria-hidden className="text-[11px] font-black leading-none text-sky-700">{NAGA_LABEL.north.arrow}</span>
               {pick('နဂါးခေါင်း အရပ်', 'Naga head direction', lang)}
             </span>
           )}
@@ -976,10 +984,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                   </div>
                 )}
                 {overlays.naga && (
-                  <div data-calendar-detail-naga className="flex items-center gap-1.5">
-                    {/* [v7.7.73] The original naga head picture at a
-                        readable size, facing its direction. */}
-                    <span className="shrink-0 text-sky-700"><NagaHeadIcon direction={panelInfo.naga} className="h-7 w-7" /></span>
+                  <div data-calendar-detail-naga>
+                    {/* [v7.7.74] Arrow and word only here too. */}
                     <span>
                       <span className="font-bold text-sky-900">{pick('နဂါးခေါင်း', 'Naga head', lang)}:</span>{' '}
                       {NAGA_LABEL[panelInfo.naga].arrow} {isMy ? NAGA_LABEL[panelInfo.naga].my : NAGA_LABEL[panelInfo.naga].en}
@@ -1021,8 +1027,11 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 <ul className="mt-1 space-y-1">
                   {(planMap.get(selectedDayStr) || []).map((entry) => (
                     <li key={entry.id} data-calendar-detail-plan={entry.id} className="min-w-0">
-                      <span className={`block break-words text-xs font-bold ${planIsDone(entry) ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
-                        {parsePlan(entry).title}
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span className={`min-w-0 flex-1 break-words text-xs font-bold ${planIsDone(entry) ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                          {parsePlan(entry).title}
+                        </span>
+                        <PlanSubtaskProgress entry={entry} />
                       </span>
                       <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
                     </li>

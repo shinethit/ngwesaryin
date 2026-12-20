@@ -121,19 +121,19 @@ describe('version agreement (v7.6.97)', () => {
     const PKG = JSON.parse(src('../../../package.json'));
     const VJ = JSON.parse(src('../../../public/version.json'));
     const SW = src('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.73');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
-    expect(VJ.version).toBe('v7.7.73');
-    expect(VJ.buildNumber).toBe(482);
+    expect(PKG.version).toBe('7.7.74');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
+    expect(VJ.version).toBe('v7.7.74');
+    expect(VJ.buildNumber).toBe(483);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VJ.releasedAt).toBe('string');
     expect(VJ.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VJ.releasedAt))).toBe(false);
-    expect(SW).toContain("const APP_VERSION = 'v7.7.73';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.74';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.73');
-    expect(top.buildNumber).toBe(482);
+    expect(top.version).toBe('v7.7.74');
+    expect(top.buildNumber).toBe(483);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(top.changesMy).toHaveLength(3);
@@ -143,7 +143,7 @@ describe('version agreement (v7.6.97)', () => {
     expect(JSON.stringify(top)).not.toContain('Admin');
   });
   it('the demoted v7.6.96 entry keeps its bullets verbatim at index 5', () => {
-    const prev = VERSION_HISTORY[66];
+    const prev = VERSION_HISTORY[67];
     expect(prev.version).toBe('v7.7.2');
     expect(prev.buildNumber).toBe(416);
     expect(prev.releaseDate).toBe('2026-12-14');

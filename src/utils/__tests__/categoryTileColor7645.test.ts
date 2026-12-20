@@ -79,13 +79,13 @@ describe('getCategoryTileColor (v7.6.45 Part D)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.73");
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
-    expect(VERSION_JSON.version).toBe("v7.7.73");
-    expect(VERSION_JSON.buildNumber).toBe(482);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.74");
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
+    expect(VERSION_JSON.version).toBe("v7.7.74");
+    expect(VERSION_JSON.buildNumber).toBe(483);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.73");
-    expect(top.buildNumber).toBe(482);
+    expect(top.version).toBe("v7.7.74");
+    expect(top.buildNumber).toBe(483);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

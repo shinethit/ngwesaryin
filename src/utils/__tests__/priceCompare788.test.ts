@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.73");
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
-    expect(VERSION_JSON.version).toBe("v7.7.73");
-    expect(VERSION_JSON.buildNumber).toBe(482);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.74");
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
+    expect(VERSION_JSON.version).toBe("v7.7.74");
+    expect(VERSION_JSON.buildNumber).toBe(483);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,14 +138,14 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.73");
-    expect(entry.buildNumber).toBe(482);
+    expect(entry.version).toBe("v7.7.74");
+    expect(entry.buildNumber).toBe(483);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('feature');
     expect(entry.tagLabelMy).toBe('အသစ်');
     expect(entry.tagLabelEn).toBe('Feature');
-    expect(entry.titleMy).toBe("အစီအစဉ် ပြက္ခဒိန်");
-    expect(entry.titleEn).toBe("Planner calendar");
+    expect(entry.titleMy).toBe("လုပ်စရာအသေး (Sub To Do) + နဂါးခေါင်း + အရောင်စုံ icon");
+    expect(entry.titleEn).toBe("Subtasks, naga chip and coloured quick icons");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

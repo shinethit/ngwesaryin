@@ -28,8 +28,10 @@ import {
   planIsDone,
   sortPlansHighFirst,
   type PlanMeta,
+  type PlanSubtask,
 } from '../utils/journalInsights';
 import { PlanMetaChips } from './PlanMetaFields';
+import { PlanSubtaskList } from './PlanSubtasks';
 import { getLocalDateString } from '../utils/dateUtils';
 import { JournalRichText } from './JournalRichText';
 import { JOURNAL_TOPIC_COLORS, JournalTopicIcon } from './JournalView';
@@ -64,8 +66,9 @@ interface DayJournalCardProps {
   // the header tabs stay, but အစီအစဉ် now opens a sheet in the
   // notes editor's style instead of navigating to the full
   // Planner page. Same App plan handlers as the full Planner.
-  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta) => void;
-  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => void;
+  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => void;
+  onTogglePlanSubtask?: (entry: JournalEntry, index: number) => void;
   // [v7.7.56] Full Planner functions in the popup: convert runs
   // the same App handler; delete reuses onDelete above (the same
   // confirming handleDeleteJournalEntry the full Planner uses).
@@ -94,6 +97,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   onTogglePlanDone,
   onCreatePlan,
   onUpdatePlan,
+  onTogglePlanSubtask,
   onConvertPlan,
   locked = false,
   pinHash = '',
@@ -350,6 +354,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
                           <span className="block break-words text-xs font-semibold text-slate-500">{plan.note}</span>
                         )}
                         <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
+                        <PlanSubtaskList lang={lang} entry={entry} onToggleSubtask={onTogglePlanSubtask} />
                       </span>
                     </li>
                   );
@@ -458,6 +463,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
         onCreatePlan={onCreatePlan}
         onUpdatePlan={onUpdatePlan}
         onTogglePlanDone={onTogglePlanDone}
+        onTogglePlanSubtask={onTogglePlanSubtask}
         onConvertPlan={onConvertPlan}
         onDeletePlan={onDelete}
         locked={locked}

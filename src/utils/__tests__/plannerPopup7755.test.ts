@@ -66,8 +66,8 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
     expect(SHEET).toContain('data-planner-sheet-save="true"');
     expect(SHEET).toContain('data-planner-sheet-tick={entry.id}');
     expect(SHEET).toContain('data-planner-sheet-edit={entry.id}');
-    expect(SHEET).toContain('onCreatePlan?.(draft.date, draft.title.trim(), draft.note.trim(), draft.meta)');
-    expect(SHEET).toContain('onUpdatePlan?.(cur, draft.date, draft.title.trim(), draft.note.trim(), draft.meta)');
+    expect(SHEET).toContain('onCreatePlan?.(draft.date, draft.title.trim(), draft.note.trim(), draft.meta, draft.subtasks)');
+    expect(SHEET).toContain('onUpdatePlan?.(cur, draft.date, draft.title.trim(), draft.note.trim(), draft.meta, draft.subtasks)');
     expect(SHEET).toContain('onTogglePlanDone?.(entry)');
     expect(SHEET).toContain('parsePlan(entry)');
     expect(SHEET).toContain('planIsDone(entry)');
@@ -81,7 +81,7 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
     expect(DASH).toContain('onCreatePlan={onCreatePlan}');
     expect(DASH).toContain('onUpdatePlan={onUpdatePlan}');
     // Add defaults to the selected day; a fresh sheet each open.
-    expect(SHEET).toContain('startDraft({ id: null, date: activeDate, title: \'\', note: \'\', meta: { ...EMPTY_PLAN_META } })');
+    expect(SHEET).toContain('startDraft({ id: null, date: activeDate, title: \'\', note: \'\', meta: { ...EMPTY_PLAN_META }, subtasks: [] })');
     expect(SHEET).toContain('setDraft(null);');
     expect(SHEET).toContain('setActiveDate(date);');
   });
@@ -101,21 +101,21 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
   });
 
   it('version 7.7.57/464, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.73');
-    expect(v.buildNumber).toBe(482);
+    expect(v.version).toBe('v7.7.74');
+    expect(v.buildNumber).toBe(483);
     expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.73');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(482);
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.74');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(483);
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(VERSION_HISTORY[18].version).toBe('v7.7.55');
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.73');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.73';");
+    expect(VERSION_HISTORY[19].version).toBe('v7.7.55');
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.74');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.74';");
   });
 });

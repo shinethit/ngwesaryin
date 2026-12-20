@@ -141,8 +141,11 @@ describe('Smart Calendar plans, toggle, two top rows', () => {
     expect(NAGA).not.toContain('http://');
     expect(NAGA).not.toContain('https://');
     expect(NAGA).not.toContain('<svg');
-    expect(CAL).toContain('<NagaHeadIcon direction={dayInfo.naga}');
-    expect(CAL).toContain('<NagaHeadIcon direction={panelInfo.naga} className="h-7 w-7" />');
+    // [v7.7.74] Picture moved to the top chip; cells arrow only.
+    expect(CAL).not.toContain('<NagaHeadIcon direction={dayInfo.naga}');
+    expect(CAL).not.toContain('<NagaHeadIcon direction={panelInfo.naga}');
+    expect(CAL).toContain("key === 'naga'");
+    expect(CAL).toContain('data-naga-arrow={dayInfo.naga}');
   });
 });
 
@@ -178,13 +181,13 @@ describe('Planner surfaces and the day plans section', () => {
     expect(norm('D:\\app\\src\\components\\PlannerCalendarView.tsx').endsWith('components/PlannerCalendarView.tsx')).toBe(true);
     expect(norm('src\\utils\\plannerCalendar.ts')).toBe('src/utils/plannerCalendar.ts');
   });
-  it('version v7.7.73 / build 482, 3 bullets, no restricted words', () => {
+  it('version v7.7.74 / build 483, 3 bullets, no restricted words', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.73');
-    expect(v.buildNumber).toBe(482);
+    expect(v.version).toBe('v7.7.74');
+    expect(v.buildNumber).toBe(483);
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.73';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.74';");
   });
 });

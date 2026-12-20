@@ -38,6 +38,7 @@ import {
   isPlanEntry,
   parsePlan,
   parsePlanMeta,
+  parsePlanSubtasks,
   planIsDone,
   JOURNAL_PROMPTS,
   JOURNAL_TEMPLATES,
@@ -52,8 +53,10 @@ import {
   type JournalMood,
   type JournalSectionId,
   type PlanMeta,
+  type PlanSubtask,
 } from '../utils/journalInsights';
 import { PlanMetaChips, PlanMetaFields } from './PlanMetaFields';
+import { PlanSubtaskFields, PlanSubtaskList } from './PlanSubtasks';
 import { PlannerCalendarView, PlannerViewToggle, type PlannerSurfaceView } from './PlannerCalendarView';
 import { journalEntriesForDate } from '../utils/journal';
 import { sortPlansHighFirst } from '../utils/journalInsights';
@@ -183,8 +186,9 @@ interface JournalViewProps {
   // [v7.7.23] Planner combined with Journal: plan items are journal
   // entries with the reserved #plan marker, so PIN lock, Journal
   // OFF, sync and tombstones are inherited. Optional callbacks.
-  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta) => void;
-  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => void;
+  onCreatePlan?: (date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => void;
+  onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta, subtasks?: PlanSubtask[]) => void;
+  onTogglePlanSubtask?: (entry: JournalEntry, index: number) => void;
   onTogglePlanDone?: (entry: JournalEntry) => void;
   onConvertPlan?: (entry: JournalEntry) => void;
   // [v7.7.73] Planner calendar month on screen (cloud loader).
@@ -224,6 +228,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
   onCreatePlan,
   onUpdatePlan,
   onTogglePlanDone,
+  onTogglePlanSubtask,
   onConvertPlan,
   onJournalMonthChange,
 }) => {
@@ -260,7 +265,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
   const notes = useMemo(() => entries.filter((e) => !isPlanEntry(e)), [entries]);
   const planGroups = useMemo(() => groupPlans(entries, todayStr), [entries, todayStr]);
   const openPlanCount = planGroups.overdue.length + planGroups.today.length;
-  const [planDraft, setPlanDraft] = useState<{ id: string | null; date: string; title: string; note: string; meta: PlanMeta } | null>(null);
+  const [planDraft, setPlanDraft] = useState<{ id: string | null; date: string; title: string; note: string; meta: PlanMeta; subtasks: PlanSubtask[] } | null>(null);
   // [v7.7.73] Same Google Calendar style month view as the
   // Dashboard popup, list one tap away; the chosen day drives
   // the day plans and the add form's date.
@@ -383,6 +388,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                 <span className="block break-words text-xs font-semibold text-slate-500">{plan.note}</span>
               )}
               <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
+              <PlanSubtaskList lang={lang} entry={entry} onToggleSubtask={onTogglePlanSubtask} />
               <span className="block text-xs font-semibold text-violet-700">
                 {formatJournalDateLabel(entry.date, lang)} · {syncLabel(entry)}
               </span>
@@ -390,7 +396,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
             <span className="flex shrink-0 flex-col gap-1 sm:flex-row">
               <button type="button" data-journal-plan-edit={entry.id}
                 aria-label={my ? 'ပြင်မည်' : 'Edit plan'} title={my ? 'ပြင်မည်' : 'Edit plan'}
-                onClick={() => setPlanDraft({ id: entry.id, date: entry.date, title: plan.title, note: plan.note, meta: parsePlanMeta(entry) })}
+                onClick={() => setPlanDraft({ id: entry.id, date: entry.date, title: plan.title, note: plan.note, meta: parsePlanMeta(entry), subtasks: parsePlanSubtasks(entry) })}
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
                 <Pencil className="h-4 w-4" />
               </button>
@@ -525,7 +531,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
             <span className="flex-1" />
             <PlannerViewToggle lang={lang} view={plannerView} onChange={setPlannerView} dataPrefix="journal-planner" />
             <button type="button" data-journal-plan-add="true"
-              onClick={() => setPlanDraft({ id: null, date: plannerView === 'calendar' ? planCalDate : todayStr, title: '', note: '', meta: { ...EMPTY_PLAN_META } })}
+              onClick={() => setPlanDraft({ id: null, date: plannerView === 'calendar' ? planCalDate : todayStr, title: '', note: '', meta: { ...EMPTY_PLAN_META }, subtasks: [] })}
               className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-600 px-4 text-sm font-black text-white">
               <Plus className="h-4 w-4" />
               {my ? 'အစီအစဉ် ထည့်မည်' : 'Add plan'}
@@ -558,6 +564,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                   onChange={(e) => setPlanDraft({ ...planDraft, note: e.target.value })}
                   className="mt-1 w-full rounded-xl border border-violet-100 bg-white px-3 py-2 text-base font-semibold text-slate-800" />
               </label>
+              <PlanSubtaskFields lang={lang} value={planDraft.subtasks} prefix="journal-plan" onChange={(subtasks) => setPlanDraft({ ...planDraft, subtasks })} />
               <PlanMetaFields lang={lang} value={planDraft.meta} prefix="journal-plan" onChange={(meta) => setPlanDraft({ ...planDraft, meta })} />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <button type="button" data-journal-plan-save="true"
@@ -565,9 +572,9 @@ export const JournalView: React.FC<JournalViewProps> = ({
                   onClick={() => {
                     if (planDraft.id) {
                       const cur = entries.find((e) => e.id === planDraft.id);
-                      if (cur) onUpdatePlan?.(cur, planDraft.date, planDraft.title.trim(), planDraft.note.trim(), planDraft.meta);
+                      if (cur) onUpdatePlan?.(cur, planDraft.date, planDraft.title.trim(), planDraft.note.trim(), planDraft.meta, planDraft.subtasks);
                     } else {
-                      onCreatePlan?.(planDraft.date, planDraft.title.trim(), planDraft.note.trim(), planDraft.meta);
+                      onCreatePlan?.(planDraft.date, planDraft.title.trim(), planDraft.note.trim(), planDraft.meta, planDraft.subtasks);
                     }
                     if (plannerView === 'calendar') setPlanCalDate(planDraft.date);
                     setPlanDraft(null);

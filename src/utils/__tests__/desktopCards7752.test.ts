@@ -97,20 +97,20 @@ describe('v7.7.52 desktop records + journal under Quick Add', () => {
   });
 
   it('version 7.7.53/462, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.73');
-    expect(CURRENT_BUILD_NUMBER).toBe(482);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.74');
+    expect(CURRENT_BUILD_NUMBER).toBe(483);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.73');
-    expect(v.buildNumber).toBe(482);
+    expect(v.version).toBe('v7.7.74');
+    expect(v.buildNumber).toBe(483);
     expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.73');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(482);
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.74');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(483);
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.73');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.73';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.74');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.74';");
   });
 });

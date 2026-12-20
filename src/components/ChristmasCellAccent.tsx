@@ -44,12 +44,18 @@ export const ChristmasCellAccent: React.FC<{ dateStr: string }> = ({ dateStr }) 
           className="absolute bottom-0 left-0 h-[35px] w-[35px] object-contain sm:h-[42px] sm:w-[42px]"
           style={{ filter: 'drop-shadow(0 1.5px 1.5px rgba(15,60,45,0.28))' }}
         />
-        {/* Santa hat (original, smooth gradients) */}
+        {/* Santa hat (original, smooth gradients). [v7.7.80] It
+            floated beside the cat's head; now the brim sits ON the
+            head between the ears, tilted, pompom over one ear.
+            The cat picture's head centre is ~52% across and its
+            forehead ~18% down, and the brim centre is 46% across
+            the hat — the offsets below line those two up at both
+            cell sizes, rotating about the brim itself. */}
         <svg
           data-christmas-santa-hat="true"
           viewBox="0 0 40 28"
-          className="absolute left-[14px] top-[-1px] h-[14px] w-[20px] sm:left-[17px] sm:h-[16px] sm:w-[23px]"
-          style={{ transform: 'rotate(-8deg)' }}
+          className="absolute left-[8px] top-[-2px] h-[15px] w-[21px] sm:left-[10px] sm:top-[-3px] sm:h-[18px] sm:w-[25px]"
+          style={{ transform: 'rotate(-11deg)', transformOrigin: '46% 86%' }}
           role="presentation"
         >
           <defs>

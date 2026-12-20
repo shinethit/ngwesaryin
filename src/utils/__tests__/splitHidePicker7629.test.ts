@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.79");
-    expect(CURRENT_BUILD_NUMBER).toBe(488);
-    expect(VERSION_JSON.version).toBe("v7.7.79");
-    expect(VERSION_JSON.buildNumber).toBe(488);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.80");
+    expect(CURRENT_BUILD_NUMBER).toBe(489);
+    expect(VERSION_JSON.version).toBe("v7.7.80");
+    expect(VERSION_JSON.buildNumber).toBe(489);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.79");
-    expect(entry.buildNumber).toBe(488);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရချိန် (offline) စာရင်းသိမ်းရင် ဒီစက်ထဲမှာပဲ လက်ခံထားတာကို Cloud ရောက်ပြီလို့ မှားပြနိုင်ပါသည်။ ပို့ဆောင်ရန် ကျန်စာရင်း (queue) ထဲက စာရင်းအချို့သာ ရောက်ရင်လည်း အကုန်ရောက်ပြီလို့ ထင်နိုင်ပြီး ဆက်တင် အချို့ကလည်း Cloud မှာ သိမ်းစရာနေရာ မရှိသေးဘဲ အောင်မြင်ပြီလို့ ပြနိုင်ပါသည်။");
+    expect(entry.version).toBe("v7.7.80");
+    expect(entry.buildNumber).toBe(489);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နှင်းတွေက မျက်နှာပြင်တစ်ခုလုံး စာသားတွေပေါ်အထိ ကျနေလို့ မျက်စိရှုပ်ပါသည်။ ပြက္ခဒိန်ကလည်း တစ်နှစ်လုံး အရောင်တစ်မျိုးတည်းဖြစ်ပြီး ခရစ္စမတ်သစ်ပင်က အကွက်အကွက် မလှသလို ကြောင်လေးရဲ့ Santa ဦးထုပ်ကလည်း ခေါင်းဘေးမှာ လွဲနေပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

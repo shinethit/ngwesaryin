@@ -53,7 +53,9 @@ describe('seasonal wiring is light and reversible (v7.7.61)', () => {
     expect(COMP).toContain('pointer-events-none fixed inset-0 z-30');
     expect(COMP).toContain("document.addEventListener('visibilitychange'");
     expect(COMP).toContain('cancelAnimationFrame(raf)');
-    expect(COMP).toContain('Math.min(110');
+    // [v7.7.80] 110 flakes over the words was eye clutter (user);
+    // 18 faint flakes behind the content now — see snowMonthThemes7780.
+    expect(COMP).toContain('flakeCountForWidth(w)');
     expect(COMP).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
     // Light mode flakes are blue-grey (white would vanish), dark white.
     expect(COMP).toContain('rgba(96,138,182,');
@@ -85,13 +87,13 @@ describe('seasonal wiring is light and reversible (v7.7.61)', () => {
   });
   it('version 7.7.61/470, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.79');
-    expect(v.buildNumber).toBe(488);
+    expect(v.version).toBe('v7.7.80');
+    expect(v.buildNumber).toBe(489);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v)).not.toContain('Admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.79';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.79');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.80';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.80');
   });
 });

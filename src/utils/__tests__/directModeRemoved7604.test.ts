@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.79");
-    expect(CURRENT_BUILD_NUMBER).toBe(488);
-    expect(VERSION_JSON.version).toBe("v7.7.79");
-    expect(VERSION_JSON.buildNumber).toBe(488);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.80");
+    expect(CURRENT_BUILD_NUMBER).toBe(489);
+    expect(VERSION_JSON.version).toBe("v7.7.80");
+    expect(VERSION_JSON.buildNumber).toBe(489);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.79");
-    expect(top.buildNumber).toBe(488);
+    expect(top.version).toBe("v7.7.80");
+    expect(top.buildNumber).toBe(489);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Cloud သို့ တကယ်ရောက်မှ အောင်မြင်ပြမည်");
-    expect(top.titleEn).toBe("Synced only when the cloud confirms");
+    expect(top.titleMy).toBe("ကတ်ပေါ်မှာ နှင်းပုံ၊ လတိုင်း ပြက္ခဒိန် အလှတစ်မျိုး");
+    expect(top.titleEn).toBe("Snow resting on the cards, a theme for every calendar month");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

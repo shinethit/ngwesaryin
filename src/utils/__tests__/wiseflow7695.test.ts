@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.79');
-    expect(CURRENT_BUILD_NUMBER).toBe(488);
-    expect(VERSION_JSON.version).toBe('v7.7.79');
-    expect(VERSION_JSON.buildNumber).toBe(488);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.80');
+    expect(CURRENT_BUILD_NUMBER).toBe(489);
+    expect(VERSION_JSON.version).toBe('v7.7.80');
+    expect(VERSION_JSON.buildNumber).toBe(489);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.79');
-    expect(top.buildNumber).toBe(488);
+    expect(top.version).toBe('v7.7.80');
+    expect(top.buildNumber).toBe(489);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရချိန် (offline) စာရင်းသိမ်းရင် ဒီစက်ထဲမှာပဲ လက်ခံထားတာကို Cloud ရောက်ပြီလို့ မှားပြနိုင်ပါသည်။ ပို့ဆောင်ရန် ကျန်စာရင်း (queue) ထဲက စာရင်းအချို့သာ ရောက်ရင်လည်း အကုန်ရောက်ပြီလို့ ထင်နိုင်ပြီး ဆက်တင် အချို့ကလည်း Cloud မှာ သိမ်းစရာနေရာ မရှိသေးဘဲ အောင်မြင်ပြီလို့ ပြနိုင်ပါသည်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — when you saved a record offline, the app could show it as synced while it had only been accepted on this device. If only some queued records reached the cloud, it could still look as if everything had arrived, and some settings could read as saved even though the cloud had nowhere to store them yet.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — နှင်းတွေက မျက်နှာပြင်တစ်ခုလုံး စာသားတွေပေါ်အထိ ကျနေလို့ မျက်စိရှုပ်ပါသည်။ ပြက္ခဒိန်ကလည်း တစ်နှစ်လုံး အရောင်တစ်မျိုးတည်းဖြစ်ပြီး ခရစ္စမတ်သစ်ပင်က အကွက်အကွက် မလှသလို ကြောင်လေးရဲ့ Santa ဦးထုပ်ကလည်း ခေါင်းဘေးမှာ လွဲနေပါသည်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — snow fell across the whole screen, over the words, and it was eye clutter. The calendar also wore one colour all year, the Christmas tree was blocky, and the cat\'s Santa hat floated beside its head.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[72];
+    const second = VERSION_HISTORY[73];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[73];
+    const third = VERSION_HISTORY[74];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

@@ -57,7 +57,8 @@
 // [v7.7.77] Naga picture on its chip, cells arrow only release bump.
 // [v7.7.78] Pyit-taing-htaung beside safe-to-spend release bump.
 // [v7.7.79] Synced only when the cloud confirms release bump.
-const APP_VERSION = 'v7.7.79';
+// [v7.7.80] Calm snow caps and calendar month themes release bump.
+const APP_VERSION = 'v7.7.80';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

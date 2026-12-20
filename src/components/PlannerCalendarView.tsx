@@ -1,4 +1,6 @@
 import { ChristmasCellAccent } from './ChristmasCellAccent';
+import { MonthThemeCell } from './MonthThemeCell';
+import { monthHeaderCss, monthThemeForMonth0 } from '../utils/monthThemes';
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Repeat } from 'lucide-react';
 import type { JournalEntry } from '../types';
@@ -61,6 +63,9 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
   const todayStr = getLocalDateString(new Date());
   const [cursor, setCursor] = useState(() => plannerCursorFor(selectedDate, todayStr));
   const byDate = useMemo(() => plansByDate(entries), [entries]);
+  // [v7.7.80] The same quiet month theme as the Smart Calendar;
+  // adjacent-month days wear their own month, peeking in.
+  const monthTheme = monthThemeForMonth0(cursor.month0);
   const grid = useMemo(
     () => plannerMonthGrid(cursor.year, cursor.month0),
     [cursor.year, cursor.month0],
@@ -120,10 +125,11 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
         </button>
       </div>
 
-      <div className="mt-1 overflow-hidden rounded-2xl border border-slate-200">
+      <div data-month-theme={monthTheme.key} className="mt-1 overflow-hidden rounded-2xl border border-slate-200" style={{ borderColor: monthTheme.border }}>
         <div
           className="grid grid-cols-7 border-b border-slate-200 bg-slate-100 text-center"
           data-planner-calendar-weekdays="true"
+          style={{ backgroundImage: monthHeaderCss(monthTheme), borderBottomColor: monthTheme.border }}
         >
           {(my
             ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
@@ -156,7 +162,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                 aria-pressed={isSelected}
                 aria-label={`${slot.dateStr}${holiday ? ` — ${my ? holiday.nameMy : holiday.nameEn}` : ''}${plans.length ? ` — ${plans.length} ${pick('အစီအစဉ်', 'plans', lang)}` : ''}`}
                 onClick={() => selectDay(slot.dateStr)}
-                className={`relative flex min-h-[68px] min-w-0 flex-col items-stretch gap-0.5 p-0.5 text-left sm:min-h-[88px] sm:p-1 ${
+                className={`relative isolate flex min-h-[68px] min-w-0 flex-col items-stretch gap-0.5 p-0.5 text-left sm:min-h-[88px] sm:p-1 ${
                   isSelected
                     ? 'z-10 bg-violet-50 ring-2 ring-inset ring-violet-600'
                     : slot.inMonth
@@ -166,6 +172,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
               >
                 {/* Public holiday = the same thin red bar as the
                     Smart Calendar, never a dot. */}
+                <MonthThemeCell dateStr={slot.dateStr} variant="planner" />
                 {holiday && (
                   <span data-planner-calendar-holiday-bar={slot.dateStr} aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rose-600" />
                 )}

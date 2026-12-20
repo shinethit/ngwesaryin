@@ -8,6 +8,8 @@ import { SyncErrorEntry, subscribeToSyncErrors, clearSyncErrorHistory } from '..
 import { Transaction, Debt, Wallet } from '../types';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { ConfirmDialog } from './ConfirmDialog';
+import { queueClearPlan } from '../utils/dataSafety';
 
 interface SyncHealthModalProps {
   isOpen: boolean;
@@ -38,6 +40,7 @@ export const SyncHealthModal: React.FC<SyncHealthModalProps> = ({
   const [isTestingPing, setIsTestingPing] = useState(false);
   const [pingResult, setPingResult] = useState<{ success: boolean; latencyMs: number; message: string } | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [clearQueueConfirmOpen, setClearQueueConfirmOpen] = useState(false); // [v7.7.76 AM-01]
   const [errorHistory, setErrorHistory] = useState<SyncErrorEntry[]>([]);
   const [copiedErrorId, setCopiedErrorId] = useState<string | null>(null);
 
@@ -264,9 +267,16 @@ Code: ${err.errorCode || 'N/A'}`;
     }
   };
 
+  // [v7.7.76 AM-01] Same hole as the tracker: one tap discarded
+  // every pending upsert and delete. Danger hold-to-confirm
+  // naming the exact count first; cancel is the first focus.
+  const clearPlan = queueClearPlan(queueItems, activeWorkspaceId || user?.uid);
   const handleClearQueue = () => {
-    const targetUid = activeWorkspaceId || user?.uid;
-    syncQueue.clearQueue(targetUid);
+    if (clearPlan.requiresConfirm) setClearQueueConfirmOpen(true);
+  };
+  const confirmClearQueue = () => {
+    setClearQueueConfirmOpen(false);
+    syncQueue.clearQueue(activeWorkspaceId || user?.uid);
     setActionMessage(
       pick('🧹 မလိုလားအပ်သော Sync Queue စာရင်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။', '🧹 Sync Queue cleared successfully.', lang)
     );
@@ -773,6 +783,17 @@ Code: ${err.errorCode || 'N/A'}`;
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        isOpen={clearQueueConfirmOpen}
+        title={pick('ပို့ဆောင်ရန် ကျန်စာရင်းများ ရှင်းမလား?', 'Clear the pending sync queue?', lang)}
+        message={pickTpl('Cloud သို့ မရောက်သေးသော အပြောင်းအလဲ ({0}) ခုကို စွန့်ပစ်ပါမည် — သိမ်းထားသည်များနှင့် ဖျက်ထားသည်များ ပါဝင်ပြီး ပြန်ယူ၍ မရပါ။ သေချာမှ ခလုတ်ကို ဖိကိုင်ထားပါ။', 'This discards {0} changes that have not reached Cloud yet — saves and deletes alike — and cannot be undone. Press and hold only if you are sure.', lang, clearPlan.count)}
+        confirmLabel={pick('ဖိကိုင်ပြီး ရှင်းမည်', 'Hold to clear', lang)}
+        cancelLabel={pick('မရှင်းပါ', 'Keep them', lang)}
+        variant="danger"
+        holdToConfirm
+        onConfirm={confirmClearQueue}
+        onCancel={() => setClearQueueConfirmOpen(false)}
+      />
     </div>
   );
 };

@@ -14,7 +14,8 @@ import { buildStatementHtml } from '../statementShareFile';
 import { buildStatementData } from '../statementData';
 import type { Category, Transaction } from '../../types';
 
-const CSS = readFileSync(new URL('../../index.css', import.meta.url), 'utf8');
+// [v7.7.76] CRLF (Windows checkout) normalisation.
+const CSS = readFileSync(new URL('../../index.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const CATS = [
   { id: 'cat_salary', name: 'လစာ', nameEn: 'Salary', type: 'income' } as Category,
   { id: 'cat_food', name: 'အစားအသောက်', nameEn: 'Food', type: 'expense' } as Category,
@@ -70,7 +71,7 @@ describe('PDF balance three colours, exact boundaries (v7.7.62)', () => {
   });
   it('version 7.7.62/471, releasedAt untouched, 3 bullets, no admin wording', () => {
     const v = JSON.parse(readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'));
-    expect(v.version).toBe('v7.7.75'); expect(v.buildNumber).toBe(484);
+    expect(v.version).toBe('v7.7.76'); expect(v.buildNumber).toBe(485);
     expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3); expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');

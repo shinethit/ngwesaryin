@@ -661,6 +661,10 @@ const UI_TEMPLATE_ADDITIONS: ReadonlyArray<readonly [string, string, string, str
   ['မှတ်တမ်း {0}', '{0} transactions', 'รายการ {0}', '{0} 条记录'],
   ['{0} နာရီ', '{0} hr', '{0} ชม.', '{0} 小时'],
   ['{0} ခု', '{0} items', '{0} รายการ', '{0} 项'],
+  // [v7.7.76] Data-safety sync messages.
+  ['⚠️ စာရင်း ({0}) ခု Cloud သို့ ရောက်ပြီး ({1}) ခု အတည်ပြုရန် ကျန်ရှိနေသေးပါသည်။ အလိုအလျောက် ဆက်လက် ကြိုးစားပါမည်။', '⚠️ {0} records reached Cloud; {1} are still unconfirmed. Retrying in background.', '⚠️ บันทึก {0} รายการถึง Cloud แล้ว อีก {1} รายการยังไม่ได้รับการยืนยัน กำลังลองใหม่ในพื้นหลัง', '⚠️ {0} 条记录已到达云端；{1} 条仍未确认。正在后台重试。'],
+  ['⚠️ စာရင်း ({0}) ခု Cloud က အတည်မပြုသေးပါ။ ပြန်လည်ကြိုးစားပေးပါ။', '⚠️ {0} records are not confirmed by Cloud yet. Please retry.', '⚠️ บันทึก {0} รายการยังไม่ได้รับการยืนยันจาก Cloud โปรดลองอีกครั้ง', '⚠️ {0} 条记录尚未得到云端确认。请重试。'],
+  ['Cloud သို့ မရောက်သေးသော အပြောင်းအလဲ ({0}) ခုကို စွန့်ပစ်ပါမည် — သိမ်းထားသည်များနှင့် ဖျက်ထားသည်များ ပါဝင်ပြီး ပြန်ယူ၍ မရပါ။ သေချာမှ ခလုတ်ကို ဖိကိုင်ထားပါ။', 'This discards {0} changes that have not reached Cloud yet — saves and deletes alike — and cannot be undone. Press and hold only if you are sure.', 'การดำเนินการนี้จะทิ้งการเปลี่ยนแปลง {0} รายการที่ยังไม่ถึง Cloud ทั้งการบันทึกและการลบ และไม่สามารถยกเลิกได้ กดค้างไว้เฉพาะเมื่อแน่ใจเท่านั้น', '这将丢弃 {0} 项尚未到达云端的更改，包括保存和删除，且无法撤销。确定后才按住。'],
 ];
 
 for (const [my, en, th, zh] of UI_TEMPLATE_ADDITIONS) {

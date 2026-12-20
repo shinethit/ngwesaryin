@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   X, Copy, Check, Trash2, Plus, RefreshCw, Key, Megaphone, Users, Search,
   ShieldCheck, Crown, Phone, Send, Save, Eye, Activity, PieChart, FileText,
@@ -56,6 +56,7 @@ import {
 import { getAuditActionLabel } from './admin/adminHelpers';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { createSyncLatch } from '../utils/dataSafety';
 
 // Phase 2 admin console (dash.ngwesaryin.cc.cd + ?admin=true modal).
 // All data comes from the PostgreSQL admin APIs (requireAdmin server-side);
@@ -422,8 +423,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [stepUpBusy, setStepUpBusy] = useState(false);
   const [stepUpError, setStepUpError] = useState<string | null>(null);
   const [grantMonths, setGrantMonths] = useState(1);
+  // [v7.7.76 AM-06] Synchronous latch, not state alone: Enter in
+  // the password field calls confirmStepUp while the button is
+  // disabled, and a second Enter in the same tick would re-run
+  // the pending mutation before stepUpBusy ever re-renders.
+  const stepUpLatchRef = useRef(createSyncLatch());
   const confirmStepUp = useCallback(async () => {
     if (!pendingAction || !stepUpPassword) return;
+    if (!stepUpLatchRef.current.tryAcquire()) return;
     setStepUpBusy(true);
     setStepUpError(null);
     try {
@@ -434,6 +441,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     } catch (e) {
       setStepUpError(e instanceof Error ? e.message : String(e));
     } finally {
+      stepUpLatchRef.current.release();
       setStepUpBusy(false);
     }
   }, [pendingAction, stepUpPassword]);

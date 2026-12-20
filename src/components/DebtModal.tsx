@@ -12,6 +12,7 @@ import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 import { debtDirectionFill, debtDirectionText } from '../utils/debtDirectionColor';
 import { SegmentedPill } from './motion/SegmentedPill';
+import { seedDebtWalletId, debtCurrencyChangeBlocked } from '../utils/dataSafety';
 import { SaveMorphButton } from './motion/SaveMorphButton';
 
 interface DebtModalProps {
@@ -24,10 +25,10 @@ interface DebtModalProps {
   // onUpdate={handleUpdateDebt} — DebtModal stays inert for edits until then.
   editingDebt?: Debt | null;
   onUpdate?: (debt: Debt) => void;
-  // [v7.6.69] The global wallet pick (App): when set, the form
-  // opens on the PICKED wallet for new debts and for edits alike.
-  // Without it the form keeps today's own-wallet / first-wallet
-  // defaults.
+  // [v7.6.69] The global wallet pick (App). [v7.7.76 AM-05] It
+  // seeds NEW debts only: an edit always opens on the debt's own
+  // wallet, so opening the form can never move a debt or
+  // reinterpret its amount in the picked wallet's currency.
   initialWalletId?: string;
 }
 
@@ -61,9 +62,9 @@ export const DebtModal: React.FC<DebtModalProps> = ({
     if (!isOpen) return;
     setIsSubmitting(false);
     setError('');
-    // [v7.6.69] A valid global pick opens the form on the PICKED
-    // wallet (new and edit alike); without one the branches below
-    // keep today's defaults.
+    // [v7.6.69] A valid global pick opens a NEW debt on the picked
+    // wallet. [v7.7.76 AM-05] An edit ignores the pick and seeds
+    // the debt's own wallet (see seedDebtWalletId).
     const pickedWalletId =
       initialWalletId && wallets.some((w) => w.id === initialWalletId)
         ? initialWalletId
@@ -75,12 +76,11 @@ export const DebtModal: React.FC<DebtModalProps> = ({
       setTotalAmount(String(editingDebt.totalAmount));
       setStartDate(editingDebt.startDate || getLocalDateString());
       setDueDate(editingDebt.dueDate || '');
-      setWalletId(
-        pickedWalletId ||
-          (wallets.some((w) => w.id === editingDebt.walletId)
-            ? editingDebt.walletId
-            : wallets[0]?.id || 'cash')
-      );
+      setWalletId(seedDebtWalletId({
+        editingWalletId: editingDebt.walletId,
+        initialWalletId,
+        walletIds: wallets.map((w) => w.id),
+      }));
       setNote(editingDebt.note || '');
     } else {
       setType('receivable');
@@ -129,6 +129,19 @@ export const DebtModal: React.FC<DebtModalProps> = ({
     }
     if (!startDate) {
       setError(pick('စတင်သည့်ရက်စွဲ ရွေးချယ်ပါ', 'Please choose a start date', lang));
+      return;
+    }
+    // [v7.7.76 AM-05] An explicit move to a different-currency
+    // wallet would silently reinterpret the amount, paid amount
+    // and repayments — no existing flow converts a whole debt
+    // history, so block the save plainly instead.
+    if (debtCurrencyChangeBlocked({
+      isEditing: !!editingDebt,
+      originalCurrency: editingDebt?.currency
+        || wallets.find((w) => w.id === editingDebt?.walletId)?.currency,
+      selectedCurrency: selectedWallet?.currency || editingDebt?.currency,
+    })) {
+      setError(pick('ငွေကြေးအမျိုးအစား မတူသော ပိုက်ဆံအိတ်သို့ အကြွေးကို ရွှေ့၍ မရပါ — ပမာဏနှင့် ပြန်ဆပ်ထားသည်များ အဓိပ္ပာယ် ပြောင်းသွားပါမည်။ ငွေကြေးတူ ပိုက်ဆံအိတ် ရွေးပါ သို့မဟုတ် မူလပိုက်ဆံအိတ်တွင်ပဲ ထားပါ။', 'A debt cannot be moved to a wallet in a different currency — the amount and repayments would change meaning. Choose a same-currency wallet, or keep the original wallet.', lang));
       return;
     }
     setError('');
@@ -326,6 +339,14 @@ export const DebtModal: React.FC<DebtModalProps> = ({
               onChange={(e) => setWalletId(e.target.value)}
               className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800"
             >
+              {/* [v7.7.76 AM-05] The debt's own wallet was deleted:
+                  keep it visible and selected instead of silently
+                  jumping to another wallet. */}
+              {isEditing && !selectedWallet && walletId && (
+                <option value={walletId}>
+                  {pick('မူလပိုက်ဆံအိတ် (ဖျက်ပြီး)', 'Original wallet (deleted)', lang)} ({currencyCode})
+                </option>
+              )}
               {wallets.map((w) => (
                 <option key={w.id} value={w.id}>
                   {nameOf(w, lang)} ({formatCurrency(w.balance, w.currency || 'MMK')})

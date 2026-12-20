@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.75");
-    expect(CURRENT_BUILD_NUMBER).toBe(484);
-    expect(VERSION_JSON.version).toBe("v7.7.75");
-    expect(VERSION_JSON.buildNumber).toBe(484);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.76");
+    expect(CURRENT_BUILD_NUMBER).toBe(485);
+    expect(VERSION_JSON.version).toBe("v7.7.76");
+    expect(VERSION_JSON.buildNumber).toBe(485);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.75");
-    expect(top.buildNumber).toBe(484);
+    expect(top.version).toBe("v7.7.76");
+    expect(top.buildNumber).toBe(485);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဆိုင်အမည် နှစ်ထပ်ပေါ်တာ ပြင်ဆင်ချက်");
-    expect(top.titleEn).toBe("Duplicate shop names fixed");
+    expect(top.titleMy).toBe("ဒေတာ လုံခြုံရေး ပြင်ဆင်ချက်များ");
+    expect(top.titleEn).toBe("Data-safety fixes");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

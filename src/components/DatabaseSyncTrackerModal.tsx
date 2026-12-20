@@ -16,6 +16,8 @@ import {
 import firebaseConfig from '@/firebase-applet-config.json';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { ConfirmDialog } from './ConfirmDialog';
+import { planDirectPushConfirmation, queueClearPlan } from '../utils/dataSafety';
 
 // [v7.5.55] Hardcoded Myanmar month names (no 'my-MM' Intl reliance).
 const monthsMy = ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','သြဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
@@ -59,6 +61,9 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
   const [failedItems, setFailedItems] = useState<SyncQueueItem[]>([]);
   const [isQueueProcessing, setIsQueueProcessing] = useState(false);
   const [isRetryingSyncs, setIsRetryingSyncs] = useState(false);
+  // [v7.7.76 AM-01] Queue clear needs an explicit hold-to-confirm
+  // naming the count — never one tap.
+  const [clearQueueConfirmOpen, setClearQueueConfirmOpen] = useState(false);
 
   // Sync operations history tracking (last 50 ops)
   const [syncLogs, setSyncLogs] = useState<SyncOperationLog[]>([]);
@@ -138,45 +143,58 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         allLocalTxIds: new Set(transactions.map((t) => t.id)),
       });
 
-      if (res.newlyConfirmedTxIds && res.newlyConfirmedTxIds.length > 0) {
-        onUpdateCloudTxIds?.(res.newlyConfirmedTxIds);
-        finishSyncOperation(opId, 'success', {
-          itemCount: res.newlyConfirmedTxIds.length,
-          details: `Retried and confirmed ${res.newlyConfirmedTxIds.length} stuck documents in Cloud`,
-        });
-        setActionNotice(
-          pickTpl('✅ ကျန်ရှိနေသော စာရင်း ({0}) ခု အား Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully retried and confirmed {0} stuck documents in Cloud!', lang, res.newlyConfirmedTxIds.length)
-        );
-        return;
-      }
+      // [v7.7.76 AM-02] Confirm ONLY server-accepted ids and never
+      // call a partial result success. One confirmed record used
+      // to end the retry as "success" with the rest untried, and
+      // the direct push confirmed everything attempted instead of
+      // its real succeededIds (a partial push was discarded whole,
+      // then the fall-through could still claim all confirmed).
+      const missingIds = localMissingFromCloud.map((t) => t.id);
+      const confirmed = new Set(
+        (res.newlyConfirmedTxIds || []).filter((id) => missingIds.includes(id)),
+      );
+      if (confirmed.size > 0) onUpdateCloudTxIds?.([...confirmed]);
 
-      // Direct HTTPS fallback for missing local transactions.
+      // Direct HTTPS fallback for the records STILL missing.
       // [v7.6.52] DELETE WINS: records with a pending delete are
       // excluded — this fallback bypasses the queue, so the queue's
       // delete-wins dedup cannot protect them here.
-      const restPushable = localMissingFromCloud.filter((t) => !syncQueue.isDeleteBlocked('transactions', t.id));
+      const restPushable = localMissingFromCloud.filter(
+        (t) => !confirmed.has(t.id) && !syncQueue.isDeleteBlocked('transactions', t.id),
+      );
       if (restPushable.length > 0) {
         try {
           const { pushTransactionsDirectHttp } = await import('../lib/directFirestoreHttp');
           const httpRes = await pushTransactionsDirectHttp(restPushable, targetUid);
-          if (httpRes.success && httpRes.pushedCount > 0) {
-            const confirmedIds = restPushable.map((t) => t.id);
-            onUpdateCloudTxIds?.(confirmedIds);
-            finishSyncOperation(opId, 'success', {
-              itemCount: httpRes.pushedCount,
-              details: `Direct HTTPS REST retry confirmed ${httpRes.pushedCount} records in Cloud`,
-            });
-            setActionNotice(
-              pickTpl('✅ ကျန်ရှိနေသော စာရင်း ({0}) ခု အား Direct HTTPS ဖြင့် Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ပြီးပါပြီ!', '✅ Directly pushed and confirmed {0} records in Cloud!', lang, httpRes.pushedCount)
-            );
-            return;
+          const plan = planDirectPushConfirmation(restPushable.map((t) => t.id), httpRes.succeededIds);
+          if (plan.confirmedIds.length > 0) {
+            plan.confirmedIds.forEach((id) => confirmed.add(id));
+            onUpdateCloudTxIds?.(plan.confirmedIds);
           }
         } catch (httpErr) {
           console.warn('Direct HTTP push in handleRetryFailedSyncs:', httpErr);
         }
       }
 
-      if (res.succeeded > 0 && res.failed === 0) {
+      const remainderCount = missingIds.filter((id) => !confirmed.has(id)).length;
+      if (missingIds.length > 0 && remainderCount === 0) {
+        finishSyncOperation(opId, 'success', {
+          itemCount: confirmed.size,
+          details: `Retried and confirmed ${confirmed.size} stuck documents in Cloud`,
+        });
+        setActionNotice(
+          pickTpl('✅ ကျန်ရှိနေသော စာရင်း ({0}) ခု အား Cloud သို့ အောင်မြင်စွာ တိုက်ရိုက် ပို့ဆောင်ပြီးပါပြီ!', '✅ Successfully retried and confirmed {0} stuck documents in Cloud!', lang, confirmed.size)
+        );
+      } else if (remainderCount > 0) {
+        finishSyncOperation(opId, 'failed', {
+          itemCount: confirmed.size,
+          details: `${confirmed.size} confirmed, ${remainderCount} still unconfirmed`,
+          errorMessage: 'Some items are still unconfirmed in Cloud',
+        });
+        setActionNotice(
+          pickTpl('⚠️ စာရင်း ({0}) ခု Cloud သို့ ရောက်ပြီး ({1}) ခု အတည်ပြုရန် ကျန်ရှိနေသေးပါသည်။ အလိုအလျောက် ဆက်လက် ကြိုးစားပါမည်။', '⚠️ {0} records reached Cloud; {1} are still unconfirmed. Retrying in background.', lang, confirmed.size, remainderCount)
+        );
+      } else if (res.succeeded > 0 && res.failed === 0) {
         finishSyncOperation(opId, 'success', {
           itemCount: res.succeeded,
           details: `Successfully synced ${res.succeeded} items`,
@@ -213,9 +231,17 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
     }
   };
 
+  // [v7.7.76 AM-01] One tap used to discard every pending upsert
+  // and delete. The button now only opens a danger hold-to-confirm
+  // naming the exact count (cancel is the first focus); the clear
+  // itself runs solely from that confirm.
+  const clearPlan = queueClearPlan(queueItems, activeWorkspaceId || user?.uid);
   const handleClearQueue = () => {
-    const targetUid = activeWorkspaceId || user?.uid;
-    syncQueue.clearQueue(targetUid);
+    if (clearPlan.requiresConfirm) setClearQueueConfirmOpen(true);
+  };
+  const confirmClearQueue = () => {
+    setClearQueueConfirmOpen(false);
+    syncQueue.clearQueue(activeWorkspaceId || user?.uid);
     setActionNotice(
       pick('🧹 မလိုလားအပ်သော Sync Queue စာရင်းများကို အောင်မြင်စွာ ရှင်းလင်းပြီးပါပြီ။', '🧹 Sync Queue cleared successfully.', lang)
     );
@@ -291,26 +317,34 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
       // Direct HTTP push for any remaining missing local records.
       // [v7.6.52] DELETE WINS: same gate as the retry handler above.
       let restCount = 0;
-      const restPushable = localMissingFromCloud.filter((t) => !syncQueue.isDeleteBlocked('transactions', t.id));
+      // [v7.7.76 AM-02] Confirm succeededIds only; records the
+      // server did not accept stay unconfirmed and are counted in
+      // the remainder below, so ‘100% pushed’ can never cover them
+      // (they need not be in the queue at all).
+      const pushConfirmed = new Set(res.newlyConfirmedTxIds || []);
+      const restPushable = localMissingFromCloud.filter(
+        (t) => !pushConfirmed.has(t.id) && !syncQueue.isDeleteBlocked('transactions', t.id),
+      );
       if (restPushable.length > 0) {
         try {
           const { pushTransactionsDirectHttp } = await import('../lib/directFirestoreHttp');
           const httpRes = await pushTransactionsDirectHttp(restPushable, targetUid);
-          if (httpRes.success && httpRes.pushedCount > 0) {
-            restCount = httpRes.pushedCount;
-            onUpdateCloudTxIds?.(restPushable.map((t) => t.id));
-          }
+          const plan = planDirectPushConfirmation(restPushable.map((t) => t.id), httpRes.succeededIds);
+          restCount = plan.confirmedIds.length;
+          plan.confirmedIds.forEach((id) => pushConfirmed.add(id));
+          if (plan.confirmedIds.length > 0) onUpdateCloudTxIds?.(plan.confirmedIds);
         } catch (httpErr) {
           console.warn('Direct HTTP push in handlePush:', httpErr);
         }
       }
+      const pushRemainder = localMissingFromCloud.filter((t) => !pushConfirmed.has(t.id)).length;
 
       const totalDelivered = (res?.succeeded || 0) + restCount;
-      // [v7.7.70] Toast gate: "100% pushed" only when nothing is
+      // [v7.7.70] Toast gate: ‘100% pushed’ only when nothing is
       // outstanding — delivered>0 with items still queued/failed
       // used to show the all-done toast over a pending record.
       const stillOutstanding =
-        syncQueue.getPendingCount() + syncQueue.getFailedItems().length;
+        syncQueue.getPendingCount() + syncQueue.getFailedItems().length + pushRemainder;
       const isSuccess =
         stillOutstanding === 0 && (ok || totalDelivered > 0 || pendingTxsCount === 0);
 
@@ -328,7 +362,9 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
         );
       } else {
         setActionNotice(
-          pick('⚠️ အချို့မှတ်တမ်းများ ပို့ဆောင်ရာတွင် နှောင့်နှေးနေပါသည်။ ပြန်လည်ကြိုးစားပေးပါ။', '⚠️ Some records could not be pushed. Please retry.', lang)
+          pushRemainder > 0
+            ? pickTpl('⚠️ စာရင်း ({0}) ခု Cloud က အတည်မပြုသေးပါ။ ပြန်လည်ကြိုးစားပေးပါ။', '⚠️ {0} records are not confirmed by Cloud yet. Please retry.', lang, pushRemainder)
+            : pick('⚠️ အချို့မှတ်တမ်းများ ပို့ဆောင်ရာတွင် နှောင့်နှေးနေပါသည်။ ပြန်လည်ကြိုးစားပေးပါ။', '⚠️ Some records could not be pushed. Please retry.', lang)
         );
       }
     } catch (pushErr: any) {
@@ -1166,6 +1202,17 @@ export const DatabaseSyncTrackerModal: React.FC<DatabaseSyncTrackerModalProps> =
           </button>
         </div>
       </div>
+      <ConfirmDialog
+        isOpen={clearQueueConfirmOpen}
+        title={pick('ပို့ဆောင်ရန် ကျန်စာရင်းများ ရှင်းမလား?', 'Clear the pending sync queue?', lang)}
+        message={pickTpl('Cloud သို့ မရောက်သေးသော အပြောင်းအလဲ ({0}) ခုကို စွန့်ပစ်ပါမည် — သိမ်းထားသည်များနှင့် ဖျက်ထားသည်များ ပါဝင်ပြီး ပြန်ယူ၍ မရပါ။ သေချာမှ ခလုတ်ကို ဖိကိုင်ထားပါ။', 'This discards {0} changes that have not reached Cloud yet — saves and deletes alike — and cannot be undone. Press and hold only if you are sure.', lang, clearPlan.count)}
+        confirmLabel={pick('ဖိကိုင်ပြီး ရှင်းမည်', 'Hold to clear', lang)}
+        cancelLabel={pick('မရှင်းပါ', 'Keep them', lang)}
+        variant="danger"
+        holdToConfirm
+        onConfirm={confirmClearQueue}
+        onCancel={() => setClearQueueConfirmOpen(false)}
+      />
     </div>
   );
 };

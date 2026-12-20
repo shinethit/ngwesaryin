@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.75");
-    expect(CURRENT_BUILD_NUMBER).toBe(484);
-    expect(VERSION_JSON.version).toBe("v7.7.75");
-    expect(VERSION_JSON.buildNumber).toBe(484);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.76");
+    expect(CURRENT_BUILD_NUMBER).toBe(485);
+    expect(VERSION_JSON.version).toBe("v7.7.76");
+    expect(VERSION_JSON.buildNumber).toBe(485);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.75");
-    expect(entry.buildNumber).toBe(484);
+    expect(entry.version).toBe("v7.7.76");
+    expect(entry.buildNumber).toBe(485);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ဆိုင်အမည် နှစ်ထပ်ပေါ်တာ ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Duplicate shop names fixed");
+    expect(entry.titleMy).toBe("ဒေတာ လုံခြုံရေး ပြင်ဆင်ချက်များ");
+    expect(entry.titleEn).toBe("Data-safety fixes");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.75');
-    expect(CURRENT_BUILD_NUMBER).toBe(484);
-    expect(VERSION_JSON.version).toBe('v7.7.75');
-    expect(VERSION_JSON.buildNumber).toBe(484);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.76');
+    expect(CURRENT_BUILD_NUMBER).toBe(485);
+    expect(VERSION_JSON.version).toBe('v7.7.76');
+    expect(VERSION_JSON.buildNumber).toBe(485);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.75');
-    expect(top.buildNumber).toBe(484);
+    expect(top.version).toBe('v7.7.76');
+    expect(top.buildNumber).toBe(485);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ဆိုင်အမည် အကြံပြုစာရင်းက အများပြင်ဆိုင်စာရင်းကိုသာ ထပ်မထပ် စစ်ပြီး ကိုယ်ပိုင်စာရင်းထဲက အမည်တူ မှတ်တမ်းနှစ်ခုကို မစစ်ပါ။ စာမရိုက်ခင် ပေါ်တဲ့ စာရင်းကလည်း လုံးဝ မစစ်လို့ ဆိုင်တစ်ဆိုင်တည်း နှစ်ခါ ပေါ်နေပါသည်။ (၁) နဲ့ (1)၊ နေရာလွတ် ကွာတာ၊ မမြင်ရတဲ့ စာလုံး ပါတာတွေကိုလည်း ဆိုင်အသစ်လို သတ်မှတ်မိပါသည်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — the shop-name suggestions only checked the public directory for duplicates, never two same-name records in your own list, and the list shown before typing was not checked at all, so one shop appeared twice. A branch written (၁) or (1), different spacing, or an invisible character inside the name could also be treated as a brand-new shop.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ်ပိုင်ဒေတာ လုံခြုံရေးကို အသေးစိတ် ပြန်စစ်ရာမှာ အရေးကြီးတဲ့ နေရာ ငါးခု တွေ့ခဲ့ပါသည်။ ပို့ဆောင်ရန် ကျန်စာရင်းများကို ခလုတ်တစ်ချက် နှိပ်ရုံနဲ့ အတည်ပြုချက် မတောင်းဘဲ ရှင်းပစ်နိုင်ပါသည်။ စာရင်းများ Cloud သို့ တိုက်ရိုက်ပို့ရာမှာ အချို့သာ ရောက်ရင် ရောက်ပြီးသားတွေကိုလည်း အတည်မပြုဘဲ အကုန်ရောက်ပြီလို့ ပြောနိုင်ပါသည်။ စက်နှစ်ခု ပြင်ဆင်ချက် တိုက်ဆိုင်ရင် ‘ဤစက်မူ ထားမည်’ က Cloud မရောက်ဘဲ အောင်မြင်ပြီလို့ ထင်ပြီး ပဋိပက္ခကို ပိတ်ပစ်နိုင်ပါသည်။ စကားဝှက်ခတ် Backup (E2EE) မှာ ဆီမှတ်တမ်း၊ ပြုပြင်ထိန်းသိမ်းမှု၊ တာယာလေဖိအား၊ နေ့စဉ်မှတ်စုနဲ့ အခြားအချက်အလက်များ မပါဘဲ အကုန်ပါတယ်လို့ ရေးထားပါသည်။ အကြွေးပြင်ရင်လည်း ရွေးထားတဲ့ ပိုက်ဆံအိတ်က အကြွေးရဲ့ မူလပိုက်ဆံအိတ်ကို ကျော်သွားပြီး ငွေကြေးမတူရင် ပမာဏ အဓိပ္ပာယ် ပြောင်းသွားနိုင်ပါသည်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — a detailed review of how your own data is kept safe found five important places. The pending sync queue could be cleared with one tap and no confirmation. A direct push to Cloud where only some records arrived could leave the arrived ones unconfirmed and still say everything was done. When two devices edited the same record, ‘keep this device’s version’ could read a failed send as success and close the conflict. The passphrase-encrypted backup omitted fuel logs, maintenance, tire pressure, Daily Notes and other data while the copy promised the full dataset. Editing a debt could also open on the globally picked wallet instead of the debt’s own, silently moving it and, in a different currency, changing what the amount means.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[68];
+    const second = VERSION_HISTORY[69];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[69];
+    const third = VERSION_HISTORY[70];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

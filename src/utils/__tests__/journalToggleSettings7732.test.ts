@@ -14,7 +14,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 function src(rel: string): string {
-  return readFileSync(new URL(rel, import.meta.url), 'utf8');
+  // [v7.7.76] CRLF (Windows checkout) normalisation.
+  return readFileSync(new URL(rel, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 }
 
 const APP = src('../../App.tsx');

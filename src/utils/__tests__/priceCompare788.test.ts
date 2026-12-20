@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.75");
-    expect(CURRENT_BUILD_NUMBER).toBe(484);
-    expect(VERSION_JSON.version).toBe("v7.7.75");
-    expect(VERSION_JSON.buildNumber).toBe(484);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.76");
+    expect(CURRENT_BUILD_NUMBER).toBe(485);
+    expect(VERSION_JSON.version).toBe("v7.7.76");
+    expect(VERSION_JSON.buildNumber).toBe(485);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,14 +138,14 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.75");
-    expect(entry.buildNumber).toBe(484);
+    expect(entry.version).toBe("v7.7.76");
+    expect(entry.buildNumber).toBe(485);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('ပြင်ဆင်ချက်');
     expect(entry.tagLabelEn).toBe('Fix');
-    expect(entry.titleMy).toBe("ဆိုင်အမည် နှစ်ထပ်ပေါ်တာ ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Duplicate shop names fixed");
+    expect(entry.titleMy).toBe("ဒေတာ လုံခြုံရေး ပြင်ဆင်ချက်များ");
+    expect(entry.titleEn).toBe("Data-safety fixes");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

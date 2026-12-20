@@ -29,6 +29,11 @@ interface DataManagementViewProps {
   cloudTxIds?: Set<string>;
   onClearAllData: () => void;
   onExportJson: () => void;
+  /** [v7.7.76 AM-04] The exact full-export payload (App's one
+      builder) so the encrypted backup carries everything the
+      plain JSON does. journalComplete=false means cloud Daily
+      Notes could not be fetched and the user must be told. */
+  onBuildFullBackup: () => Promise<{ data: unknown; journalComplete: boolean; journalCount: number }>;
   onImportJson: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onOpenPremiumModal: () => void;
   /** Open the Sync Status drawer (queued / failed work detail). */
@@ -54,6 +59,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
   cloudTxIds,
   onClearAllData,
   onExportJson,
+  onBuildFullBackup,
   onImportJson,
   onOpenPremiumModal,
   onOpenSyncStatus,
@@ -120,8 +126,13 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
       return;
     }
     try {
+      // [v7.7.76 AM-04] Encrypt the EXACT full-export payload —
+      // fuel, maintenance, tire logs, Daily Notes and extras
+      // included. Import is a per-collection patch, so older
+      // encrypted backups with fewer keys still restore.
+      const full = await onBuildFullBackup();
       const envelope = await encryptBackupWithPassphrase(
-        { transactions, debts, wallets, categories, budgets, vehicles, shops, exportedAt: new Date().toISOString() },
+        full.data,
         e2eePassphrase.trim(),
       );
       const raw = JSON.stringify(envelope, null, 2);
@@ -134,10 +145,15 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({
       URL.revokeObjectURL(url);
       recordExportHistory('e2ee');
       setE2eePassphrase('');
-      setE2eeStatus({
-        kind: 'ok',
-        text: pick('✓ AES-256-GCM E2EE Backup ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ', '✓ Encrypted E2EE Backup downloaded', lang),
-      });
+      setE2eeStatus(full.journalComplete
+        ? {
+            kind: 'ok',
+            text: pick('✓ AES-256-GCM E2EE Backup ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ', '✓ Encrypted E2EE Backup downloaded', lang),
+          }
+        : {
+            kind: 'err',
+            text: pick('⚠️ Backup ဒေါင်းလုဒ်ဆွဲပြီးသော်လည်း Cloud ရှိ နေ့စဉ်မှတ်စုများကို မယူနိုင်ခဲ့ပါ — မှတ်စုအချို့ မပါနိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး ထပ်ထုတ်ပါ။', '⚠️ Backup downloaded, but your Daily Notes in the cloud could not be fetched — some notes may be missing. Check your connection and export again.', lang),
+          });
     } catch (err: any) {
       setE2eeStatus({ kind: 'err', text: err?.message || 'E2EE export failed' });
     }

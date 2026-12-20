@@ -124,11 +124,11 @@ describe('Quick Access live coloured icons', () => {
     const norm = (p: string) => p.replace(/\\/g, '/');
     expect(norm('D:\\app\\src\\components\\PlanSubtasks.tsx').endsWith('components/PlanSubtasks.tsx')).toBe(true);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.75');
-    expect(v.buildNumber).toBe(484);
+    expect(v.version).toBe('v7.7.76');
+    expect(v.buildNumber).toBe(485);
     expect(v.changesMy).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(v.changesEn[1]).toContain('one shop once');
-    expect(v.changesEn[1]).toContain('transactions are never touched');
+    expect(v.changesEn[1]).toContain('only the records Cloud actually accepted');
+    expect(v.changesEn[1]).toContain('older backups still restore');
   });
 });

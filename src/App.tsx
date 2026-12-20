@@ -77,7 +77,8 @@ import { applyAppUpdate, applyUpdateFallback, updateAlreadyAttempted } from './l
 import { UpdateDialog, WhatsNewDialog, UpdateMascot, UpdateProgressBar, type UpdatePhase, type UpdateFailReason } from './components/UpdateDialog';
 import { isReconcileTransaction } from './utils/financialHealth';
 import { decideBackAction, shouldRearmSentinel } from './utils/backNavigation';
-import { validateImportPayload } from './utils/backupImportValidation'; // [v7.6.73] Reconcile lines are visible but never counted in the budget badge/modal math; S-32 changes identically so badge and modal agree.
+import { validateImportPayload } from './utils/backupImportValidation';
+import { buildFullBackupPayload } from './utils/dataSafety'; // [v7.7.76 AM-04] one full-backup builder for JSON, encrypted and pre-delete backups // [v7.6.73] Reconcile lines are visible but never counted in the budget badge/modal math; S-32 changes identically so badge and modal agree.
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { LayoutSlotsProvider } from './components/layout/LayoutSlots';
@@ -3321,6 +3322,36 @@ export default function App() {
     return { savingsTargets, deletedMarkers, savingsPots: loadLocalSavingsPots(), customUnits: readList('ngwe_custom_units'), customGasStations: readList('ngwe_custom_gas_stations'), ...(dailySpendingLimit!==undefined?{dailySpendingLimit}:{}) };
   };
 
+  // [v7.7.76 AM-04] ONE full-backup builder: the plain JSON
+  // export, the encrypted (E2EE) export and the pre-delete
+  // auto-backup all serialise exactly this payload. The encrypted
+  // backup used to carry only seven collections while the copy
+  // promised the full dataset — fuel, maintenance, tire logs,
+  // Daily Notes and the extras were silently missing on restore.
+  const buildAppFullBackup = (journalEntries: unknown) => {
+    const extras = collectBackupExtras();
+    return buildFullBackupPayload({
+      transactions, debts, wallets: computedWallets, categories, budgets,
+      shops, vehicles, fuelLogs, vehicleMaintenance, tirePressureLogs,
+      savingsTargets: extras.savingsTargets,
+      deletedMarkers: extras.deletedMarkers,
+      journalEntries,
+      savingsPots: extras.savingsPots,
+      customUnits: extras.customUnits,
+      customGasStations: extras.customGasStations,
+      dailySpendingLimit: extras.dailySpendingLimit,
+      plan, lang,
+    });
+  };
+  const collectFullBackupForExport = async () => {
+    const journalBackup = await journal.collectForBackup();
+    return {
+      data: buildAppFullBackup(journalBackup.entries),
+      journalComplete: journalBackup.complete,
+      journalCount: journalBackup.entries.length,
+    };
+  };
+
   const handleClearAllData = async (force = false) => {
     // [v7.6.75 5-F1] NEVER treat a non-boolean argument as `force`:
     // a bare handler reference wired to onClick receives the click
@@ -3362,15 +3393,8 @@ export default function App() {
         }
       }
       clearAllBackupHasNotes = journalBackup.entries.length > 0;
-      const backupData = {
-        transactions, debts, wallets: computedWallets, categories, budgets,
-        shops, vehicles, fuelLogs, vehicleMaintenance, tirePressureLogs, plan, lang,
-        journalEntries: journalBackup.entries,
-        // [v7.6.56] Same extras as the manual export (see
-        // collectBackupExtras) — the auto-backup used to omit
-        // savings targets + deletion markers entirely.
-        ...collectBackupExtras(),
-      };
+      // [v7.7.76 AM-04] The same one builder as every other backup.
+      const backupData = buildAppFullBackup(journalBackup.entries);
       const jsonStr = JSON.stringify(backupData, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3571,7 +3595,6 @@ export default function App() {
     // [v7.5.55 E4] Include monthly savings targets + deletion markers
     // (previously lost on export); NEVER include the PIN.
     // Full JSON backup is available to every user for data safety.
-    const { savingsTargets, deletedMarkers, savingsPots, customUnits, customGasStations, dailySpendingLimit } = collectBackupExtras();
     // [v7.7.0] JSON export includes Daily Notes (Premium export
     // only; no free journal-only export). CSV/XLSX/statement/PDF
     // never include journal text.
@@ -3589,27 +3612,8 @@ export default function App() {
       journalBackup.entries.length,
     );
 
-    const data = {
-      transactions,
-      debts,
-      wallets: computedWallets,
-      categories,
-      budgets,
-      shops,
-      vehicles,
-      fuelLogs,
-      vehicleMaintenance,
-      tirePressureLogs,
-      savingsTargets,
-      deletedMarkers,
-      journalEntries: journalBackup.entries,
-      savingsPots,
-      customUnits,
-      customGasStations,
-      dailySpendingLimit,
-      plan,
-      lang,
-    };
+    // [v7.7.76 AM-04] The same one builder the encrypted export uses.
+    const data = buildAppFullBackup(journalBackup.entries);
     const jsonStr = JSON.stringify(data, null, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -5238,6 +5242,7 @@ export default function App() {
             cloudTxIds={cloudTxIds}
             onClearAllData={() => handleClearAllData()}
             onExportJson={handleExportJson}
+            onBuildFullBackup={collectFullBackupForExport}
             onImportJson={handleImportJson}
             onOpenPremiumModal={() => setIsPremiumModalOpen(true)}
             onOpenSyncStatus={() => setIsSyncStatusDrawerOpen(true)}

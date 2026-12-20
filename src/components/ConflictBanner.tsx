@@ -25,6 +25,7 @@ import { syncQueue, type SyncEntityType } from '../lib/syncQueue';
 import { useAuth } from '../context/AuthContext';
 import { t, type Lang } from '../utils/i18n';
 import { pick } from '../utils/i18nText';
+import { conflictKeepMineOutcome } from '../utils/dataSafety';
 
 export {
   getEntityTypeBadge,
@@ -93,10 +94,19 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
         restored,
       );
       const result = await syncQueue.processQueue();
-      const ok =
-        result.succeededEntityIds.some((e) => e.entityId === c.entityId) ||
-        !syncQueue.isEntityPending(c.entityType as SyncEntityType, c.entityId);
-      if (ok) {
+      // [v7.7.76 AM-03] Success ONLY on a server-confirmed entity.
+      // Leaving the active queue is not success: a dead-lettered
+      // restore leaves it too, and marking that conflict resolved
+      // could lose the only visible local copy. Anything but
+      // 'success' keeps the conflict visible and unresolved.
+      const outcome = conflictKeepMineOutcome({
+        entityType: c.entityType,
+        entityId: c.entityId,
+        succeededEntityIds: result.succeededEntityIds,
+        inDeadLetter: syncQueue.isEntityInDeadLetter(c.entityType as SyncEntityType, c.entityId),
+        stillPending: syncQueue.isEntityPending(c.entityType as SyncEntityType, c.entityId),
+      });
+      if (outcome === 'success') {
         markResolved(c.id);
         refresh();
         setNotice({
@@ -106,7 +116,9 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({ lang }) => {
       } else {
         setNotice({
           kind: 'err',
-          text: pick('❌ ပြန်ပို့၍ မရသေးပါ — အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ', '❌ Could not send back yet — check connection and retry', lang),
+          text: outcome === 'dead-letter'
+            ? pick('❌ Cloud သို့ ပြန်ပို့ရာတွင် အမှားဖြစ်ပြီး မရောက်သေးပါ — ဤပဋိပက္ခကို မဖြေရှင်းရသေးဘဲ ထားရှိပြီး ဤစက်မှ မူကို မဖျက်ပါ။ နောက်မှ ထပ်ကြိုးစားပါ။', '❌ Sending back to Cloud failed and it has not arrived — this conflict stays unresolved and your device copy is kept. Please retry later.', lang)
+            : pick('❌ Cloud က အတည်မပြုသေးပါ — ဤပဋိပက္ခကို မဖြေရှင်းရသေးဘဲ ထားရှိပါသည်။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။', '❌ Cloud has not confirmed yet — this conflict stays unresolved. Check connection and retry.', lang),
         });
       }
     } catch (err) {

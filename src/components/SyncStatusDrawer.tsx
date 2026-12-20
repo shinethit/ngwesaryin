@@ -88,6 +88,10 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
   ).length;
   const headerPendingCount =
     queueItems.length + failedItems.length + pendingNotInQueue.length - pendingNotInQueueOverlap;
+  // [v7.7.83] Deleted records have no row to badge — name the
+  // pending-delete count in the header so an offline delete is
+  // visibly still waiting, not silently "done".
+  const pendingDeleteCount = queueItems.filter((q) => q.operation === 'delete').length;
 
   // [v7.5.60 S-93] A retry is only a success if the item actually left
   // the queue afterwards — processQueue() returning without throwing
@@ -273,6 +277,9 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
               </h2>
               <p className="text-[11px] text-slate-500 font-medium">
                 {pickTpl('မအောင်မြင်သေးသော / စောင့်ဆိုင်းနေသော မှတ်တမ်းများ ({0} ခု)', '{0} items pending or failed sync', lang, headerPendingCount)}
+                {pendingDeleteCount > 0 && (
+                  <> · {pick(`ဖျက်ရန် ကျန် (${pendingDeleteCount} ခု)`, `${pendingDeleteCount} delete(s) pending`, lang)}</>
+                )}
               </p>
             </div>
           </div>

@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.82");
-    expect(CURRENT_BUILD_NUMBER).toBe(491);
-    expect(VERSION_JSON.version).toBe("v7.7.82");
-    expect(VERSION_JSON.buildNumber).toBe(491);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.83");
+    expect(CURRENT_BUILD_NUMBER).toBe(492);
+    expect(VERSION_JSON.version).toBe("v7.7.83");
+    expect(VERSION_JSON.buildNumber).toBe(492);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.82");
-    expect(entry.buildNumber).toBe(491);
+    expect(entry.version).toBe("v7.7.83");
+    expect(entry.buildNumber).toBe(492);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန်အလှက တစ်ခုလုံးမှာပဲ၊ အကွက်တွေ ရှင်းသွားပါပြီ");
-    expect(entry.titleEn).toBe("The calendar theme is on the whole calendar, and the cells are clean");
+    expect(entry.titleMy).toBe("လိုင်းပြန်ရတာနဲ့ ဖျက်ထားတာ တန်းရောက်ပါပြီ");
+    expect(entry.titleEn).toBe("Deletes land the moment you are back online");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

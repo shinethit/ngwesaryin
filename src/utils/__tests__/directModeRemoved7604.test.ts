@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.82");
-    expect(CURRENT_BUILD_NUMBER).toBe(491);
-    expect(VERSION_JSON.version).toBe("v7.7.82");
-    expect(VERSION_JSON.buildNumber).toBe(491);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.83");
+    expect(CURRENT_BUILD_NUMBER).toBe(492);
+    expect(VERSION_JSON.version).toBe("v7.7.83");
+    expect(VERSION_JSON.buildNumber).toBe(492);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.82");
-    expect(top.buildNumber).toBe(491);
+    expect(top.version).toBe("v7.7.83");
+    expect(top.buildNumber).toBe(492);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ပြက္ခဒိန်အလှက တစ်ခုလုံးမှာပဲ၊ အကွက်တွေ ရှင်းသွားပါပြီ");
-    expect(top.titleEn).toBe("The calendar theme is on the whole calendar, and the cells are clean");
+    expect(top.titleMy).toBe("လိုင်းပြန်ရတာနဲ့ ဖျက်ထားတာ တန်းရောက်ပါပြီ");
+    expect(top.titleEn).toBe("Deletes land the moment you are back online");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

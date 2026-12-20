@@ -14,7 +14,9 @@ import {
   pgDeleteFuelLog,
   pgDeleteJournalEntry,
   pgDeleteMaintenanceLog,
+  pgDeleteSharedWalletDoc,
   pgDeleteShop,
+  pgDeleteTombstone,
   pgDeleteTireLog,
   pgDeleteTransaction,
   pgDeleteVehicle,
@@ -342,9 +344,20 @@ export async function routeDeleteDocToPostgres(path: string): Promise<boolean> {
       case 'journalEntries':
       case 'journalTombstones':
         return pgDeleteJournalEntry(docId);
+      case 'tombstones':
+        // [v7.7.83] Was missing: purge/clear tombstone deletes
+        // returned false, retried and dead-lettered.
+        return pgDeleteTombstone(docId);
       default:
         return false;
     }
+  }
+
+  // [v7.7.83] Unshare: sharedWallets/{sharedDocId} delete. Was
+  // missing, so unsharing on a Cloud session dead-lettered and
+  // members kept access to the wallet.
+  if (parts.length === 2 && parts[0] === 'sharedWallets') {
+    return pgDeleteSharedWalletDoc(parts[1]);
   }
 
   if (parts.length === 4 && parts[0] === 'sharedWallets' && parts[2] === 'transactions') {

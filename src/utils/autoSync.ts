@@ -34,6 +34,31 @@ export interface RetryClockItem {
 }
 
 /**
+ * [v7.7.83] Back-online retry-clock reset. Root cause of the ~60s
+ * offline-delete flush: a delete attempted while offline failed,
+ * earned up to the 30s backoff cap, and the 'online' event only
+ * called triggerImmediateProcess — isReady() still honoured the
+ * backoff clock, so the drain found nothing ready and the task sat
+ * for the 30s heartbeat on top of the 30s backoff. Reconnecting is
+ * new information (the failure cause is gone), so every waiting
+ * task becomes ready at once. retryCount is KEPT — the failure
+ * history and the dead-letter ceiling still apply; only the clock
+ * resets. In-flight tasks are untouched. Returns how many reset.
+ */
+export function resetRetryClockOnReconnect(items: RetryClockItem[]): number {
+  let reset = 0;
+  for (const item of items) {
+    if (item.status === 'in_progress') continue;
+    if (item.retryCount > 0 && (item.lastAttemptAt || 0) > 0) {
+      item.lastAttemptAt = 0;
+      if (item.status === 'failed') item.status = 'pending';
+      reset++;
+    }
+  }
+  return reset;
+}
+
+/**
  * Milliseconds until the soonest backed-off task becomes ready, or
  * null when nothing is waiting on a backoff clock. This is what the
  * queue arms a real timer with — without it a 1s backoff silently

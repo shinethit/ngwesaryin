@@ -262,6 +262,29 @@ export async function pgShareWallet(payload: Record<string, any>) {
   });
 }
 
+// [v7.7.83] Unshare (sharedWallets/{sharedDocId} delete): the
+// router had no case, so unshares dead-lettered and members kept
+// access. False on failure so the queue retries honestly.
+export async function pgDeleteSharedWalletDoc(sharedDocId: string): Promise<boolean> {
+  try {
+    await apiRequest(`/domains/shared-wallets/${encodeURIComponent(sharedDocId)}`, { method: 'DELETE' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// [v7.7.83] Tombstone-row delete (users/{uid}/tombstones/{id}):
+// same missing-case dead-letter on purge/clear flows.
+export async function pgDeleteTombstone(id: string): Promise<boolean> {
+  try {
+    await apiRequest(`/domains/tombstones/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function pgUpdateSharedWalletScope(sharedDocId: string, includeInTotals: boolean) {
   return apiRequest<{ ok: boolean }>(`/domains/shared-wallets/${encodeURIComponent(sharedDocId)}/scope`, {
     method: 'PATCH',

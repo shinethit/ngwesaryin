@@ -90,7 +90,7 @@ describe('void reconciliation wiring (source pins)', () => {
   });
 
   it('PG pull exposes tombstoneTxIds for manual sync-down', () => {
-    expect(AUTH).toContain('tombstoneTxIds: serverVoidedTxIds(state)');
+    expect(AUTH).toContain('tombstoneTxIds: fromCache ? [] : serverVoidedTxIds(state)');
     expect(SYNC_OPS).toContain("syncQueue.remove('transactions', id)");
   });
 });

@@ -54,8 +54,10 @@ describe('foldedShopNameTier (exact / substring / similar)', () => {
     expect(foldedShopNameTier('Battery Shop', 'batter')?.tier).toBe('substring');
     expect(foldedShopNameTier('Battery Shop', 'batter tun')?.tier).toBe('similar');
   });
-  it('similar covers spacing variants (name token inside a query token)', () => {
-    expect(foldedShopNameTier('Tun Tun Battery', 'tuntun battery')?.tier).toBe('similar');
+  it('spacing variants are the same shop (v7.7.75: exact, was similar)', () => {
+    // Identity is space-insensitive now, so a spacing variant can
+    // never suggest or create a second shop.
+    expect(foldedShopNameTier('Tun Tun Battery', 'tuntun battery')?.tier).toBe('exact');
   });
   it('the >=3 length floor blocks short query tokens inside longer name tokens', () => {
     // 'ab' sits inside the name token 'abc', but the query is not a

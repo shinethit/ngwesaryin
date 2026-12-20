@@ -85,7 +85,9 @@ export function validateShopRows(rows: unknown[]): { valid: ValidShopRow[]; inva
       return;
     }
     const name = asStr((row as Record<string, unknown>).name);
-    if (!name) {
+    // [v7.7.75] 'Unknown ...' stubs were legacy import rows; an
+    // Unknown placeholder is not a name, so it can never re-enter.
+    if (!name || /^unknown(\s|\(|-|$)/i.test(name)) {
       invalid.push({ index, reason: 'missing-name' });
       return;
     }

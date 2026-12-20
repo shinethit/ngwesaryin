@@ -359,6 +359,41 @@ export const StatementPrintView: React.FC<StatementPrintViewProps> = ({
 
   return (
     <div className="stmt">
+      {/* [v7.7.75] ပစ်တိုင်းထောင် (roly-poly doll, user order):
+          original smooth SVG in the header corner only — floated,
+          so tables, numbers and page breaks are untouched. */}
+      <svg data-statement-doll="true" viewBox="0 0 40 52" role="presentation" aria-hidden="true"
+        style={{ float: 'right', width: 44, height: 57, marginLeft: 10 }}>
+        <defs>
+          <radialGradient id="ngwe-doll-body" cx="0.35" cy="0.25" r="0.95">
+            <stop offset="0" stopColor="#f87171" /><stop offset="0.6" stopColor="#dc2626" /><stop offset="1" stopColor="#991b1b" />
+          </radialGradient>
+          <radialGradient id="ngwe-doll-face" cx="0.4" cy="0.3" r="0.9">
+            <stop offset="0" stopColor="#fff1e0" /><stop offset="1" stopColor="#ffd9b3" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="20" cy="50" rx="11" ry="1.8" fill="rgba(120,53,15,0.18)" />
+        {/* roly-poly body */}
+        <path d="M20 16 C29 16 34.5 24 34.5 34 C34.5 44 28 49.5 20 49.5 C12 49.5 5.5 44 5.5 34 C5.5 24 11 16 20 16 Z" fill="url(#ngwe-doll-body)" />
+        <path d="M6.2 36 Q20 41.5 33.8 36 Q33.2 40 31 42.8 Q20 47.5 9 42.8 Q6.8 40 6.2 36 Z" fill="#f59e0b" />
+        <path d="M8.5 27 Q20 31.5 31.5 27" stroke="#fbbf24" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <circle cx="20" cy="33" r="3.2" fill="#fbbf24" stroke="#d97706" strokeWidth="0.7" />
+        <path d="M20 30.8 L20.7 32.4 L22.4 32.6 L21.1 33.7 L21.5 35.4 L20 34.5 L18.5 35.4 L18.9 33.7 L17.6 32.6 L19.3 32.4 Z" fill="#b45309" />
+        {/* little hands together */}
+        <ellipse cx="16.6" cy="25.5" rx="2.4" ry="3" fill="url(#ngwe-doll-face)" transform="rotate(18 16.6 25.5)" />
+        <ellipse cx="23.4" cy="25.5" rx="2.4" ry="3" fill="url(#ngwe-doll-face)" transform="rotate(-18 23.4 25.5)" />
+        {/* head, thanaka cheeks, topknot */}
+        <circle cx="20" cy="12.5" r="8.6" fill="url(#ngwe-doll-face)" />
+        <path d="M11.6 11 C11.6 5.6 15.4 3.4 20 3.4 C24.6 3.4 28.4 5.6 28.4 11 C25.6 8.2 23 7.4 20 7.4 C17 7.4 14.4 8.2 11.6 11 Z" fill="#292524" />
+        <circle cx="20" cy="2.8" r="2.7" fill="#292524" />
+        <circle cx="20" cy="5.2" r="1.1" fill="#f59e0b" />
+        <ellipse cx="14.6" cy="15" rx="2.2" ry="1.5" fill="#fde68a" opacity="0.95" />
+        <ellipse cx="25.4" cy="15" rx="2.2" ry="1.5" fill="#fde68a" opacity="0.95" />
+        <circle cx="17" cy="12.4" r="1" fill="#1c1917" /><circle cx="23" cy="12.4" r="1" fill="#1c1917" />
+        <circle cx="17.35" cy="12.05" r="0.34" fill="#ffffff" /><circle cx="23.35" cy="12.05" r="0.34" fill="#ffffff" />
+        <path d="M15.4 10.2 Q17 9.4 18.6 10.2 M21.4 10.2 Q23 9.4 24.6 10.2" stroke="#44403c" strokeWidth="0.8" strokeLinecap="round" fill="none" />
+        <path d="M17.6 16 Q20 18.2 22.4 16 Q21.4 19.4 20 19.4 Q18.6 19.4 17.6 16 Z" fill="#be123c" />
+      </svg>
       <h1 className="stmt-title">
         {pick('စာရင်းရှင်းတမ်း', 'Statement', lang)} — NgweSarYin
       </h1>

@@ -14,7 +14,7 @@
 // prefill lookup use — so a record these helpers find is the record
 // the save path treats as the same shop.
 import { ShopContact, PublicShop } from '../types';
-import { normalizeShopName } from './shopDetailsReminders';
+import { normalizeShopName, shopNameKey } from './shopDetailsReminders';
 import { findShopByName } from './myShops';
 
 /** The form fields ShopsView.handleSaveModal receives from ShopModal. */
@@ -54,12 +54,12 @@ export function isDuplicateShopName(
   lists: readonly (readonly { readonly id?: string; name: string }[])[],
   excludeId?: string
 ): boolean {
-  const key = normalizeShopName(name);
+  const key = shopNameKey(name);
   if (!key) return false;
   return lists.some((list) =>
     list.some(
       (s) =>
-        s.id !== excludeId && normalizeShopName(s.name) === key
+        s.id !== excludeId && shopNameKey(s.name) === key
     )
   );
 }
@@ -83,7 +83,7 @@ export function foldedShopNameTier(
   const foldedName = normalizeShopName(name);
   const foldedQuery = normalizeShopName(query);
   if (!foldedName || !foldedQuery) return null;
-  if (foldedName === foldedQuery) {
+  if (shopNameKey(name) === shopNameKey(query)) {
     return { tier: 'exact', matchedQueryTokens: foldedQuery.split(' ').length };
   }
   if (foldedName.includes(foldedQuery)) {
@@ -129,12 +129,56 @@ export function rankShopMatches<T extends { name: string }>(
 }
 
 /**
+ * [v7.7.75] One record per shop identity (shopNameKey), in
+ * first-occurrence order. The winner is the record carrying the
+ * most data — a menu first (more items wins), then contact details
+ * — so the spelling a picker hands back is the spelling of the
+ * record whose menu downstream name resolution must find. Ties
+ * keep the earlier record (callers pass private before public).
+ * Display-only: no record is deleted, merged or rewritten, so a
+ * legacy duplicate keeps its own menu and transactions and can
+ * still be merged deliberately in the directory merge tool.
+ * Nameless records never suggest.
+ */
+export function dedupeShopsByName<T extends { name: string }>(shops: readonly T[]): T[] {
+  const score = (s: T) => {
+    const r = s as T & {
+      items?: unknown[]; phone?: string; phones?: string[];
+      address?: string; addresses?: string[];
+    };
+    const details =
+      ((r.phones?.length ?? 0) > 0 || !!r.phone ? 1 : 0) +
+      ((r.addresses?.length ?? 0) > 0 || !!r.address ? 1 : 0);
+    return (r.items?.length ?? 0) * 10 + details;
+  };
+  const byKey = new Map<string, T>();
+  const order: string[] = [];
+  for (const shop of shops) {
+    const key = shopNameKey(shop.name || '');
+    // Unknown import stubs are never suggested (see shopCleanup).
+    if (!key || /^unknown(\s|\(|-|$)/i.test((shop.name || '').trim())) continue;
+    const prev = byKey.get(key);
+    if (!prev) {
+      order.push(key);
+      byKey.set(key, shop);
+    } else if (score(shop) > score(prev)) {
+      byKey.set(key, shop);
+    }
+  }
+  return order.map((k) => byKey.get(k)!);
+}
+
+/**
  * [v7.6.90] Datalist suggestions in tier order: every folded-exact
  * match first (always included, past the cap), then folded-
  * substring matches, then similar matches filling the remaining
- * slots — at most 5 non-exact suggestions. A blank query keeps
- * the old behaviour (first 5 private + first 5 public). Public
- * copies of a private shop (same folded name) never repeat.
+ * slots — at most 5 non-exact suggestions.
+ * [v7.7.75] BOTH lists are deduped by shop identity first, on
+ * every path. The old code deduped only the public list against
+ * the private one and only while typing: two private records of
+ * one shop both suggested (and the exact tier kept both, past the
+ * cap), and the blank-query first-5 + first-5 deduped nothing at
+ * all — 'ချယ်ရီဆေးဆိုင် (၁)' twice on the user's phone.
  */
 export function shopDatalistSuggestions<P extends { name: string }, Q extends { name: string }>(
   privateShops: readonly P[],
@@ -142,20 +186,20 @@ export function shopDatalistSuggestions<P extends { name: string }, Q extends { 
   query: string,
 ): (P | Q)[] {
   if (!query.trim()) {
-    return [...privateShops.slice(0, 5), ...publicShops.slice(0, 5)];
+    const priv = dedupeShopsByName(privateShops);
+    const privKeys = new Set(priv.map((s) => shopNameKey(s.name)));
+    const pub = dedupeShopsByName(publicShops).filter(
+      (s) => !privKeys.has(shopNameKey(s.name)),
+    );
+    return [...priv.slice(0, 5), ...pub.slice(0, 5)];
   }
-  const seen = new Set<string>();
-  const dedupedPublic = publicShops.filter((s) => {
-    const key = normalizeShopName(s.name);
-    if (privateShops.some((p) => normalizeShopName(p.name) === key)) return false;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
   // Combined list keeps private-first order; rankShopMatches
   // partitions it into tiers, so the similar tier is ranked
   // globally (matched tokens, shorter name, list order).
-  const ranked = rankShopMatches([...privateShops, ...dedupedPublic], query);
+  const ranked = rankShopMatches(
+    dedupeShopsByName<P | Q>([...privateShops, ...publicShops]),
+    query,
+  );
   return [...ranked.exact, ...[...ranked.substring, ...ranked.similar].slice(0, 5)];
 }
 
@@ -170,9 +214,9 @@ export function findFoldedNameDuplicate<T extends ShopContact | PublicShop>(
   name: string,
   excludeId?: string,
 ): T | undefined {
-  const key = normalizeShopName(name);
+  const key = shopNameKey(name);
   if (!key) return undefined;
-  return shops.find((s) => s.id !== excludeId && normalizeShopName(s.name) === key);
+  return shops.find((s) => s.id !== excludeId && shopNameKey(s.name) === key);
 }
 
 /**

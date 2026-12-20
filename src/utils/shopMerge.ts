@@ -14,7 +14,7 @@
 // present. Q3 SAFEGUARD: a pair merges only with a phone overlap OR a
 // matching township — a pair with neither is REFUSED, never merged.
 import type { PublicShop } from '../types';
-import { normalizeShopName } from './shopDetailsReminders';
+import { normalizeShopName, shopNameKey } from './shopDetailsReminders';
 import { normalizeMenuUnit } from './shopMenuUpdate';
 import { normalizePhone } from '../lib/shopImport';
 import {
@@ -50,7 +50,8 @@ function foldText(value: string): string {
  *  only when the shop carries a custom label: a custom-labelled shop
  *  and an unlabelled 'other' shop are NOT the same type. */
 export function duplicateGroupKey(shop: MergeableShop): string | null {
-  const nameKey = normalizeShopName(shop.name || '');
+  // [v7.7.75] Identity key: spacing/invisible variants group too.
+  const nameKey = shopNameKey(shop.name || '');
   if (!nameKey) return null;
   const categoryId = resolveShopTaxonomy(shop).categoryId;
   const custom = foldText(customCategoryLabel(shop));
@@ -77,7 +78,7 @@ export function countSameNameUngroupedShops(
   const names: (string | null)[] = [];
   const keys: (string | null)[] = [];
   for (const shop of shops || []) {
-    const nameKey = normalizeShopName(shop.name || '');
+    const nameKey = shopNameKey(shop.name || '');
     names.push(nameKey || null);
     if (nameKey) nameCounts.set(nameKey, (nameCounts.get(nameKey) || 0) + 1);
     const key = duplicateGroupKey(shop);

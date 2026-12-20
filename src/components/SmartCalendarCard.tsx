@@ -1,3 +1,4 @@
+import { ChristmasCellAccent } from './ChristmasCellAccent';
 import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ListTodo, Lock, NotebookPen, Store, Tag, Users, X } from 'lucide-react';
 import { JadeCalendarEmblem } from './icons/JadeReserveIcons';
@@ -715,6 +716,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 {holiday && (
                   <span data-calendar-holiday-bar={slot.dateStr} aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rose-600" />
                 )}
+                <ChristmasCellAccent dateStr={slot.dateStr} />
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-0.5">
                   <span className={`relative h-[18px] w-[18px] shrink-0 @[400px]:h-5 @[400px]:w-5 @[560px]:h-[22px] @[560px]:w-[22px] rounded-full flex items-center justify-center text-[10px] @[400px]:text-[11px] @[560px]:text-xs font-bold font-mono ${
                     isToday ? (isNavyCell ? 'bg-amber-300 text-slate-900' : 'bg-violet-600 text-white') : isNavyCell ? 'text-amber-200' : 'text-slate-800'

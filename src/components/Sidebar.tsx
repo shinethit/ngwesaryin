@@ -481,7 +481,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <Globe className="w-3.5 h-3.5 text-violet-700 shrink-0" />
               <span>{pick('ဘာသာစကား', 'Language', lang)}</span>
             </button>
-
+            {/* [v7.7.75] Admin entry restored, isAdmin only (see Navbar). */}
+            {isAdmin && onOpenAdminPanel && (
+              <button
+                type="button"
+                id="sidebar-admin-btn"
+                onClick={() => {
+                  onOpenAdminPanel();
+                  onClose();
+                }}
+                className="flex-1 min-h-11 px-3 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 bg-violet-600 hover:bg-violet-700 text-white border border-violet-700"
+                title="Admin Panel"
+              >
+                <ShieldCheck className="w-5 h-5 text-white" />
+                <span className="text-sm font-bold">Admin Panel</span>
+              </button>
+            )}
           </div>
 
           {/* Quick Theme, Tour & Contextual Help Row */}

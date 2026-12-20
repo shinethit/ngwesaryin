@@ -426,23 +426,23 @@ describe('no rules change is needed (v7.6.13)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.74");
-    expect(CURRENT_BUILD_NUMBER).toBe(483);
-    expect(VERSION_JSON.version).toBe("v7.7.74");
-    expect(VERSION_JSON.buildNumber).toBe(483);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.75");
+    expect(CURRENT_BUILD_NUMBER).toBe(484);
+    expect(VERSION_JSON.version).toBe("v7.7.75");
+    expect(VERSION_JSON.buildNumber).toBe(484);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.74");
-    expect(entry.buildNumber).toBe(483);
+    expect(entry.version).toBe("v7.7.75");
+    expect(entry.buildNumber).toBe(484);
     expect(entry.releaseDate).toBe('2026-12-20');
-    expect(entry.tag).toBe('feature');
-    expect(entry.titleMy).toBe("လုပ်စရာအသေး (Sub To Do) + နဂါးခေါင်း + အရောင်စုံ icon");
-    expect(entry.titleEn).toBe("Subtasks, naga chip and coloured quick icons");
+    expect(entry.tag).toBe('fix');
+    expect(entry.titleMy).toBe("ဆိုင်အမည် နှစ်ထပ်ပေါ်တာ ပြင်ဆင်ချက်");
+    expect(entry.titleEn).toBe("Duplicate shop names fixed");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နဂါးခေါင်းပုံကို ပြက္ခဒိန်ရက်ကွက်တိုင်းထဲ ထည့်ထားမိလို့ နေရာမှားနေပြီး အရပ်မျက်နှာလည်း မရှင်းပါ။ အစီအစဉ် (Planner) မှာလည်း လုပ်စရာတစ်ခုအောက်က လုပ်စရာအသေးတွေ (Sub To Do) ခွဲထည့်၍ မရဘဲ တိုးတက်မှုလည်း မမြင်ရပါ။ ပင်မစာမျက်နှာ အမြန်ဝင်ရောက်ရန် (Quick Access) icon ၆ ခုကလည်း ခရမ်းရောင် တစ်ခုတည်းဖြင့် မှိုင်းနေပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the naga head picture had been put inside every calendar day cell, the wrong place for it, and the direction was unclear. A plan also could not carry subtasks (Sub To Do), so progress on a bigger task was invisible, and the six Quick Access icons on Home were all one dull violet.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ဆိုင်အမည် အကြံပြုစာရင်းက အများပြင်ဆိုင်စာရင်းကိုသာ ထပ်မထပ် စစ်ပြီး ကိုယ်ပိုင်စာရင်းထဲက အမည်တူ မှတ်တမ်းနှစ်ခုကို မစစ်ပါ။ စာမရိုက်ခင် ပေါ်တဲ့ စာရင်းကလည်း လုံးဝ မစစ်လို့ ဆိုင်တစ်ဆိုင်တည်း နှစ်ခါ ပေါ်နေပါသည်။ (၁) နဲ့ (1)၊ နေရာလွတ် ကွာတာ၊ မမြင်ရတဲ့ စာလုံး ပါတာတွေကိုလည်း ဆိုင်အသစ်လို သတ်မှတ်မိပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the shop-name suggestions only checked the public directory for duplicates, never two same-name records in your own list, and the list shown before typing was not checked at all, so one shop appeared twice. A branch written (၁) or (1), different spacing, or an invisible character inside the name could also be treated as a brand-new shop.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

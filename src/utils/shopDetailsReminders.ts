@@ -89,10 +89,38 @@ export interface ShopDetailReminder {
  *  (TransactionModal `isNewShopName` / ShopModal duplicate check use
  *  their own inline trim+lowercase — this is the shared util rule.) */
 export function normalizeShopName(name: string): string {
-  return toLatinDigits(name || '')
+  return toLatinDigits(
+    (name || '')
+      // [v7.7.75] Same visible name, different bytes: compose
+      // Unicode (NFC), drop invisible joiners/spaces a phone
+      // keyboard or a paste can leave inside a Burmese name
+      // (ZWSP/ZWNJ/ZWJ/word-joiner/BOM), and fold fullwidth
+      // parentheses — none of these may mint a second shop.
+      .normalize('NFC')
+      .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+      .replace(/\uFF08/g, '(')
+      .replace(/\uFF09/g, ')')
+  )
     .trim()
     .toLowerCase()
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    // [v7.7.75] 'ချယ်ရီဆေးဆိုင် (၁)' and 'ချယ်ရီဆေးဆိုင်(1)' are one
+    // shop: spacing around a bracketed branch number is not identity.
+    .replace(/\s*\(\s*/g, '(')
+    .replace(/\s*\)/g, ')')
+    .trim();
+}
+
+/**
+ * [v7.7.75] Equality key for "is this the same shop?" — the folded
+ * name with spaces removed entirely. Burmese spacing is typed
+ * inconsistently ('ချယ်ရီ ဆေးဆိုင်' vs 'ချယ်ရီဆေးဆိုင်'), so a space
+ * may never be the only difference between two shop records.
+ * Display/search keep normalizeShopName (tokens stay intact for
+ * substring and similar matching); only identity uses this key.
+ */
+export function shopNameKey(name: string): string {
+  return normalizeShopName(name).replace(/ /g, '');
 }
 
 /** Notification-centre id for a reminder — shared with App's bell

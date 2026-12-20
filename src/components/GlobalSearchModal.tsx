@@ -11,6 +11,7 @@ import { toLatinDigits } from '../utils/myanmarDigits';
 import { DebouncedSearchInput } from './DebouncedSearchInput';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { dedupeShopsByName } from '../utils/shopSave';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -199,9 +200,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         });
 
     // 5. Shops search (E17)
+    // [v7.7.75] One row per shop identity — a legacy private
+    // duplicate must not list the same shop twice here either.
+    const uniqueShops = dedupeShopsByName(shops);
     const allShops = !q
-      ? shops.slice(0, 4)
-      : shops.filter((s) => {
+      ? uniqueShops.slice(0, 4)
+      : uniqueShops.filter((s) => {
           const hay = [
             s.name, s.nameEn || '', s.phone, ...(s.phones || []),
             s.address || '', ...(s.addresses || []),

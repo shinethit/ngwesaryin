@@ -1346,6 +1346,21 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           </div>
         )}
 
+        {/* [v7.7.75] Admin entry restored, isAdmin only (see Navbar). */}
+        {isAdmin && onOpenAdminPanel && (
+          <button
+            type="button"
+            id="btn-account-admin-panel"
+            onClick={() => {
+              onClose();
+              onOpenAdminPanel();
+            }}
+            className="mt-5 w-full min-h-11 px-4 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+          >
+            <ShieldCheck className="w-5 h-5" />
+            <span>Admin Panel</span>
+          </button>
+        )}
 
         {/* Language Selector */}
         {onToggleLang && (

@@ -2577,9 +2577,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       if (isIncomeSave) derivedShopName = '';
       const cleanShopForAdd = derivedShopName;
       if (cleanShopForAdd && user && publishShopOptIn) {
-        const inPrivate = shops.some((s) => s.name.trim().toLowerCase() === cleanShopForAdd.toLowerCase());
-        const inPublic = publicShops.some((s) => s.name.trim().toLowerCase() === cleanShopForAdd.toLowerCase());
-        if (!inPrivate && !inPublic) {
+        // [v7.7.75] The duplicate rule itself, not a raw
+        // trim+lowercase compare: '(1)' vs '(၁)', spacing or an
+        // invisible character used to slip past here and mint a
+        // second public record of a shop that already existed.
+        if (!isDuplicateShopName(cleanShopForAdd, [shops, publicShops])) {
           try {
             const newId = `pub_shop_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
             safeSetDoc(doc(db, 'public_shops', newId), {

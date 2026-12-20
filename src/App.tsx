@@ -5469,6 +5469,7 @@ export default function App() {
               globalMenuPending={globalMenuPendingState}
               pendingShopFormName={pendingShopFormName}
               onConsumePendingShopFormName={() => setPendingShopFormName(null)}
+              transactions={transactions}
             />
           )}
         </div>

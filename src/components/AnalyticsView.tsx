@@ -885,10 +885,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 ? pick('🖨️ PDF ထုတ်ယူမည်', '🖨️ Export PDF', lang)
                 : pick('🖨️ PDF ထုတ်ယူမည် (Premium)', '🖨️ Export PDF (Premium)', lang)}</span>
             </button>
-            <div className="shrink-0 flex items-center gap-1.5" title={pick('လက်ကျန် ကော်လံ ပြမည်', 'Show running balance', lang)}>
-              <span className="hidden min-[1400px]:inline text-[11px] font-semibold text-slate-600 whitespace-nowrap">
-                {pick('လက်ကျန်', 'Balance', lang)}
-              </span>
+            <div className="shrink-0 flex flex-col items-center justify-center gap-0.5" data-running-balance-label="true" title={pick('ဖွင့်လျှင် PDF မှာ စာရင်းတစ်ကြောင်းချင်းအပြီး လက်ကျန်ကို အစဉ်လိုက် ပြပေးပါသည်', 'When on, the PDF shows the balance after every record, in order', lang)}>
               <button
                 type="button"
                 role="switch"
@@ -900,6 +897,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               >
                 <span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${statementRunningBalance ? 'translate-x-5' : ''}`} />
               </button>
+              <span className="text-[9px] leading-[1.25] font-bold text-slate-600 text-center max-w-[64px]">
+                {pick('လက်ကျန် အစဉ်လိုက် ⓘ', 'Running balance ⓘ', lang)}
+              </span>
             </div>
             <select
               aria-label={pick('ကာလ', 'Period', lang)}

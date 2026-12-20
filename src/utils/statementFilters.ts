@@ -17,7 +17,7 @@ import {
   normalizeTransactionSearchQuery,
   transactionSearchEntryMatches,
 } from './transactionSearch';
-import { normalizeShopName } from './shopDetailsReminders';
+import { shopNameKey } from './shopDetailsReminders';
 import { getCategoryDisplayName } from './formatters';
 import type { Lang } from './i18n';
 import { nameOf, pick } from './i18nText';
@@ -83,7 +83,7 @@ export function collectStatementShopOptions(transactions: Transaction[]): string
   const consider = (raw: string | undefined) => {
     const name = (raw || '').trim();
     if (!name) return;
-    const folded = normalizeShopName(name);
+    const folded = shopNameKey(name);
     if (!folded) return;
     if (!seen.has(folded)) seen.set(folded, name);
   };
@@ -118,7 +118,7 @@ export function applyStatementFilters(
   const subCategorySet = new Set(filters.subCategoryIds);
   const useCategory = categorySet.size > 0 || subCategorySet.size > 0;
   const useType = filters.type !== 'all';
-  const wantedShop = normalizeShopName(filters.shopName);
+  const wantedShop = shopNameKey(filters.shopName);
   const useShop = wantedShop.length > 0;
   const rawQuery = filters.searchText.trim();
   const useSearch = rawQuery.length > 0;
@@ -159,7 +159,7 @@ export function applyStatementFilters(
       // record matches when ANY slice's effective shop folds
       // equal; shop-less records never match a shop selection.
       const shopHit = getSplitAttribution(tx).some(
-        (slice) => slice.shopName !== undefined && normalizeShopName(slice.shopName) === wantedShop,
+        (slice) => slice.shopName !== undefined && shopNameKey(slice.shopName) === wantedShop,
       );
       if (!shopHit) return false;
     }

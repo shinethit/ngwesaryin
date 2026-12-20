@@ -55,7 +55,8 @@
 // [v7.7.72] Journal/planner auto-refresh + journal token race release bump.
 // [v7.7.73] Planner calendar + Smart Calendar plans release bump.
 // [v7.7.74] Naga picture on its chip, cells arrow only release bump.
-const APP_VERSION = 'v7.7.74';
+// [v7.7.75] Duplicate shop suggestions fix release bump.
+const APP_VERSION = 'v7.7.75';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

@@ -46,6 +46,8 @@ import { publishSharedUnits } from '../utils/sharedUnits';
 import type { Lang } from '../utils/i18n';
 import { labelOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { useAuth } from '../context/AuthContext';
+import { ShopCleanupCard } from './shops/ShopCleanupCard';
+import type { Transaction } from '../types';
 
 interface ShopsViewProps {
   shops: ShopContact[];
@@ -87,6 +89,8 @@ interface ShopsViewProps {
   // pass nothing and the window-event path below still works.
   pendingShopFormName?: string | null;
   onConsumePendingShopFormName?: () => void;
+  // [v7.7.75] For the cleanup preview's transaction counts only.
+  transactions?: Transaction[];
 }
 
 export const ShopsView: React.FC<ShopsViewProps> = ({
@@ -107,6 +111,7 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
   globalMenuPending,
   pendingShopFormName,
   onConsumePendingShopFormName,
+  transactions = [],
 }) => {
   const { isAdmin } = useAuth();
   // [v7.6.46] State-aware menu button: dimmed + disabled ONLY when
@@ -1501,6 +1506,16 @@ export const ShopsView: React.FC<ShopsViewProps> = ({
 
   return (
     <div className="space-y-1 max-w-7xl mx-auto" data-shops-directory>
+      <ShopCleanupCard
+        lang={lang}
+        privateShops={privateShops}
+        publicShops={publicShops}
+        transactions={transactions}
+        isAdmin={isAdmin}
+        onUpdateShop={onUpdatePrivateShop}
+        onDeleteShop={onDeletePrivateShop}
+        onShowToast={onShowToast}
+      />
       {/* --------------------------------------------------------------------- */}
       {/* 1. COMPACT HEADER                                                     */}
       {/* --------------------------------------------------------------------- */}

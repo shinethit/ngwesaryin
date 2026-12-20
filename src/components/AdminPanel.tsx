@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   X, Copy, Check, Trash2, Plus, RefreshCw, Key, Megaphone, Users, Search,
   ShieldCheck, Crown, Phone, Send, Save, Eye, Activity, PieChart, FileText,
-  ChevronLeft, ChevronRight, AlertTriangle, Smartphone, MessageSquare, Ban, CheckCircle2, LogOut, Shield, BarChart3, Server, Download,
+  ChevronLeft, ChevronRight, AlertTriangle, Smartphone, MessageSquare, Ban, CheckCircle2, LogOut, Shield, BarChart3, Server, Download, Store,
 } from 'lucide-react';
+import { ShopDuplicateMerge } from './shops/ShopDuplicateMerge';
 import { useAuth } from '../context/AuthContext';
 import type { Category, ContactInfo } from '../types';
 import { generateSecureActivationCode } from '../utils/activationCode';
@@ -71,7 +72,7 @@ interface AdminPanelProps {
   fullPage?: boolean;
 }
 
-type AdminTab = 'overview' | 'users' | 'reports' | 'audit' | 'broadcast' | 'codes' | 'contact' | 'feedback' | 'analytics' | 'system';
+type AdminTab = 'overview' | 'users' | 'reports' | 'audit' | 'broadcast' | 'codes' | 'contact' | 'feedback' | 'analytics' | 'system' | 'shops';
 
 // Admin tables keep Latin digits (app numeral policy); th/zh get their locale.
 const dateLocale = (lang: Lang): string => (lang === 'th' ? 'th-TH' : lang === 'zh' ? 'zh-CN' : 'en-GB');
@@ -232,7 +233,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       const res = await apiAdminUsers({
         q: userQuery.trim(), plan: userPlan, status: userStatus, presence: userPresence, page: usersPage, pageSize: 25,
       });
-      setUsers(res.users);
+      setUsers(res.users ?? []);
       setUsersTotal(res.total);
     } catch (e) {
       setUsersError(e instanceof Error ? e.message : String(e));
@@ -271,8 +272,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         action: auditAction, account: auditAccount.trim(), result: auditResult,
         page: auditPage, pageSize: 25,
       });
-      setAudit(res.entries);
-      setAuditActions(res.actions);
+      setAudit(res.entries ?? []);
+      setAuditActions(res.actions ?? []);
       setAuditTotal(res.total);
     } catch (e) {
       setAuditError(e instanceof Error ? e.message : String(e));
@@ -293,7 +294,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setBcError(null);
     try {
       const res = await apiAdminBroadcasts();
-      setMessages(res.messages);
+      setMessages(res.messages ?? []);
     } catch (e) {
       setBcError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -345,7 +346,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setCodesError(null);
     try {
       const res = await apiAdminCodes({ status: codeStatus, page: codesPage, pageSize: 25 });
-      setCodes(res.codes);
+      setCodes(res.codes ?? []);
       setCodesTotal(res.total);
     } catch (e) {
       setCodesError(e instanceof Error ? e.message : String(e));
@@ -456,7 +457,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         q: fbQuery.trim(), status: fbStatus, category: fbCategory,
         page: feedbackPage, pageSize: 25,
       });
-      setFeedback(res.feedback);
+      setFeedback(res.feedback ?? []);
       setFeedbackTotal(res.total);
     } catch (e) {
       setFbError(e instanceof Error ? e.message : String(e));
@@ -517,7 +518,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const loadPresence = useCallback(async () => {
     try {
       const res = await apiAdminPresence();
-      setPresenceUsers(res.users);
+      // [v7.7.75] A shape-less response (expired session) must
+      // show an empty card, never crash the whole app on .length.
+      setPresenceUsers(res.users ?? []);
       setStats((prev) => (prev ? { ...prev, onlineNow: res.onlineNow, awayNow: res.awayNow } : prev));
     } catch { /* live card stays on last values */ }
   }, []);
@@ -557,6 +560,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     { id: 'reports', icon: <BarChart3 className="w-4 h-4" />, label: pick('အစီရင်ခံစာ', 'Reports', lang) },
     { id: 'analytics', icon: <PieChart className="w-4 h-4" />, label: pick('ခွဲခြမ်းစိတ်ဖြာချက်', 'Analytics', lang) },
     { id: 'system', icon: <Server className="w-4 h-4" />, label: pick('စနစ်', 'System', lang) },
+    // [v7.7.75] The duplicate public-shop merge tool existed since
+    // v7.6.88 but the rewritten panel never mounted it.
+    { id: 'shops', icon: <Store className="w-4 h-4" />, label: pick('ဆိုင်များ', 'Shops', lang) },
   ];
 
   const statCards: Array<{ label: string; value?: number; tab?: AdminTab }> = stats
@@ -1361,6 +1367,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {activeTab === 'shops' && (
+          <div className="space-y-3" data-admin-shops-tab>
+            <ShopDuplicateMerge lang={lang} />
           </div>
         )}
 

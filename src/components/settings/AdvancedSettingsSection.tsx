@@ -156,6 +156,18 @@ export const AdvancedSettingsSection: React.FC<AdvancedSettingsSectionProps> = (
         </div>
       </SettingsCardGroup>
 
+      {/* [v7.7.75] Admin entry restored, isAdmin only (see Navbar). */}
+      {isAdmin && onOpenAdminPanel && (
+        <SettingsCardGroup icon={<ShieldCheck className="w-4 h-4" />} title="Admin Panel">
+          <SettingsActionRow
+            id="settings-open-admin"
+            icon={<ShieldCheck className="w-4 h-4 text-purple-700" />}
+            title="Admin Panel"
+            subtitle={pick('စနစ် စီမံခန့်ခွဲမှု', 'System administration', lang)}
+            onClick={onOpenAdminPanel}
+          />
+        </SettingsCardGroup>
+      )}
 
       {/* 5. Danger Zone */}
       <SettingsCardGroup

@@ -353,6 +353,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* [v7.7.48] The far-corner header "Add" is gone: the
                 Desktop Hero (and Records) "+" carries the full
                 phone + menu instead. */}
+            {/* [v7.7.75] Admin entry restored (v7.7.60 removed every
+                in-app entry, so the admin could not find the panel).
+                Rendered ONLY for the server-issued isAdmin claim;
+                normal users and guests never see it. App also gates
+                the open handler and the panel itself on isAdmin. */}
+            {isAdmin && onOpenAdminPanel && (
+              <button
+                id="navbar-admin-btn"
+                type="button"
+                onClick={onOpenAdminPanel}
+                className="hidden sm:flex min-h-11 min-w-11 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold rounded-xl border transition-all cursor-pointer active:scale-95 items-center justify-center gap-1.5 shrink-0 shadow-2xs bg-violet-100 hover:bg-violet-200 text-violet-900 border-violet-300"
+                title="Admin Panel"
+                aria-label="Admin Panel"
+              >
+                <ShieldCheck className="w-4 h-4 text-violet-700 shrink-0" />
+                <span className="hidden lg:inline font-bold">Admin</span>
+              </button>
+            )}
 
             {/* 1. Notification Bell Button (Always visible on mobile & desktop) */}
             {onOpenNotificationModal && (

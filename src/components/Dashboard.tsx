@@ -560,6 +560,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="relative bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
         <SeasonalHeroDecor />
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* [v7.7.75] Our own lucky cat in the Hero (user order):
+              rides the existing label row — no extra height, never
+              over the balance, numbers or buttons. */}
+          <img src="/mascots/cat.png" alt="" aria-hidden="true" data-hero-cat="true" draggable={false} className="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0 -my-1.5 pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
           <div className="text-[10px] sm:text-[11px] text-amber-200/90 font-bold shrink-0 whitespace-nowrap" data-hero-balance-label="true">
             {pick('စုစုပေါင်း လက်ကျန်', 'Total Balance', lang)}
           </div>

@@ -24,7 +24,7 @@
 // Pure function — no Firestore, no auth import (the caller passes the
 // uid) — so it is unit-testable in the node vitest env.
 import { ShopContact, PublicShop } from '../types';
-import { normalizeShopName } from './shopDetailsReminders';
+import { shopNameKey } from './shopDetailsReminders';
 
 /**
  * First record in `shops` whose folded name equals `name` (trim +
@@ -41,9 +41,10 @@ export function findShopByName<T extends ShopContact | PublicShop>(
   shops: readonly T[],
   name: string
 ): T | undefined {
-  const key = normalizeShopName(name);
+  // [v7.7.75] Identity key (spacing/invisible-char proof).
+  const key = shopNameKey(name);
   if (!key) return undefined;
-  return shops.find((s) => normalizeShopName(s.name) === key);
+  return shops.find((s) => shopNameKey(s.name) === key);
 }
 
 /**
@@ -64,8 +65,9 @@ export function buildMyShopsList(
   uid: string | null | undefined
 ): (ShopContact | PublicShop)[] {
   const mine = [...(privateShops || [])];
-  if (!uid) return mine;
-  const myPublic = (publicShops || []).filter((s) => s.addedByUid === uid);
+  // [v7.7.75] Guests go through the same dedupe: the old early
+  // return showed a legacy private duplicate twice.
+  const myPublic = uid ? (publicShops || []).filter((s) => s.addedByUid === uid) : [];
   const combined: (ShopContact | PublicShop)[] = [...mine, ...myPublic];
   // Dedupe by normalized name, preferring the LATER entry — public
   // copies come after private ones, so a public copy replaces a
@@ -73,7 +75,7 @@ export function buildMyShopsList(
   const byName = new Map<string, ShopContact | PublicShop>();
   const order: string[] = [];
   combined.forEach((shop, i) => {
-    const key = normalizeShopName(shop.name);
+    const key = shopNameKey(shop.name);
     // Nameless records (should not happen — the form requires a name)
     // never collapse into each other.
     const dedupeKey = key === '' ? `__nameless_${i}` : key;
@@ -121,7 +123,7 @@ export function buildAllMenuShopsList(
   const order: string[] = [];
   // Public first: a public copy replaces a same-named private copy.
   [...(publicShops || []), ...(privateShops || [])].forEach((shop, i) => {
-    const key = normalizeShopName(shop.name);
+    const key = shopNameKey(shop.name);
     const dedupeKey = key === '' ? `__nameless_${i}` : key;
     if (!byName.has(dedupeKey)) order.push(dedupeKey);
     // Public entries come first, so only a LATER public entry may

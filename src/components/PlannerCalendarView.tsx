@@ -1,3 +1,4 @@
+import { ChristmasCellAccent } from './ChristmasCellAccent';
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Repeat } from 'lucide-react';
 import type { JournalEntry } from '../types';
@@ -168,6 +169,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
                 {holiday && (
                   <span data-planner-calendar-holiday-bar={slot.dateStr} aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rose-600" />
                 )}
+                <ChristmasCellAccent dateStr={slot.dateStr} />
                 <span className="flex min-w-0 items-center gap-0.5">
                   <span
                     data-planner-calendar-daynum={isToday ? 'today' : undefined}

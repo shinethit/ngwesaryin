@@ -112,15 +112,31 @@ describe('bug report guardrails (source pins)', () => {
   });
 });
 
-describe('admin entry hidden from users', () => {
-  it('no admin button in navbar/sidebar/settings/account', () => {
-    for (const f of ['src/components/Navbar.tsx','src/components/Sidebar.tsx','src/components/settings/AdvancedSettingsSection.tsx','src/components/AccountModal.tsx']) {
-      const s = read(f);
-      expect(s).not.toContain('navbar-admin-btn');
-      expect(s).not.toContain('sidebar-admin-btn');
-      expect(s).not.toContain('settings-open-admin');
-      expect(s).not.toContain('btn-account-admin-panel');
-      expect(s).not.toContain('Admin Panel');
+// [v7.7.75] v7.7.60 hid every in-app admin entry and the admin
+// could no longer find the panel (user report 2026-12-20). The
+// entries are back, each rendered ONLY under the server-issued
+// isAdmin claim — this pin replaces the v7.7.60 'no button at all'
+// pin with the stricter 'button exists, gate directly above it'.
+describe('admin entry visible to admins only', () => {
+  const surfaces: [string, string][] = [
+    ['src/components/Navbar.tsx', 'navbar-admin-btn'],
+    ['src/components/Sidebar.tsx', 'sidebar-admin-btn'],
+    ['src/components/settings/AdvancedSettingsSection.tsx', 'settings-open-admin'],
+    ['src/components/AccountModal.tsx', 'btn-account-admin-panel'],
+  ];
+  it('every surface has its entry, gated on isAdmin && onOpenAdminPanel', () => {
+    for (const [f, id] of surfaces) {
+      const s = read(f).replace(/\r\n/g, '\n');
+      const at = s.indexOf(id);
+      expect(at, f).toBeGreaterThan(-1);
+      // The nearest conditional before the button is the admin gate.
+      const before = s.slice(Math.max(0, at - 600), at);
+      expect(before, f).toContain('{isAdmin && onOpenAdminPanel && (');
     }
+  });
+  it('App gates the open handler and the panel itself on isAdmin', () => {
+    const app = read('src/App.tsx').replace(/\r\n/g, '\n');
+    expect(app).toContain('if (isAdmin) {\n      setIsAdminPanelOpen(true);');
+    expect(app).toContain('{isAdmin && isAdminPanelOpen && (');
   });
 });

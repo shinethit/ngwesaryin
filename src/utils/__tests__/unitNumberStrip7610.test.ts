@@ -179,23 +179,23 @@ describe('select resolution for a stored တစ်- custom (v7.6.10)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.80");
-    expect(CURRENT_BUILD_NUMBER).toBe(489);
-    expect(VERSION_JSON.version).toBe("v7.7.80");
-    expect(VERSION_JSON.buildNumber).toBe(489);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.81");
+    expect(CURRENT_BUILD_NUMBER).toBe(490);
+    expect(VERSION_JSON.version).toBe("v7.7.81");
+    expect(VERSION_JSON.buildNumber).toBe(490);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.80");
-    expect(entry.buildNumber).toBe(489);
+    expect(entry.version).toBe("v7.7.81");
+    expect(entry.buildNumber).toBe(490);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကတ်ပေါ်မှာ နှင်းပုံ၊ လတိုင်း ပြက္ခဒိန် အလှတစ်မျိုး");
-    expect(entry.titleEn).toBe("Snow resting on the cards, a theme for every calendar month");
+    expect(entry.titleMy).toBe("ကတ်ပေါ်က နှင်း မတုန်တော့ပါ");
+    expect(entry.titleEn).toBe("The snow on the cards no longer trembles");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — နှင်းတွေက မျက်နှာပြင်တစ်ခုလုံး စာသားတွေပေါ်အထိ ကျနေလို့ မျက်စိရှုပ်ပါသည်။ ပြက္ခဒိန်ကလည်း တစ်နှစ်လုံး အရောင်တစ်မျိုးတည်းဖြစ်ပြီး ခရစ္စမတ်သစ်ပင်က အကွက်အကွက် မလှသလို ကြောင်လေးရဲ့ Santa ဦးထုပ်ကလည်း ခေါင်းဘေးမှာ လွဲနေပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — snow fell across the whole screen, over the words, and it was eye clutter. The calendar also wore one colour all year, the Christmas tree was blocky, and the cat's Santa hat floated beside its head.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ဖုန်းမှာ Scroll လုပ်ရင် ကတ်ပေါ်က နှင်းတွေ တုန်နေပါသည်။ နှင်းဦးထုပ်ကို မျက်နှာပြင်ပေါ် သီးခြားအလွှာတစ်ခုအနေနဲ့ Scroll နေရာကို ကြည့်ပြီး ထပ်ခါထပ်ခါ ပြန်ဆွဲနေခဲ့လို့ iPhone က စာမျက်နှာကို အရင်ရွှေ့လိုက်ချိန်မှာ နှင်းက နောက်က လိုက်ဆွဲနေရပြီး တုန်သလို မြင်ရတာပါ။ နှင်းပွင့်တွေ စာသားပေါ် မကျအောင် ဖုံးထားတဲ့ အလွှာကလည်း အလားတူ နောက်ကျပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — on the phone, the snow on the cards trembled while scrolling. The caps were repainted on a separate layer from the scroll position, and the iPhone moves the page first, so the snow was always drawn a moment behind the cards. The layer that hid flakes over the words lagged the same way.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

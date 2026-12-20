@@ -286,6 +286,29 @@ html[data-theme='dark'][data-accent="espresso"] .text-violet-600 {
   .bar-pin-bottom {
   }
 
+  /* [v7.7.81] Snow flakes truly behind the content: while snow is
+     on, the fixed flake canvas (z-0, before the shell in the DOM)
+     shows through a transparent shell, and the body carries the
+     exact colour the shell had — light #F8FAFC, dark the same
+     surface-muted tokens.css gives .bg-[#F8FAFC] — so the screen
+     colour does not change by one step. Cards, bars and every
+     surface stay opaque, so flakes are seen only in the gaps. No
+     mask, no scroll maths, nothing to lag on iOS. */
+  /* !important: the body carries Tailwind's bg-slate-50 utility,
+     which outranks this base layer (harness: #F4F0FA lavender
+     instead of the shell's #F8FAFC without it). */
+  html.ngwe-snow-on body {
+    background-color: #F8FAFC !important;
+  }
+
+  html.ngwe-snow-on[data-theme='dark'] body {
+    background-color: var(--ngwe-surface-muted) !important;
+  }
+
+  html.ngwe-snow-on [data-app-shell] {
+    background-color: transparent !important;
+  }
+
   body {
     background-color: #F8FAFC;
     color: #0F172A;

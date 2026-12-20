@@ -557,9 +557,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
 
       {/* HERO (Royal Violet & Gold) */}
-      <div className="relative bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
+      <div className="relative isolate bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
         <SeasonalHeroDecor />
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* [v7.7.81] Words and numbers always over the winter scene. */}
+        <div className="relative z-10 flex items-center gap-1.5 sm:gap-2">
           {/* [v7.7.75] Our own lucky cat in the Hero (user order):
               rides the existing label row — no extra height, never
               over the balance, numbers or buttons. */}
@@ -659,7 +660,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             balance line alone it hugged the top of the card (user,
             2026-12-18). Below md the wrappers are plain blocks and
             the + is hidden, so the phone Hero is unchanged. */}
-        <div className="md:flex md:items-center md:justify-between md:gap-3">
+        <div className="relative z-10 md:flex md:items-center md:justify-between md:gap-3">
         <div className="min-w-0 flex-1">
         <button
           type="button"

@@ -50,7 +50,9 @@ describe('seasonal theme auto window (v7.7.61)', () => {
 describe('seasonal wiring is light and reversible (v7.7.61)', () => {
   const COMP = read('../../components/SeasonalTheme.tsx');
   it('snow canvas never blocks a tap and stops while hidden', () => {
-    expect(COMP).toContain('pointer-events-none fixed inset-0 z-30');
+    // [v7.7.81] z-0 behind the shell, not z-30 over it: caps are DOM
+    // children of the cards now (iOS scroll jitter) — see snowCaps7781.
+    expect(COMP).toContain('pointer-events-none fixed inset-0 z-0');
     expect(COMP).toContain("document.addEventListener('visibilitychange'");
     expect(COMP).toContain('cancelAnimationFrame(raf)');
     // [v7.7.80] 110 flakes over the words was eye clutter (user);
@@ -87,13 +89,13 @@ describe('seasonal wiring is light and reversible (v7.7.61)', () => {
   });
   it('version 7.7.61/470, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.80');
-    expect(v.buildNumber).toBe(489);
+    expect(v.version).toBe('v7.7.81');
+    expect(v.buildNumber).toBe(490);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v)).not.toContain('Admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.80';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.80');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.81';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.81');
   });
 });

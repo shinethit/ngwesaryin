@@ -7,23 +7,10 @@ import {
   specialDayFor,
   type Rgba,
 } from '../monthThemes';
-import {
-  clumpsForShed,
-  createSnowLedge,
-  crossesLedge,
-  flakeCountForWidth,
-  growLedge,
-  landFlake,
-  pileHeightAt,
-  stepClump,
-} from '../snowPhysics';
+import { flakeCountForWidth } from '../snowCaps';
 import { shouldShowSnow } from '../seasonalTheme';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const seeded = (seed = 42) => () => {
-  seed = (seed * 1103515245 + 12345) % 2147483648;
-  return seed / 2147483648;
-};
 
 describe('every month its own theme (v7.7.80)', () => {
   it('twelve months, twelve different themes, in order', () => {
@@ -127,7 +114,7 @@ describe('every month its own theme (v7.7.80)', () => {
   });
 });
 
-describe('calm snow: behind the content, piled on the edges (v7.7.80)', () => {
+describe('calm snow: behind the content, piled on the edges (v7.7.80, caps rebuilt v7.7.81)', () => {
   it('only a few flakes: 18 on a phone, 34 at most anywhere', () => {
     expect(flakeCountForWidth(360)).toBe(18);
     expect(flakeCountForWidth(390)).toBe(18);
@@ -135,83 +122,37 @@ describe('calm snow: behind the content, piled on the edges (v7.7.80)', () => {
     expect(flakeCountForWidth(1440)).toBe(30);
     expect(flakeCountForWidth(2560)).toBe(34);
   });
-  it('a flake lands on the snow surface and raises a soft bump', () => {
-    const ledge = createSnowLedge(16, 374, 200, 9, seeded());
-    const before = pileHeightAt(ledge, 190);
-    expect(before).toBeGreaterThan(1); // a dusting is already there
-    const surface = 200 - before;
-    expect(crossesLedge(ledge, 190, surface - 3, surface + 1)).toBe(true);
-    expect(crossesLedge(ledge, 190, surface + 20, surface + 24)).toBe(false); // behind the card
-    expect(crossesLedge(ledge, 8, surface - 3, surface + 1)).toBe(false); // in the margin
-    landFlake(ledge, 190);
-    expect(pileHeightAt(ledge, 190)).toBeGreaterThan(before);
-    expect(pileHeightAt(ledge, 190) - before).toBeLessThan(1); // a bump, not a spike
-  });
-  it('snow tapers at the rounded corners and never grows without limit', () => {
-    const ledge = createSnowLedge(16, 374, 200, 9, seeded());
-    for (let i = 0; i < 4000; i++) growLedge(ledge, 0.5, seeded(i + 1));
-    expect(Math.max(...ledge.cols)).toBeLessThanOrEqual(9.6);
-    expect(pileHeightAt(ledge, 17)).toBeLessThan(pileHeightAt(ledge, 190));
-  });
-  it('a heavy spot sheds, slides to the end, then falls in the margin', () => {
-    const rng = seeded(7);
-    const ledge = createSnowLedge(16, 374, 200, 9, rng);
-    ledge.cooldown = 0;
-    ledge.cols = ledge.cols.map((c, i) => (i === 8 ? ledge.caps[i] : c));
-    const shed = growLedge(ledge, 0.016, rng);
-    expect(shed).not.toBeNull();
-    expect(shed!.dir).toBe(-1); // left half slides left
-    expect(shed!.edgeX).toBe(12); // just past the card, in the margin
-    expect(ledge.cols[8]).toBeLessThan(ledge.caps[8] * 0.6); // the spot slumped
-    expect(ledge.cooldown).toBeGreaterThan(5); // and rests a while
-    const [clump] = clumpsForShed(shed!, true, rng);
-    const y0 = clump.y;
-    for (let i = 0; i < 40 && !clump.falling; i++) stepClump(clump, 0.05);
-    expect(clump.y).toBe(y0); // sliding along the top, never across the words
-    expect(clump.falling).toBe(true);
-    expect(clump.x).toBeLessThanOrEqual(16); // past the edge before it drops
-    for (let i = 0; i < 20; i++) stepClump(clump, 0.05);
-    expect(clump.y).toBeGreaterThan(y0 + 20); // now it falls
-    expect(clump.a).toBeLessThan(0.85); // and fades away
-  });
   it('reduced motion and the off setting still mean no snow at all', () => {
     const xmas = new Date(2026, 11, 25, 12);
     expect(shouldShowSnow('auto', true, xmas)).toBe(false);
     expect(shouldShowSnow('off', false, xmas)).toBe(false);
     expect(shouldShowSnow('auto', false, xmas)).toBe(true);
   });
-  it('the canvas masks the content out and measures sparingly', () => {
+  it('the tree and the few-flakes canvas stay (caps rebuilt in v7.7.81)', () => {
     const c = read('../../components/SeasonalTheme.tsx');
-    expect(c).toContain("ctx.globalCompositeOperation = 'destination-out'");
     expect(c).toContain('flakeCountForWidth(w)');
-    expect(c).toContain('pointer-events-none fixed inset-0 z-30');
-    expect(c).toContain('window.setInterval(measure, 2500)');
     expect(c).toContain("document.addEventListener('visibilitychange'");
     expect(c).toContain('Math.min(1.5, window.devicePixelRatio || 1)');
-    expect(c).toContain("'.bar-pin-bottom'");
-    expect(c).toContain("'[data-bottom-bar]'");
-    // No dev hook, no dense screen snow left behind.
     expect(c).not.toContain('__snow');
     expect(c).not.toContain('Math.min(110');
-    // The new smooth tree, the blocky zigzag gone.
     expect(c).toContain('data-seasonal-tree="true"');
     expect(c).not.toContain('M30 6 L40 22');
   });
   it('backslash paths read the same files (Windows)', () => {
     const p = '..\\..\\components\\MonthThemeCell.tsx'.replace(/\\/g, '/');
     expect(read(p)).toContain('data-month-theme-cell');
-    const q = '..\\snowPhysics.ts'.replace(/\\/g, '/');
+    const q = '..\\snowCaps.ts'.replace(/\\/g, '/');
     expect(read(q)).toContain('flakeCountForWidth');
   });
-  it('version 7.7.80 / 489, releasedAt untouched, 3 bullets, no admin', () => {
+  it('version 7.7.81 / 490, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.80');
-    expect(v.buildNumber).toBe(489);
+    expect(v.version).toBe('v7.7.81');
+    expect(v.buildNumber).toBe(490);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.80';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.80');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.81';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.81');
   });
 });

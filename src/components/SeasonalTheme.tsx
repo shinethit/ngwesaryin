@@ -1,19 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '../context/PreferencesContext';
 import { isSeasonalThemeOn, shouldShowSnow } from '../utils/seasonalTheme';
-import {
-  SNOW_BAR_MAX,
-  clumpsForShed,
-  createSnowLedge,
-  crossesLedge,
-  flakeCountForWidth,
-  growLedge,
-  landFlake,
-  pileHeightAt,
-  stepClump,
-  type SnowClump,
-  type SnowLedge,
-} from '../utils/snowPhysics';
+import { SNOW_CAP_ATTR, flakeCountForWidth, removeAllSnowCaps, syncSnowCaps } from '../utils/snowCaps';
 import { pick } from '../utils/i18nText';
 import type { Lang } from '../utils/i18n';
 
@@ -39,29 +27,30 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /**
- * Calm snow (user refinements 2026-12-20, three in a row): only a
- * few faint flakes, they fall BEHIND the content, and the real
- * effect is a soft snow cap resting on the top edge of each card
- * and bar, building slowly until a heavy spot slides to the end
- * and drops in the margin. Nothing falls over text.
+ * Calm snow, rebuilt so it cannot jitter. [v7.7.81] The v7.7.80
+ * caps were painted on a fixed canvas in requestAnimationFrame
+ * from the scroll position; on iOS the compositor scrolls the DOM
+ * ahead of JavaScript, so the caps on the cards trembled while
+ * scrolling (user phone report 2026-12-20 12:59) and the mask that
+ * hid flakes over the cards lagged with them.
  *
- * "Behind" is done by masking, not by restacking the app: the
- * canvas stays where it always was (z-30, under the header, the
- * bottom bar and every modal), the flakes are drawn, and then
- * every card, bar and rail rectangle is erased from the canvas
- * before the caps are drawn on the top edges alone. A flake can
- * therefore only ever be seen in a gap or a margin, exactly as if
- * it were behind the cards, and no stacking context in the app
- * moves. The top header sits at the very top of the screen, so
- * its cap would be off-screen; flakes emerge from behind it and
- * the bottom bar and the cards carry the snow.
+ * Now each cap is a static SVG element attached INSIDE its card or
+ * pinned bar (utils/snowCaps.ts), so cap and card are one layer
+ * and move together exactly, with no scroll listener and no
+ * rectangle maths in any animation frame. The caps do not animate
+ * at all: growing, sliding and shedding are dropped, because a cap
+ * that never moves relative to its card is the fix. New cards are
+ * found by a debounced MutationObserver scan plus a slow interval,
+ * never on scroll.
  *
- * Performance: 18 flakes on a phone (34 at most on a desktop),
- * device pixel ratio capped, the loop stops while the tab is
- * hidden, edges are measured on resize, on scroll settle and
- * every few seconds (never per frame), and card edges are kept
- * in document coordinates so a cap rides its card while the page
- * scrolls. Pointer-events none throughout.
+ * The canvas keeps only the few faint falling flakes and sits
+ * truly BEHIND the app shell: while snow is on, index.css makes the
+ * shell transparent over the same body colour, so flakes show only
+ * in the gaps and margins — no destination-out mask, nothing to
+ * lag, nothing ever falls over a word. 18 flakes on a phone (34 at
+ * most), device pixel ratio capped, the loop stops while the tab
+ * is hidden, pointer-events none throughout. Reduced motion and
+ * the off setting still mean no snow at all, caps included.
  */
 export const SeasonalSnow: React.FC = () => {
   const { seasonalThemeMode, themeMode } = usePreferences();
@@ -75,70 +64,37 @@ export const SeasonalSnow: React.FC = () => {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const dark = themeMode === 'dark';
+    document.documentElement.classList.add('ngwe-snow-on');
+
+    // Static caps inside the cards and bars. Content arrives and
+    // tabs change under us; a debounced observer (ignoring our own
+    // caps) plus a slow interval catch new cards without ever
+    // measuring on scroll or per frame.
+    const scan = () => syncSnowCaps(document, dark);
+    scan();
+    const first = window.setTimeout(scan, 500);
+    const again = window.setInterval(scan, 4000);
+    let pending = 0;
+    const observer = new MutationObserver((mutations) => {
+      const real = mutations.some((m) =>
+        [...m.addedNodes].some(
+          (n) => n instanceof Element && !n.hasAttribute(SNOW_CAP_ATTR),
+        ),
+      );
+      if (!real) return;
+      window.clearTimeout(pending);
+      pending = window.setTimeout(scan, 350);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // The few faint flakes, behind the shell. This loop knows
+    // nothing about cards, rectangles or scrolling.
     let raf = 0;
     let running = false;
     let w = 0;
     let h = 0;
     type Flake = { x: number; y: number; r: number; v: number; sway: number; phase: number; a: number };
     let flakes: Flake[] = [];
-    let clumps: SnowClump[] = [];
-    // One tracked top edge. Cards keep document Y (they scroll with
-    // the page); bars keep viewport Y (they are pinned).
-    type Tracked = {
-      ledge: SnowLedge | null;
-      doc: boolean;
-      x: number; y: number; w: number; h: number; radius: number;
-    };
-    let tracked = new Map<Element, Tracked>();
-
-    const measure = () => {
-      const sy = window.scrollY;
-      const next = new Map<Element, Tracked>();
-      const keep = (el: Element, doc: boolean, withLedge: boolean, bar: boolean) => {
-        const b = el.getBoundingClientRect();
-        if (b.width < 40 || b.height < 20) return;
-        const y = doc ? b.top + sy : b.top;
-        const old = tracked.get(el);
-        let ledge = old?.ledge ?? null;
-        if (withLedge) {
-          if (!ledge || Math.abs((ledge.x2 - ledge.x1) - b.width) > 14) {
-            ledge = createSnowLedge(b.left + 3, b.right - 3, y + 1.5, bar ? SNOW_BAR_MAX : undefined);
-          } else {
-            ledge.x1 = b.left + 3;
-            ledge.x2 = b.right - 3;
-            ledge.y = y + 1.5;
-          }
-        }
-        next.set(el, {
-          ledge: withLedge ? ledge : null, doc,
-          x: b.left, y, w: b.width, h: b.height, radius: bar ? 24 : 18,
-        });
-      };
-      // Masked, no cap: the header (its top is the screen top) and
-      // the desktop navigation rail.
-      document.querySelectorAll('header.bar-pin-top, aside.sticky').forEach((el) => keep(el, false, false, true));
-      // The pinned bars carry snow: the phone pill, and the desktop
-      // footer when it is the fixed bottom bar.
-      document.querySelectorAll('.bar-pin-bottom').forEach((el) => {
-        if (getComputedStyle(el).visibility !== 'hidden') keep(el, false, true, true);
-      });
-      document.querySelectorAll('[data-bottom-bar]').forEach((el) => {
-        if (getComputedStyle(el).position === 'fixed') keep(el, false, true, true);
-      });
-      // Outermost cards only — a cap on every nested box would be
-      // exactly the clutter the user asked to remove.
-      const cards = [...document.querySelectorAll('main [class*="rounded-2xl"], main [class*="rounded-3xl"]')]
-        .filter((el) => {
-          const b = el.getBoundingClientRect();
-          return b.width >= 150 && b.height >= 56 && b.bottom > -300 && b.top < window.innerHeight + 500;
-        });
-      cards
-        .filter((el) => !cards.some((other) => other !== el && other.contains(el)))
-        .slice(0, 26)
-        .forEach((el) => keep(el, true, true, false));
-      tracked = next;
-    };
-
     const seed = () => {
       flakes = Array.from({ length: flakeCountForWidth(w) }, () => ({
         x: Math.random() * w,
@@ -158,118 +114,27 @@ export const SeasonalSnow: React.FC = () => {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       seed();
-      measure();
     };
-
-    const drawCap = (ledge: SnowLedge, viewY: number) => {
-      if (viewY < -14 || viewY > h + 14) return;
-      const pts: [number, number][] = [];
-      for (let i = 0; i < ledge.cols.length; i++) {
-        const x = Math.min(ledge.x2, ledge.x1 + i * ledge.colW);
-        pts.push([x, viewY - pileHeightAt(ledge, x)]);
-      }
-      const grad = ctx.createLinearGradient(0, viewY - 10, 0, viewY + 2);
-      grad.addColorStop(0, dark ? '#ffffff' : '#ffffff');
-      grad.addColorStop(0.55, dark ? '#e6f0fd' : '#eef6ff');
-      grad.addColorStop(1, dark ? '#b9d2ee' : '#c3d9f0');
-      ctx.beginPath();
-      ctx.moveTo(ledge.x1, viewY + 1.5);
-      ctx.lineTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) / 2;
-        const my = (pts[i][1] + pts[i + 1][1]) / 2;
-        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
-      }
-      ctx.lineTo(ledge.x2, viewY + 1.5);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.strokeStyle = dark ? 'rgba(180,205,240,0.55)' : 'rgba(96,138,182,0.55)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      // A few quiet sparkles on the settled snow.
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      for (let i = 4; i < pts.length - 3; i += 9) {
-        ctx.beginPath();
-        ctx.arc(pts[i][0], pts[i][1] + 1.6, 1.05, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    };
-
     let last = performance.now();
     const tick = (now: number) => {
       if (!running) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const sy = window.scrollY;
       ctx.clearRect(0, 0, w, h);
-      const edges = [...tracked.values()];
-
-      // The few faint flakes, behind everything (masked below).
       for (const f of flakes) {
-        const prevY = f.y;
         f.y += f.v * dt;
         f.phase += dt * 0.6;
-        const x = f.x + Math.sin(f.phase) * f.sway * 0.4;
-        let landed = false;
-        for (const e of edges) {
-          if (!e.ledge) continue;
-          const off = e.doc ? sy : 0;
-          if (crossesLedge(e.ledge, x, prevY + off, f.y + off)) {
-            // Most flakes settle; a few are carried past by the
-            // air, so lower cards get their share too.
-            if (Math.random() < 0.68) {
-              landFlake(e.ledge, x);
-              landed = true;
-            }
-            break;
-          }
-        }
-        if (landed || f.y > h + 10) {
+        if (f.y > h + 10) {
           f.y = -10;
           f.x = Math.random() * w;
           continue;
         }
-        const colour = dark ? `rgba(255,255,255,${f.a})` : `rgba(96,138,182,${f.a})`;
-        ctx.fillStyle = colour;
+        const x = f.x + Math.sin(f.phase) * f.sway * 0.4;
+        ctx.fillStyle = dark ? `rgba(255,255,255,${f.a})` : `rgba(96,138,182,${f.a})`;
         ctx.beginPath();
         ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      // Erase every card, bar and rail: flakes remain only in the
-      // gaps and margins, never over a word.
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = '#000';
-      for (const e of edges) {
-        const y = e.doc ? e.y - sy : e.y;
-        if (y > h || y + e.h < 0) continue;
-        ctx.beginPath();
-        if (typeof ctx.roundRect === 'function') ctx.roundRect(e.x, y, e.w, e.h, e.radius);
-        else ctx.rect(e.x, y, e.w, e.h);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // Caps on the top edges alone, and the occasional clump
-      // sliding to the end and dropping in the margin.
-      for (const e of edges) {
-        if (!e.ledge) continue;
-        const shed = growLedge(e.ledge, dt);
-        if (shed && clumps.length < 60) clumps.push(...clumpsForShed(shed, e.doc));
-        drawCap(e.ledge, e.doc ? e.ledge.y - sy : e.ledge.y);
-      }
-      clumps = clumps.filter((c) => {
-        stepClump(c, dt);
-        const y = c.docY ? c.y - sy : c.y;
-        if (c.a <= 0 || y > h + 16) return false;
-        ctx.fillStyle = dark ? `rgba(240,248,255,${c.a})` : `rgba(150,185,225,${c.a})`;
-        ctx.beginPath();
-        ctx.arc(c.x, y, c.r, 0, Math.PI * 2);
-        ctx.fill();
-        return true;
-      });
       raf = requestAnimationFrame(tick);
     };
     const start = () => {
@@ -283,28 +148,20 @@ export const SeasonalSnow: React.FC = () => {
       cancelAnimationFrame(raf);
     };
     const onVisibility = () => (document.visibilityState === 'hidden' ? stop() : start());
-    let settle = 0;
-    const onScroll = () => {
-      window.clearTimeout(settle);
-      settle = window.setTimeout(measure, 200);
-    };
     resize();
     start();
-    // Content arrives and tabs change under us; a slow re-measure
-    // catches new cards without ever touching layout per frame.
-    const again = window.setInterval(measure, 2500);
-    const first = window.setTimeout(measure, 500);
     window.addEventListener('resize', resize);
-    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       stop();
+      observer.disconnect();
       window.clearInterval(again);
       window.clearTimeout(first);
-      window.clearTimeout(settle);
+      window.clearTimeout(pending);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
+      removeAllSnowCaps(document);
+      document.documentElement.classList.remove('ngwe-snow-on');
     };
   }, [active, themeMode]);
 
@@ -314,7 +171,7 @@ export const SeasonalSnow: React.FC = () => {
       ref={canvasRef}
       data-seasonal-snow="true"
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-30 h-full w-full"
+      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
     />
   );
 };
@@ -343,7 +200,80 @@ export const SeasonalHeroDecor: React.FC = () => {
     return { left: 2 + t * 96, top: 2 + arc * 9, colour: BULB_COLOURS[i % BULB_COLOURS.length], delay: (i % 5) * 0.45 };
   });
   return (
-    <div data-seasonal-hero-decor="true" aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <div data-seasonal-hero-decor="true" aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-2xl">
+      {/* [v7.7.81] A still winter scene in the Hero (user order
+          2026-12-20, inspired by a festive illustrated header he
+          showed; every drawing here is our own, no other app's
+          art or layout): quiet snowflakes that do not move, dark
+          pine silhouettes at the corners, a low snow ground along
+          the bottom, and a little snowman beside our tree — the
+          lucky cat and the pyit-taing-htaung doll were already in
+          the card. All static, all behind the words (the Hero
+          content is z-10), no extra height, nothing to jitter. */}
+      <svg data-hero-winter-ground="true" className="absolute inset-x-0 bottom-0 h-[18px] w-full" viewBox="0 0 360 18" preserveAspectRatio="none" role="presentation">
+        <defs>
+          <linearGradient id="ngwe-hero-snow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="1" stopColor="#c9dcf2" />
+          </linearGradient>
+        </defs>
+        <path d="M0 18 L0 10 C30 4 58 12 92 8 C126 4 150 11 186 8 C222 5 248 12 284 8 C316 4.5 338 10 360 7 L360 18 Z" fill="url(#ngwe-hero-snow)" />
+        <path d="M0 18 L0 14 C44 9.5 80 15 128 12 C176 9 214 15 262 12.5 C304 10.5 332 14 360 12 L360 18 Z" fill="#e8f1fc" opacity="0.85" />
+      </svg>
+      {([
+        ['left-0', 'scaleX(1)'],
+        ['right-0', 'scaleX(-1)'],
+      ] as const).map(([side, flip]) => (
+        <svg key={side} data-hero-pines="true" className={`absolute bottom-[6px] ${side} h-[58px] w-[118px]`} viewBox="0 0 118 58" style={{ transform: flip }} role="presentation">
+          {([
+            [8, 28, 15, '#16042e', 0.72], [24, 42, 19, '#0d2e2a', 0.82],
+            [44, 32, 16, '#16042e', 0.66], [62, 22, 13, '#0d2e2a', 0.5],
+          ] as const).map(([x, h, w, c, o], i) => (
+            <g key={i} opacity={o}>
+              <path d={`M${x} ${58 - h} L${x + w * 0.34} ${58 - h * 0.68} L${x + w * 0.18} ${58 - h * 0.68} L${x + w * 0.46} ${58 - h * 0.4} L${x + w * 0.26} ${58 - h * 0.4} L${x + w * 0.56} 58 L${x - w * 0.56} 58 L${x - w * 0.26} ${58 - h * 0.4} L${x - w * 0.46} ${58 - h * 0.4} L${x - w * 0.18} ${58 - h * 0.68} L${x - w * 0.34} ${58 - h * 0.68} Z`} fill={c} />
+              <path d={`M${x - w * 0.2} ${58 - h * 0.8} C${x - w * 0.08} ${58 - h * 0.9} ${x} ${58 - h} ${x} ${58 - h}`} fill="none" stroke="#eef6ff" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+            </g>
+          ))}
+        </svg>
+      ))}
+      {/* Still snowflakes: a few drawn flakes and quiet dots, kept
+          to the top and the empty right side, never busy. */}
+      {([
+        [43, 15, 9], [51, 42, 8], [58, 84, 7], [94, 126, 8], [66, 148, 7], [70, 62, 7],
+      ] as const).map(([x, y, s2], i) => (
+        <svg key={i} data-hero-flake="true" className="absolute" style={{ left: `${x}%`, top: y, width: s2, height: s2 }} viewBox="0 0 12 12" role="presentation">
+          <g stroke="#dbeafe" strokeWidth="1.1" strokeLinecap="round" opacity="0.85">
+            <path d="M6 0.6 V11.4 M1.3 3.3 L10.7 8.7 M10.7 3.3 L1.3 8.7" />
+            <path d="M6 0.6 L4.2 2.4 M6 0.6 L7.8 2.4 M6 11.4 L4.2 9.6 M6 11.4 L7.8 9.6" />
+          </g>
+        </svg>
+      ))}
+      {([
+        [34, 34], [55, 18], [64, 108], [76, 132], [54, 140], [26, 128], [97, 96], [40, 152], [86, 152], [18, 96],
+      ] as const).map(([x, y], i) => (
+        <span key={i} className="absolute rounded-full bg-white" style={{ left: `${x}%`, top: y, width: i % 3 === 0 ? 3 : 2, height: i % 3 === 0 ? 3 : 2, opacity: 0.35 + (i % 4) * 0.13 }} />
+      ))}
+      {/* Our little snowman, beside the tree, clear of the figures. */}
+      <svg data-hero-snowman="true" className="absolute right-[58px] top-[72px] h-10 w-8 md:right-[188px] md:top-[80px] md:h-12 md:w-10" viewBox="0 0 32 40" role="presentation">
+        <ellipse cx="16" cy="38.4" rx="11" ry="1.8" fill="rgba(0,0,0,0.25)" />
+        <path d="M7 20 L1.5 14 M4.5 17.5 L1 17 M25 20 L30.5 13.5 M27.5 17 L31 16.4" stroke="#7c4a2d" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+        <circle cx="16" cy="29" r="9.5" fill="#f4f9ff" />
+        <circle cx="16" cy="29" r="9.5" fill="none" stroke="#c3d9f0" strokeWidth="0.8" />
+        <circle cx="16" cy="14.5" r="7" fill="#ffffff" />
+        <circle cx="16" cy="14.5" r="7" fill="none" stroke="#c3d9f0" strokeWidth="0.8" />
+        <path d="M8.5 19.5 C12 22 20 22 23.5 19.5 L23 23 C19.5 25.2 12.5 25.2 9 23 Z" fill="#dc2626" />
+        <path d="M20.5 22.5 L24 29 L21 30.5 L18.5 24 Z" fill="#b91c1c" />
+        <circle cx="13.4" cy="13.6" r="1.05" fill="#1e293b" />
+        <circle cx="18.6" cy="13.6" r="1.05" fill="#1e293b" />
+        <path d="M15.6 15.2 L21.5 16.4 L15.6 17.4 Z" fill="#f97316" />
+        <path d="M12.6 17.8 C14 19 16.4 19 17.6 18" fill="none" stroke="#475569" strokeWidth="0.9" strokeLinecap="round" />
+        <circle cx="11.2" cy="16.6" r="1.5" fill="#fda4af" opacity="0.75" />
+        <circle cx="15" cy="27.5" r="1.1" fill="#334155" />
+        <circle cx="15" cy="31.5" r="1.1" fill="#334155" />
+        <path d="M9.5 9.5 C10.5 3.5 15 0.8 19.5 1.6 C17.5 3 17 5 18 7.5 C20 7 22 8 22.5 9.5 Z" fill="#dc2626" />
+        <rect x="8.6" y="8.6" width="14.8" height="3" rx="1.5" fill="#ffffff" />
+        <circle cx="20.6" cy="2.2" r="2.1" fill="#ffffff" />
+      </svg>
       <svg className="absolute inset-x-0 top-0 h-[18px] w-full" viewBox="0 0 100 18" preserveAspectRatio="none">
         <path d="M1,2 Q25,16 50,2 Q75,16 99,2" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="0.7" vectorEffect="non-scaling-stroke" />
       </svg>

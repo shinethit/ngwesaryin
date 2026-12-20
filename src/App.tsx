@@ -4661,7 +4661,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-[calc(40px+1.5rem+env(safe-area-inset-bottom))] relative">
+    <div data-app-shell className="min-h-screen min-h-dvh bg-[#F8FAFC] flex flex-col selection:bg-violet-600 selection:text-white pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-[calc(40px+1.5rem+env(safe-area-inset-bottom))] relative">
       {/* [v7.6.97] Header spacer: the Navbar is `fixed` (out of flow),
           so this spacer — first in the shell, BEFORE the banners, which
           sit above the Navbar in flow and would otherwise be covered by

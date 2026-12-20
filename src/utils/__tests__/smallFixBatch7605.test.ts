@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.80");
-    expect(CURRENT_BUILD_NUMBER).toBe(489);
-    expect(VERSION_JSON.version).toBe("v7.7.80");
-    expect(VERSION_JSON.buildNumber).toBe(489);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.81");
+    expect(CURRENT_BUILD_NUMBER).toBe(490);
+    expect(VERSION_JSON.version).toBe("v7.7.81");
+    expect(VERSION_JSON.buildNumber).toBe(490);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.80");
-    expect(top.buildNumber).toBe(489);
+    expect(top.version).toBe("v7.7.81");
+    expect(top.buildNumber).toBe(490);
     expect(top.releaseDate).toBe('2026-12-20');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ကတ်ပေါ်မှာ နှင်းပုံ၊ လတိုင်း ပြက္ခဒိန် အလှတစ်မျိုး");
-    expect(top.titleEn).toBe("Snow resting on the cards, a theme for every calendar month");
+    expect(top.titleMy).toBe("ကတ်ပေါ်က နှင်း မတုန်တော့ပါ");
+    expect(top.titleEn).toBe("The snow on the cards no longer trembles");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

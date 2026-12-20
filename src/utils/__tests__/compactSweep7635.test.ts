@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.80");
-    expect(CURRENT_BUILD_NUMBER).toBe(489);
-    expect(VERSION_JSON.version).toBe("v7.7.80");
-    expect(VERSION_JSON.buildNumber).toBe(489);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.81");
+    expect(CURRENT_BUILD_NUMBER).toBe(490);
+    expect(VERSION_JSON.version).toBe("v7.7.81");
+    expect(VERSION_JSON.buildNumber).toBe(490);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.80");
-    expect(entry.buildNumber).toBe(489);
+    expect(entry.version).toBe("v7.7.81");
+    expect(entry.buildNumber).toBe(490);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကတ်ပေါ်မှာ နှင်းပုံ၊ လတိုင်း ပြက္ခဒိန် အလှတစ်မျိုး");
-    expect(entry.titleEn).toBe("Snow resting on the cards, a theme for every calendar month");
+    expect(entry.titleMy).toBe("ကတ်ပေါ်က နှင်း မတုန်တော့ပါ");
+    expect(entry.titleEn).toBe("The snow on the cards no longer trembles");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

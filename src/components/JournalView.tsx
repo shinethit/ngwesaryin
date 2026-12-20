@@ -54,6 +54,9 @@ import {
   type PlanMeta,
 } from '../utils/journalInsights';
 import { PlanMetaChips, PlanMetaFields } from './PlanMetaFields';
+import { PlannerCalendarView, PlannerViewToggle, type PlannerSurfaceView } from './PlannerCalendarView';
+import { journalEntriesForDate } from '../utils/journal';
+import { sortPlansHighFirst } from '../utils/journalInsights';
 import { JournalRichText } from './JournalRichText';
 import { clearJournalPin, isValidJournalPin, loadJournalPin, setJournalPin, verifyJournalPin } from '../utils/journalPin';
 import { JournalLockGate } from './JournalLockGate';
@@ -184,6 +187,8 @@ interface JournalViewProps {
   onUpdatePlan?: (entry: JournalEntry, date: string, title: string, note: string, meta?: PlanMeta) => void;
   onTogglePlanDone?: (entry: JournalEntry) => void;
   onConvertPlan?: (entry: JournalEntry) => void;
+  // [v7.7.73] Planner calendar month on screen (cloud loader).
+  onJournalMonthChange?: (monthKey: string) => void;
   // [v7.7.55] No Dashboard tab request any more: the card opens a
   // Planner popup instead. This screen keeps the full Planner on
   // its own Notes | Planner tabs, unchanged.
@@ -220,6 +225,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
   onUpdatePlan,
   onTogglePlanDone,
   onConvertPlan,
+  onJournalMonthChange,
 }) => {
   const my = lang === 'my';
   const [query, setQuery] = useState('');
@@ -255,6 +261,15 @@ export const JournalView: React.FC<JournalViewProps> = ({
   const planGroups = useMemo(() => groupPlans(entries, todayStr), [entries, todayStr]);
   const openPlanCount = planGroups.overdue.length + planGroups.today.length;
   const [planDraft, setPlanDraft] = useState<{ id: string | null; date: string; title: string; note: string; meta: PlanMeta } | null>(null);
+  // [v7.7.73] Same Google Calendar style month view as the
+  // Dashboard popup, list one tap away; the chosen day drives
+  // the day plans and the add form's date.
+  const [plannerView, setPlannerView] = useState<PlannerSurfaceView>('calendar');
+  const [planCalDate, setPlanCalDate] = useState(todayStr);
+  const planCalDayPlans = useMemo(
+    () => sortPlansHighFirst(journalEntriesForDate(entries.filter(isPlanEntry), planCalDate)),
+    [entries, planCalDate],
+  );
   const visible = useMemo(
     () =>
       filterJournalEntries(notes, {
@@ -343,6 +358,58 @@ export const JournalView: React.FC<JournalViewProps> = ({
     </button>
   );
 
+  // [v7.7.73] One plan row for the list groups and the calendar
+  // day, so tick/edit/convert/delete can never drift apart.
+  const renderPlannerItem = (entry: JournalEntry) => {
+        const plan = parsePlan(entry);
+        const done = planIsDone(entry);
+        return (
+          <li key={entry.id} data-journal-plan-item={entry.id}
+            className="flex items-start gap-2 rounded-2xl bg-slate-50 px-3 py-2 ring-1 ring-slate-100">
+            <button type="button" data-journal-plan-tick={entry.id}
+              aria-pressed={done}
+              aria-label={done ? (my ? 'မပြီးသေးဟု ပြန်ထားမည်' : 'Mark not done') : (my ? 'ပြီးပြီဟု အမှတ်ခြစ်မည်' : 'Mark done')}
+              onClick={() => onTogglePlanDone?.(entry)}
+              className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                done ? 'bg-emerald-500 text-white' : 'bg-white text-slate-400 ring-1 ring-slate-200'
+              }`}>
+              <Check className="h-5 w-5" />
+            </button>
+            <span className="min-w-0 flex-1">
+              <span className={`block break-words text-sm font-black ${done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+                {plan.title}
+              </span>
+              {plan.note && (
+                <span className="block break-words text-xs font-semibold text-slate-500">{plan.note}</span>
+              )}
+              <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
+              <span className="block text-xs font-semibold text-violet-700">
+                {formatJournalDateLabel(entry.date, lang)} · {syncLabel(entry)}
+              </span>
+            </span>
+            <span className="flex shrink-0 flex-col gap-1 sm:flex-row">
+              <button type="button" data-journal-plan-edit={entry.id}
+                aria-label={my ? 'ပြင်မည်' : 'Edit plan'} title={my ? 'ပြင်မည်' : 'Edit plan'}
+                onClick={() => setPlanDraft({ id: entry.id, date: entry.date, title: plan.title, note: plan.note, meta: parsePlanMeta(entry) })}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button type="button" data-journal-plan-convert={entry.id}
+                aria-label={my ? 'မှတ်စုအဖြစ် ပြောင်းမည်' : 'Move to journal'} title={my ? 'မှတ်စုအဖြစ် ပြောင်းမည်' : 'Move to journal'}
+                onClick={() => onConvertPlan?.(entry)}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
+                <NotebookPen className="h-4 w-4" />
+              </button>
+              <button type="button" data-journal-plan-delete={entry.id}
+                aria-label={my ? 'ဖျက်မည်' : 'Delete plan'} title={my ? 'ဖျက်မည်' : 'Delete plan'}
+                onClick={() => onDeleteRequest(entry)}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-rose-600 ring-1 ring-rose-100">
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </span>
+          </li>
+        );
+  };
   return (
     <div className="mx-auto w-full max-w-3xl px-3 pb-24 pt-3 sm:px-4 lg:max-w-4xl" data-journal-view="true">
       {/* Header: title + privacy info + icon actions + write */}
@@ -456,8 +523,9 @@ export const JournalView: React.FC<JournalViewProps> = ({
               {my ? 'အစီအစဉ်' : 'Planner'}
             </h2>
             <span className="flex-1" />
+            <PlannerViewToggle lang={lang} view={plannerView} onChange={setPlannerView} dataPrefix="journal-planner" />
             <button type="button" data-journal-plan-add="true"
-              onClick={() => setPlanDraft({ id: null, date: todayStr, title: '', note: '', meta: { ...EMPTY_PLAN_META } })}
+              onClick={() => setPlanDraft({ id: null, date: plannerView === 'calendar' ? planCalDate : todayStr, title: '', note: '', meta: { ...EMPTY_PLAN_META } })}
               className="flex min-h-11 items-center gap-1.5 rounded-full bg-violet-600 px-4 text-sm font-black text-white">
               <Plus className="h-4 w-4" />
               {my ? 'အစီအစဉ် ထည့်မည်' : 'Add plan'}
@@ -501,6 +569,7 @@ export const JournalView: React.FC<JournalViewProps> = ({
                     } else {
                       onCreatePlan?.(planDraft.date, planDraft.title.trim(), planDraft.note.trim(), planDraft.meta);
                     }
+                    if (plannerView === 'calendar') setPlanCalDate(planDraft.date);
                     setPlanDraft(null);
                   }}
                   className="min-h-11 rounded-full bg-violet-600 px-5 text-sm font-black text-white disabled:opacity-40">
@@ -513,7 +582,31 @@ export const JournalView: React.FC<JournalViewProps> = ({
               </div>
             </div>
           )}
-          {([
+          {plannerView === 'calendar' && !planDraft && (
+            <div className="mt-3">
+              <PlannerCalendarView
+                key={planCalDate.slice(0, 7)}
+                lang={lang}
+                entries={entries}
+                selectedDate={planCalDate}
+                onSelectDate={setPlanCalDate}
+                onMonthChange={onJournalMonthChange}
+              />
+              <h3 className="mt-2.5 text-xs font-black text-violet-800" data-journal-plan-day-heading="true">
+                {formatJournalDateLabel(planCalDate, lang)} · {planCalDayPlans.length}
+              </h3>
+              {planCalDayPlans.length === 0 ? (
+                <p className="py-2 text-xs font-semibold text-slate-400" data-journal-plan-day-empty="true">
+                  {my ? 'ဒီနေ့အတွက် အစီအစဉ် မရှိသေးပါ' : 'No plans for this day yet'}
+                </p>
+              ) : (
+                <ul className="mt-1.5 space-y-1.5" data-journal-plan-day-list="true">
+                  {planCalDayPlans.map(renderPlannerItem)}
+                </ul>
+              )}
+            </div>
+          )}
+          {plannerView === 'list' && ([
             ['overdue', my ? 'ကျော်လွန်နေသည်' : 'Overdue', planGroups.overdue],
             ['today', my ? 'ဒီနေ့' : 'Today', planGroups.today],
             ['upcoming', my ? 'လာမည့်ရက်များ' : 'Upcoming', planGroups.upcoming],
@@ -522,60 +615,11 @@ export const JournalView: React.FC<JournalViewProps> = ({
             <div key={key} className="mt-3" data-journal-plan-group={key}>
               <h3 className="text-xs font-black text-violet-800">{label} · {items.length}</h3>
               <ul className="mt-1.5 space-y-1.5">
-                {items.map((entry) => {
-                  const plan = parsePlan(entry);
-                  const done = planIsDone(entry);
-                  return (
-                    <li key={entry.id} data-journal-plan-item={entry.id}
-                      className="flex items-start gap-2 rounded-2xl bg-slate-50 px-3 py-2 ring-1 ring-slate-100">
-                      <button type="button" data-journal-plan-tick={entry.id}
-                        aria-pressed={done}
-                        aria-label={done ? (my ? 'မပြီးသေးဟု ပြန်ထားမည်' : 'Mark not done') : (my ? 'ပြီးပြီဟု အမှတ်ခြစ်မည်' : 'Mark done')}
-                        onClick={() => onTogglePlanDone?.(entry)}
-                        className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                          done ? 'bg-emerald-500 text-white' : 'bg-white text-slate-400 ring-1 ring-slate-200'
-                        }`}>
-                        <Check className="h-5 w-5" />
-                      </button>
-                      <span className="min-w-0 flex-1">
-                        <span className={`block break-words text-sm font-black ${done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
-                          {plan.title}
-                        </span>
-                        {plan.note && (
-                          <span className="block break-words text-xs font-semibold text-slate-500">{plan.note}</span>
-                        )}
-                        <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
-                        <span className="block text-xs font-semibold text-violet-700">
-                          {formatJournalDateLabel(entry.date, lang)} · {syncLabel(entry)}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 flex-col gap-1 sm:flex-row">
-                        <button type="button" data-journal-plan-edit={entry.id}
-                          aria-label={my ? 'ပြင်မည်' : 'Edit plan'} title={my ? 'ပြင်မည်' : 'Edit plan'}
-                          onClick={() => setPlanDraft({ id: entry.id, date: entry.date, title: plan.title, note: plan.note, meta: parsePlanMeta(entry) })}
-                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button type="button" data-journal-plan-convert={entry.id}
-                          aria-label={my ? 'မှတ်စုအဖြစ် ပြောင်းမည်' : 'Move to journal'} title={my ? 'မှတ်စုအဖြစ် ပြောင်းမည်' : 'Move to journal'}
-                          onClick={() => onConvertPlan?.(entry)}
-                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-700 ring-1 ring-violet-100">
-                          <NotebookPen className="h-4 w-4" />
-                        </button>
-                        <button type="button" data-journal-plan-delete={entry.id}
-                          aria-label={my ? 'ဖျက်မည်' : 'Delete plan'} title={my ? 'ဖျက်မည်' : 'Delete plan'}
-                          onClick={() => onDeleteRequest(entry)}
-                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-rose-600 ring-1 ring-rose-100">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </span>
-                    </li>
-                  );
-                })}
+                {items.map(renderPlannerItem)}
               </ul>
             </div>
           ))}
-          {planGroups.overdue.length + planGroups.today.length + planGroups.upcoming.length + planGroups.done.length === 0 && !planDraft && (
+          {plannerView === 'list' && planGroups.overdue.length + planGroups.today.length + planGroups.upcoming.length + planGroups.done.length === 0 && !planDraft && (
             <p className="mt-3 text-sm font-semibold text-slate-500" data-journal-plan-empty="true">
               {my ? 'အစီအစဉ် မရှိသေးပါ။ အပေါ်က ခလုတ်ဖြင့် ထည့်နိုင်ပါသည်။' : 'No plans yet. Add one with the button above.'}
             </p>

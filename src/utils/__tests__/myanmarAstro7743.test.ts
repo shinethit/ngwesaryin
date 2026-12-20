@@ -82,17 +82,19 @@ describe('v7.7.43 myanmar calendar add-on', () => {
 
   it('defaults: Sabbath on, belief chips off; old 3-key prefs survive', () => {
     expect(DEFAULT_CALENDAR_OVERLAYS).toEqual({
-      market: true, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false,
+      market: true, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false, planner: true,
     });
     expect(parseCalendarOverlays('{"market":false,"myanmar":true,"holidays":false}')).toEqual({
-      market: false, myanmar: true, holidays: false, sabbath: true, yatYaza: false, naga: false,
+      market: false, myanmar: true, holidays: false, sabbath: true, yatYaza: false, naga: false, planner: true,
     });
     expect(parseCalendarOverlays('{"sabbath":false,"yatYaza":true,"naga":true}').yatYaza).toBe(true);
   });
 
   it('UI wiring: chips, markers, detail, note, no h-scroll/switch', () => {
     expect(CAL).toContain('data-calendar-astro-row');
-    for (const k of ["key: 'sabbath'", "key: 'yatYaza'", "key: 'naga'"]) expect(CAL).toContain(k);
+    // [v7.7.73] Sabbath toggle removed (indicator only, user order); Planner took its slot.
+    for (const k of ["key: 'yatYaza'", "key: 'naga'", "key: 'planner'"]) expect(CAL).toContain(k);
+    expect(CAL).not.toContain("key: 'sabbath'");
     for (const d of ['data-calendar-sabbath=', 'data-calendar-sabbath-eve=', 'data-calendar-yat-yaza=',
       'data-calendar-pyathada=', 'data-calendar-naga=', 'data-calendar-detail-sabbath',
       'data-calendar-detail-astro', 'data-calendar-detail-naga', 'data-calendar-astro-note'])
@@ -106,9 +108,9 @@ describe('v7.7.43 myanmar calendar add-on', () => {
 
   it('version 7.7.43/452, releasedAt untouched, 10 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.72');
-    expect(v.buildNumber).toBe(481);
-    expect(v.releasedAt).toBe('2026-12-19T22:00:00.000Z');
+    expect(v.version).toBe('v7.7.73');
+    expect(v.buildNumber).toBe(482);
+    expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');

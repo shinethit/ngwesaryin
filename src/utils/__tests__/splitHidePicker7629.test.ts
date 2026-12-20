@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.72");
-    expect(CURRENT_BUILD_NUMBER).toBe(481);
-    expect(VERSION_JSON.version).toBe("v7.7.72");
-    expect(VERSION_JSON.buildNumber).toBe(481);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.73");
+    expect(CURRENT_BUILD_NUMBER).toBe(482);
+    expect(VERSION_JSON.version).toBe("v7.7.73");
+    expect(VERSION_JSON.buildNumber).toBe(482);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.72");
-    expect(entry.buildNumber).toBe(481);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းတွေ ချက်ချင်းရောက်လာပေမယ့် မှတ်စု (Journal) နဲ့ အစီအစဉ် (Planner) တွေက Cloud အသိပေးချက်ကို နားမထောင်ဘဲ ကိုယ်တိုင် Sync နှိပ်မှ၊ အင်တာနက် ပြန်ရမှ၊ ဒါမှမဟုတ် စာမျက်နှာ ပြန်ဖွင့်မှ ပေါ်လာပါသည်။ Login ဝင်ချိန် လုံခြုံရေး token နောက်မှ ရရင်လည်း မှတ်စုအပိုင်းက အလိုအလျောက် ဆွဲယူတဲ့စနစ်မှာ မပါဘဲ ကျန်ခဲ့ပါသည်။");
+    expect(entry.version).toBe("v7.7.73");
+    expect(entry.buildNumber).toBe(482);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ် (Planner) က စာရင်းပုံစံပဲ ရှိပြီး ပြက္ခဒိန်နဲ့ မကြည့်နိုင်ပါ။ စာရင်းပြက္ခဒိန်ချုပ် (Smart Calendar) မှာလည်း အစီအစဉ်တွေကို မှတ်စုအရေအတွက်ထဲ ရောရေတွက်ထားလို့ ဘောပင်အမှတ်က မှတ်စုလား၊ အစီအစဉ်လား မခွဲနိုင်ဘဲ ရက်အသေးစိတ်မှာလည်း အစီအစဉ် မပေါ်ပါ။ ဥပုသ်က အဖွင့်အပိတ် ခလုတ်တစ်ခု နေရာယူထားပြီး ရုံးပိတ်ရက် အစက်ကလည်း အခြားအမှတ်တွေနဲ့ ရောနေကာ နဂါးခေါင်းက မြှားလေးပဲ ဖြစ်ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

@@ -252,6 +252,14 @@ export interface CalendarOverlays {
   sabbath: boolean;
   yatYaza: boolean;
   naga: boolean;
+  // [v7.7.73] Planner plans on the Smart Calendar. Defaults ON
+  // (the plans are the user's own, like the notes marker); the
+  // chip in the second toggle row hides them. Old stored prefs
+  // without the key take the default. `sabbath` above stays in
+  // the stored shape so old prefs keep parsing, but it is no
+  // longer a toggle: the Sabbath dot is an always-on
+  // indicator now, like the full/new moon marks.
+  planner: boolean;
 }
 
 export const CALENDAR_OVERLAYS_KEY = 'ngwe_calendar_overlays';
@@ -263,6 +271,7 @@ export const DEFAULT_CALENDAR_OVERLAYS: CalendarOverlays = {
   sabbath: true,
   yatYaza: false,
   naga: false,
+  planner: true,
 };
 
 export function parseCalendarOverlays(raw: string | null): CalendarOverlays {
@@ -276,6 +285,7 @@ export function parseCalendarOverlays(raw: string | null): CalendarOverlays {
       sabbath: typeof parsed.sabbath === 'boolean' ? parsed.sabbath : true,
       yatYaza: typeof parsed.yatYaza === 'boolean' ? parsed.yatYaza : false,
       naga: typeof parsed.naga === 'boolean' ? parsed.naga : false,
+      planner: typeof parsed.planner === 'boolean' ? parsed.planner : true,
     };
   } catch {
     return { ...DEFAULT_CALENDAR_OVERLAYS };

@@ -89,7 +89,9 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
     expect(CAL).toContain('overlays.holidays ? holidayOn(slot.dateStr) : null');
     expect(CAL).toContain('data-calendar-market-pill');
     expect(CAL).toContain('data-calendar-myanmar-day={slot.dateStr}');
-    expect(CAL).toContain('data-calendar-holiday-dot={slot.dateStr}');
+    // [v7.7.73] Holiday is a red bar now, never a dot (user order).
+    expect(CAL).toContain('data-calendar-holiday-bar={slot.dateStr}');
+    expect(CAL).not.toContain('data-calendar-holiday-dot');
     // Week/month switching chip untouched on the same row.
     expect(CAL).toContain('data-calendar-view-toggle');
     expect(CAL.indexOf('data-calendar-toggle-row')).toBeLessThan(
@@ -99,9 +101,9 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
 
   it('persistence keys and defaults unchanged (old prefs still apply)', () => {
     expect(CALENDAR_OVERLAYS_KEY).toBe('ngwe_calendar_overlays');
-    expect(parseCalendarOverlays(null)).toEqual({ market: true, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false });
+    expect(parseCalendarOverlays(null)).toEqual({ market: true, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false, planner: true });
     expect(parseCalendarOverlays('{"market":false,"myanmar":true,"holidays":false}')).toEqual({
-      market: false, myanmar: true, holidays: false, sabbath: true, yatYaza: false, naga: false,
+      market: false, myanmar: true, holidays: false, sabbath: true, yatYaza: false, naga: false, planner: true,
     });
     expect(CAL).toContain('loadCalendarOverlays()');
     expect(CAL).toContain('saveCalendarOverlays(next)');
@@ -109,12 +111,12 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
 
   it('version 7.7.42/451, releasedAt untouched, 10 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.72');
-    expect(v.buildNumber).toBe(481);
-    expect(v.releasedAt).toBe('2026-12-19T22:00:00.000Z');
+    expect(v.version).toBe('v7.7.73');
+    expect(v.buildNumber).toBe(482);
+    expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.72';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.73';");
   });
 });

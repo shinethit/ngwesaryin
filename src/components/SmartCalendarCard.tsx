@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, NotebookPen, Store, Tag, Users, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListTodo, Lock, NotebookPen, Store, Tag, Users, X } from 'lucide-react';
 import { JadeCalendarEmblem } from './icons/JadeReserveIcons';
 import { Transaction, Category, Wallet, FuelLog, type JournalEntry } from '../types';
 import { formatMMK, getAmountDisplayMode, formatAbsoluteKyats, getCategoryDisplayName } from '../utils/formatters';
@@ -34,6 +34,10 @@ import {
   type CalendarOverlays,
 } from '../utils/calendarOverlays';
 import { journalCountByDate } from '../utils/journal';
+import { isPlanEntry, parsePlan, parsePlanMeta, planIsDone } from '../utils/journalInsights';
+import { plansByDate } from '../utils/plannerCalendar';
+import { PlanMetaChips } from './PlanMetaFields';
+import { NagaHeadIcon } from './NagaHeadIcon';
 import { myanmarDayInfoForIso, NAGA_LABEL } from '../utils/myanmarAstro'; // [v7.7.43] Sabbath / Yat Yaza / Naga, from the one conversion in myanmarCalendar.ts
 import {
   loadCalendarViewMode,
@@ -56,6 +60,14 @@ interface SmartCalendarCardProps {
   // section. Entries are the owner's only; never wallet-scoped.
   journalEnabled?: boolean;
   journalEntries?: JournalEntry[];
+  // [v7.7.73] Journal PIN locked: plan markers keep their count,
+  // but no plan title is ever shown in the day detail.
+  journalLocked?: boolean;
+  // [v7.7.73] Planner chip state may be owned by the Dashboard,
+  // so the plans section under the calendar follows the same
+  // on/off choice. Absent = the calendar keeps it itself.
+  plannerVisible?: boolean;
+  onPlannerVisibleChange?: (visible: boolean) => void;
   onJournalMonthChange?: (monthKey: string) => void;
   // [v7.7.11] Controlled selected day: Dashboard owns it so the
   // day-records list and the Day Journal below the calendar always
@@ -118,6 +130,9 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   fuelLogs = [],
   journalEnabled = false,
   journalEntries = [],
+  journalLocked = false,
+  plannerVisible,
+  onPlannerVisibleChange,
   onJournalMonthChange,
   selectedDayStr: controlledSelectedDayStr,
   onSelectedDayChange,
@@ -143,17 +158,25 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   // default ON, persisted per-device in localStorage (guest mode
   // works; no Firestore change). New strings use lang ternaries so
   // th/zh fall back to English with zero new i18n template pairs.
-  const [overlays, setOverlays] = useState<CalendarOverlays>(() => loadCalendarOverlays());
-  const toggleOverlay = (key: keyof CalendarOverlays) => {
-    setOverlays((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      saveCalendarOverlays(next);
-      return next;
-    });
+  const [storedOverlays, setOverlays] = useState<CalendarOverlays>(() => loadCalendarOverlays());
+  const overlays: CalendarOverlays = {
+    ...storedOverlays,
+    planner: plannerVisible ?? storedOverlays.planner,
   };
+  const toggleOverlay = (key: keyof CalendarOverlays) => {
+    const next = { ...overlays, [key]: !overlays[key] };
+    saveCalendarOverlays(next);
+    setOverlays(next);
+    if (key === 'planner') onPlannerVisibleChange?.(next.planner);
+  };
+  // [v7.7.73] The Sabbath (ဥပုသ်) is no longer a toggle (user
+  // order 2026-12-20): its dot is an always-on indicator like the
+  // full/new moon marks, named in the small legend under the grid.
+  // It needs no extra cell height, so it stays out of anyOverlayOn;
+  // the stored `sabbath` key is simply ignored.
   const anyOverlayOn =
     overlays.market || overlays.myanmar || overlays.holidays ||
-    overlays.sabbath || overlays.yatYaza || overlays.naga;
+    overlays.yatYaza || overlays.naga;
   // [v7.7.43] Traditional-belief note behind a small info tap.
   const [astroNoteOpen, setAstroNoteOpen] = useState(false);
 
@@ -204,13 +227,30 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     if (journalEnabled) onJournalMonthChange?.(monthKey);
   }, [journalEnabled, monthKey, onJournalMonthChange]);
 
+  // [v7.7.73] Plans were invisible here as plans: a #plan entry
+  // only swelled the notes count, so the pen marker could mean a
+  // note, a plan, or both, and the day detail listed neither.
+  // Notes and plans are now counted apart; plans show their own
+  // marker and their titles in the day detail, behind the
+  // အစီအစဉ် chip (default ON, persisted with the other overlays).
   const journalCounts = useMemo(
-    () => (journalEnabled ? journalCountByDate(journalEntries) : new Map<string, number>()),
+    () => (journalEnabled
+      ? journalCountByDate(journalEntries.filter((e) => !isPlanEntry(e)))
+      : new Map<string, number>()),
     [journalEnabled, journalEntries],
   );
+  const showPlans = journalEnabled && overlays.planner;
+  const planMap = useMemo(
+    () => (showPlans ? plansByDate(journalEntries) : new Map<string, JournalEntry[]>()),
+    [showPlans, journalEntries],
+  );
   const journalMonthHasNotes = useMemo(
-    () => journalEnabled && journalEntries.some((entry) => entry.date.startsWith(monthKey)),
+    () => journalEnabled && journalEntries.some((entry) => !isPlanEntry(entry) && entry.date.startsWith(monthKey)),
     [journalEnabled, journalEntries, monthKey],
+  );
+  const monthHasPlans = useMemo(
+    () => showPlans && [...planMap.keys()].some((d) => d.startsWith(monthKey)),
+    [showPlans, planMap, monthKey],
   );
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
@@ -544,13 +584,19 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
 
       {/* [v7.7.43] Myanmar calendar add-on chips, same tap-chip
           style, their own compact row so no label is squeezed and
-          nothing scrolls sideways. ဥပုသ် defaults on; the two
-          traditional-belief chips default off. */}
+          nothing scrolls sideways. The two traditional-belief
+          chips default off. [v7.7.73] The top stays TWO toggle
+          rows (user order 2026-12-20): ဥပုသ် lost its toggle (an
+          always-on indicator now, named under the grid), and the
+          Planner chip takes that same slot in this row — no new
+          row, nothing else moved. */}
       <div className="flex flex-nowrap items-stretch gap-1" data-calendar-astro-row>
         {([
-          { key: 'sabbath', label: pick('ဥပုသ်', 'Sabbath', lang), onClass: 'border-teal-300 bg-teal-100 text-teal-900', dotClass: 'bg-teal-600' },
           { key: 'yatYaza', label: pick('ရက်ရာဇာ/ပြဿဒါး', 'Yat Yaza/Pyathada', lang), onClass: 'border-emerald-300 bg-emerald-100 text-emerald-900', dotClass: 'bg-emerald-600' },
           { key: 'naga', label: pick('နဂါးခေါင်း', 'Naga head', lang), onClass: 'border-sky-300 bg-sky-100 text-sky-900', dotClass: 'bg-sky-600' },
+          ...(journalEnabled
+            ? [{ key: 'planner', label: pick('အစီအစဉ်', 'Planner', lang), onClass: 'border-violet-300 bg-violet-100 text-violet-900', dotClass: 'bg-violet-600' }]
+            : []),
         ] as { key: keyof CalendarOverlays; label: string; onClass: string; dotClass: string }[]).map(renderOverlayChip)}
       </div>
 
@@ -607,11 +653,11 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             const holiday = overlays.holidays ? holidayOn(slot.dateStr) : null;
             const journalCount = journalEnabled ? journalCounts.get(slot.dateStr) || 0 : 0;
             // [v7.7.43] Add-on facts, only when a new chip is on.
-            const dayInfo =
-              overlays.sabbath || overlays.yatYaza || overlays.naga
-                ? myanmarDayInfoForIso(slot.dateStr)
-                : null;
-            const sabbathLabel = dayInfo && overlays.sabbath
+            // [v7.7.73] Always computed: the Sabbath dot is an
+            // indicator, not a toggle.
+            const dayInfo = myanmarDayInfoForIso(slot.dateStr);
+            const cellPlans = planMap.get(slot.dateStr) || [];
+            const sabbathLabel = dayInfo
               ? dayInfo.sabbath.isSabbath
                 ? pick('ဥပုသ်နေ့', 'Sabbath', lang)
                 : dayInfo.sabbath.isSabbathEve
@@ -636,6 +682,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               ...astroLabels,
               dayInfo && overlays.naga ? `${pick('နဂါးခေါင်း', 'Naga head', lang)}: ${isMy ? NAGA_LABEL[dayInfo.naga].my : NAGA_LABEL[dayInfo.naga].en}` : null,
               journalCount > 0 ? pickTpl('မှတ်စု {0} ခု', '{1}', lang, journalCount, `${journalCount} note${journalCount === 1 ? '' : 's'}`) : null,
+              cellPlans.length > 0 ? (isMy ? `အစီအစဉ် ${cellPlans.length} ခု` : `${cellPlans.length} plan${cellPlans.length === 1 ? '' : 's'}`) : null,
             ].filter(Boolean).join(' — ');
 
             return (
@@ -649,15 +696,20 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                   isSelected ? 'ring-2 ring-violet-600 z-10' : ''
                 }`}
               >
+                {/* [v7.7.73] Public holiday = a thin red bar across
+                    the top of the cell, never a dot (user order
+                    2026-12-20): the dot space stays free for the
+                    plan and note markers, the date number and the
+                    today circle stay readable, and the bar survives
+                    selection and every cell tint. */}
+                {holiday && (
+                  <span data-calendar-holiday-bar={slot.dateStr} aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rose-600" />
+                )}
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-0.5">
                   <span className={`relative h-[18px] w-[18px] shrink-0 @[400px]:h-5 @[400px]:w-5 @[560px]:h-[22px] @[560px]:w-[22px] rounded-full flex items-center justify-center text-[10px] @[400px]:text-[11px] @[560px]:text-xs font-bold font-mono ${
                     isToday ? (isNavyCell ? 'bg-amber-300 text-slate-900' : 'bg-violet-600 text-white') : isNavyCell ? 'text-amber-200' : 'text-slate-800'
                   }`}>
                     {slot.dayNum}
-                    {/* [v7.7.0] Public-holiday rose dot. */}
-                    {holiday && (
-                      <span data-calendar-holiday-dot={slot.dateStr} className="absolute -top-0.5 -right-1 w-[7px] h-[7px] rounded-full bg-rose-600 ring-1 ring-white" />
-                    )}
                   </span>
                   <span className="flex flex-wrap items-center justify-end gap-1">
                     {/* [v7.7.43] Add-on markers share the numeral row —
@@ -665,10 +717,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                         = အဖိတ်, emerald diamond = ရက်ရာဇာ, rose
                         square = ပြဿဒါး (hollow = afternoon only),
                         small arrow = နဂါးခေါင်း direction. */}
-                    {dayInfo && overlays.sabbath && dayInfo.sabbath.isSabbath && (
+                    {dayInfo.sabbath.isSabbath && (
                       <span data-calendar-sabbath={slot.dateStr} className="w-[7px] h-[7px] rounded-full bg-teal-600 ring-1 ring-teal-200 shrink-0" />
                     )}
-                    {dayInfo && overlays.sabbath && !dayInfo.sabbath.isSabbath && dayInfo.sabbath.isSabbathEve && (
+                    {!dayInfo.sabbath.isSabbath && dayInfo.sabbath.isSabbathEve && (
                       <span data-calendar-sabbath-eve={slot.dateStr} className="w-[7px] h-[7px] rounded-full border-[1.5px] border-teal-600 shrink-0" />
                     )}
                     {dayInfo && overlays.yatYaza && dayInfo.astro.yatYaza && (
@@ -677,14 +729,30 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     {dayInfo && overlays.yatYaza && dayInfo.astro.pyathada && (
                       <span data-calendar-pyathada={slot.dateStr} data-pyathada-kind={dayInfo.astro.pyathada} className={`w-[6px] h-[6px] shrink-0 ${dayInfo.astro.pyathada === 'full' ? 'bg-rose-600' : 'border-[1.5px] border-rose-600'}`} />
                     )}
-                    {dayInfo && overlays.naga && (
-                      <span data-calendar-naga={slot.dateStr} aria-hidden className={`text-[9px] font-black leading-none ${isNavyCell ? 'text-sky-300' : 'text-sky-700'}`}>{NAGA_LABEL[dayInfo.naga].arrow}</span>
+                    {overlays.naga && (
+                      <span data-calendar-naga={slot.dateStr} aria-hidden className={`shrink-0 ${isNavyCell ? 'text-sky-300' : 'text-sky-700'}`}>
+                        {/* [v7.7.73] Original naga head picture,
+                            facing the computed direction. */}
+                        <NagaHeadIcon direction={dayInfo.naga} className="h-3.5 w-3.5" />
+                      </span>
                     )}
                     {journalCount > 0 && (
                       <NotebookPen
                         data-journal-marker={slot.dateStr}
                         className={`w-3 h-3 ${isNavyCell ? 'text-amber-300' : 'text-violet-600'}`}
                       />
+                    )}
+                    {cellPlans.length > 0 && (
+                      <span
+                        data-planner-marker={slot.dateStr}
+                        data-planner-marker-count={cellPlans.length}
+                        className={`inline-flex shrink-0 items-center gap-px rounded-full px-1 text-[9px] font-black leading-[1.5] ${
+                          isNavyCell ? 'bg-violet-300 text-violet-950' : 'bg-violet-600 text-white'
+                        }`}
+                      >
+                        <ListTodo className="h-2.5 w-2.5" />
+                        {cellPlans.length}
+                      </span>
                     )}
                     {metrics && metrics.count > 0 && (
                       <span className={`text-[9px] @[400px]:text-[10px] font-mono font-bold px-0.5 rounded ${isNavyCell ? 'bg-white/15 text-amber-200' : 'bg-slate-100 text-slate-600'}`}>
@@ -751,9 +819,12 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         </div>
       </div>
 
-      {/* [v7.7.0] Overlay legend (enabled overlays only). */}
-      {(anyOverlayOn || journalMonthHasNotes) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600 font-medium">
+      {/* [v7.7.0] Overlay legend under the grid. [v7.7.73] It
+          always renders: ဥပုသ်/အဖိတ် are small indicators here,
+          in the same small style as လပြည့်/လကွယ်, never a toggle
+          or a big chip in the top rows. */}
+      {(
+        <div data-calendar-legend="true" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600 font-medium">
           {overlays.market && (
             <>
               <span className="flex items-center gap-1">
@@ -779,23 +850,19 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             </>
           )}
           {overlays.holidays && (
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-[7px] h-[7px] rounded-full bg-rose-600" />
+            <span className="flex items-center gap-1" data-calendar-legend-holiday="true">
+              <span className="inline-block w-3.5 h-[3px] rounded-full bg-rose-600" />
               {pick('ရုံးပိတ်ရက်', 'Public holiday', lang)}
             </span>
           )}
-          {overlays.sabbath && (
-            <>
-              <span className="flex items-center gap-1">
-                <span className="inline-block w-[7px] h-[7px] rounded-full bg-teal-600" />
-                {pick('ဥပုသ်နေ့', 'Sabbath', lang)}
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="inline-block w-[7px] h-[7px] rounded-full border-[1.5px] border-teal-600" />
-                {pick('အဖိတ်နေ့', 'Sabbath eve', lang)}
-              </span>
-            </>
-          )}
+          <span className="flex items-center gap-1" data-calendar-legend-sabbath="true">
+            <span className="inline-block w-[7px] h-[7px] rounded-full bg-teal-600" />
+            {pick('ဥပုသ်နေ့', 'Sabbath', lang)}
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-[7px] h-[7px] rounded-full border-[1.5px] border-teal-600" />
+            {pick('အဖိတ်နေ့', 'Sabbath eve', lang)}
+          </span>
           {overlays.yatYaza && (
             <>
               <span className="flex items-center gap-1">
@@ -810,7 +877,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           )}
           {overlays.naga && (
             <span className="flex items-center gap-1">
-              <span className="text-sky-700 font-black">↑</span>
+              <span className="text-sky-700"><NagaHeadIcon direction="north" className="h-3.5 w-3.5" /></span>
               {pick('နဂါးခေါင်း အရပ်', 'Naga head direction', lang)}
             </span>
           )}
@@ -818,6 +885,12 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             <span className="flex items-center gap-1">
               <NotebookPen className="w-3 h-3 text-violet-600" />
               {pick('မှတ်စုရှိသည်', 'Has a note', lang)}
+            </span>
+          )}
+          {monthHasPlans && (
+            <span className="flex items-center gap-1" data-calendar-legend-planner="true">
+              <span className="inline-flex items-center rounded-full bg-violet-600 px-1 text-white"><ListTodo className="h-2.5 w-2.5" /></span>
+              {pick('အစီအစဉ်ရှိသည်', 'Has a plan', lang)}
             </span>
           )}
         </div>
@@ -849,19 +922,20 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
           </div>
 
           {/* [v7.7.0] Selected-day overlay lines (enabled toggles only). */}
-          {anyOverlayOn && (() => {
+          {(() => {
             const panelMarket = overlays.market ? marketTownFor(selectedDayStr) : null;
-            const panelInfo =
-              overlays.sabbath || overlays.yatYaza || overlays.naga
-                ? myanmarDayInfoForIso(selectedDayStr)
-                : null;
+            // [v7.7.73] Always: the Sabbath line is an indicator.
+            const panelInfo = myanmarDayInfoForIso(selectedDayStr);
             // [v7.7.43] The full Myanmar date also anchors the add-on
             // lines, so it shows when any add-on chip is on too.
             const panelMyanmar = overlays.myanmar
               ? myanmarDateForIso(selectedDayStr)
-              : panelInfo?.md ?? null;
+              : overlays.yatYaza || overlays.naga
+                ? panelInfo.md
+                : null;
             const panelHoliday = overlays.holidays ? holidayOn(selectedDayStr) : null;
-            if (!panelMarket && !panelMyanmar && !panelHoliday) return null;
+            const panelSabbath = panelInfo.sabbath.isSabbath || panelInfo.sabbath.isSabbathEve;
+            if (!panelMarket && !panelMyanmar && !panelHoliday && !panelSabbath) return null;
             const panelAstro = panelInfo && overlays.yatYaza
               ? [
                   panelInfo.astro.yatYaza ? pick('ရက်ရာဇာ', 'Yat Yaza', lang) : null,
@@ -886,13 +960,13 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     {formatMyanmarDate(panelMyanmar, isMy)}
                   </div>
                 )}
-                {panelInfo && overlays.sabbath && (panelInfo.sabbath.isSabbath || panelInfo.sabbath.isSabbathEve) && (
+                {panelSabbath && (
                   <div data-calendar-detail-sabbath>
                     <span className="font-bold text-teal-900">{pick('ဥပုသ်', 'Sabbath', lang)}:</span>{' '}
                     {panelInfo.sabbath.isSabbath ? pick('ဥပုသ်နေ့', 'Sabbath day', lang) : pick('အဖိတ်နေ့', 'Sabbath eve', lang)}
                   </div>
                 )}
-                {panelInfo && overlays.yatYaza && (
+                {overlays.yatYaza && (
                   <div data-calendar-detail-astro className="flex flex-wrap items-center gap-1">
                     <span>
                       <span className="font-bold text-emerald-900">{pick('ရက်ရာဇာ/ပြဿဒါး', 'Yat Yaza/Pyathada', lang)}:</span>{' '}
@@ -901,10 +975,15 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                     <button type="button" data-calendar-astro-info aria-expanded={astroNoteOpen} aria-label={pick('ရိုးရာအယူအဆ မှတ်ချက်', 'Traditional belief note', lang)} onClick={() => setAstroNoteOpen((v) => !v)} className="text-slate-500 font-black cursor-pointer px-1">ⓘ</button>
                   </div>
                 )}
-                {panelInfo && overlays.naga && (
-                  <div data-calendar-detail-naga>
-                    <span className="font-bold text-sky-900">{pick('နဂါးခေါင်း', 'Naga head', lang)}:</span>{' '}
-                    {NAGA_LABEL[panelInfo.naga].arrow} {isMy ? NAGA_LABEL[panelInfo.naga].my : NAGA_LABEL[panelInfo.naga].en}
+                {overlays.naga && (
+                  <div data-calendar-detail-naga className="flex items-center gap-1.5">
+                    {/* [v7.7.73] The original naga head picture at a
+                        readable size, facing its direction. */}
+                    <span className="shrink-0 text-sky-700"><NagaHeadIcon direction={panelInfo.naga} className="h-7 w-7" /></span>
+                    <span>
+                      <span className="font-bold text-sky-900">{pick('နဂါးခေါင်း', 'Naga head', lang)}:</span>{' '}
+                      {NAGA_LABEL[panelInfo.naga].arrow} {isMy ? NAGA_LABEL[panelInfo.naga].my : NAGA_LABEL[panelInfo.naga].en}
+                    </span>
                   </div>
                 )}
                 {astroNoteOpen && (overlays.yatYaza || overlays.naga) && (
@@ -922,6 +1001,36 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               </div>
             );
           })()}
+
+          {/* [v7.7.73] That day's Planner plans in the detail
+              itself (the chip above can hide them). While the
+              journal PIN is locked only the count shows — never a
+              title. Editing stays in the Planner below. */}
+          {(planMap.get(selectedDayStr) || []).length > 0 && (
+            <div data-calendar-detail-plans="true" className="rounded-2xl bg-violet-50 px-3 py-2 ring-1 ring-violet-100">
+              <div className="flex items-center gap-1.5 text-xs font-black text-violet-900">
+                <ListTodo className="h-3.5 w-3.5 shrink-0" />
+                {pick('အစီအစဉ်', 'Planner', lang)} · {(planMap.get(selectedDayStr) || []).length}
+              </div>
+              {journalLocked ? (
+                <p data-calendar-detail-plans-locked="true" className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                  <Lock className="h-3 w-3 shrink-0" />
+                  {pick('PIN လော့ခ်ချထားပါသည်', 'Locked with your PIN', lang)}
+                </p>
+              ) : (
+                <ul className="mt-1 space-y-1">
+                  {(planMap.get(selectedDayStr) || []).map((entry) => (
+                    <li key={entry.id} data-calendar-detail-plan={entry.id} className="min-w-0">
+                      <span className={`block break-words text-xs font-bold ${planIsDone(entry) ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                        {parsePlan(entry).title}
+                      </span>
+                      <PlanMetaChips lang={lang} meta={parsePlanMeta(entry)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
           {/* Summary for selected day — tap an amount to toggle lakh ↔ exact kyat (S19) */}
           <div className="grid grid-cols-3 gap-2.5 text-xs font-mono font-bold">

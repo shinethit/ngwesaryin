@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import {
   ArrowDownLeft, ArrowUpRight, AlertCircle,
   Calendar, ChevronRight, ChevronDown,
-  Eye, EyeOff, HelpCircle, Users, Coins, AlertTriangle, X, Copy, Clock3,
+  Eye, EyeOff, HelpCircle, Users, Coins, AlertTriangle, X, Copy, Clock3, ListTodo, Repeat,
 } from 'lucide-react';
 import {
   JadeNavIcon,  JadeQuickBolt,
@@ -37,7 +37,11 @@ import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 import type { JournalSyncState } from '../hooks/useJournal';
-import type { PlanMeta } from '../utils/journalInsights';
+import { parsePlan, parsePlanMeta, planIsDone, type PlanMeta } from '../utils/journalInsights';
+import { plansByDate } from '../utils/plannerCalendar';
+import { loadCalendarOverlays } from '../utils/calendarOverlays';
+import { formatJournalDateLabel } from '../utils/journal';
+import { PLAN_PRIORITY_LABELS } from './PlanMetaFields';
 import { useExchangeRateSnapshot } from '../hooks/useExchangeRateSnapshot';
 import { FxRateNotice } from './FxRateNotice';
 import { SafeToSpendCard } from './SafeToSpendCard';
@@ -181,6 +185,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // own right rail and the shared selected day is unchanged.
   // Defaults to today; tapping a calendar day moves all three.
   const [selectedDayStr, setSelectedDayStr] = useState<string>(() => getLocalDateString(new Date()));
+  // [v7.7.73] ONE Planner on/off choice for the Smart Calendar
+  // chip and the plans section under it (persisted with the
+  // calendar overlays, default ON).
+  const [plannerVisible, setPlannerVisible] = useState<boolean>(() => loadCalendarOverlays().planner);
+  const [plannerEditRequest, setPlannerEditRequest] = useState<{ id: string; nonce: number } | null>(null);
+  const selectedDayPlans = useMemo(
+    () => (journalEnabled && plannerVisible && !journalLocked
+      ? plansByDate(journalEntries ?? []).get(selectedDayStr) || []
+      : []),
+    [journalEnabled, plannerVisible, journalLocked, journalEntries, selectedDayStr],
+  );
   const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
   const [isPeriodDropdownOpen, setIsPeriodDropdownOpen] = useState(false);
   const [tempFrom, setTempFrom] = useState('');
@@ -880,6 +895,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
             fuelLogs={fuelLogs ? scopeByWalletId(fuelLogs, wallets, selectedWalletIds, selectedWalletId) : fuelLogs}
             journalEnabled={journalEnabled}
             journalEntries={journalEntries}
+            journalLocked={journalLocked}
+            plannerVisible={plannerVisible}
+            onPlannerVisibleChange={setPlannerVisible}
             onJournalMonthChange={onJournalMonthChange}
             selectedDayStr={selectedDayStr}
             onSelectedDayChange={setSelectedDayStr}
@@ -990,6 +1008,57 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             )}
           </section>
+          {/* [v7.7.73] That day's plans between the selected-day
+              records and the Journal/Planner card (user order
+              2026-12-20). Only when plans exist, the Planner chip
+              is ON and the PIN is not locked — no empty card, no
+              extra top row. Today is named today; another day is
+              named by its date, never mislabelled. A tap opens
+              the existing Planner edit popup. */}
+          {selectedDayPlans.length > 0 && (
+            <section data-day-plans={selectedDayStr} className="bg-white rounded-2xl border border-violet-100 p-3">
+              <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                <ListTodo className="w-4 h-4 text-violet-600 shrink-0" />
+                <span className="min-w-0 break-words">
+                  {selectedDayStr === getLocalDateString(new Date())
+                    ? pick('ယနေ့ အစီအစဉ်များ', "Today's plans", lang)
+                    : `${pick('အစီအစဉ်များ', 'Plans', lang)} · ${formatJournalDateLabel(selectedDayStr, lang)}`}
+                </span>
+                <span className="shrink-0 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800">
+                  {selectedDayPlans.length}
+                </span>
+              </h3>
+              <ul className="mt-1 divide-y divide-slate-100">
+                {selectedDayPlans.map((entry) => {
+                  const meta = parsePlanMeta(entry);
+                  const done = planIsDone(entry);
+                  return (
+                    <li key={entry.id}>
+                      <button
+                        type="button"
+                        data-day-plan={entry.id}
+                        onClick={() => setPlannerEditRequest({ id: entry.id, nonce: Date.now() })}
+                        className="flex min-h-11 w-full min-w-0 items-center gap-1.5 rounded-lg px-1 py-1 text-left hover:bg-violet-50"
+                      >
+                        {meta.reminderTime && (
+                          <span className="shrink-0 font-mono text-[11px] font-black text-emerald-700">{meta.reminderTime}</span>
+                        )}
+                        {meta.priority && (
+                          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${PLAN_PRIORITY_LABELS[meta.priority].chip}`}>
+                            {lang === 'my' ? PLAN_PRIORITY_LABELS[meta.priority].my : PLAN_PRIORITY_LABELS[meta.priority].en}
+                          </span>
+                        )}
+                        <span className={`min-w-0 flex-1 truncate text-xs font-bold ${done ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                          {parsePlan(entry).title}
+                        </span>
+                        {meta.repeat && <Repeat className="h-3 w-3 shrink-0 text-violet-600" />}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           {/* [v7.7.32] Day Journal below the selected-day records,
               travelling with them as one card group ([v7.7.52]:
               under Quick Add on Desktop, inline here below it).
@@ -1033,6 +1102,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               pinHash={journalPinHash}
               pinSalt={journalPinSalt}
               onUnlock={onUnlockJournal}
+              onJournalMonthChange={onJournalMonthChange}
+              plannerEditRequest={plannerEditRequest}
             />
           )}
         </div>

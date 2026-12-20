@@ -49,7 +49,9 @@ describe('overlay toggles (v7.7.0)', () => {
 
   it('cell overlays: violet pill + amber Taunggyi, moon dots, holiday rose dot', () => {
     expect(CARD).toContain("marketTown.isTaunggyi ? 'bg-amber-500 text-slate-900' : 'bg-violet-100 text-violet-900'");
-    expect(CARD).toContain('bg-rose-600 ring-1 ring-white');
+    // [v7.7.73] Holiday red bar, never a dot.
+    expect(CARD).toContain('data-calendar-holiday-bar={slot.dateStr}');
+    expect(CARD).not.toContain('holiday-dot');
     expect(CARD).toContain("myanmarDate.phase === 'full'");
     expect(CARD).toContain('bg-amber-500 shrink-0');
     expect(CARD).toContain("myanmarDate.phase === 'new'");

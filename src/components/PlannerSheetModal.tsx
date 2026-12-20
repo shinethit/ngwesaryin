@@ -9,6 +9,7 @@ import { PlanMetaChips, PlanMetaFields } from './PlanMetaFields';
 import { getLocalDateString } from '../utils/dateUtils';
 import { JournalLockGate } from './JournalLockGate';
 import { useSheetViewport } from '../hooks/useSheetViewport';
+import { PlannerCalendarView, PlannerViewToggle, type PlannerSurfaceView } from './PlannerCalendarView';
 
 // [v7.7.55] Planner popup for the Dashboard day-journal card
 // (user, 2026-12-18: "မှတ်စုက အဆင်ပြေသေးတယ် / Planner ကျတော့
@@ -57,6 +58,12 @@ interface PlannerSheetModalProps {
   pinHash?: string;
   pinSalt?: string;
   onUnlock?: () => void;
+  // [v7.7.73] Calendar month on screen, so that month loads from
+  // the cloud (the same hook setter the Smart Calendar uses).
+  onMonthChange?: (monthKey: string) => void;
+  // [v7.7.73] Open straight into this plan's edit form (a tap on
+  // the Dashboard plans section); the same form and handlers.
+  editEntryId?: string | null;
 }
 
 type PlanDraft = { id: string | null; date: string; title: string; note: string; meta: PlanMeta };
@@ -77,29 +84,52 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
   pinHash = '',
   pinSalt = '',
   onUnlock,
+  onMonthChange,
+  editEntryId = null,
 }) => {
   const my = lang === 'my';
   const sheetStyle = useSheetViewport(isOpen);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [scope, setScope] = useState<'day' | 'all'>('day');
+  // [v7.7.73] Google Calendar style month view, with the old list
+  // one tap away. The sheet owns the chosen day while it is open,
+  // so tapping a date shows that day's plans and adds to it.
+  const [view, setView] = useState<PlannerSurfaceView>('calendar');
+  const [activeDate, setActiveDate] = useState(date);
   const [showInfo, setShowInfo] = useState(false);
   const draftStartRef = useRef('');
   const formRef = useRef<HTMLDivElement | null>(null);
 
   // Fresh sheet each open: no stale draft from another day.
   useEffect(() => {
-    if (isOpen) setDraft(null);
+    if (isOpen) {
+      const target = editEntryId ? entries.find((e) => e.id === editEntryId) : undefined;
+      if (target) {
+        const plan = parsePlan(target);
+        const next = { id: target.id, date: target.date, title: plan.title, note: plan.note, meta: parsePlanMeta(target) };
+        draftStartRef.current = JSON.stringify(next);
+        setDraft(next);
+        setActiveDate(target.date);
+      } else {
+        setDraft(null);
+        setActiveDate(date);
+      }
+    }
     setScope('day');
+    setView('calendar');
     setShowInfo(false);
-  }, [isOpen, date]);
+    // entries is read only at open time, on purpose: a sync
+    // arrival while editing must never reset the draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, date, editEntryId]);
 
   useEffect(() => {
     if (draft) formRef.current?.scrollIntoView({ block: 'start' });
   }, [draft?.id, draft === null]);
 
   const dayPlans = useMemo(
-    () => sortPlansHighFirst(journalEntriesForDate(entries.filter(isPlanEntry), date)),
-    [entries, date],
+    () => sortPlansHighFirst(journalEntriesForDate(entries.filter(isPlanEntry), activeDate)),
+    [entries, activeDate],
   );
   // [v7.7.56] The full Planner's own grouping, same entries list
   // and same today, so the popup and the Journal screen can
@@ -127,6 +157,8 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
       if (!window.confirm(message)) return;
     }
     setDraft(null);
+    // Hand the cloud month back to the Dashboard calendar's day.
+    onMonthChange?.(date.slice(0, 7));
     onClose();
   };
 
@@ -139,8 +171,10 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
       onCreatePlan?.(draft.date, draft.title.trim(), draft.note.trim(), draft.meta);
     }
     // A plan saved for another day must not vanish from sight:
-    // switch to all plans, where its group shows it.
-    if (draft.date !== date) setScope('all');
+    // the calendar jumps to its day; the list switches to all
+    // plans, where its group shows it.
+    if (view === 'calendar') setActiveDate(draft.date);
+    else if (draft.date !== activeDate) setScope('all');
     setDraft(null);
   };
 
@@ -267,7 +301,7 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
               )}
             </span>
             <span className="block break-words text-[11px] font-bold leading-tight text-violet-600">
-              {formatJournalDateLabel(date, lang)}
+              {formatJournalDateLabel(activeDate, lang)}
             </span>
           </h2>
           <button
@@ -288,8 +322,9 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
           ) : (
             <>
               {!draft && (
-                <div className="flex items-center gap-1.5" data-planner-sheet-toolbar="true">
-                  {/* Dropdown, never a sideways tab row. */}
+                <div className="flex flex-wrap items-center gap-1.5" data-planner-sheet-toolbar="true">
+                  <PlannerViewToggle lang={lang} view={view} onChange={setView} dataPrefix="planner-sheet" />
+                  {view === 'list' && (
                   <select
                     data-planner-sheet-scope="true"
                     aria-label={my ? 'ပြသမည့် အစီအစဉ်' : 'Plans to show'}
@@ -300,6 +335,7 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
                     <option value="day">{my ? 'ဤနေ့' : 'This day'}</option>
                     <option value="all">{my ? 'အားလုံး' : 'All plans'}</option>
                   </select>
+                  )}
                   <button
                     type="button"
                     data-planner-sheet-info="true"
@@ -314,7 +350,7 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
                   <button
                     type="button"
                     data-planner-sheet-add="true"
-                    onClick={() => startDraft({ id: null, date, title: '', note: '', meta: { ...EMPTY_PLAN_META } })}
+                    onClick={() => startDraft({ id: null, date: activeDate, title: '', note: '', meta: { ...EMPTY_PLAN_META } })}
                     className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-violet-600 px-4 text-sm font-black text-white"
                   >
                     <Plus className="h-4 w-4" />
@@ -392,7 +428,26 @@ export const PlannerSheetModal: React.FC<PlannerSheetModalProps> = ({
                 </div>
               )}
 
-              {scope === 'day' ? (
+              {view === 'calendar' && !draft && (
+                <div className="mt-2.5">
+                  {/* Keyed by the chosen month so a plan saved into
+                      another month re-opens the grid on that month;
+                      browsing months without choosing never snaps. */}
+                  <PlannerCalendarView
+                    key={activeDate.slice(0, 7)}
+                    lang={lang}
+                    entries={entries}
+                    selectedDate={activeDate}
+                    onSelectDate={setActiveDate}
+                    onMonthChange={onMonthChange}
+                  />
+                  <h3 className="mt-2.5 text-xs font-black text-violet-800" data-planner-sheet-day-heading="true">
+                    {formatJournalDateLabel(activeDate, lang)} · {dayPlans.length}
+                  </h3>
+                </div>
+              )}
+
+              {view === 'calendar' || scope === 'day' ? (
                 dayPlans.length === 0 && !draft ? (
                   <p className="py-3 text-center text-xs font-semibold text-slate-400" data-planner-sheet-empty="true">
                     {my ? 'ဒီနေ့အတွက် အစီအစဉ် မရှိသေးပါ' : 'No plans for this day yet'}

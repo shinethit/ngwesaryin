@@ -72,7 +72,9 @@ describe('v7.7.56 full Planner functions in the popup', () => {
     expect(SHEET).not.toContain('overflow-x-auto');
     expect(SHEET).not.toContain('overflow-x-scroll');
     // A plan saved for another day stays in sight.
-    expect(SHEET).toContain("if (draft.date !== date) setScope('all');");
+    // [v7.7.73] Calendar jumps to the saved day; the list keeps the all-plans switch.
+    expect(SHEET).toContain("else if (draft.date !== activeDate) setScope('all');");
+    expect(SHEET).toContain("if (view === 'calendar') setActiveDate(draft.date);");
     // Date + sync on every row, like the full Planner.
     expect(SHEET).toContain('{formatJournalDateLabel(entry.date, lang)} · {syncLabel(entry)}');
   });
@@ -93,21 +95,21 @@ describe('v7.7.56 full Planner functions in the popup', () => {
   });
 
   it('version 7.7.57/466, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.72');
-    expect(CURRENT_BUILD_NUMBER).toBe(481);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.73');
+    expect(CURRENT_BUILD_NUMBER).toBe(482);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.72');
-    expect(v.buildNumber).toBe(481);
-    expect(v.releasedAt).toBe('2026-12-19T22:00:00.000Z');
+    expect(v.version).toBe('v7.7.73');
+    expect(v.buildNumber).toBe(482);
+    expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.72');
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.73');
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(VERSION_HISTORY[16].version).toBe('v7.7.56');
-    expect(VERSION_HISTORY[16].buildNumber).toBe(465);
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.72');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.72';");
+    expect(VERSION_HISTORY[17].version).toBe('v7.7.56');
+    expect(VERSION_HISTORY[17].buildNumber).toBe(465);
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.73');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.73';");
   });
 });

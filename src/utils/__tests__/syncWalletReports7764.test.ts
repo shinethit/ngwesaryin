@@ -206,8 +206,8 @@ describe('Reports compaction (v7.7.64)', () => {
   });
   it('version 7.7.64/473, releasedAt untouched, no internal detail', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.72'); expect(v.buildNumber).toBe(481);
-    expect(v.releasedAt).toBe('2026-12-19T22:00:00.000Z');
+    expect(v.version).toBe('v7.7.73'); expect(v.buildNumber).toBe(482);
+    expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     const log = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     for (const bad of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) expect(log).not.toContain(bad);
   });

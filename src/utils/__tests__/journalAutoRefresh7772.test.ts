@@ -216,18 +216,18 @@ describe('journal wiring', () => {
     expect(norm('D:\\Ngwesaryin\\src\\utils\\autoSync.ts').endsWith('utils/autoSync.ts')).toBe(true);
   });
 
-  it('version v7.7.72 / build 481, bullets, no restricted keywords', () => {
+  it('version v7.7.73 / build 482, bullets, no restricted keywords', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.72');
-    expect(v.buildNumber).toBe(481);
-    expect(v.releasedAt).toBe('2026-12-19T22:00:00.000Z');
+    expect(v.version).toBe('v7.7.73');
+    expect(v.buildNumber).toBe(482);
+    expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     const text = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     for (const banned of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) {
       expect(text).not.toContain(banned);
     }
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.72';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.72');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.73';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.73');
   });
 });

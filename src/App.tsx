@@ -4925,6 +4925,7 @@ export default function App() {
               onUpdatePlan={handleUpdatePlan}
               onTogglePlanDone={handleTogglePlanDone}
               onConvertPlan={handleConvertPlan}
+              onJournalMonthChange={journal.setMonthKey}
               locked={journalLocked}
               pinHash={journalPinHash}
               pinSalt={journalPinSalt}

@@ -326,23 +326,23 @@ describe('shared-units wiring (v7.6.24)', () => {
 
 describe('Version bump to v7.6.72 (build 386)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.72");
-    expect(CURRENT_BUILD_NUMBER).toBe(481);
-    expect(VERSION_JSON.version).toBe("v7.7.72");
-    expect(VERSION_JSON.buildNumber).toBe(481);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.73");
+    expect(CURRENT_BUILD_NUMBER).toBe(482);
+    expect(VERSION_JSON.version).toBe("v7.7.73");
+    expect(VERSION_JSON.buildNumber).toBe(482);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.72");
-    expect(entry.buildNumber).toBe(481);
+    expect(entry.version).toBe("v7.7.73");
+    expect(entry.buildNumber).toBe(482);
     expect(entry.releaseDate).toBe('2026-12-20');
-    expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်စုနဲ့ အစီအစဉ်တွေ အလိုအလျောက် ပေါ်လာအောင် ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Notes and plans appear automatically");
+    expect(entry.tag).toBe('feature');
+    expect(entry.titleMy).toBe("အစီအစဉ် ပြက္ခဒိန်");
+    expect(entry.titleEn).toBe("Planner calendar");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းတွေ ချက်ချင်းရောက်လာပေမယ့် မှတ်စု (Journal) နဲ့ အစီအစဉ် (Planner) တွေက Cloud အသိပေးချက်ကို နားမထောင်ဘဲ ကိုယ်တိုင် Sync နှိပ်မှ၊ အင်တာနက် ပြန်ရမှ၊ ဒါမှမဟုတ် စာမျက်နှာ ပြန်ဖွင့်မှ ပေါ်လာပါသည်။ Login ဝင်ချိန် လုံခြုံရေး token နောက်မှ ရရင်လည်း မှတ်စုအပိုင်းက အလိုအလျောက် ဆွဲယူတဲ့စနစ်မှာ မပါဘဲ ကျန်ခဲ့ပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — ledger entries arrived at once, but notes (Journal) and plans (Planner) never listened for the Cloud change notification, so they only appeared after manual Sync, the internet coming back, or reopening the page. When the security token landed after sign-in, the notes section also stayed out of the automatic pull for the whole session.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အစီအစဉ် (Planner) က စာရင်းပုံစံပဲ ရှိပြီး ပြက္ခဒိန်နဲ့ မကြည့်နိုင်ပါ။ စာရင်းပြက္ခဒိန်ချုပ် (Smart Calendar) မှာလည်း အစီအစဉ်တွေကို မှတ်စုအရေအတွက်ထဲ ရောရေတွက်ထားလို့ ဘောပင်အမှတ်က မှတ်စုလား၊ အစီအစဉ်လား မခွဲနိုင်ဘဲ ရက်အသေးစိတ်မှာလည်း အစီအစဉ် မပေါ်ပါ။ ဥပုသ်က အဖွင့်အပိတ် ခလုတ်တစ်ခု နေရာယူထားပြီး ရုံးပိတ်ရက် အစက်ကလည်း အခြားအမှတ်တွေနဲ့ ရောနေကာ နဂါးခေါင်းက မြှားလေးပဲ ဖြစ်ပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the Planner was a list only, with no calendar to see it on. In the Calendar Summary (Smart Calendar) plans were counted inside the notes count, so the pen marker could mean a note, a plan, or both, and the day detail showed no plans at all. The Sabbath took up a toggle, the public-holiday dot crowded the other markers, and the naga head was only a small arrow.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

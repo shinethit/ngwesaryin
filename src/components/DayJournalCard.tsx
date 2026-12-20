@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Bookmark, Check, Eye, EyeOff, Flame, History, ListTodo, Lock, MapPin, NotebookPen, PenLine, Trash2 } from 'lucide-react';
 import type { JournalEntry } from '../types';
 import type { Lang } from '../utils/i18n';
@@ -76,6 +76,10 @@ interface DayJournalCardProps {
   pinHash?: string;
   pinSalt?: string;
   onUnlock?: () => void;
+  // [v7.7.73] Planner calendar month (cloud month loader).
+  onJournalMonthChange?: (monthKey: string) => void;
+  // [v7.7.73] A plan tapped in the Dashboard plans section.
+  plannerEditRequest?: { id: string; nonce: number } | null;
 }
 
 export const DayJournalCard: React.FC<DayJournalCardProps> = ({
@@ -95,10 +99,19 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
   pinHash = '',
   pinSalt = '',
   onUnlock,
+  onJournalMonthChange,
+  plannerEditRequest,
 }) => {
   const my = lang === 'my';
   const [visible, setVisible] = useState(true);
   const [plannerOpen, setPlannerOpen] = useState(false);
+  const [plannerEditId, setPlannerEditId] = useState<string | null>(null);
+  useEffect(() => {
+    if (plannerEditRequest) {
+      setPlannerEditId(plannerEditRequest.id);
+      setPlannerOpen(true);
+    }
+  }, [plannerEditRequest]);
   // [v7.7.23] Plans for the selected day sit beside that day's
   // journal entries; notes/streak/on-this-day read notes only.
   const notes = useMemo(() => entries.filter((e) => !isPlanEntry(e)), [entries]);
@@ -441,7 +454,7 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
         date={date}
         entries={entries}
         syncStateById={syncStateById}
-        onClose={() => setPlannerOpen(false)}
+        onClose={() => { setPlannerOpen(false); setPlannerEditId(null); }}
         onCreatePlan={onCreatePlan}
         onUpdatePlan={onUpdatePlan}
         onTogglePlanDone={onTogglePlanDone}
@@ -451,6 +464,8 @@ export const DayJournalCard: React.FC<DayJournalCardProps> = ({
         pinHash={pinHash}
         pinSalt={pinSalt}
         onUnlock={onUnlock}
+        onMonthChange={onJournalMonthChange}
+        editEntryId={plannerEditId}
       />
     </section>
   );

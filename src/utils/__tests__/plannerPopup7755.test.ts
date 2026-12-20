@@ -27,7 +27,7 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
     expect(CARD).toContain('onClick={() => setPlannerOpen(true)}');
     expect(CARD).toContain('<PlannerSheetModal');
     expect(CARD).toContain('isOpen={plannerOpen}');
-    expect(CARD).toContain('onClose={() => setPlannerOpen(false)}');
+    expect(CARD).toContain('onClose={() => { setPlannerOpen(false); setPlannerEditId(null); }}');
     expect(CARD).toContain('date={date}');
     expect(CARD).toContain('locked={locked}');
     expect(CARD).not.toContain('onOpenJournal');
@@ -59,7 +59,8 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
   });
 
   it('selected-date plans with add / edit / tick, same data layer', () => {
-    expect(SHEET).toContain('journalEntriesForDate(entries.filter(isPlanEntry), date)');
+    // [v7.7.73] The chosen calendar day drives the day plans.
+    expect(SHEET).toContain('journalEntriesForDate(entries.filter(isPlanEntry), activeDate)');
     expect(SHEET).toContain('data-planner-sheet-add="true"');
     expect(SHEET).toContain('data-planner-sheet-form="true"');
     expect(SHEET).toContain('data-planner-sheet-save="true"');
@@ -80,8 +81,9 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
     expect(DASH).toContain('onCreatePlan={onCreatePlan}');
     expect(DASH).toContain('onUpdatePlan={onUpdatePlan}');
     // Add defaults to the selected day; a fresh sheet each open.
-    expect(SHEET).toContain('startDraft({ id: null, date, title: \'\', note: \'\', meta: { ...EMPTY_PLAN_META } })');
-    expect(SHEET).toContain('if (isOpen) setDraft(null);');
+    expect(SHEET).toContain('startDraft({ id: null, date: activeDate, title: \'\', note: \'\', meta: { ...EMPTY_PLAN_META } })');
+    expect(SHEET).toContain('setDraft(null);');
+    expect(SHEET).toContain('setActiveDate(date);');
   });
 
   it('PIN gate inside the sheet; full Planner and OFF unchanged', () => {
@@ -99,21 +101,21 @@ describe('v7.7.55 Planner popup on the Dashboard day-journal card', () => {
   });
 
   it('version 7.7.57/464, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.72');
-    expect(CURRENT_BUILD_NUMBER).toBe(481);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.73');
+    expect(CURRENT_BUILD_NUMBER).toBe(482);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.72');
-    expect(v.buildNumber).toBe(481);
-    expect(v.releasedAt).toBe('2026-12-19T22:00:00.000Z');
+    expect(v.version).toBe('v7.7.73');
+    expect(v.buildNumber).toBe(482);
+    expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.7.72');
-    expect(VERSION_HISTORY[0].buildNumber).toBe(481);
+    expect(VERSION_HISTORY[0].version).toBe('v7.7.73');
+    expect(VERSION_HISTORY[0].buildNumber).toBe(482);
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(VERSION_HISTORY[17].version).toBe('v7.7.55');
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.72');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.72';");
+    expect(VERSION_HISTORY[18].version).toBe('v7.7.55');
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.73');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.73';");
   });
 });

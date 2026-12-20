@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.76");
-    expect(CURRENT_BUILD_NUMBER).toBe(485);
-    expect(VERSION_JSON.version).toBe("v7.7.76");
-    expect(VERSION_JSON.buildNumber).toBe(485);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.77");
+    expect(CURRENT_BUILD_NUMBER).toBe(486);
+    expect(VERSION_JSON.version).toBe("v7.7.77");
+    expect(VERSION_JSON.buildNumber).toBe(486);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.76");
-    expect(top.buildNumber).toBe(485);
-    expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဒေတာ လုံခြုံရေး ပြင်ဆင်ချက်များ");
-    expect(top.titleEn).toBe("Data-safety fixes");
+    expect(top.version).toBe("v7.7.77");
+    expect(top.buildNumber).toBe(486);
+    expect(top.tag).toBe('security');
+    expect(top.titleMy).toBe("အကောင့်လုံခြုံရေး တင်းကျပ်မှု");
+    expect(top.titleEn).toBe("Account security hardening");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

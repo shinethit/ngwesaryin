@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "7.7.76",
+  "version": "7.7.77",
   "type": "module",
   "scripts": {
     "test": "vitest run",

@@ -29,10 +29,11 @@ function fakeClient(opts: { member?: boolean; perm?: boolean; ownWallet?: boolea
         return { rows: id ? [{ account_id: id }] : [] };
       }
       if (text.includes('FROM public.wallets')) {
-        return { rows: ownWallet ? [{ id: params[1], shared_workspace_id: null }] : [] };
+        const mine = ownWallet || (params[0] === 'me' && params[1] === 'w1');
+        return { rows: mine ? [{ id: params[1], shared_workspace_id: null }] : [] };
       }
-      if (text.includes("SELECT owner_id FROM public.shared_workspaces")) {
-        return { rows: params[0] === 'sw1' ? [{ owner_id: 'owner' }] : params[0] === 'sw_mine' ? [{ owner_id: 'me' }] : [] };
+      if (text.includes('FROM public.shared_workspaces WHERE id = $1')) {
+        return { rows: params[0] === 'sw1' ? [{ owner_id: 'owner', wallet_id: 'w_school' }] : params[0] === 'sw_mine' ? [{ owner_id: 'me', wallet_id: 'w1' }] : [] };
       }
       if (text.includes('shared_workspace_members')) {
         const [actor, walletId, sharedId, ownerConstraint] = params as (string | null)[];
@@ -206,8 +207,8 @@ describe('Reports compaction (v7.7.64)', () => {
   });
   it('version 7.7.64/473, releasedAt untouched, no internal detail', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.76'); expect(v.buildNumber).toBe(485);
-    expect(v.releasedAt).toBe('2026-12-20T00:30:00.000Z');
+    expect(v.version).toBe('v7.7.77'); expect(v.buildNumber).toBe(486);
+    expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     const log = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     for (const bad of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) expect(log).not.toContain(bad);
   });

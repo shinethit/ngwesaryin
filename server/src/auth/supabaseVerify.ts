@@ -114,7 +114,8 @@ export async function verifySupabaseJwt(
     : {}) as Record<string, unknown>;
 
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
-  const emailVerified = Boolean(payload.email_verified ?? userMeta.email_verified);
+  // user_metadata is user-editable; never trust email_verified from it.
+  const emailVerified = payload.email_verified === true;
   const name =
     typeof userMeta.full_name === 'string' && userMeta.full_name.trim()
       ? userMeta.full_name.trim()

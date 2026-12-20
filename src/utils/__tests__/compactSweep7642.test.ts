@@ -213,13 +213,13 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.76");
-    expect(CURRENT_BUILD_NUMBER).toBe(485);
-    expect(VERSION_JSON.version).toBe("v7.7.76");
-    expect(VERSION_JSON.buildNumber).toBe(485);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.77");
+    expect(CURRENT_BUILD_NUMBER).toBe(486);
+    expect(VERSION_JSON.version).toBe("v7.7.77");
+    expect(VERSION_JSON.buildNumber).toBe(486);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.76");
-    expect(top.buildNumber).toBe(485);
+    expect(top.version).toBe("v7.7.77");
+    expect(top.buildNumber).toBe(486);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

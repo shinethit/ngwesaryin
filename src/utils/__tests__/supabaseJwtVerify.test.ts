@@ -95,7 +95,8 @@ describe('Supabase ES256 JWKS & Legacy HS256 Verification', () => {
     const rotatedToken = await new SignJWT({
       email: 'rotated@example.com',
       role: 'authenticated',
-      user_metadata: { email_verified: true, name: 'Rotated User' },
+      email_verified: true,
+      user_metadata: { name: 'Rotated User' },
     })
       .setProtectedHeader({ alg: 'ES256', typ: 'JWT', kid: 'kid-2' })
       .setSubject('user-rotated-2')

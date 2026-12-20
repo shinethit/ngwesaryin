@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.85");
-    expect(CURRENT_BUILD_NUMBER).toBe(494);
-    expect(VERSION_JSON.version).toBe("v7.7.85");
-    expect(VERSION_JSON.buildNumber).toBe(494);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.86");
+    expect(CURRENT_BUILD_NUMBER).toBe(495);
+    expect(VERSION_JSON.version).toBe("v7.7.86");
+    expect(VERSION_JSON.buildNumber).toBe(495);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.85");
-    expect(entry.buildNumber).toBe(494);
+    expect(entry.version).toBe("v7.7.86");
+    expect(entry.buildNumber).toBe(495);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန် လတိုင်းမှာ ကိုယ်ပိုင် ရေဆေးပန်းချီနဲ့ လာဘ်ကောင်အဖွဲ့ ပါလာပါပြီ");
-    expect(entry.titleEn).toBe("Every calendar month now has its own watercolour scene and luck-creature group");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန် ပုံတွေကို အတည်ပြုထားတဲ့ စမ်းသပ်ပုံအတိုင်း ပြန်ပြင်ထားပါပြီ");
+    expect(entry.titleEn).toBe("The calendar pictures now match the approved demo");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.85';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.86';");
   });
 });

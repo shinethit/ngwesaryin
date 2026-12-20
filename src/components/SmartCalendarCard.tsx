@@ -1,6 +1,5 @@
 import { ChristmasCellAccent } from './ChristmasCellAccent';
 import { MonthThemeBackdrop, MonthThemeCell, MonthThemeVignette } from './MonthThemeCell';
-import { emptyRuns } from '../utils/monthArt';
 import { monthThemeForMonth0 } from '../utils/monthThemes';
 import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ListTodo, Lock, NotebookPen, Store, Tag, Users, X } from 'lucide-react';
@@ -330,9 +329,6 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     selectedDayStr,
     monthKey,
   );
-  // [v7.7.85] The month's empty runs, so the luck-creature group
-  // sits inside its own blank cells and covers no real day.
-  const artRuns = emptyRuns(visibleSlots.map((slot) => !!slot.dayNum));
 
   // Aggregate daily totals map
   const dailyMap = useMemo(() => {
@@ -489,7 +485,10 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   return (
     // [v7.5.75] Tighter outer padding/gaps; day cells also scale with the
     // card width so the Home side column does not stretch the calendar.
-    <div data-calendar-summary className="@container w-full min-w-0 bg-white rounded-3xl border border-slate-200/90 shadow-xs p-2.5 sm:p-3.5 space-y-2.5">
+    <div data-calendar-summary className="month-cal-card @container relative w-full min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 shadow-xs p-2.5 sm:p-3.5 space-y-2.5" style={{ borderColor: monthTheme.border }}>
+      {/* [v7.7.86] Demo3 ground: the scene behind the WHOLE card,
+          heading and chips included (see MonthThemeCell). */}
+      <MonthThemeBackdrop theme={monthTheme} />
       {/* Header & Month Navigator — [v7.7.33] heading and month
           selector share ONE line at EVERY width, phones included
           (user order repeated 2026-12-16: the narrow-card two-row
@@ -623,18 +622,14 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
       </div>
 
       {/* Calendar Grid */}
-      <div data-month-theme={monthTheme.key} className="relative border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50" style={{ borderColor: monthTheme.border }}>
-        {/* [v7.7.85] The month's watercolour shading behind the
-            whole box, weekday band included; every marker, amount
-            and cell size stays exactly original. */}
-        <MonthThemeBackdrop theme={monthTheme} rows={artRuns.rows} />
+      <div data-month-theme={monthTheme.key} className="relative">
         {/* Weekdays Header */}
         {/* [v7.7.13] Full weekday names at EVERY width (user
             screenshot 2026-12-15: fragments only). The short-name
             swap below 500px container is removed; full names wrap
             (overflow-wrap anywhere) at a smaller phone size with
             glyph-safe leading — never clipped, never ellipsised. */}
-        <div className="month-cal-weekdays relative grid grid-cols-7 border-b border-slate-200 text-center text-[8.5px] @[400px]:text-[10px] @[560px]:text-xs leading-[1.6] font-bold text-slate-600 py-1.5" data-calendar-weekdays="true" style={{ borderBottomColor: monthTheme.border }}>
+        <div className="month-cal-weekdays relative mb-1 grid grid-cols-7 rounded-2xl text-center text-[8.5px] @[400px]:text-[10px] @[560px]:text-xs leading-[1.6] font-bold text-slate-600 py-1.5" data-calendar-weekdays="true">
           {(lang === 'my'
             ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
             : lang === 'en'
@@ -651,9 +646,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             one corner mascot behind the WHOLE grid; the translucent
             cells (.month-cal-* in index.css) render over it, so no
             cell carries its own motif and nothing covers a word. */}
-        <div className="relative">
-          <MonthThemeVignette theme={monthTheme} runs={artRuns} />
-        <div className="relative grid w-full grid-cols-7 gap-px">
+        <div className="relative grid w-full grid-cols-7 gap-[3px]">
           {visibleSlots.map((slot, idx) => {
             if (!slot.dayNum || !slot.dateStr) {
               return (
@@ -852,15 +845,17 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             );
           })}
         </div>
-        </div>
       </div>
 
       {/* [v7.7.0] Overlay legend under the grid. [v7.7.73] It
           always renders: ဥပုသ်/အဖိတ် are small indicators here,
           in the same small style as လပြည့်/လကွယ်, never a toggle
           or a big chip in the top rows. */}
-      {(
-        <div data-calendar-legend="true" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600 font-medium">
+      {/* [v7.7.86] The card's bottom row, demo3 style: legend on
+          the left, the month's luck-creature group large and in
+          front at the bottom-right, covering no word. */}
+      <div className="flex items-end gap-1.5">
+        <div data-calendar-legend="true" className="month-cal-legend flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 self-center rounded-2xl px-1.5 py-1 text-[10px] text-slate-600 font-medium">
           {overlays.market && (
             <>
               <span className="flex items-center gap-1">
@@ -930,7 +925,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             </span>
           )}
         </div>
-      )}
+        <MonthThemeVignette theme={monthTheme} />
+      </div>
 
       {/* Selected Day Details Card with Clean Structured Table —
           opens on a day-cell tap; closing it keeps the selection

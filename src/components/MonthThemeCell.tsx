@@ -48,9 +48,6 @@ import {
 import {
   loadMonthArt,
   monthArtCached,
-  vignettePlacement,
-  VIGNETTE_ROW_FRACTION,
-  type EmptyRuns,
   type MonthArt,
 } from '../utils/monthArt';
 
@@ -172,74 +169,105 @@ function useMonthArt(month: number): MonthArt | null {
   return art;
 }
 
-/** The month's watercolour shading behind the WHOLE calendar box,
- *  weekday band included (the parent box is `relative`; the band
- *  and the translucent grid render after it). Stretched to the
- *  box exactly as the approved demo, never cropped, so the scene
- *  at the edges always survives; a single week row is too short
- *  to stretch without squashing the scene flat, so that one case
- *  shows a centred band of it instead. */
-export const MonthThemeBackdrop: React.FC<{ theme: MonthTheme; rows: number }> = ({ theme, rows }) => {
+/** [v7.7.86] The month's watercolour shading behind the WHOLE
+ *  calendar card — heading, month selector, toggle chips, weekday
+ *  band, grid and legend — exactly as the approved demo3 card
+ *  (user 2026-12-20: the v7.7.85 live pictures did not match the
+ *  demo). The demo card is almost the picture's own shape
+ *  (370x~460 vs 720x960), but the real card is far taller because
+ *  every cell keeps its market pill, Myanmar date, money and
+ *  markers, so neither demo stretch (object-fill pulled Santa and
+ *  the children ~1.7x taller) nor object-cover (it would crop
+ *  ~40% of the sides, reindeer included) can be right. This is a
+ *  three-slice ground instead: the top of the scene at its natural
+ *  shape behind the heading, the bottom at its natural shape
+ *  behind the last rows and legend, and only the pale middle of
+ *  the picture stretched between them. No figure is distorted or
+ *  cropped away, in any row count, week view included, and the
+ *  slices are static DOM (no canvas, no scroll measurement). */
+export const MonthThemeBackdrop: React.FC<{ theme: MonthTheme }> = ({ theme }) => {
   const art = useMonthArt(theme.month);
   return (
     <span
       data-month-backdrop={theme.key}
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 flex flex-col overflow-hidden"
       style={{ background: monthFallbackCss(theme) }}
     >
       {art && (
-        <img
-          data-month-shading={theme.key}
-          src={art.shading}
-          alt=""
-          draggable={false}
-          className={`month-cal-shading absolute inset-0 h-full w-full ${rows <= 1 ? 'object-cover object-center' : 'object-fill'}`}
-        />
+        <>
+          <span className="relative block w-full min-h-0 shrink" style={{ aspectRatio: '720 / 340' }}>
+            <img
+              data-month-shading={theme.key}
+              src={art.shading}
+              alt=""
+              draggable={false}
+              className="month-cal-shading absolute inset-0 h-full w-full object-cover object-top"
+            />
+          </span>
+          {/* Only the pale middle (340..620 of 960) ever stretches:
+              background height 960/280, centred on that slice.
+              [v7.7.86 refinement] The natural slices grow from
+              280 to 340 so the heading figures reach the weekday
+              band and first row and the bottom figures reach the
+              last row, instead of hiding behind the chips and
+              legend alone; no control moves. */}
+          <span
+            data-month-shading-middle={theme.key}
+            className="month-cal-shading block w-full min-h-0 flex-1"
+            style={{
+              backgroundImage: `url(${art.shading})`,
+              backgroundSize: '100% 342.857%',
+              backgroundPosition: '50% 50%',
+              backgroundRepeat: 'no-repeat',
+            }}
+          />
+          <span className="relative block w-full min-h-0 shrink" style={{ aspectRatio: '720 / 340' }}>
+            <img
+              data-month-shading-bottom={theme.key}
+              src={art.shading}
+              alt=""
+              draggable={false}
+              className="month-cal-shading absolute inset-0 h-full w-full object-cover object-bottom"
+            />
+          </span>
+        </>
       )}
     </span>
   );
 };
 
-/** The luck-creature group for this month, BEHIND the grid and
- *  ENTIRELY inside the month's own empty run (utils/monthArt
- *  vignettePlacement: the box is exactly that run, six-row
- *  months at the top, a tie at the top) — so the whole group
- *  always shows complete, no real day can paint over it, and it
- *  can cover no date number, amount, pill, plan bar or tap, in
- *  any month, year or row count. The box is 84% of one nominal
- *  row, centred in that row, and the picture is contained
- *  inside it, so it is never clipped by the calendar box or
- *  spilled into the next row when a busy row grows taller.
- *  Blank Smart cells are transparent, so the group paints crisp
- *  there; the Planner's muted adjacent days veil it softly and
- *  their numbers and plans stay on top. */
-export const MonthThemeVignette: React.FC<{ theme: MonthTheme; runs: EmptyRuns }> = ({ theme, runs }) => {
+/** [v7.7.86] The luck-creature group exactly as demo3 presents it:
+ *  LARGE, in FRONT, bottom-right of the card, the same generous
+ *  size every month (demo: 158px wide on a 370px card). v7.7.85
+ *  hid it behind the grid inside the month's empty cells, so
+ *  December 2026 showed an 89x34px stamp and other months moved
+ *  it to the top or softened it under the veil — the user was
+ *  right that it was not the demo picture. It now stands in the
+ *  card's own bottom row beside the legend (the demo's bottom
+ *  padding, shared with the legend so almost no height is added),
+ *  so it covers no date number, amount, market pill, plan or
+ *  legend word in ANY month — December 2026 and a February with
+ *  no empty cell included — and pointer-events none keeps every
+ *  tap exactly as before. The box is reserved before the lazy
+ *  chunk lands, so the card never jumps. */
+export const MonthThemeVignette: React.FC<{ theme: MonthTheme; wide?: boolean }> = ({ theme, wide }) => {
   const art = useMonthArt(theme.month);
-  const place = vignettePlacement(runs);
-  if (!art) return null;
   return (
     <span
       data-month-vignette={theme.key}
-      data-month-vignette-side={place.side}
-      data-month-vignette-cells={place.cells}
       aria-hidden
-      className="pointer-events-none absolute flex items-center justify-center overflow-hidden px-[3px]"
-      style={{
-        width: `${(place.cells / 7) * 100}%`,
-        height: `${(VIGNETTE_ROW_FRACTION * 100) / place.rows}%`,
-        ...(place.side === 'trailing'
-          ? { right: 0, bottom: `${((1 - VIGNETTE_ROW_FRACTION) * 50) / place.rows}%` }
-          : { left: 0, top: `${((1 - VIGNETTE_ROW_FRACTION) * 50) / place.rows}%` }),
-      }}
+      className={`pointer-events-none relative z-[2] flex min-h-[62px] w-[176px] shrink-0 items-end justify-end self-end ${wide ? 'max-w-[50%]' : 'max-w-[45%]'}`}
     >
-      <img
-        src={art.vignette}
-        alt=""
-        draggable={false}
-        className="month-cal-vignette max-h-full max-w-full object-contain"
-        style={{ filter: 'drop-shadow(0 2px 3px rgba(60,40,10,0.18))' }}
-      />
+      {art && (
+        <img
+          src={art.vignette}
+          alt=""
+          draggable={false}
+          className="month-cal-vignette max-h-[88px] w-auto max-w-full object-contain"
+          style={{ filter: 'drop-shadow(0 2px 3px rgba(60,40,10,0.18))' }}
+        />
+      )}
     </span>
   );
 };

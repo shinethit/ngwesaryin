@@ -270,23 +270,23 @@ describe('neutral form category icon and color (v7.6.15)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.85");
-    expect(CURRENT_BUILD_NUMBER).toBe(494);
-    expect(VERSION_JSON.version).toBe("v7.7.85");
-    expect(VERSION_JSON.buildNumber).toBe(494);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.86");
+    expect(CURRENT_BUILD_NUMBER).toBe(495);
+    expect(VERSION_JSON.version).toBe("v7.7.86");
+    expect(VERSION_JSON.buildNumber).toBe(495);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.85");
-    expect(entry.buildNumber).toBe(494);
+    expect(entry.version).toBe("v7.7.86");
+    expect(entry.buildNumber).toBe(495);
     expect(entry.releaseDate).toBe('2026-12-20');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ပြက္ခဒိန် လတိုင်းမှာ ကိုယ်ပိုင် ရေဆေးပန်းချီနဲ့ လာဘ်ကောင်အဖွဲ့ ပါလာပါပြီ");
-    expect(entry.titleEn).toBe("Every calendar month now has its own watercolour scene and luck-creature group");
+    expect(entry.titleMy).toBe("ပြက္ခဒိန် ပုံတွေကို အတည်ပြုထားတဲ့ စမ်းသပ်ပုံအတိုင်း ပြန်ပြင်ထားပါပြီ");
+    expect(entry.titleEn).toBe("The calendar pictures now match the approved demo");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းက ပြက္ခဒိန်နောက်ခံမှာ အရောင်ပဲ လဲပေးထားတာမို့ ရာသီအလိုက် အလှအပ မပါခဲ့ပါ။ လတိုင်းအတွက် သီးသန့် အကြောင်းအရာ သေချာရှာဖွေပြီး ပုံဆွဲ၊ အရင်စမ်းပြပြီးမှ အတည်ပြုချက်အတိုင်း ထည့်ထားတာ ဖြစ်ပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the previous version only swapped the colour behind the calendar, so no month had any real seasonal beauty. Each month was researched on its own, drawn, shown as a demo first, and only then put in exactly as approved.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းမှာ နောက်ခံပုံကို အကွက်တွေအောက်မှာပဲ ဆွဲဆန့်ထားပြီး အကွက်တွေက ကပ်လျက် ဖောက်ထွင်းမြင်ရလို့ လူပုံတွေ အကွက်တွေထဲ ပြတ်တောက်နေကာ လာဘ်ကောင်အဖွဲ့ကလည်း အကွက်လွတ်ထဲ ညှပ်ထားလို့ ဒီဇင်ဘာမှာ တံဆိပ်လေးလို သေးသွားခဲ့ပါတယ်။ အတည်ပြုထားတဲ့ စမ်းသပ်ပုံနဲ့ မတူတာ မှန်ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the previous version stretched the scene under the grid only, the edge-to-edge translucent cells sliced the figures across the dates, and the luck-creature group was squeezed into the empty cells, so December showed a tiny stamp. It truly did not match the approved demo.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

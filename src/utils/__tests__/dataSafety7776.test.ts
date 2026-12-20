@@ -200,16 +200,16 @@ describe('AM-06 synchronous latch runs a guarded mutation once', () => {
 });
 
 describe('version and Windows shapes', () => {
-  it('Windows paths normalise separators; version 7.7.85 / 494', () => {
+  it('Windows paths normalise separators; version 7.7.86 / 495', () => {
     const norm = (p: string) => p.replace(/\\/g, '/');
     expect(norm('D:\\app\\src\\utils\\dataSafety.ts').endsWith('utils/dataSafety.ts')).toBe(true);
     expect(norm('src\\components\\DebtModal.tsx')).toBe('src/components/DebtModal.tsx');
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.85');
-    expect(v.buildNumber).toBe(494);
+    expect(v.version).toBe('v7.7.86');
+    expect(v.buildNumber).toBe(495);
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.85';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.86';");
   });
 });

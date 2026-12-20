@@ -1,6 +1,5 @@
 import { ChristmasCellAccent } from './ChristmasCellAccent';
 import { MonthThemeBackdrop, MonthThemeCell, MonthThemeVignette } from './MonthThemeCell';
-import { emptyRuns } from '../utils/monthArt';
 import { monthThemeForMonth0 } from '../utils/monthThemes';
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Repeat } from 'lucide-react';
@@ -73,9 +72,6 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
     () => plannerMonthGrid(cursor.year, cursor.month0),
     [cursor.year, cursor.month0],
   );
-  // [v7.7.85] Adjacent-month runs, so the luck-creature group sits
-  // behind the muted days and covers no day of the shown month.
-  const artRuns = emptyRuns(grid.map((slot) => slot.inMonth));
 
   const goTo = (next: { year: number; month0: number }) => {
     setCursor(next);
@@ -90,7 +86,9 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
   };
 
   return (
-    <div data-planner-calendar="true" className="min-w-0">
+    <div data-planner-calendar="true" className="month-cal-card relative min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 p-2.5" style={{ borderColor: monthTheme.border }}>
+      {/* [v7.7.86] Demo3 ground behind the whole Planner card too. */}
+      <MonthThemeBackdrop theme={monthTheme} />
       {/* One header row: month title, today, month navigation. */}
       <div className="flex items-center gap-1" data-planner-calendar-header="true">
         <h3 className="min-w-0 flex-1 break-words text-sm font-black leading-tight text-slate-900">
@@ -131,14 +129,10 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
         </button>
       </div>
 
-      <div data-month-theme={monthTheme.key} className="relative mt-1 overflow-hidden rounded-2xl border border-slate-200" style={{ borderColor: monthTheme.border }}>
-        {/* [v7.7.85] The same month shading as the Smart Calendar,
-            behind the whole box; plans and markers untouched. */}
-        <MonthThemeBackdrop theme={monthTheme} rows={artRuns.rows} />
+      <div data-month-theme={monthTheme.key} className="relative mt-1">
         <div
-          className="month-cal-weekdays relative grid grid-cols-7 border-b border-slate-200 text-center"
+          className="month-cal-weekdays relative mb-1 grid grid-cols-7 rounded-2xl text-center"
           data-planner-calendar-weekdays="true"
-          style={{ borderBottomColor: monthTheme.border }}
         >
           {(my
             ? ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ']
@@ -154,9 +148,7 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
             </span>
           ))}
         </div>
-        <div className="relative">
-          <MonthThemeVignette theme={monthTheme} runs={artRuns} />
-        <div className="relative grid grid-cols-7 gap-px" data-planner-calendar-grid="true">
+        <div className="relative grid grid-cols-7 gap-[3px]" data-planner-calendar-grid="true">
           {grid.map((slot) => {
             const plans = byDate.get(slot.dateStr) || [];
             const { shown } = plannerCellPlans(plans, 3);
@@ -248,11 +240,11 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
             );
           })}
         </div>
-        </div>
       </div>
       {/* Small indicators under the grid, same style as the
           Smart Calendar legend — never toggles in the top rows. */}
-      <div data-planner-calendar-legend="true" className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-slate-600">
+      <div className="mt-1.5 flex items-end gap-1.5">
+        <div data-planner-calendar-legend="true" className="month-cal-legend flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 self-center rounded-2xl px-1.5 py-1 text-[10px] font-medium text-slate-600">
         <span className="flex items-center gap-1">
           <span className="inline-block h-[3px] w-3.5 rounded-full bg-rose-600" />
           {pick('ရုံးပိတ်ရက်', 'Public holiday', lang)}
@@ -261,6 +253,8 @@ export const PlannerCalendarView: React.FC<PlannerCalendarViewProps> = ({
           <span className="inline-block h-[7px] w-[7px] rounded-full bg-teal-600" />
           {pick('ဥပုသ်နေ့', 'Sabbath', lang)}
         </span>
+        </div>
+        <MonthThemeVignette theme={monthTheme} wide />
       </div>
     </div>
   );

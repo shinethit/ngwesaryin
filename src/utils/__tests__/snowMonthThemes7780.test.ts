@@ -87,7 +87,7 @@ describe('every month its own theme (v7.7.80)', () => {
     expect(smart).toContain('<MonthThemeCell dateStr={slot.dateStr} variant="smart" />');
     expect(planner).toContain('<MonthThemeCell dateStr={slot.dateStr} variant="planner" />');
     // Under every word, never a tap target.
-    expect(cell).toContain('pointer-events-none absolute inset-0 overflow-hidden'); // v7.7.83 backdrop behind the grid
+    expect(cell).toContain('pointer-events-none absolute inset-0 flex flex-col overflow-hidden'); // v7.7.83 backdrop behind the grid
     expect(smart).toContain('relative isolate text-left');
     expect(planner).toContain('relative isolate flex min-h-[68px]');
     // The red holiday bar and the Christmas cat still paint over it,
@@ -144,15 +144,15 @@ describe('calm snow: behind the content, piled on the edges (v7.7.80, caps rebui
     const q = '..\\snowCaps.ts'.replace(/\\/g, '/');
     expect(read(q)).toContain('flakeCountForWidth');
   });
-  it('version 7.7.85 / 494, releasedAt untouched, 3 bullets, no admin', () => {
+  it('version 7.7.86 / 495, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.85');
-    expect(v.buildNumber).toBe(494);
+    expect(v.version).toBe('v7.7.86');
+    expect(v.buildNumber).toBe(495);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.85';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.85');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.86';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.86');
   });
 });

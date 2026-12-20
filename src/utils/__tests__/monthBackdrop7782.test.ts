@@ -27,12 +27,12 @@ describe('whole-calendar theme, clean cells (v7.7.82 contract)', () => {
     }
   });
 
-  it('exactly one backdrop and one vignette per calendar, behind the grid', () => {
+  it('exactly one backdrop and one vignette per calendar (v7.7.86 whole card + bottom row)', () => {
     for (const src of [smart(), planner()]) {
-      expect(src.split('<MonthThemeBackdrop theme={monthTheme} rows={artRuns.rows} />').length - 1).toBe(1);
-      expect(src.split('<MonthThemeVignette theme={monthTheme} runs={artRuns} />').length - 1).toBe(1);
-      expect(src.indexOf('<MonthThemeBackdrop')).toBeLessThan(src.indexOf('grid-cols-7 gap-px'));
-      expect(src.indexOf('<MonthThemeVignette')).toBeLessThan(src.indexOf('grid-cols-7 gap-px'));
+      expect(src.split('<MonthThemeBackdrop theme={monthTheme} />').length - 1).toBe(1);
+      expect(src.split('<MonthThemeVignette theme={monthTheme}').length - 1).toBe(1);
+      expect(src.indexOf('<MonthThemeBackdrop')).toBeLessThan(src.indexOf('grid-cols-7 gap-[3px]'));
+      expect(src.indexOf('<MonthThemeVignette')).toBeGreaterThan(src.indexOf('grid-cols-7 gap-[3px]'));
       expect(src).not.toContain('gap-px bg-slate-200');
       expect(src).toContain('month-cal-cell');
       expect(src).toContain('month-cal-plain bg-white');
@@ -41,7 +41,7 @@ describe('whole-calendar theme, clean cells (v7.7.82 contract)', () => {
     expect(planner()).toContain('month-cal-muted');
     expect(smart()).toContain('month-cal-blank');
     const c = cell();
-    expect(c).toContain('pointer-events-none absolute inset-0 overflow-hidden');
+    expect(c).toContain('pointer-events-none absolute inset-0 flex flex-col overflow-hidden');
     expect(c).toContain('aria-hidden');
     expect(smart()).toContain('month-cal-green bg-emerald-50');
     expect(smart()).toContain('month-cal-red bg-rose-50');
@@ -98,16 +98,16 @@ describe('whole-calendar theme, clean cells (v7.7.82 contract)', () => {
     expect(read(q)).toContain('.month-cal-plain');
   });
 
-  it('version 7.7.85 / 494, releasedAt untouched, 3 bullets, no admin or server', () => {
+  it('version 7.7.86 / 495, releasedAt untouched, 3 bullets, no admin or server', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.85');
-    expect(v.buildNumber).toBe(494);
+    expect(v.version).toBe('v7.7.86');
+    expect(v.buildNumber).toBe(495);
     expect(v.releasedAt).toBe('2026-12-20T03:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.85';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.85');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.86';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.86');
   });
 });

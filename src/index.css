@@ -944,9 +944,45 @@ label,
    is dimmed less and saturated more, and the cell veil drops,
    so it reads as a deep seasonal tint, never black. Geometry,
    rows, markers and taps are untouched. */
+/* [v7.7.86] Demo3 match (user 2026-12-20: the live pictures were
+   not the demo pictures). The scene now grounds the WHOLE card
+   (heading, chips, weekday band, grid, legend) in three natural
+   slices, the cells are the demo's separated rounded cards with
+   real gaps for the scene to show in, and the luck-creature
+   group stands large and in front in the card's bottom row
+   beside the legend. Money, navy, chosen, holiday bar and every
+   marker stay clear; cell overflow is hidden only so the red
+   holiday bar follows the rounded corner.
+   [v7.7.86 refinement, parent render check] A .82 plain veil
+   was NOT the demo: demo3's veil is 172/255 = .675, and at .82
+   the scene vanished through the cells (April/November nearly
+   blank white) because the real card's tall pale middle is not
+   the demo's compact one. The plain veil is the demo's own .68,
+   the watercolour itself is deepened a step (saturate 1.35,
+   brightness .96 — never contrast, which whitens a pale wash)
+   so the month's colour and edge figures are visibly present
+   through every cell without clutter, and the weekday band,
+   legend and muted days ease with it. Readability measured on
+   the shipped pictures (calendarShading7784.test.ts): date
+   number >=8.4:1 even on the darkest hundredth, Myanmar date
+   (darkened a step) >=5.3:1, money green/red and the chosen
+   violet keep their near-opaque .92/.94, today is a solid
+   violet badge, and every pill is opaque. Dark mode lifts the
+   dimmed scene (.38) under a .74 veil, white text >=13:1. */
+.month-cal-card > :not([data-month-backdrop]) { position: relative; }
+.month-cal-legend { background-color: rgba(255, 255, 255, 0.74); }
+.month-cal-shading { filter: saturate(1.35) brightness(0.96); }
+/* The month selector lets the heading scene show through it a
+   little; no control moves, resizes or loses its border. */
+.month-cal-card [data-calendar-month-selector] { background-color: rgba(241, 245, 249, 0.8); }
+html[data-theme='dark'] .month-cal-card [data-calendar-month-selector] { background-color: rgba(22, 16, 34, 0.72); }
+html[data-theme='dark'] .month-cal-legend { background-color: rgba(22, 16, 34, 0.74); }
 .month-cal-cell {
-  outline: 1px solid rgba(71, 85, 105, 0.24);
+  border-radius: 10px;
+  overflow: hidden;
+  outline: 1px solid rgba(71, 85, 105, 0.18);
   outline-offset: -1px;
+  box-shadow: 0 1px 2px rgba(60, 45, 20, 0.06);
 }
 /* [v7.7.85] Real shading art behind the grid (utils/monthArt):
    the plain veil rises from .40 (tuned for a flat saturated
@@ -963,11 +999,11 @@ label,
    the chosen violet and every size are untouched. Dark mode dims
    the scene itself to a deep evening version and keeps the
    creatures bright. */
-.month-cal-plain { background-color: rgba(255, 255, 255, 0.5) !important; }
-.month-cal-blank { background-color: transparent !important; outline: none; }
-.month-cal-green { background-color: rgba(172, 238, 202, 0.88) !important; outline-color: rgba(5, 150, 105, 0.6); }
-.month-cal-red { background-color: rgba(255, 198, 216, 0.88) !important; outline-color: rgba(225, 29, 72, 0.55); }
-.month-cal-muted { background-color: rgba(255, 255, 255, 0.45) !important; }
+.month-cal-plain { background-color: rgba(255, 255, 255, 0.68) !important; }
+.month-cal-blank { background-color: transparent !important; outline: none; box-shadow: none; }
+.month-cal-green { background-color: rgba(172, 238, 202, 0.92) !important; outline-color: rgba(5, 150, 105, 0.6); }
+.month-cal-red { background-color: rgba(255, 198, 216, 0.92) !important; outline-color: rgba(225, 29, 72, 0.55); }
+.month-cal-muted { background-color: rgba(255, 255, 255, 0.52) !important; }
 .month-cal-selected { background-color: rgba(228, 205, 255, 0.94) !important; }
 button.month-cal-plain:hover,
 button.month-cal-green:hover,
@@ -980,14 +1016,14 @@ button.month-cal-red:hover { background-color: rgba(245, 235, 255, 0.88) !import
 .month-cal-red [data-calendar-myanmar-day],
 .month-cal-selected [data-calendar-myanmar-day],
 .month-cal-plain [data-planner-calendar-myanmar],
-.month-cal-selected [data-planner-calendar-myanmar] { color: #4a526d; }
+.month-cal-selected [data-planner-calendar-myanmar] { color: #3f4763; }
 html[data-theme='dark'] .month-cal-cell { outline-color: rgba(255, 255, 255, 0.13); }
-html[data-theme='dark'] .month-cal-shading { filter: brightness(0.34) saturate(1.5) contrast(1.05); }
+html[data-theme='dark'] .month-cal-shading { filter: brightness(0.38) saturate(1.8) contrast(1.05); }
 html[data-theme='dark'] .month-cal-vignette { opacity: 0.92; }
-html[data-theme='dark'] .month-cal-plain { background-color: rgba(22, 16, 34, 0.52) !important; }
+html[data-theme='dark'] .month-cal-plain { background-color: rgba(24, 18, 38, 0.74) !important; }
 html[data-theme='dark'] .month-cal-green { background-color: rgba(14, 46, 34, 0.84) !important; }
 html[data-theme='dark'] .month-cal-red { background-color: rgba(56, 20, 38, 0.84) !important; }
-html[data-theme='dark'] .month-cal-muted { background-color: rgba(22, 16, 34, 0.6) !important; }
+html[data-theme='dark'] .month-cal-muted { background-color: rgba(22, 16, 34, 0.58) !important; }
 html[data-theme='dark'] .month-cal-selected { background-color: rgba(62, 34, 98, 0.92) !important; }
 html[data-theme='dark'] button.month-cal-plain:hover,
 html[data-theme='dark'] button.month-cal-green:hover,

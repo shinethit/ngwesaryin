@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.86");
-    expect(CURRENT_BUILD_NUMBER).toBe(495);
-    expect(VERSION_JSON.version).toBe("v7.7.86");
-    expect(VERSION_JSON.buildNumber).toBe(495);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.87");
+    expect(CURRENT_BUILD_NUMBER).toBe(496);
+    expect(VERSION_JSON.version).toBe("v7.7.87");
+    expect(VERSION_JSON.buildNumber).toBe(496);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.86");
-    expect(top.buildNumber).toBe(495);
-    expect(top.releaseDate).toBe('2026-12-20');
+    expect(top.version).toBe("v7.7.87");
+    expect(top.buildNumber).toBe(496);
+    expect(top.releaseDate).toBe('2026-12-21');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ပြက္ခဒိန် ပုံတွေကို အတည်ပြုထားတဲ့ စမ်းသပ်ပုံအတိုင်း ပြန်ပြင်ထားပါပြီ");
-    expect(top.titleEn).toBe("The calendar pictures now match the approved demo");
+    expect(top.titleMy).toBe("ရှာဖွေရေးစနစ်မှာ စာမျက်နှာ အစစ်အမှန် သိအောင် ပြင်ထားပါပြီ");
+    expect(top.titleEn).toBe("Search engines now see the real public pages");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းမှာ နောက်ခံပုံကို အကွက်တွေအောက်မှာပဲ ဆွဲဆန့်ထားပြီး အကွက်တွေက ကပ်လျက် ဖောက်ထွင်းမြင်ရလို့ လူပုံတွေ အကွက်တွေထဲ ပြတ်တောက်နေကာ လာဘ်ကောင်အဖွဲ့ကလည်း အကွက်လွတ်ထဲ ညှပ်ထားလို့ ဒီဇင်ဘာမှာ တံဆိပ်လေးလို သေးသွားခဲ့ပါတယ်။ အတည်ပြုထားတဲ့ စမ်းသပ်ပုံနဲ့ မတူတာ မှန်ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — the previous version stretched the scene under the grid only, the edge-to-edge translucent cells sliced the figures across the dates, and the luck-creature group was squeezed into the empty cells, so December showed a tiny stamp. It truly did not match the approved demo.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ်ရေးအချက်အလက် မူဝါဒ စာမျက်နှာမှာ အဓိက လိပ်စာ မသတ်မှတ်ထားလို့ လိပ်စာ နှစ်မျိုးလုံးက စာမျက်နှာ အတူတူ နှစ်ခု ဖြစ်နေတယ်လို့ ရှာဖွေရေးစနစ်က သတိပေးခဲ့ပါသည်။ robots.txt နဲ့ sitemap.xml ကလည်း ဖိုင်အစစ် မရှိလို့ အက်ပ် စာမျက်နှာကိုပဲ ပြန်ပြနေခဲ့ပါသည်။");
+    expect(top.changesEn[0]).toBe("Root cause — the privacy page declared no main address, so both hostnames looked like duplicate pages to search engines, and robots.txt and sitemap.xml had no real files, so the app page answered instead.");
   });
 });

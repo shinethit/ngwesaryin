@@ -32,35 +32,35 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.92');
-    expect(CURRENT_BUILD_NUMBER).toBe(501);
-    expect(VERSION_JSON.version).toBe('v7.7.92');
-    expect(VERSION_JSON.buildNumber).toBe(501);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.93');
+    expect(CURRENT_BUILD_NUMBER).toBe(502);
+    expect(VERSION_JSON.version).toBe('v7.7.93');
+    expect(VERSION_JSON.buildNumber).toBe(502);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.92');
-    expect(top.buildNumber).toBe(501);
+    expect(top.version).toBe('v7.7.93');
+    expect(top.buildNumber).toBe(502);
     expect(top.releaseDate).toBe('2026-12-21');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(top.changesMy).toHaveLength(4);
-    expect(top.changesEn).toHaveLength(4);
+    expect(top.changesMy).toHaveLength(3);
+    expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — မအောင်မြင်တဲ့ Sync အရာတစ်ခုကို ပြန်ပို့တိုင်း အဟောင်းတွေ မရှင်းဘဲ အသစ်တွေ ထပ်တိုးနေခဲ့လို့ တစ်ခုတည်းက လေးခုအထိ ထပ်ပေါ်နေခဲ့ပါတယ်။ နောက်စက်က အပြောင်းအလဲကို စောင့်ကြည့်တဲ့ ချိတ်ဆက်မှု ပြန်ဆက်တဲ့အခါနဲ့ ပုံမှန် စစ်ဆေးတဲ့အခါမှာလည်း ဒေတာ တကယ် မရသေးခင် ရပြီးလို့ မှတ်လိုက်တာမျိုး ရှိခဲ့ပြီး Cloud ဒေတာ မရလို့ စက်ထဲ သိမ်းထားတာကို ပြနေချိန်မှာလည်း အသစ်ရသလို ထင်ရခဲ့ပါတယ်။ အမှားခေါင်းစဉ်ကလည်း သုံးနေတဲ့ စနစ်နဲ့ မကိုက်ဘဲ အဟောင်းနာမည် ပြနေခဲ့ပါတယ်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — every retry of a failed sync item added another copy instead of clearing the old ones, so one item could show up four times. When the change-watching connection reconnected, and on the regular check, a change could also be marked received before the data had truly arrived, and saved-on-device data shown while Cloud data could not be fetched looked exactly like fresh data. The error heading also named the old system instead of the one actually in use.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းအသစ် ပို့တဲ့လမ်းကြောင်းမှာ စစ်ဆေးမှု နှစ်ခါ ထပ်ဝင်နေခဲ့လို့ ပထမတစ်ခါက နေရာယူထားတာကို ဒုတိယတစ်ခါက ကိုယ့်အချင်းချင်း ပြန်စောင့်နေပြီး အချိန်ကုန်မှ မအောင်မြင်ဘဲ စာရင်း မဝင်ခဲ့ပါ။ ပြန်ပို့ရင်လည်း နှစ်ခါ မဝင်အောင် ကာကွယ်ထားတဲ့ စည်းကမ်းကပဲ ကိုယ့်ကိုယ်ကို ပိတ်မိနေခဲ့တာပါ။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — the check that stops a resend from entering twice was running twice on the new-record route, so the second run waited on the claim the first run had just taken until it timed out and the record never landed. The protection was locking itself out.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[85];
+    const second = VERSION_HISTORY[86];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[86];
+    const third = VERSION_HISTORY[87];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

@@ -17,7 +17,7 @@ import { getMonthDropdownLabel } from '../../utils/monthDropdownLabel';
 import { getWalletHeaderLabel } from '../../utils/walletHeaderLabel';
 import type { Wallet } from '../../types';
 
-// [v7.7.92] Minimal wallet for label tests (the helper now takes
+// [v7.7.93] Minimal wallet for label tests (the helper now takes
 // the scoped wallet list, not a count).
 const wl = (name: string, nameEn: string): Wallet =>
   ({ id: name || 'x', name, nameEn, balance: 0, color: '', icon: '' }) as Wallet;
@@ -92,7 +92,7 @@ describe('month drop-down label: exactly one thing (v7.6.68 correction 1)', () =
   });
 });
 
-describe('wallet header label: name when one wallet in total (v7.6.68), one in scope (v7.7.92)', () => {
+describe('wallet header label: name when one wallet in total (v7.6.68), one in scope (v7.7.93)', () => {
   it('exactly one wallet shows its name', () => {
     expect(getWalletHeaderLabel([wl('Cash', 'Cash')], [wl('Cash', 'Cash')], 'my')).toBe('Cash');
     expect(getWalletHeaderLabel([wl('အိမ်', 'Home')], [wl('အိမ်', 'Home')], 'my')).toBe('အိမ်');
@@ -108,11 +108,11 @@ describe('wallet header label: name when one wallet in total (v7.6.68), one in s
     expect(getWalletHeaderLabel([wl('', '')], [wl('', '')], 'en')).toBe('1 wallet');
   });
 
-  it('more than one wallet: several in scope keep the count, one picked shows its NAME (v7.7.92 user order)', () => {
+  it('more than one wallet: several in scope keep the count, one picked shows its NAME (v7.7.93 user order)', () => {
     const two = [wl('Cash', 'Cash'), wl('Bank', 'Bank')];
     expect(getWalletHeaderLabel(two, two, 'my')).toBe('ပိုက်ဆံအိတ် 2 ခု');
     expect(getWalletHeaderLabel(two, two, 'en')).toBe('2 wallets');
-    // [v7.7.92] Supersedes the v7.6.68 count here: the user asked
+    // [v7.7.93] Supersedes the v7.6.68 count here: the user asked
     // for the wallet name instead of a bare count of one.
     expect(getWalletHeaderLabel(two, [two[1]], 'my')).toBe('Bank');
     expect(getWalletHeaderLabel(two, [two[1]], 'en')).toBe('Bank');
@@ -217,21 +217,21 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.92");
-    expect(CURRENT_BUILD_NUMBER).toBe(501);
-    expect(VERSION_JSON.version).toBe("v7.7.92");
-    expect(VERSION_JSON.buildNumber).toBe(501);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.93");
+    expect(CURRENT_BUILD_NUMBER).toBe(502);
+    expect(VERSION_JSON.version).toBe("v7.7.93");
+    expect(VERSION_JSON.buildNumber).toBe(502);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.92");
-    expect(entry.buildNumber).toBe(501);
+    expect(entry.version).toBe("v7.7.93");
+    expect(entry.buildNumber).toBe(502);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync Failed ထပ်နေတာတွေ ရှင်းပြီး Cloud အခြေအနေ အမှန်ပြပါပြီ");
-    expect(entry.titleEn).toBe("Duplicate sync failures cleared, Cloud state shown honestly");
+    expect(entry.titleMy).toBe("စာရင်း ပို့တာ မပိတ်မိတော့ပါ၊ ချက်ချင်း ဝင်ပါမည်");
+    expect(entry.titleEn).toBe("Sending a record no longer locks itself out");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(4);
-    expect(entry.changesEn).toHaveLength(4);
+    expect(entry.changesMy).toHaveLength(3);
+    expect(entry.changesEn).toHaveLength(3);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

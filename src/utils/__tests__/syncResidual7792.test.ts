@@ -1,4 +1,4 @@
-// [v7.7.92] Residual sync honesty on top of Lin v7.7.91 (pending-queue
+// [v7.7.93] Residual sync honesty on top of Lin v7.7.91 (pending-queue
 // dedupe/coalesce, idempotency keys, proxy-secret gate): duplicate
 // failed items coalesce to one per entity, a fresh enqueue
 // supersedes the failed copy, the change stamp advances only after
@@ -310,17 +310,17 @@ describe('wiring (the paths the user actually hits)', () => {
     expect(read('..\\..\\lib\\syncQueue.ts')).toContain('coalesceDeadLetter');
   });
 
-  it('version 7.7.92 / 501, releasedAt untouched, 4 bullets (3 sync + wallet name), no admin/server wording', () => {
+  it('version 7.7.93 / 502, releasedAt untouched, 3 bullets, no admin/server wording', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.92');
-    expect(v.buildNumber).toBe(501);
+    expect(v.version).toBe('v7.7.93');
+    expect(v.buildNumber).toBe(502);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
-    expect(v.changesMy).toHaveLength(4);
-    expect(v.changesEn).toHaveLength(4);
+    expect(v.changesMy).toHaveLength(3);
+    expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.92';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.93';");
     expect(read('../../../public/sw.js')).toContain("const ICON_CACHE_NAME = 'ngwesaryin-icons-v1';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.92');
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.93');
   });
 });

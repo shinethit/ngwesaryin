@@ -95,6 +95,18 @@ export async function idempotencyMiddleware(
   c: Context<{ Variables: Partial<AuthVariables> }>,
   next: Next,
 ): Promise<Response | void> {
+  // [v7.7.93] Re-entry guard: if a route pattern ever matches this
+  // middleware twice for one request (e.g. '/transactions' plus
+  // '/transactions/*' both matching POST /transactions), the second
+  // run must not wait on the first run's own claim. Skip straight
+  // through; the outer run owns claim/replay/store.
+  const seen = c as unknown as {
+    get: (k: string) => unknown;
+    set: (k: string, v: unknown) => void;
+  };
+  if (seen.get('idempotencySeen')) return next();
+  seen.set('idempotencySeen', true);
+
   const method = c.req.method.toUpperCase();
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
     return next();

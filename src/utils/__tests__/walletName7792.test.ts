@@ -1,4 +1,4 @@
-// [v7.7.92] Wallet NAME instead of a bare count of one (user
+// [v7.7.93] Wallet NAME instead of a bare count of one (user
 // order 2026-12-21 20:15, iOS screenshot: the Records balance
 // card showed 'ပိုက်ဆံအိတ် 1 ခု'). Rule: exactly one wallet in
 // scope -> its name (shared adds the owner); several -> the
@@ -27,7 +27,7 @@ const bank = w({ id: 'w2', name: 'ဘဏ်', nameEn: 'Bank' });
 const long = w({ id: 'w3', name: LONG_MY, nameEn: 'School dormitory expense wallet' });
 const all = [home, bank, long];
 
-describe('wallet name instead of 1 ခု (v7.7.92)', () => {
+describe('wallet name instead of 1 ခု (v7.7.93)', () => {
   it('one picked out of many shows the name, MY and EN', () => {
     expect(getWalletHeaderLabel(all, [bank], 'my')).toBe('ဘဏ်');
     expect(getWalletHeaderLabel(all, [bank], 'en')).toBe('Bank');
@@ -116,16 +116,17 @@ describe('wallet name instead of 1 ခု (v7.7.92)', () => {
     expect(read('..\\..\\components\\MultiWalletSelector.tsx')).toContain('pickedWallets');
   });
 
-  it('changelog: 4th bullet names the wallet-name change, version and releasedAt untouched', () => {
+  it('changelog: rolled to v7.7.93, version and releasedAt untouched', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.92');
-    expect(v.buildNumber).toBe(501);
+    expect(v.version).toBe('v7.7.93');
+    expect(v.buildNumber).toBe(502);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
-    expect(v.changesMy).toHaveLength(4);
-    expect(v.changesEn).toHaveLength(4);
-    expect(v.changesMy[3]).toContain('ပိုက်ဆံအိတ် နာမည်');
-    expect(v.changesEn[3]).toContain('wallet name');
+    expect(v.changesMy).toHaveLength(3);
+    expect(v.changesEn).toHaveLength(3);
+    expect(v.changesMy[2]).toContain('စမ်းသပ်စစ်ဆေးမှု ရလဒ်');
+    expect(v.changesEn[2]).toContain('Verification');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../data/versionMeta.ts')).toContain('ပိုက်ဆံအိတ် နာမည် ပြပါပြီ');
+    expect(read('../../data/versionMeta.ts')).toContain('စာရင်း ပို့တာ မပိတ်မိတော့ပါ');
+    expect(read('../../data/versionHistory.ts')).toContain('ပိုက်ဆံအိတ် နာမည် ပြပါပြီ');
   });
 });

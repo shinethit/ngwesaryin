@@ -117,7 +117,7 @@ describe('i18n census (v7.7.0)', () => {
       }
     };
     walk(root);
-    expect(count).toBe(385); // v7.7.92: +2 wallet-name templates (picker footer, currency breakdown) — // v7.7.76: +3 data-safety sync templates; // Phase 4: +12, Phase 5: +1; v7.7.26: -1; v7.7.31: +4; device sessions: +3; Phase 2 admin: -34+2; Phase 3 admin: +2
+    expect(count).toBe(385); // v7.7.93: +2 wallet-name templates (picker footer, currency breakdown) — // v7.7.76: +3 data-safety sync templates; // Phase 4: +12, Phase 5: +1; v7.7.26: -1; v7.7.31: +4; device sessions: +3; Phase 2 admin: -34+2; Phase 3 admin: +2
   }, 30000); // [v7.7.2] whole-src walk: 5s default times out under load
 
   it('Windows backslash paths normalise to slash paths', () => {

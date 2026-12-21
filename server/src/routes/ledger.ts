@@ -39,7 +39,12 @@ export const ledgerRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 // [v7.7.91] Queue-task idempotency (claim/replay/409) on the
 // mutating ledger routes only — GET state/events and the public
 // export/verify route stay outside it.
-for (const p of ['/transactions', '/transactions/*', '/transfers', '/sync']) {
+// [v7.7.93] '/transactions/*' alone matches BOTH the exact
+// /transactions and /transactions/:id in Hono. Listing the exact
+// pattern too ran idempotencyMiddleware twice on POST
+// /transactions; the second run waited on the first run's own
+// claim until CLAIM_WAIT_MS expired -> 409, no tx created.
+for (const p of ['/transactions/*', '/transfers', '/sync']) {
   ledgerRoutes.use(p, requireAuth, idempotencyMiddleware);
 }
 

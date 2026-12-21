@@ -67,7 +67,10 @@ export async function computeWorkspaceStamp(
        FROM public.savings_pots WHERE owner_id = $1
      UNION ALL
      SELECT 'tombstones', COUNT(*)::text, MAX(deleted_at)::text
-       FROM public.tombstones WHERE owner_id = $1`,
+       FROM public.tombstones WHERE owner_id = $1
+     UNION ALL
+     SELECT 'accounts', version::text, updated_at::text
+       FROM public.accounts WHERE id = $1`,
     [userId],
   );
   return computeChangeStamp(res.rows);

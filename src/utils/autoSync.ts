@@ -161,6 +161,7 @@ export const LEDGER_CHANGED_EVENT = 'ngwe:ledger-changed';
 
 export type LedgerChangedReason =
   | 'sse'
+  | 'sse-reconnect'
   | 'light-check'
   | 'light-check-failed'
   | 'interval-full'

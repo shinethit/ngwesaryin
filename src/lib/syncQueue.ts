@@ -10,7 +10,7 @@ import { db, cleanForFirestore, handleFirestoreError, OperationType, withTimeout
 import { generateEntityId } from '../utils/identity';
 import { executeSyncTask } from './syncTransport';
 import { isPostgresEngine } from './dbEngine';
-import { getInMemoryAccessToken } from './postgresApiClient';
+import { getInMemoryAccessToken, subscribeAccessTokenPresence } from './postgresApiClient';
 import { missingTxsToEnqueue, planDeadLetterRecovery } from '../utils/ledgerDateRecovery';
 import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
 import { guardTxAgainstZeroOverwrite } from '../utils/txAmountGuard';
@@ -103,7 +103,7 @@ const DEAD_LETTER_KEY = 'ngwe_sync_queue_dead_letter';
 // [v7.7.64] v2 key: the recovery set grew (access-denied +
 // serialize), so the first run after this version is due at once
 // instead of waiting out a date-only interval.
-const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v2_at';
+const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v3_at';
 
 /** Returns true for queue entity types that contend on SERIALIZABLE wallet rows. */
 export function isLedgerSerializedEntity(entityType: SyncEntityType): boolean {
@@ -170,6 +170,15 @@ export class SyncQueueManager {
       // backoff expiry (scheduleRetryDrain). The old 2-minute
       // heartbeat WAS the retry schedule, so one failed attempt
       // meant a ~2 minute wait on every device.
+      // [v7.7.90] PG token arrival (exchange/refresh recovery) drains
+      // the queue at once: fail-closed tasks written while the token
+      // was missing must not wait for heartbeat/backoff expiry.
+      subscribeAccessTokenPresence(() => {
+        if (getInMemoryAccessToken()) {
+          this.recoverLedgerDateDeadLetters();
+          this.handleBackOnline();
+        }
+      });
       this.timer = setInterval(() => {
         if (this.hasPendingItems() && typeof navigator !== 'undefined' && navigator.onLine && !isQuotaExhausted()) {
           this.processQueue();

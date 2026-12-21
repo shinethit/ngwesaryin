@@ -818,7 +818,9 @@ ledgerRoutes.get('/state', requireAuth, async (c) => {
     const acctRes = await client.query(
       `SELECT daily_spending_limit, monthly_savings_target, savings_target_enabled,
               custom_units_json, custom_gas_stations_json,
-              deleted_category_ids_json, deleted_budget_ids_json, shared_wallet_scope_json
+              deleted_category_ids_json, deleted_budget_ids_json, shared_wallet_scope_json,
+              journal_enabled, journal_enabled_updated_at,
+              global_wallet_ids_json, global_wallet_explicit, global_wallet_updated_at
          FROM public.accounts WHERE id = $1`,
       [auth.sub],
     );
@@ -836,6 +838,11 @@ ledgerRoutes.get('/state', requireAuth, async (c) => {
             acctRow.shared_wallet_scope_json && typeof acctRow.shared_wallet_scope_json === 'object'
               ? acctRow.shared_wallet_scope_json
               : {},
+          journalEnabled: Boolean(acctRow.journal_enabled),
+          journalEnabledUpdatedAt: Number(acctRow.journal_enabled_updated_at ?? 0),
+          globalWalletIds: Array.isArray(acctRow.global_wallet_ids_json) ? acctRow.global_wallet_ids_json : [],
+          globalWalletExplicit: Boolean(acctRow.global_wallet_explicit),
+          globalWalletUpdatedAt: Number(acctRow.global_wallet_updated_at ?? 0),
         }
       : undefined;
 
@@ -924,7 +931,6 @@ ledgerRoutes.get('/events', requireAuth, async (c) => {
           // Client already gone; cancel() cleans up.
         }
       };
-      send(`event: ready\ndata: ${JSON.stringify({ stamp })}\n\n`);
       sub.on('message', (_channel: string, message: string) => {
         send(`event: ledger-changed\ndata: ${message}\n\n`);
       });
@@ -933,6 +939,11 @@ ledgerRoutes.get('/events', requireAuth, async (c) => {
       } catch {
         send(`event: error\ndata: ${JSON.stringify({ error: 'SUBSCRIBE_FAILED' })}\n\n`);
       }
+      // [v7.7.90] Ready AFTER subscribe: a mutation between the stamp
+      // read and the subscription used to vanish (no event, stamp
+      // already recorded client-side). Now it either publishes to
+      // this socket or moves the stamp the client compares on ready.
+      send(`event: ready\ndata: ${JSON.stringify({ stamp })}\n\n`);
       heartbeat = setInterval(() => send(': heartbeat\n\n'), 25_000);
     },
     async cancel() {

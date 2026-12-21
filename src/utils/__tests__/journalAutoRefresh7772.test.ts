@@ -218,16 +218,16 @@ describe('journal wiring', () => {
 
   it('version v7.7.86 / build 495, bullets, no restricted keywords', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.89');
-    expect(v.buildNumber).toBe(498);
-    expect(v.releasedAt).toBe('2026-12-21T05:00:00.000Z');
+    expect(v.version).toBe('v7.7.90');
+    expect(v.buildNumber).toBe(499);
+    expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     const text = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     for (const banned of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) {
       expect(text).not.toContain(banned);
     }
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.89';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.89');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.90';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.90');
   });
 });

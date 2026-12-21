@@ -282,6 +282,11 @@ export interface ApiUserProfile {
   deletedCategoryIds?: string[];
   deletedBudgetIds?: string[];
   sharedWalletScopeOverrides?: Record<string, boolean>;
+  journalEnabled?: boolean;
+  journalEnabledUpdatedAt?: number;
+  globalWalletIds?: string[];
+  globalWalletExplicit?: boolean;
+  globalWalletUpdatedAt?: number;
   preferredLang: 'my' | 'en' | 'th' | 'zh';
   pinEnabled: boolean;
   pinRequireOnStart: boolean;
@@ -452,6 +457,11 @@ export async function apiFetchLedgerState(workspaceId?: string | null) {
       deletedCategoryIds: string[];
       deletedBudgetIds: string[];
       sharedWalletScopeOverrides: Record<string, boolean>;
+      journalEnabled?: boolean;
+      journalEnabledUpdatedAt?: number;
+      globalWalletIds?: string[];
+      globalWalletExplicit?: boolean;
+      globalWalletUpdatedAt?: number;
     };
   }>(`/ledger/state${qs}`);
 }

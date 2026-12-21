@@ -91,7 +91,7 @@ describe('service worker resilient precache (v7.7.14)', () => {
     expect(SW).toContain('precacheMisses');
   });
   it('per-asset precache retries once', () => {
-    expect(SW).toContain('async function precacheOne(url, targetCache)'); // [v7.7.89] target = generation or persistent picture cache
+    expect(SW).toContain('async function precacheOne(url, targetCache)'); // [v7.7.90] target = generation or persistent picture cache
     expect(SW).toContain('for (let attempt = 0; attempt < 2; attempt++)');
   });
   it('navigation matches cached shell ignoring query string', () => {
@@ -101,7 +101,7 @@ describe('service worker resilient precache (v7.7.14)', () => {
     expect(SW).toContain("if (url.pathname === '/version.json')");
   });
   it('stamp matches the release', () => {
-    expect(SW).toContain("const APP_VERSION = 'v7.7.89';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.90';");
   });
 });
 
@@ -142,21 +142,21 @@ describe('boot never waits on network/IDB (v7.7.14)', () => {
 
 describe('version agreement (v7.7.14)', () => {
   it('package, version.json, sw stamp and history agree: 7.7.14 / build 423', () => {
-    expect(PKG.version).toBe('7.7.89');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.89');
-    expect(CURRENT_BUILD_NUMBER).toBe(498);
-    expect(VJ.version).toBe('v7.7.89');
-    expect(VJ.buildNumber).toBe(498);
+    expect(PKG.version).toBe('7.7.90');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.90');
+    expect(CURRENT_BUILD_NUMBER).toBe(499);
+    expect(VJ.version).toBe('v7.7.90');
+    expect(VJ.buildNumber).toBe(499);
     expect(typeof VJ.releasedAt).toBe('string');
     expect(VJ.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.89');
-    expect(top.buildNumber).toBe(498);
+    expect(top.version).toBe('v7.7.90');
+    expect(top.buildNumber).toBe(499);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');
-    expect(VERSION_HISTORY[76].version).toBe('v7.7.13');
-    expect(VERSION_HISTORY[76].buildNumber).toBe(422);
+    expect(VERSION_HISTORY[77].version).toBe('v7.7.13');
+    expect(VERSION_HISTORY[77].buildNumber).toBe(422);
   });
 });
 

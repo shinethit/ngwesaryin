@@ -76,17 +76,10 @@ export function isPostgresOwnedPath(path: string): boolean {
   return false;
 }
 
-// User-setting fields with no PostgreSQL storage yet. A root-doc write
-// carrying any of these cannot be confirmed — return false (honest
-// failed/queued) instead of silently dropping them and claiming success.
-// Add server storage, then move the field into the patch mapping below.
-const PG_UNSTORED_USER_SETTINGS = [
-  'journalEnabled',
-  'journalEnabledUpdatedAt',
-  'globalWalletIds',
-  'globalWalletExplicit',
-  'globalWalletUpdatedAt',
-] as const;
+// [v7.7.90] journalEnabled + globalWalletPick gained PostgreSQL
+// storage (migration 011) and map into the PATCH below. Before that
+// they returned honest-false forever, so queued tasks dead-lettered
+// on every device and the failed count never cleared.
 
 export async function routeSetDocToPostgres(path: string, data: Record<string, any>): Promise<boolean> {
   if (!path || !usePgCloud()) return false;
@@ -194,11 +187,22 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
     take('pinRequireOnStart', typeof data.pinRequireOnStart === 'boolean', () => {
       patch.pinRequireOnStart = data.pinRequireOnStart;
     });
+    take('journalEnabled', typeof data.journalEnabled === 'boolean', () => {
+      patch.journalEnabled = data.journalEnabled;
+    });
+    take('journalEnabledUpdatedAt', typeof data.journalEnabledUpdatedAt === 'number' && Number.isFinite(data.journalEnabledUpdatedAt) && data.journalEnabledUpdatedAt >= 0, () => {
+      patch.journalEnabledUpdatedAt = data.journalEnabledUpdatedAt;
+    });
+    take('globalWalletIds', Array.isArray(data.globalWalletIds), () => {
+      patch.globalWalletIds = data.globalWalletIds;
+    });
+    take('globalWalletExplicit', typeof data.globalWalletExplicit === 'boolean', () => {
+      patch.globalWalletExplicit = data.globalWalletExplicit;
+    });
+    take('globalWalletUpdatedAt', typeof data.globalWalletUpdatedAt === 'number' && Number.isFinite(data.globalWalletUpdatedAt) && data.globalWalletUpdatedAt >= 0, () => {
+      patch.globalWalletUpdatedAt = data.globalWalletUpdatedAt;
+    });
 
-    const unstored = PG_UNSTORED_USER_SETTINGS.filter(
-      (field) => field in data && data[field] !== undefined,
-    );
-    for (const field of unstored) handled.add(field);
     if ('savingsPots' in data && data.savingsPots !== undefined) handled.add('savingsPots');
 
     // Identity/metadata (id, uid, email, photoURL, plan, createdAt, …) and
@@ -214,13 +218,7 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
         `[postgresDocRouter] users root-doc field(s) not stored in PostgreSQL, dropped: ${dropped.join(', ')}`,
       );
     }
-    if (unstored.length > 0) {
-      console.warn(
-        `[postgresDocRouter] user setting(s) have no PostgreSQL storage yet, write not confirmed: ${unstored.join(', ')}`,
-      );
-    }
-
-    let ok = unstored.length === 0;
+    let ok = true;
     if (Object.keys(patch).length > 0) {
       try {
         await apiUpdateMe(patch);

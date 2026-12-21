@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.89");
-    expect(CURRENT_BUILD_NUMBER).toBe(498);
-    expect(VERSION_JSON.version).toBe("v7.7.89");
-    expect(VERSION_JSON.buildNumber).toBe(498);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.90");
+    expect(CURRENT_BUILD_NUMBER).toBe(499);
+    expect(VERSION_JSON.version).toBe("v7.7.90");
+    expect(VERSION_JSON.buildNumber).toBe(499);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.89");
-    expect(top.buildNumber).toBe(498);
+    expect(top.version).toBe("v7.7.90");
+    expect(top.buildNumber).toBe(499);
     expect(top.releaseDate).toBe('2026-12-21');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ပုံလေးတွေ မပျောက်တော့ပါ၊ အပြာရောင် ? မပေါ်တော့ပါ");
-    expect(top.titleEn).toBe("Category pictures stay, no more blue question marks");
+    expect(top.titleMy).toBe("Sync Failed တွေ ရှင်းပြီး စက်အချင်းချင်း ချက်ချင်းပေါ်မည်");
+    expect(top.titleEn).toBe("Sync failures clear, devices update at once");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

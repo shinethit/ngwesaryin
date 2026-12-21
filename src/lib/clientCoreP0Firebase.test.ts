@@ -39,7 +39,7 @@ const occurrences = (haystack: string, needle: string) =>
 
 describe('client-core P0-2: PG-owned paths never fall through to Firestore', () => {
   it('all three safe* shortcuts consult isPostgresOwnedPath via dynamic import', () => {
-    expect(occurrences(src, 'isPostgresOwnedPath } = await import(\'./postgresDocRouter\')')).toBe(3);
+    expect(occurrences(src, 'isPostgresOwnedPath } = await import(\'./postgresDocRouter\')')).toBe(4); // +v7.7.90 safeUpdateDoc no-token fail-closed
     for (const fn of ['safeSetDoc', 'safeDeleteDoc', 'safeUpdateDoc']) {
       expect(fnBody(fn)).toContain('pgOwned = isPostgresOwnedPath(docRef.path)');
     }

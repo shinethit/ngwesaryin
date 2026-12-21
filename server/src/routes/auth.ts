@@ -36,6 +36,7 @@ import {
   requireAuth,
   type AuthVariables,
 } from '../middleware/auth.js';
+import { publishLedgerChanged } from '../syncNotify.js';
 
 export const authRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 // Link pending shared-workspace invitations (member_account_id NULL, matched
@@ -202,6 +203,11 @@ function buildAccountResponse(
         ? row.shared_wallet_scope_json
         : {},
     preferredLang: row.preferred_lang || 'my',
+    journalEnabled: Boolean(row.journal_enabled),
+    journalEnabledUpdatedAt: Number(row.journal_enabled_updated_at ?? 0),
+    globalWalletIds: Array.isArray(row.global_wallet_ids_json) ? row.global_wallet_ids_json : [],
+    globalWalletExplicit: Boolean(row.global_wallet_explicit),
+    globalWalletUpdatedAt: Number(row.global_wallet_updated_at ?? 0),
     pinEnabled: Boolean(row.pin_enabled),
     pinRequireOnStart: row.pin_require_on_start !== false,
     isAdmin,
@@ -1021,8 +1027,54 @@ authRoutes.patch('/me', requireAuth, async (c) => {
       sets.push(`pin_require_on_start = $${idx++}`);
       params.push(body.pinRequireOnStart);
     }
+    // [v7.7.90] journalEnabled + globalWalletPick (migration 011).
+    // Last-writer-wins by the client timestamp carried in the write:
+    // a stale queued task replayed after a newer pick landed must
+    // confirm (so the queue clears) WITHOUT overwriting the newer
+    // value. The conditional CASE keeps that atomic in one UPDATE.
+    const ts = (v: any) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
+    const journalAt = ts(body.journalEnabledUpdatedAt);
+    if (typeof body.journalEnabled === 'boolean') {
+      if (journalAt !== null) {
+        sets.push(`journal_enabled = CASE WHEN journal_enabled_updated_at <= $${idx} THEN $${idx + 1} ELSE journal_enabled END`);
+        sets.push(`journal_enabled_updated_at = GREATEST(journal_enabled_updated_at, $${idx})`);
+        params.push(journalAt, body.journalEnabled); idx += 2;
+      } else {
+        sets.push(`journal_enabled = $${idx++}`);
+        params.push(body.journalEnabled);
+      }
+    }
+    const pickAt = ts(body.globalWalletUpdatedAt);
+    const pickIds = Array.isArray(body.globalWalletIds)
+      ? Array.from(new Set(body.globalWalletIds.filter((x: any) => typeof x === 'string' && x.trim()))).slice(0, 100)
+      : null;
+    if (pickIds !== null || typeof body.globalWalletExplicit === 'boolean') {
+      if (pickAt !== null) {
+        if (pickIds !== null) {
+          sets.push(`global_wallet_ids_json = CASE WHEN global_wallet_updated_at <= $${idx} THEN $${idx + 1}::jsonb ELSE global_wallet_ids_json END`);
+          params.push(pickAt, JSON.stringify(pickIds)); idx += 2;
+        }
+        if (typeof body.globalWalletExplicit === 'boolean') {
+          sets.push(`global_wallet_explicit = CASE WHEN global_wallet_updated_at <= $${idx} THEN $${idx + 1} ELSE global_wallet_explicit END`);
+          params.push(pickAt, body.globalWalletExplicit); idx += 2;
+        }
+        sets.push(`global_wallet_updated_at = GREATEST(global_wallet_updated_at, $${idx++})`);
+        params.push(pickAt);
+      } else {
+        if (pickIds !== null) {
+          sets.push(`global_wallet_ids_json = $${idx++}::jsonb`);
+          params.push(JSON.stringify(pickIds));
+        }
+        if (typeof body.globalWalletExplicit === 'boolean') {
+          sets.push(`global_wallet_explicit = $${idx++}`);
+          params.push(body.globalWalletExplicit);
+        }
+      }
+    }
     await client.query(`UPDATE public.accounts SET ${sets.join(', ')} WHERE id = $1`, params);
   });
+  // Other devices pull the new prefs via SSE/light-check + /state.
+  void publishLedgerChanged({ ownerId: auth.sub, actorId: auth.sub });
   return c.json({ ok: true });
 });
 

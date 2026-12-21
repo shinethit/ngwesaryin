@@ -66,7 +66,7 @@
 // [v7.7.87] SEO canonical/robots/sitemap release bump.
 // [v7.7.88] Snow option B release bump.
 // [v7.7.89] Persistent picture cache, no broken icons release bump.
-const APP_VERSION = 'v7.7.89';
+const APP_VERSION = 'v7.7.90';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

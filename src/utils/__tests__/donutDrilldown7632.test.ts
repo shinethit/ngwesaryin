@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.89");
-    expect(CURRENT_BUILD_NUMBER).toBe(498);
-    expect(VERSION_JSON.version).toBe("v7.7.89");
-    expect(VERSION_JSON.buildNumber).toBe(498);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.90");
+    expect(CURRENT_BUILD_NUMBER).toBe(499);
+    expect(VERSION_JSON.version).toBe("v7.7.90");
+    expect(VERSION_JSON.buildNumber).toBe(499);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.89");
-    expect(entry.buildNumber).toBe(498);
+    expect(entry.version).toBe("v7.7.90");
+    expect(entry.buildNumber).toBe(499);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပုံဖိုင်တွေ အွန်လိုင်းမှာ အကောင်းအတိုင်း ရှိနေခဲ့ပါတယ်။ ပြဿနာက အက်ပ်ထဲမှာပါ — Version အသစ် တင်တိုင်း အဟောင်း Cache တစ်ခုလုံး ဖျက်ပစ်ခဲ့လို့ ဖုန်းက ဒေါင်းထားပြီးသား အမျိုးအစားခွဲပုံလေးတွေ (ပုံ ၄၆၃ ပုံထဲက အများစု) အကုန်ပျောက်ပြီး ပြန်ဒေါင်းရပါတယ်။ တစ်ရက်အတွင်း Update ၄ ခါ ဖြစ်ပြီး ဖုန်းလိုင်း နှေးနေချိန်မှာ ပုံတွေ ပြန်မရတော့ အပြာရောင် ? တွေ ပေါ်လာတာပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the picture files online were fine the whole time. The fault was in the app: every update deleted the whole old cache, so the subcategory pictures the phone had already downloaded (most of 463 pictures) were thrown away and had to be fetched again. Four updates in about a day, then a slow phone connection, and the pictures that could not come back showed as blue question marks.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပိုက်ဆံအိတ် ရွေးချယ်မှုနဲ့ မှတ်စုဖွင့်/ပိတ် ဆက်တင်တွေကို Cloud မှာ သိမ်းစရာ နေရာ မရှိခဲ့လို့ ပို့တိုင်း မအောင်မြင်ဘဲ Failed စာရင်းထဲ ထပ်နေခဲ့ပါတယ်။ တစ်ခါတစ်ရံ အကောင့် ချိတ်ဆက်မှု သက်တမ်းကုန်နေချိန် ထည့်တဲ့ စာရင်းကလည်း Cloud အဓိကနေရာကို မရောက်ဘဲ တစ်ဖက်စက်မှာ မပေါ်ခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — the wallet pick and the journal on/off setting had nowhere to be stored in Cloud, so every send failed and piled up in the failed list. A record entered while the account connection had expired could also miss the main Cloud store and never appear on the other device.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

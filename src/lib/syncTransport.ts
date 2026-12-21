@@ -181,8 +181,14 @@ export async function executeSyncTask(
     }
   }
 
-  // Dual-engine PostgreSQL routing for signed-in PG sessions
-  if (isPostgresEngine() && getInMemoryAccessToken()) {
+  // Dual-engine PostgreSQL routing for signed-in PG sessions.
+  // [v7.7.90] FAIL-CLOSED: on a PG host a PG-owned path must never
+  // fall through to Firestore — including when the PG token is
+  // missing (exchange failed / refresh lost). That fallthrough was
+  // split-brain: the record landed in Firestore, PG reads on the
+  // other device never saw it, and it looked like sync loss. The
+  // queue keeps the task and retries until a token exists.
+  if (isPostgresEngine()) {
     try {
       // isPostgresOwnedPath is exported by postgresDocRouter (client-core
       // P0 part B); typed optional so this module also compiles/runs
@@ -192,7 +198,14 @@ export async function executeSyncTask(
         isPostgresOwnedPath?: (path: string) => boolean;
       };
       const { canRouteDocToPostgres, routeDeleteDocToPostgres, routeSetDocToPostgres, isPostgresOwnedPath } = router;
-      if (canRouteDocToPostgres()) {
+      if (!getInMemoryAccessToken() || !canRouteDocToPostgres()) {
+        if (typeof isPostgresOwnedPath === 'function' && isPostgresOwnedPath(path)) {
+          return {
+            outcome: 'failed',
+            error: `Postgres route did not confirm ${task.operation} for ${path}; no PG session token, refusing Firestore fallthrough for Postgres-owned path`,
+          };
+        }
+      } else {
         let routed = false;
         if (task.operation === 'delete') {
           routed = await routeDeleteDocToPostgres(path);

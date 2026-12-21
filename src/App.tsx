@@ -761,7 +761,10 @@ export default function App() {
   // never a cloud write — so there is no adopt loop; the echo of
   // our own write is ignored by the decision. Guest: no listener.
   useEffect(() => {
-    if (!user?.uid || isGuestSession) return;
+    // [v7.7.90] PG sessions adopt the pick from accountPrefs hydrate
+    // (below); the Firestore root doc is stale there and its
+    // upload-local leg re-queued the pick forever.
+    if (!user?.uid || isGuestSession || isPostgresEngine()) return;
     const uid = user.uid;
     const unsub = onSnapshot(doc(db, 'users', uid), (snap) => {
       const data = snap.exists() ? (snap.data() as Record<string, unknown>) : {};
@@ -2060,7 +2063,7 @@ export default function App() {
   // [v7.7.13] Adopt the cloud journal on/off flag live (no reload):
   // onSnapshot on users/{uid}, LWW by timestamp, cloud truth.
   useEffect(() => {
-    if (!user?.uid || isGuestSession) return;
+    if (!user?.uid || isGuestSession || isPostgresEngine()) return;
     const uid = user.uid;
     const unsub = onSnapshot(doc(db, 'users', uid), (snap) => {
       const data = snap.exists() ? (snap.data() as Record<string, unknown>) : {};
@@ -2950,18 +2953,81 @@ export default function App() {
     return () => unsubscribe();
   }, [user?.uid, user?.email]);
 
+  // [v7.7.90] Hydrate failure must be visible, throttled to one
+  // toast per minute so a down network does not spam.
+  const lastHydrateErrorToastRef = useRef(0);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHydrateError = () => {
+      const now = Date.now();
+      if (now - lastHydrateErrorToastRef.current < 60_000) return;
+      lastHydrateErrorToastRef.current = now;
+      showToast(pick('Cloud မှ အချက်အလက် မဆွဲနိုင်သေးပါ — အလိုအလျောက် ပြန်ကြိုးစားပါမည်', 'Could not pull from Cloud yet — will retry automatically', lang), 'warning');
+    };
+    window.addEventListener('ngwe:pg-hydrate-error', onHydrateError);
+    return () => window.removeEventListener('ngwe:pg-hydrate-error', onHydrateError);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+
   useEffect(() => {
     if (!user?.uid || !usePgCloud() || typeof window === 'undefined') return;
     const onPrefsHydrated = (e: Event) => {
       const detail = (e as CustomEvent<Record<string, unknown>>).detail;
-      if (!detail || !Array.isArray(detail.customUnits)) return;
-      const unitsJson = JSON.stringify(detail.customUnits);
-      safeSetItem('ngwe_custom_units', unitsJson);
-      window.dispatchEvent(
-        new CustomEvent('ngwe:persisted-state', {
-          detail: { key: 'ngwe_custom_units', value: detail.customUnits },
-        }),
-      );
+      if (!detail) return;
+      if (Array.isArray(detail.customUnits)) {
+        safeSetItem('ngwe_custom_units', JSON.stringify(detail.customUnits));
+        window.dispatchEvent(
+          new CustomEvent('ngwe:persisted-state', {
+            detail: { key: 'ngwe_custom_units', value: detail.customUnits },
+          }),
+        );
+      }
+      // [v7.7.90] journalEnabled + globalWalletPick PG truth, same
+      // LWW decisions as the Firestore snapshot path. Local newer
+      // (incl. first migration, cloud timestamp 0) uploads through
+      // the queue; the server confirms stale replays without
+      // overwriting a newer value, so old failed tasks clear.
+      const uid = user.uid;
+      const pickDecision = decideGlobalWalletPickSnapshot({
+        cloudIds: detail.globalWalletIds,
+        cloudExplicit: detail.globalWalletExplicit,
+        cloudAt: detail.globalWalletUpdatedAt,
+        localIds: globalWalletPickRef.current.ids,
+        localExplicit: globalWalletPickRef.current.explicit,
+        localAt: globalWalletPickRef.current.at,
+        ownWritePending: isUserDocWritePending(uid, 'globalWalletPick'),
+      });
+      if (pickDecision.action === 'adopt') {
+        globalWalletPickRef.current = { ids: pickDecision.ids, explicit: pickDecision.explicit, at: pickDecision.at };
+        setGlobalWalletIds(pickDecision.ids);
+        setHasExplicitGlobalWalletSelection(pickDecision.explicit);
+        setGlobalWalletUpdatedAt(pickDecision.at);
+        setGlobalWalletId('all');
+      } else if (pickDecision.action === 'upload-local') {
+        writeUserDocFields(uid, 'globalWalletPick', {
+          globalWalletIds: pickDecision.ids,
+          globalWalletExplicit: pickDecision.explicit,
+          globalWalletUpdatedAt: pickDecision.at,
+        });
+      }
+      const journalDecision = decideJournalEnabledSnapshot({
+        cloudValue: detail.journalEnabled,
+        cloudAt: detail.journalEnabledUpdatedAt,
+        localEnabled: loadJournalEnabled(),
+        localAt: loadJournalEnabledAt(),
+        ownWritePending: isUserDocWritePending(uid, 'journalEnabled'),
+      });
+      if (journalDecision.action === 'adopt') {
+        saveJournalEnabled(journalDecision.enabled);
+        saveJournalEnabledAt(journalDecision.at);
+        setJournalEnabled(journalDecision.enabled);
+        if (!journalDecision.enabled) setJournalEditor(null);
+      } else if (journalDecision.action === 'upload-local') {
+        writeUserDocFields(uid, 'journalEnabled', {
+          journalEnabled: journalDecision.enabled,
+          journalEnabledUpdatedAt: journalDecision.at,
+        });
+      }
     };
     window.addEventListener('ngwe:pg-account-prefs-hydrated', onPrefsHydrated);
     return () => window.removeEventListener('ngwe:pg-account-prefs-hydrated', onPrefsHydrated);

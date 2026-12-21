@@ -15,7 +15,18 @@ export function isRecoverableLedgerError(error?: string | null): boolean {
   const e = error || '';
   return isLedgerDateError(e)
     || /WORKSPACE_ACCESS_DENIED/.test(e)
-    || /could not serialize access|40001|40P01|deadlock detected/i.test(e);
+    || /could not serialize access|40001|40P01|deadlock detected/i.test(e)
+    // [v7.7.90] journalEnabled/globalWalletPick had no PG storage, so
+    // their queued writes failed honest-false and dead-lettered.
+    // Storage exists now — those tasks must replay (server LWW by
+    // timestamp makes a stale replay harmless) instead of sitting
+    // in the failed list forever.
+    || /Postgres route did not confirm/.test(e);
+}
+export function isRecoverableDeadLetter(item: RecoveryItem): boolean {
+  return isRecoverableLedgerError(item.lastError)
+    || item.entityType === 'globalWalletPick'
+    || item.entityType === 'journalEnabled';
 }
 export interface RecoveryItem { id: string; lastError?: string; entityType?: string; entityId?: string }
 export function planDeadLetterRecovery<T extends RecoveryItem>(deadLetter: T[], queuedIds: Set<string>, now: number, lastRecoveryAt: number): { requeue: T[]; keep: T[]; due: boolean } {
@@ -23,7 +34,7 @@ export function planDeadLetterRecovery<T extends RecoveryItem>(deadLetter: T[], 
   if (!due) return { requeue: [], keep: [...deadLetter], due };
   const requeue: T[] = []; const keep: T[] = [];
   for (const item of deadLetter) {
-    if (isRecoverableLedgerError(item.lastError) && !queuedIds.has(item.id)) requeue.push(item); else keep.push(item);
+    if (isRecoverableDeadLetter(item) && !queuedIds.has(item.id)) requeue.push(item); else keep.push(item);
   }
   return { requeue, keep, due };
 }

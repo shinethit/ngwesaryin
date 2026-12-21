@@ -100,14 +100,14 @@ describe('whole-calendar theme, clean cells (v7.7.82 contract)', () => {
 
   it('version 7.7.86 / 495, releasedAt untouched, 3 bullets, no admin or server', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.89');
-    expect(v.buildNumber).toBe(498);
-    expect(v.releasedAt).toBe('2026-12-21T05:00:00.000Z');
+    expect(v.version).toBe('v7.7.90');
+    expect(v.buildNumber).toBe(499);
+    expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.89';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.89');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.90';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.90');
   });
 });

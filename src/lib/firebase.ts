@@ -788,6 +788,13 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
 
 
 export async function safeUpdateDoc(docRef: any, data: any): Promise<boolean> {
+  // [v7.7.90] Fail-closed without a PG token too (see syncTransport).
+  if (docRef?.path && isPostgresEngine() && !getInMemoryAccessToken()) {
+    try {
+      const { isPostgresOwnedPath } = await import('./postgresDocRouter');
+      if (isPostgresOwnedPath(docRef.path)) return false;
+    } catch { return false; }
+  }
   if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
     // [client-core P0-2] PG-owned partial update: routed=false /
     // a throw must NOT fall through to Firestore updateDoc (it

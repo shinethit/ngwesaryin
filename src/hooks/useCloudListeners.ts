@@ -418,8 +418,18 @@ export function useCloudListeners({
           }
           setIsCloudLoaded(true);
         } catch (err) {
-          console.warn('[useCloudListeners] PG hydrate notice:', err);
-          if (!cancelled) setIsCloudLoaded(true);
+          // [v7.7.90] Never silent: a failed pull looked exactly like
+          // "no new records" on the other device. Surface it (App
+          // toasts once per burst) and let the poll/SSE retry.
+          console.warn('[useCloudListeners] PG hydrate failed:', err);
+          if (!cancelled) {
+            setIsCloudLoaded(true);
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('ngwe:pg-hydrate-error', {
+                detail: { message: err instanceof Error ? err.message : String(err) },
+              }));
+            }
+          }
         }
       };
 
@@ -518,7 +528,18 @@ export function useCloudListeners({
           autoSyncNow();
           dispatchLedgerChanged('sse');
         },
-        onReady: (stamp) => { if (stamp) ledgerStamp = stamp; },
+        onReady: (stamp) => {
+          // [v7.7.90] Reconnect gap: mutations during the disconnect
+          // produced no event. A ready stamp different from the last
+          // known stamp means the workspace moved — pull now instead
+          // of waiting for the poll (first ready: initial hydrate
+          // already ran, just record the stamp).
+          if (stamp && ledgerStamp && stamp !== ledgerStamp) {
+            autoSyncNow();
+            dispatchLedgerChanged('sse-reconnect');
+          }
+          if (stamp) ledgerStamp = stamp;
+        },
       });
       window.addEventListener('ngwe:pg-sync-request', onSyncReq);
       return () => {

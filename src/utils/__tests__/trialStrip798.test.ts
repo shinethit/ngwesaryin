@@ -264,16 +264,16 @@ describe('Left alone: PlanBanner unmounted, Navbar chip untouched (v7.5.98)', ()
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.89");
-    expect(CURRENT_BUILD_NUMBER).toBe(498);
-    expect(VERSION_JSON.version).toBe("v7.7.89");
-    expect(VERSION_JSON.buildNumber).toBe(498);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.90");
+    expect(CURRENT_BUILD_NUMBER).toBe(499);
+    expect(VERSION_JSON.version).toBe("v7.7.90");
+    expect(VERSION_JSON.buildNumber).toBe(499);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.89");
-    expect(entry.buildNumber).toBe(498);
+    expect(entry.version).toBe("v7.7.90");
+    expect(entry.buildNumber).toBe(499);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ပုံလေးတွေ မပျောက်တော့ပါ၊ အပြာရောင် ? မပေါ်တော့ပါ");
+    expect(entry.titleMy).toBe("Sync Failed တွေ ရှင်းပြီး စက်အချင်းချင်း ချက်ချင်းပေါ်မည်");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

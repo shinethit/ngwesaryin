@@ -182,7 +182,7 @@ describe('decideGlobalWalletPickSnapshot — LWW cloud sync', () => {
     expect(APP_SRC).toContain("isUserDocWritePending(uid, 'globalWalletPick')");
     // Guest guard on both the write path and the listener.
     expect(APP_SRC).toContain('if (user?.uid && !isGuestSession) {');
-    expect(APP_SRC).toContain('if (!user?.uid || isGuestSession) return;');
+    expect(APP_SRC).toContain('if (!user?.uid || isGuestSession || isPostgresEngine()) return;');
   });
 });
 

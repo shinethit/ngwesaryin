@@ -28,7 +28,7 @@ describe('Non-Blocking Mobile & iOS Standalone PWA Boot', () => {
     // addAll): one failed/hanging asset cannot kill the offline
     // install; only the entry shell is install-critical.
     expect(swSrc).not.toContain('cache.addAll');
-    expect(swSrc).toContain('async function precacheOne(url, targetCache)'); // [v7.7.89] target = generation or persistent picture cache
+    expect(swSrc).toContain('async function precacheOne(url, targetCache)'); // [v7.7.90] target = generation or persistent picture cache
     expect(swSrc).toContain('fetchWithTimeout');
     expect(swSrc).toContain('Icons are best-effort per file');
   });

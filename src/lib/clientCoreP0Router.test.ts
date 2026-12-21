@@ -73,23 +73,24 @@ afterEach(() => {
   warnSpy.mockRestore();
 });
 
-describe('users root-doc: settings with no PG storage are not confirmed', () => {
-  it('journalEnabled returns false', async () => {
-    await expect(routeSetDocToPostgres(ROOT, { journalEnabled: true })).resolves.toBe(false);
-    expect(h.apiUpdateMe).not.toHaveBeenCalled();
+describe('users root-doc: journalEnabled/globalWalletPick PG storage (v7.7.90)', () => {
+  it('journalEnabled patches and confirms', async () => {
+    await expect(routeSetDocToPostgres(ROOT, { journalEnabled: true, journalEnabledUpdatedAt: 5 })).resolves.toBe(true);
+    expect(h.apiUpdateMe).toHaveBeenCalledWith({ journalEnabled: true, journalEnabledUpdatedAt: 5 });
   });
 
-  it('globalWalletIds returns false', async () => {
+  it('globalWalletPick patches and confirms', async () => {
     await expect(
       routeSetDocToPostgres(ROOT, { globalWalletIds: ['w1'], globalWalletExplicit: true, globalWalletUpdatedAt: 1 }),
-    ).resolves.toBe(false);
+    ).resolves.toBe(true);
+    expect(h.apiUpdateMe).toHaveBeenCalledWith({ globalWalletIds: ['w1'], globalWalletExplicit: true, globalWalletUpdatedAt: 1 });
   });
 
-  it('known fields in the same write still land, but the write is not confirmed', async () => {
+  it('mixed write lands every field in one patch', async () => {
     await expect(
       routeSetDocToPostgres(ROOT, { dailySpendingLimit: 50000, journalEnabled: false, journalEnabledUpdatedAt: 2 }),
-    ).resolves.toBe(false);
-    expect(h.apiUpdateMe).toHaveBeenCalledWith({ dailySpendingLimit: 50000 });
+    ).resolves.toBe(true);
+    expect(h.apiUpdateMe).toHaveBeenCalledWith({ dailySpendingLimit: 50000, journalEnabled: false, journalEnabledUpdatedAt: 2 });
   });
 });
 

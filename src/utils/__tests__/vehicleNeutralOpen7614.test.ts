@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(502);
-    expect(VERSION_JSON.version).toBe("v7.7.93");
-    expect(VERSION_JSON.buildNumber).toBe(502);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(503);
+    expect(VERSION_JSON.version).toBe("v7.7.94");
+    expect(VERSION_JSON.buildNumber).toBe(503);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.93");
-    expect(entry.buildNumber).toBe(502);
+    expect(entry.version).toBe("v7.7.94");
+    expect(entry.buildNumber).toBe(503);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("စာရင်း ပို့တာ မပိတ်မိတော့ပါ၊ ချက်ချင်း ဝင်ပါမည်");
-    expect(entry.titleEn).toBe("Sending a record no longer locks itself out");
+    expect(entry.titleMy).toBe("Shared Wallet မှာ ဘယ်သူ ထည့်ထားလဲ နာမည် ပေါ်ပါပြီ");
+    expect(entry.titleEn).toBe("Shared wallets now show who added each record");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

@@ -22,6 +22,7 @@ import { resolveRecordTileIcon } from '../utils/categoryPictures';
 import { HeadingInfoButton, useHeadingInfo } from './HeadingInfo';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { SharedAdderChip } from './SharedAdderChip';
 import { getMonthNames, getWeekdayMediumNames, getWeekdayNames } from '../utils/monthLabels';
 import {
   formatMyanmarDate,
@@ -1164,6 +1165,8 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                                     <span>{txOwner || (pick('မျှဝေထား', 'Shared', lang))}</span>
                                   </span>
                                 )}
+                                {' '}
+                                <SharedAdderChip record={t} wallet={txWallet} lang={lang} />
                               </div>
                               {detailItemsLine ? (
                                 <div className="text-[11px] text-slate-500 break-words">{detailItemsLine}</div>

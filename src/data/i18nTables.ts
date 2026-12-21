@@ -603,6 +603,8 @@ const UI_PAIR_ADDITIONS: ReadonlyArray<readonly [string, string, string, string]
   ['ခွင့်မရှိပါ', 'No access', 'ไม่มีสิทธิ์เข้าถึง', '无访问权限'],
   ['ဤအကောင့်တွင် Admin ခွင့်ပြုချက် မရှိပါ။', 'This account does not have admin access.', 'บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล', '此账户没有管理员权限。'],
   ['အကောင့်ထွက်မည်', 'Sign out', 'ออกจากระบบ', '退出登录'],
+  // [v7.7.94] Shared-wallet adder chip.
+  ['ထည့်သူ မသိ', 'Adder unknown', 'ไม่ทราบผู้เพิ่ม', '添加者未知'],
 ];
 
 for (const [my, en, th, zh] of UI_PAIR_ADDITIONS) {

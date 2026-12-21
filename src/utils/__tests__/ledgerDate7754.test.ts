@@ -16,10 +16,10 @@ function insertParts(src: string) {
 }
 
 describe('v7.7.54 ledger DATE fix', () => {
-  it('44 columns aligned with 44 params, key positions exact', () => {
+  it('45 columns aligned with 45 params, key positions exact', () => {
     const { cols, params } = insertParts(ledger);
-    expect(cols).toHaveLength(44);
-    expect(params).toHaveLength(44);
+    expect(cols).toHaveLength(45); // [v7.7.94] +created_by_name (trailing)
+    expect(params).toHaveLength(45);
     const at = (c: string) => params[cols.indexOf(c)];
     expect(cols[23]).toBe('shop_name'); expect(at('shop_name')).toContain('shopName');
     expect(at('source_enc')).toBe('sourceEnc.enc');
@@ -31,6 +31,8 @@ describe('v7.7.54 ledger DATE fix', () => {
     expect(cols[40]).toBe('version'); expect(at('version')).toContain('version');
     expect(at('entry_timestamp_ms')).toContain('entryTimestampMs');
     expect(at('entry_date')).toBe('entryDate');
+    expect(cols[44]).toBe('created_by_name'); expect(at('created_by_name')).toContain('createdByName');
+    expect(at('created_by')).toContain('createdById');
   });
   it('date error class only', () => {
     expect(isLedgerDateError('invalid input syntax for type date: "1"')).toBe(true);

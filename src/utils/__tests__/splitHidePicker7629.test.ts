@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(502);
-    expect(VERSION_JSON.version).toBe("v7.7.93");
-    expect(VERSION_JSON.buildNumber).toBe(502);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(503);
+    expect(VERSION_JSON.version).toBe("v7.7.94");
+    expect(VERSION_JSON.buildNumber).toBe(503);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.93");
-    expect(entry.buildNumber).toBe(502);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းအသစ် ပို့တဲ့လမ်းကြောင်းမှာ စစ်ဆေးမှု နှစ်ခါ ထပ်ဝင်နေခဲ့လို့ ပထမတစ်ခါက နေရာယူထားတာကို ဒုတိယတစ်ခါက ကိုယ့်အချင်းချင်း ပြန်စောင့်နေပြီး အချိန်ကုန်မှ မအောင်မြင်ဘဲ စာရင်း မဝင်ခဲ့ပါ။ ပြန်ပို့ရင်လည်း နှစ်ခါ မဝင်အောင် ကာကွယ်ထားတဲ့ စည်းကမ်းကပဲ ကိုယ့်ကိုယ်ကို ပိတ်မိနေခဲ့တာပါ။");
+    expect(entry.version).toBe("v7.7.94");
+    expect(entry.buildNumber).toBe(503);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ထည့်သူနာမည် ပြတဲ့ တံဆိပ်က အက်ပ်ထဲမှာ ရှိပြီးသားဖြစ်ပေမဲ့ Cloud က ထည့်သူနံပါတ်ကိုသာ ပြန်ပေးပြီး နာမည် မပါလာလို့ တခြားသူ ထည့်ထားတဲ့ မှတ်တမ်းတွေမှာ နာမည် လုံးဝ မပေါ်ခဲ့ပါဘူး။ ကိုယ်ပိုင် မျှဝေအိတ်ကို ပိုင်ရှင်ကိုယ်တိုင် ကြည့်တဲ့အခါမှာလည်း မျှဝေထားတယ်လို့ မမှတ်မိတဲ့ အချက်တစ်ခု ရှိခဲ့ပြီး မှတ်တမ်းကို ပြင်လိုက်ရင် မူရင်းထည့်သူနေရာမှာ ပြင်သူ ဖြစ်သွားနိုင်ခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

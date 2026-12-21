@@ -4,7 +4,8 @@ import { Category, FuelLog, PlanType, SubCategory, Transaction, VehicleMaintenan
 import { formatMMK, formatLakhs, getCategoryDisplayName } from '../utils/formatters';
 import { formatCurrency, convertToMMK } from '../utils/currency';
 import { getLocalDateString } from '../utils/dateUtils';
-import { DELETED_USER_LABEL } from '../data/accountDeletionPolicy';
+import { SharedAdderChip } from './SharedAdderChip';
+import { sharedAdderLabel } from '../utils/sharedAdder';
 import { safeSetItem } from '../utils/storage';
 import { CategoryTile, CategoryIcon } from './CategoryIcon';
 import { JadeEmptyStateArt } from './icons/JadeReserveIcons';
@@ -1645,8 +1646,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                             (t.items && t.items.length > 0) ||
                             hasSplits(t) ||
                             !!fuelLine ||
-                            (isSharedWallet(wallet) &&
-                              !!(t.createdByName || (t.createdBy && t.createdBy === user?.uid))))) ||
+                            !!sharedAdderLabel(t, wallet, lang, user?.uid))) ||
                         hasSplits(t);
                       // [v7.6.02] Collapsed unit_qty rows: the item name
                       // lives only in t.items[0].name while t.note is
@@ -1809,12 +1809,8 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                     creator's name on rows in shared wallets.
                                     Own rows show "ကိုယ်တိုင်" when the stamp
                                     is missing but the creator is the viewer. */}
-                                {isFirstLine && isSharedWallet(wallet) && (t.createdByName || (t.createdBy && t.createdBy === user?.uid)) && (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-bold border border-amber-300 shrink-0">
-                                    👤 {t.createdBy && Array.isArray((wallet as any)?.deletedMemberUids) && (wallet as any).deletedMemberUids.includes(t.createdBy)
-                                      ? DELETED_USER_LABEL[lang]
-                                      : (t.createdByName || (pick('ကိုယ်တိုင်', 'You', lang)))}
-                                  </span>
+                                {isFirstLine && (
+                                  <SharedAdderChip record={t} wallet={wallet} lang={lang} viewerUid={user?.uid} />
                                 )}
                                 {/* [v7.6.15] Fuel line (linked FuelLog only):
                                     fuel type · litres · station. First

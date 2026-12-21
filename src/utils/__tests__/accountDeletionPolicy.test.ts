@@ -93,9 +93,14 @@ describe('Account Deletion Policy & 90-Day Grace Period', () => {
     expect(appSrc).toContain('pendingDeletionInfo');
     expect(appSrc).toContain('onNavigateToWallets');
 
+    // [v7.7.94] The deleted-member label moved into the one
+    // shared-adder resolver every surface uses; Records renders it
+    // through SharedAdderChip.
     const txSrc = readRepoFile('src/components/TransactionsView.tsx');
-    expect(txSrc).toContain('deletedMemberUids');
-    expect(txSrc).toContain('DELETED_USER_LABEL');
+    expect(txSrc).toContain('SharedAdderChip');
+    const adderSrc = readRepoFile('src/utils/sharedAdder.ts');
+    expect(adderSrc).toContain('deletedMemberUids');
+    expect(adderSrc).toContain('DELETED_USER_LABEL');
 
     const adminSrc = readRepoFile('src/components/AdminPanel.tsx');
     expect(adminSrc).toContain("pending_deletion");

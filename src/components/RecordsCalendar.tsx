@@ -41,6 +41,7 @@ import { CategoryTile } from './CategoryIcon';
 import { resolveRecordTileIcon } from '../utils/categoryPictures';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { SharedAdderChip } from './SharedAdderChip';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 
 export type RecordsCalendarMode = 'both' | 'net';
@@ -397,9 +398,12 @@ export const RecordsCalendar: React.FC<RecordsCalendarProps> = ({
                         {tx.note && (
                           <div className="text-xs text-slate-500 truncate">“{tx.note}”</div>
                         )}
-                        <div className="text-[11px] text-slate-400 truncate">
+                        <div className="flex flex-wrap items-center gap-1 text-[11px] text-slate-400">
+                          <span className="truncate min-w-0">
                           {tx.shopName ? `${tx.shopName} · ` : ''}
                           {((wallet ? nameOf(wallet, lang) : undefined)) || ''}
+                          </span>
+                          <SharedAdderChip record={tx} wallet={wallet} lang={lang} />
                           {tx.splits && tx.splits.length > 0 && (
                             <span className="ml-1.5 font-bold text-violet-700">
                               {pickTpl('{0} မျိုး ခွဲ', 'Split ×{0}', lang, tx.splits.length)}

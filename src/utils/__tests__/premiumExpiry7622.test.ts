@@ -162,23 +162,23 @@ describe('AccountModal adopts the shared rule (v7.6.22)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.93");
-    expect(CURRENT_BUILD_NUMBER).toBe(502);
-    expect(VERSION_JSON.version).toBe("v7.7.93");
-    expect(VERSION_JSON.buildNumber).toBe(502);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.94");
+    expect(CURRENT_BUILD_NUMBER).toBe(503);
+    expect(VERSION_JSON.version).toBe("v7.7.94");
+    expect(VERSION_JSON.buildNumber).toBe(503);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.93");
-    expect(entry.buildNumber).toBe(502);
+    expect(entry.version).toBe("v7.7.94");
+    expect(entry.buildNumber).toBe(503);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("စာရင်း ပို့တာ မပိတ်မိတော့ပါ၊ ချက်ချင်း ဝင်ပါမည်");
-    expect(entry.titleEn).toBe("Sending a record no longer locks itself out");
+    expect(entry.titleMy).toBe("Shared Wallet မှာ ဘယ်သူ ထည့်ထားလဲ နာမည် ပေါ်ပါပြီ");
+    expect(entry.titleEn).toBe("Shared wallets now show who added each record");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — စာရင်းအသစ် ပို့တဲ့လမ်းကြောင်းမှာ စစ်ဆေးမှု နှစ်ခါ ထပ်ဝင်နေခဲ့လို့ ပထမတစ်ခါက နေရာယူထားတာကို ဒုတိယတစ်ခါက ကိုယ့်အချင်းချင်း ပြန်စောင့်နေပြီး အချိန်ကုန်မှ မအောင်မြင်ဘဲ စာရင်း မဝင်ခဲ့ပါ။ ပြန်ပို့ရင်လည်း နှစ်ခါ မဝင်အောင် ကာကွယ်ထားတဲ့ စည်းကမ်းကပဲ ကိုယ့်ကိုယ်ကို ပိတ်မိနေခဲ့တာပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the check that stops a resend from entering twice was running twice on the new-record route, so the second run waited on the claim the first run had just taken until it timed out and the record never landed. The protection was locking itself out.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ထည့်သူနာမည် ပြတဲ့ တံဆိပ်က အက်ပ်ထဲမှာ ရှိပြီးသားဖြစ်ပေမဲ့ Cloud က ထည့်သူနံပါတ်ကိုသာ ပြန်ပေးပြီး နာမည် မပါလာလို့ တခြားသူ ထည့်ထားတဲ့ မှတ်တမ်းတွေမှာ နာမည် လုံးဝ မပေါ်ခဲ့ပါဘူး။ ကိုယ်ပိုင် မျှဝေအိတ်ကို ပိုင်ရှင်ကိုယ်တိုင် ကြည့်တဲ့အခါမှာလည်း မျှဝေထားတယ်လို့ မမှတ်မိတဲ့ အချက်တစ်ခု ရှိခဲ့ပြီး မှတ်တမ်းကို ပြင်လိုက်ရင် မူရင်းထည့်သူနေရာမှာ ပြင်သူ ဖြစ်သွားနိုင်ခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the name chip already existed in the app, but Cloud returned only the adder identity number and never the name, so entries added by someone else showed no name at all. The owner looking at their own shared wallet was also not recognised as looking at a shared wallet, and editing a record could replace the original adder with the editor.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

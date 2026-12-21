@@ -37,6 +37,7 @@ import { getSingleWalletLabel } from '../utils/walletHeaderLabel';
 import { TrialStrip } from './TrialStrip';
 import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
+import { SharedAdderChip } from './SharedAdderChip';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 import type { JournalSyncState } from '../hooks/useJournal';
 import { parsePlan, parsePlanMeta, planIsDone, type PlanMeta, type PlanSubtask } from '../utils/journalInsights';
@@ -995,8 +996,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           />
                           <span className="min-w-0">
                             <span className="block truncate text-xs font-semibold text-slate-800">{title}</span>
-                            <span className="block truncate text-[10px] text-slate-500">
-                              {formatShortDate(transaction.date)}{wallet ? ` · ${nameOf(wallet, lang) || wallet.name}` : ''}
+                            <span className="flex flex-wrap items-center gap-1 text-[10px] text-slate-500">
+                              <span className="truncate min-w-0">{formatShortDate(transaction.date)}{wallet ? ` · ${nameOf(wallet, lang) || wallet.name}` : ''}</span>
+                              <SharedAdderChip record={transaction} wallet={wallet} lang={lang} />
                             </span>
                           </span>
                         </span>

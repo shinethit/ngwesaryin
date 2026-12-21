@@ -13,6 +13,7 @@ import { isWalletMatch } from '../utils/walletBalance';
 import { formatFuelRowLine } from '../utils/fuelRowLine';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { sharedAdderLabel } from '../utils/sharedAdder';
 import { getMonthNames, getWeekdayNames } from '../utils/monthLabels';
 import { canDuplicateTransaction } from '../utils/transactionDuplicate';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -105,6 +106,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   const isMMK = !wallet?.currency || wallet.currency === 'MMK';
   const isShared = !!wallet && (!!wallet.isSharedFromOther || !!(wallet.sharedWith && wallet.sharedWith.length > 0));
   const ownerName = wallet?.ownerName || wallet?.ownerEmail || '';
+  const adderLabel = sharedAdderLabel(tx, wallet, lang);
   const destWallet = tx.transferToWalletId
     ? wallets.find((w) => w.id === tx.transferToWalletId) ||
       wallets.find((w) => isWalletMatch(w, tx.transferToWalletId))
@@ -285,10 +287,13 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
             </div>
           )}
 
-          {isShared && tx.createdByName && (
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500 text-xs">{pick('ထည့်သွင်းသူ:', 'Added by:', lang)}</span>
-              <span className="font-semibold text-slate-900 text-right break-words">{tx.createdByName}</span>
+          {/* [v7.7.94] Same resolver as every list row: stored name,
+              else the proven owner, else an honest unknown — the
+              row used to vanish whenever the name was missing. */}
+          {adderLabel && (
+            <div className="flex items-center justify-between gap-3" data-shared-adder-detail={adderLabel}>
+              <span className="text-slate-500 text-xs shrink-0">{pick('ထည့်သွင်းသူ:', 'Added by:', lang)}</span>
+              <span className="font-semibold text-slate-900 text-right break-words min-w-0">👤 {adderLabel}</span>
             </div>
           )}
 

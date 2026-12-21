@@ -11,6 +11,7 @@ import { toLatinDigits } from '../utils/myanmarDigits';
 import { DebouncedSearchInput } from './DebouncedSearchInput';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { SharedAdderChip } from './SharedAdderChip';
 import { dedupeShopsByName } from '../utils/shopSave';
 
 interface GlobalSearchModalProps {
@@ -480,10 +481,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-slate-500 truncate flex items-center gap-2 mt-0.5">
-                            {t.note && <span className="font-normal text-slate-700">"{t.note}"</span>}
+                          <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5 min-w-0">
+                            {t.note && <span className="font-normal text-slate-700 truncate min-w-0">"{t.note}"</span>}
                             {t.source && <span className="font-normal text-slate-700">· {t.source}</span>}
                             <span>• {t.date}</span>
+                            <SharedAdderChip record={t} wallet={wallet} lang={lang} />
                           </div>
                         </div>
                       </div>

@@ -149,6 +149,11 @@ export async function postJournalEntryInTx(
     id: string;
     ownerId: string;
     actorId: string;
+    // [v7.7.94] Original adder, when this entry replaces an older
+    // one (edit/upsert): created_by/created_by_name must stay the
+    // person who FIRST added the record, never the editor.
+    createdById?: string | null;
+    createdByName?: string | null;
     sharedWorkspaceId?: string | null;
     entryDate: string;
     type: 'income' | 'expense';
@@ -235,10 +240,10 @@ export async function postJournalEntryInTx(
        debt_id, debt_repayment_id, savings_pot_id, vehicle_id, fuel_log_id, maintenance_id, tire_log_id,
        is_transfer, is_reconcile, reconcile_delta,
        reverses_entry_id, reverses_entry_date, supersedes_entry_id,
-       idempotency_key, version, created_by, last_edited_by, entry_timestamp_ms
+       idempotency_key, version, created_by, last_edited_by, entry_timestamp_ms, created_by_name
      ) VALUES (
        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,
-       $24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44
+       $24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44,$45
      )`,
     [
       params.id,
@@ -282,9 +287,10 @@ export async function postJournalEntryInTx(
       params.supersedesEntryId || null,
       idemUuid,
       params.version || 1,
-      params.actorId,
+      params.createdById || params.actorId,
       params.actorId,
       params.entryTimestampMs || Date.now(),
+      params.createdByName?.trim() ? params.createdByName.trim().slice(0, 120) : null,
     ],
   );
 
@@ -473,6 +479,7 @@ function hydrateJournalRow(r: Record<string, any>, dek: Buffer) {
     updatedAt: Number(r.entry_timestamp_ms || new Date(r.created_at).getTime()),
     version: Number(r.version || 1),
     createdBy: r.created_by || undefined,
+    createdByName: r.created_by_name || undefined,
     lastEditedBy: r.last_edited_by || r.created_by,
   };
 }
@@ -1155,6 +1162,7 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
         id: txId,
         ownerId: scope.ownerId,
         actorId: auth.sub,
+        createdByName: body.createdByName ? String(body.createdByName) : null,
         sharedWorkspaceId: scope.sharedWorkspaceId,
         entryDate: String(body.date || new Date().toISOString().slice(0, 10)),
         type: body.type === 'income' ? 'income' : 'expense',
@@ -1335,6 +1343,8 @@ ledgerRoutes.put('/transactions/:id', requireAuth, async (c) => {
       id: nextId,
       ownerId,
       actorId: auth.sub,
+      createdById: orig.created_by || null,
+      createdByName: orig.created_by_name || null,
       sharedWorkspaceId: targetWallet.sharedWorkspaceId,
       entryDate: nextDate,
       type: (body.type || orig.legacy_type) === 'income' ? 'income' : 'expense',
@@ -1463,6 +1473,8 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
         id: nextId,
         ownerId: workspaceOwnerId,
         actorId: auth.sub,
+        createdById: existing.created_by || null,
+        createdByName: existing.created_by_name || null,
         sharedWorkspaceId: targetWallet.sharedWorkspaceId,
         entryDate: nextDate,
         type: body.type === 'income' ? 'income' : 'expense',
@@ -1507,6 +1519,7 @@ ledgerRoutes.post('/transactions/upsert', requireAuth, async (c) => {
       id: candidateId,
       ownerId: scope.ownerId,
       actorId: auth.sub,
+      createdByName: body.createdByName ? String(body.createdByName) : null,
       sharedWorkspaceId: scope.sharedWorkspaceId || body.sharedWorkspaceId || null,
       entryDate: String(body.date || new Date().toISOString().slice(0, 10)),
       type: body.type === 'income' ? 'income' : 'expense',
@@ -1635,6 +1648,7 @@ ledgerRoutes.post('/sync', requireAuth, async (c) => {
         id: String(tx.id),
         ownerId: auth.sub,
         actorId: auth.sub,
+        createdByName: tx.createdByName ? String(tx.createdByName) : null,
         entryDate: String(tx.date || new Date().toISOString().slice(0, 10)),
         type: tx.type === 'income' ? 'income' : 'expense',
         category: String(tx.category || 'cat_expense_other'),

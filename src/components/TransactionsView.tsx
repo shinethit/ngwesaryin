@@ -871,10 +871,12 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
   // state at render time, never a stored value.
   const showHeaderReset = activeFilterCount > (timeFilter === 'all' ? 0 : 1);
   // [v7.6.68] Drop-down label (exactly one thing — see
-  // monthDropdownLabel.ts) and card-header wallet label (the
-  // wallet name when there is only one wallet in total).
+  // monthDropdownLabel.ts) and card-header wallet label.
+  // [v7.7.92] The label takes the scoped wallet LIST, not its
+  // count: exactly one wallet in scope shows that wallet's
+  // name (user order 2026-12-21), several keep the count.
   const monthDropdownLabel = getMonthDropdownLabel(timeFilter, selectedMonthPrefix, lang);
-  const walletHeaderLabel = getWalletHeaderLabel(wallets, balanceScopeWallets.length, lang);
+  const walletHeaderLabel = getWalletHeaderLabel(wallets, balanceScopeWallets, lang);
 
   return (
     <div className="space-y-3 records-area-font">
@@ -984,15 +986,21 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                 if (next) setFiltersExpandedPersist(false);
               }}
               aria-expanded={walletDropdownOpen}
-              className="inline-flex min-w-11 min-h-11 items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
-              title={pick('ပိုက်ဆံအိတ် ရွေးချယ်ရန်', 'Choose wallets', lang)}
+              // [v7.7.92] A long wallet name truncates inside this
+              // cap (ellipsis) so the chevron, eye, reset and
+              // refresh buttons always stay on the row at phone
+              // width; the full name rides in title/aria-label.
+              className="inline-flex min-w-11 min-h-11 max-w-[9rem] sm:max-w-[14rem] items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
+              data-wallet-header-button
+              title={`${walletHeaderLabel} — ${pick('ပိုက်ဆံအိတ် ရွေးချယ်ရန်', 'Choose wallets', lang)}`}
+              aria-label={`${walletHeaderLabel} — ${pick('ပိုက်ဆံအိတ် ရွေးချယ်ရန်', 'Choose wallets', lang)}`}
             >
-              {/* [v7.6.68] One wallet in total: its name shows;
-                  more than one: the count display, as before. */}
-              <span className="min-w-0 truncate">
+              {/* [v7.7.92] Exactly one wallet in scope: its name;
+                  several: the count display, as before. */}
+              <span className="min-w-0 truncate" data-wallet-header-label>
                 {walletHeaderLabel}
               </span>
-              <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+              <ChevronDown className="w-3.5 h-3.5 opacity-80 shrink-0" />
             </button>
             <button
               type="button"

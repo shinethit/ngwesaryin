@@ -33,6 +33,7 @@ import { computeDailyStreak } from '../features/achievements/badges';
 import { buildWalletMap, isWalletMatch, isTransferTransaction, convertTxToMMK as sharedConvertTxToMMK, isSharedWallet } from '../utils/walletBalance';
 import { isReconcileTransaction } from '../utils/financialHealth';
 import { scopeBudgetsToPick, scopeByWalletId } from '../utils/walletScope';
+import { getSingleWalletLabel } from '../utils/walletHeaderLabel';
 import { TrialStrip } from './TrialStrip';
 import { t, type Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl, textOf } from '../utils/i18nText';
@@ -1249,7 +1250,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     {pick('ငွေကြေး အလိုက် ခွဲခြမ်းချက်', 'Currency Breakdown', lang)}
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    {pickTpl('ပိုက်ဆံအိတ် {0} ခု · ငွေကြေး {1} မျိုး', '{0} wallets · {1} currencies', lang, scopedWallets.length, currencyBreakdownData.length)}
+                    {/* [v7.7.92] One wallet in scope: its name, not a bare count of one. */}
+                    {scopedWallets.length === 1 && getSingleWalletLabel(scopedWallets[0], lang)
+                      ? pickTpl('{0} · ငွေကြေး {1} မျိုး', '{0} · {1} currencies', lang, getSingleWalletLabel(scopedWallets[0], lang), currencyBreakdownData.length)
+                      : pickTpl('ပိုက်ဆံအိတ် {0} ခု · ငွေကြေး {1} မျိုး', '{0} wallets · {1} currencies', lang, scopedWallets.length, currencyBreakdownData.length)}
                   </p>
                 </div>
               </div>

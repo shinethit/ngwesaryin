@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Cloud, RefreshCw, Trash2, X, ShieldAlert, CheckCircle2, Layers } from 'lucide-react';
 import { syncQueue, SyncQueueItem } from '../lib/syncQueue';
-import { friendlySyncErrorMessage } from '../utils/syncErrorMessage';
+import { friendlySyncErrorMessage, syncErrorLabel } from '../utils/syncErrorMessage';
+import { isPostgresEngine, resolveDbEngine } from '../lib/dbEngine';
+import { getSyncPullState, subscribeSyncPullState, syncPullLabel } from '../utils/syncPullState';
 // [v7.5.99 top-up] Pending sync items carry any wallet currency:
 // formatLakhs is aliased to the lakh-only form so no foreign-currency
 // amount ever gains a ကျပ် suffix.
@@ -43,6 +45,10 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
   const [failedItems, setFailedItems] = useState<SyncQueueItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  // [v7.7.92] Live / cached / failed Cloud pull, shown honestly in
+  // the header — a stale device no longer looks freshly loaded.
+  const [pullState, setPullState] = useState(getSyncPullState());
+  useEffect(() => subscribeSyncPullState(setPullState), []);
 
   const loadQueue = () => {
     setQueueItems(syncQueue.getQueue());
@@ -280,6 +286,11 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                 {pendingDeleteCount > 0 && (
                   <> · {pick(`ဖျက်ရန် ကျန် (${pendingDeleteCount} ခု)`, `${pendingDeleteCount} delete(s) pending`, lang)}</>
                 )}
+                {isPostgresEngine() && (
+                  <span data-sync-pull-state={pullState.status} className="block">
+                    {syncPullLabel(pullState, lang)}
+                  </span>
+                )}
               </p>
             </div>
           </div>
@@ -368,12 +379,12 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                         </div>
                       )}
 
-                      {/* Exact Error Message from Firestore Operation */}
+                      {/* [v7.7.92] Exact error, headed for the engine this session writes to */}
                       {item.lastError && (
                         <div className="p-2.5 rounded-xl bg-rose-100/80 border border-rose-300 text-xs text-rose-950 space-y-1">
                           <div className="font-bold flex items-center gap-1 text-rose-900">
                             <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                            <span>{pick('Firestore Operation Error:', 'Firestore Error Message:', lang)}</span>
+                            <span>{syncErrorLabel(resolveDbEngine(), lang)}</span>
                           </div>
                           <p className="font-mono text-[11px] bg-white p-2 rounded-lg border border-rose-200 text-rose-900 break-all">
                             {friendlySyncErrorMessage(item.lastError, lang) || item.lastError}
@@ -458,7 +469,7 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                           <div className="p-2.5 rounded-xl bg-rose-100/80 border border-rose-300 text-xs text-rose-950 space-y-1">
                             <div className="font-bold flex items-center gap-1 text-rose-900">
                               <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                              <span>{pick('Firestore Operation Error:', 'Firestore Error Message:', lang)}</span>
+                              <span>{syncErrorLabel(resolveDbEngine(), lang)}</span>
                             </div>
                             <p className="font-mono text-[11px] bg-white p-2 rounded-lg border border-rose-200 text-rose-900 break-all">
                               {friendlySyncErrorMessage(item.lastError, lang) || item.lastError}

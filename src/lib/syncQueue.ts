@@ -149,6 +149,38 @@ export function partitionQueueExecutionChunks(items: SyncQueueItem[]): SyncQueue
   return chunks;
 }
 
+/** [v7.7.92] One entity's task identity: type + id + target user. */
+export function sameSyncTaskEntity(
+  a: { entityType: string; entityId: string; targetUid: string },
+  b: { entityType: string; entityId: string; targetUid: string },
+): boolean {
+  return a.entityType === b.entityType && a.entityId === b.entityId && a.targetUid === b.targetUid;
+}
+
+/**
+ * [v7.7.92] Dead-letter coalesce: at most ONE failed item per
+ * entity, newest wins. The old move filtered by task id only, so
+ * every re-queued copy of the same entity dead-lettered as another
+ * duplicate (the four identical GLOBALWALLETPICK failures).
+ */
+export function coalesceDeadLetter(
+  deadLetter: SyncQueueItem[],
+  task: SyncQueueItem,
+): SyncQueueItem[] {
+  return [
+    ...deadLetter.filter((i) => i.id !== task.id && !sameSyncTaskEntity(i, task)),
+    { ...task, status: 'failed' as const },
+  ];
+}
+
+/** [v7.7.92] A fresh enqueue supersedes that entity's failed copy. */
+export function withoutDeadLettersFor(
+  deadLetter: SyncQueueItem[],
+  entity: { entityType: string; entityId: string; targetUid: string },
+): SyncQueueItem[] {
+  return deadLetter.filter((i) => !sameSyncTaskEntity(i, entity));
+}
+
 type QueueListener = (items: SyncQueueItem[], isProcessing: boolean) => void;
 
 export class SyncQueueManager {
@@ -303,10 +335,24 @@ export class SyncQueueManager {
     this.saveDeadLetter();
   }
 
+  /**
+   * [v7.7.92] A fresh queued task supersedes this entity's failed
+   * copy, so one entity is never queued AND dead-lettered at once.
+   * Called only from upsertQueuedTask's insert/replace paths, after
+   * both delete-wins gates — a refused upsert never clears a
+   * dead-lettered (or pending) delete.
+   */
+  private supersedeDeadLettersFor(entity: { entityType: string; entityId: string; targetUid: string }) {
+    const kept = withoutDeadLettersFor(this.deadLetter, entity);
+    if (kept.length !== this.deadLetter.length) {
+      this.deadLetter = kept;
+      this.saveDeadLetter();
+    }
+  }
+
   /** Move an item to the dead-letter list and remove it from the queue. */
   private moveToDeadLetter(task: SyncQueueItem) {
-    this.deadLetter = this.deadLetter.filter((i) => i.id !== task.id);
-    this.deadLetter.push({ ...task, status: 'failed' });
+    this.deadLetter = coalesceDeadLetter(this.deadLetter, task);
     this.queue = this.queue.filter((q) => q.id !== task.id);
     this.saveDeadLetter();
     // [v7.6.52] Subscribers (SyncStatusDrawer) must refresh: a
@@ -688,11 +734,12 @@ export class SyncQueueManager {
             : newIdempotencyKey(),
       };
       this.queue[existingIdx] = newItem;
+      this.supersedeDeadLettersFor(newItem);
       return prev.id;
     }
 
     const taskId = generateEntityId('task');
-    this.queue.push({
+    const newItem: SyncQueueItem = {
       id: taskId,
       entityType,
       entityId,
@@ -703,7 +750,9 @@ export class SyncQueueManager {
       retryCount: 0,
       status: 'pending',
       idempotencyKey: isUuid(idempotencyKey) ? idempotencyKey : newIdempotencyKey(),
-    });
+    };
+    this.queue.push(newItem);
+    this.supersedeDeadLettersFor(newItem);
     return taskId;
   }
 

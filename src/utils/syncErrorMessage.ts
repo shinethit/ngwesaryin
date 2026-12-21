@@ -10,6 +10,7 @@
 // so nothing renders, exactly as before. The sync/retry logic itself
 // is untouched.
 import type { Lang } from './i18n';
+import type { DbEngineMode } from '../lib/dbEngine';
 import { pick } from './i18nText';
 export function friendlySyncErrorMessage(
   raw: string | null | undefined,
@@ -49,4 +50,17 @@ export function friendlySyncErrorMessage(
     return pick('ဒေတာသိမ်းခွင့် မရှိပါ။ ပြန်ဝင်ပြီး ပြန်ကြိုးစားပါ။', 'You do not have permission to save. Sign in again and retry.', lang);
   }
   return pick('Sync မအောင်မြင်ပါ။ ခဏနေပြီး ပြန်ကြိုးစားပါ။', 'Sync failed. Please try again shortly.', lang);
+}
+
+/**
+ * [v7.7.92] Engine-honest error heading. The drawer hard-coded
+ * "Firestore Operation Error:" even on a Postgres session, naming
+ * a database that session never wrote to. Postgres sessions say
+ * Cloud sync; the Firestore engine keeps its exact old wording.
+ */
+export function syncErrorLabel(engine: DbEngineMode, lang: Lang): string {
+  if (engine === 'postgres') {
+    return pick('Cloud Sync အမှား:', 'Cloud sync error:', lang);
+  }
+  return pick('Firestore Operation Error:', 'Firestore Error Message:', lang);
 }

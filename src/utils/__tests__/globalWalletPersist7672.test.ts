@@ -117,9 +117,9 @@ describe('version history for v7.6.72', () => {
   // [v7.7.0] The wallet-persistence entry is now at [28]. Constants roll; the entry
   // lookup moves with each release; the entry's own pins are unchanged.
   it('is the current version with the wallet-persistence entry', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.91");
-    expect(CURRENT_BUILD_NUMBER).toBe(500);
-    const entry = VERSION_HISTORY[114];
+    expect(CURRENT_APP_VERSION).toBe("v7.7.92");
+    expect(CURRENT_BUILD_NUMBER).toBe(501);
+    const entry = VERSION_HISTORY[115];
     expect(entry.version).toBe('v7.6.72');
     expect(entry.buildNumber).toBe(386);
     expect(entry.changesMy.join(' ')).toContain('ပိုက်ဆံအိတ်');
@@ -142,7 +142,7 @@ describe('version history for v7.6.72', () => {
 
   it('covers all seven changes, including the card search button, the reconcile-health exclusion, and the iPhone print fix', () => {
     // [v7.7.0] The 72 entry moved to [28]; its seven changes are unchanged.
-    const entry = VERSION_HISTORY[114];
+    const entry = VERSION_HISTORY[115];
     expect(entry.changesMy).toHaveLength(7);
     expect(entry.changesEn).toHaveLength(7);
     expect(entry.changesMy[4]).toContain('ရှာရန်');
@@ -161,7 +161,7 @@ describe('filter sheet items 2, 3, 4 + card search button (v7.6.72)', () => {
     expect(TX_VIEW_SRC).toContain('hideTrigger');
     expect(TX_VIEW_SRC).toContain('open={walletDropdownOpen}');
     expect(TX_VIEW_SRC).toContain('onOpenChange={setWalletDropdownOpen}');
-    expect(TX_VIEW_SRC).toContain("title={pick('ပိုက်ဆံအိတ် ရွေးချယ်ရန်', 'Choose wallets', lang)}");
+    expect(TX_VIEW_SRC).toContain("title={`${walletHeaderLabel} — ${pick('ပိုက်ဆံအိတ် ရွေးချယ်ရန်', 'Choose wallets', lang)}`}");
     // Mutual exclusion: opening the sheet closes the dropdown and vice versa.
     expect(TX_VIEW_SRC).toContain('if (next) setWalletDropdownOpen(false);');
     expect(TX_VIEW_SRC).toContain('if (next) setFiltersExpandedPersist(false);');

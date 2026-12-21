@@ -62,7 +62,8 @@ import { decidePotsSnapshot } from '../utils/userDocSync';
 import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
 import { dedupeVersionedTransactions, mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
 import { partitionLocalVoidCopies, serverVoidedTxIds } from '../utils/voidReconciliation';
-import { dispatchLedgerChanged, installAutoSyncTriggers } from '../utils/autoSync';
+import { createLedgerStampGate, dispatchLedgerChanged, installAutoSyncTriggers } from '../utils/autoSync';
+import { recordSyncPull } from '../utils/syncPullState';
 import { apiFetchLedgerChanges, getHasAccessToken, subscribeAccessTokenPresence } from '../lib/postgresApiClient';
 import { connectLedgerEvents } from '../lib/ledgerEvents';
 
@@ -306,7 +307,7 @@ export function useCloudListeners({
           // records, or purge void copies — a stale cache treated
           // as truth clobbers newer local/server state. Merge
           // additively only; the next live pull reconciles.
-          if (cancelled) return;
+          if (cancelled) return false;
           isRemoteUpdateRef.current = true;
           if (Array.isArray(state.wallets) && state.wallets.length > 0 && !kindBusy('wallets', 'sharedWallets')) {
             setWallets(state.wallets);
@@ -417,6 +418,12 @@ export function useCloudListeners({
             );
           }
           setIsCloudLoaded(true);
+          // [v7.7.92] Honest pull state for the sync drawer, and the
+          // stamp gate's verdict: only LIVE Cloud data counts as a
+          // successful hydrate — a cached snapshot must never
+          // advance the change stamp or pose as fresh.
+          recordSyncPull({ ok: !fromCache, fromCache });
+          return !fromCache;
         } catch (err) {
           // [v7.7.90] Never silent: a failed pull looked exactly like
           // "no new records" on the other device. Surface it (App
@@ -424,12 +431,14 @@ export function useCloudListeners({
           console.warn('[useCloudListeners] PG hydrate failed:', err);
           if (!cancelled) {
             setIsCloudLoaded(true);
+            recordSyncPull({ ok: false });
             if (typeof window !== 'undefined') {
               window.dispatchEvent(new CustomEvent('ngwe:pg-hydrate-error', {
                 detail: { message: err instanceof Error ? err.message : String(err) },
               }));
             }
           }
+          return false;
         }
       };
 
@@ -444,23 +453,29 @@ export function useCloudListeners({
       // honoured right after it instead of dropped. The push is
       // fired, not awaited — a slow queue must not delay the pull
       // (pending kinds are protected inside runPgHydrate).
-      let hydrateInFlight = false;
+      // [v7.7.92] Returns whether the LAST hydrate brought live
+      // Cloud data. A call during a slow hydrate queues the
+      // trailing re-run and shares its promise, so the stamp gate
+      // always judges a pull that STARTED after its change signal.
+      let hydratePromise: Promise<boolean> | null = null;
       let hydrateQueued = false;
-      const autoSyncNow = () => {
-        if (cancelled) return;
+      const autoSyncNow = (): Promise<boolean> => {
+        if (cancelled) return Promise.resolve(false);
         void syncQueue.processQueue();
-        if (hydrateInFlight) { hydrateQueued = true; return; }
-        hydrateInFlight = true;
-        void (async () => {
+        if (hydratePromise) { hydrateQueued = true; return hydratePromise; }
+        hydratePromise = (async () => {
+          let live = false;
           try {
             do {
               hydrateQueued = false;
-              await runPgHydrate();
+              live = await runPgHydrate();
             } while (hydrateQueued && !cancelled);
           } finally {
-            hydrateInFlight = false;
+            hydratePromise = null;
           }
+          return live;
         })();
+        return hydratePromise;
       };
       autoSyncNow();
       const onOnline = () => {
@@ -479,24 +494,26 @@ export function useCloudListeners({
       // full state only when the server stamp moved. A full pull
       // still runs every 5th interval (stamp does not cover every
       // domain kind) and on focus/visible/online/manual/SSE.
-      let ledgerStamp: string | null = null;
+      // [v7.7.92] The stamp advances ONLY after a live pull
+      // succeeds (createLedgerStampGate) — a failed or cached
+      // hydrate keeps the old stamp, so the next light-check still
+      // sees the change instead of losing it until the full pull.
+      const stampGate = createLedgerStampGate(() => autoSyncNow());
       let intervalCount = 0;
       const intervalSync = () => {
         if (cancelled) return;
         void syncQueue.processQueue();
         intervalCount++;
-        if (!ledgerStamp || intervalCount % 5 === 0) {
+        if (!stampGate.current() || intervalCount % 5 === 0) {
           autoSyncNow();
           dispatchLedgerChanged('interval-full');
           return;
         }
-        void apiFetchLedgerChanges(ledgerStamp)
+        void apiFetchLedgerChanges(stampGate.current())
           .then(({ changed, stamp }) => {
-            if (stamp) ledgerStamp = stamp;
-            if (changed && !cancelled) {
-              autoSyncNow();
-              dispatchLedgerChanged('light-check');
-            }
+            if (cancelled) return;
+            if (changed && !cancelled) dispatchLedgerChanged('light-check');
+            void stampGate.onLightCheck({ changed, stamp });
           })
           .catch(() => {
             if (!cancelled) {
@@ -530,15 +547,17 @@ export function useCloudListeners({
         },
         onReady: (stamp) => {
           // [v7.7.90] Reconnect gap: mutations during the disconnect
-          // produced no event. A ready stamp different from the last
-          // known stamp means the workspace moved — pull now instead
-          // of waiting for the poll (first ready: initial hydrate
-          // already ran, just record the stamp).
-          if (stamp && ledgerStamp && stamp !== ledgerStamp) {
-            autoSyncNow();
-            dispatchLedgerChanged('sse-reconnect');
-          }
-          if (stamp) ledgerStamp = stamp;
+          // produced no event — pull now instead of waiting for the
+          // poll. [v7.7.92] The pull goes through the stamp gate on
+          // EVERY ready (first connect included: the initial
+          // hydrate may have been cached, failed, or raced a change
+          // this stamp already covers), and the stamp advances only
+          // if that pull was live. The dispatch reason stays
+          // 'sse-reconnect' so journal/planner listeners are
+          // unchanged.
+          if (cancelled) return;
+          dispatchLedgerChanged('sse-reconnect');
+          void stampGate.onReady(stamp);
         },
       });
       window.addEventListener('ngwe:pg-sync-request', onSyncReq);

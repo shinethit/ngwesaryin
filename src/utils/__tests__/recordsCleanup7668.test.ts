@@ -15,6 +15,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { getMonthDropdownLabel } from '../../utils/monthDropdownLabel';
 import { getWalletHeaderLabel } from '../../utils/walletHeaderLabel';
+import type { Wallet } from '../../types';
+
+// [v7.7.92] Minimal wallet for label tests (the helper now takes
+// the scoped wallet list, not a count).
+const wl = (name: string, nameEn: string): Wallet =>
+  ({ id: name || 'x', name, nameEn, balance: 0, color: '', icon: '' }) as Wallet;
 import {
   VERSION_HISTORY,
   CURRENT_APP_VERSION,
@@ -86,40 +92,39 @@ describe('month drop-down label: exactly one thing (v7.6.68 correction 1)', () =
   });
 });
 
-describe('wallet header label: name when one wallet in total (v7.6.68 correction 2)', () => {
+describe('wallet header label: name when one wallet in total (v7.6.68), one in scope (v7.7.92)', () => {
   it('exactly one wallet shows its name', () => {
-    expect(getWalletHeaderLabel([{ name: 'Cash', nameEn: 'Cash' }], 1, 'my')).toBe('Cash');
-    expect(getWalletHeaderLabel([{ name: 'အိမ်', nameEn: 'Home' }], 1, 'my')).toBe('အိမ်');
-    expect(getWalletHeaderLabel([{ name: 'အိမ်', nameEn: 'Home' }], 1, 'en')).toBe('Home');
+    expect(getWalletHeaderLabel([wl('Cash', 'Cash')], [wl('Cash', 'Cash')], 'my')).toBe('Cash');
+    expect(getWalletHeaderLabel([wl('အိမ်', 'Home')], [wl('အိမ်', 'Home')], 'my')).toBe('အိမ်');
+    expect(getWalletHeaderLabel([wl('အိမ်', 'Home')], [wl('အိမ်', 'Home')], 'en')).toBe('Home');
   });
 
   it('an empty English name falls back to the Myanmar name', () => {
-    expect(getWalletHeaderLabel([{ name: 'Cash', nameEn: '' }], 1, 'en')).toBe('Cash');
+    expect(getWalletHeaderLabel([wl('Cash', '')], [wl('Cash', '')], 'en')).toBe('Cash');
   });
 
   it('an empty name falls back to the count display, never blank', () => {
-    expect(getWalletHeaderLabel([{ name: '', nameEn: '' }], 1, 'my')).toBe('ပိုက်ဆံအိတ် 1 ခု');
-    expect(getWalletHeaderLabel([{ name: '', nameEn: '' }], 1, 'en')).toBe('1 wallet');
+    expect(getWalletHeaderLabel([wl('', '')], [wl('', '')], 'my')).toBe('ပိုက်ဆံအိတ် 1 ခု');
+    expect(getWalletHeaderLabel([wl('', '')], [wl('', '')], 'en')).toBe('1 wallet');
   });
 
-  it('more than one wallet shows the count display as before', () => {
-    const two = [
-      { name: 'Cash', nameEn: 'Cash' },
-      { name: 'Bank', nameEn: 'Bank' },
-    ];
-    expect(getWalletHeaderLabel(two, 2, 'my')).toBe('ပိုက်ဆံအိတ် 2 ခု');
-    expect(getWalletHeaderLabel(two, 2, 'en')).toBe('2 wallets');
-    // One wallet picked out of many: still the count display.
-    expect(getWalletHeaderLabel(two, 1, 'my')).toBe('ပိုက်ဆံအိတ် 1 ခု');
-    expect(getWalletHeaderLabel(two, 1, 'en')).toBe('1 wallet');
-    expect(getWalletHeaderLabel([], 0, 'my')).toBe('ပိုက်ဆံအိတ် 0 ခု');
-    expect(getWalletHeaderLabel([], 0, 'en')).toBe('0 wallets');
+  it('more than one wallet: several in scope keep the count, one picked shows its NAME (v7.7.92 user order)', () => {
+    const two = [wl('Cash', 'Cash'), wl('Bank', 'Bank')];
+    expect(getWalletHeaderLabel(two, two, 'my')).toBe('ပိုက်ဆံအိတ် 2 ခု');
+    expect(getWalletHeaderLabel(two, two, 'en')).toBe('2 wallets');
+    // [v7.7.92] Supersedes the v7.6.68 count here: the user asked
+    // for the wallet name instead of a bare count of one.
+    expect(getWalletHeaderLabel(two, [two[1]], 'my')).toBe('Bank');
+    expect(getWalletHeaderLabel(two, [two[1]], 'en')).toBe('Bank');
+    expect(getWalletHeaderLabel([], [], 'my')).toBe('ပိုက်ဆံအိတ် 0 ခု');
+    expect(getWalletHeaderLabel([], [], 'en')).toBe('0 wallets');
   });
 
-  it('the card uses the helper over the total wallet list', () => {
-    expect(TX_SRC).toContain('getWalletHeaderLabel(wallets, balanceScopeWallets.length, lang)');
+  it('the card uses the helper over the total list and the scoped list', () => {
+    expect(TX_SRC).toContain('getWalletHeaderLabel(wallets, balanceScopeWallets, lang)');
     expect(TX_SRC).toContain('{walletHeaderLabel}');
     expect(WALLET_LABEL_SRC).toContain('wallets.length === 1');
+    expect(WALLET_LABEL_SRC).toContain('scopeWallets.length === 1');
     expect(WALLET_LABEL_SRC).toContain('ပိုက်ဆံအိတ် ${scopeCount} ခု');
   });
 });
@@ -212,21 +217,21 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.91");
-    expect(CURRENT_BUILD_NUMBER).toBe(500);
-    expect(VERSION_JSON.version).toBe("v7.7.91");
-    expect(VERSION_JSON.buildNumber).toBe(500);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.92");
+    expect(CURRENT_BUILD_NUMBER).toBe(501);
+    expect(VERSION_JSON.version).toBe("v7.7.92");
+    expect(VERSION_JSON.buildNumber).toBe(501);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.91");
-    expect(entry.buildNumber).toBe(500);
+    expect(entry.version).toBe("v7.7.92");
+    expect(entry.buildNumber).toBe(501);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("စာရင်း နှစ်ခါ မဝင်တော့ပါ၊ ပြန်ပို့လည်း တစ်ခါပဲ");
-    expect(entry.titleEn).toBe("No more double entries, resends count once");
+    expect(entry.titleMy).toBe("Sync Failed ထပ်နေတာတွေ ရှင်းပြီး Cloud အခြေအနေ အမှန်ပြပါပြီ");
+    expect(entry.titleEn).toBe("Duplicate sync failures cleared, Cloud state shown honestly");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
-    expect(entry.changesMy).toHaveLength(3);
-    expect(entry.changesEn).toHaveLength(3);
+    expect(entry.changesMy).toHaveLength(4);
+    expect(entry.changesEn).toHaveLength(4);
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

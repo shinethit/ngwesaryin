@@ -181,6 +181,50 @@ export function dispatchLedgerChanged(
   } catch { /* the next poll / focus pull still refreshes the journal */ }
 }
 
+/**
+ * [v7.7.92] Ledger change-stamp gate. Root causes this closes:
+ * (1) an SSE ready only STORED the new stamp on first connect and
+ * advanced it before the reconnect pull succeeded, so changes
+ * missed while disconnected (or during a raced first hydrate)
+ * looked "unchanged" to the light-check until the next full pull;
+ * (2) the light-check advanced the stamp BEFORE the hydrate
+ * succeeded, so one failed/cached hydrate lost that change signal
+ * the same way. The rule now: ready always pulls, and the stamp
+ * advances only after a LIVE pull succeeds (the pull callback
+ * returns false for a cached snapshot or a failure). A light-check
+ * that reports no change may keep the stamp it was given — there
+ * is nothing to apply.
+ */
+export interface LedgerStampGate {
+  current(): string | null;
+  /** SSE ready: pull first, advance only on live success. */
+  onReady(stamp: string | null): Promise<boolean>;
+  /** Light-check result: pull+advance when changed, keep when not. */
+  onLightCheck(result: { changed: boolean; stamp: string | null }): Promise<boolean>;
+}
+
+export function createLedgerStampGate(
+  pull: () => Promise<boolean>,
+): LedgerStampGate {
+  let stamp: string | null = null;
+  const pullAndAdvance = async (next: string | null): Promise<boolean> => {
+    const ok = await pull();
+    if (ok && next) stamp = next;
+    return ok;
+  };
+  return {
+    current: () => stamp,
+    onReady: (next) => pullAndAdvance(next),
+    onLightCheck: async ({ changed, stamp: next }) => {
+      if (!changed) {
+        if (next) stamp = next;
+        return false;
+      }
+      return pullAndAdvance(next);
+    },
+  };
+}
+
 /** Journal refetches never start closer together than this. */
 export const JOURNAL_REFRESH_MIN_INTERVAL_MS = 3_000;
 

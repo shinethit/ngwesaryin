@@ -6,6 +6,7 @@ import { effectiveIncludeInTotals, isSharedWallet } from '../utils/walletBalance
 import { useAuth } from '../context/AuthContext';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
+import { getSingleWalletLabel } from '../utils/walletHeaderLabel';
 
 
 interface MultiWalletSelectorProps {
@@ -94,6 +95,10 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
 
   // [v7.5.55] "Separate" wallets (includeInTotals === false) are excluded
   // from the Dashboard balance when all wallets are shown (A14).
+  // [v7.7.92] The picked wallets that still exist (a deleted id
+  // drops out) — the popover footer names a single pick instead
+  // of counting it (user order 2026-12-21).
+  const pickedWallets = wallets.filter((w) => selectedWalletIds.includes(w.id));
   const includedCount = wallets.filter((w) => effectiveIncludeInTotals(w, sharedWalletScopeOverrides)).length;
   const separateCount = wallets.length - includedCount;
 
@@ -422,7 +427,9 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
                   : (separateCount > 0
                       ? `${includedCount} included wallets combined (${separateCount} separate not included)`
                       : 'All wallets selected')
-                : pickTpl('{0} ခု ရွေးချယ်ထားပါသည်', '{0} wallets selected', lang, selectedWalletIds.length)}
+                : pickedWallets.length === 1 && getSingleWalletLabel(pickedWallets[0], lang)
+                ? pickTpl('“{0}” ရွေးချယ်ထားပါသည်', '“{0}” selected', lang, getSingleWalletLabel(pickedWallets[0], lang))
+                : pickTpl('{0} ခု ရွေးချယ်ထားပါသည်', '{0} wallets selected', lang, pickedWallets.length)}
             </span>
             <button
               type="button"

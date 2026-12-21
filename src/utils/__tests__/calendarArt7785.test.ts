@@ -82,7 +82,7 @@ describe('twelve creative months (v7.7.85)', () => {
     // Service worker: version stamp only, no new precache rules,
     // and every chunk (art included) is precached by the manifest.
     const sw = read('../../../public/sw.js');
-    expect(sw).toContain("const APP_VERSION = 'v7.7.91';");
+    expect(sw).toContain("const APP_VERSION = 'v7.7.92';");
     expect(sw).toContain('/asset-manifest.json');
     expect(sw).not.toContain('monthArt');
   });
@@ -96,11 +96,11 @@ describe('twelve creative months (v7.7.85)', () => {
 
   it('version 7.7.86 / 495, bullets, no admin or server', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.91');
-    expect(v.buildNumber).toBe(500);
+    expect(v.version).toBe('v7.7.92');
+    expect(v.buildNumber).toBe(501);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
-    expect(v.changesMy).toHaveLength(3);
-    expect(v.changesEn).toHaveLength(3);
+    expect(v.changesMy).toHaveLength(4);
+    expect(v.changesEn).toHaveLength(4);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
   });

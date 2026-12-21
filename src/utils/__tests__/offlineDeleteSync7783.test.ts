@@ -34,7 +34,10 @@ const store = new Map<string, string>();
 };
 const { SyncQueueManager } = await import('../../lib/syncQueue');
 
-const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+// [v7.7.92] Windows leg: CRLF checkouts must read the same source
+// text as LF ones (multi-line pins below), backslash paths too.
+const read = (rel: string) =>
+  readFileSync(new URL(rel.replace(/\\/g, '/'), import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 beforeEach(() => { executed.length = 0; store.clear(); vi.useFakeTimers(); });
 afterEach(() => vi.useRealTimers());
@@ -120,8 +123,8 @@ describe('3. cached manual pull is never server truth', () => {
 
   it('version 7.7.86/495, no banned words in changelog', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.91');
-    expect(v.buildNumber).toBe(500);
+    expect(v.version).toBe('v7.7.92');
+    expect(v.buildNumber).toBe(501);
     const text = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     expect(text).not.toContain('admin');
     expect(text).not.toContain('server');

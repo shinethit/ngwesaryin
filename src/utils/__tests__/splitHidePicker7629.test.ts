@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.86");
-    expect(CURRENT_BUILD_NUMBER).toBe(495);
-    expect(VERSION_JSON.version).toBe("v7.7.86");
-    expect(VERSION_JSON.buildNumber).toBe(495);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.87");
+    expect(CURRENT_BUILD_NUMBER).toBe(496);
+    expect(VERSION_JSON.version).toBe("v7.7.87");
+    expect(VERSION_JSON.buildNumber).toBe(496);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.86");
-    expect(entry.buildNumber).toBe(495);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းမှာ နောက်ခံပုံကို အကွက်တွေအောက်မှာပဲ ဆွဲဆန့်ထားပြီး အကွက်တွေက ကပ်လျက် ဖောက်ထွင်းမြင်ရလို့ လူပုံတွေ အကွက်တွေထဲ ပြတ်တောက်နေကာ လာဘ်ကောင်အဖွဲ့ကလည်း အကွက်လွတ်ထဲ ညှပ်ထားလို့ ဒီဇင်ဘာမှာ တံဆိပ်လေးလို သေးသွားခဲ့ပါတယ်။ အတည်ပြုထားတဲ့ စမ်းသပ်ပုံနဲ့ မတူတာ မှန်ပါတယ်။");
+    expect(entry.version).toBe("v7.7.87");
+    expect(entry.buildNumber).toBe(496);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ်ရေးအချက်အလက် မူဝါဒ စာမျက်နှာမှာ အဓိက လိပ်စာ မသတ်မှတ်ထားလို့ လိပ်စာ နှစ်မျိုးလုံးက စာမျက်နှာ အတူတူ နှစ်ခု ဖြစ်နေတယ်လို့ ရှာဖွေရေးစနစ်က သတိပေးခဲ့ပါသည်။ robots.txt နဲ့ sitemap.xml ကလည်း ဖိုင်အစစ် မရှိလို့ အက်ပ် စာမျက်နှာကိုပဲ ပြန်ပြနေခဲ့ပါသည်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

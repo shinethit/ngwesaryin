@@ -22,6 +22,12 @@
 /privacy.html
   Cache-Control: no-cache, no-store, must-revalidate
 
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+
 /__/auth/*
   X-Frame-Options: SAMEORIGIN
   Cache-Control: no-store

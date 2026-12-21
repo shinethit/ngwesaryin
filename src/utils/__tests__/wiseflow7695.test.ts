@@ -32,18 +32,18 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.86');
-    expect(CURRENT_BUILD_NUMBER).toBe(495);
-    expect(VERSION_JSON.version).toBe('v7.7.86');
-    expect(VERSION_JSON.buildNumber).toBe(495);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.87');
+    expect(CURRENT_BUILD_NUMBER).toBe(496);
+    expect(VERSION_JSON.version).toBe('v7.7.87');
+    expect(VERSION_JSON.buildNumber).toBe(496);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.86');
-    expect(top.buildNumber).toBe(495);
-    expect(top.releaseDate).toBe('2026-12-20');
+    expect(top.version).toBe('v7.7.87');
+    expect(top.buildNumber).toBe(496);
+    expect(top.releaseDate).toBe('2026-12-21');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — အရင်ဗားရှင်းမှာ နောက်ခံပုံကို အကွက်တွေအောက်မှာပဲ ဆွဲဆန့်ထားပြီး အကွက်တွေက ကပ်လျက် ဖောက်ထွင်းမြင်ရလို့ လူပုံတွေ အကွက်တွေထဲ ပြတ်တောက်နေကာ လာဘ်ကောင်အဖွဲ့ကလည်း အကွက်လွတ်ထဲ ညှပ်ထားလို့ ဒီဇင်ဘာမှာ တံဆိပ်လေးလို သေးသွားခဲ့ပါတယ်။ အတည်ပြုထားတဲ့ စမ်းသပ်ပုံနဲ့ မတူတာ မှန်ပါတယ်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — the previous version stretched the scene under the grid only, the edge-to-edge translucent cells sliced the figures across the dates, and the luck-creature group was squeezed into the empty cells, so December showed a tiny stamp. It truly did not match the approved demo.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ်ရေးအချက်အလက် မူဝါဒ စာမျက်နှာမှာ အဓိက လိပ်စာ မသတ်မှတ်ထားလို့ လိပ်စာ နှစ်မျိုးလုံးက စာမျက်နှာ အတူတူ နှစ်ခု ဖြစ်နေတယ်လို့ ရှာဖွေရေးစနစ်က သတိပေးခဲ့ပါသည်။ robots.txt နဲ့ sitemap.xml ကလည်း ဖိုင်အစစ် မရှိလို့ အက်ပ် စာမျက်နှာကိုပဲ ပြန်ပြနေခဲ့ပါသည်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — the privacy page declared no main address, so both hostnames looked like duplicate pages to search engines, and robots.txt and sitemap.xml had no real files, so the app page answered instead.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[79];
+    const second = VERSION_HISTORY[80];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[80];
+    const third = VERSION_HISTORY[81];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

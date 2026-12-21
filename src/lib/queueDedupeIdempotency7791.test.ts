@@ -23,7 +23,7 @@ import {
   idempotencyRequestHash,
   isIdempotencyKey,
   normalizeEndpoint,
-} from '../../server/src/idempotency';
+} from '../../server/src/idempotencyCore';
 
 const h = vi.hoisted(() => {
   const store = new Map<string, string>();

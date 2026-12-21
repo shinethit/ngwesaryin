@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { PictorialImg } from './PictorialImg';
 import { Crown, X, Search, Cloud, RefreshCw, WifiOff, User as UserIcon, Download, ShieldCheck, ChevronRight, Sliders, LogIn, Lock, BookOpen, Share2, History, Clock, Sparkles, HelpCircle, Sun, Moon, Globe } from 'lucide-react';
 import { PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -277,11 +278,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 {user ? (
                   user.photoURL ? (
-                    <img
+                    <PictorialImg
                       src={user.photoURL}
                       alt="avatar"
                       className="w-8 h-8 rounded-full border border-slate-300 object-cover shrink-0"
                       referrerPolicy="no-referrer"
+                      fallback={
+                        <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center font-bold shrink-0">
+                          {user.displayName ? user.displayName[0].toUpperCase() : 'U'}
+                        </div>
+                      }
                     />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center font-bold shrink-0">

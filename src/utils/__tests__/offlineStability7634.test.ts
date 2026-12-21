@@ -144,7 +144,7 @@ describe('service worker: atomic generations (v7.6.34)', () => {
     // [v7.7.14] Per-asset precache with timeouts replaces atomic
     // addAll; the entry shell stays install-critical.
     expect(SW_SRC).toContain("fetchWithTimeout('/index.html', 10000)");
-    expect(SW_SRC).toContain('async function precacheOne(url)');
+    expect(SW_SRC).toContain('async function precacheOne(url, targetCache)'); // [v7.7.89] target = generation or persistent picture cache
     expect(SW_SRC).not.toContain('cache.addAll');
     expect(SW_SRC).toContain('skipWaiting');
   });
@@ -159,8 +159,16 @@ describe('service worker: atomic generations (v7.6.34)', () => {
   it('has no network-first timeout race for shell assets', () => {
     // [v7.7.14] fetchWithTimeout exists for INSTALL fetches only;
     // the fetch handler stays cache-first for the shell.
-    const fetchHandler = SW_SRC.slice(SW_SRC.indexOf("addEventListener('fetch'"));
+    // [v7.7.89] The one later exception is the persistent picture
+    // branch (bounded fetch + one retry on a cache MISS only), so
+    // the shell part of the handler — everything before that
+    // branch — is what must stay free of any timeout race.
+    const fetchHandler = SW_SRC.slice(
+      SW_SRC.indexOf("addEventListener('fetch'"),
+      SW_SRC.indexOf('[v7.7.89] Persistent pictures and fonts'),
+    );
     expect(fetchHandler).not.toContain('fetchWithTimeout');
+    expect(fetchHandler).toContain('isCodeOrHtml');
     expect(SW_SRC).not.toContain('1500');
   });
 
@@ -210,23 +218,23 @@ describe('offline writes queue and flush on reconnect (v7.6.34)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.88");
-    expect(CURRENT_BUILD_NUMBER).toBe(497);
-    expect(VERSION_JSON.version).toBe("v7.7.88");
-    expect(VERSION_JSON.buildNumber).toBe(497);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.89");
+    expect(CURRENT_BUILD_NUMBER).toBe(498);
+    expect(VERSION_JSON.version).toBe("v7.7.89");
+    expect(VERSION_JSON.buildNumber).toBe(498);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.88");
-    expect(entry.buildNumber).toBe(497);
+    expect(entry.version).toBe("v7.7.89");
+    expect(entry.buildNumber).toBe(498);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ကတ်တွေ ရှင်းရှင်းလင်းလင်း၊ နှင်းက အပေါ်ဘားမှာပဲ");
-    expect(entry.titleEn).toBe("Clean cards, snow only in the top bar");
+    expect(entry.titleMy).toBe("ပုံလေးတွေ မပျောက်တော့ပါ၊ အပြာရောင် ? မပေါ်တော့ပါ");
+    expect(entry.titleEn).toBe("Category pictures stay, no more blue question marks");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကတ်တိုင်းရဲ့ အပေါ်အစွန်းမှာ နှင်းပါးပါးလေး ဆွဲထားခဲ့လို့ တကယ့်စာရင်းမျက်နှာမှာ နှင်းနဲ့မတူဘဲ လှိုင်းတွန့်မျဉ်းလေးလို ဖြစ်နေပြီး စာရင်းရှည်လေ ရှုပ်လေ ဖြစ်ခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — a thin snow strip was drawn on the top edge of every card, so on the real Records screen it read as a stray wavy line rather than snow, and a long list only got more cluttered.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပုံဖိုင်တွေ အွန်လိုင်းမှာ အကောင်းအတိုင်း ရှိနေခဲ့ပါတယ်။ ပြဿနာက အက်ပ်ထဲမှာပါ — Version အသစ် တင်တိုင်း အဟောင်း Cache တစ်ခုလုံး ဖျက်ပစ်ခဲ့လို့ ဖုန်းက ဒေါင်းထားပြီးသား အမျိုးအစားခွဲပုံလေးတွေ (ပုံ ၄၆၃ ပုံထဲက အများစု) အကုန်ပျောက်ပြီး ပြန်ဒေါင်းရပါတယ်။ တစ်ရက်အတွင်း Update ၄ ခါ ဖြစ်ပြီး ဖုန်းလိုင်း နှေးနေချိန်မှာ ပုံတွေ ပြန်မရတော့ အပြာရောင် ? တွေ ပေါ်လာတာပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — the picture files online were fine the whole time. The fault was in the app: every update deleted the whole old cache, so the subcategory pictures the phone had already downloaded (most of 463 pictures) were thrown away and had to be fetched again. Four updates in about a day, then a slow phone connection, and the pictures that could not come back showed as blue question marks.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.88");
-    expect(CURRENT_BUILD_NUMBER).toBe(497);
-    expect(VERSION_JSON.version).toBe("v7.7.88");
-    expect(VERSION_JSON.buildNumber).toBe(497);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.89");
+    expect(CURRENT_BUILD_NUMBER).toBe(498);
+    expect(VERSION_JSON.version).toBe("v7.7.89");
+    expect(VERSION_JSON.buildNumber).toBe(498);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.88");
-    expect(top.buildNumber).toBe(497);
+    expect(top.version).toBe("v7.7.89");
+    expect(top.buildNumber).toBe(498);
     expect(top.releaseDate).toBe('2026-12-21');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ကတ်တွေ ရှင်းရှင်းလင်းလင်း၊ နှင်းက အပေါ်ဘားမှာပဲ");
-    expect(top.titleEn).toBe("Clean cards, snow only in the top bar");
+    expect(top.titleMy).toBe("ပုံလေးတွေ မပျောက်တော့ပါ၊ အပြာရောင် ? မပေါ်တော့ပါ");
+    expect(top.titleEn).toBe("Category pictures stay, no more blue question marks");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကတ်တိုင်းရဲ့ အပေါ်အစွန်းမှာ နှင်းပါးပါးလေး ဆွဲထားခဲ့လို့ တကယ့်စာရင်းမျက်နှာမှာ နှင်းနဲ့မတူဘဲ လှိုင်းတွန့်မျဉ်းလေးလို ဖြစ်နေပြီး စာရင်းရှည်လေ ရှုပ်လေ ဖြစ်ခဲ့ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — a thin snow strip was drawn on the top edge of every card, so on the real Records screen it read as a stray wavy line rather than snow, and a long list only got more cluttered.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပုံဖိုင်တွေ အွန်လိုင်းမှာ အကောင်းအတိုင်း ရှိနေခဲ့ပါတယ်။ ပြဿနာက အက်ပ်ထဲမှာပါ — Version အသစ် တင်တိုင်း အဟောင်း Cache တစ်ခုလုံး ဖျက်ပစ်ခဲ့လို့ ဖုန်းက ဒေါင်းထားပြီးသား အမျိုးအစားခွဲပုံလေးတွေ (ပုံ ၄၆၃ ပုံထဲက အများစု) အကုန်ပျောက်ပြီး ပြန်ဒေါင်းရပါတယ်။ တစ်ရက်အတွင်း Update ၄ ခါ ဖြစ်ပြီး ဖုန်းလိုင်း နှေးနေချိန်မှာ ပုံတွေ ပြန်မရတော့ အပြာရောင် ? တွေ ပေါ်လာတာပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — the picture files online were fine the whole time. The fault was in the app: every update deleted the whole old cache, so the subcategory pictures the phone had already downloaded (most of 463 pictures) were thrown away and had to be fetched again. Four updates in about a day, then a slow phone connection, and the pictures that could not come back showed as blue question marks.");
   });
 });

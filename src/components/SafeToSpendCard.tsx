@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { PictorialImg } from './PictorialImg';
 // [v7.7.78] Our own ပစ်တိုင်းထောင် doll (/mascots/doll.png,
 // already shipped) beside "ဒီနေ့ သုံးလို့ရသည်" (user order:
 // the plain line cat in the green box was ugly). The Hero
@@ -79,7 +80,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
         data-safe-to-spend-hero="true"
         className="mt-2.5 flex items-center gap-2.5 border-t border-white/15 pt-2.5"
       >
-        <img src="/mascots/doll.png" alt="" aria-hidden="true" data-safe-to-spend-icon="pyit-taing-htaung" draggable={false} className="h-10 w-10 shrink-0 -my-1 object-contain pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
+        <PictorialImg src="/mascots/doll.png" alt="" aria-hidden="true" data-safe-to-spend-icon="pyit-taing-htaung" draggable={false} className="h-10 w-10 shrink-0 -my-1 object-contain pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold text-emerald-200">
             {pick('ဒီနေ့ သုံးလို့ရသည်', 'Safe to spend today', lang)}
@@ -106,7 +107,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
       className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50/70 via-white to-emerald-50/30 p-3.5 shadow-xs"
     >
       <div className="flex items-center gap-2.5">
-        <img src="/mascots/doll.png" alt="" aria-hidden="true" data-safe-to-spend-icon="pyit-taing-htaung" draggable={false} className="w-10 h-10 shrink-0 -my-1 object-contain pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.20))' }} />
+        <PictorialImg src="/mascots/doll.png" alt="" aria-hidden="true" data-safe-to-spend-icon="pyit-taing-htaung" draggable={false} className="w-10 h-10 shrink-0 -my-1 object-contain pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.20))' }} />
         <div className="min-w-0">
           <div className="text-[11px] font-bold text-slate-500">
             {pick('ဒီနေ့ သုံးလို့ရသည်', 'Safe to spend today', lang)}

@@ -65,7 +65,8 @@
 // [v7.7.85] Twelve creative calendar months release bump.
 // [v7.7.87] SEO canonical/robots/sitemap release bump.
 // [v7.7.88] Snow option B release bump.
-const APP_VERSION = 'v7.7.88';
+// [v7.7.89] Persistent picture cache, no broken icons release bump.
+const APP_VERSION = 'v7.7.89';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE
@@ -78,6 +79,76 @@ const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // whose fetch timed out — the app never booted, and the poisoned
 // pairing persisted in the cache (loading screen forever, even
 // fully offline).
+
+// [v7.7.89] PERSISTENT PICTURE CACHE — the blue-'?' fix. The atomic
+// generations above are right for CODE, but activate used to delete
+// every older cache whole, and the category pictures lived in the
+// generation cache: only ~23 core icons are precached, the other
+// ~440 (subcategory pictures, 463 files / 3.3 MB in all) and the
+// mascots were runtime-cached on first sight — so EVERY update
+// wiped every picture the phone had already downloaded. Four
+// updates in about a day (85, 86, 87, 88), then a slow phone
+// connection: the re-fetches failed or hung, the static branch
+// answered a synthetic 404, and the bare <img> tags showed iOS's
+// blue '?' all over Records. The files on both hosts were fine
+// the whole time; the phone had been made to throw its copies away.
+//
+// Pictures and fonts are unhashed and stable, so they do not belong
+// to a code generation at all: /icons/, /mascots/ and /fonts/ live
+// in this one cache, which activate always KEEPS, after first
+// migrating any such entries out of the old generations (so a
+// phone updating from v7.7.88 keeps the pictures it already has).
+// Calendar month art needs none of this — it is embedded in its
+// lazy JS chunks, precached with the code. Branding (/icon.svg,
+// the PWA PNGs) deliberately stays per-generation so a new app
+// icon can never be masked by this cache. RULE: if a picture or
+// font file is ever redrawn under the SAME filename, bump the -v1
+// suffix here in that release, or phones will keep the old art.
+const ICON_CACHE_NAME = 'ngwesaryin-icons-v1';
+const PERSISTENT_PREFIXES = ['/icons/', '/mascots/', '/fonts/'];
+
+function isPersistentAsset(pathname) {
+  return PERSISTENT_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+// The UI retries a failed picture with a ?ngweRetry=N query
+// (PictorialImg.tsx). The cache key is always the bare file URL,
+// so retries hit the same entry and can never pollute the cache
+// with one duplicate per attempt.
+function persistentCacheKey(url) {
+  return url.origin + url.pathname;
+}
+
+// [v7.7.89] Copy every persistent picture/font out of the older
+// generation caches before activate deletes them. Best-effort per
+// entry and per cache: a migration failure must never block the
+// new worker from activating (the runtime cache refills online,
+// and the UI shows a glyph tile meanwhile, never a broken mark).
+// An entry already in the persistent cache is never overwritten.
+async function migratePersistentAssets() {
+  const iconCache = await caches.open(ICON_CACHE_NAME);
+  const have = new Set();
+  for (const req of await iconCache.keys()) {
+    try { have.add(new URL(req.url).pathname); } catch (e) { /* ignore */ }
+  }
+  for (const name of await caches.keys()) {
+    if (name === ICON_CACHE_NAME) continue;
+    try {
+      const old = await caches.open(name);
+      for (const req of await old.keys()) {
+        try {
+          const url = new URL(req.url);
+          if (!isPersistentAsset(url.pathname) || have.has(url.pathname)) continue;
+          const res = await old.match(req);
+          if (res) {
+            await iconCache.put(persistentCacheKey(url), res);
+            have.add(url.pathname);
+          }
+        } catch (e) { /* one bad entry never stops the rest */ }
+      }
+    } catch (e) { /* one bad cache never stops the rest */ }
+  }
+}
 
 const PRECACHE_ASSETS = [
   '/',
@@ -210,15 +281,20 @@ self.addEventListener('install', (event) => {
       // PWA images, icons) is best-effort with one retry; a miss
       // is filled by the runtime cache on the next online visit.
       const allUrls = [...urls];
-      const priorityUrls = allUrls.filter((u) => !u.startsWith('/icons/'));
-      const iconUrls = allUrls.filter((u) => u.startsWith('/icons/'));
+      // [v7.7.89] Pictures and fonts precache into the PERSISTENT
+      // cache, not this generation: the next update must not wipe
+      // them, and a file the phone already holds is not fetched
+      // again at all.
+      const priorityUrls = allUrls.filter((u) => !isPersistentAsset(u));
+      const iconUrls = allUrls.filter((u) => isPersistentAsset(u));
+      const iconCache = await caches.open(ICON_CACHE_NAME);
       const BATCH_SIZE = 16;
-      async function precacheOne(url) {
+      async function precacheOne(url, targetCache) {
         for (let attempt = 0; attempt < 2; attempt++) {
           try {
             const assetRes = await fetchWithTimeout(url, 12000);
             if (assetRes && assetRes.ok) {
-              await cache.put(url, assetRes);
+              await (targetCache || cache).put(url, assetRes);
               return true;
             }
           } catch (e) { /* retry once, then give up on this asset */ }
@@ -228,7 +304,11 @@ self.addEventListener('install', (event) => {
       let precacheMisses = 0;
       for (let i = 0; i < priorityUrls.length; i += BATCH_SIZE) {
         const batch = priorityUrls.slice(i, i + BATCH_SIZE);
-        const results = await Promise.all(batch.map(precacheOne));
+        // [v7.7.89] Arrow, never batch.map(precacheOne): map would
+        // pass the index as targetCache and every asset after the
+        // first would fail to precache (caught by the real-worker
+        // test, iconsPersistent7789).
+        const results = await Promise.all(batch.map((u) => precacheOne(u)));
         batch.forEach((url, idx) => {
           if (results[idx]) return;
           precacheMisses += 1;
@@ -239,8 +319,11 @@ self.addEventListener('install', (event) => {
       }
       // Icons are best-effort per file: one missing icon
       // on a host must not kill the offline shell install.
+      // [v7.7.89] Already-downloaded pictures are skipped outright,
+      // so an update on a slow connection fetches no picture twice.
       for (const iconUrl of iconUrls) {
-        if (!(await precacheOne(iconUrl))) precacheMisses += 1;
+        if (await iconCache.match(iconUrl)) continue;
+        if (!(await precacheOne(iconUrl, iconCache))) precacheMisses += 1;
       }
       if (precacheMisses > 0) {
         console.warn('Precache: ' + precacheMisses +
@@ -278,16 +361,24 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => {
-            console.log('Clearing old service worker cache:', name);
-            return caches.delete(name);
-          })
-      );
-    }).then(() => self.clients.claim())
+    // [v7.7.89] Rescue the pictures/fonts out of the old
+    // generations FIRST, then delete only the old CODE caches.
+    // The persistent picture cache is kept across every update —
+    // deleting it here was the whole blue-'?' bug.
+    migratePersistentAssets()
+      .catch(() => { /* best-effort: never block activation */ })
+      .then(() => caches.keys())
+      .then((cacheNames) => {
+        return Promise.all(
+          cacheNames
+            .filter((name) => name !== CACHE_NAME && name !== ICON_CACHE_NAME)
+            .map((name) => {
+              console.log('Clearing old service worker cache:', name);
+              return caches.delete(name);
+            })
+        );
+      })
+      .then(() => self.clients.claim())
   );
 });
 
@@ -405,6 +496,41 @@ self.addEventListener('fetch', (event) => {
               headers: { 'Content-Type': 'text/plain' },
             });
           });
+      })
+    );
+    return;
+  }
+
+  // [v7.7.89] Persistent pictures and fonts: cache-first in the
+  // cache no update deletes, keyed by the bare file URL (the UI's
+  // retry query is normalised away). A miss is fetched with a
+  // bounded wait and ONE retry — a hanging connection used to
+  // leave the <img> blank or broken for that mount — and a good
+  // response is kept for good. A real non-OK answer (a genuinely
+  // missing file) is returned as it is, never cached; the UI then
+  // shows its glyph tile and retries on its own backoff.
+  if (url.origin === self.location.origin && isPersistentAsset(url.pathname)) {
+    const key = persistentCacheKey(url);
+    event.respondWith(
+      caches.open(ICON_CACHE_NAME).then(async (iconCache) => {
+        const cached = await iconCache.match(key);
+        if (cached) return cached;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const networkResponse = await fetchWithTimeout(request.url, 7000);
+            if (networkResponse && networkResponse.status === 200) {
+              await iconCache.put(key, networkResponse.clone()).catch(() => {});
+              return networkResponse;
+            }
+            if (networkResponse && networkResponse.status < 500) {
+              return networkResponse;
+            }
+          } catch (e) { /* timeout or offline: one retry, then 404 */ }
+        }
+        return new Response('Offline resource not available', {
+          status: 404,
+          headers: { 'Content-Type': 'text/plain' },
+        });
       })
     );
     return;

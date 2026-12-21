@@ -66,6 +66,7 @@ import { JournalLockGate } from './JournalLockGate';
 import { getLocalDateString } from '../utils/dateUtils';
 import { textOf } from '../utils/i18nText';
 import { pictorialIconUrl } from '../utils/categoryPictures';
+import { PictorialImg } from './PictorialImg';
 
 // [v7.7.0] Daily Notes list (Sidebar item 8, enabled state only).
 // Plain text rendering only. Search covers loaded entries; the
@@ -134,23 +135,23 @@ export const JournalTopicIcon: React.FC<{
   /** Size classes only, e.g. 'h-9 w-9'. */
   className?: string;
 }> = ({ id, className = 'h-9 w-9' }) => {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    const Icon = JOURNAL_SECTION_ICONS[id];
-    return (
-      <span className={`flex ${className} shrink-0 items-center justify-center rounded-full text-white ${JOURNAL_TOPIC_COLORS[id].tile}`}>
-        <Icon className="h-1/2 w-1/2" />
-      </span>
-    );
-  }
+  // [v7.7.89] Same shared rule as every category picture: the
+  // topic's coloured line tile shows at once on a failed or
+  // hanging load while the picture retries quietly, instead of
+  // this component's old one-shot onError with no retry.
+  const Icon = JOURNAL_SECTION_ICONS[id];
   return (
-    <img
+    <PictorialImg
       src={pictorialIconUrl(JOURNAL_TOPIC_PICTURES[id])}
       alt=""
       draggable={false}
-      onError={() => setFailed(true)}
       data-journal-topic-picture={id}
       className={`${className} shrink-0 rounded-full object-cover shadow-xs ring-1 ring-black/5`}
+      fallback={
+        <span className={`flex ${className} shrink-0 items-center justify-center rounded-full text-white ${JOURNAL_TOPIC_COLORS[id].tile}`}>
+          <Icon className="h-1/2 w-1/2" />
+        </span>
+      }
     />
   );
 };

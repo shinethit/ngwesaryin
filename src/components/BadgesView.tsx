@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { PictorialImg } from './PictorialImg';
 import { Award, Sparkles, Plus, ShieldCheck, CheckCircle2, Lock } from 'lucide-react';
 import { JadeBadgeEmblem, JadeStreakFlame, JadeTrophyEmblem } from './icons/JadeReserveIcons';
 import { BudgetConfig, Debt, Transaction, Wallet } from '../types';
@@ -94,7 +95,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
           <div className="flex items-center gap-3 shrink-0">
             {/* [Motion Phase B] Pyit-taing-htaung mascot: falls, always
                 gets back up — the streak symbol. Decorative. */}
-            <img
+            <PictorialImg
               src="/mascots/doll.png"
               alt=""
               aria-hidden="true"

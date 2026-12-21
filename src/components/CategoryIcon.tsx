@@ -157,6 +157,7 @@ import {
 import { AnimatedIcon } from './iconsroom/AnimatedIcon';
 import { parseAnimatedValue } from './iconsroom/registry';
 import { pictorialIconUrl, resolvePictorialIcon } from '../utils/categoryPictures';
+import { PictorialImg } from './PictorialImg';
 
 // [v7.6.28] Category icons, grouped so the picker can show headings.
 // AVAILABLE_CATEGORY_ICONS is derived from the groups (single source
@@ -880,16 +881,21 @@ interface CategoryIconProps {
   categoryId?: string | null;
   className?: string;
   size?: number;
+  /** [v7.7.89] Skip the animated and pictorial branches and draw
+   *  the line glyph directly. This is the fallback a pictorial
+   *  picture shows when its file cannot load — without it the
+   *  fallback would resolve the same broken picture again. */
+  glyphOnly?: boolean;
 }
 
-export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, categoryId, className = 'w-5 h-5', size }) => {
+export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, categoryId, className = 'w-5 h-5', size, glyphOnly }) => {
   const iconProps = { className, size, strokeWidth: 1.8 };
   const rawValue = iconName || name || 'Tag';
 
   // [v7.6.93, restored v7.7.17] Animated icons: an explicit `anim:`
   // value wins over both the pictorial branch and the
   // default-category map, so a default category never masks it.
-  const animatedKey = parseAnimatedValue(rawValue);
+  const animatedKey = glyphOnly ? null : parseAnimatedValue(rawValue);
   if (animatedKey) {
     return <AnimatedIcon iconKey={animatedKey} className={className} size={size} />;
   }
@@ -900,14 +906,18 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({ name, iconName, cate
   // is a full circle, so it keeps the caller's size and clips to
   // round; unknown values fall through to the lucide switch below
   // (never a broken image).
-  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: rawValue });
+  const pictorialKey = glyphOnly ? null : resolvePictorialIcon({ categoryId, iconName: rawValue });
   if (pictorialKey) {
+    // [v7.7.89] Never the browser's blue '?': if the picture file
+    // fails or hangs, the category's own line glyph shows at once
+    // while the picture retries quietly (see PictorialImg).
     return (
-      <img
+      <PictorialImg
         src={pictorialIconUrl(pictorialKey)}
         alt=""
         draggable={false}
         className={`${className} rounded-full object-cover shrink-0`}
+        fallback={<CategoryIcon name={rawValue} categoryId={categoryId} className={className} size={size} glyphOnly />}
       />
     );
   }
@@ -1278,30 +1288,39 @@ export const CategoryTile: React.FC<CategoryTileProps> = ({
       </div>
     );
   }
-  // [v7.6.47, restored v7.7.17] Pictorial tile: the picture IS the
-  // tile (full-bleed circle, no coloured background div).
-  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: icon });
-  if (pictorialKey) {
-    return (
-      <img
-        src={pictorialIconUrl(pictorialKey)}
-        alt=""
-        draggable={false}
-        className={`${sizeClassName} rounded-full object-cover shrink-0 ${extraClassName}`}
-      />
-    );
-  }
   // Lucide tile: semantic colour tile with the white glyph. Stored
   // colours can be missing, invalid, or near-white (pictorial era
   // pastels) — a white glyph on those is invisible, so fall back
   // to a saturated tile whenever the colour cannot carry white.
+  // [v7.7.89] Built first because it is ALSO what a pictorial tile
+  // shows when its picture file cannot load (glyphOnly, so the
+  // fallback can never resolve the same broken picture again).
   const bg = tileBackground(color);
-  return (
+  const glyphTile = (
     <div
+      data-category-glyph-tile="true"
       className={`${sizeClassName} ${roundedClassName} flex items-center justify-center shrink-0 ${extraClassName}`}
       style={{ backgroundColor: bg }}
     >
-      <CategoryIcon name={icon || 'Tag'} categoryId={categoryId} className={`text-white ${iconClassName}`} />
+      <CategoryIcon name={icon || 'Tag'} categoryId={categoryId} className={`text-white ${iconClassName}`} glyphOnly />
     </div>
   );
+  // [v7.6.47, restored v7.7.17] Pictorial tile: the picture IS the
+  // tile (full-bleed circle, no coloured background div).
+  // [v7.7.89] Never the browser's blue '?': a failed or hanging
+  // picture shows the coloured glyph tile above at once while it
+  // retries quietly (see PictorialImg).
+  const pictorialKey = resolvePictorialIcon({ categoryId, iconName: icon });
+  if (pictorialKey) {
+    return (
+      <PictorialImg
+        src={pictorialIconUrl(pictorialKey)}
+        alt=""
+        draggable={false}
+        className={`${sizeClassName} rounded-full object-cover shrink-0 ${extraClassName}`}
+        fallback={glyphTile}
+      />
+    );
+  }
+  return glyphTile;
 };

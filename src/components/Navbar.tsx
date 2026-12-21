@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { PictorialImg } from './PictorialImg';
 import { Crown, ShieldCheck, Search, Cloud, User as UserIcon, Lock, Bell, Share2, WifiOff, X, Eye, EyeOff, HelpCircle, Sparkles } from 'lucide-react';
 import { PlanType } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -491,11 +492,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               {user ? (
                 <>
                   {user.photoURL ? (
-                    <img
+                    <PictorialImg
                       src={user.photoURL}
                       alt="avatar"
                       className="w-5 h-5 rounded-full border border-slate-300 object-cover shrink-0"
                       referrerPolicy="no-referrer"
+                      fallback={
+                        <div className="w-5 h-5 rounded-full bg-slate-800 text-white text-[9px] flex items-center justify-center font-bold shrink-0">
+                          {user.displayName ? user.displayName[0].toUpperCase() : 'U'}
+                        </div>
+                      }
                     />
                   ) : (
                     <div className="w-5 h-5 rounded-full bg-slate-800 text-white text-[9px] flex items-center justify-center font-bold shrink-0">

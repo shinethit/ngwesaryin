@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PictorialImg } from './PictorialImg';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { Download, Smartphone, Apple, X, ShieldCheck, Zap } from 'lucide-react';
@@ -137,7 +138,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
             {/* App Icon & Header */}
             <div className="flex items-center gap-4 mb-4">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-amber-600 p-2 shadow-lg shadow-violet-600/30 flex items-center justify-center shrink-0 border-2 border-amber-400/40">
-                <img
+                <PictorialImg
                   src="/icon.svg"
                   alt="App Icon"
                   className="w-full h-full object-contain drop-shadow"
@@ -222,7 +223,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ lang }) => {
           <div className="bg-slate-900 text-white p-3.5 sm:p-4 rounded-2xl shadow-xl border border-slate-700 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-violet-600 p-1.5 flex items-center justify-center shrink-0">
-                <img src="/icon.svg" alt="App" className="w-full h-full object-contain" />
+                <PictorialImg src="/icon.svg" alt="App" className="w-full h-full object-contain" />
               </div>
               <div className="min-w-0">
                 <h4 className="text-xs sm:text-sm font-bold truncate">

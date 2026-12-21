@@ -19,13 +19,16 @@ describe('Non-Blocking Mobile & iOS Standalone PWA Boot', () => {
   it('batches Service Worker precaching with core assets prioritized ahead of icons', () => {
     const swSrc = readRepoFile('public/sw.js');
     expect(swSrc).toContain('[phase6.3]');
-    expect(swSrc).toContain("allUrls.filter((u) => !u.startsWith('/icons/'))");
+    // [v7.7.89] Pictures/fonts split out by the persistent-asset
+    // predicate (icons, mascots, fonts), still after the core code.
+    expect(swSrc).toContain('allUrls.filter((u) => !isPersistentAsset(u))');
+    expect(swSrc).toContain("const PERSISTENT_PREFIXES = ['/icons/', '/mascots/', '/fonts/'];");
     expect(swSrc).toContain('const BATCH_SIZE = 16;');
     // [v7.7.14] Precache is per-asset with timeouts (no atomic
     // addAll): one failed/hanging asset cannot kill the offline
     // install; only the entry shell is install-critical.
     expect(swSrc).not.toContain('cache.addAll');
-    expect(swSrc).toContain('async function precacheOne(url)');
+    expect(swSrc).toContain('async function precacheOne(url, targetCache)'); // [v7.7.89] target = generation or persistent picture cache
     expect(swSrc).toContain('fetchWithTimeout');
     expect(swSrc).toContain('Icons are best-effort per file');
   });

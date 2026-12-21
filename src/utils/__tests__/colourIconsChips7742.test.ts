@@ -54,7 +54,10 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
     // Fixed UI, never a category choice: no lock check anywhere
     // on the journal surfaces.
     for (const src of [JV, ED, DAY]) expect(src).not.toContain('isPictorialLocked(');
-    expect(JV).toContain('onError={() => setFailed(true)}');
+    // [v7.7.89] Shared PictorialImg: coloured line tile at once on
+    // a failed/hanging load, quiet bounded retries behind it.
+    expect(JV).toContain('<PictorialImg');
+    expect(JV).toContain('fallback={');
     expect(JV).toContain('data-journal-topic-picture={id}');
     expect(JV).toContain('rounded-full object-cover');
     // Same picture in editor, list chip and day card.
@@ -111,12 +114,12 @@ describe('v7.7.42 colour topic pictures / calendar tap chips', () => {
 
   it('version 7.7.42/451, releasedAt untouched, 10 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.88');
-    expect(v.buildNumber).toBe(497);
+    expect(v.version).toBe('v7.7.89');
+    expect(v.buildNumber).toBe(498);
     expect(v.releasedAt).toBe('2026-12-21T05:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.88';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.89';");
   });
 });

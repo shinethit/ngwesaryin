@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { PictorialImg } from './PictorialImg';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import {
@@ -796,7 +797,7 @@ export const SavingsPots: React.FC<SavingsPotsProps> = ({ lang, wallets, categor
       {activePots.length === 0 && archivedPots.length === 0 ? (
         <div className="py-2 text-center">
           {/* [Motion Phase B] Owl-family piggy-bank mascot. Decorative. */}
-          <img
+          <PictorialImg
             src="/mascots/owls.png"
             alt=""
             aria-hidden="true"

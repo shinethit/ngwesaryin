@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PictorialImg } from './PictorialImg';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { safeGetItem } from '../utils/storage';
 import {
@@ -578,11 +579,16 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             <>
               <div className="flex items-center gap-3">
                 {user.photoURL ? (
-                  <img
+                  <PictorialImg
                     src={user.photoURL}
                     alt={user.displayName || 'User'}
                     className="w-11 h-11 rounded-full border border-violet-300 shadow-xs"
                     referrerPolicy="no-referrer"
+                    fallback={
+                      <div className="w-11 h-11 rounded-full bg-violet-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                        {user.displayName ? user.displayName[0].toUpperCase() : 'U'}
+                      </div>
+                    }
                   />
                 ) : (
                   <div className="w-11 h-11 rounded-full bg-violet-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">

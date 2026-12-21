@@ -14,6 +14,7 @@
 // the whole calendar's (MonthThemeBackdrop).
 // Shared by the Smart Calendar and the Planner calendar.
 import React from 'react';
+import { PictorialImg } from './PictorialImg';
 
 export const isChristmasDay = (dateStr: string): boolean =>
   /^\d{4}-12-25$/.test(dateStr);
@@ -28,7 +29,7 @@ export const ChristmasCellAccent: React.FC<{ dateStr: string }> = ({ dateStr }) 
     >
       <span className="absolute right-[1px] top-[40px] block h-[27px] w-[34px] rounded-full bg-white/90 shadow-sm ring-1 ring-slate-900/10 sm:h-[31px] sm:w-[40px]">
         {/* our own lucky cat */}
-        <img
+        <PictorialImg
           data-christmas-cat="true"
           src="/mascots/cat.png"
           alt=""

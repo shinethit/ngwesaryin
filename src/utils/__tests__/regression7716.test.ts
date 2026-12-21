@@ -205,7 +205,10 @@ describe('icon picker restored: Live / Color / Black & white (v7.7.38)', () => {
     expect(icon).toContain('tileBackground');
     expect(icon).toContain('pictorialIconUrl');
     expect(icon).toContain('resolvePictorialIcon');
-    expect(icon).toContain('<img');
+    // [v7.7.89] PictorialImg, not a bare <img>: a failed picture
+    // shows the glyph tile, never the browser's blue '?'.
+    expect(icon).toContain('<PictorialImg');
+    expect(icon).not.toContain('<img');
     // The 463-entry legacy map is kept whole.
     expect(Object.keys(LEGACY_CATEGORY_ICON_MAP)).toHaveLength(463);
   });
@@ -294,8 +297,8 @@ describe('default category seed icons, custom preserved (restored)', () => {
 
 describe('v7.7.31 version + windows paths', () => {
   it('version lockstep', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.88');
-    expect(CURRENT_BUILD_NUMBER).toBe(497);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.89');
+    expect(CURRENT_BUILD_NUMBER).toBe(498);
   });
   it('path normalisation handles Windows backslashes', () => {
     expect(norm('src\\components\\JournalView.tsx')).toBe('src/components/JournalView.tsx');

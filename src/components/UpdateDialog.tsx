@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { PictorialImg } from './PictorialImg';
 import { m, useReducedMotion, type Transition } from 'motion/react';
 import type { Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
@@ -61,7 +62,7 @@ export const UpdateMascot: React.FC<{ mood: MascotMood; className?: string }> = 
         animate={prefersReduced ? { y: 0, rotate: 0, scale: 1 } : animate}
         transition={prefersReduced ? { duration: 0 } : transition}
       >
-        <img src="/mascots/cat.png" alt="" className="w-full h-full object-contain" draggable={false} />
+        <PictorialImg src="/mascots/cat.png" alt="" className="w-full h-full object-contain" draggable={false} />
       </m.div>
       <m.span
         className="absolute -top-1 -right-1 text-sm leading-none"

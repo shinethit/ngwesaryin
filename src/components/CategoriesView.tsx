@@ -3,6 +3,7 @@ import { Crown, Lock, Plus, Sparkles, Edit2, Trash2, Tag, Layers, ArrowUpRight, 
 import { Category, PlanType, SubCategory, Transaction, TransactionType, UNBUDGETED_CATEGORY_ID } from '../types';
 import { DEFAULT_PLAN_LIMITS } from '../data/initialData';
 import { CategoryIcon, CategoryTile, CATEGORY_ICON_GROUPS } from './CategoryIcon';
+import { PictorialImg } from './PictorialImg';
 import { PICTORIAL_ICON_GROUPS, isPictorialLocked, pictorialIconUrl, resolveSubCategoryIconValue } from '../utils/categoryPictures';
 import { useSearchSeed } from '../hooks/useSearchSeed';
 import { safeGetItem } from '../utils/storage';
@@ -172,11 +173,19 @@ export function IconPickerGrid({
                               } ${locked ? 'opacity-70' : ''}`}
                               title={entry.key}
                             >
-                              <img
+                              {/* [v7.7.89] A picker picture that cannot load
+                                  shows its line glyph on a coloured circle,
+                                  never a broken-image mark. */}
+                              <PictorialImg
                                 src={pictorialIconUrl(entry.key)}
                                 alt=""
                                 draggable={false}
                                 className="w-9 h-9 rounded-full object-cover"
+                                fallback={
+                                  <span className="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center shrink-0">
+                                    <CategoryIcon name={value} className="w-5 h-5 text-white" glyphOnly />
+                                  </span>
+                                }
                               />
                               {locked && (
                                 <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center ring-1 ring-white">

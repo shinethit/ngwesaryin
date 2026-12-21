@@ -17,6 +17,7 @@ import { generateEntityId } from '../utils/identity';
 import { isPostgresEngine } from './dbEngine';
 import { getInMemoryAccessToken } from './postgresApiClient';
 import { dispatchCloudTxConfirmed } from '../utils/autoSync';
+import { newIdempotencyKey } from '../utils/queueDedupe';
 
 export const FIRST_PARTY_AUTH_HOSTS = new Set([
   'www.ngwesaryin.cc.cd',
@@ -505,6 +506,10 @@ export async function safeSetDoc(
   data: any,
   options?: any
 ): Promise<boolean> {
+  // [v7.7.91] One idempotency key for the immediate attempt AND
+  // any queued retry of this write: if the attempt landed but its
+  // response was lost, the retry replays the stored result.
+  const idempotencyKey = newIdempotencyKey();
   if (docRef?.path && isPostgresEngine() && getInMemoryAccessToken()) {
     // [client-core P0-2] A PG-owned path must NEVER fall through to
     // Firestore: routed=false / a throw on an owned path means the
@@ -520,7 +525,7 @@ export async function safeSetDoc(
       if (p.length === 4 && p[0] === 'users') {
         try {
           const { syncQueue } = await import('./syncQueue');
-          syncQueue.enqueue(p[2] as any, p[3], 'upsert', p[1], data);
+          syncQueue.enqueue(p[2] as any, p[3], 'upsert', p[1], data, { idempotencyKey });
         } catch {}
       }
     };
@@ -528,7 +533,7 @@ export async function safeSetDoc(
       const { canRouteDocToPostgres, routeSetDocToPostgres, isPostgresOwnedPath } = await import('./postgresDocRouter');
       if (canRouteDocToPostgres()) {
         pgOwned = isPostgresOwnedPath(docRef.path);
-        const routed = await routeSetDocToPostgres(docRef.path, data || {});
+        const routed = await routeSetDocToPostgres(docRef.path, data || {}, idempotencyKey);
         if (routed) { await notePostgresConfirmed(docRef.path, 'upsert'); return true; }
         if (pgOwned) { await queueOwnedRetry(); return false; }
       }
@@ -551,7 +556,7 @@ export async function safeSetDoc(
     if (entityType && entityId && targetUid) {
       import('./syncQueue')
         .then(({ syncQueue }) => {
-          syncQueue.enqueue(entityType as any, entityId, 'upsert', targetUid, data);
+          syncQueue.enqueue(entityType as any, entityId, 'upsert', targetUid, data, { idempotencyKey });
         })
         .catch(() => {});
     }
@@ -582,6 +587,7 @@ export async function safeSetDoc(
       entityId: entityId || (isSharedTx ? `${sharedDocId}/transactions/${sharedTxId}` : undefined),
       operation: 'upsert',
       data,
+      idempotencyKey,
       targetUid: targetUid || auth.currentUser?.uid || '',
       timestamp: Date.now(),
       retryCount: 0,
@@ -605,7 +611,7 @@ export async function safeSetDoc(
       if (queueEntityType && queueEntityId) {
         try {
           const { syncQueue } = await import('./syncQueue');
-          syncQueue.enqueue(queueEntityType as any, queueEntityId, 'upsert', targetUid || auth.currentUser?.uid || '', data);
+          syncQueue.enqueue(queueEntityType as any, queueEntityId, 'upsert', targetUid || auth.currentUser?.uid || '', data, { idempotencyKey });
         } catch {}
         return false;
       }
@@ -636,7 +642,7 @@ export async function safeSetDoc(
     if (entityType && entityId && targetUid) {
       import('./syncQueue')
         .then(({ syncQueue }) => {
-          syncQueue.enqueue(entityType as any, entityId, 'upsert', targetUid, data);
+          syncQueue.enqueue(entityType as any, entityId, 'upsert', targetUid, data, { idempotencyKey });
         })
         .catch(() => {});
     }
@@ -664,14 +670,15 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
   // the listener/pull observing the server absence) — never here on
   // a local SDK ack. The old code enqueued on failure and let callers
   // remove the task, which is how deletes were silently lost.
-  const recordDeleteIntent = async (): Promise<boolean> => {
-    if (!queueEntityType || !queueEntityId) return false;
+  const deleteIdempotencyKey = newIdempotencyKey();
+  const recordDeleteIntent = async (): Promise<string | undefined> => {
+    if (!queueEntityType || !queueEntityId) return undefined;
     // [v7.6.56] Shared-wallet paths carry no users/ targetUid in the
     // path — the old code returned early and NO durable task was
     // ever recorded for them, so a failed shared delete was lost.
     // Fall back to the signed-in user (the executor does the same).
     const intentUid = targetUid || auth.currentUser?.uid;
-    if (!intentUid) return false;
+    if (!intentUid) return undefined;
     try {
       const { syncQueue } = await import('./syncQueue');
       if (queueEntityType === 'transactions') {
@@ -701,11 +708,13 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
             deletedAt: new Date().toISOString(),
           });
         }
-        syncQueue.enqueue(queueEntityType as any, queueEntityId, 'delete', intentUid);
+        syncQueue.enqueue(queueEntityType as any, queueEntityId, 'delete', intentUid, undefined, { idempotencyKey: deleteIdempotencyKey });
       }
-      return true;
+      // [v7.7.91] The queued delete task's key: the immediate
+      // attempt below reuses it, so attempt+retry are one write.
+      return syncQueue.getTaskIdempotencyKey(queueEntityType as any, queueEntityId);
     } catch {
-      return false;
+      return undefined;
     }
   };
 
@@ -724,7 +733,7 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
       const { canRouteDocToPostgres, routeDeleteDocToPostgres, isPostgresOwnedPath } = await import('./postgresDocRouter');
       if (canRouteDocToPostgres()) {
         pgOwned = isPostgresOwnedPath(docRef.path) && !(parts.length === 2 && parts[0] === 'users');
-        const routed = await routeDeleteDocToPostgres(docRef.path);
+        const routed = await routeDeleteDocToPostgres(docRef.path, deleteIdempotencyKey);
         if (routed) { await notePostgresConfirmed(docRef.path, 'delete'); return true; }
         if (pgOwned) { await recordDeleteIntent(); return false; }
       }
@@ -739,7 +748,8 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
     return false;
   }
 
-  const intentRecorded = await recordDeleteIntent();
+  const intentKey = await recordDeleteIntent();
+  const intentRecorded = Boolean(intentKey);
 
   try {
     // [v7.6.52] ONE transport (see safeSetDoc): REST-first for
@@ -752,6 +762,7 @@ export async function safeDeleteDoc(docRef: any): Promise<boolean> {
       entityType: queueEntityType,
       entityId: queueEntityId,
       operation: 'delete',
+      idempotencyKey: intentKey || deleteIdempotencyKey,
       targetUid: targetUid || auth.currentUser?.uid || '',
       timestamp: Date.now(),
       retryCount: 0,

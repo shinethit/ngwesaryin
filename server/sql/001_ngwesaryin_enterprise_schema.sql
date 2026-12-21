@@ -357,7 +357,8 @@ CREATE TABLE IF NOT EXISTS public.idempotency_keys (
   response_status INTEGER,
   response_body JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (owner_id, idempotency_key)
+  expires_at TIMESTAMPTZ,
+  PRIMARY KEY (owner_id, endpoint, idempotency_key)
 );
 
 -- Trigger functions for Append-Only Immutability, Double-Entry Balance Check & Wallet Cached Balance

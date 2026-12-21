@@ -100,7 +100,7 @@ describe('Enterprise Dual-Engine & Data Security Suite', () => {
       expect(ddlOnly).toContain('verify_journal_entry_balanced()');
       expect(ddlOnly).toContain('trg_balance_check');
       expect(ddlOnly).toContain('idempotency_key UUID NOT NULL');
-      expect(ddlOnly).toContain('PRIMARY KEY (owner_id, idempotency_key)');
+      expect(ddlOnly).toContain('PRIMARY KEY (owner_id, endpoint, idempotency_key)');
       expect(ddlOnly).toContain('FORCE ROW LEVEL SECURITY');
       expect(ddlOnly).toContain('REVOKE ALL ON SCHEMA security FROM PUBLIC, anon, authenticated');
       expect(ddlOnly).toContain('REVOKE ALL ON SCHEMA archive FROM PUBLIC, anon, authenticated');

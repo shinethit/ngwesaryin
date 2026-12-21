@@ -12,6 +12,7 @@ import {
 import { consumeStepUpToken, extractClientIp, requireAuth, type AuthVariables } from '../middleware/auth.js';
 import { resolveLedgerLockKey, withLedgerOwnerLock } from '../ledgerLock.js';
 import { decideShareAccess } from '../shareGuard.js';
+import { idempotencyMiddleware } from '../idempotency.js';
 import { publishLedgerChanged } from '../syncNotify.js';
 
 // Domain mutations (wallet/category/budget/debt/pot) change the same
@@ -47,6 +48,8 @@ async function hasDebtParityColumns(client: { query: (sql: string, params?: any[
 export const domainRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
 
 domainRoutes.use('*', requireAuth);
+// [v7.7.91] Queue-task idempotency (claim/replay/409) on mutations.
+domainRoutes.use('*', idempotencyMiddleware);
 
 // ----------------------------------------------------------------------------
 // Wallets CRUD & Reconcile

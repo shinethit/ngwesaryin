@@ -87,9 +87,9 @@ describe('2. tombstones / sharedWallets delete cases exist end to end', () => {
     const router = read('../../lib/postgresDocRouter.ts');
     const del = router.slice(router.indexOf('export async function routeDeleteDocToPostgres'));
     expect(del).toContain("case 'tombstones':");
-    expect(del).toContain('return pgDeleteTombstone(docId);');
+    expect(del).toContain('return pgDeleteTombstone(docId, idempotencyKey);');
     expect(del).toContain("parts.length === 2 && parts[0] === 'sharedWallets'");
-    expect(del).toContain('return pgDeleteSharedWalletDoc(parts[1]);');
+    expect(del).toContain('return pgDeleteSharedWalletDoc(parts[1], idempotencyKey);');
 
     const bridge = read('../../lib/postgresSyncBridge.ts');
     expect(bridge).toContain('`/domains/shared-wallets/${encodeURIComponent(sharedDocId)}`');
@@ -120,8 +120,8 @@ describe('3. cached manual pull is never server truth', () => {
 
   it('version 7.7.86/495, no banned words in changelog', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.90');
-    expect(v.buildNumber).toBe(499);
+    expect(v.version).toBe('v7.7.91');
+    expect(v.buildNumber).toBe(500);
     const text = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     expect(text).not.toContain('admin');
     expect(text).not.toContain('server');

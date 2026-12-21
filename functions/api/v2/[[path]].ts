@@ -45,6 +45,7 @@ export const onRequest = async (context: {
     'authorization',
     'cookie',
     'x-idempotency-key',
+    'idempotency-key',
     'x-stepup-token',
     'accept',
     'user-agent',
@@ -91,7 +92,7 @@ export const onRequest = async (context: {
   }
 
   const outHeaders = new Headers();
-  const passthroughHeaders = ['content-type', 'cache-control', 'etag', 'x-accel-buffering'];
+  const passthroughHeaders = ['content-type', 'cache-control', 'etag', 'x-accel-buffering', 'idempotency-replayed'];
   for (const h of passthroughHeaders) {
     const val = upstreamRes.headers.get(h);
     if (val) outHeaders.set(h, val);

@@ -261,23 +261,23 @@ const VERSION_JSON = JSON.parse(
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.90");
-    expect(CURRENT_BUILD_NUMBER).toBe(499);
-    expect(VERSION_JSON.version).toBe("v7.7.90");
-    expect(VERSION_JSON.buildNumber).toBe(499);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.91");
+    expect(CURRENT_BUILD_NUMBER).toBe(500);
+    expect(VERSION_JSON.version).toBe("v7.7.91");
+    expect(VERSION_JSON.buildNumber).toBe(500);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.90");
-    expect(entry.buildNumber).toBe(499);
+    expect(entry.version).toBe("v7.7.91");
+    expect(entry.buildNumber).toBe(500);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync Failed တွေ ရှင်းပြီး စက်အချင်းချင်း ချက်ချင်းပေါ်မည်");
-    expect(entry.titleEn).toBe("Sync failures clear, devices update at once");
+    expect(entry.titleMy).toBe("စာရင်း နှစ်ခါ မဝင်တော့ပါ၊ ပြန်ပို့လည်း တစ်ခါပဲ");
+    expect(entry.titleEn).toBe("No more double entries, resends count once");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပိုက်ဆံအိတ် ရွေးချယ်မှုနဲ့ မှတ်စုဖွင့်/ပိတ် ဆက်တင်တွေကို Cloud မှာ သိမ်းစရာ နေရာ မရှိခဲ့လို့ ပို့တိုင်း မအောင်မြင်ဘဲ Failed စာရင်းထဲ ထပ်နေခဲ့ပါတယ်။ တစ်ခါတစ်ရံ အကောင့် ချိတ်ဆက်မှု သက်တမ်းကုန်နေချိန် ထည့်တဲ့ စာရင်းကလည်း Cloud အဓိကနေရာကို မရောက်ဘဲ တစ်ဖက်စက်မှာ မပေါ်ခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — the wallet pick and the journal on/off setting had nowhere to be stored in Cloud, so every send failed and piled up in the failed list. A record entered while the account connection had expired could also miss the main Cloud store and never appear on the other device.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — လိုင်းမကောင်းချိန် စာရင်းတစ်ခု ပို့နေတုန်း ပြင်လိုက်ရင် အသစ်ပြင်ထားတာက ပျောက်သွားနိုင်ပြီး၊ ပို့ပြီးသား စာရင်းကို အဖြေမရလို့ ပြန်ပို့ရင်လည်း နှစ်ခါ ဝင်သွားနိုင်ခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — editing a record while it was still sending on a weak connection could lose the newer edit, and resending a record whose reply never arrived could enter it twice.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

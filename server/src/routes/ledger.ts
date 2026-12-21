@@ -23,6 +23,7 @@ import { normalizeDebtStatusForClient, normalizeDebtTypeForClient } from './debt
 import { isTerminallyVoidedTransaction, normalizeWorkspaceOwnerId, resolveWalletScopeAndPermission, sharedWorkspaceOwnerId } from '../ledgerAccess.js';
 import { rememberLedgerLockAlias, resolveLedgerLockKey, withLedgerOwnerLock } from '../ledgerLock.js';
 import { isIdenticalUpsertPayload, isStaleUpsert } from '../upsertIdempotency.js';
+import { idempotencyMiddleware } from '../idempotency.js';
 import {
   computeWorkspaceStamp,
   memberSharedWorkspaceIds,
@@ -34,6 +35,13 @@ import {
 } from '../syncNotify.js';
 
 export const ledgerRoutes = new Hono<{ Variables: Partial<AuthVariables> }>();
+
+// [v7.7.91] Queue-task idempotency (claim/replay/409) on the
+// mutating ledger routes only — GET state/events and the public
+// export/verify route stay outside it.
+for (const p of ['/transactions', '/transactions/*', '/transfers', '/sync']) {
+  ledgerRoutes.use(p, requireAuth, idempotencyMiddleware);
+}
 
 export interface LedgerLineSpec {
   accountCode: string;
@@ -1102,7 +1110,7 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
   if (!body || !body.walletId || !body.type || body.amount == null) {
     return c.json({ error: 'INVALID_TRANSACTION_PAYLOAD' }, 400);
   }
-  const idemKeyHeader = (c.req.header('x-idempotency-key') || body.idempotencyKey || randomUUID()).trim();
+  const idemKeyHeader = (c.req.header('idempotency-key') || c.req.header('x-idempotency-key') || body.idempotencyKey || randomUUID()).trim();
   const txId = String(body.id || `tx_${Date.now()}_${randomUUID().slice(0, 8)}`);
 
   const lockKey = resolveLedgerLockKey(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
@@ -1115,11 +1123,18 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
       rememberLedgerLockAlias(body.workspaceOwnerId, scope.ownerId);
 
       const reqHash = sha256Hex(JSON.stringify(body));
-      const existingIdem = await client.query<{ response_body: any; response_status: number }>(
-        'SELECT response_body, response_status FROM public.idempotency_keys WHERE owner_id = $1 AND idempotency_key = $2',
+      const existingIdem = await client.query<{ response_body: any; response_status: number; request_hash: string }>(
+        `SELECT response_body, response_status, request_hash FROM public.idempotency_keys
+          WHERE owner_id = $1 AND endpoint = 'POST /ledger/transactions' AND idempotency_key = $2`,
         [scope.ownerId, idemKeyHeader],
       );
       if (existingIdem.rows[0]?.response_body) {
+        // [v7.7.91] Same key, different payload: never replay the
+        // old result over a new write (middleware 409s first when
+        // the actor is the owner; this covers workspace writes).
+        if (existingIdem.rows[0].request_hash !== reqHash) {
+          return { idempotencyConflict: true as const };
+        }
         return { replayed: true, payload: existingIdem.rows[0].response_body };
       }
 
@@ -1170,15 +1185,16 @@ ledgerRoutes.post('/transactions', requireAuth, async (c) => {
 
       const responsePayload = { ok: true, id: txId, idempotencyKey: idemKeyHeader };
       await client.query(
-        `INSERT INTO public.idempotency_keys (owner_id, idempotency_key, endpoint, request_hash, response_status, response_body)
-         VALUES ($1, $2, 'POST /ledger/transactions', $3, 201, $4)
-         ON CONFLICT (owner_id, idempotency_key) DO NOTHING`,
+        `INSERT INTO public.idempotency_keys (owner_id, idempotency_key, endpoint, request_hash, response_status, response_body, expires_at)
+         VALUES ($1, $2, 'POST /ledger/transactions', $3, 201, $4, now() + interval '30 days')
+         ON CONFLICT (owner_id, endpoint, idempotency_key) DO NOTHING`,
         [scope.ownerId, idemKeyHeader, reqHash, JSON.stringify(responsePayload)],
       );
       return { payload: responsePayload };
     }));
 
     if ('forbidden' in res) return c.json({ error: res.forbidden }, 403);
+    if ('idempotencyConflict' in res) return c.json({ error: 'IDEMPOTENCY_KEY_REUSED' }, 409);
     notifyLedgerChanged(auth.sub, body.workspaceOwnerId, body.sharedWorkspaceId);
     return c.json(res.payload, 'replayed' in res ? 200 : 201);
   } catch (err: any) {

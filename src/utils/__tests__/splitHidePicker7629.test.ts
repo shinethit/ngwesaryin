@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.90");
-    expect(CURRENT_BUILD_NUMBER).toBe(499);
-    expect(VERSION_JSON.version).toBe("v7.7.90");
-    expect(VERSION_JSON.buildNumber).toBe(499);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.91");
+    expect(CURRENT_BUILD_NUMBER).toBe(500);
+    expect(VERSION_JSON.version).toBe("v7.7.91");
+    expect(VERSION_JSON.buildNumber).toBe(500);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.90");
-    expect(entry.buildNumber).toBe(499);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပိုက်ဆံအိတ် ရွေးချယ်မှုနဲ့ မှတ်စုဖွင့်/ပိတ် ဆက်တင်တွေကို Cloud မှာ သိမ်းစရာ နေရာ မရှိခဲ့လို့ ပို့တိုင်း မအောင်မြင်ဘဲ Failed စာရင်းထဲ ထပ်နေခဲ့ပါတယ်။ တစ်ခါတစ်ရံ အကောင့် ချိတ်ဆက်မှု သက်တမ်းကုန်နေချိန် ထည့်တဲ့ စာရင်းကလည်း Cloud အဓိကနေရာကို မရောက်ဘဲ တစ်ဖက်စက်မှာ မပေါ်ခဲ့ပါ။");
+    expect(entry.version).toBe("v7.7.91");
+    expect(entry.buildNumber).toBe(500);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — လိုင်းမကောင်းချိန် စာရင်းတစ်ခု ပို့နေတုန်း ပြင်လိုက်ရင် အသစ်ပြင်ထားတာက ပျောက်သွားနိုင်ပြီး၊ ပို့ပြီးသား စာရင်းကို အဖြေမရလို့ ပြန်ပို့ရင်လည်း နှစ်ခါ ဝင်သွားနိုင်ခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

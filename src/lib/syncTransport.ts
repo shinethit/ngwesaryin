@@ -208,7 +208,7 @@ export async function executeSyncTask(
       } else {
         let routed = false;
         if (task.operation === 'delete') {
-          routed = await routeDeleteDocToPostgres(path);
+          routed = await routeDeleteDocToPostgres(path, task.idempotencyKey);
         } else {
           const payload =
             isUserDocEntityType(task.entityType)
@@ -216,7 +216,7 @@ export async function executeSyncTask(
               : task.entityType === 'sharedWallets'
                 ? task.data || { id: task.entityId }
                 : task.data || { id: task.entityId, userId: effectiveUid };
-          routed = await routeSetDocToPostgres(path, payload);
+          routed = await routeSetDocToPostgres(path, payload, task.idempotencyKey);
         }
         if (routed) return { outcome: 'confirmed', viaRest: true };
         // [client-core P0] A PG-owned path that the PG route did not

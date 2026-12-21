@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.90');
-    expect(CURRENT_BUILD_NUMBER).toBe(499);
-    expect(VERSION_JSON.version).toBe('v7.7.90');
-    expect(VERSION_JSON.buildNumber).toBe(499);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.91');
+    expect(CURRENT_BUILD_NUMBER).toBe(500);
+    expect(VERSION_JSON.version).toBe('v7.7.91');
+    expect(VERSION_JSON.buildNumber).toBe(500);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.90');
-    expect(top.buildNumber).toBe(499);
+    expect(top.version).toBe('v7.7.91');
+    expect(top.buildNumber).toBe(500);
     expect(top.releaseDate).toBe('2026-12-21');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ပိုက်ဆံအိတ် ရွေးချယ်မှုနဲ့ မှတ်စုဖွင့်/ပိတ် ဆက်တင်တွေကို Cloud မှာ သိမ်းစရာ နေရာ မရှိခဲ့လို့ ပို့တိုင်း မအောင်မြင်ဘဲ Failed စာရင်းထဲ ထပ်နေခဲ့ပါတယ်။ တစ်ခါတစ်ရံ အကောင့် ချိတ်ဆက်မှု သက်တမ်းကုန်နေချိန် ထည့်တဲ့ စာရင်းကလည်း Cloud အဓိကနေရာကို မရောက်ဘဲ တစ်ဖက်စက်မှာ မပေါ်ခဲ့ပါ။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — the wallet pick and the journal on/off setting had nowhere to be stored in Cloud, so every send failed and piled up in the failed list. A record entered while the account connection had expired could also miss the main Cloud store and never appear on the other device.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — လိုင်းမကောင်းချိန် စာရင်းတစ်ခု ပို့နေတုန်း ပြင်လိုက်ရင် အသစ်ပြင်ထားတာက ပျောက်သွားနိုင်ပြီး၊ ပို့ပြီးသား စာရင်းကို အဖြေမရလို့ ပြန်ပို့ရင်လည်း နှစ်ခါ ဝင်သွားနိုင်ခဲ့ပါတယ်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — editing a record while it was still sending on a weak connection could lose the newer edit, and resending a record whose reply never arrived could enter it twice.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[83];
+    const second = VERSION_HISTORY[84];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[84];
+    const third = VERSION_HISTORY[85];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

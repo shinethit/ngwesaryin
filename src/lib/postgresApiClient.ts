@@ -241,6 +241,9 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
   if (options.idempotencyKey) {
+    // [v7.7.91] Standard header preferred; X- variant kept so a
+    // client deployed before the server still dedupes.
+    headers.set('Idempotency-Key', options.idempotencyKey);
     headers.set('X-Idempotency-Key', options.idempotencyKey);
   }
   if (options.stepupToken) {
@@ -419,16 +422,18 @@ export async function apiFetchJournal(params?: { startDate?: string; endDate?: s
   return apiRequest<{ entries: any[]; tombstones: string[] }>(`/domains/journal${qs}`);
 }
 
-export async function apiUpsertJournalEntry(entry: Record<string, any>) {
+export async function apiUpsertJournalEntry(entry: Record<string, any>, idempotencyKey?: string) {
   return apiRequest<{ ok: boolean; id: string }>('/domains/journal/upsert', {
     method: 'POST',
+    idempotencyKey,
     body: JSON.stringify(entry),
   });
 }
 
-export async function apiDeleteJournalEntry(id: string) {
+export async function apiDeleteJournalEntry(id: string, idempotencyKey?: string) {
   return apiRequest<{ ok: boolean; id: string }>(`/domains/journal/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    idempotencyKey,
   });
 }
 
@@ -507,18 +512,19 @@ export async function apiPostTransfer(payload: any) {
   });
 }
 
-export async function apiUpdateTransaction(id: string, tx: any) {
+export async function apiUpdateTransaction(id: string, tx: any, idempotencyKey?: string) {
   return apiRequest<{ ok: boolean; id: string; supersededId: string }>(`/ledger/transactions/${encodeURIComponent(id)}`, {
     method: 'PUT',
+    idempotencyKey,
     body: JSON.stringify(tx),
   });
 }
 
-export async function apiDeleteTransaction(id: string, workspaceId?: string | null) {
+export async function apiDeleteTransaction(id: string, workspaceId?: string | null, idempotencyKey?: string) {
   const qs = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
   return apiRequest<{ ok: boolean; voidedId: string; voidedPairId?: string | null }>(
     `/ledger/transactions/${encodeURIComponent(id)}${qs}`,
-    { method: 'DELETE' },
+    { method: 'DELETE', idempotencyKey },
   );
 }
 

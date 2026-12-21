@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.90");
-    expect(CURRENT_BUILD_NUMBER).toBe(499);
-    expect(VERSION_JSON.version).toBe("v7.7.90");
-    expect(VERSION_JSON.buildNumber).toBe(499);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.91");
+    expect(CURRENT_BUILD_NUMBER).toBe(500);
+    expect(VERSION_JSON.version).toBe("v7.7.91");
+    expect(VERSION_JSON.buildNumber).toBe(500);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.90");
-    expect(entry.buildNumber).toBe(499);
+    expect(entry.version).toBe("v7.7.91");
+    expect(entry.buildNumber).toBe(500);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync Failed တွေ ရှင်းပြီး စက်အချင်းချင်း ချက်ချင်းပေါ်မည်");
-    expect(entry.titleEn).toBe("Sync failures clear, devices update at once");
+    expect(entry.titleMy).toBe("စာရင်း နှစ်ခါ မဝင်တော့ပါ၊ ပြန်ပို့လည်း တစ်ခါပဲ");
+    expect(entry.titleEn).toBe("No more double entries, resends count once");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

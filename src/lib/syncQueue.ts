@@ -14,6 +14,7 @@ import { getInMemoryAccessToken, subscribeAccessTokenPresence } from './postgres
 import { missingTxsToEnqueue, planDeadLetterRecovery } from '../utils/ledgerDateRecovery';
 import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
 import { guardTxAgainstZeroOverwrite } from '../utils/txAmountGuard';
+import { coalesceQueueTasks, isUuid, newIdempotencyKey, payloadsEqual, taskEntityKey } from '../utils/queueDedupe';
 import { backoffMsForRetry, confirmedTxIdForTask, dispatchCloudTxConfirmed, earliestRetryDelayMs, PUSH_COALESCE_MS, resetRetryClockOnReconnect, QUEUE_HEARTBEAT_MS } from '../utils/autoSync';
 import {
   addTxTombstone,
@@ -78,6 +79,12 @@ export interface SyncQueueItem {
   lastAttemptAt?: number;
   lastError?: string;
   status: 'pending' | 'in_progress' | 'failed';
+  /**
+   * [v7.7.91] Persisted per-task UUID sent as the Idempotency-Key
+   * header. Same payload replay keeps it (server returns the stored
+   * result); a changed payload/operation mints a new one.
+   */
+  idempotencyKey?: string;
 }
 
 export interface ProcessQueueResult {
@@ -129,6 +136,12 @@ export function partitionQueueExecutionChunks(items: SyncQueueItem[]): SyncQueue
       flushMetadata();
       chunks.push([item]);
     } else {
+      // [v7.7.91] Two tasks for the same entity (an in-flight task's
+      // successor can be queued behind it) must never run in one
+      // parallel chunk — order between them is the whole point.
+      if (metadataBatch.some((q) => taskEntityKey(q) === taskEntityKey(item))) {
+        flushMetadata();
+      }
       metadataBatch.push(item);
     }
   }
@@ -193,11 +206,14 @@ export class SyncQueueManager {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          this.queue = parsed.map((item) => ({
+          // [v7.7.91] Coalesce persisted duplicates (older builds /
+          // crashed writes) to one task per entity and make sure
+          // every task carries an idempotency key.
+          this.queue = coalesceQueueTasks(parsed.map((item) => ({
             ...item,
             // Reset in_progress items to pending on boot
             status: item.status === 'in_progress' ? 'pending' : item.status,
-          }));
+          })));
           return;
         }
       }
@@ -345,6 +361,13 @@ export class SyncQueueManager {
     return ids;
   }
 
+  /** [v7.7.91] Idempotency key of the queued task for an entity, if any. */
+  public getTaskIdempotencyKey(entityType: SyncEntityType, entityId: string): string | undefined {
+    return this.queue.find(
+      (item) => item.entityType === entityType && item.entityId === entityId
+    )?.idempotencyKey;
+  }
+
   public isEntityPending(entityType: SyncEntityType, entityId: string): boolean {
     return this.queue.some(
       (item) => item.entityType === entityType && item.entityId === entityId
@@ -401,7 +424,18 @@ export class SyncQueueManager {
     );
     if (idx < 0) return false;
     const [item] = this.deadLetter.splice(idx, 1);
-    this.queue.push({ ...item, status: 'pending', lastAttemptAt: 0, retryCount: 0, lastError: undefined });
+    // [v7.7.91] A newer task for the same entity is already queued:
+    // it supersedes the dead-letter copy, never queue a duplicate.
+    if (!this.queue.some((q) => taskEntityKey(q) === taskEntityKey(item))) {
+      this.queue.push({
+        ...item,
+        status: 'pending',
+        lastAttemptAt: 0,
+        retryCount: 0,
+        lastError: undefined,
+        idempotencyKey: isUuid(item.idempotencyKey) ? item.idempotencyKey : newIdempotencyKey(),
+      });
+    }
     this.saveDeadLetter();
     this.saveQueue();
     this.notifyListeners();
@@ -535,24 +569,53 @@ export class SyncQueueManager {
   /**
    * Enqueue a transactional upsert or delete task with smart deduplication.
    * If a task for the exact same entity already exists, it is merged to the latest state.
+   * [v7.7.91] `options.idempotencyKey` lets an immediate attempt that
+   * may have landed server-side (response lost) hand its key to the
+   * queued retry, so the replay returns the stored result instead
+   * of writing twice.
    */
   public enqueue(
     entityType: SyncEntityType,
     entityId: string,
     operation: SyncOperationType,
     targetUid: string,
-    data?: any
+    data?: any,
+    options?: { idempotencyKey?: string }
   ): string {
     if (!targetUid || !entityId) return '';
+    const taskId = this.upsertQueuedTask(entityType, entityId, operation, targetUid, data, options?.idempotencyKey);
+    if (!taskId) return '';
+    this.saveQueue();
+    this.triggerImmediateProcess();
+    return taskId;
+  }
 
+  /**
+   * [v7.7.91] ONE coalescing rule for enqueue()/enqueueBatch():
+   * - same entity+target already pending: latest payload wins in
+   *   the same slot; same payload keeps the idempotency key, a
+   *   changed payload/operation mints a new key;
+   * - delete supersedes a pending upsert; an upsert never cancels
+   *   a pending delete (delete wins, incl. tombstone/marker leg);
+   * - a task already IN FLIGHT is never replaced in place (its
+   *   success cleanup removes by id and would drop the newer
+   *   payload with it): the successor queues behind it with its
+   *   own id+key and runs after it (see doProcessQueue ready rule).
+   * Returns '' when the task was dropped (delete-blocked upsert).
+   */
+  private upsertQueuedTask(
+    entityType: SyncEntityType,
+    entityId: string,
+    operation: SyncOperationType,
+    targetUid: string,
+    data?: any,
+    idempotencyKey?: string
+  ): string {
     // [v7.6.52] DELETE WINS (tombstone/marker leg): refuse an upsert
     // for an id with a pending delete, a dead-lettered delete, a
     // tombstone, or a local deletion marker — even when no delete
     // task is currently queued (e.g. the delete already confirmed).
-    // The pending-task leg below only covers deletes still in the
-    // queue; without this leg any later enqueue() resurrects the
-    // record. Tombstone upserts themselves are exempt: they ARE the
-    // marker.
+    // Tombstone upserts themselves are exempt: they ARE the marker.
     if (operation === 'upsert' && entityType !== 'tombstones' && entityType !== 'journalTombstones' && this.isDeleteBlocked(entityType, entityId)) {
       console.warn(
         `[SyncQueue] Dropping upsert for ${entityType}/${entityId}: delete-blocked (pending delete, dead-letter, tombstone, or marker) — delete wins.`
@@ -561,8 +624,22 @@ export class SyncQueueManager {
     }
 
     const existingIdx = this.queue.findIndex(
-      (item) => item.entityType === entityType && item.entityId === entityId && item.targetUid === targetUid
+      (item) =>
+        item.entityType === entityType &&
+        item.entityId === entityId &&
+        item.targetUid === targetUid &&
+        item.status !== 'in_progress'
     );
+    const prev = existingIdx >= 0 ? this.queue[existingIdx] : undefined;
+
+    // [v7.6.52] DELETE WINS: an upsert for an id with a pending
+    // delete must never replace (cancel) that delete.
+    if (prev && operation === 'upsert' && prev.operation === 'delete') {
+      console.warn(
+        `[SyncQueue] Dropping upsert for ${entityType}/${entityId}: a delete is already pending — delete wins.`
+      );
+      return prev.id;
+    }
 
     // [v7.7.23 DATA LOSS] Queue replay is idempotent and never
     // zeroes a record: a stale/partial zero-amount upsert for a
@@ -572,79 +649,61 @@ export class SyncQueueManager {
       operation === 'upsert' &&
       (entityType === 'transactions' || entityType === 'sharedWallets') &&
       data &&
-      existingIdx >= 0 &&
-      this.queue[existingIdx].operation === 'upsert' &&
-      this.queue[existingIdx].data
+      prev?.operation === 'upsert' &&
+      prev.data
     ) {
-      data = guardTxAgainstZeroOverwrite(data, this.queue[existingIdx].data);
+      data = guardTxAgainstZeroOverwrite(data, prev.data);
     }
 
-    const taskId = existingIdx >= 0 ? this.queue[existingIdx].id : generateEntityId('task');
-    const newItem: SyncQueueItem = {
+    const payload = operation === 'upsert'
+      ? isUserDocEntityType(entityType)
+        ? mergeUserDocQueueData(prev?.operation === 'upsert' ? prev.data : undefined, data ?? {})
+        : entityType === 'sharedWallets'
+          ? { ...data }
+          : { ...data, id: entityId, userId: targetUid }
+      : undefined;
+
+    if (prev) {
+      const samePayload = prev.operation === operation && payloadsEqual(prev.data, payload);
+      const newItem: SyncQueueItem = {
+        id: prev.id,
+        entityType,
+        entityId,
+        operation,
+        data: payload,
+        targetUid,
+        timestamp: Date.now(),
+        // Replace with latest operation, but PRESERVE the retry
+        // clock for a same-operation replace: resetting it let a
+        // flapping task retry forever without backoff/dead-letter.
+        retryCount: prev.operation === operation ? prev.retryCount || 0 : 0,
+        lastAttemptAt: prev.operation === operation ? prev.lastAttemptAt || 0 : 0,
+        status: prev.status === 'in_progress' ? 'pending' : prev.status,
+        // [v7.7.91] Exact replay keeps the key; changed content
+        // must not reuse it (server 409 on hash mismatch).
+        idempotencyKey: samePayload && isUuid(prev.idempotencyKey)
+          ? prev.idempotencyKey
+          : isUuid(idempotencyKey)
+            ? idempotencyKey
+            : newIdempotencyKey(),
+      };
+      this.queue[existingIdx] = newItem;
+      return prev.id;
+    }
+
+    const taskId = generateEntityId('task');
+    this.queue.push({
       id: taskId,
       entityType,
       entityId,
       operation,
-      // [v7.5.56] sharedWallets payloads already carry the correct id and
-      // walletId (shared doc id) — do NOT stamp the composite entityId /
-      // userId onto them, or the rules (walletId == path walletId) deny
-      // the write.
-      // [v7.6.101] Root-document payloads merge with any queued field
-      // map and are never id/userId-stamped (they land on users/{uid}
-      // itself). sharedWallets payloads likewise keep their own shape.
-      data: operation === 'upsert'
-        ? isUserDocEntityType(entityType)
-          ? mergeUserDocQueueData(
-              existingIdx >= 0 && this.queue[existingIdx].operation === 'upsert'
-                ? this.queue[existingIdx].data
-                : undefined,
-              data ?? {},
-            )
-          : entityType === 'sharedWallets'
-            ? { ...data }
-            : { ...data, id: entityId, userId: targetUid }
-        : undefined,
+      data: payload,
       targetUid,
       timestamp: Date.now(),
       retryCount: 0,
       status: 'pending',
-    };
-
-    // [v7.6.52] DELETE WINS: an upsert for an id with a pending
-    // delete must never replace (cancel) that delete — the old
-    // replace-with-latest behaviour silently resurrected deletes
-    // whenever any later upsert enqueue raced them.
-    if (
-      existingIdx >= 0 &&
-      operation === 'upsert' &&
-      this.queue[existingIdx].operation === 'delete'
-    ) {
-      console.warn(
-        `[SyncQueue] Dropping upsert for ${entityType}/${entityId}: a delete is already pending — delete wins.`
-      );
-      return this.queue[existingIdx].id;
-    }
-
-    if (existingIdx >= 0) {
-      // Replace with latest operation, but PRESERVE the retry
-      // clock: resetting retryCount/lastAttemptAt on every replace
-      // let a flapping task retry forever without backoff or
-      // dead-lettering (the replace erased its history). A
-      // same-operation replace keeps the old counters; a new
-      // operation starts them over.
-      const prev = this.queue[existingIdx];
-      if (prev.operation === operation) {
-        newItem.retryCount = prev.retryCount || 0;
-        newItem.lastAttemptAt = prev.lastAttemptAt || 0;
-        newItem.status = prev.status === 'in_progress' ? 'pending' : prev.status;
-      }
-      this.queue[existingIdx] = newItem;
-    } else {
-      this.queue.push(newItem);
-    }
-
-    this.saveQueue();
-    this.triggerImmediateProcess();
+      idempotencyKey: isUuid(idempotencyKey) ? idempotencyKey : newIdempotencyKey(),
+    });
     return taskId;
   }
 
@@ -704,6 +763,9 @@ export class SyncQueueManager {
 
   /**
    * Bulk enqueue multiple items (e.g. initial reconcile of local items).
+   * [v7.7.91] Same coalescing/key rules as enqueue() via
+   * upsertQueuedTask — the batch path used to be a second copy of
+   * the logic and missed the zero-amount guard.
    */
   public enqueueBatch(
     items: {
@@ -712,72 +774,14 @@ export class SyncQueueManager {
       operation: SyncOperationType;
       targetUid: string;
       data?: any;
+      idempotencyKey?: string;
     }[]
   ) {
     if (!items || items.length === 0) return;
-
-    items.forEach(({ entityType, entityId, operation, targetUid, data }) => {
-      // [v7.6.52] DELETE WINS (tombstone/marker leg, same as enqueue()).
-      if (operation === 'upsert' && entityType !== 'tombstones' && entityType !== 'journalTombstones' && this.isDeleteBlocked(entityType, entityId)) {
-        return;
-      }
-      const existingIdx = this.queue.findIndex(
-        (item) => item.entityType === entityType && item.entityId === entityId && item.targetUid === targetUid
-      );
-
-      const taskId = existingIdx >= 0 ? this.queue[existingIdx].id : generateEntityId('task');
-      const newItem: SyncQueueItem = {
-        id: taskId,
-        entityType,
-        entityId,
-        operation,
-        // [v7.5.56] See enqueue(): sharedWallets payloads keep their own
-        // id / walletId; never stamp the composite entityId onto them.
-        data: operation === 'upsert'
-          ? isUserDocEntityType(entityType)
-            ? mergeUserDocQueueData(
-                existingIdx >= 0 && this.queue[existingIdx].operation === 'upsert'
-                  ? this.queue[existingIdx].data
-                  : undefined,
-                data ?? {},
-              )
-            : entityType === 'sharedWallets'
-              ? { ...data }
-              : { ...data, id: entityId, userId: targetUid }
-          : undefined,
-        targetUid,
-        timestamp: Date.now(),
-        retryCount: 0,
-        status: 'pending',
-      };
-
-      // [v7.6.52] DELETE WINS (same rule as enqueue()): a batched
-      // upsert never cancels a pending delete for the same entity.
-      if (
-        existingIdx >= 0 &&
-        operation === 'upsert' &&
-        this.queue[existingIdx].operation === 'delete'
-      ) {
-        return;
-      }
-
-      if (existingIdx >= 0) {
-        // [v7.6.56] Same retry-clock preservation as enqueue():
-        // a batched same-operation replace keeps the old
-        // retryCount/lastAttemptAt/status instead of erasing the
-        // task's failure history.
-        const prev = this.queue[existingIdx];
-        if (prev.operation === operation) {
-          newItem.retryCount = prev.retryCount || 0;
-          newItem.lastAttemptAt = prev.lastAttemptAt || 0;
-          newItem.status = prev.status === 'in_progress' ? 'pending' : prev.status;
-        }
-        this.queue[existingIdx] = newItem;
-      } else {
-        this.queue.push(newItem);
-      }
+    items.forEach(({ entityType, entityId, operation, targetUid, data, idempotencyKey }) => {
+      if (!targetUid || !entityId) return;
+      this.upsertQueuedTask(entityType, entityId, operation, targetUid, data, idempotencyKey);
     });
-
     this.saveQueue();
     this.triggerImmediateProcess();
   }
@@ -883,7 +887,17 @@ export class SyncQueueManager {
     // 'failed' ones (an SDK-local accept leaves the task 'pending'
     // with retryCount > 0). Manual retries reset the clock, so
     // they still run at once. isReady() is the one rule.
-    const readyItems = this.queue.filter((item) => this.isReady(item, now));
+    // [v7.7.91] One task per entity per pass, in queue order: a
+    // successor queued behind an in-flight task (or behind a
+    // not-yet-ready earlier task for the same entity) waits for the
+    // next pass instead of racing it.
+    const seenEntities = new Set<string>();
+    const readyItems = this.queue.filter((item) => {
+      const key = taskEntityKey(item);
+      if (seenEntities.has(key)) return false;
+      seenEntities.add(key);
+      return this.isReady(item, now);
+    });
 
     if (readyItems.length === 0) {
       return { succeeded: 0, failed: 0, awaitingConfirmation: 0, succeededEntityIds: [], succeededTxIds: [] };
@@ -1306,7 +1320,18 @@ export class SyncQueueManager {
     const plan = planDeadLetterRecovery(this.deadLetter, new Set(this.queue.map((q) => q.id)), now, last);
     if (!plan.due || plan.requeue.length === 0) return 0;
     this.deadLetter = plan.keep;
-    plan.requeue.forEach((item) => this.queue.push({ ...item, status: 'pending', lastAttemptAt: 0, retryCount: 0, lastError: undefined }));
+    plan.requeue.forEach((item) => {
+      // [v7.7.91] Never duplicate an entity already queued.
+      if (this.queue.some((q) => taskEntityKey(q) === taskEntityKey(item))) return;
+      this.queue.push({
+        ...item,
+        status: 'pending',
+        lastAttemptAt: 0,
+        retryCount: 0,
+        lastError: undefined,
+        idempotencyKey: isUuid(item.idempotencyKey) ? item.idempotencyKey : newIdempotencyKey(),
+      });
+    });
     try { localStorage.setItem(LEDGER_DATE_RECOVERY_KEY, String(now)); } catch {}
     this.saveDeadLetter(); this.saveQueue(); this.notifyListeners();
     return plan.requeue.length;
@@ -1326,7 +1351,17 @@ export class SyncQueueManager {
     });
     if (this.deadLetter.length > 0) {
       this.deadLetter.forEach((item) => {
-        this.queue.push({ ...item, status: 'pending', lastAttemptAt: 0, retryCount: 0, lastError: undefined });
+        // [v7.7.91] A queued newer task supersedes the dead-letter
+        // copy; queueing both would write the entity twice.
+        if (this.queue.some((q) => taskEntityKey(q) === taskEntityKey(item))) return;
+        this.queue.push({
+          ...item,
+          status: 'pending',
+          lastAttemptAt: 0,
+          retryCount: 0,
+          lastError: undefined,
+          idempotencyKey: isUuid(item.idempotencyKey) ? item.idempotencyKey : newIdempotencyKey(),
+        });
       });
       this.deadLetter = [];
       this.saveDeadLetter();

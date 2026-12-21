@@ -1,4 +1,5 @@
 import { serve } from '@hono/node-server';
+import { timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { getConfig } from './config.js';
@@ -23,10 +24,37 @@ app.use(
       return cfg.allowedOrigins.has(origin) ? origin : defaultCorsOrigin;
     },
     credentials: true,
-    allowHeaders: ['Content-Type', 'Authorization', 'X-Idempotency-Key', 'X-Stepup-Token', 'X-Requested-With'],
+    allowHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Idempotency-Key', 'X-Stepup-Token', 'X-Requested-With'],
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   }),
 );
+
+// [v7.7.91] Proxy-secret gate: the API is only reachable through
+// the first-party Pages proxy, which stamps x-internal-proxy-secret.
+// Direct hits on the upstream host without it (or with a stale
+// secret after rotation) are rejected. Health stays open for
+// uptime checks; /internal/* keeps its own secret check.
+function secretMatches(given: string, expected: string): boolean {
+  if (!given || !expected) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+app.use('*', async (c, next) => {
+  if (!cfg.internalProxySecret) return next();
+  const path = c.req.path;
+  if (path === '/health' || path === '/api/v2/health' || path.startsWith('/internal/')) {
+    return next();
+  }
+  const given = c.req.header('x-internal-proxy-secret') || '';
+  if (
+    secretMatches(given, cfg.internalProxySecret) ||
+    secretMatches(given, cfg.internalProxySecretPrevious)
+  ) {
+    return next();
+  }
+  return c.json({ error: 'PROXY_SECRET_REQUIRED' }, 403);
+});
 
 // Public verification public-key discovery (for offline receipt/statement QR verification)
 app.get('/health', async (c) => {

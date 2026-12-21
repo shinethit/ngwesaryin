@@ -8,6 +8,7 @@ export interface AppConfig {
   kekV1: Buffer;
   blindIndexPepper: Buffer;
   internalProxySecret: string;
+  internalProxySecretPrevious: string;
   passkeyChallengeSecret: string;
   firebaseProjectId: string;
   firebaseDatabaseId: string;
@@ -82,6 +83,9 @@ export function getConfig(): AppConfig {
     kekV1: requireHexKey('KEK_V1_HEX', 32),
     blindIndexPepper: requireHexKey('BLIND_INDEX_PEPPER_HEX', 32),
     internalProxySecret: (process.env.INTERNAL_PROXY_SECRET || '').trim(),
+    // [v7.7.91] Rotation window: the previous secret stays accepted
+    // until the Pages env flip is verified, then it is removed.
+    internalProxySecretPrevious: (process.env.INTERNAL_PROXY_SECRET_PREVIOUS || '').trim(),
     passkeyChallengeSecret: (process.env.PASSKEY_CHALLENGE_SECRET || '').trim(),
     firebaseProjectId: (process.env.FIREBASE_PROJECT_ID || 'ngwesaryin').trim(),
     firebaseDatabaseId: (process.env.FIREBASE_DATABASE_ID || '(default)').trim(),

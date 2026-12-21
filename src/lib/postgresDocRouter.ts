@@ -81,7 +81,16 @@ export function isPostgresOwnedPath(path: string): boolean {
 // they returned honest-false forever, so queued tasks dead-lettered
 // on every device and the failed count never cleared.
 
-export async function routeSetDocToPostgres(path: string, data: Record<string, any>): Promise<boolean> {
+export async function routeSetDocToPostgres(
+  path: string,
+  data: Record<string, any>,
+  // [v7.7.91] Queue task idempotency key, forwarded as the
+  // Idempotency-Key header on the single-request entity routes.
+  // Root-doc writes fan out to several requests (PATCH + one per
+  // savings pot) and are merge/upsert-by-id, so they do not reuse
+  // one key across different payloads.
+  idempotencyKey?: string,
+): Promise<boolean> {
   if (!path || !usePgCloud()) return false;
   const parts = path.split('/').filter(Boolean);
 
@@ -96,32 +105,33 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
         if (isZeroAmountTx(repaired)) return false;
         await apiRequest('/ledger/transactions/upsert', {
           method: 'POST',
+          idempotencyKey,
           body: JSON.stringify({ ...repaired, workspaceOwnerId: resolvePgWorkspaceOwner(targetUid) }),
         });
         return true;
       }
       case 'wallets':
-        return pgUpsertWallet(targetUid, payload);
+        return pgUpsertWallet(targetUid, payload, idempotencyKey);
       case 'categories':
-        return pgUpsertCategory(targetUid, payload);
+        return pgUpsertCategory(targetUid, payload, idempotencyKey);
       case 'budgets':
-        return pgUpsertBudget(targetUid, payload);
+        return pgUpsertBudget(targetUid, payload, idempotencyKey);
       case 'debts':
-        return pgUpsertDebt(targetUid, payload);
+        return pgUpsertDebt(targetUid, payload, idempotencyKey);
       case 'shops':
-        return pgUpsertShop(targetUid, payload);
+        return pgUpsertShop(targetUid, payload, idempotencyKey);
       case 'vehicles':
-        return pgUpsertVehicle(targetUid, payload);
+        return pgUpsertVehicle(targetUid, payload, idempotencyKey);
       case 'fuelLogs':
-        return pgUpsertFuelLog(payload);
+        return pgUpsertFuelLog(payload, idempotencyKey);
       case 'vehicleMaintenance':
-        return pgUpsertMaintenanceLog(payload);
+        return pgUpsertMaintenanceLog(payload, idempotencyKey);
       case 'tirePressureLogs':
-        return pgUpsertTireLog(payload);
+        return pgUpsertTireLog(payload, idempotencyKey);
       case 'journalEntries':
-        return pgUpsertJournalEntry(payload);
+        return pgUpsertJournalEntry(payload, idempotencyKey);
       case 'journalTombstones':
-        return pgDeleteJournalEntry(docId);
+        return pgDeleteJournalEntry(docId, idempotencyKey);
       case 'tombstones':
         // Tombstones are natively tracked by journal_entry_voids & soft-delete status in PostgreSQL
         return true;
@@ -270,7 +280,7 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
         email: em,
         permissions: permsMap[em.trim().toLowerCase()] || permsMap[em],
       })),
-    });
+    }, idempotencyKey);
     return true;
   }
 
@@ -281,6 +291,7 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
     if (isZeroAmountTx(repairedShared)) return false;
     await apiRequest('/ledger/transactions/upsert', {
       method: 'POST',
+      idempotencyKey,
       body: JSON.stringify({
         ...repairedShared,
         id: data?.id || txId,
@@ -312,7 +323,7 @@ export async function routeSetDocToPostgres(path: string, data: Record<string, a
   return false;
 }
 
-export async function routeDeleteDocToPostgres(path: string): Promise<boolean> {
+export async function routeDeleteDocToPostgres(path: string, idempotencyKey?: string): Promise<boolean> {
   if (!path || !usePgCloud()) return false;
   const parts = path.split('/').filter(Boolean);
 
@@ -320,32 +331,32 @@ export async function routeDeleteDocToPostgres(path: string): Promise<boolean> {
     const [, targetUid, coll, docId] = parts;
     switch (coll) {
       case 'transactions':
-        return pgDeleteTransaction(targetUid, docId, resolvePgWorkspaceOwner(targetUid));
+        return pgDeleteTransaction(targetUid, docId, resolvePgWorkspaceOwner(targetUid), idempotencyKey);
       case 'wallets':
-        return pgDeleteWallet(targetUid, docId);
+        return pgDeleteWallet(targetUid, docId, idempotencyKey);
       case 'debts':
-        return pgDeleteDebt(docId);
+        return pgDeleteDebt(docId, idempotencyKey);
       case 'categories':
-        return pgDeleteCategory(docId);
+        return pgDeleteCategory(docId, idempotencyKey);
       case 'budgets':
-        return pgDeleteBudget(docId);
+        return pgDeleteBudget(docId, idempotencyKey);
       case 'shops':
-        return pgDeleteShop(docId);
+        return pgDeleteShop(docId, idempotencyKey);
       case 'vehicles':
-        return pgDeleteVehicle(docId);
+        return pgDeleteVehicle(docId, idempotencyKey);
       case 'fuelLogs':
-        return pgDeleteFuelLog(docId);
+        return pgDeleteFuelLog(docId, idempotencyKey);
       case 'vehicleMaintenance':
-        return pgDeleteMaintenanceLog(docId);
+        return pgDeleteMaintenanceLog(docId, idempotencyKey);
       case 'tirePressureLogs':
-        return pgDeleteTireLog(docId);
+        return pgDeleteTireLog(docId, idempotencyKey);
       case 'journalEntries':
       case 'journalTombstones':
-        return pgDeleteJournalEntry(docId);
+        return pgDeleteJournalEntry(docId, idempotencyKey);
       case 'tombstones':
         // [v7.7.83] Was missing: purge/clear tombstone deletes
         // returned false, retried and dead-lettered.
-        return pgDeleteTombstone(docId);
+        return pgDeleteTombstone(docId, idempotencyKey);
       default:
         return false;
     }
@@ -355,13 +366,13 @@ export async function routeDeleteDocToPostgres(path: string): Promise<boolean> {
   // missing, so unsharing on a Cloud session dead-lettered and
   // members kept access to the wallet.
   if (parts.length === 2 && parts[0] === 'sharedWallets') {
-    return pgDeleteSharedWalletDoc(parts[1]);
+    return pgDeleteSharedWalletDoc(parts[1], idempotencyKey);
   }
 
   if (parts.length === 4 && parts[0] === 'sharedWallets' && parts[2] === 'transactions') {
     const [, sharedDocId, , txId] = parts;
     const ownerUid = sharedDocId.includes('_wallet_') ? sharedDocId.split('_wallet_')[0] : undefined;
-    return pgDeleteTransaction(ownerUid || 'shared', txId, ownerUid);
+    return pgDeleteTransaction(ownerUid || 'shared', txId, ownerUid, idempotencyKey);
   }
 
   return false;

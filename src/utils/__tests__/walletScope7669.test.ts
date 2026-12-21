@@ -308,17 +308,17 @@ describe('deliberately excluded forms (v7.6.69)', () => {
 
 describe('Version bump to v7.6.69 (build 383)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.90");
-    expect(CURRENT_BUILD_NUMBER).toBe(499);
-    expect(VERSION_JSON.version).toBe("v7.7.90");
-    expect(VERSION_JSON.buildNumber).toBe(499);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.91");
+    expect(CURRENT_BUILD_NUMBER).toBe(500);
+    expect(VERSION_JSON.version).toBe("v7.7.91");
+    expect(VERSION_JSON.buildNumber).toBe(500);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.90");
-    expect(entry.buildNumber).toBe(499);
+    expect(entry.version).toBe("v7.7.91");
+    expect(entry.buildNumber).toBe(500);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Sync Failed တွေ ရှင်းပြီး စက်အချင်းချင်း ချက်ချင်းပေါ်မည်");
-    expect(entry.titleEn).toBe("Sync failures clear, devices update at once");
+    expect(entry.titleMy).toBe("စာရင်း နှစ်ခါ မဝင်တော့ပါ၊ ပြန်ပို့လည်း တစ်ခါပဲ");
+    expect(entry.titleEn).toBe("No more double entries, resends count once");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -334,6 +334,6 @@ describe('Version bump to v7.6.69 (build 383)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.69', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.90';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.91';");
   });
 });

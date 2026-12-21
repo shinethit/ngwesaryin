@@ -213,13 +213,14 @@ export async function pgDeleteTransaction(
   scope: string,
   id: string,
   workspaceId?: string | null,
+  idempotencyKey?: string,
 ): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     await enqueueOfflineMutationV2({ scope, kind: 'tx_delete', payload: { id, workspaceId } });
     return true;
   }
   try {
-    await apiDeleteTransaction(id, workspaceId);
+    await apiDeleteTransaction(id, workspaceId, idempotencyKey);
     return true;
   } catch (err: any) {
     if (err?.status === 404) return true; // already voided on server
@@ -228,9 +229,9 @@ export async function pgDeleteTransaction(
   }
 }
 
-export async function pgUpsertWallet(scope: string, wallet: Record<string, any>): Promise<boolean> {
+export async function pgUpsertWallet(scope: string, wallet: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/wallets', { method: 'POST', body: JSON.stringify(wallet) });
+    await apiRequest('/domains/wallets', { method: 'POST', idempotencyKey, body: JSON.stringify(wallet) });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'wallet_save', payload: wallet });
@@ -238,9 +239,9 @@ export async function pgUpsertWallet(scope: string, wallet: Record<string, any>)
   }
 }
 
-export async function pgDeleteWallet(scope: string, id: string): Promise<boolean> {
+export async function pgDeleteWallet(scope: string, id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/wallets/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/wallets/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'wallet_delete', payload: { id } });
@@ -255,9 +256,10 @@ export async function pgReconcileWallet(walletId: string, actualBalance: number,
   );
 }
 
-export async function pgShareWallet(payload: Record<string, any>) {
+export async function pgShareWallet(payload: Record<string, any>, idempotencyKey?: string) {
   return apiRequest<{ ok: boolean; sharedDocId: string }>('/domains/shared-wallets/share', {
     method: 'POST',
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
 }
@@ -265,9 +267,9 @@ export async function pgShareWallet(payload: Record<string, any>) {
 // [v7.7.83] Unshare (sharedWallets/{sharedDocId} delete): the
 // router had no case, so unshares dead-lettered and members kept
 // access. False on failure so the queue retries honestly.
-export async function pgDeleteSharedWalletDoc(sharedDocId: string): Promise<boolean> {
+export async function pgDeleteSharedWalletDoc(sharedDocId: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/shared-wallets/${encodeURIComponent(sharedDocId)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/shared-wallets/${encodeURIComponent(sharedDocId)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
@@ -276,9 +278,9 @@ export async function pgDeleteSharedWalletDoc(sharedDocId: string): Promise<bool
 
 // [v7.7.83] Tombstone-row delete (users/{uid}/tombstones/{id}):
 // same missing-case dead-letter on purge/clear flows.
-export async function pgDeleteTombstone(id: string): Promise<boolean> {
+export async function pgDeleteTombstone(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/tombstones/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/tombstones/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
@@ -303,9 +305,9 @@ export async function pgTransferSharedOwnership(sharedDocId: string, newOwnerEma
   );
 }
 
-export async function pgUpsertDebt(scope: string, debt: Record<string, any>): Promise<boolean> {
+export async function pgUpsertDebt(scope: string, debt: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/debts', { method: 'POST', body: JSON.stringify(toPgDebtPayload(debt)) });
+    await apiRequest('/domains/debts', { method: 'POST', idempotencyKey, body: JSON.stringify(toPgDebtPayload(debt)) });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'debt_save', payload: debt });
@@ -332,18 +334,18 @@ export async function pgPostDebtRepayment(
   );
 }
 
-export async function pgDeleteDebt(id: string): Promise<boolean> {
+export async function pgDeleteDebt(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/debts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/debts/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgUpsertCategory(scope: string, cat: Record<string, any>): Promise<boolean> {
+export async function pgUpsertCategory(scope: string, cat: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/categories', { method: 'POST', body: JSON.stringify(cat) });
+    await apiRequest('/domains/categories', { method: 'POST', idempotencyKey, body: JSON.stringify(cat) });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'category_save', payload: cat });
@@ -351,18 +353,18 @@ export async function pgUpsertCategory(scope: string, cat: Record<string, any>):
   }
 }
 
-export async function pgDeleteCategory(id: string): Promise<boolean> {
+export async function pgDeleteCategory(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/categories/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/categories/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgUpsertBudget(scope: string, b: Record<string, any>): Promise<boolean> {
+export async function pgUpsertBudget(scope: string, b: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/budgets', { method: 'POST', body: JSON.stringify(b) });
+    await apiRequest('/domains/budgets', { method: 'POST', idempotencyKey, body: JSON.stringify(b) });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'budget_save', payload: b });
@@ -370,18 +372,18 @@ export async function pgUpsertBudget(scope: string, b: Record<string, any>): Pro
   }
 }
 
-export async function pgDeleteBudget(id: string): Promise<boolean> {
+export async function pgDeleteBudget(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/budgets/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/budgets/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgUpsertShop(scope: string, s: Record<string, any>): Promise<boolean> {
+export async function pgUpsertShop(scope: string, s: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/shops', { method: 'POST', body: JSON.stringify(s) });
+    await apiRequest('/domains/shops', { method: 'POST', idempotencyKey, body: JSON.stringify(s) });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'shop_save', payload: s });
@@ -389,18 +391,18 @@ export async function pgUpsertShop(scope: string, s: Record<string, any>): Promi
   }
 }
 
-export async function pgDeleteShop(id: string): Promise<boolean> {
+export async function pgDeleteShop(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/shops/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/shops/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgUpsertVehicle(scope: string, v: Record<string, any>): Promise<boolean> {
+export async function pgUpsertVehicle(scope: string, v: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/vehicles', { method: 'POST', body: JSON.stringify(v) });
+    await apiRequest('/domains/vehicles', { method: 'POST', idempotencyKey, body: JSON.stringify(v) });
     return true;
   } catch {
     await enqueueOfflineMutationV2({ scope, kind: 'vehicle_save', payload: v });
@@ -408,63 +410,63 @@ export async function pgUpsertVehicle(scope: string, v: Record<string, any>): Pr
   }
 }
 
-export async function pgDeleteVehicle(id: string): Promise<boolean> {
+export async function pgDeleteVehicle(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/vehicles/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/vehicles/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgUpsertFuelLog(f: Record<string, any>): Promise<boolean> {
+export async function pgUpsertFuelLog(f: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/fuel-logs', { method: 'POST', body: JSON.stringify(f) });
+    await apiRequest('/domains/fuel-logs', { method: 'POST', idempotencyKey, body: JSON.stringify(f) });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgDeleteFuelLog(id: string): Promise<boolean> {
+export async function pgDeleteFuelLog(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/fuel-logs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/fuel-logs/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgUpsertMaintenanceLog(m: Record<string, any>): Promise<boolean> {
+export async function pgUpsertMaintenanceLog(m: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/vehicle-maintenance', { method: 'POST', body: JSON.stringify(m) });
+    await apiRequest('/domains/vehicle-maintenance', { method: 'POST', idempotencyKey, body: JSON.stringify(m) });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgDeleteMaintenanceLog(id: string): Promise<boolean> {
+export async function pgDeleteMaintenanceLog(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/vehicle-maintenance/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/vehicle-maintenance/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgUpsertTireLog(t: Record<string, any>): Promise<boolean> {
+export async function pgUpsertTireLog(t: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest('/domains/tire-pressure-logs', { method: 'POST', body: JSON.stringify(t) });
+    await apiRequest('/domains/tire-pressure-logs', { method: 'POST', idempotencyKey, body: JSON.stringify(t) });
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgDeleteTireLog(id: string): Promise<boolean> {
+export async function pgDeleteTireLog(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiRequest(`/domains/tire-pressure-logs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await apiRequest(`/domains/tire-pressure-logs/${encodeURIComponent(id)}`, { method: 'DELETE', idempotencyKey });
     return true;
   } catch {
     return false;
@@ -504,18 +506,18 @@ export async function pgFetchJournalEntries(params?: { startDate?: string; endDa
   return apiFetchJournal(params);
 }
 
-export async function pgUpsertJournalEntry(entry: Record<string, any>): Promise<boolean> {
+export async function pgUpsertJournalEntry(entry: Record<string, any>, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiUpsertJournalEntry(entry);
+    await apiUpsertJournalEntry(entry, idempotencyKey);
     return true;
   } catch {
     return false;
   }
 }
 
-export async function pgDeleteJournalEntry(id: string): Promise<boolean> {
+export async function pgDeleteJournalEntry(id: string, idempotencyKey?: string): Promise<boolean> {
   try {
-    await apiDeleteJournalEntry(id);
+    await apiDeleteJournalEntry(id, idempotencyKey);
     return true;
   } catch {
     return false;

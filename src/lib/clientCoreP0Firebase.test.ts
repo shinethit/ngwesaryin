@@ -58,7 +58,7 @@ describe('client-core P0-2: PG-owned paths never fall through to Firestore', () 
     // unconditional on pgOwned, the enqueue leg is not).
     const retry = body.slice(body.indexOf('const queueOwnedRetry'), body.indexOf('    };\n    try {', body.indexOf('const queueOwnedRetry')));
     expect(retry).toContain("p.length === 4 && p[0] === 'users'");
-    expect(retry).toContain("syncQueue.enqueue(p[2] as any, p[3], 'upsert', p[1], data)");
+    expect(retry).toContain("syncQueue.enqueue(p[2] as any, p[3], 'upsert', p[1], data, { idempotencyKey })");
     // Non-owned paths still reach the Firestore transport below.
     expect(body.indexOf('executeSyncTask')).toBeGreaterThan(body.indexOf('queueOwnedRetry(); return false'));
   });

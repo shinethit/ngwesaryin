@@ -49,22 +49,16 @@ describe('seasonal theme auto window (v7.7.61)', () => {
 
 describe('seasonal wiring is light and reversible (v7.7.61)', () => {
   const COMP = read('../../components/SeasonalTheme.tsx');
-  it('snow canvas never blocks a tap and stops while hidden', () => {
-    // [v7.7.81] z-0 behind the shell, not z-30 over it: caps are DOM
-    // children of the cards now (iOS scroll jitter) — see snowCaps7781.
-    expect(COMP).toContain('pointer-events-none fixed inset-0 z-0');
-    expect(COMP).toContain("document.addEventListener('visibilitychange'");
-    expect(COMP).toContain('cancelAnimationFrame(raf)');
-    // [v7.7.80] 110 flakes over the words was eye clutter (user);
-    // 18 faint flakes behind the content now — see snowMonthThemes7780.
-    expect(COMP).toContain('flakeCountForWidth(w)');
+  it('snow is one static header ground, no canvas at all (v7.7.88 B)', () => {
+    expect(COMP).toContain('data-seasonal-header-snow="true"');
+    expect(COMP).toContain('pointer-events-none absolute inset-x-0 bottom-0 z-0');
+    expect(COMP).not.toContain('<canvas');
+    expect(COMP).not.toContain('requestAnimationFrame');
+    expect(COMP).not.toContain('MutationObserver');
     expect(COMP).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
-    // Light mode flakes are blue-grey (white would vanish), dark white.
-    expect(COMP).toContain('rgba(96,138,182,');
-    expect(COMP).toContain('rgba(255,255,255,');
   });
   it('off renders nothing: snow, decor and greeting all return null', () => {
-    expect(COMP).toContain('if (!active) return null;');
+    expect(COMP).toContain('if (!shouldShowSnow(seasonalThemeMode, reduced)) return null;');
     expect(COMP.split('if (!isSeasonalThemeOn(seasonalThemeMode)) return null;').length - 1).toBe(2);
   });
   it('lights breathe gently and are static under reduced motion', () => {
@@ -89,13 +83,13 @@ describe('seasonal wiring is light and reversible (v7.7.61)', () => {
   });
   it('version 7.7.61/470, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.87');
-    expect(v.buildNumber).toBe(496);
+    expect(v.version).toBe('v7.7.88');
+    expect(v.buildNumber).toBe(497);
     expect(v.releasedAt).toBe('2026-12-21T05:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v)).not.toContain('Admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.87';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.87');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.88';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.88');
   });
 });

@@ -7,7 +7,6 @@ import {
   specialDayFor,
   type Rgba,
 } from '../monthThemes';
-import { flakeCountForWidth } from '../snowCaps';
 import { shouldShowSnow } from '../seasonalTheme';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -115,44 +114,34 @@ describe('every month its own theme (v7.7.80)', () => {
 });
 
 describe('calm snow: behind the content, piled on the edges (v7.7.80, caps rebuilt v7.7.81)', () => {
-  it('only a few flakes: 18 on a phone, 34 at most anywhere', () => {
-    expect(flakeCountForWidth(360)).toBe(18);
-    expect(flakeCountForWidth(390)).toBe(18);
-    expect(flakeCountForWidth(767)).toBe(18);
-    expect(flakeCountForWidth(1440)).toBe(30);
-    expect(flakeCountForWidth(2560)).toBe(34);
-  });
   it('reduced motion and the off setting still mean no snow at all', () => {
     const xmas = new Date(2026, 11, 25, 12);
     expect(shouldShowSnow('auto', true, xmas)).toBe(false);
     expect(shouldShowSnow('off', false, xmas)).toBe(false);
     expect(shouldShowSnow('auto', false, xmas)).toBe(true);
   });
-  it('the tree and the few-flakes canvas stay (caps rebuilt in v7.7.81)', () => {
+  it('the tree stays; the flake canvas is gone (v7.7.88 B)', () => {
     const c = read('../../components/SeasonalTheme.tsx');
-    expect(c).toContain('flakeCountForWidth(w)');
-    expect(c).toContain("document.addEventListener('visibilitychange'");
-    expect(c).toContain('Math.min(1.5, window.devicePixelRatio || 1)');
-    expect(c).not.toContain('__snow');
-    expect(c).not.toContain('Math.min(110');
+    expect(c).not.toContain('<canvas');
+    expect(c).not.toContain('flakeCountForWidth');
     expect(c).toContain('data-seasonal-tree="true"');
     expect(c).not.toContain('M30 6 L40 22');
   });
   it('backslash paths read the same files (Windows)', () => {
     const p = '..\\..\\components\\MonthThemeCell.tsx'.replace(/\\/g, '/');
     expect(read(p)).toContain('data-month-backdrop');
-    const q = '..\\snowCaps.ts'.replace(/\\/g, '/');
-    expect(read(q)).toContain('flakeCountForWidth');
+    const q = '..\\..\\components\\SeasonalTheme.tsx'.replace(/\\/g, '/');
+    expect(read(q)).toContain('data-seasonal-header-snow');
   });
   it('version 7.7.86 / 495, releasedAt untouched, 3 bullets, no admin', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.87');
-    expect(v.buildNumber).toBe(496);
+    expect(v.version).toBe('v7.7.88');
+    expect(v.buildNumber).toBe(497);
     expect(v.releasedAt).toBe('2026-12-21T05:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.87';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.87');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.88';");
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.88');
   });
 });

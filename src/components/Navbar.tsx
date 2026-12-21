@@ -14,6 +14,7 @@ import { syncQueue } from '../lib/syncQueue';
 import { safeGetItem } from '../utils/storage';
 import { t, type Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
+import { SeasonalHeaderSnow } from './SeasonalTheme';
 
 interface NavbarProps {
   currentPlan: PlanType;
@@ -144,7 +145,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     // fixed and the shell carries a matching-height spacer (App.tsx)
     // so no content hides under it. Position/size/z-index unchanged.
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/80 shadow-xs bar-pin-top pt-[env(safe-area-inset-top)] print:hidden">
-      <div className="max-w-7xl lg:max-w-none mx-auto px-2.5 sm:px-6 lg:px-8">
+      {/* [v7.7.88] Option B: the one snow ground, static inside this
+          pinned header, behind every control. Cards stay clean. */}
+      <SeasonalHeaderSnow />
+      <div className="relative z-10 max-w-7xl lg:max-w-none mx-auto px-2.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-18 gap-1 sm:gap-3">
           {/* Left: Logo & Brand */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">

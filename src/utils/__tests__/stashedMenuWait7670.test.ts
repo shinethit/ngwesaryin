@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.87");
-    expect(CURRENT_BUILD_NUMBER).toBe(496);
-    expect(VERSION_JSON.version).toBe("v7.7.87");
-    expect(VERSION_JSON.buildNumber).toBe(496);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.88");
+    expect(CURRENT_BUILD_NUMBER).toBe(497);
+    expect(VERSION_JSON.version).toBe("v7.7.88");
+    expect(VERSION_JSON.buildNumber).toBe(497);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.87");
-    expect(entry.buildNumber).toBe(496);
+    expect(entry.version).toBe("v7.7.88");
+    expect(entry.buildNumber).toBe(497);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ရှာဖွေရေးစနစ်မှာ စာမျက်နှာ အစစ်အမှန် သိအောင် ပြင်ထားပါပြီ");
-    expect(entry.titleEn).toBe("Search engines now see the real public pages");
+    expect(entry.titleMy).toBe("ကတ်တွေ ရှင်းရှင်းလင်းလင်း၊ နှင်းက အပေါ်ဘားမှာပဲ");
+    expect(entry.titleEn).toBe("Clean cards, snow only in the top bar");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.87';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.88';");
   });
 });

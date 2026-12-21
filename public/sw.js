@@ -64,7 +64,8 @@
 // [v7.7.84] Visible calendar background shading release bump.
 // [v7.7.85] Twelve creative calendar months release bump.
 // [v7.7.87] SEO canonical/robots/sitemap release bump.
-const APP_VERSION = 'v7.7.87';
+// [v7.7.88] Snow option B release bump.
+const APP_VERSION = 'v7.7.88';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

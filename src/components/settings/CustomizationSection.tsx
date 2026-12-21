@@ -187,7 +187,7 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
       <SettingsCardGroup
         icon={<Snowflake className="w-4 h-4" />}
         title={pick('ရာသီ Theme', 'Seasonal Theme', lang)}
-        subtitle={pick('နှင်းကျတာနဲ့ ခရစ္စမတ် အလှဆင်လေးများ', 'Falling snow and small Christmas touches', lang)}
+        subtitle={pick('အပေါ်ဘားက နှင်းနဲ့ ခရစ္စမတ် အလှဆင်လေးများ', 'Snow in the top bar and small Christmas touches', lang)}
       >
         <div className="grid grid-cols-3 gap-2.5" data-seasonal-setting="true">
           {([

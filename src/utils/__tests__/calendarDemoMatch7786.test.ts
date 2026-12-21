@@ -100,8 +100,8 @@ describe('calendar demo match (v7.7.86)', () => {
 
   it('version 7.7.86 / 495, bullets, no admin or server', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.87');
-    expect(v.buildNumber).toBe(496);
+    expect(v.version).toBe('v7.7.88');
+    expect(v.buildNumber).toBe(497);
     expect(v.releasedAt).toBe('2026-12-21T05:00:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);

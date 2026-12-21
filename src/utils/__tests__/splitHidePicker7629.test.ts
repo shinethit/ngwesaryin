@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.87");
-    expect(CURRENT_BUILD_NUMBER).toBe(496);
-    expect(VERSION_JSON.version).toBe("v7.7.87");
-    expect(VERSION_JSON.buildNumber).toBe(496);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.88");
+    expect(CURRENT_BUILD_NUMBER).toBe(497);
+    expect(VERSION_JSON.version).toBe("v7.7.88");
+    expect(VERSION_JSON.buildNumber).toBe(497);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.87");
-    expect(entry.buildNumber).toBe(496);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ်ရေးအချက်အလက် မူဝါဒ စာမျက်နှာမှာ အဓိက လိပ်စာ မသတ်မှတ်ထားလို့ လိပ်စာ နှစ်မျိုးလုံးက စာမျက်နှာ အတူတူ နှစ်ခု ဖြစ်နေတယ်လို့ ရှာဖွေရေးစနစ်က သတိပေးခဲ့ပါသည်။ robots.txt နဲ့ sitemap.xml ကလည်း ဖိုင်အစစ် မရှိလို့ အက်ပ် စာမျက်နှာကိုပဲ ပြန်ပြနေခဲ့ပါသည်။");
+    expect(entry.version).toBe("v7.7.88");
+    expect(entry.buildNumber).toBe(497);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကတ်တိုင်းရဲ့ အပေါ်အစွန်းမှာ နှင်းပါးပါးလေး ဆွဲထားခဲ့လို့ တကယ့်စာရင်းမျက်နှာမှာ နှင်းနဲ့မတူဘဲ လှိုင်းတွန့်မျဉ်းလေးလို ဖြစ်နေပြီး စာရင်းရှည်လေ ရှုပ်လေ ဖြစ်ခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

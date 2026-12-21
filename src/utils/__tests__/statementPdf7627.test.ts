@@ -527,23 +527,23 @@ describe('iOS print fallback detection (v7.6.36)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.87");
-    expect(CURRENT_BUILD_NUMBER).toBe(496);
-    expect(VERSION_JSON.version).toBe("v7.7.87");
-    expect(VERSION_JSON.buildNumber).toBe(496);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.88");
+    expect(CURRENT_BUILD_NUMBER).toBe(497);
+    expect(VERSION_JSON.version).toBe("v7.7.88");
+    expect(VERSION_JSON.buildNumber).toBe(497);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.87");
-    expect(entry.buildNumber).toBe(496);
+    expect(entry.version).toBe("v7.7.88");
+    expect(entry.buildNumber).toBe(497);
     expect(entry.releaseDate).toBe('2026-12-21');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ရှာဖွေရေးစနစ်မှာ စာမျက်နှာ အစစ်အမှန် သိအောင် ပြင်ထားပါပြီ");
-    expect(entry.titleEn).toBe("Search engines now see the real public pages");
+    expect(entry.titleMy).toBe("ကတ်တွေ ရှင်းရှင်းလင်းလင်း၊ နှင်းက အပေါ်ဘားမှာပဲ");
+    expect(entry.titleEn).toBe("Clean cards, snow only in the top bar");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကိုယ်ရေးအချက်အလက် မူဝါဒ စာမျက်နှာမှာ အဓိက လိပ်စာ မသတ်မှတ်ထားလို့ လိပ်စာ နှစ်မျိုးလုံးက စာမျက်နှာ အတူတူ နှစ်ခု ဖြစ်နေတယ်လို့ ရှာဖွေရေးစနစ်က သတိပေးခဲ့ပါသည်။ robots.txt နဲ့ sitemap.xml ကလည်း ဖိုင်အစစ် မရှိလို့ အက်ပ် စာမျက်နှာကိုပဲ ပြန်ပြနေခဲ့ပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the privacy page declared no main address, so both hostnames looked like duplicate pages to search engines, and robots.txt and sitemap.xml had no real files, so the app page answered instead.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ကတ်တိုင်းရဲ့ အပေါ်အစွန်းမှာ နှင်းပါးပါးလေး ဆွဲထားခဲ့လို့ တကယ့်စာရင်းမျက်နှာမှာ နှင်းနဲ့မတူဘဲ လှိုင်းတွန့်မျဉ်းလေးလို ဖြစ်နေပြီး စာရင်းရှည်လေ ရှုပ်လေ ဖြစ်ခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — a thin snow strip was drawn on the top edge of every card, so on the real Records screen it read as a stray wavy line rather than snow, and a long list only got more cluttered.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePreferences } from '../context/PreferencesContext';
 import { isSeasonalThemeOn, shouldShowSnow } from '../utils/seasonalTheme';
-import { SNOW_CAP_ATTR, flakeCountForWidth, removeAllSnowCaps, syncSnowCaps } from '../utils/snowCaps';
 import { pick } from '../utils/i18nText';
 import type { Lang } from '../utils/i18n';
 
@@ -27,152 +26,65 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /**
- * Calm snow, rebuilt so it cannot jitter. [v7.7.81] The v7.7.80
- * caps were painted on a fixed canvas in requestAnimationFrame
- * from the scroll position; on iOS the compositor scrolls the DOM
- * ahead of JavaScript, so the caps on the cards trembled while
- * scrolling (user phone report 2026-12-20 12:59) and the mask that
- * hid flakes over the cards lagged with them.
+ * [v7.7.88] Snow, option B (user choice 2026-12-21, from the demo
+ * shown before any code): the cards are clean and the snow lives
+ * only in the top header. The v7.7.81 caps put a thin wavy line on
+ * every outermost card and the pinned bottom bar; on the real
+ * Records screen that line read as a stray squiggle, not snow
+ * ("နှင်းကျတာက သဘာဝမကျနေဘူး"), and repeating it down a long
+ * list was clutter. So the whole cap scan (utils/snowCaps.ts), the
+ * observer that hunted for cards, and the fixed falling-
+ * flake canvas behind the shell are deleted outright.
  *
- * Now each cap is a static SVG element attached INSIDE its card or
- * pinned bar (utils/snowCaps.ts), so cap and card are one layer
- * and move together exactly, with no scroll listener and no
- * rectangle maths in any animation frame. The caps do not animate
- * at all: growing, sliding and shedding are dropped, because a cap
- * that never moves relative to its card is the fix. New cards are
- * found by a debounced MutationObserver scan plus a slow interval,
- * never on scroll.
- *
- * The canvas keeps only the few faint falling flakes and sits
- * truly BEHIND the app shell: while snow is on, index.css makes the
- * shell transparent over the same body colour, so flakes show only
- * in the gaps and margins — no destination-out mask, nothing to
- * lag, nothing ever falls over a word. 18 flakes on a phone (34 at
- * most), device pixel ratio capped, the loop stops while the tab
- * is hidden, pointer-events none throughout. Reduced motion and
- * the off setting still mean no snow at all, caps included.
+ * What remains is one still snow ground inside the pinned top
+ * header (Navbar): broad uneven mounds, thicker and thinner the
+ * way settled snow actually lies, a shaded back drift so the white
+ * reads against the white bar, and a few quiet flakes above it.
+ * It is a static SVG child of the header itself, so it cannot
+ * jitter, lag a scroll, or cover a word: no canvas, no scroll
+ * listener, no rectangle maths, no animation, pointer-events
+ * none, and the header content paints above it. The Hero's own
+ * winter scene and the calendar shading are untouched. Reduced
+ * motion and the off setting still mean no snow at all.
  */
-export const SeasonalSnow: React.FC = () => {
+export const SeasonalHeaderSnow: React.FC = () => {
   const { seasonalThemeMode, themeMode } = usePreferences();
   const reduced = usePrefersReducedMotion();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const active = shouldShowSnow(seasonalThemeMode, reduced);
-
-  useEffect(() => {
-    if (!active) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    const dark = themeMode === 'dark';
-    document.documentElement.classList.add('ngwe-snow-on');
-
-    // Static caps inside the cards and bars. Content arrives and
-    // tabs change under us; a debounced observer (ignoring our own
-    // caps) plus a slow interval catch new cards without ever
-    // measuring on scroll or per frame.
-    const scan = () => syncSnowCaps(document, dark);
-    scan();
-    const first = window.setTimeout(scan, 500);
-    const again = window.setInterval(scan, 4000);
-    let pending = 0;
-    const observer = new MutationObserver((mutations) => {
-      const real = mutations.some((m) =>
-        [...m.addedNodes].some(
-          (n) => n instanceof Element && !n.hasAttribute(SNOW_CAP_ATTR),
-        ),
-      );
-      if (!real) return;
-      window.clearTimeout(pending);
-      pending = window.setTimeout(scan, 350);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    // The few faint flakes, behind the shell. This loop knows
-    // nothing about cards, rectangles or scrolling.
-    let raf = 0;
-    let running = false;
-    let w = 0;
-    let h = 0;
-    type Flake = { x: number; y: number; r: number; v: number; sway: number; phase: number; a: number };
-    let flakes: Flake[] = [];
-    const seed = () => {
-      flakes = Array.from({ length: flakeCountForWidth(w) }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1.3 + Math.random() * 1.5,
-        v: 18 + Math.random() * 26,
-        sway: 6 + Math.random() * 12,
-        phase: Math.random() * Math.PI * 2,
-        a: 0.3 + Math.random() * 0.28,
-      }));
-    };
-    const resize = () => {
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seed();
-    };
-    let last = performance.now();
-    const tick = (now: number) => {
-      if (!running) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      ctx.clearRect(0, 0, w, h);
-      for (const f of flakes) {
-        f.y += f.v * dt;
-        f.phase += dt * 0.6;
-        if (f.y > h + 10) {
-          f.y = -10;
-          f.x = Math.random() * w;
-          continue;
-        }
-        const x = f.x + Math.sin(f.phase) * f.sway * 0.4;
-        ctx.fillStyle = dark ? `rgba(255,255,255,${f.a})` : `rgba(96,138,182,${f.a})`;
-        ctx.beginPath();
-        ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    const start = () => {
-      if (running || document.visibilityState === 'hidden') return;
-      running = true;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-    };
-    const stop = () => {
-      running = false;
-      cancelAnimationFrame(raf);
-    };
-    const onVisibility = () => (document.visibilityState === 'hidden' ? stop() : start());
-    resize();
-    start();
-    window.addEventListener('resize', resize);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      stop();
-      observer.disconnect();
-      window.clearInterval(again);
-      window.clearTimeout(first);
-      window.clearTimeout(pending);
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibility);
-      removeAllSnowCaps(document);
-      document.documentElement.classList.remove('ngwe-snow-on');
-    };
-  }, [active, themeMode]);
-
-  if (!active) return null;
+  if (!shouldShowSnow(seasonalThemeMode, reduced)) return null;
   return (
-    <canvas
-      ref={canvasRef}
-      data-seasonal-snow="true"
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-    />
+    <div data-seasonal-header-snow="true" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[18px] overflow-hidden">
+      {/* Fixed 480px tiles, never stretched: a phone shows one tile,
+          a big screen repeats it, so the mounds keep their shape.
+          Light mode shades the whole pile blue-grey (white piles on
+          a white bar read as a thin line — harness render); dark
+          mode keeps the white ground that already looked right. */}
+      <div className="flex h-full">
+        {[0, 1, 2, 3, 4, 5].map((tile) => (
+          <svg key={tile} className="h-full w-[480px] shrink-0" viewBox="0 0 480 18" role="presentation">
+            <defs>
+              <linearGradient id={`ngwe-header-snow-${tile}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor={themeMode === 'dark' ? '#ffffff' : '#e8f1fc'} />
+                <stop offset="0.45" stopColor={themeMode === 'dark' ? '#e7f0fc' : '#c3d8f0'} />
+                <stop offset="1" stopColor={themeMode === 'dark' ? '#c9dcf2' : '#9dbede'} />
+              </linearGradient>
+            </defs>
+            <path data-header-snow-back="true" d="M0 18 L0 10 C30 3 66 2 100 7 C132 11.5 156 4 198 5 C240 6 262 12 306 10 C348 8 372 2.5 416 4.5 C446 5.8 466 8 480 10 L480 18 Z" fill={themeMode === 'dark' ? '#b7cfe9' : '#7ea6d4'} />
+            <path data-header-snow-front="true" d="M0 18 L0 12.5 C26 7 60 6 96 10.2 C130 14 156 7.8 198 8.8 C240 9.8 264 14.6 308 13 C350 11.4 378 6.2 420 8 C448 9.2 468 11 480 12.5 L480 18 Z" fill={`url(#ngwe-header-snow-${tile})`} />
+            {/* Sunlit rims on the mound tops, so each pile has a body. */}
+            <g fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.95">
+              <path d="M22 9.6 C44 6.4 70 6.2 94 9.6" />
+              <path d="M168 9.4 C192 7.6 218 8 240 10.4" />
+              <path d="M322 11.8 C352 8.4 386 7 416 8.4" />
+            </g>
+          </svg>
+        ))}
+      </div>
+      {([
+        [6, 1], [19, 3], [37, 0], [55, 2], [72, 1], [88, 3], [96, 0],
+      ] as const).map(([x, y], i) => (
+        <span key={i} data-header-flake="true" className="absolute rounded-full bg-[#7ea6d4]" style={{ left: `${x}%`, top: y, width: i % 3 === 0 ? 3 : 2, height: i % 3 === 0 ? 3 : 2, opacity: 0.7 }} />
+      ))}
+    </div>
   );
 };
 

@@ -31,7 +31,7 @@ describe('v7.7.54 ledger DATE fix', () => {
     expect(cols[40]).toBe('version'); expect(at('version')).toContain('version');
     expect(at('entry_timestamp_ms')).toContain('entryTimestampMs');
     expect(at('entry_date')).toBe('entryDate');
-    expect(cols[44]).toBe('created_by_name'); expect(at('created_by_name')).toContain('createdByName');
+    expect(cols[44]).toBe('created_by_name'); expect(at('created_by_name')).toContain('CreatedByName');
     expect(at('created_by')).toContain('createdById');
   });
   it('date error class only', () => {

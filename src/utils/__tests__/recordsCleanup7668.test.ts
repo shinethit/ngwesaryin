@@ -217,17 +217,17 @@ describe('notice bar deleted, header reset carries the meaning (v7.6.68)', () =>
 
 describe('Version bump to v7.6.68 (build 382)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(504);
-    expect(VERSION_JSON.version).toBe("v7.7.95");
-    expect(VERSION_JSON.buildNumber).toBe(504);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(505);
+    expect(VERSION_JSON.version).toBe("v7.7.96");
+    expect(VERSION_JSON.buildNumber).toBe(505);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.95");
-    expect(entry.buildNumber).toBe(504);
+    expect(entry.version).toBe("v7.7.96");
+    expect(entry.buildNumber).toBe(505);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်တမ်း ခေါင်းစဉ် ဒေါင်လိုက် ကွဲမနေတော့ပါ");
-    expect(entry.titleEn).toBe("Record titles no longer stack letter by letter");
+    expect(entry.titleMy).toBe("မျှဝေအိတ် အဖွဲ့ဝင် မြင်ရပြီ၊ ထည့်သူနာမည်လည်း ပေါ်ပြီ");
+    expect(entry.titleEn).toBe("Shared wallet members can see the wallet, adder names show");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

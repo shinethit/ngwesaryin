@@ -69,8 +69,8 @@
 // [v7.7.92] Sync residual: dead-letter coalesce, stamp-after-live, honest pull state release bump.
 // [v7.7.93] Idempotency double-middleware fix release bump.
 // [v7.7.94] Shared wallet adder name release bump.
-// [v7.7.95] Records row title-squeeze release bump.
-const APP_VERSION = 'v7.7.95';
+// [v7.7.96] Records row title-squeeze release bump.
+const APP_VERSION = 'v7.7.96';
 const CACHE_NAME = 'ngwesaryin-live-' + APP_VERSION;
 // [v7.6.34] ATOMIC GENERATIONS — bump CACHE_NAME on EVERY release.
 // A new worker activates only after it has precached the COMPLETE

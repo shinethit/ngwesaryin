@@ -116,17 +116,18 @@ describe('wallet name instead of 1 ခု (v7.7.93)', () => {
     expect(read('..\\..\\components\\MultiWalletSelector.tsx')).toContain('pickedWallets');
   });
 
-  it('changelog: rolled to v7.7.95, version and releasedAt untouched', () => {
+  it('changelog: rolled to v7.7.96, version and releasedAt untouched', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.95');
-    expect(v.buildNumber).toBe(504);
+    expect(v.version).toBe('v7.7.96');
+    expect(v.buildNumber).toBe(505);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(v.changesMy[2]).toContain('စမ်းသပ်စစ်ဆေးမှု ရလဒ်');
     expect(v.changesEn[2]).toContain('Verification');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../data/versionMeta.ts')).toContain('မှတ်တမ်း ခေါင်းစဉ် ဒေါင်လိုက်');
+    expect(read('../../data/versionMeta.ts')).toContain('မျှဝေအိတ် အဖွဲ့ဝင် မြင်ရပြီ');
+    expect(read('../../data/versionHistory.ts')).toContain('မှတ်တမ်း ခေါင်းစဉ် ဒေါင်လိုက်');
     expect(read('../../data/versionHistory.ts')).toContain('Shared Wallet မှာ ဘယ်သူ ထည့်ထားလဲ');
     expect(read('../../data/versionHistory.ts')).toContain('စာရင်း ပို့တာ မပိတ်မိတော့ပါ');
     expect(read('../../data/versionHistory.ts')).toContain('ပိုက်ဆံအိတ် နာမည် ပြပါပြီ');

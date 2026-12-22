@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.97');
-    expect(CURRENT_BUILD_NUMBER).toBe(506);
-    expect(VERSION_JSON.version).toBe('v7.7.97');
-    expect(VERSION_JSON.buildNumber).toBe(506);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.98');
+    expect(CURRENT_BUILD_NUMBER).toBe(507);
+    expect(VERSION_JSON.version).toBe('v7.7.98');
+    expect(VERSION_JSON.buildNumber).toBe(507);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.97');
-    expect(top.buildNumber).toBe(506);
+    expect(top.version).toBe('v7.7.98');
+    expect(top.buildNumber).toBe(507);
     expect(top.releaseDate).toBe('2026-12-22');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — အကောင့်မျက်နှာမှာ နောက်ကွယ်က Workspace ID ကို ပြထားပြီး အခြားသူရဲ့ ID ရိုက်ထည့်ဖို့ပါ တောင်းထားလို့ သာမန်အသုံးပြုသူတွေ နားမလည်ဘဲ ရှုပ်ထွေးခဲ့ပါတယ်။ ရှင်းပြစာကလည်း သုံးနေရာ ထပ်နေခဲ့ပါတယ်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — the account screen showed a backend Workspace ID and even asked users to type an ID from someone else, which ordinary users cannot understand. The explanation was also repeated in three places.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ အကောင့်မျှဝေခြင်းဆိုင်ရာ စာသားနှစ်ခုကို ထိုင်းနဲ့ တရုတ် ဘာသာပြန်ဇယားထဲ ပုံစံမှားပြီး ထည့်မိလို့ ထိုင်း/တရုတ် ဘာသာနဲ့ သုံးရင် အဲဒီစာသားနှစ်ခု မပေါ်ဘဲ လွတ်နေခဲ့ပါတယ်။ မြန်မာနဲ့ English မှာ မထိခိုက်ခဲ့ပါ။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — in the previous version, two account-sharing lines were added to the Thai and Chinese translation table in the wrong format, so those two lines did not show in Thai or Chinese. Myanmar and English were not affected.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[90];
+    const second = VERSION_HISTORY[91];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[91];
+    const third = VERSION_HISTORY[92];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

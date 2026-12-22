@@ -310,17 +310,17 @@ describe('wiring (the paths the user actually hits)', () => {
     expect(read('..\\..\\lib\\syncQueue.ts')).toContain('coalesceDeadLetter');
   });
 
-  it('version 7.7.97 / 504, releasedAt untouched, 3 bullets, no admin/server wording', () => {
+  it('version 7.7.98 / 504, releasedAt untouched, 3 bullets, no admin/server wording', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.7.97');
-    expect(v.buildNumber).toBe(506);
+    expect(v.version).toBe('v7.7.98');
+    expect(v.buildNumber).toBe(507);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.97';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.98';");
     expect(read('../../../public/sw.js')).toContain("const ICON_CACHE_NAME = 'ngwesaryin-icons-v1';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.97');
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.7.98');
   });
 });

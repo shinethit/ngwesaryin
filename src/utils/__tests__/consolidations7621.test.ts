@@ -321,23 +321,23 @@ describe('consolidation source pins (v7.6.21)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(506);
-    expect(VERSION_JSON.version).toBe("v7.7.97");
-    expect(VERSION_JSON.buildNumber).toBe(506);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(507);
+    expect(VERSION_JSON.version).toBe("v7.7.98");
+    expect(VERSION_JSON.buildNumber).toBe(507);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.97");
-    expect(entry.buildNumber).toBe(506);
+    expect(entry.version).toBe("v7.7.98");
+    expect(entry.buildNumber).toBe(507);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အကောင့်မျက်နှာ ရှင်းလင်းသွားပါပြီ");
-    expect(entry.titleEn).toBe("The account screen is clear and simple now");
+    expect(entry.titleMy).toBe("ထိုင်းနဲ့ တရုတ် စာသားနှစ်ခု ပြန်ပေါ်လာပါပြီ");
+    expect(entry.titleEn).toBe("Two Thai and Chinese lines show again");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အကောင့်မျက်နှာမှာ နောက်ကွယ်က Workspace ID ကို ပြထားပြီး အခြားသူရဲ့ ID ရိုက်ထည့်ဖို့ပါ တောင်းထားလို့ သာမန်အသုံးပြုသူတွေ နားမလည်ဘဲ ရှုပ်ထွေးခဲ့ပါတယ်။ ရှင်းပြစာကလည်း သုံးနေရာ ထပ်နေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the account screen showed a backend Workspace ID and even asked users to type an ID from someone else, which ordinary users cannot understand. The explanation was also repeated in three places.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ အကောင့်မျှဝေခြင်းဆိုင်ရာ စာသားနှစ်ခုကို ထိုင်းနဲ့ တရုတ် ဘာသာပြန်ဇယားထဲ ပုံစံမှားပြီး ထည့်မိလို့ ထိုင်း/တရုတ် ဘာသာနဲ့ သုံးရင် အဲဒီစာသားနှစ်ခု မပေါ်ဘဲ လွတ်နေခဲ့ပါတယ်။ မြန်မာနဲ့ English မှာ မထိခိုက်ခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — in the previous version, two account-sharing lines were added to the Thai and Chinese translation table in the wrong format, so those two lines did not show in Thai or Chinese. Myanmar and English were not affected.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

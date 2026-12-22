@@ -349,22 +349,22 @@ describe('expiry section wiring — modal + bell badge (v7.6.06)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.97");
-    expect(CURRENT_BUILD_NUMBER).toBe(506);
-    expect(VERSION_JSON.version).toBe("v7.7.97");
-    expect(VERSION_JSON.buildNumber).toBe(506);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.98");
+    expect(CURRENT_BUILD_NUMBER).toBe(507);
+    expect(VERSION_JSON.version).toBe("v7.7.98");
+    expect(VERSION_JSON.buildNumber).toBe(507);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.97");
-    expect(top.buildNumber).toBe(506);
+    expect(top.version).toBe("v7.7.98");
+    expect(top.buildNumber).toBe(507);
     expect(top.releaseDate).toBe('2026-12-22');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အကောင့်မျက်နှာ ရှင်းလင်းသွားပါပြီ");
-    expect(top.titleEn).toBe("The account screen is clear and simple now");
+    expect(top.titleMy).toBe("ထိုင်းနဲ့ တရုတ် စာသားနှစ်ခု ပြန်ပေါ်လာပါပြီ");
+    expect(top.titleEn).toBe("Two Thai and Chinese lines show again");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

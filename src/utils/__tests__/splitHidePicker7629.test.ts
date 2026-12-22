@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(504);
-    expect(VERSION_JSON.version).toBe("v7.7.95");
-    expect(VERSION_JSON.buildNumber).toBe(504);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(505);
+    expect(VERSION_JSON.version).toBe("v7.7.96");
+    expect(VERSION_JSON.buildNumber).toBe(505);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.95");
-    expect(entry.buildNumber).toBe(504);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်တမ်းတစ်ကြောင်းမှာ ကဏ္ဍခေါင်းစဉ်နဲ့ ကဏ္ဍခွဲတံဆိပ်က တစ်တန်းတည်း ရှိနေပြီး တံဆိပ်နာမည် ရှည်တဲ့အခါ (ဥပမာ စက်သုံးဆီ (ဓာတ်ဆီ/ဒီဇယ်)) ခေါင်းစဉ်နေရာကို အလွန်ကျဉ်းသွားအောင် ညှစ်ပစ်လို့ ယာဉ်စီမံခန့်ခွဲမှု ဆိုတဲ့ စာက ဒေါင်လိုက် တစ်လုံးချင်း ကွဲပြီး ဖတ်မရဖြစ်ခဲ့ပါတယ်။ တံဆိပ်က အရမ်းရှည်ရင် ခလုတ်တွေအောက်ထိ ကျော်ထွက်နိုင်တဲ့ အချက်လည်း ရှိခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.7.96");
+    expect(entry.buildNumber).toBe(505);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အိတ်မျှဝေချိန်မှာ ဖိတ်ခံရသူ အကောင့် မရှိသေးရင် ဖိတ်ကြားချက်က မချိတ်မိဘဲ ကျန်ခဲ့ပြီး အကောင့် ဖွင့်ပြီးနောက်လည်း ပြန်မချိတ်လို့ မျှဝေအိတ် မပေါ်၊ စာရင်း ထည့်ရင် ခွင့်မရှိလို့ ပြခဲ့ပါတယ်။ ထည့်သူနာမည်လည်း မပို့မိရင် လွတ်နေခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

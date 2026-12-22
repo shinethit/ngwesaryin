@@ -1,4 +1,4 @@
-// [v7.7.95] Records row title squeeze (user screenshot 2026-12-22):
+// [v7.7.96] Records row title squeeze (user screenshot 2026-12-22):
 // the category title and the sub-category chip share one flex-wrap
 // line, but the title was flex-1 (flex-basis 0) + min-w-0 while the
 // chip was shrink-0, so a long chip (စက်သုံးဆီ (ဓာတ်ဆီ/ဒီဇယ်)) stayed
@@ -34,7 +34,7 @@ function around(srcText: string, marker: string, before = 700, after = 900): str
   return srcText.slice(Math.max(0, i - before), i + after);
 }
 
-describe('Records row Line 1 cannot squeeze the title (v7.7.95)', () => {
+describe('Records row Line 1 cannot squeeze the title (v7.7.96)', () => {
   const line1 = around(TX, 'getCategoryDisplayName(lineCatId, categories, lang)', 1400, 1100);
 
   it('title is basis-auto with normal wrapping, never basis-0 flex-1', () => {
@@ -71,7 +71,7 @@ describe('Records row Line 1 cannot squeeze the title (v7.7.95)', () => {
   });
 });
 
-describe('global search row carries the same guard (v7.7.95)', () => {
+describe('global search row carries the same guard (v7.7.96)', () => {
   const row = around(SEARCH, 'nameOf(cat, lang) || t.category', 900, 1400);
 
   it('title is basis-auto, chips capped + ellipsised with full names', () => {
@@ -90,7 +90,7 @@ describe('global search row carries the same guard (v7.7.95)', () => {
   });
 });
 
-describe('surfaces that were already safe stay that way (v7.7.95)', () => {
+describe('surfaces that were already safe stay that way (v7.7.96)', () => {
   it('Dashboard day list: single-line truncate title, adder chip present', () => {
     expect(DASH).toContain('<span className="block truncate text-xs font-semibold text-slate-800">{title}</span>');
     expect(DASH).toContain('<SharedAdderChip record={transaction} wallet={wallet} lang={lang} />');
@@ -112,23 +112,23 @@ describe('surfaces that were already safe stay that way (v7.7.95)', () => {
   });
 });
 
-describe('version agreement (v7.7.95)', () => {
-  it('package, version.json, sw.js and history agree: 7.7.95 / build 504', () => {
+describe('version agreement (v7.7.96)', () => {
+  it('package, version.json, sw.js and history agree: 7.7.96 / build 505', () => {
     const PKG = JSON.parse(read('../../../package.json'));
     const VJ = JSON.parse(read('../../../public/version.json'));
     const SW = read('../../../public/sw.js');
-    expect(PKG.version).toBe('7.7.95');
-    expect(CURRENT_APP_VERSION).toBe('v7.7.95');
-    expect(CURRENT_BUILD_NUMBER).toBe(504);
-    expect(VJ.version).toBe('v7.7.95');
-    expect(VJ.buildNumber).toBe(504);
+    expect(PKG.version).toBe('7.7.96');
+    expect(CURRENT_APP_VERSION).toBe('v7.7.96');
+    expect(CURRENT_BUILD_NUMBER).toBe(505);
+    expect(VJ.version).toBe('v7.7.96');
+    expect(VJ.buildNumber).toBe(505);
     // releasedAt untouched by this version (per-machine dynamic value).
     expect(VJ.releasedAt).toBe('2026-12-21T08:30:00.000Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.7.95';");
+    expect(SW).toContain("const APP_VERSION = 'v7.7.96';");
     expect(SW).toContain("const ICON_CACHE_NAME = 'ngwesaryin-icons-v1';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.95');
-    expect(top.buildNumber).toBe(504);
+    expect(top.version).toBe('v7.7.96');
+    expect(top.buildNumber).toBe(505);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(top.changesMy).toHaveLength(3);
@@ -137,8 +137,8 @@ describe('version agreement (v7.7.95)', () => {
     expect(all).not.toContain('admin');
     expect(all).not.toContain('server');
     // The demoted v7.7.94 entry is intact directly below.
-    expect(VERSION_HISTORY[1].version).toBe('v7.7.94');
-    expect(VERSION_HISTORY[1].buildNumber).toBe(503);
+    expect(VERSION_HISTORY[2].version).toBe('v7.7.94');
+    expect(VERSION_HISTORY[2].buildNumber).toBe(503);
   });
 
   it('backslash paths read identically (Windows leg)', () => {

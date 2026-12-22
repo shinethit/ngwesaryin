@@ -161,13 +161,13 @@ describe('Version pins roll to v7.6.53 / build 367', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(504);
-    expect(VERSION_JSON.version).toBe("v7.7.95");
-    expect(VERSION_JSON.buildNumber).toBe(504);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(505);
+    expect(VERSION_JSON.version).toBe("v7.7.96");
+    expect(VERSION_JSON.buildNumber).toBe(505);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.95");
-    expect(top.buildNumber).toBe(504);
+    expect(top.version).toBe("v7.7.96");
+    expect(top.buildNumber).toBe(505);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);
@@ -182,23 +182,23 @@ describe('Version bump to v7.6.53 (build 367)', () => {
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
     );
-    expect(CURRENT_APP_VERSION).toBe("v7.7.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(504);
-    expect(VERSION_JSON.version).toBe("v7.7.95");
-    expect(VERSION_JSON.buildNumber).toBe(504);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(505);
+    expect(VERSION_JSON.version).toBe("v7.7.96");
+    expect(VERSION_JSON.buildNumber).toBe(505);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.95");
-    expect(entry.buildNumber).toBe(504);
+    expect(entry.version).toBe("v7.7.96");
+    expect(entry.buildNumber).toBe(505);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မှတ်တမ်း ခေါင်းစဉ် ဒေါင်လိုက် ကွဲမနေတော့ပါ");
-    expect(entry.titleEn).toBe("Record titles no longer stack letter by letter");
+    expect(entry.titleMy).toBe("မျှဝေအိတ် အဖွဲ့ဝင် မြင်ရပြီ၊ ထည့်သူနာမည်လည်း ပေါ်ပြီ");
+    expect(entry.titleEn).toBe("Shared wallet members can see the wallet, adder names show");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်တမ်းတစ်ကြောင်းမှာ ကဏ္ဍခေါင်းစဉ်နဲ့ ကဏ္ဍခွဲတံဆိပ်က တစ်တန်းတည်း ရှိနေပြီး တံဆိပ်နာမည် ရှည်တဲ့အခါ (ဥပမာ စက်သုံးဆီ (ဓာတ်ဆီ/ဒီဇယ်)) ခေါင်းစဉ်နေရာကို အလွန်ကျဉ်းသွားအောင် ညှစ်ပစ်လို့ ယာဉ်စီမံခန့်ခွဲမှု ဆိုတဲ့ စာက ဒေါင်လိုက် တစ်လုံးချင်း ကွဲပြီး ဖတ်မရဖြစ်ခဲ့ပါတယ်။ တံဆိပ်က အရမ်းရှည်ရင် ခလုတ်တွေအောက်ထိ ကျော်ထွက်နိုင်တဲ့ အချက်လည်း ရှိခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the category title and the sub-category chip share one line in a record row, and when the chip name is long (for example Fuel (Petrol/Diesel)) it squeezed the title column almost shut, so a title like Vehicle Management broke into a vertical letter-by-letter stack that could not be read. A very long chip could also spill under the action buttons.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အိတ်မျှဝေချိန်မှာ ဖိတ်ခံရသူ အကောင့် မရှိသေးရင် ဖိတ်ကြားချက်က မချိတ်မိဘဲ ကျန်ခဲ့ပြီး အကောင့် ဖွင့်ပြီးနောက်လည်း ပြန်မချိတ်လို့ မျှဝေအိတ် မပေါ်၊ စာရင်း ထည့်ရင် ခွင့်မရှိလို့ ပြခဲ့ပါတယ်။ ထည့်သူနာမည်လည်း မပို့မိရင် လွတ်နေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — if the invited person had no account yet when the wallet was shared, the invitation stayed unlinked and was never claimed after they registered, so the shared wallet never appeared and adding a record was refused. The adder name also stayed empty when it was not sent.");
   });
 });
 

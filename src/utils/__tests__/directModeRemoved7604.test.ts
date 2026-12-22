@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.95");
-    expect(CURRENT_BUILD_NUMBER).toBe(504);
-    expect(VERSION_JSON.version).toBe("v7.7.95");
-    expect(VERSION_JSON.buildNumber).toBe(504);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
+    expect(CURRENT_BUILD_NUMBER).toBe(505);
+    expect(VERSION_JSON.version).toBe("v7.7.96");
+    expect(VERSION_JSON.buildNumber).toBe(505);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.95");
-    expect(top.buildNumber).toBe(504);
+    expect(top.version).toBe("v7.7.96");
+    expect(top.buildNumber).toBe(505);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("မှတ်တမ်း ခေါင်းစဉ် ဒေါင်လိုက် ကွဲမနေတော့ပါ");
-    expect(top.titleEn).toBe("Record titles no longer stack letter by letter");
+    expect(top.titleMy).toBe("မျှဝေအိတ် အဖွဲ့ဝင် မြင်ရပြီ၊ ထည့်သူနာမည်လည်း ပေါ်ပြီ");
+    expect(top.titleEn).toBe("Shared wallet members can see the wallet, adder names show");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

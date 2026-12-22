@@ -46,9 +46,9 @@ describe('pg error classification', () => {
 });
 
 describe('membership backfill + lock coverage (source invariants)', () => {
-  it('login and exchange link pending memberships only when email verified', () => {
+  it('register, password login and exchange link pending memberships (v7.7.96 native link fix)', () => {
     const src = read('../../../server/src/routes/auth.ts');
-    expect(src.match(/linkPendingSharedMemberships\(client/g)?.length).toBe(2);
+    expect(src.match(/linkPendingSharedMemberships\(client/g)?.length).toBe(3);
   });
   it('every SERIALIZABLE domain tx runs under the ledger lock', () => {
     const src = read('../../../server/src/routes/domains.ts');

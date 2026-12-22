@@ -288,8 +288,18 @@ authRoutes.post('/register', async (c) => {
         [accountId, emailBlind],
       );
       await seedDefaultWalletIfEmpty(client, accountId);
-      // No linkPendingSharedMemberships here: the email is unverified, so
-      // pending invitations for it must not be claimed (P0-1).
+      // [v7.7.96] Link pending invitations: native accounts have no
+      // email-verification path, and share-to-existing-account already
+      // resolves by email blind index, so refusing here only broke
+      // share-before-register (member never saw the wallet).
+      await linkPendingSharedMemberships(client, accountId, emailBlind, true);
+      const ws = await client.query(
+        `SELECT sw.owner_id AS uid, sw.owner_name AS "displayName", sw.name, sw.id AS "sharedDocId", swm.include_in_member_totals
+           FROM public.shared_workspace_members swm
+           JOIN public.shared_workspaces sw ON sw.id = swm.shared_workspace_id
+          WHERE swm.member_account_id = $1 AND sw.status = 'active'`,
+        [accountId],
+      );
       await appendAuditLog(client, {
         actorId: accountId,
         actorEmail: cleanEmail,
@@ -298,7 +308,7 @@ authRoutes.post('/register', async (c) => {
         result: 'success',
         ip,
       });
-      return { conflict: false as const, row: upd.rows[0] || ins.rows[0], dek };
+      return { conflict: false as const, row: upd.rows[0] || ins.rows[0], dek, invitedWorkspaces: ws.rows };
     });
 
     if (created.conflict) {
@@ -324,7 +334,7 @@ authRoutes.post('/register', async (c) => {
       {
         accessToken: session.accessToken,
         expiresInSeconds: session.expiresInSeconds,
-        user: buildAccountResponse(row, created.dek, Boolean(row.is_admin), ['password'], []),
+        user: buildAccountResponse(row, created.dek, Boolean(row.is_admin), ['password'], created.invitedWorkspaces),
       },
       201,
     );
@@ -388,9 +398,10 @@ authRoutes.post('/login', async (c) => {
       return { disabled: true as const };
     }
     const dek = await getOrCreateOwnerDek(client, row.id);
-    // Password proves account ownership, not email ownership: only claim
-    // email invitations if this account's email was verified (P0-1).
-    await linkPendingSharedMemberships(client, row.id, emailBlind, row.email_verified === true);
+    // [v7.7.96] Password-proven login claims pending invitations
+    // (see register note): native accounts are never email-verified,
+    // so the verified-only gate made shared wallets invisible.
+    await linkPendingSharedMemberships(client, row.id, emailBlind, true);
     const ids = await client.query<{ provider: string }>(
       'SELECT DISTINCT provider FROM public.user_identities WHERE account_id = $1',
       [row.id],

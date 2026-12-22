@@ -209,6 +209,24 @@ export async function postJournalEntryInTx(
   const currencyCode = (params.currencyCode || walletRow?.currency_code || 'MMK').toUpperCase().slice(0, 3);
 
   const dek = await getOrCreateOwnerDek(client, params.ownerId);
+  // [v7.7.96] createdByName server fill: clients/API callers that omit
+  // it stored NULL, so the adder chip never showed. Resolve the
+  // original adder's display name from their account row.
+  let resolvedCreatedByName = params.createdByName?.trim() ? params.createdByName.trim().slice(0, 120) : null;
+  if (!resolvedCreatedByName) {
+    try {
+      const adderId = params.createdById || params.actorId;
+      const acct = await client.query<{ display_name_enc: Buffer | null; display_name_iv_tag: Buffer | null }>(
+        'SELECT display_name_enc, display_name_iv_tag FROM public.accounts WHERE id = $1',
+        [adderId],
+      );
+      if (acct.rows[0]?.display_name_enc) {
+        const adderDek = adderId === params.ownerId ? dek : await getOrCreateOwnerDek(client, adderId);
+        const nm = decryptSensitiveText(adderDek, acct.rows[0].display_name_enc, acct.rows[0].display_name_iv_tag);
+        if (nm?.trim()) resolvedCreatedByName = nm.trim().slice(0, 120);
+      }
+    } catch { /* name is display-only; never block the write */ }
+  }
   const noteEnc = encryptSensitiveText(dek, params.note || '', Boolean(params.note?.trim()));
   const receiptEnc = encryptSensitiveText(dek, params.receiptUrl || '', false);
   const sourceEnc = encryptSensitiveText(dek, params.source || '', Boolean(params.source?.trim()));
@@ -290,7 +308,7 @@ export async function postJournalEntryInTx(
       params.createdById || params.actorId,
       params.actorId,
       params.entryTimestampMs || Date.now(),
-      params.createdByName?.trim() ? params.createdByName.trim().slice(0, 120) : null,
+      resolvedCreatedByName,
     ],
   );
 

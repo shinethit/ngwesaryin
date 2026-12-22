@@ -81,7 +81,7 @@ describe('Phase 5: Canonical Email & Single-Account Hash Registry', () => {
     expect(authSrc).toContain('linkGoogleAndPasswordOnEmailCollision');
     expect(authSrc).toContain('pendingOAuthCredentialRef');
     expect(loginSrc).toContain('linkGoogleAndPasswordOnEmailCollision');
-    // [v7.7.99] accountUuid stays backend-only: never displayed.
+    // [v7.8.0] accountUuid stays backend-only: never displayed.
     expect(accountSrc).not.toContain('userProfile?.accountUuid');
   });
 });

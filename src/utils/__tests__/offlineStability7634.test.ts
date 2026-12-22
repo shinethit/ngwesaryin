@@ -218,23 +218,23 @@ describe('offline writes queue and flush on reconnect (v7.6.34)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(508);
-    expect(VERSION_JSON.version).toBe("v7.7.99");
-    expect(VERSION_JSON.buildNumber).toBe(508);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(509);
+    expect(VERSION_JSON.version).toBe("v7.8.0");
+    expect(VERSION_JSON.buildNumber).toBe(509);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.99");
-    expect(entry.buildNumber).toBe(508);
+    expect(entry.version).toBe("v7.8.0");
+    expect(entry.buildNumber).toBe(509);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Menu နောက်ဆုံးအချက် မဖုံးတော့ပါ၊ ကဏ္ဍခွဲ တစ်ခုတည်းပါ");
-    expect(entry.titleEn).toBe("Menu last item no longer covered, one subcategory field");
+    expect(entry.titleMy).toBe("Menu မှာ မလိုတဲ့ Scrollbar မပေါ်တော့ပါ");
+    expect(entry.titleEn).toBe("No more needless scrollbar on menus");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာက အဝါရောင် + ခလုတ်ရဲ့ Menu ဟာ Hero ကတ်အတွင်းမှာပဲ ဖွင့်ခဲ့လို့ အောက်က ဘတ်ဂျက်ကတ်ရဲ့ တိုးတက်မှုတန်းတွေက Menu ရဲ့ နောက်ဆုံးအချက် (ငွေစု) ကို ဖုံးသွားပြီး နှိပ်လို့ မရခဲ့ပါ။ ဆိုင်ထည့်တဲ့ Form မှာလည်း ကဏ္ဍခွဲ ရွေးချယ်မှုအောက်မှာ ကဏ္ဍခွဲ စာရိုက်ကွက်တစ်ခု ထပ်ပါနေလို့ နှစ်ခါ ဖြစ်နေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the yellow + menu on the home screen opened inside the Hero card, so the budget card\'s progress bars below painted over its last item (Savings) and it could not be tapped. The shop form also showed a second free-text subcategory field under the subcategory chips, so subcategory appeared twice.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ Menu တွေကို မျက်နှာပြင်အတွင်း အပြည့်ဝင်အောင် အမြင့်ကန့်သတ်ချက် တပ်ပေးခဲ့ရာမှာ အချက်အားလုံး ဆန့်ဝင်နေတဲ့ Menu ကိုပါ အမြင့် အတိအကျ ကန့်သတ်မိပြီး ဘောင်အထူကြောင့် ၂ ပစ်ဇယ် လိုသွားလို့ Windows မှာ မလိုတဲ့ Scrollbar ပေါ်လာခဲ့ပါတယ်။ ထပ်ထည့်ဖို့ အစီအစဉ် မရှိပါ၊ အဲဒီ Scrollbar က အမှားပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — in the previous version every menu was height-capped to stay inside the screen, but the cap was applied even when the whole menu already fit. The 1px borders left the box 2px short, so Windows drew a needless scrollbar beside the fully-visible + menu. Nothing extra was planned for that space; the scrollbar was a bug.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

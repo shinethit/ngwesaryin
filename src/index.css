@@ -1014,3 +1014,19 @@ html[data-theme='dark'] .month-cal-red [data-calendar-myanmar-day],
 html[data-theme='dark'] .month-cal-selected [data-calendar-myanmar-day],
 html[data-theme='dark'] .month-cal-plain [data-planner-calendar-myanmar],
 html[data-theme='dark'] .month-cal-selected [data-planner-calendar-myanmar] { color: #a8b3c7; }
+
+/* [v7.8.0] Anchored popovers: when a menu genuinely must scroll
+   (viewport too short), hide the scrollbar track itself — the
+   menu still scrolls by wheel/touch/keyboard. A fitting menu
+   gets no overflow at all (AnchoredPopover), so this only ever
+   styles the constrained case and the wallet list inside its
+   popover. */
+.anchored-popover-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.anchored-popover-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

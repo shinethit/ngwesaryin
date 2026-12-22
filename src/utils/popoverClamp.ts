@@ -13,6 +13,17 @@
 // inside the viewport with a margin. When neither side fits the
 // whole popover, maxHeight caps it to the larger side and the
 // popover scrolls internally instead of clipping an item away.
+//
+// [v7.8.0] `scrollable` is true ONLY when the popover genuinely
+// does not fit the chosen side. Before, the shell always applied
+// maxHeight = natural height + overflow-y:auto; with border-box
+// sizing the 1px top/bottom borders made clientHeight 2px less
+// than scrollHeight (Hero menu: 252 vs 250), so Windows showed a
+// vertical scrollbar on a menu whose 5 items were all visible.
+// When it fits, the shell now applies no max-height and no
+// overflow at all — nothing to scroll, no scrollbar. A 1px
+// epsilon absorbs sub-pixel rounding so an exact fit never
+// scrolls either.
 
 export interface PopoverAnchorRect {
   top: number;
@@ -26,6 +37,8 @@ export interface PopoverPlacement {
   left: number;
   maxHeight: number;
   placement: 'below' | 'above';
+  /** True only when the popover is taller than the chosen side. */
+  scrollable: boolean;
 }
 
 export function computePopoverPlacement(args: {
@@ -51,6 +64,7 @@ export function computePopoverPlacement(args: {
   const placement: 'below' | 'above' =
     height > spaceBelow && spaceAbove > spaceBelow ? 'above' : 'below';
   const available = placement === 'below' ? spaceBelow : spaceAbove;
+  const scrollable = height > available + 1;
   const maxHeight = Math.max(0, Math.min(height, available));
   const shownHeight = Math.min(height, maxHeight);
 
@@ -65,5 +79,5 @@ export function computePopoverPlacement(args: {
   left = Math.min(left, viewportWidth - margin - width);
   left = Math.max(left, margin);
 
-  return { top, left, maxHeight, placement };
+  return { top, left, maxHeight, placement, scrollable };
 }

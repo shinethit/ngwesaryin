@@ -351,7 +351,10 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
           )}
 
           {/* Wallet List with Checkboxes */}
-          <div className="max-h-60 overflow-y-auto overflow-x-hidden space-y-1 pr-1 custom-scrollbar">
+          {/* [v7.8.0] anchored-popover-scroll hides the bar when
+              the wallet list genuinely scrolls (the old class
+              was undefined, so Windows drew a raw bar). */}
+          <div className="max-h-60 overflow-y-auto overflow-x-hidden space-y-1 pr-1 anchored-popover-scroll">
             {filteredWallets.map((w) => {
               const checked = isSelected(w.id);
               const isShared = isSharedWallet(w);

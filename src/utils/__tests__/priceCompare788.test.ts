@@ -124,10 +124,10 @@ describe('Price Compare v7.5.88 — Quick Access & Navigation parity', () => {
 
 describe('Version v7.6.27 — history entry and version.json in sync', () => {
   it('current version is v7.6.27 / build 341', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(508);
-    expect(VERSION_JSON.version).toBe("v7.7.99");
-    expect(VERSION_JSON.buildNumber).toBe(508);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(509);
+    expect(VERSION_JSON.version).toBe("v7.8.0");
+    expect(VERSION_JSON.buildNumber).toBe(509);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (its exact value differs per machine: the
     // v7.5.77 script sets it dynamically, so NEVER assert a specific
@@ -138,14 +138,14 @@ describe('Version v7.6.27 — history entry and version.json in sync', () => {
 
   it('top history entry is the v7.6.24 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.99");
-    expect(entry.buildNumber).toBe(508);
+    expect(entry.version).toBe("v7.8.0");
+    expect(entry.buildNumber).toBe(509);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
     expect(entry.tagLabelMy).toBe('ပြင်ဆင်ချက်');
     expect(entry.tagLabelEn).toBe('Fix');
-    expect(entry.titleMy).toBe("Menu နောက်ဆုံးအချက် မဖုံးတော့ပါ၊ ကဏ္ဍခွဲ တစ်ခုတည်းပါ");
-    expect(entry.titleEn).toBe("Menu last item no longer covered, one subcategory field");
+    expect(entry.titleMy).toBe("Menu မှာ မလိုတဲ့ Scrollbar မပေါ်တော့ပါ");
+    expect(entry.titleEn).toBe("No more needless scrollbar on menus");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

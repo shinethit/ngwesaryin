@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.99';
-export const CURRENT_BUILD_NUMBER = 508;
+export const CURRENT_APP_VERSION = 'v7.8.0';
+export const CURRENT_BUILD_NUMBER = 509;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.99',
-  buildNumber: 508,
+  version: 'v7.8.0',
+  buildNumber: 509,
   releaseDate: '2026-12-22',
-  releaseTime: '5:00 PM (MMT)',
-  titleMy: "Menu နောက်ဆုံးအချက် မဖုံးတော့ပါ၊ ကဏ္ဍခွဲ တစ်ခုတည်းပါ",
-  titleEn: "Menu last item no longer covered, one subcategory field",
+  releaseTime: '5:40 PM (MMT)',
+  titleMy: "Menu မှာ မလိုတဲ့ Scrollbar မပေါ်တော့ပါ",
+  titleEn: "No more needless scrollbar on menus",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "+ Menu ရဲ့ နောက်ဆုံးအချက် ဖုံးနေတာနဲ့ ဆိုင် Form မှာ ကဏ္ဍခွဲ နှစ်ခါ ပေါ်နေတာကို ပြင်ပေးထားပါတယ်။",
-  descriptionEn: "The + menu's last item is no longer covered, and the shop form shows subcategory only once.",
+  descriptionMy: "+ Menu မှာ အချက်အားလုံး မြင်နေရပေမယ့် ဘေးမှာ Scrollbar ပေါ်နေတာကို ဖယ်ပေးထားပါတယ်။",
+  descriptionEn: "The + menu no longer shows a scrollbar when every item is already visible.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာက အဝါရောင် + ခလုတ်ရဲ့ Menu ဟာ Hero ကတ်အတွင်းမှာပဲ ဖွင့်ခဲ့လို့ အောက်က ဘတ်ဂျက်ကတ်ရဲ့ တိုးတက်မှုတန်းတွေက Menu ရဲ့ နောက်ဆုံးအချက် (ငွေစု) ကို ဖုံးသွားပြီး နှိပ်လို့ မရခဲ့ပါ။ ဆိုင်ထည့်တဲ့ Form မှာလည်း ကဏ္ဍခွဲ ရွေးချယ်မှုအောက်မှာ ကဏ္ဍခွဲ စာရိုက်ကွက်တစ်ခု ထပ်ပါနေလို့ နှစ်ခါ ဖြစ်နေခဲ့ပါတယ်။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Menu နဲ့ Dropdown အားလုံး (Hero +၊ ကာလ ရွေးချယ်မှု၊ ပိုက်ဆံအိတ် ရွေးချယ်မှု၊ Logo ရွေးချယ်မှု၊ Sync အသေးစိတ်) ကို ကတ်အပြင်ဘက်မှာ ဖွင့်ပြီး မျက်နှာပြင်အတွင်း အပြည့်ဝင်အောင် နေရာညှိ၊ လိုရင် အပေါ်ဘက် လှန်ဖွင့်ပေးထားလို့ ဘယ်အချက်မှ မဖုံးတော့ပါ။ ဆိုင် Form မှာ ကဏ္ဍခွဲ တစ်ခုတည်းသာ ကျန်ပြီး စိတ်ကြိုက် ကဏ္ဍခွဲ ထည့်တာလည်း နဂိုအတိုင်း ရပါတယ်။ သိမ်းထားပြီးသား ဆိုင်အချက်အလက်တွေ ဘာမှ မပျက်ပါ။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — Menu ဖွင့်ထားတဲ့ ပုံစံကို မျက်နှာပြင် အကျယ် အမျိုးမျိုးမှာ စစ်ပြီး အချက်တိုင်းကို နှိပ်စမ်းထားသလို ဆိုင် Form မှာ ကဏ္ဍခွဲ တစ်ခုတည်းဖြစ်တာ၊ စိတ်ကြိုက် ထည့်ပြီး သိမ်း/ပြန်ဖွင့် စစ်တာနဲ့ စမ်းသပ်ချက်အားလုံး၊ build ကို စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ Menu တွေကို မျက်နှာပြင်အတွင်း အပြည့်ဝင်အောင် အမြင့်ကန့်သတ်ချက် တပ်ပေးခဲ့ရာမှာ အချက်အားလုံး ဆန့်ဝင်နေတဲ့ Menu ကိုပါ အမြင့် အတိအကျ ကန့်သတ်မိပြီး ဘောင်အထူကြောင့် ၂ ပစ်ဇယ် လိုသွားလို့ Windows မှာ မလိုတဲ့ Scrollbar ပေါ်လာခဲ့ပါတယ်။ ထပ်ထည့်ဖို့ အစီအစဉ် မရှိပါ၊ အဲဒီ Scrollbar က အမှားပါ။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Menu နဲ့ Dropdown အားလုံး (Hero +၊ ကာလ ရွေးချယ်မှု၊ ပိုက်ဆံအိတ် ရွေးချယ်မှု၊ Logo ရွေးချယ်မှု၊ Sync အသေးစိတ်) မှာ အချက်အားလုံး ဆန့်ဝင်ရင် အမြင့်ကန့်သတ်ချက်ရော Scroll ရော လုံးဝ မတပ်တော့ပါ။ မျက်နှာပြင် တကယ်တိုလို့ မဆန့်မှသာ Menu အတွင်း Scroll လုပ်ရပြီး အဲဒီအခါမှာလည်း Scrollbar တန်းကို ဖျောက်ထားပါတယ်။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — Menu ဖွင့်ထားတဲ့ ပုံစံကို မျက်နှာပြင် အကျယ် အမျိုးမျိုးမှာ တိုင်းတာစစ်ပြီး Scrollbar မပေါ်တော့တာ၊ မျက်နှာပြင်တိုတဲ့အခါ နောက်ဆုံးအချက်ထိ Scroll ရောက်တာ၊ အချက်တိုင်းကို နှိပ်စမ်းတာနဲ့ စမ်းသပ်ချက်အားလုံး၊ build ကို စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
     ],
   changesEn: [
-      "Root cause — the yellow + menu on the home screen opened inside the Hero card, so the budget card's progress bars below painted over its last item (Savings) and it could not be tapped. The shop form also showed a second free-text subcategory field under the subcategory chips, so subcategory appeared twice.",
-      "How it was fixed — every menu and dropdown (Hero +, period picker, wallet picker, logo picker, sync details) now opens outside its card, clamped inside the screen and flipping upward when needed, so nothing is ever covered or cut off. The shop form keeps one subcategory control only, custom subcategories still work as before, and no saved shop data is lost.",
-      "Verification — the open menu was checked at several screen widths with every item tapped, the shop form was checked for a single subcategory control with custom add, save and reopen, alongside the full test suite and the build. A real-phone check is still needed.",
+      "Root cause — in the previous version every menu was height-capped to stay inside the screen, but the cap was applied even when the whole menu already fit. The 1px borders left the box 2px short, so Windows drew a needless scrollbar beside the fully-visible + menu. Nothing extra was planned for that space; the scrollbar was a bug.",
+      "How it was fixed — every menu and dropdown (Hero +, period picker, wallet picker, logo picker, sync details) now gets no height cap and no scrolling at all when all its items fit. Only when the screen is genuinely too short does the menu scroll inside itself, and even then the scrollbar track is hidden.",
+      "Verification — the open menu was measured at several screen widths: no scrollbar when it fits, the last item still reachable by scrolling on a short screen, every item tapped, alongside the full test suite and the build. A real-phone check is still needed.",
     ],
   changesTh: [],
   changesZh: [],

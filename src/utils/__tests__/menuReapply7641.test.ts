@@ -100,7 +100,7 @@ describe('Records per-row lines wiring (v7.6.41 A, display superseded v7.6.70)',
     expect(src).toContain('storedRows[groupIdx]');
     expect(src).toContain('isSplitRecord');
     expect(src).toContain('isFirstLine');
-    expect(src).toContain('<span className="min-w-0 truncate">{attribution.shopName}</span>'); // [v7.7.99] shop pill ellipsises instead of overflowing
+    expect(src).toContain('<span className="min-w-0 truncate">{attribution.shopName}</span>'); // [v7.8.0] shop pill ellipsises instead of overflowing
     expect(src).not.toContain('splitShopGroups(t)');
     expect(src).not.toContain('isMultiShop');
   });
@@ -162,13 +162,13 @@ describe('menu re-apply button wiring (v7.6.41 B)', () => {
 
 describe('Version bump to v7.6.42 (build 356)', () => {
   it('version surfaces agree on v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(508);
-    expect(VERSION_JSON.version).toBe("v7.7.99");
-    expect(VERSION_JSON.buildNumber).toBe(508);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(509);
+    expect(VERSION_JSON.version).toBe("v7.8.0");
+    expect(VERSION_JSON.buildNumber).toBe(509);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.99");
-    expect(entry.buildNumber).toBe(508);
+    expect(entry.version).toBe("v7.8.0");
+    expect(entry.buildNumber).toBe(509);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

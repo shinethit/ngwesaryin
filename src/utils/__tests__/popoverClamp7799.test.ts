@@ -1,4 +1,4 @@
-// [v7.7.99] Anchored popovers portal + clamp/flip; shop form has
+// [v7.8.0] Anchored popovers portal + clamp/flip; shop form has
 // ONE subcategory control. Regression pins for both user reports:
 // the Hero + menu\'s last item painted under the budget bars, and
 // the shop form showing ကဏ္ဍခွဲ twice.
@@ -9,7 +9,7 @@ import { computePopoverPlacement } from '../popoverClamp';
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const normalizeTestPath = (p: string) => p.replace(/\\/g, '/');
 
-describe('v7.7.99 popover clamp/flip math', () => {
+describe('v7.8.0 popover clamp/flip math', () => {
   const base = { popoverWidth: 192, popoverHeight: 240, viewportWidth: 1280, viewportHeight: 800 };
 
   it('windows backslash paths normalise before comparison', () => {
@@ -77,7 +77,7 @@ describe('v7.7.99 popover clamp/flip math', () => {
   });
 });
 
-describe('v7.7.99 every anchored popup uses the portal shell', () => {
+describe('v7.8.0 every anchored popup uses the portal shell', () => {
   const shell = read('../../components/AnchoredPopover.tsx');
   const surfaces: Array<[string, string]> = [
     ['DesktopQuickAdd (Hero + Records +)', read('../../components/DesktopQuickAdd.tsx')],
@@ -102,7 +102,7 @@ describe('v7.7.99 every anchored popup uses the portal shell', () => {
   });
 });
 
-describe('v7.7.99 shop form: one subcategory control', () => {
+describe('v7.8.0 shop form: one subcategory control', () => {
   const shop = read('../../components/shops/ShopModal.tsx');
 
   it('the duplicate free-text subcategory field is gone from the form', () => {

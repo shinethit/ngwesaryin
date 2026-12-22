@@ -18,6 +18,15 @@ import { computePopoverPlacement, type PopoverPlacement } from '../utils/popover
 // anchor never close it (the anchor's own toggle handles that).
 // z-[90]: above the fixed header/bottom bars (z-50), below
 // modals (z-[110]/z-[150]) and toasts.
+//
+// [v7.8.0] No scrollbar on a menu that fits: max-height +
+// overflow-y:auto are applied ONLY when computePopoverPlacement
+// says the popover is taller than the available side
+// (scrollable). Always capping at the natural height left
+// clientHeight 2px short (borders) and Windows drew a vertical
+// scrollbar beside the fully-visible Hero menu. When scrolling
+// is genuinely needed, `.anchored-popover-scroll` (index.css)
+// hides the bar itself; wheel/touch/keyboard scroll still work.
 export const AnchoredPopover: React.FC<{
   open: boolean;
   anchorRef: React.RefObject<HTMLElement | null>;
@@ -47,10 +56,16 @@ export const AnchoredPopover: React.FC<{
       // cap so a previously-capped popover can grow back when
       // space returns (e.g. after scrolling up).
       const prevMax = pop.style.maxHeight;
+      const prevOverflow = pop.style.overflowY;
       pop.style.maxHeight = 'none';
-      const naturalHeight = pop.scrollHeight;
+      pop.style.overflowY = 'visible';
+      // scrollHeight excludes the borders; offsetHeight includes
+      // them. The fit check needs the whole box, or an exact-fit
+      // menu is judged 2px too tall and gets a scrollbar.
+      const naturalHeight = Math.max(pop.scrollHeight, pop.offsetHeight);
       const width = pop.offsetWidth;
       pop.style.maxHeight = prevMax;
+      pop.style.overflowY = prevOverflow;
       setPos(
         computePopoverPlacement({
           anchor: { top: a.top, bottom: a.bottom, left: a.left, right: a.right },
@@ -103,14 +118,19 @@ export const AnchoredPopover: React.FC<{
       {...rest}
       data-anchored-popover="true"
       data-popover-placement={pos?.placement ?? 'below'}
-      className={className}
+      data-popover-scrollable={pos?.scrollable ? 'true' : 'false'}
+      className={`${className ?? ''} anchored-popover-scroll`.trim()}
       style={{
         position: 'fixed',
         top: pos ? pos.top : 0,
         left: pos ? pos.left : 0,
         maxWidth: 'calc(100vw - 16px)',
-        maxHeight: pos ? pos.maxHeight : undefined,
-        overflowY: 'auto',
+        // Cap + scroll ONLY when the viewport truly constrains
+        // the popover; a fitting menu gets neither, so no
+        // scrollbar can appear beside fully-visible items.
+        maxHeight: pos?.scrollable ? pos.maxHeight : undefined,
+        overflowY: pos?.scrollable ? 'auto' : 'visible',
+        overflowX: 'hidden',
         zIndex: 90,
         visibility: pos ? 'visible' : 'hidden',
       }}

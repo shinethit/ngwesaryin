@@ -98,7 +98,7 @@ describe('Dashboard one-row header + Hero gap (v7.6.51 items 2, 4, 5)', () => {
   it('period dropdown + sync live in the Hero row, restyled dark, popover right-aligned', () => {
     expect(DASH_SRC).toContain('periodDropdownRef');
     expect(DASH_SRC).toContain('bg-white/10 hover:bg-white/20 border border-white/20');
-    // [v7.7.99] Period popover portals via AnchoredPopover
+    // [v7.8.0] Period popover portals via AnchoredPopover
     // (clamp/flip), still right-aligned to the Hero trigger.
     expect(DASH_SRC).toContain('data-hero-period-dropdown="true"');
     expect(DASH_SRC).toContain('anchorRef={periodDropdownRef}');
@@ -142,13 +142,13 @@ describe('Quick Access accounting-first shortcuts (phase9)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
-    expect(CURRENT_BUILD_NUMBER).toBe(508);
-    expect(VERSION_JSON.version).toBe("v7.7.99");
-    expect(VERSION_JSON.buildNumber).toBe(508);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
+    expect(CURRENT_BUILD_NUMBER).toBe(509);
+    expect(VERSION_JSON.version).toBe("v7.8.0");
+    expect(VERSION_JSON.buildNumber).toBe(509);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.99");
-    expect(top.buildNumber).toBe(508);
+    expect(top.version).toBe("v7.8.0");
+    expect(top.buildNumber).toBe(509);
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);

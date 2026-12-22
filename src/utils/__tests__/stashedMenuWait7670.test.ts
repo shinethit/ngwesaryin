@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.94");
-    expect(CURRENT_BUILD_NUMBER).toBe(503);
-    expect(VERSION_JSON.version).toBe("v7.7.94");
-    expect(VERSION_JSON.buildNumber).toBe(503);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.95");
+    expect(CURRENT_BUILD_NUMBER).toBe(504);
+    expect(VERSION_JSON.version).toBe("v7.7.95");
+    expect(VERSION_JSON.buildNumber).toBe(504);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.94");
-    expect(entry.buildNumber).toBe(503);
-    expect(entry.releaseDate).toBe('2026-12-21');
+    expect(entry.version).toBe("v7.7.95");
+    expect(entry.buildNumber).toBe(504);
+    expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Shared Wallet မှာ ဘယ်သူ ထည့်ထားလဲ နာမည် ပေါ်ပါပြီ");
-    expect(entry.titleEn).toBe("Shared wallets now show who added each record");
+    expect(entry.titleMy).toBe("မှတ်တမ်း ခေါင်းစဉ် ဒေါင်လိုက် ကွဲမနေတော့ပါ");
+    expect(entry.titleEn).toBe("Record titles no longer stack letter by letter");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.94';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.7.95';");
   });
 });

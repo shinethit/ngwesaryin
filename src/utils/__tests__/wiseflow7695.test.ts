@@ -32,18 +32,18 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.7.94');
-    expect(CURRENT_BUILD_NUMBER).toBe(503);
-    expect(VERSION_JSON.version).toBe('v7.7.94');
-    expect(VERSION_JSON.buildNumber).toBe(503);
+    expect(CURRENT_APP_VERSION).toBe('v7.7.95');
+    expect(CURRENT_BUILD_NUMBER).toBe(504);
+    expect(VERSION_JSON.version).toBe('v7.7.95');
+    expect(VERSION_JSON.buildNumber).toBe(504);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.7.94');
-    expect(top.buildNumber).toBe(503);
-    expect(top.releaseDate).toBe('2026-12-21');
+    expect(top.version).toBe('v7.7.95');
+    expect(top.buildNumber).toBe(504);
+    expect(top.releaseDate).toBe('2026-12-22');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ထည့်သူနာမည် ပြတဲ့ တံဆိပ်က အက်ပ်ထဲမှာ ရှိပြီးသားဖြစ်ပေမဲ့ Cloud က ထည့်သူနံပါတ်ကိုသာ ပြန်ပေးပြီး နာမည် မပါလာလို့ တခြားသူ ထည့်ထားတဲ့ မှတ်တမ်းတွေမှာ နာမည် လုံးဝ မပေါ်ခဲ့ပါဘူး။ ကိုယ်ပိုင် မျှဝေအိတ်ကို ပိုင်ရှင်ကိုယ်တိုင် ကြည့်တဲ့အခါမှာလည်း မျှဝေထားတယ်လို့ မမှတ်မိတဲ့ အချက်တစ်ခု ရှိခဲ့ပြီး မှတ်တမ်းကို ပြင်လိုက်ရင် မူရင်းထည့်သူနေရာမှာ ပြင်သူ ဖြစ်သွားနိုင်ခဲ့ပါတယ်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — the name chip already existed in the app, but Cloud returned only the adder identity number and never the name, so entries added by someone else showed no name at all. The owner looking at their own shared wallet was also not recognised as looking at a shared wallet, and editing a record could replace the original adder with the editor.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — မှတ်တမ်းတစ်ကြောင်းမှာ ကဏ္ဍခေါင်းစဉ်နဲ့ ကဏ္ဍခွဲတံဆိပ်က တစ်တန်းတည်း ရှိနေပြီး တံဆိပ်နာမည် ရှည်တဲ့အခါ (ဥပမာ စက်သုံးဆီ (ဓာတ်ဆီ/ဒီဇယ်)) ခေါင်းစဉ်နေရာကို အလွန်ကျဉ်းသွားအောင် ညှစ်ပစ်လို့ ယာဉ်စီမံခန့်ခွဲမှု ဆိုတဲ့ စာက ဒေါင်လိုက် တစ်လုံးချင်း ကွဲပြီး ဖတ်မရဖြစ်ခဲ့ပါတယ်။ တံဆိပ်က အရမ်းရှည်ရင် ခလုတ်တွေအောက်ထိ ကျော်ထွက်နိုင်တဲ့ အချက်လည်း ရှိခဲ့ပါတယ်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — the category title and the sub-category chip share one line in a record row, and when the chip name is long (for example Fuel (Petrol/Diesel)) it squeezed the title column almost shut, so a title like Vehicle Management broke into a vertical letter-by-letter stack that could not be read. A very long chip could also spill under the action buttons.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[87];
+    const second = VERSION_HISTORY[88];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[88];
+    const third = VERSION_HISTORY[89];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

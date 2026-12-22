@@ -1716,19 +1716,33 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                               {/* Line 1: Category & Subcategory */}
                               {/* [v7.5.63] No truncation — the name wraps to
                                   a second line and the pill drops to its own
-                                  line when it does not fit beside the name. */}
+                                  line when it does not fit beside the name.
+                                  [v7.7.95] That promise needs a basis-auto
+                                  title: flex-1 (basis 0) + min-w-0 let the
+                                  shrink-0 pill stay on the line and squeeze
+                                  the title to a few px, so a Burmese name
+                                  stacked syllable-by-syllable vertically
+                                  (user screenshot 2026-12-22). Basis auto =
+                                  the title's natural width, so flex-wrap
+                                  drops the pill below whenever title + pill
+                                  do not fit side by side at natural size;
+                                  rows that already fit are unchanged. The
+                                  pill is capped at the column width and
+                                  ellipsises (full name in title) instead of
+                                  overflowing under the action buttons. */}
                               <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                                <span className="font-bold text-sm sm:text-base text-slate-900 min-w-0 flex-1">
+                                <span className="font-bold text-sm sm:text-base text-slate-900 min-w-0 flex-[1_1_auto] break-words">
                                   {getCategoryDisplayName(lineCatId, categories, lang)}
                                 </span>
                                 {subCat && (
                                   <span
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-800 text-[10.5px] font-semibold border border-slate-200 shrink-0"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-800 text-[10.5px] font-semibold border border-slate-200 shrink-0 max-w-full"
                                     style={tileTintStyle}
+                                    title={nameOf(subCat, lang)}
                                   >
                                     {/* [v7.6.48] Sub-category's own resolved icon; no categoryId. */}
                                     <CategoryIcon name={resolveSubCategoryIconValue(subCat, cat)} className="w-3 h-3 shrink-0" />
-                                    <span>{nameOf(subCat, lang)}</span>
+                                    <span className="min-w-0 truncate">{nameOf(subCat, lang)}</span>
                                   </span>
                                 )}
                               </div>
@@ -1786,8 +1800,9 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                     records show no pill, exactly as
                                     today. */}
                                 {isSplitRecord && attribution.shopName && (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-bold border border-emerald-300 shrink-0">
-                                    🏪 {attribution.shopName}
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-bold border border-emerald-300 shrink-0 max-w-full" title={attribution.shopName}>
+                                    <span aria-hidden="true" className="shrink-0">🏪</span>
+                                    <span className="min-w-0 truncate">{attribution.shopName}</span>
                                   </span>
                                 )}
                                 {/* [v7.6.70] Row item, inline: the row's
@@ -1829,12 +1844,12 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                                   </span>
                                 )}
                                 {isFirstLine && t.note && !noteRepeatsItemName && (
-                                  <span className="text-slate-600 italic text-[11px]">
+                                  <span className="text-slate-600 italic text-[11px] min-w-0 break-words">
                                     "{t.note}"
                                   </span>
                                 )}
                                 {isFirstLine && t.source && (
-                                  <span className="text-slate-600 italic text-[11px]">
+                                  <span className="text-slate-600 italic text-[11px] min-w-0 break-words">
                                     · {t.source}
                                   </span>
                                 )}

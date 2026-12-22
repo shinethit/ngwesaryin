@@ -465,19 +465,25 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           extraClassName={isIncome ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-700'}
                         />
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-xs sm:text-sm text-slate-900 truncate">
+                          {/* [v7.7.95] Same squeeze guard as the Records
+                              row: basis-auto title so the wallet / sub
+                              chips wrap below instead of crushing the
+                              title to a few characters; chips capped at
+                              the column width with ellipsis + full name
+                              in title. */}
+                          <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            <span className="font-semibold text-xs sm:text-sm text-slate-900 truncate min-w-0 flex-[1_1_auto]">
                               {(cat ? (nameOf(cat, lang) || t.category) : t.category)}
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-violet-50 text-violet-800 border border-violet-200/80">
-                              <Wallet className="w-2.5 h-2.5 text-violet-600" />
-                              <span>{(wallet ? nameOf(wallet, lang) : undefined)}</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-bold bg-violet-50 text-violet-800 border border-violet-200/80 max-w-full" title={wallet ? nameOf(wallet, lang) : undefined}>
+                              <Wallet className="w-2.5 h-2.5 text-violet-600 shrink-0" />
+                              <span className="min-w-0 truncate">{(wallet ? nameOf(wallet, lang) : undefined)}</span>
                             </span>
                             {subCat && (
-                              <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
+                              <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium max-w-full" title={nameOf(subCat, lang)}>
                                 {/* [v7.6.48] Sub-category's own resolved icon; no categoryId. */}
                                 <CategoryIcon name={resolveSubCategoryIconValue(subCat, cat)} className="w-3 h-3 shrink-0" />
-                                <span>{nameOf(subCat, lang)}</span>
+                                <span className="min-w-0 truncate">{nameOf(subCat, lang)}</span>
                               </span>
                             )}
                           </div>

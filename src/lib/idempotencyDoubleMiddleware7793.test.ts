@@ -117,20 +117,20 @@ describe('idempotency re-entry guard (v7.7.93)', () => {
   });
 });
 
-describe('version agreement (v7.7.94)', () => {
-  it('package, version.json, sw.js stamp agree: 7.7.94 / build 503, no banned wording', () => {
+describe('version agreement (v7.7.95)', () => {
+  it('package, version.json, sw.js stamp agree: 7.7.95 / build 504, no banned wording', () => {
     const v = JSON.parse(read('../../public/version.json'));
-    expect(v.version).toBe('v7.7.94');
-    expect(v.buildNumber).toBe(503);
+    expect(v.version).toBe('v7.7.95');
+    expect(v.buildNumber).toBe(504);
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.94';");
-    expect(JSON.parse(read('../../package.json')).version).toBe('7.7.94');
+    expect(read('../../public/sw.js')).toContain("const APP_VERSION = 'v7.7.95';");
+    expect(JSON.parse(read('../../package.json')).version).toBe('7.7.95');
     const meta = read('../data/versionMeta.ts');
-    expect(meta).toContain("CURRENT_APP_VERSION = 'v7.7.94'");
-    expect(meta).toContain('CURRENT_BUILD_NUMBER = 503');
+    expect(meta).toContain("CURRENT_APP_VERSION = 'v7.7.95'");
+    expect(meta).toContain('CURRENT_BUILD_NUMBER = 504');
     const history = read('../data/versionHistory.ts');
     expect(history).toContain("version: 'v7.7.93'");
     expect(history).toContain('buildNumber: 502');

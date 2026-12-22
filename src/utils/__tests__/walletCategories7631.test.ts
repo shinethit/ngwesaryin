@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
-    expect(CURRENT_BUILD_NUMBER).toBe(505);
-    expect(VERSION_JSON.version).toBe("v7.7.96");
-    expect(VERSION_JSON.buildNumber).toBe(505);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.97");
+    expect(CURRENT_BUILD_NUMBER).toBe(506);
+    expect(VERSION_JSON.version).toBe("v7.7.97");
+    expect(VERSION_JSON.buildNumber).toBe(506);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.96");
-    expect(entry.buildNumber).toBe(505);
+    expect(entry.version).toBe("v7.7.97");
+    expect(entry.buildNumber).toBe(506);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အိတ်မျှဝေချိန်မှာ ဖိတ်ခံရသူ အကောင့် မရှိသေးရင် ဖိတ်ကြားချက်က မချိတ်မိဘဲ ကျန်ခဲ့ပြီး အကောင့် ဖွင့်ပြီးနောက်လည်း ပြန်မချိတ်လို့ မျှဝေအိတ် မပေါ်၊ စာရင်း ထည့်ရင် ခွင့်မရှိလို့ ပြခဲ့ပါတယ်။ ထည့်သူနာမည်လည်း မပို့မိရင် လွတ်နေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — if the invited person had no account yet when the wallet was shared, the invitation stayed unlinked and was never claimed after they registered, so the shared wallet never appeared and adding a record was refused. The adder name also stayed empty when it was not sent.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အကောင့်မျက်နှာမှာ နောက်ကွယ်က Workspace ID ကို ပြထားပြီး အခြားသူရဲ့ ID ရိုက်ထည့်ဖို့ပါ တောင်းထားလို့ သာမန်အသုံးပြုသူတွေ နားမလည်ဘဲ ရှုပ်ထွေးခဲ့ပါတယ်။ ရှင်းပြစာကလည်း သုံးနေရာ ထပ်နေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the account screen showed a backend Workspace ID and even asked users to type an ID from someone else, which ordinary users cannot understand. The explanation was also repeated in three places.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

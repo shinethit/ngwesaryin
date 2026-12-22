@@ -46,7 +46,7 @@ describe('pg error classification', () => {
 });
 
 describe('membership backfill + lock coverage (source invariants)', () => {
-  it('register, password login and exchange link pending memberships (v7.7.96 native link fix)', () => {
+  it('register, password login and exchange link pending memberships (v7.7.97 native link fix)', () => {
     const src = read('../../../server/src/routes/auth.ts');
     expect(src.match(/linkPendingSharedMemberships\(client/g)?.length).toBe(3);
   });

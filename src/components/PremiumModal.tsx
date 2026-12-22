@@ -380,7 +380,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     },
     {
       titleMy: 'အဖွဲ့ဝင်/မိသားစု တွဲဖက်သုံးစွဲခြင်း',
-      titleEn: 'Collaborators / Workspace Sharing',
+      titleEn: 'Sharing wallets with family / team',
       free: pickTpl('{0} ယောက် အထိ', 'Up to {1} members', lang, fmtCount(freeLimits.maxCollaborators, 'my'), fmtCount(freeLimits.maxCollaborators, 'en')),
       premium: pick('စိတ်ကြိုက် အကန့်အသတ်မဲ့', 'Unlimited members', lang),
     },

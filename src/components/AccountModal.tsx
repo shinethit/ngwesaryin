@@ -87,7 +87,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     syncError,
     isAdmin,
     activeWorkspaceId,
-    setActiveWorkspaceId,
     switchWorkspace,
     invitedWorkspaces = [],
     deleteAccount,
@@ -100,7 +99,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [syncingAction, setSyncingAction] = useState<string | null>(null);
   // [v7.6.64] Heading explanation behind an info icon.
   const accountSyncInfo = useHeadingInfo();
-  const [workspaceInput, setWorkspaceInput] = useState('');
   const [workspaceMsg, setWorkspaceMsg] = useState({ type: '', text: '' });
   const [reconnectingVpn, setReconnectingVpn] = useState(false);
   const [vpnMsg, setVpnMsg] = useState<string | null>(null);
@@ -326,7 +324,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         setSoloSharedWalletsConfirmList(soloList);
         setDeleteMsg({
           type: 'error',
-          text: pickTpl('⚠️ သင်တစ်ဦးတည်းသာ ပါဝင်သော Shared Ledger ({0}) ကိုပါ တစ်ပါတည်း အပြီးတိုင် ဖျက်သိမ်းရန် အောက်ပါခလုတ်ဖြင့် အတည်ပြုပါ။', '⚠️ Confirm deleting your solo shared workspace(s) ({0}) together with your account.', lang, soloList.join(', ')),
+          text: pickTpl('⚠️ သင်တစ်ဦးတည်းသာ ပါဝင်သော Shared Ledger ({0}) ကိုပါ တစ်ပါတည်း အပြီးတိုင် ဖျက်သိမ်းရန် အောက်ပါခလုတ်ဖြင့် အတည်ပြုပါ။', '⚠️ Confirm deleting your solo shared ledger(s) ({0}) together with your account.', lang, soloList.join(', ')),
         });
       } else if (res.error === 'WRONG_PASSWORD') {
         setDeleteMsg({
@@ -489,21 +487,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     }
   };
 
-  const handleSwitchWorkspace = async () => {
-    try {
-      if (!workspaceInput.trim()) {
-        setActiveWorkspaceId(null);
-        setWorkspaceMsg({ type: 'success', text: pick('မူလ Workspace သို့ ပြန်ပြောင်းလိုက်ပါပြီ', 'Reverted to own workspace', lang) });
-        await handleSyncDown(user?.uid);
-        return;
-      }
-      setActiveWorkspaceId(workspaceInput.trim());
-      setWorkspaceMsg({ type: 'success', text: pick('Workspace ပြောင်းပြီးပါပြီ', 'Workspace switched', lang) });
-      await handleSyncDown(workspaceInput.trim());
-    } catch (err) {
-      setWorkspaceMsg({ type: 'error', text: 'Sync failed' });
-    }
-  };
 
   if (!isOpen) return null;
 
@@ -607,11 +590,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   </div>
                   <p className="text-xs text-slate-500 truncate">{user.email}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                    {userProfile?.accountUuid && (
-                      <span className="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600 font-mono text-[10px]" title={userProfile.accountUuid}>
-                        ID: {userProfile.accountUuid.slice(0, 8)}
-                      </span>
-                    )}
                     <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                       {(user.providerData || []).some((p) => p.providerId === 'google.com') &&
                       (user.providerData || []).some((p) => p.providerId === 'password')
@@ -713,14 +691,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             of this modal is the only one, so a stray tap can't wipe
             data twice as easily. */}
 
-        {/* Workspace Sharing Panel */}
+        {/* Sharing panel — backend workspace IDs stay hidden (v7.7.97) */}
         {!isGuest && (
           <div className="mb-5 space-y-3">
             <div className="p-4 rounded-2xl bg-white border border-slate-200">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 min-w-0">
                   <Users className="w-3.5 h-3.5 text-violet-600 shrink-0" />
-                  <span className="truncate">{pick('ပူးပေါင်းအသုံးပြုခြင်း', 'Workspace Sharing', lang)}</span>
+                  <span className="truncate">{pick('ပူးပေါင်းအသုံးပြုခြင်း', 'Sharing with others', lang)}</span>
                 </h3>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                   plan === 'premium'
@@ -733,48 +711,33 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </span>
               </div>
 
-              <div className="mb-3 p-2.5 rounded-xl bg-violet-50/90 border border-violet-200/80 text-[11px] text-violet-950 leading-relaxed font-medium flex items-center gap-2">
+              {/* [v7.7.97] One clear line only. Workspace IDs are a
+                  backend detail: never shown to or asked from users.
+                  Sharing happens per wallet, by email, from the
+                  Share button on each wallet card. */}
+              <div className="p-2.5 rounded-xl bg-violet-50/90 border border-violet-200/80 text-[11px] text-violet-950 leading-relaxed font-medium flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-violet-600 shrink-0" />
-                <span>
-                  {pick('💡 ပိုက်ဆံအိတ် အလိုက် သီးသန့် မျှဝေလိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ ပိုက်ဆံအိတ် ကဒ်တစ်ခုချင်းစီ၏ Share ခလုတ်ကို နှိပ်၍ အီးမေးလ်ဖြင့် ဖိတ်ခေါ်နိုင်ပါသည်!', '💡 To share specific individual wallets, go to the "Wallets" page and click the Share button on each wallet card!', lang)}
+                <span className="min-w-0">
+                  {pick('ပိုက်ဆံအိတ်ကို မျှဝေလိုပါက "ပိုက်ဆံအိတ်များ" မှာ အိတ်ကတ်ရဲ့ Share ခလုတ်ကို နှိပ်ပြီး အီးမေးလ်ဖြင့် ဖိတ်ခေါ်ပါ။', 'To share a wallet, tap the Share button on its card in "Wallets" and invite by email.', lang)}
                 </span>
               </div>
-              
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-semibold text-slate-500">
-                    {pick('သင့် Workspace ID (အခြားသူသို့ပေးရန်)', 'Your Workspace ID', lang)}
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <code className="flex-1 min-w-0 px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-xs font-mono text-slate-700 truncate select-all">
-                      {user?.uid}
-                    </code>
-                  </div>
-                </div>
+              {onNavigateToWallets && (
+                <button
+                  type="button"
+                  onClick={onNavigateToWallets}
+                  className="w-full px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+                >
+                  {pick('ပိုက်ဆံအိတ်များသို့ သွားမည်', 'Go to Wallets', lang)}
+                </button>
+              )}
 
-                                {/* [v7.5.56] The legacy root-collaborators list is gone:
-                    sharing is per-wallet now — collaborators are listed on
-                    each wallet card (Wallets page, Share button). The old
-                    root array is no longer written and grants nothing. */}
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                  {pick('💡 ပူးပေါင်းအသုံးပြုသူများကို ပိုက်ဆံအိတ် တစ်ခုချင်းစီတွင် ကြည့်နိုင်ပါသည် — "ပိုက်ဆံအိတ်များ" စာမျက်နှာရှိ Share ခလုတ်မှ ဖိတ်ခေါ်ထားသူများကို စစ်ဆေးပါ။', '💡 Collaborators are listed per wallet — check the Share button on each wallet card on the "Wallets" page.', lang)}
-                </div>
-
-                {/* [v7.5.56] No add-collaborator box here any more: it
-                    only validated and never actually shared anything —
-                    sharing happens per-wallet (Share button on a wallet
-                    card in WalletsView). Direct users there instead of
-                    leaving a dead input that implies it adds someone. */}
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                  {pick('💡 ပူးပေါင်းအသုံးပြုသူ ထည့်လိုပါက "ပိုက်ဆံအိတ်များ" စာမျက်နှာတွင် ပိုက်ဆံအိတ် တစ်ခုချင်းစီ၏ Share ခလုတ်မှ ဖိတ်ခေါ်ပါ — ဤနေရာမှ တိုက်ရိုက် ထည့်၍မရပါ။', '💡 To invite a collaborator, share a wallet from the "Wallets" page using its Share button — collaborators can no longer be added from here.', lang)}
-                </div>
-
-                <hr className="border-slate-100" />
+              <div className="space-y-3 mt-3">
+                {invitedWorkspaces && invitedWorkspaces.length > 0 && <hr className="border-slate-100" />}
 
                 {invitedWorkspaces && invitedWorkspaces.length > 0 && (
                   <div className="space-y-2">
                     <label className="text-[10px] font-semibold text-slate-500">
-                      {pick('သင့်ထံ မျှဝေဖိတ်ခေါ်ထားသော Workspace များ', 'Workspaces Invited To You', lang)}
+                      {pick('သင့်ထံ မျှဝေထားသူများ', 'Shared with you by', lang)}
                     </label>
                     <div className="space-y-2">
                       {invitedWorkspaces.map((ws) => {
@@ -808,7 +771,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                                   await switchWorkspace(null);
                                   setWorkspaceMsg({
                                     type: 'success',
-                                    text: pick('မူလ Workspace သို့ ပြန်ပြောင်းလိုက်ပါပြီ', 'Switched back to your own workspace', lang),
+                                    text: pick('ကိုယ်ပိုင်စာရင်းသို့ ပြန်ပြောင်းလိုက်ပါပြီ', 'Switched back to your own records', lang),
                                   });
                                   await onManualSyncDown(user?.uid);
                                 }}
@@ -823,7 +786,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                                   await switchWorkspace(ws.uid);
                                   setWorkspaceMsg({
                                     type: 'success',
-                                    text: pickTpl('{0} ၏ Workspace သို့ ပြောင်းလိုက်ပါပြီ', 'Switched to {0}\'s workspace', lang, ws.email),
+                                    text: pickTpl('{0} မျှဝေထားသော စာရင်းကို ကြည့်နေပါသည်', 'Viewing records shared by {0}', lang, ws.email),
                                   });
                                   await onManualSyncDown(ws.uid);
                                 }}
@@ -839,31 +802,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-semibold text-slate-500">
-                    {pick('အခြား Workspace သို့ ချိတ်ဆက်ရန် (ID ထည့်ပါ)', 'Join Workspace (Enter ID)', lang)}
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={workspaceInput}
-                      onChange={(e) => setWorkspaceInput(e.target.value)}
-                      placeholder={pick('Workspace ID ထည့်ပါ (အလွတ်ထားပါက မူလသို့ပြန်ရောက်မည်)', 'Workspace ID (Leave empty to reset)', lang)}
-                      className="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-violet-500 font-mono"
-                    />
-                    <button
-                      onClick={handleSwitchWorkspace}
-                      className="px-3 py-1.5 bg-violet-100 text-violet-700 text-xs font-bold rounded-lg hover:bg-violet-200 shrink-0"
-                    >
-                      {pick('ပြောင်းမည်', 'Switch', lang)}
-                    </button>
-                  </div>
-                  {activeWorkspaceId && activeWorkspaceId !== user?.uid && (
-                    <p className="text-[10px] text-violet-600 font-medium">
-                      {pick('အခြား Workspace သို့ ချိတ်ဆက်ထားပါသည်။', 'Connected to shared workspace.', lang)}
-                    </p>
-                  )}
-                </div>
+                {activeWorkspaceId && activeWorkspaceId !== user?.uid && (
+                  <p className="text-[10px] text-violet-600 font-medium">
+                    {pick('မျှဝေထားသော စာရင်းကို ကြည့်နေပါသည်။', 'You are viewing shared records.', lang)}
+                  </p>
+                )}
 
                 {workspaceMsg.text && (
                   <div className={`text-xs p-2 rounded-lg break-words ${workspaceMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
@@ -1611,7 +1554,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         }}
                         className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold cursor-pointer disabled:opacity-60"
                       >
-                        {pick('Solo Shared Ledger များကိုပါ ဖျက်သိမ်းပြီး အကောင့်ပိတ်မည်', 'Confirm Delete Solo Workspaces & Deactivate Account', lang)}
+                        {pick('Solo Shared Ledger များကိုပါ ဖျက်သိမ်းပြီး အကောင့်ပိတ်မည်', 'Confirm Delete Solo Shared Ledgers & Deactivate Account', lang)}
                       </button>
                     )}
                   </div>

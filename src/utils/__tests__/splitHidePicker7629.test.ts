@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
-    expect(CURRENT_BUILD_NUMBER).toBe(505);
-    expect(VERSION_JSON.version).toBe("v7.7.96");
-    expect(VERSION_JSON.buildNumber).toBe(505);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.97");
+    expect(CURRENT_BUILD_NUMBER).toBe(506);
+    expect(VERSION_JSON.version).toBe("v7.7.97");
+    expect(VERSION_JSON.buildNumber).toBe(506);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.96");
-    expect(entry.buildNumber).toBe(505);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အိတ်မျှဝေချိန်မှာ ဖိတ်ခံရသူ အကောင့် မရှိသေးရင် ဖိတ်ကြားချက်က မချိတ်မိဘဲ ကျန်ခဲ့ပြီး အကောင့် ဖွင့်ပြီးနောက်လည်း ပြန်မချိတ်လို့ မျှဝေအိတ် မပေါ်၊ စာရင်း ထည့်ရင် ခွင့်မရှိလို့ ပြခဲ့ပါတယ်။ ထည့်သူနာမည်လည်း မပို့မိရင် လွတ်နေခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.7.97");
+    expect(entry.buildNumber).toBe(506);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အကောင့်မျက်နှာမှာ နောက်ကွယ်က Workspace ID ကို ပြထားပြီး အခြားသူရဲ့ ID ရိုက်ထည့်ဖို့ပါ တောင်းထားလို့ သာမန်အသုံးပြုသူတွေ နားမလည်ဘဲ ရှုပ်ထွေးခဲ့ပါတယ်။ ရှင်းပြစာကလည်း သုံးနေရာ ထပ်နေခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

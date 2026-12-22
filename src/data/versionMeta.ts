@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.7.96';
-export const CURRENT_BUILD_NUMBER = 505;
+export const CURRENT_APP_VERSION = 'v7.7.97';
+export const CURRENT_BUILD_NUMBER = 506;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.7.96',
-  buildNumber: 505,
+  version: 'v7.7.97',
+  buildNumber: 506,
   releaseDate: '2026-12-22',
-  releaseTime: '12:30 PM (MMT)',
-  titleMy: "မျှဝေအိတ် အဖွဲ့ဝင် မြင်ရပြီ၊ ထည့်သူနာမည်လည်း ပေါ်ပြီ",
-  titleEn: "Shared wallet members can see the wallet, adder names show",
+  releaseTime: '1:30 PM (MMT)',
+  titleMy: "အကောင့်မျက်နှာ ရှင်းလင်းသွားပါပြီ",
+  titleEn: "The account screen is clear and simple now",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "မျှဝေခံရသူက အကောင့် နောက်မှ ဖွင့်ရင်လည်း မျှဝေအိတ်ကို မြင်ရပြီး စာရင်း ထည့်လို့ ရပါပြီ။ မှတ်တမ်း ထည့်သူနာမည်လည်း အလိုအလျောက် ပါလာပါပြီ။",
-  descriptionEn: "If you were invited to a shared wallet before opening your account, the wallet now appears and you can add records. The adder name is also filled in automatically.",
+  descriptionMy: "နားမလည်နိုင်တဲ့ ID တွေ မပေါ်တော့ဘဲ ပိုက်ဆံအိတ် မျှဝေပုံကို တစ်ကြောင်းတည်း ရှင်းရှင်းလင်းလင်း ပြထားပါတယ်။",
+  descriptionEn: "Confusing IDs are gone, and how to share a wallet is explained in one clear line.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — အိတ်မျှဝေချိန်မှာ ဖိတ်ခံရသူ အကောင့် မရှိသေးရင် ဖိတ်ကြားချက်က မချိတ်မိဘဲ ကျန်ခဲ့ပြီး အကောင့် ဖွင့်ပြီးနောက်လည်း ပြန်မချိတ်လို့ မျှဝေအိတ် မပေါ်၊ စာရင်း ထည့်ရင် ခွင့်မရှိလို့ ပြခဲ့ပါတယ်။ ထည့်သူနာမည်လည်း မပို့မိရင် လွတ်နေခဲ့ပါတယ်။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အကောင့် ဖွင့်ချိန်နဲ့ ဝင်ချိန်မှာ ဖိတ်ကြားချက်ကို အလိုအလျောက် ချိတ်ပေးပြီး မျှဝေအိတ် ချက်ချင်း ပေါ်ပါတယ်။ မှတ်တမ်း ထည့်တိုင်း ထည့်သူနာမည်ကို Cloud က အလိုအလျောက် ဖြည့်ပေးပါတယ်။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဖိတ်ပြီးမှ အကောင့်ဖွင့်တဲ့ အခြေအနေ၊ အဖွဲ့ဝင် စာရင်းထည့်တာ၊ ထည့်သူနာမည် ပေါ်တာကို စမ်းသပ်ချက်အသစ်တွေနဲ့ စစ်ထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — အကောင့်မျက်နှာမှာ နောက်ကွယ်က Workspace ID ကို ပြထားပြီး အခြားသူရဲ့ ID ရိုက်ထည့်ဖို့ပါ တောင်းထားလို့ သာမန်အသုံးပြုသူတွေ နားမလည်ဘဲ ရှုပ်ထွေးခဲ့ပါတယ်။ ရှင်းပြစာကလည်း သုံးနေရာ ထပ်နေခဲ့ပါတယ်။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Workspace ID ကို နောက်ကွယ်မှာပဲ ထားပြီး မျက်နှာပြင်မှာ လုံးဝ မပြတော့သလို ရိုက်ထည့်ဖို့လည်း မတောင်းတော့ပါ။ ပူးပေါင်းအသုံးပြုခြင်းမှာ ရှင်းပြစာ တစ်ကြောင်းတည်းနဲ့ ပိုက်ဆံအိတ်များသို့ သွားတဲ့ ခလုတ် ပါပြီး ပိုက်ဆံအိတ်ကတ်ရဲ့ Share ခလုတ်ကနေ အီးမေးလ်ဖြင့် ဖိတ်ခေါ်ရပါမယ်။ သင့်ထံ မျှဝေထားသူစာရင်းနဲ့ Premium၊ Cloud သိမ်း/ဆွဲ၊ VPN ပြန်ချိတ်နဲ့ အကောင့်ထွက်ခလုတ်တွေက နဂိုအတိုင်း ရှိပါတယ်။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ID မပေါ်တော့တာ၊ ရှင်းပြစာ တစ်ကြောင်းတည်းဖြစ်တာ၊ ပိုက်ဆံအိတ်များသို့ သွားခလုတ် အလုပ်လုပ်တာနဲ့ မျက်နှာအားလုံး Bar မြဲပြီး ဘေးတိုက် Scroll မရှိတာကို စမ်းသပ်ချက်အားလုံးနဲ့ build စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
     ],
   changesEn: [
-      "Root cause — if the invited person had no account yet when the wallet was shared, the invitation stayed unlinked and was never claimed after they registered, so the shared wallet never appeared and adding a record was refused. The adder name also stayed empty when it was not sent.",
-      "How it was fixed — invitations now link automatically when the account is created and when signing in, so the shared wallet appears right away. The adder name is filled in automatically for every new record.",
-      "Verification — invite-before-register, member adding a record, and the adder name showing are covered by new tests. A real-phone check is still needed.",
+      "Root cause — the account screen showed a backend Workspace ID and even asked users to type an ID from someone else, which ordinary users cannot understand. The explanation was also repeated in three places.",
+      "How it was fixed — Workspace IDs now stay in the backend only: they are never shown and never asked for. Sharing shows one clear line plus a button to Wallets, where each wallet card's Share button invites by email. The shared-with-you list, Premium, Cloud save/pull, VPN reconnect and sign-out are unchanged.",
+      "Verification — no ID shown or asked, one explanation line, the Go to Wallets button, and every view with bars pinned and no sideways scroll were checked alongside the full test suite and the build. A real-phone check is still needed.",
     ],
   changesTh: [],
   changesZh: [],

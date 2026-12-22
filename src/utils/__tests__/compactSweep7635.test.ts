@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.96");
-    expect(CURRENT_BUILD_NUMBER).toBe(505);
-    expect(VERSION_JSON.version).toBe("v7.7.96");
-    expect(VERSION_JSON.buildNumber).toBe(505);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.97");
+    expect(CURRENT_BUILD_NUMBER).toBe(506);
+    expect(VERSION_JSON.version).toBe("v7.7.97");
+    expect(VERSION_JSON.buildNumber).toBe(506);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.96");
-    expect(entry.buildNumber).toBe(505);
+    expect(entry.version).toBe("v7.7.97");
+    expect(entry.buildNumber).toBe(506);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("မျှဝေအိတ် အဖွဲ့ဝင် မြင်ရပြီ၊ ထည့်သူနာမည်လည်း ပေါ်ပြီ");
-    expect(entry.titleEn).toBe("Shared wallet members can see the wallet, adder names show");
+    expect(entry.titleMy).toBe("အကောင့်မျက်နှာ ရှင်းလင်းသွားပါပြီ");
+    expect(entry.titleEn).toBe("The account screen is clear and simple now");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

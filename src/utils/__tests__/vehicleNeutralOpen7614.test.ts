@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(507);
-    expect(VERSION_JSON.version).toBe("v7.7.98");
-    expect(VERSION_JSON.buildNumber).toBe(507);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(508);
+    expect(VERSION_JSON.version).toBe("v7.7.99");
+    expect(VERSION_JSON.buildNumber).toBe(508);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.98");
-    expect(entry.buildNumber).toBe(507);
+    expect(entry.version).toBe("v7.7.99");
+    expect(entry.buildNumber).toBe(508);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ထိုင်းနဲ့ တရုတ် စာသားနှစ်ခု ပြန်ပေါ်လာပါပြီ");
-    expect(entry.titleEn).toBe("Two Thai and Chinese lines show again");
+    expect(entry.titleMy).toBe("Menu နောက်ဆုံးအချက် မဖုံးတော့ပါ၊ ကဏ္ဍခွဲ တစ်ခုတည်းပါ");
+    expect(entry.titleEn).toBe("Menu last item no longer covered, one subcategory field");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

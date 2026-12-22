@@ -16,6 +16,7 @@ import { safeGetItem } from '../utils/storage';
 import { t, type Lang } from '../utils/i18n';
 import { pick, pickTpl } from '../utils/i18nText';
 import { SeasonalHeaderSnow } from './SeasonalTheme';
+import { AnchoredPopover } from './AnchoredPopover';
 
 interface NavbarProps {
   currentPlan: PlanType;
@@ -130,15 +131,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (logoPickerRef.current && !logoPickerRef.current.contains(e.target as Node)) {
-        setShowLogoPicker(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  // [v7.7.99] Logo-picker outside-pointer/Escape close lives in
+  // AnchoredPopover (portal to document.body).
 
   return (
     // [v7.6.97] Fixed header: sticky under a root overflow is
@@ -173,8 +167,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {/* Auspicious Emblem Dropdown Picker */}
-              {showLogoPicker && (
-                <div className="absolute left-0 top-12 z-50 w-64 p-2 bg-white rounded-2xl border border-amber-200 shadow-2xl animate-fadeIn">
+              <AnchoredPopover
+                open={showLogoPicker}
+                anchorRef={logoPickerRef}
+                align="left"
+                gap={6}
+                onClose={() => setShowLogoPicker(false)}
+                className="w-64 p-2 bg-white rounded-2xl border border-amber-200 shadow-2xl animate-fadeIn"
+              >
                   <div className="px-2 py-1.5 border-b border-amber-100 flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -277,8 +277,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       )}
                     </button>
                   </div>
-                </div>
-              )}
+              </AnchoredPopover>
             </div>
 
             <div className="min-w-0 flex-1 flex items-center gap-1 sm:gap-2 overflow-hidden">

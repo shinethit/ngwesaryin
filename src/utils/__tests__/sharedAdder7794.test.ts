@@ -107,10 +107,10 @@ describe('shared adder label (v7.7.94)', () => {
     expect(normPath('..\\..\\components\\SharedAdderChip.tsx')).toBe('../../components/SharedAdderChip.tsx');
     expect(read('..\\sharedAdder.ts')).toContain('sharedAdderLabel');
   });
-  it('version v7.7.98 / build 507, no admin in changelog', async () => {
+  it('version v7.7.99 / build 508, no admin in changelog', async () => {
     const meta = await import('../../data/versionMeta');
-    expect(meta.CURRENT_APP_VERSION).toBe('v7.7.98');
-    expect(meta.CURRENT_BUILD_NUMBER).toBe(507);
+    expect(meta.CURRENT_APP_VERSION).toBe('v7.7.99');
+    expect(meta.CURRENT_BUILD_NUMBER).toBe(508);
     const all = [...meta.LATEST_VERSION_ENTRY.changesMy, ...meta.LATEST_VERSION_ENTRY.changesEn].join(' ');
     expect(all.toLowerCase()).not.toContain('admin');
     expect(meta.LATEST_VERSION_ENTRY.changesMy.length).toBe(3);

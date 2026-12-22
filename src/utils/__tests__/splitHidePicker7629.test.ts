@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(507);
-    expect(VERSION_JSON.version).toBe("v7.7.98");
-    expect(VERSION_JSON.buildNumber).toBe(507);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(508);
+    expect(VERSION_JSON.version).toBe("v7.7.99");
+    expect(VERSION_JSON.buildNumber).toBe(508);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.98");
-    expect(entry.buildNumber).toBe(507);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ အကောင့်မျှဝေခြင်းဆိုင်ရာ စာသားနှစ်ခုကို ထိုင်းနဲ့ တရုတ် ဘာသာပြန်ဇယားထဲ ပုံစံမှားပြီး ထည့်မိလို့ ထိုင်း/တရုတ် ဘာသာနဲ့ သုံးရင် အဲဒီစာသားနှစ်ခု မပေါ်ဘဲ လွတ်နေခဲ့ပါတယ်။ မြန်မာနဲ့ English မှာ မထိခိုက်ခဲ့ပါ။");
+    expect(entry.version).toBe("v7.7.99");
+    expect(entry.buildNumber).toBe(508);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာက အဝါရောင် + ခလုတ်ရဲ့ Menu ဟာ Hero ကတ်အတွင်းမှာပဲ ဖွင့်ခဲ့လို့ အောက်က ဘတ်ဂျက်ကတ်ရဲ့ တိုးတက်မှုတန်းတွေက Menu ရဲ့ နောက်ဆုံးအချက် (ငွေစု) ကို ဖုံးသွားပြီး နှိပ်လို့ မရခဲ့ပါ။ ဆိုင်ထည့်တဲ့ Form မှာလည်း ကဏ္ဍခွဲ ရွေးချယ်မှုအောက်မှာ ကဏ္ဍခွဲ စာရိုက်ကွက်တစ်ခု ထပ်ပါနေလို့ နှစ်ခါ ဖြစ်နေခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

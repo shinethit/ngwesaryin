@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Wallet as WalletIcon, ChevronDown, Check, X, Search, Filter } from 'lucide-react';
 import { Wallet } from '../types';
 import { formatCurrency } from '../utils/currency';
@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import type { Lang } from '../utils/i18n';
 import { nameOf, pick, pickTpl } from '../utils/i18nText';
 import { getSingleWalletLabel } from '../utils/walletHeaderLabel';
+import { AnchoredPopover } from './AnchoredPopover';
 
 
 interface MultiWalletSelectorProps {
@@ -58,20 +59,9 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
   const { sharedWalletScopeOverrides } = useAuth();
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  // Close on outside click
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
-        setOpenState(false);
-      }
-    };
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen, setOpenState]);
+  // [v7.7.99] Outside-pointer/Escape close lives in
+  // AnchoredPopover (portal to document.body; a
+  // popoverRef.contains check would close it on its own rows).
 
   const allWalletIds = wallets.map((w) => w.id);
   const isAllSelected =
@@ -272,8 +262,13 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
           right-aligned, capped at the viewport — the one-row
           Dashboard header narrows the trigger, and a w-full popover
           used to shrink to ~186px and cramp every row. */}
-      {isOpen && (
-        <div className="absolute z-50 right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] bg-white rounded-2xl border border-slate-200 shadow-2xl p-3.5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+      <AnchoredPopover
+        open={isOpen}
+        anchorRef={popoverRef}
+        align="right"
+        onClose={() => setOpenState(false)}
+        className="w-[min(20rem,calc(100vw-2rem))] bg-white rounded-2xl border border-slate-200 shadow-2xl p-3.5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150"
+      >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 min-w-0">
@@ -441,8 +436,7 @@ export const MultiWalletSelector: React.FC<MultiWalletSelectorProps> = ({
               {pick('ပိတ်မည်', 'Close', lang)}
             </button>
           </div>
-        </div>
-      )}
+      </AnchoredPopover>
     </div>
   );
 };

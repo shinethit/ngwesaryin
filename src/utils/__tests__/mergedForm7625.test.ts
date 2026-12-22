@@ -164,21 +164,21 @@ describe('merged form — one form, rows drive the total (v7.6.25)', () => {
 
 describe('version pins for v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(507);
-    expect(VERSION_JSON.version).toBe("v7.7.98");
-    expect(VERSION_JSON.buildNumber).toBe(507);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(508);
+    expect(VERSION_JSON.version).toBe("v7.7.99");
+    expect(VERSION_JSON.buildNumber).toBe(508);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.7.98");
-    expect(top.buildNumber).toBe(507);
+    expect(top.version).toBe("v7.7.99");
+    expect(top.buildNumber).toBe(508);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ထိုင်းနဲ့ တရုတ် စာသားနှစ်ခု ပြန်ပေါ်လာပါပြီ");
-    expect(top.titleEn).toBe("Two Thai and Chinese lines show again");
+    expect(top.titleMy).toBe("Menu နောက်ဆုံးအချက် မဖုံးတော့ပါ၊ ကဏ္ဍခွဲ တစ်ခုတည်းပါ");
+    expect(top.titleEn).toBe("Menu last item no longer covered, one subcategory field");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

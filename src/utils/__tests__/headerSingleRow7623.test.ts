@@ -70,23 +70,23 @@ describe('Records card button row (v7.6.67)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(507);
-    expect(VERSION_JSON.version).toBe("v7.7.98");
-    expect(VERSION_JSON.buildNumber).toBe(507);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(508);
+    expect(VERSION_JSON.version).toBe("v7.7.99");
+    expect(VERSION_JSON.buildNumber).toBe(508);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.98");
-    expect(entry.buildNumber).toBe(507);
+    expect(entry.version).toBe("v7.7.99");
+    expect(entry.buildNumber).toBe(508);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ထိုင်းနဲ့ တရုတ် စာသားနှစ်ခု ပြန်ပေါ်လာပါပြီ");
-    expect(entry.titleEn).toBe("Two Thai and Chinese lines show again");
+    expect(entry.titleMy).toBe("Menu နောက်ဆုံးအချက် မဖုံးတော့ပါ၊ ကဏ္ဍခွဲ တစ်ခုတည်းပါ");
+    expect(entry.titleEn).toBe("Menu last item no longer covered, one subcategory field");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ အကောင့်မျှဝေခြင်းဆိုင်ရာ စာသားနှစ်ခုကို ထိုင်းနဲ့ တရုတ် ဘာသာပြန်ဇယားထဲ ပုံစံမှားပြီး ထည့်မိလို့ ထိုင်း/တရုတ် ဘာသာနဲ့ သုံးရင် အဲဒီစာသားနှစ်ခု မပေါ်ဘဲ လွတ်နေခဲ့ပါတယ်။ မြန်မာနဲ့ English မှာ မထိခိုက်ခဲ့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — in the previous version, two account-sharing lines were added to the Thai and Chinese translation table in the wrong format, so those two lines did not show in Thai or Chinese. Myanmar and English were not affected.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပင်မမျက်နှာက အဝါရောင် + ခလုတ်ရဲ့ Menu ဟာ Hero ကတ်အတွင်းမှာပဲ ဖွင့်ခဲ့လို့ အောက်က ဘတ်ဂျက်ကတ်ရဲ့ တိုးတက်မှုတန်းတွေက Menu ရဲ့ နောက်ဆုံးအချက် (ငွေစု) ကို ဖုံးသွားပြီး နှိပ်လို့ မရခဲ့ပါ။ ဆိုင်ထည့်တဲ့ Form မှာလည်း ကဏ္ဍခွဲ ရွေးချယ်မှုအောက်မှာ ကဏ္ဍခွဲ စာရိုက်ကွက်တစ်ခု ထပ်ပါနေလို့ နှစ်ခါ ဖြစ်နေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the yellow + menu on the home screen opened inside the Hero card, so the budget card\'s progress bars below painted over its last item (Savings) and it could not be tapped. The shop form also showed a second free-text subcategory field under the subcategory chips, so subcategory appeared twice.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PAIRS, TEMPLATE_TABLE } from '../../data/i18nTables';
 
-// [v7.7.98] CI regression guard: v7.7.97 added two TEMPLATE_TABLE entries
+// [v7.7.99] CI regression guard: v7.7.97 added two TEMPLATE_TABLE entries
 // with array values [th, zh] instead of { th, zh } objects. Typecheck failed
 // (TS2322) and the th/zh packs read row.th / row.zh, so those two strings
 // silently fell back in Thai/Chinese. Importing the module (no file-path
 // reads) keeps this Windows-safe: no path separators to normalise.
-describe('i18n table value shapes (v7.7.98)', () => {
+describe('i18n table value shapes (v7.7.99)', () => {
   it('every TEMPLATE_TABLE value is a { th, zh } object of strings', () => {
     expect(TEMPLATE_TABLE.size).toBeGreaterThanOrEqual(399);
     const bad: string[] = [];

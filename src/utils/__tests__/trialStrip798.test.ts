@@ -264,16 +264,16 @@ describe('Left alone: PlanBanner unmounted, Navbar chip untouched (v7.5.98)', ()
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.7.98");
-    expect(CURRENT_BUILD_NUMBER).toBe(507);
-    expect(VERSION_JSON.version).toBe("v7.7.98");
-    expect(VERSION_JSON.buildNumber).toBe(507);
+    expect(CURRENT_APP_VERSION).toBe("v7.7.99");
+    expect(CURRENT_BUILD_NUMBER).toBe(508);
+    expect(VERSION_JSON.version).toBe("v7.7.99");
+    expect(VERSION_JSON.buildNumber).toBe(508);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.7.98");
-    expect(entry.buildNumber).toBe(507);
+    expect(entry.version).toBe("v7.7.99");
+    expect(entry.buildNumber).toBe(508);
     expect(entry.releaseDate).toBe('2026-12-22');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ထိုင်းနဲ့ တရုတ် စာသားနှစ်ခု ပြန်ပေါ်လာပါပြီ");
+    expect(entry.titleMy).toBe("Menu နောက်ဆုံးအချက် မဖုံးတော့ပါ၊ ကဏ္ဍခွဲ တစ်ခုတည်းပါ");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);

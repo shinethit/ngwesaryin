@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { AnchoredPopover } from './AnchoredPopover';
 import { HandCoins, NotebookPen, PiggyBank, Plus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Lang } from '../utils/i18n';
 import { pick } from '../utils/i18nText';
@@ -34,21 +35,9 @@ export const DesktopQuickAdd: React.FC<{
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  // [v7.7.99] Outside-pointer/Escape close lives in
+  // AnchoredPopover now (the menu portals to document.body, so a
+  // rootRef.contains check here would close it on its own items).
 
   const actions = [
     {
@@ -110,12 +99,15 @@ export const DesktopQuickAdd: React.FC<{
       >
         <Plus className={`h-7 w-7 stroke-[2.75] transition-transform duration-200 ${open ? 'rotate-45' : ''}`} />
       </button>
-      {open && (
-        <div
-          role="menu"
-          data-desktop-quick-add-menu="true"
-          className="absolute right-0 top-full z-50 mt-2 w-48 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
-        >
+      <AnchoredPopover
+        open={open}
+        anchorRef={rootRef}
+        align="right"
+        onClose={() => setOpen(false)}
+        role="menu"
+        data-desktop-quick-add-menu="true"
+        className="w-48 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
+      >
           {actions.map((action) => (
             <button
               key={action.id}
@@ -136,8 +128,7 @@ export const DesktopQuickAdd: React.FC<{
               <span className="min-w-0 truncate">{action.label}</span>
             </button>
           ))}
-        </div>
-      )}
+      </AnchoredPopover>
     </div>
   );
 };

@@ -17,6 +17,7 @@ import { convertToMMK, formatCurrency, getCurrencyInfo } from '../utils/currency
 import { CategoryTile } from './CategoryIcon';
 import { resolveRecordTileIcon } from '../utils/categoryPictures';
 import { DesktopQuickAdd, type DesktopQuickAddHandlers } from './DesktopQuickAdd';
+import { AnchoredPopover } from './AnchoredPopover';
 import { MultiWalletSelector } from './MultiWalletSelector';
 import { SmartCalendarCard } from './SmartCalendarCard';
 import { MovableCard, SlotTarget } from './layout/LayoutSlots';
@@ -246,25 +247,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
     setIsPeriodDropdownOpen(false);
   };
 
-  // [v7.5.68 R9] Escape closes the period dropdown (click-outside
-  // and option-select already did; keyboard users had no way out).
-  useEffect(() => {
-    if (!isPeriodDropdownOpen) return;
-    const h = (e: MouseEvent) => {
-      if (periodDropdownRef.current && !periodDropdownRef.current.contains(e.target as Node)) {
-        setIsPeriodDropdownOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsPeriodDropdownOpen(false);
-    };
-    document.addEventListener('mousedown', h);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', h);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [isPeriodDropdownOpen]);
+  // [v7.7.99] Outside-pointer/Escape close for the period
+  // dropdown lives in AnchoredPopover (portal to document.body;
+  // a periodDropdownRef.contains check would close it on its
+  // own options). Same behaviour as the v7.5.68 R9 handler.
 
   const getTimeFilterLabel = (f: TimeFilterOption, r: { from: string; to: string } | null, l: Lang) => {
     switch (f) {
@@ -601,8 +587,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <span className="whitespace-nowrap text-white" data-hero-period-label="true">{getTimeFilterLabel(timeFilter, customRange, lang)}</span>
                 <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
               </button>
-              {isPeriodDropdownOpen && (
-                <div data-hero-period-dropdown="true" className="absolute top-full mt-1 right-0 z-40 w-[min(280px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl p-2">
+              <AnchoredPopover
+                open={isPeriodDropdownOpen}
+                anchorRef={periodDropdownRef}
+                align="right"
+                gap={4}
+                onClose={() => setIsPeriodDropdownOpen(false)}
+                data-hero-period-dropdown="true"
+                className="w-[min(280px,calc(100vw-2rem))] bg-white border border-slate-200 rounded-2xl shadow-xl p-2"
+              >
                   {(['this_month', 'last_month', 'all', 'this_week', 'last_30', 'this_year'] as const).map((f) => (
                     <button
                       key={f} type="button"
@@ -638,8 +631,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       {pick('အသုံးပြုမည်', 'Apply', lang)}
                     </button>
                   </div>
-                </div>
-              )}
+              </AnchoredPopover>
             </div>
           </div>
           <button

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { AnchoredPopover } from './AnchoredPopover';
 import { Cloud, RefreshCw, Trash2, X, ShieldAlert, CheckCircle2, Layers } from 'lucide-react';
 import { syncQueue, SyncQueueItem } from '../lib/syncQueue';
 import { friendlySyncErrorMessage, syncErrorLabel } from '../utils/syncErrorMessage';
@@ -48,6 +49,10 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
   // [v7.7.92] Live / cached / failed Cloud pull, shown honestly in
   // the header — a stale device no longer looks freshly loaded.
   const [pullState, setPullState] = useState(getSyncPullState());
+  // [v7.7.99] Advanced popup open state (was a <details> with an
+  // absolute panel the drawer's overflow-hidden could clip).
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const advancedRef = useRef<HTMLDivElement>(null);
   useEffect(() => subscribeSyncPullState(setPullState), []);
 
   const loadQueue = () => {
@@ -556,11 +561,23 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                 otherwise the tracker opens underneath it and looks
                 dead. No other button changes behaviour. */}
             {onOpenDatabaseTracker && (
-              <details className="relative">
-                <summary className="list-none px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-200 text-slate-700 font-bold transition-all cursor-pointer select-none">
+              <div className="relative" ref={advancedRef}>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={advancedOpen}
+                  onClick={() => setAdvancedOpen((v) => !v)}
+                  className="min-h-11 px-3 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-200 text-slate-700 font-bold transition-all cursor-pointer select-none"
+                >
                   {pick('⚙️ စက်ပိုင်းစစ်ဆေးချက်', '⚙️ Advanced', lang)}
-                </summary>
-                <div className="absolute right-0 bottom-full mb-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg p-2 z-10">
+                </button>
+                <AnchoredPopover
+                  open={advancedOpen}
+                  anchorRef={advancedRef}
+                  align="right"
+                  onClose={() => setAdvancedOpen(false)}
+                  className="w-52 bg-white border border-slate-200 rounded-xl shadow-lg p-2"
+                >
                   <button
                     type="button"
                     onClick={() => {
@@ -571,8 +588,8 @@ export const SyncStatusDrawer: React.FC<SyncStatusDrawerProps> = ({
                   >
                     {pick('Sync အသေးစိတ် ကြည့်မည်', 'View full sync details', lang)}
                   </button>
-                </div>
-              </details>
+                </AnchoredPopover>
+              </div>
             )}
             <button
               type="button"

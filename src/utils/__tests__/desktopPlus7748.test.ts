@@ -83,8 +83,12 @@ describe('v7.7.48 desktop + (same menu as the phone pill)', () => {
   it('menu is a dropdown (no horizontal scroll), closes outside/Esc', () => {
     expect(desktop).toContain('data-desktop-quick-add-menu');
     expect(desktop).not.toContain('overflow-x');
-    expect(desktop).toContain("e.key === 'Escape'");
-    expect(desktop).toContain("document.addEventListener('mousedown'");
+    // [v7.7.99] Outside/Esc close moved into the shared
+    // AnchoredPopover shell (portal + clamp); the menu must use it.
+    const shell = read('../../components/AnchoredPopover.tsx');
+    expect(desktop).toContain('<AnchoredPopover');
+    expect(shell).toContain("e.key === 'Escape'");
+    expect(shell).toContain("document.addEventListener('mousedown'");
   });
 });
 

@@ -887,19 +887,15 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                 )}
               </div>
 
-            {/* Sub Category (Optional) */}
-            <div className="mt-3">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {pick('ကဏ္ဍခွဲ (ဥပမာ - bank, atm)', 'Sub Category (e.g. bank, atm)', lang)}
-              </label>
-              <input
-                type="text"
-                value={formSubCategory}
-                onChange={(e) => setFormSubCategory(e.target.value)}
-                placeholder={pick('ဥပမာ - bank, atm', 'e.g. bank, atm', lang)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-50 border border-slate-200 focus:border-violet-500 focus:bg-white rounded-xl text-base text-slate-900 outline-none transition-all"
-              />
-            </div>
+            {/* [v7.7.99] ONE subcategory control only. The legacy
+                free-text "ကဏ္ဍခွဲ (ဥပမာ - bank, atm)" field that
+                sat under the chips duplicated the Step 2 picker
+                (user: why two fields?). It is gone from the form;
+                a value already stored on the shop is preserved
+                untouched on save (formSubCategory state still
+                round-trips), so cards/search/filter that read
+                `subCategory` keep working and no saved data is
+                dropped. New shops store ''. */}
             </div>
           </div>
 

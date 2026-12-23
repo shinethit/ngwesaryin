@@ -13,6 +13,7 @@ import {
   apiRequestAccountDeletion,
   apiSetPassword,
   getInMemoryAccessToken,
+  getLastRefreshOutcome,
   refreshAccessTokenSingleFlight,
   setInMemoryAccessToken,
   type ApiUserProfile,
@@ -42,6 +43,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, defaultDb, googleProvider, handleFirestoreError, OperationType, cleanForFirestore, isQuotaExhausted, resumeNetworkFromQuota, safeSetDoc, safeDeleteDoc, withTimeout } from '../lib/firebase';
 import { syncQueue } from '../lib/syncQueue';
+import { saveCachedPgSession, readCachedPgSession, clearCachedPgSession, shouldUseCachedSession, type CachedPgSession } from '../lib/cachedPgSession';
 import { writeUserDocFields } from '../lib/userDocSync';
 import { Transaction, Debt, Wallet, Category, Budget, PlanType, InvitedWorkspace, ShopContact, Vehicle, FuelLog, VehicleMaintenance, TirePressureLog } from '../types';
 import { safeGetItem, safeSetItem, safeRemoveItem, setStorageScope } from '../utils/storage';
@@ -675,6 +677,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } as unknown as User);
 
     setStorageScope(apiUser.uid);
+    // [v7.8.2] Identity-only cache so a signed-in user can open the
+    // app offline; never a token (see lib/cachedPgSession).
+    saveCachedPgSession({
+      uid: apiUser.uid, email: apiUser.email, displayName: apiUser.displayName,
+      photoURL: apiUser.photoURL, emailVerified: Boolean(apiUser.emailVerified),
+      providers: apiUser.providers || [], accountCreatedAt: apiUser.accountCreatedAt,
+    });
+    cachedOnlyRef.current = false;
     // [v7.7.64] user.uid stays the Firebase uid (listeners are
     // keyed by it); only the Postgres router translates my own
     // uid to the Postgres account id (utils/pgIdentity).
@@ -780,6 +790,32 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  // [v7.8.2] True while the visible user came from the identity
+  // cache with no access token yet (offline entry). A definitive
+  // refresh rejection then must kick back to the login gate.
+  const cachedOnlyRef = useRef(false);
+  const onlineRestoreRef = useRef<(() => void) | null>(null);
+  const applyCachedPgSession = (cached: CachedPgSession) => {
+    cachedOnlyRef.current = true;
+    setStorageScope(cached.uid);
+    setPgIdentity(null, cached.uid);
+    setUser({
+      uid: cached.uid, email: cached.email, displayName: cached.displayName,
+      photoURL: cached.photoURL, emailVerified: cached.emailVerified,
+      providerData: cached.providers.map((pid) => ({
+        providerId: pid, uid: cached.uid, displayName: cached.displayName,
+        email: cached.email, phoneNumber: null, photoURL: cached.photoURL,
+      })),
+      metadata: { creationTime: cached.accountCreatedAt },
+      getIdToken: async () => getInMemoryAccessToken() || '',
+    } as unknown as User);
+    setEmailVerifiedState(cached.emailVerified);
+    setIsGuestSession(false);
+    safeRemoveItem('ngwe_guest_mode');
+    setShowLoginModal(false);
+    setLoading(false);
+  };
+
   useEffect(() => {
     console.log('AuthContext: Setting up auth listener...');
     // Fail-safe timer to guarantee loading state resolves even on slow connections
@@ -795,7 +831,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Try silent first-party HttpOnly Refresh Cookie restoration first when PostgreSQL engine is active
     if (isPostgresEngine()) {
-      void (async () => {
+      // [v7.8.2] Offline entry: a previously signed-in user opens on
+      // local data immediately instead of the login gate. Writes
+      // queue fail-closed and drain when the token returns.
+      const cached = readCachedPgSession();
+      if (shouldUseCachedSession(cached, null) && cached) {
+        applyCachedPgSession(cached);
+        clearTimeout(failSafeTimer);
+      }
+      const restorePgSession = async () => {
         try {
           const tok = await refreshAccessTokenSingleFlight();
           if (tok) {
@@ -804,12 +848,32 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               applyPgSessionUser(apiUser, auth.currentUser);
               setLoading(false);
               clearTimeout(failSafeTimer);
+              return;
+            }
+          }
+          if (getLastRefreshOutcome() === 'rejected') {
+            // Definitive: session gone/revoked — cache must not keep
+            // the gate open.
+            clearCachedPgSession();
+            if (cachedOnlyRef.current && !auth.currentUser) {
+              cachedOnlyRef.current = false;
+              setUser(null);
+              setUserProfile(null);
+              setLoading(false);
             }
           }
         } catch {
-          // ignore if no cookie yet
+          // transient (offline): cached entry above stands
         }
-      })();
+      };
+      void restorePgSession();
+      // Connectivity returning while cached-only: restore the token
+      // so the queued writes drain (syncQueue listens for presence).
+      const onOnlineRestore = () => {
+        if (cachedOnlyRef.current && !getInMemoryAccessToken()) void restorePgSession();
+      };
+      window.addEventListener('online', onOnlineRestore);
+      onlineRestoreRef.current = onOnlineRestore;
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -832,6 +896,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
           } else if (getInMemoryAccessToken()) {
             // Preserve active PostgreSQL native session (email/pass or passkey) when Firebase currentUser is null!
+            setLoading(false);
+            clearTimeout(failSafeTimer);
+            return;
+          } else if (cachedOnlyRef.current) {
+            // [v7.8.2] Offline cached entry: Firebase null must not
+            // wipe the signed-in user back to the login gate.
             setLoading(false);
             clearTimeout(failSafeTimer);
             return;
@@ -1101,6 +1171,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     return () => {
       unsubscribe();
+      if (onlineRestoreRef.current) window.removeEventListener('online', onlineRestoreRef.current);
     };
   }, []);
 
@@ -1540,6 +1611,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = async () => {
+    clearCachedPgSession(); // [v7.8.2] signed out = no offline entry
+    cachedOnlyRef.current = false;
     try {
       setIsSyncing(true);
       if (isPostgresEngine()) {

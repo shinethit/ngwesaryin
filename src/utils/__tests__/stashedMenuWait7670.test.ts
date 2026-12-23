@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(510);
-    expect(VERSION_JSON.version).toBe("v7.8.1");
-    expect(VERSION_JSON.buildNumber).toBe(510);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(511);
+    expect(VERSION_JSON.version).toBe("v7.8.2");
+    expect(VERSION_JSON.buildNumber).toBe(511);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.1");
-    expect(entry.buildNumber).toBe(510);
+    expect(entry.version).toBe("v7.8.2");
+    expect(entry.buildNumber).toBe(511);
     expect(entry.releaseDate).toBe('2026-12-23');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အရင်နှစ် ရက်စွဲ မှတ်တမ်း FORBIDDEN ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Earlier-year dated records no longer show FORBIDDEN");
+    expect(entry.titleMy).toBe("Offline မှာလည်း ဝင်ပြီးသား အကောင့် သုံးနိုင်ပြီ");
+    expect(entry.titleEn).toBe("Signed-in account now opens offline");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.1';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.2';");
   });
 });

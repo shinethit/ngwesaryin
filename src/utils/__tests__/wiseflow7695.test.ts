@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.8.1');
-    expect(CURRENT_BUILD_NUMBER).toBe(510);
-    expect(VERSION_JSON.version).toBe('v7.8.1');
-    expect(VERSION_JSON.buildNumber).toBe(510);
+    expect(CURRENT_APP_VERSION).toBe('v7.8.2');
+    expect(CURRENT_BUILD_NUMBER).toBe(511);
+    expect(VERSION_JSON.version).toBe('v7.8.2');
+    expect(VERSION_JSON.buildNumber).toBe(511);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.8.1');
-    expect(top.buildNumber).toBe(510);
+    expect(top.version).toBe('v7.8.2');
+    expect(top.buildNumber).toBe(511);
     expect(top.releaseDate).toBe('2026-12-23');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — ၂၀၂၅ ခုနှစ်လို အရင်နှစ်ရက်စွဲနဲ့ မှတ်တမ်းထည့်တဲ့အခါ Cloud ဘက်က နှစ်အလိုက် သိမ်းတဲ့နေရာ ရှိပြီးသားဖြစ်ပေမယ့် လအလိုက် နေရာအသစ် ထပ်ဆောက်ဖို့ ကြိုးစားပြီး ခွင့်မရှိလို့ FORBIDDEN ပြကာ မှတ်တမ်း မရောက်ခဲ့ပါ။ ထည့်ပြီးသား မှတ်တမ်း ပျောက်သွားသလို ဖြစ်တာလည်း ဒါကြောင့်ပါ — စက်ထဲမှာ ကျန်နေပါသည်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — a record dated in an earlier year such as 2025 already had a yearly storage area in the Cloud, but the system still tried to build a new monthly area and was refused, showing FORBIDDEN, so the record never arrived. A just-entered record seeming to disappear was the same failure — it stayed on the device.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — အကောင့် ဝင်ပြီးသား ဖြစ်ပေမယ့် အင်တာနက် မရှိတဲ့အခါ App ပြန်ဖွင့်ရင် ဝင်ထားတဲ့ အကောင့်ကို စက်ထဲမှာ မှတ်မထားလို့ Login စာမျက်နှာမှာ ရပ်နေပြီး စက်ထဲက မှတ်တမ်းတွေကို သုံးလို့ မရခဲ့ပါ။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — even when already signed in, reopening the app without internet stopped at the login screen because the signed-in account was not remembered on the device, so the records on the device could not be used.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[94];
+    const second = VERSION_HISTORY[95];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[95];
+    const third = VERSION_HISTORY[96];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

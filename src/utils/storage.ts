@@ -59,6 +59,7 @@ const __DEVICE_GLOBAL_KEYS = new Set<string>([
   'ngwe_dismissed_tips',
   'ngwe_default_tab',
   'ngwe_quick_entry_default',
+  'ngwe_cached_pg_session', // [v7.8.2] identity-only offline-entry cache, no token
 ]);
 
 export const STORAGE_SCOPE_CHANGED_EVENT = 'ngwe:storage-scope-changed';

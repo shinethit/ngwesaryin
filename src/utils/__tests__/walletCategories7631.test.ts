@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(509);
-    expect(VERSION_JSON.version).toBe("v7.8.0");
-    expect(VERSION_JSON.buildNumber).toBe(509);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(510);
+    expect(VERSION_JSON.version).toBe("v7.8.1");
+    expect(VERSION_JSON.buildNumber).toBe(510);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.0");
-    expect(entry.buildNumber).toBe(509);
+    expect(entry.version).toBe("v7.8.1");
+    expect(entry.buildNumber).toBe(510);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ Menu တွေကို မျက်နှာပြင်အတွင်း အပြည့်ဝင်အောင် အမြင့်ကန့်သတ်ချက် တပ်ပေးခဲ့ရာမှာ အချက်အားလုံး ဆန့်ဝင်နေတဲ့ Menu ကိုပါ အမြင့် အတိအကျ ကန့်သတ်မိပြီး ဘောင်အထူကြောင့် ၂ ပစ်ဇယ် လိုသွားလို့ Windows မှာ မလိုတဲ့ Scrollbar ပေါ်လာခဲ့ပါတယ်။ ထပ်ထည့်ဖို့ အစီအစဉ် မရှိပါ၊ အဲဒီ Scrollbar က အမှားပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — in the previous version every menu was height-capped to stay inside the screen, but the cap was applied even when the whole menu already fit. The 1px borders left the box 2px short, so Windows drew a needless scrollbar beside the fully-visible + menu. Nothing extra was planned for that space; the scrollbar was a bug.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ၂၀၂၅ ခုနှစ်လို အရင်နှစ်ရက်စွဲနဲ့ မှတ်တမ်းထည့်တဲ့အခါ Cloud ဘက်က နှစ်အလိုက် သိမ်းတဲ့နေရာ ရှိပြီးသားဖြစ်ပေမယ့် လအလိုက် နေရာအသစ် ထပ်ဆောက်ဖို့ ကြိုးစားပြီး ခွင့်မရှိလို့ FORBIDDEN ပြကာ မှတ်တမ်း မရောက်ခဲ့ပါ။ ထည့်ပြီးသား မှတ်တမ်း ပျောက်သွားသလို ဖြစ်တာလည်း ဒါကြောင့်ပါ — စက်ထဲမှာ ကျန်နေပါသည်။");
+    expect(entry.changesEn[0]).toBe("Root cause — a record dated in an earlier year such as 2025 already had a yearly storage area in the Cloud, but the system still tried to build a new monthly area and was refused, showing FORBIDDEN, so the record never arrived. A just-entered record seeming to disappear was the same failure — it stayed on the device.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

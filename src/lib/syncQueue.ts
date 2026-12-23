@@ -110,7 +110,7 @@ const DEAD_LETTER_KEY = 'ngwe_sync_queue_dead_letter';
 // [v7.7.64] v2 key: the recovery set grew (access-denied +
 // serialize), so the first run after this version is due at once
 // instead of waiting out a date-only interval.
-const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v3_at';
+const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v4_at';
 
 /** Returns true for queue entity types that contend on SERIALIZABLE wallet rows. */
 export function isLedgerSerializedEntity(entityType: SyncEntityType): boolean {

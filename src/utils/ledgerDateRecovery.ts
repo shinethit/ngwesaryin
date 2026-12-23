@@ -21,7 +21,17 @@ export function isRecoverableLedgerError(error?: string | null): boolean {
     // Storage exists now — those tasks must replay (server LWW by
     // timestamp makes a stale replay harmless) instead of sitting
     // in the failed list forever.
-    || /Postgres route did not confirm/.test(e);
+    || /Postgres route did not confirm/.test(e)
+    // [v7.8.1] Pre-2026 (and post-2027) dated records failed server
+    // partition maintenance: 42501 "permission denied for schema
+    // public", surfaced as FORBIDDEN / LEDGER_POST_FAILED, and the
+    // record dead-lettered (looked deleted after hydrate). Server
+    // fix is live with this release — replay those tasks on their
+    // own. Plain FORBIDDEN only: WALLET_ACCESS_DENIED (a genuine
+    // foreign-wallet refusal) must stay dead-lettered.
+    || /permission denied for schema/i.test(e)
+    || /(^|\b)FORBIDDEN(\b|$)/.test(e)
+    || /LEDGER_POST_FAILED/.test(e);
 }
 export function isRecoverableDeadLetter(item: RecoveryItem): boolean {
   return isRecoverableLedgerError(item.lastError)

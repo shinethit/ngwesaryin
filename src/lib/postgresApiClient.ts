@@ -133,6 +133,11 @@ function makeApiError(status: number, code: string, message?: string, details?: 
   return err;
 }
 
+export type RefreshOutcome = 'ok' | 'rejected' | 'transient';
+let lastRefreshOutcome: RefreshOutcome | null = null;
+/** [v7.8.2] Distinguishes offline/transient refresh failure from a definitive 401/403 rejection. */
+export function getLastRefreshOutcome(): RefreshOutcome | null { return lastRefreshOutcome; }
+
 export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
   if (inFlightRefresh) return inFlightRefresh;
   inFlightRefresh = withAuthCookieLock(async () => {
@@ -144,13 +149,16 @@ export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
         signal: timeoutSignal(AUTH_REFRESH_TIMEOUT_MS),
       });
       if (!res.ok) {
+        lastRefreshOutcome = res.status === 401 || res.status === 403 ? 'rejected' : 'transient';
         assignAccessToken(null);
         return null;
       }
+      lastRefreshOutcome = 'ok';
       const data = (await res.json()) as { accessToken?: string };
       assignAccessToken(data.accessToken || null);
       return memoryAccessToken;
     } catch {
+      lastRefreshOutcome = 'transient';
       return null;
     }
   }).finally(() => {

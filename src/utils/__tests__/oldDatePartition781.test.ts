@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { isRecoverableLedgerError, planDeadLetterRecovery } from '../ledgerDateRecovery';
 
-// [v7.8.1] Teacher iPhone 2026-12-23: a 2025-dated record (and an old
+// [v7.8.2] Teacher iPhone 2026-12-23: a 2025-dated record (and an old
 // debt record) failed FORBIDDEN and never reached the server.
 // Root cause: ensure_ledger_partition only checked the monthly
 // partition name; pre-2026 dates are covered by yearly partitions,
@@ -12,7 +12,7 @@ const LEDGER = readFileSync('server/src/routes/ledger.ts', 'utf8');
 const MIGRATION = readFileSync('server/sql/014_ensure_partition_coverage.sql', 'utf8');
 const QUEUE = readFileSync('src/lib/syncQueue.ts', 'utf8');
 
-describe('v7.8.1 old-date partition FORBIDDEN', () => {
+describe('v7.8.2 old-date partition FORBIDDEN', () => {
   it('server wraps partition maintenance in a savepoint so it can never block the write', () => {
     expect(LEDGER).toContain("SAVEPOINT ensure_partition");
     expect(LEDGER).toContain("ROLLBACK TO SAVEPOINT ensure_partition");

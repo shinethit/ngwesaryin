@@ -271,19 +271,19 @@ describe('shared-wallet mirror + rules (v7.6.31)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.31 / build 345', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(510);
-    expect(VERSION_JSON.version).toBe("v7.8.1");
-    expect(VERSION_JSON.buildNumber).toBe(510);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(511);
+    expect(VERSION_JSON.version).toBe("v7.8.2");
+    expect(VERSION_JSON.buildNumber).toBe(511);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.1");
-    expect(entry.buildNumber).toBe(510);
+    expect(entry.version).toBe("v7.8.2");
+    expect(entry.buildNumber).toBe(511);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ၂၀၂၅ ခုနှစ်လို အရင်နှစ်ရက်စွဲနဲ့ မှတ်တမ်းထည့်တဲ့အခါ Cloud ဘက်က နှစ်အလိုက် သိမ်းတဲ့နေရာ ရှိပြီးသားဖြစ်ပေမယ့် လအလိုက် နေရာအသစ် ထပ်ဆောက်ဖို့ ကြိုးစားပြီး ခွင့်မရှိလို့ FORBIDDEN ပြကာ မှတ်တမ်း မရောက်ခဲ့ပါ။ ထည့်ပြီးသား မှတ်တမ်း ပျောက်သွားသလို ဖြစ်တာလည်း ဒါကြောင့်ပါ — စက်ထဲမှာ ကျန်နေပါသည်။");
-    expect(entry.changesEn[0]).toBe("Root cause — a record dated in an earlier year such as 2025 already had a yearly storage area in the Cloud, but the system still tried to build a new monthly area and was refused, showing FORBIDDEN, so the record never arrived. A just-entered record seeming to disappear was the same failure — it stayed on the device.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အကောင့် ဝင်ပြီးသား ဖြစ်ပေမယ့် အင်တာနက် မရှိတဲ့အခါ App ပြန်ဖွင့်ရင် ဝင်ထားတဲ့ အကောင့်ကို စက်ထဲမှာ မှတ်မထားလို့ Login စာမျက်နှာမှာ ရပ်နေပြီး စက်ထဲက မှတ်တမ်းတွေကို သုံးလို့ မရခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — even when already signed in, reopening the app without internet stopped at the login screen because the signed-in account was not remembered on the device, so the records on the device could not be used.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

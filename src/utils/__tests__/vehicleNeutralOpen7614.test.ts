@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(510);
-    expect(VERSION_JSON.version).toBe("v7.8.1");
-    expect(VERSION_JSON.buildNumber).toBe(510);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(511);
+    expect(VERSION_JSON.version).toBe("v7.8.2");
+    expect(VERSION_JSON.buildNumber).toBe(511);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.1");
-    expect(entry.buildNumber).toBe(510);
+    expect(entry.version).toBe("v7.8.2");
+    expect(entry.buildNumber).toBe(511);
     expect(entry.releaseDate).toBe('2026-12-23');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အရင်နှစ် ရက်စွဲ မှတ်တမ်း FORBIDDEN ပြင်ဆင်ချက်");
-    expect(entry.titleEn).toBe("Earlier-year dated records no longer show FORBIDDEN");
+    expect(entry.titleMy).toBe("Offline မှာလည်း ဝင်ပြီးသား အကောင့် သုံးနိုင်ပြီ");
+    expect(entry.titleEn).toBe("Signed-in account now opens offline");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

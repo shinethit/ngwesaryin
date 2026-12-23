@@ -140,8 +140,8 @@ describe('running balance arithmetic (v7.7.63)', () => {
       expect(src).toContain('overflow-wrap: anywhere;');
     }
     const v = JSON.parse(readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'));
-    expect(v.version).toBe('v7.8.1'); expect(v.buildNumber).toBe(510);
-    expect(v.releasedAt).toBe('2026-12-23T02:00:00.000Z');
+    expect(v.version).toBe('v7.8.2'); expect(v.buildNumber).toBe(511);
+    expect(v.releasedAt).toBe('2026-12-23T15:00:00.000Z');
     expect(v.changesMy).toHaveLength(3); expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
   });

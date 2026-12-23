@@ -39,8 +39,8 @@ describe('v7.7.78 doll beside safe-to-spend', () => {
     expect(normalizeTestPath('src\\components\\SafeToSpendCard.tsx'))
       .toBe('src/components/SafeToSpendCard.tsx');
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.8.0');
-    expect(v.buildNumber).toBe(509);
+    expect(v.version).toBe('v7.8.1');
+    expect(v.buildNumber).toBe(510);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
   });
 });

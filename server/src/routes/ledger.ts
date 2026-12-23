@@ -198,7 +198,26 @@ export async function postJournalEntryInTx(
     ? params.entryDate
     : new Date().toISOString().slice(0, 10);
 
-  await client.query('SELECT public.ensure_ledger_partition($1::date)', [entryDate]);
+  // [v7.8.1] ensure_ledger_partition only no-ops when the MONTHLY
+  // partition exists. A pre-2026 date is covered by the yearly
+  // partition (journal_entries_2025) and a post-2027 date by the
+  // default partition, but the function still tried to CREATE the
+  // monthly partition — the app role has no CREATE on schema public,
+  // so every old-dated record (e.g. a 2025 debt) failed 42501
+  // "permission denied for schema public" -> FORBIDDEN, and the
+  // record never reached the server. Partition maintenance must
+  // never block the write: run it under a savepoint and continue —
+  // the INSERT routes to the covering yearly/default partition.
+  // Migration 014 also teaches the function the coverage check and
+  // SECURITY DEFINER so future monthly partitions can be created.
+  await client.query('SAVEPOINT ensure_partition');
+  try {
+    await client.query('SELECT public.ensure_ledger_partition($1::date)', [entryDate]);
+    await client.query('RELEASE SAVEPOINT ensure_partition');
+  } catch {
+    await client.query('ROLLBACK TO SAVEPOINT ensure_partition');
+    await client.query('RELEASE SAVEPOINT ensure_partition');
+  }
 
   // Pessimistic Lock on target wallet (ensures concurrent safety & verifies wallet ownership)
   const wRes = await client.query<{ id: string; currency_code: string }>(

@@ -265,7 +265,7 @@ describe('wiring (the paths the user actually hits)', () => {
     expect(APP).toContain("window.addEventListener('ngwe:pg-hydrate-error', onHydrateError);");
     expect(APP).toContain('detail.globalWalletIds');
     expect(QUEUE).toContain('subscribeAccessTokenPresence');
-    expect(QUEUE).toContain("'ngwe_ledger_recovery_v3_at'");
+    expect(QUEUE).toContain("'ngwe_ledger_recovery_v4_at'");
   });
 
   it('queue coalesce + supersede wired, delete-wins gate first, no per-device gate', () => {
@@ -312,15 +312,15 @@ describe('wiring (the paths the user actually hits)', () => {
 
   it('version 7.8.0 / 509, releasedAt untouched, 3 bullets, no admin/server wording', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.8.0');
-    expect(v.buildNumber).toBe(509);
+    expect(v.version).toBe('v7.8.1');
+    expect(v.buildNumber).toBe(510);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('server');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.8.0';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.8.1';");
     expect(read('../../../public/sw.js')).toContain("const ICON_CACHE_NAME = 'ngwesaryin-icons-v1';");
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.8.0');
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.8.1');
   });
 });

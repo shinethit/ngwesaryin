@@ -13,6 +13,7 @@ import {
   apiRequestAccountDeletion,
   apiSetPassword,
   getInMemoryAccessToken,
+  getLastRefreshOutcome,
   refreshAccessTokenSingleFlight,
   setInMemoryAccessToken,
   type ApiUserProfile,
@@ -64,6 +65,17 @@ import { clearSavedLoginPreference, readSavedLoginPreference, writeSavedLoginPre
 import { deleteSharedWalletDoc, leaveSharedWallet } from '../lib/sharedWalletService';
 import { classifyOwnedSharedWallets, computeDeletionSchedule, isDeletionHoldExpired } from '../data/accountDeletionPolicy';
 import { withAuthTimeout, AUTH_PERSISTENCE_TIMEOUT_MS } from '../utils/authTimeout';
+import {
+  clearCachedIdentity,
+  findDataScopeFromKeys,
+  listLocalStorageKeys,
+  readCachedIdentity,
+  shouldEnterOfflineCached,
+  wasExplicitlyLoggedOut,
+  writeCachedIdentity,
+  type CachedPgIdentity,
+} from '../utils/offlineCachedSession';
+import { readEncryptedVaultEntriesByPrefix } from '../lib/localEncryptedStore';
 
 interface AuthContextType {
   user: User | null;
@@ -228,6 +240,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [loading, setLoading] = useState(true);
   const [authCheckTimedOut, setAuthCheckTimedOut] = useState(false);
   const authAnsweredRef = useRef(false);
+  // [v7.8.1 offline] True while running on the cached identity with
+  // no live session; reconnect re-establishes the real session.
+  const offlineCachedRef = useRef(false);
   const [emailVerifiedState, setEmailVerifiedState] = useState<boolean>(false);
   const [isGuestSession, setIsGuestSession] = useState<boolean>(() => {
     return safeGetItem('ngwe_guest_mode') === 'true';
@@ -679,6 +694,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // keyed by it); only the Postgres router translates my own
     // uid to the Postgres account id (utils/pgIdentity).
     setPgIdentity(fbUser?.uid, apiUser.uid);
+    // [v7.8.1 offline] Remember WHO is signed in (no secret) so a
+    // later offline boot can enter the locally stored data instead
+    // of stopping at the login screen.
+    writeCachedIdentity({
+      uid: apiUser.uid,
+      email: apiUser.email ?? null,
+      displayName: apiUser.displayName ?? null,
+      photoURL: apiUser.photoURL ?? null,
+      emailVerified: Boolean(apiUser.emailVerified),
+      providers: apiUser.providers || [],
+      accountCreatedAt: apiUser.accountCreatedAt,
+    });
+    offlineCachedRef.current = false;
     setUser(syntheticUser);
     setEmailVerifiedState(Boolean(apiUser.emailVerified));
     setIsGuestSession(false);
@@ -780,6 +808,85 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  // [v7.8.1 offline] Enter the app on the cached identity + local
+  // data when the session check cannot reach the server. Returns
+  // false (login screen stands) when there is no remembered user,
+  // the user explicitly logged out, or the server rejected the
+  // session. Data and the sync queue are untouched; writes queue
+  // and sync after reconnect (see the online listener below).
+  const tryEnterOfflineCached = async (): Promise<boolean> => {
+    if (offlineCachedRef.current) return true;
+    if (getInMemoryAccessToken()) return false;
+    // A deliberate guest session is never hijacked into an account.
+    if (safeGetItem('ngwe_guest_mode') === 'true') return false;
+    let identity: CachedPgIdentity | null = readCachedIdentity();
+    if (!identity && !wasExplicitlyLoggedOut()) {
+      // Signed in before this fix: recover the scope holding data.
+      // Plaintext keys may have been migrated into the encrypted
+      // vault, so scan both stores.
+      let keys = listLocalStorageKeys();
+      try {
+        const vault = await readEncryptedVaultEntriesByPrefix('_u_');
+        if (vault.ok) keys = keys.concat(vault.entries.map(([k]) => k));
+      } catch { /* vault scan is best-effort */ }
+      const scope = findDataScopeFromKeys(keys);
+      if (scope) {
+        const saved = readSavedLoginPreference();
+        identity = {
+          uid: scope,
+          email: saved.email || null,
+          displayName: null,
+          photoURL: null,
+          emailVerified: false,
+          providers: saved.lastMethod ? [saved.lastMethod] : [],
+          savedAt: 0,
+        };
+      }
+    }
+    const allowed = shouldEnterOfflineCached({
+      outcome: getLastRefreshOutcome(),
+      navigatorOnLine: typeof navigator === 'undefined' ? true : navigator.onLine,
+      hasIdentity: Boolean(identity),
+      explicitlyLoggedOut: wasExplicitlyLoggedOut(),
+    });
+    if (!allowed || !identity) return false;
+    offlineCachedRef.current = true;
+    setStorageScope(identity.uid);
+    setPgIdentity(undefined, identity.uid);
+    const cachedUser = {
+      uid: identity.uid,
+      email: identity.email,
+      displayName: identity.displayName,
+      photoURL: identity.photoURL,
+      emailVerified: identity.emailVerified,
+      providerData: identity.providers.map((pid) => ({
+        providerId: pid,
+        uid: identity!.uid,
+        displayName: identity!.displayName,
+        email: identity!.email,
+        phoneNumber: null,
+        photoURL: identity!.photoURL,
+      })),
+      metadata: { creationTime: identity.accountCreatedAt },
+      getIdToken: async () => getInMemoryAccessToken() || '',
+    } as unknown as User;
+    setUser(cachedUser);
+    setEmailVerifiedState(identity.emailVerified);
+    setIsGuestSession(false);
+    safeRemoveItem('ngwe_guest_mode');
+    setShowLoginModal(false);
+    setAuthCheckTimedOut(false);
+    try {
+      const savedProfile = safeGetItem('ngwe_user_profile');
+      if (savedProfile) setUserProfile(JSON.parse(savedProfile));
+    } catch { /* cached profile is best-effort */ }
+    setActiveWorkspaceIdState(safeGetItem('ngwe_active_workspace'));
+    const scopedLastSynced = safeGetItem('ngwe_last_synced');
+    setLastSyncedAt(scopedLastSynced ? new Date(scopedLastSynced) : null);
+    setLoading(false);
+    return true;
+  };
+
   useEffect(() => {
     console.log('AuthContext: Setting up auth listener...');
     // Fail-safe timer to guarantee loading state resolves even on slow connections
@@ -805,9 +912,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               setLoading(false);
               clearTimeout(failSafeTimer);
             }
+          } else if (await tryEnterOfflineCached()) {
+            clearTimeout(failSafeTimer);
           }
         } catch {
-          // ignore if no cookie yet
+          // Network/server unreachable: cached local entry if allowed.
+          if (await tryEnterOfflineCached()) clearTimeout(failSafeTimer);
         }
       })();
     }
@@ -832,6 +942,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
           } else if (getInMemoryAccessToken()) {
             // Preserve active PostgreSQL native session (email/pass or passkey) when Firebase currentUser is null!
+            setLoading(false);
+            clearTimeout(failSafeTimer);
+            return;
+          } else if (safeGetItem('ngwe_guest_mode') !== 'true') {
+            // [v7.8.1 offline] No Firebase user and no live PG
+            // session yet. Do NOT drop to guest scope (that hid the
+            // user's local data): try cached offline entry; if it
+            // declines (online + rejected session / logged out),
+            // user stays null and the login screen shows as before.
+            void tryEnterOfflineCached();
             setLoading(false);
             clearTimeout(failSafeTimer);
             return;
@@ -1105,6 +1225,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const continueAsGuest = () => {
+    // [v7.8.1 offline] Boot no longer forces guest scope before the
+    // login screen, so guest entry itself must scope to guest data —
+    // never the previous account's local records.
+    setStorageScope('guest');
     setIsGuestSession(true);
     safeSetItem('ngwe_guest_mode', 'true');
     setShowLoginModal(false);
@@ -1540,6 +1664,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = async () => {
+    // [v7.8.1 offline] Explicit logout must never resurrect offline.
+    clearCachedIdentity(true);
+    offlineCachedRef.current = false;
     try {
       setIsSyncing(true);
       if (isPostgresEngine()) {
@@ -1585,6 +1712,40 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
     window.addEventListener('ngwe:session-revoked', onSessionRevoked);
     return () => window.removeEventListener('ngwe:session-revoked', onSessionRevoked);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // [v7.8.1 offline] Connection returned while running on the cached
+  // identity: re-establish the real session so queued writes sync.
+  // If the server now rejects the session (expired/revoked while
+  // offline), forget the cached identity and return to login — local
+  // data and the queue stay on device untouched.
+  useEffect(() => {
+    const onOnline = () => {
+      if (!offlineCachedRef.current || getInMemoryAccessToken()) return;
+      void (async () => {
+        const tok = await refreshAccessTokenSingleFlight().catch(() => null);
+        if (tok) {
+          try {
+            const { user: apiUser } = await apiGetMe();
+            if (apiUser) {
+              applyPgSessionUser(apiUser, auth.currentUser);
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('ngwe:pg-sync-request'));
+              }
+              return;
+            }
+          } catch { /* stay cached; next online/boot retries */ }
+        } else if (getLastRefreshOutcome() === 'unauthorized') {
+          clearCachedIdentity(true);
+          offlineCachedRef.current = false;
+          setUser(null);
+          setShowLoginModal(false);
+        }
+      })();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -110,7 +110,12 @@ const DEAD_LETTER_KEY = 'ngwe_sync_queue_dead_letter';
 // [v7.7.64] v2 key: the recovery set grew (access-denied +
 // serialize), so the first run after this version is due at once
 // instead of waiting out a date-only interval.
-const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v3_at';
+// [v7.8.1] v4 key: FORBIDDEN joined the recoverable set, so the
+// first run after this version is due at once — a stuck pre-2026
+// record requeues immediately on update (once migration 014 is
+// live server-side it lands; until then it dead-letters again and
+// the 6h interval retries, never a loop, never a delete).
+const LEDGER_DATE_RECOVERY_KEY = 'ngwe_ledger_recovery_v4_at';
 
 /** Returns true for queue entity types that contend on SERIALIZABLE wallet rows. */
 export function isLedgerSerializedEntity(entityType: SyncEntityType): boolean {
@@ -454,6 +459,12 @@ export class SyncQueueManager {
    * isEntityInDeadLetter stays for the tracker/drawer surfaces
    * that report ANY failure.
    */
+  /** [v7.8.1] Any queued OR dead-lettered work for a kind. */
+  public hasKindWork(entityType: SyncEntityType): boolean {
+    return this.queue.some((item) => item.entityType === entityType)
+      || this.deadLetter.some((item) => item.entityType === entityType);
+  }
+
   public isEntityDeleteInDeadLetter(entityType: SyncEntityType, entityId: string): boolean {
     return this.deadLetter.some(
       (item) => item.entityType === entityType && item.entityId === entityId && item.operation === 'delete'

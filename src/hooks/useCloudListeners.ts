@@ -8,6 +8,8 @@ import {
   handleFirestoreError,
   OperationType,
   isQuotaExhausted,
+  isEntityKindInFlight,
+  inFlightEntityKindList,
 } from '../lib/firebase';
 import { safeGetItem, safeSetItem } from '../utils/storage';
 import { normalizeDebtList, normalizeDebtRecord } from '../utils/debtNormalize';
@@ -61,7 +63,7 @@ import {
 import { decidePotsSnapshot } from '../utils/userDocSync';
 import { flushOfflineMutationsV2, pgHydrateLedgerState, usePgCloud } from '../lib/postgresSyncBridge';
 import { dedupeVersionedTransactions, mergeCloudTransaction, repairTransactionAmount } from '../utils/txAmountGuard';
-import { partitionLocalVoidCopies, serverVoidedTxIds } from '../utils/voidReconciliation';
+import { partitionLocalVoidCopies, serverVoidedTxIds, localRecordEditedAtMs } from '../utils/voidReconciliation';
 import { createLedgerStampGate, dispatchLedgerChanged, installAutoSyncTriggers } from '../utils/autoSync';
 import { recordSyncPull } from '../utils/syncPullState';
 import { apiFetchLedgerChanges, getHasAccessToken, subscribeAccessTokenPresence } from '../lib/postgresApiClient';
@@ -297,9 +299,19 @@ export function useCloudListeners({
         // pass, so a frequent auto-pull can never clobber an edit
         // whose push has not landed yet (transactions already
         // merge per-record and keep pending local copies).
-        const pendingAtStart = new Set(syncQueue.getQueue().map((q) => q.entityType));
+        // [v7.8.1] Busy = queued OR dead-lettered OR an immediate
+        // safeSetDoc still in flight — at fetch start or now. The
+        // old queue-only check let a stale snapshot wholesale-
+        // replace debts (and every other kind) whose write had
+        // not landed yet, erasing the just-added record locally.
+        const fetchStartedAt = Date.now();
+        const pendingAtStart = new Set<string>([
+          ...syncQueue.getQueue().map((q) => q.entityType),
+          ...syncQueue.getFailedItems().map((q) => q.entityType),
+          ...inFlightEntityKindList(),
+        ]);
         const kindBusy = (...kinds: string[]) =>
-          kinds.some((k) => pendingAtStart.has(k as any) || syncQueue.getQueue().some((q) => q.entityType === k));
+          kinds.some((k) => pendingAtStart.has(k) || syncQueue.hasKindWork(k as any) || isEntityKindInFlight(k));
         try {
           const { state, fromCache } = await pgHydrateLedgerState(user.uid, activeWorkspaceId);
           // [v7.7.70] A cached vault snapshot is NOT server truth:
@@ -340,10 +352,21 @@ export function useCloudListeners({
                 if (needsRepairPush) repairPushes.push(tx);
                 return tx;
               });
+              // [v7.8.1] Never purge a dead-lettered record or a
+              // local copy edited after this fetch started: the
+              // void snapshot is older than that local work, and
+              // discardEntity below would destroy its only copy.
+              const protectIds = prevLocal
+                .filter((tx) => tx && tx.id && (
+                  syncQueue.isEntityInDeadLetter('transactions', tx.id)
+                  || localRecordEditedAtMs(tx) > fetchStartedAt
+                ))
+                .map((tx) => tx.id);
               const { purgeIds } = partitionLocalVoidCopies(
                 prevLocal.filter((tx) => tx && tx.id),
                 nextIds,
                 voidedIds,
+                protectIds,
               );
               voidPurgeIds = purgeIds;
               const purgeSet = new Set(purgeIds);
@@ -351,7 +374,11 @@ export function useCloudListeners({
                 if (!tx || !tx.id || nextIds.has(tx.id)) return;
                 if (purgeSet.has(tx.id)) return;
                 if (isTxDeleted(tx.id) || syncQueue.isDeleteBlocked('transactions', tx.id)) return;
-                if (!fromCache && previouslyConfirmed.has(tx.id) && !syncQueue.isEntityPending('transactions', tx.id)) return;
+                // [v7.8.1] Dead-lettered = not confirmed-gone:
+                // its write was refused, so absence from the
+                // snapshot must keep the local copy (recovery
+                // requeues it), exactly like a pending write.
+                if (!fromCache && previouslyConfirmed.has(tx.id) && !syncQueue.isEntityPending('transactions', tx.id) && !syncQueue.isEntityInDeadLetter('transactions', tx.id)) return;
                 merged.push(repairTransactionAmount(tx));
               });
               const sorted = dedupeVersionedTransactions(merged).sort(

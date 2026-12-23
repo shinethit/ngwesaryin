@@ -202,6 +202,10 @@ export function enrichFuelLogs(fuelLogs: FuelLog[]): EnrichedFuelLog[] {
 
   const enriched: EnrichedFuelLog[] = [];
   let prevFullTankLog: FuelLog | null = null;
+  // [v7.8.1] A broken-odometer log breaks the stretch: it yields no
+  // efficiency, contributes no litres/cost, and the next good log
+  // becomes the new baseline with no efficiency of its own.
+  let gapPending = false;
   let partialLitersSinceLastFull = 0;
   // [v7.5.55 C23] Partial fills' cost also belongs to the distance driven
   // since the last full tank — a full tank's cost-per-km must include it,
@@ -215,7 +219,17 @@ export function enrichFuelLogs(fuelLogs: FuelLog[]): EnrichedFuelLog[] {
     let efficiency: number | undefined;
     let costPerDist: number | undefined;
 
-    if (prevFullTankLog && current.odometer > prevFullTankLog.odometer) {
+    if (current.odometerBroken) {
+      gapPending = true;
+    } else if (gapPending) {
+      // First good reading after the gap: new baseline only.
+      prevFullTankLog = current;
+      partialLitersSinceLastFull = 0;
+      partialCostSinceLastFull = 0;
+      gapPending = false;
+      enriched.push({ ...current, calculatedDistance: undefined, calculatedEfficiency: undefined, calculatedCostPerDistance: undefined, isFirstFill: i === 0 });
+      continue;
+    } else if (prevFullTankLog && current.odometer > prevFullTankLog.odometer) {
       distance = current.odometer - prevFullTankLog.odometer;
       const effectiveLiters = current.liters + partialLitersSinceLastFull;
       if (current.isFullTank && effectiveLiters > 0) {
@@ -235,11 +249,13 @@ export function enrichFuelLogs(fuelLogs: FuelLog[]): EnrichedFuelLog[] {
     // true 20 km/L). It also contributes no litres/cost to the
     // stretch, matching the hand-computed figure from the last
     // sane baseline.
-    const isRegression = !!prevFullTankLog && current.odometer <= prevFullTankLog.odometer;
+    const isRegression = !current.odometerBroken && !!prevFullTankLog && current.odometer <= prevFullTankLog.odometer;
     if (isRegression) {
       distance = undefined;
       efficiency = undefined;
       costPerDist = undefined;
+    } else if (current.odometerBroken) {
+      // Broken log: never a baseline, never partial accumulation.
     } else if (current.isFullTank) {
       prevFullTankLog = current;
       partialLitersSinceLastFull = 0;
@@ -309,7 +325,7 @@ export function calculateFuelStats(logs: FuelLog[]): FuelStats {
   const bestEfficiency = efficiencies.length > 0 ? Math.max(...efficiencies) : 0;
   const worstEfficiency = efficiencies.length > 0 ? Math.min(...efficiencies) : 0;
 
-  const odometers = logs.map((l) => l.odometer).filter((o) => o > 0);
+  const odometers = logs.filter((l) => !l.odometerBroken).map((l) => l.odometer).filter((o) => o > 0);
   const minOdo = odometers.length > 0 ? Math.min(...odometers) : 0;
   const maxOdo = odometers.length > 0 ? Math.max(...odometers) : 0;
   const totalDistance = maxOdo > minOdo ? maxOdo - minOdo : 0;
@@ -362,6 +378,7 @@ export function calculateCostPerKm(
   const totalCost = fuelTotal + maintTotal + tireTotal;
 
   const odometers = fuelLogs
+    .filter((l) => !l.odometerBroken)
     .map((l) => Number(l.odometer) || 0)
     .filter((o) => o > 0);
 

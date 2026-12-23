@@ -291,6 +291,16 @@ export function isPermissionError(e: unknown): boolean {
     (e as any)?.status === 403 ||
     code === 'WORKSPACE_ACCESS_DENIED' ||
     msg.includes('WORKSPACE_ACCESS_DENIED') ||
+    // [v7.8.1] Plain FORBIDDEN (pg 42501 mapped by the API, e.g.
+    // the pre-2026 partition DDL denial) and the wallet denials
+    // are permission errors too: without this they retried the
+    // full 10 attempts and the queue never flagged them.
+    code === 'FORBIDDEN' ||
+    code === 'WALLET_ACCESS_DENIED' ||
+    code === 'SHARED_WALLET_PERMISSION_DENIED' ||
+    /(^|[^A-Z_])FORBIDDEN([^A-Z_]|$)/.test(msg) ||
+    msg.includes('WALLET_ACCESS_DENIED') ||
+    msg.includes('SHARED_WALLET_PERMISSION_DENIED') ||
     msg.includes('permission-denied') ||
     msg.includes('Missing or insufficient permissions')
   );
@@ -501,7 +511,39 @@ async function notePostgresConfirmed(path: string, operation: 'upsert' | 'delete
   if (operation === 'upsert' && txId) dispatchCloudTxConfirmed([txId]);
 }
 
+// [v7.8.1] Immediate writes in flight, by entity kind. A hydrate
+// whose fetch started before one of these landed must not
+// wholesale-replace that kind from its stale snapshot (the debt
+// that vanished until the next pull). Queue/dead-letter checks
+// alone miss this window: the write is in neither yet.
+const inFlightEntityKinds = new Map<string, number>();
+export function isEntityKindInFlight(kind: string): boolean {
+  return (inFlightEntityKinds.get(kind) || 0) > 0;
+}
+export function inFlightEntityKindList(): string[] {
+  return [...inFlightEntityKinds.keys()].filter((k) => (inFlightEntityKinds.get(k) || 0) > 0);
+}
+
 export async function safeSetDoc(
+  docRef: any,
+  data: any,
+  options?: any
+): Promise<boolean> {
+  const parts = String(docRef?.path || '').split('/').filter(Boolean);
+  const kind = parts.length === 4 && parts[0] === 'users' ? parts[2] : null;
+  if (kind) inFlightEntityKinds.set(kind, (inFlightEntityKinds.get(kind) || 0) + 1);
+  try {
+    return await safeSetDocInner(docRef, data, options);
+  } finally {
+    if (kind) {
+      const n = (inFlightEntityKinds.get(kind) || 1) - 1;
+      if (n <= 0) inFlightEntityKinds.delete(kind);
+      else inFlightEntityKinds.set(kind, n);
+    }
+  }
+}
+
+async function safeSetDocInner(
   docRef: any,
   data: any,
   options?: any

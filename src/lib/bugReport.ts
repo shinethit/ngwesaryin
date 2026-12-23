@@ -87,6 +87,55 @@ export function setShakeEnabled(on: boolean) {
   try { localStorage.setItem(SHAKE_TOGGLE_KEY, on ? 'on' : 'off'); } catch { /* ignore */ }
 }
 
+// [v7.8.1] iOS motion permission. DeviceMotionEvent.requestPermission
+// exists only where a grant is required (iOS Safari/PWA); without
+// it, devicemotion simply never fires, so "shake on" silently did
+// nothing on iPhone. The result MUST be checked: only 'granted'
+// enables shake, 'denied' turns it off with a message.
+export type MotionPermissionResult = 'granted' | 'denied' | 'not-required' | 'error';
+export function motionPermissionNeeded(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    if (typeof (window as any).DeviceMotionEvent?.requestPermission !== 'function') return false;
+    // iOS only: desktop Chrome also exposes requestPermission,
+    // and a motion banner there would be nonsense.
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua)
+      || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  } catch { return false; }
+}
+const MOTION_GRANTED_KEY = 'ngwe_motion_permission_granted';
+export function motionPermissionGranted(): boolean {
+  if (!motionPermissionNeeded()) return true;
+  try { return localStorage.getItem(MOTION_GRANTED_KEY) === 'yes'; } catch { return false; }
+}
+export async function requestMotionPermission(): Promise<MotionPermissionResult> {
+  if (!motionPermissionNeeded()) return 'not-required';
+  try {
+    const res = await (window as any).DeviceMotionEvent.requestPermission();
+    if (res === 'granted') {
+      try { localStorage.setItem(MOTION_GRANTED_KEY, 'yes'); } catch { /* ignore */ }
+      return 'granted';
+    }
+    try { localStorage.removeItem(MOTION_GRANTED_KEY); } catch { /* ignore */ }
+    return 'denied';
+  } catch {
+    return 'error';
+  }
+}
+// One-time banner dismissal (persisted): shown once when shake is
+// enabled but the iOS grant is still missing.
+export const SHAKE_BANNER_DISMISSED_KEY = 'ngwe_shake_banner_dismissed';
+export function shakeBannerDismissed(): boolean {
+  try { return localStorage.getItem(SHAKE_BANNER_DISMISSED_KEY) === 'yes'; } catch { return false; }
+}
+export function dismissShakeBanner() {
+  try { localStorage.setItem(SHAKE_BANNER_DISMISSED_KEY, 'yes'); } catch { /* ignore */ }
+}
+export function shouldShowShakeBanner(): boolean {
+  return shakeEnabled() && motionPermissionNeeded() && !motionPermissionGranted() && !shakeBannerDismissed();
+}
+
 export function parseUa(ua: string): { device: string; browser: string; os: string } {
   const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac OS/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : 'Unknown';
   const browser = /Edg\//i.test(ua) ? 'Edge' : /CriOS|Chrome\//i.test(ua) ? 'Chrome' : /FxiOS|Firefox\//i.test(ua) ? 'Firefox' : /Safari\//i.test(ua) ? 'Safari' : 'Unknown';
@@ -167,4 +216,23 @@ export function openBugReport(trigger: string, crash = false) {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('ngwe:bug-report', { detail: { trigger, crash } }));
   }
+}
+
+// [v7.8.1] Bug-report submit recovery plan (pure): a stale/expired
+// session 401 must not lose the report — retry once as guest
+// (skipAuth, the endpoint accepts guests). A 413 with a screenshot
+// retries once without the screenshot. Anything else surfaces
+// its status/code to the user instead of a bare "could not send".
+export type BugSubmitRetry = 'guest' | 'drop-screenshot' | null;
+export function bugSubmitRetryPlan(
+  status: number | undefined,
+  opts: { hasScreenshot: boolean; guestRetried: boolean; screenshotDropped: boolean },
+): BugSubmitRetry {
+  if (status === 401 && !opts.guestRetried) return 'guest';
+  if (status === 413 && opts.hasScreenshot && !opts.screenshotDropped) return 'drop-screenshot';
+  return null;
+}
+export function bugSubmitErrorLabel(status?: number, code?: string): string {
+  const parts = [status ? String(status) : '', code && code !== `HTTP_${status}` ? code : ''].filter(Boolean);
+  return parts.length ? ` (${parts.join(' ')})` : '';
 }

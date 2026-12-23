@@ -941,7 +941,7 @@ export const VehiclesView: React.FC<VehiclesViewProps> = ({
                           <span>{formatShortDate(log.date)}</span>
                           <span>•</span>
                           <span className="font-mono text-slate-700 font-medium">
-                            {log.odometer?.toLocaleString('en-US')} {currentVehicle?.odometerUnit || 'km'}
+                            {log.odometerBroken ? pick('မိုင်းလစ် ပျက်နေ', 'Odometer broken', lang) : `${log.odometer?.toLocaleString('en-US')} ${currentVehicle?.odometerUnit || 'km'}`}
                           </span>
                           <span>•</span>
                           <span className="font-mono text-slate-700 font-medium">

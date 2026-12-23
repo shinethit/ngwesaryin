@@ -12,6 +12,12 @@ const API_BASE = '/api/v2';
 // Volatile RAM-only access token (never written to localStorage/sessionStorage!)
 let memoryAccessToken: string | null = null;
 let inFlightRefresh: Promise<string | null> | null = null;
+// [v7.8.1 offline] Why the last refresh failed matters: a network/
+// server failure means "unknown, use cached local data", while a
+// 401/403 means the session is genuinely gone and login is required.
+export type RefreshOutcome = 'ok' | 'unauthorized' | 'network' | 'server' | 'unknown';
+let lastRefreshOutcome: RefreshOutcome = 'unknown';
+export function getLastRefreshOutcome(): RefreshOutcome { return lastRefreshOutcome; }
 const ACCESS_TOKEN_REFRESH_LEEWAY_SEC = 60;
 /**
  * [auto-sync] Every API fetch is time-bounded. There was NO timeout
@@ -145,12 +151,15 @@ export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
       });
       if (!res.ok) {
         assignAccessToken(null);
+        lastRefreshOutcome = res.status === 401 || res.status === 403 ? 'unauthorized' : 'server';
         return null;
       }
       const data = (await res.json()) as { accessToken?: string };
       assignAccessToken(data.accessToken || null);
+      lastRefreshOutcome = memoryAccessToken ? 'ok' : 'unauthorized';
       return memoryAccessToken;
     } catch {
+      lastRefreshOutcome = 'network';
       return null;
     }
   }).finally(() => {

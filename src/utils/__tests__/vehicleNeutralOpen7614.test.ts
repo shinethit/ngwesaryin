@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(509);
-    expect(VERSION_JSON.version).toBe("v7.8.0");
-    expect(VERSION_JSON.buildNumber).toBe(509);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(510);
+    expect(VERSION_JSON.version).toBe("v7.8.1");
+    expect(VERSION_JSON.buildNumber).toBe(510);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.0");
-    expect(entry.buildNumber).toBe(509);
-    expect(entry.releaseDate).toBe('2026-12-22');
+    expect(entry.version).toBe("v7.8.1");
+    expect(entry.buildNumber).toBe(510);
+    expect(entry.releaseDate).toBe('2026-12-23');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Menu မှာ မလိုတဲ့ Scrollbar မပေါ်တော့ပါ");
-    expect(entry.titleEn).toBe("No more needless scrollbar on menus");
+    expect(entry.titleMy).toBe("ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ");
+    expect(entry.titleEn).toBe("Backdated records stay safe, shake report works");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

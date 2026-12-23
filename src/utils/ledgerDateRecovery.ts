@@ -15,6 +15,12 @@ export function isRecoverableLedgerError(error?: string | null): boolean {
   const e = error || '';
   return isLedgerDateError(e)
     || /WORKSPACE_ACCESS_DENIED/.test(e)
+    // [v7.8.1] Plain FORBIDDEN was the pre-2026 partition-DDL
+    // denial (pg 42501). Migration 014 removes it server-side;
+    // records dead-lettered by it must requeue on their own
+    // (bounded by the same once-per-interval plan) instead of
+    // waiting for a manual retry the user may never find.
+    || /(^|[^A-Z_])FORBIDDEN([^A-Z_]|$)/.test(e)
     || /could not serialize access|40001|40P01|deadlock detected/i.test(e)
     // [v7.7.90] journalEnabled/globalWalletPick had no PG storage, so
     // their queued writes failed honest-false and dead-lettered.

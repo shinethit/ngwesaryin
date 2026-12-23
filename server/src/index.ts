@@ -122,6 +122,16 @@ app.notFound((c) => c.json({ error: 'NOT_FOUND', path: c.req.path }, 404));
 app.onError((err, c) => {
   const classified = classifyPgError(err);
   if (classified) {
+    // [v7.8.1] Classified errors were returned silently, so a
+    // partition-DDL 42501 looked identical to a genuine access
+    // denial in every log (the pre-2026 FORBIDDEN bug hid behind
+    // this). Log the pg code + route only — never the message,
+    // which can carry row values.
+    const pgCode = (err as { code?: unknown } | null)?.code;
+    console.error(
+      `[ngwesaryin-api] classified pg error code=${typeof pgCode === 'string' ? pgCode : 'unknown'} ` +
+        `status=${classified.status} error=${classified.error} ${c.req.method} ${c.req.path}`,
+    );
     return c.json({ error: classified.error }, classified.status as 400 | 403 | 409 | 503);
   }
   console.error('[ngwesaryin-api] unhandled error:', err);

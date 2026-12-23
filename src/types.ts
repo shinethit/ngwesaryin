@@ -533,6 +533,11 @@ export interface FuelLog {
   vehicleName?: string;
   date: string; // YYYY-MM-DD
   odometer: number;
+  // [v7.8.1] Odometer was broken at fill-up: odometer holds the last
+  // known reading, the expense still saves, and consumption calc
+  // skips this log and the stretch crossing it (next good log is
+  // the new baseline).
+  odometerBroken?: boolean;
   liters: number;
   pricePerLiter: number;
   totalCost: number;

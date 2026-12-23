@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(509);
-    expect(VERSION_JSON.version).toBe("v7.8.0");
-    expect(VERSION_JSON.buildNumber).toBe(509);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(510);
+    expect(VERSION_JSON.version).toBe("v7.8.1");
+    expect(VERSION_JSON.buildNumber).toBe(510);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.0");
-    expect(top.buildNumber).toBe(509);
-    expect(top.releaseDate).toBe('2026-12-22');
+    expect(top.version).toBe("v7.8.1");
+    expect(top.buildNumber).toBe(510);
+    expect(top.releaseDate).toBe('2026-12-23');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Menu မှာ မလိုတဲ့ Scrollbar မပေါ်တော့ပါ");
-    expect(top.titleEn).toBe("No more needless scrollbar on menus");
+    expect(top.titleMy).toBe("ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ");
+    expect(top.titleEn).toBe("Backdated records stay safe, shake report works");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

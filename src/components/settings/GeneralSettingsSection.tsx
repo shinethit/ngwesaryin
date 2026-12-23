@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bug, Globe, NotebookPen, RefreshCw } from 'lucide-react';
-import { openBugReport, setShakeEnabled, shakeEnabled } from '../../lib/bugReport';
+import { openBugReport, setShakeEnabled, shakeEnabled, motionPermissionNeeded, motionPermissionGranted, requestMotionPermission } from '../../lib/bugReport';
 import { HOTKEY_KEY } from '../BugReportSheet';
 import { getLocaleMeta, t, type Lang } from '../../utils/i18n';
 import { pick } from '../../utils/i18nText';
@@ -30,6 +30,7 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
 }) => {
   const localeMeta = getLocaleMeta(lang);
   const [shakeOn, setShakeOn] = React.useState(() => shakeEnabled());
+  const [shakeMsg, setShakeMsg] = React.useState('');
   const [hotkey, setHotkey] = React.useState(() => { try { return localStorage.getItem(HOTKEY_KEY) || 'F9'; } catch { return 'F9'; } });
   const journalInfo = useHeadingInfo();
 
@@ -147,19 +148,47 @@ export const GeneralSettingsSection: React.FC<GeneralSettingsSectionProps> = ({
         <div className="space-y-2.5">
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
             <span className="text-sm font-bold text-slate-900">{pick('လှုပ်ခါပြီး အမှား တင်ပြရန်', 'Shake to report', lang)}</span>
-            <button type="button" role="switch" aria-checked={shakeOn}
-              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${shakeOn ? 'bg-violet-600' : 'bg-slate-300'}`}
+            <button type="button" role="switch" aria-checked={shakeOn} data-shake-toggle="true"
+              className="relative flex min-h-11 w-11 shrink-0 items-center cursor-pointer"
               onClick={async () => {
+                // [v7.8.1] ON but no iOS grant yet: tapping must
+                // REQUEST the grant, not turn shake off (the old
+                // toggle flipped off and shake never worked).
+                // Only a granted result enables; denied turns
+                // off with a message. Manual report stays below.
+                if (shakeOn && motionPermissionNeeded() && !motionPermissionGranted()) {
+                  const res = await requestMotionPermission();
+                  if (res === 'granted' || res === 'not-required') {
+                    setShakeOn(true); setShakeEnabled(true); setShakeMsg('');
+                  } else {
+                    setShakeOn(false); setShakeEnabled(false);
+                    setShakeMsg(pick('လှုပ်ရှားမှု ခွင့်ပြုချက် မရပါ — လှုပ်ခါတင်ပြမှု ပိတ်ထားပါသည်။ အောက်က ခလုတ်ဖြင့် လက်ဖြင့် တင်ပြနိုင်ပါသည်။', 'Motion permission denied — shake is off. You can still report with the button below.', lang));
+                  }
+                  return;
+                }
                 const next = !shakeOn;
                 if (next) {
-                  const req = (window as any).DeviceMotionEvent?.requestPermission;
-                  if (typeof req === 'function') { try { await req(); } catch { /* ignore */ } }
+                  const res = await requestMotionPermission();
+                  if (res === 'denied' || res === 'error') {
+                    setShakeOn(false); setShakeEnabled(false);
+                    setShakeMsg(pick('လှုပ်ရှားမှု ခွင့်ပြုချက် မရပါ — လှုပ်ခါတင်ပြမှု ပိတ်ထားပါသည်။ အောက်က ခလုတ်ဖြင့် လက်ဖြင့် တင်ပြနိုင်ပါသည်။', 'Motion permission denied — shake is off. You can still report with the button below.', lang));
+                    return;
+                  }
                 }
+                setShakeMsg('');
                 setShakeOn(next); setShakeEnabled(next);
               }}>
-              <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${shakeOn ? 'left-[22px]' : 'left-0.5'}`} />
+              <span className={`relative block h-6 w-11 rounded-full transition-colors ${shakeOn ? 'bg-violet-600' : 'bg-slate-300'}`}>
+                <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${shakeOn ? 'left-[22px]' : 'left-0.5'}`} />
+              </span>
             </button>
           </div>
+          {shakeMsg && <p data-shake-denied-msg="true" className="text-xs font-bold text-rose-600 leading-snug">{shakeMsg}</p>}
+          {shakeOn && motionPermissionNeeded() && !motionPermissionGranted() && !shakeMsg && (
+            <p className="text-xs font-semibold text-amber-700 leading-snug">
+              {pick('ခွင့်ပြုချက် လိုအပ်နေပါသည် — ခလုတ်ကို နှိပ်ပြီး ခွင့်ပြုပါ။', 'Permission needed — tap the switch to allow motion.', lang)}
+            </p>
+          )}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
             <span className="text-sm font-bold text-slate-900">{pick('Desktop hotkey', 'Desktop hotkey', lang)}</span>
             <select className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-bold" value={hotkey}

@@ -78,14 +78,14 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
       <div
         data-testid="safe-to-spend-card"
         data-safe-to-spend-hero="true"
-        className="mt-2.5 flex items-center gap-2.5 border-t border-white/15 pt-2.5"
+        className="mt-2.5 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-violet-950/50 px-2.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
       >
         <PictorialImg src="/mascots/doll.png" alt="" aria-hidden="true" data-safe-to-spend-icon="pyit-taing-htaung" draggable={false} className="h-10 w-10 shrink-0 -my-1 object-contain pointer-events-none" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))' }} />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold text-emerald-200">
             {pick('ဒီနေ့ သုံးလို့ရသည်', 'Safe to spend today', lang)}
           </div>
-          <div className="text-[11px] font-semibold text-slate-300">
+          <div className="text-[11px] font-semibold text-violet-100">
             {isDailyLimit
               ? `${remainingDays} ${pick('ရက် ကျန် · နေ့စဉ် ကန့်သတ်ချက်အရ', 'days left · based on daily limit', lang)}`
               : `${remainingDays} ${pick('ရက် ကျန် · ယခုလ အစီအစဉ်အရ', 'days left · based on this month', lang)}`}

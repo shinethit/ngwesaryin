@@ -237,6 +237,10 @@ export async function executeSyncTask(
       return {
         outcome: 'failed',
         error: pgErr instanceof Error ? pgErr.message : String(pgErr),
+        // [v7.8.1] Propagate the denial: dropping it here made a
+        // 403 FORBIDDEN retry 10x instead of dead-lettering after
+        // PERMISSION_MAX_RETRIES, and hid it from recovery.
+        permissionDenied: isPermissionError(pgErr),
       };
     }
   }

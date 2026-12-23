@@ -162,13 +162,13 @@ describe('menu re-apply button wiring (v7.6.41 B)', () => {
 
 describe('Version bump to v7.6.42 (build 356)', () => {
   it('version surfaces agree on v7.6.42 / build 356', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(509);
-    expect(VERSION_JSON.version).toBe("v7.8.0");
-    expect(VERSION_JSON.buildNumber).toBe(509);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(510);
+    expect(VERSION_JSON.version).toBe("v7.8.1");
+    expect(VERSION_JSON.buildNumber).toBe(510);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.0");
-    expect(entry.buildNumber).toBe(509);
+    expect(entry.version).toBe("v7.8.1");
+    expect(entry.buildNumber).toBe(510);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

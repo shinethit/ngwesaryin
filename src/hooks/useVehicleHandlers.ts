@@ -112,7 +112,7 @@ export function useVehicleHandlers({
     const targetVehicle = vehicles.find((v) => v.id === vehicleId);
     if (!targetVehicle) return;
     const odos = [
-      ...fLogs.filter((f) => f.vehicleId === vehicleId).map((f) => f.odometer || 0),
+      ...fLogs.filter((f) => f.vehicleId === vehicleId && !f.odometerBroken).map((f) => f.odometer || 0),
       ...mLogs.filter((m) => m.vehicleId === vehicleId).map((m) => m.odometer || 0),
       ...tLogs.filter((t) => t.vehicleId === vehicleId).map((t) => t.odometer || 0),
     ];

@@ -40,17 +40,40 @@ export function partitionLocalVoidCopies<T extends { id: string }>(
   local: T[],
   cloudIds: Set<string>,
   voidedIds: Iterable<string>,
+  // [v7.8.1] Ids that must NEVER be purged by a void snapshot:
+  // a dead-lettered write (its payload is the only copy of a
+  // record the server refused — e.g. the pre-2026 FORBIDDEN
+  // debt tx, whose deterministic id also carries a tombstone)
+  // and a local copy edited after the snapshot fetch started
+  // (newer than the server state that voided it). Purging either
+  // silently destroys user data; keeping them surfaces the
+  // failed item for recovery/manual retry instead.
+  protectIds?: Iterable<string>,
 ): { keep: T[]; purgeIds: string[] } {
   const voided = new Set(voidedIds);
+  const protect = new Set(protectIds || []);
   const keep: T[] = [];
   const purgeIds: string[] = [];
   for (const tx of local) {
     if (!tx || !tx.id) continue;
-    if (voided.has(tx.id) && !cloudIds.has(tx.id)) {
+    if (voided.has(tx.id) && !cloudIds.has(tx.id) && !protect.has(tx.id)) {
       purgeIds.push(tx.id);
     } else {
       keep.push(tx);
     }
   }
   return { keep, purgeIds };
+}
+
+/** [v7.8.1] Local edit time of a record, ms epoch, or 0. */
+export function localRecordEditedAtMs(tx: any): number {
+  const raw = tx?.updatedAt ?? tx?.createdAt;
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (typeof raw === 'string' && raw) {
+    const n = Number(raw);
+    if (Number.isFinite(n) && n > 0) return n;
+    const parsed = Date.parse(raw);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
 }

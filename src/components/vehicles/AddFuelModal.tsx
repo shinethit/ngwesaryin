@@ -48,6 +48,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
   const [pricePerLiter, setPricePerLiter] = useState<number | ''>('');
   const [totalCost, setTotalCost] = useState<number | ''>('');
   const [isFullTank, setIsFullTank] = useState(true);
+  const [odometerBroken, setOdometerBroken] = useState(false);
   const [fuelType, setFuelType] = useState('Octane 92');
   const [gasStation, setGasStation] = useState('Denko');
   const [customGasStation, setCustomGasStation] = useState('');
@@ -136,6 +137,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
       setPricePerLiter(editingLog.pricePerLiter);
       setTotalCost(editingLog.totalCost);
       setIsFullTank(editingLog.isFullTank);
+      setOdometerBroken(!!editingLog.odometerBroken);
       setFuelType(editingLog.fuelType || 'Octane 92');
       const knownStations = new Set([...DEFAULT_GAS_STATIONS, ...customStations]);
       if (editingLog.gasStation && knownStations.has(editingLog.gasStation)) {
@@ -168,6 +170,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
       setPricePerLiter(vLogs[0]?.pricePerLiter || 3100);
       setTotalCost('');
       setIsFullTank(true);
+      setOdometerBroken(false);
       setFuelType(v?.fuelType || 'Octane 92');
       setGasStation('Denko');
       setCustomGasStation('');
@@ -233,7 +236,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
     // တူညီသောမိုင်တာမှာ ဆီဖြည့်ခြင်း) — လက်ရှိထက် နည်းနေမှသာ ပိတ်ပါတယ်။
     // အတိအကျ ထပ်နေတဲ့ မှတ်တမ်းကိုတော့ အောက်က Double Entry စစ်ဆေးမှုက တားပါတယ်။
     const isEditingSameVehicle = !!editingLog && editingLog.vehicleId === vehicleId;
-    if (!isEditingSameVehicle && currentVehicle && Number(odometer) < (currentVehicle.currentOdometer || 0)) {
+    if (!odometerBroken && !isEditingSameVehicle && currentVehicle && Number(odometer) < (currentVehicle.currentOdometer || 0)) {
       // [v7.5.51] Backfill: an older missed entry may legitimately have a lower
       // odometer. Ask instead of blocking — the vehicle odometer itself stays
       // at the highest reading (recalculation uses max), so this cannot lower it.
@@ -242,7 +245,7 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
       );
       if (!okBackfill) return;
     }
-    if (lastLogForComparison && Number(odometer) === lastLogForComparison.odometer) {
+    if (!odometerBroken && lastLogForComparison && Number(odometer) === lastLogForComparison.odometer) {
       // [v7.5.55 C1] The old check blocked ANY log whose odometer equalled
       // the last log — which is exactly the pre-filled current odometer, so
       // saving was blocked in the normal case. Block only a TRUE duplicate:
@@ -273,7 +276,10 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
       vehicleId,
       vehicleName: currentVehicle?.name,
       date,
-      odometer: Number(odometer) || 0,
+      // [v7.8.1] Broken odometer: keep last known reading, flag it;
+      // expense saves normally, consumption calc skips the stretch.
+      odometer: odometerBroken ? (currentVehicle?.currentOdometer || 0) : (Number(odometer) || 0),
+      odometerBroken,
       liters: Number(liters),
       pricePerLiter: Number(pricePerLiter),
       totalCost: Number(totalCost),
@@ -378,10 +384,18 @@ export const AddFuelModal: React.FC<AddFuelModalProps> = ({
               </div>
               <div className="relative">
                 <Gauge className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="text" inputMode="decimal" required value={odometer} onChange={(e) => setOdometer(handleNumberInput(e.target.value))} placeholder="e.g. 45200" className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono" />
+                <input type="text" inputMode="decimal" required={!odometerBroken} disabled={odometerBroken} value={odometerBroken ? '' : odometer} onChange={(e) => setOdometer(handleNumberInput(e.target.value))} placeholder={odometerBroken ? pick('မိုင်းလစ် ပျက်နေ', 'Odometer broken', lang) : 'e.g. 45200'} className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono disabled:opacity-60" />
               </div>
             </div>
           </div>
+
+          {/* [v7.8.1] Broken odometer toggle */}
+          <label className="flex items-center gap-2.5 p-3 w-full bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors">
+            <input type="checkbox" checked={odometerBroken} onChange={(e) => setOdometerBroken(e.target.checked)} className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500 cursor-pointer" />
+            <span className="text-xs font-bold text-slate-800">
+              {pick('မိုင်းလစ် ပျက်နေသည် (ဆီစရိတ် သိမ်းမည်၊ ဆီစားနှုန်း မတွက်ပါ)', 'Odometer broken (save expense, skip consumption)', lang)}
+            </span>
+          </label>
 
           {/* Price per Liter & Total Cost */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

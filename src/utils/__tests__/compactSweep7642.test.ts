@@ -110,7 +110,7 @@ describe('Group 2 — shop cards, both views (v7.6.42)', () => {
 describe('Groups 3–4 — Dashboard and Records stacks (v7.6.42)', () => {
   it('Dashboard root, hero, badge, period label and Quick Access tiles are tightened', () => {
     expect(DASH_SRC).toContain('<div className="space-y-2">');
-    expect(DASH_SRC).toContain('rounded-2xl p-3.5 text-white shadow-md');
+    expect(DASH_SRC).toContain('rounded-2xl p-3.5 pb-6 text-white shadow-md');
     // [v7.7.34] badge moved beside the Total Balance label;
     // advice button is the tightened mt-1 block under the figure.
     expect(DASH_SRC).toContain('data-hero-negative-badge'); // health removed v7.7.38
@@ -213,13 +213,13 @@ describe('Group 8 — Debts, Vehicles, Data, Categories, Notifications (v7.6.42)
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.0");
-    expect(CURRENT_BUILD_NUMBER).toBe(509);
-    expect(VERSION_JSON.version).toBe("v7.8.0");
-    expect(VERSION_JSON.buildNumber).toBe(509);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
+    expect(CURRENT_BUILD_NUMBER).toBe(510);
+    expect(VERSION_JSON.version).toBe("v7.8.1");
+    expect(VERSION_JSON.buildNumber).toBe(510);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.0");
-    expect(top.buildNumber).toBe(509);
+    expect(top.version).toBe("v7.8.1");
+    expect(top.buildNumber).toBe(510);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

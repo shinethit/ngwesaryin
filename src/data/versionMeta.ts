@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.8.0';
-export const CURRENT_BUILD_NUMBER = 509;
+export const CURRENT_APP_VERSION = 'v7.8.1';
+export const CURRENT_BUILD_NUMBER = 510;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.8.0',
-  buildNumber: 509,
-  releaseDate: '2026-12-22',
-  releaseTime: '5:40 PM (MMT)',
-  titleMy: "Menu မှာ မလိုတဲ့ Scrollbar မပေါ်တော့ပါ",
-  titleEn: "No more needless scrollbar on menus",
+  version: 'v7.8.1',
+  buildNumber: 510,
+  releaseDate: '2026-12-23',
+  releaseTime: '8:30 AM (MMT)',
+  titleMy: "ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ",
+  titleEn: "Backdated records stay safe, shake report works",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "+ Menu မှာ အချက်အားလုံး မြင်နေရပေမယ့် ဘေးမှာ Scrollbar ပေါ်နေတာကို ဖယ်ပေးထားပါတယ်။",
-  descriptionEn: "The + menu no longer shows a scrollbar when every item is already visible.",
+  descriptionMy: "၂၀၂၆ မတိုင်ခင် ရက်စွဲနဲ့ စာရင်းတွေ FORBIDDEN ဖြစ်နေတာကို ပြင်ပြီး Sync ဆွဲချချိန် စာရင်းမပျောက်အောင် ကာကွယ်ထားပါတယ်။",
+  descriptionEn: "Pre-2026 dated records no longer fail with FORBIDDEN, and sync-down can no longer erase unsynced records.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — ပြီးခဲ့တဲ့ Version မှာ Menu တွေကို မျက်နှာပြင်အတွင်း အပြည့်ဝင်အောင် အမြင့်ကန့်သတ်ချက် တပ်ပေးခဲ့ရာမှာ အချက်အားလုံး ဆန့်ဝင်နေတဲ့ Menu ကိုပါ အမြင့် အတိအကျ ကန့်သတ်မိပြီး ဘောင်အထူကြောင့် ၂ ပစ်ဇယ် လိုသွားလို့ Windows မှာ မလိုတဲ့ Scrollbar ပေါ်လာခဲ့ပါတယ်။ ထပ်ထည့်ဖို့ အစီအစဉ် မရှိပါ၊ အဲဒီ Scrollbar က အမှားပါ။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Menu နဲ့ Dropdown အားလုံး (Hero +၊ ကာလ ရွေးချယ်မှု၊ ပိုက်ဆံအိတ် ရွေးချယ်မှု၊ Logo ရွေးချယ်မှု၊ Sync အသေးစိတ်) မှာ အချက်အားလုံး ဆန့်ဝင်ရင် အမြင့်ကန့်သတ်ချက်ရော Scroll ရော လုံးဝ မတပ်တော့ပါ။ မျက်နှာပြင် တကယ်တိုလို့ မဆန့်မှသာ Menu အတွင်း Scroll လုပ်ရပြီး အဲဒီအခါမှာလည်း Scrollbar တန်းကို ဖျောက်ထားပါတယ်။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — Menu ဖွင့်ထားတဲ့ ပုံစံကို မျက်နှာပြင် အကျယ် အမျိုးမျိုးမှာ တိုင်းတာစစ်ပြီး Scrollbar မပေါ်တော့တာ၊ မျက်နှာပြင်တိုတဲ့အခါ နောက်ဆုံးအချက်ထိ Scroll ရောက်တာ၊ အချက်တိုင်းကို နှိပ်စမ်းတာနဲ့ စမ်းသပ်ချက်အားလုံး၊ build ကို စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — ၂၀၂၆ မတိုင်ခင် ရက်စွဲ (ဥပမာ ၂၀၂၅-၀၇-၀၃) နဲ့ စာရင်းထည့်ရင် စနစ်ဘက်က သိမ်းဆည်းနေရာကို မှားရှာမိလို့ FORBIDDEN ဖြစ်ပြီး စာရင်း မတက်ခဲ့ပါ။ အဲဒီစာရင်းကို လက်ဖြင့် Sync ဆွဲချရင် ဖုန်းထဲကပါ ပျောက်သွားနိုင်ခဲ့ပြီး iPhone မှာ လှုပ်ခါတင်ပြမှုကလည်း ခွင့်ပြုချက် မတောင်းမိလို့ အလုပ်မလုပ်ခဲ့ပါ။ အင်တာနက် မရှိရင် ဝင်ထားပြီးသား အကောင့်ကိုပါ စက်က မမှတ်မိလို့ Login မျက်နှာပြင်မှာပဲ ရပ်နေခဲ့ပါတယ်။ ပင်မမျက်နှာ Hero မှာလည်း လက်ကျန်အနှုတ် ပြနေရင် ကာလရွေးချယ်မှုနဲ့ မျက်လုံးခလုတ် ထပ်နေခဲ့ပါတယ်။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — စနစ်ဘက်မှာ ရက်စွဲအဟောင်းတွေအတွက် ရှိပြီးသား သိမ်းဆည်းနေရာကို သုံးအောင် ပြင်ထားပြီး (စနစ် ပြင်ဆင်မှု တပ်ဆင်ပြီးမှ အသက်ဝင်ပါမည်) App ဘက်မှာတော့ မတက်သေးတဲ့၊ မအောင်မြင်သေးတဲ့၊ မျှဝေအိတ်နဲ့ စာရင်းတွေကို Sync ဆွဲချချိန်မှာ ဘယ်တော့မှ မဖျက်တော့ပါ။ မအောင်မြင်ခဲ့တဲ့ စာရင်းတွေက Update ပြီးတာနဲ့ အလိုအလျောက် ပြန်တက်ဖို့ ကြိုးစားပါမည်။ iPhone မှာ လှုပ်ခါတင်ပြဖို့ ခွင့်ပြုချက် တောင်းတဲ့ အသိပေးချက်ပေါ်လာပြီး လက်ဖြင့်တင်ပြမှုလည်း နဂိုအတိုင်း ရပါတယ်။ အင်တာနက် မရှိရင် Login မှာ ရပ်နေတာကိုလည်း ပြင်ထားပါတယ် — ဝင်ထားပြီးသား အကောင့်ကို စက်က မှတ်မိပြီး စက်ထဲက ဒေတာနဲ့ ဆက်သုံးလို့ရပါမည်၊ အင်တာနက် ပြန်ရရင် အလိုအလျောက် Sync လုပ်ပါမည်။ Hero မှာ ကာလနဲ့ မျက်လုံးခလုတ်က တစ်စုတည်း အောက်တန်းဆင်းသွားနိုင်ပြီး ထပ်မနေတော့ပါ၊ ဒီနေ့သုံးလို့ရသည့် ပမာဏကိုလည်း ပိုဖတ်ရလွယ်အောင် နောက်ခံအရောင် ထည့်ထားပါတယ်။ ဆီထည့်ချိန် မိုင်းလစ် ပျက်နေရင် 'မိုင်းလစ် ပျက်နေသည်' ကို ဖွင့်ထားလိုက်ရုံပါပဲ — ဆီစရိတ်ကို ပုံမှန်အတိုင်း သိမ်းပြီး ဆီစားနှုန်း မတွက်ပါ၊ မိုင်းလစ် ပြန်ကောင်းတဲ့ ပထမမှတ်တမ်းက အခြေခံအသစ် ဖြစ်သွားပါမည်။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ရက်စွဲအဟောင်း စာရင်း သိမ်းဆည်းမှု၊ Sync ဆွဲချချိန် စာရင်းမပျောက်မှု၊ မအောင်မြင်စာရင်း အလိုအလျောက်ပြန်တက်မှု၊ လှုပ်ခါခွင့်ပြုချက် အသိပေးချက်နဲ့ Setting၊ အင်တာနက်မရှိဘဲ ဝင်ရောက်မှုနဲ့ ပြန်ချိတ်ဆက်မှု၊ Hero ကို မျက်နှာပြင် အကျယ် 360/390 မှာ စစ်ဆေးထားပြီး စမ်းသပ်ချက်အားလုံးနဲ့ build ကို စစ်ထားပါသည်။ စနစ် ပြင်ဆင်မှု တပ်ဆင်ပြီးနောက် ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
     ],
   changesEn: [
-      "Root cause — in the previous version every menu was height-capped to stay inside the screen, but the cap was applied even when the whole menu already fit. The 1px borders left the box 2px short, so Windows drew a needless scrollbar beside the fully-visible + menu. Nothing extra was planned for that space; the scrollbar was a bug.",
-      "How it was fixed — every menu and dropdown (Hero +, period picker, wallet picker, logo picker, sync details) now gets no height cap and no scrolling at all when all its items fit. Only when the screen is genuinely too short does the menu scroll inside itself, and even then the scrollbar track is hidden.",
-      "Verification — the open menu was measured at several screen widths: no scrollbar when it fits, the last item still reachable by scrolling on a short screen, every item tapped, alongside the full test suite and the build. A real-phone check is still needed.",
+      "Root cause — a record dated before 2026 (for example 2025-07-03) failed with FORBIDDEN and never reached the system, because the system looked for the wrong storage partition for old dates. A manual sync-down could then erase that record from the phone as well. On iPhone, shake to report never asked for motion permission, so it silently did nothing. With no internet, the device did not remember the signed-in account, so the app stopped at the login screen. On the home Hero, a negative balance made the period picker and eye button overlap.",
+      "How it was fixed — the system now uses the existing storage for old dates (this takes effect once the system update is applied), and the app never deletes pending, failed, shared-wallet or never-confirmed records during a sync-down. Failed records automatically retry after this update. Offline no longer stops at the login screen — a previously signed-in account is remembered on the device and opens its locally stored data, syncing automatically when the connection returns. iPhone now shows a one-time prompt to allow shake to report, manual reporting still works as before, the Hero period and eye controls wrap together without overlapping, and the safe-to-spend figure sits on a readable scrim. If the odometer is broken at a fill-up, turn on 'Odometer broken' — the fuel expense saves as usual, consumption is skipped, and the first good reading becomes the new baseline.",
+      "Verification — backdated-record storage, sync-down preservation, automatic retry of failed records, the shake permission prompt and settings toggle, offline entry and reconnect, and the Hero at 360/390 widths were checked, alongside the full test suite and the build. A real-phone check is still needed after the system update is applied.",
     ],
   changesTh: [],
   changesZh: [],

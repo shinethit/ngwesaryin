@@ -395,6 +395,11 @@ export function useSyncOperations({
             const cached = getTombstonedTxIds();
             setTombstonedTxIds([...new Set([...cached, ...serverTombstones])]);
             serverTombstones.forEach((id: string) => {
+              // [v7.8.1] A dead-lettered write is the only copy
+              // of a refused record (pre-2026 FORBIDDEN): a
+              // tombstone for its deterministic id must not
+              // discard it. Recovery/manual retry decides.
+              if (syncQueue.isEntityInDeadLetter('transactions', id)) return;
               syncQueue.remove('transactions', id);
               syncQueue.discardEntity('transactions', id);
             });
@@ -416,12 +421,23 @@ export function useSyncOperations({
               // or a shared-wallet copy (its server home is the shared
               // doc, not this collection).
               if (cloudData.transactionsFromServer && !cloudIds.has(t.id)) {
-                if (syncQueue.isEntityPending('transactions', t.id)) return;
-                if (syncQueue.isEntityInDeadLetter('transactions', t.id)) return;
-                if (t.walletId && t.walletId.startsWith('shared_')) return;
-                // The delete elsewhere is now confirmed: drop any
-                // local delete task and the local marker, then drop
-                // the record (same as the live listener).
+                // [v7.8.1] Keep — do not drop — a record whose
+                // write is pending, dead-lettered, shared-wallet,
+                // or never confirmed in the cloud. The old code
+                // returned before map.set in exactly those
+                // branches, so a manual sync-down durably erased
+                // the stuck pre-2026 record it was meant to save.
+                if (syncQueue.isEntityPending('transactions', t.id)
+                  || syncQueue.isEntityInDeadLetter('transactions', t.id)
+                  || (t.walletId && t.walletId.startsWith('shared_'))
+                  || !cloudTxIds.has(t.id)) {
+                  if (!isTxDeleted(t.id)) map.set(t.id, t);
+                  return;
+                }
+                // Previously confirmed and now missing from an
+                // authoritative snapshot: deleted elsewhere.
+                // Drop any local delete task and marker, then
+                // drop the record (same as the live listener).
                 syncQueue.remove('transactions', t.id);
                 unmarkTxDeleted(t.id);
                 return;

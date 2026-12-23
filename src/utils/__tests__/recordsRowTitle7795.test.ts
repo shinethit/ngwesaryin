@@ -117,18 +117,18 @@ describe('version agreement (v7.8.0)', () => {
     const PKG = JSON.parse(read('../../../package.json'));
     const VJ = JSON.parse(read('../../../public/version.json'));
     const SW = read('../../../public/sw.js');
-    expect(PKG.version).toBe('7.8.0');
-    expect(CURRENT_APP_VERSION).toBe('v7.8.0');
-    expect(CURRENT_BUILD_NUMBER).toBe(509);
-    expect(VJ.version).toBe('v7.8.0');
-    expect(VJ.buildNumber).toBe(509);
+    expect(PKG.version).toBe('7.8.1');
+    expect(CURRENT_APP_VERSION).toBe('v7.8.1');
+    expect(CURRENT_BUILD_NUMBER).toBe(510);
+    expect(VJ.version).toBe('v7.8.1');
+    expect(VJ.buildNumber).toBe(510);
     // releasedAt untouched by this version (per-machine dynamic value).
     expect(VJ.releasedAt).toBe('2026-12-21T08:30:00.000Z');
-    expect(SW).toContain("const APP_VERSION = 'v7.8.0';");
+    expect(SW).toContain("const APP_VERSION = 'v7.8.1';");
     expect(SW).toContain("const ICON_CACHE_NAME = 'ngwesaryin-icons-v1';");
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.8.0');
-    expect(top.buildNumber).toBe(509);
+    expect(top.version).toBe('v7.8.1');
+    expect(top.buildNumber).toBe(510);
     expect(top.changesMy).toEqual(VJ.changesMy);
     expect(top.changesEn).toEqual(VJ.changesEn);
     expect(top.changesMy).toHaveLength(3);
@@ -137,8 +137,8 @@ describe('version agreement (v7.8.0)', () => {
     expect(all).not.toContain('admin');
     expect(all).not.toContain('server');
     // The demoted v7.7.94 entry is intact directly below.
-    expect(VERSION_HISTORY[6].version).toBe('v7.7.94');
-    expect(VERSION_HISTORY[6].buildNumber).toBe(503);
+    expect(VERSION_HISTORY[7].version).toBe('v7.7.94');
+    expect(VERSION_HISTORY[7].buildNumber).toBe(503);
   });
 
   it('backslash paths read identically (Windows leg)', () => {

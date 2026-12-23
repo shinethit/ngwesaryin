@@ -4,7 +4,9 @@ import { pick } from '../utils/i18nText';
 import type { Lang } from '../utils/i18n';
 import {
   buildBugContext, installBugReportCapture, openBugReport,
-  ShakeDetector, shakeEnabled, type BugContext,
+  ShakeDetector, shakeEnabled, shouldShowShakeBanner, dismissShakeBanner,
+  requestMotionPermission, setShakeEnabled, bugSubmitRetryPlan,
+  bugSubmitErrorLabel, type BugContext,
 } from '../lib/bugReport';
 import { apiRequest, getInMemoryAccessToken } from '../lib/postgresApiClient';
 import { isPostgresEngine } from '../lib/dbEngine';
@@ -37,6 +39,12 @@ export const BugReportHost: React.FC<{ lang?: Lang }> = ({ lang = 'my' }) => {
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState(false);
+  // [v7.8.1] One-time iOS shake-permission banner: shake is on
+  // (default) but the motion grant was never given, so shaking
+  // did nothing. Enable requests it (user gesture), Report now
+  // opens the sheet manually, dismiss persists.
+  const [shakeBanner, setShakeBanner] = useState(() => shouldShowShakeBanner());
+  const [shakeBannerMsg, setShakeBannerMsg] = useState('');
   const lastSentRef = useRef(0);
   const openRef = useRef(false);
   openRef.current = open;
@@ -110,27 +118,94 @@ export const BugReportHost: React.FC<{ lang?: Lang }> = ({ lang = 'my' }) => {
     setSending(true); setError('');
     try {
       const context = ctx || (await buildBugContext(trigger, crash));
-      await apiRequest('/public/feedbacks', {
+      const id = generateEntityId('fb');
+      const post = (skipAuth: boolean, withShot: boolean) => apiRequest('/public/feedbacks', {
         method: 'POST',
-        skipAuth: !getInMemoryAccessToken(),
+        skipAuth,
         body: JSON.stringify({
-          id: generateEntityId('fb'),
+          id,
           category: 'bug_report',
           comment: text.trim(),
           context,
-          screenshot: shot || undefined,
+          screenshot: withShot && shot ? shot : undefined,
         }),
       });
+      // [v7.8.1] 401 (stale session) retries once as guest;
+      // 413 retries once without the screenshot. The report is
+      // never lost to either, and a final failure shows its
+      // status/code instead of a bare "could not send".
+      let skipAuth = !getInMemoryAccessToken();
+      let withShot = Boolean(shot);
+      let guestRetried = skipAuth;
+      let screenshotDropped = false;
+      for (;;) {
+        try {
+          await post(skipAuth, withShot);
+          break;
+        } catch (err: any) {
+          const plan = bugSubmitRetryPlan(err?.status, {
+            hasScreenshot: withShot, guestRetried, screenshotDropped,
+          });
+          if (plan === 'guest') { skipAuth = true; guestRetried = true; continue; }
+          if (plan === 'drop-screenshot') { withShot = false; screenshotDropped = true; continue; }
+          throw err;
+        }
+      }
       lastSentRef.current = Date.now();
       setDone(true);
       setTimeout(() => setOpen(false), 1400);
-    } catch {
-      setError(pick('ပို့မရပါ။ ထပ်ကြိုးစားပါ။', 'Could not send. Try again.', lang));
+    } catch (err: any) {
+      setError(
+        pick('ပို့မရပါ။ ထပ်ကြိုးစားပါ။', 'Could not send. Try again.', lang)
+        + bugSubmitErrorLabel(err?.status, err?.code),
+      );
     } finally { setSending(false); }
   };
 
   return (
     <>
+      {shakeBanner && !open && (
+        <div data-shake-permission-banner="true" className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] w-[min(92vw,420px)] rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-xl">
+          <p className="text-sm font-bold leading-snug">
+            {shakeBannerMsg || pick(
+              'ဖုန်းလှုပ်ခါပြီး အမှားတင်ပြဖို့ လှုပ်ရှားမှု ခွင့်ပြုချက် လိုအပ်ပါသည်။',
+              'Shake to report needs motion permission on this phone.',
+              lang,
+            )}
+          </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <button type="button" data-shake-banner-enable="true"
+              className="min-h-11 rounded-lg bg-violet-600 px-3.5 py-2 text-sm font-bold cursor-pointer"
+              onClick={async () => {
+                const res = await requestMotionPermission();
+                if (res === 'granted' || res === 'not-required') {
+                  setShakeEnabled(true);
+                  dismissShakeBanner();
+                  setShakeBanner(false);
+                } else {
+                  setShakeEnabled(false);
+                  setShakeBannerMsg(pick(
+                    'ခွင့်ပြုချက် မရပါ — လှုပ်ခါတင်ပြမှု ပိတ်ထားပါသည်။ လက်ဖြင့် တင်ပြနိုင်ပါသည်။',
+                    'Permission denied — shake is off. You can still report manually.',
+                    lang,
+                  ));
+                }
+              }}>
+              {pick('ဖွင့်မည်', 'Enable', lang)}
+            </button>
+            <button type="button" data-shake-banner-report="true"
+              className="min-h-11 rounded-lg bg-white/15 px-3.5 py-2 text-sm font-bold cursor-pointer"
+              onClick={() => { dismissShakeBanner(); setShakeBanner(false); openSheet('manual'); }}>
+              {pick('ယခု တင်ပြမည်', 'Report now', lang)}
+            </button>
+            <button type="button" data-shake-banner-dismiss="true" aria-label="dismiss"
+              className="ml-auto min-h-11 min-w-11 flex items-center justify-center rounded-lg cursor-pointer"
+              onClick={() => { dismissShakeBanner(); setShakeBanner(false); }}>
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
       {toast && !open && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-3 rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-xl text-sm font-bold">
           <span>{pick('အမှား ဖြစ်သွားပါတယ် — တင်ပြမလား', 'Something went wrong — report it?', lang)}</span>

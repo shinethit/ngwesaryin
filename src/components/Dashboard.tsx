@@ -546,10 +546,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
 
       {/* HERO (Royal Violet & Gold) */}
-      <div className="relative isolate bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 text-white shadow-md shadow-violet-950/20">
+      <div className="relative isolate bg-gradient-to-br from-[#230039] via-[#3A005D] to-[#530081] border border-amber-400/25 rounded-2xl p-3.5 pb-6 text-white shadow-md shadow-violet-950/20">
         <SeasonalHeroDecor />
         {/* [v7.7.81] Words and numbers always over the winter scene. */}
-        <div className="relative z-10 flex items-center gap-1.5 sm:gap-2">
+        <div className="relative z-10 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 sm:gap-x-2" data-hero-header="true">
           {/* [v7.7.75] Our own lucky cat in the Hero (user order):
               rides the existing label row — no extra height, never
               over the balance, numbers or buttons. */}
@@ -565,7 +565,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {pick('အနှုတ်ပြနေသည်', 'Negative balance', lang)}
             </span>
           )}
-          <div className="ml-auto flex items-center gap-1 sm:gap-1.5 min-w-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5" data-hero-period-eye-group="true">
             {/* [v7.6.50] Period + sync moved here from the header toolbar
                 (the empty gap between the label and the eye), restyled
                 to the dark Hero. [v7.5.55] The period-dropdown
@@ -633,21 +633,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </div>
               </AnchoredPopover>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !heroBalanceHidden;
+                setHeroBalanceHidden(!heroBalanceHidden);
+                setGlobalHideBalances(next);
+              }}
+              data-hero-eye="true"
+              className="min-h-[44px] min-w-[44px] p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
+              aria-label={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
+              title={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
+            >
+              {heroBalanceHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              const next = !heroBalanceHidden;
-              setHeroBalanceHidden(!heroBalanceHidden);
-              setGlobalHideBalances(next);
-            }}
-            data-hero-eye="true"
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer flex items-center justify-center shrink-0"
-            aria-label={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
-            title={heroBalanceHidden ? pick('လက်ကျန်ကို ပြမည်', 'Show balance', lang) : pick('လက်ကျန်ကို ဝှက်မည်', 'Hide balance', lang)}
-          >
-            {heroBalanceHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
         </div>
         {/* [v7.7.50] The Desktop "+" is centred against the WHOLE
             Hero body below the label row (balance, period figures

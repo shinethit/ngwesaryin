@@ -108,10 +108,10 @@ describe('Price Compare selector + budget names show in full (A1, A2)', () => {
 describe('Calendar net chip shows the minus sign (H1)', () => {
   it('day net chip and shared lines prefix - for negatives', () => {
     expect(CALENDAR_SRC).toContain(
-      "{selectedDaySummary.net < 0 ? '-' : '+'}{fmtCell(selectedDaySummary.net)}",
+      "{todaySummary.net < 0 ? '-' : '+'}{fmtCell(todaySummary.net)}",
     );
     expect(CALENDAR_SRC).toContain("monthSharedSummary.net < 0 ? '-' : '+'");
-    expect(CALENDAR_SRC).toContain("selectedDaySharedSummary.net < 0 ? '-' : '+'");
+    expect(CALENDAR_SRC).toContain("todaySharedSummary.net < 0 ? '-' : '+'");
     // No render site still drops the sign: the old pattern (empty
     // branch + absolute fmtCell) must not survive anywhere.
     expect(CALENDAR_SRC).not.toContain(">= 0 ? '+' : ''}${fmtCell");

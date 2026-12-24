@@ -152,7 +152,12 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
   // when a day cell is tapped, keeping the overview compact.
   const [internalSelectedDayStr, setInternalSelectedDayStr] = useState<string>(todayStr);
   const selectedDayStr = controlledSelectedDayStr ?? internalSelectedDayStr;
-  const [detailDayStr, setDetailDayStr] = useState<string | null>(null);
+  // [v7.8.3] The panel directly below the calendar is TODAY's
+  // records only (user order 2026-12-24); the selected day's
+  // records live in the section below it (Dashboard). Tapping a
+  // day opens this panel and selects that day for the section
+  // below — the panel itself never follows the selection.
+  const [detailOpen, setDetailOpen] = useState(false);
   const setSelectedDayStr = (date: string) => {
     setInternalSelectedDayStr(date);
     onSelectedDayChange?.(date);
@@ -299,7 +304,6 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         next.getFullYear() === today.getFullYear() && next.getMonth() === today.getMonth();
       const nextSelected = isCurrentMonth ? getLocalDateString(today) : `${nextKey}-01`;
       setSelectedDayStr(nextSelected);
-      if (detailDayStr) setDetailDayStr(nextSelected);
     }
   };
 
@@ -376,57 +380,56 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
     return { income, expense, net: income - expense };
   }, [dailyMap]);
 
-  // Selected day transactions
-  const selectedDayTxs = useMemo(() => {
-    if (!selectedDayStr) return [];
+  // [v7.8.3] Today's transactions for the panel directly below
+  // the calendar — pinned to today, never the selected day.
+  const todayTxs = useMemo(() => {
     return transactions.filter(
       (t) =>
         t &&
-        t.date === selectedDayStr &&
+        t.date === todayStr &&
         !isTransferTransaction(t) &&
         matchesWalletFilter(t.walletId)
     );
-  }, [transactions, selectedDayStr, wallets]);
+  }, [transactions, todayStr, wallets]);
 
   // [v7.5.60 N5] Transfers are excluded from the totals above, but a day
   // with ONLY transfers is not an empty day — count them so the empty
   // state can say so instead of "မှတ်တမ်း မရှိပါ".
-  const selectedDayTransferCount = useMemo(() => {
-    if (!selectedDayStr) return 0;
+  const todayTransferCount = useMemo(() => {
     return transactions.filter(
       (t) =>
         t &&
-        t.date === selectedDayStr &&
+        t.date === todayStr &&
         isTransferTransaction(t) &&
         matchesWalletFilter(t.walletId)
     ).length;
-  }, [transactions, selectedDayStr, wallets]);
+  }, [transactions, todayStr, wallets]);
 
-  const selectedDaySummary = useMemo(() => {
+  const todaySummary = useMemo(() => {
     let income = 0;
     let expense = 0;
-    selectedDayTxs.forEach((t) => {
+    todayTxs.forEach((t) => {
       if (isReconcileTransaction(t)) return; // [v7.6.73] Visible but never counted; the list above keeps the line.
       const amt = Number(t.amount) || 0;
       if (t.type === 'income') income += amt;
       else if (t.type === 'expense') expense += amt;
     });
     return { income, expense, net: income - expense };
-  }, [selectedDayTxs]);
+  }, [todayTxs]);
 
-  // [v7.5.56] Selected-day shared/own split (finding 24).
-  const selectedDaySharedSummary = useMemo(() => {
+  // [v7.5.56] Shared/own split (finding 24), today panel since v7.8.3.
+  const todaySharedSummary = useMemo(() => {
     let income = 0;
     let expense = 0;
-    selectedDayTxs.forEach((t) => {
+    todayTxs.forEach((t) => {
       if (!isSharedWallet(findWalletForTx(t.walletId))) return;
-      if (isReconcileTransaction(t)) return; // [v7.6.73] Same exclusion as selectedDaySummary: the two summaries must agree.
+      if (isReconcileTransaction(t)) return; // [v7.6.73] Same exclusion as todaySummary: the two summaries must agree.
       const amt = Number(t.amount) || 0;
       if (t.type === 'income') income += amt;
       else if (t.type === 'expense') expense += amt;
     });
     return { income, expense, net: income - expense };
-  }, [selectedDayTxs, wallets]);
+  }, [todayTxs, wallets]);
 
   const weekDays = getWeekdayMediumNames(lang);
 
@@ -716,7 +719,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
               <button
                 key={idx}
                 type="button"
-                onClick={() => { setSelectedDayStr(slot.dateStr); setDetailDayStr(slot.dateStr); }}
+                onClick={() => { setSelectedDayStr(slot.dateStr); setDetailOpen(true); }}
                 aria-pressed={isSelected}
                 aria-label={`${formatSelectedDay(slot.dateStr)}${metrics ? ` — ${pick('ဝင်ငွေ', 'income', lang)} ${formatMMK(metrics.income)}, ${pick('ထွက်ငွေ', 'expense', lang)} ${formatMMK(metrics.expense)}` : ''}${overlayAria ? ` — ${overlayAria}` : ''}`}
                 className={`month-cal-cell ${cellBg} ${anyOverlayOn ? calendarOverlayCellClass : calendarCellSizeClass} min-w-0 p-1 @[400px]:p-1.5 flex flex-col justify-between gap-0.5 transition-all cursor-pointer hover:bg-violet-50/40 relative isolate text-left w-full ${
@@ -933,24 +936,25 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
         <MonthThemeVignette theme={monthTheme} />
       </div>
 
-      {/* Selected Day Details Card with Clean Structured Table —
-          opens on a day-cell tap; closing it keeps the selection
-          (the day list + journal below still show that day). */}
-      {detailDayStr && detailDayStr === selectedDayStr && (
-        <div className="bg-gradient-to-br from-violet-50/60 via-white to-amber-50/30 rounded-2xl p-3.5 border border-violet-200/90 shadow-2xs space-y-3">
+      {/* [v7.8.3] Today Details Card with Clean Structured Table —
+          opens on a day-cell tap; always TODAY's records. The
+          selected day's records are the section below this card
+          (Dashboard data-day-records). Closing keeps selection. */}
+      {detailOpen && (
+        <div data-calendar-today-detail={todayStr} className="bg-gradient-to-br from-violet-50/60 via-white to-amber-50/30 rounded-2xl p-3.5 border border-violet-200/90 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-100 pb-2.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <span className="font-black text-xs sm:text-sm text-violet-950 font-mono bg-white px-2.5 py-1 rounded-xl border border-violet-200 shadow-2xs inline-flex items-center gap-1.5 min-w-0 leading-snug">
                 <JadeCalendarEmblem className="w-3.5 h-3.5 text-violet-600 shrink-0" />
-                <span>{formatSelectedDay(selectedDayStr)}</span>
+                <span>{pick('ယနေ့ မှတ်တမ်း', "Today's records", lang)} · {formatSelectedDay(todayStr)}</span>
               </span>
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 shrink-0">
-                {selectedDayTxs.length} {pick('မှတ်တမ်း', 'records', lang)}
+                {todayTxs.length} {pick('မှတ်တမ်း', 'records', lang)}
               </span>
             </div>
             <button
               type="button"
-              onClick={() => setDetailDayStr(null)}
+              onClick={() => setDetailOpen(false)}
               className="text-slate-500 hover:text-slate-700 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5 shrink-0" />
@@ -958,19 +962,19 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             </button>
           </div>
 
-          {/* [v7.7.0] Selected-day overlay lines (enabled toggles only). */}
+          {/* [v7.7.0] Overlay lines for today (enabled toggles only). */}
           {(() => {
-            const panelMarket = overlays.market ? marketTownFor(selectedDayStr) : null;
+            const panelMarket = overlays.market ? marketTownFor(todayStr) : null;
             // [v7.7.73] Always: the Sabbath line is an indicator.
-            const panelInfo = myanmarDayInfoForIso(selectedDayStr);
+            const panelInfo = myanmarDayInfoForIso(todayStr);
             // [v7.7.43] The full Myanmar date also anchors the add-on
             // lines, so it shows when any add-on chip is on too.
             const panelMyanmar = overlays.myanmar
-              ? myanmarDateForIso(selectedDayStr)
+              ? myanmarDateForIso(todayStr)
               : overlays.yatYaza || overlays.naga
                 ? panelInfo.md
                 : null;
-            const panelHoliday = overlays.holidays ? holidayOn(selectedDayStr) : null;
+            const panelHoliday = overlays.holidays ? holidayOn(todayStr) : null;
             const panelSabbath = panelInfo.sabbath.isSabbath || panelInfo.sabbath.isSabbathEve;
             if (!panelMarket && !panelMyanmar && !panelHoliday && !panelSabbath) return null;
             const panelAstro = panelInfo && overlays.yatYaza
@@ -1037,15 +1041,15 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             );
           })()}
 
-          {/* [v7.7.73] That day's Planner plans in the detail
+          {/* [v7.7.73] Today's Planner plans in the detail
               itself (the chip above can hide them). While the
               journal PIN is locked only the count shows — never a
               title. Editing stays in the Planner below. */}
-          {(planMap.get(selectedDayStr) || []).length > 0 && (
+          {(planMap.get(todayStr) || []).length > 0 && (
             <div data-calendar-detail-plans="true" className="rounded-2xl bg-violet-50 px-3 py-2 ring-1 ring-violet-100">
               <div className="flex items-center gap-1.5 text-xs font-black text-violet-900">
                 <ListTodo className="h-3.5 w-3.5 shrink-0" />
-                {pick('အစီအစဉ်', 'Planner', lang)} · {(planMap.get(selectedDayStr) || []).length}
+                {pick('အစီအစဉ်', 'Planner', lang)} · {(planMap.get(todayStr) || []).length}
               </div>
               {journalLocked ? (
                 <p data-calendar-detail-plans-locked="true" className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-slate-500">
@@ -1054,7 +1058,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                 </p>
               ) : (
                 <ul className="mt-1 space-y-1">
-                  {(planMap.get(selectedDayStr) || []).map((entry) => (
+                  {(planMap.get(todayStr) || []).map((entry) => (
                     <li key={entry.id} data-calendar-detail-plan={entry.id} className="min-w-0">
                       <span className="flex min-w-0 items-center gap-1.5">
                         <span className={`min-w-0 flex-1 break-words text-xs font-bold ${planIsDone(entry) ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
@@ -1070,41 +1074,41 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
             </div>
           )}
 
-          {/* Summary for selected day — tap an amount to toggle lakh ↔ exact kyat (S19) */}
+          {/* Summary for today — tap an amount to toggle lakh ↔ exact kyat (S19) */}
           <div className="grid grid-cols-3 gap-2.5 text-xs font-mono font-bold">
             <div className="p-2.5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-center shadow-2xs">
               <div className="text-[10px] font-sans font-semibold text-emerald-700">{pick('ဝင်ငွေ', 'Income', lang)}</div>
-              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`+${formatMMK(selectedDaySummary.income)}`}>+{fmtCell(selectedDaySummary.income)}</button>
+              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`+${formatMMK(todaySummary.income)}`}>+{fmtCell(todaySummary.income)}</button>
             </div>
             <div className="p-2.5 rounded-2xl bg-rose-50 text-rose-900 border border-rose-200 text-center shadow-2xs">
               <div className="text-[10px] font-sans font-semibold text-rose-700">{pick('ထွက်ငွေ', 'Expense', lang)}</div>
-              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`-${formatMMK(selectedDaySummary.expense)}`}>-{fmtCell(selectedDaySummary.expense)}</button>
+              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`-${formatMMK(todaySummary.expense)}`}>-{fmtCell(todaySummary.expense)}</button>
             </div>
-            <div className={`p-2.5 rounded-2xl border text-center shadow-2xs ${selectedDaySummary.net >= 0 ? 'bg-violet-50 text-violet-950 border-violet-200' : 'bg-rose-50 text-rose-950 border-rose-200'}`}>
+            <div className={`p-2.5 rounded-2xl border text-center shadow-2xs ${todaySummary.net >= 0 ? 'bg-violet-50 text-violet-950 border-violet-200' : 'bg-rose-50 text-rose-950 border-rose-200'}`}>
               <div className="text-[10px] font-sans font-semibold opacity-85">{pick('အသားတင်', 'Net', lang)}</div>
-              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`${selectedDaySummary.net >= 0 ? '+' : ''}${formatMMK(selectedDaySummary.net)}`}>{selectedDaySummary.net < 0 ? '-' : '+'}{fmtCell(selectedDaySummary.net)}</button>
+              <button type="button" onClick={toggleExactAmounts} className={`inline-block max-w-full break-all leading-tight text-xs sm:text-sm font-black cursor-pointer`} title={`${todaySummary.net >= 0 ? '+' : ''}${formatMMK(todaySummary.net)}`}>{todaySummary.net < 0 ? '-' : '+'}{fmtCell(todaySummary.net)}</button>
             </div>
           </div>
 
           {/* [v7.5.56] Selected-day shared split (finding 24). */}
-          {(selectedDaySharedSummary.income > 0 || selectedDaySharedSummary.expense > 0) && (
-            <div className="text-[11px] text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5" title={`Shared in: ${formatMMK(selectedDaySharedSummary.income)} · out: ${formatMMK(selectedDaySharedSummary.expense)}`}>
+          {(todaySharedSummary.income > 0 || todaySharedSummary.expense > 0) && (
+            <div className="text-[11px] text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5" title={`Shared in: ${formatMMK(todaySharedSummary.income)} · out: ${formatMMK(todaySharedSummary.expense)}`}>
               <Users className="w-3.5 h-3.5 shrink-0" />
               <span>
-                {pickTpl('🤝 မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(selectedDaySharedSummary.income), fmtCell(selectedDaySharedSummary.expense), selectedDaySharedSummary.net < 0 ? '-' : '+', fmtCell(selectedDaySharedSummary.net)).replace(/^🤝\s*/u, '')}
+                {pickTpl('🤝 မျှဝေထား — ဝင် +{0} · ထွက် -{1} · ကျန် {2}{3}', '🤝 Shared — in +{0} · out -{1} · net {2}{3}', lang, fmtCell(todaySharedSummary.income), fmtCell(todaySharedSummary.expense), todaySharedSummary.net < 0 ? '-' : '+', fmtCell(todaySharedSummary.net)).replace(/^🤝\s*/u, '')}
               </span>
             </div>
           )}
 
-          {/* [v7.7.11] Daily Notes for the selected day now live in
+          {/* [v7.7.11] Daily Notes for the selected day live in
               the Day Journal section directly below this calendar
               (DayJournalCard), not inside the detail panel. */}
 
-          {/* Transactions Structured Table for Selected Day */}
-          {selectedDayTxs.length === 0 ? (
+          {/* Transactions Structured Table for Today */}
+          {todayTxs.length === 0 ? (
             <div className="py-6 text-center text-slate-400 text-xs">
-              {selectedDayTransferCount > 0
-                ? (pickTpl('လွှဲပြောင်းမှု {0} ခု ရှိသည် (ဝင်ငွေ/ထွက်ငွေ အဖြစ် မရေတွက်ပါ)', '{0} transfer(s) on this day (not counted as income/expense)', lang, selectedDayTransferCount))
+              {todayTransferCount > 0
+                ? (pickTpl('လွှဲပြောင်းမှု {0} ခု ရှိသည် (ဝင်ငွေ/ထွက်ငွေ အဖြစ် မရေတွက်ပါ)', '{0} transfer(s) on this day (not counted as income/expense)', lang, todayTransferCount))
                 : (pick('ဤနေ့တွင် မှတ်တမ်း မရှိပါ။', 'No transactions recorded on this date.', lang))}
             </div>
           ) : (
@@ -1117,7 +1121,7 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
-                  {selectedDayTxs.map((t) => {
+                  {todayTxs.map((t) => {
                     const isInc = t.type === 'income';
                     const cat = catMap.get(t.category);
                     const catName = getCategoryDisplayName(t.category, categories, lang);

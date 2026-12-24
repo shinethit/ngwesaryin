@@ -137,7 +137,7 @@ describe('sum-site source pins (v7.6.73)', () => {
     expect(s).toContain('if (!isRec) {');
     expect(s).toContain('existing.count += 1;');
     expect(s).toContain('if (isReconcileTransaction(t)) return; // [v7.6.73] Visible but never counted; the list above keeps the line.');
-    expect(s).toContain('if (isReconcileTransaction(t)) return; // [v7.6.73] Same exclusion as selectedDaySummary');
+    expect(s).toContain('if (isReconcileTransaction(t)) return; // [v7.6.73] Same exclusion as todaySummary');
   });
 
   it('DailySpending S-08, TransactionsView S-09/S-10, RecordsCalendar S-11', () => {

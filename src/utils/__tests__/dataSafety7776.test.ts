@@ -205,11 +205,11 @@ describe('version and Windows shapes', () => {
     expect(norm('D:\\app\\src\\utils\\dataSafety.ts').endsWith('utils/dataSafety.ts')).toBe(true);
     expect(norm('src\\components\\DebtModal.tsx')).toBe('src/components/DebtModal.tsx');
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.8.2');
-    expect(v.buildNumber).toBe(511);
+    expect(v.version).toBe('v7.8.3');
+    expect(v.buildNumber).toBe(512);
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(JSON.stringify([v.changesMy, v.changesEn]).toLowerCase()).not.toContain('admin');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.8.2';");
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.8.3';");
   });
 });

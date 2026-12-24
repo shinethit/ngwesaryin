@@ -77,7 +77,7 @@ describe('overlay toggles (v7.7.0)', () => {
     expect(CARD).toContain('getSmartDayCellTone');
     expect(CARD).toContain('toggleExactAmounts');
     expect(CARD).toContain('shiftMonth(-1)');
-    expect(CARD).toContain('selectedDayTransferCount');
+    expect(CARD).toContain('todayTransferCount');
     expect(CARD).not.toContain('RecordsCalendar');
   });
 });

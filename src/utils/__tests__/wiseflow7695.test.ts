@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.8.2');
-    expect(CURRENT_BUILD_NUMBER).toBe(511);
-    expect(VERSION_JSON.version).toBe('v7.8.2');
-    expect(VERSION_JSON.buildNumber).toBe(511);
+    expect(CURRENT_APP_VERSION).toBe('v7.8.3');
+    expect(CURRENT_BUILD_NUMBER).toBe(512);
+    expect(VERSION_JSON.version).toBe('v7.8.3');
+    expect(VERSION_JSON.buildNumber).toBe(512);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.8.2');
-    expect(top.buildNumber).toBe(511);
+    expect(top.version).toBe('v7.8.3');
+    expect(top.buildNumber).toBe(512);
     expect(top.releaseDate).toBe('2026-12-24');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar မှာ မှတ်တမ်းရှိတဲ့နေ့ကို နှိပ်ရင် ရက်မပြောင်းဘဲ ဒီနေ့ပဲ ပြနေခဲ့ပါတယ်။ နေ့ကွက်အလယ်က ဝင်/ထွက်/ကျန် ပမာဏဂဏန်းတွေက နှိပ်ချက်ကို မျိုချပြီး သိန်း/ကျပ် ပုံစံပဲ လှန်ပေးနေလို့ပါ။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — tapping a day with records in the Smart Calendar never moved the selection from today. The income/expense/net amounts in the middle of the day cell swallowed the tap and only toggled lakh/exact figures.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar အောက်ကပ်လျက်က အသေးစိတ်ကွက်က ရွေးထားတဲ့နေ့ကို လိုက်ပြနေလို့ သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နှစ်နေရာ ထပ်နေခဲ့ပါတယ်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — the detail panel directly below the Smart Calendar followed the selected day, so it duplicated the selected-day records section beneath it.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[95];
+    const second = VERSION_HISTORY[96];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[96];
+    const third = VERSION_HISTORY[97];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

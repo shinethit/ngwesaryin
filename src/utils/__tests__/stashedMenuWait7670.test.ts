@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(511);
-    expect(VERSION_JSON.version).toBe("v7.8.2");
-    expect(VERSION_JSON.buildNumber).toBe(511);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(512);
+    expect(VERSION_JSON.version).toBe("v7.8.3");
+    expect(VERSION_JSON.buildNumber).toBe(512);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.2");
-    expect(entry.buildNumber).toBe(511);
+    expect(entry.version).toBe("v7.8.3");
+    expect(entry.buildNumber).toBe(512);
     expect(entry.releaseDate).toBe('2026-12-24');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Smart Calendar မှာ နေ့ရွေးရင် ပြောင်းပါပြီ");
-    expect(entry.titleEn).toBe("Smart Calendar day tap works again");
+    expect(entry.titleMy).toBe("Calendar အောက်က ယနေ့ မှတ်တမ်း၊ အောက်က ရွေးထားသောနေ့");
+    expect(entry.titleEn).toBe("Today below the calendar, selected day below that");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.2';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.3';");
   });
 });

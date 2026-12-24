@@ -21,12 +21,12 @@ describe('smart calendar cell tap selects the day (v7.8.2)', () => {
 
   it('cell button selects the tapped day', () => {
     expect(SMARTCAL).toContain(
-      'onClick={() => { setSelectedDayStr(slot.dateStr); setDetailDayStr(slot.dateStr); }}',
+      'onClick={() => { setSelectedDayStr(slot.dateStr); setDetailOpen(true); }}',
     );
   });
 
   it('lakh/exact toggle remains in the detail panel', () => {
-    const detail = SMARTCAL.slice(SMARTCAL.indexOf('detailDayStr && detailDayStr === selectedDayStr'));
+    const detail = SMARTCAL.slice(SMARTCAL.indexOf('data-calendar-today-detail'));
     expect(detail).toContain('onClick={toggleExactAmounts}');
   });
 });

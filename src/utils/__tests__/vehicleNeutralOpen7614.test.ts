@@ -199,22 +199,22 @@ describe('edit mode and explicit initialModel entry points are untouched (v7.6.1
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('current version is v7.6.27 / build 341 in every surface', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(511);
-    expect(VERSION_JSON.version).toBe("v7.8.2");
-    expect(VERSION_JSON.buildNumber).toBe(511);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(512);
+    expect(VERSION_JSON.version).toBe("v7.8.3");
+    expect(VERSION_JSON.buildNumber).toBe(512);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('top history entry is the v7.6.18 fix entry with no Admin mention', () => {
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.2");
-    expect(entry.buildNumber).toBe(511);
+    expect(entry.version).toBe("v7.8.3");
+    expect(entry.buildNumber).toBe(512);
     expect(entry.releaseDate).toBe('2026-12-24');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Smart Calendar မှာ နေ့ရွေးရင် ပြောင်းပါပြီ");
-    expect(entry.titleEn).toBe("Smart Calendar day tap works again");
+    expect(entry.titleMy).toBe("Calendar အောက်က ယနေ့ မှတ်တမ်း၊ အောက်က ရွေးထားသောနေ့");
+    expect(entry.titleEn).toBe("Today below the calendar, selected day below that");
     const entryText = JSON.stringify(entry);
     expect(entryText).not.toContain('Admin');
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);

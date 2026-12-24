@@ -36,9 +36,9 @@ describe('workspace ID hidden from users (v7.8.0)', () => {
     expect(PREMIUM).not.toContain('Workspace Sharing');
   });
   it('version agreement 7.8.0 / build 509', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.8.2');
-    expect(CURRENT_BUILD_NUMBER).toBe(511);
-    expect(VERSION_HISTORY[0].version).toBe('v7.8.2');
-    expect(VERSION_HISTORY[6].version).toBe('v7.7.96');
+    expect(CURRENT_APP_VERSION).toBe('v7.8.3');
+    expect(CURRENT_BUILD_NUMBER).toBe(512);
+    expect(VERSION_HISTORY[0].version).toBe('v7.8.3');
+    expect(VERSION_HISTORY[7].version).toBe('v7.7.96');
   });
 });

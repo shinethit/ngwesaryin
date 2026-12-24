@@ -135,19 +135,19 @@ describe('addSplitRow wiring (v7.6.30)', () => {
 
 describe('Version bump to v7.6.30 (build 344)', () => {
   it('version surfaces agree on v7.6.30 / build 344', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
-    expect(CURRENT_BUILD_NUMBER).toBe(511);
-    expect(VERSION_JSON.version).toBe("v7.8.2");
-    expect(VERSION_JSON.buildNumber).toBe(511);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
+    expect(CURRENT_BUILD_NUMBER).toBe(512);
+    expect(VERSION_JSON.version).toBe("v7.8.3");
+    expect(VERSION_JSON.buildNumber).toBe(512);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.2");
-    expect(entry.buildNumber).toBe(511);
+    expect(entry.version).toBe("v7.8.3");
+    expect(entry.buildNumber).toBe(512);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar မှာ မှတ်တမ်းရှိတဲ့နေ့ကို နှိပ်ရင် ရက်မပြောင်းဘဲ ဒီနေ့ပဲ ပြနေခဲ့ပါတယ်။ နေ့ကွက်အလယ်က ဝင်/ထွက်/ကျန် ပမာဏဂဏန်းတွေက နှိပ်ချက်ကို မျိုချပြီး သိန်း/ကျပ် ပုံစံပဲ လှန်ပေးနေလို့ပါ။");
-    expect(entry.changesEn[0]).toBe("Root cause — tapping a day with records in the Smart Calendar never moved the selection from today. The income/expense/net amounts in the middle of the day cell swallowed the tap and only toggled lakh/exact figures.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar အောက်ကပ်လျက်က အသေးစိတ်ကွက်က ရွေးထားတဲ့နေ့ကို လိုက်ပြနေလို့ သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နှစ်နေရာ ထပ်နေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — the detail panel directly below the Smart Calendar followed the selected day, so it duplicated the selected-day records section beneath it.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

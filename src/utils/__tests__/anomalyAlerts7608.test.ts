@@ -677,22 +677,22 @@ describe('anomaly section wiring — modal + bell badge (v7.6.08)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(510);
-    expect(VERSION_JSON.version).toBe("v7.8.1");
-    expect(VERSION_JSON.buildNumber).toBe(510);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(511);
+    expect(VERSION_JSON.version).toBe("v7.8.2");
+    expect(VERSION_JSON.buildNumber).toBe(511);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.1");
-    expect(top.buildNumber).toBe(510);
-    expect(top.releaseDate).toBe('2026-12-23');
+    expect(top.version).toBe("v7.8.2");
+    expect(top.buildNumber).toBe(511);
+    expect(top.releaseDate).toBe('2026-12-24');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ");
-    expect(top.titleEn).toBe("Backdated records stay safe, shake report works");
+    expect(top.titleMy).toBe("Smart Calendar မှာ နေ့ရွေးရင် ပြောင်းပါပြီ");
+    expect(top.titleEn).toBe("Smart Calendar day tap works again");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

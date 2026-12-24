@@ -118,15 +118,15 @@ describe('wallet name instead of 1 ခု (v7.7.93)', () => {
 
   it('changelog: rolled to v7.8.0, version and releasedAt untouched', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.8.1');
-    expect(v.buildNumber).toBe(510);
+    expect(v.version).toBe('v7.8.2');
+    expect(v.buildNumber).toBe(511);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
     expect(v.changesMy[2]).toContain('စမ်းသပ်စစ်ဆေးမှု ရလဒ်');
     expect(v.changesEn[2]).toContain('Verification');
     expect(JSON.stringify(v).toLowerCase()).not.toContain('admin');
-    expect(read('../../data/versionMeta.ts')).toContain('ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ');
+    expect(read('../../data/versionHistory.ts')).toContain('ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ');
     expect(read('../../data/versionHistory.ts')).toContain('မှတ်တမ်း ခေါင်းစဉ် ဒေါင်လိုက်');
     expect(read('../../data/versionHistory.ts')).toContain('Shared Wallet မှာ ဘယ်သူ ထည့်ထားလဲ');
     expect(read('../../data/versionHistory.ts')).toContain('စာရင်း ပို့တာ မပိတ်မိတော့ပါ');

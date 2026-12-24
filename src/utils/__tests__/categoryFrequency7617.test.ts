@@ -454,23 +454,23 @@ describe('picker wiring (v7.6.17)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(510);
-    expect(VERSION_JSON.version).toBe("v7.8.1");
-    expect(VERSION_JSON.buildNumber).toBe(510);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(511);
+    expect(VERSION_JSON.version).toBe("v7.8.2");
+    expect(VERSION_JSON.buildNumber).toBe(511);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.1");
-    expect(entry.buildNumber).toBe(510);
-    expect(entry.releaseDate).toBe('2026-12-23');
+    expect(entry.version).toBe("v7.8.2");
+    expect(entry.buildNumber).toBe(511);
+    expect(entry.releaseDate).toBe('2026-12-24');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ");
-    expect(entry.titleEn).toBe("Backdated records stay safe, shake report works");
+    expect(entry.titleMy).toBe("Smart Calendar မှာ နေ့ရွေးရင် ပြောင်းပါပြီ");
+    expect(entry.titleEn).toBe("Smart Calendar day tap works again");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — ၂၀၂၆ မတိုင်ခင် ရက်စွဲ (ဥပမာ ၂၀၂၅-၀၇-၀၃) နဲ့ စာရင်းထည့်ရင် စနစ်ဘက်က သိမ်းဆည်းနေရာကို မှားရှာမိလို့ FORBIDDEN ဖြစ်ပြီး စာရင်း မတက်ခဲ့ပါ။ အဲဒီစာရင်းကို လက်ဖြင့် Sync ဆွဲချရင် ဖုန်းထဲကပါ ပျောက်သွားနိုင်ခဲ့ပြီး iPhone မှာ လှုပ်ခါတင်ပြမှုကလည်း ခွင့်ပြုချက် မတောင်းမိလို့ အလုပ်မလုပ်ခဲ့ပါ။ အင်တာနက် မရှိရင် ဝင်ထားပြီးသား အကောင့်ကိုပါ စက်က မမှတ်မိလို့ Login မျက်နှာပြင်မှာပဲ ရပ်နေခဲ့ပါတယ်။ ပင်မမျက်နှာ Hero မှာလည်း လက်ကျန်အနှုတ် ပြနေရင် ကာလရွေးချယ်မှုနဲ့ မျက်လုံးခလုတ် ထပ်နေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — a record dated before 2026 (for example 2025-07-03) failed with FORBIDDEN and never reached the system, because the system looked for the wrong storage partition for old dates. A manual sync-down could then erase that record from the phone as well. On iPhone, shake to report never asked for motion permission, so it silently did nothing. With no internet, the device did not remember the signed-in account, so the app stopped at the login screen. On the home Hero, a negative balance made the period picker and eye button overlap.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar မှာ မှတ်တမ်းရှိတဲ့နေ့ကို နှိပ်ရင် ရက်မပြောင်းဘဲ ဒီနေ့ပဲ ပြနေခဲ့ပါတယ်။ နေ့ကွက်အလယ်က ဝင်/ထွက်/ကျန် ပမာဏဂဏန်းတွေက နှိပ်ချက်ကို မျိုချပြီး သိန်း/ကျပ် ပုံစံပဲ လှန်ပေးနေလို့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — tapping a day with records in the Smart Calendar never moved the selection from today. The income/expense/net amounts in the middle of the day cell swallowed the tap and only toggled lakh/exact figures.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -1,4 +1,4 @@
-// [v7.8.1] FORBIDDEN bundle: pre-2026 partition denial, sync
+// [v7.8.2] FORBIDDEN bundle: pre-2026 partition denial, sync
 // preservation, iOS shake permission, Hero wrap.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';

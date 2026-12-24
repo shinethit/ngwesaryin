@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.1");
-    expect(CURRENT_BUILD_NUMBER).toBe(510);
-    expect(VERSION_JSON.version).toBe("v7.8.1");
-    expect(VERSION_JSON.buildNumber).toBe(510);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.2");
+    expect(CURRENT_BUILD_NUMBER).toBe(511);
+    expect(VERSION_JSON.version).toBe("v7.8.2");
+    expect(VERSION_JSON.buildNumber).toBe(511);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.1");
-    expect(entry.buildNumber).toBe(510);
-    expect(entry.releaseDate).toBe('2026-12-23');
+    expect(entry.version).toBe("v7.8.2");
+    expect(entry.buildNumber).toBe(511);
+    expect(entry.releaseDate).toBe('2026-12-24');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("ရက်စွဲအဟောင်း စာရင်း မပျောက်တော့ပါ၊ လှုပ်ခါတင်ပြမှု အလုပ်လုပ်ပါပြီ");
-    expect(entry.titleEn).toBe("Backdated records stay safe, shake report works");
+    expect(entry.titleMy).toBe("Smart Calendar မှာ နေ့ရွေးရင် ပြောင်းပါပြီ");
+    expect(entry.titleEn).toBe("Smart Calendar day tap works again");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.1';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.2';");
   });
 });

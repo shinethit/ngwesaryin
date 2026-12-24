@@ -10,7 +10,7 @@ import {
 const AUTH = readFileSync(join(process.cwd(), 'src/context/AuthContext.tsx'), 'utf8');
 const CLIENT = readFileSync(join(process.cwd(), 'src/lib/postgresApiClient.ts'), 'utf8');
 
-describe('[v7.8.1] offline entry to cached/local data', () => {
+describe('[v7.8.2] offline entry to cached/local data', () => {
   it('enters offline with a remembered identity', () => {
     expect(shouldEnterOfflineCached({ outcome: 'network', navigatorOnLine: false, hasIdentity: true, explicitlyLoggedOut: false })).toBe(true);
     expect(shouldEnterOfflineCached({ outcome: 'unknown', navigatorOnLine: false, hasIdentity: true, explicitlyLoggedOut: false })).toBe(true);

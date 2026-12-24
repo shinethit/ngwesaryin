@@ -804,26 +804,30 @@ export const SmartCalendarCard: React.FC<SmartCalendarCardProps> = ({
                   </div>
                 )}
 
-                {/* Day In / Out / Net Badges — tap an amount to toggle
-                    lakh ↔ exact kyat (S19); the tap must not re-select
-                    the day, so it stops propagation. */}
+                {/* Day In / Out / Net Badges. [v7.8.2] A tap anywhere
+                    in the cell, amounts included, selects the day.
+                    The amount spans used to stopPropagation and only
+                    toggle lakh/exact, so tapping the centre of a day
+                    with records never moved the selection or the
+                    records list below. The lakh/exact toggle lives
+                    in the detail panel. */}
                 {metrics ? (
                   <div className="space-y-0.5 text-[9px] @[400px]:text-[10.5px] @[560px]:text-xs font-mono">
                     {metrics.income > 0 && (
                       <div className={`${isNavyCell ? 'text-amber-200' : 'text-emerald-700'} font-bold break-all leading-tight`} title={`In: +${formatMMK(metrics.income)}`}>
-                        <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">+{fmtCell(metrics.income)}</span>
+                        <span>+{fmtCell(metrics.income)}</span>
                       </div>
                     )}
                     {metrics.expense > 0 && (
                       <div className={`${isNavyCell ? 'text-amber-200' : 'text-rose-700'} font-bold break-all leading-tight`} title={`Out: -${formatMMK(metrics.expense)}`}>
-                        <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">-{fmtCell(metrics.expense)}</span>
+                        <span>-{fmtCell(metrics.expense)}</span>
                       </div>
                     )}
                     {/* [v7.5.55] Net row: the header promises ဝင်/ထွက်/ကျန်
                         but cells only showed income/expense. */}
                     {(metrics.income > 0 || metrics.expense > 0) && (
                       <div className={`${isNavyCell ? 'text-amber-300' : 'text-violet-700'} font-bold break-all leading-tight`} title={`Net: ${metrics.net >= 0 ? '+' : ''}${formatMMK(metrics.net)}`}>
-                        <span onClick={(e) => { e.stopPropagation(); toggleExactAmounts(); }} className="cursor-pointer">{metrics.net >= 0 ? '+' : '-'}{fmtCell(metrics.net)}</span>
+                        <span>{metrics.net >= 0 ? '+' : '-'}{fmtCell(metrics.net)}</span>
                       </div>
                     )}
                     {metrics.income === 0 && metrics.expense === 0 && (

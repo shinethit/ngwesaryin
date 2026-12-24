@@ -1,4 +1,4 @@
-// [v7.8.1] Broken-odometer fuel entries: expense saves, consumption
+// [v7.8.2] Broken-odometer fuel entries: expense saves, consumption
 // skipped, next good log resumes as baseline.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';

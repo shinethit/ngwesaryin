@@ -113,17 +113,17 @@ describe('Data Management Cloud Sync slim row (v7.6.35)', () => {
 // ---------- Version bump to v7.6.41 (build 355) ----------
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
-    expect(CURRENT_BUILD_NUMBER).toBe(513);
-    expect(VERSION_JSON.version).toBe("v7.8.4");
-    expect(VERSION_JSON.buildNumber).toBe(513);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
+    expect(CURRENT_BUILD_NUMBER).toBe(514);
+    expect(VERSION_JSON.version).toBe("v7.8.5");
+    expect(VERSION_JSON.buildNumber).toBe(514);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.4");
-    expect(entry.buildNumber).toBe(513);
+    expect(entry.version).toBe("v7.8.5");
+    expect(entry.buildNumber).toBe(514);
     expect(entry.releaseDate).toBe('2026-12-25');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ");
-    expect(entry.titleEn).toBe("Internet up but VPN down no longer sticks");
+    expect(entry.titleMy).toBe("ဆီဖောင်တိုင်းမှာ မိုင်းလစ် ပျက်နေသည် ရွေးလို့ရပါပြီ");
+    expect(entry.titleEn).toBe("Odometer broken switch in every fuel form");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
   });

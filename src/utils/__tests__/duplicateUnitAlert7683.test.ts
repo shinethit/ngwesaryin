@@ -127,24 +127,24 @@ describe('ShopCard duplicate-unit alert wiring (v7.6.83)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
-    expect(CURRENT_BUILD_NUMBER).toBe(513);
-    expect(VERSION_JSON.version).toBe("v7.8.4");
-    expect(VERSION_JSON.buildNumber).toBe(513);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
+    expect(CURRENT_BUILD_NUMBER).toBe(514);
+    expect(VERSION_JSON.version).toBe("v7.8.5");
+    expect(VERSION_JSON.buildNumber).toBe(514);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.4");
-    expect(top.buildNumber).toBe(513);
+    expect(top.version).toBe("v7.8.5");
+    expect(top.buildNumber).toBe(514);
     expect(top.releaseDate).toBe('2026-12-25');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ");
-    expect(top.titleEn).toBe("Internet up but VPN down no longer sticks");
+    expect(top.titleMy).toBe("ဆီဖောင်တိုင်းမှာ မိုင်းလစ် ပျက်နေသည် ရွေးလို့ရပါပြီ");
+    expect(top.titleEn).toBe("Odometer broken switch in every fuel form");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရရင် ဝင်လို့ရပေမဲ့ အင်တာနက်ရပြီး VPN မရရင် ချိတ်ဆက်တဲ့ လမ်းက အဖြေမပြန်ဘဲ ကြာကြာ ရပ်နေလို့ Login မှာပဲ ဆက်မသွားဘဲ ဖြစ်နေခဲ့ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — fully offline entry worked, but with internet and no VPN the connection hung without answering, so the app stood at the login screen and would not proceed.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မိုင်းလစ် ပျက်နေသည် ရွေးစရာက ယာဉ်စီမံခန့်ခွဲမှု ဆီဖောင်မှာပဲ ရှိပြီး စာရင်းထည့်တဲ့ ဆီဖောင်မှာ မရှိလို့ မိုင်းလစ် ပျက်နေချိန် ဆီထည့်တာ မှတ်ဖို့ နေရာ မတွေ့ခဲ့ပါ။");
+    expect(top.changesEn[0]).toBe("Root cause — the odometer-broken option only existed in the vehicle-management fuel form, not in the add-record fuel form, so there was nowhere to choose it while recording fuel with a broken odometer.");
   });
 });

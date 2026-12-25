@@ -422,6 +422,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [tireRR, setTireRR] = useState<string>('32');
 
   const [vehicleOdometer, setVehicleOdometer] = useState<string>('');
+  // [v7.8.5] Broken-odometer toggle for the fuel form (same as
+  // AddFuelModal): odometer not required, expense saved,
+  // consumption skipped.
+  const [odometerBroken, setOdometerBroken] = useState<boolean>(false);
   // [v7.5.55] Validation message shown inside the form (never a silent return).
   const [formError, setFormError] = useState('');
   // [v7.5.60 S15] Pending income↔expense switch that needs the user's
@@ -635,6 +639,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             setFuelPricePerLiter(String(linkedFuel.pricePerLiter || ''));
             setFuelType(linkedFuel.fuelType || 'Octane 92');
             setFuelIsFullTank(linkedFuel.isFullTank !== false);
+            setOdometerBroken(!!linkedFuel.odometerBroken);
             const station = linkedFuel.gasStation || '';
             if (station && !GAS_STATIONS.includes(station)) {
               setFuelGasStation('Other');
@@ -2247,9 +2252,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       const editingUnlinkedLog = isEditing && !linkedVehicleLog;
 
       if (entryModel === 'fuel' && targetVehicleId) {
-        const odoNum = parseMyanmarNumber(vehicleOdometer) || 0;
         const currVeh = vehicles.find(v => v.id === targetVehicleId);
-        if ((!isEditing || editingVehicleSwitched) && currVeh && odoNum < (currVeh.currentOdometer || 0)) {
+        // [v7.8.5] Broken odometer: keep last-known reading, skip checks.
+        const odoNum = odometerBroken ? (currVeh?.currentOdometer || 0) : (parseMyanmarNumber(vehicleOdometer) || 0);
+        if (!odometerBroken && (!isEditing || editingVehicleSwitched) && currVeh && odoNum < (currVeh.currentOdometer || 0)) {
           // [v7.5.51] Backfill: an older missed entry may legitimately have a lower
           // odometer. Ask instead of blocking — the vehicle odometer itself stays
           // at the highest reading (recalculation uses max), so this cannot lower it.
@@ -2261,7 +2267,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             return;
           }
         }
-        if (!editingOwnOdometer && !editingUnlinkedLog && lastFuelLogForComparison && odoNum === lastFuelLogForComparison.odometer) {
+        if (!odometerBroken && !editingOwnOdometer && !editingUnlinkedLog && lastFuelLogForComparison && odoNum === lastFuelLogForComparison.odometer) {
           setFormError(pick('Odometer သည် ယခင်မှတ်တမ်းနှင့် တူနေပါသည်။ (Double Entry ကာကွယ်ရန်)', 'Odometer is the same as the last entry.', lang));
           setIsSubmitting(false);
         submitLatchRef.current.release();
@@ -2284,6 +2290,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           pricePerLiter: pplNum,
           gasStation: resolvedStation,
           isFullTank: fuelIsFullTank,
+          odometerBroken,
           odometer: odoNum,
         };
       } else if (entryModel === 'vehicle_service' && targetVehicleId && maintServiceType !== 'license_renewal') {
@@ -2341,7 +2348,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           odometer: currentVehicle?.currentOdometer || 0,
         };
       } else if (type === 'expense' && isVehicleLinkEnabled && targetVehicleId) {
-        const odoNum = parseMyanmarNumber(vehicleOdometer) || 0;
+        const odoNum = (vehicleLogType === 'fuel' && odometerBroken)
+          ? (vehicles.find(v => v.id === targetVehicleId)?.currentOdometer || 0)
+          : (parseMyanmarNumber(vehicleOdometer) || 0);
         if (vehicleLogType === 'fuel') {
           const litersNum = parseMyanmarNumber(fuelLiters) || 0;
           const pplNum = parseMyanmarNumber(fuelPricePerLiter) || (litersNum > 0 ? Math.round(finalAmount / litersNum) : 0);
@@ -2359,6 +2368,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             pricePerLiter: pplNum,
             gasStation: resolvedStation,
             isFullTank: fuelIsFullTank,
+            odometerBroken,
             odometer: odoNum,
           };
         } else if (vehicleLogType === 'maintenance') {
@@ -3280,8 +3290,16 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-slate-600" /></div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-500">{pick('မိုင်တာ', 'Odometer (km)', lang)}</div>
-                    <input type="text" inputMode="decimal" value={vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder="0" className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5" />
+                    <input type="text" inputMode="decimal" disabled={odometerBroken} value={odometerBroken ? '' : vehicleOdometer} onChange={(e) => setVehicleOdometer(e.target.value)} placeholder={odometerBroken ? pick('မိုင်းလစ် ပျက်နေ', 'Odometer broken', lang) : '0'} className="w-full text-sm font-bold bg-transparent border-0 focus:outline-none font-mono mt-0.5 disabled:opacity-60" />
                   </div>
+                </div>
+                <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 text-amber-600" /></div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-bold text-slate-500">{pick('မိုင်းလစ် ပျက်နေသည်', 'Odometer broken', lang)}</div>
+                    <div className="text-sm font-bold text-slate-900 mt-0.5">{odometerBroken ? pick('ဆီစရိတ် သိမ်းမည်၊ ဆီစားနှုန်း မတွက်ပါ', 'Save expense, skip consumption', lang) : pick('မိုင်းလစ် ကောင်းသည်', 'Odometer working', lang)}</div>
+                  </div>
+                  <button type="button" aria-label={pick('မိုင်းလစ် ပျက်နေသည်', 'Odometer broken', lang)} onClick={() => { setHasUnsavedChanges(true); setOdometerBroken(!odometerBroken); }} className={"w-10 h-6 rounded-full transition-colors relative shrink-0 " + (odometerBroken ? "bg-violet-600" : "bg-slate-300")}><span className={"absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all " + (odometerBroken ? "left-[18px]" : "left-0.5")} /></button>
                 </div>
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">{fuelIsFullTank ? <Check className="w-5 h-5 text-emerald-600" /> : <X className="w-5 h-5 text-slate-400" />}</div>

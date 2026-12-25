@@ -123,8 +123,8 @@ describe('3. cached manual pull is never server truth', () => {
 
   it('version 7.7.86/495, no banned words in changelog', () => {
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.8.4');
-    expect(v.buildNumber).toBe(513);
+    expect(v.version).toBe('v7.8.5');
+    expect(v.buildNumber).toBe(514);
     const text = JSON.stringify([v.changesMy, v.changesEn]).toLowerCase();
     expect(text).not.toContain('admin');
     expect(text).not.toContain('server');

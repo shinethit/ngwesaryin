@@ -270,23 +270,23 @@ describe('neutral form category icon and color (v7.6.15)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
-    expect(CURRENT_BUILD_NUMBER).toBe(513);
-    expect(VERSION_JSON.version).toBe("v7.8.4");
-    expect(VERSION_JSON.buildNumber).toBe(513);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
+    expect(CURRENT_BUILD_NUMBER).toBe(514);
+    expect(VERSION_JSON.version).toBe("v7.8.5");
+    expect(VERSION_JSON.buildNumber).toBe(514);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.4");
-    expect(entry.buildNumber).toBe(513);
+    expect(entry.version).toBe("v7.8.5");
+    expect(entry.buildNumber).toBe(514);
     expect(entry.releaseDate).toBe('2026-12-25');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ");
-    expect(entry.titleEn).toBe("Internet up but VPN down no longer sticks");
+    expect(entry.titleMy).toBe("ဆီဖောင်တိုင်းမှာ မိုင်းလစ် ပျက်နေသည် ရွေးလို့ရပါပြီ");
+    expect(entry.titleEn).toBe("Odometer broken switch in every fuel form");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရရင် ဝင်လို့ရပေမဲ့ အင်တာနက်ရပြီး VPN မရရင် ချိတ်ဆက်တဲ့ လမ်းက အဖြေမပြန်ဘဲ ကြာကြာ ရပ်နေလို့ Login မှာပဲ ဆက်မသွားဘဲ ဖြစ်နေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — fully offline entry worked, but with internet and no VPN the connection hung without answering, so the app stood at the login screen and would not proceed.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မိုင်းလစ် ပျက်နေသည် ရွေးစရာက ယာဉ်စီမံခန့်ခွဲမှု ဆီဖောင်မှာပဲ ရှိပြီး စာရင်းထည့်တဲ့ ဆီဖောင်မှာ မရှိလို့ မိုင်းလစ် ပျက်နေချိန် ဆီထည့်တာ မှတ်ဖို့ နေရာ မတွေ့ခဲ့ပါ။");
+    expect(entry.changesEn[0]).toBe("Root cause — the odometer-broken option only existed in the vehicle-management fuel form, not in the add-record fuel form, so there was nowhere to choose it while recording fuel with a broken odometer.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
-    expect(CURRENT_BUILD_NUMBER).toBe(513);
-    expect(VERSION_JSON.version).toBe("v7.8.4");
-    expect(VERSION_JSON.buildNumber).toBe(513);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
+    expect(CURRENT_BUILD_NUMBER).toBe(514);
+    expect(VERSION_JSON.version).toBe("v7.8.5");
+    expect(VERSION_JSON.buildNumber).toBe(514);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.4");
-    expect(entry.buildNumber).toBe(513);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရရင် ဝင်လို့ရပေမဲ့ အင်တာနက်ရပြီး VPN မရရင် ချိတ်ဆက်တဲ့ လမ်းက အဖြေမပြန်ဘဲ ကြာကြာ ရပ်နေလို့ Login မှာပဲ ဆက်မသွားဘဲ ဖြစ်နေခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.8.5");
+    expect(entry.buildNumber).toBe(514);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မိုင်းလစ် ပျက်နေသည် ရွေးစရာက ယာဉ်စီမံခန့်ခွဲမှု ဆီဖောင်မှာပဲ ရှိပြီး စာရင်းထည့်တဲ့ ဆီဖောင်မှာ မရှိလို့ မိုင်းလစ် ပျက်နေချိန် ဆီထည့်တာ မှတ်ဖို့ နေရာ မတွေ့ခဲ့ပါ။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

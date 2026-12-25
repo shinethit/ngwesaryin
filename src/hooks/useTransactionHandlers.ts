@@ -603,6 +603,7 @@ export function useTransactionHandlers({
             pricePerLiter: vehicleLinkData.pricePerLiter || linkedFuel.pricePerLiter,
             totalCost: cleanAmount,
             isFullTank: vehicleLinkData.isFullTank !== false,
+            odometerBroken: !!vehicleLinkData.odometerBroken,
             fuelType: vehicleLinkData.fuelType || linkedFuel.fuelType,
             gasStation: vehicleLinkData.gasStation,
             walletId: sanitizedTx.walletId,
@@ -1082,7 +1083,7 @@ export function useTransactionHandlers({
         let fuelEfficiency: number | undefined = undefined;
         let costPerDistance: number | undefined = undefined;
 
-        if (lastLog && odo > lastLog.odometer && liters > 0) {
+        if (!vehicleLinkData.odometerBroken && lastLog && !lastLog.odometerBroken && odo > lastLog.odometer && liters > 0) {
           distanceSinceLast = odo - lastLog.odometer;
           fuelEfficiency = Number((distanceSinceLast / liters).toFixed(2));
           costPerDistance = Number((cleanAmount / distanceSinceLast).toFixed(1));
@@ -1098,6 +1099,7 @@ export function useTransactionHandlers({
           pricePerLiter,
           totalCost: cleanAmount,
           isFullTank: vehicleLinkData.isFullTank ?? true,
+          odometerBroken: !!vehicleLinkData.odometerBroken,
           fuelType: vehicleLinkData.fuelType || targetVehicle?.fuelType || 'Octane 92',
           gasStation: vehicleLinkData.gasStation,
           syncToExpense: true,

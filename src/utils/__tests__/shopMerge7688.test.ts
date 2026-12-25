@@ -464,9 +464,9 @@ describe('version history pins', () => {
     // v7.7.0 demoted v7.6.99 to index 1, v7.6.98 to index 2 and v7.6.97 to index 3; this test's pins
     // moved with it (computed literals stay unrewritable).
     const prevVersion = 'v7.6.' + '91';
-    const prevBuild = CURRENT_BUILD_NUMBER - 108;
+    const prevBuild = CURRENT_BUILD_NUMBER - 109;
     const prevDate = '2026-12-' + '09';
-    const entry = VERSION_HISTORY[108];
+    const entry = VERSION_HISTORY[109];
     expect(entry.version).toBe(prevVersion);
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
@@ -486,9 +486,9 @@ describe('version history pins', () => {
     // Computed literals below: never a verbatim previous-version
     // string, so the script roll cannot rewrite this pin on re-run.
     const prevVersion = 'v7.6.' + '90';
-    const prevBuild = CURRENT_BUILD_NUMBER - 109;
+    const prevBuild = CURRENT_BUILD_NUMBER - 110;
     const prevDate = '2026-12-' + '09';
-    const entry = VERSION_HISTORY[109];
+    const entry = VERSION_HISTORY[110];
     expect(entry.version).toBe(prevVersion);
     expect(entry.buildNumber).toBe(prevBuild);
     expect(entry.releaseDate).toBe(prevDate);
@@ -506,16 +506,16 @@ describe('version history pins', () => {
 
   it('history order is new, previous, then the version before that', () => {
     expect(VERSION_HISTORY[0].version).toBe(CURRENT_APP_VERSION);
-    expect(VERSION_HISTORY[72].version).toBe('v7.7.' + '32');
-    expect(VERSION_HISTORY[73].version).toBe('v7.7.' + '31');
-    expect(VERSION_HISTORY[74].version).toBe('v7.7.' + '30');
-    expect(VERSION_HISTORY[75].version).toBe('v7.7.' + '29');
-    expect(VERSION_HISTORY[76].version).toBe('v7.7.' + '28');
-    expect(VERSION_HISTORY[77].version).toBe('v7.7.' + '27');
-    expect(VERSION_HISTORY[81].version).toBe('v7.7.' + '23');
-    expect(VERSION_HISTORY[87].version).toBe('v7.7.' + '17');
+    expect(VERSION_HISTORY[73].version).toBe('v7.7.' + '32');
+    expect(VERSION_HISTORY[74].version).toBe('v7.7.' + '31');
+    expect(VERSION_HISTORY[75].version).toBe('v7.7.' + '30');
+    expect(VERSION_HISTORY[76].version).toBe('v7.7.' + '29');
+    expect(VERSION_HISTORY[77].version).toBe('v7.7.' + '28');
+    expect(VERSION_HISTORY[78].version).toBe('v7.7.' + '27');
+    expect(VERSION_HISTORY[82].version).toBe('v7.7.' + '23');
+    expect(VERSION_HISTORY[88].version).toBe('v7.7.' + '17');
     expect(VERSION_HISTORY[0].buildNumber).toBe(CURRENT_BUILD_NUMBER);
-    expect(VERSION_HISTORY[77].buildNumber).toBe(CURRENT_BUILD_NUMBER - 77);
-    expect(VERSION_HISTORY[83].buildNumber).toBe(CURRENT_BUILD_NUMBER - 83);
+    expect(VERSION_HISTORY[78].buildNumber).toBe(CURRENT_BUILD_NUMBER - 78);
+    expect(VERSION_HISTORY[84].buildNumber).toBe(CURRENT_BUILD_NUMBER - 84);
   });
 });

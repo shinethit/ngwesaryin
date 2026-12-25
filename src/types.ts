@@ -671,6 +671,8 @@ export interface VehicleLinkData {
   pricePerLiter?: number;
   gasStation?: string;
   isFullTank?: boolean;
+  // [v7.8.5] Broken odometer: expense saved, consumption skipped.
+  odometerBroken?: boolean;
   // Maintenance fields
   serviceType?: VehicleServiceType;
   title?: string;

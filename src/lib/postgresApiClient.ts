@@ -28,6 +28,9 @@ const ACCESS_TOKEN_REFRESH_LEEWAY_SEC = 60;
  */
 export const API_TIMEOUT_MS = 25_000;
 export const AUTH_REFRESH_TIMEOUT_MS = 15_000;
+// [v7.8.4] Auth calls that hold the cookie lock must not blackhole
+// for the full API timeout behind a dead VPN.
+export const AUTH_API_TIMEOUT_MS = 10_000;
 function timeoutSignal(ms: number): AbortSignal | undefined {
   try { return AbortSignal.timeout(ms); } catch { return undefined; }
 }
@@ -320,6 +323,7 @@ export async function apiExchangeFirebase(idToken: string, preferredLang?: strin
   return withAuthCookieLock(async () => {
     const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/exchange-firebase', {
       method: 'POST',
+      signal: timeoutSignal(AUTH_API_TIMEOUT_MS),
       skipAuth: true,
       retryOn401: false,
       body: JSON.stringify({ idToken, preferredLang }),
@@ -333,6 +337,7 @@ export async function apiNativeRegister(email: string, password: string, display
   return withAuthCookieLock(async () => {
     const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/register', {
       method: 'POST',
+      signal: timeoutSignal(AUTH_API_TIMEOUT_MS),
       skipAuth: true,
       retryOn401: false,
       body: JSON.stringify({ email, password, displayName, preferredLang }),
@@ -346,6 +351,7 @@ export async function apiNativeLogin(email: string, password: string) {
   return withAuthCookieLock(async () => {
     const res = await apiRequest<{ accessToken: string; user: ApiUserProfile }>('/auth/login', {
       method: 'POST',
+      signal: timeoutSignal(AUTH_API_TIMEOUT_MS),
       skipAuth: true,
       retryOn401: false,
       body: JSON.stringify({ email, password }),

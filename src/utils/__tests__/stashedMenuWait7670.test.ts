@@ -147,17 +147,17 @@ describe('stashed-candidate notice wiring (v7.6.70 source, toast removed in v7.6
 
 describe('Version bump to v7.6.70 (build 384)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(512);
-    expect(VERSION_JSON.version).toBe("v7.8.3");
-    expect(VERSION_JSON.buildNumber).toBe(512);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(513);
+    expect(VERSION_JSON.version).toBe("v7.8.4");
+    expect(VERSION_JSON.buildNumber).toBe(513);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.3");
-    expect(entry.buildNumber).toBe(512);
-    expect(entry.releaseDate).toBe('2026-12-24');
+    expect(entry.version).toBe("v7.8.4");
+    expect(entry.buildNumber).toBe(513);
+    expect(entry.releaseDate).toBe('2026-12-25');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Calendar အောက်က ယနေ့ မှတ်တမ်း၊ အောက်က ရွေးထားသောနေ့");
-    expect(entry.titleEn).toBe("Today below the calendar, selected day below that");
+    expect(entry.titleMy).toBe("အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ");
+    expect(entry.titleEn).toBe("Internet up but VPN down no longer sticks");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
@@ -173,6 +173,6 @@ describe('Version bump to v7.6.70 (build 384)', () => {
   });
 
   it('the service-worker stamp moved to v7.6.70', () => {
-    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.3';");
+    expect(SW_SRC).toContain("const APP_VERSION = 'v7.8.4';");
   });
 });

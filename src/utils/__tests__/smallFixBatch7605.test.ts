@@ -266,22 +266,22 @@ describe('price comparison carries per-record units (v7.6.05c)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(512);
-    expect(VERSION_JSON.version).toBe("v7.8.3");
-    expect(VERSION_JSON.buildNumber).toBe(512);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(513);
+    expect(VERSION_JSON.version).toBe("v7.8.4");
+    expect(VERSION_JSON.buildNumber).toBe(513);
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);
   });
 
   it('the top history entry carries the neutral-open entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.3");
-    expect(top.buildNumber).toBe(512);
-    expect(top.releaseDate).toBe('2026-12-24');
+    expect(top.version).toBe("v7.8.4");
+    expect(top.buildNumber).toBe(513);
+    expect(top.releaseDate).toBe('2026-12-25');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Calendar အောက်က ယနေ့ မှတ်တမ်း၊ အောက်က ရွေးထားသောနေ့");
-    expect(top.titleEn).toBe("Today below the calendar, selected day below that");
+    expect(top.titleMy).toBe("အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ");
+    expect(top.titleEn).toBe("Internet up but VPN down no longer sticks");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

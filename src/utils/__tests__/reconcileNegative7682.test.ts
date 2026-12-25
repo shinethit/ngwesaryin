@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(512);
-    expect(VERSION_JSON.version).toBe("v7.8.3");
-    expect(VERSION_JSON.buildNumber).toBe(512);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(513);
+    expect(VERSION_JSON.version).toBe("v7.8.4");
+    expect(VERSION_JSON.buildNumber).toBe(513);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.3");
-    expect(top.buildNumber).toBe(512);
-    expect(top.releaseDate).toBe('2026-12-24');
+    expect(top.version).toBe("v7.8.4");
+    expect(top.buildNumber).toBe(513);
+    expect(top.releaseDate).toBe('2026-12-25');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("Calendar အောက်က ယနေ့ မှတ်တမ်း၊ အောက်က ရွေးထားသောနေ့");
-    expect(top.titleEn).toBe("Today below the calendar, selected day below that");
+    expect(top.titleMy).toBe("အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ");
+    expect(top.titleEn).toBe("Internet up but VPN down no longer sticks");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar အောက်ကပ်လျက်က အသေးစိတ်ကွက်က ရွေးထားတဲ့နေ့ကို လိုက်ပြနေလို့ သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နှစ်နေရာ ထပ်နေခဲ့ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — the detail panel directly below the Smart Calendar followed the selected day, so it duplicated the selected-day records section beneath it.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရရင် ဝင်လို့ရပေမဲ့ အင်တာနက်ရပြီး VPN မရရင် ချိတ်ဆက်တဲ့ လမ်းက အဖြေမပြန်ဘဲ ကြာကြာ ရပ်နေလို့ Login မှာပဲ ဆက်မသွားဘဲ ဖြစ်နေခဲ့ပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — fully offline entry worked, but with internet and no VPN the connection hung without answering, so the app stood at the login screen and would not proceed.");
   });
 });

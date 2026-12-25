@@ -154,13 +154,13 @@ describe('Records calendar (v7.6.45 Part E)', () => {
 
 describe('Version pins roll to v7.6.68 / build 382', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(512);
-    expect(VERSION_JSON.version).toBe("v7.8.3");
-    expect(VERSION_JSON.buildNumber).toBe(512);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(513);
+    expect(VERSION_JSON.version).toBe("v7.8.4");
+    expect(VERSION_JSON.buildNumber).toBe(513);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.3");
-    expect(top.buildNumber).toBe(512);
+    expect(top.version).toBe("v7.8.4");
+    expect(top.buildNumber).toBe(513);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

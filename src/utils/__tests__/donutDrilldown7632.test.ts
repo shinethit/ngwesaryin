@@ -304,19 +304,19 @@ describe('Donut drill-down wiring (v7.6.32)', () => {
 
 describe('Version bump to v7.6.41 (build 355)', () => {
   it('version surfaces agree on v7.6.41 / build 355', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(512);
-    expect(VERSION_JSON.version).toBe("v7.8.3");
-    expect(VERSION_JSON.buildNumber).toBe(512);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(513);
+    expect(VERSION_JSON.version).toBe("v7.8.4");
+    expect(VERSION_JSON.buildNumber).toBe(513);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.3");
-    expect(entry.buildNumber).toBe(512);
+    expect(entry.version).toBe("v7.8.4");
+    expect(entry.buildNumber).toBe(513);
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar အောက်ကပ်လျက်က အသေးစိတ်ကွက်က ရွေးထားတဲ့နေ့ကို လိုက်ပြနေလို့ သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နှစ်နေရာ ထပ်နေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the detail panel directly below the Smart Calendar followed the selected day, so it duplicated the selected-day records section beneath it.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရရင် ဝင်လို့ရပေမဲ့ အင်တာနက်ရပြီး VPN မရရင် ချိတ်ဆက်တဲ့ လမ်းက အဖြေမပြန်ဘဲ ကြာကြာ ရပ်နေလို့ Login မှာပဲ ဆက်မသွားဘဲ ဖြစ်နေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — fully offline entry worked, but with internet and no VPN the connection hung without answering, so the app stood at the login screen and would not proceed.");
     expect([...entry.changesMy, ...entry.changesEn].join(' ')).not.toContain('Admin');
   });
 

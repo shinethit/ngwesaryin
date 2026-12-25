@@ -222,23 +222,23 @@ describe('Records list no longer renders the banner (v7.6.68)', () => {
 
 describe('Version bump to v7.6.27 (build 342)', () => {
   it('version constants and history entry match version.json', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.3");
-    expect(CURRENT_BUILD_NUMBER).toBe(512);
-    expect(VERSION_JSON.version).toBe("v7.8.3");
-    expect(VERSION_JSON.buildNumber).toBe(512);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.4");
+    expect(CURRENT_BUILD_NUMBER).toBe(513);
+    expect(VERSION_JSON.version).toBe("v7.8.4");
+    expect(VERSION_JSON.buildNumber).toBe(513);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.3");
-    expect(entry.buildNumber).toBe(512);
-    expect(entry.releaseDate).toBe('2026-12-24');
+    expect(entry.version).toBe("v7.8.4");
+    expect(entry.buildNumber).toBe(513);
+    expect(entry.releaseDate).toBe('2026-12-25');
     expect(entry.tag).toBe('fix');
-    expect(entry.titleMy).toBe("Calendar အောက်က ယနေ့ မှတ်တမ်း၊ အောက်က ရွေးထားသောနေ့");
-    expect(entry.titleEn).toBe("Today below the calendar, selected day below that");
+    expect(entry.titleMy).toBe("အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ");
+    expect(entry.titleEn).toBe("Internet up but VPN down no longer sticks");
     expect(entry.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(entry.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(entry.changesMy).toHaveLength(3);
     expect(entry.changesEn).toHaveLength(3);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar အောက်ကပ်လျက်က အသေးစိတ်ကွက်က ရွေးထားတဲ့နေ့ကို လိုက်ပြနေလို့ သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နှစ်နေရာ ထပ်နေခဲ့ပါတယ်။");
-    expect(entry.changesEn[0]).toBe("Root cause — the detail panel directly below the Smart Calendar followed the selected day, so it duplicated the selected-day records section beneath it.");
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရရင် ဝင်လို့ရပေမဲ့ အင်တာနက်ရပြီး VPN မရရင် ချိတ်ဆက်တဲ့ လမ်းက အဖြေမပြန်ဘဲ ကြာကြာ ရပ်နေလို့ Login မှာပဲ ဆက်မသွားဘဲ ဖြစ်နေခဲ့ပါတယ်။");
+    expect(entry.changesEn[0]).toBe("Root cause — fully offline entry worked, but with internet and no VPN the connection hung without answering, so the app stood at the login screen and would not proceed.");
   });
 
   it('change log has no Admin content and releasedAt is present-only', () => {

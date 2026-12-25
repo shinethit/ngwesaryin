@@ -22,31 +22,31 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.8.3';
-export const CURRENT_BUILD_NUMBER = 512;
+export const CURRENT_APP_VERSION = 'v7.8.4';
+export const CURRENT_BUILD_NUMBER = 513;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.8.3',
-  buildNumber: 512,
-  releaseDate: '2026-12-24',
+  version: 'v7.8.4',
+  buildNumber: 513,
+  releaseDate: '2026-12-25',
   releaseTime: '8:30 AM (MMT)',
-  titleMy: "Calendar အောက်က ယနေ့ မှတ်တမ်း၊ အောက်က ရွေးထားသောနေ့",
-  titleEn: "Today below the calendar, selected day below that",
+  titleMy: "အင်တာနက်ရှိပြီး VPN မရလည်း ဆက်သွားပါပြီ",
+  titleEn: "Internet up but VPN down no longer sticks",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "Smart Calendar အောက်ကပ်လျက်မှာ ယနေ့ မှတ်တမ်းပဲ ပြပြီး သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများမှာမှ ရွေးထားတဲ့နေ့ကို ပြပါမည်။",
-  descriptionEn: "Directly below the Smart Calendar shows today's records only; the selected-day section below it shows the day you picked.",
+  descriptionMy: "အင်တာနက်ရပြီး VPN မရတဲ့အခါ Login မှာ ရပ်မနေဘဲ သိမ်းထားတဲ့ စာရင်းနဲ့ ဆက်ဝင်လို့ရပြီး VPN ပြန်ရရင် အလိုအလျောက် Sync ပြန်လုပ်ပါမည်။",
+  descriptionEn: "With internet but no VPN, the app no longer stands at login: it enters on your saved records and syncs by itself when the VPN returns.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — Smart Calendar အောက်ကပ်လျက်က အသေးစိတ်ကွက်က ရွေးထားတဲ့နေ့ကို လိုက်ပြနေလို့ သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများနဲ့ နှစ်နေရာ ထပ်နေခဲ့ပါတယ်။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — Calendar အောက်ကပ်လျက်ကွက်ကို ယနေ့ မှတ်တမ်းပဲ ပြအောင် ပုံသေထားပြီး သူ့အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများမှာမှ ရွေးထားတဲ့နေ့ကို ပြပါမည်။ နေ့ရွေးတာ၊ သိန်း/ကျပ် လှန်တာတွေ နဂိုအတိုင်း ရပါတယ်။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — တခြားနေ့ကို ရွေးပြီး Calendar အောက်ကွက်က ယနေ့ပဲ ပြတာ၊ အောက်က ရွေးထားသောနေ့ မှတ်တမ်းများက ရွေးတဲ့နေ့ ပြတာကို စမ်းသပ်ချက်အားလုံးနဲ့ build နဲ့အတူ စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
-    ],
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်မရရင် ဝင်လို့ရပေမဲ့ အင်တာနက်ရပြီး VPN မရရင် ချိတ်ဆက်တဲ့ လမ်းက အဖြေမပြန်ဘဲ ကြာကြာ ရပ်နေလို့ Login မှာပဲ ဆက်မသွားဘဲ ဖြစ်နေခဲ့ပါတယ်။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — ချိတ်ဆက်မှုက ခဏအတွင်း အဖြေမပြန်ရင် သိမ်းထားတဲ့ စာရင်းနဲ့ အရင် ဝင်ထားပြီး နောက်ကွယ်က ဆက်ကြိုးစားပါမည်။ VPN ပြန်ရတာနဲ့ အလိုအလျောက် ပြန်ချိတ်ပြီး Sync လုပ်ပါမည်။ Session တကယ် ပျက်နေရင်တော့ Login ကိုပဲ ပြန်သွားပါမည်။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ချိတ်ဆက်မရတဲ့ အခြေအနေကို တုပပြီး ဝင်လို့ရတာ၊ Session ပျက်ရင် မဝင်တာ၊ စမ်းသပ်ချက်အားလုံးနဲ့ build ကို စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ VPN ပိတ်ပြီး ထပ်စစ်ဖို့ လိုပါသေးသည်။"
+],
   changesEn: [
-      "Root cause — the detail panel directly below the Smart Calendar followed the selected day, so it duplicated the selected-day records section beneath it.",
-      "How it was fixed — the panel directly below the calendar is pinned to today's records only, and the selected-day section below it shows the day you picked. Day selection and the lakh/exact toggle work as before.",
-      "Verification — picking another day was checked: the panel below the calendar stays on today while the selected-day section shows the picked day, alongside the full test suite and the build. A real-phone check is still needed.",
-    ],
+      "Root cause \u2014 fully offline entry worked, but with internet and no VPN the connection hung without answering, so the app stood at the login screen and would not proceed.",
+      "How it was fixed \u2014 if the connection does not answer within a short grace, the app enters on your saved records first and keeps retrying in the background. When the VPN returns it reconnects and syncs by itself. A genuinely expired session still returns to login.",
+      "Verification \u2014 an unreachable-connection situation was simulated: entry works, a rejected session still does not enter, alongside the full test suite and the build. A real-phone check with the VPN off is still needed."
+],
   changesTh: [],
   changesZh: [],
 };

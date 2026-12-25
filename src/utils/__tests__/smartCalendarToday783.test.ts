@@ -1,4 +1,4 @@
-// [v7.8.3] Calendar detail = today, selected section = selected
+// [v7.8.4] Calendar detail = today, selected section = selected
 // (user order 2026-12-24: "Calendar အောက်ကပ်လျက်ကကျ ယနေ့
 // မှတ်တမ်း / သူ့ အောက်က ရွေးထားသောနေ့ မှတ်တမ်းကမှ
 // ရွေးတဲ့နေ့"). The panel directly below the calendar followed
@@ -13,7 +13,7 @@ const read = (rel: string) =>
 const SMARTCAL = read('../../components/SmartCalendarCard.tsx');
 const DASH = read('../../components/Dashboard.tsx');
 
-describe('smart calendar today panel vs selected-day section (v7.8.3)', () => {
+describe('smart calendar today panel vs selected-day section (v7.8.4)', () => {
   it('panel transactions are pinned to today, never the selected day', () => {
     expect(SMARTCAL).toContain('const todayTxs = useMemo');
     expect(SMARTCAL).toContain('t.date === todayStr');

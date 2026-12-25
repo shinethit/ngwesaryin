@@ -101,10 +101,19 @@ export function shouldEnterOfflineCached(args: {
   navigatorOnLine: boolean;
   hasIdentity: boolean;
   explicitlyLoggedOut: boolean;
+  // [v7.8.4] Internet up but VPN/server blackholed: the refresh
+  // fetch hangs (outcome still 'unknown') for its full 15s timeout
+  // while navigator.onLine is true, so the old gate kept the user
+  // on the login screen — fully offline entered instantly, online-
+  // but-unreachable stuck. After a short boot grace with no answer
+  // at all, enter on the cached identity; the refresh keeps running
+  // in the background and a late rejection returns to login.
+  bootGraceExpired?: boolean;
 }): boolean {
   if (!args.hasIdentity || args.explicitlyLoggedOut) return false;
   if (args.outcome === 'unauthorized' || args.outcome === 'ok') return false;
   if (!args.navigatorOnLine) return true;
+  if (args.bootGraceExpired) return true;
   return args.outcome === 'network' || args.outcome === 'server';
 }
 

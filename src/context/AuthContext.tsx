@@ -814,7 +814,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // the user explicitly logged out, or the server rejected the
   // session. Data and the sync queue are untouched; writes queue
   // and sync after reconnect (see the online listener below).
-  const tryEnterOfflineCached = async (): Promise<boolean> => {
+  const tryEnterOfflineCached = async (opts?: { bootGraceExpired?: boolean }): Promise<boolean> => {
     if (offlineCachedRef.current) return true;
     if (getInMemoryAccessToken()) return false;
     // A deliberate guest session is never hijacked into an account.
@@ -848,6 +848,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       navigatorOnLine: typeof navigator === 'undefined' ? true : navigator.onLine,
       hasIdentity: Boolean(identity),
       explicitlyLoggedOut: wasExplicitlyLoggedOut(),
+      bootGraceExpired: Boolean(opts?.bootGraceExpired),
     });
     if (!allowed || !identity) return false;
     offlineCachedRef.current = true;
@@ -903,8 +904,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Try silent first-party HttpOnly Refresh Cookie restoration first when PostgreSQL engine is active
     if (isPostgresEngine()) {
       void (async () => {
+        // [v7.8.4] Internet up + VPN down blackholes the refresh
+        // fetch: it hangs for the full 15s timeout with outcome
+        // still 'unknown', and the login screen stood meanwhile.
+        // Race a short grace; no answer by then means enter on the
+        // cached identity now. The refresh keeps running: a late
+        // success applies the real session, a late rejection
+        // (expired/revoked) forgets the identity and returns to
+        // login, local data/queue untouched.
+        const refreshPromise = refreshAccessTokenSingleFlight().catch(() => null);
+        const grace = new Promise<'grace'>((resolve) => setTimeout(() => resolve('grace'), 3500));
+        const first = await Promise.race([refreshPromise, grace]);
+        if (first === 'grace') {
+          if (await tryEnterOfflineCached({ bootGraceExpired: true })) {
+            clearTimeout(failSafeTimer);
+          }
+        }
         try {
-          const tok = await refreshAccessTokenSingleFlight();
+          const tok = await refreshPromise;
           if (tok) {
             const { user: apiUser } = await apiGetMe();
             if (apiUser) {
@@ -912,6 +929,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               setLoading(false);
               clearTimeout(failSafeTimer);
             }
+          } else if (getLastRefreshOutcome() === 'unauthorized' && offlineCachedRef.current) {
+            clearCachedIdentity(true);
+            offlineCachedRef.current = false;
+            setUser(null);
+            setShowLoginModal(false);
+            setLoading(false);
           } else if (await tryEnterOfflineCached()) {
             clearTimeout(failSafeTimer);
           }
@@ -931,7 +954,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (isPostgresEngine()) {
           if (currentUser) {
             try {
-              const idToken = await currentUser.getIdToken();
+              const idToken = await withAuthTimeout(currentUser.getIdToken(), 8000);
               const exchanged = await apiExchangeFirebase(idToken);
               applyPgSessionUser(exchanged.user, currentUser);
               setLoading(false);
@@ -939,6 +962,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               return;
             } catch (pgErr) {
               console.warn('Firebase->Postgres session exchange notice:', pgErr);
+              // [v7.8.4] Exchange unreachable (VPN down): enter on
+              // the cached identity instead of standing at login.
+              if (await tryEnterOfflineCached({ bootGraceExpired: true })) {
+                setLoading(false);
+                clearTimeout(failSafeTimer);
+                return;
+              }
             }
           } else if (getInMemoryAccessToken()) {
             // Preserve active PostgreSQL native session (email/pass or passkey) when Firebase currentUser is null!
@@ -1745,7 +1775,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       })();
     };
     window.addEventListener('online', onOnline);
-    return () => window.removeEventListener('online', onOnline);
+    // [v7.8.4] VPN coming back fires no 'online' event (the device
+    // was online all along), so also retry on a timer while running
+    // on the cached identity; sync resumes by itself.
+    const retryTimer = setInterval(onOnline, 30000);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      clearInterval(retryTimer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

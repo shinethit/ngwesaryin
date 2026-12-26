@@ -42,6 +42,7 @@ import {
 import type { GlobalMenuApplySelection } from '../components/GlobalMenuUpdatePromptModal';
 import { getAllItemSuggestions } from '../utils/itemIntelligence';
 import { submitShopPriceAlert } from '../utils/shopPriceAlerts';
+import { drainMenuUpdateQueue, enqueueMenuUpdate } from '../utils/menuUpdateQueue';
 import type { ToastType } from '../components/Toast';
 
 export type MenuPromptState =
@@ -284,9 +285,37 @@ export function useShopMenuPrompts({
     return () => window.removeEventListener(SHOP_DETAILS_SAVED_EVENT, onShopDetailsSaved);
   }, [shopDetailsPromptName]);
 
-  const buildMenuPromptStore = (): ShopMenuStore => ({
-    updatePublicShopItems: async (shopId, items) =>
-      safeUpdateDoc(doc(db, 'public_shops', shopId), { items }),
+  // [v7.8.6] A failed public menu write is queued on-device and
+  // retried automatically — never lost, never blamed on Wi-Fi.
+  useEffect(() => {
+    let cancelled = false;
+    const drain = async () => {
+      const { applied } = await drainMenuUpdateQueue((shopId, items) =>
+        safeUpdateDoc(doc(db, 'public_shops', shopId), { items }),
+      );
+      if (!cancelled && applied.length > 0) {
+        showToast(
+          pick('ဆိုင်ရဲ့ မီနူးကို ဈေးနှုန်း အသစ် တင်ပေးပြီးပါပြီ ✓', 'Shop menu updated with the new prices ✓', lang),
+        );
+      }
+    };
+    void drain();
+    const timer = window.setInterval(() => void drain(), 60000);
+    window.addEventListener('online', drain);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('online', drain);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const buildMenuPromptStore = (shopName = ''): ShopMenuStore => ({
+    updatePublicShopItems: async (shopId, items) => {
+      const ok = await safeUpdateDoc(doc(db, 'public_shops', shopId), { items });
+      if (!ok) enqueueMenuUpdate({ shopId, shopName, items: items as unknown[] });
+      return ok;
+    },
     updatePrivateShopItems: async (s, items) =>
       handleUpdateShop({
         ...(s as ShopContact),
@@ -328,11 +357,11 @@ export function useShopMenuPrompts({
         );
         return;
       }
-      const store: ShopMenuStore = buildMenuPromptStore();
+      const store: ShopMenuStore = buildMenuPromptStore(fresh.shop.name);
       const result = await applyResolvedMenuUpdate(fresh, selectedRows, contributorName, store);
       if (result === 'failed') {
         setMenuPromptError(
-          pick('မီနူး Update မအောင်မြင်ပါ — ထပ်ကြိုးစားပေးပါ', 'Menu update failed — please try again', lang),
+          pick('မီနူး Update ကို စက်ထဲမှာ သိမ်းထားပါသည် — အလိုအလျောက် ထပ်တင်ပေးပါမည်။ မလုပ်တော့ ကို နှိပ်လို့ ရပါသည်။', 'Menu update saved on this device — it will retry automatically. You can tap Skip.', lang),
         );
         return;
       }

@@ -32,18 +32,18 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.8.5');
-    expect(CURRENT_BUILD_NUMBER).toBe(514);
-    expect(VERSION_JSON.version).toBe('v7.8.5');
-    expect(VERSION_JSON.buildNumber).toBe(514);
+    expect(CURRENT_APP_VERSION).toBe('v7.8.6');
+    expect(CURRENT_BUILD_NUMBER).toBe(515);
+    expect(VERSION_JSON.version).toBe('v7.8.6');
+    expect(VERSION_JSON.buildNumber).toBe(515);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.8.5');
-    expect(top.buildNumber).toBe(514);
-    expect(top.releaseDate).toBe('2026-12-25');
+    expect(top.version).toBe('v7.8.6');
+    expect(top.buildNumber).toBe(515);
+    expect(top.releaseDate).toBe('2026-12-26');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — မိုင်းလစ် ပျက်နေသည် ရွေးစရာက ယာဉ်စီမံခန့်ခွဲမှု ဆီဖောင်မှာပဲ ရှိပြီး စာရင်းထည့်တဲ့ ဆီဖောင်မှာ မရှိလို့ မိုင်းလစ် ပျက်နေချိန် ဆီထည့်တာ မှတ်ဖို့ နေရာ မတွေ့ခဲ့ပါ။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — the odometer-broken option only existed in the vehicle-management fuel form, not in the add-record fuel form, so there was nowhere to choose it while recording fuel with a broken odometer.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — BOC လို အများပြင်ဆိုင်ရဲ့ မီနူးဈေးနှုန်း တင်တာက တစ်ကြိမ်တည်း ကြိုးစားပြီး မအောင်ရင် ပျောက်သွားလို့ Wi-Fi ရှိရက်နဲ့ မအောင်မြင်ပါ ပြနေခဲ့ပါတယ်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — a public shop menu price update (like BOC) was a single attempt with no queue, so one failed write was lost and showed failure even with Wi-Fi on.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[98];
+    const second = VERSION_HISTORY[99];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[99];
+    const third = VERSION_HISTORY[100];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

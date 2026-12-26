@@ -92,13 +92,13 @@ describe('detail-modal odometer wiring (v7.6.45 Part C)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants, version.json and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
-    expect(CURRENT_BUILD_NUMBER).toBe(514);
-    expect(VERSION_JSON.version).toBe("v7.8.5");
-    expect(VERSION_JSON.buildNumber).toBe(514);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.6");
+    expect(CURRENT_BUILD_NUMBER).toBe(515);
+    expect(VERSION_JSON.version).toBe("v7.8.6");
+    expect(VERSION_JSON.buildNumber).toBe(515);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.5");
-    expect(top.buildNumber).toBe(514);
+    expect(top.version).toBe("v7.8.6");
+    expect(top.buildNumber).toBe(515);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

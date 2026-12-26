@@ -359,10 +359,10 @@ describe('legacy records restore as one row (v7.6.25 mapping)', () => {
 
 describe('version pins rolled forward to v7.6.27 (build 342)', () => {
   it('versionHistory + version.json agree, releasedAt present-only', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
-    expect(CURRENT_BUILD_NUMBER).toBe(514);
-    expect(VERSION_JSON.version).toBe("v7.8.5");
-    expect(VERSION_JSON.buildNumber).toBe(514);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.6");
+    expect(CURRENT_BUILD_NUMBER).toBe(515);
+    expect(VERSION_JSON.version).toBe("v7.8.6");
+    expect(VERSION_JSON.buildNumber).toBe(515);
     // releasedAt is never rewritten by a version bump — assert only
     // that it is present (v7.5.78 lesson: never bake its value in).
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
@@ -371,11 +371,11 @@ describe('version pins rolled forward to v7.6.27 (build 342)', () => {
 
   it('the top history entry carries the merged-form entry, no Admin strings', () => {
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.5");
-    expect(top.buildNumber).toBe(514);
+    expect(top.version).toBe("v7.8.6");
+    expect(top.buildNumber).toBe(515);
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဆီဖောင်တိုင်းမှာ မိုင်းလစ် ပျက်နေသည် ရွေးလို့ရပါပြီ");
-    expect(top.titleEn).toBe("Odometer broken switch in every fuel form");
+    expect(top.titleMy).toBe("မီနူး Update မအောင်ရင် အလိုအလျောက် ထပ်တင်ပါပြီ");
+    expect(top.titleEn).toBe("Menu updates retry automatically");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(JSON.stringify(top)).not.toContain('Admin');

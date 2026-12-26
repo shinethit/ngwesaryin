@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
-    expect(CURRENT_BUILD_NUMBER).toBe(514);
-    expect(VERSION_JSON.version).toBe("v7.8.5");
-    expect(VERSION_JSON.buildNumber).toBe(514);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.6");
+    expect(CURRENT_BUILD_NUMBER).toBe(515);
+    expect(VERSION_JSON.version).toBe("v7.8.6");
+    expect(VERSION_JSON.buildNumber).toBe(515);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.5");
-    expect(top.buildNumber).toBe(514);
-    expect(top.releaseDate).toBe('2026-12-25');
+    expect(top.version).toBe("v7.8.6");
+    expect(top.buildNumber).toBe(515);
+    expect(top.releaseDate).toBe('2026-12-26');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("ဆီဖောင်တိုင်းမှာ မိုင်းလစ် ပျက်နေသည် ရွေးလို့ရပါပြီ");
-    expect(top.titleEn).toBe("Odometer broken switch in every fuel form");
+    expect(top.titleMy).toBe("မီနူး Update မအောင်ရင် အလိုအလျောက် ထပ်တင်ပါပြီ");
+    expect(top.titleEn).toBe("Menu updates retry automatically");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — မိုင်းလစ် ပျက်နေသည် ရွေးစရာက ယာဉ်စီမံခန့်ခွဲမှု ဆီဖောင်မှာပဲ ရှိပြီး စာရင်းထည့်တဲ့ ဆီဖောင်မှာ မရှိလို့ မိုင်းလစ် ပျက်နေချိန် ဆီထည့်တာ မှတ်ဖို့ နေရာ မတွေ့ခဲ့ပါ။");
-    expect(top.changesEn[0]).toBe("Root cause — the odometer-broken option only existed in the vehicle-management fuel form, not in the add-record fuel form, so there was nowhere to choose it while recording fuel with a broken odometer.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — BOC လို အများပြင်ဆိုင်ရဲ့ မီနူးဈေးနှုန်း တင်တာက တစ်ကြိမ်တည်း ကြိုးစားပြီး မအောင်ရင် ပျောက်သွားလို့ Wi-Fi ရှိရက်နဲ့ မအောင်မြင်ပါ ပြနေခဲ့ပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — a public shop menu price update (like BOC) was a single attempt with no queue, so one failed write was lost and showed failure even with Wi-Fi on.");
   });
 });

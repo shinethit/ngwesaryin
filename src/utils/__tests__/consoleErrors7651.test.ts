@@ -74,16 +74,16 @@ describe('recharts visibility gate (v7.6.51 item 2)', () => {
 
 describe('Version pins roll to v7.6.52 / build 366', () => {
   it('constants and the top history entry agree, with no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.5");
-    expect(CURRENT_BUILD_NUMBER).toBe(514);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.6");
+    expect(CURRENT_BUILD_NUMBER).toBe(515);
     const VERSION_JSON = JSON.parse(
       readFileSync(new URL('../../../public/version.json', import.meta.url), 'utf8'),
     );
-    expect(VERSION_JSON.version).toBe("v7.8.5");
-    expect(VERSION_JSON.buildNumber).toBe(514);
+    expect(VERSION_JSON.version).toBe("v7.8.6");
+    expect(VERSION_JSON.buildNumber).toBe(515);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.5");
-    expect(top.buildNumber).toBe(514);
+    expect(top.version).toBe("v7.8.6");
+    expect(top.buildNumber).toBe(515);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
     expect(top.changesMy.length).toBe(3);

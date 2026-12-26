@@ -294,9 +294,9 @@ describe('proactive access token refresh & auth 401 elimination', () => {
   it('publishes v7.7.77 / build 486 metadata cleanly without restricted keywords', () => {
     const pkg = JSON.parse(read('../../../package.json'));
     const versionJson = JSON.parse(read('../../../public/version.json'));
-    expect(pkg.version).toBe('7.8.5');
-    expect(versionJson.version).toBe('v7.8.5');
-    expect(versionJson.buildNumber).toBe(514);
+    expect(pkg.version).toBe('7.8.6');
+    expect(versionJson.version).toBe('v7.8.6');
+    expect(versionJson.buildNumber).toBe(515);
     const text = JSON.stringify([versionJson.changesMy, versionJson.changesEn]).toLowerCase();
     for (const banned of ['admin', 'server', 'postgres', 'firebase', '403', 'serialize']) {
       expect(text).not.toContain(banned);

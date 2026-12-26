@@ -32,17 +32,17 @@ const VERSION_JSON = JSON.parse(
 
 describe('version agreement (v7.6.97)', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.8.6');
-    expect(CURRENT_BUILD_NUMBER).toBe(515);
-    expect(VERSION_JSON.version).toBe('v7.8.6');
-    expect(VERSION_JSON.buildNumber).toBe(515);
+    expect(CURRENT_APP_VERSION).toBe('v7.8.7');
+    expect(CURRENT_BUILD_NUMBER).toBe(516);
+    expect(VERSION_JSON.version).toBe('v7.8.7');
+    expect(VERSION_JSON.buildNumber).toBe(516);
     // releasedAt is per-machine dynamic: presence + valid ISO only.
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
     expect(Number.isNaN(Date.parse(VERSION_JSON.releasedAt))).toBe(false);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe('v7.8.6');
-    expect(top.buildNumber).toBe(515);
+    expect(top.version).toBe('v7.8.7');
+    expect(top.buildNumber).toBe(516);
     expect(top.releaseDate).toBe('2026-12-26');
     expect(top.tag).toBe('fix');
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
@@ -51,16 +51,16 @@ describe('version agreement (v7.6.97)', () => {
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — BOC လို အများပြင်ဆိုင်ရဲ့ မီနူးဈေးနှုန်း တင်တာက တစ်ကြိမ်တည်း ကြိုးစားပြီး မအောင်ရင် ပျောက်သွားလို့ Wi-Fi ရှိရက်နဲ့ မအောင်မြင်ပါ ပြနေခဲ့ပါတယ်။')).toBe(true);
-    expect(top.changesEn[0].startsWith('Root cause — a public shop menu price update (like BOC) was a single attempt with no queue, so one failed write was lost and showed failure even with Wi-Fi on.')).toBe(true);
+    expect(top.changesMy[0].startsWith('ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်/VPN မရချိန် ထည့်ထားတဲ့ မှတ်တမ်းတချို့က ဧည့်သည်အမည်နဲ့ သိမ်းမိပြီး အကောင့် ပြန်ဝင်ပြီးတာတောင် Cloud ကို မရောက်ဘဲ FAILED ပြနေခဲ့ပါတယ်။')).toBe(true);
+    expect(top.changesEn[0].startsWith('Root cause — some records entered while internet/VPN was down were queued under the guest name, so even after signing back in they could never reach the cloud and stayed FAILED.')).toBe(true);
   });
   it('demotes the verbatim v7.6.96 entry second', () => {
-    const second = VERSION_HISTORY[99];
+    const second = VERSION_HISTORY[100];
     expect(second.version).toBe('v7.7.2');
     expect(second.buildNumber).toBe(416);
     expect(second.titleEn).toBe('Cleanup fixes — PIN, wallet-delete warning and the Back button');
     expect(second.changesMy).toHaveLength(8);
-    const third = VERSION_HISTORY[100];
+    const third = VERSION_HISTORY[101];
     expect(third.version).toBe('v7.7.1');
     expect(third.buildNumber).toBe(415);
     expect(third.titleEn).toBe('Data Sync made uniform — a deleted savings pot now disappears on every device');

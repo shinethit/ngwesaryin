@@ -12,6 +12,9 @@ import { executeSyncTask } from './syncTransport';
 import { isPostgresEngine } from './dbEngine';
 import { getInMemoryAccessToken, subscribeAccessTokenPresence } from './postgresApiClient';
 import { missingTxsToEnqueue, planDeadLetterRecovery } from '../utils/ledgerDateRecovery';
+import { retargetGuestTasks } from '../utils/guestQueueRetarget';
+import { getOwnPgUid, getOwnFirebaseUid } from '../utils/pgIdentity';
+import { readCachedIdentity } from '../utils/offlineCachedSession';
 import { isUserDocEntityType, mergeUserDocQueueData } from '../utils/userDocSync';
 import { guardTxAgainstZeroOverwrite } from '../utils/txAmountGuard';
 import { coalesceQueueTasks, isUuid, newIdempotencyKey, payloadsEqual, taskEntityKey } from '../utils/queueDedupe';
@@ -225,6 +228,7 @@ export class SyncQueueManager {
       // was missing must not wait for heartbeat/backoff expiry.
       subscribeAccessTokenPresence(() => {
         if (getInMemoryAccessToken()) {
+          this.retargetGuestQueue();
           this.recoverLedgerDateDeadLetters();
           this.handleBackOnline();
         }
@@ -235,6 +239,28 @@ export class SyncQueueManager {
         }
       }, QUEUE_HEARTBEAT_MS);
     }
+  }
+
+  // [v7.8.7] Retarget guest-poisoned tasks to the real account and
+  // requeue guest dead-letters; called when a session/token lands
+  // and before every drain.
+  public retargetGuestQueue(): number {
+    const realUid = getOwnPgUid() || getOwnFirebaseUid() || auth.currentUser?.uid || readCachedIdentity()?.uid || null;
+    if (!realUid || realUid === 'guest') return 0;
+    const q = retargetGuestTasks(this.queue, realUid);
+    const d = retargetGuestTasks(this.deadLetter, realUid);
+    if (q.changed) { this.queue = q.tasks; this.saveQueue(); }
+    if (d.changed) {
+      const guestIds = new Set(this.deadLetter.filter((i) => i.targetUid === 'guest').map((i) => i.id));
+      this.deadLetter = d.tasks.filter((i) => !guestIds.has(i.id));
+      this.saveDeadLetter();
+      for (const item of d.tasks) {
+        if (guestIds.has(item.id) && !this.queue.some((x) => x.id === item.id)) this.queue.push(item);
+      }
+      this.queue = coalesceQueueTasks(this.queue);
+      this.saveQueue();
+    }
+    return q.changed + d.changed;
   }
 
   private loadQueue() {
@@ -640,6 +666,7 @@ export class SyncQueueManager {
     options?: { idempotencyKey?: string }
   ): string {
     if (!targetUid || !entityId) return '';
+    if (targetUid === 'guest') targetUid = getOwnPgUid() || getOwnFirebaseUid() || auth.currentUser?.uid || readCachedIdentity()?.uid || targetUid;
     const taskId = this.upsertQueuedTask(entityType, entityId, operation, targetUid, data, options?.idempotencyKey);
     if (!taskId) return '';
     this.saveQueue();
@@ -891,6 +918,7 @@ export class SyncQueueManager {
    * returns the active promise rather than returning empty 0s.
    */
   public async processQueue(): Promise<ProcessQueueResult> {
+    this.retargetGuestQueue();
     if (isQuotaExhausted()) {
       return { succeeded: 0, failed: 0, awaitingConfirmation: 0, succeededEntityIds: [], succeededTxIds: [] };
     }

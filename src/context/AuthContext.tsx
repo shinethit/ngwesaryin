@@ -268,7 +268,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // viewer's own user doc (sharedWalletScopeOverrides).
   const [sharedWalletScopeOverrides, setSharedWalletScopeOverrides] = useState<Record<string, boolean>>({});
   const [activeWorkspaceId, setActiveWorkspaceIdState] = useState<string | null>(() => {
-    return safeGetItem('ngwe_active_workspace');
+    const savedWs = safeGetItem('ngwe_active_workspace'); return savedWs === 'guest' ? null : savedWs;
   });
 
   // Admin is the server-issued isAdmin claim only (accounts.is_admin ->
@@ -277,6 +277,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const isAdmin = isAdminState;
 
   const setActiveWorkspaceId = (id: string | null) => {
+    if (id === 'guest') id = null; // [v7.8.7] guest is never a workspace
     setActiveWorkspaceIdState(id);
     if (id) {
       safeSetItem('ngwe_active_workspace', id);
@@ -881,7 +882,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const savedProfile = safeGetItem('ngwe_user_profile');
       if (savedProfile) setUserProfile(JSON.parse(savedProfile));
     } catch { /* cached profile is best-effort */ }
-    setActiveWorkspaceIdState(safeGetItem('ngwe_active_workspace'));
+    { const ws = safeGetItem('ngwe_active_workspace'); setActiveWorkspaceIdState(ws === 'guest' ? null : ws); }
     const scopedLastSynced = safeGetItem('ngwe_last_synced');
     setLastSyncedAt(scopedLastSynced ? new Date(scopedLastSynced) : null);
     setLoading(false);
@@ -995,7 +996,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         lastSyncedSignatureRef.current = '';
         const scopedLastSynced = safeGetItem('ngwe_last_synced');
         setLastSyncedAt(scopedLastSynced ? new Date(scopedLastSynced) : null);
-        setActiveWorkspaceIdState(safeGetItem('ngwe_active_workspace'));
+        { const ws = safeGetItem('ngwe_active_workspace'); setActiveWorkspaceIdState(ws === 'guest' ? null : ws); }
         // [v7.7.14] Release the loading gate as soon as the user is
         // known: cached profile + local data render immediately and
         // the cloud profile sync below continues in the background,

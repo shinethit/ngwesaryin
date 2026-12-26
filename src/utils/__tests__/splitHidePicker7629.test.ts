@@ -112,14 +112,14 @@ describe('the category state sync is untouched (v7.6.29 is UI-only)', () => {
 
 describe('Version bump to v7.6.29 (build 343)', () => {
   it('version surfaces agree on v7.6.29 / build 343', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.6");
-    expect(CURRENT_BUILD_NUMBER).toBe(515);
-    expect(VERSION_JSON.version).toBe("v7.8.6");
-    expect(VERSION_JSON.buildNumber).toBe(515);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.7");
+    expect(CURRENT_BUILD_NUMBER).toBe(516);
+    expect(VERSION_JSON.version).toBe("v7.8.7");
+    expect(VERSION_JSON.buildNumber).toBe(516);
     const entry = VERSION_HISTORY[0];
-    expect(entry.version).toBe("v7.8.6");
-    expect(entry.buildNumber).toBe(515);
-    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — BOC လို အများပြင်ဆိုင်ရဲ့ မီနူးဈေးနှုန်း တင်တာက တစ်ကြိမ်တည်း ကြိုးစားပြီး မအောင်ရင် ပျောက်သွားလို့ Wi-Fi ရှိရက်နဲ့ မအောင်မြင်ပါ ပြနေခဲ့ပါတယ်။");
+    expect(entry.version).toBe("v7.8.7");
+    expect(entry.buildNumber).toBe(516);
+    expect(entry.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်/VPN မရချိန် ထည့်ထားတဲ့ မှတ်တမ်းတချို့က ဧည့်သည်အမည်နဲ့ သိမ်းမိပြီး အကောင့် ပြန်ဝင်ပြီးတာတောင် Cloud ကို မရောက်ဘဲ FAILED ပြနေခဲ့ပါတယ်။");
     expect(JSON.stringify(VERSION_HISTORY[0])).not.toContain('Admin');
     expect(typeof VERSION_JSON.releasedAt).toBe('string');
     expect(VERSION_JSON.releasedAt.length).toBeGreaterThan(0);

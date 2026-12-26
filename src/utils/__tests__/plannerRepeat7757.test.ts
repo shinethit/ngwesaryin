@@ -219,21 +219,21 @@ describe('v7.7.57 planner repeat/reminder/priority', () => {
   });
 
   it('version 7.7.57/466, bullets MY+EN, no admin, releasedAt untouched', () => {
-    expect(CURRENT_APP_VERSION).toBe('v7.8.6');
-    expect(CURRENT_BUILD_NUMBER).toBe(515);
+    expect(CURRENT_APP_VERSION).toBe('v7.8.7');
+    expect(CURRENT_BUILD_NUMBER).toBe(516);
     const v = JSON.parse(read('../../../public/version.json'));
-    expect(v.version).toBe('v7.8.6');
-    expect(v.buildNumber).toBe(515);
+    expect(v.version).toBe('v7.8.7');
+    expect(v.buildNumber).toBe(516);
     expect(v.releasedAt).toBe('2026-12-21T08:30:00.000Z');
     expect(v.changesMy).toHaveLength(3);
     expect(v.changesEn).toHaveLength(3);
-    expect(VERSION_HISTORY[0].version).toBe('v7.8.6');
+    expect(VERSION_HISTORY[0].version).toBe('v7.8.7');
     expect(VERSION_HISTORY[0].changesMy).toEqual(v.changesMy);
     expect(VERSION_HISTORY[0].changesEn).toEqual(v.changesEn);
     expect(JSON.stringify(VERSION_HISTORY[0]).toLowerCase()).not.toContain('admin');
-    expect(VERSION_HISTORY[49].version).toBe('v7.7.57');
-    expect(VERSION_HISTORY[49].buildNumber).toBe(466);
-    expect(JSON.parse(read('../../../package.json')).version).toBe('7.8.6');
-    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.8.6';");
+    expect(VERSION_HISTORY[50].version).toBe('v7.7.57');
+    expect(VERSION_HISTORY[50].buildNumber).toBe(466);
+    expect(JSON.parse(read('../../../package.json')).version).toBe('7.8.7');
+    expect(read('../../../public/sw.js')).toContain("const APP_VERSION = 'v7.8.7';");
   });
 });

@@ -22,30 +22,30 @@ export interface VersionItem {
   changesZh?: string[];
 }
 
-export const CURRENT_APP_VERSION = 'v7.8.6';
-export const CURRENT_BUILD_NUMBER = 515;
+export const CURRENT_APP_VERSION = 'v7.8.7';
+export const CURRENT_BUILD_NUMBER = 516;
 
 export const LATEST_VERSION_ENTRY: VersionItem = {
-  version: 'v7.8.6',
-  buildNumber: 515,
+  version: 'v7.8.7',
+  buildNumber: 516,
   releaseDate: '2026-12-26',
   releaseTime: '8:30 AM (MMT)',
-  titleMy: "မီနူး Update မအောင်ရင် အလိုအလျောက် ထပ်တင်ပါပြီ",
-  titleEn: "Menu updates retry automatically",
+  titleMy: "ပိတ်မိနေတဲ့ မှတ်တမ်း အလိုအလျောက် ပြန်ပို့ပါပြီ",
+  titleEn: "Stuck records resend automatically",
   tag: 'fix',
   tagLabelMy: 'ပြင်ဆင်ချက်',
   tagLabelEn: 'Fix',
-  descriptionMy: "ဆိုင်မီနူး ဈေးနှုန်း တင်တာ မအောင်ရင် စက်ထဲ သိမ်းပြီး အလိုအလျောက် ထပ်တင်ပေးပါမည်။",
-  descriptionEn: "A failed shop menu price update is saved on this device and retried automatically.",
+  descriptionMy: "ဧည့်သည်အမည်နဲ့ ပိတ်မိနေတဲ့ မှတ်တမ်းကို အကောင့်အမည်နဲ့ ပြန်ပို့ပေးပါမည်။",
+  descriptionEn: "Records stuck under the guest name are resent under your account automatically.",
   changesMy: [
-      "ဘာကြောင့် ဖြစ်ရတာလဲ — BOC လို အများပြင်ဆိုင်ရဲ့ မီနူးဈေးနှုန်း တင်တာက တစ်ကြိမ်တည်း ကြိုးစားပြီး မအောင်ရင် ပျောက်သွားလို့ Wi-Fi ရှိရက်နဲ့ မအောင်မြင်ပါ ပြနေခဲ့ပါတယ်။",
-      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — မအောင်ရင် စက်ထဲမှာ သိမ်းထားပြီး အလိုအလျောက် ထပ်တင်ပေးပါမည်။ အင်တာနက်ကို အပြစ်မတင်တော့ပါ။",
-      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — သိမ်းထားတာ၊ အောင်ရင် ရှင်းတာ၊ မအောင်ရင် ဆက်စောင့်တာကို စမ်းသပ်ချက်အားလုံးနဲ့ build နဲ့အတူ စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
+      "ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်/VPN မရချိန် ထည့်ထားတဲ့ မှတ်တမ်းတချို့က ဧည့်သည်အမည်နဲ့ သိမ်းမိပြီး အကောင့် ပြန်ဝင်ပြီးတာတောင် Cloud ကို မရောက်ဘဲ FAILED ပြနေခဲ့ပါတယ်။",
+      "ဘယ်လို ပြင်ဆင်ထားပေးခဲ့လဲ — အကောင့် ပြန်ဝင်တာနဲ့ အဲဒီမှတ်တမ်းတွေကို ကိုယ့်အကောင့်အမည်နဲ့ ပြန်ပြောင်းပြီး အလိုအလျောက် ထပ်ပို့ပေးပါမည်။ မှတ်တမ်း မပျောက်ပါ၊ ဖျက်စရာ မလိုပါ။",
+      "စမ်းသပ်စစ်ဆေးမှု ရလဒ် — ဧည့်သည်အမည်နဲ့ ပိတ်မိနေတဲ့ မှတ်တမ်း ပြန်ပို့တာကို စမ်းသပ်ချက်အားလုံးနဲ့ build နဲ့အတူ စစ်ဆေးထားပါသည်။ ဖုန်းအစစ်မှာ ထပ်စစ်ဖို့ လိုပါသေးသည်။",
 ],
   changesEn: [
-      "Root cause — a public shop menu price update (like BOC) was a single attempt with no queue, so one failed write was lost and showed failure even with Wi-Fi on.",
-      "How it was fixed — a failed menu update is now saved on this device and retried automatically until it lands. The message no longer blames your connection.",
-      "Verification — queue persistence, clearing on success, and keeping failures queued were checked alongside the full test suite and the build. A real-phone check is still needed.",
+      "Root cause — some records entered while internet/VPN was down were queued under the guest name, so even after signing back in they could never reach the cloud and stayed FAILED.",
+      "How it was fixed — once your account is back, those records are retargeted to your account and resent automatically. Nothing is lost and nothing needs deleting.",
+      "Verification — retargeting guest-queued records was checked alongside the full test suite and the build. A real-phone check is still needed.",
 ],
   changesTh: [],
   changesZh: [],

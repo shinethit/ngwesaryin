@@ -59,24 +59,24 @@ describe('reconcile negative actual balance (v7.6.82)', () => {
 
 describe('Version pins roll to v7.6.84 / build 398', () => {
   it('constants, version.json and the top history entry agree, with one honest change and no Admin strings', () => {
-    expect(CURRENT_APP_VERSION).toBe("v7.8.6");
-    expect(CURRENT_BUILD_NUMBER).toBe(515);
-    expect(VERSION_JSON.version).toBe("v7.8.6");
-    expect(VERSION_JSON.buildNumber).toBe(515);
+    expect(CURRENT_APP_VERSION).toBe("v7.8.7");
+    expect(CURRENT_BUILD_NUMBER).toBe(516);
+    expect(VERSION_JSON.version).toBe("v7.8.7");
+    expect(VERSION_JSON.buildNumber).toBe(516);
     const top = VERSION_HISTORY[0];
-    expect(top.version).toBe("v7.8.6");
-    expect(top.buildNumber).toBe(515);
+    expect(top.version).toBe("v7.8.7");
+    expect(top.buildNumber).toBe(516);
     expect(top.releaseDate).toBe('2026-12-26');
     expect(top.tag).toBe('fix');
-    expect(top.titleMy).toBe("မီနူး Update မအောင်ရင် အလိုအလျောက် ထပ်တင်ပါပြီ");
-    expect(top.titleEn).toBe("Menu updates retry automatically");
+    expect(top.titleMy).toBe("ပိတ်မိနေတဲ့ မှတ်တမ်း အလိုအလျောက် ပြန်ပို့ပါပြီ");
+    expect(top.titleEn).toBe("Stuck records resend automatically");
     expect(top.changesMy).toEqual(VERSION_JSON.changesMy);
     expect(top.changesEn).toEqual(VERSION_JSON.changesEn);
     expect(top.changesMy).toHaveLength(3);
     expect(top.changesEn).toHaveLength(3);
     expect(top.changesMy.join(' ')).not.toContain('Admin');
     expect(top.changesEn.join(' ')).not.toContain('Admin');
-    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — BOC လို အများပြင်ဆိုင်ရဲ့ မီနူးဈေးနှုန်း တင်တာက တစ်ကြိမ်တည်း ကြိုးစားပြီး မအောင်ရင် ပျောက်သွားလို့ Wi-Fi ရှိရက်နဲ့ မအောင်မြင်ပါ ပြနေခဲ့ပါတယ်။");
-    expect(top.changesEn[0]).toBe("Root cause — a public shop menu price update (like BOC) was a single attempt with no queue, so one failed write was lost and showed failure even with Wi-Fi on.");
+    expect(top.changesMy[0]).toBe("ဘာကြောင့် ဖြစ်ရတာလဲ — အင်တာနက်/VPN မရချိန် ထည့်ထားတဲ့ မှတ်တမ်းတချို့က ဧည့်သည်အမည်နဲ့ သိမ်းမိပြီး အကောင့် ပြန်ဝင်ပြီးတာတောင် Cloud ကို မရောက်ဘဲ FAILED ပြနေခဲ့ပါတယ်။");
+    expect(top.changesEn[0]).toBe("Root cause — some records entered while internet/VPN was down were queued under the guest name, so even after signing back in they could never reach the cloud and stayed FAILED.");
   });
 });

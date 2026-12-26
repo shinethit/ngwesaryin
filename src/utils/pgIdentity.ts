@@ -15,6 +15,9 @@ export function setPgIdentity(firebaseUid: string | null | undefined, pgUid: str
   ownPgUid = pgUid || null;
 }
 
+export function getOwnPgUid(): string | null { return ownPgUid; }
+export function getOwnFirebaseUid(): string | null { return ownFirebaseUid; }
+
 export function resolvePgWorkspaceOwner(
   targetUid: string,
   firebaseUid: string | null = ownFirebaseUid,

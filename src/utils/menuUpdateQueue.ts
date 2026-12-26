@@ -1,4 +1,4 @@
-// [v7.8.6] Durable retry queue for public-shop menu price updates.
+// [v7.8.7] Durable retry queue for public-shop menu price updates.
 //
 // Root cause of the 2026-12-26 report: BOC is a public shop, so its
 // menu write goes straight to Firestore `public_shops` via

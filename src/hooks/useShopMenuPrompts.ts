@@ -285,7 +285,7 @@ export function useShopMenuPrompts({
     return () => window.removeEventListener(SHOP_DETAILS_SAVED_EVENT, onShopDetailsSaved);
   }, [shopDetailsPromptName]);
 
-  // [v7.8.6] A failed public menu write is queued on-device and
+  // [v7.8.7] A failed public menu write is queued on-device and
   // retried automatically — never lost, never blamed on Wi-Fi.
   useEffect(() => {
     let cancelled = false;
